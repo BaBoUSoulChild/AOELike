@@ -35,7 +35,6 @@ const WALK_FRAMES: int = 4
 const WALK_FPS: float = 8.0
 const SPRITE_SCALE: float = 0.7
 const SPRITE_OFFSET: Vector2 = Vector2(0.0, -40.0)
-const COLOR_SELECTED_TINT: Color = Color(1.3, 1.3, 0.85, 1.0)
 
 var is_selected: bool = false
 var _state: State = State.FREE
@@ -167,7 +166,7 @@ func go_collect(resource: ResourceNode, depot_pos: Vector2) -> void:
 
 func set_selected(value: bool) -> void:
 	is_selected = value
-	_sprite.modulate = COLOR_SELECTED_TINT if value else Color.WHITE
+	# Seul l'anneau au sol signale la sélection : le sprite garde ses couleurs.
 	_ring.visible = value
 	if value:
 		emit_signal("selected", self)

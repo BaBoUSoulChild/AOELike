@@ -6,11 +6,10 @@ const MAP_H: int = 20
 const TILE_W: int = 128
 const TILE_H: int = 64
 
-const GRASS_SCALE: float = TILE_W / 132.0
-const GRASS_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/terrain/grass_a.png"),
-	preload("res://assets/shared/terrain/grass_b.png"),
-]
+# Herbe : un seul pré continu découpé en losanges (tools/terrain/generate_grass.py).
+# L'atlas contient GRASS_PERIOD x GRASS_PERIOD tuiles qui se raccordent entre elles.
+const GRASS_ATLAS: Texture2D = preload("res://assets/shared/terrain/grass_atlas.png")
+const GRASS_PERIOD: int = 8
 
 const ICON_WOOD: Texture2D = preload("res://assets/shared/ui/icon_wood.png")
 const ICON_GOLD: Texture2D = preload("res://assets/shared/ui/icon_gold.png")
@@ -297,8 +296,10 @@ func _generate_tilemap() -> void:
 	for tx in range(MAP_W):
 		for ty in range(MAP_H):
 			var tile := Sprite2D.new()
-			tile.texture = GRASS_TEXTURES[(tx + ty) % 2]
-			tile.scale = Vector2(GRASS_SCALE, GRASS_SCALE)
+			tile.texture = GRASS_ATLAS
+			tile.hframes = GRASS_PERIOD
+			tile.vframes = GRASS_PERIOD
+			tile.frame = (ty % GRASS_PERIOD) * GRASS_PERIOD + (tx % GRASS_PERIOD)
 			tile.position = _tile_to_screen(tx, ty)
 			_map_container.add_child(tile)
 

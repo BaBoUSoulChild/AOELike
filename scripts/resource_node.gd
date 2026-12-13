@@ -10,11 +10,12 @@ var resource_type: Type = Type.WOOD
 var quantity: int = 50
 var _is_depleted: bool = false
 
-const COLOR_EMPTY: Color = Color(0.6, 0.6, 0.6, 0.6)
 const SPRITE_SCALE: float = 0.72
 
 const TEX_WOOD: Texture2D = preload("res://assets/shared/resources/tree.png")
 const TEX_GOLD: Texture2D = preload("res://assets/shared/resources/gold_rock.png")
+const TEX_WOOD_EMPTY: Texture2D = preload("res://assets/shared/resources/tree_stump.png")
+const TEX_GOLD_EMPTY: Texture2D = preload("res://assets/shared/resources/gold_rock_empty.png")
 const OFFSET_WOOD: Vector2 = Vector2(0.0, -28.0)
 const OFFSET_GOLD: Vector2 = Vector2(0.0, -1.5)
 
@@ -41,11 +42,9 @@ func collect(amount: int) -> int:
 	quantity -= taken
 	if quantity <= 0:
 		_is_depleted = true
-		_sprite.modulate = COLOR_EMPTY
+		# souche / mine vide à la place du grisage ; mêmes dimensions et ancrage
+		_sprite.texture = TEX_WOOD_EMPTY if resource_type == Type.WOOD else TEX_GOLD_EMPTY
 		emit_signal("depleted", self)
-	else:
-		var ratio: float = float(quantity) / 50.0
-		_sprite.modulate = Color.WHITE.lerp(COLOR_EMPTY, 1.0 - ratio)
 	return taken
 
 func contains_point(world_pos: Vector2) -> bool:

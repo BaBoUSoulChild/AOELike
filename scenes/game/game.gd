@@ -6,11 +6,16 @@ const MAP_H: int = 20
 const TILE_W: int = 128
 const TILE_H: int = 64
 
-const GRASS_SCALE: float = TILE_W / 132.0
-const GRASS_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/terrain/grass_a.png"),
-	preload("res://assets/shared/terrain/grass_b.png"),
-]
+# Herbe : un seul pré continu découpé en losanges (tools/terrain/generate_grass.py).
+# L'atlas contient GRASS_PERIOD x GRASS_PERIOD tuiles qui se raccordent entre elles.
+const GRASS_ATLAS: Texture2D = preload("res://assets/shared/terrain/grass_atlas.png")
+const GRASS_PERIOD: int = 8
+
+const ICON_WOOD: Texture2D = preload("res://assets/shared/ui/icon_wood.png")
+const ICON_GOLD: Texture2D = preload("res://assets/shared/ui/icon_gold.png")
+const ICON_POP: Texture2D = preload("res://assets/shared/ui/icon_population.png")
+const PORTRAIT_VILLAGER: Texture2D = preload("res://assets/shared/ui/portrait_villager.png")
+const HUD_ICON_SIZE: float = 32.0
 
 const WOOD_COUNT: int = 15
 const GOLD_COUNT: int = 8
@@ -54,6 +59,9 @@ const DRAG_SELECT_THRESHOLD: float = 12.0
 var _drag_select_active: bool = false
 var _drag_select_start: Vector2 = Vector2.ZERO
 var _select_rect: Panel = null
+var _wood_value: Label = null
+var _gold_value: Label = null
+var _pop_value: Label = null
 
 func _ready() -> void:
 	_generate_tilemap()
@@ -61,6 +69,8 @@ func _ready() -> void:
 	_spawn_resources()
 	_spawn_starting_villagers()
 	_setup_camera_limits()
+	_build_resource_bar()
+	_setup_produce_button()
 	_update_info_label(false)
 	_update_resource_label()
 	_back_button.pressed.connect(_on_back_pressed)
@@ -235,6 +245,49 @@ func _update_info_label(has_selection: bool) -> void:
 
 func _update_resource_label() -> void:
 	_resource_label.text = "Bois: %d   Or: %d   Pop: %d/%d" % [_wood, _gold, _population_total(), POP_CAP]
+	if _wood_value != null:
+		_wood_value.text = str(_wood)
+		_gold_value.text = str(_gold)
+		_pop_value.text = "%d/%d" % [_population_total(), POP_CAP]
+
+## Barre de ressources en haut à gauche : icône pixel art + valeur.
+## Elle remplace l'affichage texte de ResourceLabel, gardé caché dans la scène.
+func _build_resource_bar() -> void:
+	var bar := HBoxContainer.new()
+	bar.position = Vector2(8.0, 44.0)
+	bar.add_theme_constant_override("separation", 6)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	$UILayer.add_child(bar)
+	_wood_value = _add_resource_entry(bar, ICON_WOOD, "Bois")
+	_gold_value = _add_resource_entry(bar, ICON_GOLD, "Or")
+	_pop_value = _add_resource_entry(bar, ICON_POP, "Population")
+	_resource_label.visible = false
+
+func _add_resource_entry(bar: HBoxContainer, icon: Texture2D, hint: String) -> Label:
+	var tex := TextureRect.new()
+	tex.texture = icon
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tex.custom_minimum_size = Vector2(HUD_ICON_SIZE, HUD_ICON_SIZE)
+	tex.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	tex.tooltip_text = hint
+	bar.add_child(tex)
+	var value := Label.new()
+	value.custom_minimum_size = Vector2(52.0, 0.0)
+	value.add_theme_font_size_override("font_size", 16)
+	value.add_theme_color_override("font_color", Color(1, 0.95, 0.55, 1))
+	value.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04, 1))
+	value.add_theme_constant_override("outline_size", 4)
+	bar.add_child(value)
+	return value
+
+## Le bouton de production affiche le portrait du villageois.
+func _setup_produce_button() -> void:
+	_produce_button.icon = PORTRAIT_VILLAGER
+	_produce_button.expand_icon = true
+	_produce_button.text = "Produire villageois (%d bois)" % VILLAGER_COST_WOOD
+	_produce_button.offset_bottom = _produce_button.offset_top + 52.0
+	_produce_button.offset_right = _produce_button.offset_left + 270.0
 
 # -------------------------------------------------------------------------------
 # Génération de la carte
@@ -243,8 +296,10 @@ func _generate_tilemap() -> void:
 	for tx in range(MAP_W):
 		for ty in range(MAP_H):
 			var tile := Sprite2D.new()
-			tile.texture = GRASS_TEXTURES[(tx + ty) % 2]
-			tile.scale = Vector2(GRASS_SCALE, GRASS_SCALE)
+			tile.texture = GRASS_ATLAS
+			tile.hframes = GRASS_PERIOD
+			tile.vframes = GRASS_PERIOD
+			tile.frame = (ty % GRASS_PERIOD) * GRASS_PERIOD + (tx % GRASS_PERIOD)
 			tile.position = _tile_to_screen(tx, ty)
 			_map_container.add_child(tile)
 

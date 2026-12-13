@@ -6,11 +6,10 @@ placeholders en attendant les packs pixel art dédiés à chaque civilisation
 
 ## Terrain — `assets/shared/terrain/`
 
-- `grass_a.png`, `grass_b.png` : extraits du pack **Isometric Landscape** par
-  Kenney (www.kenney.nl), licence **CC0 1.0 (Domaine public)**.
-  Récupérés via le miroir GitHub CC0 `ETdoFresh/kenney.nl`
-  (`isometriclandscape/PNG/landscapeTiles_067.png` et `_075.png`),
-  recadrés sur la face supérieure en losange.
+- `grass_atlas.png` : herbe pixel art maison, générée par
+  `tools/terrain/generate_grass.py` (un pré continu découpé en 8x8 losanges
+  qui se raccordent sans couture). Aucune attribution requise. Pour changer
+  le motif, modifier le script puis le relancer depuis la racine du repo.
 
 ## Ressources, bâtiments, unités — `assets/shared/resources/`, `buildings/`, `units/`
 

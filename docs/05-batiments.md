@@ -116,12 +116,16 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 | File | Sans limite propre ; bornée par la population maximale (10) | barre de progression sur le bouton 🔵 | #61 |
 | Population | Fixe à 10 places | donne les 10 places de départ ; +5 par maison, jusqu'à 50 🔵 | #90 |
 | Dépôt | Toutes les ressources récoltées, au bord de l'emprise | reste le **seul** point de dépôt tant que la carte fait 20 × 20 tuiles 🔵 | #53 |
-| Sélection | Clic sur la tuile au sol seulement ; teinte jaune | clic sur tout le bâtiment, anneau au sol 🔵 | #33 |
+| Sélection | Clic sur tout le bâtiment, toit compris ; anneau doré au sol, à la taille de l'emprise | — | #33 |
 | Refuge | — | les peureux s'y abritent 🔵 ; pas de froid à proximité 🔵 ; on s'y repose bien, moins bien au loin 🔵 (le repos parfait est dans les maisons) | #39, #57, #65 |
 | Défaite | — | perdre le Town Center fait perdre la partie 🔵 | #56 |
 | Ambiance | — | fumée de cheminée, fenêtres éclairées la nuit 🔵 | #51, #57 |
 
 **Apparence** 🟢 : `assets/shared/buildings/town_center.png`, 220 × 250, dessiné à l'échelle 0,6. La caméra démarre centrée sur lui.
+
+**Anneau de sélection** 🟢 : `assets/shared/ui/selection_ring_building.png`, 156 × 78, posé au sol sous le bâtiment. Il remplace la teinte jaune (#33).
+
+**Zone de clic** 🟢 (#33) : l'emprise au sol et tout le dessin. Un villageois ou une ressource dessiné derrière le bâtiment est caché : un clic à cet endroit va au Town Center. Devant lui, c'est l'objet de devant qui est choisi.
 
 ### Caserne
 **Sprint 11** (#46, #53). Produit le soldat.

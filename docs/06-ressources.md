@@ -35,7 +35,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 En jeu.
 
 - Clic droit (ou tap) d'un humain sur la ressource : il récolte, rapporte au Town Center et repart.
-- **Zone de clic aujourd'hui** : le losange de la tuile, au pied du dessin. Prévu : tout le dessin, feuillage et rocher compris 🔵 (#33).
+- **Zone de clic** 🟢 (#33) : le losange de la tuile au pied du dessin, et tout le dessin (feuillage de l'arbre, rocher entier). Si deux ressources se superposent, celle de devant est choisie. Une ressource cachée derrière le Town Center n'est pas ciblée à travers lui.
 - Une ressource épuisée n'est plus ciblable 🟢. Message prévu : « Ressource épuisée » 🔵 (#34).
 
 ### Arbre

@@ -462,13 +462,16 @@ func _handle_tap(world_pos: Vector2) -> void:
 	else:
 		_handle_select(world_pos)
 
+## Sélection au clic : l'objet le plus en avant à l'écran sous le point
+## (villageois ou Town Center) ; un clic dans le vide désélectionne tout.
 func _handle_select(world_pos: Vector2) -> void:
 	_deselect_all()
 	var picked: Villager = _villager_at(world_pos)
-	if picked != null:
+	var tc_hit: bool = _town_center.contains_point(world_pos)
+	if picked != null and not (tc_hit and _town_center.position.y > picked.position.y):
 		picked.set_selected(true)
 		return
-	if _town_center.contains_point(world_pos):
+	if tc_hit:
 		_set_tc_selected(true)
 		return
 	_set_tc_selected(false)
@@ -494,11 +497,18 @@ func _handle_move(world_pos: Vector2) -> void:
 		_selected_units[i].move_to(base + offset)
 	_ui_label.text = "Déplacement vers (%d, %d)" % [tile.x, tile.y]
 
+## Ressource exploitable sous le point, la plus en avant à l'écran. Une
+## ressource cachée derrière le Town Center à cet endroit n'est pas visée.
 func _find_resource_at(world_pos: Vector2) -> ResourceNode:
+	var picked: ResourceNode = null
 	for node: ResourceNode in _resource_nodes:
-		if is_instance_valid(node) and node.contains_point(world_pos):
-			return node
-	return null
+		if is_instance_valid(node) and node.contains_point(world_pos) \
+				and (picked == null or node.position.y > picked.position.y):
+			picked = node
+	if picked != null and _town_center.contains_point(world_pos) \
+			and _town_center.position.y > picked.position.y:
+		return null
+	return picked
 
 # -------------------------------------------------------------------------------
 # Coordonnées

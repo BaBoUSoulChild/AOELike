@@ -23,6 +23,13 @@ const TEX_GOLD_EMPTY: Texture2D = preload("res://assets/shared/resources/gold_ro
 const OFFSET_WOOD: Vector2 = Vector2(0.0, -28.0)
 const OFFSET_GOLD: Vector2 = Vector2(0.0, -1.5)
 
+## Zones de clic du sprite : enveloppe convexe des pixels opaques, en
+## coordonnées locales du nœud (échelle et décalage déjà appliqués).
+## Générées par tools/hit_shapes.py ; à régénérer si le PNG, SPRITE_SCALE
+## ou les décalages changent (le test des zones de clic le vérifie).
+const HIT_WOOD: Array[Vector2] = [Vector2(-28.1, -31.0), Vector2(-21.6, -46.1), Vector2(-6.5, -58.3), Vector2(5.0, -59.0), Vector2(15.8, -51.8), Vector2(21.6, -45.4), Vector2(28.8, -28.8), Vector2(28.1, -25.2), Vector2(12.2, 3.6), Vector2(9.4, 5.0), Vector2(-8.6, 5.0), Vector2(-11.5, 3.6), Vector2(-28.8, -23.0)]
+const HIT_GOLD: Array[Vector2] = [Vector2(-28.1, 9.7), Vector2(-22.3, 2.5), Vector2(-6.5, -9.7), Vector2(-2.2, -9.7), Vector2(13.0, -2.5), Vector2(20.2, 4.7), Vector2(22.3, 11.2), Vector2(18.7, 22.0), Vector2(13.0, 28.4), Vector2(0.0, 30.6), Vector2(-17.3, 25.6), Vector2(-29.5, 18.4), Vector2(-30.2, 16.9)]
+
 var _sprite: Sprite2D = null
 
 func _ready() -> void:
@@ -56,8 +63,15 @@ func collect(amount: int) -> int:
 func is_depleted() -> bool:
 	return _is_depleted
 
+## Vrai si le point touche la ressource : losange de la tuile au sol ou
+## sprite (feuillage, rocher). Une souche ou une mine vide n'est plus ciblable.
 func contains_point(world_pos: Vector2) -> bool:
 	if _is_depleted:
 		return false
 	var local: Vector2 = world_pos - global_position
-	return (absf(local.x) / 64.0 + absf(local.y) / 32.0) <= 1.0
+	if (absf(local.x) / 64.0 + absf(local.y) / 32.0) <= 1.0:
+		return true
+	return Geometry2D.is_point_in_polygon(local, get_hit_shape())
+
+func get_hit_shape() -> PackedVector2Array:
+	return PackedVector2Array(HIT_WOOD if resource_type == Type.WOOD else HIT_GOLD)

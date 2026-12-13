@@ -65,8 +65,6 @@ Ce que fait le jeu en ligne aujourd'hui et qui ne correspond pas encore aux déc
 
 | Le jeu aujourd'hui | Ce qui est décidé | Ticket |
 |---|---|---|
-| Un clic droit sur le feuillage d'un arbre donne un déplacement : seule la tuile au pied est cliquable. | Tout le dessin est cliquable. | #33 |
-| Le Town Center ne se sélectionne que par sa tuile au sol, et sa sélection est une teinte jaune. | Clic sur tout le bâtiment ; anneau au sol. | #33 |
 | Des villageois s'arrêtent après l'épuisement d'une ressource, ou ignorent un ordre de récolte. | Ils repartent vers la ressource la plus proche ; un ordre valide est toujours suivi. | #34 |
 | Un villageois qui reçoit un ordre de déplacement perd ce qu'il porte. | Il garde sa charge et la dépose au prochain passage au Town Center. | #34 |
 | Un villageois peut être dessiné sur le toit du Town Center. | Derrière le bâtiment, il est caché. | #35 |

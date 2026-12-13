@@ -76,7 +76,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 | Portrait, en icône du bouton de production | `assets/shared/ui/portrait_villager.png` | 64 × 64 |
 
 - Dessiné à l'échelle 0,7.
-- **Zone de clic** : le losange au sol ou un rectangle de 32 × 54 pixels au-dessus des pieds. Si plusieurs villageois se superposent, celui qui est le plus en avant est choisi.
+- **Zone de clic** : le losange au sol ou un rectangle de 32 × 54 pixels au-dessus des pieds. Si plusieurs villageois se superposent, celui qui est le plus en avant est choisi. Un villageois caché derrière le Town Center ne se sélectionne pas à travers lui : le clic va au bâtiment (#33).
 - Une sélection affiche l'anneau au sol.
 
 ### Prévu

@@ -1,0 +1,178 @@
+extends "res://tests/base_test.gd"
+
+## Zones de clic (#33) : feuillage et rocher ciblables, toit du Town Center
+## sélectionnable avec anneau, souche et mine vide ignorées, objet de devant
+## choisi quand deux objets se superposent.
+
+## Un point sur le feuillage, hors du losange au sol (coordonnées locales).
+const FOLIAGE: Vector2 = Vector2(0, -45)
+## Un point sur le rocher d'or.
+const ROCK: Vector2 = Vector2(-25, 15)
+## Un point sur le toit du Town Center, hors de son emprise au sol.
+const ROOF: Vector2 = Vector2(0, -80)
+
+func run() -> void:
+	_check_shapes_cover_sprites()
+	await _check_foliage_and_rock()
+	await _check_town_center_roof()
+	_check_depleted()
+	_check_frontmost()
+
+# --- Les polygones couvrent tout le dessin --------------------------------
+func _check_shapes_cover_sprites() -> void:
+	var shapes: Array = [
+		["arbre", ResourceNode.HIT_WOOD, "res://assets/shared/resources/tree.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_WOOD],
+		["rocher d'or", ResourceNode.HIT_GOLD, "res://assets/shared/resources/gold_rock.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_GOLD],
+		["Town Center", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
+	]
+	for s: Array in shapes:
+		var poly: PackedVector2Array = PackedVector2Array(s[1])
+		var img: Image = Image.load_from_file(ProjectSettings.globalize_path(s[2]))
+		var scale: float = s[3]
+		var offset: Vector2 = s[4]
+		var half: Vector2 = Vector2(img.get_width(), img.get_height()) / 2.0
+		# tolérance : un pixel du sprite (simplification du contour) + arrondi
+		var tolerance: float = scale + 0.1
+		var worst: float = 0.0
+		var opaque: int = 0
+		for y in img.get_height():
+			for x in img.get_width():
+				if img.get_pixel(x, y).a < 0.5:
+					continue
+				opaque += 1
+				var local: Vector2 = (Vector2(x + 0.5, y + 0.5) - half + offset) * scale
+				worst = maxf(worst, _distance_outside(local, poly))
+		check(opaque > 0 and worst <= tolerance,
+			"zone de clic %s : couvre ses %d pixels opaques (écart max %.2f px)" % [s[0], opaque, worst]
+			+ ("" if worst <= tolerance else " — relancer tools/hit_shapes.py"))
+
+func _distance_outside(p: Vector2, poly: PackedVector2Array) -> float:
+	if Geometry2D.is_point_in_polygon(p, poly):
+		return 0.0
+	var best: float = INF
+	for i in poly.size():
+		var on_edge: Vector2 = Geometry2D.get_closest_point_to_segment(p, poly[i], poly[(i + 1) % poly.size()])
+		best = minf(best, p.distance_to(on_edge))
+	return best
+
+# --- Clic droit sur le feuillage et sur le rocher -------------------------
+func _check_foliage_and_rock() -> void:
+	var v0: Villager = game._villagers[0]
+	var tree: ResourceNode = _free_resource(ResourceNode.Type.WOOD, FOLIAGE)
+	check(absf(FOLIAGE.x) / 64.0 + absf(FOLIAGE.y) / 32.0 > 1.0, "le point du feuillage est bien hors du losange au sol")
+	_select_only(v0)
+	game._handle_right_action(tree.position + FOLIAGE)
+	check(v0._target_resource == tree and v0._state == Villager.State.GOING_TO_RES,
+		"clic droit sur le feuillage : le villageois part récolter l'arbre")
+	await shot("feuillage", tree.position, 2.0)
+	_select_only(v0)
+	game._handle_tap(tree.position + FOLIAGE)
+	check(v0._target_resource == tree, "tap sur le feuillage : même résultat au doigt")
+
+	var rock: ResourceNode = _free_resource(ResourceNode.Type.GOLD, ROCK)
+	_select_only(v0)
+	game._handle_right_action(rock.position + ROCK)
+	check(v0._target_resource == rock and v0._state == Villager.State.GOING_TO_RES,
+		"clic droit sur le rocher : le villageois part miner")
+	v0.move_to(v0.position)
+	game._deselect_all()
+
+# --- Toit du Town Center et anneau de sélection ---------------------------
+func _check_town_center_roof() -> void:
+	var tc: TownCenter = game._town_center
+	check(absf(ROOF.x) / 64.0 + absf(ROOF.y) / 32.0 > 1.0, "le point du toit est bien hors de l'emprise au sol")
+	game._deselect_all()
+	game._handle_select(tc.position + ROOF)
+	check(tc.is_selected, "clic sur le toit : le Town Center est sélectionné")
+	check(tc.is_ring_visible(), "le Town Center sélectionné affiche son anneau au sol")
+	check(tc._sprite.modulate == Color.WHITE, "plus de teinte jaune sur le Town Center")
+	await shot("anneau_tc", tc.position + Vector2(0, -20), 2.0)
+	game._handle_select(_empty_point())
+	check(not tc.is_selected and not tc.is_ring_visible(), "clic dans le vide : Town Center désélectionné, anneau caché")
+	game._handle_tap(tc.position + ROOF)
+	check(tc.is_selected, "tap sur le toit : le Town Center est sélectionné")
+	game._handle_select(_empty_point())
+
+# --- Souche et mine vide ne sont plus ciblables ---------------------------
+func _check_depleted() -> void:
+	var v0: Villager = game._villagers[0]
+	for spec: Array in [[ResourceNode.Type.WOOD, FOLIAGE, "souche"], [ResourceNode.Type.GOLD, ROCK, "mine vide"]]:
+		var node: ResourceNode = _free_resource(spec[0], spec[1])
+		node.collect(node.quantity)
+		var hit_sprite: bool = node.contains_point(node.position + spec[1])
+		var hit_ground: bool = node.contains_point(node.position)
+		check(node.is_depleted() and not hit_sprite and not hit_ground, "%s : ni le sprite ni la tuile ne sont ciblables" % spec[2])
+		_select_only(v0)
+		game._handle_right_action(node.position)
+		check(v0._target_resource != node and v0._state == Villager.State.FREE,
+			"clic droit sur la %s : simple déplacement" % spec[2])
+	v0.move_to(v0.position)
+	game._deselect_all()
+
+# --- Objets superposés : celui de devant est choisi -----------------------
+func _check_frontmost() -> void:
+	var tc: TownCenter = game._town_center
+	var a: ResourceNode = _free_resource(ResourceNode.Type.WOOD, FOLIAGE)
+	var b: ResourceNode = null
+	for n: ResourceNode in game._resource_nodes:
+		if n != a and n.resource_type == ResourceNode.Type.WOOD:
+			b = n
+			break
+	var b_saved: Vector2 = b.position
+	b.position = a.position + Vector2(0, 20)
+	check(game._find_resource_at(a.position + Vector2(0, -30)) == b, "deux arbres superposés : clic sur celui de devant")
+	b.position = a.position + Vector2(0, -20)
+	check(game._find_resource_at(a.position + Vector2(0, -30)) == a, "deux arbres superposés, ordre inversé : toujours celui de devant")
+
+	b.position = tc.position + Vector2(0, -30)
+	check(game._find_resource_at(tc.position + Vector2(0, -60)) == null, "arbre caché derrière le Town Center : pas ciblé à travers le toit")
+	b.position = tc.position + Vector2(0, 40)
+	check(game._find_resource_at(b.position + FOLIAGE) == b, "arbre devant le Town Center : ciblé")
+	b.position = b_saved
+
+	var v: Villager = game._villagers[1]
+	var v_saved: Vector2 = v.position
+	v.position = tc.position + Vector2(0, 40)
+	game._handle_select(v.position + Vector2(0, -30))
+	check(v.is_selected and not tc.is_selected, "villageois devant le Town Center : le villageois est choisi")
+	v.position = tc.position + Vector2(0, -20)
+	game._handle_select(v.position + Vector2(0, -30))
+	check(tc.is_selected and not v.is_selected, "villageois caché derrière le Town Center : le Town Center est choisi")
+	v.position = v_saved
+	game._handle_select(_empty_point())
+
+# --- Outils ---------------------------------------------------------------
+func _select_only(v: Villager) -> void:
+	game._deselect_all()
+	v.set_selected(true)
+
+## Ressource du type donné dont le point local n'est couvert par aucun autre
+## objet (autre ressource, Town Center, villageois).
+func _free_resource(type: int, local: Vector2) -> ResourceNode:
+	for n: ResourceNode in game._resource_nodes:
+		if int(n.resource_type) == type and not n.is_depleted() and _is_empty(n.position + local, n):
+			return n
+	push_error("aucune ressource dégagée trouvée")
+	return null
+
+func _is_empty(p: Vector2, except: Object = null) -> bool:
+	if game._town_center.contains_point(p):
+		return false
+	for n: ResourceNode in game._resource_nodes:
+		if n != except and n.contains_point(p):
+			return false
+	for v: Villager in game._villagers:
+		if v.hit_test(p):
+			return false
+	return true
+
+## Un point d'herbe où rien n'est cliquable, près du Town Center.
+func _empty_point() -> Vector2:
+	var tc: Vector2 = game._town_center.position
+	for r in range(2, 8):
+		for k in 8:
+			var p: Vector2 = tc + Vector2(r * 64, 0).rotated(k * PI / 4.0)
+			if _is_empty(p):
+				return p
+	push_error("aucun point vide trouvé")
+	return tc + Vector2(2000, 2000)

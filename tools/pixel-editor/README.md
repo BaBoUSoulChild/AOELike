@@ -4,7 +4,7 @@
 réels du jeu. Il couvre tous les sprites dessinés à la main :
 - le villageois, sa marche dans les 8 directions et ses deux charges ;
 - l'arbre et sa souche, le rocher d'or et la mine vide ;
-- le Town Center et l'anneau de sélection ;
+- le Town Center et les anneaux de sélection (villageois et bâtiment) ;
 - les icônes du HUD et le portrait.
 
 L'herbe n'y est pas : elle est générée par `tools/terrain/generate_grass.py`.
@@ -47,3 +47,16 @@ Modifier `template.html`, jamais `index.html` directement. Pour ajouter un
 sprite, ajouter une ligne dans la liste `SPRITES` de `build.py`.
 
 Le dossier `tools/` contient un `.gdignore` : Godot l'ignore entièrement.
+
+## Après un nouveau sprite d'arbre, de rocher ou de Town Center
+
+La zone de clic de ces objets suit la forme du dessin. Elle est calculée à
+partir du PNG par :
+
+```
+python3 tools/hit_shapes.py
+```
+
+Le script affiche les constantes `HIT_WOOD`, `HIT_GOLD` et `HIT_SPRITE` à
+recopier dans `scripts/resource_node.gd` et `scenes/entities/town_center.gd`.
+Si on oublie, le test des zones de clic (`tests/`) échoue et le signale.

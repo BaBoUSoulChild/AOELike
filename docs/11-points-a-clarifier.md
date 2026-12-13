@@ -5,7 +5,7 @@
 Les questions qui apparaissent au fil des sprints sont rassemblées ici, chacune avec une recommandation. Une fois tranchée, la réponse est reportée dans les pages concernées et dans les tickets, puis la question rejoint le journal des décisions plus bas.
 
 ## Questions ouvertes
-Les propositions faites pour répondre à la revue du 14 décembre. Elles sont 🟡 dans les pages, en attendant la décision du PO.
+Les propositions faites pour répondre à la revue du 14 décembre (13 à 18) et pendant le sprint 5 (19). Elles sont 🟡 dans les pages, en attendant la décision du PO.
 
 | # | Question | Recommandation | Où |
 |---|---|---|---|
@@ -15,6 +15,7 @@ Les propositions faites pour répondre à la revue du 14 décembre. Elles sont �
 | 16 | Le rendement du « trop vieux » | Un quart de son rendement normal, comme le plancher des malus. | [Caractéristiques](02-caracteristiques.md#âge-et-expérience-64), #89 |
 | 17 | L'animal endormi | Il dort jusqu'à ce que sa fatigue retombe à 50 %. Un coup le réveille, mais il reste épuisé (−30 %). | [Animaux](04-animaux.md#41-ce-que-tous-les-animaux-ont-en-commun), #43, #65 |
 | 18 | La couleur des petits | Marcassin roux clair rayé de beige, comme les vrais ; faon tacheté de blanc. | [Animaux](04-animaux.md#marcassin-69), #69 |
+| 19 | Un villageois porte du bois et reçoit un ordre sur de l'or (ou l'inverse). Que devient sa charge ? | Il passe d'abord la déposer au Town Center, puis va à la ressource : rien n'est perdu, comme pour un déplacement. C'est ce que fait le jeu depuis #34. L'autre choix, celui d'Age of Empires, est de jeter la charge pour gagner le détour. | #34 |
 
 ## Journal des décisions
 
@@ -65,8 +66,6 @@ Ce que fait le jeu en ligne aujourd'hui et qui ne correspond pas encore aux déc
 
 | Le jeu aujourd'hui | Ce qui est décidé | Ticket |
 |---|---|---|
-| Des villageois s'arrêtent après l'épuisement d'une ressource, ou ignorent un ordre de récolte. | Ils repartent vers la ressource la plus proche ; un ordre valide est toujours suivi. | #34 |
-| Un villageois qui reçoit un ordre de déplacement perd ce qu'il porte. | Il garde sa charge et la dépose au prochain passage au Town Center. | #34 |
 | Un villageois peut être dessiné sur le toit du Town Center. | Derrière le bâtiment, il est caché. | #35 |
 | La zone sans ressource est autour du centre de la carte, pas du Town Center ; une ressource peut rester sous l'interface ; l'extérieur de la carte est gris. | Aucune ressource collée au Town Center ni sous l'interface ; extérieur d'une couleur unie sombre. | #36 |
 | Les 3 villageois de départ apparaissent au centre de la carte, à 5 tuiles du Town Center. | Ils apparaissent autour du Town Center. | #36 |

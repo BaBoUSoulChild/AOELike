@@ -56,11 +56,16 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 
 ### Comportement en jeu
 1. **Libre** : il attend un ordre.
-2. **Vers la ressource** : sur un clic droit (ou un tap) sur un arbre ou un rocher d'or, il y va. Il s'arrête à portée, soit un losange de 44 × 22 pixels autour du pied de la ressource.
+2. **Vers la ressource** : sur un clic droit (ou un tap) sur un arbre ou un rocher d'or, il y va. Il s'arrête à portée, soit un losange de 44 × 22 pixels autour du pied de la ressource. Un ordre de récolte valide est toujours suivi, d'où qu'il parte 🟢 (#34).
 3. **Récolte** : 10 unités toutes les 1,5 s, jusqu'à porter 30.
 4. **Vers le dépôt** : il rapporte au bord du Town Center, dépose, puis repart vers la même ressource.
 5. Quand la ressource est épuisée, il part vers **la plus proche du même type**, où qu'elle soit sur la carte. S'il n'en reste aucune, il dépose ce qu'il porte puis redevient libre.
-- Un ordre de déplacement annule la récolte, et **ce qu'il porte est perdu**. Prévu : il garde sa charge et la dépose au prochain passage au Town Center 🔵 (#34).
+- **Sa charge n'est jamais perdue** 🟢 (#34) :
+  - un ordre de déplacement annule la récolte, mais il garde ce qu'il porte, et on le voit avec sa charge ;
+  - un nouvel ordre sur le même type de ressource : il complète sa charge ;
+  - un ordre sur un autre type (du bois porté, ordre sur de l'or), ou avec une charge pleine : il passe d'abord la déposer au Town Center, puis va à la ressource 🟡 (choix technique, à valider par le PO) ;
+  - un clic droit (ou un tap) sur le Town Center : il va y déposer sa charge, puis attend un ordre. Ceux qui ne portent rien s'y déplacent, comme avant.
+- Un clic droit sur une souche ou une mine vide ne donne aucun ordre : message « Ressource épuisée » 🟢 (#34).
 - Un ordre de groupe répartit jusqu'à 10 places autour du point visé ; au-delà, les places se répètent.
 - Chaque villageois garde un petit décalage aléatoire (±12 × ±6 pixels) pour ne pas viser exactement le même point.
 
@@ -76,13 +81,12 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 | Portrait, en icône du bouton de production | `assets/shared/ui/portrait_villager.png` | 64 × 64 |
 
 - Dessiné à l'échelle 0,7.
-- **Zone de clic** : le losange au sol ou un rectangle de 32 × 54 pixels au-dessus des pieds. Si plusieurs villageois se superposent, celui qui est le plus en avant est choisi. Un villageois caché derrière le Town Center ne se sélectionne pas à travers lui : le clic va au bâtiment (#33).
+- **Zone de clic** : le losange au sol ou un rectangle de 32 × 54 pixels au-dessus des pieds. Si plusieurs villageois se superposent, celui qui est le plus en avant est choisi. Un villageois caché derrière le Town Center ne se sélectionne pas à travers lui : le clic va au bâtiment (#33). Au doigt, un tap sur un villageois sélectionné le désélectionne seulement s'il est dessiné devant ; s'il est caché par un arbre ou un rocher, le tap donne l'ordre de récolte (#34).
 - Une sélection affiche l'anneau au sol.
 
 ### Prévu
 | Quoi | Ticket | Sprint |
 |---|---|---|
-| Ne plus s'arrêter ni ignorer un ordre de récolte | #34 | 5 |
 | Ne plus être dessiné sur le toit du Town Center | #35 | 5 |
 | Se répartir pour rester facile à sélectionner | #63 | 5 |
 | Passer sur le socle `Unit` / `Human` | #37 | 6 |

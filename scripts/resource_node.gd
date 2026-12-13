@@ -69,9 +69,17 @@ func contains_point(world_pos: Vector2) -> bool:
 	if _is_depleted:
 		return false
 	var local: Vector2 = world_pos - global_position
-	if (absf(local.x) / 64.0 + absf(local.y) / 32.0) <= 1.0:
+	if _on_tile(local):
 		return true
 	return Geometry2D.is_point_in_polygon(local, get_hit_shape())
+
+## Vrai si le point touche la tuile d'une ressource épuisée (souche, mine
+## vide) : sert à répondre « Ressource épuisée » au lieu d'un déplacement.
+func is_depleted_at(world_pos: Vector2) -> bool:
+	return _is_depleted and _on_tile(world_pos - global_position)
+
+func _on_tile(local: Vector2) -> bool:
+	return (absf(local.x) / 64.0 + absf(local.y) / 32.0) <= 1.0
 
 func get_hit_shape() -> PackedVector2Array:
 	return PackedVector2Array(HIT_WOOD if resource_type == Type.WOOD else HIT_GOLD)

@@ -36,7 +36,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 - Clic droit (ou tap) d'un humain sur la ressource : il récolte, rapporte au Town Center et repart.
 - **Zone de clic** 🟢 (#33) : le losange de la tuile au pied du dessin, et tout le dessin (feuillage de l'arbre, rocher entier). Si deux ressources se superposent, celle de devant est choisie. Une ressource cachée derrière le Town Center n'est pas ciblée à travers lui.
-- Une ressource épuisée n'est plus ciblable 🟢. Message prévu : « Ressource épuisée » 🔵 (#34).
+- Une ressource épuisée n'est plus ciblable 🟢. Un clic droit sur sa tuile ne donne aucun ordre, avec le message « Ressource épuisée » 🟢 (#34).
+- Après l'épuisement, les villageois partent vers la plus proche du même type, **où qu'elle soit sur la carte** 🟢 (#34, vérifié par les tests automatisés).
 
 ### Arbre
 🟢 **En jeu**.

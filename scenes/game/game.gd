@@ -26,6 +26,7 @@ const VILLAGER_COST_WOOD: int = 50
 const POP_CAP: int = 10
 const STARTING_WOOD: int = 100
 const STARTING_VILLAGERS: int = 3
+const MSG_DEPLETED: String = "Ressource épuisée"
 
 const GROUP_OFFSETS: Array[Vector2] = [
 	Vector2.ZERO, Vector2(44, 0), Vector2(-44, 0),
@@ -435,6 +436,10 @@ func _select_in_rect(a: Vector2, b: Vector2) -> void:
 # -------------------------------------------------------------------------------
 # Logique d'action
 # -------------------------------------------------------------------------------
+## Ordre donné aux villageois sélectionnés (clic droit, ou tap au doigt) :
+## récolter la ressource visée ; sur une souche ou une mine vide, aucun ordre ;
+## sur le Town Center, ceux qui portent quelque chose vont le déposer ;
+## ailleurs, déplacement.
 func _handle_right_action(world_pos: Vector2) -> void:
 	if _selected_units.is_empty():
 		return
@@ -442,25 +447,47 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	if res != null:
 		for v: Villager in _selected_units:
 			v.go_collect(res, _town_center.get_deposit_position())
-	else:
-		_handle_move(world_pos)
+		return
+	if _depleted_resource_at(world_pos) != null:
+		_ui_label.text = MSG_DEPLETED
+		return
+	if _town_center.contains_point(world_pos):
+		var others: Array[Villager] = []
+		for v: Villager in _selected_units:
+			if not v.deposit_at(_town_center.get_deposit_position()):
+				others.append(v)
+		if others.size() < _selected_units.size():
+			_ui_label.text = "Dépôt au Town Center"
+			if not others.is_empty():
+				_handle_move(world_pos, others)
+			return
+	_handle_move(world_pos)
 
 func _handle_tap(world_pos: Vector2) -> void:
-	if not _selected_units.is_empty():
-		for v: Villager in _selected_units:
-			if v.hit_test(world_pos):
-				_deselect_all()
-				_update_info_label(false)
-				return
-		var res: ResourceNode = _find_resource_at(world_pos)
-		if res != null:
-			for v: Villager in _selected_units:
-				v.go_collect(res, _town_center.get_deposit_position())
-			_ui_label.text = "Collecte en cours..."
-		else:
-			_handle_move(world_pos)
-	else:
+	if _selected_units.is_empty():
 		_handle_select(world_pos)
+		return
+	# Tap sur un villageois sélectionné, s'il est l'objet de devant : désélection.
+	var touched: Villager = null
+	for v: Villager in _selected_units:
+		if v.hit_test(world_pos) and (touched == null or v.position.y > touched.position.y):
+			touched = v
+	if touched != null and not _is_hidden_at(touched, world_pos):
+		_deselect_all()
+		_update_info_label(false)
+		return
+	var collecting: bool = _find_resource_at(world_pos) != null
+	_handle_right_action(world_pos)
+	if collecting:
+		_ui_label.text = "Collecte en cours..."
+
+## Vrai si une ressource ou le Town Center est dessiné devant le villageois à
+## cet endroit : le tap vise alors cet objet, pas le villageois.
+func _is_hidden_at(v: Villager, world_pos: Vector2) -> bool:
+	var res: ResourceNode = _find_resource_at(world_pos)
+	if res != null and res.position.y > v.position.y:
+		return true
+	return _town_center.contains_point(world_pos) and _town_center.position.y > v.position.y
 
 ## Sélection au clic : l'objet le plus en avant à l'écran sous le point
 ## (villageois ou Town Center) ; un clic dans le vide désélectionne tout.
@@ -485,16 +512,17 @@ func _villager_at(world_pos: Vector2) -> Villager:
 			picked = v
 	return picked
 
-func _handle_move(world_pos: Vector2) -> void:
-	if _selected_units.is_empty():
+## Déplacement de groupe vers la tuile visée (par défaut : la sélection).
+func _handle_move(world_pos: Vector2, units: Array[Villager] = _selected_units) -> void:
+	if units.is_empty():
 		return
 	var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(world_pos))
 	if not IsoUtils.in_bounds(tile, Vector2i(MAP_W, MAP_H)):
 		return
 	var base: Vector2 = _tile_to_screen(tile.x, tile.y)
-	for i in range(_selected_units.size()):
+	for i in range(units.size()):
 		var offset: Vector2 = GROUP_OFFSETS[i % GROUP_OFFSETS.size()]
-		_selected_units[i].move_to(base + offset)
+		units[i].move_to(base + offset)
 	_ui_label.text = "Déplacement vers (%d, %d)" % [tile.x, tile.y]
 
 ## Ressource exploitable sous le point, la plus en avant à l'écran. Une
@@ -503,6 +531,20 @@ func _find_resource_at(world_pos: Vector2) -> ResourceNode:
 	var picked: ResourceNode = null
 	for node: ResourceNode in _resource_nodes:
 		if is_instance_valid(node) and node.contains_point(world_pos) \
+				and (picked == null or node.position.y > picked.position.y):
+			picked = node
+	if picked != null and _town_center.contains_point(world_pos) \
+			and _town_center.position.y > picked.position.y:
+		return null
+	return picked
+
+## Souche ou mine vide sous le point (sa tuile au sol), sauf si le Town
+## Center est dessiné devant.
+func _depleted_resource_at(world_pos: Vector2) -> ResourceNode:
+	var picked: ResourceNode = null
+	for child: Node in _units_container.get_children():
+		var node := child as ResourceNode
+		if node != null and node.is_depleted_at(world_pos) \
 				and (picked == null or node.position.y > picked.position.y):
 			picked = node
 	if picked != null and _town_center.contains_point(world_pos) \

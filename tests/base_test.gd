@@ -39,12 +39,16 @@ func frames(n: int) -> void:
 	for i in n:
 		await get_tree().process_frame
 
-## Fait avancer le jeu de `seconds` secondes de temps de jeu.
-func wait_game(seconds: float) -> void:
+## Fait avancer le jeu jusqu'à ce que `cond` renvoie vrai, au plus
+## `max_seconds` de temps de jeu. Renvoie vrai si la condition est remplie.
+func wait_until(cond: Callable, max_seconds: float) -> bool:
 	var t: float = 0.0
-	while t < seconds:
+	while t < max_seconds:
+		if cond.call():
+			return true
 		await get_tree().process_frame
 		t += get_process_delta_time()
+	return cond.call()
 
 ## Capture d'écran centrée sur `focus`, seulement si un dossier est donné.
 func shot(shot_name: String, focus: Vector2, zoom: float) -> void:

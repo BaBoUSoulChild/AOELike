@@ -61,6 +61,9 @@ var _depot_pos: Vector2 = Vector2.ZERO
 var _spread: Vector2 = Vector2.ZERO
 var _carry_amount: int = 0
 var _carry_type: int = 0
+## Après un dépôt : vrai = reprendre la récolte, faux = attendre (dépôt
+## demandé par un clic droit sur le Town Center).
+var _resume_after_depot: bool = true
 var _collect_timer: float = 0.0
 
 var _sprite: Sprite2D
@@ -134,7 +137,10 @@ func _update_state(delta: float) -> void:
 					_carry_amount = 0
 				# Boucle de récolte : on retourne à la même ressource, ou à la
 				# plus proche du même type si elle est épuisée.
-				if _has_resource():
+				if not _resume_after_depot:
+					_target_resource = null
+					_state = State.FREE
+				elif _has_resource():
 					_state = State.GOING_TO_RES
 				else:
 					_find_next_resource()
@@ -193,7 +199,8 @@ func _move_towards(dest: Vector2, delta: float, reach: Vector2) -> bool:
 ## le villageois rapporte du bois ou de l'or, sprite au repos sinon.
 func _update_sprite(delta: float) -> void:
 	var moving: bool = velocity.length_squared() > 1.0
-	if _carry_amount > 0 and _state == State.GOING_TO_DEPOT:
+	# tant qu'il porte quelque chose (hors récolte), on voit sa charge
+	if _carry_amount > 0 and _state != State.COLLECTING:
 		_set_static(TEX_CARRY_WOOD if _carry_type == ResourceNode.Type.WOOD else TEX_CARRY_GOLD)
 		return
 	if not moving:
@@ -214,22 +221,44 @@ func _set_static(tex: Texture2D) -> void:
 	# les sprites fixes regardent à droite : on les retourne vers la gauche
 	_sprite.flip_h = _facing_left
 
+## Ordre de déplacement : la récolte s'arrête, mais le villageois garde sa
+## charge ; il la déposera à son prochain passage au Town Center.
 func move_to(world_pos: Vector2) -> void:
 	_target_resource = null
-	_carry_amount = 0
 	_state = State.FREE
 	_target = world_pos
 	_moving = true
 
+## Ordre de récolte. La charge déjà portée est gardée : même type, il continue
+## de la remplir ; autre type (ou charge pleine), il passe d'abord la déposer
+## au Town Center puis va à la ressource.
 func go_collect(resource: ResourceNode, depot_pos: Vector2) -> void:
 	_target_resource = resource
 	_gather_type = int(resource.resource_type)
 	_last_resource_pos = resource.position
 	_depot_pos = depot_pos
 	_moving = false
-	_carry_amount = 0
 	_collect_timer = 0.0
-	_state = State.GOING_TO_RES
+	_resume_after_depot = true
+	if _carry_amount > 0 and (_carry_type != _gather_type or _carry_amount >= carry_capacity):
+		_state = State.GOING_TO_DEPOT
+	else:
+		_state = State.GOING_TO_RES
+
+## Clic droit sur le Town Center : le villageois va y déposer ce qu'il porte,
+## puis attend. Renvoie faux s'il ne porte rien.
+func deposit_at(depot_pos: Vector2) -> bool:
+	if _carry_amount <= 0:
+		return false
+	_target_resource = null
+	_depot_pos = depot_pos
+	_moving = false
+	_resume_after_depot = false
+	_state = State.GOING_TO_DEPOT
+	return true
+
+func get_carry_amount() -> int:
+	return _carry_amount
 
 func set_selected(value: bool) -> void:
 	is_selected = value

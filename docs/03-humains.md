@@ -12,6 +12,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 - **États communs** 🔵 (#37) : repos, déplacement, attaque, touché, mort. En plus pour les humains : récolte, dépôt, construction, réparation, entraînement.
 - **Faction** : joueur, ou ennemi pour les unités adverses.
 - **Physique** 🟢 : les personnages ne se bloquent pas entre eux, mais sont arrêtés par les obstacles. Ils vont en ligne droite : il n'y a pas encore de recherche de chemin (#73).
+- **Bâtiments** 🟢 (#35) : ils ne marchent jamais sur un bâtiment. Si la ligne droite traverse le Town Center, ils le contournent par ses coins. Un ordre de déplacement sur le bâtiment les arrête à son bord, de leur côté. Derrière le bâtiment, ils sont cachés par lui ; devant, ils sont dessinés par-dessus.
 - **Répartition** 🔵 (#63) : arrêtés ou au travail, ils s'écartent doucement de leurs voisins ; ils se répartissent autour d'une ressource et le long du Town Center.
 - **Prénom breton** 🔵 (#83), affiché dans le panneau, les bulles et la chronique.
   - Garçons : Erwan, Ewen, Yann, Ronan, Gwenaël, Tanguy, Loïc, Malo, Brieuc, Corentin, Tugdual, Gurvan, Maël, Goulven, Riwal, Youenn, Elouan, Gwendal, Jakez, Morvan, Konan.
@@ -87,7 +88,6 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 ### Prévu
 | Quoi | Ticket | Sprint |
 |---|---|---|
-| Ne plus être dessiné sur le toit du Town Center | #35 | 5 |
 | Se répartir pour rester facile à sélectionner | #63 | 5 |
 | Passer sur le socle `Unit` / `Human` | #37 | 6 |
 | PV, combat, courage | #38, #39 | 6 |

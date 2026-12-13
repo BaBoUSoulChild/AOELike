@@ -19,6 +19,11 @@ const BODY_HALF: Vector2 = Vector2(22.0, 11.0)
 const RESOURCE_REACH: Vector2 = Vector2(44.0, 22.0)
 ## Dépôt : dès que son pied touche l'emprise du Town Center.
 const DEPOT_REACH: Vector2 = TownCenter.FOOTPRINT_HALF + BODY_HALF
+## Contournement des bâtiments : le pied n'entre jamais dans l'emprise agrandie
+## d'un demi-corps (il serait dessiné sur les murs ou le toit). Il passe par
+## les coins de l'emprise agrandie d'un corps entier et d'une petite marge.
+const AVOID_CORE_BODY: float = 0.5
+const AVOID_MARGIN: Vector2 = Vector2(4.0, 2.0)
 ## Zone de clic sur le corps (en plus du losange au sol), calée sur le sprite.
 const HIT_RECT: Rect2 = Rect2(-16.0, -50.0, 32.0, 54.0)
 ## Couches physiques : les villageois ne se bloquent pas entre eux, mais
@@ -131,7 +136,9 @@ func _update_state(delta: float) -> void:
 				elif _target_resource.is_depleted():
 					_find_next_resource()
 		State.GOING_TO_DEPOT:
-			if _move_towards(_depot_pos + _spread, delta, DEPOT_REACH):
+			# arrivée mesurée depuis le centre du bâtiment (jamais sur son emprise),
+			# le décalage propre au villageois ne change que l'endroit visé
+			if _move_towards(_depot_pos, delta, DEPOT_REACH, _spread):
 				if _carry_amount > 0:
 					emit_signal("collected", _carry_type, _carry_amount)
 					_carry_amount = 0
@@ -176,8 +183,9 @@ func _find_next_resource() -> void:
 		_state = State.FREE
 
 ## Avance vers dest. Avec reach nul, on vise le point exact ; sinon on
-## s'arrête en entrant dans le losange de demi-taille reach autour de dest.
-func _move_towards(dest: Vector2, delta: float, reach: Vector2) -> bool:
+## s'arrête en entrant dans le losange de demi-taille reach autour de dest
+## (en visant dest + aim_offset).
+func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vector2 = Vector2.ZERO) -> bool:
 	var to: Vector2 = dest - position
 	var arrived: bool
 	if reach == Vector2.ZERO:
@@ -189,11 +197,97 @@ func _move_towards(dest: Vector2, delta: float, reach: Vector2) -> bool:
 	if arrived:
 		velocity = Vector2.ZERO
 		return true
-	velocity = to.normalized() * move_speed
+	var goal: Vector2 = dest + aim_offset
+	var aim: Vector2 = _steer(goal)
+	if aim != goal and position.distance_to(aim) <= move_speed * delta:
+		position = aim  # coin du contournement atteint, sans le dépasser
+		return false
+	velocity = (aim - position).normalized() * move_speed
 	if absf(velocity.x) > 1.0:
 		_facing_left = velocity.x < 0.0
 	move_and_slide()
 	return false
+
+## Prochain point à viser pour aller à dest sans marcher sur un bâtiment :
+## dest elle-même si la ligne droite est libre, sinon un coin du bâtiment.
+## Un bâtiment qui contient dest (dépôt) ou le villageois (il en sort) est
+## ignoré.
+func _steer(dest: Vector2) -> Vector2:
+	for node: Node in get_tree().get_nodes_in_group(TownCenter.GROUP):
+		var building := node as Node2D
+		var half: Vector2 = building.get_footprint_half()
+		var core: Vector2 = half + BODY_HALF * AVOID_CORE_BODY
+		var c: Vector2 = building.position
+		if _diamond_norm(position - c, core) < 1.0 or _diamond_norm(dest - c, core) < 1.0:
+			continue
+		if _crosses_diamond(position, dest, c, core):
+			return _detour(dest, c, core, half + BODY_HALF + AVOID_MARGIN)
+	return dest
+
+## Plus court chemin par un ou deux coins voisins du losange `outer` ;
+## renvoie le premier point de ce chemin.
+func _detour(dest: Vector2, c: Vector2, core: Vector2, outer: Vector2) -> Vector2:
+	var corners: Array[Vector2] = [c + Vector2(-outer.x, 0.0), c + Vector2(0.0, -outer.y),
+		c + Vector2(outer.x, 0.0), c + Vector2(0.0, outer.y)]
+	var best: Vector2 = dest
+	var best_len: float = INF
+	for i in 4:
+		var k: Vector2 = corners[i]
+		if _crosses_diamond(position, k, c, core):
+			continue
+		var to_k: float = position.distance_to(k)
+		if not _crosses_diamond(k, dest, c, core) and to_k + k.distance_to(dest) < best_len:
+			best_len = to_k + k.distance_to(dest)
+			best = k if to_k > 0.5 else dest
+		for j: int in [(i + 1) % 4, (i + 3) % 4]:
+			var k2: Vector2 = corners[j]
+			var length: float = to_k + k.distance_to(k2) + k2.distance_to(dest)
+			if not _crosses_diamond(k2, dest, c, core) and length < best_len:
+				best_len = length
+				best = k if to_k > 0.5 else k2
+	return best
+
+## Distance « losange » : 1 sur le bord du losange de demi-taille half.
+static func _diamond_norm(d: Vector2, half: Vector2) -> float:
+	return absf(d.x) / half.x + absf(d.y) / half.y
+
+## Vrai si le segment a-b passe à l'intérieur du losange (centre c). Dans le
+## repère s = u + v, t = u - v, le losange devient un carré : on découpe le
+## segment par ses deux bandes (méthode de Liang-Barsky).
+static func _crosses_diamond(a: Vector2, b: Vector2, c: Vector2, half: Vector2) -> bool:
+	var ua: Vector2 = (a - c) / half
+	var ub: Vector2 = (b - c) / half
+	var pa: Vector2 = Vector2(ua.x + ua.y, ua.x - ua.y)
+	var d: Vector2 = Vector2(ub.x + ub.y, ub.x - ub.y) - pa
+	var lim: float = 0.999
+	var t0: float = 0.0
+	var t1: float = 1.0
+	for axis in 2:
+		if absf(d[axis]) < 1e-9:
+			if absf(pa[axis]) >= lim:
+				return false
+			continue
+		var ta: float = (-lim - pa[axis]) / d[axis]
+		var tb: float = (lim - pa[axis]) / d[axis]
+		t0 = maxf(t0, minf(ta, tb))
+		t1 = minf(t1, maxf(ta, tb))
+		if t0 >= t1:
+			return false
+	return true
+
+## Une destination sur un bâtiment est ramenée à son bord, du côté du
+## villageois.
+func _outside_buildings(dest: Vector2) -> Vector2:
+	for node: Node in get_tree().get_nodes_in_group(TownCenter.GROUP):
+		var building := node as Node2D
+		var half: Vector2 = building.get_footprint_half()
+		var core: Vector2 = half + BODY_HALF * AVOID_CORE_BODY
+		var c: Vector2 = building.position
+		if _diamond_norm(dest - c, core) >= 1.0 or _diamond_norm(position - c, core) < 1.0:
+			continue
+		var from_c: Vector2 = position - c
+		return c + from_c / _diamond_norm(from_c, half + BODY_HALF)
+	return dest
 
 ## Choisit l'image : marche animée selon la direction, sprite de charge quand
 ## le villageois rapporte du bois ou de l'or, sprite au repos sinon.
@@ -226,7 +320,7 @@ func _set_static(tex: Texture2D) -> void:
 func move_to(world_pos: Vector2) -> void:
 	_target_resource = null
 	_state = State.FREE
-	_target = world_pos
+	_target = _outside_buildings(world_pos)
 	_moving = true
 
 ## Ordre de récolte. La charge déjà portée est gardée : même type, il continue

@@ -4,6 +4,10 @@ class_name TownCenter
 
 signal villager_produced
 
+## Groupe des bâtiments : les villageois les contournent au lieu de marcher
+## dessus (voir Villager._steer).
+const GROUP: StringName = &"buildings"
+
 const TEXTURE: Texture2D = preload("res://assets/shared/buildings/town_center.png")
 const SPRITE_SCALE: float = 0.6
 const SPRITE_OFFSET: Vector2 = Vector2(0.0, -39.0)
@@ -23,6 +27,7 @@ var _queue: int = 0
 var _time_left: float = 0.0
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_build_visual()
 
 func _build_visual() -> void:
@@ -73,6 +78,9 @@ func contains_point(world_pos: Vector2) -> bool:
 
 func is_ring_visible() -> bool:
 	return _ring.visible
+
+func get_footprint_half() -> Vector2:
+	return FOOTPRINT_HALF
 
 func get_deposit_position() -> Vector2:
 	return global_position

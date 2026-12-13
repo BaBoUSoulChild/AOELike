@@ -66,7 +66,6 @@ Ce que fait le jeu en ligne aujourd'hui et qui ne correspond pas encore aux déc
 
 | Le jeu aujourd'hui | Ce qui est décidé | Ticket |
 |---|---|---|
-| Un villageois peut être dessiné sur le toit du Town Center. | Derrière le bâtiment, il est caché. | #35 |
 | La zone sans ressource est autour du centre de la carte, pas du Town Center ; une ressource peut rester sous l'interface ; l'extérieur de la carte est gris. | Aucune ressource collée au Town Center ni sous l'interface ; extérieur d'une couleur unie sombre. | #36 |
 | Les 3 villageois de départ apparaissent au centre de la carte, à 5 tuiles du Town Center. | Ils apparaissent autour du Town Center. | #36 |
 | Les villageois s'empilent au même endroit. | Ils se répartissent et restent faciles à sélectionner. | #63 |

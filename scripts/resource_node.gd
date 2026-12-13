@@ -47,6 +47,14 @@ func _build_visual() -> void:
 	_sprite.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE)
 	add_child(_sprite)
 
+## Rectangle du dessin en coordonnées locales, avant que le nœud existe :
+## sert à placer les ressources en début de partie.
+static func sprite_rect(type: Type) -> Rect2:
+	var tex: Texture2D = TEX_WOOD if type == Type.WOOD else TEX_GOLD
+	var offset: Vector2 = OFFSET_WOOD if type == Type.WOOD else OFFSET_GOLD
+	var size: Vector2 = tex.get_size()
+	return Rect2((offset - size / 2.0) * SPRITE_SCALE, size * SPRITE_SCALE)
+
 func collect(amount: int) -> int:
 	if _is_depleted:
 		return 0

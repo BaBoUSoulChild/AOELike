@@ -53,7 +53,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 | Population | 1 place, sur 10 au maximum. Prévu : +5 places par maison, jusqu'à 50 🔵 (#90). |
 | File | Le coût est retiré à la commande. Les villageois en file comptent déjà dans la population. |
 | Sortie | Sur la première tuile libre autour du Town Center. |
-| Au départ | 3 villageois, au centre de la carte, sur les tuiles (10, 10), (11, 10) et (10, 11), à 5 tuiles du Town Center. Prévu : autour du Town Center 🔵 (#36). |
+| Au départ | 3 villageois autour du Town Center, devant lui : tuiles (6, 11), (6, 10) et (5, 11) (#36). |
 
 ### Comportement en jeu
 1. **Libre** : il attend un ordre.

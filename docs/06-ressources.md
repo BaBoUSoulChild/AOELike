@@ -28,8 +28,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 En jeu.
 
 - 15 arbres et 8 rochers d'or, placés au hasard, un par tuile.
-- Aucune ressource à moins de 3 tuiles du **centre de la carte** (tuile 10, 10).
-- ⚠️ Le Town Center est en (5, 10), donc cette zone libre ne le protège pas : une ressource peut apparaître collée à lui. Corrigé par #36 (aucune ressource à moins de 2 tuiles du Town Center 🔵, rien coincé sous l'interface).
+- **Zone libre autour du Town Center** (#36) : aucune ressource à 2 tuiles ou moins de lui, diagonales comprises. Les 2 rangées de tuiles qui l'entourent restent libres pour les villageois de départ, ceux qui sortent du Town Center et les dépôts.
+- **Vue de départ dégagée** (#36) : au démarrage, aucune ressource n'apparaît sous un élément d'interface (barre de ressources, bouton de production, texte d'aide, boutons Menu et Plein écran), avec une marge de 8 pixels.
+- **Jamais coincée sous l'interface** (#36) : la caméra peut centrer n'importe quelle tuile de la carte, donc toute ressource peut être dégagée. Les tests automatisés le vérifient pour chaque ressource.
 
 ### Règles communes de récolte
 🟢 En jeu.

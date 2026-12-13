@@ -20,6 +20,15 @@ const HUD_ICON_SIZE: float = 32.0
 const WOOD_COUNT: int = 15
 const GOLD_COUNT: int = 8
 const TC_TILE: Vector2i = Vector2i(5, 10)
+## Zone libre autour du Town Center : aucune ressource à cette distance ou
+## moins (en tuiles, diagonales comprises).
+const TC_FREE_RADIUS: int = 2
+## Marge autour de l'interface sans ressource dans la vue de départ (pixels).
+const START_UI_MARGIN: float = 8.0
+## Hors de la carte : couleur unie sombre.
+const COLOR_OUTSIDE_MAP: Color = Color(0.07, 0.07, 0.08)
+## Villageois de départ : autour du Town Center, côté écran (devant lui).
+const START_OFFSETS: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, 0), Vector2i(0, 1)]
 
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/entities/villager.tscn")
 const VILLAGER_COST_WOOD: int = 50
@@ -65,13 +74,14 @@ var _gold_value: Label = null
 var _pop_value: Label = null
 
 func _ready() -> void:
+	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
 	_generate_tilemap()
 	_spawn_town_center()
+	_setup_produce_button()  # avant les ressources : sa place est réservée
 	_spawn_resources()
 	_spawn_starting_villagers()
 	_setup_camera_limits()
 	_build_resource_bar()
-	_setup_produce_button()
 	_update_info_label(false)
 	_update_resource_label()
 	_back_button.pressed.connect(_on_back_pressed)
@@ -166,9 +176,9 @@ func _spawn_resource_batch(type: ResourceNode.Type, count: int) -> void:
 		var tx: int = rng.randi_range(0, MAP_W - 1)
 		var ty: int = rng.randi_range(0, MAP_H - 1)
 		var tile := Vector2i(tx, ty)
-		if _occupied_tiles.has(tile):
+		if _occupied_tiles.has(tile) or not _is_resource_tile_allowed(tile):
 			continue
-		if Vector2(tile).distance_to(Vector2(MAP_W / 2, MAP_H / 2)) < 3.0:
+		if _is_under_start_ui(type, _tile_to_screen(tx, ty)):
 			continue
 		_occupied_tiles[tile] = true
 		var node := ResourceNode.new()
@@ -179,6 +189,25 @@ func _spawn_resource_batch(type: ResourceNode.Type, count: int) -> void:
 		_resource_nodes.append(node)
 		spawned += 1
 
+## Une ressource peut-elle apparaître sur cette tuile ? Pas dans la zone libre
+## autour du Town Center.
+func _is_resource_tile_allowed(tile: Vector2i) -> bool:
+	var d: Vector2i = (tile - TC_TILE).abs()
+	return maxi(d.x, d.y) > TC_FREE_RADIUS
+
+## Au démarrage, la caméra cadre le Town Center à l'échelle 1 : aucune
+## ressource n'apparaît sous un élément d'interface, même caché (bouton de
+## production), avec une petite marge.
+func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2) -> bool:
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var rect: Rect2 = ResourceNode.sprite_rect(type)
+	rect.position += pos - _town_center.position + view / 2.0
+	for child: Node in $UILayer.get_children():
+		var ctrl := child as Control
+		if ctrl != null and ctrl.get_global_rect().grow(START_UI_MARGIN).intersects(rect):
+			return true
+	return false
+
 func _on_resource_depleted(node: ResourceNode) -> void:
 	var idx: int = _resource_nodes.find(node)
 	if idx >= 0:
@@ -188,13 +217,9 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 # Villageois
 # -------------------------------------------------------------------------------
 func _spawn_starting_villagers() -> void:
-	var start_tiles: Array[Vector2i] = [
-		Vector2i(MAP_W / 2, MAP_H / 2),
-		Vector2i(MAP_W / 2 + 1, MAP_H / 2),
-		Vector2i(MAP_W / 2, MAP_H / 2 + 1),
-	]
-	for i in range(mini(STARTING_VILLAGERS, start_tiles.size())):
-		_spawn_villager_at(start_tiles[i].x, start_tiles[i].y)
+	for i in range(mini(STARTING_VILLAGERS, START_OFFSETS.size())):
+		var tile: Vector2i = TC_TILE + START_OFFSETS[i]
+		_spawn_villager_at(tile.x, tile.y)
 
 func _spawn_villager_at(tx: int, ty: int) -> void:
 	var v: Villager = VILLAGER_SCENE.instantiate() as Villager

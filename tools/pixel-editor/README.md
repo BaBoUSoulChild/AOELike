@@ -1,25 +1,49 @@
 # Atelier pixel art
 
 Éditeur de sprites calé sur les dimensions, l'échelle et l'ancrage au sol
-réels du jeu (villageois, arbre, rocher d'or, Town Center).
+réels du jeu. Il couvre tous les sprites dessinés à la main :
+- le villageois, sa marche dans les 8 directions et ses deux charges ;
+- l'arbre et sa souche, le rocher d'or et la mine vide ;
+- le Town Center et l'anneau de sélection ;
+- les icônes du HUD et le portrait.
+
+L'herbe n'y est pas : elle est générée par `tools/terrain/generate_grass.py`.
 
 - Ouvrir `index.html` dans un navigateur : rien à installer.
 - Le sprite actuel s'affiche en calque fantôme pour le retracer.
 - L'aperçu « en jeu » pose le sprite sur une tuile 128×64 comme dans Godot.
+  Les bandes de marche y défilent comme en jeu, et les icônes s'affichent à
+  leur taille à l'écran.
 - « Télécharger le PNG » produit un fichier aux dimensions exactes, à déposer
   dans `assets/shared/...` à la place de l'ancien.
 
+## Qui gère l'atelier
+
+Ce dossier est la seule source de l'atelier. La version en ligne (artefact
+« Atelier pixel art — AOELike » sur claude.ai) est republiée à partir de
+`index.html` après chaque changement. On ne modifie pas l'artefact
+directement, sinon le repo et l'artefact divergent.
+
+## Ébauches de Claude
+
+Quand Claude prépare une ébauche de sprite, il la dépose dans `bases/` sous le
+nom du sprite du jeu (par exemple `bases/villager.png`), aux mêmes dimensions.
+Le bouton « Charger la base de Claude » apparaît alors sur ce sprite et copie
+l'ébauche dans la grille pour la retoucher. Une fois le sprite intégré au jeu,
+l'ébauche est retirée de `bases/`.
+
 ## Régénérer la page
 
-`index.html` est généré à partir de `template.html` : les sprites de
-référence et leurs constantes (`SPRITE_SCALE`, `SPRITE_OFFSET`…) sont lus
-dans `assets/` et dans les scripts GDScript. Après un changement de sprite ou
-de constante :
+`index.html` est généré à partir de `template.html`. Les sprites de référence
+et leurs constantes (`SPRITE_SCALE`, `SPRITE_OFFSET`, `WALK_FRAMES`,
+`HUD_ICON_SIZE`…) sont lus dans `assets/` et dans les scripts GDScript. Après
+un changement de sprite, de constante ou d'ébauche :
 
 ```
 python3 tools/pixel-editor/build.py
 ```
 
-Modifier `template.html`, jamais `index.html` directement.
+Modifier `template.html`, jamais `index.html` directement. Pour ajouter un
+sprite, ajouter une ligne dans la liste `SPRITES` de `build.py`.
 
 Le dossier `tools/` contient un `.gdignore` : Godot l'ignore entièrement.

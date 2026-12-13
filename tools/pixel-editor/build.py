@@ -5,6 +5,10 @@ dans les PNG de assets/ et dans les scripts GDScript, pour que l'éditeur reste
 fidèle au jeu. À relancer après chaque changement de sprite ou de constante :
 
     python3 tools/pixel-editor/build.py
+
+Ébauches de Claude : un PNG posé dans tools/pixel-editor/bases/ sous le même
+nom que le sprite du jeu (ex. bases/villager.png) est embarqué comme « base » ;
+le bouton « Charger la base de Claude » apparaît alors sur ce sprite.
 """
 
 import base64
@@ -15,18 +19,44 @@ import struct
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+BASES = HERE / "bases"
 
-# clé: (libellé, png, script, constante d'échelle, constante d'offset)
-SPRITES = {
-    "villager": ("Villageois", "assets/shared/units/villager.png",
-                 "scenes/entities/villager.gd", "SPRITE_SCALE", "SPRITE_OFFSET"),
-    "tree": ("Arbre (bois)", "assets/shared/resources/tree.png",
-             "scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_WOOD"),
-    "gold": ("Rocher d'or", "assets/shared/resources/gold_rock.png",
-             "scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_GOLD"),
-    "town_center": ("Town Center", "assets/shared/buildings/town_center.png",
-                    "scenes/entities/town_center.gd", "SPRITE_SCALE", "SPRITE_OFFSET"),
-}
+UNITS = "assets/shared/units/"
+RES = "assets/shared/resources/"
+UI = "assets/shared/ui/"
+
+# Échelle et ancrage : (script, constante d'échelle, constante d'offset).
+VILLAGER = ("scenes/entities/villager.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
+WOOD = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_WOOD")
+GOLD = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_GOLD")
+TOWN_CENTER = ("scenes/entities/town_center.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
+GROUND = None  # posé au sol à l'échelle 1, sans décalage (anneau de sélection)
+
+# Les clés restent stables : les brouillons sont rangés sous ce nom dans le
+# navigateur. Pour les icônes, ui = taille affichée à l'écran en pixels.
+WALK = [("s", "S"), ("se", "SE"), ("e", "E"), ("ne", "NE"),
+        ("n", "N"), ("nw", "NO"), ("w", "O"), ("sw", "SO")]
+SPRITES = (
+    [{"key": "villager", "label": "Villageois", "png": UNITS + "villager.png", "anchor": VILLAGER}]
+    + [{"key": f"walk_{d}", "label": f"Marche {lbl}", "png": UNITS + f"villager_walk_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "WALK_FRAMES")}
+       for d, lbl in WALK]
+    + [
+        {"key": "villager_wood", "label": "Villageois + bois", "png": UNITS + "villager_carry_wood.png", "anchor": VILLAGER},
+        {"key": "villager_gold", "label": "Villageois + or", "png": UNITS + "villager_carry_gold.png", "anchor": VILLAGER},
+        {"key": "tree", "label": "Arbre (bois)", "png": RES + "tree.png", "anchor": WOOD},
+        {"key": "stump", "label": "Souche", "png": RES + "tree_stump.png", "anchor": WOOD},
+        {"key": "gold", "label": "Rocher d'or", "png": RES + "gold_rock.png", "anchor": GOLD},
+        {"key": "gold_empty", "label": "Mine vide", "png": RES + "gold_rock_empty.png", "anchor": GOLD},
+        {"key": "town_center", "label": "Town Center", "png": "assets/shared/buildings/town_center.png", "anchor": TOWN_CENTER},
+        {"key": "ring", "label": "Anneau de sélection", "png": UI + "selection_ring.png", "anchor": GROUND},
+        {"key": "icon_wood", "label": "Icône bois", "png": UI + "icon_wood.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
+        {"key": "icon_gold", "label": "Icône or", "png": UI + "icon_gold.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
+        {"key": "icon_pop", "label": "Icône population", "png": UI + "icon_population.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
+        # icône du bouton de production (52 px de haut, marges comprises)
+        {"key": "portrait", "label": "Portrait villageois", "png": UI + "portrait_villager.png", "ui": 44},
+    ]
+)
 
 
 def png_size(data: bytes) -> tuple[int, int]:
@@ -50,20 +80,37 @@ def parse_vector2(expr: str) -> tuple[float, float]:
     return float(m.group(1)), float(m.group(2))
 
 
+def data_url(data: bytes) -> str:
+    return "data:image/png;base64," + base64.b64encode(data).decode("ascii")
+
+
 def main() -> None:
     config = {}
-    for key, (label, png, script, scale_name, offset_name) in SPRITES.items():
-        data = (ROOT / png).read_bytes()
+    bases = 0
+    for spec in SPRITES:
+        png = ROOT / spec["png"]
+        data = png.read_bytes()
         w, h = png_size(data)
-        ox, oy = parse_vector2(read_const(script, offset_name))
-        config[key] = {
-            "label": label,
-            "filename": pathlib.Path(png).name,
-            "w": w, "h": h,
-            "scale": float(read_const(script, scale_name)),
-            "offsetX": ox, "offsetY": oy,
-            "ref": "data:image/png;base64," + base64.b64encode(data).decode("ascii"),
-        }
+        entry = {"label": spec["label"], "filename": png.name, "w": w, "h": h,
+                 "scale": 1.0, "offsetX": 0.0, "offsetY": 0.0, "ref": data_url(data)}
+        anchor = spec.get("anchor")
+        if anchor:
+            script, scale_name, offset_name = anchor
+            entry["scale"] = float(read_const(script, scale_name))
+            entry["offsetX"], entry["offsetY"] = parse_vector2(read_const(script, offset_name))
+        if "frames" in spec:
+            entry["frames"] = int(read_const(*spec["frames"]))
+        if "ui" in spec:
+            ui = spec["ui"]
+            entry["ui"] = float(read_const(*ui)) if isinstance(ui, tuple) else float(ui)
+        base = BASES / png.name
+        if base.exists():
+            base_data = base.read_bytes()
+            if png_size(base_data) != (w, h):
+                raise ValueError(f"{base.relative_to(ROOT)} : taille {png_size(base_data)} au lieu de {(w, h)}")
+            entry["base"] = data_url(base_data)
+            bases += 1
+        config[spec["key"]] = entry
 
     payload = json.dumps(config, ensure_ascii=False).replace("<", "\\u003c")
     template = (HERE / "template.html").read_text(encoding="utf-8")
@@ -72,7 +119,7 @@ def main() -> None:
         raise ValueError("marqueur absent de template.html")
     out = HERE / "index.html"
     out.write_text(template.replace(marker, payload), encoding="utf-8")
-    print(f"{out.relative_to(ROOT)} généré ({len(config)} sprites)")
+    print(f"{out.relative_to(ROOT)} généré ({len(config)} sprites, {bases} ébauche(s) de Claude)")
 
 
 if __name__ == "__main__":

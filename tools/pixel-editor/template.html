@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Atelier pixel art — AOELike</title>
-<meta name="claude:search" content="Éditeur de pixel art pour les sprites du jeu AOELike (villageois, arbre, rocher d'or, Town Center). On dessine pixel par pixel sur une grille calée sur les dimensions réelles du jeu, avec un calque fantôme du sprite actuel à retracer et un aperçu isométrique en conditions réelles. Exporte le résultat directement vers Claude ou en PNG local. Ressemble à un mini Piskel/Aseprite dédié à ce projet.">
+<meta name="claude:search" content="Éditeur de pixel art pour les sprites du jeu AOELike (villageois et sa marche en 8 directions, charges, arbre, souche, rocher d'or, mine vide, Town Center, anneau de sélection, icônes du HUD). On dessine pixel par pixel sur une grille calée sur les dimensions réelles du jeu, avec un calque fantôme du sprite actuel à retracer et un aperçu isométrique en conditions réelles. Exporte le résultat directement vers Claude ou en PNG local. Ressemble à un mini Piskel/Aseprite dédié à ce projet.">
 <style>
 :root {
   --bg: #f3ece0;
@@ -176,6 +176,7 @@ h2 { font-size: 0.95rem; margin: 0 0 10px; }
       <button class="action" id="redoBtn">↷ Refaire</button>
       <button class="action ghost-danger" id="clearBtn">Tout effacer</button>
       <button class="action" id="resetRefBtn">Repartir du sprite actuel</button>
+      <button class="action" id="loadBaseBtn">Charger la base de Claude</button>
       <label class="file-input-label">Importer une image de référence
         <input type="file" id="importRef" accept="image/*">
       </label>
@@ -333,6 +334,8 @@ h2 { font-size: 0.95rem; margin: 0 0 10px; }
     currentKey = key;
     const spec = SPRITES[key];
     document.getElementById("editorTitle").textContent = spec.label;
+    // La base n'existe que pour les sprites dont Claude a préparé une ébauche.
+    document.getElementById("loadBaseBtn").style.display = spec.base ? "" : "none";
 
     const saved = loadDraft(key);
     if (saved && saved.length === spec.h && saved[0] && saved[0].length === spec.w) {
@@ -548,22 +551,45 @@ h2 { font-size: 0.95rem; margin: 0 0 10px; }
     targetCtx.restore();
   }
 
+  // Les bandes d'animation (marche) défilent dans l'aperçu, comme en jeu.
+  let previewFrame = 0;
+
   function renderIsoFor(targetCanvas, sourceCanvasOrImg, naturalW, naturalH) {
     const tctx = targetCanvas.getContext("2d");
     tctx.imageSmoothingEnabled = false;
     tctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+    const spec = SPRITES[currentKey];
+    const frames = spec.frames || 1;
+    const fw = naturalW / frames;
+    const sx = (previewFrame % frames) * fw;
+
+    if (spec.ui) {
+      // Icône d'interface : affichée à sa taille réelle à l'écran, sans tuile.
+      const size = spec.ui;
+      const ratio = Math.min(size / fw, size / naturalH);
+      const w = fw * ratio, h = naturalH * ratio;
+      tctx.drawImage(sourceCanvasOrImg, sx, 0, fw, naturalH,
+        (targetCanvas.width - w) / 2, (targetCanvas.height - h) / 2, w, h);
+      return;
+    }
+
     const cx = targetCanvas.width / 2;
     const cy = targetCanvas.height * 0.72;
     drawIsoGuide(tctx, cx, cy);
 
-    const spec = SPRITES[currentKey];
     const scale = 0.55 * (targetCanvas.width / 160);
-    const drawW = naturalW * spec.scale * scale;
+    const drawW = fw * spec.scale * scale;
     const drawH = naturalH * spec.scale * scale;
     const drawX = cx + spec.offsetX * spec.scale * scale - drawW / 2;
     const drawY = cy + spec.offsetY * spec.scale * scale - drawH / 2;
-    tctx.drawImage(sourceCanvasOrImg, 0, 0, naturalW, naturalH, drawX, drawY, drawW, drawH);
+    tctx.drawImage(sourceCanvasOrImg, sx, 0, fw, naturalH, drawX, drawY, drawW, drawH);
   }
+
+  setInterval(function () {
+    if ((SPRITES[currentKey].frames || 1) <= 1) return;
+    previewFrame = (previewFrame + 1) % SPRITES[currentKey].frames;
+    renderIsoPreviews();
+  }, 1000 / 8);
 
   function renderIsoPreviews() {
     const spec = SPRITES[currentKey];
@@ -688,6 +714,40 @@ h2 { font-size: 0.95rem; margin: 0 0 10px; }
       saveDraft(currentKey);
       renderIsoPreviews();
     });
+  });
+
+  // Charge dans la grille l'ébauche préparée par Claude (champ base du sprite,
+  // lu par build.py dans tools/pixel-editor/bases/).
+  document.getElementById("loadBaseBtn").addEventListener("click", function () {
+    const spec = SPRITES[currentKey];
+    if (!spec.base) return;
+    const img = new Image();
+    img.onload = function () {
+      const off = document.createElement("canvas");
+      off.width = spec.w; off.height = spec.h;
+      const octx = off.getContext("2d");
+      octx.imageSmoothingEnabled = false;
+      octx.drawImage(img, 0, 0);
+      const data = octx.getImageData(0, 0, spec.w, spec.h).data;
+      const g = emptyGrid(spec.w, spec.h);
+      for (let y = 0; y < spec.h; y++) {
+        for (let x = 0; x < spec.w; x++) {
+          const i = (y * spec.w + x) * 4;
+          const a = data[i + 3];
+          if (a === 255) {
+            g[y][x] = "#" + [data[i], data[i+1], data[i+2]].map(v => v.toString(16).padStart(2, "0")).join("");
+          } else if (a > 0) {
+            g[y][x] = "rgba(" + data[i] + "," + data[i+1] + "," + data[i+2] + "," + (a/255).toFixed(2) + ")";
+          }
+        }
+      }
+      grid = g;
+      pushHistory();
+      render();
+      saveDraft(currentKey);
+      renderIsoPreviews();
+    };
+    img.src = spec.base;
   });
 
   document.getElementById("addSwatch").addEventListener("click", function () {

@@ -13,7 +13,18 @@ enum State { FREE, GOING_TO_RES, COLLECTING, GOING_TO_DEPOT }
 @export var collect_per_tick: int = 10
 @export var carry_capacity: int = 30
 
-const ARRIVAL_DIST: float = 32.0
+## Taille du villageois au sol (losange de collision, demi-largeur et demi-hauteur).
+const BODY_HALF: Vector2 = Vector2(22.0, 11.0)
+## Récolte : le villageois s'arrête au bord de ce losange autour de la ressource.
+const RESOURCE_REACH: Vector2 = Vector2(44.0, 22.0)
+## Dépôt : dès que son pied touche l'emprise du Town Center.
+const DEPOT_REACH: Vector2 = TownCenter.FOOTPRINT_HALF + BODY_HALF
+## Zone de clic sur le corps (en plus du losange au sol), calée sur le sprite.
+const HIT_RECT: Rect2 = Rect2(-16.0, -50.0, 32.0, 54.0)
+## Couches physiques : les villageois ne se bloquent pas entre eux, mais
+## resteront arrêtés par les futurs obstacles placés sur la couche 1.
+const LAYER_OBSTACLES: int = 1
+const LAYER_UNITS: int = 2
 
 const TEXTURE: Texture2D = preload("res://assets/shared/units/villager.png")
 const TEX_CARRY_WOOD: Texture2D = preload("res://assets/shared/units/villager_carry_wood.png")
@@ -42,7 +53,12 @@ var _target: Vector2 = Vector2.ZERO
 var _moving: bool = false
 
 var _target_resource: ResourceNode = null
+var _gather_type: int = 0
+var _last_resource_pos: Vector2 = Vector2.ZERO
 var _depot_pos: Vector2 = Vector2.ZERO
+## Petit décalage propre à chaque villageois : deux villageois envoyés au même
+## endroit n'empruntent pas exactement le même chemin.
+var _spread: Vector2 = Vector2.ZERO
 var _carry_amount: int = 0
 var _carry_type: int = 0
 var _collect_timer: float = 0.0
@@ -53,6 +69,9 @@ var _anim_time: float = 0.0
 var _facing_left: bool = false
 
 func _ready() -> void:
+	collision_layer = LAYER_UNITS
+	collision_mask = LAYER_OBSTACLES
+	_spread = Vector2(randf_range(-12.0, 12.0), randf_range(-6.0, 6.0))
 	_build_visuals()
 
 func _build_visuals() -> void:
@@ -68,7 +87,7 @@ func _build_visuals() -> void:
 	add_child(_sprite)
 
 	var coll := CollisionPolygon2D.new()
-	coll.polygon = _make_diamond(22.0, 11.0)
+	coll.polygon = _make_diamond(BODY_HALF.x, BODY_HALF.y)
 	add_child(coll)
 
 func _make_diamond(half_w: float, half_h: float) -> PackedVector2Array:
@@ -85,41 +104,86 @@ func _update_state(delta: float) -> void:
 	match _state:
 		State.FREE:
 			if _moving:
-				if _move_towards(_target, delta):
+				if _move_towards(_target, delta, Vector2.ZERO):
 					_moving = false
 		State.GOING_TO_RES:
-			if not is_instance_valid(_target_resource):
-				_state = State.FREE
+			if not _has_resource():
+				_find_next_resource()
 				return
-			if _move_towards(_target_resource.position, delta):
+			if _move_towards(_target_resource.position + _spread, delta, RESOURCE_REACH):
 				_collect_timer = 0.0
 				_state = State.COLLECTING
 				emit_signal("collecting_started")
 		State.COLLECTING:
-			if not is_instance_valid(_target_resource):
-				_state = State.GOING_TO_DEPOT
+			if not _has_resource():
+				_find_next_resource()
 				return
 			_collect_timer += delta
 			if _collect_timer >= collect_interval:
 				_collect_timer = 0.0
-				var taken: int = _target_resource.collect(collect_per_tick)
-				_carry_type = int(_target_resource.resource_type)
-				_carry_amount += taken
-				if _carry_amount >= carry_capacity or taken == 0:
+				_carry_amount += _target_resource.collect(collect_per_tick)
+				_carry_type = _gather_type
+				if _carry_amount >= carry_capacity:
 					_state = State.GOING_TO_DEPOT
+				elif _target_resource.is_depleted():
+					_find_next_resource()
 		State.GOING_TO_DEPOT:
-			if _move_towards(_depot_pos, delta):
+			if _move_towards(_depot_pos + _spread, delta, DEPOT_REACH):
 				if _carry_amount > 0:
 					emit_signal("collected", _carry_type, _carry_amount)
 					_carry_amount = 0
-				_state = State.FREE
+				# Boucle de récolte : on retourne à la même ressource, ou à la
+				# plus proche du même type si elle est épuisée.
+				if _has_resource():
+					_state = State.GOING_TO_RES
+				else:
+					_find_next_resource()
 
-func _move_towards(dest: Vector2, _delta: float) -> bool:
-	var dist: float = position.distance_to(dest)
-	if dist < ARRIVAL_DIST:
+func _has_resource() -> bool:
+	return is_instance_valid(_target_resource) and not _target_resource.is_depleted()
+
+## La ressource visée est épuisée : on prend la plus proche du même type
+## (mesurée depuis l'ancienne). Sans ressource, on rapporte ce qu'on porte,
+## puis on s'arrête.
+func _find_next_resource() -> void:
+	var best: ResourceNode = null
+	var best_dist: float = INF
+	for node: Node in get_tree().get_nodes_in_group(ResourceNode.GROUP):
+		var res := node as ResourceNode
+		if res == null or res.is_depleted() or int(res.resource_type) != _gather_type:
+			continue
+		var d: float = _last_resource_pos.distance_squared_to(res.position)
+		if d < best_dist:
+			best_dist = d
+			best = res
+	if best != null:
+		_target_resource = best
+		_last_resource_pos = best.position
+		_state = State.GOING_TO_RES
+	elif _carry_amount > 0:
+		_target_resource = null
+		_state = State.GOING_TO_DEPOT
+	else:
+		_target_resource = null
+		_moving = false
+		velocity = Vector2.ZERO
+		_state = State.FREE
+
+## Avance vers dest. Avec reach nul, on vise le point exact ; sinon on
+## s'arrête en entrant dans le losange de demi-taille reach autour de dest.
+func _move_towards(dest: Vector2, delta: float, reach: Vector2) -> bool:
+	var to: Vector2 = dest - position
+	var arrived: bool
+	if reach == Vector2.ZERO:
+		arrived = to.length() <= maxf(1.0, move_speed * delta)
+		if arrived:
+			position = dest
+	else:
+		arrived = absf(to.x) / reach.x + absf(to.y) / reach.y <= 1.0
+	if arrived:
 		velocity = Vector2.ZERO
 		return true
-	velocity = (dest - position).normalized() * move_speed
+	velocity = to.normalized() * move_speed
 	if absf(velocity.x) > 1.0:
 		_facing_left = velocity.x < 0.0
 	move_and_slide()
@@ -159,7 +223,10 @@ func move_to(world_pos: Vector2) -> void:
 
 func go_collect(resource: ResourceNode, depot_pos: Vector2) -> void:
 	_target_resource = resource
+	_gather_type = int(resource.resource_type)
+	_last_resource_pos = resource.position
 	_depot_pos = depot_pos
+	_moving = false
 	_carry_amount = 0
 	_collect_timer = 0.0
 	_state = State.GOING_TO_RES
@@ -171,9 +238,10 @@ func set_selected(value: bool) -> void:
 	if value:
 		emit_signal("selected", self)
 
-func try_select(world_pos: Vector2) -> bool:
+## Vrai si le point (coordonnées monde) touche le villageois : son losange au
+## sol ou son corps.
+func hit_test(world_pos: Vector2) -> bool:
 	var local: Vector2 = world_pos - position
-	var in_diamond: bool = (absf(local.x) / 22.0 + absf(local.y) / 11.0) <= 1.0
-	if in_diamond:
-		set_selected(true)
-	return in_diamond
+	if absf(local.x) / BODY_HALF.x + absf(local.y) / BODY_HALF.y <= 1.0:
+		return true
+	return HIT_RECT.has_point(local)

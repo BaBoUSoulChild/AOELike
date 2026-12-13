@@ -19,6 +19,10 @@ L'objectif est de construire un RTS extensible à l'infini — du médiéval hum
 | Vikings | En développement |
 | Japon Féodal | En développement |
 
+## Documentation
+
+La documentation de référence décrit chaque objet du jeu et toutes ses caractéristiques : [docs/README.md](docs/README.md).
+
 ## Stack technique
 
 - **Moteur :** Godot 4.3

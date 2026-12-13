@@ -1,0 +1,195 @@
+# 2. Caractéristiques, jauges et formules
+
+[← Sommaire](README.md)
+
+Cette page décrit la **fiche commune** à tous les personnages (#62), les **jauges** qui changent en cours de partie et les **formules** qui les relient. Les pages [Humains](03-humains.md) et [Animaux](04-animaux.md) renvoient ici.
+
+Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler · ⚪ à définir.
+
+## 2.1 La fiche commune
+Tous les personnages ont les mêmes caractéristiques : villageois, artisan, soldat, chevalier, sorcière, sanglier, lapin, cerf, et les unités ennemies. 🔵 (#62)
+
+| Caractéristique | Ce qu'elle règle | Comment elle évolue |
+|---|---|---|
+| **Points de vie (PV)** | La résistance avant la mort (#38). | Baissent sous les coups. Guérison lente en bonne santé (#68). |
+| **Force d'attaque** | Les dégâts infligés par coup (#39). | −5 % tous les 6 mois (âge). +1 % par 30 s d'entraînement. Progresse en combattant. |
+| **Force de défense** | Réduit les dégâts reçus. | Comme la force d'attaque. |
+| **Force de construction** | La vitesse de construction, de réparation et d'entretien (#45, #53, #55). Aussi le travail du forgeron (#86). | Progresse en construisant, réparant, entretenant. |
+| **Intelligence** | La qualité du travail : à force égale, un bâtisseur plus intelligent fait de meilleures fondations (#55). La vitesse de la recherche (#85). La fiabilité de la sorcière (#78). | Monte chaque mois selon le potentiel. |
+| **Potentiel** | La vitesse de progression. | Tiré au hasard entre 0 et 0,10 à la création, puis fixe. |
+| **Force de récolte** | La quantité récoltée à chaque coup de hache ou de pioche. | Progresse en récoltant. |
+| **Endurance** | Ralentit la fatigue (#65). | Progresse avec l'effort en général. |
+| **Courage** | Riposter ou fuir quand on est attaqué (#39). | Tiré au hasard à la création, puis fixe. |
+| **Vitesse** | Le déplacement, en px/s. | Baisse avec la fatigue, la pluie, la neige. |
+| **Portée et cadence** | La distance et le rythme d'attaque. | — |
+| **Vision** | La distance à laquelle l'unité voit. Sert la nuit et dans le brouillard (#57, #58). | Baisse dans le brouillard. |
+
+## 2.2 Valeurs de départ par classe
+Toutes ces valeurs sont 🟡 proposées dans #62 et les tickets de chaque classe, sauf mention 🟢.
+
+| Classe | PV | Attaque | Défense | Construction | Intelligence | Récolte | Endurance | Vitesse (px/s) | Portée | Cadence |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Villageois | 25 | 3 | 0 | 1 | 4 | 5 ⚠️ | 5 | 120 🟢 | corps à corps | 1 coup / 1,5 s |
+| Artisan | 30 | 2 | 1 | 10 | 6 | 2 | 5 | ⚪ | corps à corps | ⚪ |
+| Soldat | 45 | 6 | 2 | 1 | 3 | 1 | 8 | 110 | corps à corps (épée) | ⚪ |
+| Chevalier | 100 | 9 | 4 | 1 | 5 | 1 | 9 | 170 | corps à corps | ⚪ |
+| Sorcière | ⚪ | ⚪ | ⚪ | ⚪ | **élevée** 🔵 | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ |
+| Sanglier | 40 | 4 | 1 | 0 | 1 | 0 | 6 | 100 | corps à corps (charge) | ⚪ |
+| Lapin | 5 | 0 | 0 | 0 | 1 | 0 | 3 | ⚪ | — | — |
+| Cerf | 20 | 0 | 0 | 0 | 1 | 0 | 7 | ⚪ | — | — |
+
+- La **vision** n'a encore de valeur pour aucune classe ⚪.
+- ⚠️ La force de récolte du villageois (5) ne correspond pas à ce que le jeu récolte aujourd'hui (10 par coup) : voir la [question 2](11-points-a-clarifier.md#q2).
+- Les petits des animaux partent plus bas et rejoignent les valeurs adultes en 2 mois 🟡 (#69).
+
+## 2.3 Ce qui est tiré au hasard à la création
+| Tirage | Valeurs | Statut | Source |
+|---|---|---|---|
+| Variation individuelle | Chaque valeur de la fiche, entre −10 % et +10 % autour de celle de la classe. | 🔵 | #62 |
+| Courage | Courageux (riposte) ou peureux (fuit), une chance sur deux. Définitif. | 🔵 tirage définitif · 🟡 une chance sur deux | #39 |
+| Potentiel | Entre 0 et 0,10, puis fixe. La plupart entre 0,03 et 0,05 ; les très doués sont rares. | 🔵 bornes · 🟡 répartition | #64 |
+| Espérance de vie | Entre 8 et 12 mois de jeu. | 🔵 | #64 |
+| Santé de départ | Entre 60 et 90 %. | 🟡 | #68 |
+| Prénom | Un prénom breton, pour les humains. | 🔵 | #83 |
+
+Exceptions au courage : les soldats et les chevaliers ripostent toujours 🟡 (#39). Un ordre d'attaque du joueur est obéi, même par un peureux 🟡.
+
+## 2.4 Les jauges qui changent en cours de partie
+| Jauge | Échelle | Ce qu'elle mesure | Elle change… | Source |
+|---|---|---|---|---|
+| Points de vie | 0 → maximum | les blessures | à chaque coup | #38 |
+| Fatigue | 0 % (frais) → 100 % (épuisé) | l'effort récent | en quelques minutes | #65 |
+| Santé | 0 → 100 % | la forme physique | au fil des mois | #68 |
+| Humeur | mécontent → content | ce que vit le personnage | selon ses besoins et les événements | #83, #88 |
+| Âge | en mois | le temps passé | chaque mois | #64 |
+
+Les bâtiments ont leurs propres jauges (PV, entretien, fondations) : voir [Bâtiments](05-batiments.md#51-règles-communes-à-tous-les-bâtiments).
+
+### Fatigue (#65)
+🟡 Proposé, à régler.
+
+Points de fatigue par minute, avant l'effet de l'endurance :
+
+| Activité | Fatigue par minute |
+|---|---|
+| Repos | −20 |
+| Marche | +2 |
+| Récolte | +5 |
+| Construction, réparation, entretien | +6 |
+| Fuite | +8 |
+| Combat | +10 |
+| Entraînement | +12 |
+
+| Niveau de fatigue | Effet |
+|---|---|
+| au-dessus de 50 % | −10 % de vitesse, de rendement (récolte, construction) et d'attaque |
+| au-dessus de 80 % | −30 % |
+| 100 % | le personnage s'assoit et se repose de lui-même jusqu'à 50 %, puis reprend sa tâche |
+
+- L'endurance réduit la fatigue gagnée 🟡.
+- 🔵 La fatigue est gérée automatiquement ; un ordre du joueur remet le personnage en marche aussitôt, avec les malus.
+- Le repos est plus efficace près du Town Center et la nuit 🟡.
+- Rester longtemps épuisé abîme la santé.
+
+### Santé (#68)
+🟡 Proposé, à régler.
+
+| Fait monter | Fait baisser |
+|---|---|
+| l'entraînement quand on est en forme | rester longtemps sous 50 % de PV |
+| un repos régulier | passer beaucoup de temps au-dessus de 80 % de fatigue |
+| être bien nourri 🔵 | l'entraînement quand on souffre |
+| | l'âge, un peu chaque mois après un certain âge |
+| | la faim |
+| | plus tard, les maladies et les intempéries |
+
+Effets :
+- **forces** : +10 % à 100 % de santé, −20 % sous 30 % ;
+- **récupération** : en bonne santé, on récupère plus vite de la fatigue et les blessures guérissent lentement ;
+- **vieillissement** : au-dessus de 80 % de santé, la perte de 5 % tous les 6 mois est réduite de moitié, et l'espérance de vie gagne jusqu'à 2 mois ;
+- **maladies** : une santé basse rend plus fragile aux épidémies.
+
+### En souffrance (#68)
+🟡 Proposé, à régler.
+
+Un personnage est **en souffrance** s'il est blessé (moins de 50 % de PV), épuisé (plus de 80 % de fatigue) ou en mauvaise santé (moins de 30 %).
+
+### Humeur (#88)
+| Fait monter | Fait baisser |
+|---|---|
+| être bien nourri | la faim |
+| se reposer, être au chaud | l'épuisement, le froid |
+| être en bonne santé | les blessures, la maladie |
+| une victoire, un bâtiment terminé, une découverte | la mort d'un camarade, une défaite, une apocalypse |
+| un travail varié, avec des pauses | travailler longtemps sans pause |
+| des impôts légers | des impôts lourds |
+
+Les 8 scénarios, validés par le PO 🔵 :
+
+| # | Scénario | Effet |
+|---|---|---|
+| 1 | Le cœur à l'ouvrage | Un personnage content travaille plus vite (+10 % 🟡). |
+| 2 | Les bras qui traînent | Un mécontent travaille moins bien (−10 à −30 % 🟡). |
+| 3 | Le refus | Un très mécontent refuse parfois un ordre pénible, et le dit. |
+| 4 | La grève | Si une grande partie du village est mécontente, plusieurs arrêtent le travail jusqu'à ce que la cause soit réglée. |
+| 5 | Le départ | Un mécontent de longue date quitte le village par le bord de la carte. Sa place se libère, son expérience est perdue. |
+| 6 | La fête | Après une grande réussite, l'humeur est au plus haut pendant un temps. |
+| 7 | Le deuil | À la mort d'un personnage, ceux qui travaillaient avec lui sont tristes un moment. |
+| 8 | La contagion | L'humeur se propage aux voisins 🟡. |
+
+Une retraite n'entraîne pas de deuil 🟡 (#89).
+
+### Âge et expérience (#64)
+| Règle | Valeur | Statut |
+|---|---|---|
+| Âge | En mois, avance avec le calendrier (#57). | 🔵 |
+| Espérance de vie | 8 à 12 mois, tirée à la création. Jusqu'à +2 mois en très bonne santé. | 🔵 · 🟡 bonus santé |
+| Vieillissement | Tous les 6 mois : −5 % d'attaque et de défense. | 🔵 |
+| Plancher du vieillissement | Jamais sous la moitié de la valeur de départ. | 🟡 |
+| « Âgé » | Mention dans le panneau et toast à l'approche de la fin. | 🟡 |
+| « Trop vieux pour travailler » | Les 2 derniers mois de l'espérance de vie. | 🟡 (#89) |
+| Mort de vieillesse | Pour toutes les classes, animaux compris. Libère la place de population. | 🔵 |
+| Intelligence | Chaque mois : + potentiel × intelligence de départ. Potentiel 0 : jamais ; 0,10 : +10 % par mois. | 🔵 |
+| Apprentissage par la pratique | Chaque mois, chaque activité pratiquée fait progresser sa caractéristique, selon le potentiel et le temps passé. | 🔵 principe · 🟡 calcul |
+| L'expérience reste acquise | Annuler un chantier ne retire pas l'expérience du travail fourni. | 🔵 (#53) |
+
+| Activité pratiquée | Caractéristique qui progresse |
+|---|---|
+| Récolte | force de récolte |
+| Construction, réparation, entretien | force de construction |
+| Combat | force d'attaque et de défense |
+| Efforts en général | endurance |
+
+Exemple 🟡 : avec un potentiel de 0,10, un personnage qui passe la moitié du mois à construire gagne +5 % de force de construction.
+
+### Entraînement (#66)
+| Règle | Valeur | Statut |
+|---|---|---|
+| Gain en forme | Toutes les 30 s d'entraînement sans interruption : +1 % d'attaque et de défense. | 🔵 |
+| Santé | Monte un peu en forme ; baisse en souffrance. | 🔵 |
+| En souffrance | Aucun gain, la santé baisse, risque de perdre quelques PV, toast d'avertissement. | 🔵 principe · 🟡 détail |
+| Plafond | +25 % au-dessus de la valeur de départ. | 🟡 |
+| Fatigue | +12 par minute : trop s'entraîner fait basculer en souffrance. | 🟡 |
+| Interruption | Une attaque ou un autre ordre arrête l'entraînement. | 🟡 |
+| Qui | Tous les humains, pas les animaux. | 🔵 |
+
+## 2.5 Formules
+| Formule | Règle | Statut | Source |
+|---|---|---|---|
+| Dégâts sur un personnage | attaque − défense, au moins 1. | 🟡 | #62 |
+| Dégâts sur un bâtiment | dégâts × coefficient de destruction (×1 à 100 % d'entretien, jusqu'à ×3 à 0 %). | 🟡 | #55 |
+| Réparation | 0,5 PV par seconde et par point de force de construction : villageois 0,5 PV/s, artisan 5 PV/s. | 🟡 (règle déduite des deux propositions de #45 et #54) | #45, #54 |
+| Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail fourni par chacun. | 🟡 | #55 |
+| Variation individuelle | valeur de classe × (1 + un tirage entre −0,10 et +0,10). | 🔵 | #62 |
+
+### Bonus et malus à appliquer aux forces
+| Cause | Effet | Statut | Source |
+|---|---|---|---|
+| Froid (nuit ou hiver, loin d'un abri) | −10 % sur les forces, fatigue ×1,5 | 🟡 | #57 |
+| Fatigue > 50 % / > 80 % | −10 % / −30 % | 🟡 | #65 |
+| Santé à 100 % / sous 30 % | +10 % / −20 % | 🟡 | #68 |
+| Content / mécontent | +10 % / −10 à −30 % | 🟡 | #88 |
+| Pluie / neige | vitesse −10 % / −20 % | 🟡 | #58 |
+| Arme / armure en métal céleste | +30 % attaque / +30 % défense | 🟡 | #86 |
+
+⚪ La façon de les **cumuler** n'est pas encore fixée : voir la [question 5](11-points-a-clarifier.md#q5).

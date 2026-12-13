@@ -1,0 +1,177 @@
+# 3. Les humains
+
+[← Sommaire](README.md)
+
+Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler · ⚪ à définir.
+
+Les caractéristiques, les jauges et les formules communes sont dans [Caractéristiques](02-caracteristiques.md). Cette page donne ce qui est propre à chaque classe.
+
+## 3.1 Ce que tous les humains ont en commun
+- **Socle** : tous les personnages héritent d'un socle commun `Unit`, et les humains d'une famille `Human` 🔵 (#37). Aujourd'hui, seul le villageois existe et tout est écrit dans `villager.gd`.
+- **Tous les humains peuvent tout faire** 🔵 : se déplacer, récolter et déposer, construire, réparer, entretenir, attaquer, s'entraîner, se reposer.
+- **États communs** 🔵 (#37) : repos, déplacement, attaque, touché, mort. En plus pour les humains : récolte, dépôt, construction, réparation, entraînement.
+- **Faction** : joueur, ou ennemi pour les unités adverses.
+- **Physique** 🟢 : les personnages ne se bloquent pas entre eux, mais sont arrêtés par les obstacles. Ils vont en ligne droite : il n'y a pas encore de recherche de chemin (#73).
+- **Répartition** 🔵 (#63) : arrêtés ou au travail, ils s'écartent doucement de leurs voisins ; ils se répartissent autour d'une ressource et le long du Town Center.
+- **Prénom breton** 🔵 (#83), affiché dans le panneau, les bulles et la chronique.
+  - Garçons : Erwan, Ewen, Yann, Ronan, Gwenaël, Tanguy, Loïc, Malo, Brieuc, Corentin, Tugdual, Gurvan, Maël, Goulven, Riwal, Youenn, Elouan, Gwendal, Jakez, Morvan, Konan.
+  - Filles : Nolwenn, Maïwenn, Soazig, Katell, Annaig, Klervi, Bleuenn, Gwenola, Enora, Tifenn, Sterenn, Aziliz, Morgane, Gwenaëlle, Gwendoline, Gaïd, Awen.
+  - ⚪ Comment le jeu choisit entre un prénom de garçon et un prénom de fille : voir la [question 6](11-points-a-clarifier.md#q6).
+- **Alimentation** 🟡 (#68) : 10 de nourriture par humain et par mois, prise dans le stock. Activée quand les baies et les fermes existeront (#71).
+- **Âge, fatigue, santé, humeur, entraînement** : voir [Caractéristiques](02-caracteristiques.md#24-les-jauges-qui-changent-en-cours-de-partie).
+- **Parole** 🔵 (#83) : bulles de ressenti, réponses aux ordres, phrase « comment je vais » au clic.
+- **Affichage prévu** : barre de vie au-dessus de l'unité sélectionnée ou blessée (#38), barre de fatigue dessous (#65), « zzz » au repos (#65), symbole quand il souffre (#68).
+- **Mort** 🔵 (#38) : animation de mort, corps au sol quelques secondes, retrait de la sélection et de la population.
+
+## 3.2 Villageois — en jeu
+**Rôle** : la main-d'œuvre du village. Il récolte, rapporte au Town Center, et plus tard construit, répare et se défend.
+
+### Caractéristiques
+| Caractéristique | En jeu aujourd'hui 🟢 | Prévu | Source |
+|---|---|---|---|
+| Points de vie | aucun | 25 🟡 | #38, #62 |
+| Attaque | ne combat pas | 3, corps à corps, 1 coup toutes les 1,5 s 🟡 | #39 |
+| Défense | — | 0 🟡 | #62 |
+| Construction | ne construit pas | 1 🟡 : très, très, très lent 🔵 | #45, #53 |
+| Intelligence | — | 4 🟡 | #62 |
+| Récolte | **10 par coup**, un coup toutes les **1,5 s** | force de récolte 5 🟡 ⚠️ [question 2](11-points-a-clarifier.md#q2) | #62 |
+| Capacité de transport | **30** | — | |
+| Endurance | — | 5 🟡 | #62 |
+| Vitesse | **120 px/s** | lue dans la fiche 🔵 | #62 |
+| Courage | — | courageux ou peureux, au hasard 🔵 | #39 |
+| Réparation | — | 0,5 PV/s 🟡 (un Town Center de 600 PV en 20 minutes) | #45 |
+| Fondations qu'il bâtit | — | autour de 25 % 🟡 | #55 |
+
+### Production
+| | En jeu aujourd'hui 🟢 |
+|---|---|
+| Où | Town Center |
+| Coût | 50 bois |
+| Durée | 5 secondes |
+| Population | 1 place |
+| File | Le coût est retiré à la commande. Les villageois en file comptent déjà dans la population. |
+| Sortie | Sur la première tuile libre autour du Town Center. |
+| Au départ | 3 villageois, au centre de la carte, sur les tuiles (10, 10), (11, 10) et (10, 11). ⚠️ C'est à 5 tuiles du Town Center : voir les [écarts connus](11-points-a-clarifier.md#écarts-connus-entre-le-jeu-et-les-décisions). |
+
+### Comportement en jeu
+1. **Libre** : il attend un ordre.
+2. **Vers la ressource** : sur un clic droit (ou un tap) sur un arbre ou un rocher d'or, il y va. Il s'arrête à portée, soit un losange de 44 × 22 pixels autour du pied de la ressource.
+3. **Récolte** : 10 unités toutes les 1,5 s, jusqu'à porter 30.
+4. **Vers le dépôt** : il rapporte au bord du Town Center, dépose, puis repart vers la même ressource.
+5. Quand la ressource est épuisée, il part vers **la plus proche du même type**, où qu'elle soit sur la carte. S'il n'en reste aucune, il dépose ce qu'il porte puis redevient libre.
+- Un ordre de déplacement annule la récolte, et **ce qu'il porte est perdu** : voir les [écarts connus](11-points-a-clarifier.md#écarts-connus-entre-le-jeu-et-les-décisions).
+- Un ordre de groupe répartit jusqu'à 10 places autour du point visé ; au-delà, les places se répètent.
+- Chaque villageois garde un petit décalage aléatoire (±12 × ±6 pixels) pour ne pas viser exactement le même point.
+
+### Apparence
+🟢 En jeu.
+
+| Élément | Fichier | Taille |
+|---|---|---|
+| Debout | `assets/shared/units/villager.png` | 64 × 92 |
+| Porte du bois / de l'or | `villager_carry_wood.png`, `villager_carry_gold.png` | 64 × 92 |
+| Marche | `villager_walk_<direction>.png`, 8 directions (e, se, s, sw, w, nw, n, ne) | bandes de 4 images, 256 × 92, 8 images par seconde |
+| Anneau de sélection | `assets/shared/ui/selection_ring.png` | 56 × 28 |
+| Portrait, en icône du bouton de production | `assets/shared/ui/portrait_villager.png` | 64 × 64 |
+
+- Dessiné à l'échelle 0,7.
+- **Zone de clic** : le losange au sol ou un rectangle de 32 × 54 pixels au-dessus des pieds. Si plusieurs villageois se superposent, celui qui est le plus en avant est choisi.
+- Une sélection affiche l'anneau au sol.
+
+### Prévu
+| Quoi | Ticket | Sprint |
+|---|---|---|
+| Ne plus s'arrêter ni ignorer un ordre de récolte | #34 | 5 |
+| Ne plus être dessiné sur le toit du Town Center | #35 | 5 |
+| Se répartir pour rester facile à sélectionner | #63 | 5 |
+| Passer sur le socle `Unit` / `Human` | #37 | 6 |
+| PV, combat, courage | #38, #39 | 6 |
+| Animations d'attaque, de coup reçu et de mort | #40 | 6 |
+| Marche animée avec une charge | #48 | Backlog |
+| Animations de récolte (hache, pioche) | #49 | Backlog |
+
+## 3.3 Artisan — Sprint 10 (#54)
+**Rôle** : le bâtisseur de métier. Il construit vite et solide, répare 10 fois plus vite qu'un villageois et entretient les bâtiments.
+
+| Caractéristique | Prévu | Source |
+|---|---|---|
+| Valeurs de départ | 30 PV · attaque 2 · défense 1 · construction 10 · intelligence 6 · récolte 2 · endurance 5 🟡 | #62 |
+| Réparation | 5 PV/s 🟡 (un Town Center de 600 PV en 2 minutes) | #54 |
+| Construction | Un artisan seul bâtit une caserne en 40 s 🟡 | #53 |
+| Fondations qu'il bâtit | autour de 80 % 🟡 | #55 |
+| Reprise des fondations | Il peut remonter la qualité des fondations d'un bâtiment, pour un quart de son prix 🟡 | #55 |
+| Fondations renforcées | Il peut renforcer un bâtiment contre les séismes, contre un peu de bois et de pierre 🟡 | #74 |
+| Courage | Au hasard, comme le villageois 🟡 | #54 |
+| Production | Town Center · 50 bois et 25 or · 8 s · 1 place 🟡 | #54 |
+| Apparence | Tablier de cuir et marteau. Repos, marche en 8 directions, travail au marteau, coup reçu, mort 🟡 | #54 |
+
+## 3.4 Soldat — Sprint 11 (#46)
+**Rôle** : la première unité militaire.
+
+| Caractéristique | Prévu | Source |
+|---|---|---|
+| Valeurs de départ | 45 PV · attaque 6 · défense 2 · construction 1 · intelligence 3 · récolte 1 · endurance 8 🟡 | #46, #62 |
+| Vitesse | 110 px/s 🟡 | #46 |
+| Combat | Corps à corps, à l'épée. Riposte toujours 🟡. | #39, #46 |
+| Production | Caserne · 40 nourriture et 20 or · 10 s · 1 place 🟡 | #46 |
+| Hiérarchie | Plus cher qu'un villageois, moins qu'un chevalier 🔵 | #46 |
+| Apparence | Repos, marche en 8 directions, attaque à l'épée, coup reçu, mort 🟡 | #46 |
+
+Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique : un soldat qui construit beaucoup devient bon bâtisseur 🔵 (#64).
+
+## 3.5 Chevalier — Sprint 11 (#47)
+**Rôle** : l'unité à cheval, plus rapide et plus solide que le soldat.
+
+| Caractéristique | Prévu | Source |
+|---|---|---|
+| Valeurs de départ | 100 PV · attaque 9 · défense 4 · construction 1 · intelligence 5 · récolte 1 · endurance 9 🟡 | #47, #62 |
+| Vitesse | 170 px/s 🟡 | #47 |
+| Combat | Corps à corps. Riposte toujours 🟡. | #39 |
+| Production | Écurie · 60 nourriture et 75 or · 14 s · 2 places 🟡 | #47 |
+| Hiérarchie | La plus chère des unités 🔵 | #47 |
+| Particularité | Plus lourd : résiste mieux à la tornade 🟡 | #75 |
+| Apparence | À cheval, plus grand (96 × 100 🟡). Repos, marche en 8 directions, attaque, coup reçu, mort. | #47 |
+
+## 3.6 Sorcière — Sprint 14 (#78)
+**Rôle** : prédire les apocalypses, dans « l'ancien temps », avant l'observatoire.
+
+| Caractéristique | Prévu | Source |
+|---|---|---|
+| Classe | Humaine : elle peut tout faire, mais part avec une grande intelligence 🔵 | #78 |
+| Valeurs de départ | ⚪ à définir | |
+| Lieu | Vit dans la hutte de sorcière ([Bâtiments](05-batiments.md#hutte-de-sorcière)) | #78 |
+| Disponible | Dès le début de la partie 🔵 | #78 |
+| Comment l'obtenir, coût | ⚪ [question 7](11-points-a-clarifier.md#q7) | |
+| Prédictions | Type de catastrophe et zone approximative, environ une journée de jeu avant 🟡 | #78 |
+| Fiabilité | Ne rate jamais une vraie apocalypse 🔵. Fausses alertes : 4 sur 10 au début, moins à mesure qu'elle gagne en intelligence et en expérience 🟡. | #78 |
+| Apparence | Robe, chapeau, bâton ; animation de transe 🟡 | #78 |
+
+## 3.7 Rôles tenus par n'importe quel humain
+Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec plus ou moins de talent selon sa fiche.
+
+| Rôle | Où | Ce qui compte | Source |
+|---|---|---|---|
+| Chercheur | Bibliothèque | L'intelligence fait avancer la recherche, qui donne de l'expérience. | #85 |
+| Forgeron | Forge | La force de construction règle la vitesse de forge. | #86 |
+| Astronome | Observatoire | Un personnage intelligent tient l'observatoire. | #78 |
+| Fermier | Ferme | Il cultive le champ. | #71 |
+| Bâtisseur | Chantier | Force de construction et intelligence : vitesse et qualité des fondations. | #53, #55 |
+
+## 3.8 Recrues et retraités — Sprint 13 (#89)
+| Règle | Prévu | Statut |
+|---|---|---|
+| Trop vieux pour travailler | Les 2 derniers mois de l'espérance de vie. Mention dans le panneau ; le personnage le dit. | 🟡 |
+| Mise à la retraite | Un bouton dans son panneau. Il cesse de travailler, **quitte la carte** par le bord le plus proche et libère sa place. | 🔵 il quitte la carte |
+| Remplacement | Une recrue de la même classe arrive au bâtiment qui produit cette classe : jeune, sans expérience, avec un nouveau potentiel, un nouveau courage et un nouveau prénom. | 🔵 |
+| Prix de la recrue | Le prix normal de sa classe et son temps de production. | 🟡 |
+| Renouveler les anciens | Un bouton met à la retraite tous ceux qui sont trop vieux et lance leurs remplacements, dans la limite des ressources. | 🔵 |
+| Renouvellement automatique | Une case pour le faire au fil de l'eau. | 🟡 |
+| Deuil | Une retraite n'entraîne pas de deuil ; un petit moment de fête. | 🟡 |
+| Narration | « Après une vie de labeur, Erwan prend sa retraite. » | 🟡 |
+
+## 3.9 Unités ennemies — Sprint 15 (#56, #79)
+- Ce sont des soldats et des chevaliers, aux mêmes caractéristiques que ceux du joueur 🟡.
+- Ils sont recolorés automatiquement à la couleur de l'ennemi, pour ne pas tout redessiner 🟡.
+- Ils attaquent les personnages et les bâtiments du joueur, en visant en priorité la bibliothèque 🔵.
+- Ils subissent les mêmes règles : âge, fatigue, santé, renouvellement des anciens (#81, #89).
+- Voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md).

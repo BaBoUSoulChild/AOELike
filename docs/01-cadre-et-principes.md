@@ -1,0 +1,81 @@
+# 1. Cadre et principes
+
+[← Sommaire](README.md)
+
+## Le jeu
+- Un jeu de stratégie en temps réel, vu en isométrique, dans l'esprit d'Age of Empires II.
+- On le joue dans le navigateur : chaque fusion sur `main` met en ligne une nouvelle version (GitHub Pages).
+- Moteur : Godot 4.3. Écran de référence : 960 × 540, qui s'étire à la taille de la fenêtre.
+
+## Le cadre (décisions du PO)
+| Sujet | Décision | Source |
+|---|---|---|
+| Époque | Le Moyen Âge, du début à la fin. Il n'y a pas de passage d'une époque à l'autre. | #78, #85 |
+| Techniques | La recherche débloque des techniques, toujours médiévales, sans anachronisme. | #85 |
+| Prénoms | Les humains portent uniquement des prénoms bretons. | #83 |
+| Factions | Trois factions : le **joueur**, les animaux **sauvages** et l'**ennemi**. | #39, #56 |
+| Climat | Un seul climat par carte. Le tempéré vient en premier. | #72 |
+
+⚠️ Le `README.md` et le `CONTRIBUTING_ART.md` du dépôt parlent encore de civilisations « Vikings » et « Japon féodal ». C'est en contradiction avec le cadre ci-dessus : voir la [question 1](11-points-a-clarifier.md#q1).
+
+## Les principes voulus par le PO
+1. **Se projeter dans la vraie vie.** Les personnages vieillissent, se fatiguent, ont faim, tombent malades, progressent en pratiquant et ont une humeur. Les bâtiments s'usent.
+2. **Tous les humains peuvent tout faire.** Récolter, construire, réparer, combattre, s'entraîner. Les classes (villageois, artisan, soldat, chevalier, sorcière) ne diffèrent que par leurs valeurs de départ (#37, #62).
+3. **Une fiche commune.** Tous les personnages partagent la même liste de caractéristiques. Les comportements se calculent à partir de ces valeurs, pas au cas par cas (#62).
+4. **Au joueur de s'organiser.** Le jeu ne lui interdit rien : il subit les conséquences de ses choix. Par exemple, un bâtiment construit par des villageois tient moins bien (#53, #55).
+5. **Toujours expliquer les conséquences.** Les toasts signalent, le narrateur explique, les personnages disent ce qu'ils ressentent, l'encyclopédie détaille les règles (#61, #82, #83, #84).
+6. **Le jeu n'attend pas les dessins.** Une classe qui n'a pas encore son animation utilise une animation générique (#37).
+7. **Tous les dessins passent par l'atelier** (`tools/pixel-editor/`). Claude prépare des ébauches, puis on les retouche et on les valide dans l'atelier.
+8. **Des réglages regroupés.** Les chiffres sont rangés dans des constantes, puis dans un fichier de données que le PO peut relire. L'outil d'équilibrage les vérifie sur de longues parties (#62, #67).
+9. **Léger pour le navigateur.** On mesure la fluidité avant et après chaque effet visuel (#51, #58).
+
+## Règle de fin de ticket
+Depuis le sprint 7, un ticket de jeu n'est fini que s'il apporte :
+- les textes du narrateur pour ses événements (#82) ;
+- les répliques des personnages concernés (#83) ;
+- son article d'encyclopédie (#84) ;
+- **la mise à jour de cette documentation** : les fiches des objets touchés passent au statut 🟢 avec les valeurs réelles.
+
+## Unités et repères
+| Mesure | Unité | Repère |
+|---|---|---|
+| Distance | la **tuile**, un losange de 128 × 64 pixels | La carte fait 20 × 20 tuiles. |
+| Vitesse | pixels par seconde (px/s) | 120 px/s, la vitesse du villageois, fait environ 1,7 tuile par seconde. |
+| Temps court | secondes et minutes réelles | Récolte, production, fatigue, entraînement. |
+| Temps long | le **mois de jeu** | 15, 30 ou 60 minutes réelles selon la vitesse de jeu (#57). Âge, santé, alimentation. |
+| Jauges | pourcentage, de 0 à 100 % | Fatigue, santé, humeur, entretien, fondations. |
+
+Pour la conversion d'une tuile en position à l'écran : la tuile (x, y) se dessine en ((x − y) × 64, (x + y) × 32).
+
+## Glossaire
+| Terme | Sens |
+|---|---|
+| **Abri** | Bâtiment refuge contre la tornade et les météorites (#60). |
+| **Alerte, fausse alerte** | Annonce d'une apocalypse par la sorcière ou l'observatoire. Une vraie apocalypse est toujours annoncée ; une alerte peut être fausse (#78). |
+| **Anneau de sélection** | Ellipse dessinée au sol sous ce qui est sélectionné. |
+| **Apocalypse** | Catastrophe rare : séisme, tornade, tsunami, météorites… (#60). |
+| **Atelier** | L'éditeur de pixel art du projet (`tools/pixel-editor/`). |
+| **Carcasse** | Ce que laisse un animal tué. Elle se récolte comme nourriture (#52). |
+| **Chantier** | Bâtiment en construction : fondations, échafaudage, puis terminé (#53). |
+| **Chronique** | Le journal daté de tous les textes du narrateur (#82). |
+| **Coefficient de destruction** | Multiplicateur des dégâts subis par un bâtiment mal entretenu, de ×1 à ×3 (#55). |
+| **Emprise** | La surface au sol qu'occupe un bâtiment. |
+| **En souffrance** | Un personnage blessé, épuisé ou en mauvaise santé (#68). L'entraînement lui fait alors du mal. |
+| **Entretien** | Jauge d'un bâtiment, qui baisse avec le temps et remonte quand on l'entretient (#55). |
+| **Faction** | Le camp d'une unité : joueur, sauvage ou ennemi. On n'attaque pas sa propre faction. |
+| **Fiche de caractéristiques** | La liste commune des valeurs de chaque personnage (#62). |
+| **File de production** | Les unités commandées à un bâtiment, produites l'une après l'autre. |
+| **Filon** | Nouveau gisement d'or ou de pierre, ouvert par un séisme (#74). |
+| **Fondations** | Qualité d'un bâtiment, de 0 à 100 %, fixée par ceux qui l'ont bâti (#55). |
+| **Maîtrise** | Savoir-faire d'un bâtisseur, calculé à partir de sa force de construction et de son intelligence (#55). |
+| **Métal céleste** | Ressource rare laissée par les météorites (#77). |
+| **Narrateur** | Encadré de texte qui explique un événement et ses conséquences (#82). |
+| **Place de population** | Ce qu'une unité occupe dans la limite de population. |
+| **Potentiel** | Valeur tirée au hasard, de 0 à 0,10, qui règle la vitesse de progression d'un personnage (#64). |
+| **PV** | Points de vie. |
+| **Recrue** | Jeune personnage sans expérience qui remplace un retraité (#89). |
+| **Repli d'animation** | Animation générique utilisée tant que la vraie n'est pas dessinée (#37). |
+| **Ruine** | État final d'un bâtiment détruit ou effondré. |
+| **Toast** | Petite notification qui apparaît sur le côté et s'efface seule au bout de 30 secondes (#61). |
+| **Trésor** | Les pièces du village, alimentées par les impôts (#87). |
+| **Tuile** | Case losange de la carte, 128 × 64 pixels. |

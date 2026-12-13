@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atelier pixel art — AOELike</title>
+<meta name="claude:search" content="Éditeur de pixel art pour les sprites du jeu AOELike (villageois, arbre, rocher d'or, Town Center). On dessine pixel par pixel sur une grille calée sur les dimensions réelles du jeu, avec un calque fantôme du sprite actuel à retracer et un aperçu isométrique en conditions réelles. Exporte le résultat directement vers Claude ou en PNG local. Ressemble à un mini Piskel/Aseprite dédié à ce projet.">
+<style>
+:root {
+  --bg: #f3ece0;
+  --panel: #fffaf2;
+  --ink: #3a2e22;
+  --ink-dim: #7a6a56;
+  --line: #d9c9ae;
+  --accent: #b5832c;
+  --accent-ink: #fff8ec;
+  --accent2: #5c7a4a;
+  --danger: #a1453a;
+  --grid-line: rgba(58,46,34,0.18);
+  --canvas-bg: #c9bda3;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #211c16;
+    --panel: #2c251c;
+    --ink: #ecdfc8;
+    --ink-dim: #a6927a;
+    --line: #4a4030;
+    --accent: #d6a33f;
+    --accent-ink: #231a0c;
+    --accent2: #8fae79;
+    --danger: #d98276;
+    --grid-line: rgba(236,223,200,0.16);
+    --canvas-bg: #171310;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #211c16;
+  --panel: #2c251c;
+  --ink: #ecdfc8;
+  --ink-dim: #a6927a;
+  --line: #4a4030;
+  --accent: #d6a33f;
+  --accent-ink: #231a0c;
+  --accent2: #8fae79;
+  --danger: #d98276;
+  --grid-line: rgba(236,223,200,0.16);
+  --canvas-bg: #171310;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: hidden;
+}
+body { padding: 16px; padding-bottom: 48px; }
+h1 { font-size: 1.15rem; margin: 0 0 2px; }
+.subtitle { color: var(--ink-dim); font-size: 0.85rem; margin: 0 0 16px; }
+.layout {
+  display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start;
+}
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+}
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.tab-btn {
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 999px; padding: 7px 14px; font-size: 0.85rem; cursor: pointer;
+}
+.tab-btn.active { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+.editor-col { flex: 1 1 420px; min-width: 300px; }
+.side-col { flex: 1 1 280px; min-width: 260px; display: flex; flex-direction: column; gap: 14px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.tool-btn {
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 8px; padding: 8px 10px; font-size: 0.95rem; cursor: pointer; line-height: 1;
+  min-width: 38px;
+}
+.tool-btn.active { background: var(--accent2); color: var(--accent-ink); border-color: var(--accent2); }
+.canvas-wrap {
+  background: var(--canvas-bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+  overflow: auto;
+  max-height: 68vh;
+  touch-action: none;
+}
+canvas.pixel-canvas {
+  image-rendering: pixelated;
+  display: block;
+  cursor: crosshair;
+  background:
+    linear-gradient(45deg, rgba(128,128,128,0.25) 25%, transparent 25%) 0 0/16px 16px,
+    linear-gradient(-45deg, rgba(128,128,128,0.25) 25%, transparent 25%) 0 0/16px 16px,
+    linear-gradient(45deg, transparent 75%, rgba(128,128,128,0.25) 75%) 0 0/16px 16px,
+    linear-gradient(-45deg, transparent 75%, rgba(128,128,128,0.25) 75%) 0 0/16px 16px,
+    #fff;
+}
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.row label { font-size: 0.8rem; color: var(--ink-dim); }
+input[type="range"] { accent-color: var(--accent); }
+.palette { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.swatch {
+  width: 26px; height: 26px; border-radius: 6px; border: 2px solid var(--line);
+  cursor: pointer; padding: 0;
+}
+.swatch.active { border-color: var(--ink); box-shadow: 0 0 0 2px var(--accent); }
+.swatch.transparent-swatch {
+  background:
+    linear-gradient(45deg, #999 25%, transparent 25%) 0 0/8px 8px,
+    linear-gradient(-45deg, #999 25%, transparent 25%) 0 0/8px 8px,
+    linear-gradient(45deg, transparent 75%, #999 75%) 0 0/8px 8px,
+    linear-gradient(-45deg, transparent 75%, #999 75%) 0 0/8px 8px, #fff;
+}
+.custom-color-row { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+input[type="color"] { width: 36px; height: 30px; border: 1px solid var(--line); border-radius: 6px; padding: 0; background: none; cursor: pointer; }
+button.action {
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink);
+  border-radius: 8px; padding: 9px 12px; font-size: 0.85rem; cursor: pointer;
+}
+button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+button.primary2 { background: var(--accent2); color: var(--accent-ink); border-color: var(--accent2); font-weight: 600; }
+button.ghost-danger { color: var(--danger); border-color: var(--danger); background: transparent; }
+button:disabled { opacity: 0.45; cursor: default; }
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.iso-compare { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.iso-cell { text-align: center; }
+.iso-cell canvas { border-radius: 8px; background: var(--canvas-bg); border: 1px solid var(--line); }
+.iso-cell .cap { font-size: 0.75rem; color: var(--ink-dim); margin-top: 4px; }
+.status { font-size: 0.78rem; color: var(--ink-dim); min-height: 1.2em; margin-top: 8px; }
+.status.ok { color: var(--accent2); }
+.status.err { color: var(--danger); }
+h2 { font-size: 0.95rem; margin: 0 0 10px; }
+.file-input-label {
+  display: inline-block; border: 1px dashed var(--line); border-radius: 8px;
+  padding: 8px 12px; font-size: 0.8rem; color: var(--ink-dim); cursor: pointer;
+}
+.file-input-label input { display: none; }
+.hint { font-size: 0.75rem; color: var(--ink-dim); line-height: 1.4; }
+</style>
+</head>
+<body>
+
+<h1>🎨 Atelier pixel art — AOELike</h1>
+<p class="subtitle">Dessine les sprites du jeu sur la vraie grille, compare avec la version actuelle, vérifie le rendu isométrique, exporte vers Claude.</p>
+
+<div class="tabs" id="spriteTabs"></div>
+
+<div class="layout">
+  <div class="panel editor-col">
+    <h2 id="editorTitle">Villageois</h2>
+    <div class="toolbar" id="toolBtns"></div>
+    <div class="row">
+      <label>Taille pinceau</label>
+      <input type="range" id="brushSize" min="1" max="4" value="1">
+      <span id="brushSizeLabel">1px</span>
+      <label style="margin-left:10px;"><input type="checkbox" id="mirrorX"> miroir ↔</label>
+    </div>
+    <div class="row">
+      <label>Zoom éditeur</label>
+      <input type="range" id="zoomSlider" min="2" max="14" value="7">
+      <label style="margin-left:10px;"><input type="checkbox" id="ghostToggle" checked> calque fantôme (sprite actuel)</label>
+      <label style="margin-left:10px;"><input type="checkbox" id="gridToggle" checked> grille</label>
+    </div>
+    <div class="canvas-wrap">
+      <canvas class="pixel-canvas" id="pixelCanvas"></canvas>
+    </div>
+    <div class="btn-row">
+      <button class="action" id="undoBtn">↶ Annuler</button>
+      <button class="action" id="redoBtn">↷ Refaire</button>
+      <button class="action ghost-danger" id="clearBtn">Tout effacer</button>
+      <button class="action" id="resetRefBtn">Repartir du sprite actuel</button>
+      <label class="file-input-label">Importer une image de référence
+        <input type="file" id="importRef" accept="image/*">
+      </label>
+    </div>
+  </div>
+
+  <div class="side-col">
+    <div class="panel">
+      <h2>Couleurs</h2>
+      <div class="palette" id="palette"></div>
+      <div class="custom-color-row">
+        <input type="color" id="customColor" value="#8a5a2b">
+        <button class="action" id="addSwatch">+ Ajouter à la palette</button>
+      </div>
+      <div class="hint">Clic/tap = peindre. Clic droit ou outil 💉 = pipette. Les couleurs ajoutées restent dans ton navigateur.</div>
+    </div>
+
+    <div class="panel">
+      <h2>Aperçu en jeu (échelle réelle)</h2>
+      <div class="iso-compare">
+        <div class="iso-cell">
+          <canvas id="isoCurrent" width="160" height="160"></canvas>
+          <div class="cap">Sprite actuel</div>
+        </div>
+        <div class="iso-cell">
+          <canvas id="isoDraft" width="160" height="160"></canvas>
+          <div class="cap">Ton dessin</div>
+        </div>
+      </div>
+      <div class="hint" style="margin-top:8px;">Même échelle et même ancrage au sol que dans Godot (tile 128×64) — si ça a l'air bien ici, ça aura l'air bien dans le jeu.</div>
+    </div>
+
+    <div class="panel">
+      <h2>Exporter</h2>
+      <div class="btn-row">
+        <button class="action primary" id="uploadBtn">⤴ Envoyer à Claude</button>
+        <button class="action primary2" id="downloadBtn">⤓ Télécharger le PNG</button>
+      </div>
+      <div class="status" id="exportStatus"></div>
+      <div class="hint" id="uploadHint" style="margin-top:6px;">Après "Envoyer à Claude", dis-le-moi dans la conversation — je récupère le fichier et je l'intègre dans le projet Godot.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  const SPRITES = {"villager": {"label": "Villageois", "filename": "villager.png", "w": 64, "h": 92, "scale": 0.7, "offsetX": 0.0, "offsetY": -40.0, "ref": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABcCAYAAADefbM+AAACyUlEQVR4nO2av2sVQRDHvydWFgoixysOmxPsJDwsQsBWC8HOIn9EJJAmpEoVUpjG/BEWdnZJGxDLYCfkGrlCDrFIYXspkj2OsHdvd29m5+LOpwrk7e7s52Z/3LwHKIqiKIqiKIqiKIqiKGmRSQxaFnk79L+qbqLGdD/WQP1Jv3r2cOyj3ediyIhiuyzydsWkrZxdXLJLuMfZORA+eeA6U8aWCwWsAqZM3sAtgU0AxeQNnBLYl8CcKYu8ZRFA+fQN1FlQFnm7s3eYZgaYyQOM94Czi0uuroMxGWQmDzAK+P55n7zP9c3wPm2TByLeBKUxF6qjg91uH9nZO0xHgKGqm+zDuxctABwd7Ka3CZrJA9cykhNwGxUgHYA0LAKqusmmHFk21jf3WV6NNQO4OqbMAqqn3z8BPn39kQHMGUAhgSv1DVGWQKgE6n3EBruAqm6ykEwwT567JhjtKnwjoQXGX5SMqFjlcWcBLsWIR9tPnfpyyQaK4oeLRK8McHlyLhhRT8rHPsN3VFvn3vHYTgBA7wF3U0B5vEbW150UQIkKkBz8T/U3yjhDGyCgGaACVIB0ANKoAOkAuBk7AYAEBKxCBUgHII0KkA4g1nV4COeyE2VF6DYhhRFTFBnj7XLR/W07AQCPitBQeWn58SXr7/iGMDWBaut8uPS1XKyMbdISkJp8n/J4bVL98L/+gcRQ2veZhQCX9awwQf7lg+t6tG1cU9qGwrIE3m+MH4dfvv1iaRuC+EVIGhUgHYA0KkA6AGlUgHQA0qgA6QCkUQHSAUiTvADJesBrwbE7qDMg1qTIxqF4r+6CKYv8xKdhVTdvKNoCOPVp22fKErA+heeLB06Nf/7+R9nWxOItInQJzGL9WvCOK0TAXCdv8Iov+WMweQEhm+ApRtLMtrm5MqVtD6+NcMoxOMe9wPsUIL0HCBJ8D6D+YiSmjOBJ97kCgVXd/qAlqwoAAAAASUVORK5CYII="}, "tree": {"label": "Arbre (bois)", "filename": "tree.png", "w": 96, "h": 116, "scale": 0.72, "offsetX": 0.0, "offsetY": -28.0, "ref": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAAB0CAYAAAB63ze1AAAFXUlEQVR4nO2dv07bUBSHf1RdIzGhKIpggImhrejepVK6py/AWHXgETLwCAwVY1+grKhIXdhBTQYmGEAIISYkHoAO6KQ3JnYc3/Pv2v6mNgTH+X33nOs41wZoaWlpaWkqK9Y7UMRmf+0572dXtw+u970sb613IEsY+sbeVv4TDzB9Xsoy3Ow4BV8Yeg7XB5cA0hThYoc3+2vPVYLPcn1wmZwE052NGfV5zKsGz3OJ2Ytzjfo8SAQAvN9/l/u88Wgy/beFDBMBGuEXhZ7HeDRRl+DuKCgGGvVVwp/+3mjyDOhVg3oFSI3+qqM+D61qeCP9AiGphA+8VEPR5M2FWgviCH97pzf/8Z893N08Rm3bCtUKqMr2Ti83fKK3vore+irr62pUgcocUHX0Lwq9CM6KkJwP3FZATPgAWKtBshLEBVQZ/bHhE9wtSQK3FeANqSpwJ4Br9BPeq0BUwLLthzt8gkuCRBW4q4Cm0Qowxo0AqfZDeG1DbgQ0FTEB0uf860JbAcaICNA4jWsJ5zzALmCzv/bcGXa5N1tb2hZkDKuAmNF/cX7HuSuv8PqFDZuAtvVUo21BxrAI4Br9Um1Iqv1wHAm5qwBuCV57PxEtoMm9vzPsRleBWAV0ht2Z9ZnLwFUF3kc/EClAcvTHStAKP7YKXK8NJQnLnKpOYdSHuJuE53Fxfofj3dPC59zdPCYXPuC8AkI29rZwvHvKvga0CuPRBFytt3IFlOn/MRNxSsTMA0m0oDrTCjBGXABnG9rY25q5pssCzv4PtBVgjoqApkzGVUiuAizbEHf7ARQFtFUwH9UK4JJgUQUSox8waEFtJcyS3BxAaFaB1OgHIgRc3T6sPB3dV/rdlFpRmfCfju4rX8RnVgEkIVaEpATJkU+YtqDOsNv4OcHFHMBRDdxVoDH6AYYLtbm/lgznlaLl7aEsen363ZjvDEhk2fcU0/8Bh1/IhG+8qCLmBUSPjUeTyvcL0l7hwXL5vcelKWEllb1j1rLvIXb0Aw4rgIswzKL5wXrgsN2AwmMVSMIx+gEnR0FNhk1AzCfj1OAa/QBzBTRBAmf4QNuCzGEXUOcq4B79gFAF1FGCRPiAYAuqkwSp8AHhOaAOEiTDBxQm4ZQlSIcPKN66mBavpvBpmQaMxq2LTe4d7VmCxqgPMbt9PeCrGjRHfYiLv6BhKcIqeMLF31uxEGEdPOFCABFeZSIhIzwasw6ecLETFPzXH5+mj/36PntRXhUh2cNf2j5t24MEF3NAGHweWSFlWLRdDyJMj4LKBK+BpQjVF/QWfBYLEWp/wAHwG3wWTRGiL5Ba8Fk0RIhsOPXgs0iKYN1g3YLPIiGCbWUcUN/gs3CKYFmcCzQn/BAOEWwCiKaICD8Ymgv4+O1lGfnZ4f/VzHUVQcF/Hn0AAPzZ/+tneXoogna0LiKywXMhsjq6TiKkgidEl6enLEI6eELl+oCURGgFT6heoOFZhHbwhMkVMp5EWAVPmF6iZCnCOnjCxTVimiK8BE+4EEBIivAWPOFKAMEpwmvwhEsBRIwI78ETbCfjKCxJypxr0g4+9lwQ63XCgJ0Ii+CB+O8EuL9iG2z2134D+iJSC57gFDAI/6Ml4uzwUiX8IPgvwcMnsdvlmoQH2QemO3oItYqQICd4YoBICRwCXoUfkqqIBcGHRElQOwxNRcQSwbOg/jnAqwjt4AkOASdY0Ibm4UUEQ/DmcwDtxNISADsRTCPezVEQECEB0BPB2Gqiwwf45wDaKXcivAVPSE3CbkR4DZ6QPgoKd1p1jvDS4xeheRg6782UllJWRETw4mHPw/wqwQIK5dC5JuDlRFzJ4E1CLuIf+NkwtGHfzakAAAAASUVORK5CYII="}, "gold": {"label": "Rocher d'or", "filename": "gold_rock.png", "w": 96, "h": 92, "scale": 0.72, "offsetX": 0.0, "offsetY": -1.5, "ref": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABcCAYAAACRILDuAAAFDUlEQVR4nO2cLW9bVxyHf5kCByMjK8RSFZSvMOYCZ2yTBoa6qGBgA7EKksnAWguiFLRgIOqKCiK1rD6gZvsKQVeTQqKgyLAw2h1w/vbx8bn2eX+xz0MSnev79nvuefWVgUKhUCgUCoVCoVAoFAqFQqFQKBQKm85OjJN22q2a/r+5u49yDakQ9OYp+JcX72ZlZ/1jANsrIshNU/Bvnv83K/v65P3CZ7ZVhNebFYPv9Q5m2xirABQRXm5SbGq+/ffZQvgEY9WSAGJbRDi9OVkb3xQ+sUoC7S9yNJhsjJRdFweRBW8LBS+TN0JVA/YiRsO92WgsllQrAT6CB9bXGto2QlWbBEfB8+dwJVWXb0x26rRbdafdql9evFsb/tcn72cdrois+VkXPk+vd7DwFOsgnkP1nK7RqgE2TzxjlXQU5IJOu1Wrdtaj4V7dFHavd2Bcq0wxaoLO+sdaEugpZ+zZUhmPztNPTD9f4WigtVsyaAv4/ofnAObDRBMRhTnGnbCNiJgcDSY7I1TSZoixKngnbD0MzVWEzz5JByfzACAvEfSU09CTLwuN1kk77VZNQa/j86dLAPoidDtixir8fjkfTYujIdkwNaWZtLMaIGJSI876x3ij5neJk9NzAMDrVy9qYCqiacgZeqi5Cm8CCBURtO2XX//ANQCwoVItYKzC9e4AwJ+zMhKxP+knNd5vwrsAQiaCD57nencAsCEA+QyVOsxp+MvsT/prBaYiIZgAghchBs8zC/dRhHTbBhBcgC5i2IcPQxw+iFKMlrSSIHkBPIcPTX1DhdvgV+OGbB6d5vCn7fn+pG90XFrZtbk2G7IQsCp8gpdwu3exdmbLWIXbvQucnJ7j5PQ8mojkBaiET6hKoPB5YonIqg/QZSphuWkSw+eRTeg8XR4ATQE3d/c7nz9d1sB8OJk6q8JeRSgR2jWALiQ3Eab4FmHcBBURbkQ4OQjfaemslq6aCfOodsSyztUXr1+9AGAvwslrKfR08Bfmokb8/dd0ke3kdNqZrnvBK1T402tyUyOMdpIFL7JOxKoaMA9+8fhNi2yhw5dhWiOsBACrJfAXJoqQCWgKnkc2400lfEBfgHET9F33p4WTN4XGVVUA8hqhEjwRO2weuqcff/4NAPDxw1vtYxjXABJA/DO+AqBeI3hUgk8JMXji44e34ZogUQChI2JTgieSEECoisiBdcETJgK8rQWp9hEpoxq8Dd4X43IUESJ4IthqaA4iQgZPBF+OTlFEjOCJaN8HpCAiZvBE9C9kYohIIXgiugAihIiUgieSEUD4EJFi8ERyAggXIlIOnkhWAGEiIofgieQFECoicgqeyEYAIRORY/BEdgIIXkSOwRPJvxm36RQBkSkCIlMERKYIiEwREBmjYejN3f0Oxlc1MB8ObjP0OorJ23HWL+duswib4Anridg2inARPOFsJrwNIlwGTzhfithEET6CJ7ytBW2CCJ/BEz4X47oAcHN3/xQAML76AuQhggv+6WNR9/Hv2PW5fAjoygpzECEJXsS5CJcCpMGLpChCIXgRZyJcCVAKnycFEQbBi3RhKcGFAO3weWKIcBA8j5UEWwFW4fOEEOE4eB5jCcl9JelDhMfgrUlOAOFCRMrBE7YCxnDYDMkwEREh+Gh9AJ3cqwRATUSkJ95qFORyiu1dAk+n3foilkVoaqznAT7WOIKLyDF4wuePEQUVEQjna0Ehf7Q0RyHOAxf5HxNtFk/bcUpwAAAAAElFTkSuQmCC"}, "town_center": {"label": "Town Center", "filename": "town_center.png", "w": 220, "h": 250, "scale": 0.6, "offsetX": 0.0, "offsetY": -39.0, "ref": "data:image/png;base64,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"}};
+
+  const TILE_W = 128, TILE_H = 64;
+
+  const DEFAULT_PALETTE = [
+    "transparent",
+    "#1a1410", "#3a2e22", "#5a4632", "#7a6a56", "#a6927a", "#d9c9ae", "#f3ece0",
+    "#8a5a2b", "#a06a32", "#c08a42", "#d9ac63",
+    "#4a2f1c", "#2f4a1c", "#5c7a4a", "#7fa05c", "#a6c47e",
+    "#3a4a2f", "#6a5a3a", "#8a8a8a", "#b0b0b0",
+    "#9c3b2e", "#4063a3", "#d6a33f", "#f0d060",
+    "#c8946a", "#8a5f42"
+  ];
+
+  let currentKey = "villager";
+  let grid = null;           // 2D array [h][w] of color strings or null
+  let history = [];
+  let historyIdx = -1;
+  let tool = "pencil";
+  let brushSize = 1;
+  let mirrorX = false;
+  let currentColor = "#8a5a2b";
+  let palette = DEFAULT_PALETTE.slice();
+  let zoom = 7;
+  let drawing = false;
+  let lastCell = null;
+  let ghostImg = {};          // cache of loaded Image() per sprite key (ref or imported)
+  let customRef = {};         // per-sprite custom imported reference data URL
+
+  const canvas = document.getElementById("pixelCanvas");
+  const ctx = canvas.getContext("2d");
+  const isoCurrent = document.getElementById("isoCurrent");
+  const isoDraft = document.getElementById("isoDraft");
+
+  function storageKey(key) { return "aoelike-pixel-" + key; }
+
+  function loadDraft(key) {
+    try {
+      const raw = localStorage.getItem(storageKey(key));
+      if (!raw) return null;
+      return JSON.parse(raw);
+    } catch (e) { return null; }
+  }
+  function saveDraft(key) {
+    try {
+      localStorage.setItem(storageKey(key), JSON.stringify(grid));
+    } catch (e) { /* ignore, best-effort */ }
+  }
+  function loadPalette() {
+    try {
+      const raw = localStorage.getItem("aoelike-pixel-palette");
+      if (raw) { const p = JSON.parse(raw); if (Array.isArray(p) && p.length) palette = p; }
+    } catch (e) {}
+  }
+  function savePalette() {
+    try { localStorage.setItem("aoelike-pixel-palette", JSON.stringify(palette)); } catch (e) {}
+  }
+
+  function emptyGrid(w, h) {
+    const g = [];
+    for (let y = 0; y < h; y++) g.push(new Array(w).fill(null));
+    return g;
+  }
+
+  function pushHistory() {
+    history = history.slice(0, historyIdx + 1);
+    history.push(JSON.stringify(grid));
+    if (history.length > 60) history.shift();
+    historyIdx = history.length - 1;
+    updateUndoRedoButtons();
+  }
+  function undo() {
+    if (historyIdx <= 0) return;
+    historyIdx--;
+    grid = JSON.parse(history[historyIdx]);
+    render();
+    saveDraft(currentKey);
+    updateUndoRedoButtons();
+  }
+  function redo() {
+    if (historyIdx >= history.length - 1) return;
+    historyIdx++;
+    grid = JSON.parse(history[historyIdx]);
+    render();
+    saveDraft(currentKey);
+    updateUndoRedoButtons();
+  }
+  function updateUndoRedoButtons() {
+    document.getElementById("undoBtn").disabled = historyIdx <= 0;
+    document.getElementById("redoBtn").disabled = historyIdx >= history.length - 1;
+  }
+
+  function getGhostImage(key, cb) {
+    const spec = SPRITES[key];
+    const src = customRef[key] || spec.ref;
+    if (ghostImg[key] && ghostImg[key]._src === src && ghostImg[key].complete) {
+      cb(ghostImg[key]);
+      return;
+    }
+    const img = new Image();
+    img._src = src;
+    img.onload = function () { ghostImg[key] = img; cb(img); };
+    img.src = src;
+  }
+
+  function setupSprite(key) {
+    currentKey = key;
+    const spec = SPRITES[key];
+    document.getElementById("editorTitle").textContent = spec.label;
+
+    const saved = loadDraft(key);
+    if (saved && saved.length === spec.h && saved[0] && saved[0].length === spec.w) {
+      grid = saved;
+    } else {
+      grid = emptyGrid(spec.w, spec.h);
+    }
+    history = [JSON.stringify(grid)];
+    historyIdx = 0;
+    updateUndoRedoButtons();
+
+    document.querySelectorAll(".tab-btn").forEach(b => {
+      b.classList.toggle("active", b.dataset.key === key);
+    });
+
+    resizeCanvas();
+    render();
+    renderIsoPreviews();
+  }
+
+  function resizeCanvas() {
+    const spec = SPRITES[currentKey];
+    canvas.width = spec.w * zoom;
+    canvas.height = spec.h * zoom;
+    const maxCss = 460;
+    const cssW = Math.min(maxCss, spec.w * zoom);
+    canvas.style.width = cssW + "px";
+    canvas.style.height = (cssW * (spec.h / spec.w)) + "px";
+  }
+
+  function render() {
+    const spec = SPRITES[currentKey];
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    const showGhost = document.getElementById("ghostToggle").checked;
+    if (showGhost) {
+      getGhostImage(currentKey, function (img) {
+        ctx.save();
+        ctx.globalAlpha = 0.32;
+        ctx.imageSmoothingEnabled = false;
+        ctx.drawImage(img, 0, 0, spec.w, spec.h, 0, 0, canvas.width, canvas.height);
+        ctx.restore();
+        drawPixels();
+        drawGrid();
+      });
+    } else {
+      drawPixels();
+      drawGrid();
+    }
+  }
+
+  function drawPixels() {
+    const spec = SPRITES[currentKey];
+    for (let y = 0; y < spec.h; y++) {
+      for (let x = 0; x < spec.w; x++) {
+        const c = grid[y][x];
+        if (c) {
+          ctx.fillStyle = c;
+          ctx.fillRect(x * zoom, y * zoom, zoom, zoom);
+        }
+      }
+    }
+  }
+
+  function drawGrid() {
+    if (!document.getElementById("gridToggle").checked) return;
+    const spec = SPRITES[currentKey];
+    ctx.strokeStyle = "rgba(0,0,0,0.12)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x <= spec.w; x += Math.max(1, Math.round(spec.w / 16))) {
+      ctx.moveTo(x * zoom + 0.5, 0); ctx.lineTo(x * zoom + 0.5, spec.h * zoom);
+    }
+    for (let y = 0; y <= spec.h; y += Math.max(1, Math.round(spec.h / 16))) {
+      ctx.moveTo(0, y * zoom + 0.5); ctx.lineTo(spec.w * zoom, y * zoom + 0.5);
+    }
+    ctx.stroke();
+  }
+
+  function canvasPosToCell(clientX, clientY) {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    const px = (clientX - rect.left) * scaleX;
+    const py = (clientY - rect.top) * scaleY;
+    const spec = SPRITES[currentKey];
+    const cx = Math.floor(px / zoom);
+    const cy = Math.floor(py / zoom);
+    if (cx < 0 || cy < 0 || cx >= spec.w || cy >= spec.h) return null;
+    return { x: cx, y: cy };
+  }
+
+  function paintAt(cell, erase) {
+    const spec = SPRITES[currentKey];
+    const half = Math.floor(brushSize / 2);
+    for (let dy = -half; dy < brushSize - half; dy++) {
+      for (let dx = -half; dx < brushSize - half; dx++) {
+        const x = cell.x + dx, y = cell.y + dy;
+        if (x < 0 || y < 0 || x >= spec.w || y >= spec.h) continue;
+        grid[y][x] = erase ? null : currentColor;
+        if (mirrorX) {
+          const mx = spec.w - 1 - x;
+          if (mx >= 0 && mx < spec.w) grid[y][mx] = erase ? null : currentColor;
+        }
+      }
+    }
+  }
+
+  function bucketFill(cell) {
+    const spec = SPRITES[currentKey];
+    const target = grid[cell.y][cell.x];
+    const fill = currentColor;
+    if (target === fill) return;
+    const stack = [[cell.x, cell.y]];
+    const seen = new Set();
+    while (stack.length) {
+      const [x, y] = stack.pop();
+      const key = x + "," + y;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      if (x < 0 || y < 0 || x >= spec.w || y >= spec.h) continue;
+      if (grid[y][x] !== target) continue;
+      grid[y][x] = fill;
+      stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+    }
+  }
+
+  function eyedropAt(cell) {
+    const c = grid[cell.y][cell.x];
+    if (c) { currentColor = c; refreshActiveSwatch(); }
+  }
+
+  function pointerDown(e) {
+    const cell = canvasPosToCell(e.clientX, e.clientY);
+    if (!cell) return;
+    e.preventDefault();
+    if (e.button === 2 || tool === "eyedropper") {
+      eyedropAt(cell);
+      return;
+    }
+    drawing = true;
+    lastCell = cell;
+    if (tool === "bucket") {
+      bucketFill(cell);
+      render();
+    } else {
+      paintAt(cell, tool === "eraser");
+      render();
+    }
+  }
+  // Les événements pointermove arrivent espacés : on trace la ligne entre
+  // deux positions pour qu'un geste rapide ne laisse pas de pointillés.
+  function paintLine(a, b, erase) {
+    const steps = Math.max(Math.abs(b.x - a.x), Math.abs(b.y - a.y));
+    for (let i = 1; i <= steps; i++) {
+      paintAt({
+        x: Math.round(a.x + (b.x - a.x) * i / steps),
+        y: Math.round(a.y + (b.y - a.y) * i / steps)
+      }, erase);
+    }
+  }
+  function pointerMove(e) {
+    if (!drawing) return;
+    const cell = canvasPosToCell(e.clientX, e.clientY);
+    if (!cell) return;
+    if (tool === "pencil" || tool === "eraser") {
+      paintLine(lastCell || cell, cell, tool === "eraser");
+      lastCell = cell;
+      render();
+    }
+  }
+  function pointerUp() {
+    if (!drawing) return;
+    drawing = false;
+    lastCell = null;
+    pushHistory();
+    saveDraft(currentKey);
+    renderIsoPreviews();
+  }
+
+  canvas.addEventListener("pointerdown", pointerDown);
+  canvas.addEventListener("pointermove", pointerMove);
+  window.addEventListener("pointerup", pointerUp);
+  canvas.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  function gridToCanvas() {
+    const spec = SPRITES[currentKey];
+    const off = document.createElement("canvas");
+    off.width = spec.w; off.height = spec.h;
+    const octx = off.getContext("2d");
+    for (let y = 0; y < spec.h; y++) {
+      for (let x = 0; x < spec.w; x++) {
+        const c = grid[y][x];
+        if (c) { octx.fillStyle = c; octx.fillRect(x, y, 1, 1); }
+      }
+    }
+    return off;
+  }
+
+  function drawIsoGuide(targetCtx, cx, cy) {
+    targetCtx.save();
+    targetCtx.strokeStyle = "rgba(0,0,0,0.35)";
+    targetCtx.fillStyle = "rgba(255,255,255,0.08)";
+    targetCtx.lineWidth = 1.5;
+    targetCtx.beginPath();
+    targetCtx.moveTo(cx, cy - TILE_H / 2 * 0.55);
+    targetCtx.lineTo(cx + TILE_W / 2 * 0.55, cy);
+    targetCtx.lineTo(cx, cy + TILE_H / 2 * 0.55);
+    targetCtx.lineTo(cx - TILE_W / 2 * 0.55, cy);
+    targetCtx.closePath();
+    targetCtx.fill();
+    targetCtx.stroke();
+    targetCtx.restore();
+  }
+
+  function renderIsoFor(targetCanvas, sourceCanvasOrImg, naturalW, naturalH) {
+    const tctx = targetCanvas.getContext("2d");
+    tctx.imageSmoothingEnabled = false;
+    tctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+    const cx = targetCanvas.width / 2;
+    const cy = targetCanvas.height * 0.72;
+    drawIsoGuide(tctx, cx, cy);
+
+    const spec = SPRITES[currentKey];
+    const scale = 0.55 * (targetCanvas.width / 160);
+    const drawW = naturalW * spec.scale * scale;
+    const drawH = naturalH * spec.scale * scale;
+    const drawX = cx + spec.offsetX * spec.scale * scale - drawW / 2;
+    const drawY = cy + spec.offsetY * spec.scale * scale - drawH / 2;
+    tctx.drawImage(sourceCanvasOrImg, 0, 0, naturalW, naturalH, drawX, drawY, drawW, drawH);
+  }
+
+  function renderIsoPreviews() {
+    const spec = SPRITES[currentKey];
+    getGhostImage(currentKey, function (img) {
+      renderIsoFor(isoCurrent, img, spec.w, spec.h);
+    });
+    const draftCanvas = gridToCanvas();
+    renderIsoFor(isoDraft, draftCanvas, spec.w, spec.h);
+  }
+
+  function buildTabs() {
+    const wrap = document.getElementById("spriteTabs");
+    wrap.innerHTML = "";
+    Object.keys(SPRITES).forEach(key => {
+      const b = document.createElement("button");
+      b.className = "tab-btn";
+      b.dataset.key = key;
+      b.textContent = SPRITES[key].label;
+      b.addEventListener("click", function () { setupSprite(key); });
+      wrap.appendChild(b);
+    });
+  }
+
+  const TOOLS = [
+    { id: "pencil", label: "✏️" },
+    { id: "eraser", label: "🧹" },
+    { id: "bucket", label: "🪣" },
+    { id: "eyedropper", label: "💉" }
+  ];
+  function buildToolbar() {
+    const wrap = document.getElementById("toolBtns");
+    wrap.innerHTML = "";
+    TOOLS.forEach(t => {
+      const b = document.createElement("button");
+      b.className = "tool-btn" + (t.id === tool ? " active" : "");
+      b.textContent = t.label;
+      b.title = t.id;
+      b.addEventListener("click", function () {
+        tool = t.id;
+        document.querySelectorAll(".tool-btn").forEach(x => x.classList.remove("active"));
+        b.classList.add("active");
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  function refreshActiveSwatch() {
+    document.querySelectorAll(".swatch").forEach(s => {
+      s.classList.toggle("active", s.dataset.color === currentColor);
+    });
+  }
+  function buildPalette() {
+    const wrap = document.getElementById("palette");
+    wrap.innerHTML = "";
+    palette.forEach(c => {
+      const b = document.createElement("button");
+      b.className = "swatch" + (c === "transparent" ? " transparent-swatch" : "");
+      b.dataset.color = c;
+      if (c !== "transparent") b.style.background = c;
+      b.title = c;
+      b.addEventListener("click", function () {
+        if (c === "transparent") { tool = "eraser"; buildToolbarActiveFix(); }
+        currentColor = c;
+        refreshActiveSwatch();
+      });
+      wrap.appendChild(b);
+    });
+    refreshActiveSwatch();
+  }
+  function buildToolbarActiveFix() {
+    document.querySelectorAll(".tool-btn").forEach(x => x.classList.remove("active"));
+    const eraseBtn = Array.from(document.querySelectorAll(".tool-btn")).find(b => b.title === "eraser");
+    if (eraseBtn) eraseBtn.classList.add("active");
+  }
+
+  document.getElementById("brushSize").addEventListener("input", function (e) {
+    brushSize = parseInt(e.target.value, 10);
+    document.getElementById("brushSizeLabel").textContent = brushSize + "px";
+  });
+  document.getElementById("mirrorX").addEventListener("change", function (e) {
+    mirrorX = e.target.checked;
+  });
+  document.getElementById("zoomSlider").addEventListener("input", function (e) {
+    zoom = parseInt(e.target.value, 10);
+    resizeCanvas();
+    render();
+  });
+  document.getElementById("ghostToggle").addEventListener("change", render);
+  document.getElementById("gridToggle").addEventListener("change", render);
+
+  document.getElementById("undoBtn").addEventListener("click", undo);
+  document.getElementById("redoBtn").addEventListener("click", redo);
+  document.getElementById("clearBtn").addEventListener("click", function () {
+    const spec = SPRITES[currentKey];
+    grid = emptyGrid(spec.w, spec.h);
+    pushHistory();
+    render();
+    saveDraft(currentKey);
+    renderIsoPreviews();
+  });
+  document.getElementById("resetRefBtn").addEventListener("click", function () {
+    getGhostImage(currentKey, function (img) {
+      const spec = SPRITES[currentKey];
+      const off = document.createElement("canvas");
+      off.width = spec.w; off.height = spec.h;
+      const octx = off.getContext("2d");
+      octx.drawImage(img, 0, 0, spec.w, spec.h);
+      const data = octx.getImageData(0, 0, spec.w, spec.h).data;
+      const g = emptyGrid(spec.w, spec.h);
+      for (let y = 0; y < spec.h; y++) {
+        for (let x = 0; x < spec.w; x++) {
+          const i = (y * spec.w + x) * 4;
+          const a = data[i + 3];
+          if (a > 10) {
+            g[y][x] = "rgba(" + data[i] + "," + data[i+1] + "," + data[i+2] + "," + (a/255).toFixed(2) + ")";
+          }
+        }
+      }
+      grid = g;
+      pushHistory();
+      render();
+      saveDraft(currentKey);
+      renderIsoPreviews();
+    });
+  });
+
+  document.getElementById("addSwatch").addEventListener("click", function () {
+    const c = document.getElementById("customColor").value;
+    if (!palette.includes(c)) {
+      palette.push(c);
+      savePalette();
+      buildPalette();
+    }
+    currentColor = c;
+    refreshActiveSwatch();
+  });
+
+  document.getElementById("importRef").addEventListener("change", function (e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function (ev) {
+      customRef[currentKey] = ev.target.result;
+      delete ghostImg[currentKey];
+      render();
+      renderIsoPreviews();
+    };
+    reader.readAsDataURL(file);
+  });
+
+  // Hors de claude.ai (fichier local, GitHub Pages), window.claude n'existe pas :
+  // on cache l'envoi vers Claude et on télécharge via un lien classique.
+  const inClaude = !!(window.claude && typeof window.claude.use === "function");
+  let downloadsCap = null, assetsCap = null;
+  const uploadBtn = document.getElementById("uploadBtn");
+  if (!inClaude) {
+    uploadBtn.style.display = "none";
+    document.getElementById("uploadHint").style.display = "none";
+  } else {
+    uploadBtn.disabled = true;
+    (async function initCapabilities() {
+      try {
+        downloadsCap = await window.claude.use("downloads");
+        assetsCap = await window.claude.use("assets");
+      } catch (e) { /* capabilities unavailable */ }
+      uploadBtn.disabled = !assetsCap;
+      if (!assetsCap) uploadBtn.title = "Envoi vers Claude indisponible dans ce contexte";
+    })();
+  }
+
+  function setStatus(msg, kind) {
+    const el = document.getElementById("exportStatus");
+    el.textContent = msg;
+    el.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function exportCanvasBlob(cb) {
+    const spec = SPRITES[currentKey];
+    const off = gridToCanvas();
+    off.toBlob(function (blob) { cb(blob, spec.filename); }, "image/png");
+  }
+
+  document.getElementById("uploadBtn").addEventListener("click", async function () {
+    if (!assetsCap) { setStatus("Envoi indisponible ici — utilise le téléchargement local.", "err"); return; }
+    setStatus("Envoi en cours…");
+    exportCanvasBlob(async function (blob, filename) {
+      try {
+        const res = await assetsCap.upload(blob);
+        setStatus("Envoyé ! (" + filename + ", " + Math.round(res.sizeBytes/1024) + " Ko) — dis-moi dans le chat que c'est prêt.", "ok");
+      } catch (e) {
+        setStatus("Échec de l'envoi : " + (e && e.message ? e.message : e), "err");
+      }
+    });
+  });
+
+  document.getElementById("downloadBtn").addEventListener("click", async function () {
+    exportCanvasBlob(async function (blob, filename) {
+      if (!inClaude) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        setStatus("Téléchargé : " + filename, "ok");
+        return;
+      }
+      if (!downloadsCap) { setStatus("Téléchargement indisponible ici.", "err"); return; }
+      try {
+        const buf = await blob.arrayBuffer();
+        await downloadsCap.save({ filename: filename, data: buf });
+        setStatus("Téléchargé : " + filename, "ok");
+      } catch (e) {
+        setStatus("Téléchargement annulé ou échoué.", "err");
+      }
+    });
+  });
+
+  loadPalette();
+  buildTabs();
+  buildToolbar();
+  buildPalette();
+  setupSprite("villager");
+})();
+</script>
+</body>
+</html>

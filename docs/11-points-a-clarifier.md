@@ -66,7 +66,6 @@ Ce que fait le jeu en ligne aujourd'hui et qui ne correspond pas encore aux déc
 
 | Le jeu aujourd'hui | Ce qui est décidé | Ticket |
 |---|---|---|
-| Les villageois s'empilent au même endroit. | Ils se répartissent et restent faciles à sélectionner. | #63 |
 | Une seule ligne de texte sert à tout. | Zone d'instructions et toasts de 30 s. | #61 |
 | Les chiffres (vitesse, récolte…) sont écrits dans le code. | Une fiche de données par classe. | #62 |
 | La population est bloquée à 10. | Le Town Center donne 10 places, chaque maison 5 de plus, jusqu'à 50. | #90 |

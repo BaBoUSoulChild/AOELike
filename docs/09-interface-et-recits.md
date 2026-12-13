@@ -46,6 +46,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|
 | Sélectionner | Clic gauche sur un villageois ou le Town Center | Tap |
 | Sélection multiple | Glisser avec le bouton gauche (au-delà de 12 pixels) | — |
+| Villageois suivant d'une pile | Nouveau clic au même endroit (à 8 pixels près) : le suivant, du plus en avant au plus en arrière, puis on reboucle (#63) | — |
+| Tous les villageois visibles | Double-clic sur un villageois (#63) | — |
+| Toute une pile | — | Appui long (une demi-seconde) sur la pile (#63) |
 | Désélectionner | Clic gauche dans le vide | Tap sur un villageois déjà sélectionné, s'il n'est pas caché par l'objet touché |
 | Récolter | Clic droit sur un arbre ou un rocher d'or | Tap sur la ressource, avec des villageois sélectionnés |
 | Se déplacer | Clic droit sur le sol (hors de la carte : ignoré) | Tap sur le sol |

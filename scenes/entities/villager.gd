@@ -15,8 +15,12 @@ enum State { FREE, GOING_TO_RES, COLLECTING, GOING_TO_DEPOT }
 
 ## Taille du villageois au sol (losange de collision, demi-largeur et demi-hauteur).
 const BODY_HALF: Vector2 = Vector2(22.0, 11.0)
-## Récolte : le villageois s'arrête au bord de ce losange autour de la ressource.
-const RESOURCE_REACH: Vector2 = Vector2(44.0, 22.0)
+## Espace personnel : arrêtés ou au travail, deux personnages plus proches
+## que ce losange (un corps) s'écartent doucement l'un de l'autre.
+const PERSONAL_SPACE: Vector2 = BODY_HALF * 2.0
+const SEPARATION_SPEED: float = 40.0
+## Groupe de tous les personnages (pour l'écartement doux).
+const UNIT_GROUP: StringName = &"units"
 ## Dépôt : dès que son pied touche l'emprise du Town Center.
 const DEPOT_REACH: Vector2 = TownCenter.FOOTPRINT_HALF + BODY_HALF
 ## Contournement des bâtiments : le pied n'entre jamais dans l'emprise agrandie
@@ -79,6 +83,7 @@ var _facing_left: bool = false
 func _ready() -> void:
 	collision_layer = LAYER_UNITS
 	collision_mask = LAYER_OBSTACLES
+	add_to_group(UNIT_GROUP)
 	_spread = Vector2(randf_range(-12.0, 12.0), randf_range(-6.0, 6.0))
 	_build_visuals()
 
@@ -106,7 +111,38 @@ func _make_diamond(half_w: float, half_h: float) -> PackedVector2Array:
 
 func _process(delta: float) -> void:
 	_update_state(delta)
+	_separate(delta)
 	_update_sprite(delta)
+
+## Arrêté (libre, sans ordre en cours) ou en train de récolter.
+func is_settled() -> bool:
+	return (_state == State.FREE and not _moving) or _state == State.COLLECTING
+
+## Écartement doux : un personnage arrêté s'éloigne des autres personnages
+## arrêtés trop proches. En marche, on se croise librement (jamais de blocage).
+func _separate(delta: float) -> void:
+	if not is_settled():
+		return
+	var push: Vector2 = Vector2.ZERO
+	for node: Node in get_tree().get_nodes_in_group(UNIT_GROUP):
+		var other := node as Villager
+		if other == null or other == self or not other.is_settled():
+			continue
+		var d: Vector2 = position - other.position
+		var norm: float = _diamond_norm(d, PERSONAL_SPACE)
+		if norm >= 1.0:
+			continue
+		if d.length_squared() < 0.01:
+			# exactement au même endroit : directions opposées, propres au couple
+			var pair_angle: float = fmod(float(mini(get_instance_id(), other.get_instance_id())) * 0.618, TAU)
+			d = Vector2.RIGHT.rotated(pair_angle) * (1.0 if get_instance_id() < other.get_instance_id() else -1.0)
+		push += d.normalized() * (1.0 - norm)
+	if push.length_squared() < 0.0001:
+		return
+	var step: Vector2 = push.normalized() * SEPARATION_SPEED * delta
+	if _is_in_building(position + step):
+		return
+	position += step
 
 func _update_state(delta: float) -> void:
 	match _state:
@@ -118,7 +154,9 @@ func _update_state(delta: float) -> void:
 			if not _has_resource():
 				_find_next_resource()
 				return
-			if _move_towards(_target_resource.position + _spread, delta, RESOURCE_REACH):
+			# chaque récolteur a sa place autour de la ressource
+			var slot: Vector2 = _target_resource.position + _target_resource.claim_slot(self)
+			if _move_towards(slot, delta, Vector2.ZERO):
 				_collect_timer = 0.0
 				_state = State.COLLECTING
 				emit_signal("collecting_started")
@@ -274,6 +312,15 @@ static func _crosses_diamond(a: Vector2, b: Vector2, c: Vector2, half: Vector2) 
 		if t0 >= t1:
 			return false
 	return true
+
+## Vrai si le point est sur l'emprise d'un bâtiment (agrandie d'un demi-corps).
+func _is_in_building(p: Vector2) -> bool:
+	for node: Node in get_tree().get_nodes_in_group(TownCenter.GROUP):
+		var building := node as Node2D
+		var core: Vector2 = building.get_footprint_half() + BODY_HALF * AVOID_CORE_BODY
+		if _diamond_norm(p - building.position, core) < 1.0:
+			return true
+	return false
 
 ## Une destination sur un bâtiment est ramenée à son bord, du côté du
 ## villageois.

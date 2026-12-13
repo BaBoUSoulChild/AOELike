@@ -32,6 +32,13 @@ const HIT_GOLD: Array[Vector2] = [Vector2(-28.1, 9.7), Vector2(-22.3, 2.5), Vect
 
 var _sprite: Sprite2D = null
 
+## Places de récolte : les récolteurs se répartissent tout autour, sur une
+## ellipse assez large pour que deux places voisines soient à plus d'un corps
+## l'une de l'autre (voir Villager.PERSONAL_SPACE).
+const SLOT_COUNT: int = 8
+const SLOT_RADIUS: Vector2 = Vector2(56.0, 28.0)
+var _slot_owners: Array = []
+
 func _ready() -> void:
 	add_to_group(GROUP)
 	_build_visual()
@@ -67,6 +74,35 @@ func collect(amount: int) -> int:
 		_sprite.texture = TEX_WOOD_EMPTY if resource_type == Type.WOOD else TEX_GOLD_EMPTY
 		emit_signal("depleted", self)
 	return taken
+
+## Place de récolte (décalage depuis le pied de la ressource) de ce villageois :
+## celle qu'il a déjà, sinon la place libre la plus proche de lui. Une place
+## est libre si son occupant vise une autre ressource. Toutes prises : la plus
+## proche, partagée (l'écartement doux les sépare).
+func claim_slot(who: Node2D) -> Vector2:
+	if _slot_owners.size() != SLOT_COUNT:
+		_slot_owners.resize(SLOT_COUNT)
+	var mine: int = _slot_owners.find(who)
+	if mine >= 0:
+		return slot_offset(mine)
+	var best: int = -1
+	var best_free: bool = false
+	var best_d: float = INF
+	for i in SLOT_COUNT:
+		var owner: Object = _slot_owners[i]
+		var free: bool = owner == null or not is_instance_valid(owner) or owner.get("_target_resource") != self
+		var d: float = who.position.distance_squared_to(position + slot_offset(i))
+		if (free and not best_free) or (free == best_free and d < best_d):
+			best = i
+			best_free = free
+			best_d = d
+	if best_free:
+		_slot_owners[best] = who
+	return slot_offset(best)
+
+static func slot_offset(i: int) -> Vector2:
+	var angle: float = TAU * float(i) / float(SLOT_COUNT)
+	return Vector2(cos(angle) * SLOT_RADIUS.x, sin(angle) * SLOT_RADIUS.y)
 
 func is_depleted() -> bool:
 	return _is_depleted

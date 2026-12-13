@@ -13,7 +13,11 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 - **Faction** : joueur, ou ennemi pour les unités adverses.
 - **Physique** 🟢 : les personnages ne se bloquent pas entre eux, mais sont arrêtés par les obstacles. Ils vont en ligne droite : il n'y a pas encore de recherche de chemin (#73).
 - **Bâtiments** 🟢 (#35) : ils ne marchent jamais sur un bâtiment. Si la ligne droite traverse le Town Center, ils le contournent par ses coins. Un ordre de déplacement sur le bâtiment les arrête à son bord, de leur côté. Derrière le bâtiment, ils sont cachés par lui ; devant, ils sont dessinés par-dessus.
-- **Répartition** 🔵 (#63) : arrêtés ou au travail, ils s'écartent doucement de leurs voisins ; ils se répartissent autour d'une ressource et le long du Town Center.
+- **Répartition** 🟢 (#63) :
+  - **écartement doux** : arrêtés ou au travail, deux personnages à moins d'un corps l'un de l'autre (losange de 44 × 22 pixels) s'écartent à 40 pixels par seconde, sans jamais monter sur un bâtiment. En marche, ils se croisent librement : personne n'est jamais bloqué ;
+  - **places de récolte** : 8 places autour de chaque arbre ou rocher, sur une ellipse de 56 × 28 pixels. Chaque récolteur prend la place libre la plus proche de lui et la garde pendant ses allers-retours. Au-delà de 8, ils partagent une place et l'écartement doux les sépare ;
+  - **au Town Center** : le dépôt est instantané, ils repartent aussitôt. Ceux qui y restent (dépôt demandé, plus de ressource) s'écartent le long du bâtiment ;
+  - **arrivée en groupe** : les places d'arrivée évitent les personnages déjà arrêtés à cet endroit et l'emprise du Town Center.
 - **Prénom breton** 🔵 (#83), affiché dans le panneau, les bulles et la chronique.
   - Garçons : Erwan, Ewen, Yann, Ronan, Gwenaël, Tanguy, Loïc, Malo, Brieuc, Corentin, Tugdual, Gurvan, Maël, Goulven, Riwal, Youenn, Elouan, Gwendal, Jakez, Morvan, Konan.
   - Filles : Nolwenn, Maïwenn, Soazig, Katell, Annaig, Klervi, Bleuenn, Gwenola, Enora, Tifenn, Sterenn, Aziliz, Morgane, Gwenaëlle, Gwendoline, Gaïd, Awen.
@@ -57,7 +61,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 
 ### Comportement en jeu
 1. **Libre** : il attend un ordre.
-2. **Vers la ressource** : sur un clic droit (ou un tap) sur un arbre ou un rocher d'or, il y va. Il s'arrête à portée, soit un losange de 44 × 22 pixels autour du pied de la ressource. Un ordre de récolte valide est toujours suivi, d'où qu'il parte 🟢 (#34).
+2. **Vers la ressource** : sur un clic droit (ou un tap) sur un arbre ou un rocher d'or, il y va. Il va à sa place de récolte, autour de la ressource (#63). Un ordre de récolte valide est toujours suivi, d'où qu'il parte 🟢 (#34).
 3. **Récolte** : 10 unités toutes les 1,5 s, jusqu'à porter 30.
 4. **Vers le dépôt** : il rapporte au bord du Town Center, dépose, puis repart vers la même ressource.
 5. Quand la ressource est épuisée, il part vers **la plus proche du même type**, où qu'elle soit sur la carte. S'il n'en reste aucune, il dépose ce qu'il porte puis redevient libre.
@@ -68,7 +72,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
   - un clic droit (ou un tap) sur le Town Center : il va y déposer sa charge, puis attend un ordre. Ceux qui ne portent rien s'y déplacent, comme avant.
 - Un clic droit sur une souche ou une mine vide ne donne aucun ordre : message « Ressource épuisée » 🟢 (#34).
 - Un ordre de groupe répartit jusqu'à 10 places autour du point visé ; au-delà, les places se répètent.
-- Chaque villageois garde un petit décalage aléatoire (±12 × ±6 pixels) pour ne pas viser exactement le même point.
+- Chaque villageois garde un petit décalage aléatoire (±12 × ±6 pixels) dans sa façon de viser le Town Center, pour ne pas suivre exactement le même chemin qu'un autre.
 
 ### Apparence
 🟢 En jeu.
@@ -88,7 +92,6 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 ### Prévu
 | Quoi | Ticket | Sprint |
 |---|---|---|
-| Se répartir pour rester facile à sélectionner | #63 | 5 |
 | Passer sur le socle `Unit` / `Human` | #37 | 6 |
 | PV, combat, courage | #38, #39 | 6 |
 | Animations d'attaque, de coup reçu et de mort | #40 | 6 |

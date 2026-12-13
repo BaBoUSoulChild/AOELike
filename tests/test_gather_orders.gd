@@ -120,6 +120,9 @@ func _check_far_resource() -> void:
 	for n: ResourceNode in game._resource_nodes.duplicate():
 		if n.resource_type == ResourceNode.Type.GOLD and n != near and n != far:
 			n.collect(n.quantity)
+	# assez d'or au loin pour que les deux mineurs s'y retrouvent, même s'ils
+	# arrivent l'un après l'autre
+	far.quantity = 1000
 	var tiles: float = far.position.distance_to(near.position) / 64.0
 	log_line("or : rocher proche %s, rocher restant %s (%.0f tuiles d'écart)" % [near.position, far.position, tiles])
 	for v: Villager in [v0, v1]:

@@ -24,10 +24,11 @@ func _check_start_villagers() -> void:
 			around = false
 			log_line("villageois de départ à %s du Town Center" % d)
 	check(around, "les 3 villageois de départ sont autour du Town Center, devant lui, hors de son emprise")
-	var view: Rect2 = Rect2(cam.get_screen_center_position() - Vector2(480, 270), Vector2(960, 540))
+	var canvas: Transform2D = game.get_viewport().get_canvas_transform()
+	var view: Rect2 = game.get_viewport().get_visible_rect()
 	var visible: bool = true
 	for v: Villager in game._villagers:
-		visible = visible and view.has_point(v.position)
+		visible = visible and view.has_point(canvas * v.position)
 	check(visible, "ils sont visibles dès le démarrage")
 
 func _check_outside_color() -> void:

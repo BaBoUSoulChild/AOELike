@@ -66,6 +66,14 @@ var _touch_start_pos: Vector2 = Vector2.ZERO
 const TOUCH_DRAG_THRESHOLD: float = 20.0
 
 const DRAG_SELECT_THRESHOLD: float = 12.0
+## Clics répétés à moins de ce rayon (pixels du monde) : on passe au
+## villageois suivant de la pile.
+const CYCLE_RADIUS: float = 8.0
+## Appui long au doigt (millisecondes) : sélectionne toute la pile.
+const LONG_PRESS_MS: int = 500
+var _last_select_pos: Vector2 = Vector2.INF
+var _skip_next_release: bool = false
+var _touch_start_ms: int = 0
 var _drag_select_active: bool = false
 var _drag_select_start: Vector2 = Vector2.ZERO
 var _select_rect: Panel = null
@@ -391,9 +399,14 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).device != -1:
 		var mbe := event as InputEventMouseButton
 		if mbe.button_index == MOUSE_BUTTON_LEFT:
-			if mbe.pressed:
+			if mbe.pressed and mbe.double_click and _select_all_visible_from(_screen_to_world(mbe.position)):
+				_drag_select_active = false
+				_skip_next_release = true
+			elif mbe.pressed:
 				_drag_select_active = true
 				_drag_select_start = mbe.position
+			elif _skip_next_release:
+				_skip_next_release = false
 			elif _drag_select_active:
 				_drag_select_active = false
 				_select_rect.visible = false
@@ -419,9 +432,12 @@ func _unhandled_input(event: InputEvent) -> void:
 		if ste.pressed:
 			_touch_moved = false
 			_touch_start_pos = ste.position
-		else:
-			if not _touch_moved:
-				_handle_tap(_screen_to_world(ste.position))
+			_touch_start_ms = Time.get_ticks_msec()
+		elif not _touch_moved:
+			var world: Vector2 = _screen_to_world(ste.position)
+			var long_press: bool = Time.get_ticks_msec() - _touch_start_ms >= LONG_PRESS_MS
+			if not (long_press and _select_stack_at(world)):
+				_handle_tap(world)
 
 	elif event is InputEventScreenDrag:
 		var sde := event as InputEventScreenDrag
@@ -516,26 +532,61 @@ func _is_hidden_at(v: Villager, world_pos: Vector2) -> bool:
 
 ## Sélection au clic : l'objet le plus en avant à l'écran sous le point
 ## (villageois ou Town Center) ; un clic dans le vide désélectionne tout.
+## Un nouveau clic au même endroit passe au villageois suivant de la pile.
 func _handle_select(world_pos: Vector2) -> void:
+	var stack: Array[Villager] = _villagers_at(world_pos)
+	var picked: Villager = null
+	if not stack.is_empty():
+		picked = stack[0]
+		if _selected_units.size() == 1 and world_pos.distance_to(_last_select_pos) <= CYCLE_RADIUS:
+			var i: int = stack.find(_selected_units[0])
+			if i >= 0:
+				picked = stack[(i + 1) % stack.size()]
+	_last_select_pos = world_pos
 	_deselect_all()
-	var picked: Villager = _villager_at(world_pos)
-	var tc_hit: bool = _town_center.contains_point(world_pos)
-	if picked != null and not (tc_hit and _town_center.position.y > picked.position.y):
+	if picked != null:
 		picked.set_selected(true)
 		return
-	if tc_hit:
+	if _town_center.contains_point(world_pos):
 		_set_tc_selected(true)
 		return
 	_set_tc_selected(false)
 	_update_info_label(false)
 
-## Villageois sous le point, le plus en avant à l'écran (dessiné par-dessus).
-func _villager_at(world_pos: Vector2) -> Villager:
-	var picked: Villager = null
+## Villageois visibles sous le point, du plus en avant au plus en arrière.
+## Ceux que le Town Center cache à cet endroit sont exclus.
+func _villagers_at(world_pos: Vector2) -> Array[Villager]:
+	var hidden_below: float = -INF
+	if _town_center.contains_point(world_pos):
+		hidden_below = _town_center.position.y
+	var stack: Array[Villager] = []
 	for v: Villager in _villagers:
-		if v.hit_test(world_pos) and (picked == null or v.position.y > picked.position.y):
-			picked = v
-	return picked
+		if v.hit_test(world_pos) and v.position.y > hidden_below:
+			stack.append(v)
+	stack.sort_custom(func(a: Villager, b: Villager) -> bool: return a.position.y > b.position.y)
+	return stack
+
+## Appui long sur une pile : la sélectionne toute. Faux s'il n'y a personne.
+func _select_stack_at(world_pos: Vector2) -> bool:
+	var stack: Array[Villager] = _villagers_at(world_pos)
+	if stack.is_empty():
+		return false
+	_deselect_all()
+	for v: Villager in stack:
+		v.set_selected(true)
+	return true
+
+## Double-clic sur un villageois : sélectionne tous les villageois visibles à
+## l'écran. Faux si le double-clic ne touche aucun villageois.
+func _select_all_visible_from(world_pos: Vector2) -> bool:
+	if _villagers_at(world_pos).is_empty():
+		return false
+	var view: Rect2 = get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
+	_deselect_all()
+	for v: Villager in _villagers:
+		if view.has_point(v.position):
+			v.set_selected(true)
+	return true
 
 ## Déplacement de groupe vers la tuile visée (par défaut : la sélection).
 func _handle_move(world_pos: Vector2, units: Array[Villager] = _selected_units) -> void:
@@ -545,10 +596,37 @@ func _handle_move(world_pos: Vector2, units: Array[Villager] = _selected_units) 
 	if not IsoUtils.in_bounds(tile, Vector2i(MAP_W, MAP_H)):
 		return
 	var base: Vector2 = _tile_to_screen(tile.x, tile.y)
+	var places: Array[Vector2] = _arrival_places(base, units)
 	for i in range(units.size()):
-		var offset: Vector2 = GROUP_OFFSETS[i % GROUP_OFFSETS.size()]
-		units[i].move_to(base + offset)
+		units[i].move_to(places[i])
 	_ui_label.text = "Déplacement vers (%d, %d)" % [tile.x, tile.y]
+
+## Places d'arrivée d'un ordre de groupe : celles de GROUP_OFFSETS, puis un
+## quadrillage d'un corps de pas, en évitant les personnages déjà arrêtés à
+## cet endroit (hors du groupe) et l'emprise du Town Center.
+func _arrival_places(base: Vector2, units: Array[Villager]) -> Array[Vector2]:
+	var offsets: Array[Vector2] = GROUP_OFFSETS.duplicate()
+	var grid: Array[Vector2] = []
+	for a in range(-3, 4):
+		for b in range(-3, 4):
+			var o: Vector2 = Vector2(a, b) * Villager.PERSONAL_SPACE
+			if not offsets.has(o):
+				grid.append(o)
+	grid.sort_custom(func(p: Vector2, q: Vector2) -> bool: return p.length_squared() < q.length_squared())
+	offsets.append_array(grid)
+	var core: Vector2 = TownCenter.FOOTPRINT_HALF + Villager.BODY_HALF
+	var free: Array[Vector2] = []
+	var taken: Array[Vector2] = []
+	for o: Vector2 in offsets:
+		var p: Vector2 = base + o
+		var ok: bool = Villager._diamond_norm(p - _town_center.position, core) >= 1.0
+		for v: Villager in _villagers:
+			if ok and not units.has(v) and v.is_settled() \
+					and Villager._diamond_norm(p - v.position, Villager.PERSONAL_SPACE) < 1.0:
+				ok = false
+		(free if ok else taken).append(p)
+	free.append_array(taken)  # en dernier recours, des places occupées
+	return free.slice(0, units.size())
 
 ## Ressource exploitable sous le point, la plus en avant à l'écran. Une
 ## ressource cachée derrière le Town Center à cet endroit n'est pas visée.

@@ -37,7 +37,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🔵.
 | Coût 🟡 | bois seulement | environ 1/3 de bois et 2/3 de pierre, pour un total 25 % plus élevé |
 | Durée du chantier | rapide | plus longue |
 | Points de vie 🟡 | normaux | ×1,5 |
-| Usure 🟡 | −1 % d'entretien par minute | −0,4 % par minute |
+| Usure 🔵 | −30 % d'entretien par mois | −12 % par mois |
 | Attaques | normal | résiste mieux |
 | Feu et foudre | brûle | résiste |
 | Séisme | souple : résiste mieux | rigide : se fissure davantage |
@@ -57,12 +57,32 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🔵.
 | Échelle des coûts | Town Center < caserne < écurie. | 🔵 |
 | File de production | Chaque bâtiment déclare ce qu'il produit : coût, durée, places de population. | 🟡 |
 
+### Coûts et points de vie
+🔵 Validés par le PO (#53). Version bois ; la version pierre suit la règle de #70 : environ 1/3 de bois et 2/3 de pierre, pour 25 % de plus, et des PV ×1,5. L'or ne change pas.
+
+| Bâtiment | Coût (bois) | PV (bois) | Coût (pierre) | PV (pierre) |
+|---|---|---|---|---|
+| Town Center | 200 bois (référence, non constructible) | 600 | — | — |
+| Maison | 30 bois | 100 | environ 15 bois et 25 pierre | 150 |
+| Ferme | 60 bois | 100 | environ 25 bois et 50 pierre | 150 |
+| Hutte de sorcière | 75 bois | 150 | environ 30 bois et 65 pierre | 225 |
+| Abri | 100 bois | 300 | environ 40 bois et 85 pierre | 450 |
+| Marché | 175 bois | 350 | environ 75 bois et 145 pierre | 525 |
+| Forge | 150 bois et 50 or | 350 | environ 65 bois, 125 pierre et 50 or | 525 |
+| Bibliothèque | 200 bois et 100 or | 400 | environ 85 bois, 165 pierre et 100 or | 600 |
+| Caserne | 225 bois et 50 or | 450 | 95 bois, 185 pierre et 50 or | 675 |
+| Écurie | 250 bois et 125 or | 500 | environ 105 bois, 210 pierre et 125 or | 750 |
+| Observatoire | — (pierre seulement) | — | 100 bois, 250 pierre et 100 or | 600 |
+| Digue, par tuile | — (pierre seulement) | — | 30 pierre | 200 |
+
+Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5 près.
+
 ### Fondations, usure et entretien (#55)
 | Règle | Valeur | Statut |
 |---|---|---|
 | Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail de chacun. La maîtrise vient de la force de construction et de l'intelligence. | 🔵 principe · 🟡 calcul |
 | Repères | Bâti par des artisans : environ 80 %. Par des villageois : environ 25 %. | 🟡 |
-| Vitesse d'usure | Selon le matériau (bois −1 %/min, pierre −0,4 %/min, en moyenne selon la composition), multipliée par 1 pour des fondations parfaites, jusqu'à 3 pour les pires. | 🟡 · ⚠️ [question 4](11-points-a-clarifier.md#q4) |
+| Vitesse d'usure | Elle suit le calendrier (#57), pas les minutes réelles : bois −30 % par mois, pierre −12 % par mois, en moyenne selon la composition. C'est −1 % et −0,4 % par minute en vitesse normale. Elle est multipliée par 1 pour des fondations parfaites, jusqu'à 3 pour les pires. | 🔵 calendrier et valeurs · 🟡 multiplicateur |
 | Coefficient de destruction | ×1 à 100 % d'entretien, montée régulière jusqu'à ×3 à 0 %. À 50 %, un coup de 10 en fait 20. | 🔵 principe · 🟡 valeurs |
 | Sous 50 % d'entretien | Le bâtiment a l'air négligé (mousse, planches disjointes). | 🟡 |
 | Sous 25 % | Il perd lentement des PV. Toast : « La caserne menace de s'effondrer ». | 🟡 |
@@ -89,12 +109,13 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🔵.
 |---|---|---|---|
 | Position | Tuile (5, 10) | — | |
 | Emprise | 1 tuile | ⚠️ bien plus petite que le dessin (#35) | #35 |
-| Points de vie | aucun | 600 🟡 | #38 |
-| Coût de référence | non constructible | 200 bois 🟡, toujours non constructible | #53 |
+| Points de vie | aucun | 600 🔵 | #38, #53 |
+| Coût de référence | non constructible | 200 bois 🔵, toujours non constructible | #53 |
 | Fondations | — | parfaites 🟡 | #55 |
 | Produit | Villageois : 50 bois, 5 s, 1 place | + artisan : 50 bois et 25 or, 8 s 🟡 | #54 |
 | File | Sans limite propre ; bornée par la population maximale (10) | barre de progression sur le bouton 🟡 | #61 |
-| Dépôt | Toutes les ressources récoltées, au bord de l'emprise | — | |
+| Population | Fixe à 10 places | donne les 10 places de départ ; +5 par maison, jusqu'à 50 🔵 | #90 |
+| Dépôt | Toutes les ressources récoltées, au bord de l'emprise | reste le **seul** point de dépôt tant que la carte fait 20 × 20 tuiles 🔵 | #53 |
 | Sélection | Clic sur la tuile au sol seulement ; teinte jaune | clic sur tout le bâtiment, anneau au sol 🔵 | #33 |
 | Refuge | — | les peureux s'y abritent 🟡 ; pas de froid à proximité 🟡 ; repos plus efficace 🟡 | #39, #57, #65 |
 | Défaite | — | perdre le Town Center fait perdre la partie 🔵 | #56 |
@@ -107,9 +128,9 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🔵.
 
 | Caractéristique | Prévu |
 |---|---|
-| Coût en bois | 225 bois et 50 or 🟡 |
-| Coût en pierre | 95 bois et 185 pierre 🟡 (exemple de #70) ; l'or n'est pas précisé ⚪ |
-| Points de vie | ⚪ |
+| Coût en bois | 225 bois et 50 or 🔵 |
+| Coût en pierre | 95 bois, 185 pierre et 50 or 🔵 |
+| Points de vie | 450 en bois, 675 en pierre 🔵 |
 | Produit | Soldat : 40 nourriture et 20 or, 10 s, 1 place 🟡 |
 | Apparence | Sprite bois et sprite pierre, avec les états de dégâts 🟡 |
 
@@ -118,9 +139,9 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🔵.
 
 | Caractéristique | Prévu |
 |---|---|
-| Coût en bois | 250 bois et 125 or 🟡 |
-| Coût en pierre | ⚪ par la règle de #70 : environ 105 bois et 210 pierre, plus l'or (calcul à confirmer) |
-| Points de vie | ⚪ |
+| Coût en bois | 250 bois et 125 or 🔵 |
+| Coût en pierre | environ 105 bois, 210 pierre et 125 or 🔵 |
+| Points de vie | 500 en bois, 750 en pierre 🔵 |
 | Produit | Chevalier : 60 nourriture et 75 or, 14 s, 2 places 🟡 |
 
 ### Bibliothèque
@@ -129,7 +150,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🔵.
 | Caractéristique | Prévu |
 |---|---|
 | Matériau | Bois ou pierre 🔵 |
-| Coût, PV | ⚪ |
+| Coût, PV | 200 bois et 100 or, 400 PV (version bois) 🔵 |
 | Fonctionnement | Des personnages y travaillent comme chercheurs ; la recherche avance selon leur intelligence 🟡 |
 | Si elle est détruite | La recherche s'arrête, sans rien perdre ; elle reprend à la reconstruction 🔵 |
 | Stratégie | Cible prioritaire de l'ennemi : il faut la protéger 🔵 |
@@ -142,7 +163,7 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Caractéristique | Prévu |
 |---|---|
 | Matériau | Bois ou pierre 🟡 |
-| Coût, PV | ⚪ |
+| Coût, PV | 150 bois et 50 or, 350 PV (version bois) 🔵 |
 | Produit | Armes (+30 % d'attaque) et armures (+30 % de défense) en métal céleste, pour soldats et chevaliers. Coût : métal céleste et or 🟡 |
 | Forgeron | Vitesse selon sa force de construction 🟡 |
 | Apparence | Lueur bleutée sur les armes et armures équipées 🟡 |
@@ -153,7 +174,7 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Caractéristique | Prévu |
 |---|---|
 | Matériau | Bois ou pierre 🟡 |
-| Coût, PV | ⚪ |
+| Coût, PV | 175 bois, 350 PV (version bois) 🔵 |
 | Fonction | Échanger des ressources contre des pièces, et inversement 🔵 ; prix selon l'offre et la demande 🟡 |
 
 ### Hutte de sorcière
@@ -162,7 +183,8 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Caractéristique | Prévu |
 |---|---|
 | Disponible | Dès le début de la partie 🔵 |
-| Coût, PV, production de la sorcière | ⚪ [question 7](11-points-a-clarifier.md#q7) |
+| Coût, PV | 75 bois, 150 PV 🔵 |
+| Produit | La sorcière : 50 or, 1 place, une seule par hutte 🔵 |
 | Apparence | Hutte avec un chaudron fumant 🟡 |
 
 ### Observatoire
@@ -170,8 +192,8 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 
 | Caractéristique | Prévu |
 |---|---|
-| Matériau | Pierre, plus cher 🟡 |
-| Coût, PV | ⚪ |
+| Matériau | Pierre seulement 🔵 |
+| Coût, PV | 100 bois, 250 pierre et 100 or, 600 PV 🔵 |
 | Tenu par | Un personnage intelligent 🟡 |
 | Prédictions | Zone précise, plusieurs journées à l'avance ; 1 alerte sur 10 est fausse 🟡 ; ne rate jamais une vraie apocalypse 🔵 |
 | Apparence | Tour avec coupole et lunette 🟡 |
@@ -181,11 +203,12 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 
 | Caractéristique | Prévu |
 |---|---|
-| Forme | Une cave ou un abri en pierre 🟡 |
+| Forme | Dès le début, un abri en bois 🔵. La technique « Abris » (#85) donne un abri en pierre plus grand 🔵. |
 | Protège contre | La tornade et les météorites 🟡 |
 | Utilisation | « Sonner l'alarme » y envoie tous les personnages ; un second clic les renvoie au travail 🟡 |
-| Coût, capacité, PV | ⚪ |
-| Disponible | ⚪ dès le début, ou par la technique « Abris » (#85) ? [question 8](11-points-a-clarifier.md#q8) |
+| Coût, PV | 100 bois, 300 PV 🔵 |
+| Capacité | ⚪ |
+| Disponible | Dès le début, sans recherche 🔵 |
 
 ### Digue
 **Sprint 14** (#76). Nécessite de l'eau sur la carte (#73, Backlog).
@@ -194,8 +217,21 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 |---|---|
 | Rôle | Construite le long de la côte, elle arrête ou affaiblit la vague du tsunami 🔵 |
 | Entretien | Une digue mal entretenue cède 🟡 |
-| Coût, PV, longueur | ⚪ |
-| Disponible | ⚪ dès le début, ou par la technique « Digues » (#85) ? [question 8](11-points-a-clarifier.md#q8) |
+| Coût, PV | 30 pierre et 200 PV par tuile de digue 🔵 |
+| Disponible | Dès le début, en digue simple 🔵. La technique « Digues » (#85) la rend plus solide 🔵. |
+
+### Maison
+**Sprint 10** (#90). Augmente la population 🔵.
+
+| Caractéristique | Prévu |
+|---|---|
+| Matériau | Bois ou pierre 🔵 |
+| Coût, PV | 30 bois, 100 PV (version bois) 🔵 |
+| Places | +5 places de population ; le Town Center donne les 10 de départ ; jamais plus de 50 au total 🔵 |
+| Détruite ou effondrée | Ses places disparaissent. Personne ne meurt ni ne part, mais la production reste bloquée tant que la population dépasse les places 🟡 |
+| Bandeau | La population et les places disponibles, par exemple « 12/15 » 🟡 |
+| Refus | Toast « Population maximum : construisez une maison » 🟡 |
+| Apparence | Une maison bretonne, en bois et en pierre, avec ses états de dégâts 🟡 |
 
 ### Ferme
 **Sprint 13** (#71). Source de nourriture durable.
@@ -205,7 +241,8 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 | Fonction | Un champ qu'un personnage cultive ; il produit en continu, puis s'épuise et doit être ressemé, ce qui coûte du bois 🟡 |
 | Saisons | Rien ne pousse en hiver en climat tempéré 🟡 |
 | Bonus | Technique « Agriculture » (#85) ; limon fertile après un tsunami (#76) 🟡 |
-| Coût, rendement | ⚪ |
+| Coût, PV | 60 bois, 100 PV (version bois) 🔵 |
+| Rendement | ⚪ |
 | Apparence | Ferme, champ à plusieurs stades de pousse 🟡 |
 
 ### Autres idées, sans ticket dédié

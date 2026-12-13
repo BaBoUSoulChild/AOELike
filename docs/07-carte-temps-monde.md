@@ -35,7 +35,9 @@ Ce que cela donne en temps réel 🟡 :
 | Normale | 30 min | 10 min | 3 min 20 s | 1 h 30 | 6 h | 4 h à 6 h |
 | Lente | 1 h | 20 min | 6 min 40 s | 3 h | 12 h | 8 h à 12 h |
 
-⚠️ Certaines règles comptent en minutes réelles (usure, fatigue, entraînement), d'autres en mois (âge, santé, alimentation). Changer de vitesse change donc leur équilibre : voir la [question 4](11-points-a-clarifier.md#q4).
+🔵 **Ce qui suit le calendrier** : l'âge, la santé, l'alimentation et l'usure des bâtiments. Ils représentent toujours le même nombre de mois, quelle que soit la vitesse.
+
+🔵 **Ce qui reste en temps réel** : la récolte, la construction, la production, la fatigue et l'entraînement.
 
 ## 7.3 Le jour et la nuit (#57)
 | Règle | Valeur | Statut |

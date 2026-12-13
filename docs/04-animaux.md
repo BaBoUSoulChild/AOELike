@@ -13,7 +13,7 @@ Aucun animal n'est encore dans le jeu.
 - **Pas de collision** avec les humains : ils ne gênent ni la récolte ni les déplacements 🟡 (#42, #51).
 - **Ne s'attaquent pas aux bâtiments** 🔵 (#45).
 - **Fatigue** : un animal qui charge longtemps s'essouffle et rentre 🟡 (#65).
-- **Âge** : ils vieillissent et meurent de vieillesse 🔵 (#64). Leur espérance de vie est ⚪ : voir la [question 9](11-points-a-clarifier.md#q9).
+- **Âge** : ils vieillissent et meurent de vieillesse, avec une espérance de vie de 8 à 12 mois, comme les humains 🔵 (#64, #69).
 - **Nuit** : plus nombreux et plus actifs ; les sangliers s'éloignent davantage de leur arbre 🔵 principe · 🟡 détail (#57).
 - **Expression** : des symboles plutôt que des mots, par exemple « !! » quand le sanglier est en alerte 🟡 (#83).
 - **Mort** : une carcasse qui se récolte comme nourriture ([Ressources](06-ressources.md#carcasse)).
@@ -66,8 +66,9 @@ Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en v
 | Caractéristique | Prévu | Source |
 |---|---|---|
 | Valeurs de départ | 5 PV · attaque 0 · défense 0 · intelligence 1 · endurance 3 🟡 | #62 |
-| Vitesse, vision | ⚪ | |
-| Comportement | Sautille ; s'enfuit quand un humain s'approche 🟡 | #51 |
+| Vitesse | 130 px/s 🔵 | #51 |
+| Vision | ⚪ | |
+| Comportement | Sautille ; s'enfuit quand un humain s'approche, sur environ 3 tuiles, puis s'arrête 🔵 : un chasseur finit par le rattraper | #51 |
 | Chasse | Chassable 🔵 ; carcasse de 25 de nourriture 🟡 | #51 |
 | Petit | Lapereau (#69) | #69 |
 
@@ -75,8 +76,9 @@ Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en v
 | Caractéristique | Prévu | Source |
 |---|---|---|
 | Valeurs de départ | 20 PV · attaque 0 · défense 0 · intelligence 1 · endurance 7 🟡 | #62 |
-| Vitesse, vision | ⚪ | |
-| Comportement | Broute à l'orée des groupes d'arbres ; s'enfuit quand un humain s'approche 🟡 | #51 |
+| Vitesse | 140 px/s 🔵 | #51 |
+| Vision | ⚪ | |
+| Comportement | Broute à l'orée des groupes d'arbres ; s'enfuit quand un humain s'approche, sur environ 3 tuiles, puis se remet à brouter 🔵 | #51 |
 | Chasse | Chassable 🔵 ; carcasse de 80 de nourriture 🟡 | #51 |
 | Petit | Faon (#69) | #69 |
 

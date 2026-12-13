@@ -1,8 +1,8 @@
 # Documentation de référence d'AOELike
 
-Ce dossier décrit **chaque objet du jeu et toutes ses caractéristiques** : ce qui est déjà en jeu, ce que le PO a décidé, et ce qui reste proposé ou à définir. C'est la référence commune du PO et du développement : en cas de doute sur une règle ou un chiffre, c'est ici qu'on vérifie.
+Ce dossier décrit **chaque objet du jeu et toutes ses caractéristiques**, pour la civilisation bretonne, la première (#91) : ce qui est déjà en jeu, ce que le PO a décidé, et ce qui reste proposé ou à définir. C'est la référence commune du PO et du développement : en cas de doute sur une règle ou un chiffre, c'est ici qu'on vérifie.
 
-État : à jour au 13 décembre 2026, avec le jeu en ligne et les tickets #33 à #89.
+État : à jour au 13 décembre 2026, avec le jeu en ligne, les tickets #33 à #91 et les réponses du PO aux 12 premières questions.
 
 ## Comment lire ces pages
 Chaque valeur porte un statut :
@@ -10,7 +10,7 @@ Chaque valeur porte un statut :
 | Statut | Sens |
 |---|---|
 | 🟢 **En jeu** | Présent dans le jeu en ligne aujourd'hui. La valeur vient du code. |
-| 🔵 **Décidé** | Décision du PO, pas encore dans le jeu. |
+| 🔵 **Décidé** | Décision du PO, ou chiffre validé par lui, pas encore dans le jeu. Un chiffre validé peut encore être réglé en jouant, d'accord avec le PO. |
 | 🟡 **Proposé** | Proposition faite dans un ticket, à régler en jouant. |
 | ⚪ **À définir** | Pas encore de valeur. Voir les [points à clarifier](11-points-a-clarifier.md). |
 
@@ -27,11 +27,12 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 8. [Les apocalypses](08-apocalypses.md) : règles communes, catalogue, prévisions.
 9. [L'interface et les récits](09-interface-et-recits.md) : écran, commandes, toasts, panneau, narrateur, bulles, encyclopédie.
 10. [L'ennemi, le savoir et le commerce](10-ennemi-savoir-commerce.md) : factions, vagues, recherche, techniques, monnaie.
-11. [Points à clarifier](11-points-a-clarifier.md) : 12 questions pour le PO, et les écarts connus entre le jeu et les décisions.
+11. [Points à clarifier](11-points-a-clarifier.md) : les questions ouvertes, le journal des décisions, et les écarts connus entre le jeu et les décisions.
 
 ## Index des objets
 | Objet | Famille | État | Arrive au | Fiche |
 |---|---|---|---|---|
+| Civilisations : Bretons, puis Vikings et Japon féodal | Cadre | Bretons en jeu ; les autres à venir | Backlog | [Cadre](01-cadre-et-principes.md#le-cadre-décisions-du-po) |
 | Villageois | Humain | 🟢 en jeu | — (évolue dès le Sprint 5) | [Humains](03-humains.md#32-villageois--en-jeu) |
 | Artisan | Humain | à venir | Sprint 10 | [Humains](03-humains.md#33-artisan--sprint-10-54) |
 | Soldat | Humain | à venir | Sprint 11 | [Humains](03-humains.md#34-soldat--sprint-11-46) |
@@ -44,6 +45,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Cerf, faon | Animal | à venir | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#44-cerf--sprint-12-51-lot-3) |
 | Oiseaux, papillons, lucioles | Décor | à venir | Sprint 12 | [Animaux](04-animaux.md#45-faune-de-décor-non-cliquable--sprint-12-51) |
 | Town Center | Bâtiment | 🟢 en jeu | — | [Bâtiments](05-batiments.md#town-center) |
+| Maison | Bâtiment | à venir | Sprint 10 | [Bâtiments](05-batiments.md#maison) |
 | Caserne | Bâtiment | à venir | Sprint 11 | [Bâtiments](05-batiments.md#caserne) |
 | Écurie | Bâtiment | à venir | Sprint 11 | [Bâtiments](05-batiments.md#écurie) |
 | Ferme | Bâtiment | à venir | Sprint 13 | [Bâtiments](05-batiments.md#ferme) |

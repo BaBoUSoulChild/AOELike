@@ -14,7 +14,7 @@ Toutes les apocalypses arrivent au **Sprint 14**. On commence par le séisme �
 | Prévision | Avec une sorcière ou un observatoire, toute vraie apocalypse est annoncée. Sans eux, seulement les signes naturels juste avant : animaux qui fuient, ciel qui change, sol qui tremble. | 🔵 |
 | Alerte | Un toast ; un clic amène la caméra sur la zone. | 🟡 |
 | Sonner l'alarme | Un bouton envoie tout le monde à l'abri ; un second clic renvoie au travail. | 🟡 |
-| Se protéger | Chaque apocalypse a sa parade, comme les digues contre le tsunami. | 🔵 |
+| Se protéger | Chaque apocalypse a sa parade, comme les digues contre le tsunami. Une version simple de chaque parade existe dès le début : abri en bois, digue simple, fondations renforcées par un artisan. La bibliothèque les améliore (#85). | 🔵 |
 | Matériau | Bois ou pierre change la résistance des bâtiments ([tableau](05-batiments.md#bois-ou-pierre)). | 🔵 |
 | Dégâts aux bâtiments | Multipliés par le coefficient de destruction (entretien) et selon le matériau. | 🔵 |
 | Dégâts aux personnages | Points de vie et santé. | 🟡 |

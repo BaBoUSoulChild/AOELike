@@ -12,11 +12,12 @@
 |---|---|---|
 | Époque | Le Moyen Âge, du début à la fin. Il n'y a pas de passage d'une époque à l'autre. | #78, #85 |
 | Techniques | La recherche débloque des techniques, toujours médiévales, sans anachronisme. | #85 |
-| Prénoms | Les humains portent uniquement des prénoms bretons. | #83 |
+| Civilisations | On commence avec les **Bretons** : c'est le jeu actuel. Les **Vikings**, puis le **Japon féodal**, viendront ensuite, toujours au Moyen Âge. | #91 |
+| Prénoms | Les Bretons portent uniquement des prénoms bretons. Chaque civilisation aura sa propre liste. | #83, #91 |
 | Factions | Trois factions : le **joueur**, les animaux **sauvages** et l'**ennemi**. | #39, #56 |
 | Climat | Un seul climat par carte. Le tempéré vient en premier. | #72 |
 
-⚠️ Le `README.md` et le `CONTRIBUTING_ART.md` du dépôt parlent encore de civilisations « Vikings » et « Japon féodal ». C'est en contradiction avec le cadre ci-dessus : voir la [question 1](11-points-a-clarifier.md#q1).
+Toute cette documentation décrit la civilisation bretonne. Proposition (#91) : les autres civilisations suivront les mêmes règles, et différeront par l'apparence, les prénoms et, au besoin, quelques valeurs de départ.
 
 ## Les principes voulus par le PO
 1. **Se projeter dans la vraie vie.** Les personnages vieillissent, se fatiguent, ont faim, tombent malades, progressent en pratiquant et ont une humeur. Les bâtiments s'usent.

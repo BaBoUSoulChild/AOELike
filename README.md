@@ -8,16 +8,17 @@ Un jeu de stratégie en temps réel (RTS) open source inspiré d'Age of Empires 
 
 ## Vision
 
-AOELike est un projet communautaire modulaire. Chaque civilisation est un pack indépendant (assets + code + config) que n'importe quel contributeur peut créer et soumettre.
+AOELike est un RTS médiéval où l'on fait vivre un village. Les personnages vieillissent, se fatiguent, ont faim, progressent en pratiquant et disent ce qu'ils ressentent. Les bâtiments s'usent, le temps passe, la météo change, et des apocalypses menacent.
 
-L'objectif est de construire un RTS extensible à l'infini — du médiéval humain à l'extraterrestre, en passant par des peuples animaux ou fantastiques.
+Le projet est pensé en civilisations : chaque civilisation est un pack (sprites, prénoms, textes) qui suit les mêmes règles de jeu. On commence avec les Bretons ; les Vikings, puis le Japon féodal, viendront ensuite.
 
 ## Civilisations actuelles
 
 | Civilisation | Statut |
 |---|---|
-| Vikings | En développement |
-| Japon Féodal | En développement |
+| Bretons | En jeu, en développement |
+| Vikings | Plus tard ([#91](https://github.com/BaBoUSoulChild/AOELike/issues/91)) |
+| Japon féodal | Plus tard ([#91](https://github.com/BaBoUSoulChild/AOELike/issues/91)) |
 
 ## Documentation
 
@@ -28,7 +29,7 @@ La documentation de référence décrit chaque objet du jeu et toutes ses caract
 - **Moteur :** Godot 4.3
 - **Langage :** GDScript
 - **Plateforme :** HTML5 (navigateur) via GitHub Pages
-- **Graphismes :** Pixel art isométrique — Aseprite
+- **Graphismes :** Pixel art isométrique, dessiné et validé dans l'atelier du projet (`tools/pixel-editor/`)
 
 ## Contribuer
 

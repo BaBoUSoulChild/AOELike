@@ -17,7 +17,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Règle | Valeur | Statut |
 |---|---|---|
 | Stock de départ | 100 bois, 0 or | 🟢 |
-| Point de dépôt | Le Town Center, pour toutes les ressources | 🟢 · ⚪ d'autres dépôts ? [question 11](11-points-a-clarifier.md#q11) |
+| Point de dépôt | Le Town Center, pour toutes les ressources. Il reste le seul dépôt tant que la carte fait 20 × 20 tuiles. | 🟢 · 🔵 |
 | Bandeau | Un compteur avec icône par ressource. En jeu : bois, or, population. | 🟢 |
 | Alimentation | 10 de nourriture par humain et par mois, avec le nombre de mois de réserve affiché | 🟡 (#68) |
 

@@ -61,7 +61,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|
 | Zone d'instructions | Fixe et discrète, réservée aux commandes souris, clavier et tactile. Son contenu suit la sélection. Les événements ne l'effacent plus. | 🔵 |
 | Bouton « ? » | Replie la zone d'instructions. | 🟡 |
-| Toasts | Une pile de petites bulles, à droite sous le bandeau. Chaque toast glisse, reste **30 secondes**, puis s'efface en fondu. Les plus récents en haut. | 🔵 30 s · 🟡 le reste |
+| Toasts | Une pile de petites bulles, à droite sous le bandeau. Chaque toast glisse, reste **30 secondes**, puis s'efface en fondu. Les plus récents en haut. | 🔵 30 s pour tous, récolte comprise · 🟡 le reste |
 | Catégories | Récolte, production, alerte, refus : une icône et une couleur chacune. | 🟡 |
 | Anti-avalanche | Au plus 5 toasts visibles ; les messages identiques se regroupent (« +10 bois déposé ×4 »). | 🟡 |
 | Clic sur un toast | Une alerte centre la caméra sur l'événement ; un clic ferme le toast. | 🟡 |

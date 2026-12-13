@@ -64,14 +64,14 @@ On n'attaque pas sa propre faction 🟡 (#39).
 | Forge du métal céleste | armes et armures en métal céleste (#86) | ⚪ |
 | Monnaie | pièces en métal céleste, puis commerce (#87) | ⚪ |
 | Astronomie | l'observatoire (#78) | ⚪ |
-| Fondations renforcées | protection contre les séismes (#74) | ⚪ |
-| Digues | protection contre les tsunamis (#76) | ⚪ |
-| Abris | refuge contre les tornades et les météorites (#60) | ⚪ |
+| Fondations renforcées | renfort moins cher contre les séismes (#74) 🔵 | ⚪ |
+| Digues | digue plus solide contre les tsunamis (#76) 🔵 | ⚪ |
+| Abris | abri en pierre plus grand, contre les tornades et les météorites (#60) 🔵 | ⚪ |
 | Médecine | meilleure guérison et meilleure santé (#68) | ⚪ |
 | Agriculture | fermes plus productives (#71) | ⚪ |
 | Outils | récolte plus rapide | ⚪ |
 
-⚠️ Fondations renforcées, digues et abris apparaissent aussi dans les tickets d'apocalypses comme disponibles sans recherche : voir la [question 8](11-points-a-clarifier.md#q8).
+🔵 Fondations renforcées, digues et abris existent dès le début dans une version simple. Ces trois techniques les **améliorent** au lieu de les débloquer.
 
 ## 10.3 Monnaie et commerce
 **Backlog** (#87).

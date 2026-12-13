@@ -9,7 +9,9 @@
 
 Le projet est communautaire par nature : chaque civilisation est un pack indépendant (assets + code + config) que n'importe quel contributeur peut créer et soumettre. L'objectif est de construire un jeu extensible à l'infini, enrichi progressivement par des graphistes, développeurs et game designers du monde entier.
 
-**Ambition :** Un RTS accessible, épique et modulaire — chaque civilisation est un univers visuel autonome, du médiéval humain à l'extraterrestre en passant par des peuples animaux ou fantastiques.
+**Ambition :** Un RTS médiéval accessible et vivant, où chaque civilisation est un univers visuel autonome. On commence avec les **Bretons** ; les **Vikings**, puis le **Japon féodal**, viendront ensuite ([#91](https://github.com/BaBoUSoulChild/AOELike/issues/91)).
+
+**Référence :** la [documentation du jeu](docs/README.md) décrit chaque objet, ses caractéristiques et les sprites attendus.
 
 **Licence :** Open source — tes contributions seront publiées sous la même licence que le projet.
 
@@ -27,9 +29,22 @@ Le projet est communautaire par nature : chaque civilisation est un pack indépe
 ### Règle fondamentale
 Chaque civilisation possède son **propre langage visuel** (palette, matériaux, architecture, silhouettes d'unités). L'identification ami/ennemi en jeu se fait via un **overlay couleur joueur** superposé aux sprites, comme dans AOE2 — non par un code couleur imposé au design.
 
-### Civilisations du MVP
+### Les civilisations
+On commence avec les Bretons. Les Vikings, puis le Japon féodal, viendront ensuite : leur direction artistique est posée dès maintenant.
 
-#### Civilisation 1 — Vikings
+#### Civilisation 1 — Bretons (en jeu)
+Direction proposée, à valider dans l'atelier.
+
+| Élément | Direction |
+|---|---|
+| Palette | Vert bocage, gris granit, brun chaume et chêne, bleu ardoise, touches d'ocre |
+| Matériaux | Granit, bois de chêne, chaume, ardoise, laine et lin |
+| Terrain | Bocage, landes, forêts de chênes ; côtes rocheuses quand l'eau arrivera |
+| Unités | Silhouettes trapues et terriennes, tuniques de laine ; chaque classe reconnaissable au premier coup d'œil (tablier et marteau de l'artisan, robe et chapeau de la sorcière) |
+| Bâtiments | Longères en pierre ou en bois au toit de chaume, chapelle, moulin, forge |
+| Mood | Rude, solidaire, terrien, nourri de légendes |
+
+#### Civilisation 2 — Vikings (plus tard)
 | Élément | Direction |
 |---|---|
 | Palette | Gris fer, brun bois sombre, bleu nordique profond, rouge sang |
@@ -39,7 +54,7 @@ Chaque civilisation possède son **propre langage visuel** (palette, matériaux,
 | Bâtiments | Mead hall en rondins, longships à quai, tours en bois brut, forge |
 | Mood | Brut, puissant, mythologique, nordique |
 
-#### Civilisation 2 — Japon Féodal
+#### Civilisation 3 — Japon féodal (plus tard)
 | Élément | Direction |
 |---|---|
 | Palette | Blanc, rouge torii, vert bambou et pin, or, gris pierre volcanique |
@@ -54,74 +69,75 @@ Chaque civilisation possède son **propre langage visuel** (palette, matériaux,
 ## 3. Spécifications techniques
 
 ### Outil de travail
-**Aseprite** (version stable actuelle) — recommandé pour la cohérence du projet
-- Fichiers source `.aseprite` avec calques organisés
-- Export PNG en spritesheets
+Tous les sprites du jeu passent par **l'atelier du projet** (`tools/pixel-editor/`) : c'est là qu'ils sont retouchés et validés avant d'entrer dans le jeu. Claude y prépare des ébauches.
+
+Tu peux dessiner avec Aseprite ou l'outil de ton choix, puis proposer ton PNG : il sera intégré et validé dans l'atelier.
 
 ### Résolutions
 
 | Élément | Taille (px) | Notes |
 |---|---|---|
 | Tile de terrain | 128 × 64 | Isométrique standard, losange |
-| Unité / personnage | 64 × 96 | Marge pour animations expressives |
-| Petit bâtiment | 128 × 128 | Ferme, tour de guet, atelier |
-| Grand bâtiment | 256 × 256 | Town center, mead hall, château |
+| Unité / personnage | 64 × 92 | Comme le villageois actuel |
+| Ressource | 96 × 116 (arbre), 96 × 92 (rocher) | Comme les ressources actuelles |
+| Bâtiment | 220 × 250 | Comme le Town Center actuel ; les petits bâtiments sont plus petits |
 | Icône UI | 64 × 64 | Ressources, boutons, portraits |
+| Anneau de sélection | 56 × 28 | Ellipse au sol |
 
 ### Animations requises par unité
-Chaque unité doit être animée dans **8 directions** (standard isométrique) avec les états suivants :
+Le standard actuel du jeu :
+- **8 directions** pour les humains (e, se, s, sw, w, nw, n, ne). Les animaux peuvent n'en dessiner que 5 (sud, sud-est, est, nord-est, nord) : les 3 autres s'obtiennent par effet miroir.
+- **Bandes horizontales** : une bande par direction, avec 4 images de même taille côte à côte (256 × 92 pour une unité de 64 × 92).
 
-| Animation | Frames minimum |
+| Animation | Images |
 |---|---|
-| Idle (repos) | 4 — 6 frames |
-| Walk (déplacement) | 8 — 12 frames |
-| Attack (attaque) | 8 — 12 frames |
-| Death (mort) | 8 — 10 frames |
+| Repos | 1 à 2 |
+| Marche | 4 |
+| Attaque | 4 |
+| Coup reçu | 1 à 2 |
+| Mort | 4, puis le corps au sol |
 
-> Le villageois (unité de récolte) inclut un état supplémentaire : **Gather** (récolte) — 8 frames.
+> Les humains ont aussi la récolte (hache, pioche), le transport (bois, or…) et l'entraînement. Le détail par unité est dans la [documentation](docs/README.md).
 
 ### Structure de contribution
+Aujourd'hui, les sprites du jeu sont rangés par type :
 ```
-/civilisation_nom
-    /units
-        /villager       → spritesheet PNG + source .aseprite
-        /warrior        → spritesheet PNG + source .aseprite
-        /...
-    /buildings
-        /town_center    → PNG + source .aseprite
-        /...
-    /terrain
-        /tiles          → spritesheet PNG + source .aseprite
-    palette.aseprite         → palette de couleurs officielle
-    README.md                → notes de direction artistique
+/assets/shared
+    /units        → personnages (villager.png, villager_walk_e.png…)
+    /buildings    → bâtiments (town_center.png…)
+    /resources    → arbres, rochers (tree.png, gold_rock.png…)
+    /terrain      → sols (grass_atlas.png)
+    /ui           → icônes, portraits, anneau de sélection
 ```
 
-> Ce format est le standard du projet. Toutes les civilisations futures devront le respecter pour assurer la cohérence et la maintenabilité.
+> Quand viendront les Vikings et le Japon féodal, chaque civilisation aura son propre dossier ([#91](https://github.com/BaBoUSoulChild/AOELike/issues/91)).
 
 ### Contraintes techniques Godot 4
 - Fond transparent (PNG avec canal alpha)
 - Origine du sprite cohérente entre toutes les animations d'une même unité
-- Spritesheets avec métadonnées JSON compatibles Godot (exportables depuis Aseprite)
-- Palette de couleurs fixe par civilisation, fournie en fichier `.aseprite` séparé
+- Bandes d'images de même taille, une par direction
+- Palette de couleurs fixe par civilisation
 
 ---
 
-## 4. Périmètre MVP — ce qu'on cherche à créer ensemble
+## 4. Périmètre — ce qu'on cherche à créer ensemble
 
 ### Terrain partagé
-- 20 tiles de terrain minimum : herbe, neige/glace, terre, eau, sable, forêt
-- 5 tiles de ressources : arbre, mine d'or, rocher, baie alimentaire, poisson
+- Sols : herbe (en jeu), puis herbe jaunie, terre, neige, sable, eau
+- Ressources : arbre et souche (en jeu), rocher d'or plein et vide (en jeu), carrière de pierre, buisson de baies, carcasse, cratère de métal céleste
 
-### Civilisation Vikings
-**Unités :** Villageois, Guerrier (hache), Archer, Berserker (unité spéciale)
-**Bâtiments :** Town Center, Caserne, Ferme, Tour de guet, Forge, Quai
+### Civilisation bretonne (en cours)
+**Unités :** Villageois (en jeu), Artisan, Soldat, Chevalier, Sorcière
+**Animaux :** Sanglier, Lapin, Cerf, et leurs petits
+**Bâtiments :** Town Center (en jeu), Maison, Ferme, Caserne, Écurie, Hutte de sorcière, Abri, Bibliothèque, Forge, Marché, Observatoire — chacun en version bois et en version pierre
 
-### Civilisation Japon Féodal
-**Unités :** Villageois, Samouraï, Archer (Yumi), Ninja (unité spéciale)
-**Bâtiments :** Town Center, Dojo (caserne), Rizière (ferme), Tour de guet, Forge, Sanctuaire
+### Civilisations suivantes (plus tard)
+Idées de départ, à revoir quand on attaquera chaque civilisation :
+- **Vikings :** Villageois, Guerrier (hache), Archer, Berserker ; Town Center, Caserne, Ferme, Tour de guet, Forge, Quai
+- **Japon féodal :** Villageois, Samouraï, Archer (Yumi), Ninja ; Town Center, Dojo, Rizière, Tour de guet, Forge, Sanctuaire
 
 ### UI de base (partagée)
-- Icônes des 4 ressources : Bois, Nourriture, Or, Pierre
+- Icônes des ressources : Bois et Or (en jeu), Nourriture, Pierre, Métal céleste
 - Portraits des unités (64×64 px)
 - Icônes de bâtiments pour le menu de construction
 
@@ -134,7 +150,7 @@ Tu peux contribuer sur l'ensemble ou sur une seule partie — chaque élément e
 - Intérêt pour le **pixel art isométrique** (exemples dans ton portfolio bienvenus)
 - À l'aise avec **Aseprite** ou équivalent
 - Sensibilité aux jeux de stratégie (connaissance d'AOE2, StarCraft ou similaires est un plus)
-- Envie de poser une **charte graphique durable** : le travail sur les deux premières civilisations servira de référence à tous les contributeurs futurs
+- Envie de poser une **charte graphique durable** : le travail sur la civilisation bretonne servira de référence à tous les contributeurs futurs
 - Disponible pour des échanges ponctuels de validation
 
 Débutants motivés bienvenus — la qualité de l'intention compte autant que l'expérience.
@@ -156,12 +172,12 @@ Débutants motivés bienvenus — la qualité de l'intention compte autant que l
 1. Explore le repo : **github.com/babousoulchild/aoelike**
 2. Ouvre une **Issue** pour te présenter et indiquer sur quoi tu veux travailler
 3. On échange pour aligner les visions
-4. Tu soumets une première ébauche (ex : un villageois Viking) pour valider la direction
+4. Tu soumets une première ébauche (ex : un artisan breton) pour valider la direction
 5. Pull Request → review → merge
 
 Pas besoin de tout faire d'un coup. Une icône, un tile, une unité — chaque contribution compte.
 
 ---
 
-*Document version 2.0 — Juin 2026*
+*Document version 3.0 — Décembre 2026*
 *Projet AOELike — github.com/babousoulchild/aoelike*

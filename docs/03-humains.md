@@ -16,7 +16,8 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 - **Prénom breton** 🔵 (#83), affiché dans le panneau, les bulles et la chronique.
   - Garçons : Erwan, Ewen, Yann, Ronan, Gwenaël, Tanguy, Loïc, Malo, Brieuc, Corentin, Tugdual, Gurvan, Maël, Goulven, Riwal, Youenn, Elouan, Gwendal, Jakez, Morvan, Konan.
   - Filles : Nolwenn, Maïwenn, Soazig, Katell, Annaig, Klervi, Bleuenn, Gwenola, Enora, Tifenn, Sterenn, Aziliz, Morgane, Gwenaëlle, Gwendoline, Gaïd, Awen.
-  - ⚪ Comment le jeu choisit entre un prénom de garçon et un prénom de fille : voir la [question 6](11-points-a-clarifier.md#q6).
+  - 🔵 Chaque humain est un garçon ou une fille, une chance sur deux, quelle que soit sa classe, et reçoit un prénom de la liste correspondante. L'apparence reste la même au début ; des variantes viendront plus tard dans l'atelier.
+  - Les Vikings et le Japon féodal auront leurs propres prénoms (#91).
 - **Alimentation** 🟡 (#68) : 10 de nourriture par humain et par mois, prise dans le stock. Activée quand les baies et les fermes existeront (#71).
 - **Âge, fatigue, santé, humeur, entraînement** : voir [Caractéristiques](02-caracteristiques.md#24-les-jauges-qui-changent-en-cours-de-partie).
 - **Parole** 🔵 (#83) : bulles de ressenti, réponses aux ordres, phrase « comment je vais » au clic.
@@ -34,7 +35,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 | Défense | — | 0 🟡 | #62 |
 | Construction | ne construit pas | 1 🟡 : très, très, très lent 🔵 | #45, #53 |
 | Intelligence | — | 4 🟡 | #62 |
-| Récolte | **10 par coup**, un coup toutes les **1,5 s** | force de récolte 5 🟡 ⚠️ [question 2](11-points-a-clarifier.md#q2) | #62 |
+| Récolte | **10 par coup**, un coup toutes les **1,5 s** | force de récolte 10 🔵, lue dans la fiche | #62 |
 | Capacité de transport | **30** | — | |
 | Endurance | — | 5 🟡 | #62 |
 | Vitesse | **120 px/s** | lue dans la fiche 🔵 | #62 |
@@ -48,10 +49,10 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 | Où | Town Center |
 | Coût | 50 bois |
 | Durée | 5 secondes |
-| Population | 1 place |
+| Population | 1 place, sur 10 au maximum. Prévu : +5 places par maison, jusqu'à 50 🔵 (#90). |
 | File | Le coût est retiré à la commande. Les villageois en file comptent déjà dans la population. |
 | Sortie | Sur la première tuile libre autour du Town Center. |
-| Au départ | 3 villageois, au centre de la carte, sur les tuiles (10, 10), (11, 10) et (10, 11). ⚠️ C'est à 5 tuiles du Town Center : voir les [écarts connus](11-points-a-clarifier.md#écarts-connus-entre-le-jeu-et-les-décisions). |
+| Au départ | 3 villageois, au centre de la carte, sur les tuiles (10, 10), (11, 10) et (10, 11), à 5 tuiles du Town Center. Prévu : autour du Town Center 🔵 (#36). |
 
 ### Comportement en jeu
 1. **Libre** : il attend un ordre.
@@ -59,7 +60,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 3. **Récolte** : 10 unités toutes les 1,5 s, jusqu'à porter 30.
 4. **Vers le dépôt** : il rapporte au bord du Town Center, dépose, puis repart vers la même ressource.
 5. Quand la ressource est épuisée, il part vers **la plus proche du même type**, où qu'elle soit sur la carte. S'il n'en reste aucune, il dépose ce qu'il porte puis redevient libre.
-- Un ordre de déplacement annule la récolte, et **ce qu'il porte est perdu** : voir les [écarts connus](11-points-a-clarifier.md#écarts-connus-entre-le-jeu-et-les-décisions).
+- Un ordre de déplacement annule la récolte, et **ce qu'il porte est perdu**. Prévu : il garde sa charge et la dépose au prochain passage au Town Center 🔵 (#34).
 - Un ordre de groupe répartit jusqu'à 10 places autour du point visé ; au-delà, les places se répètent.
 - Chaque villageois garde un petit décalage aléatoire (±12 × ±6 pixels) pour ne pas viser exactement le même point.
 
@@ -95,7 +96,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 
 | Caractéristique | Prévu | Source |
 |---|---|---|
-| Valeurs de départ | 30 PV · attaque 2 · défense 1 · construction 10 · intelligence 6 · récolte 2 · endurance 5 🟡 | #62 |
+| Valeurs de départ | 30 PV · attaque 2 · défense 1 · construction 10 · intelligence 6 · récolte 4 🔵 · endurance 5 🟡 | #62 |
 | Réparation | 5 PV/s 🟡 (un Town Center de 600 PV en 2 minutes) | #54 |
 | Construction | Un artisan seul bâtit une caserne en 40 s 🟡 | #53 |
 | Fondations qu'il bâtit | autour de 80 % 🟡 | #55 |
@@ -110,7 +111,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 
 | Caractéristique | Prévu | Source |
 |---|---|---|
-| Valeurs de départ | 45 PV · attaque 6 · défense 2 · construction 1 · intelligence 3 · récolte 1 · endurance 8 🟡 | #46, #62 |
+| Valeurs de départ | 45 PV · attaque 6 · défense 2 · construction 1 · intelligence 3 · récolte 2 🔵 · endurance 8 🟡 | #46, #62 |
 | Vitesse | 110 px/s 🟡 | #46 |
 | Combat | Corps à corps, à l'épée. Riposte toujours 🟡. | #39, #46 |
 | Production | Caserne · 40 nourriture et 20 or · 10 s · 1 place 🟡 | #46 |
@@ -124,7 +125,7 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 
 | Caractéristique | Prévu | Source |
 |---|---|---|
-| Valeurs de départ | 100 PV · attaque 9 · défense 4 · construction 1 · intelligence 5 · récolte 1 · endurance 9 🟡 | #47, #62 |
+| Valeurs de départ | 100 PV · attaque 9 · défense 4 · construction 1 · intelligence 5 · récolte 2 🔵 · endurance 9 🟡 | #47, #62 |
 | Vitesse | 170 px/s 🟡 | #47 |
 | Combat | Corps à corps. Riposte toujours 🟡. | #39 |
 | Production | Écurie · 60 nourriture et 75 or · 14 s · 2 places 🟡 | #47 |
@@ -141,7 +142,7 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 | Valeurs de départ | ⚪ à définir | |
 | Lieu | Vit dans la hutte de sorcière ([Bâtiments](05-batiments.md#hutte-de-sorcière)) | #78 |
 | Disponible | Dès le début de la partie 🔵 | #78 |
-| Comment l'obtenir, coût | ⚪ [question 7](11-points-a-clarifier.md#q7) | |
+| Comment l'obtenir | On construit la hutte (75 bois), puis on y produit la sorcière : 50 or, 1 place, une seule par hutte 🔵 | #78 |
 | Prédictions | Type de catastrophe et zone approximative, environ une journée de jeu avant 🟡 | #78 |
 | Fiabilité | Ne rate jamais une vraie apocalypse 🔵. Fausses alertes : 4 sur 10 au début, moins à mesure qu'elle gagne en intelligence et en expérience 🟡. | #78 |
 | Apparence | Robe, chapeau, bâton ; animation de transe 🟡 | #78 |

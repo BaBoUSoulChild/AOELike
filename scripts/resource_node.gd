@@ -6,6 +6,10 @@ enum Type { WOOD, GOLD }
 
 signal depleted(node: ResourceNode)
 
+## Groupe des ressources encore exploitables : les villageois y cherchent la
+## plus proche du même type quand la leur est épuisée.
+const GROUP: StringName = &"resources"
+
 var resource_type: Type = Type.WOOD
 var quantity: int = 50
 var _is_depleted: bool = false
@@ -22,6 +26,7 @@ const OFFSET_GOLD: Vector2 = Vector2(0.0, -1.5)
 var _sprite: Sprite2D = null
 
 func _ready() -> void:
+	add_to_group(GROUP)
 	_build_visual()
 
 func _build_visual() -> void:
@@ -42,10 +47,14 @@ func collect(amount: int) -> int:
 	quantity -= taken
 	if quantity <= 0:
 		_is_depleted = true
+		remove_from_group(GROUP)
 		# souche / mine vide à la place du grisage ; mêmes dimensions et ancrage
 		_sprite.texture = TEX_WOOD_EMPTY if resource_type == Type.WOOD else TEX_GOLD_EMPTY
 		emit_signal("depleted", self)
 	return taken
+
+func is_depleted() -> bool:
+	return _is_depleted
 
 func contains_point(world_pos: Vector2) -> bool:
 	if _is_depleted:

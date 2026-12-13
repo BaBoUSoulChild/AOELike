@@ -321,7 +321,8 @@ func _setup_camera_limits() -> void:
 		min_y = minf(min_y, c.y)
 		max_y = maxf(max_y, c.y)
 	var margin := 200.0
-	_camera.position = _tile_to_screen(MAP_W / 2, MAP_H / 2)
+	# Au démarrage, la caméra cadre le Town Center (loin du HUD en haut à gauche).
+	_camera.position = _town_center.position
 	_camera.set("cam_limit_left",   min_x - margin)
 	_camera.set("cam_limit_right",  max_x + margin)
 	_camera.set("cam_limit_top",    min_y - margin)
@@ -447,8 +448,7 @@ func _handle_right_action(world_pos: Vector2) -> void:
 func _handle_tap(world_pos: Vector2) -> void:
 	if not _selected_units.is_empty():
 		for v: Villager in _selected_units:
-			var local: Vector2 = world_pos - v.position
-			if (absf(local.x) / 22.0 + absf(local.y) / 11.0) <= 1.0:
+			if v.hit_test(world_pos):
 				_deselect_all()
 				_update_info_label(false)
 				return
@@ -464,14 +464,23 @@ func _handle_tap(world_pos: Vector2) -> void:
 
 func _handle_select(world_pos: Vector2) -> void:
 	_deselect_all()
-	for v: Villager in _villagers:
-		if v.try_select(world_pos):
-			return
+	var picked: Villager = _villager_at(world_pos)
+	if picked != null:
+		picked.set_selected(true)
+		return
 	if _town_center.contains_point(world_pos):
 		_set_tc_selected(true)
 		return
 	_set_tc_selected(false)
 	_update_info_label(false)
+
+## Villageois sous le point, le plus en avant à l'écran (dessiné par-dessus).
+func _villager_at(world_pos: Vector2) -> Villager:
+	var picked: Villager = null
+	for v: Villager in _villagers:
+		if v.hit_test(world_pos) and (picked == null or v.position.y > picked.position.y):
+			picked = v
+	return picked
 
 func _handle_move(world_pos: Vector2) -> void:
 	if _selected_units.is_empty():

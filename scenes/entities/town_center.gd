@@ -51,9 +51,12 @@ func set_selected(value: bool) -> void:
 	is_selected = value
 	_sprite.modulate = COLOR_SELECTED_TINT if value else Color.WHITE
 
+## Emprise au sol du bâtiment : losange d'une tuile (demi-largeur, demi-hauteur).
+const FOOTPRINT_HALF: Vector2 = Vector2(64.0, 32.0)
+
 func contains_point(world_pos: Vector2) -> bool:
 	var local: Vector2 = world_pos - global_position
-	return (absf(local.x) / 64.0 + absf(local.y) / 32.0) <= 1.0
+	return (absf(local.x) / FOOTPRINT_HALF.x + absf(local.y) / FOOTPRINT_HALF.y) <= 1.0
 
 func get_deposit_position() -> Vector2:
 	return global_position

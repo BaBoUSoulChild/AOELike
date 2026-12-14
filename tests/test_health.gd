@@ -60,9 +60,16 @@ func _check_death() -> void:
 	check(toast != null and toast.category == ToastStack.Category.ALERT and toast.world_pos == v.position,
 		"un toast d'alerte l'annonce, et mène à lui")
 	check(not v.hit_test(v.position) and v.take_damage(5.0) == 0.0, "son corps ne se sélectionne pas et ne reçoit plus de coups")
+	var h := Human.new()
+	h.position = v.position + Vector2(-80, 30)
+	game._units_container.add_child(h)
+	await frames(1)
+	h.take_damage(1000.0)
 	await wait_until(func() -> bool: return false, 0.6)
-	check(absf(v._sprite.rotation) > 1.4, "sans dessin de mort, il tombe sur le côté")
+	check(v._sprite.texture == Villager.DEATH_TEXTURE and v._sprite.frame == 3, "il tombe (dessin de chute) et reste allongé")
+	check(absf(h._placeholder.rotation) > 1.4, "un humain sans dessin de mort tombe sur le côté")
 	await shot("mort", v.position, 2.0)
+	h.queue_free()
 	check(is_instance_valid(v) and v.is_inside_tree(), "le corps reste au sol")
 	Engine.time_scale = 8.0
 	var body: WeakRef = weakref(v)

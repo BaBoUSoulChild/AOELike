@@ -74,8 +74,8 @@ func _check_minimal_animal() -> void:
 ## Une activité sans dessin prend l'image de repos ; 5 directions + miroir.
 func _check_animation_fallback() -> void:
 	var v: Villager = game._villagers[0]
-	check(v._available_clip(UnitAnimations.ATTACK) == UnitAnimations.IDLE,
-		"une activité sans dessin (attaque) prend l'image de repos")
+	check(v._available_clip(UnitAnimations.HURT) == UnitAnimations.IDLE,
+		"une activité sans dessin (coup reçu) prend l'image de repos")
 	var five: Array[Texture2D] = []
 	for i in 5:
 		five.append(Villager.WALK_TEXTURES[i])

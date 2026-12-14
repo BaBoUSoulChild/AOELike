@@ -27,11 +27,11 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 - **Alimentation** 🔵 (#68) : 10 de nourriture par humain et par mois, prise dans le stock. Activée quand les baies et les fermes existeront (#71).
 - **Âge, fatigue, santé, humeur, entraînement** : voir [Caractéristiques](02-caracteristiques.md#24-les-jauges-qui-changent-en-cours-de-partie).
 - **Parole** 🔵 (#83) : bulles de ressenti, réponses aux ordres, phrase « comment je vais » au clic.
-- **Points de vie** 🟢 (#38) : ceux de sa fiche. Un coup reçu le fait clignoter en rouge pendant 0,15 s.
+- **Points de vie** 🟢 (#38) : ceux de sa fiche. Un coup reçu le fait clignoter en rouge pendant 0,15 s, et son corps recule de 3 pixels, à l'opposé de l'attaquant (#40). Ce recul tient lieu de dessin de coup reçu : une classe qui en aura un l'affichera à la place.
 - **Barre de vie** 🟢 (#38) : au-dessus de sa tête quand il est sélectionné ou blessé. Verte, jaune sous la moitié, rouge sous le quart. Elle le suit et passe devant les autres personnages.
-- **Mort** 🟢 (#38) : à 0 PV, il tombe sur le côté (en attendant son dessin de mort, #40) et lâche sa charge. Son corps reste 10 secondes au sol, puis s'efface en une seconde. Il quitte aussitôt la sélection et la population, et un toast d'alerte l'annonce ; un clic sur le toast amène la caméra sur lui. Un corps ne se sélectionne pas et ne reçoit plus de coups.
+- **Mort** 🟢 (#38, #40) : à 0 PV, il joue son dessin de chute (le villageois bascule en arrière en 4 images, en une demi-seconde, et lâche sa hache) ; un humain sans dessin de mort tombe sur le côté. Il lâche sa charge. Son corps reste 10 secondes au sol, puis s'efface en une seconde. Il quitte aussitôt la sélection et la population, et un toast d'alerte l'annonce ; un clic sur le toast amène la caméra sur lui. Un corps ne se sélectionne pas et ne reçoit plus de coups.
 - **Combat** 🟢 (#39) :
-  - **ordre d'attaque** : clic droit (ou tap) sur un animal ou un ennemi. Le personnage le poursuit, s'arrête à portée et frappe à sa cadence : dégâts = attaque − défense, au moins 1. Sans dessin d'attaque, son corps fait un petit élan vers la cible. L'anneau de la cible clignote en rouge ;
+  - **ordre d'attaque** : clic droit (ou tap) sur un animal ou un ennemi. Le personnage le poursuit, s'arrête à portée et frappe à sa cadence : dégâts = attaque − défense, au moins 1. Chaque coup joue son dessin d'attaque une fois ; entre deux coups, il reste en garde, tourné vers la cible (#40). Sans dessin d'attaque, son corps fait un petit élan vers la cible. L'anneau de la cible clignote en rouge ;
   - **fin de poursuite** : la cible meurt (il s'arrête et attend un ordre), ou elle s'éloigne au-delà de sa vue (4 tuiles pour un villageois) ;
   - **jamais son propre camp** : un ordre d'attaque sur un villageois est ignoré ;
   - **courageux attaqué** : il riposte, puis reprend sa tâche (récolte, dépôt, déplacement) quand l'attaquant est mort ou parti ;
@@ -96,17 +96,20 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Debout | `assets/shared/units/villager.png` | 64 × 92 |
 | Porte du bois / de l'or | `villager_carry_wood.png`, `villager_carry_gold.png` | 64 × 92 |
 | Marche | `villager_walk_<direction>.png`, 8 directions (e, se, s, sw, w, nw, n, ne) | bandes de 4 images, 256 × 92, 8 images par seconde |
+| Coup de hache (#40) | `villager_attack_<direction>.png`, 8 directions : hache levée, coup, fin du geste, garde | bandes de 4 images, 256 × 92, 12 images par seconde ; la garde reste affichée entre deux coups |
+| Mort (#40) | `villager_death.png`, de profil, retourné quand il regarde à gauche : il recule, bascule en arrière, reste allongé, la hache tombée devant lui | bande de 4 images, 256 × 92, 8 images par seconde ; la dernière reste affichée |
 | Anneau de sélection | `assets/shared/ui/selection_ring.png` | 56 × 28 |
 | Portrait, en icône du bouton de production | `assets/shared/ui/portrait_villager.png` | 64 × 64 |
 
 - Dessiné à l'échelle 0,7.
 - **Zone de clic** : le losange au sol ou un rectangle de 32 × 54 pixels au-dessus des pieds. Si plusieurs villageois se superposent, celui qui est le plus en avant est choisi. Un villageois caché derrière le Town Center ne se sélectionne pas à travers lui : le clic va au bâtiment (#33). Au doigt, un tap sur un villageois sélectionné le désélectionne seulement s'il est dessiné devant ; s'il est caché par un arbre ou un rocher, le tap donne l'ordre de récolte (#34).
 - Une sélection affiche l'anneau au sol.
+- **Coup reçu** : pas de dessin ; le code le fait clignoter en rouge et reculer (#40).
+- Les dessins d'attaque et de mort sont des premières versions, faites par un script (`tools/pixel-art/make_villager_combat.py`) à partir des dessins de marche. Ils se retouchent dans l'atelier de dessin, comme les autres 🟡.
 
 ### Prévu
 | Quoi | Ticket | Sprint |
 |---|---|---|
-| Animations d'attaque, de coup reçu et de mort | #40 | 6 |
 | Marche animée avec une charge | #48 | Backlog |
 | Animations de récolte (hache, pioche) | #49 | Backlog |
 

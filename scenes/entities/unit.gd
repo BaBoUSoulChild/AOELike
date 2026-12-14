@@ -49,9 +49,11 @@ const LAYER_UNITS: int = 2
 
 const TEX_RING: Texture2D = preload("res://assets/shared/ui/selection_ring.png")
 
-## Coup reçu (#38) : bref clignotement rouge.
+## Coup reçu (#38) : bref clignotement rouge, et le corps recule un peu,
+## à l'opposé de l'attaquant (#40).
 const FLASH_TIME: float = 0.15
 const FLASH_COLOR: Color = Color(1.0, 0.35, 0.35)
+const RECOIL: float = 3.0
 ## Mort (#38) : sans dessin de mort, il tombe sur le côté ; le corps reste au
 ## sol, puis s'efface.
 const FALL_TIME: float = 0.4
@@ -63,7 +65,9 @@ const CORPSE_TINT: Color = Color(0.7, 0.66, 0.66)
 const TILE_DIAMOND: Vector2 = Vector2(128.0, 64.0)
 ## Corps à corps : les deux corps se touchent, à une petite marge près.
 const MELEE_REACH: Vector2 = BODY_HALF * 2.0 + Vector2(8.0, 4.0)
-## Un coup porté : élan du corps (sans dessin d'attaque) ou dessin d'attaque.
+## Un coup porté : élan du corps (sans dessin d'attaque) ou dessin d'attaque,
+## rejoué à chaque coup ; entre deux coups, sa dernière image (la garde) reste
+## affichée tant qu'il se bat sur place.
 const SWING_TIME: float = 0.3
 const LUNGE: float = 6.0
 ## Cible d'un ordre d'attaque : son anneau clignote en rouge.
@@ -115,6 +119,7 @@ var _facing_left: bool = false
 var _sector: int = 2
 var _hp_bar: HealthBar
 var _flash: float = 0.0
+var _recoil_dir: Vector2 = Vector2.ZERO
 var _death_time: float = 0.0
 ## Combat (#39)
 var _attack_target: Unit = null
@@ -238,6 +243,10 @@ func is_dead() -> bool:
 
 func _on_hurt(_amount: float, source: Node) -> void:
 	_flash = FLASH_TIME
+	var from := source as Node2D
+	_recoil_dir = Vector2.ZERO
+	if from != null and from.position != position:
+		_recoil_dir = (position - from.position).normalized()
 	var attacker := source as Unit
 	if not health.dead and attacker != null and _is_valid_target(attacker):
 		attacked.emit(self, attacker)
@@ -272,6 +281,7 @@ func _update_death(delta: float) -> void:
 	_death_time += delta
 	velocity = Vector2.ZERO
 	var body: Node2D = _placeholder if _placeholder != null else _sprite
+	body.position = Vector2.ZERO  # ni élan ni recul une fois à terre
 	if _placeholder == null and anims.has_clip(UnitAnimations.DEATH):
 		var clip: UnitAnimations.Clip = anims.get_clip(UnitAnimations.DEATH)
 		var picked: Array = UnitAnimations.pick(clip, _sector, _facing_left)
@@ -410,6 +420,7 @@ func _update_attack(delta: float) -> void:
 ## Un coup : attaque moins défense, au moins 1.
 func _strike(target: Unit) -> void:
 	_swing = SWING_TIME
+	_clip_name = &""  # le dessin d'attaque repart de la première image
 	_strike_dir = (target.position - position).normalized()
 	target.take_damage(UnitStats.damage(get_attack(), target.get_defense()), self)
 
@@ -674,8 +685,10 @@ func _outside_buildings(dest: Vector2) -> Vector2:
 # -------------------------------------------------------------------------------
 ## Activité à montrer. Un coup porté ou reçu montre son dessin s'il existe ;
 ## sinon il garde son activité (et le coup porté fait un élan du corps).
+## Arrêté au contact de sa cible, il reste en garde entre deux coups.
 func _current_clip() -> StringName:
-	if _swing > 0.0 and anims.has_clip(UnitAnimations.ATTACK):
+	var fighting: bool = _state == State.ATTACKING and velocity.length_squared() <= 1.0
+	if (_swing > 0.0 or fighting) and anims.has_clip(UnitAnimations.ATTACK):
 		return UnitAnimations.ATTACK
 	if _flash > 0.0 and anims.has_clip(UnitAnimations.HURT):
 		return UnitAnimations.HURT
@@ -691,6 +704,9 @@ func _update_sprite(delta: float) -> void:
 	var lunge: Vector2 = Vector2.ZERO
 	if _swing > 0.0 and (_placeholder != null or not anims.has_clip(UnitAnimations.ATTACK)):
 		lunge = _strike_dir * LUNGE * sin(PI * (1.0 - _swing / SWING_TIME))
+	# recul quand il est touché, sans dessin de coup reçu
+	if _flash > 0.0 and (_placeholder != null or not anims.has_clip(UnitAnimations.HURT)):
+		lunge += _recoil_dir * RECOIL * (_flash / FLASH_TIME)
 	if _placeholder != null:
 		_placeholder.scale.x = -1.0 if _facing_left else 1.0
 		_placeholder.modulate = tint
@@ -708,6 +724,9 @@ func _update_sprite(delta: float) -> void:
 	if clip_name != _clip_name:
 		_clip_name = clip_name
 		_anim_time = 0.0
+		# en garde sans avoir encore frappé : directement la dernière image
+		if clip_name == UnitAnimations.ATTACK and _swing <= 0.0:
+			_anim_time = anims.get_clip(clip_name).duration()
 	else:
 		_anim_time += delta
 	var clip: UnitAnimations.Clip = anims.get_clip(clip_name)

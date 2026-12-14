@@ -1,13 +1,73 @@
 extends Control
 
+## Écran titre : « Jouer » et les réglages du joueur (#82).
+
 @onready var _play_button: Button = $CenterContainer/VBoxContainer/PlayButton
+
+var _settings_button: Button
+var _settings_panel: PanelContainer
+var _narration_choice: OptionButton
+
+const NARRATION_HELP: String = "Complète : le narrateur raconte tout.\nRéduite : seulement les premières fois et les grands événements.\nCoupée : il se tait. La chronique garde tout, quel que soit le choix."
 
 func _ready() -> void:
 	set_process_input(true)
+	Settings.ensure_loaded()
 	_play_button.pressed.connect(_on_play_pressed)
+	_settings_button = Button.new()
+	_settings_button.text = "Réglages"
+	_settings_button.custom_minimum_size = Vector2(200, 44)
+	_settings_button.add_theme_font_size_override("font_size", 20)
+	_settings_button.pressed.connect(func() -> void: _settings_panel.visible = not _settings_panel.visible)
+	$CenterContainer/VBoxContainer.add_child(_settings_button)
+	_build_settings_panel()
 
 func _on_play_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/game/game.tscn")
+
+func _build_settings_panel() -> void:
+	_settings_panel = PanelContainer.new()
+	_settings_panel.visible = false
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.12, 0.12, 0.16, 0.98)
+	style.border_color = Color(0.85, 0.7, 0.35)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(8)
+	style.set_content_margin_all(16.0)
+	_settings_panel.add_theme_stylebox_override("panel", style)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	_settings_panel.add_child(box)
+	var title := Label.new()
+	title.text = "Réglages"
+	title.add_theme_font_size_override("font_size", 22)
+	box.add_child(title)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	var label := Label.new()
+	label.text = "Narration"
+	row.add_child(label)
+	_narration_choice = OptionButton.new()
+	for i in Settings.NARRATION_LABELS.size():
+		_narration_choice.add_item(Settings.NARRATION_LABELS[i], i)
+	_narration_choice.selected = int(Settings.narration)
+	_narration_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_narration(i as Settings.Narration))
+	row.add_child(_narration_choice)
+	var help := Label.new()
+	help.text = NARRATION_HELP
+	help.add_theme_font_size_override("font_size", 13)
+	help.modulate = Color(0.8, 0.8, 0.8)
+	box.add_child(help)
+	var close := Button.new()
+	close.text = "Fermer"
+	close.pressed.connect(func() -> void: _settings_panel.visible = false)
+	box.add_child(close)
+	_settings_panel.set_anchors_preset(Control.PRESET_CENTER)
+	_settings_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_settings_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	add_child(_settings_panel)
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:

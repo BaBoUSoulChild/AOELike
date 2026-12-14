@@ -91,6 +91,8 @@ func _check_free_zone() -> void:
 func _ui_rects() -> Array[Rect2]:
 	var ui: Array[Rect2] = []
 	for child: Node in game.get_node("UILayer").get_children():
+		if child.is_in_group(NarratorBox.TRANSIENT_GROUP):
+			continue  # narrateur, chronique : passagers, ils se referment
 		if child is Control and (child as Control).get_global_rect().has_area():
 			ui.append((child as Control).get_global_rect())  # même cachés : le pire cas
 	return ui

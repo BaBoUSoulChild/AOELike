@@ -8,6 +8,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 En jeu.
 
 - Un bouton « Jouer ».
+- Un bouton « Réglages », juste dessous : il ouvre une petite fenêtre avec le choix de la narration (voir [Réglages du menu](#réglages-du-menu)). Le choix est gardé dans le navigateur, d'une partie à l'autre (#82).
 - Sur mobile, le premier toucher passe le navigateur en plein écran.
 
 ## 9.2 Écran de jeu aujourd'hui
@@ -18,6 +19,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Bandeau des ressources | En haut à gauche : bois, or, population (« 3/10 »). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
 | Bouton Menu | En bas à gauche : retour à l'écran titre. |
 | Bouton plein écran | En haut à droite : « ⛶ Plein écran » / « ✕ Fenêtré ». |
+| Bouton « Chronique » | En haut à droite, à gauche du bouton plein écran : ouvre la chronique (#82, voir [Le narrateur](#le-narrateur-82)). |
+| Encadré du narrateur | En bas au centre, juste au-dessus de la zone d'instructions (#82, voir [Le narrateur](#le-narrateur-82)). |
 | Bouton « Produire villageois (50 bois) » | Sous le bandeau, visible quand le Town Center est sélectionné, avec le portrait du villageois (64 × 64) en icône. Pendant la production, une barre jaune se remplit en bas du bouton et une pastille donne la file (« ×2 ») (#61). |
 | Fiche du personnage | Sous le bandeau, quand un seul personnage est sélectionné : son nom et ses caractéristiques (PV, attaque, défense, construction, intelligence, récolte, endurance, vitesse, portée, cadence, vision, potentiel) (#62). |
 | Zone d'instructions | En bas, à droite du bouton Menu (voir ci-dessous). |
@@ -114,7 +117,7 @@ Un écran de victoire et un écran de défaite (#56).
 |---|---|---|
 | Ambiance | interrupteur, et intensité : oiseaux, nuages, vent | #51 |
 | Vitesse de jeu | rapide, normale, lente ; modifiable en cours de partie 🔵 | #57 |
-| Narration | complète, réduite, coupée | #82 |
+| Narration | complète, réduite, coupée — 🟢 en jeu, sur l'écran titre (voir [Le narrateur](#le-narrateur-82)) | #82 |
 | Bulles | toutes, seulement les importantes, aucune | #83 |
 | Apocalypses | jamais, rare, normale, fréquente | #60 |
 | Son | volume de l'ambiance, volume des effets, muet | #59 |
@@ -125,17 +128,38 @@ Un écran de victoire et un écran de défaite (#56).
 ## 9.5 Les récits (Sprint 7)
 
 ### Le narrateur (#82)
+🟢 En jeu. Les valeurs marquées 🟡 sont à régler par le PO.
+
 | Règle | Valeur | Statut |
 |---|---|---|
 | Ton | Sobre : des phrases simples et claires, toujours explicites sur les conséquences. | 🔵 |
-| Forme | Un encadré de texte lors des événements marquants. Il se referme seul ou d'un clic, sans mettre le jeu en pause. | 🟡 |
 | Contenu | Ce qui arrive, puis ce que cela change. | 🔵 |
-| La première fois | Quand une règle entre en jeu pour la première fois, le texte est plus long, avec un lien vers l'encyclopédie. Ensuite, il se fait bref. | 🟡 |
-| La chronique | Tous les textes sont gardés dans un journal daté (« Mois 3, an 1 »). | 🟡 |
-| Rangement | Dans un fichier de données séparé du code, que le PO peut relire. | 🟡 |
+| Forme | Un encadré en bas au centre de l'écran, 560 pixels de large, texte crème sur fond sombre, bordure dorée. Il ne met pas le jeu en pause. | 🟢 |
+| Fermeture | Seul, après le temps de lire : 2 secondes plus une seconde par 15 caractères, entre 5 et 18 secondes de jeu. Ou d'un clic, d'un tap. | 🟡 |
+| File d'attente | Un texte qui arrive pendant un autre attend son tour. Au-delà de 3 en attente, le plus ancien n'est pas affiché (il reste dans la chronique). | 🟡 |
+| La première fois | Quand un événement arrive pour la première fois de la partie, le texte est plus long et explique ce qu'il change. Ensuite, le narrateur se fait bref, ou se tait si l'événement n'a pas de version brève. Le lien vers l'encyclopédie viendra avec elle (#84). | 🟢 |
+| Pas de répétition | Un événement peut avoir une pause : il n'est pas redit avant (30 secondes pour un villageois qui s'abrite). | 🟡 |
+| La chronique | Tous les textes sont gardés, même ceux qui ne sont pas affichés. Le bouton « Chronique » les liste, du plus ancien au plus récent, datés en temps de jeu écoulé (« 12 min 05 ») ; la date du calendrier (« Mois 3, an 1 ») la remplacera avec #57. Le jeu est en pause pendant la lecture. | 🟢 |
+| Réglage | **Complète** : tout s'affiche. **Réduite** : seulement les premières fois et les grands événements. **Coupée** : rien ne s'affiche. Dans tous les cas, la chronique garde tout. Sur l'écran titre seulement, pour l'instant. | 🟢 |
+| Rangement | `resources/recits.cfg` : un fichier texte séparé du code, que le PO peut relire et corriger. Chaque événement y a son texte de première fois, ses phrases brèves, et s'il est important ou s'il a une pause. | 🟢 |
 | Voix | Plus tard (#59). | 🔵 |
 
-Exemple : « La caserne n'est plus entretenue depuis longtemps. Ses murs fragilisés subiront deux fois plus de dégâts. »
+Ce que le narrateur raconte aujourd'hui :
+
+| Événement | Première fois | Ensuite | Grand événement |
+|---|---|---|---|
+| Début de partie | Le village, les trois villageois, ce qu'il faut faire | — | oui |
+| Nouveau villageois | Son prix, la population et son maximum | rien | |
+| Population maximale | Le Town Center ne produit plus | rien | |
+| Arbre abattu | La souche, les bûcherons qui changent d'arbre | rien | |
+| Rocher d'or épuisé | Les mineurs qui partent plus loin | rien | |
+| Villageois attaqué | Courageux et peureux, comment défendre | rien | oui |
+| Villageois à l'abri | Il ne travaille plus, il ressortira | une phrase, pas plus d'une fois par 30 s | |
+| Villageois mort | Ce qui est perdu, la place qui se libère | une phrase avec la population | oui |
+| Sanglier abattu | Le danger écarté, qui reprend le travail | « Le sanglier est abattu. » | |
+| Town Center détruit | Ce que cela change | — | oui |
+
+Exemple, plus tard : « La caserne n'est plus entretenue depuis longtemps. Ses murs fragilisés subiront deux fois plus de dégâts. »
 
 ### Les bulles des personnages (#83)
 | Ressenti | Déclencheur | Exemple |

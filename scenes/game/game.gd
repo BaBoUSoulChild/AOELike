@@ -96,6 +96,11 @@ var _boar_button: Button = null
 var _clock: float = 0.0
 var _last_attack_alert: float = -INF
 var _queue_badge: Label = null
+## Récits (#82) : le narrateur, son encadré et la chronique.
+var _narrator: Narrator = null
+var _narrator_box: NarratorBox = null
+var _chronicle: ChroniclePanel = null
+var _chronicle_button: Button = null
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
@@ -105,6 +110,7 @@ func _ready() -> void:
 	_setup_produce_button()
 	_build_resource_bar()
 	_build_help_and_toasts()
+	_build_narration()
 	_spawn_resources()
 	_spawn_starting_villagers()
 	_setup_camera_limits()
@@ -114,6 +120,7 @@ func _ready() -> void:
 	_fullscreen_button.pressed.connect(_on_fullscreen_pressed)
 	_produce_button.pressed.connect(_on_produce_pressed)
 	_build_select_rect()
+	narrate("debut")
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("""
 			(function(){
@@ -127,6 +134,7 @@ func _ready() -> void:
 		""")
 
 func _on_back_pressed() -> void:
+	get_tree().paused = false
 	get_tree().change_scene_to_file("res://scenes/main/main.tscn")
 
 func _on_fullscreen_pressed() -> void:
@@ -159,6 +167,7 @@ func _on_produce_pressed() -> void:
 		return
 	if _population_total() >= POP_CAP:
 		notify(ToastStack.Category.REFUSAL, "Population maximum atteinte (%d)" % POP_CAP)
+		narrate("population_max")
 		return
 	if _wood < VILLAGER_COST_WOOD:
 		notify(ToastStack.Category.REFUSAL, "Pas assez de bois (%d nécessaires)" % VILLAGER_COST_WOOD)
@@ -172,12 +181,14 @@ func _on_villager_produced() -> void:
 	var v: Villager = _spawn_villager_at(tile.x, tile.y)
 	_update_resource_label()
 	notify(ToastStack.Category.PRODUCTION, "Nouveau villageois", v.position, PORTRAIT_VILLAGER)
+	narrate("villageois_produit")
 
 ## Détruit (#38) : il reste en ruine, sans production ni dépôt.
 func _on_town_center_destroyed() -> void:
 	_produce_button.visible = false
 	_update_resource_label()
 	notify(ToastStack.Category.ALERT, "Le Town Center est détruit", _town_center.position)
+	narrate("town_center_detruit")
 
 func _population_total() -> int:
 	return _villagers.size() + _town_center.get_queue_size()
@@ -246,6 +257,7 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 	var idx: int = _resource_nodes.find(node)
 	if idx >= 0:
 		_resource_nodes.remove_at(idx)
+	narrate("arbre_abattu" if node.resource_type == ResourceNode.Type.WOOD else "or_epuise")
 
 # -------------------------------------------------------------------------------
 # Villageois
@@ -263,12 +275,14 @@ func _spawn_villager_at(tx: int, ty: int) -> Villager:
 	v.collected.connect(_on_villager_collected)
 	v.died.connect(_on_villager_died)
 	v.attacked.connect(_on_villager_attacked)
+	v.sheltered.connect(func(_u: Unit) -> void: narrate("abri"))
 	_villagers.append(v)
 	return v
 
 ## Attaqué (#39) : un toast d'alerte, qui mène à lui ; pas plus d'un toutes
 ## les 10 secondes, pour ne pas noyer le joueur pendant un combat.
 func _on_villager_attacked(unit: Unit, _attacker: Unit) -> void:
+	narrate("attaque")
 	if _clock - _last_attack_alert < ATTACK_ALERT_COOLDOWN:
 		return
 	_last_attack_alert = _clock
@@ -282,6 +296,7 @@ func _on_villager_died(unit: Unit) -> void:
 	_selected_units.erase(v)
 	_update_resource_label()
 	notify(ToastStack.Category.ALERT, "Un villageois est mort", v.position)
+	narrate("villageois_mort")
 
 func _on_villager_selected(v: Villager) -> void:
 	if not _selected_units.has(v):
@@ -313,6 +328,41 @@ func _deselect_all() -> void:
 func notify(category: ToastStack.Category, text: String, world_pos: Vector2 = Vector2.INF,
 		icon: Texture2D = null) -> void:
 	_toasts.notify(category, text, world_pos, icon)
+
+## Le narrateur raconte un événement (#82), avec les valeurs du moment.
+func narrate(event: String, vars: Dictionary = {}) -> Narrator.Entry:
+	var all_vars: Dictionary = {
+		"population": _population_total(), "max": POP_CAP, "cout": VILLAGER_COST_WOOD,
+	}
+	all_vars.merge(vars, true)
+	return _narrator.tell(event, all_vars)
+
+## Récits (#82) : l'encadré du narrateur en bas au centre, au-dessus des
+## instructions ; le bouton « Chronique » en haut à droite.
+func _build_narration() -> void:
+	_narrator = Narrator.new()
+	add_child(_narrator)
+	_narrator_box = NarratorBox.new()
+	$UILayer.add_child(_narrator_box)
+	_narrator_box.place(-_help.offset_top + 8.0, get_viewport().get_visible_rect().size.x)
+	_narrator.spoken.connect(_narrator_box.say)
+	_chronicle_button = Button.new()
+	_chronicle_button.text = "Chronique"
+	_chronicle_button.tooltip_text = "Relire tout ce que le narrateur a raconté"
+	_chronicle_button.focus_mode = Control.FOCUS_NONE
+	_chronicle_button.add_theme_font_size_override("font_size", 14)
+	_chronicle_button.anchor_left = 1.0
+	_chronicle_button.anchor_right = 1.0
+	_chronicle_button.offset_right = _fullscreen_button.offset_left - 8.0
+	_chronicle_button.offset_left = _chronicle_button.offset_right - 96.0
+	_chronicle_button.offset_top = _fullscreen_button.offset_top
+	_chronicle_button.offset_bottom = _fullscreen_button.offset_bottom
+	_chronicle_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	$UILayer.add_child(_chronicle_button)
+	_chronicle = ChroniclePanel.new()
+	$UILayer.add_child(_chronicle)
+	_chronicle.place(get_viewport().get_visible_rect().size)
+	_chronicle_button.pressed.connect(func() -> void: _chronicle.open(_narrator.chronicle))
 
 func _build_help_and_toasts() -> void:
 	_help = HelpBar.new()
@@ -561,6 +611,7 @@ func spawn_test_boar() -> Animal:
 		pos = _tile_to_screen(tile.x, tile.y)
 	boar.position = pos
 	_units_container.add_child(boar)
+	boar.died.connect(func(_u: Unit) -> void: narrate("sanglier_abattu"))
 	return boar
 
 func _unhandled_input(event: InputEvent) -> void:

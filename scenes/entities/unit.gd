@@ -13,6 +13,8 @@ signal selected(unit: Unit)
 signal died(unit: Unit)
 ## Touché par un ennemi (#39) : le jeu prévient le joueur.
 signal attacked(unit: Unit, attacker: Unit)
+## Peureux entré dans un abri (#39) : le narrateur l'explique (#82).
+signal sheltered(unit: Unit)
 
 ## États. GDScript ne permet pas d'étendre une énumération dans une classe
 ## fille : les états propres aux familles (récolte, dépôt) sont déclarés ici.
@@ -375,8 +377,12 @@ func get_attack_target() -> Unit:
 func mark_as_target() -> void:
 	_mark = MARK_TIME
 
-func _is_valid_target(t: Unit) -> bool:
-	return is_instance_valid(t) and t != self and t.is_targetable() and is_hostile_to(t)
+## Sans type : une cible libérée entre-temps doit pouvoir être refusée ici.
+func _is_valid_target(t: Variant) -> bool:
+	if not is_instance_valid(t) or not (t is Unit) or t == self:
+		return false
+	var u := t as Unit
+	return u.is_targetable() and is_hostile_to(u)
 
 ## Attaque une cible hostile : il la poursuit, s'arrête à portée et frappe.
 ## ordered : ordre du joueur, obéi même par un peureux ; ensuite il attend.
@@ -500,6 +506,7 @@ func _enter_shelter() -> void:
 	visible = false
 	velocity = Vector2.ZERO
 	remove_from_group(UNIT_GROUP)
+	sheltered.emit(self)
 
 func _leave_shelter() -> void:
 	if not _sheltered:

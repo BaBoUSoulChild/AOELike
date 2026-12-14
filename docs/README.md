@@ -75,7 +75,8 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Séisme, tornade, tsunami, météorites | Apocalypse | à venir | Sprint 14 | [Apocalypses](08-apocalypses.md#82-le-catalogue) |
 | Bandeau, boutons, caméra | Interface | 🟢 en jeu | — | [Interface](09-interface-et-recits.md#92-écran-de-jeu-aujourdhui) |
 | Zone d'instructions, toasts | Interface | 🟢 en jeu | Sprint 6 | [Interface](09-interface-et-recits.md#toasts-61) |
-| Narrateur, bulles, encyclopédie | Récits | à venir | Sprint 7 | [Récits](09-interface-et-recits.md#95-les-récits-sprint-7) |
+| Narrateur, chronique | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#le-narrateur-82) |
+| Bulles, encyclopédie | Récits | à venir | Sprint 7 | [Récits](09-interface-et-recits.md#95-les-récits-sprint-7) |
 | Techniques de la bibliothèque | Savoir | à venir | Sprint 16 | [Savoir](10-ennemi-savoir-commerce.md#102-recherche-et-développement) |
 
 ## Règles de mise à jour

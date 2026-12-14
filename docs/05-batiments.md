@@ -18,14 +18,14 @@ Une base commune `Building` 🔵 (#53), dont le Town Center héritera, regroupe 
 | Coefficient de destruction | ×1 → ×3 | Le multiplicateur des dégâts subis, qui monte quand l'entretien baisse. | #55 |
 
 ### États de dégâts (#45)
-🟡 Proposé, à régler.
+🔵 Validé par le PO ; les seuils se régleront en test.
 
 | État | Points de vie | Apparence |
 |---|---|---|
 | Intact | au-dessus de 66 % | normale |
 | Endommagé | de 33 à 66 % | fissures, tuiles manquantes |
 | En feu | sous 33 % | flammes animées |
-| Ruine | 0 | ruine ; ne se répare pas 🟡 |
+| Ruine | 0 | ruine ; ne se répare pas 🔵 |
 
 Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🔵.
 
@@ -34,9 +34,9 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🔵.
 
 | | Bois | Pierre |
 |---|---|---|
-| Coût 🟡 | bois seulement | environ 1/3 de bois et 2/3 de pierre, pour un total 25 % plus élevé |
+| Coût 🔵 | bois seulement | environ 1/3 de bois et 2/3 de pierre, pour un total 25 % plus élevé |
 | Durée du chantier | rapide | plus longue |
-| Points de vie 🟡 | normaux | ×1,5 |
+| Points de vie 🔵 | normaux | ×1,5 |
 | Usure 🔵 | −30 % d'entretien par mois | −12 % par mois |
 | Attaques | normal | résiste mieux |
 | Feu et foudre | brûle | résiste |
@@ -48,14 +48,14 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🔵.
 | Règle | Valeur | Statut |
 |---|---|---|
 | Qui construit | Tous les humains. Au joueur de s'organiser. | 🔵 |
-| Menu | Quand des humains sont sélectionnés : liste des bâtiments avec leur coût, grisés si les ressources manquent. | 🟡 |
-| Placement | Un fantôme suit la souris : vert si l'emplacement est libre, rouge sinon (ressource, bâtiment, bord de carte). Clic pour poser, clic droit pour annuler. Sur mobile : tap puis bouton de validation. | 🟡 |
-| Coût | Retiré à la pose. | 🟡 |
-| Étapes du chantier | Fondations, échafaudage, terminé. Les PV montent avec l'avancement. | 🟡 |
-| Vitesse | Chaque bâtiment demande une quantité de travail ; chaque bâtisseur en fournit selon sa force de construction. Un artisan seul bâtit une caserne en 40 s. | 🔵 principe · 🟡 valeur |
+| Menu | Quand des humains sont sélectionnés : liste des bâtiments avec leur coût, grisés si les ressources manquent. | 🔵 |
+| Placement | Un fantôme suit la souris : vert si l'emplacement est libre, rouge sinon (ressource, bâtiment, bord de carte). Clic pour poser, clic droit pour annuler. Sur mobile : tap puis bouton de validation. | 🔵 |
+| Coût | Retiré à la pose. | 🔵 |
+| Étapes du chantier | Fondations, échafaudage, terminé. Les PV montent avec l'avancement. | 🔵 |
+| Vitesse | Chaque bâtiment demande une quantité de travail ; chaque bâtisseur en fournit selon sa force de construction. Un artisan seul bâtit une caserne en 40 s. | 🔵 |
 | Annulation | On récupère le pourcentage restant : un chantier fait à 40 % rend 60 % des matériaux. Les bâtisseurs gardent l'expérience du travail fourni. | 🔵 |
 | Échelle des coûts | Town Center < caserne < écurie. | 🔵 |
-| File de production | Chaque bâtiment déclare ce qu'il produit : coût, durée, places de population. | 🟡 |
+| File de production | Chaque bâtiment déclare ce qu'il produit : coût, durée, places de population. | 🔵 |
 
 ### Coûts et points de vie
 🔵 Validés par le PO (#53). Version bois ; la version pierre suit la règle de #70 : environ 1/3 de bois et 2/3 de pierre, pour 25 % de plus, et des PV ×1,5. L'or ne change pas.
@@ -80,24 +80,24 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 ### Fondations, usure et entretien (#55)
 | Règle | Valeur | Statut |
 |---|---|---|
-| Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail de chacun. La maîtrise vient de la force de construction et de l'intelligence. | 🔵 principe · 🟡 calcul |
-| Repères | Bâti par des artisans : environ 80 %. Par des villageois : environ 25 %. | 🟡 |
-| Vitesse d'usure | Elle suit le calendrier (#57), pas les minutes réelles : bois −30 % par mois, pierre −12 % par mois, en moyenne selon la composition. C'est −1 % et −0,4 % par minute en vitesse normale. Elle est multipliée par 1 pour des fondations parfaites, jusqu'à 3 pour les pires. | 🔵 calendrier et valeurs · 🟡 multiplicateur |
-| Coefficient de destruction | ×1 à 100 % d'entretien, montée régulière jusqu'à ×3 à 0 %. À 50 %, un coup de 10 en fait 20. | 🔵 principe · 🟡 valeurs |
-| Sous 50 % d'entretien | Le bâtiment a l'air négligé (mousse, planches disjointes). | 🟡 |
-| Sous 25 % | Il perd lentement des PV. Toast : « La caserne menace de s'effondrer ». | 🟡 |
-| À 0 % | Il s'effondre et devient une ruine. La file de production est remboursée. | 🟡 |
-| Effondrement | Blesse les unités à moins d'une tuile de l'emprise : 20 à 40 dégâts selon la taille. Un toast prévient quelques secondes avant. | 🔵 principe · 🟡 valeurs |
+| Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail de chacun. La maîtrise vient de la force de construction et de l'intelligence. | 🔵 |
+| Repères | Bâti par des artisans : environ 80 %. Par des villageois : environ 25 %. | 🔵 |
+| Vitesse d'usure | Elle suit le calendrier (#57), pas les minutes réelles : bois −30 % par mois, pierre −12 % par mois, en moyenne selon la composition. C'est −1 % et −0,4 % par minute en vitesse normale. Elle est multipliée par 1 pour des fondations parfaites, jusqu'à 3 pour les pires. | 🔵 |
+| Coefficient de destruction | ×1 à 100 % d'entretien, montée régulière jusqu'à ×3 à 0 %. À 50 %, un coup de 10 en fait 20. | 🔵 |
+| Sous 50 % d'entretien | Le bâtiment a l'air négligé (mousse, planches disjointes). | 🔵 |
+| Sous 25 % | Il perd lentement des PV. Toast : « La caserne menace de s'effondrer ». | 🔵 |
+| À 0 % | Il s'effondre et devient une ruine. La file de production est remboursée. | 🔵 |
+| Effondrement | Blesse les unités à moins d'une tuile de l'emprise : 20 à 40 dégâts selon la taille. Un toast prévient quelques secondes avant. | 🔵 |
 | Entretenir | Clic droit d'un humain sur le bâtiment. Vitesse selon la force de construction. | 🔵 |
-| Coût de l'entretien | Les matériaux du bâtiment : remettre de 0 à 100 % coûte 20 % de ses matériaux. Exemple : caserne en bois, 4,5 bois par tranche de 10 %. Sans stock, l'entretien s'arrête et un toast prévient. | 🔵 principe · 🟡 valeurs |
-| Reprise des fondations | Par un artisan, pour un quart du prix du bâtiment. | 🟡 |
-| Intempéries | L'orage et la neige accélèrent l'usure. | 🟡 |
-| Panneau | Affiche les fondations, l'entretien, le coefficient actuel et le matériau. | 🟡 |
+| Coût de l'entretien | Les matériaux du bâtiment : remettre de 0 à 100 % coûte 20 % de ses matériaux. Exemple : caserne en bois, 4,5 bois par tranche de 10 %. Sans stock, l'entretien s'arrête et un toast prévient. | 🔵 |
+| Reprise des fondations | Par un artisan, pour un quart du prix du bâtiment. | 🔵 |
+| Intempéries | L'orage et la neige accélèrent l'usure. | 🔵 |
+| Panneau | Affiche les fondations, l'entretien, le coefficient actuel et le matériau. | 🔵 |
 
 ### Réparation (#45)
 - Clic droit d'un humain sur un bâtiment abîmé. La vitesse dépend de la force de construction 🔵.
-- Villageois : 0,5 PV/s, très, très, très lent 🔵. Artisan : 5 PV/s 🟡.
-- Gratuite 🟡.
+- Villageois : 0,5 PV/s, très, très, très lent 🔵. Artisan : 5 PV/s 🔵.
+- Payante, comme dans Age of Empires II 🟡 : remettre un bâtiment de 0 à 100 % de ses PV coûte la moitié de ses matériaux (bois, pierre ; pas l'or), payés au fur et à mesure. Exemple : une caserne en bois à moitié détruite coûte environ 56 bois à réparer. Sans stock, la réparation s'arrête et un toast prévient, comme pour l'entretien.
 - La réparation remonte les PV ; l'entretien est une autre jauge.
 
 ## 5.2 Les bâtiments
@@ -111,15 +111,15 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 | Emprise | 1 tuile | ⚠️ bien plus petite que le dessin (#35) | #35 |
 | Points de vie | aucun | 600 🔵 | #38, #53 |
 | Coût de référence | non constructible | 200 bois 🔵, toujours non constructible | #53 |
-| Fondations | — | parfaites 🟡 | #55 |
-| Produit | Villageois : 50 bois, 5 s, 1 place | + artisan : 50 bois et 25 or, 8 s 🟡 | #54 |
-| File | Sans limite propre ; bornée par la population maximale (10) | barre de progression sur le bouton 🟡 | #61 |
+| Fondations | — | parfaites 🔵 | #55 |
+| Produit | Villageois : 50 bois, 5 s, 1 place | + artisan : 50 bois et 25 or, 8 s 🔵 | #54 |
+| File | Sans limite propre ; bornée par la population maximale (10) | barre de progression sur le bouton 🔵 | #61 |
 | Population | Fixe à 10 places | donne les 10 places de départ ; +5 par maison, jusqu'à 50 🔵 | #90 |
 | Dépôt | Toutes les ressources récoltées, au bord de l'emprise | reste le **seul** point de dépôt tant que la carte fait 20 × 20 tuiles 🔵 | #53 |
 | Sélection | Clic sur la tuile au sol seulement ; teinte jaune | clic sur tout le bâtiment, anneau au sol 🔵 | #33 |
-| Refuge | — | les peureux s'y abritent 🟡 ; pas de froid à proximité 🟡 ; repos plus efficace 🟡 | #39, #57, #65 |
+| Refuge | — | les peureux s'y abritent 🔵 ; pas de froid à proximité 🔵 ; on s'y repose bien, moins bien au loin 🔵 (le repos parfait est dans les maisons) | #39, #57, #65 |
 | Défaite | — | perdre le Town Center fait perdre la partie 🔵 | #56 |
-| Ambiance | — | fumée de cheminée, fenêtres éclairées la nuit 🟡 | #51, #57 |
+| Ambiance | — | fumée de cheminée, fenêtres éclairées la nuit 🔵 | #51, #57 |
 
 **Apparence** 🟢 : `assets/shared/buildings/town_center.png`, 220 × 250, dessiné à l'échelle 0,6. La caméra démarre centrée sur lui.
 
@@ -131,8 +131,8 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 | Coût en bois | 225 bois et 50 or 🔵 |
 | Coût en pierre | 95 bois, 185 pierre et 50 or 🔵 |
 | Points de vie | 450 en bois, 675 en pierre 🔵 |
-| Produit | Soldat : 40 nourriture et 20 or, 10 s, 1 place 🟡 |
-| Apparence | Sprite bois et sprite pierre, avec les états de dégâts 🟡 |
+| Produit | Soldat : 40 nourriture et 20 or, 10 s, 1 place 🔵 |
+| Apparence | Sprite bois et sprite pierre, avec les états de dégâts 🔵 |
 
 ### Écurie
 **Sprint 11** (#47, #53). Produit le chevalier. Le bâtiment le plus cher 🔵.
@@ -142,7 +142,7 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 | Coût en bois | 250 bois et 125 or 🔵 |
 | Coût en pierre | environ 105 bois, 210 pierre et 125 or 🔵 |
 | Points de vie | 500 en bois, 750 en pierre 🔵 |
-| Produit | Chevalier : 60 nourriture et 75 or, 14 s, 2 places 🟡 |
+| Produit | Chevalier : 60 nourriture et 75 or, 14 s, 2 places 🔵 |
 
 ### Bibliothèque
 **Sprint 16** (#85). Le lieu de la recherche et du développement 🔵.
@@ -151,7 +151,7 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 |---|---|
 | Matériau | Bois ou pierre 🔵 |
 | Coût, PV | 200 bois et 100 or, 400 PV (version bois) 🔵 |
-| Fonctionnement | Des personnages y travaillent comme chercheurs ; la recherche avance selon leur intelligence 🟡 |
+| Fonctionnement | Des personnages y travaillent comme chercheurs ; la recherche avance selon leur intelligence 🔵 |
 | Si elle est détruite | La recherche s'arrête, sans rien perdre ; elle reprend à la reconstruction 🔵 |
 | Stratégie | Cible prioritaire de l'ennemi : il faut la protéger 🔵 |
 
@@ -162,30 +162,31 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 
 | Caractéristique | Prévu |
 |---|---|
-| Matériau | Bois ou pierre 🟡 |
+| Matériau | Bois ou pierre 🔵 |
 | Coût, PV | 150 bois et 50 or, 350 PV (version bois) 🔵 |
-| Produit | Armes (+30 % d'attaque) et armures (+30 % de défense) en métal céleste, pour soldats et chevaliers. Coût : métal céleste et or 🟡 |
-| Forgeron | Vitesse selon sa force de construction 🟡 |
-| Apparence | Lueur bleutée sur les armes et armures équipées 🟡 |
+| Produit | Armes (+30 % d'attaque) et armures (+30 % de défense) en métal céleste, pour soldats et chevaliers. Coût : métal céleste et or 🔵 |
+| Accès | Il faut d'abord la technique « Forge du métal céleste » (#85), puis du métal récolté dans un cratère de météorite (#77) 🔵 |
+| Forgeron | Vitesse selon sa force de construction 🔵 |
+| Apparence | Lueur bleutée sur les armes et armures équipées 🔵 |
 
 ### Marché
-**Backlog** (#87). Le commerce suit la technique « Monnaie » (#85) 🟡.
+**Backlog** (#87). Le commerce suit la technique « Monnaie » (#85) 🔵.
 
 | Caractéristique | Prévu |
 |---|---|
-| Matériau | Bois ou pierre 🟡 |
+| Matériau | Bois ou pierre 🔵 |
 | Coût, PV | 175 bois, 350 PV (version bois) 🔵 |
-| Fonction | Échanger des ressources contre des pièces, et inversement 🔵 ; prix selon l'offre et la demande 🟡 |
+| Fonction | Échanger des ressources contre des pièces, et inversement 🔵 ; prix selon l'offre et la demande 🔵 |
 
 ### Hutte de sorcière
-**Sprint 14** (#78). Petit bâtiment en bois où vit la sorcière 🟡.
+**Sprint 14** (#78). Petit bâtiment en bois où vit la sorcière 🔵.
 
 | Caractéristique | Prévu |
 |---|---|
 | Disponible | Dès le début de la partie 🔵 |
 | Coût, PV | 75 bois, 150 PV 🔵 |
 | Produit | La sorcière : 50 or, 1 place, une seule par hutte 🔵 |
-| Apparence | Hutte avec un chaudron fumant 🟡 |
+| Apparence | Hutte avec un chaudron fumant 🔵 |
 
 ### Observatoire
 Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » de la bibliothèque (#85, Sprint 16) 🔵.
@@ -194,18 +195,18 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 |---|---|
 | Matériau | Pierre seulement 🔵 |
 | Coût, PV | 100 bois, 250 pierre et 100 or, 600 PV 🔵 |
-| Tenu par | Un personnage intelligent 🟡 |
-| Prédictions | Zone précise, plusieurs journées à l'avance ; 1 alerte sur 10 est fausse 🟡 ; ne rate jamais une vraie apocalypse 🔵 |
-| Apparence | Tour avec coupole et lunette 🟡 |
+| Tenu par | Un personnage intelligent 🔵 |
+| Prédictions | Zone précise, plusieurs journées à l'avance ; 1 alerte sur 10 est fausse 🔵 ; ne rate jamais une vraie apocalypse 🔵 |
+| Apparence | Tour avec coupole et lunette 🔵 |
 
 ### Abri
-**Sprint 14** (#60). Refuge pendant les catastrophes 🟡.
+**Sprint 14** (#60). Refuge pendant les catastrophes 🔵.
 
 | Caractéristique | Prévu |
 |---|---|
 | Forme | Dès le début, un abri en bois 🔵. La technique « Abris » (#85) donne un abri en pierre plus grand 🔵. |
-| Protège contre | La tornade et les météorites 🟡 |
-| Utilisation | « Sonner l'alarme » y envoie tous les personnages ; un second clic les renvoie au travail 🟡 |
+| Protège contre | La tornade et les météorites 🔵 |
+| Utilisation | « Sonner l'alarme » y envoie tous les personnages ; un second clic les renvoie au travail 🔵 |
 | Coût, PV | 100 bois, 300 PV 🔵 |
 | Capacité | ⚪ |
 | Disponible | Dès le début, sans recherche 🔵 |
@@ -216,7 +217,7 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 | Caractéristique | Prévu |
 |---|---|
 | Rôle | Construite le long de la côte, elle arrête ou affaiblit la vague du tsunami 🔵 |
-| Entretien | Une digue mal entretenue cède 🟡 |
+| Entretien | Une digue mal entretenue cède 🔵 |
 | Coût, PV | 30 pierre et 200 PV par tuile de digue 🔵 |
 | Disponible | Dès le début, en digue simple 🔵. La technique « Digues » (#85) la rend plus solide 🔵. |
 
@@ -228,29 +229,36 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 | Matériau | Bois ou pierre 🔵 |
 | Coût, PV | 30 bois, 100 PV (version bois) 🔵 |
 | Places | +5 places de population ; le Town Center donne les 10 de départ ; jamais plus de 50 au total 🔵 |
-| Détruite ou effondrée | Ses places disparaissent. Personne ne meurt ni ne part, mais la production reste bloquée tant que la population dépasse les places 🟡 |
-| Bandeau | La population et les places disponibles, par exemple « 12/15 » 🟡 |
-| Refus | Toast « Population maximum : construisez une maison » 🟡 |
-| Apparence | Une maison bretonne, en bois et en pierre, avec ses états de dégâts 🟡 |
+| Repos | Le meilleur lieu pour se reposer : repos parfait (×2), 5 places par maison 🔵 principe · 🟡 valeurs (#65) |
+| Détruite ou effondrée | Ses places disparaissent. Personne ne meurt ni ne part, mais la production reste bloquée tant que la population dépasse les places 🔵 |
+| Bandeau | La population et les places disponibles, par exemple « 12/15 » 🔵 |
+| Refus | Toast « Population maximum : construisez une maison » 🔵 |
+| Apparence | Une maison bretonne, en bois et en pierre, avec ses états de dégâts 🔵 |
 
 ### Ferme
 **Sprint 13** (#71). Source de nourriture durable.
 
 | Caractéristique | Prévu |
 |---|---|
-| Fonction | Un champ qu'un personnage cultive ; il produit en continu, puis s'épuise et doit être ressemé, ce qui coûte du bois 🟡 |
-| Saisons | Rien ne pousse en hiver en climat tempéré 🟡 |
-| Bonus | Technique « Agriculture » (#85) ; limon fertile après un tsunami (#76) 🟡 |
+| Fonction | Un champ qu'un personnage cultive ; il produit en continu, puis s'épuise et doit être ressemé, ce qui coûte du bois 🔵 |
+| Saisons | Rien ne pousse en hiver en climat tempéré 🔵 |
+| Stockage | La récolte va au Town Center. Si son stock atteint une limite, des zones de stockage par ressource prendront le relais 🟡 (#94) |
+| Bonus | Technique « Agriculture » (#85) ; limon fertile après un tsunami (#76) 🔵 |
 | Coût, PV | 60 bois, 100 PV (version bois) 🔵 |
 | Rendement | ⚪ |
-| Apparence | Ferme, champ à plusieurs stades de pousse 🟡 |
+| Apparence | Ferme, champ à plusieurs stades de pousse 🔵 |
 
-### Autres idées, sans ticket dédié
+### Autres idées, moins prioritaires
+🔵 Le PO les garde pour plus tard.
+
 | Objet | Idée | Source |
 |---|---|---|
-| Haie brise-vent | À planter ; affaiblit la tornade qui la traverse 🟡 | #75 |
+| Zones de stockage | Une zone par ressource (bois, or, pierre, nourriture), quand le Town Center atteint sa limite de stockage 🟡 | #94 |
+| Haie brise-vent | À planter ; affaiblit la tornade qui la traverse 🔵 | #75 |
 | Terrain d'entraînement | Pour progresser plus vite à l'entraînement (idée pour plus tard) | #66 |
 | Pont, gué | Pour franchir l'eau (plus tard) | #73 |
 
 ### Bâtiments ennemis
-**Sprint 15** (#80). Un camp à l'opposé de la carte : caserne et écurie ennemies, à la couleur de l'ennemi, avec une palissade et quelques gardes 🟡. Ils utilisent la même base `Building`. Le camp produit les vagues sans économie. Le détruire fait gagner.
+**Sprint 15** (#80). Pour le MVP 🔵, un camp préconfiguré à l'opposé de la carte : caserne et écurie ennemies, à la couleur de l'ennemi, avec une palissade et quelques gardes. Ils utilisent la même base `Building`. Le camp produit les vagues sans économie. Le détruire fait gagner.
+
+🔵 À terme, la symétrie d'Age of Empires II : un ennemi ou un allié a les mêmes bâtiments que le joueur, et les construit lui-même (#81, #93).

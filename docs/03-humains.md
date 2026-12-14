@@ -18,7 +18,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
   - Filles : Nolwenn, Maïwenn, Soazig, Katell, Annaig, Klervi, Bleuenn, Gwenola, Enora, Tifenn, Sterenn, Aziliz, Morgane, Gwenaëlle, Gwendoline, Gaïd, Awen.
   - 🔵 Chaque humain est un garçon ou une fille, une chance sur deux, quelle que soit sa classe, et reçoit un prénom de la liste correspondante. L'apparence reste la même au début ; des variantes viendront plus tard dans l'atelier.
   - Les Vikings et le Japon féodal auront leurs propres prénoms (#91).
-- **Alimentation** 🟡 (#68) : 10 de nourriture par humain et par mois, prise dans le stock. Activée quand les baies et les fermes existeront (#71).
+- **Alimentation** 🔵 (#68) : 10 de nourriture par humain et par mois, prise dans le stock. Activée quand les baies et les fermes existeront (#71).
 - **Âge, fatigue, santé, humeur, entraînement** : voir [Caractéristiques](02-caracteristiques.md#24-les-jauges-qui-changent-en-cours-de-partie).
 - **Parole** 🔵 (#83) : bulles de ressenti, réponses aux ordres, phrase « comment je vais » au clic.
 - **Affichage prévu** : barre de vie au-dessus de l'unité sélectionnée ou blessée (#38), barre de fatigue dessous (#65), « zzz » au repos (#65), symbole quand il souffre (#68).
@@ -30,18 +30,18 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 ### Caractéristiques
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu | Source |
 |---|---|---|---|
-| Points de vie | aucun | 25 🟡 | #38, #62 |
-| Attaque | ne combat pas | 3, corps à corps, 1 coup toutes les 1,5 s 🟡 | #39 |
-| Défense | — | 0 🟡 | #62 |
-| Construction | ne construit pas | 1 🟡 : très, très, très lent 🔵 | #45, #53 |
-| Intelligence | — | 4 🟡 | #62 |
+| Points de vie | aucun | 25 🔵 | #38, #62 |
+| Attaque | ne combat pas | 3, corps à corps, 1 coup toutes les 1,5 s 🔵 | #39 |
+| Défense | — | 0 🔵 | #62 |
+| Construction | ne construit pas | 1 : très, très, très lent 🔵 | #45, #53 |
+| Intelligence | — | 4 🔵 | #62 |
 | Récolte | **10 par coup**, un coup toutes les **1,5 s** | force de récolte 10 🔵, lue dans la fiche | #62 |
 | Capacité de transport | **30** | — | |
-| Endurance | — | 5 🟡 | #62 |
+| Endurance | — | 5 🔵 | #62 |
 | Vitesse | **120 px/s** | lue dans la fiche 🔵 | #62 |
 | Courage | — | courageux ou peureux, au hasard 🔵 | #39 |
-| Réparation | — | 0,5 PV/s 🟡 (un Town Center de 600 PV en 20 minutes) | #45 |
-| Fondations qu'il bâtit | — | autour de 25 % 🟡 | #55 |
+| Réparation | — | 0,5 PV/s 🔵 (un Town Center de 600 PV en 20 minutes) | #45 |
+| Fondations qu'il bâtit | — | autour de 25 % 🔵 | #55 |
 
 ### Production
 | | En jeu aujourd'hui 🟢 |
@@ -96,27 +96,27 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 
 | Caractéristique | Prévu | Source |
 |---|---|---|
-| Valeurs de départ | 30 PV · attaque 2 · défense 1 · construction 10 · intelligence 6 · récolte 4 🔵 · endurance 5 🟡 | #62 |
-| Réparation | 5 PV/s 🟡 (un Town Center de 600 PV en 2 minutes) | #54 |
-| Construction | Un artisan seul bâtit une caserne en 40 s 🟡 | #53 |
-| Fondations qu'il bâtit | autour de 80 % 🟡 | #55 |
-| Reprise des fondations | Il peut remonter la qualité des fondations d'un bâtiment, pour un quart de son prix 🟡 | #55 |
-| Fondations renforcées | Il peut renforcer un bâtiment contre les séismes, contre un peu de bois et de pierre 🟡 | #74 |
-| Courage | Au hasard, comme le villageois 🟡 | #54 |
-| Production | Town Center · 50 bois et 25 or · 8 s · 1 place 🟡 | #54 |
-| Apparence | Tablier de cuir et marteau. Repos, marche en 8 directions, travail au marteau, coup reçu, mort 🟡 | #54 |
+| Valeurs de départ | 30 PV · attaque 2 · défense 1 · construction 10 · intelligence 6 · récolte 4 🔵 · endurance 5 🔵 | #62 |
+| Réparation | 5 PV/s 🔵 (un Town Center de 600 PV en 2 minutes) | #54 |
+| Construction | Un artisan seul bâtit une caserne en 40 s 🔵 | #53 |
+| Fondations qu'il bâtit | autour de 80 % 🔵 | #55 |
+| Reprise des fondations | Il peut remonter la qualité des fondations d'un bâtiment, pour un quart de son prix 🔵 | #55 |
+| Fondations renforcées | Il peut renforcer un bâtiment contre les séismes, contre un peu de bois et de pierre 🔵 | #74 |
+| Courage | Au hasard, comme le villageois 🔵 | #54 |
+| Production | Town Center · 50 bois et 25 or · 8 s · 1 place 🔵 | #54 |
+| Apparence | Tablier de cuir et marteau. Repos, marche en 8 directions, travail au marteau, coup reçu, mort 🔵 | #54 |
 
 ## 3.4 Soldat — Sprint 11 (#46)
 **Rôle** : la première unité militaire.
 
 | Caractéristique | Prévu | Source |
 |---|---|---|
-| Valeurs de départ | 45 PV · attaque 6 · défense 2 · construction 1 · intelligence 3 · récolte 2 🔵 · endurance 8 🟡 | #46, #62 |
-| Vitesse | 110 px/s 🟡 | #46 |
-| Combat | Corps à corps, à l'épée. Riposte toujours 🟡. | #39, #46 |
-| Production | Caserne · 40 nourriture et 20 or · 10 s · 1 place 🟡 | #46 |
+| Valeurs de départ | 45 PV · attaque 6 · défense 2 · construction 1 · intelligence 3 · récolte 2 🔵 · endurance 8 🔵 | #46, #62 |
+| Vitesse | 110 px/s 🔵 | #46 |
+| Combat | Corps à corps, à l'épée. Riposte toujours 🔵. | #39, #46 |
+| Production | Caserne · 40 nourriture et 20 or · 10 s · 1 place 🔵 | #46 |
 | Hiérarchie | Plus cher qu'un villageois, moins qu'un chevalier 🔵 | #46 |
-| Apparence | Repos, marche en 8 directions, attaque à l'épée, coup reçu, mort 🟡 | #46 |
+| Apparence | Repos, marche en 8 directions, attaque à l'épée, coup reçu, mort 🔵 | #46 |
 
 Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique : un soldat qui construit beaucoup devient bon bâtisseur 🔵 (#64).
 
@@ -125,13 +125,13 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 
 | Caractéristique | Prévu | Source |
 |---|---|---|
-| Valeurs de départ | 100 PV · attaque 9 · défense 4 · construction 1 · intelligence 5 · récolte 2 🔵 · endurance 9 🟡 | #47, #62 |
-| Vitesse | 170 px/s 🟡 | #47 |
-| Combat | Corps à corps. Riposte toujours 🟡. | #39 |
-| Production | Écurie · 60 nourriture et 75 or · 14 s · 2 places 🟡 | #47 |
+| Valeurs de départ | 100 PV · attaque 9 · défense 4 · construction 1 · intelligence 5 · récolte 2 🔵 · endurance 9 🔵 | #47, #62 |
+| Vitesse | 170 px/s 🔵 | #47 |
+| Combat | Corps à corps. Riposte toujours 🔵. | #39 |
+| Production | Écurie · 60 nourriture et 75 or · 14 s · 2 places 🔵 | #47 |
 | Hiérarchie | La plus chère des unités 🔵 | #47 |
-| Particularité | Plus lourd : résiste mieux à la tornade 🟡 | #75 |
-| Apparence | À cheval, plus grand (96 × 100 🟡). Repos, marche en 8 directions, attaque, coup reçu, mort. | #47 |
+| Particularité | Plus lourd : résiste mieux à la tornade 🔵 | #75 |
+| Apparence | À cheval, plus grand (96 × 100 🔵). Repos, marche en 8 directions, attaque, coup reçu, mort. | #47 |
 
 ## 3.6 Sorcière — Sprint 14 (#78)
 **Rôle** : prédire les apocalypses, dans « l'ancien temps », avant l'observatoire.
@@ -143,9 +143,9 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 | Lieu | Vit dans la hutte de sorcière ([Bâtiments](05-batiments.md#hutte-de-sorcière)) | #78 |
 | Disponible | Dès le début de la partie 🔵 | #78 |
 | Comment l'obtenir | On construit la hutte (75 bois), puis on y produit la sorcière : 50 or, 1 place, une seule par hutte 🔵 | #78 |
-| Prédictions | Type de catastrophe et zone approximative, environ une journée de jeu avant 🟡 | #78 |
-| Fiabilité | Ne rate jamais une vraie apocalypse 🔵. Fausses alertes : 4 sur 10 au début, moins à mesure qu'elle gagne en intelligence et en expérience 🟡. | #78 |
-| Apparence | Robe, chapeau, bâton ; animation de transe 🟡 | #78 |
+| Prédictions | Type de catastrophe et zone approximative, environ une journée de jeu avant 🔵 | #78 |
+| Fiabilité | Ne rate jamais une vraie apocalypse 🔵. Fausses alertes : 4 sur 10 au début, moins à mesure qu'elle gagne en intelligence et en expérience 🔵. | #78 |
+| Apparence | Robe, chapeau, bâton ; animation de transe 🔵 | #78 |
 
 ## 3.7 Rôles tenus par n'importe quel humain
 Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec plus ou moins de talent selon sa fiche.
@@ -161,18 +161,19 @@ Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec p
 ## 3.8 Recrues et retraités — Sprint 13 (#89)
 | Règle | Prévu | Statut |
 |---|---|---|
-| Trop vieux pour travailler | Les 2 derniers mois de l'espérance de vie. Mention dans le panneau ; le personnage le dit. | 🟡 |
+| Trop vieux | Les 2 derniers mois de l'espérance de vie. Il produit encore, mais au minimum : un quart de son rendement 🟡. Il faudra le remplacer. Mention dans le panneau ; le personnage le dit. | 🔵 |
 | Mise à la retraite | Un bouton dans son panneau. Il cesse de travailler, **quitte la carte** par le bord le plus proche et libère sa place. | 🔵 il quitte la carte |
 | Remplacement | Une recrue de la même classe arrive au bâtiment qui produit cette classe : jeune, sans expérience, avec un nouveau potentiel, un nouveau courage et un nouveau prénom. | 🔵 |
-| Prix de la recrue | Le prix normal de sa classe et son temps de production. | 🟡 |
+| Prix de la recrue | Le prix normal de sa classe et son temps de production. | 🔵 |
 | Renouveler les anciens | Un bouton met à la retraite tous ceux qui sont trop vieux et lance leurs remplacements, dans la limite des ressources. | 🔵 |
-| Renouvellement automatique | Une case pour le faire au fil de l'eau. | 🟡 |
-| Deuil | Une retraite n'entraîne pas de deuil ; un petit moment de fête. | 🟡 |
-| Narration | « Après une vie de labeur, Erwan prend sa retraite. » | 🟡 |
+| Renouvellement automatique | Une case pour le faire au fil de l'eau. | 🔵 |
+| Deuil | Une retraite n'entraîne pas de deuil ; un petit moment de fête. | 🔵 |
+| Narration | « Après une vie de labeur, Erwan prend sa retraite. » | 🔵 |
 
 ## 3.9 Unités ennemies — Sprint 15 (#56, #79)
-- Ce sont des soldats et des chevaliers, aux mêmes caractéristiques que ceux du joueur 🟡.
-- Ils sont recolorés automatiquement à la couleur de l'ennemi, pour ne pas tout redessiner 🟡.
+- **Pour le MVP** 🔵 : des ennemis préconfigurés, soldats et chevaliers aux mêmes caractéristiques que ceux du joueur (#79, #80).
+- **À terme** 🔵 : la symétrie d'Age of Empires II. Chaque camp, joueur, ennemi ou allié, a les mêmes unités, les mêmes bâtiments et les mêmes règles. Un adversaire ou un allié est tenu par une IA qui fait la même chose que le joueur, et plus tard peut-être par un autre joueur (#81, #93).
+- Ils sont recolorés automatiquement à la couleur de leur camp, pour ne pas tout redessiner 🔵.
 - Ils attaquent les personnages et les bâtiments du joueur, en visant en priorité la bibliothèque 🔵.
 - Ils subissent les mêmes règles : âge, fatigue, santé, renouvellement des anciens (#81, #89).
 - Voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md).

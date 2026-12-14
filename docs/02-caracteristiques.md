@@ -25,7 +25,7 @@ Tous les personnages ont les mêmes caractéristiques : villageois, artisan, sol
 | **Vision** | La distance à laquelle l'unité voit. Sert la nuit et dans le brouillard (#57, #58). | Baisse dans le brouillard. |
 
 ## 2.2 Valeurs de départ par classe
-Toutes ces valeurs sont 🟡 proposées dans #62 et les tickets de chaque classe, sauf mention 🟢 ou 🔵.
+🔵 Valeurs de départ validées par le PO (#62 et les tickets de chaque classe). Les tests et la simulation (#67) serviront à les régler. ⚪ : encore à définir.
 
 | Classe | PV | Attaque | Défense | Construction | Intelligence | Récolte | Endurance | Vitesse (px/s) | Portée | Cadence |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -41,20 +41,20 @@ Toutes ces valeurs sont 🟡 proposées dans #62 et les tickets de chaque classe
 - La **vision** n'a encore de valeur pour aucune classe ⚪.
 - La colonne « Récolte » a été doublée par rapport à la première proposition de #62, pour garder le rythme actuel du jeu (10 par coup pour le villageois) 🔵.
 - Lapins et cerfs courent plus vite que les humains, mais ne fuient que sur environ 3 tuiles : un chasseur finit par les rattraper 🔵 (#51).
-- Les petits des animaux partent plus bas et rejoignent les valeurs adultes en 2 mois 🟡 (#69).
+- Les petits des animaux partent plus bas et rejoignent les valeurs adultes en 2 mois 🔵 (#69).
 
 ## 2.3 Ce qui est tiré au hasard à la création
 | Tirage | Valeurs | Statut | Source |
 |---|---|---|---|
 | Variation individuelle | Chaque valeur de la fiche, entre −10 % et +10 % autour de celle de la classe. | 🔵 | #62 |
-| Courage | Courageux (riposte) ou peureux (fuit), une chance sur deux. Définitif. | 🔵 tirage définitif · 🟡 une chance sur deux | #39 |
-| Potentiel | Entre 0 et 0,10, puis fixe. La plupart entre 0,03 et 0,05 ; les très doués sont rares. | 🔵 bornes · 🟡 répartition | #64 |
+| Courage | Courageux (riposte) ou peureux (fuit), une chance sur deux. Définitif. | 🔵 | #39 |
+| Potentiel | Entre 0 et 0,10, puis fixe. La plupart entre 0,03 et 0,05 ; les très doués sont rares. | 🔵 | #64 |
 | Espérance de vie | Entre 8 et 12 mois de jeu, pour les humains comme pour les animaux. | 🔵 | #64, #69 |
-| Santé de départ | Entre 60 et 90 %. | 🟡 | #68 |
+| Santé de départ | Entre 70 et 90 %. | 🔵 | #68 |
 | Garçon ou fille | Une chance sur deux, quelle que soit la classe. L'apparence reste la même au début. | 🔵 | #83 |
 | Prénom | Un prénom breton de garçon ou de fille, pour les humains. | 🔵 | #83 |
 
-Exceptions au courage : les soldats et les chevaliers ripostent toujours 🟡 (#39). Un ordre d'attaque du joueur est obéi, même par un peureux 🟡.
+Exceptions au courage : les soldats et les chevaliers ripostent toujours 🔵 (#39). Un ordre d'attaque du joueur est obéi, même par un peureux 🔵.
 
 ## 2.4 Les jauges qui changent en cours de partie
 | Jauge | Échelle | Ce qu'elle mesure | Elle change… | Source |
@@ -65,12 +65,12 @@ Exceptions au courage : les soldats et les chevaliers ripostent toujours 🟡 (#
 | Humeur | mécontent → content | ce que vit le personnage | selon ses besoins et les événements | #83, #88 |
 | Âge | en mois | le temps passé | chaque mois | #64 |
 
-🔵 La fatigue et l'entraînement comptent en temps réel. L'âge, la santé et l'alimentation suivent le calendrier (#57) : changer la vitesse de jeu ne change pas le nombre de mois qu'ils représentent.
+🔵 La fatigue et l'entraînement se comptent en secondes de jeu ; les valeurs « par minute » sont données en vitesse normale. L'âge, la santé et l'alimentation suivent le calendrier (#57). Comme dans Age of Empires II, la vitesse de jeu accélère ou ralentit tout à la fois : en un mois, un personnage travaille et se fatigue autant, quelle que soit la vitesse.
 
 Les bâtiments ont leurs propres jauges (PV, entretien, fondations) : voir [Bâtiments](05-batiments.md#51-règles-communes-à-tous-les-bâtiments).
 
 ### Fatigue (#65)
-🟡 Proposé, à régler.
+🔵 Validé par le PO ; les valeurs se régleront en test (#67).
 
 Points de fatigue par minute, avant l'effet de l'endurance :
 
@@ -90,13 +90,24 @@ Points de fatigue par minute, avant l'effet de l'endurance :
 | au-dessus de 80 % | −30 % |
 | 100 % | le personnage s'assoit et se repose de lui-même jusqu'à 50 %, puis reprend sa tâche |
 
-- L'endurance réduit la fatigue gagnée 🟡.
+- L'endurance réduit la fatigue gagnée 🔵.
 - 🔵 La fatigue est gérée automatiquement ; un ordre du joueur remet le personnage en marche aussitôt, avec les malus.
-- Le repos est plus efficace près du Town Center et la nuit 🟡.
+- Le lieu et l'heure comptent pour le repos : voir le tableau ci-dessous.
 - Rester longtemps épuisé abîme la santé.
 
+Où se reposer : 🔵 principe (#65, #90) · 🟡 valeurs.
+
+| Lieu | Efficacité du repos |
+|---|---|
+| Dans une maison | Parfaite : ×2. Les places sont limitées : 5 par maison, comme ses places de population. |
+| Près du Town Center, à moins de 3 tuiles | Normale : la valeur du tableau plus haut. |
+| Ailleurs, loin du Town Center | Réduite : ×0,5. |
+| La nuit | ×1,5 en plus, quel que soit le lieu. |
+
+Un personnage épuisé rejoint la maison libre la plus proche si elle est à moins de 5 tuiles ; sinon, il s'assoit sur place.
+
 ### Santé (#68)
-🟡 Proposé, à régler.
+🔵 Validé par le PO ; les valeurs se régleront en test (#67).
 
 | Fait monter | Fait baisser |
 |---|---|
@@ -114,9 +125,21 @@ Effets :
 - **maladies** : une santé basse rend plus fragile aux épidémies.
 
 ### En souffrance (#68)
-🟡 Proposé, à régler.
+🔵 Définition · 🟡 conséquences, à régler.
 
 Un personnage est **en souffrance** s'il est blessé (moins de 50 % de PV), épuisé (plus de 80 % de fatigue) ou en mauvaise santé (moins de 30 %).
+
+Ce que cela change concrètement 🟡 :
+
+| Conséquence | Détail |
+|---|---|
+| Il travaille moins bien | Les malus de sa cause s'appliquent : −30 % s'il est épuisé, −20 % en mauvaise santé ; blessé, il marche 20 % moins vite. Plusieurs causes se cumulent, comme tous les bonus et malus (voir plus bas). |
+| Sa santé baisse | −2 % par journée de jeu tant que dure la souffrance, soit −6 % par mois. |
+| Il récupère moins bien | La fatigue descend et les blessures guérissent deux fois moins vite. |
+| Il ne progresse plus à l'entraînement | Aucun gain, et il risque d'y perdre quelques PV (voir l'entraînement plus bas). |
+| Son humeur baisse | Il devient peu à peu mécontent (#88). |
+| On le voit | Un symbole au-dessus de lui, la cause dans son panneau, un toast quand il entre en souffrance : « Ronan est épuisé ». Il le dit aussi dans une bulle (#83). |
+| Il en sort | Dès que la cause disparaît : repos (le mieux, dans une maison), nourriture, PV qui remontent. |
 
 ### Humeur (#88)
 | Fait monter | Fait baisser |
@@ -132,29 +155,29 @@ Les 8 scénarios, validés par le PO 🔵 :
 
 | # | Scénario | Effet |
 |---|---|---|
-| 1 | Le cœur à l'ouvrage | Un personnage content travaille plus vite (+10 % 🟡). |
-| 2 | Les bras qui traînent | Un mécontent travaille moins bien (−10 à −30 % 🟡). |
+| 1 | Le cœur à l'ouvrage | Un personnage content travaille plus vite (+10 % 🔵). |
+| 2 | Les bras qui traînent | Un mécontent travaille moins bien (−10 à −30 % 🔵). |
 | 3 | Le refus | Un très mécontent refuse parfois un ordre pénible, et le dit. |
 | 4 | La grève | Si une grande partie du village est mécontente, plusieurs arrêtent le travail jusqu'à ce que la cause soit réglée. |
 | 5 | Le départ | Un mécontent de longue date quitte le village par le bord de la carte. Sa place se libère, son expérience est perdue. |
 | 6 | La fête | Après une grande réussite, l'humeur est au plus haut pendant un temps. |
 | 7 | Le deuil | À la mort d'un personnage, ceux qui travaillaient avec lui sont tristes un moment. |
-| 8 | La contagion | L'humeur se propage aux voisins 🟡. |
+| 8 | La contagion | L'humeur se propage aux voisins 🔵. |
 
-Une retraite n'entraîne pas de deuil 🟡 (#89).
+Une retraite n'entraîne pas de deuil 🔵 (#89).
 
 ### Âge et expérience (#64)
 | Règle | Valeur | Statut |
 |---|---|---|
 | Âge | En mois, avance avec le calendrier (#57), quelle que soit la vitesse de jeu. | 🔵 |
-| Espérance de vie | 8 à 12 mois, tirée à la création. Jusqu'à +2 mois en très bonne santé. | 🔵 · 🟡 bonus santé |
+| Espérance de vie | 8 à 12 mois, tirée à la création. Jusqu'à +2 mois en très bonne santé. | 🔵 |
 | Vieillissement | Tous les 6 mois : −5 % d'attaque et de défense. | 🔵 |
-| Plancher du vieillissement | Jamais sous la moitié de la valeur de départ. | 🟡 |
-| « Âgé » | Mention dans le panneau et toast à l'approche de la fin. | 🟡 |
-| « Trop vieux pour travailler » | Les 2 derniers mois de l'espérance de vie. | 🟡 (#89) |
+| Plancher du vieillissement | Jamais sous la moitié de la valeur de départ. | 🔵 |
+| « Âgé » | Mention dans le panneau et toast à l'approche de la fin. | 🔵 |
+| « Trop vieux » | Les 2 derniers mois de l'espérance de vie. Il produit encore, mais au minimum : un quart de son rendement 🟡. Il faudra le remplacer (#89). | 🔵 |
 | Mort de vieillesse | Pour toutes les classes, animaux compris. Libère la place de population. | 🔵 |
 | Intelligence | Chaque mois : + potentiel × intelligence de départ. Potentiel 0 : jamais ; 0,10 : +10 % par mois. | 🔵 |
-| Apprentissage par la pratique | Chaque mois, chaque activité pratiquée fait progresser sa caractéristique, selon le potentiel et le temps passé. | 🔵 principe · 🟡 calcul |
+| Apprentissage par la pratique | Chaque mois, chaque activité pratiquée fait progresser sa caractéristique : gain = potentiel × part du mois passée à cette activité × valeur de départ. | 🔵 |
 | L'expérience reste acquise | Annuler un chantier ne retire pas l'expérience du travail fourni. | 🔵 (#53) |
 
 | Activité pratiquée | Caractéristique qui progresse |
@@ -164,36 +187,39 @@ Une retraite n'entraîne pas de deuil 🟡 (#89).
 | Combat | force d'attaque et de défense |
 | Efforts en général | endurance |
 
-Exemple 🟡 : avec un potentiel de 0,10, un personnage qui passe la moitié du mois à construire gagne +5 % de force de construction.
+Exemple 🔵 : avec un potentiel de 0,10, un personnage qui passe la moitié du mois à construire gagne +5 % de force de construction.
 
 ### Entraînement (#66)
 | Règle | Valeur | Statut |
 |---|---|---|
 | Gain en forme | Toutes les 30 s d'entraînement sans interruption : +1 % d'attaque et de défense. | 🔵 |
 | Santé | Monte un peu en forme ; baisse en souffrance. | 🔵 |
-| En souffrance | Aucun gain, la santé baisse, risque de perdre quelques PV, toast d'avertissement. | 🔵 principe · 🟡 détail |
-| Plafond | +25 % au-dessus de la valeur de départ. | 🟡 |
-| Fatigue | +12 par minute : trop s'entraîner fait basculer en souffrance. | 🟡 |
-| Interruption | Une attaque ou un autre ordre arrête l'entraînement. | 🟡 |
+| En souffrance | Aucun gain, la santé baisse, risque de perdre quelques PV, toast d'avertissement. | 🔵 |
+| Plafond | +25 % au-dessus de la valeur de départ. | 🔵 |
+| Fatigue | +12 par minute : trop s'entraîner fait basculer en souffrance. | 🔵 |
+| Interruption | Une attaque ou un autre ordre arrête l'entraînement. | 🔵 |
 | Qui | Tous les humains, pas les animaux. | 🔵 |
 
 ## 2.5 Formules
 | Formule | Règle | Statut | Source |
 |---|---|---|---|
-| Dégâts sur un personnage | attaque − défense, au moins 1. | 🟡 | #62 |
-| Dégâts sur un bâtiment | dégâts × coefficient de destruction (×1 à 100 % d'entretien, jusqu'à ×3 à 0 %). | 🟡 | #55 |
-| Réparation | 0,5 PV par seconde et par point de force de construction : villageois 0,5 PV/s, artisan 5 PV/s. | 🟡 (règle déduite des deux propositions de #45 et #54) | #45, #54 |
-| Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail fourni par chacun. | 🟡 | #55 |
+| Dégâts sur un personnage | attaque − défense, au moins 1. | 🔵 | #62 |
+| Dégâts sur un bâtiment | dégâts × coefficient de destruction (×1 à 100 % d'entretien, jusqu'à ×3 à 0 %). Un bon entretien n'empêche pas la destruction ; mais un bâtiment mal entretenu est plus fragile. | 🔵 | #55 |
+| Réparation | 0,5 PV par seconde et par point de force de construction : villageois 0,5 PV/s, artisan 5 PV/s. | 🔵 | #45, #54 |
+| Coût de la réparation | Remettre un bâtiment de 0 à 100 % de ses PV coûte la moitié de ses matériaux, payés au fur et à mesure. | 🟡 | #45 |
+| Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail fourni par chacun. | 🔵 | #55 |
 | Variation individuelle | valeur de classe × (1 + un tirage entre −0,10 et +0,10). | 🔵 | #62 |
 
 ### Bonus et malus à appliquer aux forces
 | Cause | Effet | Statut | Source |
 |---|---|---|---|
-| Froid (nuit ou hiver, loin d'un abri) | −10 % sur les forces, fatigue ×1,5 | 🟡 | #57 |
-| Fatigue > 50 % / > 80 % | −10 % / −30 % | 🟡 | #65 |
-| Santé à 100 % / sous 30 % | +10 % / −20 % | 🟡 | #68 |
-| Content / mécontent | +10 % / −10 à −30 % | 🟡 | #88 |
-| Pluie / neige | vitesse −10 % / −20 % | 🟡 | #58 |
-| Arme / armure en métal céleste | +30 % attaque / +30 % défense | 🟡 | #86 |
+| Froid (nuit ou hiver, loin d'un abri) | −10 % sur les forces, fatigue ×1,5 | 🔵 | #57 |
+| Fatigue > 50 % / > 80 % | −10 % / −30 % | 🔵 | #65 |
+| Santé à 100 % / sous 30 % | +10 % / −20 % | 🔵 | #68 |
+| Blessé (sous 50 % de PV) | vitesse −20 % | 🟡 | #68 |
+| Content / mécontent | +10 % / −10 à −30 % | 🔵 | #88 |
+| Pluie / neige | vitesse −10 % / −20 % | 🔵 | #58 |
+| Arme / armure en métal céleste | +30 % attaque / +30 % défense | 🔵 | #86 |
+| Trop vieux (2 derniers mois) | rendement ×0,25 | 🟡 | #64, #89 |
 
 **Cumul** 🔵 (#62) : les bonus et malus s'appliquent l'un après l'autre, en multipliant. Exemple : la nuit (−10 %) et 80 % de fatigue (−30 %) donnent 0,9 × 0,7 = 0,63, soit −37 %. Plancher : jamais moins d'un quart de la valeur normale.

@@ -8,7 +8,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu | Source |
 |---|---|---|---|
 | Taille | 20 × 20 tuiles de 128 × 64 pixels | — | |
-| Sol | Herbe, tirée d'un atlas de 1024 × 512 qui se répète toutes les 8 tuiles, sans couture visible | sols par climat : herbe jaunie, sable, neige 🟡 | #72 |
+| Sol | Herbe, tirée d'un atlas de 1024 × 512 qui se répète toutes les 8 tuiles, sans couture visible | sols par climat : herbe jaunie, sable, neige 🔵 | #72 |
 | Extérieur de la carte | Gris | couleur unie sombre, noir ou gris foncé ; pas de bordure décorative 🔵 | #36 |
 | Contenu au départ | Town Center en (5, 10) ; 3 villageois au centre ; 15 arbres et 8 rochers d'or | meutes de sangliers, lapins, cerfs, baies, carrières | #42, #51, #70, #71 |
 | Obstacles | Les personnages vont en ligne droite, sans recherche de chemin | eau (mer, côte, rivière, lac) que l'on contourne ; gués et ponts plus tard 🟡 | #73 |
@@ -19,15 +19,15 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|
 | Vitesse de jeu | Rapide, normale ou lente, choisie dans le menu. Elle peut changer en cours de partie. | 🔵 |
 | Un mois | 15 minutes (rapide), 30 minutes (normale), 1 heure (lente). | 🔵 |
-| Ce que la vitesse change | L'écoulement du calendrier, pas la vitesse des personnages. | 🟡 |
-| Un mois | 3 journées. | 🟡 |
-| Une journée | 2/3 de jour, 1/3 de nuit. | 🟡 |
+| Ce que la vitesse change | Tout le jeu, comme dans Age of Empires II : les personnages, la production et le calendrier accélèrent ou ralentissent ensemble. | 🔵 |
+| Un mois | 3 journées. | 🔵 |
+| Une journée | 2/3 de jour, 1/3 de nuit. | 🔵 |
 | Une saison | 3 mois. | 🔵 (en climat tempéré) |
-| Une année | 12 mois. | 🟡 |
-| Signaux | aube, midi, crépuscule, nuit, nouveau jour, nouveau mois. | 🟡 |
-| Affichage | Une icône soleil ou lune qui avance, et la date : « Mois 3 · An 1 ». Une icône de météo à côté. | 🟡 |
+| Une année | 12 mois. | 🔵 |
+| Signaux | aube, midi, crépuscule, nuit, nouveau jour, nouveau mois. | 🔵 |
+| Affichage | Une icône soleil ou lune qui avance, et la date : « Mois 3 · An 1 ». Une icône de météo à côté. | 🔵 |
 
-Ce que cela donne en temps réel 🟡 :
+Ce que cela donne en temps réel 🔵 :
 
 | Vitesse | 1 mois | 1 journée | dont nuit | 1 saison | 1 année | Une vie (8 à 12 mois) |
 |---|---|---|---|---|---|---|
@@ -37,17 +37,17 @@ Ce que cela donne en temps réel 🟡 :
 
 🔵 **Ce qui suit le calendrier** : l'âge, la santé, l'alimentation et l'usure des bâtiments. Ils représentent toujours le même nombre de mois, quelle que soit la vitesse.
 
-🔵 **Ce qui reste en temps réel** : la récolte, la construction, la production, la fatigue et l'entraînement.
+🔵 **Ce qui se compte en secondes de jeu** : la récolte, la construction, la production, la fatigue et l'entraînement. La vitesse les accélère autant que le calendrier : en rapide, un villageois récolte deux fois plus vite et le mois passe deux fois plus vite. Le travail fait en un mois reste donc le même à toutes les vitesses.
 
 ## 7.3 Le jour et la nuit (#57)
 | Règle | Valeur | Statut |
 |---|---|---|
-| Lumière | Aube rosée, jour neutre, crépuscule orangé, nuit bleutée. La nuit n'est jamais noire. | 🟡 |
-| Ombres | Elles tournent et s'allongent selon l'heure ; ombres fixes si c'est trop coûteux. | 🟡 |
-| Ambiance de nuit | Fenêtres du Town Center éclairées, lucioles, anneau de sélection bien visible. | 🟡 |
-| Animaux | Plus nombreux et plus actifs ; les sangliers s'éloignent davantage ; les nouveaux arrivent surtout la nuit. | 🔵 principe · 🟡 détail |
-| Froid | −10 % sur les forces, fatigue 1,5 fois plus rapide. Pas d'effet près du Town Center ou d'un bâtiment. Dépend du climat et de la saison. | 🔵 principe · 🟡 valeurs |
-| Annonce | Un toast à la tombée de la nuit. | 🟡 |
+| Lumière | Aube rosée, jour neutre, crépuscule orangé, nuit bleutée. La nuit n'est jamais noire. | 🔵 |
+| Ombres | Elles tournent et s'allongent selon l'heure ; ombres fixes si c'est trop coûteux. | 🔵 |
+| Ambiance de nuit | Fenêtres du Town Center éclairées, lucioles, anneau de sélection bien visible. | 🔵 |
+| Animaux | Plus nombreux et plus actifs ; les sangliers s'éloignent davantage ; les nouveaux arrivent surtout la nuit. | 🔵 |
+| Froid | −10 % sur les forces, fatigue 1,5 fois plus rapide. Pas d'effet près du Town Center ou d'un bâtiment. Dépend du climat et de la saison. | 🔵 |
+| Annonce | Un toast à la tombée de la nuit. | 🔵 |
 
 ## 7.4 Les saisons et les climats (#72)
 🔵 Un seul climat par carte ; il décide des saisons. On commence par le tempéré.

@@ -42,8 +42,8 @@ Depuis le sprint 7, un ticket de jeu n'est fini que s'il apporte :
 |---|---|---|
 | Distance | la **tuile**, un losange de 128 × 64 pixels | La carte fait 20 × 20 tuiles. |
 | Vitesse | pixels par seconde (px/s) | 120 px/s, la vitesse du villageois, fait environ 1,7 tuile par seconde. |
-| Temps court | secondes et minutes réelles | Récolte, production, fatigue, entraînement. |
-| Temps long | le **mois de jeu** | 15, 30 ou 60 minutes réelles selon la vitesse de jeu (#57). Âge, santé, alimentation. |
+| Temps court | secondes et minutes de jeu, données en vitesse normale | Récolte, production, fatigue, entraînement. La vitesse de jeu les accélère autant que le calendrier, comme dans Age of Empires II (#57). |
+| Temps long | le **mois de jeu** | 30 minutes en vitesse normale, 15 en rapide, 60 en lente (#57). Âge, santé, alimentation. |
 | Jauges | pourcentage, de 0 à 100 % | Fatigue, santé, humeur, entretien, fondations. |
 
 Pour la conversion d'une tuile en position à l'écran : la tuile (x, y) se dessine en ((x − y) × 64, (x + y) × 32).

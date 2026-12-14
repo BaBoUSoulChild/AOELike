@@ -11,7 +11,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|
 | Joueur | le village | ⚪ |
 | Sauvage | sangliers, lapins, cerfs | — |
-| Ennemi | soldats et chevaliers adverses | une couleur d'équipe, par recoloration automatique 🟡 |
+| Ennemi | soldats et chevaliers adverses | une couleur d'équipe, par recoloration automatique 🔵 |
+| Allié | à terme, un village qui joue avec le joueur (#93) | une couleur d'équipe |
 
 On n'attaque pas sa propre faction 🟡 (#39).
 
@@ -23,6 +24,8 @@ On n'attaque pas sa propre faction 🟡 (#39).
 | 1. Vagues d'attaque | Pas de village ennemi : des groupes apparaissent au bord de la carte et marchent sur le village. Mode « survie ». | Survivre à un nombre de vagues (10 🟡) | Perdre le Town Center | #79 |
 | 2. Camp ennemi | Un camp à l'opposé de la carte produit les vagues, sans économie, gardé par quelques gardes. | Détruire tous ses bâtiments de production | Perdre le Town Center | #80 |
 | 3. Vraie IA | Un village ennemi qui joue avec les mêmes règles que le joueur. | Détruire le Town Center adverse | Perdre le Town Center | #81 (Backlog) |
+
+🔵 Les étapes 1 et 2 forment le MVP : des ennemis préconfigurés. Le but reste la symétrie d'Age of Empires II : chaque camp, joueur, ennemi ou allié, joue avec les mêmes unités, les mêmes bâtiments et les mêmes règles. Un camp est tenu par une IA, et plus tard peut-être par un autre joueur (#81, #93). Le socle des factions (#56) doit donc rester générique : pas de règle écrite pour « l'ennemi » seulement.
 
 ### Les vagues (#79)
 🟡 Proposé, à régler.

@@ -10,6 +10,9 @@ const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
 const LABEL_COLOR: Color = Color(0.8, 0.78, 0.7)
 const VALUE_COLOR: Color = Color(1.0, 0.95, 0.55)
+## Tempérament (#39) : il riposte (vert) ou il fuit (orange).
+const BRAVE_COLOR: Color = Color(0.55, 0.9, 0.45)
+const FEARFUL_COLOR: Color = Color(1.0, 0.62, 0.3)
 
 var unit: Unit = null
 var _title: Label
@@ -37,9 +40,10 @@ func _ready() -> void:
 	grid.add_theme_constant_override("v_separation", 1)
 	box.add_child(grid)
 	var keys: Array[String] = UnitStats.KEYS.duplicate()
-	keys.append("potentiel")
+	keys.append_array(["potentiel", "courage"])
+	var extra: Dictionary = {"potentiel": "Potentiel", "courage": "Courage"}
 	for key: String in keys:
-		grid.add_child(_make_label(UnitStats.LABELS.get(key, "Potentiel"), LABEL_COLOR))
+		grid.add_child(_make_label(UnitStats.LABELS.get(key, extra.get(key, key)), LABEL_COLOR))
 		_values[key] = _make_label("—", VALUE_COLOR)
 		_values[key].custom_minimum_size = Vector2(58.0, 0.0)
 		grid.add_child(_values[key])
@@ -64,6 +68,9 @@ func show_unit(u: Unit) -> void:
 	# PV : actuels sur maximum (#38)
 	_set_value("pv", "%d / %d" % [ceili(u.health.hp), roundi(u.health.max_hp)])
 	_set_value("potentiel", _decimal(u.stats.potential, 2))
+	# tempérament (#39) : il riposte ou il fuit
+	_set_value("courage", "courageux" if u.stats.brave else "peureux")
+	(_values["courage"] as Label).add_theme_color_override("font_color", BRAVE_COLOR if u.stats.brave else FEARFUL_COLOR)
 
 func _set_value(key: String, text: String) -> void:
 	var label: Label = _values[key]

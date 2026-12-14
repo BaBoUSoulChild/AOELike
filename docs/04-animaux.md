@@ -7,7 +7,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 Aucun animal n'est encore placé sur la carte. Le socle des animaux existe déjà (#37) : les tests en créent un, affiché en rectangle brun.
 
 ## 4.1 Ce que tous les animaux ont en commun
-- **Socle** 🟢 (#37) : famille `Animal`, au-dessus du socle commun `Unit`. Un animal erre au pas (40 % de sa vitesse) autour de son coin, dans un rayon de 96 pixels, avec une pause de 2 à 5 secondes entre deux balades. Menacé, un animal craintif (lapin, cerf) s'enfuit à toute allure à l'opposé, sur 192 pixels. Un animal agressif (sanglier) chargera : cela vient avec l'attaque (#39).
+- **Socle** 🟢 (#37) : famille `Animal`, au-dessus du socle commun `Unit`. Un animal erre au pas (40 % de sa vitesse) autour de son coin, dans un rayon de 96 pixels, avec une pause de 2 à 5 secondes entre deux balades. Attaqué, un animal craintif (lapin, cerf) s'enfuit à toute allure à l'opposé, sur 192 pixels ; un animal agressif (sanglier) charge son attaquant, puis retourne errer quand il est mort ou parti 🟢 (#39). Son tempérament est lu dans sa fiche. Sans dessin, un animal mort s'affaisse au sol (son rectangle s'aplatit).
+- **Sanglier de test** 🟢 (#39) : le bouton « + Sanglier (test) » (ou la touche B) fait apparaître un sanglier, un rectangle brun, à droite du centre de l'écran, pour essayer le combat. Il n'attaque jamais de lui-même. Ce bouton disparaîtra quand les vrais sangliers seront sur la carte (#41).
 - **Faction** 🟢 : sauvage.
 - **Fiche commune** : mêmes caractéristiques que les humains ([Caractéristiques](02-caracteristiques.md)), avec ±10 % par individu.
 - **Pas de collision** avec les humains : ils ne gênent ni la récolte ni les déplacements 🔵 (#42, #51).

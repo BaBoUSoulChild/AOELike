@@ -36,6 +36,9 @@ const POP_CAP: int = 10
 const STARTING_WOOD: int = 100
 const STARTING_VILLAGERS: int = 3
 const MSG_DEPLETED: String = "Ressource épuisée"
+const MSG_ATTACKED: String = "Un villageois est attaqué"
+## Alerte d'attaque : au plus une toutes les 10 secondes de jeu.
+const ATTACK_ALERT_COOLDOWN: float = 10.0
 
 const GROUP_OFFSETS: Array[Vector2] = [
 	Vector2.ZERO, Vector2(44, 0), Vector2(-44, 0),
@@ -87,6 +90,11 @@ var _touch_mode: bool = false
 var _production_bar: ProgressBar = null
 ## Fiche du personnage sélectionné (#62).
 var _selection_panel: SelectionPanel = null
+## Essai du combat (#39) : fait apparaître un sanglier (rectangle brun).
+var _boar_button: Button = null
+## Temps de jeu écoulé (secondes) et dernière alerte d'attaque.
+var _clock: float = 0.0
+var _last_attack_alert: float = -INF
 var _queue_badge: Label = null
 
 func _ready() -> void:
@@ -254,8 +262,17 @@ func _spawn_villager_at(tx: int, ty: int) -> Villager:
 	v.selected.connect(_on_villager_selected)
 	v.collected.connect(_on_villager_collected)
 	v.died.connect(_on_villager_died)
+	v.attacked.connect(_on_villager_attacked)
 	_villagers.append(v)
 	return v
+
+## Attaqué (#39) : un toast d'alerte, qui mène à lui ; pas plus d'un toutes
+## les 10 secondes, pour ne pas noyer le joueur pendant un combat.
+func _on_villager_attacked(unit: Unit, _attacker: Unit) -> void:
+	if _clock - _last_attack_alert < ATTACK_ALERT_COOLDOWN:
+		return
+	_last_attack_alert = _clock
+	notify(ToastStack.Category.ALERT, MSG_ATTACKED, unit.position)
 
 ## Mort (#38) : il quitte la sélection et la population ; son corps reste
 ## quelques secondes au sol.
@@ -326,6 +343,15 @@ func _build_help_and_toasts() -> void:
 	_selection_panel.position = Vector2(_produce_button.offset_left, _produce_button.offset_top)
 	$UILayer.add_child(_selection_panel)
 	_selection_panel.reset_size()
+	_boar_button = Button.new()
+	_boar_button.text = "+ Sanglier (test)"
+	_boar_button.tooltip_text = "Fait apparaître un sanglier pour essayer le combat (touche B)"
+	_boar_button.focus_mode = Control.FOCUS_NONE
+	_boar_button.add_theme_font_size_override("font_size", 13)
+	_boar_button.position = Vector2(300.0, 8.0)
+	$UILayer.add_child(_boar_button)
+	_boar_button.reset_size()
+	_boar_button.pressed.connect(spawn_test_boar)
 
 ## Instructions selon la sélection (rien, des villageois, le Town Center) et
 ## selon la souris ou le doigt. Rien d'autre n'écrit dans cette zone.
@@ -337,9 +363,9 @@ func help_text() -> String:
 	if n > 0:
 		var who: String = "Villageois" if n == 1 else "%d villageois" % n
 		if _touch_mode:
-			return "%s · Tap : récolter, déposer au Town Center ou déplacer · Tap sur %s : désélectionner" \
+			return "%s · Tap : récolter, attaquer, déposer ou déplacer · Tap sur %s : désélectionner" \
 				% [who, "lui" if n == 1 else "l'un d'eux"]
-		return "%s · Clic droit : récolter, déposer au Town Center ou déplacer · Clic dans le vide : désélectionner" % who
+		return "%s · Clic droit : récolter, attaquer, déposer ou déplacer · Clic dans le vide : désélectionner" % who
 	if _town_center.is_selected and _town_center.is_ruined():
 		return "Town Center en ruine · %s ailleurs : désélectionner" % ("Tap" if _touch_mode else "Clic")
 	if _town_center.is_selected:
@@ -475,6 +501,7 @@ func _setup_camera_limits() -> void:
 	_camera.set("cam_limit_bottom", max_y + margin)
 
 func _process(delta: float) -> void:
+	_clock += delta
 	_move_camera_keyboard(delta)
 	_update_production_status()
 	_update_help()
@@ -512,12 +539,29 @@ func _move_camera_keyboard(delta: float) -> void:
 # Inputs
 # -------------------------------------------------------------------------------
 ## Souris ou doigt : les instructions suivent le dernier utilisé (la souris
-## émulée par un doigt ne compte pas).
+## émulée par un doigt ne compte pas). Touche B : sanglier de test (#39).
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		_touch_mode = true
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).device != -1:
 		_touch_mode = false
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_B:
+		spawn_test_boar()
+
+## Sanglier de test (#39) : un rectangle brun, à droite du centre de l'écran.
+## Attaqué, il charge ; il n'attaque jamais de lui-même.
+func spawn_test_boar() -> Animal:
+	var boar := Animal.new()
+	boar.class_id = "sanglier"
+	var pos: Vector2 = _camera.position + Vector2(160.0, 40.0)
+	var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(pos))
+	if not IsoUtils.in_bounds(tile, Vector2i(MAP_W, MAP_H)):
+		tile = tile.clamp(Vector2i.ZERO, Vector2i(MAP_W - 1, MAP_H - 1))
+		pos = _tile_to_screen(tile.x, tile.y)
+	boar.position = pos
+	_units_container.add_child(boar)
+	return boar
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).device != -1:
@@ -606,6 +650,15 @@ func _select_in_rect(a: Vector2, b: Vector2) -> void:
 func _handle_right_action(world_pos: Vector2) -> void:
 	if _selected_units.is_empty():
 		return
+	# un ennemi visé : attaque (#39)
+	var foe: Unit = _hostile_unit_at(world_pos)
+	if foe != null:
+		var attacking: bool = false
+		for v: Villager in _selected_units:
+			attacking = v.attack(foe) or attacking
+		if attacking:
+			foe.mark_as_target()
+		return
 	var res: ResourceNode = _find_resource_at(world_pos)
 	if res != null:
 		for v: Villager in _selected_units:
@@ -668,6 +721,22 @@ func _handle_select(world_pos: Vector2) -> void:
 		_set_tc_selected(true)
 		return
 	_set_tc_selected(false)
+
+## Personnage hostile au joueur sous le point, le plus en avant ; ceux que
+## le Town Center cache à cet endroit sont exclus.
+func _hostile_unit_at(world_pos: Vector2) -> Unit:
+	var hidden_below: float = -INF
+	if _town_center.contains_point(world_pos):
+		hidden_below = _town_center.position.y
+	var picked: Unit = null
+	for node: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
+		var u := node as Unit
+		if u == null or u.faction == Unit.Faction.PLAYER or not u.is_targetable():
+			continue
+		if u.hit_test(world_pos) and u.position.y > hidden_below \
+				and (picked == null or u.position.y > picked.position.y):
+			picked = u
+	return picked
 
 ## Villageois visibles sous le point, du plus en avant au plus en arrière.
 ## Ceux que le Town Center cache à cet endroit sont exclus.

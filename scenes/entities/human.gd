@@ -31,6 +31,9 @@ var _carry_type: int = 0
 ## demandé par un clic droit sur le Town Center).
 var _resume_after_depot: bool = true
 var _collect_timer: float = 0.0
+## Récolte interrompue par une riposte ou une fuite (#39).
+var _saved_resource: ResourceNode = null
+var _saved_resume_after_depot: bool = true
 
 ## Force de récolte : directement la quantité prise à chaque coup (#62).
 func _apply_stats() -> void:
@@ -136,9 +139,9 @@ func _find_next_resource() -> void:
 		_target_resource = null
 		stop()
 
-## Tant qu'il porte quelque chose (hors récolte), on voit sa charge.
+## Tant qu'il porte quelque chose (hors récolte et combat), on voit sa charge.
 func _static_override() -> Texture2D:
-	if _carry_amount > 0 and _state != State.COLLECTING:
+	if _carry_amount > 0 and _state != State.COLLECTING and _state != State.ATTACKING:
 		return carry_textures.get(_carry_type, null)
 	return null
 
@@ -159,6 +162,9 @@ func stop() -> void:
 func go_collect(resource: ResourceNode, depot_pos: Vector2) -> void:
 	if is_dead():
 		return
+	_leave_shelter()
+	_attack_target = null
+	_has_task_saved = false
 	_target_resource = resource
 	_gather_type = int(resource.resource_type)
 	_last_resource_pos = resource.position
@@ -176,6 +182,9 @@ func go_collect(resource: ResourceNode, depot_pos: Vector2) -> void:
 func deposit_at(depot_pos: Vector2) -> bool:
 	if _carry_amount <= 0 or is_dead():
 		return false
+	_leave_shelter()
+	_attack_target = null
+	_has_task_saved = false
 	_target_resource = null
 	_depot_pos = depot_pos
 	_moving = false
@@ -185,3 +194,30 @@ func deposit_at(depot_pos: Vector2) -> bool:
 
 func get_carry_amount() -> int:
 	return _carry_amount
+
+## Ordre d'attaque du joueur : il abandonne sa récolte (#39).
+func attack(target: Unit, ordered: bool = true) -> bool:
+	var ok: bool = super.attack(target, ordered)
+	if ok and ordered:
+		_target_resource = null
+	return ok
+
+func _save_task() -> void:
+	super._save_task()
+	_saved_resource = _target_resource
+	_saved_resume_after_depot = _resume_after_depot
+
+## Après une riposte ou une fuite : il retourne à sa ressource, ou va
+## déposer ce qu'il rapportait.
+func _resume_task() -> void:
+	var state: State = _saved_state
+	var resource: ResourceNode = _saved_resource
+	_saved_resource = null
+	super._resume_task()
+	if (state == State.GOING_TO_RES or state == State.COLLECTING) \
+			and is_instance_valid(resource) and not resource.is_depleted():
+		go_collect(resource, _depot_pos)
+	elif state == State.GOING_TO_DEPOT:
+		_target_resource = resource
+		_resume_after_depot = _saved_resume_after_depot
+		_state = State.GOING_TO_DEPOT

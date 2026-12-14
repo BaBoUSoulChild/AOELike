@@ -50,14 +50,14 @@ Tous les personnages ont les mêmes caractéristiques : villageois, artisan, sol
 | Tirage | Valeurs | Statut | Source |
 |---|---|---|---|
 | Variation individuelle | Chaque valeur de la fiche, entre −10 % et +10 % autour de celle de la classe. | 🟢 | #62 |
-| Courage | Courageux (riposte) ou peureux (fuit), une chance sur deux. Définitif. | 🟢 tiré · 🔵 effet (#39) | #39, #62 |
+| Courage | Courageux (riposte) ou peureux (fuit), une chance sur deux. Définitif. | 🟢 | #39, #62 |
 | Potentiel | Entre 0 et 0,10, puis fixe. La plupart entre 0,03 et 0,05 ; les très doués sont rares. En jeu : tirage autour de 0,04 (écart type 0,012), environ 6 sur 10 entre 0,03 et 0,05. | 🟢 tiré · 🔵 effet (#64) | #62, #64 |
 | Espérance de vie | Entre 8 et 12 mois de jeu, pour les humains comme pour les animaux. | 🔵 | #64, #69 |
 | Santé de départ | Entre 70 et 90 %. | 🔵 | #68 |
 | Garçon ou fille | Une chance sur deux, quelle que soit la classe. L'apparence reste la même au début. | 🔵 | #83 |
 | Prénom | Un prénom breton de garçon ou de fille, pour les humains. | 🔵 | #83 |
 
-Exceptions au courage : les soldats et les chevaliers ripostent toujours 🔵 (#39). Un ordre d'attaque du joueur est obéi, même par un peureux 🔵.
+Exceptions au courage : les soldats et les chevaliers ripostent toujours 🟢 (`toujours_courageux` dans leur fiche ; ils arriveront avec #46 et #47). Un ordre d'attaque du joueur est obéi, même par un peureux 🟢 (#39).
 
 ## 2.4 Les jauges qui changent en cours de partie
 | Jauge | Échelle | Ce qu'elle mesure | Elle change… | Source |

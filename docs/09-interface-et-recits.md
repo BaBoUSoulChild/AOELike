@@ -51,7 +51,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|
 | Récolte | Vert, icône de la ressource | « +30 bois déposé », « +20 or déposé »… |
 | Production | Bleu, portrait | « Nouveau villageois » (un clic mène à lui) |
-| Alerte | Rouge, « ! » | « Un villageois est mort », « Le Town Center est détruit » (un clic mène à l'endroit) (#38). Les attaques arrivent avec #39 |
+| Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39), « Un villageois est mort », « Le Town Center est détruit » (#38). Un clic mène à l'endroit |
 | Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum atteinte (10) », « Le Town Center est en ruine », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné) |
 
 Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplacement vers (x, y) », « Collecte en cours... », « Dépôt au Town Center ».
@@ -68,6 +68,8 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Toute une pile | — | Appui long (une demi-seconde) sur la pile (#63) |
 | Désélectionner | Clic gauche dans le vide | Tap sur un villageois déjà sélectionné, s'il n'est pas caché par l'objet touché |
 | Récolter | Clic droit sur un arbre ou un rocher d'or | Tap sur la ressource, avec des villageois sélectionnés |
+| Attaquer | Clic droit sur un animal ou un ennemi : son anneau clignote en rouge (#39) | Tap sur la cible, avec des villageois sélectionnés |
+| Sanglier de test | Bouton « + Sanglier (test) » ou touche B (#39) | Bouton |
 | Se déplacer | Clic droit sur le sol (hors de la carte : ignoré) | Tap sur le sol |
 | Déposer la charge | Clic droit sur le Town Center | Tap sur le Town Center |
 | Déplacer la caméra | ZQSD, WASD ou flèches, 400 px/s (plus vite quand on dézoome) | Glisser un doigt (au-delà de 20 pixels) |
@@ -88,7 +90,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 | Âge, potentiel en étoiles, mention « âgé » ou « trop vieux pour travailler » (#64, #89) | File de production et sa barre (#53, #61) |
 | Santé, par un cœur (#68) | |
 | Humeur, par un petit visage (#83) | |
-| Tempérament, par une petite icône (#39) | |
+| Tempérament : « courageux » en vert, « peureux » en orange 🟢 (#39) | |
 | Boutons : s'entraîner (#66), mettre à la retraite (#89) | |
 
 ### Bandeau, plus tard

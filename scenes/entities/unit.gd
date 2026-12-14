@@ -11,10 +11,12 @@ class_name Unit
 signal selected(unit: Unit)
 ## Mort (#38) : le jeu le retire de la sélection et de la population.
 signal died(unit: Unit)
+## Touché par un ennemi (#39) : le jeu prévient le joueur.
+signal attacked(unit: Unit, attacker: Unit)
 
 ## États. GDScript ne permet pas d'étendre une énumération dans une classe
 ## fille : les états propres aux familles (récolte, dépôt) sont déclarés ici.
-enum State { FREE, GOING_TO_RES, COLLECTING, GOING_TO_DEPOT, DEAD }
+enum State { FREE, GOING_TO_RES, COLLECTING, GOING_TO_DEPOT, ATTACKING, FLEEING, DEAD }
 
 ## Camps (#39, #56, #93) : deux camps différents sont ennemis. Les règles ne
 ## sont jamais écrites pour un camp en particulier.
@@ -57,6 +59,21 @@ const CORPSE_TIME: float = 10.0
 const CORPSE_FADE: float = 1.0
 const CORPSE_TINT: Color = Color(0.7, 0.66, 0.66)
 
+## Combat (#39). Une tuile, en losange : portée et vue se comptent en tuiles.
+const TILE_DIAMOND: Vector2 = Vector2(128.0, 64.0)
+## Corps à corps : les deux corps se touchent, à une petite marge près.
+const MELEE_REACH: Vector2 = BODY_HALF * 2.0 + Vector2(8.0, 4.0)
+## Un coup porté : élan du corps (sans dessin d'attaque) ou dessin d'attaque.
+const SWING_TIME: float = 0.3
+const LUNGE: float = 6.0
+## Cible d'un ordre d'attaque : son anneau clignote en rouge.
+const MARK_TIME: float = 0.6
+const MARK_COLOR: Color = Color(1.0, 0.3, 0.25)
+## Peureux à l'abri : il ressort après ce temps sans danger.
+const CALM_TIME: float = 2.0
+## Fuite sans abri : distance parcourue à l'opposé de l'attaquant.
+const FLEE_DISTANCE: float = 192.0
+
 ## Zone de clic sur le corps (en plus du losange au sol), calée sur le dessin.
 var hit_rect: Rect2 = Rect2(-16.0, -50.0, 32.0, 54.0)
 var sprite_scale: float = 0.7
@@ -65,8 +82,13 @@ var sprite_offset: Vector2 = Vector2(0.0, -40.0)
 ## sur ses pieds (principe du PO : le jeu n'attend pas les dessins).
 var placeholder_color: Color = Color(0.55, 0.55, 0.6)
 var placeholder_size: Vector2 = Vector2(24.0, 40.0)
-## PV d'une unité sans fiche (unité de test).
+## Valeurs d'une unité sans fiche (unité de test).
 var default_hp: float = 10.0
+var default_attack: float = 1.0
+var default_cadence: float = 1.5
+## Mort sans dessin : un humain tombe sur le côté ; un animal s'affaisse
+## (son rectangle s'aplatit au sol).
+var falls_over: bool = true
 
 ## Allure : 1 = vitesse normale (un animal qui erre marche plus lentement).
 var speed_factor: float = 1.0
@@ -94,6 +116,26 @@ var _sector: int = 2
 var _hp_bar: HealthBar
 var _flash: float = 0.0
 var _death_time: float = 0.0
+## Combat (#39)
+var _attack_target: Unit = null
+## Ordre du joueur (il attend ensuite) ou riposte et charge (il reprend sa tâche).
+var _attack_ordered: bool = false
+var _chase_limit: float = 1.0
+var _cooldown: float = 0.0
+var _swing: float = 0.0
+var _strike_dir: Vector2 = Vector2.RIGHT
+var _mark: float = 0.0
+var _threat: Unit = null
+var _refuge: Vector2 = Vector2.ZERO
+var _refuge_reach: Vector2 = Vector2.ZERO
+var _refuge_is_building: bool = false
+var _sheltered: bool = false
+var _calm: float = 0.0
+## Tâche interrompue par une riposte ou une fuite, reprise ensuite.
+var _has_task_saved: bool = false
+var _saved_state: State = State.FREE
+var _saved_target: Vector2 = Vector2.ZERO
+var _saved_moving: bool = false
 
 func _ready() -> void:
 	collision_layer = LAYER_UNITS
@@ -168,10 +210,12 @@ func _process(delta: float) -> void:
 		_update_death(delta)
 		return
 	_flash = maxf(0.0, _flash - delta)
+	_swing = maxf(0.0, _swing - delta)
+	_mark = maxf(0.0, _mark - delta)
 	_update_state(delta)
 	_separate(delta)
 	_update_sprite(delta)
-	_update_hp_bar()
+	_update_overlays()
 
 ## Arrêté : libre, sans ordre en cours. Les familles ajoutent leurs états
 ## « au travail » (récolte).
@@ -192,13 +236,19 @@ func take_damage(amount: float, source: Node = null) -> float:
 func is_dead() -> bool:
 	return _state == State.DEAD
 
-func _on_hurt(_amount: float, _source: Node) -> void:
+func _on_hurt(_amount: float, source: Node) -> void:
 	_flash = FLASH_TIME
+	var attacker := source as Unit
+	if not health.dead and attacker != null and _is_valid_target(attacker):
+		attacked.emit(self, attacker)
+		_react_to_attack(attacker)
 
 ## Il s'arrête, quitte la foule et la sélection ; le corps reste au sol.
 func _on_died(_source: Node) -> void:
 	stop()
 	_state = State.DEAD
+	_attack_target = null
+	_threat = null
 	_death_time = 0.0
 	_flash = 0.0
 	remove_from_group(UNIT_GROUP)
@@ -208,11 +258,14 @@ func _on_died(_source: Node) -> void:
 	_clip_name = &""
 	died.emit(self)
 
-## Barre de vie : quand il est sélectionné ou blessé.
-func _update_hp_bar() -> void:
+## Barre de vie (quand il est sélectionné ou blessé) et anneau : blanc
+## s'il est sélectionné, rouge un instant s'il est la cible d'un ordre.
+func _update_overlays() -> void:
 	_hp_bar.visible = is_selected or health.is_wounded()
 	if _hp_bar.visible:
 		_hp_bar.set_ratio(health.ratio())
+	_ring.visible = is_selected or _mark > 0.0
+	_ring.modulate = MARK_COLOR if _mark > 0.0 and not is_selected else Color.WHITE
 
 ## Chute (ou dessin de mort), corps au sol, puis effacement.
 func _update_death(delta: float) -> void:
@@ -225,7 +278,10 @@ func _update_death(delta: float) -> void:
 		_show(picked[0], clip.frames, UnitAnimations.frame_at(clip, _death_time), picked[1])
 	else:
 		var fall: float = ease(clampf(_death_time / FALL_TIME, 0.0, 1.0), 0.5)
-		body.rotation = (-1.0 if _facing_left else 1.0) * PI / 2.0 * fall
+		if falls_over:
+			body.rotation = (-1.0 if _facing_left else 1.0) * PI / 2.0 * fall
+		else:
+			body.scale.y = 1.0 - 0.65 * fall
 	body.modulate = CORPSE_TINT
 	if _death_time > CORPSE_TIME:
 		modulate.a = clampf(1.0 - (_death_time - CORPSE_TIME) / CORPSE_FADE, 0.0, 1.0)
@@ -236,14 +292,22 @@ func _update_death(delta: float) -> void:
 # Machine d'états commune
 # -------------------------------------------------------------------------------
 func _update_state(delta: float) -> void:
-	if _state == State.FREE and _moving:
-		if _move_towards(_target, delta, Vector2.ZERO):
-			_moving = false
+	match _state:
+		State.FREE:
+			if _moving and _move_towards(_target, delta, Vector2.ZERO):
+				_moving = false
+		State.ATTACKING:
+			_update_attack(delta)
+		State.FLEEING:
+			_update_flee(delta)
 
 ## Ordre de déplacement : toute tâche en cours s'arrête.
 func move_to(world_pos: Vector2) -> void:
 	if is_dead():
 		return
+	_leave_shelter()
+	_attack_target = null
+	_has_task_saved = false
 	_state = State.FREE
 	_target = _outside_buildings(world_pos)
 	_moving = true
@@ -252,9 +316,202 @@ func move_to(world_pos: Vector2) -> void:
 func stop() -> void:
 	if is_dead():
 		return
+	_leave_shelter()
+	_attack_target = null
+	_threat = null
 	_state = State.FREE
 	_moving = false
 	velocity = Vector2.ZERO
+
+# -------------------------------------------------------------------------------
+# Combat (#39) : attaque, poursuite, riposte, fuite
+# -------------------------------------------------------------------------------
+func get_attack() -> float:
+	return stats.get_stat("attaque") if stats != null else default_attack
+
+func get_defense() -> float:
+	return stats.get_stat("defense") if stats != null else 0.0
+
+## Secondes entre deux coups (0 = n'attaque pas).
+func get_cadence() -> float:
+	return stats.get_stat("cadence") if stats != null else default_cadence
+
+## Portée d'attaque, en losange autour de lui.
+func get_reach() -> Vector2:
+	return MELEE_REACH + TILE_DIAMOND * (stats.get_stat("portee") if stats != null else 0.0)
+
+## Ce qu'il voit, en losange autour de lui (4 tuiles sans fiche).
+func get_sight() -> Vector2:
+	return TILE_DIAMOND * maxf(1.0, stats.get_stat("vision") if stats != null else 4.0)
+
+func can_attack() -> bool:
+	return get_attack() > 0.0 and get_cadence() > 0.0
+
+## Courageux : il riposte. Peureux : il fuit. Tiré une fois (fiche, #62).
+func is_brave() -> bool:
+	return stats == null or stats.brave
+
+## Peut-on le viser ? Ni mort, ni à l'abri dans un bâtiment.
+func is_targetable() -> bool:
+	return not is_dead() and not _sheltered
+
+func is_sheltered() -> bool:
+	return _sheltered
+
+func get_attack_target() -> Unit:
+	return _attack_target if _state == State.ATTACKING else null
+
+## Cible d'un ordre du joueur : son anneau clignote en rouge.
+func mark_as_target() -> void:
+	_mark = MARK_TIME
+
+func _is_valid_target(t: Unit) -> bool:
+	return is_instance_valid(t) and t != self and t.is_targetable() and is_hostile_to(t)
+
+## Attaque une cible hostile : il la poursuit, s'arrête à portée et frappe.
+## ordered : ordre du joueur, obéi même par un peureux ; ensuite il attend.
+## Sinon (riposte, charge), il reprend sa tâche une fois la cible morte ou
+## partie. Renvoie faux si l'attaque est impossible.
+func attack(target: Unit, ordered: bool = true) -> bool:
+	if is_dead() or not can_attack() or not _is_valid_target(target):
+		return false
+	_leave_shelter()
+	if ordered:
+		_has_task_saved = false
+	elif not _has_task_saved and _state != State.ATTACKING and _state != State.FLEEING:
+		_save_task()
+	_attack_target = target
+	_attack_ordered = ordered
+	_state = State.ATTACKING
+	_moving = false
+	_threat = null
+	speed_factor = 1.0
+	# la poursuite s'arrête si la cible s'éloigne au-delà de sa vue (ou de
+	# la distance de départ, si on l'a envoyé plus loin)
+	_chase_limit = maxf(1.0, _diamond_norm(target.position - position, get_sight()) + 0.25)
+	return true
+
+func _update_attack(delta: float) -> void:
+	_cooldown = maxf(0.0, _cooldown - delta)
+	if not _is_valid_target(_attack_target):
+		_end_attack()
+		return
+	var to: Vector2 = _attack_target.position - position
+	if _diamond_norm(to, get_sight()) > _chase_limit:
+		_end_attack()  # trop loin : il abandonne
+		return
+	if not _move_towards(_attack_target.position, delta, get_reach(), _spread * 0.5):
+		return  # il poursuit
+	_face(to)
+	if _cooldown <= 0.0:
+		_strike(_attack_target)
+		_cooldown = get_cadence()
+
+## Un coup : attaque moins défense, au moins 1.
+func _strike(target: Unit) -> void:
+	_swing = SWING_TIME
+	_strike_dir = (target.position - position).normalized()
+	target.take_damage(UnitStats.damage(get_attack(), target.get_defense()), self)
+
+func _end_attack() -> void:
+	_attack_target = null
+	if not _attack_ordered and _has_task_saved:
+		_resume_task()
+	else:
+		stop()
+	_attack_ordered = false
+
+## Réaction à un coup : un courageux riposte, un peureux fuit. Celui qui se
+## bat déjà continue (un ordre d'attaque du joueur est obéi, même par un
+## peureux). Les familles peuvent la redéfinir (animaux).
+func _react_to_attack(attacker: Unit) -> void:
+	if _state == State.ATTACKING:
+		return
+	if _state == State.FLEEING:
+		_threat = attacker
+		return
+	if is_brave() and can_attack():
+		attack(attacker, false)
+	else:
+		_flee(attacker)
+
+## Fuite : vers le bâtiment le plus proche pour s'y abriter, sinon à
+## l'opposé de l'attaquant.
+func _flee(attacker: Unit) -> void:
+	if not _has_task_saved:
+		_save_task()
+	_threat = attacker
+	_state = State.FLEEING
+	_moving = false
+	_calm = 0.0
+	speed_factor = 1.0
+	var refuge: Node2D = _find_refuge()
+	_refuge_is_building = refuge != null
+	if refuge != null:
+		_refuge = refuge.position
+		_refuge_reach = refuge.get_footprint_half() + BODY_HALF
+	else:
+		var away: Vector2 = position - attacker.position
+		if away.length_squared() < 0.01:
+			away = Vector2.RIGHT
+		_refuge = position + away.normalized() * FLEE_DISTANCE
+		_refuge_reach = Vector2.ZERO
+
+## Bâtiment debout le plus proche (pas une ruine), ou null.
+func _find_refuge() -> Node2D:
+	var best: Node2D = null
+	for node: Node in get_tree().get_nodes_in_group(TownCenter.GROUP):
+		var building := node as Node2D
+		if building.has_method("is_ruined") and building.is_ruined():
+			continue
+		if best == null or position.distance_squared_to(building.position) < position.distance_squared_to(best.position):
+			best = building
+	return best
+
+## Le danger est passé quand l'attaquant est mort, ou ne l'attaque plus
+## depuis CALM_TIME secondes.
+func _update_flee(delta: float) -> void:
+	var chasing: bool = is_instance_valid(_threat) and not _threat.is_dead() \
+		and _threat.get_attack_target() == self
+	_calm = 0.0 if chasing else _calm + delta
+	if _calm >= CALM_TIME:
+		_resume_task()
+		return
+	if _sheltered:
+		return
+	if _move_towards(_refuge, delta, _refuge_reach, _spread):
+		if _refuge_is_building:
+			_enter_shelter()
+
+## À l'abri dans le bâtiment : invisible, on ne peut plus le viser.
+func _enter_shelter() -> void:
+	_sheltered = true
+	visible = false
+	velocity = Vector2.ZERO
+	remove_from_group(UNIT_GROUP)
+
+func _leave_shelter() -> void:
+	if not _sheltered:
+		return
+	_sheltered = false
+	visible = true
+	add_to_group(UNIT_GROUP)
+
+## Garde la tâche en cours, pour la reprendre après une riposte ou une fuite.
+func _save_task() -> void:
+	_has_task_saved = true
+	_saved_state = _state if _state != State.ATTACKING and _state != State.FLEEING else State.FREE
+	_saved_target = _target
+	_saved_moving = _moving
+
+## Reprend la tâche gardée (ici : son déplacement ; les familles ajoutent
+## les leurs, comme la récolte).
+func _resume_task() -> void:
+	_has_task_saved = false
+	if _saved_moving and _saved_state == State.FREE:
+		move_to(_saved_target)
+	else:
+		stop()
 
 # -------------------------------------------------------------------------------
 # Écartement doux
@@ -415,9 +672,11 @@ func _outside_buildings(dest: Vector2) -> Vector2:
 # -------------------------------------------------------------------------------
 # Affichage
 # -------------------------------------------------------------------------------
-## Activité à montrer : à redéfinir par les familles (attaque…). Un coup
-## reçu montre son dessin s'il existe ; sinon il garde son activité.
+## Activité à montrer. Un coup porté ou reçu montre son dessin s'il existe ;
+## sinon il garde son activité (et le coup porté fait un élan du corps).
 func _current_clip() -> StringName:
+	if _swing > 0.0 and anims.has_clip(UnitAnimations.ATTACK):
+		return UnitAnimations.ATTACK
 	if _flash > 0.0 and anims.has_clip(UnitAnimations.HURT):
 		return UnitAnimations.HURT
 	return UnitAnimations.WALK if velocity.length_squared() > 1.0 else UnitAnimations.IDLE
@@ -428,11 +687,17 @@ func _static_override() -> Texture2D:
 
 func _update_sprite(delta: float) -> void:
 	var tint: Color = Color.WHITE.lerp(FLASH_COLOR, _flash / FLASH_TIME)
+	# élan du corps vers la cible, sans dessin d'attaque
+	var lunge: Vector2 = Vector2.ZERO
+	if _swing > 0.0 and (_placeholder != null or not anims.has_clip(UnitAnimations.ATTACK)):
+		lunge = _strike_dir * LUNGE * sin(PI * (1.0 - _swing / SWING_TIME))
 	if _placeholder != null:
 		_placeholder.scale.x = -1.0 if _facing_left else 1.0
 		_placeholder.modulate = tint
+		_placeholder.position = lunge
 		return
 	_sprite.modulate = tint
+	_sprite.position = lunge
 	var override: Texture2D = _static_override()
 	if override != null:
 		_clip_name = &""

@@ -26,6 +26,7 @@ var _pause: float = 0.0
 
 func _init() -> void:
 	faction = Faction.WILD
+	falls_over = false
 	placeholder_color = Color(0.45, 0.3, 0.18)
 	placeholder_size = Vector2(36.0, 24.0)
 
@@ -53,8 +54,16 @@ func _wander() -> void:
 	move_to(home + Vector2(cos(a) * r, sin(a) * r * 0.5))
 	speed_factor = wander_pace
 
+## Attaqué (#39) : le craintif fuit, l'agressif charge son attaquant, puis
+## retourne errer quand il est mort ou parti.
+func _react_to_attack(attacker: Unit) -> void:
+	if temper == Temper.SHY:
+		react_to_threat(attacker)
+	elif _state != State.ATTACKING:
+		attack(attacker, false)
+
 ## Une menace approche : il fuit à toute allure dans la direction opposée
-## (lapin, cerf). Le sanglier chargera (#39) ; en attendant, il tient bon.
+## (lapin, cerf). Le sanglier, lui, tient bon.
 func react_to_threat(source: Node2D) -> void:
 	if temper != Temper.SHY or source == null:
 		return

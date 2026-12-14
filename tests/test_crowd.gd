@@ -24,12 +24,15 @@ func run() -> void:
 # --- 6 villageois sur le même arbre ---------------------------------------
 func _check_same_tree() -> void:
 	var tree: ResourceNode = _free_tree()
+	# assez de bois pour qu'il ne s'épuise pas pendant la vérification
+	tree.quantity = 1000
 	var six: Array = game._villagers.slice(0, 6)
 	for v: Villager in six:
 		v.go_collect(tree, tc.get_deposit_position())
 	var all_working: bool = await wait_until(func() -> bool:
 		return six.all(func(v: Villager) -> bool: return v._state == Villager.State.COLLECTING), 60.0)
-	await frames(30)
+	# en temps de jeu, pas en images : même résultat quelle que soit la cadence
+	await wait_until(func() -> bool: return _spread_ok(six), 5.0)
 	check(all_working, "6 villageois sur le même arbre : tous récoltent")
 	check(_spread_ok(six), "ils se répartissent autour de l'arbre (aucun à moins d'un corps d'un autre)")
 	check(_each_clickable(six), "chacun se sélectionne d'un seul clic")

@@ -35,6 +35,9 @@ const BODY_HALF: Vector2 = Vector2(22.0, 11.0)
 ## que ce losange (un corps) s'écartent doucement l'un de l'autre.
 const PERSONAL_SPACE: Vector2 = BODY_HALF * 2.0
 const SEPARATION_SPEED: float = 40.0
+## Pas de simulation maximal (s de jeu) : une image plus longue (machine lente,
+## jeu accéléré) est découpée en plusieurs pas.
+const SIM_STEP: float = 1.0 / 60.0
 ## Groupe de tous les personnages (pour l'écartement doux).
 const UNIT_GROUP: StringName = &"units"
 ## Contournement des bâtiments : le pied n'entre jamais dans l'emprise agrandie
@@ -108,6 +111,8 @@ var _moving: bool = false
 ## Petit décalage propre à chaque personnage : deux personnages envoyés au
 ## même endroit n'empruntent pas exactement le même chemin.
 var _spread: Vector2 = Vector2.ZERO
+## Durée du pas de simulation en cours (0 hors de _process).
+var _sim_delta: float = 0.0
 
 var _sprite: Sprite2D
 var _ring: Sprite2D
@@ -217,8 +222,17 @@ func _process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta)
 	_swing = maxf(0.0, _swing - delta)
 	_mark = maxf(0.0, _mark - delta)
-	_update_state(delta)
-	_separate(delta)
+	# Simulation en pas de SIM_STEP au plus : le comportement ne dépend pas
+	# de la cadence d'images ni de la vitesse du jeu (Engine.time_scale).
+	var steps: int = maxi(1, ceili(delta / SIM_STEP))
+	var dt: float = delta / steps
+	for i in steps:
+		if _state == State.DEAD:
+			break
+		_sim_delta = dt
+		_update_state(dt)
+		_separate(dt)
+	_sim_delta = 0.0
 	_update_sprite(delta)
 	_update_overlays()
 
@@ -579,8 +593,20 @@ func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vect
 		return false
 	velocity = (aim - position).normalized() * speed
 	_face(velocity)
-	move_and_slide()
+	_slide(delta)
 	return false
+
+## move_and_slide() avance de velocity × le delta de l'image entière ; pendant
+## un pas de simulation plus court, on met la vitesse à l'échelle du pas.
+func _slide(delta: float) -> void:
+	var frame: float = get_process_delta_time()
+	if _sim_delta <= 0.0 or frame <= 0.0 or is_equal_approx(delta, frame):
+		move_and_slide()
+		return
+	var ratio: float = delta / frame
+	velocity *= ratio
+	move_and_slide()
+	velocity /= ratio
 
 ## Oriente le personnage vers une direction (secteur et gauche/droite).
 func _face(dir: Vector2) -> void:

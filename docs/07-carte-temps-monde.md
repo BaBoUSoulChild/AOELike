@@ -1,0 +1,108 @@
+# 7. La carte, le temps et le monde
+
+[← Sommaire](README.md)
+
+Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler · ⚪ à définir.
+
+## 7.1 La carte
+| Caractéristique | En jeu aujourd'hui 🟢 | Prévu | Source |
+|---|---|---|---|
+| Taille | 20 × 20 tuiles de 128 × 64 pixels | — | |
+| Sol | Herbe, tirée d'un atlas de 1024 × 512 qui se répète toutes les 8 tuiles, sans couture visible | sols par climat : herbe jaunie, sable, neige 🔵 | #72 |
+| Extérieur de la carte | Gris | couleur unie sombre, noir ou gris foncé ; pas de bordure décorative 🔵 | #36 |
+| Contenu au départ | Town Center en (5, 10) ; 3 villageois au centre ; 15 arbres et 8 rochers d'or | meutes de sangliers, lapins, cerfs, baies, carrières | #42, #51, #70, #71 |
+| Obstacles | Les personnages vont en ligne droite, sans recherche de chemin | eau (mer, côte, rivière, lac) que l'on contourne ; gués et ponts plus tard 🟡 | #73 |
+| Traces | — | cratères, débris, arbres couchés, qui s'effacent avec le temps 🟡 | #60 |
+
+## 7.2 Le calendrier et les vitesses de jeu (#57)
+| Règle | Valeur | Statut |
+|---|---|---|
+| Vitesse de jeu | Rapide, normale ou lente, choisie dans le menu. Elle peut changer en cours de partie. | 🔵 |
+| Un mois | 15 minutes (rapide), 30 minutes (normale), 1 heure (lente). | 🔵 |
+| Ce que la vitesse change | Tout le jeu, comme dans Age of Empires II : les personnages, la production et le calendrier accélèrent ou ralentissent ensemble. | 🔵 |
+| Un mois | 3 journées. | 🔵 |
+| Une journée | 2/3 de jour, 1/3 de nuit. | 🔵 |
+| Une saison | 3 mois. | 🔵 (en climat tempéré) |
+| Une année | 12 mois. | 🔵 |
+| Signaux | aube, midi, crépuscule, nuit, nouveau jour, nouveau mois. | 🔵 |
+| Affichage | Une icône soleil ou lune qui avance, et la date : « Mois 3 · An 1 ». Une icône de météo à côté. | 🔵 |
+
+Ce que cela donne en temps réel 🔵 :
+
+| Vitesse | 1 mois | 1 journée | dont nuit | 1 saison | 1 année | Une vie (8 à 12 mois) |
+|---|---|---|---|---|---|---|
+| Rapide | 15 min | 5 min | 1 min 40 s | 45 min | 3 h | 2 h à 3 h |
+| Normale | 30 min | 10 min | 3 min 20 s | 1 h 30 | 6 h | 4 h à 6 h |
+| Lente | 1 h | 20 min | 6 min 40 s | 3 h | 12 h | 8 h à 12 h |
+
+🔵 **Ce qui suit le calendrier** : l'âge, la santé, l'alimentation et l'usure des bâtiments. Ils représentent toujours le même nombre de mois, quelle que soit la vitesse.
+
+🔵 **Ce qui se compte en secondes de jeu** : la récolte, la construction, la production, la fatigue et l'entraînement. La vitesse les accélère autant que le calendrier : en rapide, un villageois récolte deux fois plus vite et le mois passe deux fois plus vite. Le travail fait en un mois reste donc le même à toutes les vitesses.
+
+## 7.3 Le jour et la nuit (#57)
+| Règle | Valeur | Statut |
+|---|---|---|
+| Lumière | Aube rosée, jour neutre, crépuscule orangé, nuit bleutée. La nuit n'est jamais noire. | 🔵 |
+| Ombres | Elles tournent et s'allongent selon l'heure ; ombres fixes si c'est trop coûteux. | 🔵 |
+| Ambiance de nuit | Fenêtres du Town Center éclairées, lucioles, anneau de sélection bien visible. | 🔵 |
+| Animaux | Plus nombreux et plus actifs ; les sangliers s'éloignent davantage ; les nouveaux arrivent surtout la nuit. | 🔵 |
+| Froid | −10 % sur les forces, fatigue 1,5 fois plus rapide. Pas d'effet près du Town Center ou d'un bâtiment. Dépend du climat et de la saison. | 🔵 |
+| Annonce | Un toast à la tombée de la nuit. | 🔵 |
+
+## 7.4 Les saisons et les climats (#72)
+🔵 Un seul climat par carte ; il décide des saisons. On commence par le tempéré.
+
+| Climat | Saisons | Météo typique | Nuits |
+|---|---|---|---|
+| **Tempéré** (le premier) | printemps, été, automne, hiver, de 3 mois chacun | pluie, brouillard, neige en hiver | fraîches, froides en hiver |
+| Méditerranéen | été chaud et sec, hiver doux | canicule, orages | douces |
+| Tropical | saison sèche, saison des pluies | fortes pluies, orages, tornades | chaudes |
+| Désertique | presque pas de saisons | canicule, tempêtes de sable | très froides |
+| Nordique | été court, long hiver | neige, blizzard | glaciales |
+
+Le climat règle 🟡 : la durée des saisons, la fréquence de chaque temps, le froid des nuits, les apocalypses les plus probables (par exemple les tornades en climat tropical), le décor (sol, arbres).
+
+Effets des saisons 🟡 :
+- **hiver** : froid permanent, peu de nourriture, rien ne pousse dans les fermes en climat tempéré ;
+- **printemps** : davantage de naissances d'animaux ;
+- **été** : baies plus abondantes, nuits douces ;
+- **décor** : feuilles d'automne, neige au sol, arbres nus en hiver.
+
+## 7.5 La météo (#58)
+🔵 Tous les temps sont possibles, et ils changent le jeu. Ils s'enchaînent avec des transitions douces, jamais de neige juste après une canicule 🟡.
+
+| Temps | À l'écran 🟡 | Effet sur le jeu 🟡 |
+|---|---|---|
+| Grand soleil | — | — |
+| Nuageux | plus d'ombres de nuages | — |
+| Vent fort | arbres et herbe plus agités | un incendie se propage plus vite |
+| Brouillard | voile qui se lève dans la matinée | on voit moins loin (vision) |
+| Pluie | gouttes, sol plus sombre, flaques | vitesse −10 %, récolte un peu ralentie |
+| Orage | pluie forte, éclairs, tonnerre | usure des bâtiments plus rapide ; la foudre frappe rarement un arbre ou un bâtiment mal entretenu ; peut faire naître une tornade |
+| Neige | flocons, sol qui blanchit peu à peu | déplacements −20 %, même froid que la nuit, usure plus rapide |
+| Canicule | air qui ondule, herbe qui jaunit | fatigue plus rapide, récolte ralentie en plein soleil |
+
+Les probabilités sont regroupées dans un réglage, et dépendent du climat et de la saison 🟡.
+
+## 7.6 Le monde vivant (#51)
+🔵 Toujours quelque chose qui bouge discrètement, sans gêner la lecture du jeu. Un interrupteur « Ambiance » et un réglage d'intensité dans le menu.
+
+| Lot | Contenu 🟡 |
+|---|---|
+| 1. Ciel et vent | Ombres de nuages, petits nuages qui deviennent transparents au zoom, vent dans le feuillage (décalé d'un arbre à l'autre) et dans l'herbe. |
+| 2. Oiseaux | Vols qui traversent la carte avec leur ombre ; oiseaux posés qui s'envolent. |
+| 3. Petite faune | Papillons, lapins, cerfs ([Animaux](04-animaux.md)). |
+| 4. Détails vivants | Fumée du Town Center, poussière sous les pieds, copeaux et éclats, scintillement de l'or, feuilles qui tombent. |
+
+Règles 🔵 : le décor ne bloque rien, ne passe pas au-dessus de l'interface, et le jeu reste fluide dans le navigateur.
+
+## 7.7 Le son (#59, Backlog)
+🔵 Plus tard, avec un vrai travail dédié : le PO y tient beaucoup.
+
+| Quoi | Contenu 🟡 |
+|---|---|
+| Ambiance | Oiseaux le jour, grillons la nuit, vent, pluie, tonnerre. |
+| Actions | Hache, pioche, dépôt, unité produite, ordre donné, combat, cri du sanglier, effondrement. |
+| Voix | Les personnages disent leurs ressentis à voix haute ; le narrateur peut être lu. |
+| Musique | Calme le jour, tendue pendant une attaque, sombre pendant une apocalypse. |
+| Règles | Pas dix fois le même son en même temps ; volumes séparés et muet, mémorisés ; démarrage au premier clic ; sons libres de droits listés dans `assets/CREDITS.md`. |

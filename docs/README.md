@@ -1,0 +1,88 @@
+# Documentation de référence d'AOELike
+
+Ce dossier décrit **chaque objet du jeu et toutes ses caractéristiques**, pour la civilisation bretonne, la première (#91) : ce qui est déjà en jeu, ce que le PO a décidé, et ce qui reste proposé ou à définir. C'est la référence commune du PO et du développement : en cas de doute sur une règle ou un chiffre, c'est ici qu'on vérifie.
+
+État : à jour au 13 décembre 2026, avec le jeu en ligne, les tickets #33 à #91 et les réponses du PO aux 12 premières questions.
+
+## Comment lire ces pages
+Chaque valeur porte un statut :
+
+| Statut | Sens |
+|---|---|
+| 🟢 **En jeu** | Présent dans le jeu en ligne aujourd'hui. La valeur vient du code. |
+| 🔵 **Décidé** | Décision du PO, ou chiffre validé par lui, pas encore dans le jeu. Un chiffre validé peut encore être réglé en jouant, d'accord avec le PO. |
+| 🟡 **Proposé** | Proposition faite dans un ticket, à régler en jouant. |
+| ⚪ **À définir** | Pas encore de valeur. Voir les [points à clarifier](11-points-a-clarifier.md). |
+
+Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le ticket #50.
+
+## Sommaire
+1. [Cadre et principes](01-cadre-et-principes.md) : le jeu, l'époque, les principes du PO, les unités, le glossaire.
+2. [Caractéristiques, jauges et formules](02-caracteristiques.md) : la fiche commune, les valeurs par classe, la fatigue, la santé, l'humeur, l'âge, l'entraînement.
+3. [Les humains](03-humains.md) : villageois, artisan, soldat, chevalier, sorcière, recrues et retraités, unités ennemies.
+4. [Les animaux et la petite faune](04-animaux.md) : sanglier, lapin, cerf, leurs petits, oiseaux et papillons.
+5. [Les bâtiments](05-batiments.md) : règles communes, bois ou pierre, usure, puis chaque bâtiment.
+6. [Les ressources](06-ressources.md) : les stocks du village et chaque point de ressource.
+7. [La carte, le temps et le monde](07-carte-temps-monde.md) : carte, calendrier, jour et nuit, saisons, climats, météo, monde vivant, son.
+8. [Les apocalypses](08-apocalypses.md) : règles communes, catalogue, prévisions.
+9. [L'interface et les récits](09-interface-et-recits.md) : écran, commandes, toasts, panneau, narrateur, bulles, encyclopédie.
+10. [L'ennemi, le savoir et le commerce](10-ennemi-savoir-commerce.md) : factions, vagues, recherche, techniques, monnaie.
+11. [Points à clarifier](11-points-a-clarifier.md) : les questions ouvertes, le journal des décisions, et les écarts connus entre le jeu et les décisions.
+
+## Index des objets
+| Objet | Famille | État | Arrive au | Fiche |
+|---|---|---|---|---|
+| Civilisations : Bretons, puis Vikings et Japon féodal | Cadre | Bretons en jeu ; les autres à venir | Backlog | [Cadre](01-cadre-et-principes.md#le-cadre-décisions-du-po) |
+| Villageois | Humain | 🟢 en jeu | — (évolue dès le Sprint 5) | [Humains](03-humains.md#32-villageois--en-jeu) |
+| Artisan | Humain | à venir | Sprint 10 | [Humains](03-humains.md#33-artisan--sprint-10-54) |
+| Soldat | Humain | à venir | Sprint 11 | [Humains](03-humains.md#34-soldat--sprint-11-46) |
+| Chevalier | Humain | à venir | Sprint 11 | [Humains](03-humains.md#35-chevalier--sprint-11-47) |
+| Sorcière | Humain | à venir | Sprint 14 | [Humains](03-humains.md#36-sorcière--sprint-14-78) |
+| Recrue, retraité | Humain | à venir | Sprint 13 | [Humains](03-humains.md#38-recrues-et-retraités--sprint-13-89) |
+| Soldat et chevalier ennemis | Humain | à venir | Sprint 15 | [Humains](03-humains.md#39-unités-ennemies--sprint-15-56-79) |
+| Sanglier, marcassin | Animal | à venir | Sprint 8 (petits : Sprint 13) | [Animaux](04-animaux.md#42-sanglier--sprint-8-41-42-43) |
+| Lapin, lapereau | Animal | à venir | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#43-lapin--sprint-12-51-lot-3) |
+| Cerf, faon | Animal | à venir | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#44-cerf--sprint-12-51-lot-3) |
+| Oiseaux, papillons, lucioles | Décor | à venir | Sprint 12 | [Animaux](04-animaux.md#45-faune-de-décor-non-cliquable--sprint-12-51) |
+| Town Center | Bâtiment | 🟢 en jeu | — | [Bâtiments](05-batiments.md#town-center) |
+| Maison | Bâtiment | à venir | Sprint 10 | [Bâtiments](05-batiments.md#maison) |
+| Caserne | Bâtiment | à venir | Sprint 11 | [Bâtiments](05-batiments.md#caserne) |
+| Écurie | Bâtiment | à venir | Sprint 11 | [Bâtiments](05-batiments.md#écurie) |
+| Ferme | Bâtiment | à venir | Sprint 13 | [Bâtiments](05-batiments.md#ferme) |
+| Hutte de sorcière | Bâtiment | à venir | Sprint 14 | [Bâtiments](05-batiments.md#hutte-de-sorcière) |
+| Abri | Bâtiment | à venir | Sprint 14 | [Bâtiments](05-batiments.md#abri) |
+| Digue | Bâtiment | à venir | Sprint 14, avec l'eau (Backlog) | [Bâtiments](05-batiments.md#digue) |
+| Camp ennemi | Bâtiment | à venir | Sprint 15 | [Bâtiments](05-batiments.md#bâtiments-ennemis) |
+| Bibliothèque | Bâtiment | à venir | Sprint 16 | [Bâtiments](05-batiments.md#bibliothèque) |
+| Forge | Bâtiment | à venir | Sprint 16 | [Bâtiments](05-batiments.md#forge) |
+| Observatoire | Bâtiment | à venir | Sprint 16 | [Bâtiments](05-batiments.md#observatoire) |
+| Marché | Bâtiment | à venir | Backlog | [Bâtiments](05-batiments.md#marché) |
+| Bois, or | Stock | 🟢 en jeu | — | [Ressources](06-ressources.md#61-les-stocks-du-village) |
+| Nourriture | Stock | à venir | Sprint 8 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
+| Pierre | Stock | à venir | Sprint 10 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
+| Métal céleste | Stock | à venir | Sprint 14 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
+| Pièces, trésor | Stock | à venir | Backlog | [Commerce](10-ennemi-savoir-commerce.md#103-monnaie-et-commerce) |
+| Arbre, souche | Point de ressource | 🟢 en jeu | — | [Ressources](06-ressources.md#arbre) |
+| Rocher d'or | Point de ressource | 🟢 en jeu | — | [Ressources](06-ressources.md#rocher-dor) |
+| Carcasse | Point de ressource | à venir | Sprint 8 | [Ressources](06-ressources.md#carcasse) |
+| Carrière de pierre | Point de ressource | à venir | Sprint 10 | [Ressources](06-ressources.md#carrière-de-pierre) |
+| Buisson de baies, champ | Point de ressource | à venir | Sprint 13 | [Ressources](06-ressources.md#buisson-de-baies) |
+| Filons, bois dispersé, cratère | Point de ressource | à venir | Sprint 14 | [Ressources](06-ressources.md#filons-dor-et-de-pierre) |
+| Carte et terrain | Monde | 🟢 en jeu | — | [Monde](07-carte-temps-monde.md#71-la-carte) |
+| Calendrier, jour et nuit | Monde | à venir | Sprint 12 | [Monde](07-carte-temps-monde.md#72-le-calendrier-et-les-vitesses-de-jeu-57) |
+| Saisons, climats, météo | Monde | à venir | Sprint 12 | [Monde](07-carte-temps-monde.md#74-les-saisons-et-les-climats-72) |
+| Eau | Monde | à venir | Backlog | [Monde](07-carte-temps-monde.md#71-la-carte) |
+| Séisme, tornade, tsunami, météorites | Apocalypse | à venir | Sprint 14 | [Apocalypses](08-apocalypses.md#82-le-catalogue) |
+| Bandeau, ligne d'information, caméra | Interface | 🟢 en jeu | — | [Interface](09-interface-et-recits.md#92-écran-de-jeu-aujourdhui) |
+| Zone d'instructions, toasts | Interface | à venir | Sprint 6 | [Interface](09-interface-et-recits.md#zone-dinstructions-et-toasts-61-sprint-6) |
+| Narrateur, bulles, encyclopédie | Récits | à venir | Sprint 7 | [Récits](09-interface-et-recits.md#95-les-récits-sprint-7) |
+| Techniques de la bibliothèque | Savoir | à venir | Sprint 16 | [Savoir](10-ennemi-savoir-commerce.md#102-recherche-et-développement) |
+
+## Règles de mise à jour
+1. **Une PR qui change un objet met à jour sa fiche dans la même PR.** La valeur passe au statut 🟢, avec le chiffre réel du jeu. C'est ajouté à la règle de fin de ticket (#50).
+2. **Un chiffre change d'abord ici**, ou dans le fichier de réglages quand il existera (#62, #67), jamais seulement dans le code.
+3. **Une décision du PO** est reportée ici en 🔵, avec le numéro du ticket où elle a été prise.
+4. **Une question tranchée** quitte les [points à clarifier](11-points-a-clarifier.md) et rejoint la page concernée.
+5. Quand les fichiers de réglages existeront, ces pages garderont les règles et renverront à ces fichiers pour les chiffres.
+
+Cette documentation s'adresse au PO et au développement. L'encyclopédie du jeu (#84) s'adresse au joueur, et s'appuie sur ces pages.

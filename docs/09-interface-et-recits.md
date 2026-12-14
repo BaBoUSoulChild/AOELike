@@ -34,6 +34,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Ordre de déplacement | « Déplacement vers (x, y) » |
 | Récolte qui commence | « Collecte en cours... » |
 | Dépôt | « +10 bois déposé », « +30 or déposé »… |
+| Dépôt demandé (clic droit sur le Town Center) | « Dépôt au Town Center » |
+| Ressource épuisée visée | « Ressource épuisée » ; aucun ordre n'est donné |
 | Production | « Production : 3s restantes (file : 2) », puis « Nouveau villageois ! » |
 | Refus | « Pas assez de bois (50 nécessaires) », « Population maximum atteinte (10) » |
 
@@ -44,9 +46,13 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|
 | Sélectionner | Clic gauche sur un villageois ou le Town Center | Tap |
 | Sélection multiple | Glisser avec le bouton gauche (au-delà de 12 pixels) | — |
-| Désélectionner | Clic gauche dans le vide | Tap sur un villageois déjà sélectionné |
+| Villageois suivant d'une pile | Nouveau clic au même endroit (à 8 pixels près) : le suivant, du plus en avant au plus en arrière, puis on reboucle (#63) | — |
+| Tous les villageois visibles | Double-clic sur un villageois (#63) | — |
+| Toute une pile | — | Appui long (une demi-seconde) sur la pile (#63) |
+| Désélectionner | Clic gauche dans le vide | Tap sur un villageois déjà sélectionné, s'il n'est pas caché par l'objet touché |
 | Récolter | Clic droit sur un arbre ou un rocher d'or | Tap sur la ressource, avec des villageois sélectionnés |
 | Se déplacer | Clic droit sur le sol (hors de la carte : ignoré) | Tap sur le sol |
+| Déposer la charge | Clic droit sur le Town Center | Tap sur le Town Center |
 | Déplacer la caméra | ZQSD, WASD ou flèches, 400 px/s (plus vite quand on dézoome) | Glisser un doigt (au-delà de 20 pixels) |
 | Zoomer | Molette : de 0,5 à 2,5, par pas de 0,15 | Pincer |
 

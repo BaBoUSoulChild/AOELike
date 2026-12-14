@@ -43,6 +43,17 @@ La documentation de référence décrit chaque objet du jeu et toutes ses caract
 3. Ouvre `project.godot` dans Godot
 4. Lance avec F5
 
+## Tests automatisés
+
+Le dossier `tests/` contient les recettes automatisées : chaque fichier `test_*.gd` lance une vraie partie, joue des clics et des ordres, et vérifie le résultat. Elles tournent à chaque Pull Request (GitHub Actions) et peuvent se lancer à la main :
+
+```
+godot --headless --import
+godot --headless res://tests/run_tests.tscn
+```
+
+Le bilan s'affiche à la fin (`TESTS OK` ou `TESTS EN ÉCHEC`). Pour obtenir des captures d'écran, lancer sans `--headless` et ajouter `-- --shots=/un/dossier`. Le dossier `tests/` n'est pas inclus dans le jeu publié.
+
 ## Déploiement
 
 Chaque push sur `main` déclenche automatiquement l'export HTML5 et le déploiement sur GitHub Pages via GitHub Actions.

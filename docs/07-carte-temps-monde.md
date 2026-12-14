@@ -9,8 +9,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|---|
 | Taille | 20 × 20 tuiles de 128 × 64 pixels | — | |
 | Sol | Herbe, tirée d'un atlas de 1024 × 512 qui se répète toutes les 8 tuiles, sans couture visible | sols par climat : herbe jaunie, sable, neige 🔵 | #72 |
-| Extérieur de la carte | Gris | couleur unie sombre, noir ou gris foncé ; pas de bordure décorative 🔵 | #36 |
-| Contenu au départ | Town Center en (5, 10) ; 3 villageois au centre ; 15 arbres et 8 rochers d'or | meutes de sangliers, lapins, cerfs, baies, carrières | #42, #51, #70, #71 |
+| Extérieur de la carte | Couleur unie gris très foncé (`#121214`), sans bordure ; la caméra n'est pas bloquée au bord | — | #36 |
+| Contenu au départ | Town Center en (5, 10) ; 3 villageois autour de lui ; 15 arbres et 8 rochers d'or, hors de la zone libre du Town Center | meutes de sangliers, lapins, cerfs, baies, carrières | #36, #42, #51, #70, #71 |
 | Obstacles | Les personnages vont en ligne droite, sans recherche de chemin | eau (mer, côte, rivière, lac) que l'on contourne ; gués et ponts plus tard 🟡 | #73 |
 | Traces | — | cratères, débris, arbres couchés, qui s'effacent avec le temps 🟡 | #60 |
 

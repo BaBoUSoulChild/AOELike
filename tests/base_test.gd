@@ -1,0 +1,78 @@
+extends Node
+
+## Base commune des tests automatisés. Chaque fichier `tests/test_*.gd` étend
+## ce script et écrit ses vérifications dans `run()`. Le lanceur
+## (`tests/run_tests.tscn`) crée une partie neuve pour chaque fichier.
+
+## Dossier des captures d'écran ; vide = pas de captures (mode sans écran).
+var shots_dir: String = ""
+var game: Node2D = null
+var cam: Camera2D = null
+var passes: int = 0
+var fails: int = 0
+
+## À redéfinir : les vérifications du fichier.
+func run() -> void:
+	pass
+
+## Nom court affiché devant chaque ligne du journal.
+func suite_name() -> String:
+	return get_script().resource_path.get_file().get_basename()
+
+func start_game() -> void:
+	game = (load("res://scenes/game/game.tscn") as PackedScene).instantiate()
+	add_child(game)
+	cam = game.get_node("IsoCamera")
+	await frames(10)
+
+func log_line(text: String) -> void:
+	print("[%s] %s" % [suite_name(), text])
+
+func check(cond: bool, what: String) -> void:
+	log_line(("PASS " if cond else "FAIL ") + what)
+	if cond:
+		passes += 1
+	else:
+		fails += 1
+
+func frames(n: int) -> void:
+	for i in n:
+		await get_tree().process_frame
+
+## Fait avancer le jeu jusqu'à ce que `cond` renvoie vrai, au plus
+## `max_seconds` de temps de jeu. Renvoie vrai si la condition est remplie.
+func wait_until(cond: Callable, max_seconds: float) -> bool:
+	var t: float = 0.0
+	while t < max_seconds:
+		if cond.call():
+			return true
+		await get_tree().process_frame
+		t += get_process_delta_time()
+	return cond.call()
+
+## Capture d'écran centrée sur `focus`, seulement si un dossier est donné.
+func shot(shot_name: String, focus: Vector2, zoom: float) -> void:
+	if shots_dir == "":
+		return
+	var keep_pos: Vector2 = cam.position
+	var keep_zoom: Vector2 = cam.zoom
+	cam.zoom = Vector2(zoom, zoom)
+	cam.position = focus
+	await frames(2)
+	await RenderingServer.frame_post_draw
+	var path: String = "%s/%s_%s.png" % [shots_dir, suite_name(), shot_name]
+	get_viewport().get_texture().get_image().save_png(path)
+	cam.position = keep_pos
+	cam.zoom = keep_zoom
+
+## Ressource exploitable du type donné la plus proche de `from`.
+func nearest_resource(type: int, from: Vector2) -> ResourceNode:
+	var best: ResourceNode = null
+	for n: ResourceNode in game._resource_nodes:
+		if int(n.resource_type) == type and not n.is_depleted():
+			if best == null or n.position.distance_to(from) < best.position.distance_to(from):
+				best = n
+	return best
+
+func state_name(v: Villager) -> String:
+	return Villager.State.keys()[v._state]

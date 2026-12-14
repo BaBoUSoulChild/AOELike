@@ -28,15 +28,17 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 En jeu.
 
 - 15 arbres et 8 rochers d'or, placés au hasard, un par tuile.
-- Aucune ressource à moins de 3 tuiles du **centre de la carte** (tuile 10, 10).
-- ⚠️ Le Town Center est en (5, 10), donc cette zone libre ne le protège pas : une ressource peut apparaître collée à lui. Corrigé par #36 (aucune ressource à moins de 2 tuiles du Town Center 🔵, rien coincé sous l'interface).
+- **Zone libre autour du Town Center** (#36) : aucune ressource à 2 tuiles ou moins de lui, diagonales comprises. Les 2 rangées de tuiles qui l'entourent restent libres pour les villageois de départ, ceux qui sortent du Town Center et les dépôts.
+- **Vue de départ dégagée** (#36) : au démarrage, aucune ressource n'apparaît sous un élément d'interface (barre de ressources, bouton de production, texte d'aide, boutons Menu et Plein écran), avec une marge de 8 pixels.
+- **Jamais coincée sous l'interface** (#36) : la caméra peut centrer n'importe quelle tuile de la carte, donc toute ressource peut être dégagée. Les tests automatisés le vérifient pour chaque ressource.
 
 ### Règles communes de récolte
 🟢 En jeu.
 
 - Clic droit (ou tap) d'un humain sur la ressource : il récolte, rapporte au Town Center et repart.
-- **Zone de clic aujourd'hui** : le losange de la tuile, au pied du dessin. Prévu : tout le dessin, feuillage et rocher compris 🔵 (#33).
-- Une ressource épuisée n'est plus ciblable 🟢. Message prévu : « Ressource épuisée » 🔵 (#34).
+- **Zone de clic** 🟢 (#33) : le losange de la tuile au pied du dessin, et tout le dessin (feuillage de l'arbre, rocher entier). Si deux ressources se superposent, celle de devant est choisie. Une ressource cachée derrière le Town Center n'est pas ciblée à travers lui.
+- Une ressource épuisée n'est plus ciblable 🟢. Un clic droit sur sa tuile ne donne aucun ordre, avec le message « Ressource épuisée » 🟢 (#34).
+- Après l'épuisement, les villageois partent vers la plus proche du même type, **où qu'elle soit sur la carte** 🟢 (#34, vérifié par les tests automatisés).
 
 ### Arbre
 🟢 **En jeu**.

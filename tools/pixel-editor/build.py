@@ -50,6 +50,7 @@ SPRITES = (
         {"key": "gold_empty", "label": "Mine vide", "png": RES + "gold_rock_empty.png", "anchor": GOLD},
         {"key": "town_center", "label": "Town Center", "png": "assets/shared/buildings/town_center.png", "anchor": TOWN_CENTER},
         {"key": "ring", "label": "Anneau de sélection", "png": UI + "selection_ring.png", "anchor": GROUND},
+        {"key": "ring_building", "label": "Anneau de sélection (bâtiment)", "png": UI + "selection_ring_building.png", "anchor": GROUND},
         {"key": "icon_wood", "label": "Icône bois", "png": UI + "icon_wood.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
         {"key": "icon_gold", "label": "Icône or", "png": UI + "icon_gold.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
         {"key": "icon_pop", "label": "Icône population", "png": UI + "icon_population.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},

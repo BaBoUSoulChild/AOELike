@@ -18,6 +18,12 @@ Les propositions faites pour répondre à la revue du 14 décembre. Elles sont �
 
 ## Journal des décisions
 
+### 14 décembre 2026, en relisant le sprint 5 (PR #95)
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 19 | Un villageois porte du bois et reçoit un ordre sur de l'or : que devient sa charge ? | Comme dans Age of Empires II : il va directement à l'or et jette son bois quand il commence à miner. | [Humains](03-humains.md#comportement-en-jeu), #34 |
+| — | Un objet qui n'a pas encore de dessin | Un simple rectangle de la bonne couleur, en attendant le dessin. | [Cadre](01-cadre-et-principes.md#les-principes-voulus-par-le-po) |
+
 ### 14 décembre 2026 : première revue de la documentation (PR #92)
 Le PO a relu les chapitres 2 à 7. Il valide presque tous les points 🟡, qui passent en 🔵 : ce sont les valeurs de départ, que les tests et la simulation régleront (#67). Ses demandes de changement :
 
@@ -65,14 +71,6 @@ Ce que fait le jeu en ligne aujourd'hui et qui ne correspond pas encore aux déc
 
 | Le jeu aujourd'hui | Ce qui est décidé | Ticket |
 |---|---|---|
-| Un clic droit sur le feuillage d'un arbre donne un déplacement : seule la tuile au pied est cliquable. | Tout le dessin est cliquable. | #33 |
-| Le Town Center ne se sélectionne que par sa tuile au sol, et sa sélection est une teinte jaune. | Clic sur tout le bâtiment ; anneau au sol. | #33 |
-| Des villageois s'arrêtent après l'épuisement d'une ressource, ou ignorent un ordre de récolte. | Ils repartent vers la ressource la plus proche ; un ordre valide est toujours suivi. | #34 |
-| Un villageois qui reçoit un ordre de déplacement perd ce qu'il porte. | Il garde sa charge et la dépose au prochain passage au Town Center. | #34 |
-| Un villageois peut être dessiné sur le toit du Town Center. | Derrière le bâtiment, il est caché. | #35 |
-| La zone sans ressource est autour du centre de la carte, pas du Town Center ; une ressource peut rester sous l'interface ; l'extérieur de la carte est gris. | Aucune ressource collée au Town Center ni sous l'interface ; extérieur d'une couleur unie sombre. | #36 |
-| Les 3 villageois de départ apparaissent au centre de la carte, à 5 tuiles du Town Center. | Ils apparaissent autour du Town Center. | #36 |
-| Les villageois s'empilent au même endroit. | Ils se répartissent et restent faciles à sélectionner. | #63 |
 | Une seule ligne de texte sert à tout. | Zone d'instructions et toasts de 30 s. | #61 |
 | Les chiffres (vitesse, récolte…) sont écrits dans le code. | Une fiche de données par classe. | #62 |
 | La population est bloquée à 10. | Le Town Center donne 10 places, chaque maison 5 de plus, jusqu'à 50. | #90 |

@@ -46,10 +46,11 @@ func _check_depleted_then_collect() -> void:
 	v0.move_to(v0.position)
 	await frames(2)
 	var before: Vector2 = v0.position
-	game._ui_label.text = ""
 	game._handle_right_action(rock.position)
 	await frames(2)
-	check(game._ui_label.text == game.MSG_DEPLETED, "clic droit sur une mine vide : message « Ressource épuisée »")
+	var toast: ToastStack.Toast = game._toasts.find_toast(game.MSG_DEPLETED)
+	check(toast != null and toast.category == ToastStack.Category.REFUSAL,
+		"clic droit sur une mine vide : toast de refus « Ressource épuisée »")
 	check(not v0._moving and v0._state == Villager.State.FREE and v0.position.distance_to(before) < 1.0,
 		"clic droit sur une mine vide : l'ordre est ignoré, le villageois ne bouge pas")
 
@@ -89,8 +90,7 @@ func _check_load_kept() -> void:
 
 	var wood_before: int = game._wood
 	game._handle_right_action(tc.position + Vector2(0, -60))
-	check(v1._state == Villager.State.GOING_TO_DEPOT and game._ui_label.text == "Dépôt au Town Center",
-		"clic droit sur le Town Center : il va déposer sa charge")
+	check(v1._state == Villager.State.GOING_TO_DEPOT, "clic droit sur le Town Center : il va déposer sa charge")
 	var deposited: bool = await wait_until(func() -> bool: return v1.get_carry_amount() == 0, 60.0)
 	await frames(2)
 	check(deposited and game._wood == wood_before + load, "la charge est comptée au dépôt (+%d bois)" % (game._wood - wood_before))
@@ -131,6 +131,10 @@ func _check_far_resource() -> void:
 	for v: Villager in [v0, v1]:
 		v.go_collect(near, tc.get_deposit_position())
 	var idle: Dictionary = {v0: 0.0, v1: 0.0}
+	# chacun doit y miner à un moment ; pas forcément en même temps : avec
+	# leurs vitesses propres (fiche, #62), l'un peut miner pendant que
+	# l'autre fait l'aller-retour au dépôt
+	var mined_far: Dictionary = {v0: false, v1: false}
 	var worst: float = 0.0
 	var t: float = 0.0
 	var done: bool = false
@@ -138,12 +142,12 @@ func _check_far_resource() -> void:
 		await get_tree().process_frame
 		var dt: float = get_process_delta_time()
 		t += dt
-		done = true
 		for v: Villager in [v0, v1]:
 			idle[v] = idle[v] + dt if (v._state == Villager.State.FREE and not v._moving) else 0.0
 			worst = maxf(worst, idle[v])
-			if not (v._target_resource == far and v._state == Villager.State.COLLECTING):
-				done = false
+			if v._target_resource == far and v._state == Villager.State.COLLECTING:
+				mined_far[v] = true
+		done = mined_far[v0] and mined_far[v1]
 	check(near.is_depleted(), "le rocher proche est épuisé")
 	check(done, "les deux mineurs partent seuls au rocher restant, à %.0f tuiles, et le minent" % tiles)
 	check(worst < 0.5, "aucun mineur ne s'arrête en chemin (arrêt le plus long %.1f s)" % worst)

@@ -2,7 +2,8 @@
 
 Éditeur de sprites calé sur les dimensions, l'échelle et l'ancrage au sol
 réels du jeu. Il couvre tous les sprites dessinés à la main :
-- le villageois, sa marche dans les 8 directions et ses deux charges ;
+- le villageois, sa marche et son coup de hache dans les 8 directions, sa
+  chute et ses deux charges ;
 - l'arbre et sa souche, le rocher d'or et la mine vide ;
 - le Town Center et les anneaux de sélection (villageois et bâtiment) ;
 - les icônes du HUD et le portrait.
@@ -12,7 +13,7 @@ L'herbe n'y est pas : elle est générée par `tools/terrain/generate_grass.py`.
 - Ouvrir `index.html` dans un navigateur : rien à installer.
 - Le sprite actuel s'affiche en calque fantôme pour le retracer.
 - L'aperçu « en jeu » pose le sprite sur une tuile 128×64 comme dans Godot.
-  Les bandes de marche y défilent comme en jeu, et les icônes s'affichent à
+  Les bandes (marche, attaque, mort) y défilent comme en jeu, et les icônes s'affichent à
   leur taille à l'écran.
 - « Télécharger le PNG » produit un fichier aux dimensions exactes, à déposer
   dans `assets/shared/...` à la place de l'ancien.

@@ -13,6 +13,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Contenu au départ | Town Center en (5, 10) ; 3 villageois autour de lui ; 15 arbres et 8 rochers d'or, hors de la zone libre du Town Center | meutes de sangliers, lapins, cerfs, baies, carrières | #36, #42, #51, #70, #71 |
 | Obstacles | Les personnages vont en ligne droite, sans recherche de chemin | eau (mer, côte, rivière, lac) que l'on contourne ; gués et ponts plus tard 🟡 | #73 |
 | Traces | — | cratères, débris, arbres couchés, qui s'effacent avec le temps 🟡 | #60 |
+| Sentiers | — | l'herbe s'use là où les personnages passent souvent : herbe foulée, sentier, puis terre battue 🔵. Elle repousse quand plus personne n'y passe 🔵. Seuils (30, 100, 250 passages) et repousse (un état par mois) 🟡. Sans effet en jeu au début 🟡 | #97 |
 
 ## 7.2 Le calendrier et les vitesses de jeu (#57)
 | Règle | Valeur | Statut |

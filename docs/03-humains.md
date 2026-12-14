@@ -7,10 +7,11 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 Les caractéristiques, les jauges et les formules communes sont dans [Caractéristiques](02-caracteristiques.md). Cette page donne ce qui est propre à chaque classe.
 
 ## 3.1 Ce que tous les humains ont en commun
-- **Socle** : tous les personnages héritent d'un socle commun `Unit`, et les humains d'une famille `Human` 🔵 (#37). Aujourd'hui, seul le villageois existe et tout est écrit dans `villager.gd`.
+- **Socle** 🟢 (#37) : tous les personnages héritent d'un socle commun `Unit` (déplacement, orientation sur 8 directions, contournement des bâtiments, écartement doux, sélection, camp). Les humains en ont une famille, `Human`, qui porte la récolte et le dépôt. Le villageois (`villager.gd`) ne garde que ses dessins et leur cadrage. Un nouvel humain se crée sans recopier de code : sans dessin, il s'affiche en rectangle de couleur et sait déjà récolter.
+- **Animations** 🟢 (#37) : chaque classe décrit ses activités (repos, marche, attaque, coup reçu, mort) avec 8 directions, ou 5 et l'effet miroir, ou une seule image retournée vers la gauche. Une activité pas encore dessinée prend l'image de repos.
 - **Tous les humains peuvent tout faire** 🔵 : se déplacer, récolter et déposer, construire, réparer, entretenir, attaquer, s'entraîner, se reposer.
-- **États communs** 🔵 (#37) : repos, déplacement, attaque, touché, mort. En plus pour les humains : récolte, dépôt, construction, réparation, entraînement.
-- **Faction** : joueur, ou ennemi pour les unités adverses.
+- **États communs** 🟢 (#37, #38, #39) : repos, déplacement, attaque, fuite, touché et mort. En plus pour les humains : récolte et dépôt 🟢 ; construction, réparation, entraînement 🔵.
+- **Faction** 🟢 (#37) : joueur, sauvage ou ennemi. Deux camps différents sont ennemis ; aucune règle n'est écrite pour un camp en particulier (#93).
 - **Physique** 🟢 : les personnages ne se bloquent pas entre eux, mais sont arrêtés par les obstacles. Ils vont en ligne droite : il n'y a pas encore de recherche de chemin (#73).
 - **Bâtiments** 🟢 (#35) : ils ne marchent jamais sur un bâtiment. Si la ligne droite traverse le Town Center, ils le contournent par ses coins. Un ordre de déplacement sur le bâtiment les arrête à son bord, de leur côté. Derrière le bâtiment, ils sont cachés par lui ; devant, ils sont dessinés par-dessus.
 - **Répartition** 🟢 (#63) :
@@ -26,25 +27,38 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 - **Alimentation** 🔵 (#68) : 10 de nourriture par humain et par mois, prise dans le stock. Activée quand les baies et les fermes existeront (#71).
 - **Âge, fatigue, santé, humeur, entraînement** : voir [Caractéristiques](02-caracteristiques.md#24-les-jauges-qui-changent-en-cours-de-partie).
 - **Parole** 🔵 (#83) : bulles de ressenti, réponses aux ordres, phrase « comment je vais » au clic.
-- **Affichage prévu** : barre de vie au-dessus de l'unité sélectionnée ou blessée (#38), barre de fatigue dessous (#65), « zzz » au repos (#65), symbole quand il souffre (#68).
-- **Mort** 🔵 (#38) : animation de mort, corps au sol quelques secondes, retrait de la sélection et de la population.
+- **Points de vie** 🟢 (#38) : ceux de sa fiche. Un coup reçu le fait clignoter en rouge pendant 0,15 s, et son corps recule de 3 pixels, à l'opposé de l'attaquant (#40). Ce recul tient lieu de dessin de coup reçu : une classe qui en aura un l'affichera à la place.
+- **Barre de vie** 🟢 (#38) : au-dessus de sa tête quand il est sélectionné ou blessé. Verte, jaune sous la moitié, rouge sous le quart. Elle le suit et passe devant les autres personnages.
+- **Mort** 🟢 (#38, #40) : à 0 PV, il joue son dessin de chute (le villageois bascule en arrière en 4 images, en une demi-seconde, et lâche sa hache) ; un humain sans dessin de mort tombe sur le côté. Il lâche sa charge. Son corps reste 10 secondes au sol, puis s'efface en une seconde. Il quitte aussitôt la sélection et la population, et un toast d'alerte l'annonce ; un clic sur le toast amène la caméra sur lui. Un corps ne se sélectionne pas et ne reçoit plus de coups.
+- **Combat** 🟢 (#39) :
+  - **ordre d'attaque** : clic droit (ou tap) sur un animal ou un ennemi. Le personnage le poursuit, s'arrête à portée et frappe à sa cadence : dégâts = attaque − défense, au moins 1. Chaque coup joue son dessin d'attaque une fois ; entre deux coups, il reste en garde, tourné vers la cible (#40). Sans dessin d'attaque, son corps fait un petit élan vers la cible. L'anneau de la cible clignote en rouge ;
+  - **fin de poursuite** : la cible meurt (il s'arrête et attend un ordre), ou elle s'éloigne au-delà de sa vue (4 tuiles pour un villageois) ;
+  - **jamais son propre camp** : un ordre d'attaque sur un villageois est ignoré ;
+  - **courageux attaqué** : il riposte, puis reprend sa tâche (récolte, dépôt, déplacement) quand l'attaquant est mort ou parti ;
+  - **peureux attaqué** : il court s'abriter dans le Town Center (il disparaît et ne peut plus être visé). Il en ressort et reprend sa tâche quand personne ne l'attaque plus depuis 2 secondes. Sans Town Center debout, il fuit à l'opposé de l'attaquant ;
+  - **un ordre d'attaque du joueur est obéi, même par un peureux** : frappé en retour, il continue de se battre ;
+  - **alerte** : un toast « Un villageois est attaqué », qui mène à lui ; pas plus d'un toutes les 10 secondes.
+- **Affichage prévu** : barre de fatigue sous la barre de vie (#65), « zzz » au repos (#65), symbole quand il souffre (#68).
 
 ## 3.2 Villageois — en jeu
 **Rôle** : la main-d'œuvre du village. Il récolte, rapporte au Town Center, et plus tard construit, répare et se défend.
 
 ### Caractéristiques
+Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 % par villageois 🟢. Son panneau les affiche quand on le sélectionne 🟢.
+
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu | Source |
 |---|---|---|---|
-| Points de vie | aucun | 25 🔵 | #38, #62 |
-| Attaque | ne combat pas | 3, corps à corps, 1 coup toutes les 1,5 s 🔵 | #39 |
-| Défense | — | 0 🔵 | #62 |
-| Construction | ne construit pas | 1 : très, très, très lent 🔵 | #45, #53 |
-| Intelligence | — | 4 🔵 | #62 |
-| Récolte | **10 par coup**, un coup toutes les **1,5 s** | force de récolte 10 🔵, lue dans la fiche | #62 |
-| Capacité de transport | **30** | — | |
-| Endurance | — | 5 🔵 | #62 |
-| Vitesse | **120 px/s** | lue dans la fiche 🔵 | #62 |
-| Courage | — | courageux ou peureux, au hasard 🔵 | #39 |
+| Points de vie | **25** (23 à 28 selon le villageois) ; affichés dans son panneau (« 20 / 25 ») | — | #38, #62 |
+| Attaque | **3** (2,7 à 3,3), corps à corps, 1 coup toutes les **1,5 s** (1,35 à 1,65) | — | #39, #62 |
+| Défense | 0 | — | #62 |
+| Construction | 1 dans la fiche, ne construit pas encore | très, très, très lent 🔵 | #45, #53 |
+| Intelligence | 4 | — | #62 |
+| Récolte | **10 par coup** (9 à 11 selon le villageois), un coup toutes les **1,5 s** | — | #62 |
+| Capacité de transport | **30** : le dernier coup s'arrête à 30, jamais plus | — | |
+| Endurance | 5 | ralentit la fatigue 🔵 | #62, #65 |
+| Vitesse | **120 px/s** (108 à 132 selon le villageois) | — | #62 |
+| Courage | tiré à la naissance, une chance sur deux, définitif : **courageux** (riposte) ou **peureux** (s'abrite). Affiché dans son panneau, en vert ou en orange | — | #39, #62 |
+| Potentiel | tiré à la naissance (0 à 0,10), sans effet encore | fait progresser l'intelligence 🔵 | #64 |
 | Réparation | — | 0,5 PV/s 🔵 (un Town Center de 600 PV en 20 minutes) | #45 |
 | Fondations qu'il bâtit | — | autour de 25 % 🔵 | #55 |
 
@@ -82,19 +96,20 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 | Debout | `assets/shared/units/villager.png` | 64 × 92 |
 | Porte du bois / de l'or | `villager_carry_wood.png`, `villager_carry_gold.png` | 64 × 92 |
 | Marche | `villager_walk_<direction>.png`, 8 directions (e, se, s, sw, w, nw, n, ne) | bandes de 4 images, 256 × 92, 8 images par seconde |
+| Coup de hache (#40) | `villager_attack_<direction>.png`, 8 directions : hache levée, coup, fin du geste, garde | bandes de 4 images, 256 × 92, 12 images par seconde ; la garde reste affichée entre deux coups |
+| Mort (#40) | `villager_death.png`, de profil, retourné quand il regarde à gauche : il recule, bascule en arrière, reste allongé, la hache tombée devant lui | bande de 4 images, 256 × 92, 8 images par seconde ; la dernière reste affichée |
 | Anneau de sélection | `assets/shared/ui/selection_ring.png` | 56 × 28 |
 | Portrait, en icône du bouton de production | `assets/shared/ui/portrait_villager.png` | 64 × 64 |
 
 - Dessiné à l'échelle 0,7.
 - **Zone de clic** : le losange au sol ou un rectangle de 32 × 54 pixels au-dessus des pieds. Si plusieurs villageois se superposent, celui qui est le plus en avant est choisi. Un villageois caché derrière le Town Center ne se sélectionne pas à travers lui : le clic va au bâtiment (#33). Au doigt, un tap sur un villageois sélectionné le désélectionne seulement s'il est dessiné devant ; s'il est caché par un arbre ou un rocher, le tap donne l'ordre de récolte (#34).
 - Une sélection affiche l'anneau au sol.
+- **Coup reçu** : pas de dessin ; le code le fait clignoter en rouge et reculer (#40).
+- Les dessins d'attaque et de mort sont des premières versions, faites par un script (`tools/pixel-art/make_villager_combat.py`) à partir des dessins de marche. Ils se retouchent dans l'atelier de dessin, comme les autres 🟡.
 
 ### Prévu
 | Quoi | Ticket | Sprint |
 |---|---|---|
-| Passer sur le socle `Unit` / `Human` | #37 | 6 |
-| PV, combat, courage | #38, #39 | 6 |
-| Animations d'attaque, de coup reçu et de mort | #40 | 6 |
 | Marche animée avec une charge | #48 | Backlog |
 | Animations de récolte (hache, pioche) | #49 | Backlog |
 

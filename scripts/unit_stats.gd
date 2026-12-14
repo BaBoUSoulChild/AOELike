@@ -1,0 +1,90 @@
+extends RefCounted
+
+class_name UnitStats
+
+## Fiche de caractéristiques d'un personnage (#62). Les valeurs de chaque
+## classe sont dans resources/classes.cfg, modifiable sans toucher au code.
+## À sa création, chaque individu tire les siennes entre -10 % et +10 %
+## autour de celles de sa classe, ainsi que son courage et son potentiel,
+## une fois pour toutes.
+
+const PATH: String = "res://resources/classes.cfg"
+## Les caractéristiques communes, dans l'ordre d'affichage.
+const KEYS: Array[String] = ["pv", "attaque", "defense", "construction", "intelligence",
+	"recolte", "endurance", "vitesse", "portee", "cadence", "vision"]
+const LABELS: Dictionary = {
+	"pv": "PV", "attaque": "Attaque", "defense": "Défense", "construction": "Construction",
+	"intelligence": "Intelligence", "recolte": "Récolte", "endurance": "Endurance",
+	"vitesse": "Vitesse", "portee": "Portée", "cadence": "Cadence", "vision": "Vision",
+}
+## Valeurs arrondies à l'unité (la récolte est une quantité entière) ; les
+## autres au dixième, pour garder la variation des petites valeurs : une
+## attaque de 3 peut valoir 2,8 ou 3,2.
+const INTEGER_KEYS: Array[String] = ["pv", "recolte", "vitesse"]
+## Variation individuelle autour des valeurs de la classe.
+const VARIATION: float = 0.10
+## Potentiel : entre 0 et 0,10 ; la plupart entre 0,03 et 0,05.
+const POTENTIAL_MAX: float = 0.10
+const POTENTIAL_MEAN: float = 0.04
+const POTENTIAL_SPREAD: float = 0.012
+
+static var _sheets: Dictionary = {}
+
+var class_id: String = ""
+var display_name: String = ""
+## « humain » ou « animal ».
+var family: String = ""
+## Animaux : « craintif » (fuit) ou « agressif » (charge) ; vide sinon.
+var temper: String = ""
+## Valeurs de l'individu, par clé de KEYS.
+var values: Dictionary = {}
+## Courageux (riposte) ou peureux (fuit), tiré une seule fois (#39).
+var brave: bool = true
+## Vitesse de progression de l'intelligence, tirée une seule fois (#64).
+var potential: float = 0.0
+
+## Toutes les fiches de classe, lues une fois dans le fichier de données.
+static func sheets() -> Dictionary:
+	if _sheets.is_empty():
+		var cfg := ConfigFile.new()
+		var err: Error = cfg.load(PATH)
+		if err != OK:
+			push_error("Fiches de classes illisibles (%s) : erreur %d" % [PATH, err])
+			return _sheets
+		for section: String in cfg.get_sections():
+			var sheet: Dictionary = {}
+			for key: String in cfg.get_section_keys(section):
+				sheet[key] = cfg.get_value(section, key)
+			_sheets[section] = sheet
+	return _sheets
+
+## Fiche d'une classe (vide si elle n'existe pas).
+static func class_sheet(id: String) -> Dictionary:
+	return sheets().get(id, {})
+
+## Crée un individu de la classe : ses valeurs, son courage et son potentiel.
+static func roll(id: String, rng: RandomNumberGenerator = null) -> UnitStats:
+	var sheet: Dictionary = class_sheet(id)
+	assert(not sheet.is_empty(), "classe inconnue : %s" % id)
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var s := UnitStats.new()
+	s.class_id = id
+	s.display_name = str(sheet.get("nom", id))
+	s.family = str(sheet.get("famille", ""))
+	s.temper = str(sheet.get("temperament", ""))
+	for key: String in KEYS:
+		var base: float = float(sheet.get(key, 0.0))
+		var step: float = 1.0 if key in INTEGER_KEYS else 0.1
+		s.values[key] = snappedf(base * rng.randf_range(1.0 - VARIATION, 1.0 + VARIATION), step)
+	s.brave = bool(sheet.get("toujours_courageux", false)) or rng.randf() < 0.5
+	s.potential = clampf(rng.randfn(POTENTIAL_MEAN, POTENTIAL_SPREAD), 0.0, POTENTIAL_MAX)
+	return s
+
+func get_stat(key: String) -> float:
+	return values.get(key, 0.0)
+
+## Dégâts d'un coup : attaque moins défense, au moins 1 (#39).
+static func damage(attack: float, defense: float) -> float:
+	return maxf(1.0, attack - defense)

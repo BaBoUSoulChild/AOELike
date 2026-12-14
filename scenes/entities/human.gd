@@ -1,0 +1,223 @@
+extends Unit
+
+class_name Human
+
+## Famille des humains (#37) : récolte et dépôt au Town Center. Décision du
+## PO : tous les humains savent tout faire ; villageois, artisan, soldat et
+## chevalier ne diffèrent que par leurs valeurs de départ (#62) et leurs
+## dessins.
+
+signal collected(resource_type: int, amount: int)
+signal collecting_started
+
+@export var collect_interval: float = 1.5
+@export var collect_per_tick: int = 10
+@export var carry_capacity: int = 30
+
+## Dépôt : dès que son pied touche l'emprise du Town Center.
+const DEPOT_REACH: Vector2 = TownCenter.FOOTPRINT_HALF + BODY_HALF
+
+## Image fixe montrée quand il rapporte une charge, par type de ressource
+## (ResourceNode.Type). Sans image pour ce type, il garde son animation.
+var carry_textures: Dictionary = {}
+
+var _target_resource: ResourceNode = null
+var _gather_type: int = 0
+var _last_resource_pos: Vector2 = Vector2.ZERO
+var _depot_pos: Vector2 = Vector2.ZERO
+var _carry_amount: int = 0
+var _carry_type: int = 0
+## Après un dépôt : vrai = reprendre la récolte, faux = attendre (dépôt
+## demandé par un clic droit sur le Town Center).
+var _resume_after_depot: bool = true
+var _collect_timer: float = 0.0
+## Récolte interrompue par une riposte ou une fuite (#39).
+var _saved_resource: ResourceNode = null
+var _saved_resume_after_depot: bool = true
+
+## Force de récolte : directement la quantité prise à chaque coup (#62).
+func _apply_stats() -> void:
+	super._apply_stats()
+	collect_per_tick = maxi(1, roundi(stats.get_stat("recolte")))
+
+## Arrêté (libre, sans ordre en cours) ou en train de récolter.
+func is_settled() -> bool:
+	return super.is_settled() or _state == State.COLLECTING
+
+func _update_state(delta: float) -> void:
+	match _state:
+		State.GOING_TO_RES:
+			if not _has_resource():
+				_find_next_resource()
+				return
+			# chaque récolteur a sa place autour de la ressource
+			var slot: Vector2 = _target_resource.position + _target_resource.claim_slot(self)
+			if _move_towards(slot, delta, Vector2.ZERO):
+				_collect_timer = 0.0
+				# une charge d'un autre type est jetée quand il se met au travail
+				if _carry_type != _gather_type:
+					_carry_amount = 0
+				_state = State.COLLECTING
+				emit_signal("collecting_started")
+		State.COLLECTING:
+			if not _has_resource():
+				_find_next_resource()
+				return
+			_collect_timer += delta
+			if _collect_timer >= collect_interval:
+				_collect_timer = 0.0
+				# jamais plus que ce qu'il peut porter
+				var room: int = carry_capacity - _carry_amount
+				_carry_amount += _target_resource.collect(mini(collect_per_tick, room))
+				_carry_type = _gather_type
+				if _carry_amount >= carry_capacity:
+					_state = State.GOING_TO_DEPOT
+				elif _target_resource.is_depleted():
+					_find_next_resource()
+		State.GOING_TO_DEPOT:
+			# arrivée mesurée depuis le centre du bâtiment (jamais sur son emprise),
+			# le décalage propre au personnage ne change que l'endroit visé
+			if _move_towards(_depot_pos, delta, DEPOT_REACH, _spread):
+				if not _depot_open():
+					# Town Center en ruine (#38) : il garde sa charge et attend
+					_target_resource = null
+					_state = State.FREE
+					return
+				if _carry_amount > 0:
+					emit_signal("collected", _carry_type, _carry_amount)
+					_carry_amount = 0
+				# Boucle de récolte : on retourne à la même ressource, ou à la
+				# plus proche du même type si elle est épuisée.
+				if not _resume_after_depot:
+					_target_resource = null
+					_state = State.FREE
+				elif _has_resource():
+					_state = State.GOING_TO_RES
+				else:
+					_find_next_resource()
+		_:
+			super._update_state(delta)
+
+## Le bâtiment de dépôt accepte-t-il encore les ressources ? (Pas une ruine.)
+func _depot_open() -> bool:
+	for node: Node in get_tree().get_nodes_in_group(TownCenter.GROUP):
+		var building := node as Node2D
+		if building.position.distance_to(_depot_pos) < 1.0 and building.has_method("is_ruined"):
+			return not building.is_ruined()
+	return true
+
+## Sa charge tombe avec lui.
+func _on_died(source: Node) -> void:
+	_carry_amount = 0
+	super._on_died(source)
+
+func _has_resource() -> bool:
+	return is_instance_valid(_target_resource) and not _target_resource.is_depleted()
+
+## La ressource visée est épuisée : on prend la plus proche du même type
+## (mesurée depuis l'ancienne). Sans ressource, on rapporte ce qu'on porte,
+## puis on s'arrête.
+func _find_next_resource() -> void:
+	var best: ResourceNode = null
+	var best_dist: float = INF
+	for node: Node in get_tree().get_nodes_in_group(ResourceNode.GROUP):
+		var res := node as ResourceNode
+		if res == null or res.is_depleted() or int(res.resource_type) != _gather_type:
+			continue
+		var d: float = _last_resource_pos.distance_squared_to(res.position)
+		if d < best_dist:
+			best_dist = d
+			best = res
+	if best != null:
+		_target_resource = best
+		_last_resource_pos = best.position
+		_state = State.GOING_TO_RES
+	elif _carry_amount > 0:
+		_target_resource = null
+		_state = State.GOING_TO_DEPOT
+	else:
+		_target_resource = null
+		stop()
+
+## Tant qu'il porte quelque chose (hors récolte et combat), on voit sa charge.
+func _static_override() -> Texture2D:
+	if _carry_amount > 0 and _state != State.COLLECTING and _state != State.ATTACKING:
+		return carry_textures.get(_carry_type, null)
+	return null
+
+## Ordre de déplacement : la récolte s'arrête, mais il garde sa charge ; il
+## la déposera à son prochain passage au Town Center.
+func move_to(world_pos: Vector2) -> void:
+	_target_resource = null
+	super.move_to(world_pos)
+
+func stop() -> void:
+	_target_resource = null
+	super.stop()
+
+## Ordre de récolte. Même type : il garde sa charge et continue de la remplir
+## (pleine, il passe d'abord la déposer). Autre type, comme dans Age of
+## Empires II : il va directement à la ressource et jette ce qu'il porte au
+## moment où il commence à récolter (voir _update_state).
+func go_collect(resource: ResourceNode, depot_pos: Vector2) -> void:
+	if is_dead():
+		return
+	_leave_shelter()
+	_attack_target = null
+	_has_task_saved = false
+	_target_resource = resource
+	_gather_type = int(resource.resource_type)
+	_last_resource_pos = resource.position
+	_depot_pos = depot_pos
+	_moving = false
+	_collect_timer = 0.0
+	_resume_after_depot = true
+	if _carry_amount >= carry_capacity and _carry_type == _gather_type:
+		_state = State.GOING_TO_DEPOT
+	else:
+		_state = State.GOING_TO_RES
+
+## Clic droit sur le Town Center : il va y déposer ce qu'il porte, puis
+## attend. Renvoie faux s'il ne porte rien.
+func deposit_at(depot_pos: Vector2) -> bool:
+	if _carry_amount <= 0 or is_dead():
+		return false
+	_leave_shelter()
+	_attack_target = null
+	_has_task_saved = false
+	_target_resource = null
+	_depot_pos = depot_pos
+	_moving = false
+	_resume_after_depot = false
+	_state = State.GOING_TO_DEPOT
+	return true
+
+func get_carry_amount() -> int:
+	return _carry_amount
+
+## Ordre d'attaque du joueur : il abandonne sa récolte (#39).
+func attack(target: Unit, ordered: bool = true) -> bool:
+	var ok: bool = super.attack(target, ordered)
+	if ok and ordered:
+		_target_resource = null
+	return ok
+
+func _save_task() -> void:
+	super._save_task()
+	_saved_resource = _target_resource
+	_saved_resume_after_depot = _resume_after_depot
+
+## Après une riposte ou une fuite : il retourne à sa ressource, ou va
+## déposer ce qu'il rapportait.
+func _resume_task() -> void:
+	var state: State = _saved_state
+	var resource: ResourceNode = _saved_resource
+	_saved_resource = null
+	super._resume_task()
+	if (state == State.GOING_TO_RES or state == State.COLLECTING) \
+			and is_instance_valid(resource) and not resource.is_depleted():
+		go_collect(resource, _depot_pos)
+	elif state == State.GOING_TO_DEPOT:
+		_target_resource = resource
+		_resume_after_depot = _saved_resume_after_depot
+		_state = State.GOING_TO_DEPOT

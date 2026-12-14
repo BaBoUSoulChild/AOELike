@@ -36,6 +36,9 @@ const POP_CAP: int = 10
 const STARTING_WOOD: int = 100
 const STARTING_VILLAGERS: int = 3
 const MSG_DEPLETED: String = "Ressource épuisée"
+const MSG_ATTACKED: String = "Un villageois est attaqué"
+## Alerte d'attaque : au plus une toutes les 10 secondes de jeu.
+const ATTACK_ALERT_COOLDOWN: float = 10.0
 
 const GROUP_OFFSETS: Array[Vector2] = [
 	Vector2.ZERO, Vector2(44, 0), Vector2(-44, 0),
@@ -46,7 +49,6 @@ const GROUP_OFFSETS: Array[Vector2] = [
 @onready var _camera: Camera2D          = $IsoCamera
 @onready var _map_container: Node2D     = $MapContainer
 @onready var _units_container: Node2D   = $UnitsContainer
-@onready var _ui_label: Label           = $UILayer/InfoLabel
 @onready var _resource_label: Label     = $UILayer/ResourceLabel
 @onready var _back_button: Button       = $UILayer/BackButton
 @onready var _fullscreen_button: Button = $UILayer/FullscreenButton
@@ -80,17 +82,33 @@ var _select_rect: Panel = null
 var _wood_value: Label = null
 var _gold_value: Label = null
 var _pop_value: Label = null
+## Instructions (en bas) et notifications (toasts, en haut à droite) : #61.
+var _help: HelpBar = null
+var _toasts: ToastStack = null
+## Vrai si le joueur utilise le doigt : les instructions parlent de taps.
+var _touch_mode: bool = false
+var _production_bar: ProgressBar = null
+## Fiche du personnage sélectionné (#62).
+var _selection_panel: SelectionPanel = null
+## Essai du combat (#39) : fait apparaître un sanglier (rectangle brun).
+var _boar_button: Button = null
+## Temps de jeu écoulé (secondes) et dernière alerte d'attaque.
+var _clock: float = 0.0
+var _last_attack_alert: float = -INF
+var _queue_badge: Label = null
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
 	_generate_tilemap()
 	_spawn_town_center()
-	_setup_produce_button()  # avant les ressources : sa place est réservée
+	# l'interface avant les ressources : sa place est réservée
+	_setup_produce_button()
+	_build_resource_bar()
+	_build_help_and_toasts()
 	_spawn_resources()
 	_spawn_starting_villagers()
 	_setup_camera_limits()
-	_build_resource_bar()
-	_update_info_label(false)
+	_update_help()
 	_update_resource_label()
 	_back_button.pressed.connect(_on_back_pressed)
 	_fullscreen_button.pressed.connect(_on_fullscreen_pressed)
@@ -127,21 +145,23 @@ func _spawn_town_center() -> void:
 	_town_center = TownCenter.new()
 	_town_center.position = _tile_to_screen(TC_TILE.x, TC_TILE.y)
 	_town_center.villager_produced.connect(_on_villager_produced)
+	_town_center.destroyed.connect(_on_town_center_destroyed)
 	_units_container.add_child(_town_center)
 	_occupied_tiles[TC_TILE] = true
 
 func _set_tc_selected(value: bool) -> void:
 	_town_center.set_selected(value)
-	_produce_button.visible = value
-	if value:
-		_ui_label.text = "Town Center — produire des villageois (%d bois)" % VILLAGER_COST_WOOD
+	_produce_button.visible = value and not _town_center.is_ruined()
 
 func _on_produce_pressed() -> void:
+	if _town_center.is_ruined():
+		notify(ToastStack.Category.REFUSAL, "Le Town Center est en ruine")
+		return
 	if _population_total() >= POP_CAP:
-		_ui_label.text = "Population maximum atteinte (%d)" % POP_CAP
+		notify(ToastStack.Category.REFUSAL, "Population maximum atteinte (%d)" % POP_CAP)
 		return
 	if _wood < VILLAGER_COST_WOOD:
-		_ui_label.text = "Pas assez de bois (%d nécessaires)" % VILLAGER_COST_WOOD
+		notify(ToastStack.Category.REFUSAL, "Pas assez de bois (%d nécessaires)" % VILLAGER_COST_WOOD)
 		return
 	_wood -= VILLAGER_COST_WOOD
 	_town_center.enqueue_villager()
@@ -149,9 +169,15 @@ func _on_produce_pressed() -> void:
 
 func _on_villager_produced() -> void:
 	var tile: Vector2i = _find_free_tile_near(TC_TILE)
-	_spawn_villager_at(tile.x, tile.y)
+	var v: Villager = _spawn_villager_at(tile.x, tile.y)
 	_update_resource_label()
-	_ui_label.text = "Nouveau villageois !"
+	notify(ToastStack.Category.PRODUCTION, "Nouveau villageois", v.position, PORTRAIT_VILLAGER)
+
+## Détruit (#38) : il reste en ruine, sans production ni dépôt.
+func _on_town_center_destroyed() -> void:
+	_produce_button.visible = false
+	_update_resource_label()
+	notify(ToastStack.Category.ALERT, "Le Town Center est détruit", _town_center.position)
 
 func _population_total() -> int:
 	return _villagers.size() + _town_center.get_queue_size()
@@ -229,34 +255,48 @@ func _spawn_starting_villagers() -> void:
 		var tile: Vector2i = TC_TILE + START_OFFSETS[i]
 		_spawn_villager_at(tile.x, tile.y)
 
-func _spawn_villager_at(tx: int, ty: int) -> void:
+func _spawn_villager_at(tx: int, ty: int) -> Villager:
 	var v: Villager = VILLAGER_SCENE.instantiate() as Villager
 	v.position = _tile_to_screen(tx, ty)
 	_units_container.add_child(v)
 	v.selected.connect(_on_villager_selected)
 	v.collected.connect(_on_villager_collected)
-	v.collecting_started.connect(_on_villager_collecting_started)
+	v.died.connect(_on_villager_died)
+	v.attacked.connect(_on_villager_attacked)
 	_villagers.append(v)
+	return v
+
+## Attaqué (#39) : un toast d'alerte, qui mène à lui ; pas plus d'un toutes
+## les 10 secondes, pour ne pas noyer le joueur pendant un combat.
+func _on_villager_attacked(unit: Unit, _attacker: Unit) -> void:
+	if _clock - _last_attack_alert < ATTACK_ALERT_COOLDOWN:
+		return
+	_last_attack_alert = _clock
+	notify(ToastStack.Category.ALERT, MSG_ATTACKED, unit.position)
+
+## Mort (#38) : il quitte la sélection et la population ; son corps reste
+## quelques secondes au sol.
+func _on_villager_died(unit: Unit) -> void:
+	var v := unit as Villager
+	_villagers.erase(v)
+	_selected_units.erase(v)
+	_update_resource_label()
+	notify(ToastStack.Category.ALERT, "Un villageois est mort", v.position)
 
 func _on_villager_selected(v: Villager) -> void:
 	if not _selected_units.has(v):
 		_selected_units.append(v)
 	_set_tc_selected(false)
-	_update_info_label(true)
-
-func _on_villager_collecting_started() -> void:
-	_ui_label.text = "Collecte en cours..."
 
 func _on_villager_collected(resource_type: int, amount: int) -> void:
-	if resource_type == ResourceNode.Type.WOOD:
+	var wood: bool = resource_type == ResourceNode.Type.WOOD
+	if wood:
 		_wood += amount
 	else:
 		_gold += amount
 	_update_resource_label()
-	_ui_label.text = "+%d %s déposé" % [amount, "bois" if resource_type == ResourceNode.Type.WOOD else "or"]
-	await get_tree().create_timer(1.5).timeout
-	if not _selected_units.is_empty():
-		_update_info_label(true)
+	notify(ToastStack.Category.HARVEST, "+%d %s déposé" % [amount, "bois" if wood else "or"],
+		Vector2.INF, ICON_WOOD if wood else ICON_GOLD)
 
 func _deselect_all() -> void:
 	for v: Villager in _selected_units:
@@ -265,17 +305,81 @@ func _deselect_all() -> void:
 	_selected_units.clear()
 
 # -------------------------------------------------------------------------------
-# Labels UI
+# Interface : instructions, notifications, ressources
 # -------------------------------------------------------------------------------
-func _update_info_label(has_selection: bool) -> void:
-	if has_selection:
-		var n: int = _selected_units.size()
-		if n > 1:
-			_ui_label.text = "%d villageois sélectionnés  |  Droit/tap : déplacer ou collecter" % n
-		else:
-			_ui_label.text = "Gauche : désélectionner  |  Droit/tap ressource : collecter  |  ZQSD : caméra"
-	else:
-		_ui_label.text = "Gauche : sélectionner  |  ZQSD/molette : caméra  |  Glisser (mobile)"
+## Point d'entrée unique des notifications (#61) : récolte, production,
+## alerte ou refus. world_pos : où la caméra se centre si l'on clique le
+## toast (Vector2.INF = nulle part).
+func notify(category: ToastStack.Category, text: String, world_pos: Vector2 = Vector2.INF,
+		icon: Texture2D = null) -> void:
+	_toasts.notify(category, text, world_pos, icon)
+
+func _build_help_and_toasts() -> void:
+	_help = HelpBar.new()
+	# toute la bande du bas, à droite du bouton Menu (la ligne s'y étend)
+	_help.anchor_top = 1.0
+	_help.anchor_bottom = 1.0
+	_help.anchor_right = 1.0
+	_help.offset_left = _back_button.offset_right + 8.0
+	_help.offset_right = -8.0
+	_help.offset_bottom = -8.0
+	_help.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	$UILayer.add_child(_help)
+	# hauteur réelle dès maintenant : les ressources ne doivent pas naître dessous
+	_help.offset_top = _help.offset_bottom - maxf(32.0, _help.get_combined_minimum_size().y)
+	_toasts = ToastStack.new()
+	# sous le bouton plein écran ; les toasts s'alignent sur le bord droit
+	_toasts.anchor_left = 1.0
+	_toasts.anchor_right = 1.0
+	_toasts.offset_left = -8.0
+	_toasts.offset_right = -8.0
+	_toasts.offset_top = _fullscreen_button.offset_bottom + 8.0
+	_toasts.offset_bottom = _toasts.offset_top
+	$UILayer.add_child(_toasts)
+	_toasts.focus_requested.connect(_focus_camera)
+	_touch_mode = DisplayServer.is_touchscreen_available()
+	# fiche du personnage sélectionné : à la place du bouton de production
+	_selection_panel = SelectionPanel.new()
+	_selection_panel.position = Vector2(_produce_button.offset_left, _produce_button.offset_top)
+	$UILayer.add_child(_selection_panel)
+	_selection_panel.reset_size()
+	_boar_button = Button.new()
+	_boar_button.text = "+ Sanglier (test)"
+	_boar_button.tooltip_text = "Fait apparaître un sanglier pour essayer le combat (touche B)"
+	_boar_button.focus_mode = Control.FOCUS_NONE
+	_boar_button.add_theme_font_size_override("font_size", 13)
+	_boar_button.position = Vector2(300.0, 8.0)
+	$UILayer.add_child(_boar_button)
+	_boar_button.reset_size()
+	_boar_button.pressed.connect(spawn_test_boar)
+
+## Instructions selon la sélection (rien, des villageois, le Town Center) et
+## selon la souris ou le doigt. Rien d'autre n'écrit dans cette zone.
+func _update_help() -> void:
+	_help.set_text(help_text())
+
+func help_text() -> String:
+	var n: int = _selected_units.size()
+	if n > 0:
+		var who: String = "Villageois" if n == 1 else "%d villageois" % n
+		if _touch_mode:
+			return "%s · Tap : récolter, attaquer, déposer ou déplacer · Tap sur %s : désélectionner" \
+				% [who, "lui" if n == 1 else "l'un d'eux"]
+		return "%s · Clic droit : récolter, attaquer, déposer ou déplacer · Clic dans le vide : désélectionner" % who
+	if _town_center.is_selected and _town_center.is_ruined():
+		return "Town Center en ruine · %s ailleurs : désélectionner" % ("Tap" if _touch_mode else "Clic")
+	if _town_center.is_selected:
+		return "Town Center · Produire : un villageois pour %d bois · %s ailleurs : désélectionner" \
+			% [VILLAGER_COST_WOOD, "Tap" if _touch_mode else "Clic"]
+	if _touch_mode:
+		return "Tap : sélectionner · Appui long : toute la pile · Glisser : caméra · Pincer : zoom"
+	return "Clic : sélectionner · Glisser : rectangle · Double-clic : tous · ZQSD : caméra · Molette : zoom"
+
+## Centre la caméra sur un point du monde (clic sur un toast).
+func _focus_camera(world_pos: Vector2) -> void:
+	_camera.position = Vector2(
+		clampf(world_pos.x, _camera.get("cam_limit_left"), _camera.get("cam_limit_right")),
+		clampf(world_pos.y, _camera.get("cam_limit_top"), _camera.get("cam_limit_bottom")))
 
 func _update_resource_label() -> void:
 	_resource_label.text = "Bois: %d   Or: %d   Pop: %d/%d" % [_wood, _gold, _population_total(), POP_CAP]
@@ -288,13 +392,14 @@ func _update_resource_label() -> void:
 ## Elle remplace l'affichage texte de ResourceLabel, gardé caché dans la scène.
 func _build_resource_bar() -> void:
 	var bar := HBoxContainer.new()
-	bar.position = Vector2(8.0, 44.0)
+	bar.position = Vector2(8.0, 8.0)
 	bar.add_theme_constant_override("separation", 6)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	$UILayer.add_child(bar)
 	_wood_value = _add_resource_entry(bar, ICON_WOOD, "Bois")
 	_gold_value = _add_resource_entry(bar, ICON_GOLD, "Or")
 	_pop_value = _add_resource_entry(bar, ICON_POP, "Population")
+	bar.reset_size()
 	_resource_label.visible = false
 
 func _add_resource_entry(bar: HBoxContainer, icon: Texture2D, hint: String) -> Label:
@@ -315,13 +420,46 @@ func _add_resource_entry(bar: HBoxContainer, icon: Texture2D, hint: String) -> L
 	bar.add_child(value)
 	return value
 
-## Le bouton de production affiche le portrait du villageois.
+## Le bouton de production affiche le portrait du villageois. Pendant la
+## production, une barre se remplit en bas du bouton et une pastille donne
+## le nombre de villageois en file (#61).
 func _setup_produce_button() -> void:
 	_produce_button.icon = PORTRAIT_VILLAGER
 	_produce_button.expand_icon = true
 	_produce_button.text = "Produire villageois (%d bois)" % VILLAGER_COST_WOOD
 	_produce_button.offset_bottom = _produce_button.offset_top + 52.0
 	_produce_button.offset_right = _produce_button.offset_left + 270.0
+	_production_bar = ProgressBar.new()
+	_production_bar.show_percentage = false
+	_production_bar.max_value = 1.0
+	_production_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_production_bar.anchor_top = 1.0
+	_production_bar.anchor_bottom = 1.0
+	_production_bar.anchor_right = 1.0
+	_production_bar.offset_left = 6.0
+	_production_bar.offset_right = -6.0
+	_production_bar.offset_top = -9.0
+	_production_bar.offset_bottom = -4.0
+	var back := StyleBoxFlat.new()
+	back.bg_color = Color(0.0, 0.0, 0.0, 0.45)
+	var fill := StyleBoxFlat.new()
+	fill.bg_color = Color(1.0, 0.85, 0.35)
+	_production_bar.add_theme_stylebox_override("background", back)
+	_production_bar.add_theme_stylebox_override("fill", fill)
+	_production_bar.visible = false
+	_produce_button.add_child(_production_bar)
+	_queue_badge = Label.new()
+	_queue_badge.anchor_left = 1.0
+	_queue_badge.anchor_right = 1.0
+	_queue_badge.offset_left = -34.0
+	_queue_badge.offset_right = -6.0
+	_queue_badge.offset_top = 4.0
+	_queue_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_queue_badge.add_theme_font_size_override("font_size", 13)
+	_queue_badge.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	_queue_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_queue_badge.visible = false
+	_produce_button.add_child(_queue_badge)
 
 # -------------------------------------------------------------------------------
 # Génération de la carte
@@ -363,15 +501,20 @@ func _setup_camera_limits() -> void:
 	_camera.set("cam_limit_bottom", max_y + margin)
 
 func _process(delta: float) -> void:
+	_clock += delta
 	_move_camera_keyboard(delta)
 	_update_production_status()
+	_update_help()
+	_selection_panel.show_unit(_selected_units[0] if _selected_units.size() == 1 else null)
 
+## Barre de production sur le bouton, et nombre de villageois en file.
 func _update_production_status() -> void:
-	if _town_center == null or not _town_center.is_selected:
-		return
 	var queue: int = _town_center.get_queue_size()
+	_production_bar.visible = queue > 0
+	_queue_badge.visible = queue > 0
 	if queue > 0:
-		_ui_label.text = "Production : %ds restantes (file : %d)" % [int(ceilf(_town_center.get_time_left())), queue]
+		_production_bar.value = 1.0 - _town_center.get_time_left() / TownCenter.PRODUCTION_TIME
+		_queue_badge.text = "×%d" % queue
 
 func _move_camera_keyboard(delta: float) -> void:
 	var dir := Vector2.ZERO
@@ -395,6 +538,31 @@ func _move_camera_keyboard(delta: float) -> void:
 # -------------------------------------------------------------------------------
 # Inputs
 # -------------------------------------------------------------------------------
+## Souris ou doigt : les instructions suivent le dernier utilisé (la souris
+## émulée par un doigt ne compte pas). Touche B : sanglier de test (#39).
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		_touch_mode = true
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).device != -1:
+		_touch_mode = false
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_B:
+		spawn_test_boar()
+
+## Sanglier de test (#39) : un rectangle brun, à droite du centre de l'écran.
+## Attaqué, il charge ; il n'attaque jamais de lui-même.
+func spawn_test_boar() -> Animal:
+	var boar := Animal.new()
+	boar.class_id = "sanglier"
+	var pos: Vector2 = _camera.position + Vector2(160.0, 40.0)
+	var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(pos))
+	if not IsoUtils.in_bounds(tile, Vector2i(MAP_W, MAP_H)):
+		tile = tile.clamp(Vector2i.ZERO, Vector2i(MAP_W - 1, MAP_H - 1))
+		pos = _tile_to_screen(tile.x, tile.y)
+	boar.position = pos
+	_units_container.add_child(boar)
+	return boar
+
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).device != -1:
 		var mbe := event as InputEventMouseButton
@@ -471,8 +639,6 @@ func _select_in_rect(a: Vector2, b: Vector2) -> void:
 	for v: Villager in _villagers:
 		if rect.has_point(canvas * v.position):
 			v.set_selected(true)
-	if _selected_units.is_empty():
-		_update_info_label(false)
 
 # -------------------------------------------------------------------------------
 # Logique d'action
@@ -484,21 +650,29 @@ func _select_in_rect(a: Vector2, b: Vector2) -> void:
 func _handle_right_action(world_pos: Vector2) -> void:
 	if _selected_units.is_empty():
 		return
+	# un ennemi visé : attaque (#39)
+	var foe: Unit = _hostile_unit_at(world_pos)
+	if foe != null:
+		var attacking: bool = false
+		for v: Villager in _selected_units:
+			attacking = v.attack(foe) or attacking
+		if attacking:
+			foe.mark_as_target()
+		return
 	var res: ResourceNode = _find_resource_at(world_pos)
 	if res != null:
 		for v: Villager in _selected_units:
 			v.go_collect(res, _town_center.get_deposit_position())
 		return
 	if _depleted_resource_at(world_pos) != null:
-		_ui_label.text = MSG_DEPLETED
+		notify(ToastStack.Category.REFUSAL, MSG_DEPLETED)
 		return
-	if _town_center.contains_point(world_pos):
+	if _town_center.contains_point(world_pos) and not _town_center.is_ruined():
 		var others: Array[Villager] = []
 		for v: Villager in _selected_units:
 			if not v.deposit_at(_town_center.get_deposit_position()):
 				others.append(v)
 		if others.size() < _selected_units.size():
-			_ui_label.text = "Dépôt au Town Center"
 			if not others.is_empty():
 				_handle_move(world_pos, others)
 			return
@@ -515,12 +689,8 @@ func _handle_tap(world_pos: Vector2) -> void:
 			touched = v
 	if touched != null and not _is_hidden_at(touched, world_pos):
 		_deselect_all()
-		_update_info_label(false)
 		return
-	var collecting: bool = _find_resource_at(world_pos) != null
 	_handle_right_action(world_pos)
-	if collecting:
-		_ui_label.text = "Collecte en cours..."
 
 ## Vrai si une ressource ou le Town Center est dessiné devant le villageois à
 ## cet endroit : le tap vise alors cet objet, pas le villageois.
@@ -551,7 +721,22 @@ func _handle_select(world_pos: Vector2) -> void:
 		_set_tc_selected(true)
 		return
 	_set_tc_selected(false)
-	_update_info_label(false)
+
+## Personnage hostile au joueur sous le point, le plus en avant ; ceux que
+## le Town Center cache à cet endroit sont exclus.
+func _hostile_unit_at(world_pos: Vector2) -> Unit:
+	var hidden_below: float = -INF
+	if _town_center.contains_point(world_pos):
+		hidden_below = _town_center.position.y
+	var picked: Unit = null
+	for node: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
+		var u := node as Unit
+		if u == null or u.faction == Unit.Faction.PLAYER or not u.is_targetable():
+			continue
+		if u.hit_test(world_pos) and u.position.y > hidden_below \
+				and (picked == null or u.position.y > picked.position.y):
+			picked = u
+	return picked
 
 ## Villageois visibles sous le point, du plus en avant au plus en arrière.
 ## Ceux que le Town Center cache à cet endroit sont exclus.
@@ -599,7 +784,6 @@ func _handle_move(world_pos: Vector2, units: Array[Villager] = _selected_units) 
 	var places: Array[Vector2] = _arrival_places(base, units)
 	for i in range(units.size()):
 		units[i].move_to(places[i])
-	_ui_label.text = "Déplacement vers (%d, %d)" % [tile.x, tile.y]
 
 ## Places d'arrivée d'un ordre de groupe : celles de GROUP_OFFSETS, puis un
 ## quadrillage d'un corps de pas, en évitant les personnages déjà arrêtés à

@@ -1,0 +1,74 @@
+extends Unit
+
+class_name Animal
+
+## Famille des animaux (#37) : ils errent au pas autour de leur coin, puis
+## fuient ou chargent quand on les menace (sanglier, lapin, cerf). La charge
+## s'appuiera sur l'attaque (#39).
+
+## Réaction à une menace : le lapin et le cerf fuient, le sanglier charge.
+enum Temper { SHY, AGGRESSIVE }
+
+@export var temper: Temper = Temper.SHY
+## Errance : rayon autour du point de départ (en pixels, sur l'axe x ; deux
+## fois moins sur l'axe y, à cause de la vue isométrique).
+@export var wander_radius: float = 96.0
+@export var wander_pause_min: float = 2.0
+@export var wander_pause_max: float = 5.0
+## Allure de l'errance, par rapport à la vitesse de course.
+@export var wander_pace: float = 0.4
+## Distance parcourue en fuyant une menace.
+@export var flee_distance: float = 192.0
+
+## Coin de l'animal : il erre autour de ce point.
+var home: Vector2 = Vector2.ZERO
+var _pause: float = 0.0
+
+func _init() -> void:
+	faction = Faction.WILD
+	falls_over = false
+	placeholder_color = Color(0.45, 0.3, 0.18)
+	placeholder_size = Vector2(36.0, 24.0)
+
+func _ready() -> void:
+	super._ready()
+	if stats != null and stats.temper != "":
+		temper = Temper.AGGRESSIVE if stats.temper == "agressif" else Temper.SHY
+	home = position
+	_pause = randf_range(wander_pause_min, wander_pause_max)
+
+func _update_state(delta: float) -> void:
+	super._update_state(delta)
+	if not is_settled():
+		return
+	speed_factor = 1.0
+	_pause -= delta
+	if _pause <= 0.0:
+		_pause = randf_range(wander_pause_min, wander_pause_max)
+		_wander()
+
+## Fait quelques pas au hasard autour de son coin.
+func _wander() -> void:
+	var a: float = randf() * TAU
+	var r: float = sqrt(randf()) * wander_radius
+	move_to(home + Vector2(cos(a) * r, sin(a) * r * 0.5))
+	speed_factor = wander_pace
+
+## Attaqué (#39) : le craintif fuit, l'agressif charge son attaquant, puis
+## retourne errer quand il est mort ou parti.
+func _react_to_attack(attacker: Unit) -> void:
+	if temper == Temper.SHY:
+		react_to_threat(attacker)
+	elif _state != State.ATTACKING:
+		attack(attacker, false)
+
+## Une menace approche : il fuit à toute allure dans la direction opposée
+## (lapin, cerf). Le sanglier, lui, tient bon.
+func react_to_threat(source: Node2D) -> void:
+	if temper != Temper.SHY or source == null:
+		return
+	var away: Vector2 = position - source.position
+	if away.length_squared() < 0.01:
+		away = Vector2.RIGHT.rotated(randf() * TAU)
+	move_to(position + away.normalized() * flee_distance)
+	speed_factor = 1.0

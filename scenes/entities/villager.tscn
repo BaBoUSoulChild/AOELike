@@ -4,4 +4,3 @@
 
 [node name="Villager" type="CharacterBody2D"]
 script = ExtResource("1")
-move_speed = 120.0

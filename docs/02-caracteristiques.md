@@ -9,6 +9,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 ## 2.1 La fiche commune
 Tous les personnages ont les mêmes caractéristiques : villageois, artisan, soldat, chevalier, sorcière, sanglier, lapin, cerf, et les unités ennemies. 🔵 (#62)
 
+🟢 En jeu (#62) : les fiches sont dans le fichier `resources/classes.cfg`. On peut changer une valeur sans toucher au code. Le jeu lit déjà la vitesse et la récolte du villageois dans sa fiche ; les autres valeurs attendent leur système (combat, construction, fatigue). Le panneau du personnage sélectionné affiche toute sa fiche.
+
 | Caractéristique | Ce qu'elle règle | Comment elle évolue |
 |---|---|---|
 | **Points de vie (PV)** | La résistance avant la mort (#38). | Baissent sous les coups. Guérison lente en bonne santé (#68). |
@@ -25,20 +27,21 @@ Tous les personnages ont les mêmes caractéristiques : villageois, artisan, sol
 | **Vision** | La distance à laquelle l'unité voit. Sert la nuit et dans le brouillard (#57, #58). | Baisse dans le brouillard. |
 
 ## 2.2 Valeurs de départ par classe
-🔵 Valeurs de départ validées par le PO (#62 et les tickets de chaque classe). Les tests et la simulation (#67) serviront à les régler. ⚪ : encore à définir.
+🔵 Valeurs de départ validées par le PO (#62 et les tickets de chaque classe). Les tests et la simulation (#67) serviront à les régler. 🟡 : valeur provisoire, mise dans le fichier pour que la fiche soit complète, à régler en jouant. ⚪ : encore à définir.
 
-| Classe | PV | Attaque | Défense | Construction | Intelligence | Récolte | Endurance | Vitesse (px/s) | Portée | Cadence |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Villageois | 25 | 3 | 0 | 1 | 4 | 10 🟢 | 5 | 120 🟢 | corps à corps | 1 coup / 1,5 s |
-| Artisan | 30 | 2 | 1 | 10 | 6 | 4 🔵 | 5 | ⚪ | corps à corps | ⚪ |
-| Soldat | 45 | 6 | 2 | 1 | 3 | 2 🔵 | 8 | 110 | corps à corps (épée) | ⚪ |
-| Chevalier | 100 | 9 | 4 | 1 | 5 | 2 🔵 | 9 | 170 | corps à corps | ⚪ |
-| Sorcière | ⚪ | ⚪ | ⚪ | ⚪ | **élevée** 🔵 | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ |
-| Sanglier | 40 | 4 | 1 | 0 | 1 | 0 | 6 | 100 | corps à corps (charge) | ⚪ |
-| Lapin | 5 | 0 | 0 | 0 | 1 | 0 | 3 | 130 🔵 | — | — |
-| Cerf | 20 | 0 | 0 | 0 | 1 | 0 | 7 | 140 🔵 | — | — |
+| Classe | PV | Attaque | Défense | Construction | Intelligence | Récolte | Endurance | Vitesse (px/s) | Portée | Cadence | Vision (tuiles) |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Villageois | 25 | 3 | 0 | 1 | 4 | 10 🟢 | 5 | 120 🟢 | corps à corps | 1 coup / 1,5 s | 4 🟡 |
+| Artisan | 30 | 2 | 1 | 10 | 6 | 4 🔵 | 5 | 120 🟡 | corps à corps | 1 coup / 1,5 s 🟡 | 4 🟡 |
+| Soldat | 45 | 6 | 2 | 1 | 3 | 2 🔵 | 8 | 110 | corps à corps (épée) | 1 coup / 1,2 s 🟡 | 5 🟡 |
+| Chevalier | 100 | 9 | 4 | 1 | 5 | 2 🔵 | 9 | 170 | corps à corps | 1 coup / 1,4 s 🟡 | 6 🟡 |
+| Sorcière | ⚪ | ⚪ | ⚪ | ⚪ | **élevée** 🔵 | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ |
+| Sanglier | 40 | 4 | 1 | 0 | 1 | 0 | 6 | 100 | corps à corps (charge) | 1 coup / 1,5 s 🟡 | 3 🟡 |
+| Lapin | 5 | 0 | 0 | 0 | 1 | 0 | 3 | 130 🔵 | — | — | 4 🟡 |
+| Cerf | 20 | 0 | 0 | 0 | 1 | 0 | 7 | 140 🔵 | — | — | 5 🟡 |
 
-- La **vision** n'a encore de valeur pour aucune classe ⚪.
+- La sorcière n'a pas encore de fiche dans le fichier : elle viendra avec son ticket.
+- Affichage : PV, récolte et vitesse sont arrondis à l'unité ; les autres valeurs au dixième, pour que la variation de ±10 % reste visible (une attaque de 3 vaut de 2,7 à 3,3).
 - La colonne « Récolte » a été doublée par rapport à la première proposition de #62, pour garder le rythme actuel du jeu (10 par coup pour le villageois) 🔵.
 - Lapins et cerfs courent plus vite que les humains, mais ne fuient que sur environ 3 tuiles : un chasseur finit par les rattraper 🔵 (#51).
 - Les petits des animaux partent plus bas et rejoignent les valeurs adultes en 2 mois 🔵 (#69).
@@ -46,15 +49,15 @@ Tous les personnages ont les mêmes caractéristiques : villageois, artisan, sol
 ## 2.3 Ce qui est tiré au hasard à la création
 | Tirage | Valeurs | Statut | Source |
 |---|---|---|---|
-| Variation individuelle | Chaque valeur de la fiche, entre −10 % et +10 % autour de celle de la classe. | 🔵 | #62 |
-| Courage | Courageux (riposte) ou peureux (fuit), une chance sur deux. Définitif. | 🔵 | #39 |
-| Potentiel | Entre 0 et 0,10, puis fixe. La plupart entre 0,03 et 0,05 ; les très doués sont rares. | 🔵 | #64 |
+| Variation individuelle | Chaque valeur de la fiche, entre −10 % et +10 % autour de celle de la classe. | 🟢 | #62 |
+| Courage | Courageux (riposte) ou peureux (fuit), une chance sur deux. Définitif. | 🟢 | #39, #62 |
+| Potentiel | Entre 0 et 0,10, puis fixe. La plupart entre 0,03 et 0,05 ; les très doués sont rares. En jeu : tirage autour de 0,04 (écart type 0,012), environ 6 sur 10 entre 0,03 et 0,05. | 🟢 tiré · 🔵 effet (#64) | #62, #64 |
 | Espérance de vie | Entre 8 et 12 mois de jeu, pour les humains comme pour les animaux. | 🔵 | #64, #69 |
 | Santé de départ | Entre 70 et 90 %. | 🔵 | #68 |
 | Garçon ou fille | Une chance sur deux, quelle que soit la classe. L'apparence reste la même au début. | 🔵 | #83 |
 | Prénom | Un prénom breton de garçon ou de fille, pour les humains. | 🔵 | #83 |
 
-Exceptions au courage : les soldats et les chevaliers ripostent toujours 🔵 (#39). Un ordre d'attaque du joueur est obéi, même par un peureux 🔵.
+Exceptions au courage : les soldats et les chevaliers ripostent toujours 🟢 (`toujours_courageux` dans leur fiche ; ils arriveront avec #46 et #47). Un ordre d'attaque du joueur est obéi, même par un peureux 🟢 (#39).
 
 ## 2.4 Les jauges qui changent en cours de partie
 | Jauge | Échelle | Ce qu'elle mesure | Elle change… | Source |

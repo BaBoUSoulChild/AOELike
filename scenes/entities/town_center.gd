@@ -3,15 +3,22 @@ extends Node2D
 class_name TownCenter
 
 signal villager_produced
+## Détruit (#38) : il devient une ruine.
+signal destroyed
 
 ## Groupe des bâtiments : les villageois les contournent au lieu de marcher
-## dessus (voir Villager._steer).
+## dessus (voir Unit._steer).
 const GROUP: StringName = &"buildings"
 
 const TEXTURE: Texture2D = preload("res://assets/shared/buildings/town_center.png")
 const SPRITE_SCALE: float = 0.6
 const SPRITE_OFFSET: Vector2 = Vector2(0.0, -39.0)
 const PRODUCTION_TIME: float = 5.0
+## Points de vie (#38).
+const MAX_HP: float = 600.0
+## Ruine, en attendant ses dessins (#45) : assombri et tassé.
+const RUIN_TINT: Color = Color(0.42, 0.38, 0.36)
+const RUIN_SQUASH: float = 0.55
 ## Anneau de sélection au sol, à la taille de l'emprise (dessiné sous le sprite).
 const TEX_RING: Texture2D = preload("res://assets/shared/ui/selection_ring_building.png")
 
@@ -25,9 +32,17 @@ var _sprite: Sprite2D = null
 var _ring: Sprite2D = null
 var _queue: int = 0
 var _time_left: float = 0.0
+var health: Health = null
+var _hp_bar: HealthBar = null
+var _ruined: bool = false
 
 func _ready() -> void:
 	add_to_group(GROUP)
+	health = Health.new()
+	health.name = "Health"
+	health.setup(MAX_HP)
+	add_child(health)
+	health.died.connect(_on_destroyed)
 	_build_visual()
 
 func _build_visual() -> void:
@@ -40,8 +55,16 @@ func _build_visual() -> void:
 	_sprite.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE)
 	_sprite.offset = SPRITE_OFFSET
 	add_child(_sprite)
+	_hp_bar = HealthBar.new(96.0)
+	_hp_bar.position = Vector2(0.0, -104.0)
+	_hp_bar.visible = false
+	add_child(_hp_bar)
 
 func _process(delta: float) -> void:
+	# barre de vie : quand il est sélectionné ou abîmé
+	_hp_bar.visible = not _ruined and (is_selected or health.is_wounded())
+	if _hp_bar.visible:
+		_hp_bar.set_ratio(health.ratio())
 	if _queue <= 0:
 		return
 	_time_left -= delta
@@ -52,6 +75,8 @@ func _process(delta: float) -> void:
 		emit_signal("villager_produced")
 
 func enqueue_villager() -> void:
+	if _ruined:
+		return
 	if _queue == 0:
 		_time_left = PRODUCTION_TIME
 	_queue += 1
@@ -61,6 +86,24 @@ func get_queue_size() -> int:
 
 func get_time_left() -> float:
 	return _time_left if _queue > 0 else 0.0
+
+func take_damage(amount: float, source: Node = null) -> float:
+	return health.take_damage(amount, source)
+
+func is_ruined() -> bool:
+	return _ruined
+
+## À 0 PV, il devient une ruine : plus de production ni de dépôt. Il reste
+## un obstacle sur la carte.
+func _on_destroyed(_source: Node) -> void:
+	_ruined = true
+	_queue = 0
+	_sprite.modulate = RUIN_TINT
+	# tassé vers le sol : le bas du dessin reste à sa place
+	var half_h: float = TEXTURE.get_height() / 2.0
+	_sprite.scale.y = SPRITE_SCALE * RUIN_SQUASH
+	_sprite.offset.y = (SPRITE_OFFSET.y + half_h) / RUIN_SQUASH - half_h
+	destroyed.emit()
 
 func set_selected(value: bool) -> void:
 	is_selected = value

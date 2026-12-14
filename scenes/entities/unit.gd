@@ -1,0 +1,786 @@
+extends CharacterBody2D
+
+class_name Unit
+
+## Socle commun à tous les personnages (#37) : déplacement, orientation,
+## contournement des bâtiments, écartement doux, sélection, camp, et
+## affichage selon un jeu d'animations. Les familles Human (récolte, dépôt)
+## et Animal (errance) s'appuient dessus ; une classe concrète (Villager…)
+## ne fournit que ses dessins et ses valeurs.
+
+signal selected(unit: Unit)
+## Mort (#38) : le jeu le retire de la sélection et de la population.
+signal died(unit: Unit)
+## Touché par un ennemi (#39) : le jeu prévient le joueur.
+signal attacked(unit: Unit, attacker: Unit)
+
+## États. GDScript ne permet pas d'étendre une énumération dans une classe
+## fille : les états propres aux familles (récolte, dépôt) sont déclarés ici.
+enum State { FREE, GOING_TO_RES, COLLECTING, GOING_TO_DEPOT, ATTACKING, FLEEING, DEAD }
+
+## Camps (#39, #56, #93) : deux camps différents sont ennemis. Les règles ne
+## sont jamais écrites pour un camp en particulier.
+enum Faction { PLAYER, WILD, ENEMY }
+
+@export var move_speed: float = 120.0
+@export var faction: Faction = Faction.PLAYER
+## Classe du personnage dans resources/classes.cfg (#62) ; vide = pas de
+## fiche (unité de test), il garde alors les valeurs du code.
+@export var class_id: String = ""
+
+## Taille d'un personnage au sol (losange de collision, demi-largeur et
+## demi-hauteur).
+const BODY_HALF: Vector2 = Vector2(22.0, 11.0)
+## Espace personnel : arrêtés ou au travail, deux personnages plus proches
+## que ce losange (un corps) s'écartent doucement l'un de l'autre.
+const PERSONAL_SPACE: Vector2 = BODY_HALF * 2.0
+const SEPARATION_SPEED: float = 40.0
+## Groupe de tous les personnages (pour l'écartement doux).
+const UNIT_GROUP: StringName = &"units"
+## Contournement des bâtiments : le pied n'entre jamais dans l'emprise agrandie
+## d'un demi-corps (il serait dessiné sur les murs ou le toit). Il passe par
+## les coins de l'emprise agrandie d'un corps entier et d'une petite marge.
+const AVOID_CORE_BODY: float = 0.5
+const AVOID_MARGIN: Vector2 = Vector2(4.0, 2.0)
+## Couches physiques : les personnages ne se bloquent pas entre eux, mais
+## resteront arrêtés par les futurs obstacles placés sur la couche 1.
+const LAYER_OBSTACLES: int = 1
+const LAYER_UNITS: int = 2
+
+const TEX_RING: Texture2D = preload("res://assets/shared/ui/selection_ring.png")
+
+## Coup reçu (#38) : bref clignotement rouge, et le corps recule un peu,
+## à l'opposé de l'attaquant (#40).
+const FLASH_TIME: float = 0.15
+const FLASH_COLOR: Color = Color(1.0, 0.35, 0.35)
+const RECOIL: float = 3.0
+## Mort (#38) : sans dessin de mort, il tombe sur le côté ; le corps reste au
+## sol, puis s'efface.
+const FALL_TIME: float = 0.4
+const CORPSE_TIME: float = 10.0
+const CORPSE_FADE: float = 1.0
+const CORPSE_TINT: Color = Color(0.7, 0.66, 0.66)
+
+## Combat (#39). Une tuile, en losange : portée et vue se comptent en tuiles.
+const TILE_DIAMOND: Vector2 = Vector2(128.0, 64.0)
+## Corps à corps : les deux corps se touchent, à une petite marge près.
+const MELEE_REACH: Vector2 = BODY_HALF * 2.0 + Vector2(8.0, 4.0)
+## Un coup porté : élan du corps (sans dessin d'attaque) ou dessin d'attaque,
+## rejoué à chaque coup ; entre deux coups, sa dernière image (la garde) reste
+## affichée tant qu'il se bat sur place.
+const SWING_TIME: float = 0.3
+const LUNGE: float = 6.0
+## Cible d'un ordre d'attaque : son anneau clignote en rouge.
+const MARK_TIME: float = 0.6
+const MARK_COLOR: Color = Color(1.0, 0.3, 0.25)
+## Peureux à l'abri : il ressort après ce temps sans danger.
+const CALM_TIME: float = 2.0
+## Fuite sans abri : distance parcourue à l'opposé de l'attaquant.
+const FLEE_DISTANCE: float = 192.0
+
+## Zone de clic sur le corps (en plus du losange au sol), calée sur le dessin.
+var hit_rect: Rect2 = Rect2(-16.0, -50.0, 32.0, 54.0)
+var sprite_scale: float = 0.7
+var sprite_offset: Vector2 = Vector2(0.0, -40.0)
+## Sans aucun dessin, le personnage est un rectangle de cette couleur, posé
+## sur ses pieds (principe du PO : le jeu n'attend pas les dessins).
+var placeholder_color: Color = Color(0.55, 0.55, 0.6)
+var placeholder_size: Vector2 = Vector2(24.0, 40.0)
+## Valeurs d'une unité sans fiche (unité de test).
+var default_hp: float = 10.0
+var default_attack: float = 1.0
+var default_cadence: float = 1.5
+## Mort sans dessin : un humain tombe sur le côté ; un animal s'affaisse
+## (son rectangle s'aplatit au sol).
+var falls_over: bool = true
+
+## Allure : 1 = vitesse normale (un animal qui erre marche plus lentement).
+var speed_factor: float = 1.0
+var is_selected: bool = false
+## Sa fiche de caractéristiques, tirée une seule fois à sa création.
+var stats: UnitStats = null
+## Ses points de vie (#38).
+var health: Health = null
+var anims: UnitAnimations = null
+var _state: State = State.FREE
+var _target: Vector2 = Vector2.ZERO
+var _moving: bool = false
+## Petit décalage propre à chaque personnage : deux personnages envoyés au
+## même endroit n'empruntent pas exactement le même chemin.
+var _spread: Vector2 = Vector2.ZERO
+
+var _sprite: Sprite2D
+var _ring: Sprite2D
+var _placeholder: Polygon2D = null
+var _clip_name: StringName = &""
+var _anim_time: float = 0.0
+var _facing_left: bool = false
+## Dernière direction de marche (secteur de 45°, 0 = est, sens horaire).
+var _sector: int = 2
+var _hp_bar: HealthBar
+var _flash: float = 0.0
+var _recoil_dir: Vector2 = Vector2.ZERO
+var _death_time: float = 0.0
+## Combat (#39)
+var _attack_target: Unit = null
+## Ordre du joueur (il attend ensuite) ou riposte et charge (il reprend sa tâche).
+var _attack_ordered: bool = false
+var _chase_limit: float = 1.0
+var _cooldown: float = 0.0
+var _swing: float = 0.0
+var _strike_dir: Vector2 = Vector2.RIGHT
+var _mark: float = 0.0
+var _threat: Unit = null
+var _refuge: Vector2 = Vector2.ZERO
+var _refuge_reach: Vector2 = Vector2.ZERO
+var _refuge_is_building: bool = false
+var _sheltered: bool = false
+var _calm: float = 0.0
+## Tâche interrompue par une riposte ou une fuite, reprise ensuite.
+var _has_task_saved: bool = false
+var _saved_state: State = State.FREE
+var _saved_target: Vector2 = Vector2.ZERO
+var _saved_moving: bool = false
+
+func _ready() -> void:
+	collision_layer = LAYER_UNITS
+	collision_mask = LAYER_OBSTACLES
+	add_to_group(UNIT_GROUP)
+	_spread = Vector2(randf_range(-12.0, 12.0), randf_range(-6.0, 6.0))
+	if stats == null and class_id != "":
+		stats = UnitStats.roll(class_id)
+	if stats != null:
+		_apply_stats()
+	if health == null:
+		health = Health.new()
+		health.name = "Health"
+		health.setup(stats.get_stat("pv") if stats != null else default_hp)
+		add_child(health)
+		health.hurt.connect(_on_hurt)
+		health.died.connect(_on_died)
+	if anims == null:
+		anims = _make_animations()
+	_build_visuals()
+
+## Les systèmes lisent la fiche au lieu de chiffres écrits dans le code.
+func _apply_stats() -> void:
+	move_speed = stats.get_stat("vitesse")
+
+## Nom affiché (panneau de sélection).
+func get_display_name() -> String:
+	return stats.display_name if stats != null else "Unité"
+
+## À redéfinir : le jeu d'animations de la classe (null = rectangle).
+func _make_animations() -> UnitAnimations:
+	return null
+
+func _build_visuals() -> void:
+	_ring = Sprite2D.new()
+	_ring.texture = TEX_RING
+	_ring.visible = false
+	add_child(_ring)
+
+	_sprite = Sprite2D.new()
+	_sprite.scale = Vector2(sprite_scale, sprite_scale)
+	_sprite.offset = sprite_offset
+	add_child(_sprite)
+
+	if anims == null or not anims.has_clip(UnitAnimations.IDLE):
+		var h: Vector2 = Vector2(placeholder_size.x / 2.0, placeholder_size.y)
+		_placeholder = Polygon2D.new()
+		_placeholder.color = placeholder_color
+		_placeholder.polygon = PackedVector2Array([Vector2(-h.x, -h.y), Vector2(h.x, -h.y),
+			Vector2(h.x, 0.0), Vector2(-h.x, 0.0)])
+		add_child(_placeholder)
+		_sprite.visible = false
+		hit_rect = Rect2(-h.x, -h.y, placeholder_size.x, h.y + 4.0)
+
+	var coll := CollisionPolygon2D.new()
+	coll.polygon = _make_diamond(BODY_HALF.x, BODY_HALF.y)
+	add_child(coll)
+
+	_hp_bar = HealthBar.new(32.0)
+	_hp_bar.position = Vector2(0.0, hit_rect.position.y - 8.0)
+	_hp_bar.visible = false
+	add_child(_hp_bar)
+
+func _make_diamond(half_w: float, half_h: float) -> PackedVector2Array:
+	return PackedVector2Array([
+		Vector2(0.0, -half_h), Vector2(half_w, 0.0),
+		Vector2(0.0, half_h), Vector2(-half_w, 0.0),
+	])
+
+func _process(delta: float) -> void:
+	if _state == State.DEAD:
+		_update_death(delta)
+		return
+	_flash = maxf(0.0, _flash - delta)
+	_swing = maxf(0.0, _swing - delta)
+	_mark = maxf(0.0, _mark - delta)
+	_update_state(delta)
+	_separate(delta)
+	_update_sprite(delta)
+	_update_overlays()
+
+## Arrêté : libre, sans ordre en cours. Les familles ajoutent leurs états
+## « au travail » (récolte).
+func is_settled() -> bool:
+	return _state == State.FREE and not _moving
+
+## Vrai si l'autre personnage est d'un camp ennemi.
+func is_hostile_to(other: Unit) -> bool:
+	return other != null and other.faction != faction
+
+# -------------------------------------------------------------------------------
+# Points de vie et mort (#38)
+# -------------------------------------------------------------------------------
+## Un coup : renvoie les PV vraiment retirés (0 s'il est déjà mort).
+func take_damage(amount: float, source: Node = null) -> float:
+	return health.take_damage(amount, source)
+
+func is_dead() -> bool:
+	return _state == State.DEAD
+
+func _on_hurt(_amount: float, source: Node) -> void:
+	_flash = FLASH_TIME
+	var from := source as Node2D
+	_recoil_dir = Vector2.ZERO
+	if from != null and from.position != position:
+		_recoil_dir = (position - from.position).normalized()
+	var attacker := source as Unit
+	if not health.dead and attacker != null and _is_valid_target(attacker):
+		attacked.emit(self, attacker)
+		_react_to_attack(attacker)
+
+## Il s'arrête, quitte la foule et la sélection ; le corps reste au sol.
+func _on_died(_source: Node) -> void:
+	stop()
+	_state = State.DEAD
+	_attack_target = null
+	_threat = null
+	_death_time = 0.0
+	_flash = 0.0
+	remove_from_group(UNIT_GROUP)
+	collision_layer = 0
+	set_selected(false)
+	_hp_bar.visible = false
+	_clip_name = &""
+	died.emit(self)
+
+## Barre de vie (quand il est sélectionné ou blessé) et anneau : blanc
+## s'il est sélectionné, rouge un instant s'il est la cible d'un ordre.
+func _update_overlays() -> void:
+	_hp_bar.visible = is_selected or health.is_wounded()
+	if _hp_bar.visible:
+		_hp_bar.set_ratio(health.ratio())
+	_ring.visible = is_selected or _mark > 0.0
+	_ring.modulate = MARK_COLOR if _mark > 0.0 and not is_selected else Color.WHITE
+
+## Chute (ou dessin de mort), corps au sol, puis effacement.
+func _update_death(delta: float) -> void:
+	_death_time += delta
+	velocity = Vector2.ZERO
+	var body: Node2D = _placeholder if _placeholder != null else _sprite
+	body.position = Vector2.ZERO  # ni élan ni recul une fois à terre
+	if _placeholder == null and anims.has_clip(UnitAnimations.DEATH):
+		var clip: UnitAnimations.Clip = anims.get_clip(UnitAnimations.DEATH)
+		var picked: Array = UnitAnimations.pick(clip, _sector, _facing_left)
+		_show(picked[0], clip.frames, UnitAnimations.frame_at(clip, _death_time), picked[1])
+	else:
+		var fall: float = ease(clampf(_death_time / FALL_TIME, 0.0, 1.0), 0.5)
+		if falls_over:
+			body.rotation = (-1.0 if _facing_left else 1.0) * PI / 2.0 * fall
+		else:
+			body.scale.y = 1.0 - 0.65 * fall
+	body.modulate = CORPSE_TINT
+	if _death_time > CORPSE_TIME:
+		modulate.a = clampf(1.0 - (_death_time - CORPSE_TIME) / CORPSE_FADE, 0.0, 1.0)
+		if modulate.a <= 0.0:
+			queue_free()
+
+# -------------------------------------------------------------------------------
+# Machine d'états commune
+# -------------------------------------------------------------------------------
+func _update_state(delta: float) -> void:
+	match _state:
+		State.FREE:
+			if _moving and _move_towards(_target, delta, Vector2.ZERO):
+				_moving = false
+		State.ATTACKING:
+			_update_attack(delta)
+		State.FLEEING:
+			_update_flee(delta)
+
+## Ordre de déplacement : toute tâche en cours s'arrête.
+func move_to(world_pos: Vector2) -> void:
+	if is_dead():
+		return
+	_leave_shelter()
+	_attack_target = null
+	_has_task_saved = false
+	_state = State.FREE
+	_target = _outside_buildings(world_pos)
+	_moving = true
+
+## Arrête tout mouvement et toute tâche.
+func stop() -> void:
+	if is_dead():
+		return
+	_leave_shelter()
+	_attack_target = null
+	_threat = null
+	_state = State.FREE
+	_moving = false
+	velocity = Vector2.ZERO
+
+# -------------------------------------------------------------------------------
+# Combat (#39) : attaque, poursuite, riposte, fuite
+# -------------------------------------------------------------------------------
+func get_attack() -> float:
+	return stats.get_stat("attaque") if stats != null else default_attack
+
+func get_defense() -> float:
+	return stats.get_stat("defense") if stats != null else 0.0
+
+## Secondes entre deux coups (0 = n'attaque pas).
+func get_cadence() -> float:
+	return stats.get_stat("cadence") if stats != null else default_cadence
+
+## Portée d'attaque, en losange autour de lui.
+func get_reach() -> Vector2:
+	return MELEE_REACH + TILE_DIAMOND * (stats.get_stat("portee") if stats != null else 0.0)
+
+## Ce qu'il voit, en losange autour de lui (4 tuiles sans fiche).
+func get_sight() -> Vector2:
+	return TILE_DIAMOND * maxf(1.0, stats.get_stat("vision") if stats != null else 4.0)
+
+func can_attack() -> bool:
+	return get_attack() > 0.0 and get_cadence() > 0.0
+
+## Courageux : il riposte. Peureux : il fuit. Tiré une fois (fiche, #62).
+func is_brave() -> bool:
+	return stats == null or stats.brave
+
+## Peut-on le viser ? Ni mort, ni à l'abri dans un bâtiment.
+func is_targetable() -> bool:
+	return not is_dead() and not _sheltered
+
+func is_sheltered() -> bool:
+	return _sheltered
+
+func get_attack_target() -> Unit:
+	return _attack_target if _state == State.ATTACKING else null
+
+## Cible d'un ordre du joueur : son anneau clignote en rouge.
+func mark_as_target() -> void:
+	_mark = MARK_TIME
+
+func _is_valid_target(t: Unit) -> bool:
+	return is_instance_valid(t) and t != self and t.is_targetable() and is_hostile_to(t)
+
+## Attaque une cible hostile : il la poursuit, s'arrête à portée et frappe.
+## ordered : ordre du joueur, obéi même par un peureux ; ensuite il attend.
+## Sinon (riposte, charge), il reprend sa tâche une fois la cible morte ou
+## partie. Renvoie faux si l'attaque est impossible.
+func attack(target: Unit, ordered: bool = true) -> bool:
+	if is_dead() or not can_attack() or not _is_valid_target(target):
+		return false
+	_leave_shelter()
+	if ordered:
+		_has_task_saved = false
+	elif not _has_task_saved and _state != State.ATTACKING and _state != State.FLEEING:
+		_save_task()
+	_attack_target = target
+	_attack_ordered = ordered
+	_state = State.ATTACKING
+	_moving = false
+	_threat = null
+	speed_factor = 1.0
+	# la poursuite s'arrête si la cible s'éloigne au-delà de sa vue (ou de
+	# la distance de départ, si on l'a envoyé plus loin)
+	_chase_limit = maxf(1.0, _diamond_norm(target.position - position, get_sight()) + 0.25)
+	return true
+
+func _update_attack(delta: float) -> void:
+	_cooldown = maxf(0.0, _cooldown - delta)
+	if not _is_valid_target(_attack_target):
+		_end_attack()
+		return
+	var to: Vector2 = _attack_target.position - position
+	if _diamond_norm(to, get_sight()) > _chase_limit:
+		_end_attack()  # trop loin : il abandonne
+		return
+	if not _move_towards(_attack_target.position, delta, get_reach(), _spread * 0.5):
+		return  # il poursuit
+	_face(to)
+	if _cooldown <= 0.0:
+		_strike(_attack_target)
+		_cooldown = get_cadence()
+
+## Un coup : attaque moins défense, au moins 1.
+func _strike(target: Unit) -> void:
+	_swing = SWING_TIME
+	_clip_name = &""  # le dessin d'attaque repart de la première image
+	_strike_dir = (target.position - position).normalized()
+	target.take_damage(UnitStats.damage(get_attack(), target.get_defense()), self)
+
+func _end_attack() -> void:
+	_attack_target = null
+	if not _attack_ordered and _has_task_saved:
+		_resume_task()
+	else:
+		stop()
+	_attack_ordered = false
+
+## Réaction à un coup : un courageux riposte, un peureux fuit. Celui qui se
+## bat déjà continue (un ordre d'attaque du joueur est obéi, même par un
+## peureux). Les familles peuvent la redéfinir (animaux).
+func _react_to_attack(attacker: Unit) -> void:
+	if _state == State.ATTACKING:
+		return
+	if _state == State.FLEEING:
+		_threat = attacker
+		return
+	if is_brave() and can_attack():
+		attack(attacker, false)
+	else:
+		_flee(attacker)
+
+## Fuite : vers le bâtiment le plus proche pour s'y abriter, sinon à
+## l'opposé de l'attaquant.
+func _flee(attacker: Unit) -> void:
+	if not _has_task_saved:
+		_save_task()
+	_threat = attacker
+	_state = State.FLEEING
+	_moving = false
+	_calm = 0.0
+	speed_factor = 1.0
+	var refuge: Node2D = _find_refuge()
+	_refuge_is_building = refuge != null
+	if refuge != null:
+		_refuge = refuge.position
+		_refuge_reach = refuge.get_footprint_half() + BODY_HALF
+	else:
+		var away: Vector2 = position - attacker.position
+		if away.length_squared() < 0.01:
+			away = Vector2.RIGHT
+		_refuge = position + away.normalized() * FLEE_DISTANCE
+		_refuge_reach = Vector2.ZERO
+
+## Bâtiment debout le plus proche (pas une ruine), ou null.
+func _find_refuge() -> Node2D:
+	var best: Node2D = null
+	for node: Node in get_tree().get_nodes_in_group(TownCenter.GROUP):
+		var building := node as Node2D
+		if building.has_method("is_ruined") and building.is_ruined():
+			continue
+		if best == null or position.distance_squared_to(building.position) < position.distance_squared_to(best.position):
+			best = building
+	return best
+
+## Le danger est passé quand l'attaquant est mort, ou ne l'attaque plus
+## depuis CALM_TIME secondes.
+func _update_flee(delta: float) -> void:
+	var chasing: bool = is_instance_valid(_threat) and not _threat.is_dead() \
+		and _threat.get_attack_target() == self
+	_calm = 0.0 if chasing else _calm + delta
+	if _calm >= CALM_TIME:
+		_resume_task()
+		return
+	if _sheltered:
+		return
+	if _move_towards(_refuge, delta, _refuge_reach, _spread):
+		if _refuge_is_building:
+			_enter_shelter()
+
+## À l'abri dans le bâtiment : invisible, on ne peut plus le viser.
+func _enter_shelter() -> void:
+	_sheltered = true
+	visible = false
+	velocity = Vector2.ZERO
+	remove_from_group(UNIT_GROUP)
+
+func _leave_shelter() -> void:
+	if not _sheltered:
+		return
+	_sheltered = false
+	visible = true
+	add_to_group(UNIT_GROUP)
+
+## Garde la tâche en cours, pour la reprendre après une riposte ou une fuite.
+func _save_task() -> void:
+	_has_task_saved = true
+	_saved_state = _state if _state != State.ATTACKING and _state != State.FLEEING else State.FREE
+	_saved_target = _target
+	_saved_moving = _moving
+
+## Reprend la tâche gardée (ici : son déplacement ; les familles ajoutent
+## les leurs, comme la récolte).
+func _resume_task() -> void:
+	_has_task_saved = false
+	if _saved_moving and _saved_state == State.FREE:
+		move_to(_saved_target)
+	else:
+		stop()
+
+# -------------------------------------------------------------------------------
+# Écartement doux
+# -------------------------------------------------------------------------------
+## Un personnage arrêté s'éloigne des autres personnages arrêtés trop
+## proches. En marche, on se croise librement (jamais de blocage).
+func _separate(delta: float) -> void:
+	if not is_settled():
+		return
+	var push: Vector2 = Vector2.ZERO
+	for node: Node in get_tree().get_nodes_in_group(UNIT_GROUP):
+		var other := node as Unit
+		if other == null or other == self or not other.is_settled():
+			continue
+		var d: Vector2 = position - other.position
+		var norm: float = _diamond_norm(d, PERSONAL_SPACE)
+		if norm >= 1.0:
+			continue
+		if d.length_squared() < 0.01:
+			# exactement au même endroit : directions opposées, propres au couple
+			var pair_angle: float = fmod(float(mini(get_instance_id(), other.get_instance_id())) * 0.618, TAU)
+			d = Vector2.RIGHT.rotated(pair_angle) * (1.0 if get_instance_id() < other.get_instance_id() else -1.0)
+		push += d.normalized() * (1.0 - norm)
+	if push.length_squared() < 0.0001:
+		return
+	var step: Vector2 = push.normalized() * SEPARATION_SPEED * delta
+	if _is_in_building(position + step):
+		return
+	position += step
+
+# -------------------------------------------------------------------------------
+# Déplacement et contournement des bâtiments
+# -------------------------------------------------------------------------------
+## Avance vers dest. Avec reach nul, on vise le point exact ; sinon on
+## s'arrête en entrant dans le losange de demi-taille reach autour de dest
+## (en visant dest + aim_offset).
+func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vector2 = Vector2.ZERO) -> bool:
+	var speed: float = move_speed * speed_factor
+	var to: Vector2 = dest - position
+	var arrived: bool
+	if reach == Vector2.ZERO:
+		arrived = to.length() <= maxf(1.0, speed * delta)
+		if arrived:
+			position = dest
+	else:
+		arrived = absf(to.x) / reach.x + absf(to.y) / reach.y <= 1.0
+	if arrived:
+		velocity = Vector2.ZERO
+		return true
+	var goal: Vector2 = dest + aim_offset
+	var aim: Vector2 = _steer(goal)
+	if aim != goal and position.distance_to(aim) <= speed * delta:
+		position = aim  # coin du contournement atteint, sans le dépasser
+		return false
+	velocity = (aim - position).normalized() * speed
+	_face(velocity)
+	# Un grand pas (appareil lent, peu d'images par seconde) ne traverse pas
+	# la zone d'arrivée : il s'arrête à son bord, comme avec des petits pas.
+	# Sinon, au dépôt, il entrerait dans le Town Center.
+	if reach != Vector2.ZERO:
+		var step: Vector2 = velocity * delta
+		if _diamond_norm(position + step - dest, reach) <= 1.0:
+			position += step * _entry_fraction(position - dest, step, reach)
+			velocity = Vector2.ZERO
+			return true
+	move_and_slide()
+	return false
+
+## Part du pas `step`, parti de `from` hors du losange de demi-taille `half`,
+## faite au moment d'entrer dans ce losange (son bord, sans le dépasser).
+static func _entry_fraction(from: Vector2, step: Vector2, half: Vector2) -> float:
+	var lo: float = 0.0
+	var hi: float = 1.0
+	for i in 12:
+		var mid: float = (lo + hi) * 0.5
+		if _diamond_norm(from + step * mid, half) <= 1.0:
+			hi = mid
+		else:
+			lo = mid
+	return hi
+
+## Oriente le personnage vers une direction (secteur et gauche/droite).
+func _face(dir: Vector2) -> void:
+	if dir.length_squared() < 0.0001:
+		return
+	_sector = posmod(int(round(dir.angle() / (PI / 4.0))), 8)
+	if absf(dir.normalized().x) > 0.01:
+		_facing_left = dir.x < 0.0
+
+## Prochain point à viser pour aller à dest sans marcher sur un bâtiment :
+## dest elle-même si la ligne droite est libre, sinon un coin du bâtiment.
+## Un bâtiment qui contient dest (dépôt) ou le personnage (il en sort) est
+## ignoré.
+func _steer(dest: Vector2) -> Vector2:
+	for node: Node in get_tree().get_nodes_in_group(TownCenter.GROUP):
+		var building := node as Node2D
+		var half: Vector2 = building.get_footprint_half()
+		var core: Vector2 = half + BODY_HALF * AVOID_CORE_BODY
+		var c: Vector2 = building.position
+		if _diamond_norm(position - c, core) < 1.0 or _diamond_norm(dest - c, core) < 1.0:
+			continue
+		if _crosses_diamond(position, dest, c, core):
+			return _detour(dest, c, core, half + BODY_HALF + AVOID_MARGIN)
+	return dest
+
+## Plus court chemin par un ou deux coins voisins du losange `outer` ;
+## renvoie le premier point de ce chemin.
+func _detour(dest: Vector2, c: Vector2, core: Vector2, outer: Vector2) -> Vector2:
+	var corners: Array[Vector2] = [c + Vector2(-outer.x, 0.0), c + Vector2(0.0, -outer.y),
+		c + Vector2(outer.x, 0.0), c + Vector2(0.0, outer.y)]
+	var best: Vector2 = dest
+	var best_len: float = INF
+	for i in 4:
+		var k: Vector2 = corners[i]
+		if _crosses_diamond(position, k, c, core):
+			continue
+		var to_k: float = position.distance_to(k)
+		if not _crosses_diamond(k, dest, c, core) and to_k + k.distance_to(dest) < best_len:
+			best_len = to_k + k.distance_to(dest)
+			best = k if to_k > 0.5 else dest
+		for j: int in [(i + 1) % 4, (i + 3) % 4]:
+			var k2: Vector2 = corners[j]
+			var length: float = to_k + k.distance_to(k2) + k2.distance_to(dest)
+			if not _crosses_diamond(k2, dest, c, core) and length < best_len:
+				best_len = length
+				best = k if to_k > 0.5 else k2
+	return best
+
+## Distance « losange » : 1 sur le bord du losange de demi-taille half.
+static func _diamond_norm(d: Vector2, half: Vector2) -> float:
+	return absf(d.x) / half.x + absf(d.y) / half.y
+
+## Vrai si le segment a-b passe à l'intérieur du losange (centre c). Dans le
+## repère s = u + v, t = u - v, le losange devient un carré : on découpe le
+## segment par ses deux bandes (méthode de Liang-Barsky).
+static func _crosses_diamond(a: Vector2, b: Vector2, c: Vector2, half: Vector2) -> bool:
+	var ua: Vector2 = (a - c) / half
+	var ub: Vector2 = (b - c) / half
+	var pa: Vector2 = Vector2(ua.x + ua.y, ua.x - ua.y)
+	var d: Vector2 = Vector2(ub.x + ub.y, ub.x - ub.y) - pa
+	var lim: float = 0.999
+	var t0: float = 0.0
+	var t1: float = 1.0
+	for axis in 2:
+		if absf(d[axis]) < 1e-9:
+			if absf(pa[axis]) >= lim:
+				return false
+			continue
+		var ta: float = (-lim - pa[axis]) / d[axis]
+		var tb: float = (lim - pa[axis]) / d[axis]
+		t0 = maxf(t0, minf(ta, tb))
+		t1 = minf(t1, maxf(ta, tb))
+		if t0 >= t1:
+			return false
+	return true
+
+## Vrai si le point est sur l'emprise d'un bâtiment (agrandie d'un demi-corps).
+func _is_in_building(p: Vector2) -> bool:
+	for node: Node in get_tree().get_nodes_in_group(TownCenter.GROUP):
+		var building := node as Node2D
+		var core: Vector2 = building.get_footprint_half() + BODY_HALF * AVOID_CORE_BODY
+		if _diamond_norm(p - building.position, core) < 1.0:
+			return true
+	return false
+
+## Une destination sur un bâtiment est ramenée à son bord, du côté du
+## personnage.
+func _outside_buildings(dest: Vector2) -> Vector2:
+	for node: Node in get_tree().get_nodes_in_group(TownCenter.GROUP):
+		var building := node as Node2D
+		var half: Vector2 = building.get_footprint_half()
+		var core: Vector2 = half + BODY_HALF * AVOID_CORE_BODY
+		var c: Vector2 = building.position
+		if _diamond_norm(dest - c, core) >= 1.0 or _diamond_norm(position - c, core) < 1.0:
+			continue
+		var from_c: Vector2 = position - c
+		return c + from_c / _diamond_norm(from_c, half + BODY_HALF)
+	return dest
+
+# -------------------------------------------------------------------------------
+# Affichage
+# -------------------------------------------------------------------------------
+## Activité à montrer. Un coup porté ou reçu montre son dessin s'il existe ;
+## sinon il garde son activité (et le coup porté fait un élan du corps).
+## Arrêté au contact de sa cible, il reste en garde entre deux coups.
+func _current_clip() -> StringName:
+	var fighting: bool = _state == State.ATTACKING and velocity.length_squared() <= 1.0
+	if (_swing > 0.0 or fighting) and anims.has_clip(UnitAnimations.ATTACK):
+		return UnitAnimations.ATTACK
+	if _flash > 0.0 and anims.has_clip(UnitAnimations.HURT):
+		return UnitAnimations.HURT
+	return UnitAnimations.WALK if velocity.length_squared() > 1.0 else UnitAnimations.IDLE
+
+## Image fixe qui remplace l'animation (par exemple la charge portée), ou null.
+func _static_override() -> Texture2D:
+	return null
+
+func _update_sprite(delta: float) -> void:
+	var tint: Color = Color.WHITE.lerp(FLASH_COLOR, _flash / FLASH_TIME)
+	# élan du corps vers la cible, sans dessin d'attaque
+	var lunge: Vector2 = Vector2.ZERO
+	if _swing > 0.0 and (_placeholder != null or not anims.has_clip(UnitAnimations.ATTACK)):
+		lunge = _strike_dir * LUNGE * sin(PI * (1.0 - _swing / SWING_TIME))
+	# recul quand il est touché, sans dessin de coup reçu
+	if _flash > 0.0 and (_placeholder != null or not anims.has_clip(UnitAnimations.HURT)):
+		lunge += _recoil_dir * RECOIL * (_flash / FLASH_TIME)
+	if _placeholder != null:
+		_placeholder.scale.x = -1.0 if _facing_left else 1.0
+		_placeholder.modulate = tint
+		_placeholder.position = lunge
+		return
+	_sprite.modulate = tint
+	_sprite.position = lunge
+	var override: Texture2D = _static_override()
+	if override != null:
+		_clip_name = &""
+		_show(override, 1, 0, _facing_left)
+		return
+	var wanted: StringName = _current_clip()
+	var clip_name: StringName = _available_clip(wanted)
+	if clip_name != _clip_name:
+		_clip_name = clip_name
+		_anim_time = 0.0
+		# en garde sans avoir encore frappé : directement la dernière image
+		if clip_name == UnitAnimations.ATTACK and _swing <= 0.0:
+			_anim_time = anims.get_clip(clip_name).duration()
+	else:
+		_anim_time += delta
+	var clip: UnitAnimations.Clip = anims.get_clip(clip_name)
+	var picked: Array = UnitAnimations.pick(clip, _sector, _facing_left)
+	_show(picked[0], clip.frames, UnitAnimations.frame_at(clip, _anim_time), picked[1])
+
+## Repli : une activité sans dessin prend l'image de repos.
+func _available_clip(wanted: StringName) -> StringName:
+	return wanted if anims.has_clip(wanted) else UnitAnimations.IDLE
+
+func _show(tex: Texture2D, frames: int, frame: int, flip: bool) -> void:
+	_sprite.texture = tex
+	_sprite.hframes = frames
+	_sprite.frame = frame
+	_sprite.flip_h = flip
+
+# -------------------------------------------------------------------------------
+# Sélection
+# -------------------------------------------------------------------------------
+func set_selected(value: bool) -> void:
+	is_selected = value
+	# Seul l'anneau au sol signale la sélection : le dessin garde ses couleurs.
+	_ring.visible = value
+	if value:
+		emit_signal("selected", self)
+
+## Vrai si le point (coordonnées monde) touche le personnage : son losange
+## au sol ou son corps. Un corps au sol ne se sélectionne pas.
+func hit_test(world_pos: Vector2) -> bool:
+	if is_dead():
+		return false
+	var local: Vector2 = world_pos - position
+	if absf(local.x) / BODY_HALF.x + absf(local.y) / BODY_HALF.y <= 1.0:
+		return true
+	return hit_rect.has_point(local)

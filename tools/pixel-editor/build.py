@@ -41,6 +41,11 @@ SPRITES = (
     + [{"key": f"walk_{d}", "label": f"Marche {lbl}", "png": UNITS + f"villager_walk_{d}.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "WALK_FRAMES")}
        for d, lbl in WALK]
+    + [{"key": f"attack_{d}", "label": f"Attaque {lbl}", "png": UNITS + f"villager_attack_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for d, lbl in WALK]
+    + [{"key": "death", "label": "Mort", "png": UNITS + "villager_death.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
     + [
         {"key": "villager_wood", "label": "Villageois + bois", "png": UNITS + "villager_carry_wood.png", "anchor": VILLAGER},
         {"key": "villager_gold", "label": "Villageois + or", "png": UNITS + "villager_carry_gold.png", "anchor": VILLAGER},

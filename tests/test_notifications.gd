@@ -1,0 +1,158 @@
+extends "res://tests/base_test.gd"
+
+## Instructions et notifications (#61) : la zone d'instructions dépend de la
+## sélection et n'est jamais écrasée par un événement ; les événements
+## arrivent en toasts de 30 secondes, regroupés et plafonnés ; la production
+## s'affiche en barre sur le bouton.
+
+var toasts: ToastStack
+var help: HelpBar
+
+func run() -> void:
+	toasts = game._toasts
+	help = game._help
+	await _check_help_follows_selection()
+	await _check_events_become_toasts()
+	await _check_grouping_and_cap()
+	await _check_lifetime()
+	await _check_click_focus()
+	await _check_production_bar()
+
+func _clear_toasts() -> void:
+	for t: ToastStack.Toast in toasts.get_toasts().duplicate():
+		toasts.dismiss(t)
+
+# --- Zone d'instructions ---------------------------------------------------
+func _check_help_follows_selection() -> void:
+	game._touch_mode = false
+	await frames(1)
+	check(help.get_text().begins_with("Clic : sélectionner"), "sans sélection : comment sélectionner et bouger la caméra")
+	var v0: Villager = game._villagers[0]
+	game._handle_select(v0.position)
+	await frames(1)
+	check(help.get_text().begins_with("Villageois · Clic droit"), "un villageois sélectionné : ses ordres au clic droit")
+	game._select_all_visible_from(v0.position)
+	await frames(1)
+	check(help.get_text().begins_with("%d villageois" % game._selected_units.size()), "plusieurs villageois : leur nombre et leurs ordres")
+	game._touch_mode = true
+	await frames(1)
+	check(help.get_text().contains("Tap : récolter"), "au doigt, les instructions parlent de taps")
+	game._touch_mode = false
+	game._deselect_all()
+	game._handle_select(game._town_center.position + Vector2(0, -40))
+	await frames(1)
+	check(help.get_text().begins_with("Town Center · Produire"), "Town Center sélectionné : comment produire")
+	var menu: Button = game._back_button
+	check(not help.get_global_rect().intersects(menu.get_global_rect()), "la zone d'instructions ne chevauche pas le bouton Menu")
+	help.toggle()
+	await frames(1)
+	var folded: bool = not help.is_open()
+	help.toggle()
+	await frames(1)
+	check(folded and help.is_open(), "le bouton « ? » replie puis déplie les instructions")
+
+# --- Les événements passent en toasts, les instructions restent -----------
+func _check_events_become_toasts() -> void:
+	_clear_toasts()
+	var v0: Villager = game._villagers[0]
+	game._deselect_all()
+	game._set_tc_selected(false)
+	game._handle_select(v0.position)
+	await frames(1)
+	var before: String = help.get_text()
+	game._on_villager_collected(ResourceNode.Type.WOOD, 30)
+	game._on_villager_collected(ResourceNode.Type.GOLD, 20)
+	var wood: int = game._wood
+	game._wood = 0
+	game._on_produce_pressed()
+	game._wood = wood
+	game.notify(ToastStack.Category.ALERT, "Un villageois est attaqué", v0.position)
+	await frames(2)
+	check(help.get_text() == before, "pendant les événements, les instructions ne changent pas")
+	var harvest: ToastStack.Toast = toasts.find_toast("+30 bois déposé")
+	check(harvest != null and harvest.category == ToastStack.Category.HARVEST and toasts.find_toast("+20 or déposé") != null,
+		"un dépôt de bois ou d'or donne un toast de récolte")
+	var refusal: ToastStack.Toast = toasts.find_toast("Pas assez de bois (%d nécessaires)" % game.VILLAGER_COST_WOOD)
+	check(refusal != null and refusal.category == ToastStack.Category.REFUSAL, "pas assez de bois : toast de refus")
+	check(toasts.get_toasts()[0].text == "Un villageois est attaqué", "le plus récent est en haut de la pile")
+	await wait_until(func() -> bool: return false, 0.5)
+	await shot("toasts", game._town_center.position, 1.0)
+	game._touch_mode = true
+	await frames(1)
+	await shot("toasts_au_doigt", game._town_center.position, 1.0)
+	game._touch_mode = false
+	game._deselect_all()
+
+# --- Regroupement et plafond ----------------------------------------------
+func _check_grouping_and_cap() -> void:
+	_clear_toasts()
+	for i in 4:
+		game._on_villager_collected(ResourceNode.Type.WOOD, 30)
+	await frames(1)
+	var grouped: ToastStack.Toast = toasts.find_toast("+30 bois déposé")
+	check(toasts.get_toasts().size() == 1 and grouped.count == 4 and grouped.label.text == "+30 bois déposé ×4",
+		"4 dépôts identiques : un seul toast « +30 bois déposé ×4 »")
+	_clear_toasts()
+	for i in 7:
+		game.notify(ToastStack.Category.PRODUCTION, "message %d" % (i + 1))
+	await frames(1)
+	var shown: Array[ToastStack.Toast] = toasts.get_toasts()
+	check(shown.size() == ToastStack.MAX_VISIBLE, "7 messages différents : 5 toasts au plus")
+	check(shown[0].text == "message 7" and toasts.find_toast("message 1") == null and toasts.find_toast("message 2") == null,
+		"les plus anciens partent en premier")
+
+# --- 30 secondes -----------------------------------------------------------
+func _check_lifetime() -> void:
+	_clear_toasts()
+	game.notify(ToastStack.Category.HARVEST, "toast de 30 s")
+	Engine.time_scale = 10.0
+	await wait_until(func() -> bool: return false, 29.0)
+	var still: bool = toasts.find_toast("toast de 30 s") != null
+	var gone: bool = await wait_until(func() -> bool: return toasts.find_toast("toast de 30 s") == null, 2.0)
+	Engine.time_scale = 1.0
+	check(still and gone, "un toast reste 30 secondes, puis disparaît seul")
+
+# --- Clic sur une alerte : la caméra s'y centre, le toast se ferme --------
+func _check_click_focus() -> void:
+	_clear_toasts()
+	var target: Vector2 = game._villagers[0].position + Vector2(300, 150)
+	game.notify(ToastStack.Category.ALERT, "Alerte de test", target)
+	await wait_until(func() -> bool: return false, 0.5)
+	var toast: ToastStack.Toast = toasts.find_toast("Alerte de test")
+	var at: Vector2 = toast.get_global_rect().get_center()
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_LEFT
+	press.pressed = true
+	press.position = at
+	press.global_position = at
+	get_viewport().push_input(press, true)  # position déjà dans la vue du jeu
+	await frames(1)
+	var release: InputEventMouseButton = press.duplicate()
+	release.pressed = false
+	get_viewport().push_input(release, true)
+	await frames(2)
+	check(cam.position.distance_to(target) < 1.0, "clic sur une alerte : la caméra se centre sur l'événement")
+	check(toasts.find_toast("Alerte de test") == null, "et le toast se ferme")
+	check(game._selected_units.is_empty() and not game._town_center.is_selected, "le clic ne sélectionne rien sur la carte")
+	cam.position = game._town_center.position
+
+# --- Barre de production ---------------------------------------------------
+func _check_production_bar() -> void:
+	_clear_toasts()
+	game._handle_select(game._town_center.position + Vector2(0, -40))
+	game._wood = 200
+	game._on_produce_pressed()
+	game._on_produce_pressed()
+	await wait_until(func() -> bool: return false, 2.0)
+	var bar: ProgressBar = game._production_bar
+	check(bar.visible and bar.value > 0.2 and bar.value < 0.8 and game._queue_badge.text == "×2",
+		"en production : une barre se remplit sur le bouton, avec la file (×2)")
+	await shot("barre_de_production", game._town_center.position, 1.0)
+	var count: int = game._villagers.size()
+	var born: bool = await wait_until(func() -> bool: return game._villagers.size() > count, 5.0)
+	var toast: ToastStack.Toast = toasts.find_toast("Nouveau villageois")
+	check(born and toast != null and toast.category == ToastStack.Category.PRODUCTION
+		and toast.world_pos.distance_to(game._villagers[count].position) < 8.0, "un nouveau villageois : toast de production, qui mène à lui")
+	await wait_until(func() -> bool: return game._town_center.get_queue_size() == 0, 8.0)
+	await frames(1)
+	check(not bar.visible and not game._queue_badge.visible, "file vide : la barre disparaît")

@@ -579,8 +579,30 @@ func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vect
 		return false
 	velocity = (aim - position).normalized() * speed
 	_face(velocity)
+	# Un grand pas (appareil lent, peu d'images par seconde) ne traverse pas
+	# la zone d'arrivée : il s'arrête à son bord, comme avec des petits pas.
+	# Sinon, au dépôt, il entrerait dans le Town Center.
+	if reach != Vector2.ZERO:
+		var step: Vector2 = velocity * delta
+		if _diamond_norm(position + step - dest, reach) <= 1.0:
+			position += step * _entry_fraction(position - dest, step, reach)
+			velocity = Vector2.ZERO
+			return true
 	move_and_slide()
 	return false
+
+## Part du pas `step`, parti de `from` hors du losange de demi-taille `half`,
+## faite au moment d'entrer dans ce losange (son bord, sans le dépasser).
+static func _entry_fraction(from: Vector2, step: Vector2, half: Vector2) -> float:
+	var lo: float = 0.0
+	var hi: float = 1.0
+	for i in 12:
+		var mid: float = (lo + hi) * 0.5
+		if _diamond_norm(from + step * mid, half) <= 1.0:
+			hi = mid
+		else:
+			lo = mid
+	return hi
 
 ## Oriente le personnage vers une direction (secteur et gauche/droite).
 func _face(dir: Vector2) -> void:

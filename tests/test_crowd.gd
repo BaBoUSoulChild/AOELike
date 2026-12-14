@@ -24,12 +24,14 @@ func run() -> void:
 # --- 6 villageois sur le même arbre ---------------------------------------
 func _check_same_tree() -> void:
 	var tree: ResourceNode = _free_tree()
+	# assez de bois pour qu'ils y restent pendant tout le contrôle
+	tree.quantity = 1000
 	var six: Array = game._villagers.slice(0, 6)
 	for v: Villager in six:
 		v.go_collect(tree, tc.get_deposit_position())
 	var all_working: bool = await wait_until(func() -> bool:
 		return six.all(func(v: Villager) -> bool: return v._state == Villager.State.COLLECTING), 60.0)
-	await frames(30)
+	await _wait_game(1.0)
 	check(all_working, "6 villageois sur le même arbre : tous récoltent")
 	check(_spread_ok(six), "ils se répartissent autour de l'arbre (aucun à moins d'un corps d'un autre)")
 	check(_each_clickable(six), "chacun se sélectionne d'un seul clic")
@@ -80,7 +82,7 @@ func _check_group_of_ten() -> void:
 			avoided = false
 	check(avoided, "ordre de groupe : les places d'arrivée évitent le villageois déjà arrêté")
 	await wait_until(func() -> bool: return group.all(func(v: Villager) -> bool: return not v._moving), 30.0)
-	await frames(30)
+	await _wait_game(1.0)
 	var ten: Array = game._villagers.slice(0, 10)
 	check(_spread_ok(ten), "groupe de 10 au même point : chacun a sa place")
 	check(_each_clickable(ten), "chacun se sélectionne d'un seul clic")
@@ -196,6 +198,11 @@ func _each_clickable(units: Array) -> bool:
 			log_line("villageois à %s impossible à sélectionner" % v.position)
 	game._deselect_all()
 	return ok
+
+## Laisse passer ce temps de jeu : la même durée quelle que soit la vitesse
+## de la machine (une attente en nombre d'images dépendrait d'elle).
+func _wait_game(seconds: float) -> void:
+	await wait_until(func() -> bool: return false, seconds)
 
 func _free_tree() -> ResourceNode:
 	for n: ResourceNode in game._resource_nodes:

@@ -34,18 +34,21 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 **Rôle** : la main-d'œuvre du village. Il récolte, rapporte au Town Center, et plus tard construit, répare et se défend.
 
 ### Caractéristiques
+Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 % par villageois 🟢. Son panneau les affiche quand on le sélectionne 🟢.
+
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu | Source |
 |---|---|---|---|
-| Points de vie | aucun | 25 🔵 | #38, #62 |
-| Attaque | ne combat pas | 3, corps à corps, 1 coup toutes les 1,5 s 🔵 | #39 |
-| Défense | — | 0 🔵 | #62 |
-| Construction | ne construit pas | 1 : très, très, très lent 🔵 | #45, #53 |
-| Intelligence | — | 4 🔵 | #62 |
-| Récolte | **10 par coup**, un coup toutes les **1,5 s** | force de récolte 10 🔵, lue dans la fiche | #62 |
-| Capacité de transport | **30** | — | |
-| Endurance | — | 5 🔵 | #62 |
-| Vitesse | **120 px/s** | lue dans la fiche 🔵 | #62 |
-| Courage | — | courageux ou peureux, au hasard 🔵 | #39 |
+| Points de vie | 25 dans la fiche, sans effet encore | les coups les font baisser 🔵 | #38, #62 |
+| Attaque | 3 dans la fiche, ne combat pas encore | corps à corps, 1 coup toutes les 1,5 s 🔵 | #39 |
+| Défense | 0 | — | #62 |
+| Construction | 1 dans la fiche, ne construit pas encore | très, très, très lent 🔵 | #45, #53 |
+| Intelligence | 4 | — | #62 |
+| Récolte | **10 par coup** (9 à 11 selon le villageois), un coup toutes les **1,5 s** | — | #62 |
+| Capacité de transport | **30** : le dernier coup s'arrête à 30, jamais plus | — | |
+| Endurance | 5 | ralentit la fatigue 🔵 | #62, #65 |
+| Vitesse | **120 px/s** (108 à 132 selon le villageois) | — | #62 |
+| Courage | tiré à la naissance (une chance sur deux), sans effet encore | riposter ou fuir 🔵 | #39 |
+| Potentiel | tiré à la naissance (0 à 0,10), sans effet encore | fait progresser l'intelligence 🔵 | #64 |
 | Réparation | — | 0,5 PV/s 🔵 (un Town Center de 600 PV en 20 minutes) | #45 |
 | Fondations qu'il bâtit | — | autour de 25 % 🔵 | #55 |
 

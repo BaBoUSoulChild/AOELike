@@ -20,6 +20,9 @@ enum Faction { PLAYER, WILD, ENEMY }
 
 @export var move_speed: float = 120.0
 @export var faction: Faction = Faction.PLAYER
+## Classe du personnage dans resources/classes.cfg (#62) ; vide = pas de
+## fiche (unité de test), il garde alors les valeurs du code.
+@export var class_id: String = ""
 
 ## Taille d'un personnage au sol (losange de collision, demi-largeur et
 ## demi-hauteur).
@@ -54,6 +57,8 @@ var placeholder_size: Vector2 = Vector2(24.0, 40.0)
 ## Allure : 1 = vitesse normale (un animal qui erre marche plus lentement).
 var speed_factor: float = 1.0
 var is_selected: bool = false
+## Sa fiche de caractéristiques, tirée une seule fois à sa création.
+var stats: UnitStats = null
 var anims: UnitAnimations = null
 var _state: State = State.FREE
 var _target: Vector2 = Vector2.ZERO
@@ -76,9 +81,21 @@ func _ready() -> void:
 	collision_mask = LAYER_OBSTACLES
 	add_to_group(UNIT_GROUP)
 	_spread = Vector2(randf_range(-12.0, 12.0), randf_range(-6.0, 6.0))
+	if stats == null and class_id != "":
+		stats = UnitStats.roll(class_id)
+	if stats != null:
+		_apply_stats()
 	if anims == null:
 		anims = _make_animations()
 	_build_visuals()
+
+## Les systèmes lisent la fiche au lieu de chiffres écrits dans le code.
+func _apply_stats() -> void:
+	move_speed = stats.get_stat("vitesse")
+
+## Nom affiché (panneau de sélection).
+func get_display_name() -> String:
+	return stats.display_name if stats != null else "Unité"
 
 ## À redéfinir : le jeu d'animations de la classe (null = rectangle).
 func _make_animations() -> UnitAnimations:

@@ -85,6 +85,8 @@ var _toasts: ToastStack = null
 ## Vrai si le joueur utilise le doigt : les instructions parlent de taps.
 var _touch_mode: bool = false
 var _production_bar: ProgressBar = null
+## Fiche du personnage sélectionné (#62).
+var _selection_panel: SelectionPanel = null
 var _queue_badge: Label = null
 
 func _ready() -> void:
@@ -299,6 +301,11 @@ func _build_help_and_toasts() -> void:
 	$UILayer.add_child(_toasts)
 	_toasts.focus_requested.connect(_focus_camera)
 	_touch_mode = DisplayServer.is_touchscreen_available()
+	# fiche du personnage sélectionné : à la place du bouton de production
+	_selection_panel = SelectionPanel.new()
+	_selection_panel.position = Vector2(_produce_button.offset_left, _produce_button.offset_top)
+	$UILayer.add_child(_selection_panel)
+	_selection_panel.reset_size()
 
 ## Instructions selon la sélection (rien, des villageois, le Town Center) et
 ## selon la souris ou le doigt. Rien d'autre n'écrit dans cette zone.
@@ -449,6 +456,7 @@ func _process(delta: float) -> void:
 	_move_camera_keyboard(delta)
 	_update_production_status()
 	_update_help()
+	_selection_panel.show_unit(_selected_units[0] if _selected_units.size() == 1 else null)
 
 ## Barre de production sur le bouton, et nombre de villageois en file.
 func _update_production_status() -> void:

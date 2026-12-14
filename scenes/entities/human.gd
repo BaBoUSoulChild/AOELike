@@ -32,6 +32,11 @@ var _carry_type: int = 0
 var _resume_after_depot: bool = true
 var _collect_timer: float = 0.0
 
+## Force de récolte : directement la quantité prise à chaque coup (#62).
+func _apply_stats() -> void:
+	super._apply_stats()
+	collect_per_tick = maxi(1, roundi(stats.get_stat("recolte")))
+
 ## Arrêté (libre, sans ordre en cours) ou en train de récolter.
 func is_settled() -> bool:
 	return super.is_settled() or _state == State.COLLECTING
@@ -58,7 +63,9 @@ func _update_state(delta: float) -> void:
 			_collect_timer += delta
 			if _collect_timer >= collect_interval:
 				_collect_timer = 0.0
-				_carry_amount += _target_resource.collect(collect_per_tick)
+				# jamais plus que ce qu'il peut porter
+				var room: int = carry_capacity - _carry_amount
+				_carry_amount += _target_resource.collect(mini(collect_per_tick, room))
 				_carry_type = _gather_type
 				if _carry_amount >= carry_capacity:
 					_state = State.GOING_TO_DEPOT

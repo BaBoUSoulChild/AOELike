@@ -80,7 +80,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 
 ## Règles de mise à jour
 1. **Une PR qui change un objet met à jour sa fiche dans la même PR.** La valeur passe au statut 🟢, avec le chiffre réel du jeu. C'est ajouté à la règle de fin de ticket (#50).
-2. **Un chiffre change d'abord ici**, ou dans le fichier de réglages quand il existera (#62, #67), jamais seulement dans le code.
+2. **Un chiffre change d'abord ici**, ou dans le fichier des fiches de classes (`resources/classes.cfg`, #62), jamais seulement dans le code.
 3. **Une décision du PO** est reportée ici en 🔵, avec le numéro du ticket où elle a été prise.
 4. **Une question tranchée** quitte les [points à clarifier](11-points-a-clarifier.md) et rejoint la page concernée.
 5. Quand les fichiers de réglages existeront, ces pages garderont les règles et renverront à ces fichiers pour les chiffres.

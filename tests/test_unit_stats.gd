@@ -1,0 +1,126 @@
+extends "res://tests/base_test.gd"
+
+## Fiche de caractéristiques (#62) : chaque classe a une fiche complète dans
+## resources/classes.cfg ; chaque individu varie de ±10 % ; courage et
+## potentiel sont tirés une seule fois ; le villageois lit sa vitesse et sa
+## récolte dans sa fiche ; le panneau de sélection l'affiche.
+
+const CLASSES: Array[String] = ["villageois", "artisan", "soldat", "chevalier", "sanglier", "lapin", "cerf"]
+
+func run() -> void:
+	_check_sheets_complete()
+	_check_variation()
+	_check_courage_and_potential()
+	_check_damage_formula()
+	await _check_villager_reads_sheet()
+	await _check_carry_never_exceeds()
+	await _check_panel()
+
+func _check_sheets_complete() -> void:
+	var missing: Array[String] = []
+	for id: String in CLASSES:
+		var sheet: Dictionary = UnitStats.class_sheet(id)
+		if sheet.is_empty():
+			missing.append(id)
+			continue
+		for key: String in UnitStats.KEYS + ["nom", "famille"]:
+			if not sheet.has(key):
+				missing.append("%s.%s" % [id, key])
+	check(missing.is_empty(), "les 7 classes ont une fiche complète dans resources/classes.cfg %s" % [missing])
+	var v: Dictionary = UnitStats.class_sheet("villageois")
+	check(v.get("pv") == 25 and v.get("recolte") == 10 and v.get("vitesse") == 120,
+		"fiche du villageois : 25 PV, récolte 10, vitesse 120")
+
+func _check_variation() -> void:
+	var outside: int = 0
+	var differ: bool = false
+	var first: Dictionary = {}
+	for id: String in CLASSES:
+		var sheet: Dictionary = UnitStats.class_sheet(id)
+		for i in 100:
+			var s: UnitStats = UnitStats.roll(id)
+			for key: String in UnitStats.KEYS:
+				var base: float = float(sheet[key])
+				var val: float = s.get_stat(key)
+				var rounding: float = 0.51 if key in UnitStats.INTEGER_KEYS else 0.051
+				if val < base * 0.9 - rounding or val > base * 1.1 + rounding:
+					outside += 1
+			if id == "villageois":
+				if first.is_empty():
+					first = s.values
+				elif s.values != first:
+					differ = true
+	check(outside == 0, "700 individus tirés : toutes les valeurs restent entre −10 % et +10 % de leur classe")
+	check(differ, "deux villageois n'ont pas les mêmes valeurs")
+
+func _check_courage_and_potential() -> void:
+	var brave: int = 0
+	var middle: int = 0
+	var out_of_range: int = 0
+	for i in 500:
+		var s: UnitStats = UnitStats.roll("villageois")
+		brave += 1 if s.brave else 0
+		if s.potential < 0.0 or s.potential > 0.10:
+			out_of_range += 1
+		if s.potential >= 0.03 and s.potential <= 0.05:
+			middle += 1
+	check(brave > 200 and brave < 300, "villageois : courageux une fois sur deux (%d sur 500)" % brave)
+	check(out_of_range == 0 and middle > 250, "potentiel entre 0 et 0,10, la plupart entre 0,03 et 0,05 (%d sur 500)" % middle)
+	var always: bool = true
+	for i in 50:
+		always = always and UnitStats.roll("soldat").brave and UnitStats.roll("chevalier").brave
+	check(always, "soldats et chevaliers sont toujours courageux")
+
+func _check_damage_formula() -> void:
+	check(UnitStats.damage(3, 0) == 3.0 and UnitStats.damage(9, 4) == 5.0 and UnitStats.damage(3, 4) == 1.0,
+		"dégâts = attaque − défense, au moins 1 (3−0 = 3 ; 9−4 = 5 ; 3−4 → 1)")
+
+func _check_villager_reads_sheet() -> void:
+	var v: Villager = game._villagers[0]
+	check(v.stats != null and v.stats.class_id == "villageois", "le villageois a sa fiche")
+	check(v.move_speed == v.stats.get_stat("vitesse") and v.collect_per_tick == roundi(v.stats.get_stat("recolte")),
+		"sa vitesse (%d) et sa récolte (%d) viennent de sa fiche" % [v.move_speed, v.collect_per_tick])
+	var before: Dictionary = v.stats.values.duplicate()
+	var brave: bool = v.stats.brave
+	var potential: float = v.stats.potential
+	var parent: Node = v.get_parent()
+	parent.remove_child(v)
+	parent.add_child(v)
+	await frames(1)
+	check(v.stats.values == before and v.stats.brave == brave and v.stats.potential == potential,
+		"courage, potentiel et valeurs sont tirés une seule fois")
+
+## Avec une récolte de 11, trois coups donneraient 33 : il s'arrête à 30.
+func _check_carry_never_exceeds() -> void:
+	var v: Villager = game._villagers[1]
+	v.collect_per_tick = 11
+	var tree: ResourceNode = nearest_resource(ResourceNode.Type.WOOD, v.position)
+	v.go_collect(tree, game._town_center.get_deposit_position())
+	Engine.time_scale = 4.0
+	var full: bool = await wait_until(func() -> bool: return v._state == Villager.State.GOING_TO_DEPOT, 60.0)
+	Engine.time_scale = 1.0
+	check(full and v.get_carry_amount() == v.carry_capacity, "récolte de 11 : il porte 30, jamais plus (%d)" % v.get_carry_amount())
+	v.move_to(v.position)
+
+func _check_panel() -> void:
+	var panel: SelectionPanel = game._selection_panel
+	var v: Villager = game._villagers[0]
+	game._deselect_all()
+	game._handle_select(v.position)
+	await frames(2)
+	check(panel.visible and panel.unit == v and panel._title.text == "Villageois", "un villageois sélectionné : le panneau montre sa fiche")
+	check(panel.get_value_text("pv") == SelectionPanel.format_stat("pv", v.stats.get_stat("pv"))
+		and panel.get_value_text("vitesse") == "%d px/s" % roundi(v.move_speed),
+		"ses PV (%s) et sa vitesse (%s) sont affichés" % [panel.get_value_text("pv"), panel.get_value_text("vitesse")])
+	check(panel.get_value_text("potentiel") == SelectionPanel._decimal(v.stats.potential, 2)
+		and panel.get_value_text("potentiel").begins_with("0,") and SelectionPanel._decimal(0.04, 2) == "0,04",
+		"son potentiel s'affiche avec deux décimales (%s)" % panel.get_value_text("potentiel"))
+	await shot("fiche_villageois", v.position + Vector2(-200, 80), 1.0)
+	game._select_all_visible_from(v.position)
+	await frames(2)
+	var several: bool = not panel.visible
+	game._deselect_all()
+	game._handle_select(game._town_center.position + Vector2(0, -40))
+	await frames(2)
+	check(several and not panel.visible, "plusieurs villageois ou le Town Center : pas de fiche")
+	game._set_tc_selected(false)

@@ -32,6 +32,7 @@ const HIT_RECT: Rect2 = Rect2(-16.0, -50.0, 32.0, 54.0)
 static var _shared_anims: UnitAnimations = null
 
 func _init() -> void:
+	class_id = "villageois"
 	sprite_scale = SPRITE_SCALE
 	sprite_offset = SPRITE_OFFSET
 	hit_rect = HIT_RECT

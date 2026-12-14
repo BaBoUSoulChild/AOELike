@@ -31,6 +31,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	super._ready()
+	if stats != null and stats.temper != "":
+		temper = Temper.AGGRESSIVE if stats.temper == "agressif" else Temper.SHY
 	home = position
 	_pause = randf_range(wander_pause_min, wander_pause_max)
 

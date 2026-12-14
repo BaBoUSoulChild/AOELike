@@ -34,7 +34,7 @@ var _sprite: Sprite2D = null
 
 ## Places de récolte : les récolteurs se répartissent tout autour, sur une
 ## ellipse assez large pour que deux places voisines soient à plus d'un corps
-## l'une de l'autre (voir Villager.PERSONAL_SPACE).
+## l'une de l'autre (voir Unit.PERSONAL_SPACE).
 const SLOT_COUNT: int = 8
 const SLOT_RADIUS: Vector2 = Vector2(56.0, 28.0)
 var _slot_owners: Array = []

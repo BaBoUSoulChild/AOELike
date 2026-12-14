@@ -5,7 +5,7 @@ class_name TownCenter
 signal villager_produced
 
 ## Groupe des bâtiments : les villageois les contournent au lieu de marcher
-## dessus (voir Villager._steer).
+## dessus (voir Unit._steer).
 const GROUP: StringName = &"buildings"
 
 const TEXTURE: Texture2D = preload("res://assets/shared/buildings/town_center.png")

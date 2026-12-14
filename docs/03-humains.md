@@ -7,10 +7,11 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 Les caractéristiques, les jauges et les formules communes sont dans [Caractéristiques](02-caracteristiques.md). Cette page donne ce qui est propre à chaque classe.
 
 ## 3.1 Ce que tous les humains ont en commun
-- **Socle** : tous les personnages héritent d'un socle commun `Unit`, et les humains d'une famille `Human` 🔵 (#37). Aujourd'hui, seul le villageois existe et tout est écrit dans `villager.gd`.
+- **Socle** 🟢 (#37) : tous les personnages héritent d'un socle commun `Unit` (déplacement, orientation sur 8 directions, contournement des bâtiments, écartement doux, sélection, camp). Les humains en ont une famille, `Human`, qui porte la récolte et le dépôt. Le villageois (`villager.gd`) ne garde que ses dessins et leur cadrage. Un nouvel humain se crée sans recopier de code : sans dessin, il s'affiche en rectangle de couleur et sait déjà récolter.
+- **Animations** 🟢 (#37) : chaque classe décrit ses activités (repos, marche, attaque, coup reçu, mort) avec 8 directions, ou 5 et l'effet miroir, ou une seule image retournée vers la gauche. Une activité pas encore dessinée prend l'image de repos.
 - **Tous les humains peuvent tout faire** 🔵 : se déplacer, récolter et déposer, construire, réparer, entretenir, attaquer, s'entraîner, se reposer.
-- **États communs** 🔵 (#37) : repos, déplacement, attaque, touché, mort. En plus pour les humains : récolte, dépôt, construction, réparation, entraînement.
-- **Faction** : joueur, ou ennemi pour les unités adverses.
+- **États communs** (#37) : repos et déplacement 🟢 ; attaque, touché, mort 🔵 (#38, #39). En plus pour les humains : récolte et dépôt 🟢 ; construction, réparation, entraînement 🔵.
+- **Faction** 🟢 (#37) : joueur, sauvage ou ennemi. Deux camps différents sont ennemis ; aucune règle n'est écrite pour un camp en particulier (#93).
 - **Physique** 🟢 : les personnages ne se bloquent pas entre eux, mais sont arrêtés par les obstacles. Ils vont en ligne droite : il n'y a pas encore de recherche de chemin (#73).
 - **Bâtiments** 🟢 (#35) : ils ne marchent jamais sur un bâtiment. Si la ligne droite traverse le Town Center, ils le contournent par ses coins. Un ordre de déplacement sur le bâtiment les arrête à son bord, de leur côté. Derrière le bâtiment, ils sont cachés par lui ; devant, ils sont dessinés par-dessus.
 - **Répartition** 🟢 (#63) :
@@ -92,7 +93,6 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 ### Prévu
 | Quoi | Ticket | Sprint |
 |---|---|---|
-| Passer sur le socle `Unit` / `Human` | #37 | 6 |
 | PV, combat, courage | #38, #39 | 6 |
 | Animations d'attaque, de coup reçu et de mort | #40 | 6 |
 | Marche animée avec une charge | #48 | Backlog |

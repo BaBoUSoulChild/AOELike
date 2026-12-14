@@ -61,6 +61,8 @@ func show_unit(u: Unit) -> void:
 	_title.text = u.get_display_name()
 	for key: String in UnitStats.KEYS:
 		_set_value(key, format_stat(key, u.stats.get_stat(key)))
+	# PV : actuels sur maximum (#38)
+	_set_value("pv", "%d / %d" % [ceili(u.health.hp), roundi(u.health.max_hp)])
 	_set_value("potentiel", _decimal(u.stats.potential, 2))
 
 func _set_value(key: String, text: String) -> void:

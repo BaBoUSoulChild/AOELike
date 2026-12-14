@@ -9,10 +9,12 @@ class_name Unit
 ## ne fournit que ses dessins et ses valeurs.
 
 signal selected(unit: Unit)
+## Mort (#38) : le jeu le retire de la sélection et de la population.
+signal died(unit: Unit)
 
 ## États. GDScript ne permet pas d'étendre une énumération dans une classe
 ## fille : les états propres aux familles (récolte, dépôt) sont déclarés ici.
-enum State { FREE, GOING_TO_RES, COLLECTING, GOING_TO_DEPOT }
+enum State { FREE, GOING_TO_RES, COLLECTING, GOING_TO_DEPOT, DEAD }
 
 ## Camps (#39, #56, #93) : deux camps différents sont ennemis. Les règles ne
 ## sont jamais écrites pour un camp en particulier.
@@ -45,6 +47,16 @@ const LAYER_UNITS: int = 2
 
 const TEX_RING: Texture2D = preload("res://assets/shared/ui/selection_ring.png")
 
+## Coup reçu (#38) : bref clignotement rouge.
+const FLASH_TIME: float = 0.15
+const FLASH_COLOR: Color = Color(1.0, 0.35, 0.35)
+## Mort (#38) : sans dessin de mort, il tombe sur le côté ; le corps reste au
+## sol, puis s'efface.
+const FALL_TIME: float = 0.4
+const CORPSE_TIME: float = 10.0
+const CORPSE_FADE: float = 1.0
+const CORPSE_TINT: Color = Color(0.7, 0.66, 0.66)
+
 ## Zone de clic sur le corps (en plus du losange au sol), calée sur le dessin.
 var hit_rect: Rect2 = Rect2(-16.0, -50.0, 32.0, 54.0)
 var sprite_scale: float = 0.7
@@ -53,12 +65,16 @@ var sprite_offset: Vector2 = Vector2(0.0, -40.0)
 ## sur ses pieds (principe du PO : le jeu n'attend pas les dessins).
 var placeholder_color: Color = Color(0.55, 0.55, 0.6)
 var placeholder_size: Vector2 = Vector2(24.0, 40.0)
+## PV d'une unité sans fiche (unité de test).
+var default_hp: float = 10.0
 
 ## Allure : 1 = vitesse normale (un animal qui erre marche plus lentement).
 var speed_factor: float = 1.0
 var is_selected: bool = false
 ## Sa fiche de caractéristiques, tirée une seule fois à sa création.
 var stats: UnitStats = null
+## Ses points de vie (#38).
+var health: Health = null
 var anims: UnitAnimations = null
 var _state: State = State.FREE
 var _target: Vector2 = Vector2.ZERO
@@ -75,6 +91,9 @@ var _anim_time: float = 0.0
 var _facing_left: bool = false
 ## Dernière direction de marche (secteur de 45°, 0 = est, sens horaire).
 var _sector: int = 2
+var _hp_bar: HealthBar
+var _flash: float = 0.0
+var _death_time: float = 0.0
 
 func _ready() -> void:
 	collision_layer = LAYER_UNITS
@@ -85,6 +104,13 @@ func _ready() -> void:
 		stats = UnitStats.roll(class_id)
 	if stats != null:
 		_apply_stats()
+	if health == null:
+		health = Health.new()
+		health.name = "Health"
+		health.setup(stats.get_stat("pv") if stats != null else default_hp)
+		add_child(health)
+		health.hurt.connect(_on_hurt)
+		health.died.connect(_on_died)
 	if anims == null:
 		anims = _make_animations()
 	_build_visuals()
@@ -126,6 +152,11 @@ func _build_visuals() -> void:
 	coll.polygon = _make_diamond(BODY_HALF.x, BODY_HALF.y)
 	add_child(coll)
 
+	_hp_bar = HealthBar.new(32.0)
+	_hp_bar.position = Vector2(0.0, hit_rect.position.y - 8.0)
+	_hp_bar.visible = false
+	add_child(_hp_bar)
+
 func _make_diamond(half_w: float, half_h: float) -> PackedVector2Array:
 	return PackedVector2Array([
 		Vector2(0.0, -half_h), Vector2(half_w, 0.0),
@@ -133,9 +164,14 @@ func _make_diamond(half_w: float, half_h: float) -> PackedVector2Array:
 	])
 
 func _process(delta: float) -> void:
+	if _state == State.DEAD:
+		_update_death(delta)
+		return
+	_flash = maxf(0.0, _flash - delta)
 	_update_state(delta)
 	_separate(delta)
 	_update_sprite(delta)
+	_update_hp_bar()
 
 ## Arrêté : libre, sans ordre en cours. Les familles ajoutent leurs états
 ## « au travail » (récolte).
@@ -147,6 +183,56 @@ func is_hostile_to(other: Unit) -> bool:
 	return other != null and other.faction != faction
 
 # -------------------------------------------------------------------------------
+# Points de vie et mort (#38)
+# -------------------------------------------------------------------------------
+## Un coup : renvoie les PV vraiment retirés (0 s'il est déjà mort).
+func take_damage(amount: float, source: Node = null) -> float:
+	return health.take_damage(amount, source)
+
+func is_dead() -> bool:
+	return _state == State.DEAD
+
+func _on_hurt(_amount: float, _source: Node) -> void:
+	_flash = FLASH_TIME
+
+## Il s'arrête, quitte la foule et la sélection ; le corps reste au sol.
+func _on_died(_source: Node) -> void:
+	stop()
+	_state = State.DEAD
+	_death_time = 0.0
+	_flash = 0.0
+	remove_from_group(UNIT_GROUP)
+	collision_layer = 0
+	set_selected(false)
+	_hp_bar.visible = false
+	_clip_name = &""
+	died.emit(self)
+
+## Barre de vie : quand il est sélectionné ou blessé.
+func _update_hp_bar() -> void:
+	_hp_bar.visible = is_selected or health.is_wounded()
+	if _hp_bar.visible:
+		_hp_bar.set_ratio(health.ratio())
+
+## Chute (ou dessin de mort), corps au sol, puis effacement.
+func _update_death(delta: float) -> void:
+	_death_time += delta
+	velocity = Vector2.ZERO
+	var body: Node2D = _placeholder if _placeholder != null else _sprite
+	if _placeholder == null and anims.has_clip(UnitAnimations.DEATH):
+		var clip: UnitAnimations.Clip = anims.get_clip(UnitAnimations.DEATH)
+		var picked: Array = UnitAnimations.pick(clip, _sector, _facing_left)
+		_show(picked[0], clip.frames, UnitAnimations.frame_at(clip, _death_time), picked[1])
+	else:
+		var fall: float = ease(clampf(_death_time / FALL_TIME, 0.0, 1.0), 0.5)
+		body.rotation = (-1.0 if _facing_left else 1.0) * PI / 2.0 * fall
+	body.modulate = CORPSE_TINT
+	if _death_time > CORPSE_TIME:
+		modulate.a = clampf(1.0 - (_death_time - CORPSE_TIME) / CORPSE_FADE, 0.0, 1.0)
+		if modulate.a <= 0.0:
+			queue_free()
+
+# -------------------------------------------------------------------------------
 # Machine d'états commune
 # -------------------------------------------------------------------------------
 func _update_state(delta: float) -> void:
@@ -156,12 +242,16 @@ func _update_state(delta: float) -> void:
 
 ## Ordre de déplacement : toute tâche en cours s'arrête.
 func move_to(world_pos: Vector2) -> void:
+	if is_dead():
+		return
 	_state = State.FREE
 	_target = _outside_buildings(world_pos)
 	_moving = true
 
 ## Arrête tout mouvement et toute tâche.
 func stop() -> void:
+	if is_dead():
+		return
 	_state = State.FREE
 	_moving = false
 	velocity = Vector2.ZERO
@@ -325,8 +415,11 @@ func _outside_buildings(dest: Vector2) -> Vector2:
 # -------------------------------------------------------------------------------
 # Affichage
 # -------------------------------------------------------------------------------
-## Activité à montrer : à redéfinir par les familles (attaque, mort…).
+## Activité à montrer : à redéfinir par les familles (attaque…). Un coup
+## reçu montre son dessin s'il existe ; sinon il garde son activité.
 func _current_clip() -> StringName:
+	if _flash > 0.0 and anims.has_clip(UnitAnimations.HURT):
+		return UnitAnimations.HURT
 	return UnitAnimations.WALK if velocity.length_squared() > 1.0 else UnitAnimations.IDLE
 
 ## Image fixe qui remplace l'animation (par exemple la charge portée), ou null.
@@ -334,9 +427,12 @@ func _static_override() -> Texture2D:
 	return null
 
 func _update_sprite(delta: float) -> void:
+	var tint: Color = Color.WHITE.lerp(FLASH_COLOR, _flash / FLASH_TIME)
 	if _placeholder != null:
 		_placeholder.scale.x = -1.0 if _facing_left else 1.0
+		_placeholder.modulate = tint
 		return
+	_sprite.modulate = tint
 	var override: Texture2D = _static_override()
 	if override != null:
 		_clip_name = &""
@@ -374,8 +470,10 @@ func set_selected(value: bool) -> void:
 		emit_signal("selected", self)
 
 ## Vrai si le point (coordonnées monde) touche le personnage : son losange
-## au sol ou son corps.
+## au sol ou son corps. Un corps au sol ne se sélectionne pas.
 func hit_test(world_pos: Vector2) -> bool:
+	if is_dead():
+		return false
 	var local: Vector2 = world_pos - position
 	if absf(local.x) / BODY_HALF.x + absf(local.y) / BODY_HALF.y <= 1.0:
 		return true

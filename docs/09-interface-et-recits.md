@@ -51,8 +51,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|
 | Récolte | Vert, icône de la ressource | « +30 bois déposé », « +20 or déposé »… |
 | Production | Bleu, portrait | « Nouveau villageois » (un clic mène à lui) |
-| Alerte | Rouge, « ! » | Aucune pour l'instant : les attaques arrivent avec #39 |
-| Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum atteinte (10) », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné) |
+| Alerte | Rouge, « ! » | « Un villageois est mort », « Le Town Center est détruit » (un clic mène à l'endroit) (#38). Les attaques arrivent avec #39 |
+| Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum atteinte (10) », « Le Town Center est en ruine », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné) |
 
 Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplacement vers (x, y) », « Collecte en cours... », « Dépôt au Town Center ».
 

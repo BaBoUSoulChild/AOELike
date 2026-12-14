@@ -137,14 +137,18 @@ func _spawn_town_center() -> void:
 	_town_center = TownCenter.new()
 	_town_center.position = _tile_to_screen(TC_TILE.x, TC_TILE.y)
 	_town_center.villager_produced.connect(_on_villager_produced)
+	_town_center.destroyed.connect(_on_town_center_destroyed)
 	_units_container.add_child(_town_center)
 	_occupied_tiles[TC_TILE] = true
 
 func _set_tc_selected(value: bool) -> void:
 	_town_center.set_selected(value)
-	_produce_button.visible = value
+	_produce_button.visible = value and not _town_center.is_ruined()
 
 func _on_produce_pressed() -> void:
+	if _town_center.is_ruined():
+		notify(ToastStack.Category.REFUSAL, "Le Town Center est en ruine")
+		return
 	if _population_total() >= POP_CAP:
 		notify(ToastStack.Category.REFUSAL, "Population maximum atteinte (%d)" % POP_CAP)
 		return
@@ -160,6 +164,12 @@ func _on_villager_produced() -> void:
 	var v: Villager = _spawn_villager_at(tile.x, tile.y)
 	_update_resource_label()
 	notify(ToastStack.Category.PRODUCTION, "Nouveau villageois", v.position, PORTRAIT_VILLAGER)
+
+## Détruit (#38) : il reste en ruine, sans production ni dépôt.
+func _on_town_center_destroyed() -> void:
+	_produce_button.visible = false
+	_update_resource_label()
+	notify(ToastStack.Category.ALERT, "Le Town Center est détruit", _town_center.position)
 
 func _population_total() -> int:
 	return _villagers.size() + _town_center.get_queue_size()
@@ -243,8 +253,18 @@ func _spawn_villager_at(tx: int, ty: int) -> Villager:
 	_units_container.add_child(v)
 	v.selected.connect(_on_villager_selected)
 	v.collected.connect(_on_villager_collected)
+	v.died.connect(_on_villager_died)
 	_villagers.append(v)
 	return v
+
+## Mort (#38) : il quitte la sélection et la population ; son corps reste
+## quelques secondes au sol.
+func _on_villager_died(unit: Unit) -> void:
+	var v := unit as Villager
+	_villagers.erase(v)
+	_selected_units.erase(v)
+	_update_resource_label()
+	notify(ToastStack.Category.ALERT, "Un villageois est mort", v.position)
 
 func _on_villager_selected(v: Villager) -> void:
 	if not _selected_units.has(v):
@@ -320,6 +340,8 @@ func help_text() -> String:
 			return "%s · Tap : récolter, déposer au Town Center ou déplacer · Tap sur %s : désélectionner" \
 				% [who, "lui" if n == 1 else "l'un d'eux"]
 		return "%s · Clic droit : récolter, déposer au Town Center ou déplacer · Clic dans le vide : désélectionner" % who
+	if _town_center.is_selected and _town_center.is_ruined():
+		return "Town Center en ruine · %s ailleurs : désélectionner" % ("Tap" if _touch_mode else "Clic")
 	if _town_center.is_selected:
 		return "Town Center · Produire : un villageois pour %d bois · %s ailleurs : désélectionner" \
 			% [VILLAGER_COST_WOOD, "Tap" if _touch_mode else "Clic"]
@@ -592,7 +614,7 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	if _depleted_resource_at(world_pos) != null:
 		notify(ToastStack.Category.REFUSAL, MSG_DEPLETED)
 		return
-	if _town_center.contains_point(world_pos):
+	if _town_center.contains_point(world_pos) and not _town_center.is_ruined():
 		var others: Array[Villager] = []
 		for v: Villager in _selected_units:
 			if not v.deposit_at(_town_center.get_deposit_position()):

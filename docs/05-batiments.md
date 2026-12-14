@@ -109,7 +109,8 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 |---|---|---|---|
 | Position | Tuile (5, 10) | — | |
 | Emprise | 1 tuile, qui correspond à la base dessinée du bâtiment (vérifié dans #35). Le dessin est trié en profondeur par le centre de cette tuile. Les villageois contournent l'emprise. | — | #35 |
-| Points de vie | aucun | 600 🔵 | #38, #53 |
+| Points de vie | **600**, barre de vie au-dessus du toit quand il est sélectionné ou abîmé | remontent par la réparation 🔵 | #38, #45, #53 |
+| Ruine | à 0 PV : assombri et tassé, en attendant ses dessins ; plus de production (file vidée) ni de dépôt (les villageois gardent leur charge) ; il reste un obstacle. Toast d'alerte « Le Town Center est détruit » | dessins de ruine 🔵 | #38, #45 |
 | Coût de référence | non constructible | 200 bois 🔵, toujours non constructible | #53 |
 | Fondations | — | parfaites 🔵 | #55 |
 | Produit | Villageois : 50 bois, 5 s, 1 place | + artisan : 50 bois et 25 or, 8 s 🔵 | #54 |

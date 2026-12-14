@@ -1,0 +1,35 @@
+extends Node2D
+
+class_name HealthBar
+
+## Barre de vie au-dessus d'un personnage ou d'un bâtiment (#38) : verte,
+## puis jaune sous la moitié, rouge sous le quart. Enfant de son porteur,
+## elle le suit ; elle est dessinée au-dessus des autres personnages.
+
+const HEIGHT: float = 4.0
+const COLOR_HIGH: Color = Color(0.35, 0.85, 0.3)
+const COLOR_MID: Color = Color(0.95, 0.8, 0.2)
+const COLOR_LOW: Color = Color(0.9, 0.25, 0.2)
+
+var width: float = 32.0
+var ratio: float = 1.0
+
+func _init(bar_width: float = 32.0) -> void:
+	width = bar_width
+	z_index = 10
+
+func set_ratio(value: float) -> void:
+	value = clampf(value, 0.0, 1.0)
+	if not is_equal_approx(value, ratio):
+		ratio = value
+		queue_redraw()
+
+func fill_color() -> Color:
+	if ratio > 0.5:
+		return COLOR_HIGH
+	return COLOR_MID if ratio > 0.25 else COLOR_LOW
+
+func _draw() -> void:
+	var left: float = -width / 2.0
+	draw_rect(Rect2(left - 1.0, -1.0, width + 2.0, HEIGHT + 2.0), Color(0.0, 0.0, 0.0, 0.75))
+	draw_rect(Rect2(left, 0.0, width * ratio, HEIGHT), fill_color())

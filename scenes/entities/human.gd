@@ -75,6 +75,11 @@ func _update_state(delta: float) -> void:
 			# arrivée mesurée depuis le centre du bâtiment (jamais sur son emprise),
 			# le décalage propre au personnage ne change que l'endroit visé
 			if _move_towards(_depot_pos, delta, DEPOT_REACH, _spread):
+				if not _depot_open():
+					# Town Center en ruine (#38) : il garde sa charge et attend
+					_target_resource = null
+					_state = State.FREE
+					return
 				if _carry_amount > 0:
 					emit_signal("collected", _carry_type, _carry_amount)
 					_carry_amount = 0
@@ -89,6 +94,19 @@ func _update_state(delta: float) -> void:
 					_find_next_resource()
 		_:
 			super._update_state(delta)
+
+## Le bâtiment de dépôt accepte-t-il encore les ressources ? (Pas une ruine.)
+func _depot_open() -> bool:
+	for node: Node in get_tree().get_nodes_in_group(TownCenter.GROUP):
+		var building := node as Node2D
+		if building.position.distance_to(_depot_pos) < 1.0 and building.has_method("is_ruined"):
+			return not building.is_ruined()
+	return true
+
+## Sa charge tombe avec lui.
+func _on_died(source: Node) -> void:
+	_carry_amount = 0
+	super._on_died(source)
 
 func _has_resource() -> bool:
 	return is_instance_valid(_target_resource) and not _target_resource.is_depleted()
@@ -139,6 +157,8 @@ func stop() -> void:
 ## Empires II : il va directement à la ressource et jette ce qu'il porte au
 ## moment où il commence à récolter (voir _update_state).
 func go_collect(resource: ResourceNode, depot_pos: Vector2) -> void:
+	if is_dead():
+		return
 	_target_resource = resource
 	_gather_type = int(resource.resource_type)
 	_last_resource_pos = resource.position
@@ -154,7 +174,7 @@ func go_collect(resource: ResourceNode, depot_pos: Vector2) -> void:
 ## Clic droit sur le Town Center : il va y déposer ce qu'il porte, puis
 ## attend. Renvoie faux s'il ne porte rien.
 func deposit_at(depot_pos: Vector2) -> bool:
-	if _carry_amount <= 0:
+	if _carry_amount <= 0 or is_dead():
 		return false
 	_target_resource = null
 	_depot_pos = depot_pos

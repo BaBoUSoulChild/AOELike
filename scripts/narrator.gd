@@ -68,7 +68,9 @@ func tell(event: String, vars: Dictionary = {}) -> Entry:
 	entry.text = text.format(vars)
 	entry.time = _time
 	entry.first = first
-	entry.shown = _shown(first, bool(Recits.value(section, "important", false)))
+	# discret : les fois suivantes, seulement dans la chronique
+	var quiet: bool = not first and bool(Recits.value(section, "discret", false))
+	entry.shown = not quiet and _shown(first, bool(Recits.value(section, "important", false)))
 	chronicle.append(entry)
 	if entry.shown:
 		spoken.emit(entry)

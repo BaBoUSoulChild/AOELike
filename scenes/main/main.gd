@@ -1,14 +1,17 @@
 extends Control
 
-## Écran titre : « Jouer » et les réglages du joueur (#82).
+## Écran titre : « Jouer » et les réglages du joueur : narration (#82),
+## bulles des personnages (#83).
 
 @onready var _play_button: Button = $CenterContainer/VBoxContainer/PlayButton
 
 var _settings_button: Button
 var _settings_panel: PanelContainer
 var _narration_choice: OptionButton
+var _bubbles_choice: OptionButton
 
 const NARRATION_HELP: String = "Complète : le narrateur raconte tout.\nRéduite : seulement les premières fois et les grands événements.\nCoupée : il se tait. La chronique garde tout, quel que soit le choix."
+const BUBBLES_HELP: String = "Toutes : les personnages disent ce qu'ils ressentent et répondent aux ordres.\nImportantes : douleur, peur, deuil, et leur réponse quand on clique sur eux.\nAucune : ils se taisent."
 
 func _ready() -> void:
 	set_process_input(true)
@@ -42,24 +45,12 @@ func _build_settings_panel() -> void:
 	title.text = "Réglages"
 	title.add_theme_font_size_override("font_size", 22)
 	box.add_child(title)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 12)
-	box.add_child(row)
-	var label := Label.new()
-	label.text = "Narration"
-	row.add_child(label)
-	_narration_choice = OptionButton.new()
-	for i in Settings.NARRATION_LABELS.size():
-		_narration_choice.add_item(Settings.NARRATION_LABELS[i], i)
-	_narration_choice.selected = int(Settings.narration)
+	_narration_choice = _add_choice(box, "Narration", Settings.NARRATION_LABELS, int(Settings.narration), NARRATION_HELP)
 	_narration_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_narration(i as Settings.Narration))
-	row.add_child(_narration_choice)
-	var help := Label.new()
-	help.text = NARRATION_HELP
-	help.add_theme_font_size_override("font_size", 13)
-	help.modulate = Color(0.8, 0.8, 0.8)
-	box.add_child(help)
+	_bubbles_choice = _add_choice(box, "Bulles", Settings.BUBBLES_LABELS, int(Settings.bubbles), BUBBLES_HELP)
+	_bubbles_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_bubbles(i as Settings.BubbleMode))
 	var close := Button.new()
 	close.text = "Fermer"
 	close.pressed.connect(func() -> void: _settings_panel.visible = false)
@@ -68,6 +59,27 @@ func _build_settings_panel() -> void:
 	_settings_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	_settings_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(_settings_panel)
+
+## Une ligne de réglage : son nom, la liste des choix, puis une aide.
+func _add_choice(box: VBoxContainer, title: String, labels: Array[String], current: int, help_text: String) -> OptionButton:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	var label := Label.new()
+	label.text = title
+	label.custom_minimum_size.x = 90.0
+	row.add_child(label)
+	var choice := OptionButton.new()
+	for i in labels.size():
+		choice.add_item(labels[i], i)
+	choice.selected = current
+	row.add_child(choice)
+	var help := Label.new()
+	help.text = help_text
+	help.add_theme_font_size_override("font_size", 13)
+	help.modulate = Color(0.8, 0.8, 0.8)
+	box.add_child(help)
+	return choice
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:

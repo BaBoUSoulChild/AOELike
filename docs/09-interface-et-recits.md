@@ -22,10 +22,11 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Bouton « Chronique » | En haut à droite, à gauche du bouton plein écran : ouvre la chronique (#82, voir [Le narrateur](#le-narrateur-82)). |
 | Encadré du narrateur | En bas au centre, juste au-dessus de la zone d'instructions (#82, voir [Le narrateur](#le-narrateur-82)). |
 | Bouton « Produire villageois (50 bois) » | Sous le bandeau, visible quand le Town Center est sélectionné, avec le portrait du villageois (64 × 64) en icône. Pendant la production, une barre jaune se remplit en bas du bouton et une pastille donne la file (« ×2 ») (#61). |
-| Fiche du personnage | Sous le bandeau, quand un seul personnage est sélectionné : son nom et ses caractéristiques (PV, attaque, défense, construction, intelligence, récolte, endurance, vitesse, portée, cadence, vision, potentiel) (#62). |
+| Fiche du personnage | Sous le bandeau, quand un seul personnage est sélectionné : son humeur en petit visage, son prénom et sa classe (« Tanguy Villageois », #83), puis ses caractéristiques (PV, attaque, défense, construction, intelligence, récolte, endurance, vitesse, portée, cadence, vision, potentiel, courage, humeur) (#62). |
 | Zone d'instructions | En bas, à droite du bouton Menu (voir ci-dessous). |
 | Toasts | En haut à droite, sous le bouton plein écran (voir ci-dessous). |
 | Rectangle de sélection | Cadre bleu clair quand on glisse avec le bouton gauche. |
+| Bulles | Au-dessus de la tête des personnages qui parlent (#83, voir [Les bulles](#les-bulles-des-personnages-83)). |
 
 ### Zone d'instructions (#61)
 🟢 En jeu.
@@ -87,12 +88,12 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 
 | Pour un personnage | Pour un bâtiment |
 |---|---|
-| Prénom (#83) | Points de vie (#38) |
+| Prénom 🟢 (#83) | Points de vie (#38) |
 | Caractéristiques (#62), avec des flèches de hausse ou de baisse (#64) | Matériau, bois ou pierre (#70) |
 | Barre de vie, barre de fatigue (#38, #65) | Fondations, entretien, coefficient de destruction (#55) |
 | Âge, potentiel en étoiles, mention « âgé » ou « trop vieux pour travailler » (#64, #89) | File de production et sa barre (#53, #61) |
 | Santé, par un cœur (#68) | |
-| Humeur, par un petit visage (#83) | |
+| Humeur, par un petit visage 🟢 (#83) | |
 | Tempérament : « courageux » en vert, « peureux » en orange 🟢 (#39) | |
 | Boutons : s'entraîner (#66), mettre à la retraite (#89) | |
 
@@ -118,7 +119,7 @@ Un écran de victoire et un écran de défaite (#56).
 | Ambiance | interrupteur, et intensité : oiseaux, nuages, vent | #51 |
 | Vitesse de jeu | rapide, normale, lente ; modifiable en cours de partie 🔵 | #57 |
 | Narration | complète, réduite, coupée — 🟢 en jeu, sur l'écran titre (voir [Le narrateur](#le-narrateur-82)) | #82 |
-| Bulles | toutes, seulement les importantes, aucune | #83 |
+| Bulles | toutes, seulement les importantes, aucune — 🟢 en jeu, sur l'écran titre (voir [Les bulles](#les-bulles-des-personnages-83)) | #83 |
 | Apocalypses | jamais, rare, normale, fréquente | #60 |
 | Son | volume de l'ambiance, volume des effets, muet | #59 |
 | Difficulté | facile, normale, difficile | #79 |
@@ -162,22 +163,43 @@ Ce que le narrateur raconte aujourd'hui :
 Exemple, plus tard : « La caserne n'est plus entretenue depuis longtemps. Ses murs fragilisés subiront deux fois plus de dégâts. »
 
 ### Les bulles des personnages (#83)
+🟢 En jeu. Les valeurs marquées 🟡 sont à régler par le PO.
+
+| Règle | Valeur | Statut |
+|---|---|---|
+| Forme | Une bulle claire au-dessus de la tête, avec une pointe vers lui : son prénom en petit, puis sa phrase. Elle le suit, apparaît en fondu, et ne prend jamais un clic. Elle passe sous les boutons et les panneaux. | 🟢 |
+| Durée | Le temps de la lire : 1,2 seconde plus une seconde par 16 caractères, entre 2,5 et 6 secondes de jeu. | 🟡 |
+| Plusieurs phrases | Tirées au hasard, dans `resources/recits.cfg` (sections `[bulles.…]`). | 🟢 |
+| Caractère | Un courageux et un peureux n'ont pas les mêmes phrases quand ils sont attaqués, blessés ou envoyés au combat. | 🟢 |
+| Pas de bavardage | Au plus 4 bulles à l'écran, et une à la fois par personnage. Le même personnage ne redit pas une réplique avant sa pause (6 secondes par défaut). Un ordre à un groupe : un seul répond, et le village ne répond pas à plus d'un ordre toutes les 3 secondes. Hors de l'écran, ou à l'abri, on ne parle pas. | 🟡 |
+| Priorité | Une bulle importante prend la place d'une bulle ordinaire ; à importance égale, celle d'un personnage sélectionné passe devant. | 🟢 |
+| Réglage | **Toutes**, **Importantes** (douleur, peur, deuil, réponse au clic, « !! »), **Aucune**. Sur l'écran titre, gardé d'une partie à l'autre. | 🟢 |
+
+Ce qu'ils disent aujourd'hui :
+
+| Réplique | Quand | Exemples | Importante | Pause |
+|---|---|---|---|---|
+| Réponse à un ordre | déplacement, récolte du bois ou de l'or, dépôt, attaque | « J'y vais ! », « Encore du bois ? », « À l'attaque ! » (courageux), « S'il le faut… » (peureux) | | 8 s ; 3 s pour tout le village |
+| Attaque | il est attaqué | « Tu vas me le payer ! » (courageux), « Au secours ! » (peureux) | oui | 15 s |
+| Douleur | un coup qui ne le tue pas | « Même pas mal ! » (courageux), « Aïe, ma jambe ! » (peureux) | oui | 8 s |
+| Deuil | un camarade meurt à moins de 400 pixels : le plus proche le pleure | « Non ! Erwan ! », « Adieu, Erwan… » | oui | 20 s |
+| Victoire | un animal abattu : celui qui a porté le coup | « On l'a eu ! », « Victoire ! » | | 10 s |
+| Arrivée | un nouveau villageois | « Me voici, prête à travailler ! » | | 6 s |
+| Comment je vais | un clic sur lui | « Je vais bien ! », « J'ai peur et j'ai mal. », « Je pense à Erwan. » | oui | 1,5 s |
+| Animaux | le sanglier charge ; un animal craintif fuit | « !! » en rouge ; « ! » | « !! » | 6 s |
+
+Ce qui viendra avec les tickets suivants 🟡 :
+
 | Ressenti | Déclencheur | Exemple |
 |---|---|---|
-| Fatigue | fatigue au-dessus de 80 % | « Je n'en peux plus… » |
-| Faim | stock de nourriture vide | « Le ventre vide, on ne coupe pas de bois ! » |
-| Froid | nuit ou hiver, loin d'un abri | « Brrr, il gèle… » |
-| Douleur | blessé | « Aïe, ma jambe ! » |
-| Peur | attaque, apocalypse | « Au secours, un sanglier ! » |
-| Mécontentement | trop de travail, faim, un camarade mort | « On nous traite comme des bêtes de somme ! » |
-| Vieillesse | personnage âgé | « Mes vieux os ne me portent plus. » |
-| Joie, fierté | bâtiment terminé, progrès, victoire | « Regardez ce que nous avons bâti ! » |
-| Réponse à un ordre | ordre reçu | « J'y vais ! », « Encore du bois ? » |
+| Fatigue | fatigue au-dessus de 80 % (#65) | « Je n'en peux plus… » |
+| Faim | stock de nourriture vide (#68) | « Le ventre vide, on ne coupe pas de bois ! » |
+| Froid | nuit ou hiver, loin d'un abri (#57) | « Brrr, il gèle… » |
+| Mécontentement | trop de travail, faim (#88) | « On nous traite comme des bêtes de somme ! » |
+| Vieillesse | personnage âgé (#64) | « Mes vieux os ne me portent plus. » |
+| Fierté | bâtiment terminé (#53), découverte (#85) | « Regardez ce que nous avons bâti ! » |
 
-- Plusieurs phrases par ressenti, tirées au hasard 🟡. Un courageux et un peureux ne parlent pas pareil 🟡.
-- Un clic sur un personnage lui fait dire comment il va 🟡.
-- Pas de bavardage : pas de répétition rapprochée, un nombre de bulles limité, priorité aux personnages proches de la caméra ou sélectionnés 🟡.
-- Les animaux s'expriment par des symboles (« !! ») 🟡.
+L'humeur, ses ressentis et ses valeurs : voir [Humeur aujourd'hui](02-caracteristiques.md#humeur-aujourdhui-83).
 
 ### L'encyclopédie (#84)
 | Règle | Valeur | Statut |

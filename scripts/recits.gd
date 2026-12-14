@@ -21,6 +21,9 @@ static func _cfg() -> ConfigFile:
 static func has_section(section: String) -> bool:
 	return _cfg().has_section(section)
 
+static func has_key(section: String, key: String) -> bool:
+	return _cfg().has_section_key(section, key)
+
 static func value(section: String, key: String, default: Variant = null) -> Variant:
 	return _cfg().get_value(section, key, default)
 

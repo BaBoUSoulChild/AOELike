@@ -101,6 +101,11 @@ var _narrator: Narrator = null
 var _narrator_box: NarratorBox = null
 var _chronicle: ChroniclePanel = null
 var _chronicle_button: Button = null
+var _bubbles: Bubbles = null
+## Deuil (#83) : un camarade à cette distance ou moins pleure le mort.
+const MOURN_DISTANCE: float = 400.0
+## Victoire (#83) : les villageois à cette distance se réjouissent.
+const JOY_DISTANCE: float = 400.0
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
@@ -181,7 +186,8 @@ func _on_villager_produced() -> void:
 	var v: Villager = _spawn_villager_at(tile.x, tile.y)
 	_update_resource_label()
 	notify(ToastStack.Category.PRODUCTION, "Nouveau villageois", v.position, PORTRAIT_VILLAGER)
-	narrate("villageois_produit")
+	narrate("villageois_produit", {}, v)
+	speak(v, "arrivee")
 
 ## Détruit (#38) : il reste en ruine, sans production ni dépôt.
 func _on_town_center_destroyed() -> void:
@@ -275,14 +281,21 @@ func _spawn_villager_at(tx: int, ty: int) -> Villager:
 	v.collected.connect(_on_villager_collected)
 	v.died.connect(_on_villager_died)
 	v.attacked.connect(_on_villager_attacked)
-	v.sheltered.connect(func(_u: Unit) -> void: narrate("abri"))
+	v.sheltered.connect(func(u: Unit) -> void: narrate("abri", {}, u))
+	# douleur (#83) : un coup qui ne le tue pas
+	v.health.hurt.connect(func(_amount: float, _source: Node) -> void:
+		if v.health.hp > 0.0:
+			speak(v, "douleur"))
 	_villagers.append(v)
 	return v
 
 ## Attaqué (#39) : un toast d'alerte, qui mène à lui ; pas plus d'un toutes
 ## les 10 secondes, pour ne pas noyer le joueur pendant un combat.
 func _on_villager_attacked(unit: Unit, _attacker: Unit) -> void:
-	narrate("attaque")
+	narrate("attaque", {}, unit)
+	# peur (#83) : un courageux a moins peur
+	(unit as Human).mood.feel("peur", 0.5 if unit.is_brave() else 1.0)
+	speak(unit, "attaque")
 	if _clock - _last_attack_alert < ATTACK_ALERT_COOLDOWN:
 		return
 	_last_attack_alert = _clock
@@ -296,7 +309,34 @@ func _on_villager_died(unit: Unit) -> void:
 	_selected_units.erase(v)
 	_update_resource_label()
 	notify(ToastStack.Category.ALERT, "Un villageois est mort", v.position)
-	narrate("villageois_mort")
+	narrate("villageois_mort", {}, v)
+	_mourn(v)
+
+## Deuil (#83) : tout le village est triste ; le plus proche, s'il est assez
+## près, pleure son camarade (s'il ne peut pas parler, le suivant).
+func _mourn(dead: Villager) -> void:
+	var near: Array[Villager] = []
+	for w: Villager in _villagers:
+		w.mood.feel("deuil", 1.0, dead.first_name)
+		if w.position.distance_to(dead.position) <= MOURN_DISTANCE:
+			near.append(w)
+	near.sort_custom(func(a: Villager, b: Villager) -> bool:
+		return a.position.distance_squared_to(dead.position) < b.position.distance_squared_to(dead.position))
+	for w: Villager in near:
+		if speak(w, "deuil", {"camarade": dead.first_name}) != null:
+			return
+
+## Victoire sur un animal (#83) : ceux qui sont près se réjouissent ; celui
+## qui a porté le coup (ou le plus proche) le dit.
+func _celebrate(animal: Unit, source: Node) -> void:
+	var voice: Villager = source as Villager
+	for w: Villager in _villagers:
+		if w.position.distance_to(animal.position) <= JOY_DISTANCE:
+			w.mood.feel("joie")
+			if voice == null or voice.is_dead():
+				voice = w
+	if voice != null and not voice.is_dead():
+		speak(voice, "victoire")
 
 func _on_villager_selected(v: Villager) -> void:
 	if not _selected_units.has(v):
@@ -330,12 +370,25 @@ func notify(category: ToastStack.Category, text: String, world_pos: Vector2 = Ve
 	_toasts.notify(category, text, world_pos, icon)
 
 ## Le narrateur raconte un événement (#82), avec les valeurs du moment.
-func narrate(event: String, vars: Dictionary = {}) -> Narrator.Entry:
+## unit : le personnage dont il parle ({nom}, {e}, {il}, {Il}, #83).
+func narrate(event: String, vars: Dictionary = {}, unit: Unit = null) -> Narrator.Entry:
 	var all_vars: Dictionary = {
 		"population": _population_total(), "max": POP_CAP, "cout": VILLAGER_COST_WOOD,
 	}
+	if unit != null:
+		all_vars.merge(unit.name_vars(), true)
 	all_vars.merge(vars, true)
 	return _narrator.tell(event, all_vars)
+
+## Un personnage dit une réplique (#83). Renvoie la bulle, ou null s'il se tait.
+func speak(unit: Unit, kind: String, vars: Dictionary = {}, text: String = "") -> SpeechBubble:
+	return _bubbles.say(unit, kind, vars, text)
+
+## Réponse à un ordre de groupe : un seul répond, le premier qui peut parler.
+func _order_reply(kind: String, units: Array[Villager]) -> void:
+	for v: Villager in units:
+		if speak(v, kind) != null:
+			return
 
 ## Récits (#82) : l'encadré du narrateur en bas au centre, au-dessus des
 ## instructions ; le bouton « Chronique » en haut à droite.
@@ -363,6 +416,10 @@ func _build_narration() -> void:
 	$UILayer.add_child(_chronicle)
 	_chronicle.place(get_viewport().get_visible_rect().size)
 	_chronicle_button.pressed.connect(func() -> void: _chronicle.open(_narrator.chronicle))
+	# bulles des personnages (#83) : tout au fond de l'interface
+	_bubbles = Bubbles.new()
+	$UILayer.add_child(_bubbles)
+	$UILayer.move_child(_bubbles, 0)
 
 func _build_help_and_toasts() -> void:
 	_help = HelpBar.new()
@@ -612,7 +669,15 @@ func spawn_test_boar() -> Animal:
 	boar.position = pos
 	_units_container.add_child(boar)
 	boar.died.connect(func(_u: Unit) -> void: narrate("sanglier_abattu"))
+	watch_animal(boar)
 	return boar
+
+## Un animal sur la carte (#83) : un symbole quand il charge ou fuit, et la
+## joie des villageois quand il est abattu.
+func watch_animal(animal: Animal) -> void:
+	animal.alerted.connect(func(a: Animal, charging: bool) -> void:
+		speak(a, "animal_charge" if charging else "animal_fuite"))
+	animal.health.died.connect(func(source: Node) -> void: _celebrate(animal, source))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and (event as InputEventMouseButton).device != -1:
@@ -704,30 +769,38 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	# un ennemi visé : attaque (#39)
 	var foe: Unit = _hostile_unit_at(world_pos)
 	if foe != null:
-		var attacking: bool = false
+		var attackers: Array[Villager] = []
 		for v: Villager in _selected_units:
-			attacking = v.attack(foe) or attacking
-		if attacking:
+			if v.attack(foe):
+				attackers.append(v)
+		if not attackers.is_empty():
 			foe.mark_as_target()
+			_order_reply("ordre_attaque", attackers)
 		return
 	var res: ResourceNode = _find_resource_at(world_pos)
 	if res != null:
 		for v: Villager in _selected_units:
 			v.go_collect(res, _town_center.get_deposit_position())
+		_order_reply("ordre_bois" if res.resource_type == ResourceNode.Type.WOOD else "ordre_or", _selected_units)
 		return
 	if _depleted_resource_at(world_pos) != null:
 		notify(ToastStack.Category.REFUSAL, MSG_DEPLETED)
 		return
 	if _town_center.contains_point(world_pos) and not _town_center.is_ruined():
 		var others: Array[Villager] = []
+		var carriers: Array[Villager] = []
 		for v: Villager in _selected_units:
-			if not v.deposit_at(_town_center.get_deposit_position()):
+			if v.deposit_at(_town_center.get_deposit_position()):
+				carriers.append(v)
+			else:
 				others.append(v)
-		if others.size() < _selected_units.size():
+		if not carriers.is_empty():
 			if not others.is_empty():
 				_handle_move(world_pos, others)
+			_order_reply("ordre_depot", carriers)
 			return
-	_handle_move(world_pos)
+	if _handle_move(world_pos):
+		_order_reply("ordre_deplacement", _selected_units)
 
 func _handle_tap(world_pos: Vector2) -> void:
 	if _selected_units.is_empty():
@@ -767,6 +840,8 @@ func _handle_select(world_pos: Vector2) -> void:
 	_deselect_all()
 	if picked != null:
 		picked.set_selected(true)
+		# un clic sur lui : il dit comment il va (#83)
+		speak(picked, "etat", {}, picked.how_i_feel())
 		return
 	if _town_center.contains_point(world_pos):
 		_set_tc_selected(true)
@@ -825,16 +900,18 @@ func _select_all_visible_from(world_pos: Vector2) -> bool:
 	return true
 
 ## Déplacement de groupe vers la tuile visée (par défaut : la sélection).
-func _handle_move(world_pos: Vector2, units: Array[Villager] = _selected_units) -> void:
+## Renvoie faux si l'ordre est ignoré (hors de la carte).
+func _handle_move(world_pos: Vector2, units: Array[Villager] = _selected_units) -> bool:
 	if units.is_empty():
-		return
+		return false
 	var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(world_pos))
 	if not IsoUtils.in_bounds(tile, Vector2i(MAP_W, MAP_H)):
-		return
+		return false
 	var base: Vector2 = _tile_to_screen(tile.x, tile.y)
 	var places: Array[Vector2] = _arrival_places(base, units)
 	for i in range(units.size()):
 		units[i].move_to(places[i])
+	return true
 
 ## Places d'arrivée d'un ordre de groupe : celles de GROUP_OFFSETS, puis un
 ## quadrillage d'un corps de pas, en évitant les personnages déjà arrêtés à

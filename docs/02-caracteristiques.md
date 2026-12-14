@@ -54,8 +54,8 @@ Tous les personnages ont les mêmes caractéristiques : villageois, artisan, sol
 | Potentiel | Entre 0 et 0,10, puis fixe. La plupart entre 0,03 et 0,05 ; les très doués sont rares. En jeu : tirage autour de 0,04 (écart type 0,012), environ 6 sur 10 entre 0,03 et 0,05. | 🟢 tiré · 🔵 effet (#64) | #62, #64 |
 | Espérance de vie | Entre 8 et 12 mois de jeu, pour les humains comme pour les animaux. | 🔵 | #64, #69 |
 | Santé de départ | Entre 70 et 90 %. | 🔵 | #68 |
-| Garçon ou fille | Une chance sur deux, quelle que soit la classe. L'apparence reste la même au début. | 🔵 | #83 |
-| Prénom | Un prénom breton de garçon ou de fille, pour les humains. | 🔵 | #83 |
+| Garçon ou fille | Une chance sur deux, quelle que soit la classe. L'apparence reste la même au début. Les textes s'accordent : « Villageoise », « courageuse », « Nolwenn est morte ». | 🟢 | #83 |
+| Prénom | Un prénom breton de garçon ou de fille, pour les humains. Un prénom déjà porté au village n'est repris que si tous le sont. | 🟢 | #83 |
 
 Exceptions au courage : les soldats et les chevaliers ripostent toujours 🟢 (`toujours_courageux` dans leur fiche ; ils arriveront avec #46 et #47). Un ordre d'attaque du joueur est obéi, même par un peureux 🟢 (#39).
 
@@ -65,7 +65,7 @@ Exceptions au courage : les soldats et les chevaliers ripostent toujours 🟢 (`
 | Points de vie | 0 → maximum | les blessures | à chaque coup | #38 |
 | Fatigue | 0 % (frais) → 100 % (épuisé) | l'effort récent | en quelques minutes | #65 |
 | Santé | 0 → 100 % | la forme physique | au fil des mois | #68 |
-| Humeur | mécontent → content | ce que vit le personnage | selon ses besoins et les événements | #83, #88 |
+| Humeur | 0 (mécontent) → 100 (content) | ce que vit le personnage | selon ses ressentis et les événements ; 🟢 affichée (voir ci-dessous) | #83, #88 |
 | Âge | en mois | le temps passé | chaque mois | #64 |
 
 🔵 La fatigue et l'entraînement se comptent en secondes de jeu ; les valeurs « par minute » sont données en vitesse normale. L'âge, la santé et l'alimentation suivent le calendrier (#57). Comme dans Age of Empires II, la vitesse de jeu accélère ou ralentit tout à la fois : en un mois, un personnage travaille et se fatigue autant, quelle que soit la vitesse.
@@ -143,6 +143,22 @@ Ce que cela change concrètement 🟡 :
 | Son humeur baisse | Il devient peu à peu mécontent (#88). |
 | On le voit | Un symbole au-dessus de lui, la cause dans son panneau, un toast quand il entre en souffrance : « Ronan est épuisé ». Il le dit aussi dans une bulle (#83). |
 | Il en sort | Dès que la cause disparaît : repos (le mieux, dans une maison), nourriture, PV qui remontent. |
+
+### Humeur aujourd'hui (#83)
+🟢 En jeu, sans effet sur le jeu pour l'instant : ses conséquences viendront avec #88. Les valeurs sont 🟡, à régler.
+
+- De 0 à 100. Sans aucun ressenti : 70. **Content** dès 60, **neutre** de 35 à 60, **mécontent** sous 35.
+- Elle s'affiche dans le panneau de sélection : un petit visage (vert et souriant, jaune, rouge et triste) à côté du prénom, et le mot sur la ligne « Humeur ».
+- Un clic sur le personnage lui fait dire ses ressentis du moment, du plus fort au plus faible (voir [les bulles](09-interface-et-recits.md#les-bulles-des-personnages-83)).
+
+| Ressenti | Quand | Effet | Durée |
+|---|---|---|---|
+| Douleur | il est blessé | jusqu'à −40, selon les PV perdus ; il compte dès 10 % de PV perdus | tant qu'il est blessé |
+| Peur | il est attaqué | −30 ; −15 pour un courageux | 20 s de jeu, relancée à chaque coup |
+| Deuil | un villageois meurt : tout le village | −25 | 60 s de jeu |
+| Joie | un animal abattu à moins de 400 pixels de lui | +20 | 30 s de jeu |
+
+Un même ressenti qui revient relance sa durée et s'additionne, jusqu'à deux fois son effet. Les suivants viendront avec leurs tickets : fatigue (#65), faim (#68), froid (#57), vieillesse (#64).
 
 ### Humeur (#88)
 | Fait monter | Fait baisser |

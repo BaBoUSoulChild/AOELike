@@ -133,7 +133,8 @@ func _check_fearful_obeys_order() -> void:
 	game._deselect_all()
 	v.set_selected(true)
 	await frames(1)
-	check(game._selection_panel.get_value_text("courage") == "peureux", "son panneau affiche « peureux »")
+	check(game._selection_panel.get_value_text("courage") == ("peureuse" if v.female else "peureux"),
+		"son panneau affiche « peureux » (« peureuse » pour une fille)")
 	boar.take_damage(1000.0)
 	game._deselect_all()
 

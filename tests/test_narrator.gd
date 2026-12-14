@@ -25,7 +25,8 @@ func run() -> void:
 func _check_texts_file() -> void:
 	var missing: Array[String] = []
 	var unknown: Array[String] = []
-	var vars: Dictionary = {"population": 3, "max": 10, "cout": 50}
+	var vars: Dictionary = {"population": 3, "max": 10, "cout": 50, "nom": "Nolwenn", "e": "e",
+		"il": "elle", "Il": "Elle"}
 	for e: String in EVENTS:
 		var section: String = Narrator.PREFIX + e
 		if Recits.all(section, "premiere").is_empty():
@@ -35,7 +36,7 @@ func _check_texts_file() -> void:
 				if t.format(vars).contains("{"):
 					unknown.append(e)
 	check(missing.is_empty(), "chaque événement raconté a son texte de première fois dans recits.cfg %s" % [missing])
-	check(unknown.is_empty(), "les textes n'utilisent que des valeurs connues ({population}, {max}, {cout}) %s" % [unknown])
+	check(unknown.is_empty(), "les textes n'utilisent que des valeurs connues ({population}, {nom}, {e}…) %s" % [unknown])
 
 func _check_start_and_box() -> void:
 	var n: Narrator = game._narrator
@@ -67,18 +68,22 @@ func _check_start_and_box() -> void:
 func _check_first_then_brief() -> void:
 	var n: Narrator = game._narrator
 	var box: NarratorBox = game._narrator_box
-	game._villagers[2].take_damage(1000.0)
+	var dead1: Villager = game._villagers[2]
+	dead1.take_damage(1000.0)
 	await frames(2)
 	var first: Narrator.Entry = n.chronicle.back()
 	check(first.event == "villageois_mort" and first.first
-		and first.text == Recits.pick("narrateur.villageois_mort", "premiere", RandomNumberGenerator.new()),
-		"premier mort : le narrateur explique ce que cela change")
-	game._villagers[1].take_damage(1000.0)
+		and first.text == Recits.pick("narrateur.villageois_mort", "premiere", RandomNumberGenerator.new()).format(dead1.name_vars()),
+		"premier mort : le narrateur l'appelle par son prénom et explique ce que cela change (« %s… »)" % first.text.left(40))
+	var dead2: Villager = game._villagers[1]
+	dead2.take_damage(1000.0)
 	await frames(2)
 	var second: Narrator.Entry = n.chronicle.back()
 	var briefs: Array[String] = []
+	var vars: Dictionary = dead2.name_vars()
+	vars["population"] = game._population_total()
 	for t: String in Recits.all("narrateur.villageois_mort", "texte"):
-		briefs.append(t.format({"population": game._population_total()}))
+		briefs.append(t.format(vars))
 	check(second.event == "villageois_mort" and not second.first and briefs.has(second.text),
 		"le suivant : une phrase brève (« %s »)" % second.text)
 	check(box.current_text() == first.text and box.waiting_count() == 1,

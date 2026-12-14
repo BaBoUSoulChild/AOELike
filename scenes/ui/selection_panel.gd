@@ -4,7 +4,8 @@ class_name SelectionPanel
 
 ## Panneau de sélection (#62) : la fiche de caractéristiques du personnage
 ## sélectionné, en haut à gauche sous le bandeau des ressources. Il ne
-## s'affiche que pour un seul personnage sélectionné.
+## s'affiche que pour un seul personnage sélectionné. En titre : son humeur
+## en petit visage, son prénom et sa classe (#83).
 
 const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
@@ -13,9 +14,14 @@ const VALUE_COLOR: Color = Color(1.0, 0.95, 0.55)
 ## Tempérament (#39) : il riposte (vert) ou il fuit (orange).
 const BRAVE_COLOR: Color = Color(0.55, 0.9, 0.45)
 const FEARFUL_COLOR: Color = Color(1.0, 0.62, 0.3)
+const CLASS_COLOR: Color = Color(0.7, 0.68, 0.6)
+## Humeur (#83) : content, neutre, mécontent (MoodFace.COLORS).
+const MOOD_WORDS: Array[String] = ["content", "neutre", "mécontent"]
 
 var unit: Unit = null
 var _title: Label
+var _class_label: Label
+var _face: MoodFace
 var _values: Dictionary = {}
 
 func _ready() -> void:
@@ -31,17 +37,25 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)
 	add_child(box)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 6)
+	box.add_child(head)
+	_face = MoodFace.new()
+	head.add_child(_face)
 	_title = Label.new()
 	_title.add_theme_font_size_override("font_size", TITLE_SIZE)
-	box.add_child(_title)
+	head.add_child(_title)
+	_class_label = _make_label("", CLASS_COLOR)
+	_class_label.size_flags_vertical = Control.SIZE_SHRINK_END
+	head.add_child(_class_label)
 	var grid := GridContainer.new()
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 1)
 	box.add_child(grid)
 	var keys: Array[String] = UnitStats.KEYS.duplicate()
-	keys.append_array(["potentiel", "courage"])
-	var extra: Dictionary = {"potentiel": "Potentiel", "courage": "Courage"}
+	keys.append_array(["potentiel", "courage", "humeur"])
+	var extra: Dictionary = {"potentiel": "Potentiel", "courage": "Courage", "humeur": "Humeur"}
 	for key: String in keys:
 		grid.add_child(_make_label(UnitStats.LABELS.get(key, extra.get(key, key)), LABEL_COLOR))
 		_values[key] = _make_label("—", VALUE_COLOR)
@@ -63,19 +77,40 @@ func show_unit(u: Unit) -> void:
 	if not visible:
 		return
 	_title.text = u.get_display_name()
+	# un humain a un prénom : on rappelle sa classe à côté
+	_class_label.text = u.get_class_label() if u.get_display_name() != u.get_class_label() else ""
+	var human := u as Human
+	_face.visible = human != null
+	_set_value("humeur", "—")
+	if human != null:
+		var level: Mood.Level = human.mood.level()
+		_face.level = level
+		_set_value("humeur", gendered(MOOD_WORDS[level], human.female))
+		(_values["humeur"] as Label).add_theme_color_override("font_color", MoodFace.COLORS[level])
 	for key: String in UnitStats.KEYS:
 		_set_value(key, format_stat(key, u.stats.get_stat(key)))
 	# PV : actuels sur maximum (#38)
 	_set_value("pv", "%d / %d" % [ceili(u.health.hp), roundi(u.health.max_hp)])
 	_set_value("potentiel", _decimal(u.stats.potential, 2))
 	# tempérament (#39) : il riposte ou il fuit
-	_set_value("courage", "courageux" if u.stats.brave else "peureux")
+	_set_value("courage", gendered("courageux" if u.stats.brave else "peureux", u.is_female()))
 	(_values["courage"] as Label).add_theme_color_override("font_color", BRAVE_COLOR if u.stats.brave else FEARFUL_COLOR)
 
 func _set_value(key: String, text: String) -> void:
 	var label: Label = _values[key]
 	if label.text != text:
 		label.text = text
+
+## Accord au féminin : courageux → courageuse, peureux → peureuse,
+## content → contente ; « neutre » ne change pas.
+static func gendered(word: String, female: bool) -> String:
+	if not female:
+		return word
+	if word.ends_with("eux"):
+		return word.trim_suffix("x") + "se"
+	if word.ends_with("e"):
+		return word
+	return word + "e"
 
 func get_value_text(key: String) -> String:
 	return (_values[key] as Label).text

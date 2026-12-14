@@ -11,9 +11,15 @@ class_name Settings
 enum Narration { FULL, REDUCED, OFF }
 const NARRATION_LABELS: Array[String] = ["Complète", "Réduite", "Coupée"]
 
+## Bulles des personnages (#83) : toutes, seulement les importantes
+## (douleur, peur, deuil, réponse à un clic), ou aucune.
+enum BubbleMode { ALL, IMPORTANT, NONE }
+const BUBBLES_LABELS: Array[String] = ["Toutes", "Importantes", "Aucune"]
+
 const PATH: String = "user://reglages.cfg"
 
 static var narration: Narration = Narration.FULL
+static var bubbles: BubbleMode = BubbleMode.ALL
 static var _loaded: bool = false
 
 static func ensure_loaded() -> void:
@@ -24,13 +30,20 @@ static func ensure_loaded() -> void:
 	if cfg.load(PATH) != OK:
 		return
 	narration = clampi(int(cfg.get_value("recits", "narration", Narration.FULL)), 0, Narration.OFF) as Narration
+	bubbles = clampi(int(cfg.get_value("recits", "bulles", BubbleMode.ALL)), 0, BubbleMode.NONE) as BubbleMode
 
 static func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("recits", "narration", int(narration))
+	cfg.set_value("recits", "bulles", int(bubbles))
 	cfg.save(PATH)
 
 static func set_narration(value: Narration) -> void:
 	ensure_loaded()
 	narration = value
+	save()
+
+static func set_bubbles(value: BubbleMode) -> void:
+	ensure_loaded()
+	bubbles = value
 	save()

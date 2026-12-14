@@ -168,9 +168,22 @@ func _ready() -> void:
 func _apply_stats() -> void:
 	move_speed = stats.get_stat("vitesse")
 
-## Nom affiché (panneau de sélection).
+## Nom affiché (panneau de sélection) : le prénom pour un humain (#83).
 func get_display_name() -> String:
+	return get_class_label()
+
+## Nom de sa classe (« Villageois », « Sanglier »).
+func get_class_label() -> String:
 	return stats.display_name if stats != null else "Unité"
+
+## Pour accorder les textes (#83) : vrai pour une fille.
+func is_female() -> bool:
+	return false
+
+## Valeurs des textes qui parlent de lui (#83) : {nom}, {e}, {il}, {Il}.
+func name_vars() -> Dictionary:
+	var f: bool = is_female()
+	return {"nom": get_display_name(), "e": "e" if f else "", "il": "elle" if f else "il", "Il": "Elle" if f else "Il"}
 
 ## À redéfinir : le jeu d'animations de la classe (null = rectangle).
 func _make_animations() -> UnitAnimations:

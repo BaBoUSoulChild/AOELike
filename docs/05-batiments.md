@@ -113,7 +113,7 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 | Coût de référence | non constructible | 200 bois 🔵, toujours non constructible | #53 |
 | Fondations | — | parfaites 🔵 | #55 |
 | Produit | Villageois : 50 bois, 5 s, 1 place | + artisan : 50 bois et 25 or, 8 s 🔵 | #54 |
-| File | Sans limite propre ; bornée par la population maximale (10) | barre de progression sur le bouton 🔵 | #61 |
+| File | Sans limite propre ; bornée par la population maximale (10) | barre de progression sur le bouton 🟢 | #61 |
 | Population | Fixe à 10 places | donne les 10 places de départ ; +5 par maison, jusqu'à 50 🔵 | #90 |
 | Dépôt | Toutes les ressources récoltées, au bord de l'emprise | reste le **seul** point de dépôt tant que la carte fait 20 × 20 tuiles 🔵 | #53 |
 | Sélection | Clic sur tout le bâtiment, toit compris ; anneau doré au sol, à la taille de l'emprise | — | #33 |

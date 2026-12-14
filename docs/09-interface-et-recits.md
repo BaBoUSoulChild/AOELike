@@ -16,28 +16,44 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Élément | Contenu |
 |---|---|
 | Bandeau des ressources | En haut à gauche : bois, or, population (« 3/10 »). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
-| Bouton Menu | Retour à l'écran titre. |
-| Bouton plein écran | « ⛶ Plein écran » / « ✕ Fenêtré ». |
-| Bouton « Produire villageois (50 bois) » | Visible quand le Town Center est sélectionné, avec le portrait du villageois (64 × 64) en icône. |
-| Ligne d'information | Une seule ligne en bas de l'écran (`InfoLabel`), qui sert à tout. Chaque message efface le précédent. |
+| Bouton Menu | En bas à gauche : retour à l'écran titre. |
+| Bouton plein écran | En haut à droite : « ⛶ Plein écran » / « ✕ Fenêtré ». |
+| Bouton « Produire villageois (50 bois) » | Sous le bandeau, visible quand le Town Center est sélectionné, avec le portrait du villageois (64 × 64) en icône. Pendant la production, une barre jaune se remplit en bas du bouton et une pastille donne la file (« ×2 ») (#61). |
+| Zone d'instructions | En bas, à droite du bouton Menu (voir ci-dessous). |
+| Toasts | En haut à droite, sous le bouton plein écran (voir ci-dessous). |
 | Rectangle de sélection | Cadre bleu clair quand on glisse avec le bouton gauche. |
 
-### Les messages affichés aujourd'hui
+### Zone d'instructions (#61)
 🟢 En jeu.
 
-| Situation | Message |
-|---|---|
-| Rien de sélectionné | « Gauche : sélectionner \| ZQSD/molette : caméra \| Glisser (mobile) » |
-| Un villageois sélectionné | « Gauche : désélectionner \| Droit/tap ressource : collecter \| ZQSD : caméra » |
-| Plusieurs villageois | « N villageois sélectionnés \| Droit/tap : déplacer ou collecter » |
-| Town Center sélectionné | « Town Center — produire des villageois (50 bois) » |
-| Ordre de déplacement | « Déplacement vers (x, y) » |
-| Récolte qui commence | « Collecte en cours... » |
-| Dépôt | « +10 bois déposé », « +30 or déposé »… |
-| Dépôt demandé (clic droit sur le Town Center) | « Dépôt au Town Center » |
-| Ressource épuisée visée | « Ressource épuisée » ; aucun ordre n'est donné |
-| Production | « Production : 3s restantes (file : 2) », puis « Nouveau villageois ! » |
-| Refus | « Pas assez de bois (50 nécessaires) », « Population maximum atteinte (10) » |
+- Une ligne discrète en bas de l'écran, réservée aux commandes. Son texte suit la sélection, et la souris ou le doigt : on passe aux instructions au doigt dès qu'on touche l'écran, et on revient à la souris au premier clic.
+- Aucun événement ne l'efface.
+- Le bouton « ? », à sa gauche, la replie et la déplie.
+
+| Sélection | À la souris | Au doigt |
+|---|---|---|
+| Rien | « Clic : sélectionner · Glisser : rectangle · Double-clic : tous · ZQSD : caméra · Molette : zoom » | « Tap : sélectionner · Appui long : toute la pile · Glisser : caméra · Pincer : zoom » |
+| Un villageois | « Villageois · Clic droit : récolter, déposer au Town Center ou déplacer · Clic dans le vide : désélectionner » | « Villageois · Tap : récolter, déposer au Town Center ou déplacer · Tap sur lui : désélectionner » |
+| Plusieurs villageois | Même chose, avec leur nombre : « 4 villageois · … » | « … · Tap sur l'un d'eux : désélectionner » |
+| Town Center | « Town Center · Produire : un villageois pour 50 bois · Clic ailleurs : désélectionner » | Même chose, avec « Tap ailleurs » |
+
+### Toasts (#61)
+🟢 En jeu.
+
+- Une pile de petites bulles en haut à droite. Chaque toast glisse depuis la droite, reste **30 secondes de jeu**, puis s'efface en fondu d'une seconde. Le plus récent est en haut.
+- Au plus **5 toasts** à la fois : le plus ancien part en premier.
+- Un message identique à un toast encore affiché le regroupe (« +30 bois déposé ×4 »), le remet en haut et relance ses 30 secondes.
+- Un clic ou un tap ferme le toast. S'il désigne un endroit (une alerte, un nouveau villageois), la caméra s'y centre d'abord.
+- Le jeu n'a qu'une seule porte d'entrée pour les toasts : chaque nouveau système l'utilise.
+
+| Catégorie | Couleur, icône | Messages aujourd'hui |
+|---|---|---|
+| Récolte | Vert, icône de la ressource | « +30 bois déposé », « +20 or déposé »… |
+| Production | Bleu, portrait | « Nouveau villageois » (un clic mène à lui) |
+| Alerte | Rouge, « ! » | Aucune pour l'instant : les attaques arrivent avec #39 |
+| Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum atteinte (10) », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné) |
+
+Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplacement vers (x, y) », « Collecte en cours... », « Dépôt au Town Center ».
 
 ## 9.3 Commandes
 🟢 En jeu.
@@ -59,19 +75,6 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - La caméra démarre sur le Town Center. Elle ne sort pas de la carte de plus de 200 pixels.
 
 ## 9.4 Ce qui est prévu
-
-### Zone d'instructions et toasts (#61, Sprint 6)
-🔵 Décidé par le PO.
-
-| Élément | Règle | Statut |
-|---|---|---|
-| Zone d'instructions | Fixe et discrète, réservée aux commandes souris, clavier et tactile. Son contenu suit la sélection. Les événements ne l'effacent plus. | 🔵 |
-| Bouton « ? » | Replie la zone d'instructions. | 🟡 |
-| Toasts | Une pile de petites bulles, à droite sous le bandeau. Chaque toast glisse, reste **30 secondes**, puis s'efface en fondu. Les plus récents en haut. | 🔵 30 s pour tous, récolte comprise · 🟡 le reste |
-| Catégories | Récolte, production, alerte, refus : une icône et une couleur chacune. | 🟡 |
-| Anti-avalanche | Au plus 5 toasts visibles ; les messages identiques se regroupent (« +10 bois déposé ×4 »). | 🟡 |
-| Clic sur un toast | Une alerte centre la caméra sur l'événement ; un clic ferme le toast. | 🟡 |
-| Production | Le compte à rebours devient une barre sur le bouton ou dans le panneau. | 🟡 |
 
 ### Panneau de sélection
 Ce qu'il affichera, ticket par ticket 🟡 :

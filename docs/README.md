@@ -73,8 +73,8 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Saisons, climats, météo | Monde | à venir | Sprint 12 | [Monde](07-carte-temps-monde.md#74-les-saisons-et-les-climats-72) |
 | Eau | Monde | à venir | Backlog | [Monde](07-carte-temps-monde.md#71-la-carte) |
 | Séisme, tornade, tsunami, météorites | Apocalypse | à venir | Sprint 14 | [Apocalypses](08-apocalypses.md#82-le-catalogue) |
-| Bandeau, ligne d'information, caméra | Interface | 🟢 en jeu | — | [Interface](09-interface-et-recits.md#92-écran-de-jeu-aujourdhui) |
-| Zone d'instructions, toasts | Interface | à venir | Sprint 6 | [Interface](09-interface-et-recits.md#zone-dinstructions-et-toasts-61-sprint-6) |
+| Bandeau, boutons, caméra | Interface | 🟢 en jeu | — | [Interface](09-interface-et-recits.md#92-écran-de-jeu-aujourdhui) |
+| Zone d'instructions, toasts | Interface | 🟢 en jeu | Sprint 6 | [Interface](09-interface-et-recits.md#toasts-61) |
 | Narrateur, bulles, encyclopédie | Récits | à venir | Sprint 7 | [Récits](09-interface-et-recits.md#95-les-récits-sprint-7) |
 | Techniques de la bibliothèque | Savoir | à venir | Sprint 16 | [Savoir](10-ennemi-savoir-commerce.md#102-recherche-et-développement) |
 

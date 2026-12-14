@@ -13,6 +13,10 @@ const DATE_COLOR: Color = Color(0.85, 0.7, 0.35)
 const TEXT_COLOR: Color = Color(0.96, 0.92, 0.82)
 
 signal closed
+## Le joueur demande l'article de l'encyclopédie d'une ligne (#84).
+signal article_requested(article: String)
+
+const LINK_COLOR: Color = Color(0.62, 0.83, 1.0)
 
 var _list: VBoxContainer
 var _empty: Label
@@ -105,6 +109,9 @@ func _make_line(e: Narrator.Entry) -> RichTextLabel:
 	line.add_theme_font_size_override("normal_font_size", FONT_SIZE)
 	line.add_theme_color_override("default_color", TEXT_COLOR)
 	line.text = "[color=#%s]%s[/color] · %s" % [DATE_COLOR.to_html(false), e.date(), e.text.replace("[", "[lb]")]
+	if e.article != "" and Encyclopedia.has_article(e.article):
+		line.text += "  [url=%s][color=#%s]En savoir plus →[/color][/url]" % [e.article, LINK_COLOR.to_html(false)]
+		line.meta_clicked.connect(func(meta: Variant) -> void: article_requested.emit(str(meta)))
 	return line
 
 func _unhandled_input(event: InputEvent) -> void:

@@ -1,7 +1,7 @@
 extends Control
 
-## Écran titre : « Jouer » et les réglages du joueur : narration (#82),
-## bulles des personnages (#83).
+## Écran titre : « Jouer », l'encyclopédie (#84) et les réglages du
+## joueur : narration (#82), bulles des personnages (#83).
 
 @onready var _play_button: Button = $CenterContainer/VBoxContainer/PlayButton
 
@@ -9,6 +9,8 @@ var _settings_button: Button
 var _settings_panel: PanelContainer
 var _narration_choice: OptionButton
 var _bubbles_choice: OptionButton
+var _encyclopedia_button: Button
+var _encyclopedia: EncyclopediaPanel
 
 const NARRATION_HELP: String = "Complète : le narrateur raconte tout.\nRéduite : seulement les premières fois et les grands événements.\nCoupée : il se tait. La chronique garde tout, quel que soit le choix."
 const BUBBLES_HELP: String = "Toutes : les personnages disent ce qu'ils ressentent et répondent aux ordres.\nImportantes : douleur, peur, deuil, et leur réponse quand on clique sur eux.\nAucune : ils se taisent."
@@ -24,6 +26,19 @@ func _ready() -> void:
 	_settings_button.pressed.connect(func() -> void: _settings_panel.visible = not _settings_panel.visible)
 	$CenterContainer/VBoxContainer.add_child(_settings_button)
 	_build_settings_panel()
+	# encyclopédie (#84) : lisible en entier dès le début
+	_encyclopedia = EncyclopediaPanel.new()
+	add_child(_encyclopedia)
+	_encyclopedia.place(get_viewport().get_visible_rect().size)
+	_encyclopedia_button = Button.new()
+	_encyclopedia_button.text = "Encyclopédie"
+	_encyclopedia_button.custom_minimum_size = Vector2(200, 44)
+	_encyclopedia_button.add_theme_font_size_override("font_size", 20)
+	_encyclopedia_button.pressed.connect(func() -> void:
+		_settings_panel.visible = false
+		_encyclopedia.open("", false))
+	$CenterContainer/VBoxContainer.add_child(_encyclopedia_button)
+	$CenterContainer/VBoxContainer.move_child(_encyclopedia_button, _settings_button.get_index())
 
 func _on_play_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/game/game.tscn")

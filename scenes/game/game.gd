@@ -102,6 +102,8 @@ var _narrator_box: NarratorBox = null
 var _chronicle: ChroniclePanel = null
 var _chronicle_button: Button = null
 var _bubbles: Bubbles = null
+var _encyclopedia: EncyclopediaPanel = null
+var _encyclopedia_button: Button = null
 ## Deuil (#83) : un camarade à cette distance ou moins pleure le mort.
 const MOURN_DISTANCE: float = 400.0
 ## Victoire (#83) : les villageois à cette distance se réjouissent.
@@ -254,6 +256,8 @@ func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2) -> bool:
 	var rect: Rect2 = ResourceNode.sprite_rect(type)
 	rect.position += pos - _town_center.position + view / 2.0
 	for child: Node in $UILayer.get_children():
+		if child.is_in_group(NarratorBox.TRANSIENT_GROUP):
+			continue  # narrateur, chronique, bulles : passagers, ils se referment
 		var ctrl := child as Control
 		if ctrl != null and ctrl.get_global_rect().grow(START_UI_MARGIN).intersects(rect):
 			return true
@@ -416,6 +420,27 @@ func _build_narration() -> void:
 	$UILayer.add_child(_chronicle)
 	_chronicle.place(get_viewport().get_visible_rect().size)
 	_chronicle_button.pressed.connect(func() -> void: _chronicle.open(_narrator.chronicle))
+	# encyclopédie (#84) : bouton à gauche de « Chronique », et liens « En
+	# savoir plus » du narrateur et de la chronique
+	_encyclopedia_button = Button.new()
+	_encyclopedia_button.text = "Encyclopédie"
+	_encyclopedia_button.tooltip_text = "Les règles du jeu, expliquées"
+	_encyclopedia_button.focus_mode = Control.FOCUS_NONE
+	_encyclopedia_button.add_theme_font_size_override("font_size", 14)
+	_encyclopedia_button.anchor_left = 1.0
+	_encyclopedia_button.anchor_right = 1.0
+	_encyclopedia_button.offset_right = _chronicle_button.offset_left - 8.0
+	_encyclopedia_button.offset_left = _encyclopedia_button.offset_right - 112.0
+	_encyclopedia_button.offset_top = _fullscreen_button.offset_top
+	_encyclopedia_button.offset_bottom = _fullscreen_button.offset_bottom
+	_encyclopedia_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	$UILayer.add_child(_encyclopedia_button)
+	_encyclopedia = EncyclopediaPanel.new()
+	$UILayer.add_child(_encyclopedia)
+	_encyclopedia.place(get_viewport().get_visible_rect().size)
+	_encyclopedia_button.pressed.connect(func() -> void: _encyclopedia.open())
+	_narrator_box.article_requested.connect(func(a: String) -> void: _encyclopedia.open(a))
+	_chronicle.article_requested.connect(func(a: String) -> void: _encyclopedia.open(a))
 	# bulles des personnages (#83) : tout au fond de l'interface
 	_bubbles = Bubbles.new()
 	$UILayer.add_child(_bubbles)

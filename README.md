@@ -24,6 +24,11 @@ Le projet est pensé en civilisations : chaque civilisation est un pack (sprites
 
 La documentation de référence décrit chaque objet du jeu et toutes ses caractéristiques : [docs/README.md](docs/README.md).
 
+Les textes du jeu se relisent et se corrigent sans toucher au code :
+- ce que disent le narrateur et les personnages, et leurs prénoms : [resources/recits.cfg](resources/recits.cfg) ;
+- l'encyclopédie du jeu, un fichier par article : [resources/encyclopedie/](resources/encyclopedie/) ;
+- les caractéristiques des classes : [resources/classes.cfg](resources/classes.cfg).
+
 ## Stack technique
 
 - **Moteur :** Godot 4.3

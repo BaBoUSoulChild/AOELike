@@ -1,0 +1,184 @@
+extends RefCounted
+
+class_name Encyclopedia
+
+## L'encyclopédie du jeu (#84) : des articles courts, rangés par thème, que
+## le joueur lit quand il veut comprendre une règle. Lisible en entier dès
+## le début.
+##
+## Les articles sont des fichiers texte dans resources/encyclopedie/ (un
+## fichier <id>.md par article), dans l'ordre de sommaire.cfg. Le PO peut
+## les relire et les corriger sans toucher au code. Leur mise en forme :
+##   # Titre                     le titre de l'article (première ligne)
+##   ## Intertitre
+##   - élément de liste
+##   **gras**, *italique*
+##   ![légende](res://chemin/image.png)   une illustration de l'atelier
+##   [texte](autre-article)      un lien vers un autre article
+##   {villageois.pv}             un chiffre lu dans les fichiers de réglages
+## Les chiffres entre accolades viennent de resources/classes.cfg
+## ({classe.clé}) ou des réglages du jeu (voir values()) : ils restent
+## toujours exacts.
+
+const DIR: String = "res://resources/encyclopedie/"
+const INDEX: String = DIR + "sommaire.cfg"
+const TITLE_COLOR: Color = Color(0.85, 0.7, 0.35)
+const IMAGE_HEIGHT: int = 96
+
+static var _index: ConfigFile = null
+static var _values: Dictionary = {}
+
+static func _cfg() -> ConfigFile:
+	if _index == null:
+		_index = ConfigFile.new()
+		var err: Error = _index.load(INDEX)
+		if err != OK:
+			push_error("Encyclopédie : %s illisible (%s)" % [INDEX, error_string(err)])
+	return _index
+
+## Les thèmes, dans l'ordre : [{id, titre, articles: [id…]}].
+static func themes() -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for id: Variant in _cfg().get_value("sommaire", "themes", []):
+		var articles: Array[String] = []
+		for a: Variant in _cfg().get_value(str(id), "articles", []):
+			articles.append(str(a))
+		out.append({"id": str(id), "titre": str(_cfg().get_value(str(id), "titre", id)), "articles": articles})
+	return out
+
+## Tous les articles du sommaire, dans l'ordre.
+static func article_ids() -> Array[String]:
+	var out: Array[String] = []
+	for t: Dictionary in themes():
+		out.append_array(t["articles"])
+	return out
+
+static func has_article(id: String) -> bool:
+	return FileAccess.file_exists(DIR + id + ".md")
+
+## Le texte brut d'un article ("" s'il n'existe pas).
+static func source(id: String) -> String:
+	var f := FileAccess.open(DIR + id + ".md", FileAccess.READ)
+	return f.get_as_text() if f != null else ""
+
+## Le titre : la première ligne « # … ».
+static func title(id: String) -> String:
+	for line: String in source(id).split("\n"):
+		if line.begins_with("# "):
+			return line.substr(2).strip_edges()
+	return id
+
+# -------------------------------------------------------------------------------
+# Les chiffres
+# -------------------------------------------------------------------------------
+## Les valeurs des {…} qui ne sont pas dans les fiches de classes.
+static func values() -> Dictionary:
+	if not _values.is_empty():
+		return _values
+	var game: Dictionary = (load("res://scenes/game/game.gd") as Script).get_script_constant_map()
+	# valeurs de départ des variables : lues sur un objet neuf (la version
+	# web ne sait pas les lire sur le script)
+	var human := Human.new()
+	var res := ResourceNode.new()
+	var feelings: Dictionary = Mood.FEELINGS
+	var villager: Dictionary = UnitStats.class_sheet("villageois")
+	var boar: Dictionary = UnitStats.class_sheet("sanglier")
+	_values = {
+		"jeu.cout_villageois": game["VILLAGER_COST_WOOD"],
+		"jeu.population_max": game["POP_CAP"],
+		"jeu.bois_depart": game["STARTING_WOOD"],
+		"jeu.villageois_depart": game["STARTING_VILLAGERS"],
+		"jeu.arbres": game["WOOD_COUNT"],
+		"jeu.rochers": game["GOLD_COUNT"],
+		"town_center.pv": TownCenter.MAX_HP,
+		"town_center.production": TownCenter.PRODUCTION_TIME,
+		"ressource.quantite": res.quantity,
+		"ressource.places": ResourceNode.SLOT_COUNT,
+		"villageois.charge": human.carry_capacity,
+		"villageois.rythme": human.collect_interval,
+		"fiche.variation": UnitStats.VARIATION * 100.0,
+		"combat.calme": Unit.CALM_TIME,
+		"combat.cadavre": Unit.CORPSE_TIME,
+		"combat.villageois_sanglier": UnitStats.damage(float(villager.get("attaque", 0)), float(boar.get("defense", 0))),
+		"combat.sanglier_villageois": UnitStats.damage(float(boar.get("attaque", 0)), float(villager.get("defense", 0))),
+		"humeur.base": Mood.BASE,
+		"humeur.content": Mood.CONTENT_MIN,
+		"humeur.mecontent": Mood.UNHAPPY_BELOW,
+		"humeur.douleur": Mood.PAIN_WEIGHT,
+		"humeur.peur": -float(feelings["peur"]["effet"]),
+		"humeur.peur_duree": feelings["peur"]["duree"],
+		"humeur.deuil": -float(feelings["deuil"]["effet"]),
+		"humeur.deuil_duree": feelings["deuil"]["duree"],
+		"humeur.joie": feelings["joie"]["effet"],
+		"humeur.joie_duree": feelings["joie"]["duree"],
+	}
+	human.free()
+	res.free()
+	return _values
+
+## La valeur d'un {…}, telle que le joueur la lit (« 1,5 ») ; "" si inconnue.
+static func value_text(key: String) -> String:
+	var v: Variant = values().get(key, null)
+	if v == null:
+		var parts: PackedStringArray = key.split(".")
+		if parts.size() == 2:
+			v = UnitStats.class_sheet(parts[0]).get(parts[1], null)
+	if v == null or not (v is int or v is float):
+		return ""
+	return SelectionPanel._decimal(float(v), 1)
+
+## Les {…} d'un article qui ne correspondent à aucune valeur (pour les tests).
+static func unknown_values(id: String) -> Array[String]:
+	var out: Array[String] = []
+	var re := RegEx.create_from_string("\\{([a-z_]+\\.[a-z_]+)\\}")
+	for m: RegExMatch in re.search_all(source(id)):
+		if value_text(m.get_string(1)) == "":
+			out.append(m.get_string(1))
+	return out
+
+# -------------------------------------------------------------------------------
+# Mise en forme
+# -------------------------------------------------------------------------------
+## L'article mis en forme pour un RichTextLabel (sans son titre).
+static func to_bbcode(id: String) -> String:
+	var out: PackedStringArray = []
+	for raw: String in source(id).split("\n"):
+		var line: String = raw.strip_edges(false, true)
+		# les lignes vides ne comptent pas : un intertitre est précédé d'un blanc
+		if line.begins_with("# ") or line.strip_edges() == "":
+			continue
+		if line.begins_with("## "):
+			if not out.is_empty():
+				out.append("")
+			out.append("[font_size=17][color=#%s]%s[/color][/font_size]" % [TITLE_COLOR.to_html(false), _inline(line.substr(3))])
+		elif line.begins_with("- "):
+			out.append("  •  " + _inline(line.substr(2)))
+		elif line.begins_with("!["):
+			out.append(_image(line))
+		else:
+			out.append(_inline(line))
+	return "\n".join(out).strip_edges()
+
+static func _image(line: String) -> String:
+	var re := RegEx.create_from_string("^!\\[(.*)\\]\\((res://[^)]+)\\)")
+	var m: RegExMatch = re.search(line)
+	if m == null or not ResourceLoader.exists(m.get_string(2)):
+		return ""
+	var caption: String = m.get_string(1)
+	var img: String = "[img height=%d]%s[/img]" % [IMAGE_HEIGHT, m.get_string(2)]
+	return img if caption == "" else "%s  [i]%s[/i]" % [img, caption]
+
+## Gras, italique, liens et chiffres dans une ligne.
+static func _inline(text: String) -> String:
+	text = text.replace("[", "[lb]")
+	# les liens, écrits [texte](article), ont été échappés juste avant
+	var link := RegEx.create_from_string("\\[lb\\]([^\\]]+)\\]\\(([a-z0-9-]+)\\)")
+	text = link.sub(text, "[url=$2][color=#9fd3ff]$1[/color][/url]", true)
+	text = RegEx.create_from_string("\\*\\*(.+?)\\*\\*").sub(text, "[b]$1[/b]", true)
+	text = RegEx.create_from_string("\\*(.+?)\\*").sub(text, "[i]$1[/i]", true)
+	var re := RegEx.create_from_string("\\{([a-z_]+\\.[a-z_]+)\\}")
+	for m: RegExMatch in re.search_all(text):
+		var v: String = value_text(m.get_string(1))
+		if v != "":
+			text = text.replace(m.get_string(0), v)
+	return text

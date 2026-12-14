@@ -21,6 +21,8 @@ class Entry:
 	var first: bool = false
 	## Affiché à l'écran (sinon seulement gardé dans la chronique).
 	var shown: bool = false
+	## L'article de l'encyclopédie qui explique la règle (#84), ou "".
+	var article: String = ""
 
 	## « 2 min 05 » : temps de jeu écoulé depuis le début de la partie.
 	func date() -> String:
@@ -68,6 +70,7 @@ func tell(event: String, vars: Dictionary = {}) -> Entry:
 	entry.text = text.format(vars)
 	entry.time = _time
 	entry.first = first
+	entry.article = str(Recits.value(section, "article", ""))
 	# discret : les fois suivantes, seulement dans la chronique
 	var quiet: bool = not first and bool(Recits.value(section, "discret", false))
 	entry.shown = not quiet and _shown(first, bool(Recits.value(section, "important", false)))

@@ -34,7 +34,7 @@ Toute cette documentation décrit la civilisation bretonne. Proposition (#91) : 
 Depuis le sprint 7, un ticket de jeu n'est fini que s'il apporte :
 - les textes du narrateur pour ses événements, dans `resources/recits.cfg` (#82) ;
 - les répliques des personnages concernés (#83) ;
-- son article d'encyclopédie (#84) ;
+- son article d'encyclopédie, dans `resources/encyclopedie/` (#84) ;
 - **la mise à jour de cette documentation** : les fiches des objets touchés passent au statut 🟢 avec les valeurs réelles.
 
 ## Unités et repères

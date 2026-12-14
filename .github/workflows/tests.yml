@@ -31,3 +31,9 @@ jobs:
 
       - name: Lancer les tests
         run: timeout 600 godot --headless res://tests/run_tests.tscn
+
+      # Même batterie, en imitant un appareil lent : 20 images par seconde,
+      # donc de grands pas à chaque image. Un pas trop grand faisait monter un
+      # villageois sur le Town Center ; ce passage l'aurait vu.
+      - name: Lancer les tests sur une machine lente (20 images par seconde)
+        run: timeout 600 godot --headless --max-fps 20 res://tests/run_tests.tscn

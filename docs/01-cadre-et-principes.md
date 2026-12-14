@@ -14,7 +14,7 @@
 | Techniques | La recherche débloque des techniques, toujours médiévales, sans anachronisme. | #85 |
 | Civilisations | On commence avec les **Bretons** : c'est le jeu actuel. Les **Vikings**, puis le **Japon féodal**, viendront ensuite, toujours au Moyen Âge. | #91 |
 | Prénoms | Les Bretons portent uniquement des prénoms bretons. Chaque civilisation aura sa propre liste. | #83, #91 |
-| Factions | Trois factions : le **joueur**, les animaux **sauvages** et l'**ennemi**. | #39, #56 |
+| Factions | Trois factions : le **joueur**, les animaux **sauvages** et l'**ennemi**. À terme, des **alliés**, avec les mêmes règles pour tous les camps. | #39, #56, #93 |
 | Climat | Un seul climat par carte. Le tempéré vient en premier. | #72 |
 
 Toute cette documentation décrit la civilisation bretonne. Proposition (#91) : les autres civilisations suivront les mêmes règles, et différeront par l'apparence, les prénoms et, au besoin, quelques valeurs de départ.
@@ -25,7 +25,7 @@ Toute cette documentation décrit la civilisation bretonne. Proposition (#91) : 
 3. **Une fiche commune.** Tous les personnages partagent la même liste de caractéristiques. Les comportements se calculent à partir de ces valeurs, pas au cas par cas (#62).
 4. **Au joueur de s'organiser.** Le jeu ne lui interdit rien : il subit les conséquences de ses choix. Par exemple, un bâtiment construit par des villageois tient moins bien (#53, #55).
 5. **Toujours expliquer les conséquences.** Les toasts signalent, le narrateur explique, les personnages disent ce qu'ils ressentent, l'encyclopédie détaille les règles (#61, #82, #83, #84).
-6. **Le jeu n'attend pas les dessins.** Une classe qui n'a pas encore son animation utilise une animation générique (#37).
+6. **Le jeu n'attend pas les dessins.** Une classe qui n'a pas encore son animation utilise une animation générique (#37). Un objet qui n'a pas encore de dessin du tout s'affiche comme un simple **rectangle de la bonne couleur** : brun pour un sanglier, couleur d'équipe pour un ennemi, etc. Le dessin vient le remplacer plus tard, sans changer le jeu.
 7. **Tous les dessins passent par l'atelier** (`tools/pixel-editor/`). Claude prépare des ébauches, puis on les retouche et on les valide dans l'atelier.
 8. **Des réglages regroupés.** Les chiffres sont rangés dans des constantes, puis dans un fichier de données que le PO peut relire. L'outil d'équilibrage les vérifie sur de longues parties (#62, #67).
 9. **Léger pour le navigateur.** On mesure la fluidité avant et après chaque effet visuel (#51, #58).

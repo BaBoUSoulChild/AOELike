@@ -158,6 +158,9 @@ func _update_state(delta: float) -> void:
 			var slot: Vector2 = _target_resource.position + _target_resource.claim_slot(self)
 			if _move_towards(slot, delta, Vector2.ZERO):
 				_collect_timer = 0.0
+				# une charge d'un autre type est jetée quand il se met au travail
+				if _carry_type != _gather_type:
+					_carry_amount = 0
 				_state = State.COLLECTING
 				emit_signal("collecting_started")
 		State.COLLECTING:
@@ -370,9 +373,10 @@ func move_to(world_pos: Vector2) -> void:
 	_target = _outside_buildings(world_pos)
 	_moving = true
 
-## Ordre de récolte. La charge déjà portée est gardée : même type, il continue
-## de la remplir ; autre type (ou charge pleine), il passe d'abord la déposer
-## au Town Center puis va à la ressource.
+## Ordre de récolte. Même type : il garde sa charge et continue de la remplir
+## (pleine, il passe d'abord la déposer). Autre type, comme dans Age of
+## Empires II : il va directement à la ressource et jette ce qu'il porte au
+## moment où il commence à récolter (voir _update_state).
 func go_collect(resource: ResourceNode, depot_pos: Vector2) -> void:
 	_target_resource = resource
 	_gather_type = int(resource.resource_type)
@@ -381,7 +385,7 @@ func go_collect(resource: ResourceNode, depot_pos: Vector2) -> void:
 	_moving = false
 	_collect_timer = 0.0
 	_resume_after_depot = true
-	if _carry_amount > 0 and (_carry_type != _gather_type or _carry_amount >= carry_capacity):
+	if _carry_amount >= carry_capacity and _carry_type == _gather_type:
 		_state = State.GOING_TO_DEPOT
 	else:
 		_state = State.GOING_TO_RES

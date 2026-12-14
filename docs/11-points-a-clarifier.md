@@ -5,7 +5,7 @@
 Les questions qui apparaissent au fil des sprints sont rassemblées ici, chacune avec une recommandation. Une fois tranchée, la réponse est reportée dans les pages concernées et dans les tickets, puis la question rejoint le journal des décisions plus bas.
 
 ## Questions ouvertes
-Les propositions faites pour répondre à la revue du 14 décembre (13 à 18) et pendant le sprint 5 (19). Elles sont 🟡 dans les pages, en attendant la décision du PO.
+Les propositions faites pour répondre à la revue du 14 décembre. Elles sont 🟡 dans les pages, en attendant la décision du PO.
 
 | # | Question | Recommandation | Où |
 |---|---|---|---|
@@ -15,9 +15,14 @@ Les propositions faites pour répondre à la revue du 14 décembre (13 à 18) et
 | 16 | Le rendement du « trop vieux » | Un quart de son rendement normal, comme le plancher des malus. | [Caractéristiques](02-caracteristiques.md#âge-et-expérience-64), #89 |
 | 17 | L'animal endormi | Il dort jusqu'à ce que sa fatigue retombe à 50 %. Un coup le réveille, mais il reste épuisé (−30 %). | [Animaux](04-animaux.md#41-ce-que-tous-les-animaux-ont-en-commun), #43, #65 |
 | 18 | La couleur des petits | Marcassin roux clair rayé de beige, comme les vrais ; faon tacheté de blanc. | [Animaux](04-animaux.md#marcassin-69), #69 |
-| 19 | Un villageois porte du bois et reçoit un ordre sur de l'or (ou l'inverse). Que devient sa charge ? | Il passe d'abord la déposer au Town Center, puis va à la ressource : rien n'est perdu, comme pour un déplacement. C'est ce que fait le jeu depuis #34. L'autre choix, celui d'Age of Empires, est de jeter la charge pour gagner le détour. | #34 |
 
 ## Journal des décisions
+
+### 14 décembre 2026, en relisant le sprint 5 (PR #95)
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 19 | Un villageois porte du bois et reçoit un ordre sur de l'or : que devient sa charge ? | Comme dans Age of Empires II : il va directement à l'or et jette son bois quand il commence à miner. | [Humains](03-humains.md#comportement-en-jeu), #34 |
+| — | Un objet qui n'a pas encore de dessin | Un simple rectangle de la bonne couleur, en attendant le dessin. | [Cadre](01-cadre-et-principes.md#les-principes-voulus-par-le-po) |
 
 ### 14 décembre 2026 : première revue de la documentation (PR #92)
 Le PO a relu les chapitres 2 à 7. Il valide presque tous les points 🟡, qui passent en 🔵 : ce sont les valeurs de départ, que les tests et la simulation régleront (#67). Ses demandes de changement :

@@ -65,10 +65,10 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 3. **Récolte** : 10 unités toutes les 1,5 s, jusqu'à porter 30.
 4. **Vers le dépôt** : il rapporte au bord du Town Center, dépose, puis repart vers la même ressource.
 5. Quand la ressource est épuisée, il part vers **la plus proche du même type**, où qu'elle soit sur la carte. S'il n'en reste aucune, il dépose ce qu'il porte puis redevient libre.
-- **Sa charge n'est jamais perdue** 🟢 (#34) :
+- **Ce que devient sa charge** 🟢 (#34) :
   - un ordre de déplacement annule la récolte, mais il garde ce qu'il porte, et on le voit avec sa charge ;
-  - un nouvel ordre sur le même type de ressource : il complète sa charge ;
-  - un ordre sur un autre type (du bois porté, ordre sur de l'or), ou avec une charge pleine : il passe d'abord la déposer au Town Center, puis va à la ressource 🟡 (choix technique, à valider par le PO) ;
+  - un nouvel ordre sur le même type de ressource : il complète sa charge ; si elle est pleine, il passe d'abord la déposer ;
+  - un ordre sur un autre type (du bois porté, ordre sur de l'or), comme dans Age of Empires II 🔵 : il va directement à la nouvelle ressource, sa charge sur le dos, et la **jette** quand il commence à récolter. D'ici là, un clic droit sur le Town Center permet encore de la sauver ;
   - un clic droit (ou un tap) sur le Town Center : il va y déposer sa charge, puis attend un ordre. Ceux qui ne portent rien s'y déplacent, comme avant.
 - Un clic droit sur une souche ou une mine vide ne donne aucun ordre : message « Ressource épuisée » 🟢 (#34).
 - Un ordre de groupe répartit jusqu'à 10 places autour du point visé ; au-delà, les places se répètent.

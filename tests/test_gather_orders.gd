@@ -96,17 +96,20 @@ func _check_load_kept() -> void:
 	check(deposited and game._wood == wood_before + load, "la charge est comptée au dépôt (+%d bois)" % (game._wood - wood_before))
 	check(v1._state == Villager.State.FREE and v1._target_resource == null, "après ce dépôt, il attend un ordre")
 
-	# charge de bois, ordre sur de l'or : il passe d'abord au Town Center
+	# charge de bois, ordre sur de l'or : comme dans Age of Empires II, il va
+	# directement à l'or et jette son bois quand il commence à miner
 	game._handle_right_action(tree.position)
 	await wait_until(func() -> bool: return v1.get_carry_amount() >= 10, 60.0)
 	load = v1.get_carry_amount()
 	var rock: ResourceNode = _free_resource(ResourceNode.Type.GOLD)
 	wood_before = game._wood
 	game._handle_right_action(rock.position + Vector2(-20, 12))
-	check(v1._state == Villager.State.GOING_TO_DEPOT and v1._target_resource == rock,
-		"bois porté, ordre sur de l'or : il passe d'abord déposer le bois")
-	var mining: bool = await wait_until(func() -> bool: return v1.get_carry_amount() > 0 and v1._carry_type == ResourceNode.Type.GOLD, 90.0)
-	check(game._wood == wood_before + load and mining, "le bois est déposé (+%d), puis il mine l'or" % (game._wood - wood_before))
+	check(v1._state == Villager.State.GOING_TO_RES and v1._target_resource == rock and v1.get_carry_amount() == load,
+		"bois porté, ordre sur de l'or : il va directement à l'or, son bois sur le dos")
+	var started: bool = await wait_until(func() -> bool: return v1._state == Villager.State.COLLECTING, 90.0)
+	check(started and v1.get_carry_amount() == 0, "en commençant à miner, il jette son bois")
+	var mining: bool = await wait_until(func() -> bool: return v1.get_carry_amount() > 0 and v1._carry_type == ResourceNode.Type.GOLD, 30.0)
+	check(mining and game._wood == wood_before, "il mine l'or ; le bois jeté n'est pas compté (+%d bois)" % (game._wood - wood_before))
 	v1.move_to(v1.position)
 	game._deselect_all()
 

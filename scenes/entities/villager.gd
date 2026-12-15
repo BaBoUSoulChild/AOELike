@@ -8,6 +8,8 @@ class_name Villager
 const TEXTURE: Texture2D = preload("res://assets/shared/units/villager.png")
 const TEX_CARRY_WOOD: Texture2D = preload("res://assets/shared/units/villager_carry_wood.png")
 const TEX_CARRY_GOLD: Texture2D = preload("res://assets/shared/units/villager_carry_gold.png")
+## Des pierres (#70), tirées par tools/pixel-art/make_stone.py.
+const TEX_CARRY_STONE: Texture2D = preload("res://assets/shared/units/villager_carry_stone.png")
 const TEX_CARRY_MEAT: Texture2D = preload("res://assets/shared/units/villager_carry_meat.png")
 ## Un panier de baies (#103), tiré par tools/pixel-art/make_berry_bush.py.
 const TEX_CARRY_BERRIES: Texture2D = preload("res://assets/shared/units/villager_carry_berries.png")
@@ -62,6 +64,7 @@ func _init() -> void:
 	carry_textures = {
 		ResourceNode.Type.WOOD: TEX_CARRY_WOOD,
 		ResourceNode.Type.GOLD: TEX_CARRY_GOLD,
+		ResourceNode.Type.STONE: TEX_CARRY_STONE,
 		ResourceNode.Type.FOOD: TEX_CARRY_MEAT,
 		ResourceNode.CARRY_BERRIES: TEX_CARRY_BERRIES,
 	}

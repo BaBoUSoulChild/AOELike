@@ -18,7 +18,27 @@ réels du jeu. Il couvre tous les sprites dessinés à la main :
   bâtiment). Les états de dégâts viennent de
   `tools/pixel-art/make_town_center_damage.py` : relancer ce script écrase
   leurs retouches ;
-- les icônes du HUD (bois, or, nourriture, population) et le portrait.
+- le chantier (#53) : les fondations, puis l'échafaudage. Ils viennent de
+  `tools/pixel-art/make_construction_site.py` : relancer ce script écrase
+  leurs retouches ;
+- la maison bretonne en bois (#90) et en pierre (#70), avec leurs états de
+  dégâts (endommagée, en feu, ruine). Ils viennent de
+  `tools/pixel-art/make_house.py` : relancer ce script écrase leurs
+  retouches ;
+- la pierre (#70) : la carrière pleine et vide, le villageois qui porte
+  des pierres, l'icône. Ils viennent de `tools/pixel-art/make_stone.py`,
+  qui recolore les dessins de l'or : relancer ce script écrase leurs
+  retouches ;
+- l'artisan (#54) : repos, marche et coup de marteau dans les 8
+  directions, mort, ses charges et son portrait. Ils viennent de
+  `tools/pixel-art/make_artisan.py`, qui recolore les dessins du villageois
+  (chemise bleue, tablier de cuir, marteau) : relancer ce script écrase
+  leurs retouches ;
+- les bâtiments négligés (#55), sous 50 % d'entretien : Town Center, maison
+  en bois et en pierre. Ils viennent de `tools/pixel-art/make_neglected.py`
+  (couleurs passées, mousse, planches disjointes) : relancer ce script
+  écrase leurs retouches ;
+- les icônes du HUD (bois, or, nourriture, population) et les portraits.
   L'icône de nourriture et le villageois qui porte la viande viennent de
   `tools/pixel-art/make_food.py`.
 

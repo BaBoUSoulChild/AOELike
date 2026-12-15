@@ -28,10 +28,16 @@ func wants_wildlife() -> bool:
 func wants_berries() -> bool:
 	return false
 
+## À redéfinir : vrai pour une partie où les bâtiments s'usent (#55).
+## Sans usure par défaut : les dégâts restent exacts (coefficient ×1).
+func wants_wear() -> bool:
+	return false
+
 func start_game() -> void:
 	game = (load("res://scenes/game/game.tscn") as PackedScene).instantiate()
 	game.wildlife = wants_wildlife()
 	game.berries = wants_berries()
+	game.wear = wants_wear()
 	add_child(game)
 	cam = game.get_node("IsoCamera")
 	await frames(10)

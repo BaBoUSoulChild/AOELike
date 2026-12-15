@@ -8,6 +8,10 @@ const EVENTS: Array[String] = [
 	"attaque", "abri", "villageois_mort", "sanglier_abattu", "town_center_detruit",
 	"sangliers_vus", "carcasse_vide", "buisson_vide", "meute_charge",
 	"town_center_endommage", "town_center_en_feu", "reparation", "reparation_sans_bois",
+	"chantier_pose", "construction_finie", "chantier_annule",
+	"batiment_endommage", "batiment_en_feu", "batiment_detruit", "maison_finie", "places_perdues", "pierre_epuisee",
+	"artisan_produit", "entretien", "entretien_sans_materiaux", "menace_effondrement", "effondrement",
+	"reprise_fondations",
 ]
 
 var _saved_mode: Settings.Narration
@@ -30,7 +34,10 @@ func _check_texts_file() -> void:
 	var unknown: Array[String] = []
 	var vars: Dictionary = {"population": 3, "max": 10, "cout": 50, "nom": "Nolwenn", "e": "e",
 		"il": "elle", "Il": "Elle", "nourriture": 100,
-		"alerte": 3, "laisse": 6, "vitesse": "0,5", "voisinage": 4}
+		"alerte": 3, "laisse": 6, "vitesse": "0,5",
+		"batiment": "la maison", "Batiment": "La maison", "be": "e", "qualite": 25, "rendu": "18 bois",
+		"part": 60, "travail": 60, "voisinage": 4, "places": 5, "plafond": 50, "artisan": "artisane",
+		"il_batiment": "elle", "ressource": "bois", "degats": 20}
 	for e: String in EVENTS:
 		var section: String = Narrator.PREFIX + e
 		if Recits.all(section, "premiere").is_empty():

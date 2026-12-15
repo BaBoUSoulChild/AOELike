@@ -1,0 +1,47 @@
+extends Node2D
+
+class_name PlacementGhost
+
+## Fantôme d'un bâtiment à poser (#53) : il suit la souris (ou le doigt),
+## calé sur les tuiles. Son emprise est verte si l'emplacement est libre,
+## rouge sinon (ressource, autre bâtiment, bord de carte).
+
+const OK_COLOR: Color = Color(0.35, 0.95, 0.35)
+const BAD_COLOR: Color = Color(1.0, 0.3, 0.25)
+const FILL_ALPHA: float = 0.28
+const SPRITE_ALPHA: float = 0.55
+
+var type_id: String = ""
+var valid: bool = true
+var half: Vector2 = Vector2(64.0, 32.0)
+var _sprite: Sprite2D = null
+
+func _init() -> void:
+	z_index = 20  # au-dessus de tout : on voit toujours où l'on pose
+
+func setup(id: String) -> void:
+	type_id = id
+	var tiles: float = float(BuildingCatalog.footprint_tiles(id))
+	half = Vector2(64.0, 32.0) * tiles
+	if _sprite == null:
+		_sprite = Sprite2D.new()
+		add_child(_sprite)
+	_sprite.texture = Building.TEX_FOUNDATION
+	_sprite.scale = Vector2(Building.SITE_SCALE, Building.SITE_SCALE) * tiles
+	_sprite.offset = Building.SITE_OFFSET
+	set_valid(true)
+
+func set_valid(value: bool) -> void:
+	valid = value
+	var c: Color = OK_COLOR if valid else BAD_COLOR
+	_sprite.modulate = Color(c.lerp(Color.WHITE, 0.5), SPRITE_ALPHA)
+	queue_redraw()
+
+func _draw() -> void:
+	var c: Color = OK_COLOR if valid else BAD_COLOR
+	var pts := PackedVector2Array([Vector2(-half.x, 0.0), Vector2(0.0, -half.y),
+		Vector2(half.x, 0.0), Vector2(0.0, half.y)])
+	draw_colored_polygon(pts, Color(c, FILL_ALPHA))
+	var closed: PackedVector2Array = pts.duplicate()
+	closed.append(pts[0])
+	draw_polyline(closed, c, 2.0)

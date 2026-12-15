@@ -31,6 +31,12 @@ func _check_shapes_cover_sprites() -> void:
 		["Town Center endommagé", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center_damaged.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
 		["Town Center en feu", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center_burning.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
 		["ruine du Town Center", TownCenter.HIT_RUIN, "res://assets/shared/buildings/town_center_ruin.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
+		["chantier : fondations", Building.HIT_FOUNDATION, "res://assets/shared/buildings/site_foundation.png", Building.SITE_SCALE, Building.SITE_OFFSET],
+		["chantier : échafaudage", Building.HIT_SCAFFOLD, "res://assets/shared/buildings/site_scaffold.png", Building.SITE_SCALE, Building.SITE_OFFSET],
+		["maison", House.HIT_SPRITE, "res://assets/shared/buildings/house.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
+		["maison endommagée", House.HIT_SPRITE, "res://assets/shared/buildings/house_damaged.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
+		["maison en feu", House.HIT_SPRITE, "res://assets/shared/buildings/house_burning.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
+		["ruine de la maison", House.HIT_RUIN, "res://assets/shared/buildings/house_ruin.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
 	]
 	for s: Array in shapes:
 		var poly: PackedVector2Array = PackedVector2Array(s[1])

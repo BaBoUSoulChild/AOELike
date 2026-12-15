@@ -18,7 +18,7 @@ signal sheltered(unit: Unit)
 
 ## États. GDScript ne permet pas d'étendre une énumération dans une classe
 ## fille : les états propres aux familles (récolte, dépôt) sont déclarés ici.
-enum State { FREE, GOING_TO_RES, COLLECTING, GOING_TO_DEPOT, ATTACKING, FLEEING, DEAD, GOING_TO_REPAIR, REPAIRING }
+enum State { FREE, GOING_TO_RES, COLLECTING, GOING_TO_DEPOT, ATTACKING, FLEEING, DEAD, GOING_TO_REPAIR, REPAIRING, GOING_TO_BUILD, BUILDING }
 
 ## Camps (#39, #56, #93) : deux camps différents sont ennemis. Les règles ne
 ## sont jamais écrites pour un camp en particulier.
@@ -487,12 +487,12 @@ func _flee(attacker: Unit) -> void:
 		_refuge = position + away.normalized() * FLEE_DISTANCE
 		_refuge_reach = Vector2.ZERO
 
-## Bâtiment debout le plus proche (pas une ruine), ou null.
+## Refuge debout le plus proche (le Town Center, pas une ruine), ou null.
 func _find_refuge() -> Node2D:
 	var best: Node2D = null
-	for node: Node in get_tree().get_nodes_in_group(TownCenter.GROUP):
+	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
 		var building := node as Node2D
-		if building.has_method("is_ruined") and building.is_ruined():
+		if not building.has_method("is_refuge") or not building.is_refuge():
 			continue
 		if best == null or position.distance_squared_to(building.position) < position.distance_squared_to(best.position):
 			best = building
@@ -642,7 +642,7 @@ func _face(dir: Vector2) -> void:
 ## Un bâtiment qui contient dest (dépôt) ou le personnage (il en sort) est
 ## ignoré.
 func _steer(dest: Vector2) -> Vector2:
-	for node: Node in get_tree().get_nodes_in_group(TownCenter.GROUP):
+	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
 		var building := node as Node2D
 		var half: Vector2 = building.get_footprint_half()
 		var core: Vector2 = half + BODY_HALF * AVOID_CORE_BODY
@@ -706,17 +706,30 @@ static func _crosses_diamond(a: Vector2, b: Vector2, c: Vector2, half: Vector2) 
 
 ## Vrai si le point est sur l'emprise d'un bâtiment (agrandie d'un demi-corps).
 func _is_in_building(p: Vector2) -> bool:
-	for node: Node in get_tree().get_nodes_in_group(TownCenter.GROUP):
+	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
 		var building := node as Node2D
 		var core: Vector2 = building.get_footprint_half() + BODY_HALF * AVOID_CORE_BODY
 		if _diamond_norm(p - building.position, core) < 1.0:
 			return true
 	return false
 
+## Debout sur l'emprise d'un bâtiment (un chantier posé sous ses pieds, #53) ?
+func is_inside(building: Node2D) -> bool:
+	var core: Vector2 = building.get_footprint_half() + BODY_HALF * AVOID_CORE_BODY
+	return _diamond_norm(position - building.position, core) < 1.0
+
+## Le point le plus proche hors de l'emprise du bâtiment, de son côté.
+func exit_point(building: Node2D) -> Vector2:
+	var c: Vector2 = building.position
+	var d: Vector2 = position - c
+	if d.length_squared() < 0.01:
+		d = Vector2(0.0, 1.0)
+	return c + d / _diamond_norm(d, building.get_footprint_half() + BODY_HALF + AVOID_MARGIN)
+
 ## Une destination sur un bâtiment est ramenée à son bord, du côté du
 ## personnage.
 func _outside_buildings(dest: Vector2) -> Vector2:
-	for node: Node in get_tree().get_nodes_in_group(TownCenter.GROUP):
+	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
 		var building := node as Node2D
 		var half: Vector2 = building.get_footprint_half()
 		var core: Vector2 = half + BODY_HALF * AVOID_CORE_BODY

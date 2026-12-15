@@ -10,7 +10,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | **Bois** | 🟢 | arbres ; plus tard bois dispersé par la tornade, bois flotté | villageois, bâtiments, entretien, ressemer les fermes | #53, #55 |
 | **Or** | 🟢 | rochers d'or ; plus tard filons ouverts par un séisme | artisan, soldat, chevalier, caserne, écurie, armes célestes | #46, #47, #54 |
 | **Nourriture** | 🟢 (#52, #103) | buissons de baies, carcasses de sanglier ; puis lapins, cerfs, fermes | pas encore dépensée ; plus tard soldat, chevalier, alimentation de chacun | #52, #68 |
-| **Pierre** | Sprint 10 | carrières ; plus tard filons ouverts par un séisme | bâtiments en pierre, entretien, fondations renforcées | #70 |
+| **Pierre** | 🟢 (#70) | carrières ; plus tard filons ouverts par un séisme | bâtiments en pierre (et leur réparation) ; plus tard entretien, fondations renforcées | #70 |
 | **Métal céleste** | Sprint 14 | cratères de météorites | armes et armures (#86), monnaie (#87) | #77 |
 | **Pièces (trésor)** | Backlog | impôts sur les échanges | acheter aux marchands et aux autres villages, financer de grands projets | #87 |
 
@@ -102,14 +102,16 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 **Sprint 13** (#71). Voir la [ferme](05-batiments.md#ferme).
 
 ### Carrière de pierre
-**Sprint 10** (#70).
+🟢 **En jeu** (#70).
 
-| Caractéristique | Prévu |
+| Caractéristique | En jeu |
 |---|---|
-| Donne | Pierre, récoltée comme l'or 🔵 |
-| Placement | Des rochers gris sur la carte, comme les rochers d'or 🔵 |
-| Quantité, nombre | ⚪ |
-| Apparence | Rocher plein, puis épuisé ; personnage qui porte de la pierre ; icône 🔵 |
+| Donne | Pierre, récoltée comme l'or : clic droit sur une carrière (« À la carrière ! »), dépôt au Town Center, toast « +30 pierre déposée » 🟢 |
+| Placement | 8 carrières de granit sur la carte, placées comme les rochers d'or (hors de la zone libre du Town Center, jamais sous l'interface) 🟢 ; nombre 🟡 |
+| Quantité | 50 par carrière, comme un rocher d'or 🟡 |
+| Épuisée | Reste sur place, vide, non ciblable ; les tailleurs passent à une carrière voisine (#102) ; le narrateur l'explique la première fois 🟢 |
+| Compteur | Dans le bandeau, entre le bois et l'or, avec son icône ; 0 au départ 🟢 |
+| Apparence | Rocher de granit gris aux blocs clairs, puis carrière vide ; villageois qui porte des pierres ; icône 🟢. Tirés des dessins de l'or par `tools/pixel-art/make_stone.py` (en changeant les couleurs), à retoucher dans l'atelier 🟡 |
 
 ### Filons d'or et de pierre
 **Sprint 14** (#74). Le séisme ouvre des brèches dans le sol, et de nouveaux filons apparaissent le long des fissures 🔵. Quantité ⚪.

@@ -2,9 +2,9 @@ extends Node2D
 
 class_name ResourceNode
 
-## Bois, or, et nourriture : une carcasse d'animal (#52) ou un buisson de
-## baies (#103).
-enum Type { WOOD, GOLD, FOOD }
+## Bois, or, nourriture (une carcasse d'animal, #52, ou un buisson de
+## baies, #103) et pierre (une carrière, #70).
+enum Type { WOOD, GOLD, FOOD, STONE }
 
 signal depleted(node: ResourceNode)
 
@@ -24,6 +24,11 @@ const TEX_WOOD_EMPTY: Texture2D = preload("res://assets/shared/resources/tree_st
 const TEX_GOLD_EMPTY: Texture2D = preload("res://assets/shared/resources/gold_rock_empty.png")
 const OFFSET_WOOD: Vector2 = Vector2(0.0, -28.0)
 const OFFSET_GOLD: Vector2 = Vector2(0.0, -1.5)
+## La carrière de pierre (#70) : le rocher d'or retaillé dans le granit
+## (tools/pixel-art/make_stone.py), même taille, même ancrage, même zone de clic.
+const TEX_STONE: Texture2D = preload("res://assets/shared/resources/stone_rock.png")
+const TEX_STONE_EMPTY: Texture2D = preload("res://assets/shared/resources/stone_rock_empty.png")
+const OFFSET_STONE: Vector2 = Vector2(0.0, -1.5)
 
 ## Étapes de coupe de l'arbre (#44) : entaillé dès le premier coup de hache
 ## (sous 90 % de son bois), penché et dégarni sous la moitié (#104 : sous 1/3,
@@ -109,6 +114,9 @@ func _build_visual() -> void:
 		Type.GOLD:
 			_sprite.texture = TEX_GOLD
 			_sprite.offset = OFFSET_GOLD
+		Type.STONE:
+			_sprite.texture = TEX_STONE
+			_sprite.offset = OFFSET_STONE
 		Type.FOOD when berries:
 			_sprite.texture = TEX_BERRY
 			_sprite.offset = OFFSET_BERRY
@@ -128,8 +136,8 @@ static func sprite_rect(type: Type, bush: bool = false) -> Rect2:
 		return Rect2((OFFSET_BERRY - s / 2.0) * SPRITE_SCALE, s * SPRITE_SCALE)
 	if type == Type.FOOD:
 		return Rect2(-24.0, -24.0, 48.0, 32.0)  # jamais placée en début de partie
-	var tex: Texture2D = TEX_WOOD if type == Type.WOOD else TEX_GOLD
-	var offset: Vector2 = OFFSET_WOOD if type == Type.WOOD else OFFSET_GOLD
+	var tex: Texture2D = {Type.WOOD: TEX_WOOD, Type.GOLD: TEX_GOLD, Type.STONE: TEX_STONE}[type]
+	var offset: Vector2 = {Type.WOOD: OFFSET_WOOD, Type.GOLD: OFFSET_GOLD, Type.STONE: OFFSET_STONE}[type]
 	var size: Vector2 = tex.get_size()
 	return Rect2((offset - size / 2.0) * SPRITE_SCALE, size * SPRITE_SCALE)
 
@@ -157,7 +165,7 @@ func collect(amount: int) -> int:
 			queue_free()
 			return taken
 		# souche / mine vide à la place du grisage ; mêmes dimensions et ancrage
-		_sprite.texture = TEX_WOOD_EMPTY if resource_type == Type.WOOD else TEX_GOLD_EMPTY
+		_sprite.texture = {Type.WOOD: TEX_WOOD_EMPTY, Type.GOLD: TEX_GOLD_EMPTY, Type.STONE: TEX_STONE_EMPTY}[resource_type]
 		if resource_type == Type.WOOD:
 			_fall()
 		emit_signal("depleted", self)
@@ -286,6 +294,6 @@ func get_hit_shape() -> PackedVector2Array:
 	match resource_type:
 		Type.WOOD:
 			return PackedVector2Array(HIT_WOOD)
-		Type.GOLD:
+		Type.GOLD, Type.STONE:
 			return PackedVector2Array(HIT_GOLD)
 	return PackedVector2Array(HIT_BERRY if berries else HIT_FOOD)

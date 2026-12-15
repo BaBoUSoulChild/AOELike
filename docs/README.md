@@ -34,7 +34,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 |---|---|---|---|---|
 | Civilisations : Bretons, puis Vikings et Japon féodal | Cadre | Bretons en jeu ; les autres à venir | Backlog | [Cadre](01-cadre-et-principes.md#le-cadre-décisions-du-po) |
 | Villageois | Humain | 🟢 en jeu | — (évolue dès le Sprint 5) | [Humains](03-humains.md#32-villageois--en-jeu) |
-| Artisan | Humain | à venir | Sprint 10 | [Humains](03-humains.md#33-artisan--sprint-10-54) |
+| Artisan | Humain | 🟢 en jeu | Sprint 10 | [Humains](03-humains.md#33-artisan---en-jeu-54) |
 | Soldat | Humain | à venir | Sprint 11 | [Humains](03-humains.md#34-soldat--sprint-11-46) |
 | Chevalier | Humain | à venir | Sprint 11 | [Humains](03-humains.md#35-chevalier--sprint-11-47) |
 | Sorcière | Humain | à venir | Sprint 14 | [Humains](03-humains.md#36-sorcière--sprint-14-78) |

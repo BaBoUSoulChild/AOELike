@@ -1,0 +1,67 @@
+extends Human
+
+class_name Artisan
+
+## L'artisan (#54) : le bâtisseur de métier. Sa force de construction (10,
+## dans resources/classes.cfg) le fait bâtir et réparer dix fois plus vite
+## qu'un villageois, et ses fondations sont solides (maîtrise 80 %). Comme
+## tous les humains, il sait aussi récolter et se battre, en moins bien.
+## Ses dessins viennent de ceux du villageois, recolorés par
+## tools/pixel-art/make_artisan.py : chemise bleu-gris, tablier de cuir,
+## marteau.
+
+const TEXTURE: Texture2D = preload("res://assets/shared/units/artisan.png")
+const TEX_CARRY_WOOD: Texture2D = preload("res://assets/shared/units/artisan_carry_wood.png")
+const TEX_CARRY_GOLD: Texture2D = preload("res://assets/shared/units/artisan_carry_gold.png")
+const TEX_CARRY_STONE: Texture2D = preload("res://assets/shared/units/artisan_carry_stone.png")
+const TEX_CARRY_MEAT: Texture2D = preload("res://assets/shared/units/artisan_carry_meat.png")
+const TEX_CARRY_BERRIES: Texture2D = preload("res://assets/shared/units/artisan_carry_berries.png")
+## Mêmes bandes et même ordre des directions que le villageois.
+const WALK_TEXTURES: Array[Texture2D] = [
+	preload("res://assets/shared/units/artisan_walk_e.png"),
+	preload("res://assets/shared/units/artisan_walk_se.png"),
+	preload("res://assets/shared/units/artisan_walk_s.png"),
+	preload("res://assets/shared/units/artisan_walk_sw.png"),
+	preload("res://assets/shared/units/artisan_walk_w.png"),
+	preload("res://assets/shared/units/artisan_walk_nw.png"),
+	preload("res://assets/shared/units/artisan_walk_n.png"),
+	preload("res://assets/shared/units/artisan_walk_ne.png"),
+]
+## Coup de marteau : joué au combat, au chantier et à la réparation.
+const ATTACK_TEXTURES: Array[Texture2D] = [
+	preload("res://assets/shared/units/artisan_attack_e.png"),
+	preload("res://assets/shared/units/artisan_attack_se.png"),
+	preload("res://assets/shared/units/artisan_attack_s.png"),
+	preload("res://assets/shared/units/artisan_attack_sw.png"),
+	preload("res://assets/shared/units/artisan_attack_w.png"),
+	preload("res://assets/shared/units/artisan_attack_nw.png"),
+	preload("res://assets/shared/units/artisan_attack_n.png"),
+	preload("res://assets/shared/units/artisan_attack_ne.png"),
+]
+const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/artisan_death.png")
+## Portrait : bouton de production et toast d'arrivée.
+const PORTRAIT: Texture2D = preload("res://assets/shared/ui/portrait_artisan.png")
+
+static var _shared_anims: UnitAnimations = null
+
+func _init() -> void:
+	class_id = "artisan"
+	sprite_scale = Villager.SPRITE_SCALE
+	sprite_offset = Villager.SPRITE_OFFSET
+	hit_rect = Villager.HIT_RECT
+	carry_textures = {
+		ResourceNode.Type.WOOD: TEX_CARRY_WOOD,
+		ResourceNode.Type.GOLD: TEX_CARRY_GOLD,
+		ResourceNode.Type.STONE: TEX_CARRY_STONE,
+		ResourceNode.Type.FOOD: TEX_CARRY_MEAT,
+		ResourceNode.CARRY_BERRIES: TEX_CARRY_BERRIES,
+	}
+
+func _make_animations() -> UnitAnimations:
+	if _shared_anims == null:
+		_shared_anims = UnitAnimations.new()
+		_shared_anims.add_clip(UnitAnimations.IDLE, [TEXTURE])
+		_shared_anims.add_clip(UnitAnimations.WALK, WALK_TEXTURES, Villager.WALK_FRAMES, Villager.WALK_FPS)
+		_shared_anims.add_clip(UnitAnimations.ATTACK, ATTACK_TEXTURES, Villager.ATTACK_FRAMES, Villager.ATTACK_FPS, false)
+		_shared_anims.add_clip(UnitAnimations.DEATH, [DEATH_TEXTURE], Villager.DEATH_FRAMES, Villager.DEATH_FPS, false)
+	return _shared_anims

@@ -2026,7 +2026,7 @@ func _handle_move(world_pos: Vector2, units: Array[Human] = _selected_units) -> 
 	var base: Vector2 = _tile_to_screen(tile.x, tile.y)
 	var places: Array[Vector2] = _arrival_places(base, units)
 	for i in range(units.size()):
-		units[i].move_to(places[i])
+		units[i].order_move(places[i])
 	return true
 
 ## Places d'arrivée d'un ordre de groupe : celles de GROUP_OFFSETS, puis un

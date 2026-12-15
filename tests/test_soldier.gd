@@ -20,6 +20,7 @@ func run() -> void:
 		return
 	_check_values(s)
 	await _check_boar(s)
+	await _check_move_order(s)
 	await _check_selection()
 
 func _told(event: String) -> Narrator.Entry:
@@ -155,6 +156,30 @@ func _check_boar(s: Soldier) -> void:
 	check(s.attack(boar), "clic droit sur un sanglier : il l'attaque")
 	var dead: bool = await wait_until(func() -> bool: return boar.is_dead(), 30.0)
 	check(dead and not s.is_dead(), "il abat le sanglier et reste debout (%d PV)" % roundi(s.health.hp))
+
+# --- L'ordre de déplacement passe avant la riposte (décision du PO) ----------
+func _check_move_order(s: Soldier) -> void:
+	cam.position = s.position
+	await frames(1)
+	var boar: Boar = game.spawn_test_boar()
+	boar.position = s.position + Vector2(40.0, 0.0)
+	await frames(2)
+	game._deselect_all()
+	game._selected_units.assign([s] as Array[Human])
+	game._handle_move(s.position + Vector2(-260.0, 60.0))
+	await frames(2)
+	check(s.is_move_ordered(), "un ordre de déplacement du joueur est en cours")
+	s.take_damage(1.0, boar)
+	await frames(2)
+	check(s.get_attack_target() == null and s.is_move_ordered(),
+		"attaqué en chemin, le courageux continue sans se retourner")
+	var arrived: bool = await wait_until(func() -> bool: return not s.is_move_ordered(), 6.0)
+	s.take_damage(1.0, boar)
+	await frames(2)
+	check(arrived and s.get_attack_target() == boar, "arrivé et encore attaqué, il riposte")
+	boar.take_damage(1000.0)
+	s.stop()
+	game._selected_units.clear()
 
 # --- La sélection --------------------------------------------------------------
 func _check_selection() -> void:

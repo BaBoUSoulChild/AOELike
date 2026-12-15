@@ -7,8 +7,15 @@ réels du jeu. Il couvre tous les sprites dessinés à la main :
 - le sanglier (#41) : repos, marche, attaque, coup reçu, mort et carcasse
   (pleine, puis entamée), dans 5 directions (le jeu retourne les 3 autres). Ses ébauches viennent de
   `tools/pixel-art/make_boar.py` : relancer ce script écrase les retouches ;
-- l'arbre et sa souche, le rocher d'or et la mine vide ;
-- le Town Center et les anneaux de sélection (villageois et bâtiment) ;
+- l'arbre, ses étapes de coupe (entaillé, penché, le haut qui tombe) et sa
+  souche, le rocher d'or et la mine vide. Les étapes de coupe (#44) sont
+  tirées de l'arbre par `tools/pixel-art/make_tree_stages.py` : relancer ce
+  script écrase leurs retouches ;
+- le Town Center, ses états de dégâts (endommagé, en feu, ruine) et ses
+  flammes animées (#45), et les anneaux de sélection (villageois et
+  bâtiment). Les états de dégâts viennent de
+  `tools/pixel-art/make_town_center_damage.py` : relancer ce script écrase
+  leurs retouches ;
 - les icônes du HUD (bois, or, nourriture, population) et le portrait.
   L'icône de nourriture et le villageois qui porte la viande viennent de
   `tools/pixel-art/make_food.py`.

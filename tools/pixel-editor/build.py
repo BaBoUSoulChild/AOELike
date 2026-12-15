@@ -31,6 +31,7 @@ BOAR = ("scenes/entities/boar.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 WOOD = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_WOOD")
 GOLD = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_GOLD")
 TOWN_CENTER = ("scenes/entities/town_center.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
+FIRE = ("scenes/entities/flames.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 GROUND = None  # posé au sol à l'échelle 1, sans décalage (anneau de sélection)
 
 # Les clés restent stables : les brouillons sont rangés sous ce nom dans le
@@ -62,10 +63,18 @@ SPRITES = (
         {"key": "villager_gold", "label": "Villageois + or", "png": UNITS + "villager_carry_gold.png", "anchor": VILLAGER},
         {"key": "villager_meat", "label": "Villageois + viande", "png": UNITS + "villager_carry_meat.png", "anchor": VILLAGER},
         {"key": "tree", "label": "Arbre (bois)", "png": RES + "tree.png", "anchor": WOOD},
+        {"key": "tree_notched", "label": "Arbre entaillé", "png": RES + "tree_notched.png", "anchor": WOOD},
+        {"key": "tree_leaning", "label": "Arbre penché", "png": RES + "tree_leaning.png", "anchor": WOOD},
+        {"key": "tree_falling", "label": "Arbre qui tombe (le haut)", "png": RES + "tree_falling.png", "anchor": WOOD},
         {"key": "stump", "label": "Souche", "png": RES + "tree_stump.png", "anchor": WOOD},
         {"key": "gold", "label": "Rocher d'or", "png": RES + "gold_rock.png", "anchor": GOLD},
         {"key": "gold_empty", "label": "Mine vide", "png": RES + "gold_rock_empty.png", "anchor": GOLD},
         {"key": "town_center", "label": "Town Center", "png": "assets/shared/buildings/town_center.png", "anchor": TOWN_CENTER},
+        {"key": "town_center_damaged", "label": "Town Center endommagé", "png": "assets/shared/buildings/town_center_damaged.png", "anchor": TOWN_CENTER},
+        {"key": "town_center_burning", "label": "Town Center en feu (sans flammes)", "png": "assets/shared/buildings/town_center_burning.png", "anchor": TOWN_CENTER},
+        {"key": "town_center_ruin", "label": "Ruine du Town Center", "png": "assets/shared/buildings/town_center_ruin.png", "anchor": TOWN_CENTER},
+        {"key": "fire", "label": "Flammes (bâtiment en feu)", "png": "assets/shared/buildings/fire.png", "anchor": FIRE,
+         "frames": ("scenes/entities/flames.gd", "FRAMES")},
         {"key": "ring", "label": "Anneau de sélection", "png": UI + "selection_ring.png", "anchor": GROUND},
         {"key": "ring_building", "label": "Anneau de sélection (bâtiment)", "png": UI + "selection_ring_building.png", "anchor": GROUND},
         {"key": "icon_wood", "label": "Icône bois", "png": UI + "icon_wood.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},

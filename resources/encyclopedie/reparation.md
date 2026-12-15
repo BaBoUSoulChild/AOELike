@@ -1,0 +1,29 @@
+# Réparer un bâtiment
+
+![Le Town Center endommagé](res://assets/shared/buildings/town_center_damaged.png)
+
+## Ce que c'est
+Un bâtiment qui reçoit des coups s'abîme, et cela se voit. Les villageois peuvent le réparer, très lentement, en payant du bois.
+
+## Comment ça marche
+- Au-dessus de {degats.endommage} % de ses points de vie, il est intact.
+- Jusqu'à {degats.endommage} %, il est **endommagé** : des tuiles arrachées, des murs fissurés.
+- Sous {degats.feu} %, il est **en feu**.
+
+![Le Town Center en feu](res://assets/shared/buildings/town_center_burning.png)
+
+- À 0, il tombe en **ruine**. Une ruine ne se répare pas.
+
+![La ruine du Town Center](res://assets/shared/buildings/town_center_ruin.png)
+
+- Pour réparer : sélectionnez des villageois, puis clic droit sur le bâtiment abîmé. Ceux qui portent une charge la déposent en arrivant.
+- Un villageois répare {reparation.vitesse} point de vie par seconde : il lui faut {reparation.duree} minutes pour remettre à neuf un [Town Center](town-center) de {town_center.pv} points de vie. Plusieurs villageois réparent plus vite.
+- La réparation coûte du [bois](bois), payé au fur et à mesure : 1 bois pour {reparation.pv_par_bois} points de vie, soit {reparation.cout} bois pour un Town Center remis à neuf depuis zéro. C'est la moitié de ce qu'il vaut.
+- Sans bois, la réparation s'arrête et un message prévient.
+
+## Ce que ça change
+Un bâtiment réparé tient plus longtemps sous les coups. Un bâtiment en ruine est perdu.
+
+## Comment en tirer parti
+- Réparez tôt : un bâtiment en feu est à un tiers de la ruine.
+- Gardez un peu de bois en réserve quand le village est menacé.

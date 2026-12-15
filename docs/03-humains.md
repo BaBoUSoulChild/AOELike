@@ -10,7 +10,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 - **Socle** 🟢 (#37) : tous les personnages héritent d'un socle commun `Unit` (déplacement, orientation sur 8 directions, contournement des bâtiments, écartement doux, sélection, camp). Les humains en ont une famille, `Human`, qui porte la récolte et le dépôt. Le villageois (`villager.gd`) ne garde que ses dessins et leur cadrage. Un nouvel humain se crée sans recopier de code : sans dessin, il s'affiche en rectangle de couleur et sait déjà récolter.
 - **Animations** 🟢 (#37) : chaque classe décrit ses activités (repos, marche, attaque, coup reçu, mort) avec 8 directions, ou 5 et l'effet miroir, ou une seule image retournée vers la gauche. Une activité pas encore dessinée prend l'image de repos.
 - **Tous les humains peuvent tout faire** 🔵 : se déplacer, récolter et déposer, construire, réparer, entretenir, attaquer, s'entraîner, se reposer.
-- **États communs** 🟢 (#37, #38, #39) : repos, déplacement, attaque, fuite, touché et mort. En plus pour les humains : récolte et dépôt 🟢 ; construction, réparation, entraînement 🔵.
+- **États communs** 🟢 (#37, #38, #39) : repos, déplacement, attaque, fuite, touché et mort. En plus pour les humains : récolte et dépôt 🟢 ; réparation 🟢 (#45) ; construction, entraînement 🔵.
 - **Faction** 🟢 (#37) : joueur, sauvage ou ennemi. Deux camps différents sont ennemis ; aucune règle n'est écrite pour un camp en particulier (#93).
 - **Physique** 🟢 : les personnages ne se bloquent pas entre eux, mais sont arrêtés par les obstacles. Ils vont en ligne droite : il n'y a pas encore de recherche de chemin (#73).
 - **Bâtiments** 🟢 (#35) : ils ne marchent jamais sur un bâtiment. Si la ligne droite traverse le Town Center, ils le contournent par ses coins. Un ordre de déplacement sur le bâtiment les arrête à son bord, de leur côté. Derrière le bâtiment, ils sont cachés par lui ; devant, ils sont dessinés par-dessus.
@@ -52,7 +52,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Points de vie | **25** (23 à 28 selon le villageois) ; affichés dans son panneau (« 20 / 25 ») | — | #38, #62 |
 | Attaque | **3** (2,7 à 3,3), corps à corps, 1 coup toutes les **1,5 s** (1,35 à 1,65) | — | #39, #62 |
 | Défense | 0 | — | #62 |
-| Construction | 1 dans la fiche, ne construit pas encore | très, très, très lent 🔵 | #45, #53 |
+| Construction | 1 dans la fiche : il répare (voir plus bas), mais ne construit pas encore | construction très, très, très lente 🔵 | #45, #53 |
 | Intelligence | 4 | — | #62 |
 | Récolte | **10 par coup** (9 à 11 selon le villageois), un coup toutes les **1,5 s** | — | #62 |
 | Capacité de transport | **30** : le dernier coup s'arrête à 30, jamais plus | — | |
@@ -60,7 +60,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Vitesse | **120 px/s** (108 à 132 selon le villageois) | — | #62 |
 | Courage | tiré à la naissance, une chance sur deux, définitif : **courageux** (riposte) ou **peureux** (s'abrite). Affiché dans son panneau, en vert ou en orange | — | #39, #62 |
 | Potentiel | tiré à la naissance (0 à 0,10), sans effet encore | fait progresser l'intelligence 🔵 | #64 |
-| Réparation | — | 0,5 PV/s 🔵 (un Town Center de 600 PV en 20 minutes) | #45 |
+| Réparation | **0,5 PV/s** (0,45 à 0,55 selon le villageois), un coup de marteau par seconde : un Town Center de 600 PV en 20 minutes. Payée en bois au fur et à mesure | — | #45 |
 | Fondations qu'il bâtit | — | autour de 25 % 🔵 | #55 |
 
 ### Production

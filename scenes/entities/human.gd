@@ -9,6 +9,9 @@ class_name Human
 
 signal collected(resource_type: int, amount: int)
 signal collecting_started
+## Réparation (#45) : un coup de marteau sur le bâtiment, qui vaut hp points
+## de vie. Le jeu fait payer le bois et remonte les PV (ou l'arrête).
+signal repair_tick(human: Human, building: Node2D, hp: float)
 
 @export var collect_interval: float = 1.5
 @export var collect_per_tick: int = 10
@@ -16,6 +19,10 @@ signal collecting_started
 
 ## Dépôt : dès que son pied touche l'emprise du Town Center.
 const DEPOT_REACH: Vector2 = TownCenter.FOOTPRINT_HALF + BODY_HALF
+## Réparation (#45) : 0,5 PV par seconde et par point de force de
+## construction (#62), un coup par seconde. Villageois : 0,5 PV/s.
+const REPAIR_PER_POINT: float = 0.5
+const REPAIR_TICK: float = 1.0
 
 ## Image fixe montrée quand il rapporte une charge, par type de ressource
 ## (ResourceNode.Type). Sans image pour ce type, il garde son animation.
@@ -34,6 +41,10 @@ var _collect_timer: float = 0.0
 ## Récolte interrompue par une riposte ou une fuite (#39).
 var _saved_resource: ResourceNode = null
 var _saved_resume_after_depot: bool = true
+## Le bâtiment qu'il répare (#45), et son rythme.
+var _repair_target: Node2D = null
+var _repair_timer: float = 0.0
+var _saved_repair: Node2D = null
 
 ## Prénom breton (#83), tiré à la naissance : garçon ou fille, une chance
 ## sur deux (liste dans resources/recits.cfg, section [prenoms]).
@@ -109,7 +120,7 @@ func _apply_stats() -> void:
 
 ## Arrêté (libre, sans ordre en cours) ou en train de récolter.
 func is_settled() -> bool:
-	return super.is_settled() or _state == State.COLLECTING
+	return super.is_settled() or _state == State.COLLECTING or _state == State.REPAIRING
 
 func _update_state(delta: float) -> void:
 	match _state:
@@ -137,6 +148,8 @@ func _update_state(delta: float) -> void:
 				var room: int = carry_capacity - _carry_amount
 				_carry_amount += _target_resource.collect(mini(collect_per_tick, room))
 				_carry_type = _gather_type
+				if _gather_type == ResourceNode.Type.WOOD:
+					_chop(_target_resource)
 				if _carry_amount >= carry_capacity:
 					_state = State.GOING_TO_DEPOT
 				elif _target_resource.is_depleted():
@@ -162,8 +175,77 @@ func _update_state(delta: float) -> void:
 					_state = State.GOING_TO_RES
 				else:
 					_find_next_resource()
+		State.GOING_TO_REPAIR:
+			if not _can_repair(_repair_target):
+				_end_repair()
+				return
+			if _move_towards(_repair_target.position, delta, DEPOT_REACH, _spread):
+				# au passage, il dépose ce qu'il porte (le Town Center est un dépôt)
+				if _carry_amount > 0 and _repair_target is TownCenter:
+					emit_signal("collected", _carry_type, _carry_amount)
+					_carry_amount = 0
+				_repair_timer = 0.0
+				_state = State.REPAIRING
+		State.REPAIRING:
+			if not _can_repair(_repair_target):
+				_end_repair()
+				return
+			_repair_timer += delta
+			if _repair_timer >= REPAIR_TICK:
+				_repair_timer = 0.0
+				_hammer(_repair_target)
+				repair_tick.emit(self, _repair_target, repair_rate() * REPAIR_TICK)
 		_:
 			super._update_state(delta)
+
+## Points de vie rendus par seconde de réparation.
+func repair_rate() -> float:
+	var force: float = stats.get_stat("construction") if stats != null else 1.0
+	return force * REPAIR_PER_POINT
+
+## Ordre de réparation (#45) : clic droit sur un bâtiment abîmé. Renvoie
+## faux s'il n'y a rien à réparer (intact, ou en ruine).
+func go_repair(building: Node2D) -> bool:
+	if is_dead() or not _can_repair(building):
+		return false
+	_leave_shelter()
+	_attack_target = null
+	_has_task_saved = false
+	_target_resource = null
+	_repair_target = building
+	_moving = false
+	_state = State.GOING_TO_REPAIR
+	return true
+
+## Il arrête de réparer (fini, en ruine, ou plus de bois) et attend.
+func stop_repair() -> void:
+	if _state == State.GOING_TO_REPAIR or _state == State.REPAIRING:
+		_end_repair()
+
+func _end_repair() -> void:
+	_repair_target = null
+	_state = State.FREE
+	_moving = false
+	velocity = Vector2.ZERO
+
+func is_repairing() -> bool:
+	return _state == State.REPAIRING
+
+func get_repair_target() -> Node2D:
+	return _repair_target
+
+func _can_repair(building: Node2D) -> bool:
+	return is_instance_valid(building) and building.has_method("can_be_repaired") \
+		and building.can_be_repaired()
+
+## Un coup de marteau : le même geste que le coup de hache, tourné vers le
+## bâtiment.
+func _hammer(building: Node2D) -> void:
+	var to: Vector2 = building.position - position
+	_face(to)
+	_swing = SWING_TIME
+	_clip_name = &""
+	_strike_dir = to.normalized() if to.length_squared() > 0.01 else Vector2.RIGHT
 
 ## Le bâtiment de dépôt accepte-t-il encore les ressources ? (Pas une ruine.)
 func _depot_open() -> bool:
@@ -216,11 +298,22 @@ func _static_override() -> Texture2D:
 ## la déposera à son prochain passage au Town Center.
 func move_to(world_pos: Vector2) -> void:
 	_target_resource = null
+	_repair_target = null
 	super.move_to(world_pos)
 
 func stop() -> void:
 	_target_resource = null
+	_repair_target = null
 	super.stop()
+
+## Un coup de hache sur l'arbre (#44) : le dessin d'attaque, tourné vers
+## lui ; l'arbre tremble à l'impact.
+func _chop(tree: ResourceNode) -> void:
+	var to: Vector2 = tree.position - position
+	_face(to)
+	_swing = SWING_TIME
+	_clip_name = &""  # le dessin repart de la première image
+	_strike_dir = to.normalized() if to.length_squared() > 0.01 else Vector2.RIGHT
 
 ## Ordre de récolte. Même type : il garde sa charge et continue de la remplir
 ## (pleine, il passe d'abord la déposer). Autre type, comme dans Age of
@@ -232,6 +325,7 @@ func go_collect(resource: ResourceNode, depot_pos: Vector2) -> void:
 	_leave_shelter()
 	_attack_target = null
 	_has_task_saved = false
+	_repair_target = null
 	_target_resource = resource
 	_gather_type = int(resource.resource_type)
 	_last_resource_pos = resource.position
@@ -253,6 +347,7 @@ func deposit_at(depot_pos: Vector2) -> bool:
 	_attack_target = null
 	_has_task_saved = false
 	_target_resource = null
+	_repair_target = null
 	_depot_pos = depot_pos
 	_moving = false
 	_resume_after_depot = false
@@ -267,20 +362,27 @@ func attack(target: Unit, ordered: bool = true) -> bool:
 	var ok: bool = super.attack(target, ordered)
 	if ok and ordered:
 		_target_resource = null
+		_repair_target = null
 	return ok
 
 func _save_task() -> void:
 	super._save_task()
 	_saved_resource = _target_resource
 	_saved_resume_after_depot = _resume_after_depot
+	_saved_repair = _repair_target
 
 ## Après une riposte ou une fuite : il retourne à sa ressource, ou va
 ## déposer ce qu'il rapportait.
 func _resume_task() -> void:
 	var state: State = _saved_state
 	var resource: ResourceNode = _saved_resource
+	var repair: Node2D = _saved_repair
 	_saved_resource = null
+	_saved_repair = null
 	super._resume_task()
+	if state == State.GOING_TO_REPAIR or state == State.REPAIRING:
+		go_repair(repair)
+		return
 	if (state == State.GOING_TO_RES or state == State.COLLECTING) \
 			and is_instance_valid(resource) and not resource.is_depleted():
 		go_collect(resource, _depot_pos)

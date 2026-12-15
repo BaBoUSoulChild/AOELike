@@ -24,11 +24,32 @@ const TEX_GOLD_EMPTY: Texture2D = preload("res://assets/shared/resources/gold_ro
 const OFFSET_WOOD: Vector2 = Vector2(0.0, -28.0)
 const OFFSET_GOLD: Vector2 = Vector2(0.0, -1.5)
 
+## Étapes de coupe de l'arbre (#44) : entaillé sous 2/3 de son bois, penché
+## et dégarni sous 1/3 (dessins tirés de tree.png par
+## tools/pixel-art/make_tree_stages.py, même taille et même ancrage).
+const TEX_WOOD_NOTCHED: Texture2D = preload("res://assets/shared/resources/tree_notched.png")
+const TEX_WOOD_LEANING: Texture2D = preload("res://assets/shared/resources/tree_leaning.png")
+const CUT_NOTCHED_BELOW: float = 2.0 / 3.0
+const CUT_LEANING_BELOW: float = 1.0 / 3.0
+## Une petite secousse à chaque coup de hache, au moment de l'impact (le coup
+## du villageois dure Unit.SWING_TIME).
+const SHAKE_DELAY: float = 0.15
+const SHAKE_PIXELS: float = 2.0
+const SHAKE_TIME: float = 0.2
+## Au dernier coup, le haut de l'arbre bascule depuis l'entaille et s'efface,
+## puis il ne reste que la souche. FALL_HINGE : la pointe de l'entaille, en
+## pixels du dessin (voir make_tree_stages.py).
+const TEX_WOOD_FALLING: Texture2D = preload("res://assets/shared/resources/tree_falling.png")
+const FALL_HINGE: Vector2 = Vector2(50.0, 81.0)
+const FALL_ANGLE: float = 1.35
+const FALL_TIME: float = 0.8
+const FALL_FADE: float = 0.3
+
 ## Zones de clic du sprite : enveloppe convexe des pixels opaques, en
 ## coordonnées locales du nœud (échelle et décalage déjà appliqués).
 ## Générées par tools/hit_shapes.py ; à régénérer si le PNG, SPRITE_SCALE
 ## ou les décalages changent (le test des zones de clic le vérifie).
-const HIT_WOOD: Array[Vector2] = [Vector2(-28.1, -31.0), Vector2(-21.6, -46.1), Vector2(-6.5, -58.3), Vector2(5.0, -59.0), Vector2(15.8, -51.8), Vector2(21.6, -45.4), Vector2(28.8, -28.8), Vector2(28.1, -25.2), Vector2(12.2, 3.6), Vector2(9.4, 5.0), Vector2(-8.6, 5.0), Vector2(-11.5, 3.6), Vector2(-28.8, -23.0)]
+const HIT_WOOD: Array[Vector2] = [Vector2(-28.1, -31.0), Vector2(-21.6, -46.1), Vector2(-6.5, -58.3), Vector2(5.0, -59.0), Vector2(22.3, -54.7), Vector2(30.2, -46.1), Vector2(33.8, -33.1), Vector2(33.8, -27.4), Vector2(18.7, 9.4), Vector2(-12.2, 10.1), Vector2(-28.8, -23.0)]
 const HIT_GOLD: Array[Vector2] = [Vector2(-28.1, 9.7), Vector2(-22.3, 2.5), Vector2(-6.5, -9.7), Vector2(-2.2, -9.7), Vector2(13.0, -2.5), Vector2(20.2, 4.7), Vector2(22.3, 11.2), Vector2(18.7, 22.0), Vector2(13.0, 28.4), Vector2(0.0, 30.6), Vector2(-17.3, 25.6), Vector2(-29.5, 18.4), Vector2(-30.2, 16.9)]
 
 ## Zone de clic d'une carcasse (#52) : un ovale autour du corps couché.
@@ -45,6 +66,9 @@ var food_scale: float = SPRITE_SCALE
 var _initial: int = 0
 
 var _sprite: Sprite2D = null
+var _shake_tween: Tween = null
+## Le haut de l'arbre qui tombe (#44), le temps de sa chute.
+var _falling: Sprite2D = null
 
 ## Places de récolte : les récolteurs se répartissent tout autour, sur une
 ## ellipse assez large pour que deux places voisines soient à plus d'un corps
@@ -91,6 +115,8 @@ func collect(amount: int) -> int:
 		return 0
 	var taken: int = mini(amount, quantity)
 	quantity -= taken
+	if resource_type == Type.WOOD and taken > 0:
+		_show_cut_stage()
 	if resource_type == Type.FOOD and food_textures.size() > 1 \
 			and quantity < _initial * EATEN_BELOW:
 		_sprite.texture = food_textures[1]  # entamée
@@ -104,8 +130,69 @@ func collect(amount: int) -> int:
 			return taken
 		# souche / mine vide à la place du grisage ; mêmes dimensions et ancrage
 		_sprite.texture = TEX_WOOD_EMPTY if resource_type == Type.WOOD else TEX_GOLD_EMPTY
+		if resource_type == Type.WOOD:
+			_fall()
 		emit_signal("depleted", self)
 	return taken
+
+## Étape de coupe de l'arbre (#44) : 0 intact, 1 entaillé, 2 penché, 3 souche.
+func cut_stage() -> int:
+	if _is_depleted:
+		return 3
+	var left: float = float(quantity) / float(maxi(1, _initial))
+	if left <= CUT_LEANING_BELOW:
+		return 2
+	if left <= CUT_NOTCHED_BELOW:
+		return 1
+	return 0
+
+## Le dessin de l'étape en cours, et la secousse du coup de hache.
+func _show_cut_stage() -> void:
+	if _sprite == null:
+		return
+	match cut_stage():
+		1:
+			_sprite.texture = TEX_WOOD_NOTCHED
+		2:
+			_sprite.texture = TEX_WOOD_LEANING
+	if _shake_tween != null:
+		_shake_tween.kill()
+	_sprite.position.x = 0.0
+	if cut_stage() == 3:
+		return  # le dernier coup le fait tomber, sans secousse
+	var step: float = SHAKE_TIME / 4.0
+	_shake_tween = create_tween()
+	_shake_tween.tween_interval(SHAKE_DELAY)
+	_shake_tween.tween_property(_sprite, "position:x", SHAKE_PIXELS, step)
+	_shake_tween.tween_property(_sprite, "position:x", -SHAKE_PIXELS, step * 1.5)
+	_shake_tween.tween_property(_sprite, "position:x", 0.0, step * 1.5)
+
+## Vrai pendant la petite secousse d'un coup de hache.
+func is_shaking() -> bool:
+	return _shake_tween != null and _shake_tween.is_running()
+
+## La chute (#44) : le haut de l'arbre bascule depuis l'entaille, de plus en
+## plus vite, et s'efface ; la souche est déjà là.
+func _fall() -> void:
+	if _sprite == null:
+		return
+	var half: Vector2 = TEX_WOOD_FALLING.get_size() / 2.0
+	var hinge: Vector2 = FALL_HINGE - half  # depuis le centre du dessin
+	_falling = Sprite2D.new()
+	_falling.texture = TEX_WOOD_FALLING
+	_falling.scale = _sprite.scale
+	_falling.offset = -hinge
+	_falling.position = (OFFSET_WOOD + hinge) * SPRITE_SCALE
+	add_child(_falling)
+	var tw: Tween = create_tween()
+	tw.tween_property(_falling, "rotation", FALL_ANGLE, FALL_TIME) \
+		.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.parallel().tween_property(_falling, "modulate:a", 0.0, FALL_FADE).set_delay(FALL_TIME - FALL_FADE)
+	tw.tween_callback(_falling.queue_free)
+
+## Vrai pendant la chute de l'arbre.
+func is_falling() -> bool:
+	return is_instance_valid(_falling) and not _falling.is_queued_for_deletion()
 
 ## Quantité de départ.
 func initial_quantity() -> int:

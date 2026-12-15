@@ -107,7 +107,7 @@ Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les
 1. Les nouveaux dessins (arbre, Town Center abîmé, chantier) sont des brouillons à retoucher dans l'atelier.
 2. Coût de réparation (≈ 1 bois pour 6 PV) et vitesse (0,5 PV/s) : à valider.
 3. ~~Un ordre de déplacement doit-il passer avant la riposte d'un courageux ?~~ Tranché le 15/12 : oui, comme dans AoE2 (décision 20, #46).
-4. Prénoms dans les toasts (question 22). Formes féminines : Soldate et Chevalière, tranché le 15/12 (décision 21).
+4. Prénoms dans les toasts : morts et naissances seulement, tranché le 15/12 (décision 22, #117). Formes féminines : Soldate et Chevalière, tranché le 15/12 (décision 21).
 5. Questions restantes de `docs/11-points-a-clarifier.md`.
 
 ## 5. Conventions du projet

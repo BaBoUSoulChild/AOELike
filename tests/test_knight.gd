@@ -92,6 +92,12 @@ func _check_production(b: Stable) -> Knight:
 	check(button.visible and button.text == "Produire chevalier (60 nourriture et 75 or)" and button.icon == Knight.PORTRAIT,
 		"écurie sélectionnée : « %s »" % button.text)
 	check(not game.get_product_button("soldat").visible, "pas de bouton du soldat à l'écurie")
+	await frames(1)
+	var icon_room: float = button.size.x - button.get_theme_font("font").get_string_size(button.text,
+		HORIZONTAL_ALIGNMENT_LEFT, -1, button.get_theme_font_size("font_size")).x
+	check(icon_room >= 60.0, "le bouton garde la place du portrait (%d px à côté du texte)" % roundi(icon_room))
+	check(game.attacked_text(game._villagers[0]) in ["Un villageois est attaqué", "Une villageoise est attaquée"],
+		"alerte d'attaque : « %s »" % game.attacked_text(game._villagers[0]))
 	game._food = 100
 	game._gold = 50
 	button.pressed.emit()
@@ -124,6 +130,8 @@ func _check_production(b: Stable) -> Knight:
 func _check_values(k: Knight) -> void:
 	var s: Human = game._spawn_villager_at(game.TC_TILE.x - 2, game.TC_TILE.y + 2, "soldat")
 	check(k.is_brave(), "il riposte toujours")
+	var alert: String = "Une chevalière est attaquée" if k.is_female() else "Un chevalier est attaqué"
+	check(game.attacked_text(k) == alert, "l'alerte d'attaque donne sa classe : « %s »" % game.attacked_text(k))
 	check(k.move_speed > s.move_speed * 1.3, "nettement plus rapide qu'un soldat (%.0f contre %.0f)" % [k.move_speed, s.move_speed])
 	check(k.health.max_hp > s.health.max_hp * 1.8 and k.get_attack() > s.get_attack() and k.get_defense() > s.get_defense(),
 		"nettement plus solide : %d PV contre %d" % [k.health.max_hp, s.health.max_hp])

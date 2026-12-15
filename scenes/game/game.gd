@@ -42,6 +42,10 @@ const STARTING_WOOD: int = 100
 const STARTING_VILLAGERS: int = 3
 const MSG_DEPLETED: String = "Ressource épuisée"
 const MSG_ATTACKED: String = "Un villageois est attaqué"
+## Boutons de production : largeur minimale, et la place du portrait
+## (icône de 44 px) et des marges à côté du texte.
+const PRODUCE_BUTTON_WIDTH: float = 300.0
+const PRODUCE_ICON_ROOM: float = 72.0
 const MSG_NO_REPAIR_WOOD: String = "Plus de bois : la réparation s'arrête"
 const MSG_RUIN_NO_REPAIR: String = "Une ruine ne se répare pas"
 ## Construction (#53) : le fantôme est rouge, la pose est refusée.
@@ -1256,7 +1260,15 @@ func _on_villager_attacked(unit: Unit, _attacker: Unit) -> void:
 	if _clock - _last_attack_alert < ATTACK_ALERT_COOLDOWN:
 		return
 	_last_attack_alert = _clock
-	notify(ToastStack.Category.ALERT, MSG_ATTACKED, unit.position)
+	notify(ToastStack.Category.ALERT, attacked_text(unit as Human), unit.position)
+
+## « Un villageois est attaqué », « Une soldate est attaquée » : la classe de
+## l'humain attaqué, accordée (recette du sprint 11).
+func attacked_text(v: Human) -> String:
+	if v == null or (v.class_id == "villageois" and not v.is_female()):
+		return MSG_ATTACKED
+	var who: String = a_class(v)
+	return "%s est attaqué%s" % [who.left(1).to_upper() + who.substr(1), "e" if v.is_female() else ""]
 
 ## Mort (#38) : il quitte la sélection et la population ; son corps reste
 ## quelques secondes au sol.
@@ -1595,10 +1607,16 @@ func _style_produce_button(button: Button, portrait: Texture2D, text: String) ->
 	button.icon = portrait
 	button.expand_icon = true
 	button.text = text
-	button.custom_minimum_size = Vector2(300.0, 52.0)
+	# assez large pour le texte et le portrait : un texte long écrasait
+	# l'icône (« Produire chevalier », recette du sprint 11)
+	var font: Font = button.get_theme_font("font")
+	var text_w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		button.get_theme_font_size("font_size")).x
+	var w: float = maxf(PRODUCE_BUTTON_WIDTH, ceilf(text_w) + PRODUCE_ICON_ROOM)
+	button.custom_minimum_size = Vector2(w, 52.0)
 	button.size = button.custom_minimum_size
 	button.offset_bottom = button.offset_top + 52.0
-	button.offset_right = button.offset_left + 300.0
+	button.offset_right = button.offset_left + w
 
 func _add_production_bar(button: Button) -> ProgressBar:
 	var bar := ProgressBar.new()

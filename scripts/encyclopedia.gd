@@ -13,7 +13,8 @@ class_name Encyclopedia
 ##   ## Intertitre
 ##   - élément de liste
 ##   **gras**, *italique*
-##   ![légende](res://chemin/image.png)   une illustration de l'atelier
+##   ![légende](res://chemin/image.png)   une illustration de l'atelier,
+##                                        sa légende en dessous
 ##   [texte](autre-article)      un lien vers un autre article
 ##   {villageois.pv}             un chiffre lu dans les fichiers de réglages
 ## Les chiffres entre accolades viennent de resources/classes.cfg
@@ -183,7 +184,9 @@ static func _image(line: String) -> String:
 		return ""
 	var caption: String = m.get_string(1)
 	var img: String = "[img height=%d]%s[/img]" % [IMAGE_HEIGHT, m.get_string(2)]
-	return img if caption == "" else "%s  [i]%s[/i]" % [img, caption]
+	# la légende sous l'image, sur sa propre ligne : à côté d'une image large
+	# (une bande de 4 images), elle était coupée (#105)
+	return img if caption == "" else "%s\n[i]%s[/i]" % [img, caption]
 
 ## Gras, italique, liens et chiffres dans une ligne.
 static func _inline(text: String) -> String:

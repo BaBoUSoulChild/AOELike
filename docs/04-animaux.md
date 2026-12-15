@@ -88,7 +88,7 @@ Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en v
 | Vitesse | 130 px/s 🔵 | #51 |
 | Vision | ⚪ | |
 | Comportement | Sautille ; s'enfuit quand un humain s'approche, sur environ 3 tuiles, puis s'arrête 🔵 : un chasseur finit par le rattraper. En jeu : un humain à moins de 2 tuiles le fait fuir ; après une fuite, il broute 6 secondes sans se soucier de qui approche ; chaque coup le fait fuir de nouveau 🟡 🟢 | #51 |
-| Chasse | Chassable 🔵 ; carcasse de 25 de nourriture 🔵 🟢 | #51 |
+| Chasse | Chassable 🔵 ; carcasse de 25 de nourriture 🔵 🟢. Un chasseur envoyé sur un lapin ou un cerf ne lâche pas sa proie, même si elle l'entraîne près d'une meute de sangliers 🔵 (décision du PO, 15/12) 🟢 | #51 |
 | Petit | Lapereau (#69) | #69 |
 
 ## 4.4 Cerf — Sprint 12 (#51, lot 3)
@@ -100,7 +100,7 @@ Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en v
 | Vitesse | 140 px/s 🔵 | #51 |
 | Vision | ⚪ | |
 | Comportement | Broute à l'orée des groupes d'arbres ; s'enfuit quand un humain s'approche, sur environ 3 tuiles, puis se remet à brouter 🔵 🟢 | #51 |
-| Chasse | Chassable 🔵 ; carcasse de 80 de nourriture 🔵 🟢 | #51 |
+| Chasse | Chassable 🔵 ; carcasse de 80 de nourriture 🔵 🟢. Un chasseur envoyé sur un lapin ou un cerf ne lâche pas sa proie, même si elle l'entraîne près d'une meute de sangliers 🔵 (décision du PO, 15/12) 🟢 | #51 |
 | Petit | Faon (#69) | #69 |
 
 ## 4.5 Faune de décor (non cliquable) — Sprint 12 (#51)

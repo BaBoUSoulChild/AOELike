@@ -61,7 +61,8 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Courage | tiré à la naissance, une chance sur deux, définitif : **courageux** (riposte) ou **peureux** (s'abrite). Affiché dans son panneau, en vert ou en orange | — | #39, #62 |
 | Potentiel | tiré à la naissance (0 à 0,10), sans effet encore | fait progresser l'intelligence 🔵 | #64 |
 | Réparation | **0,5 PV/s** (0,45 à 0,55 selon le villageois), un coup de marteau par seconde : un Town Center de 600 PV en 20 minutes. Payée en bois au fur et à mesure. Lenteur confirmée par le PO après la recette du 15/12 : l'artisan (#54) répare 10 fois plus vite. Le narrateur annonce la vitesse de la classe (0,5) | — | #45, #108 |
-| Fondations qu'il bâtit | — | autour de 25 % 🔵 | #55 |
+| Fondations qu'il bâtit | autour de 25 % 🟢 | — | #53, #55 |
+| Entretien | **6 % par minute** (0,1 % par seconde), payé avec les matériaux du bâtiment, après la réparation, avec le même clic droit 🟢 | — | #55 |
 
 ### Production
 | | En jeu aujourd'hui 🟢 |
@@ -115,7 +116,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Animations de récolte (hache, pioche) | #49 | Backlog |
 
 ## 3.3 Artisan — 🟢 en jeu (#54)
-**Rôle** : le bâtisseur de métier. Il construit vite et solide, répare 10 fois plus vite qu'un villageois et entretiendra les bâtiments (#55).
+**Rôle** : le bâtisseur de métier. Il construit vite et solide, répare et entretient 10 fois plus vite qu'un villageois, et reprend les fondations (#55).
 
 | Caractéristique | En jeu | Source |
 |---|---|---|
@@ -124,7 +125,8 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Réparation | 5 PV/s 🟢 (un Town Center de 600 PV en 2 minutes), payée en bois comme pour le villageois | #45, #54 |
 | Construction | 10 de travail par seconde 🟢 : une maison en 6 s seul. Une caserne en 40 s 🔵 (#46) | #53 |
 | Fondations qu'il bâtit | environ 80 % 🟢 (maîtrise = (construction + intelligence) × 5 %) | #53 |
-| Reprise des fondations | Il pourra remonter la qualité des fondations d'un bâtiment, pour un quart de son prix 🔵 | #55 |
+| Reprise des fondations | Il remonte la qualité des fondations d'un bâtiment à la sienne, pour un quart de son prix (bouton de la fiche du bâtiment) 🟢 | #55 |
+| Entretien | 60 % par minute, contre 6 % pour un villageois 🟢 | #55 |
 | Fondations renforcées | Il pourra renforcer un bâtiment contre les séismes, contre un peu de bois et de pierre 🔵 | #74 |
 | Autres ordres | Comme tout humain : récolter, déposer, se battre, se mettre à l'abri 🟢. Il récolte 4 par coup et frappe à 2 : moins bien qu'un villageois | #54 |
 | Courage | Au hasard, comme le villageois 🟢 | #54 |

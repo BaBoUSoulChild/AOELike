@@ -90,21 +90,23 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5 près.
 
 ### Fondations, usure et entretien (#55)
+Les réglages sont regroupés dans `scripts/upkeep.gd`.
+
 | Règle | Valeur | Statut |
 |---|---|---|
 | Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail de chacun, fixée à la fin du chantier et affichée dans le panneau. Maîtrise = (force de construction + intelligence) × 5 % 🟡, au plus 100 %. | 🟢 |
-| Repères | Bâti par des artisans : environ 80 % 🟢. Par des villageois : environ 25 % 🟢. | 🟢 |
-| Vitesse d'usure | Elle suit le calendrier (#57), pas les minutes réelles : bois −30 % par mois, pierre −12 % par mois, en moyenne selon la composition. C'est −1 % et −0,4 % par minute en vitesse normale. Elle est multipliée par 1 pour des fondations parfaites, jusqu'à 3 pour les pires. | 🔵 |
-| Coefficient de destruction | ×1 à 100 % d'entretien, montée régulière jusqu'à ×3 à 0 %. À 50 %, un coup de 10 en fait 20. | 🔵 |
-| Sous 50 % d'entretien | Le bâtiment a l'air négligé (mousse, planches disjointes). | 🔵 |
-| Sous 25 % | Il perd lentement des PV. Toast : « La caserne menace de s'effondrer ». | 🔵 |
-| À 0 % | Il s'effondre et devient une ruine. La file de production est remboursée. | 🔵 |
-| Effondrement | Blesse les unités à moins d'une tuile de l'emprise : 20 à 40 dégâts selon la taille. Un toast prévient quelques secondes avant. | 🔵 |
-| Entretenir | Clic droit d'un humain sur le bâtiment. Vitesse selon la force de construction. | 🔵 |
-| Coût de l'entretien | Les matériaux du bâtiment : remettre de 0 à 100 % coûte 20 % de ses matériaux. Exemple : caserne en bois, 4,5 bois par tranche de 10 %. Sans stock, l'entretien s'arrête et un toast prévient. | 🔵 |
-| Reprise des fondations | Par un artisan, pour un quart du prix du bâtiment. | 🔵 |
-| Intempéries | L'orage et la neige accélèrent l'usure. | 🔵 |
-| Panneau | Affiche les fondations, l'entretien, le coefficient actuel et le matériau. | 🔵 |
+| Repères | Bâti par des artisans : environ 80 %. Par des villageois : environ 25 %. Le Town Center de départ : 100 %. | 🟢 |
+| Vitesse d'usure | Elle suit le calendrier : bois −30 % par mois, pierre −12 % par mois, en moyenne selon la composition (l'or ne s'use pas). Tant que le calendrier (#57) n'existe pas, un mois dure 30 minutes de jeu : −1 % et −0,4 % par minute. Multipliée par 1 pour des fondations parfaites, jusqu'à 3 pour les pires. | 🟢 |
+| Coefficient de destruction | ×1 à 100 % d'entretien, montée régulière jusqu'à ×3 à 0 %. À 50 %, un coup de 10 en fait 20. Il s'applique à tous les coups reçus. | 🟢 |
+| Sous 50 % d'entretien | Le bâtiment a l'air négligé : couleurs passées, mousse, planches disjointes (dessins `*_neglected.png`, brouillons 🟡 tirés par `tools/pixel-art/make_neglected.py`). Endommagé ou en feu, ce sont les dessins de dégâts qui l'emportent. | 🟢 |
+| Sous 25 % | Il perd 5 % de ses PV par minute 🟡. Toast d'alerte « La maison menace de s'effondrer » et narrateur, une fois par passage sous le seuil. | 🟢 |
+| À 0 % | Toast d'alerte « La maison va s'effondrer : écartez-vous ! », puis 5 secondes 🟡 plus tard il s'effondre et devient une ruine. La file de production est remboursée. | 🟢 |
+| Effondrement | Blesse les unités à moins d'une tuile de l'emprise : 20 dégâts pour une tuile, +10 par tuile de côté en plus, 40 au plus. | 🟢 |
+| Entretenir | Le même clic droit que la réparation : les humains réparent d'abord les PV, puis remontent l'entretien. Vitesse : 0,1 % par seconde et par point de force de construction 🟡 (villageois 6 % par minute, artisan 60 %). Bulles « Un coup d'entretien, et ça repart. », « Bien entretenu, il tiendra. ». | 🟢 |
+| Coût de l'entretien | Les matériaux du bâtiment, hors or : remettre de 0 à 100 % coûte 20 % de ses matériaux, payés au fur et à mesure, une unité à la fois. Exemple : caserne en bois, 4,5 bois par tranche de 10 %. Sans stock, l'entretien s'arrête : toast « Plus de bois : l'entretien s'arrête » et narrateur. | 🟢 |
+| Reprise des fondations | Bouton « Reprendre les fondations (8 bois) » dans la fiche du bâtiment. Il coûte un quart du prix (arrondi au-dessus) et demande la moitié du travail du chantier. L'artisan le plus proche s'y met, et d'autres artisans peuvent l'aider d'un clic droit ; un villageois ne le peut pas. À la fin, les fondations prennent la qualité des artisans, si elle est meilleure. Sans artisan : « Il faut un artisan pour reprendre les fondations ». | 🟢 |
+| Intempéries | L'orage et la neige accéléreront l'usure (#58) : un facteur prévu dans les réglages, à 1 tant qu'il n'y a pas de météo. | 🔵 |
+| Panneau | Affiche les fondations, l'entretien, les dégâts subis (« ×1,4 ») et le matériau. | 🟢 |
 
 ### Réparation (#45)
 - Clic droit de villageois sélectionnés sur un bâtiment abîmé 🟢 : ils y vont (« Je prends mon marteau. »), déposent leur charge s'ils en portent, puis réparent à coups de marteau, un par seconde.
@@ -114,7 +116,7 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 - Réparé : toast « Le Town Center est réparé », et le villageois s'en réjouit (« Comme neuf ! ») 🟢.
 - Attaqué pendant la réparation : il riposte ou s'abrite, puis reprend son marteau 🟢.
 - Une ruine ne se répare pas : clic droit refusé, « Une ruine ne se répare pas » 🟢.
-- La réparation remonte les PV ; l'entretien est une autre jauge (#55).
+- La réparation remonte les PV ; l'entretien est une autre jauge (#55). Le même ordre fait les deux : les PV d'abord, puis l'entretien 🟢.
 
 ## 5.2 Les bâtiments
 

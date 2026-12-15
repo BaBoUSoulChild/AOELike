@@ -64,7 +64,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|
 | Récolte | Vert, icône de la ressource | « +30 bois déposé », « +30 pierre déposée » (#70), « +20 or déposé »… |
 | Production | Bleu, portrait | « Nouveau villageois », « Nouvel artisan » ou « Nouvelle artisane » avec son portrait (#54) (un clic mène à lui), « La maison est terminée : +5 places » (#90), « Chantier annulé : 18 bois rendus » (#53) |
-| Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39), « Un villageois est mort », « Le Town Center est en feu » (#45), « Le Town Center est détruit » (#38), « La maison est en feu », « La maison est détruite : −5 places » (#53, #90). Un clic mène à l'endroit |
+| Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39), « Un villageois est mort », « Le Town Center est en feu » (#45), « Le Town Center est détruit » (#38), « La maison est en feu », « La maison est détruite : −5 places » (#53, #90), « La maison menace de s'effondrer », « La maison va s'effondrer : écartez-vous ! » (#55). Un clic mène à l'endroit |
 | Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum : construisez une maison », « Population maximum atteinte (50) » (#90), « Le Town Center est en ruine », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné), « Emplacement occupé » (#53) |
 
 Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplacement vers (x, y) », « Collecte en cours... », « Dépôt au Town Center ».
@@ -102,7 +102,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 |---|---|
 | Prénom 🟢 (#83) | Points de vie 🟢 (#38, #53) |
 | Caractéristiques (#62), avec des flèches de hausse ou de baisse (#64) | Matériau, bois ou pierre 🟢 (#70) |
-| Barre de vie, barre de fatigue (#38, #65) | Fondations 🟢 (#53) ; entretien, coefficient de destruction (#55) |
+| Barre de vie, barre de fatigue (#38, #65) | Fondations 🟢 (#53) ; entretien et dégâts subis 🟢 (#55) |
 | Âge, potentiel en étoiles, mention « âgé » ou « trop vieux pour travailler » (#64, #89) | File de production 🟢 (#53, #61) |
 | Santé, par un cœur (#68) | |
 | Humeur, par un petit visage 🟢 (#83) | |
@@ -164,6 +164,11 @@ Ce que le narrateur raconte aujourd'hui :
 |---|---|---|---|
 | Début de partie | Le village, les trois villageois, ce qu'il faut faire | — | oui |
 | Nouveau villageois | Son prix, la population et son maximum | rien | |
+| Entretien (#55) | Tout bâtiment s'use ; plus l'entretien est bas, plus il subit de dégâts ; la vitesse et le coût | rien | |
+| Plus de matériaux pour l'entretien (#55) | Rapporter des matériaux, relancer d'un clic droit | « Plus de bois : l'entretien s'arrête. », dans la chronique seulement | |
+| Menace d'effondrement (#55) | Il perd ses PV ; à 0 % il s'effondrera et blessera les voisins | « La maison menace de s'effondrer. » | oui |
+| Effondrement (#55) | Les dégâts autour, la file remboursée, la ruine | « La maison s'effondre. » | oui |
+| Reprise des fondations (#55) | Le prix, la qualité de l'artisan | dans la chronique seulement | |
 | Nouvel artisan (#54) | Son métier (bâtir et réparer dix fois plus vite, fondations solides), son prix | « Nolwenn, artisane, rejoint le village. », dans la chronique seulement | |
 | Population maximale | Le Town Center ne produit plus ; bâtir une maison, jusqu'à 50 (#90) | rien | |
 | Maison terminée (#90) | Les 5 places de plus, le total, les fondations | « La maison est terminée : 5 places de plus (15 en tout). », dans la chronique seulement | |

@@ -8,16 +8,19 @@ class_name BuildingPanel
 ## Town Center s'affichent juste dessous.
 
 signal cancel_requested
+## Reprise des fondations par un artisan (#55).
+signal rework_requested
 
 const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
 const LABEL_COLOR: Color = Color(0.8, 0.78, 0.7)
 const VALUE_COLOR: Color = Color(1.0, 0.95, 0.55)
 ## Lignes de la fiche, dans l'ordre.
-const ROWS: Array[String] = ["pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "file"]
+const ROWS: Array[String] = ["pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "file"]
 const LABELS: Dictionary = {
 	"pv": "PV", "etat": "État", "avancement": "Avancement", "batisseurs": "Bâtisseurs",
 	"fondations": "Fondations", "file": "En production", "materiau": "Matériau",
+	"entretien": "Entretien", "coefficient": "Dégâts subis",
 }
 
 var building: Building = null
@@ -25,6 +28,7 @@ var _title: Label
 var _labels: Dictionary = {}
 var _values: Dictionary = {}
 var _cancel: Button
+var _rework: Button
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -59,6 +63,12 @@ func _ready() -> void:
 	_cancel.add_theme_font_size_override("font_size", 13)
 	_cancel.pressed.connect(func() -> void: cancel_requested.emit())
 	box.add_child(_cancel)
+	_rework = Button.new()
+	_rework.focus_mode = Control.FOCUS_NONE
+	_rework.add_theme_font_size_override("font_size", 13)
+	_rework.pressed.connect(func() -> void: rework_requested.emit())
+	_rework.visible = false
+	box.add_child(_rework)
 	visible = false
 
 func _make_label(text: String, color: Color) -> Label:
@@ -90,8 +100,25 @@ func show_building(b: Building, builders: int = 0) -> void:
 	if site:
 		_set_value("avancement", "%d %%" % floori(b.progress() * 100.0))
 		_set_value("batisseurs", str(builders) if builders > 0 else "aucun")
-	_show_row("fondations", b.built and not b.is_ruined())
-	_set_value("fondations", "%d %%" % roundi(b.foundation_quality * 100.0))
+	var standing: bool = b.built and not b.is_ruined()
+	_show_row("fondations", standing)
+	var found: String = "%d %%" % roundi(b.foundation_quality * 100.0)
+	if b.is_reworking():
+		found += " (reprise : %d %%)" % floori(b.rework_done / b.rework_needed * 100.0)
+	_set_value("fondations", found)
+	# usure (#55) : l'entretien, et ce qu'il fait aux dégâts reçus
+	_show_row("entretien", standing)
+	_set_value("entretien", "%d %%" % ceili(b.upkeep * 100.0 - 0.0001))
+	_show_row("coefficient", standing)
+	_set_value("coefficient", "×%s" % SelectionPanel._decimal(b.destruction_coefficient(), 1))
+	var rework_on: bool = standing and b.foundation_quality < 0.999 and not b.is_reworking()
+	if rework_on:
+		var text: String = "Reprendre les fondations (%s)" % Costs.text(Upkeep.rework_cost(b.get_cost()))
+		if _rework.text != text:
+			_rework.text = text
+	if _rework.visible != rework_on:
+		_rework.visible = rework_on
+		reset_size()
 	_show_row("file", b.get_queue_size() > 0)
 	_set_value("file", str(b.get_queue_size()))
 	if _cancel.visible != site:
@@ -123,3 +150,6 @@ func get_title() -> String:
 
 func get_cancel_button() -> Button:
 	return _cancel
+
+func get_rework_button() -> Button:
+	return _rework

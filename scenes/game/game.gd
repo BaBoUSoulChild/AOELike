@@ -173,6 +173,9 @@ var _encyclopedia_button: Button = null
 var wildlife: bool = true
 ## Faux : une partie sans buissons de baies (#103) ; les tests s'en servent.
 var berries: bool = true
+## Usure des bâtiments (#55). Les tests l'éteignent par défaut, pour garder
+## des dégâts exacts.
+var wear: bool = true
 var _packs: Array[BoarPack] = []
 var _packs_seen: Dictionary = {}
 var _pack_sight_timer: float = 0.0
@@ -246,6 +249,11 @@ func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 	b.room_check = _has_room
 	b.destroyed.connect(_on_building_destroyed.bind(b))
 	b.damage_state_changed.connect(_on_building_damage_state.bind(b))
+	b.wears = wear
+	b.upkeep_threat.connect(_on_upkeep_threat)
+	b.collapse_warning.connect(_on_collapse_warning)
+	b.collapsed.connect(_on_collapsed)
+	b.rework_finished.connect(_on_rework_finished)
 
 ## Il quitte le village (chantier annulé ou détruit) : ses tuiles se libèrent.
 func _unregister_building(b: Building) -> void:
@@ -350,6 +358,10 @@ func _on_repair_tick(h: Human, building: Node2D, hp: float) -> void:
 	if b == null or not b.can_be_repaired():
 		h.stop_repair()
 		return
+	# les PV d'abord ; une fois le bâtiment remis à neuf, l'entretien (#55)
+	if not b.health.is_wounded():
+		_maintain_tick(h, b)
+		return
 	hp = minf(hp, b.health.max_hp - b.health.hp)
 	var per_hp: Dictionary = b.repair_cost_per_hp()
 	for res: String in per_hp:
@@ -374,10 +386,120 @@ func _on_repair_tick(h: Human, building: Node2D, hp: float) -> void:
 		full[res] = roundi(float(per_hp[res]) * b.health.max_hp)
 	narrate("reparation", {"vitesse": SelectionPanel._decimal(h.class_repair_rate(), 2),
 		"cout": Costs.text(full), "batiment": b.the_name()}, h)
-	if not b.can_be_repaired():
+	if not b.health.is_wounded():
+		if b.needs_upkeep():
+			notify(ToastStack.Category.PRODUCTION, "%s est réparé%s, place à l'entretien" % [b.the_name(true), b.e()], b.position)
+			return
 		_stop_repairs(b)
 		notify(ToastStack.Category.PRODUCTION, "%s est réparé%s" % [b.the_name(true), b.e()], b.position)
 		speak(h, "reparation_finie")
+
+# -------------------------------------------------------------------------------
+# Usure et entretien (#55)
+# -------------------------------------------------------------------------------
+## Un coup de marteau d'entretien : les matériaux du bâtiment sont payés au
+## fur et à mesure, une unité à la fois.
+func _maintain_tick(h: Human, b: Building) -> void:
+	var amount: float = minf(h.maintain_rate() * Human.REPAIR_TICK, 1.0 - b.upkeep)
+	var per_unit: Dictionary = b.upkeep_cost_per_unit()
+	for res: String in per_unit:
+		var cost: float = amount * float(per_unit[res])
+		while float(b.upkeep_credit.get(res, 0.0)) < cost:
+			if stock(res) < 1:
+				_stop_repairs(b)
+				notify(ToastStack.Category.REFUSAL, "Plus %s : l'entretien s'arrête" % Costs.of_word(res), b.position, _resource_icon(res))
+				narrate("entretien_sans_materiaux", {"ressource": res, "batiment": b.the_name()})
+				return
+			_add_stock(res, -1)
+			b.upkeep_credit[res] = float(b.upkeep_credit.get(res, 0.0)) + 1.0
+			_update_resource_label()
+	for res: String in per_unit:
+		b.upkeep_credit[res] = float(b.upkeep_credit[res]) - amount * float(per_unit[res])
+	b.maintain(amount)
+	var full: Dictionary = {}
+	for res: String in per_unit:
+		full[res] = snappedf(float(per_unit[res]), 0.1)
+	narrate("entretien", {"vitesse": SelectionPanel._decimal(h.maintain_rate() * 6000.0, 0),
+		"cout": _cost_text_decimal(full), "batiment": b.the_name()}, h)
+	if not b.needs_upkeep():
+		_stop_repairs(b)
+		notify(ToastStack.Category.PRODUCTION, "%s est entretenu%s" % [b.the_name(true), b.e()], b.position)
+		speak(h, "entretien_fini")
+
+## Un prix qui peut avoir des décimales : « 4,5 bois et 6 pierre ».
+func _cost_text_decimal(cost: Dictionary) -> String:
+	var parts: Array[String] = []
+	for res: String in Costs.ORDER:
+		if cost.has(res) and float(cost[res]) > 0.0:
+			parts.append("%s %s" % [SelectionPanel._decimal(float(cost[res]), 1), res])
+	if parts.size() <= 1:
+		return "".join(PackedStringArray(parts))
+	return ", ".join(PackedStringArray(parts.slice(0, parts.size() - 1))) + " et " + parts[-1]
+
+## Sous 25 % d'entretien : il perd des PV, le joueur est prévenu.
+func _on_upkeep_threat(b: Building) -> void:
+	notify(ToastStack.Category.ALERT, "%s menace de s'effondrer" % b.the_name(true), b.position)
+	narrate("menace_effondrement", {"batiment": b.the_name(), "Batiment": b.the_name(true), "be": b.e(),
+		"il_batiment": "elle" if b.is_feminine() else "il"})
+
+## À 0 % : quelques secondes pour s'écarter.
+func _on_collapse_warning(b: Building) -> void:
+	notify(ToastStack.Category.ALERT, "%s va s'effondrer : écartez-vous !" % b.the_name(true), b.position)
+
+## L'effondrement : les unités à moins d'une tuile de l'emprise sont
+## blessées, la file de production est remboursée.
+func _on_collapsed(b: Building) -> void:
+	var dmg: float = Upkeep.collapse_damage(b.get_footprint_tiles())
+	var hurt: int = 0
+	for node: Node in _units_container.get_children():
+		var u := node as Unit
+		if u == null or u.is_dead():
+			continue
+		if Unit._diamond_norm(u.position - b.position, b.get_footprint_half() * (1.0 + Upkeep.COLLAPSE_REACH_TILES / float(b.get_footprint_tiles()))) < 1.0:
+			u.take_damage(dmg, null)
+			hurt += 1
+	var refund: Dictionary = {}
+	for id: String in b.get_queue():
+		var cost: Dictionary = UnitStats.production_cost(id)
+		for res: String in cost:
+			refund[res] = int(refund.get(res, 0)) + int(cost[res])
+	for res: String in refund:
+		_add_stock(res, int(refund[res]))
+	_update_resource_label()
+	narrate("effondrement", {"batiment": b.the_name(), "Batiment": b.the_name(true), "be": b.e(),
+		"degats": roundi(dmg), "blesses": hurt})
+
+## Reprise des fondations (#55) : un artisan au moins, un quart du prix.
+## Les artisans sélectionnés s'y mettent, sinon le plus proche.
+func rework_foundations(b: Building) -> bool:
+	if b == null or not b.built or b.is_ruined() or b.is_reworking():
+		return false
+	var artisans: Array[Human] = []
+	for v: Human in _villagers:
+		if is_instance_valid(v) and not v.is_dead() and v.can_rework():
+			artisans.append(v)
+	if artisans.is_empty():
+		notify(ToastStack.Category.REFUSAL, "Il faut un artisan pour reprendre les fondations")
+		return false
+	if b.foundation_quality >= 0.999:
+		notify(ToastStack.Category.REFUSAL, "Ces fondations sont déjà parfaites")
+		return false
+	var cost: Dictionary = Upkeep.rework_cost(b.get_cost())
+	if not can_afford(cost):
+		notify(ToastStack.Category.REFUSAL, _missing_text(cost))
+		return false
+	pay(cost)
+	b.start_rework()
+	artisans.sort_custom(func(x: Human, y: Human) -> bool:
+		return x.position.distance_to(b.position) < y.position.distance_to(b.position))
+	artisans[0].go_build(b)
+	notify(ToastStack.Category.PRODUCTION, "Reprise des fondations : %s" % Costs.text(cost), b.position)
+	narrate("reprise_fondations", {"batiment": b.the_name(), "cout": Costs.text(cost)}, artisans[0])
+	return true
+
+func _on_rework_finished(b: Building) -> void:
+	_stop_builds(b)
+	notify(ToastStack.Category.PRODUCTION, "Fondations reprises : %d %%" % roundi(b.foundation_quality * 100.0), b.position)
 
 func _stop_repairs(building: Node2D) -> void:
 	for v: Human in _villagers:
@@ -506,7 +628,8 @@ func _on_build_tick(h: Human, site: Node2D, work: float) -> void:
 	if b == null or not b.needs_work():
 		h.stop_build()
 		return
-	if b.add_work(h, work, BuildingCatalog.mastery(h.stats)):
+	var rework: bool = b.built
+	if b.add_work(h, work, BuildingCatalog.mastery(h.stats)) and not rework:
 		_on_building_completed(b, h)
 
 ## Chantier terminé : les bâtisseurs s'arrêtent, le village est prévenu.
@@ -572,6 +695,7 @@ func _build_construction_ui() -> void:
 	_building_panel.position = Vector2(_produce_button.offset_left, _produce_button.offset_top)
 	$UILayer.add_child(_building_panel)
 	_building_panel.cancel_requested.connect(func() -> void: cancel_site(_selected_building))
+	_building_panel.rework_requested.connect(func() -> void: rework_foundations(_selected_building))
 	# leur vraie taille tout de suite : les ressources s'écartent de leur place
 	_build_menu.reset_size()
 	_building_panel.reset_size()
@@ -638,7 +762,8 @@ func _on_building_destroyed(b: Building) -> void:
 		notify(ToastStack.Category.ALERT, "%s est détruit%s : −%d places" % [b.the_name(true), b.e(), lost], b.position)
 	else:
 		notify(ToastStack.Category.ALERT, "%s est détruit%s" % [b.the_name(true), b.e()], b.position)
-	narrate("batiment_detruit", vars)
+	if not b.has_collapsed:
+		narrate("batiment_detruit", vars)
 	if lost > 0 and _villagers.size() > pop_capacity():
 		narrate("places_perdues", vars)
 	_update_resource_label()
@@ -649,7 +774,8 @@ func _on_town_center_destroyed() -> void:
 	_artisan_button.visible = false
 	_update_resource_label()
 	notify(ToastStack.Category.ALERT, "Le Town Center est détruit", _town_center.position)
-	narrate("town_center_detruit")
+	if not _town_center.has_collapsed:
+		narrate("town_center_detruit")
 
 ## Places de population (#90) : celles du Town Center et des maisons
 ## terminées et debout, jamais plus de POP_LIMIT.
@@ -1661,8 +1787,8 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	if b != null and b.is_ruined():
 		notify(ToastStack.Category.REFUSAL, MSG_RUIN_NO_REPAIR)
 		return
-	# un chantier : on le bâtit (#53)
-	if b != null and not b.built:
+	# un chantier : on le bâtit (#53) ; des fondations à reprendre (#55)
+	if b != null and b.needs_work():
 		var builders: Array[Human] = []
 		for v: Human in _selected_units:
 			if v.go_build(b):
@@ -1678,7 +1804,7 @@ func _handle_right_action(world_pos: Vector2) -> void:
 			if v.go_repair(b):
 				repairers.append(v)
 		if not repairers.is_empty():
-			_order_reply("ordre_reparation", repairers)
+			_order_reply("ordre_reparation" if b.health.is_wounded() else "ordre_entretien", repairers)
 			return
 	if b != null and b == _town_center:
 		var others: Array[Human] = []

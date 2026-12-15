@@ -17,6 +17,9 @@ const TEX_STONE: Texture2D = preload("res://assets/shared/buildings/house_stone.
 const TEX_STONE_DAMAGED: Texture2D = preload("res://assets/shared/buildings/house_stone_damaged.png")
 const TEX_STONE_BURNING: Texture2D = preload("res://assets/shared/buildings/house_stone_burning.png")
 const TEX_STONE_RUIN: Texture2D = preload("res://assets/shared/buildings/house_stone_ruin.png")
+## Négligées (#55), sous 50 % d'entretien : tirées par tools/pixel-art/make_neglected.py.
+const TEX_NEGLECTED: Texture2D = preload("res://assets/shared/buildings/house_neglected.png")
+const TEX_STONE_NEGLECTED: Texture2D = preload("res://assets/shared/buildings/house_stone_neglected.png")
 const SPRITE_SCALE: float = 0.6
 const SPRITE_OFFSET: Vector2 = Vector2(0.0, -50.0)
 ## En feu : les flammes sortent de ces trous du chaume (pixels du dessin).
@@ -31,6 +34,9 @@ const HIT_RUIN: Array[Vector2] = [Vector2(-36.0, -18.6), Vector2(-4.8, -25.8), V
 
 func _init() -> void:
 	type_id = "maison"
+
+func _neglected_texture() -> Texture2D:
+	return TEX_STONE_NEGLECTED if build_material == "pierre" else TEX_NEGLECTED
 
 func _state_textures() -> Array[Texture2D]:
 	if build_material == "pierre":

@@ -23,6 +23,8 @@ Un bâtiment qui reçoit des coups s'abîme, et cela se voit. Les villageois peu
 - Sans bois, la réparation s'arrête et un message prévient.
 
 ## Ce que ça change
+La réparation remonte les points de vie ; l'[entretien](entretien) est une autre jauge, qui baisse avec le temps. Le même clic droit fait les deux : les PV d'abord, puis l'entretien.
+
 Un bâtiment réparé tient plus longtemps sous les coups. Un bâtiment en ruine est perdu.
 
 ## Comment en tirer parti

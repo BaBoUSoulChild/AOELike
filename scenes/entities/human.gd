@@ -291,7 +291,19 @@ func get_build_target() -> Node2D:
 	return _build_target
 
 func _can_build(site: Node2D) -> bool:
-	return is_instance_valid(site) and site.has_method("needs_work") and site.needs_work()
+	if not (is_instance_valid(site) and site.has_method("needs_work") and site.needs_work()):
+		return false
+	# reprendre des fondations (#55) : c'est le métier de l'artisan
+	return not site.built or can_rework()
+
+## Peut-il reprendre des fondations (#55) ? L'artisan seulement.
+func can_rework() -> bool:
+	return class_id == "artisan"
+
+## Entretien remonté par seconde (#55) : 0,1 % par point de force de construction.
+func maintain_rate() -> float:
+	var force: float = stats.get_stat("construction") if stats != null else 1.0
+	return force * Upkeep.PER_POINT
 
 ## La règle (#108) : la vitesse de réparation de sa classe, sans l'écart
 ## propre à chacun (±10 %). C'est elle que le narrateur annonce.

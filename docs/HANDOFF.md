@@ -20,7 +20,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 7 — Récits et encyclopédie | #82, #83, #84 | ✅ fusionné |
 | 8 — Le sanglier | #41, #42, #43, #52 | ✅ fusionné (PR #100) |
 | 9 — Dégâts visibles | #44, #45 | ✅ fusionné (PR #101) |
-| **10 — Construction et artisan** | #53, #90, #70, #54, #55 | 🚧 **en cours** (#53, #90, #70 et #54 terminés, #55 ensuite) |
+| **10 — Construction et artisan** | #53, #90, #70, #54, #55 | 🚧 **en cours** (les 5 tickets terminés, PR du sprint ensuite) |
 | 11 — Armée | #46, #47 | à faire |
 | 12 — Monde vivant | #51, #57, #58, #72, #97 | à faire |
 | 13 — La vie des personnages | #64, #65, #66, #67, #68, #69, #71, #88, #89 | à faire |
@@ -76,11 +76,21 @@ La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la dema
 - Article `artisan.md` ; réparation et construction le citent.
 - Tests : `tests/test_artisan.gd` (25 vérifications).
 
+### #55 : terminé (commit `#55 Usure et entretien`)
+- Règles et réglages dans `scripts/upkeep.gd` (`Upkeep`) : usure selon la composition et les fondations, coefficient de destruction, seuils, effondrement, coût, vitesse, reprise.
+- `Building` : `upkeep`, `wears` (réglé par `game.wear` ; les tests l'éteignent par défaut via `wants_wear()`), `wear()`, `maintain()`, `collapse()`, `destruction_coefficient()` appliqué dans `take_damage`, dessin négligé (`_neglected_texture()`), reprise des fondations (`start_rework`, travail via `add_work`, signaux `upkeep_threat`, `collapse_warning`, `collapsed`, `rework_finished`).
+- `Human` : `maintain_rate()`, `can_rework()` (artisan) ; le même ordre que la réparation entretient une fois les PV remontés.
+- `game.gd` : `_maintain_tick`, alertes, effondrement (blessures, file remboursée), `rework_foundations()` et bouton de la fiche (`BuildingPanel` : lignes Entretien et Dégâts subis).
+- Dessins négligés (`make_neglected.py`), récits `entretien`, `entretien_sans_materiaux`, `menace_effondrement`, `effondrement`, `reprise_fondations`, bulles `ordre_entretien`, `entretien_fini`, article `entretien.md`.
+- Tests : `tests/test_upkeep.gd` (37 vérifications).
+- Météo (#58) : `Upkeep.WEATHER_FACTOR` à 1 en attendant.
+
 ### Valeurs proposées dans le sprint 10 (🟡, à valider par le PO)
 - Travail de la maison : 60 (un villageois seul en 1 min, l'artisan en 6 s) ; version pierre ×1,5.
 - Maîtrise d'un bâtisseur = (construction + intelligence) × 5 % → villageois 25 %, artisan 80 %, soldat 20 %, chevalier 30 % (colle aux repères du PO).
 - Version pierre (#70) : total = 1,25 × bois ; bois = arrondi à 5 de total/3 ; pierre = arrondi à 5 (au plus proche, demi vers le haut) du reste. Retrouve tous les chiffres de `docs/05`.
 - Échafaudage à partir de 50 % du travail ; un chantier démarre à 1 PV.
+- Usure (#55) : un mois = 30 minutes de jeu tant que le calendrier n'existe pas ; sous 25 %, −5 % de PV par minute ; alerte 5 s avant l'effondrement ; entretien 0,1 %/s par point de construction ; reprise des fondations = moitié du travail du chantier.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

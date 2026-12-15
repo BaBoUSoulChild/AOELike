@@ -19,6 +19,8 @@ const MAX_HP: float = 600.0
 const TEX_DAMAGED: Texture2D = preload("res://assets/shared/buildings/town_center_damaged.png")
 const TEX_BURNING: Texture2D = preload("res://assets/shared/buildings/town_center_burning.png")
 const TEX_RUIN: Texture2D = preload("res://assets/shared/buildings/town_center_ruin.png")
+## Négligé (#55), sous 50 % d'entretien : tiré par tools/pixel-art/make_neglected.py.
+const TEX_NEGLECTED: Texture2D = preload("res://assets/shared/buildings/town_center_neglected.png")
 ## En feu : les flammes sortent de ces trous du toit (pixels du dessin).
 const FIRE_SPOTS: Array[Vector2] = [Vector2(62.0, 104.0), Vector2(152.0, 112.0), Vector2(112.0, 136.0)]
 ## Coût de référence (#53) : il n'est pas constructible, mais il vaut
@@ -68,6 +70,9 @@ func get_products() -> Array[String]:
 
 func _state_textures() -> Array[Texture2D]:
 	return [TEXTURE, TEX_DAMAGED, TEX_BURNING, TEX_RUIN]
+
+func _neglected_texture() -> Texture2D:
+	return TEX_NEGLECTED
 
 func _sprite_scale() -> float:
 	return SPRITE_SCALE

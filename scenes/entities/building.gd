@@ -21,6 +21,15 @@ signal damage_state_changed(state: DamageStates.State)
 signal unit_produced(building: Building, class_id: String)
 ## Le chantier est terminé.
 signal completed(building: Building)
+## Usure (#55) : l'entretien passe sous le seuil de menace (25 %).
+signal upkeep_threat(building: Building)
+## L'entretien est à 0 % : il s'effondrera dans Upkeep.COLLAPSE_WARNING secondes.
+signal collapse_warning(building: Building)
+## Il s'effondre (juste avant de tomber en ruine) : le jeu blesse les unités
+## proches et rembourse la file de production.
+signal collapsed(building: Building)
+## La reprise des fondations par les artisans est finie.
+signal rework_finished(building: Building)
 
 ## Groupe des bâtiments : les personnages les contournent (Unit._steer).
 const GROUP: StringName = &"buildings"
@@ -73,6 +82,22 @@ var damage_state: DamageStates.State = DamageStates.State.INTACT
 var is_selected: bool = false
 ## Matériaux déjà payés pour la réparation, pas encore employés (#45).
 var repair_credit: Dictionary = {}
+## Entretien (#55), de 1 (100 %) à 0 : il baisse avec le temps si wears est
+## vrai (le jeu le règle ; les tests l'éteignent pour garder des dégâts exacts).
+var upkeep: float = 1.0
+var wears: bool = false
+## Matériaux payés pour l'entretien, pas encore employés.
+var upkeep_credit: Dictionary = {}
+## Reprise des fondations (#55) : travail demandé, fait, et ce que chaque
+## artisan a fourni (id → [travail, maîtrise]).
+var rework_needed: float = 0.0
+var rework_done: float = 0.0
+var rework_contributions: Dictionary = {}
+var _threat_told: bool = false
+## Compte à rebours de l'effondrement (négatif : pas commencé).
+var _collapse_left: float = -1.0
+## Vrai s'il est tombé en ruine par effondrement (et non sous les coups).
+var has_collapsed: bool = false
 
 ## Le jeu dit si une unité de cette classe peut sortir (#90) : sans place
 ## de population, elle attend, prête, dans la file.
@@ -141,6 +166,11 @@ func get_products() -> Array[String]:
 ## il est alors dessiné comme un bloc de sa couleur.
 func _state_textures() -> Array[Texture2D]:
 	return []
+
+## Dessin négligé (#55), montré à la place du dessin intact sous 50 %
+## d'entretien ; null : pas de dessin négligé.
+func _neglected_texture() -> Texture2D:
+	return null
 
 func _sprite_scale() -> float:
 	return SITE_SCALE
@@ -236,6 +266,8 @@ func _refresh_look() -> void:
 		_sprite.modulate = Color.WHITE
 	elif not textures.is_empty():
 		_sprite.texture = textures[damage_state]
+		if damage_state == DamageStates.State.INTACT and is_neglected() and _neglected_texture() != null:
+			_sprite.texture = _neglected_texture()
 		_sprite.scale = Vector2(_sprite_scale(), _sprite_scale())
 		_sprite.offset = _sprite_offset()
 	else:
@@ -253,10 +285,12 @@ func _process(delta: float) -> void:
 	_hp_bar.visible = not _ruined and (is_selected or health.is_wounded())
 	if _hp_bar.visible:
 		_hp_bar.set_ratio(health.ratio())
-	_progress_bar.visible = not built and not _ruined
+	_progress_bar.visible = (not built or is_reworking()) and not _ruined
 	if _progress_bar.visible:
-		_progress_bar.set_ratio(progress())
+		_progress_bar.set_ratio(progress() if not built else rework_done / rework_needed)
 	_update_production(delta)
+	if wears and built and not _ruined:
+		wear(delta)
 
 func set_selected(value: bool) -> void:
 	is_selected = value
@@ -312,15 +346,18 @@ func stage() -> Stage:
 		return Stage.DONE
 	return Stage.SCAFFOLD if progress() >= SCAFFOLD_FROM else Stage.FOUNDATION
 
-## Un chantier qui attend encore du travail (pas détruit).
+## Un chantier qui attend encore du travail (pas détruit), ou des
+## fondations en cours de reprise (#55).
 func needs_work() -> bool:
-	return not built and not _ruined and is_inside_tree()
+	return (not built or is_reworking()) and not _ruined and is_inside_tree()
 
 ## Du travail fourni par un bâtisseur, avec sa maîtrise (0 à 1). Les points
 ## de vie montent d'autant. Renvoie vrai si le chantier vient d'être terminé.
 func add_work(builder: Node, amount: float, mastery: float) -> bool:
 	if not needs_work() or amount <= 0.0:
 		return false
+	if built:
+		return _add_rework(builder, amount, mastery)
 	var w: float = minf(amount, work_needed - work_done)
 	var before: Stage = stage()
 	work_done += w
@@ -367,8 +404,9 @@ func cancel_refund() -> Dictionary:
 # -------------------------------------------------------------------------------
 # Points de vie, dégâts, ruine
 # -------------------------------------------------------------------------------
+## Un coup : multiplié par le coefficient de destruction (#55).
 func take_damage(amount: float, source: Node = null) -> float:
-	return health.take_damage(amount, source)
+	return health.take_damage(amount * destruction_coefficient(), source)
 
 func is_ruined() -> bool:
 	return _ruined
@@ -402,9 +440,10 @@ func _update_damage_state() -> void:
 # -------------------------------------------------------------------------------
 # Réparation (#45)
 # -------------------------------------------------------------------------------
-## Réparable : terminé, abîmé, mais pas en ruine.
+## Réparable : terminé, abîmé ou à entretenir (#55), mais pas en ruine.
+## Le même ordre répare d'abord les PV, puis remonte l'entretien.
 func can_be_repaired() -> bool:
-	return built and not _ruined and health.is_wounded()
+	return built and not _ruined and (health.is_wounded() or needs_upkeep())
 
 ## Matériaux à payer par point de vie réparé : la moitié de son prix, hors or.
 func repair_cost_per_hp() -> Dictionary:
@@ -424,6 +463,115 @@ func repair(hp: float) -> float:
 	health.heal(hp)
 	_update_damage_state()
 	return health.hp - before
+
+# -------------------------------------------------------------------------------
+# Usure et entretien (#55)
+# -------------------------------------------------------------------------------
+## Entretien à remonter.
+func needs_upkeep() -> bool:
+	return upkeep < 0.9999
+
+func is_neglected() -> bool:
+	return upkeep < Upkeep.NEGLECTED_BELOW
+
+func is_threatened() -> bool:
+	return upkeep < Upkeep.THREAT_BELOW
+
+## Dégâts subis multipliés par ce coefficient (×1 à ×3).
+func destruction_coefficient() -> float:
+	return Upkeep.destruction(upkeep)
+
+## Usure par seconde de jeu, selon ses matériaux et ses fondations.
+func wear_per_second() -> float:
+	return Upkeep.per_second(get_cost(), foundation_quality)
+
+## Matériaux à payer par point d'entretien (1.0 = 100 %).
+func upkeep_cost_per_unit() -> Dictionary:
+	return Upkeep.cost_per_unit(get_cost())
+
+## Le temps passe : l'entretien baisse ; sous 25 %, il perd des PV ; à 0 %,
+## l'alerte, puis l'effondrement.
+func wear(delta: float) -> void:
+	var was_neglected: bool = is_neglected()
+	upkeep = maxf(0.0, upkeep - wear_per_second() * delta)
+	if is_neglected() != was_neglected:
+		_refresh_look()
+	if is_threatened():
+		if not _threat_told:
+			_threat_told = true
+			upkeep_threat.emit(self)
+		health.take_damage(health.max_hp * Upkeep.DECAY_PER_MINUTE / 60.0 * delta)
+		if _ruined:
+			return
+	if upkeep <= 0.0:
+		if _collapse_left < 0.0:
+			_collapse_left = Upkeep.COLLAPSE_WARNING
+			collapse_warning.emit(self)
+		else:
+			_collapse_left -= delta
+			if _collapse_left <= 0.0:
+				collapse()
+
+## Secondes avant l'effondrement (négatif : aucun en cours).
+func collapse_time_left() -> float:
+	return _collapse_left
+
+## Il s'effondre : le jeu blesse les unités proches et rembourse la file,
+## puis il tombe en ruine.
+func collapse() -> void:
+	if _ruined:
+		return
+	_collapse_left = -1.0
+	has_collapsed = true
+	collapsed.emit(self)
+	health.take_damage(health.hp + 1.0)
+
+## Remonte l'entretien (les matériaux sont payés par le jeu) ; renvoie ce
+## qui a vraiment été remonté.
+func maintain(amount: float) -> float:
+	if not built or _ruined:
+		return 0.0
+	var before: float = upkeep
+	var was_neglected: bool = is_neglected()
+	upkeep = minf(1.0, upkeep + amount)
+	if not is_threatened():
+		_threat_told = false
+	if upkeep > 0.0:
+		_collapse_left = -1.0
+	if is_neglected() != was_neglected:
+		_refresh_look()
+	return upkeep - before
+
+## Reprise des fondations (#55) : commandée et payée par le jeu, faite par
+## des artisans comme un petit chantier.
+func start_rework() -> void:
+	rework_needed = maxf(1.0, work_needed * Upkeep.REWORK_WORK_SHARE)
+	rework_done = 0.0
+	rework_contributions = {}
+
+func is_reworking() -> bool:
+	return rework_needed > 0.0
+
+func _add_rework(builder: Node, amount: float, mastery: float) -> bool:
+	var w: float = minf(amount, rework_needed - rework_done)
+	rework_done += w
+	var key: int = builder.get_instance_id() if builder != null else 0
+	var c: Array = rework_contributions.get(key, [0.0, mastery])
+	rework_contributions[key] = [float(c[0]) + w, mastery]
+	if rework_done < rework_needed - 0.0001:
+		return false
+	var total: float = 0.0
+	var weighted: float = 0.0
+	for k: Array in rework_contributions.values():
+		total += float(k[0])
+		weighted += float(k[0]) * float(k[1])
+	if total > 0.0:
+		foundation_quality = maxf(foundation_quality, weighted / total)
+	rework_needed = 0.0
+	rework_done = 0.0
+	rework_contributions = {}
+	rework_finished.emit(self)
+	return true
 
 # -------------------------------------------------------------------------------
 # File de production (#53)

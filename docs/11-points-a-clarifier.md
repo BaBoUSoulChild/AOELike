@@ -29,7 +29,7 @@ Proposées dans la PR #113, en jeu, à valider en jouant.
 
 | # | Question | Recommandation | Où |
 |---|---|---|---|
-| 30 | La reprise des fondations : la moitié du travail du chantier, pour un quart du prix. La recette a montré qu'elle peut ne rien apporter et coûter quand même (#114). | Garder les valeurs. Griser le bouton quand l'artisan ne ferait pas mieux, avec la raison au survol (« L'artisan ne ferait pas mieux : 77 % »). | [Bâtiments](05-batiments.md), #55, #114 |
+| 30 | La reprise des fondations : la moitié du travail du chantier, pour un quart du prix. Depuis #114, le bouton est grisé quand les artisans ne feraient pas mieux. | Garder les valeurs. | [Bâtiments](05-batiments.md), #55, #114 |
 
 ### Dessins et carte
 | # | Question | Recommandation | Où |
@@ -45,7 +45,7 @@ Les chapitres 7 à 10 décrivent le temps, la météo, les apocalypses, l'ennemi
 ### 15 décembre 2026, registre des décisions (PR #116)
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
-| 20 | Un courageux attaqué reçoit un ordre de déplacement : obéit-il, ou riposte-t-il d'abord ? | Comme dans Age of Empires II : **l'ordre de déplacement passe avant la riposte**. Il part sans se retourner ; une fois arrivé, s'il est encore attaqué, il riposte. Aujourd'hui il riposte : écart à corriger. | [Humains](03-humains.md#comportement-en-jeu), #46 |
+| 20 | Un courageux attaqué reçoit un ordre de déplacement : obéit-il, ou riposte-t-il d'abord ? | Comme dans Age of Empires II : **l'ordre de déplacement passe avant la riposte**. Il part sans se retourner ; une fois arrivé, s'il est encore attaqué, il riposte. En jeu depuis le sprint 11. | [Humains](03-humains.md#comportement-en-jeu), #46 |
 | 21 | Les formes féminines des classes militaires | « Soldate » et « Chevalière », comme « Villageoise » et « Artisane » : fiche, toasts et aide. | [Humains](03-humains.md), #46, #47 |
 | 22 | Le prénom dans les toasts | Oui pour les morts et les naissances (« Nolwenn est morte ») ; pas pour les toasts de récolte, regroupés. | [Interface](09-interface-et-recits.md), #117 |
 | 23 | Ressource épuisée : jusqu'où chercher la suivante ? | Gardé tel quel : 4 tuiles au plus autour de l'ancienne, jamais dans la zone d'alerte d'une meute. | [Humains](03-humains.md#comportement-en-jeu), #102 |
@@ -116,4 +116,3 @@ Ce que fait le jeu en ligne aujourd'hui et qui ne correspond pas encore aux déc
 | Le jeu aujourd'hui | Ce qui est décidé | Ticket |
 |---|---|---|
 | Les toasts de mort et de naissance ne donnent que la classe. | Ils donnent le prénom (question 22). | #117 |
-| Un courageux attaqué riposte, même si on lui ordonne de partir. | L'ordre de déplacement passe avant la riposte (question 20). | #46 |

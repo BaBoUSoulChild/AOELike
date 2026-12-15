@@ -87,11 +87,16 @@ func _build_index() -> void:
 	for theme: Dictionary in Encyclopedia.themes():
 		var t: TreeItem = _tree.create_item(root)
 		t.set_text(0, theme["titre"])
+		t.set_autowrap_mode(0, TextServer.AUTOWRAP_WORD_SMART)
 		t.set_selectable(0, false)
 		t.set_custom_color(0, TITLE_COLOR)
 		for id: String in theme["articles"]:
 			var a: TreeItem = _tree.create_item(t)
 			a.set_text(0, Encyclopedia.title(id))
+			# un titre trop long passe à la ligne au lieu d'être coupé (#115)
+			a.set_autowrap_mode(0, TextServer.AUTOWRAP_WORD_SMART)
+			a.set_text_overrun_behavior(0, TextServer.OVERRUN_NO_TRIMMING)
+			a.set_tooltip_text(0, Encyclopedia.title(id))
 			a.set_metadata(0, id)
 			_items[id] = a
 

@@ -88,9 +88,9 @@ func _check_brave_ripostes() -> void:
 	boar.attack(v, false)
 	var riposte: bool = await wait_until(func() -> bool: return v.get_attack_target() == boar, 5.0)
 	check(riposte and not v._attack_ordered, "courageux attaqué : il riposte")
-	var alert: ToastStack.Toast = game._toasts.find_toast(game.MSG_ATTACKED)
+	var alert: ToastStack.Toast = game._toasts.find_toast(game.attacked_text(v))
 	check(alert != null and alert.category == ToastStack.Category.ALERT and alert.world_pos.distance_to(v.position) < 40.0,
-		"un toast d'alerte « Un villageois est attaqué » mène à lui")
+		"un toast d'alerte « %s » mène à lui" % game.attacked_text(v))
 	check(v.stats.brave, "son tempérament ne change pas")
 	boar.take_damage(1000.0)
 	await frames(2)

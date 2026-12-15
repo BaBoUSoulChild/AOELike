@@ -66,7 +66,7 @@ func get_places() -> int:
 	return PLACES if not _ruined else 0
 
 func get_products() -> Array[String]:
-	return ["villageois"]
+	return ["villageois", "artisan"]
 
 func _state_textures() -> Array[Texture2D]:
 	return [TEXTURE, TEX_DAMAGED, TEX_BURNING, TEX_RUIN]

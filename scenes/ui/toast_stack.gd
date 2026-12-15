@@ -23,6 +23,8 @@ const MAX_VISIBLE: int = 5
 const FADE_TIME: float = 1.0
 const SLIDE_TIME: float = 0.25
 const WIDTH: float = 264.0
+## Largeur du texte : le toast, moins ses marges, son liseré et son icône.
+const LABEL_WIDTH: float = WIDTH - 16.0 - 4.0 - 22.0 - 6.0
 const GAP: float = 4.0
 const BADGE_SIZE: float = 22.0
 const FONT_SIZE: int = 13
@@ -80,6 +82,7 @@ func notify(category: Category, text: String, world_pos: Vector2 = Vector2.INF, 
 			if world_pos != Vector2.INF:
 				t.world_pos = world_pos
 			t.label.text = t.shown_text()
+			t.size = Vector2(WIDTH, t.get_combined_minimum_size().y)
 			_toasts.erase(t)
 			_toasts.push_front(t)
 			return t
@@ -133,7 +136,10 @@ func _make_toast(category: Category, text: String, world_pos: Vector2, icon: Tex
 	toast.label = Label.new()
 	toast.label.text = toast.shown_text()
 	toast.label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	toast.label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	# un texte trop long passe à la ligne au lieu d'être coupé (#115) : la
+	# largeur du texte est fixée pour que la hauteur du toast suive
+	toast.label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	toast.label.custom_minimum_size = Vector2(LABEL_WIDTH, 0.0)
 	toast.label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	toast.label.add_theme_font_size_override("font_size", FONT_SIZE)
 	toast.label.mouse_filter = Control.MOUSE_FILTER_IGNORE

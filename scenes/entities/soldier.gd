@@ -1,0 +1,68 @@
+extends Human
+
+class_name Soldier
+
+## Le soldat (#46) : la première unité militaire, produite à la caserne.
+## Ses valeurs viennent de sa fiche (resources/classes.cfg) : fort au combat
+## (45 PV, attaque 6, défense 2), il riposte toujours. Comme tous les
+## humains, il sait aussi récolter et bâtir, mais mal : il progressera dans
+## ce qu'il pratique (#64).
+## Ses dessins viennent de ceux du villageois, transformés par
+## tools/pixel-art/make_soldier.py : cotte d'armes blanche semée d'hermine,
+## casque d'acier, épée.
+
+const TEXTURE: Texture2D = preload("res://assets/shared/units/soldier.png")
+const TEX_CARRY_WOOD: Texture2D = preload("res://assets/shared/units/soldier_carry_wood.png")
+const TEX_CARRY_GOLD: Texture2D = preload("res://assets/shared/units/soldier_carry_gold.png")
+const TEX_CARRY_STONE: Texture2D = preload("res://assets/shared/units/soldier_carry_stone.png")
+const TEX_CARRY_MEAT: Texture2D = preload("res://assets/shared/units/soldier_carry_meat.png")
+const TEX_CARRY_BERRIES: Texture2D = preload("res://assets/shared/units/soldier_carry_berries.png")
+## Mêmes bandes et même ordre des directions que le villageois.
+const WALK_TEXTURES: Array[Texture2D] = [
+	preload("res://assets/shared/units/soldier_walk_e.png"),
+	preload("res://assets/shared/units/soldier_walk_se.png"),
+	preload("res://assets/shared/units/soldier_walk_s.png"),
+	preload("res://assets/shared/units/soldier_walk_sw.png"),
+	preload("res://assets/shared/units/soldier_walk_w.png"),
+	preload("res://assets/shared/units/soldier_walk_nw.png"),
+	preload("res://assets/shared/units/soldier_walk_n.png"),
+	preload("res://assets/shared/units/soldier_walk_ne.png"),
+]
+## Coup d'épée.
+const ATTACK_TEXTURES: Array[Texture2D] = [
+	preload("res://assets/shared/units/soldier_attack_e.png"),
+	preload("res://assets/shared/units/soldier_attack_se.png"),
+	preload("res://assets/shared/units/soldier_attack_s.png"),
+	preload("res://assets/shared/units/soldier_attack_sw.png"),
+	preload("res://assets/shared/units/soldier_attack_w.png"),
+	preload("res://assets/shared/units/soldier_attack_nw.png"),
+	preload("res://assets/shared/units/soldier_attack_n.png"),
+	preload("res://assets/shared/units/soldier_attack_ne.png"),
+]
+const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/soldier_death.png")
+## Portrait : bouton de production et toast d'arrivée.
+const PORTRAIT: Texture2D = preload("res://assets/shared/ui/portrait_soldier.png")
+
+static var _shared_anims: UnitAnimations = null
+
+func _init() -> void:
+	class_id = "soldat"
+	sprite_scale = Villager.SPRITE_SCALE
+	sprite_offset = Villager.SPRITE_OFFSET
+	hit_rect = Villager.HIT_RECT
+	carry_textures = {
+		ResourceNode.Type.WOOD: TEX_CARRY_WOOD,
+		ResourceNode.Type.GOLD: TEX_CARRY_GOLD,
+		ResourceNode.Type.STONE: TEX_CARRY_STONE,
+		ResourceNode.Type.FOOD: TEX_CARRY_MEAT,
+		ResourceNode.CARRY_BERRIES: TEX_CARRY_BERRIES,
+	}
+
+func _make_animations() -> UnitAnimations:
+	if _shared_anims == null:
+		_shared_anims = UnitAnimations.new()
+		_shared_anims.add_clip(UnitAnimations.IDLE, [TEXTURE])
+		_shared_anims.add_clip(UnitAnimations.WALK, WALK_TEXTURES, Villager.WALK_FRAMES, Villager.WALK_FPS)
+		_shared_anims.add_clip(UnitAnimations.ATTACK, ATTACK_TEXTURES, Villager.ATTACK_FRAMES, Villager.ATTACK_FPS, false)
+		_shared_anims.add_clip(UnitAnimations.DEATH, [DEATH_TEXTURE], Villager.DEATH_FRAMES, Villager.DEATH_FPS, false)
+	return _shared_anims

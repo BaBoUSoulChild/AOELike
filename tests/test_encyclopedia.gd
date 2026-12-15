@@ -116,6 +116,11 @@ func _check_game_button_and_links() -> void:
 	enc._text.meta_clicked.emit("town-center")
 	check(enc.current_article() == "town-center" and enc._title.text == "Le Town Center",
 		"un lien dans un article mène à un autre article")
+	# un titre long du sommaire passe à la ligne au lieu d'être coupé (#115)
+	var long: TreeItem = enc._items["construction"]
+	check(long.get_text(0) == "Construire un bâtiment" and long.get_autowrap_mode(0) == TextServer.AUTOWRAP_WORD_SMART
+		and long.get_text_overrun_behavior(0) == TextServer.OVERRUN_NO_TRIMMING,
+		"sommaire : « %s » passe à la ligne au lieu d'être coupé" % long.get_text(0))
 	var item: TreeItem = enc._items["bois"]
 	item.select(0)
 	check(enc.current_article() == "bois" and enc.page_text().contains("%d bois" % 50),

@@ -163,6 +163,16 @@ func _check_rework(h: House) -> void:
 	await frames(2)
 	check(game._building_panel.get_value_text("fondations") == "%d %%" % roundi(h.foundation_quality * 100.0),
 		"sa fiche affiche les nouvelles fondations (« %s »)" % game._building_panel.get_value_text("fondations"))
+	# plus rien à gagner (#114) : bouton grisé, et rien n'est payé
+	check(button.visible and button.disabled and button.text == "Fondations au niveau de vos artisans",
+		"fondations au niveau des artisans : bouton grisé, « %s »" % button.text)
+	var wood1: int = game._wood
+	check(not game.rework_foundations(h) and game._wood == wood1 and not h.is_reworking()
+		and game._toasts.find_toast("Vos artisans ne feraient pas mieux (fondations à %d %%)" % roundi(h.foundation_quality * 100.0)) != null,
+		"la reprise est refusée, sans rien payer")
+	game._building_panel.show_building(h, 0, -1.0)
+	check(button.disabled and button.text == "Reprendre les fondations : il faut un artisan",
+		"sans artisan : « %s », grisé" % button.text)
 	var v: Villager = game._villagers[0]
 	h.start_rework()
 	check(not v.go_build(h), "un villageois ne reprend pas des fondations : c'est le métier de l'artisan")

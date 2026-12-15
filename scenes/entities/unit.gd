@@ -98,6 +98,8 @@ var falls_over: bool = true
 
 ## Allure : 1 = vitesse normale (un animal qui erre marche plus lentement).
 var speed_factor: float = 1.0
+## Le déplacement en cours a été ordonné par le joueur (#46).
+var _move_ordered: bool = false
 var is_selected: bool = false
 ## Sa fiche de caractéristiques, tirée une seule fois à sa création.
 var stats: UnitStats = null
@@ -336,6 +338,19 @@ func move_to(world_pos: Vector2) -> void:
 	_state = State.FREE
 	_target = _outside_buildings(world_pos)
 	_moving = true
+	_move_ordered = false
+
+## Ordre de déplacement donné par le joueur (#46, décision du PO, comme dans
+## Age of Empires II) : il passe avant la riposte. Un courageux attaqué en
+## chemin continue sans se retourner ; arrivé, s'il est encore attaqué, il
+## riposte.
+func order_move(world_pos: Vector2) -> void:
+	move_to(world_pos)
+	_move_ordered = not is_dead()
+
+## Vrai pendant un déplacement ordonné par le joueur, jusqu'à l'arrivée.
+func is_move_ordered() -> bool:
+	return _move_ordered and _moving and _state == State.FREE
 
 ## Arrête tout mouvement et toute tâche.
 func stop() -> void:
@@ -456,6 +471,9 @@ func _end_attack() -> void:
 ## peureux). Les familles peuvent la redéfinir (animaux).
 func _react_to_attack(attacker: Unit) -> void:
 	if _state == State.ATTACKING:
+		return
+	# l'ordre de déplacement d'abord : il ripostera une fois arrivé
+	if is_move_ordered() and is_brave():
 		return
 	if _state == State.FLEEING:
 		_threat = attacker

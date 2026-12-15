@@ -158,7 +158,8 @@ func _check_first_sight() -> void:
 	var count: int = entries.size()
 	await wait_until(func() -> bool: return false, 1.5)
 	entries = game._narrator.chronicle.filter(func(e: Narrator.Entry) -> bool: return e.event == "sangliers_vus")
-	check(entries.size() == count, "il ne présente chaque meute qu'une fois")
+	# une autre meute peut entrer dans l'écran pendant l'attente : elle a sa ligne
+	check(entries.size() >= count and entries.size() == game._packs_seen.size(), "il ne présente chaque meute qu'une fois")
 	game._narrator_box.close()
 	cam.position = game._town_center.position
 

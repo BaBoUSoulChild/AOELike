@@ -34,6 +34,9 @@ func wants_wear() -> bool:
 	return false
 
 func start_game() -> void:
+	# vitesse normale (#57), quel que soit le réglage gardé du joueur
+	Settings.ensure_loaded()
+	Settings.game_speed = Settings.Speed.NORMAL
 	game = (load("res://scenes/game/game.tscn") as PackedScene).instantiate()
 	game.wildlife = wants_wildlife()
 	game.berries = wants_berries()

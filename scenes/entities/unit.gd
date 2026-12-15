@@ -292,6 +292,9 @@ func _update_overlays() -> void:
 		_hp_bar.set_ratio(health.ratio())
 	_ring.visible = is_selected or _mark > 0.0
 	_ring.modulate = MARK_COLOR if _mark > 0.0 and not is_selected else Color.WHITE
+	# la nuit (#57), l'anneau garde sa couleur du jour : bien visible
+	if _ring.visible:
+		_ring.self_modulate = Conditions.compensation()
 
 ## Chute (ou dessin de mort), corps au sol, puis effacement.
 func _update_death(delta: float) -> void:
@@ -382,7 +385,8 @@ func get_reach() -> Vector2:
 
 ## Ce qu'il voit, en losange autour de lui (4 tuiles sans fiche).
 func get_sight() -> Vector2:
-	return TILE_DIAMOND * maxf(1.0, stats.get_stat("vision") if stats != null else 4.0)
+	# le brouillard réduit la vue (#58)
+	return TILE_DIAMOND * maxf(1.0, (stats.get_stat("vision") if stats != null else 4.0) * Conditions.sight)
 
 func can_attack() -> bool:
 	return get_attack() > 0.0 and get_cadence() > 0.0
@@ -603,7 +607,8 @@ func _separate(delta: float) -> void:
 ## s'arrête en entrant dans le losange de demi-taille reach autour de dest
 ## (en visant dest + aim_offset).
 func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vector2 = Vector2.ZERO) -> bool:
-	var speed: float = move_speed * speed_factor
+	# la pluie et la neige ralentissent tout le monde (#58)
+	var speed: float = move_speed * speed_factor * Conditions.move
 	var to: Vector2 = dest - position
 	var arrived: bool
 	if reach == Vector2.ZERO:

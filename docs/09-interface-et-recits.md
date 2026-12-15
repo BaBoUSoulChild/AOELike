@@ -18,7 +18,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Élément | Contenu |
 |---|---|
 | Bandeau des ressources | En haut à gauche : bois, pierre (#70), or, nourriture (#52), population et places (« 3/10 », puis « 12/15 » avec des maisons, #90). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
-| Bouton Menu | En bas à gauche : retour à l'écran titre. |
+| Bouton Menu | En bas à gauche : ouvre le menu de la partie, au centre de l'écran : la vitesse de jeu (#57), l'interrupteur « Ambiance » et son intensité (#51), puis « Reprendre » ou « Quitter la partie » (retour à l'écran titre). |
+| Horloge (#57) | En haut à droite, sous les boutons : un petit cadran où le soleil, puis la lune, avancent d'un bord à l'autre, et la date (« Mois 3 · An 1 »). Au survol, le jour du mois et l'heure (« Jour 2 du mois · 14 h 05 » ; midi au tiers de la journée, la nuit tombe à 20 h). Les toasts passent dessous. |
 | Bouton plein écran | En haut à droite : « ⛶ Plein écran » / « ✕ Fenêtré ». |
 | Bouton « Chronique » | En haut à droite, à gauche du bouton plein écran : ouvre la chronique (#82, voir [Le narrateur](#le-narrateur-82)). |
 | Bouton « Encyclopédie » | En haut à droite, à gauche du bouton « Chronique » : ouvre l'encyclopédie, la partie en pause (#84, voir [L'encyclopédie](#lencyclopédie-84)). |
@@ -31,7 +32,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Panneau du bâtiment (#53) | En haut à gauche, quand un bâtiment ou un chantier est sélectionné et aucun villageois : son nom (« Chantier : la maison »), PV, état, avancement, bâtisseurs, fondations, file de production. Pour un chantier, le bouton « Annuler le chantier ». |
 | Fiche du personnage | Sous le bandeau, quand un seul personnage est sélectionné : son humeur en petit visage, son prénom et sa classe (« Tanguy Villageois », #83), puis ses caractéristiques (PV, attaque, défense, construction, intelligence, récolte, endurance, vitesse, portée, cadence, vision, potentiel, courage, humeur) (#62). |
 | Zone d'instructions | En bas, à droite du bouton Menu (voir ci-dessous). |
-| Toasts | En haut à droite, sous le bouton plein écran (voir ci-dessous). |
+| Toasts | En haut à droite, sous l'horloge (voir ci-dessous). |
 | Rectangle de sélection | Cadre bleu clair quand on glisse avec le bouton gauche. |
 | Bulles | Au-dessus de la tête des personnages qui parlent (#83, voir [Les bulles](#les-bulles-des-personnages-83)). |
 
@@ -69,6 +70,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Production | Bleu, portrait | « Nouveau villageois », « Nouvel artisan » ou « Nouvelle artisane » avec son portrait (#54), « Nouveau soldat » ou « Nouvelle soldate » (#46), « Nouveau chevalier » ou « Nouvelle chevalière » (#47) (un clic mène à lui), « La caserne est terminée » (#46), « L'écurie est terminée » (#47), « La maison est terminée : +5 places » (#90), « Chantier annulé : 18 bois rendus » (#53) |
 | Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39 ; « Une soldate est attaquée », « Un chevalier est attaqué » : la classe de l'attaqué, sprint 11), « Un villageois est mort » (« Un soldat est mort », « Une artisane est morte » : la classe du mort, #46), « Le Town Center est en feu » (#45), « Le Town Center est détruit » (#38), « La maison est en feu », « La maison est détruite : −5 places » (#53, #90), « La maison menace de s'effondrer », « La maison va s'effondrer : écartez-vous ! » (#55). Un clic mène à l'endroit |
 | Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum : construisez une maison », « Population maximum atteinte (50) » (#90), « Le Town Center est en ruine », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné), « Emplacement occupé » (#53) |
+| Le monde (#57) | Violet, icône du ciel | « La nuit tombe » (la lune) |
 
 Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplacement vers (x, y) », « Collecte en cours... », « Dépôt au Town Center ».
 
@@ -92,6 +94,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Déplacer la caméra | ZQSD, WASD ou flèches, 400 px/s (plus vite quand on dézoome) | Glisser un doigt (au-delà de 20 pixels) |
 | Zones des meutes (débogage, #43) | F3 : la zone d'alerte (orange) et la laisse (rouge) de chaque meute | — |
 | Dégâts à un bâtiment (débogage, #45, #53) | F4 : 100 dégâts au bâtiment sélectionné, sinon au Town Center, en attendant l'ennemi | — |
+| Le temps (débogage, #57) | F6 : moment suivant de la journée (midi, crépuscule, nuit, aube) ; F8 : un mois plus tard | — |
 | Zoomer | Molette : de 0,5 à 2,5, par pas de 0,15 | Pincer |
 
 - La caméra démarre sur le Town Center. Elle ne sort pas de la carte de plus de 200 pixels.
@@ -117,7 +120,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 
 - Compteurs de métal céleste (#77), de pièces (#87). Ceux de la nourriture (#52) et de la pierre (#70) sont en jeu.
 - Consommation de nourriture à côté de son compteur (#68).
-- Horloge, date et icône de météo (#57, #58).
+- Icône de météo à côté de l'horloge (#58). L'horloge et la date sont en jeu (#57).
 - Humeur moyenne du village (#88).
 - Boutons « Sonner l'alarme » (#60) et « Renouveler les anciens » (#89).
 
@@ -132,7 +135,7 @@ Un écran de victoire et un écran de défaite (#56).
 | Réglage | Choix | Source |
 |---|---|---|
 | Ambiance | interrupteur, et intensité : oiseaux, nuages, vent | #51 |
-| Vitesse de jeu | rapide, normale, lente ; modifiable en cours de partie 🔵 | #57 |
+| Vitesse de jeu | rapide, normale, lente ; modifiable en cours de partie 🔵 — 🟢 en jeu, dans le menu de la partie (bouton « Menu ») ; gardée d'une partie à l'autre | #57 |
 | Narration | complète, réduite, coupée — 🟢 en jeu, sur l'écran titre (voir [Le narrateur](#le-narrateur-82)) | #82 |
 | Bulles | toutes, seulement les importantes, aucune — 🟢 en jeu, sur l'écran titre (voir [Les bulles](#les-bulles-des-personnages-83)) | #83 |
 | Apocalypses | jamais, rare, normale, fréquente | #60 |
@@ -156,7 +159,7 @@ Un écran de victoire et un écran de défaite (#56).
 | Textes périmés | Un texte qui en rend d'autres faux les retire de la file, et remplace aussitôt celui affiché s'il en fait partie : « détruit » efface « endommagé » et « en feu » ; « en feu » efface « endommagé » (clé `remplace` de `recits.cfg`). Ils restent dans la chronique. | 🟢 (#106) |
 | La première fois | Quand un événement arrive pour la première fois de la partie, le texte est plus long et explique ce qu'il change. Ensuite, le narrateur se fait bref, ou se tait si l'événement n'a pas de version brève. Sous le texte de la première fois, un lien « En savoir plus → » ouvre l'article de l'encyclopédie qui explique la règle (#84). | 🟢 |
 | Pas de répétition | Un événement peut avoir une pause : il n'est pas redit avant (30 secondes pour un villageois qui s'abrite). | 🟡 |
-| La chronique | Tous les textes sont gardés, même ceux qui ne sont pas affichés. Le bouton « Chronique » les liste, du plus ancien au plus récent, datés en temps de jeu écoulé (« 12 min 05 ») ; la date du calendrier (« Mois 3, an 1 ») la remplacera avec #57. Le jeu est en pause pendant la lecture. | 🟢 |
+| La chronique | Tous les textes sont gardés, même ceux qui ne sont pas affichés. Le bouton « Chronique » les liste, du plus ancien au plus récent, datés par le calendrier (« Mois 1, jour 2, 14 h 05 », #57). Le jeu est en pause pendant la lecture. | 🟢 |
 | Réglage | **Complète** : tout s'affiche. **Réduite** : seulement les premières fois et les grands événements. **Coupée** : rien ne s'affiche. Dans tous les cas, la chronique garde tout. Sur l'écran titre seulement, pour l'instant. | 🟢 |
 | Rangement | `resources/recits.cfg` : un fichier texte séparé du code, que le PO peut relire et corriger. Chaque événement y a son texte de première fois, ses phrases brèves, et s'il est important ou s'il a une pause. | 🟢 |
 | Voix | Plus tard (#59). | 🔵 |
@@ -232,6 +235,7 @@ Ce qu'ils disent aujourd'hui :
 | Arrivée | un nouveau villageois | « Me voici, prête à travailler ! » | | 6 s |
 | Comment je vais | un clic sur lui | « Je vais bien ! », « J'ai peur et j'ai mal. », « Je pense à Erwan. » | oui | 1,5 s |
 | Animaux | le sanglier charge ; un animal craintif fuit | « !! » en rouge ; « ! » | « !! » | 6 s |
+| Froid (#57) | la nuit tombe : le premier humain loin des bâtiments | « Brrr, il gèle… », « J'ai les doigts gelés ! » | | 60 s |
 
 Ce qui viendra avec les tickets suivants 🟡 :
 
@@ -239,7 +243,6 @@ Ce qui viendra avec les tickets suivants 🟡 :
 |---|---|---|
 | Fatigue | fatigue au-dessus de 80 % (#65) | « Je n'en peux plus… » |
 | Faim | stock de nourriture vide (#68) | « Le ventre vide, on ne coupe pas de bois ! » |
-| Froid | nuit ou hiver, loin d'un abri (#57) | « Brrr, il gèle… » |
 | Mécontentement | trop de travail, faim (#88) | « On nous traite comme des bêtes de somme ! » |
 | Vieillesse | personnage âgé (#64) | « Mes vieux os ne me portent plus. » |
 | Fierté | bâtiment terminé (#53), découverte (#85) | « Regardez ce que nous avons bâti ! » |
@@ -256,8 +259,8 @@ L'humeur, ses ressentis et ses valeurs : voir [Humeur aujourd'hui](02-caracteris
 | Accès | Le bouton « Encyclopédie » de l'écran titre ; le bouton « Encyclopédie » en jeu, en haut à droite ; le lien « En savoir plus → » sous les textes de première fois du narrateur, et à chaque ligne de la chronique. | 🟢 |
 | Lisible | En entier dès le début. | 🔵 🟢 |
 | Fenêtre | Au centre de l'écran : le sommaire par thème à gauche, l'article à droite. Un clic sur un titre ou sur un lien ouvre l'article. Un titre trop long passe à la ligne dans le sommaire (#115). En jeu, la partie est en pause pendant la lecture ; fermée, on retrouve ce qu'on lisait avant (la chronique, par exemple). | 🟢 |
-| Thèmes aujourd'hui | **Le village** : bien commencer, la population. **Les humains** : le villageois, les caractéristiques, le combat, courageux ou peureux, l'humeur. **Les animaux** : le sanglier. **Les ressources** : le bois, l'or, la nourriture. **Les bâtiments** : le Town Center, la maison, la construction, la réparation. | 🟢 |
-| Thèmes à venir | Le temps (#57), les apocalypses (#60), le savoir (#85), l'ennemi (#79), avec leurs tickets. | 🟡 |
+| Thèmes aujourd'hui | **Le village** : bien commencer, la population. **Les humains** : le villageois, les caractéristiques, le combat, courageux ou peureux, l'humeur. **Les animaux** : le sanglier. **Les ressources** : le bois, l'or, la nourriture. **Les bâtiments** : le Town Center, la maison, la construction, la réparation. **Le temps** (#57) : le calendrier et la vitesse de jeu, le jour et la nuit. | 🟢 |
+| Thèmes à venir | Les apocalypses (#60), le savoir (#85), l'ennemi (#79), avec leurs tickets. | 🟡 |
 | Article | Ce que c'est, comment ça marche, ce que ça change, comment en tirer parti. Illustré avec les dessins de l'atelier. Les articles se renvoient l'un à l'autre par des liens. | 🟢 |
 | Chiffres | Lus dans les fichiers de réglages (`resources/classes.cfg`) et les réglages du jeu, au moment de la lecture : ils restent toujours exacts. | 🟢 |
 | Rangement | Un fichier texte par article dans `resources/encyclopedie/`, et leur ordre dans `sommaire.cfg`. Le PO les relit et les corrige directement sur GitHub, qui les affiche mis en forme. Le mode d'emploi est en tête de `scripts/encyclopedia.gd`. | 🟢 |

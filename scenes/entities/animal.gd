@@ -46,7 +46,8 @@ func _update_state(delta: float) -> void:
 	if not is_settled():
 		return
 	speed_factor = 1.0
-	_pause -= delta
+	# la nuit, les animaux bougent davantage (#57)
+	_pause -= delta * Conditions.animal_activity
 	if _pause <= 0.0:
 		_pause = randf_range(wander_pause_min, wander_pause_max)
 		_wander()

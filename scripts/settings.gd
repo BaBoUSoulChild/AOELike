@@ -16,10 +16,27 @@ const NARRATION_LABELS: Array[String] = ["Complète", "Réduite", "Coupée"]
 enum BubbleMode { ALL, IMPORTANT, NONE }
 const BUBBLES_LABELS: Array[String] = ["Toutes", "Importantes", "Aucune"]
 
+## Vitesse de jeu (#57, décision du PO) : elle accélère tout le jeu à la
+## fois, personnages, production et calendrier, comme dans Age of Empires II.
+## Un mois dure 1 heure (lente), 30 minutes (normale) ou 15 minutes (rapide).
+enum Speed { SLOW, NORMAL, FAST }
+const SPEED_LABELS: Array[String] = ["Lente", "Normale", "Rapide"]
+const SPEED_SCALES: Array[float] = [0.5, 1.0, 2.0]
+
+## Ambiance (#51) : le décor vivant (nuages, vent, oiseaux, petite faune,
+## détails). Coupée, le monde reste immobile ; l'intensité dose le nombre
+## d'oiseaux, la fréquence des nuages et la force du vent.
+enum Intensity { LOW, MEDIUM, HIGH }
+const INTENSITY_LABELS: Array[String] = ["Discrète", "Moyenne", "Forte"]
+const INTENSITY_SCALES: Array[float] = [0.5, 1.0, 1.6]
+
 const PATH: String = "user://reglages.cfg"
 
 static var narration: Narration = Narration.FULL
 static var bubbles: BubbleMode = BubbleMode.ALL
+static var game_speed: Speed = Speed.NORMAL
+static var ambience: bool = true
+static var intensity: Intensity = Intensity.MEDIUM
 static var _loaded: bool = false
 
 static func ensure_loaded() -> void:
@@ -31,11 +48,17 @@ static func ensure_loaded() -> void:
 		return
 	narration = clampi(int(cfg.get_value("recits", "narration", Narration.FULL)), 0, Narration.OFF) as Narration
 	bubbles = clampi(int(cfg.get_value("recits", "bulles", BubbleMode.ALL)), 0, BubbleMode.NONE) as BubbleMode
+	game_speed = clampi(int(cfg.get_value("jeu", "vitesse", Speed.NORMAL)), 0, Speed.FAST) as Speed
+	ambience = bool(cfg.get_value("ambiance", "active", true))
+	intensity = clampi(int(cfg.get_value("ambiance", "intensite", Intensity.MEDIUM)), 0, Intensity.HIGH) as Intensity
 
 static func save() -> void:
 	var cfg := ConfigFile.new()
 	cfg.set_value("recits", "narration", int(narration))
 	cfg.set_value("recits", "bulles", int(bubbles))
+	cfg.set_value("jeu", "vitesse", int(game_speed))
+	cfg.set_value("ambiance", "active", ambience)
+	cfg.set_value("ambiance", "intensite", int(intensity))
 	cfg.save(PATH)
 
 static func set_narration(value: Narration) -> void:
@@ -47,3 +70,26 @@ static func set_bubbles(value: BubbleMode) -> void:
 	ensure_loaded()
 	bubbles = value
 	save()
+
+static func set_game_speed(value: Speed) -> void:
+	ensure_loaded()
+	game_speed = value
+	save()
+
+## Multiplicateur du temps de la vitesse choisie (Engine.time_scale).
+static func speed_scale() -> float:
+	return SPEED_SCALES[int(game_speed)]
+
+static func set_ambience(value: bool) -> void:
+	ensure_loaded()
+	ambience = value
+	save()
+
+static func set_intensity(value: Intensity) -> void:
+	ensure_loaded()
+	intensity = value
+	save()
+
+## Dose de l'ambiance : 0 coupée, puis 0,5, 1 ou 1,6 selon l'intensité.
+static func ambience_scale() -> float:
+	return INTENSITY_SCALES[int(intensity)] if ambience else 0.0

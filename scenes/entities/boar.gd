@@ -114,12 +114,12 @@ static func textures(activity: String) -> Array[Texture2D]:
 
 ## Un point au hasard autour de son coin, en tuiles puis à l'écran : la vue
 ## isométrique transforme le cercle en ellipse couchée.
-static func random_spot(center: Vector2, rng: RandomNumberGenerator = null) -> Vector2:
+static func random_spot(center: Vector2, rng: RandomNumberGenerator = null, reach: float = WANDER_TILES) -> Vector2:
 	var home_tile: Vector2 = IsoUtils.screen_to_tile(center)
 	for attempt in 12:
 		var a: float = (rng.randf() if rng != null else randf()) * TAU
 		var u: float = rng.randf() if rng != null else randf()
-		var r: float = sqrt(lerpf(WANDER_MIN_TILES * WANDER_MIN_TILES, WANDER_TILES * WANDER_TILES, u))
+		var r: float = sqrt(lerpf(WANDER_MIN_TILES * WANDER_MIN_TILES, reach * reach, u))
 		var t: Vector2 = home_tile + Vector2(cos(a), sin(a)) * r
 		if IsoUtils.in_bounds(IsoUtils.round_tile(t), MAP_SIZE):
 			return IsoUtils.tile_to_screen(t.x, t.y)
@@ -129,6 +129,9 @@ static func random_spot(center: Vector2, rng: RandomNumberGenerator = null) -> V
 static func tile_distance(a: Vector2, b: Vector2) -> float:
 	return IsoUtils.screen_to_tile(a).distance_to(IsoUtils.screen_to_tile(b))
 
+## La nuit, il s'éloigne davantage de son arbre (#57) : jusqu'à 2,1 tuiles.
+const NIGHT_WANDER: float = 1.4
+
 func _wander() -> void:
-	move_to(random_spot(home))
+	move_to(random_spot(home, null, WANDER_TILES * lerpf(1.0, NIGHT_WANDER, Conditions.darkness)))
 	speed_factor = wander_pace

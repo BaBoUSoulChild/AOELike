@@ -16,7 +16,8 @@ class_name ToastStack
 
 signal focus_requested(world_pos: Vector2)
 
-enum Category { HARVEST, PRODUCTION, ALERT, REFUSAL }
+## WORLD : le temps qui passe et le ciel (#57, #58) : la nuit tombe, il pleut.
+enum Category { HARVEST, PRODUCTION, ALERT, REFUSAL, WORLD }
 
 const LIFETIME: float = 30.0
 const MAX_VISIBLE: int = 5
@@ -35,12 +36,14 @@ const CATEGORY_COLORS: Dictionary = {
 	Category.PRODUCTION: Color(0.4, 0.7, 1.0),
 	Category.ALERT: Color(0.95, 0.3, 0.25),
 	Category.REFUSAL: Color(1.0, 0.62, 0.2),
+	Category.WORLD: Color(0.68, 0.62, 1.0),
 }
 const CATEGORY_SIGNS: Dictionary = {
 	Category.HARVEST: "+",
 	Category.PRODUCTION: "+",
 	Category.ALERT: "!",
 	Category.REFUSAL: "×",
+	Category.WORLD: "~",
 }
 
 ## Un toast : une bulle avec l'icône de sa catégorie et son texte.

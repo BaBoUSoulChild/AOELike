@@ -16,6 +16,8 @@ const ICON_GOLD: Texture2D = preload("res://assets/shared/ui/icon_gold.png")
 const ICON_STONE: Texture2D = preload("res://assets/shared/ui/icon_stone.png")
 const ICON_FOOD: Texture2D = preload("res://assets/shared/ui/icon_food.png")
 const ICON_POP: Texture2D = preload("res://assets/shared/ui/icon_population.png")
+const ICON_MOON: Texture2D = preload("res://assets/shared/ui/sky_moon.png")
+const ICON_SUN: Texture2D = preload("res://assets/shared/ui/sky_sun.png")
 const PORTRAIT_VILLAGER: Texture2D = preload("res://assets/shared/ui/portrait_villager.png")
 const HUD_ICON_SIZE: float = 32.0
 
@@ -188,25 +190,46 @@ var _packs: Array[BoarPack] = []
 var _packs_seen: Dictionary = {}
 var _pack_sight_timer: float = 0.0
 ## Deuil (#83) : un camarade à cette distance ou moins pleure le mort.
+## Le temps qui passe (#57) : l'horloge, la lumière du soleil (qui teinte
+## tout le monde, pas l'interface), l'horloge du bandeau, le menu de la
+## partie (vitesse de jeu, ambiance) et les lucioles.
+var clock: GameClock = null
+var _daylight: CanvasModulate = null
+var _clock_display: ClockDisplay = null
+var _clock_refresh: float = 0.0
+var _game_menu: GameMenu = null
+var _fireflies: Fireflies = null
+var _shelter_refresh: float = 0.0
+const CLOCK_REFRESH: float = 0.5
+const CLOCK_HEIGHT: float = 32.0
+const SHELTER_REFRESH: float = 1.0
+const MSG_NIGHT: String = "La nuit tombe"
+
 const MOURN_DISTANCE: float = 400.0
 ## Victoire (#83) : les villageois à cette distance se réjouissent.
 const JOY_DISTANCE: float = 400.0
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
+	Settings.ensure_loaded()
+	Conditions.reset()
+	_build_clock()
 	_generate_tilemap()
 	_spawn_town_center()
 	# l'interface avant les ressources : sa place est réservée
 	_setup_produce_button()
 	_build_resource_bar()
+	_build_clock_display()
 	_build_help_and_toasts()
 	_build_narration()
 	_spawn_resources()
 	_spawn_starting_villagers()
+	_build_fireflies()
 	_setup_camera_limits()
 	_update_help()
 	_update_resource_label()
-	_back_button.pressed.connect(_on_back_pressed)
+	_build_game_menu()
+	_back_button.pressed.connect(_game_menu.toggle)
 	_fullscreen_button.pressed.connect(_on_fullscreen_pressed)
 	_produce_button.pressed.connect(_on_produce_pressed)
 	_artisan_button.pressed.connect(_on_produce_artisan_pressed)
@@ -226,7 +249,101 @@ func _ready() -> void:
 
 func _on_back_pressed() -> void:
 	get_tree().paused = false
+	Engine.time_scale = 1.0
 	get_tree().change_scene_to_file("res://scenes/main/main.tscn")
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+# -------------------------------------------------------------------------------
+# Le temps qui passe (#57)
+# -------------------------------------------------------------------------------
+func _build_clock() -> void:
+	clock = GameClock.new()
+	clock.name = "Horloge"
+	add_child(clock)
+	_daylight = CanvasModulate.new()
+	_daylight.name = "Lumiere"
+	add_child(_daylight)
+	apply_game_speed()
+	clock.night.connect(_on_night)
+	clock.dawn.connect(_on_dawn)
+	clock.new_month.connect(_on_new_month)
+
+## Vitesse de jeu (#57) : elle accélère tout le jeu à la fois (le temps du
+## moteur), horloge comprise.
+func apply_game_speed() -> void:
+	Engine.time_scale = Settings.speed_scale()
+
+func _build_clock_display() -> void:
+	_clock_display = ClockDisplay.new()
+	_clock_display.setup(clock)
+	# en haut à droite, sous les boutons ; les toasts passent dessous
+	_clock_display.anchor_left = 1.0
+	_clock_display.anchor_right = 1.0
+	_clock_display.offset_right = -8.0
+	_clock_display.offset_left = -8.0
+	_clock_display.offset_top = _fullscreen_button.offset_bottom + 4.0
+	_clock_display.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	$UILayer.add_child(_clock_display)
+
+func _build_game_menu() -> void:
+	_game_menu = GameMenu.new()
+	$UILayer.add_child(_game_menu)
+	_game_menu.speed_changed.connect(apply_game_speed)
+	_game_menu.quit_requested.connect(_on_back_pressed)
+
+func _build_fireflies() -> void:
+	_fireflies = Fireflies.new()
+	_fireflies.name = "Lucioles"
+	_fireflies.z_index = 5
+	var trees: Array[Vector2] = []
+	for n: ResourceNode in _resource_nodes:
+		if n.resource_type == ResourceNode.Type.WOOD:
+			trees.append(n.position)
+	_fireflies.setup(trees)
+	add_child(_fireflies)
+
+## Ce que le ciel fait au jeu en ce moment (Conditions) : la nuit, sa
+## lumière, son froid, les animaux plus actifs. Les bâtiments debout
+## abritent du froid.
+func _update_world(delta: float) -> void:
+	Conditions.darkness = clock.darkness()
+	Conditions.light = clock.light_color()
+	Conditions.cold = Conditions.darkness
+	Conditions.fatigue = lerpf(1.0, Conditions.COLD_FATIGUE, Conditions.cold)
+	Conditions.animal_activity = lerpf(1.0, Conditions.NIGHT_ACTIVITY, Conditions.darkness)
+	_daylight.color = Conditions.light
+	_shelter_refresh -= delta
+	if _shelter_refresh <= 0.0:
+		_shelter_refresh = SHELTER_REFRESH
+		var spots: Array[Vector2] = []
+		for b: Building in _buildings:
+			if is_instance_valid(b) and b.built and not b.is_ruined():
+				spots.append(b.position)
+		Conditions.shelters = spots
+	_clock_refresh -= delta
+	if _clock_refresh <= 0.0:
+		_clock_refresh = CLOCK_REFRESH
+		_clock_display.refresh("")
+
+## Date d'un récit de la chronique : « Mois 1, jour 2, 14 h 05 ».
+func chronicle_date() -> String:
+	return "Mois %d, jour %d, %s" % [clock.month(), clock.day_of_month(), ClockDisplay.hour_text(clock.time_of_day())]
+
+func _on_night() -> void:
+	notify(ToastStack.Category.WORLD, MSG_NIGHT, Vector2.INF, ICON_MOON)
+	narrate("nuit")
+	# un humain loin des bâtiments le dit : il a froid
+	for h: Human in _villagers:
+		if not h.is_dead() and h.feels_cold() and speak(h, "froid") != null:
+			break
+
+func _on_dawn() -> void:
+	narrate("aube", {"jour": clock.day_of_month()})
+
+func _on_new_month(month: int, year: int) -> void:
+	narrate("nouveau_mois", {"mois": month, "an": year})
 
 func _on_fullscreen_pressed() -> void:
 	var mode := DisplayServer.window_get_mode()
@@ -1370,6 +1487,7 @@ func _order_reply(kind: String, units: Array[Human]) -> void:
 ## instructions ; le bouton « Chronique » en haut à droite.
 func _build_narration() -> void:
 	_narrator = Narrator.new()
+	_narrator.date_source = chronicle_date
 	add_child(_narrator)
 	_narrator_box = NarratorBox.new()
 	$UILayer.add_child(_narrator_box)
@@ -1437,7 +1555,7 @@ func _build_help_and_toasts() -> void:
 	_toasts.anchor_right = 1.0
 	_toasts.offset_left = -8.0
 	_toasts.offset_right = -8.0
-	_toasts.offset_top = _fullscreen_button.offset_bottom + 8.0
+	_toasts.offset_top = _fullscreen_button.offset_bottom + 4.0 + CLOCK_HEIGHT + 4.0
 	_toasts.offset_bottom = _toasts.offset_top
 	$UILayer.add_child(_toasts)
 	_toasts.focus_requested.connect(_focus_camera)
@@ -1696,7 +1814,9 @@ func _setup_camera_limits() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	_move_camera_keyboard(delta)
+	_update_world(delta)
+	# la caméra garde sa vitesse, quelle que soit la vitesse de jeu (#57)
+	_move_camera_keyboard(delta / maxf(0.01, Engine.time_scale))
 	_update_product_buttons()
 	_update_production_status()
 	_update_help()
@@ -1745,7 +1865,8 @@ func _move_camera_keyboard(delta: float) -> void:
 # -------------------------------------------------------------------------------
 ## Souris ou doigt : les instructions suivent le dernier utilisé (la souris
 ## émulée par un doigt ne compte pas). F3 : zones des meutes (débogage, #43) ;
-## F4 : 100 dégâts au Town Center (débogage, #45).
+## F4 : 100 dégâts au Town Center (débogage, #45) ; F6 : moment suivant de
+## la journée, F8 : un mois plus tard (débogage, #57).
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		_touch_mode = true
@@ -1757,6 +1878,13 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_F4:
 		debug_damage_town_center()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F6:
+		clock.skip_to_next_phase()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F8:
+		clock.advance(GameClock.MONTH_SECONDS)
+
 	elif event is InputEventKey and (event as InputEventKey).pressed and _placing != "" \
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		cancel_placement()

@@ -16,17 +16,19 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Sentiers | — | l'herbe s'use là où les personnages passent souvent : herbe foulée, sentier, puis terre battue 🔵. Elle repousse quand plus personne n'y passe 🔵. Seuils (30, 100, 250 passages) et repousse (un état par mois) 🟡. Sans effet en jeu au début 🟡 | #97 |
 
 ## 7.2 Le calendrier et les vitesses de jeu (#57)
+🟢 En jeu depuis le sprint 12 : l'horloge (`scripts/game_clock.gd`), la vitesse de jeu dans le menu de la partie, la date dans le bandeau. Débogage : F6 passe au moment suivant de la journée, F8 avance d'un mois.
+
 | Règle | Valeur | Statut |
 |---|---|---|
-| Vitesse de jeu | Rapide, normale ou lente, choisie dans le menu. Elle peut changer en cours de partie. | 🔵 |
-| Un mois | 15 minutes (rapide), 30 minutes (normale), 1 heure (lente). | 🔵 |
-| Ce que la vitesse change | Tout le jeu, comme dans Age of Empires II : les personnages, la production et le calendrier accélèrent ou ralentissent ensemble. | 🔵 |
-| Un mois | 3 journées. | 🔵 |
-| Une journée | 2/3 de jour, 1/3 de nuit. | 🔵 |
+| Vitesse de jeu | Rapide, normale ou lente, choisie dans le menu de la partie (bouton « Menu »). Elle peut changer en cours de partie, et reste choisie pour la partie suivante. | 🔵 🟢 |
+| Un mois | 15 minutes (rapide), 30 minutes (normale), 1 heure (lente). | 🔵 🟢 |
+| Ce que la vitesse change | Tout le jeu, comme dans Age of Empires II : les personnages, la production et le calendrier accélèrent ou ralentissent ensemble (le temps du moteur, ×0,5, ×1 ou ×2). La caméra garde sa vitesse. | 🔵 🟢 |
+| Un mois | 3 journées. | 🔵 🟢 |
+| Une journée | 2/3 de jour, 1/3 de nuit. L'aube dure les premiers 6 % de la journée, le crépuscule commence à 58 %. Pour l'heure affichée, midi tombe au tiers de la journée : le jour se lève à 4 h, la nuit tombe à 20 h 🟡. | 🔵 🟢 |
 | Une saison | 3 mois. | 🔵 (en climat tempéré) |
-| Une année | 12 mois. | 🔵 |
-| Signaux | aube, midi, crépuscule, nuit, nouveau jour, nouveau mois. | 🔵 |
-| Affichage | Une icône soleil ou lune qui avance, et la date : « Mois 3 · An 1 ». Une icône de météo à côté. | 🔵 |
+| Une année | 12 mois. | 🔵 🟢 |
+| Signaux | aube, midi, crépuscule, nuit, nouveau jour, nouveau mois, nouvelle saison. | 🔵 🟢 |
+| Affichage | Une icône soleil ou lune qui avance sur un petit cadran, et la date : « Mois 3 · An 1 », en haut à droite. Une icône de météo à côté (#58). La partie commence au matin du premier jour. | 🔵 🟢 |
 
 Ce que cela donne en temps réel 🔵 :
 
@@ -43,12 +45,12 @@ Ce que cela donne en temps réel 🔵 :
 ## 7.3 Le jour et la nuit (#57)
 | Règle | Valeur | Statut |
 |---|---|---|
-| Lumière | Aube rosée, jour neutre, crépuscule orangé, nuit bleutée. La nuit n'est jamais noire. | 🔵 |
-| Ombres | Elles tournent et s'allongent selon l'heure ; ombres fixes si c'est trop coûteux. | 🔵 |
-| Ambiance de nuit | Fenêtres du Town Center éclairées, lucioles, anneau de sélection bien visible. | 🔵 |
-| Animaux | Plus nombreux et plus actifs ; les sangliers s'éloignent davantage ; les nouveaux arrivent surtout la nuit. | 🔵 |
-| Froid | −10 % sur les forces, fatigue 1,5 fois plus rapide. Pas d'effet près du Town Center ou d'un bâtiment. Dépend du climat et de la saison. | 🔵 |
-| Annonce | Un toast à la tombée de la nuit. | 🔵 |
+| Lumière | Aube rosée, jour neutre, crépuscule orangé, nuit bleutée. La nuit n'est jamais noire : au moins 62 % de la lumière du jour. L'interface n'est pas teintée. | 🔵 🟢 |
+| Ombres | Elles tournent et s'allongent selon l'heure ; ombres fixes si c'est trop coûteux. Aujourd'hui, les ombres restent fixes (elles sont dans les dessins) ; des ombres tournantes demanderaient de séparer l'ombre de chaque dessin. | 🔵 🟡 |
+| Ambiance de nuit | Fenêtres du Town Center éclairées (tirées du dessin par `make_night_lights.py`), lucioles près des arbres, anneau de sélection qui garde sa couleur du jour. | 🔵 🟢 |
+| Animaux | Plus nombreux et plus actifs ; les sangliers s'éloignent davantage ; les nouveaux arrivent surtout la nuit. En jeu : ils bougent 1,5 fois plus souvent, et les sangliers errent jusqu'à 2,1 tuiles de leur arbre au lieu de 1,5 🟡. Les naissances viendront avec #69. | 🔵 🟢 |
+| Froid | −10 % sur les forces, fatigue 1,5 fois plus rapide. Pas d'effet près du Town Center ou d'un bâtiment. Dépend du climat et de la saison. En jeu : −10 % sur la récolte et l'attaque, à plus de 3 tuiles d'un bâtiment debout 🟡 ; la fatigue suivra avec #65. Une bulle « Brrr, il gèle… ». | 🔵 🟢 |
+| Annonce | Un toast à la tombée de la nuit (« La nuit tombe »), et le narrateur la première fois. | 🔵 🟢 |
 
 ## 7.4 Les saisons et les climats (#72)
 🔵 Un seul climat par carte ; il décide des saisons. On commence par le tempéré.

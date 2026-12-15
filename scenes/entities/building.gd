@@ -289,12 +289,16 @@ func _process(delta: float) -> void:
 	if _progress_bar.visible:
 		_progress_bar.set_ratio(progress() if not built else rework_done / rework_needed)
 	_update_production(delta)
+	# la nuit (#57), l'anneau de sélection garde sa couleur du jour
+	if _ring.visible:
+		_ring.self_modulate = Conditions.compensation()
 	if wears and built and not _ruined:
 		wear(delta)
 
 func set_selected(value: bool) -> void:
 	is_selected = value
 	_ring.visible = value
+	_ring.self_modulate = Conditions.compensation()
 
 func is_ring_visible() -> bool:
 	return _ring.visible

@@ -11,9 +11,10 @@ class_name Upkeep
 ## il perd lentement des PV ; à 0 % il s'effondre.
 
 ## L'usure suit le calendrier (décision du PO) : bois −30 % par mois, pierre
-## −12 % par mois. Tant que le calendrier (#57) n'existe pas, un mois dure
-## 30 minutes de jeu en vitesse normale : −1 % et −0,4 % par minute.
-const MINUTES_PER_MONTH: float = 30.0
+## −12 % par mois. Un mois du calendrier (#57) dure 30 minutes de jeu
+## (secondes de jeu : la vitesse de jeu l'accélère) : −1 % et −0,4 % par
+## minute.
+const MINUTES_PER_MONTH: float = GameClock.MONTH_SECONDS / 60.0
 const WEAR_PER_MONTH: Dictionary = {"bois": 0.30, "pierre": 0.12}
 ## Fondations : l'usure est multipliée par 1 (parfaites) jusqu'à 3 (les pires).
 const FOUNDATION_FACTOR_MAX: float = 3.0
@@ -44,8 +45,6 @@ const REWORK_WORK_SHARE: float = 0.5
 ## La reprise n'est proposée que si un artisan ferait au moins 1 point de
 ## mieux (#114).
 const REWORK_MIN_GAIN: float = 0.01
-## Les intempéries (#58) accéléreront l'usure ; 1 tant qu'il n'y en a pas.
-const WEATHER_FACTOR: float = 1.0
 
 ## Usure par minute de jeu, sans les fondations : la moyenne des matériaux,
 ## pondérée par la composition du bâtiment (l'or ne s'use pas).
@@ -64,9 +63,10 @@ static func base_per_minute(cost: Dictionary) -> float:
 static func foundation_factor(quality: float) -> float:
 	return 1.0 + (FOUNDATION_FACTOR_MAX - 1.0) * (1.0 - clampf(quality, 0.0, 1.0))
 
-## Usure par seconde de jeu.
+## Usure par seconde de jeu ; les intempéries (#58) l'accélèrent
+## (Conditions.wear : orage, neige).
 static func per_second(cost: Dictionary, quality: float) -> float:
-	return base_per_minute(cost) / 60.0 * foundation_factor(quality) * WEATHER_FACTOR
+	return base_per_minute(cost) / 60.0 * foundation_factor(quality) * Conditions.wear
 
 ## Coefficient de destruction : à 50 %, un coup de 10 en fait 20.
 static func destruction(upkeep: float) -> float:

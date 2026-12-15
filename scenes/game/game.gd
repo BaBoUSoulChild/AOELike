@@ -38,6 +38,11 @@ const STARTING_WOOD: int = 100
 const STARTING_VILLAGERS: int = 3
 const MSG_DEPLETED: String = "Ressource épuisée"
 const MSG_ATTACKED: String = "Un villageois est attaqué"
+const MSG_NO_REPAIR_WOOD: String = "Plus de bois : la réparation s'arrête"
+const MSG_RUIN_NO_REPAIR: String = "Une ruine ne se répare pas"
+## Débogage (#45) : F4 inflige ces dégâts au Town Center, tant que la faction
+## ennemie (#56) n'existe pas.
+const DEBUG_TC_DAMAGE: float = 100.0
 ## Alerte d'attaque : au plus une toutes les 10 secondes de jeu.
 const ATTACK_ALERT_COOLDOWN: float = 10.0
 ## Meutes de sangliers (#42) : chacune vit autour d'un arbre, loin du
@@ -180,6 +185,7 @@ func _spawn_town_center() -> void:
 	_town_center.position = _tile_to_screen(TC_TILE.x, TC_TILE.y)
 	_town_center.villager_produced.connect(_on_villager_produced)
 	_town_center.destroyed.connect(_on_town_center_destroyed)
+	_town_center.damage_state_changed.connect(_on_tc_damage_state_changed)
 	_units_container.add_child(_town_center)
 	_occupied_tiles[TC_TILE] = true
 
@@ -209,6 +215,63 @@ func _on_villager_produced() -> void:
 	notify(ToastStack.Category.PRODUCTION, "Nouveau villageois", v.position, PORTRAIT_VILLAGER)
 	narrate("villageois_produit", {}, v)
 	speak(v, "arrivee")
+
+## Son état de dégâts change (#45) : le narrateur l'explique ; en feu, un
+## toast d'alerte.
+func _on_tc_damage_state_changed(state: DamageStates.State) -> void:
+	match state:
+		DamageStates.State.DAMAGED:
+			if _town_center.health.ratio() < 1.0 and not _repairing_tc():
+				narrate("town_center_endommage")
+		DamageStates.State.BURNING:
+			notify(ToastStack.Category.ALERT, "Le Town Center est en feu", _town_center.position)
+			narrate("town_center_en_feu")
+
+func _repairing_tc() -> bool:
+	for v: Villager in _villagers:
+		if is_instance_valid(v) and v.get_repair_target() == _town_center:
+			return true
+	return false
+
+## Débogage : des dégâts au Town Center (F4).
+func debug_damage_town_center() -> void:
+	_town_center.take_damage(DEBUG_TC_DAMAGE)
+
+# -------------------------------------------------------------------------------
+# Réparation (#45)
+# -------------------------------------------------------------------------------
+## Un coup de marteau : le bois est payé au fur et à mesure (une unité à la
+## fois, d'avance), puis les PV remontent. Sans bois, il s'arrête.
+func _on_repair_tick(h: Human, building: Node2D, hp: float) -> void:
+	var tc := building as TownCenter
+	if tc == null or not tc.can_be_repaired():
+		h.stop_repair()
+		return
+	hp = minf(hp, tc.health.max_hp - tc.health.hp)
+	var cost: float = hp * tc.repair_wood_per_hp()
+	while tc.repair_credit < cost:
+		if _wood < 1:
+			_stop_repairs(tc)
+			notify(ToastStack.Category.REFUSAL, MSG_NO_REPAIR_WOOD, tc.position, ICON_WOOD)
+			narrate("reparation_sans_bois")
+			return
+		_wood -= 1
+		tc.repair_credit += 1.0
+		_update_resource_label()
+	tc.repair_credit -= cost
+	tc.repair(hp)
+	# la première fois, le narrateur explique la règle ; ensuite il se tait
+	narrate("reparation", {"vitesse": String.num(h.repair_rate(), 2).replace(".", ","),
+		"cout": roundi(TownCenter.REFERENCE_COST_WOOD * TownCenter.REPAIR_COST_SHARE)}, h)
+	if not tc.can_be_repaired():
+		_stop_repairs(tc)
+		notify(ToastStack.Category.PRODUCTION, "Le Town Center est réparé", tc.position)
+		speak(h, "reparation_finie")
+
+func _stop_repairs(building: Node2D) -> void:
+	for v: Villager in _villagers:
+		if is_instance_valid(v) and v.get_repair_target() == building:
+			v.stop_repair()
 
 ## Détruit (#38) : il reste en ruine, sans production ni dépôt.
 func _on_town_center_destroyed() -> void:
@@ -444,6 +507,7 @@ func _spawn_villager_at(tx: int, ty: int) -> Villager:
 	_units_container.add_child(v)
 	v.selected.connect(_on_villager_selected)
 	v.collected.connect(_on_villager_collected)
+	v.repair_tick.connect(_on_repair_tick)
 	v.died.connect(_on_villager_died)
 	v.attacked.connect(_on_villager_attacked)
 	v.sheltered.connect(func(u: Unit) -> void: narrate("abri", {}, u))
@@ -830,7 +894,8 @@ func _move_camera_keyboard(delta: float) -> void:
 # Inputs
 # -------------------------------------------------------------------------------
 ## Souris ou doigt : les instructions suivent le dernier utilisé (la souris
-## émulée par un doigt ne compte pas). F3 : zones des meutes (débogage, #43).
+## émulée par un doigt ne compte pas). F3 : zones des meutes (débogage, #43) ;
+## F4 : 100 dégâts au Town Center (débogage, #45).
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		_touch_mode = true
@@ -839,6 +904,9 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_F3:
 		toggle_pack_zones()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F4:
+		debug_damage_town_center()
 
 ## Sanglier isolé, pour les tests (#39) : sans meute, à droite du centre de
 ## l'écran. Attaqué, il charge ; il n'attaque jamais de lui-même.
@@ -949,8 +1017,9 @@ func _select_in_rect(a: Vector2, b: Vector2) -> void:
 # -------------------------------------------------------------------------------
 ## Ordre donné aux villageois sélectionnés (clic droit, ou tap au doigt) :
 ## récolter la ressource visée ; sur une souche ou une mine vide, aucun ordre ;
-## sur le Town Center, ceux qui portent quelque chose vont le déposer ;
-## ailleurs, déplacement.
+## sur le Town Center abîmé, le réparer (#45) ; intact, ceux qui portent
+## quelque chose vont le déposer ; sur sa ruine, aucun ordre ; ailleurs,
+## déplacement.
 func _handle_right_action(world_pos: Vector2) -> void:
 	if _selected_units.is_empty():
 		return
@@ -974,6 +1043,19 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	if _depleted_resource_at(world_pos) != null:
 		notify(ToastStack.Category.REFUSAL, MSG_DEPLETED)
 		return
+	if _town_center.contains_point(world_pos) and _town_center.is_ruined():
+		notify(ToastStack.Category.REFUSAL, MSG_RUIN_NO_REPAIR)
+		return
+	# un Town Center abîmé : on le répare (#45) ; ceux qui portent quelque
+	# chose le déposent en arrivant
+	if _town_center.contains_point(world_pos) and _town_center.can_be_repaired():
+		var repairers: Array[Villager] = []
+		for v: Villager in _selected_units:
+			if v.go_repair(_town_center):
+				repairers.append(v)
+		if not repairers.is_empty():
+			_order_reply("ordre_reparation", repairers)
+			return
 	if _town_center.contains_point(world_pos) and not _town_center.is_ruined():
 		var others: Array[Villager] = []
 		var carriers: Array[Villager] = []

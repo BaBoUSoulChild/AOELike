@@ -18,16 +18,21 @@ Une base commune `Building` 🔵 (#53), dont le Town Center héritera, regroupe 
 | Coefficient de destruction | ×1 → ×3 | Le multiplicateur des dégâts subis, qui monte quand l'entretien baisse. | #55 |
 
 ### États de dégâts (#45)
-🔵 Validé par le PO ; les seuils se régleront en test.
+🟢 En jeu sur le Town Center. Seuils validés par le PO, à régler en test. La règle est commune (`scripts/damage_states.gd`) : la caserne et l'écurie la reprendront (#53).
 
 | État | Points de vie | Apparence |
 |---|---|---|
 | Intact | au-dessus de 66 % | normale |
-| Endommagé | de 33 à 66 % | fissures, tuiles manquantes |
-| En feu | sous 33 % | flammes animées |
-| Ruine | 0 | ruine ; ne se répare pas 🔵 |
+| Endommagé | de 33 à 66 % | tuiles arrachées (trous sombres où l'on voit les chevrons), murs fissurés |
+| En feu | sous 33 % | trous plus grands, suie ; des flammes animées (4 images, 8 par seconde) sortent de 3 trous du toit |
+| Ruine | 0 | il ne reste que le soubassement et le bas des murs, noircis, des gravats et des poutres calcinées ; ne se répare pas |
 
-Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🔵.
+- Le dessin suit les points de vie dans les deux sens : un bâtiment réparé redevient endommagé, puis intact 🟢.
+- La première fois qu'il est endommagé, le narrateur explique les dégâts et la réparation. Quand il prend feu : un toast d'alerte « Le Town Center est en feu » et le narrateur 🟢.
+- Les dessins sont tirés de `town_center.png` par `tools/pixel-art/make_town_center_damage.py` : premières versions, à retoucher dans l'atelier 🟡.
+- Débogage 🟢 : **F4** inflige 100 dégâts au Town Center, en attendant l'ennemi (#56).
+
+Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 
 ### Bois ou pierre
 🔵 À la pose, le joueur choisit le matériau (#70). Chaque bâtiment a deux versions, avec deux apparences.
@@ -95,10 +100,14 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 | Panneau | Affiche les fondations, l'entretien, le coefficient actuel et le matériau. | 🔵 |
 
 ### Réparation (#45)
-- Clic droit d'un humain sur un bâtiment abîmé. La vitesse dépend de la force de construction 🔵.
-- Villageois : 0,5 PV/s, très, très, très lent 🔵. Artisan : 5 PV/s 🔵.
-- Payante, comme dans Age of Empires II 🟡 : remettre un bâtiment de 0 à 100 % de ses PV coûte la moitié de ses matériaux (bois, pierre ; pas l'or), payés au fur et à mesure. Exemple : une caserne en bois à moitié détruite coûte environ 56 bois à réparer. Sans stock, la réparation s'arrête et un toast prévient, comme pour l'entretien.
-- La réparation remonte les PV ; l'entretien est une autre jauge.
+- Clic droit de villageois sélectionnés sur un bâtiment abîmé 🟢 : ils y vont (« Je prends mon marteau. »), déposent leur charge s'ils en portent, puis réparent à coups de marteau, un par seconde.
+- La vitesse dépend de la force de construction 🟢 : 0,5 PV par seconde et par point. Villageois : 0,5 PV/s (de 0,45 à 0,55 selon le villageois), très, très, très lent : 20 minutes pour un Town Center de 600 PV. Plusieurs villageois s'additionnent 🟢. Artisan : 5 PV/s 🔵 (#54).
+- Payante, comme dans Age of Empires II 🟢 (en jeu, à valider par le PO) : remettre un bâtiment de 0 à 100 % de ses PV coûte la moitié de ses matériaux (bois, pierre ; pas l'or), payés au fur et à mesure. Le Town Center vaut 200 bois : 100 bois pour 600 PV, soit 1 bois pour 6 PV, payé d'avance une unité à la fois. Exemple, plus tard : une caserne en bois à moitié détruite coûtera environ 56 bois à réparer.
+- Sans bois, la réparation s'arrête : toast « Plus de bois : la réparation s'arrête » et narrateur 🟢. Il faut relancer d'un clic droit.
+- Réparé : toast « Le Town Center est réparé », et le villageois s'en réjouit (« Comme neuf ! ») 🟢.
+- Attaqué pendant la réparation : il riposte ou s'abrite, puis reprend son marteau 🟢.
+- Une ruine ne se répare pas : clic droit refusé, « Une ruine ne se répare pas » 🟢.
+- La réparation remonte les PV ; l'entretien est une autre jauge (#55).
 
 ## 5.2 Les bâtiments
 
@@ -109,8 +118,9 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 |---|---|---|---|
 | Position | Tuile (5, 10) | — | |
 | Emprise | 1 tuile, qui correspond à la base dessinée du bâtiment (vérifié dans #35). Le dessin est trié en profondeur par le centre de cette tuile. Les villageois contournent l'emprise. | — | #35 |
-| Points de vie | **600**, barre de vie au-dessus du toit quand il est sélectionné ou abîmé | remontent par la réparation 🔵 | #38, #45, #53 |
-| Ruine | à 0 PV : assombri et tassé, en attendant ses dessins ; plus de production (file vidée) ni de dépôt (les villageois gardent leur charge) ; il reste un obstacle. Toast d'alerte « Le Town Center est détruit » | dessins de ruine 🔵 | #38, #45 |
+| Points de vie | **600**, barre de vie au-dessus du toit quand il est sélectionné ou abîmé ; remontent par la réparation | — | #38, #45 |
+| États de dégâts | intact, endommagé, en feu (flammes animées), ruine, selon ses PV | — | #45 |
+| Ruine | à 0 PV : la ruine dessinée, plus basse (sa zone de clic aussi) ; plus de production (file vidée) ni de dépôt (les villageois gardent leur charge) ; il reste un obstacle et ne se répare pas. Toast d'alerte « Le Town Center est détruit » | — | #38, #45 |
 | Coût de référence | non constructible | 200 bois 🔵, toujours non constructible | #53 |
 | Fondations | — | parfaites 🔵 | #55 |
 | Produit | Villageois : 50 bois, 5 s, 1 place | + artisan : 50 bois et 25 or, 8 s 🔵 | #54 |
@@ -122,7 +132,7 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 | Défaite | — | perdre le Town Center fait perdre la partie 🔵 | #56 |
 | Ambiance | — | fumée de cheminée, fenêtres éclairées la nuit 🔵 | #51, #57 |
 
-**Apparence** 🟢 : `assets/shared/buildings/town_center.png`, 220 × 250, dessiné à l'échelle 0,6. La caméra démarre centrée sur lui.
+**Apparence** 🟢 : `assets/shared/buildings/town_center.png`, 220 × 250, dessiné à l'échelle 0,6. La caméra démarre centrée sur lui. États de dégâts (#45), à la même taille : `town_center_damaged.png`, `town_center_burning.png`, `town_center_ruin.png` ; flammes : `fire.png`, une bande de 4 images de 20 × 28.
 
 **Anneau de sélection** 🟢 : `assets/shared/ui/selection_ring_building.png`, 156 × 78, posé au sol sous le bâtiment. Il remplace la teinte jaune (#33).
 

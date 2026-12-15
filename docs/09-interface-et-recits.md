@@ -57,7 +57,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|
 | Récolte | Vert, icône de la ressource | « +30 bois déposé », « +20 or déposé »… |
 | Production | Bleu, portrait | « Nouveau villageois » (un clic mène à lui) |
-| Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39), « Un villageois est mort », « Le Town Center est détruit » (#38). Un clic mène à l'endroit |
+| Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39), « Un villageois est mort », « Le Town Center est en feu » (#45), « Le Town Center est détruit » (#38). Un clic mène à l'endroit |
 | Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum atteinte (10) », « Le Town Center est en ruine », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné) |
 
 Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplacement vers (x, y) », « Collecte en cours... », « Dépôt au Town Center ».
@@ -79,6 +79,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Déposer la charge | Clic droit sur le Town Center | Tap sur le Town Center |
 | Déplacer la caméra | ZQSD, WASD ou flèches, 400 px/s (plus vite quand on dézoome) | Glisser un doigt (au-delà de 20 pixels) |
 | Zones des meutes (débogage, #43) | F3 : la zone d'alerte (orange) et la laisse (rouge) de chaque meute | — |
+| Dégâts au Town Center (débogage, #45) | F4 : 100 dégâts, en attendant l'ennemi | — |
 | Zoomer | Molette : de 0,5 à 2,5, par pas de 0,15 | Pincer |
 
 - La caméra démarre sur le Town Center. Elle ne sort pas de la carte de plus de 200 pixels.
@@ -163,7 +164,11 @@ Ce que le narrateur raconte aujourd'hui :
 | Une meute charge (#43) | La zone d'alerte, la laisse | « Une meute de sangliers charge Tanguy ! », pas plus d'une fois par 15 s | oui |
 | Sanglier abattu | Le danger écarté, la nourriture de sa carcasse, qui reprend le travail | une phrase tirée au hasard | |
 | Carcasse vide (#52) | Elle disparaît, les récolteurs vont à la plus proche | rien | |
-| Town Center détruit | Ce que cela change | — | oui |
+| Town Center endommagé (#45) | Les états de dégâts, comment réparer | rien | |
+| Town Center en feu (#45) | Le danger de la ruine, réparer vite | « Le Town Center brûle ! », pas plus d'une fois par 30 s | oui |
+| Réparation (#45) | La vitesse (0,5 PV/s), le coût en bois, à plusieurs plus vite | rien | |
+| Plus de bois pour réparer (#45) | Rapporter du bois, relancer | une phrase, dans la chronique seulement | |
+| Town Center détruit | Ce que cela change ; une ruine ne se répare pas | — | oui |
 
 Exemple, plus tard : « La caserne n'est plus entretenue depuis longtemps. Ses murs fragilisés subiront deux fois plus de dégâts. »
 
@@ -184,11 +189,12 @@ Ce qu'ils disent aujourd'hui :
 
 | Réplique | Quand | Exemples | Importante | Pause |
 |---|---|---|---|---|
-| Réponse à un ordre | déplacement, récolte du bois, de l'or ou de la nourriture, dépôt, attaque | « J'y vais ! », « Encore du bois ? », « À l'attaque ! » (courageux), « S'il le faut… » (peureux) | | 8 s ; 3 s pour tout le village |
+| Réponse à un ordre | déplacement, récolte du bois, de l'or ou de la nourriture, dépôt, réparation (#45), attaque | « J'y vais ! », « Encore du bois ? », « À l'attaque ! » (courageux), « S'il le faut… » (peureux) | | 8 s ; 3 s pour tout le village |
 | Attaque | il est attaqué | « Tu vas me le payer ! » (courageux), « Au secours ! » (peureux) | oui | 15 s |
 | Douleur | un coup qui ne le tue pas | « Même pas mal ! » (courageux), « Aïe, ma jambe ! » (peureux) | oui | 8 s |
 | Deuil | un camarade meurt à moins de 400 pixels : le plus proche le pleure | « Non ! Erwan ! », « Adieu, Erwan… » | oui | 20 s |
 | Victoire | un animal abattu : celui qui a porté le coup | « On l'a eu ! », « Victoire ! » | | 10 s |
+| Réparation finie (#45) | le bâtiment remis à neuf : celui qui a donné le dernier coup | « Comme neuf ! », « Et voilà, réparé ! » | | 10 s ; 5 s pour tout le village |
 | Arbre qui tombe (#44) | le dernier coup de hache : le bûcheron le plus proche | « Attention, ça tombe ! », « Gare à l'arbre ! » | | 10 s ; 4 s pour tout le village |
 | Arrivée | un nouveau villageois | « Me voici, prête à travailler ! » | | 6 s |
 | Comment je vais | un clic sur lui | « Je vais bien ! », « J'ai peur et j'ai mal. », « Je pense à Erwan. » | oui | 1,5 s |

@@ -12,7 +12,7 @@ Trois meutes de sangliers vivent sur la carte (#42), avec leurs dessins (#41). L
 - **Faction** 🟢 : sauvage.
 - **Fiche commune** : mêmes caractéristiques que les humains ([Caractéristiques](02-caracteristiques.md)), avec ±10 % par individu.
 - **Pas de collision** avec les humains : ils ne gênent ni la récolte ni les déplacements. L'écartement doux ne joue qu'entre animaux, ou entre humains : un sanglier ne bouscule pas un villageois au travail 🟢 (#42).
-- **Ne s'attaquent pas aux bâtiments** 🔵 (#45).
+- **Ne s'attaquent pas aux bâtiments** 🟢 (#45).
 - **Fatigue** 🔵 (#43, #65) : un animal qui charge longtemps s'essouffle, puis s'allonge et s'endort aussitôt. C'est l'occasion pour les humains de l'attaquer. Il dort jusqu'à ce que sa fatigue retombe à 50 % ; un coup le réveille, mais il reste épuisé (−30 %) 🟡.
 - **Âge** : ils vieillissent et meurent de vieillesse, avec une espérance de vie de 8 à 12 mois, comme les humains 🔵 (#64, #69).
 - **Nuit** : plus nombreux et plus actifs ; les sangliers s'éloignent davantage de leur arbre 🔵 (#57).

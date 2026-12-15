@@ -26,6 +26,9 @@ func _check_shapes_cover_sprites() -> void:
 		["arbre penché", ResourceNode.HIT_WOOD, "res://assets/shared/resources/tree_leaning.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_WOOD],
 		["rocher d'or", ResourceNode.HIT_GOLD, "res://assets/shared/resources/gold_rock.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_GOLD],
 		["Town Center", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
+		["Town Center endommagé", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center_damaged.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
+		["Town Center en feu", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center_burning.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
+		["ruine du Town Center", TownCenter.HIT_RUIN, "res://assets/shared/buildings/town_center_ruin.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
 	]
 	for s: Array in shapes:
 		var poly: PackedVector2Array = PackedVector2Array(s[1])

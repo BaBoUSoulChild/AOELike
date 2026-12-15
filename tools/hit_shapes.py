@@ -29,6 +29,7 @@ SHAPES = [
     ], "SPRITE_SCALE", "OFFSET_WOOD"),
     ("HIT_GOLD", "scripts/resource_node.gd", "assets/shared/resources/gold_rock.png", "SPRITE_SCALE", "OFFSET_GOLD"),
     ("HIT_SPRITE", "scenes/entities/town_center.gd", "assets/shared/buildings/town_center.png", "SPRITE_SCALE", "SPRITE_OFFSET"),
+    ("HIT_RUIN", "scenes/entities/town_center.gd", "assets/shared/buildings/town_center_ruin.png", "SPRITE_SCALE", "SPRITE_OFFSET"),
 ]
 ALPHA_MIN = 128  # un pixel compte comme opaque à partir de cette opacité
 EPSILON = 1.0    # tolérance de simplification, en pixels du sprite

@@ -98,7 +98,7 @@ Points de fatigue par minute, avant l'effet de l'endurance :
 - Le lieu et l'heure comptent pour le repos : voir le tableau ci-dessous.
 - Rester longtemps épuisé abîme la santé.
 
-Où se reposer : 🔵 principe (#65, #90) · 🟡 valeurs.
+Où se reposer : 🔵 principe et valeurs (#65, #90, décision 14).
 
 | Lieu | Efficacité du repos |
 |---|---|

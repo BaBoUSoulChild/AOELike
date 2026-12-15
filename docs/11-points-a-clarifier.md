@@ -14,7 +14,6 @@ Elles sont 🟡 dans les pages, en attendant la décision du PO.
 | # | Question | Recommandation | Où |
 |---|---|---|---|
 | 13 | Les conséquences concrètes d'être en souffrance | Les malus de la cause ; −2 % de santé par journée de jeu ; une récupération deux fois plus lente ; aucun gain à l'entraînement ; une humeur en baisse ; un symbole, un toast et une bulle. | [Caractéristiques](02-caracteristiques.md#en-souffrance-68), #68 |
-| 14 | Le repos selon le lieu | Dans une maison ×2, avec 5 places par maison ; près du Town Center ×1 ; ailleurs ×0,5 ; la nuit ×1,5. Un personnage épuisé rejoint une maison libre à moins de 5 tuiles. | [Caractéristiques](02-caracteristiques.md#fatigue-65), #65, #90 |
 | 16 | Le rendement du « trop vieux » | Un quart de son rendement normal, comme le plancher des malus. | [Caractéristiques](02-caracteristiques.md#âge-et-expérience-64), #89 |
 | 17 | L'animal endormi | Il dort jusqu'à ce que sa fatigue retombe à 50 %. Un coup le réveille, mais il reste épuisé (−30 %). | [Animaux](04-animaux.md#41-ce-que-tous-les-animaux-ont-en-commun), #43, #65 |
 | 18 | La couleur des petits | Marcassin roux clair rayé de beige, comme les vrais ; faon tacheté de blanc. | [Animaux](04-animaux.md#marcassin-69), #69 |
@@ -55,6 +54,7 @@ Les chapitres 7 à 10 décrivent le temps, la météo, les apocalypses, l'ennemi
 | 29 | L'entretien | Validé : sous 25 %, −5 % de PV par minute ; alerte 5 s avant l'effondrement ; 0,1 % par seconde et par point de construction ; coût 20 % des matériaux. | [Bâtiments](05-batiments.md), #55 |
 | 30 | La reprise des fondations | Gardée : un quart du prix, la moitié du travail du chantier ; bouton grisé quand les artisans ne feraient pas mieux (#114). | [Bâtiments](05-batiments.md), #55, #114 |
 | 15 | Le coût de la réparation | Gardé : la moitié des matériaux du bâtiment (bois, pierre ; pas l'or) pour remettre 100 % des PV, payée au fur et à mesure ; sans stock, la réparation s'arrête. Town Center : 1 bois pour 6 PV. | [Bâtiments](05-batiments.md#réparation-45), #45 |
+| 14 | Le repos selon le lieu | Validé : dans une maison ×2, 5 places par maison ; près du Town Center ×1 ; ailleurs ×0,5 ; la nuit ×1,5 en plus. Un personnage épuisé rejoint une maison libre à moins de 5 tuiles. | [Caractéristiques](02-caracteristiques.md#fatigue-65), #65, #90 |
 | 31 | Le Town Center en ruine | Validé : il ne donne plus de places. | [Bâtiments](05-batiments.md), #90 |
 
 ### 15 décembre 2026, recette du sprint 9 (#108)

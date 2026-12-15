@@ -515,6 +515,9 @@ func _build_construction_ui() -> void:
 	_building_panel.position = Vector2(_produce_button.offset_left, _produce_button.offset_top)
 	$UILayer.add_child(_building_panel)
 	_building_panel.cancel_requested.connect(func() -> void: cancel_site(_selected_building))
+	# leur vraie taille tout de suite : les ressources s'écartent de leur place
+	_build_menu.reset_size()
+	_building_panel.reset_size()
 	_ghost = PlacementGhost.new()
 	_ghost.visible = false
 	add_child(_ghost)

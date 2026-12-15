@@ -113,7 +113,7 @@ func _check_repair_order() -> void:
 		"il répare à coups de marteau, très lentement : 0,5 PV par seconde (+%.1f PV en 4 s)" % gained)
 	check(game._wood == 11, "le bois est payé au fur et à mesure : 1 bois d'avance pour 6 PV (bois : %d)" % game._wood)
 	var told: Narrator.Entry = _told("reparation")
-	check(told != null and told.text.contains("0,5") and told.text.contains("100 bois"),
+	check(told != null and told.text.contains(String.num(v.repair_rate(), 2).replace(".", ",")) and told.text.contains("100 bois"),
 		"le narrateur explique la vitesse et le coût de la réparation")
 	await shot("reparation", tc.position, 1.5)
 

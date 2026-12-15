@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 15 décembre 2026.
+État au 15 décembre 2026 (mis à jour à la fin du sprint 11).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -20,8 +20,8 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 7 — Récits et encyclopédie | #82, #83, #84 | ✅ fusionné |
 | 8 — Le sanglier | #41, #42, #43, #52 | ✅ fusionné (PR #100) |
 | 9 — Dégâts visibles | #44, #45 | ✅ fusionné (PR #101) |
-| **10 — Construction et artisan** | #53, #90, #70, #54, #55 | 🚧 **en cours** (les 5 tickets terminés, PR du sprint ensuite) |
-| 11 — Armée | #46, #47 | à faire |
+| 10 — Construction et artisan | #53, #90, #70, #54, #55 | ✅ fusionné (PR #113) |
+| **11 — Armée** | #46, #47, #114, #115 | 🚧 PR du sprint ouverte (branche `claude/project-thread-3jtk9i`), recette Chrome faite |
 | 12 — Monde vivant | #51, #57, #58, #72, #97 | à faire |
 | 13 — La vie des personnages | #64, #65, #66, #67, #68, #69, #71, #88, #89 | à faire |
 | 14 — Apocalypses | #60, #74, #75, #76, #77, #78 | à faire |

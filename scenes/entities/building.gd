@@ -160,7 +160,7 @@ func get_footprint_tiles() -> int:
 ## Les classes qu'il produit (#53) : leur prix, leur durée et leurs places
 ## sont dans resources/classes.cfg.
 func get_products() -> Array[String]:
-	return []
+	return BuildingCatalog.products(type_id)
 
 ## Dessins des états de dégâts (intact, endommagé, en feu, ruine), ou rien :
 ## il est alors dessiné comme un bloc de sa couleur.

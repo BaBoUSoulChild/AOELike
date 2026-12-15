@@ -41,6 +41,9 @@ const PER_POINT: float = 0.001
 ## la moitié du travail du chantier.
 const REWORK_COST_SHARE: float = 0.25
 const REWORK_WORK_SHARE: float = 0.5
+## La reprise n'est proposée que si un artisan ferait au moins 1 point de
+## mieux (#114).
+const REWORK_MIN_GAIN: float = 0.01
 ## Les intempéries (#58) accéléreront l'usure ; 1 tant qu'il n'y en a pas.
 const WEATHER_FACTOR: float = 1.0
 

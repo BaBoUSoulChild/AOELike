@@ -53,6 +53,15 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B4 (#55) : fiche d'une maison (Fondations, Entretien, Dégâts subis, « Reprendre les fondations ») ; F4 sur la maison → en feu ; clic droit de villageois → réparation payée en bois et pierre ; F4 sur le Town Center usé (×1,1) → plus de 100 dégâts.
 - B5 : encyclopédie, articles « L'artisan », « La pierre », « La maison », « Usure et entretien ».
 
+## Sprint 11 — L'armée (#46 #47 #114 #115)
+- A : `soldier`, `knight`, `upkeep`, `notifications`, `encyclopedia`.
+- Préparation : une seule partie pour B1 à B5. Récolter bois, or, baies ; produire des villageois et un artisan ; une maison pour les places.
+- B1 (#46) : menu « Construire » : « Caserne en bois · 225 bois et 50 or » et sa version pierre, grisées tant qu'on ne peut pas payer. Chantier de 2 × 2 tuiles, toast « La caserne est terminée ». Caserne sélectionnée : fiche + bouton « Produire soldat (40 nourriture et 20 or) » avec portrait ; le soldat sort de la caserne (toast « Nouveau soldat » / « Nouvelle soldate »), cotte blanche, casque, épée ; clic droit sur un sanglier → il l'attaque et l'abat. F4 sur la caserne → dégâts et feu.
+- B2 (PO, #46) : soldat qui se bat contre un sanglier, clic droit au loin → il part sans se retourner (le sanglier le suit et le frappe) ; arrivé, encore attaqué, il riposte.
+- B3 (#47) : « Écurie en bois · 250 bois et 125 or » ; bouton « Produire chevalier (60 nourriture et 75 or) » ; chevalier à cheval, bandeau Pop +2 ; course chevalier contre soldat vers un même point (nettement plus rapide) ; fiche (PV ≈ 100 contre ≈ 45) ; contre une meute, il tient là où un soldat tombe. Ordre de repli : il part sans se retourner.
+- B4 (#114 #115) : maison bâtie par des villageois (fondations ≈ 25 %) : bouton actif, toast « Reprise des fondations : … » lisible en entier, matériaux payés, « Fondations reprises : ≈ 80 % » ; ensuite (et sur un bâtiment bâti par un artisan) bouton grisé « Fondations au niveau de vos artisans », un clic ne paie rien.
+- B5 (#115, encyclopédie) : sommaire, « Construire un bâtiment » en entier ; articles « Le soldat », « Le chevalier », « La caserne », « L'écurie » lisibles, images et légendes présentes.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')
@@ -63,4 +72,6 @@ curl -s localhost:9300 -d '[["click",640,422],["wait",3000],["shot","/tmp/a.png"
 Niveau A : `godot --headless res://tests/run_tests.tscn -- --only=NOM`.
 
 ## Hors périmètre
-Mobile/tactile, performances fines, usure sur 30 minutes de jeu (vérifiée par la fiche et F4).
+Mobile/tactile, performances fines, usure sur 30 minutes de jeu (vérifiée par la fiche et F4),
+casernes et écuries en pierre (même code que le bois, vérifiées par le menu et l'encyclopédie),
+progression des soldats par la pratique (#64, pas encore en jeu).

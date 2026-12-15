@@ -123,7 +123,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Valeurs de départ | 30 PV · attaque 2 · défense 1 · construction 10 · intelligence 6 · récolte 4 · endurance 5, lues dans `resources/classes.cfg` 🟢 | #62 |
 | Production | Town Center · 50 bois et 25 or · 8 s · 1 place 🟢. Bouton « Produire artisan (50 bois et 25 or) » sous celui du villageois | #54 |
 | Réparation | 5 PV/s 🟢 (un Town Center de 600 PV en 2 minutes), payée en bois comme pour le villageois | #45, #54 |
-| Construction | 10 de travail par seconde 🟢 : une maison en 6 s seul. Une caserne en 40 s 🔵 (#46) | #53 |
+| Construction | 10 de travail par seconde 🟢 : une maison en 6 s seul. Une caserne en 40 s 🟢 (#46) | #53 |
 | Fondations qu'il bâtit | environ 80 % 🟢 (maîtrise = (construction + intelligence) × 5 %) | #53 |
 | Reprise des fondations | Il remonte la qualité des fondations d'un bâtiment à la sienne, pour un quart de son prix (bouton de la fiche du bâtiment) 🟢 | #55 |
 | Entretien | 60 % par minute, contre 6 % pour un villageois 🟢 | #55 |
@@ -151,27 +151,56 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 
 | Caractéristique | Prévu | Source |
 |---|---|---|
-| Valeurs de départ | 45 PV · attaque 6 · défense 2 · construction 1 · intelligence 3 · récolte 2 🔵 · endurance 8 🔵 | #46, #62 |
-| Vitesse | 110 px/s 🔵 | #46 |
-| Combat | Corps à corps, à l'épée. Riposte toujours 🔵. | #39, #46 |
-| Production | Caserne · 40 nourriture et 20 or · 10 s · 1 place 🔵 | #46 |
-| Hiérarchie | Plus cher qu'un villageois, moins qu'un chevalier 🔵 | #46 |
-| Apparence | Repos, marche en 8 directions, attaque à l'épée, coup reçu, mort 🔵 | #46 |
+| Valeurs de départ | 45 PV · attaque 6 · défense 2 · construction 1 · intelligence 3 · récolte 2 · endurance 8, lues dans `resources/classes.cfg` 🟢 | #46, #62 |
+| Vitesse | 110 px/s 🟢 | #46 |
+| Combat | Corps à corps, à l'épée, un coup toutes les 1,2 s 🟡. Riposte toujours 🟢 (`toujours_courageux`). Contre un sanglier : il frappe à 5 et en reçoit 2 🟢 | #39, #46 |
+| Production | Caserne · 40 nourriture et 20 or · 10 s · 1 place 🟢. Bouton « Produire soldat (40 nourriture et 20 or) » sous la fiche de la caserne | #46 |
+| Hiérarchie | Plus cher qu'un villageois, moins qu'un chevalier 🟢 | #46 |
+| Autres ordres | Comme tout humain : récolter, déposer, bâtir, réparer 🟢. Il récolte 2 par coup et bâtit comme un villageois (maîtrise 20 %) | #46 |
+| Nom | Prénom breton ; « Soldat » ou « Soldate » dans sa fiche, ses toasts et l'aide (« 3 soldats ») 🟢. Toast « Nouveau soldat » ou « Nouvelle soldate », bulle d'arrivée « À vos ordres ! » | #83, #46 |
 
 Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique : un soldat qui construit beaucoup devient bon bâtisseur 🔵 (#64).
+
+### Apparence 🟢 (brouillon 🟡)
+| Image | Fichier | Format |
+|---|---|---|
+| Repos | `assets/shared/units/soldier.png` | 64 × 92 |
+| Marche, 8 directions | `soldier_walk_<direction>.png` | bandes de 4 images, comme le villageois |
+| Coup d'épée, 8 directions | `soldier_attack_<direction>.png` | bandes de 4 images |
+| Mort | `soldier_death.png` | bande de 4 images |
+| Charges | `soldier_carry_<ressource>.png` (bois, or, pierre, viande, baies) | 64 × 92 |
+| Portrait | `assets/shared/ui/portrait_soldier.png` | 64 × 64 |
+
+- Cotte d'armes blanche semée de mouchetures d'hermine (les couleurs bretonnes), casque d'acier et camail, épée à la place de la hache. Même cadrage et même zone de clic que le villageois.
+- Premières versions, tirées des dessins du villageois par `tools/pixel-art/make_soldier.py`. À retoucher dans l'atelier 🟡 : sur quelques images du coup d'épée, la lame est mal placée par rapport à la main.
+- **Coup reçu** : comme le villageois, il clignote en rouge et recule.
 
 ## 3.5 Chevalier — Sprint 11 (#47)
 **Rôle** : l'unité à cheval, plus rapide et plus solide que le soldat.
 
 | Caractéristique | Prévu | Source |
 |---|---|---|
-| Valeurs de départ | 100 PV · attaque 9 · défense 4 · construction 1 · intelligence 5 · récolte 2 🔵 · endurance 9 🔵 | #47, #62 |
-| Vitesse | 170 px/s 🔵 | #47 |
-| Combat | Corps à corps. Riposte toujours 🔵. | #39 |
-| Production | Écurie · 60 nourriture et 75 or · 14 s · 2 places 🔵 | #47 |
-| Hiérarchie | La plus chère des unités 🔵 | #47 |
+| Valeurs de départ | 100 PV · attaque 9 · défense 4 · construction 1 · intelligence 5 · récolte 2 · endurance 9, lues dans `resources/classes.cfg` 🟢 | #47, #62 |
+| Vitesse | 170 px/s 🟢 | #47 |
+| Combat | Corps à corps, à l'épée depuis la selle, un coup toutes les 1,4 s 🟡. Riposte toujours 🟢. Contre un sanglier : il frappe à 8 et en reçoit 1 🟢 | #39 |
+| Production | Écurie · 60 nourriture et 75 or · 14 s · 2 places 🟢 (la population compte les places de chaque classe). Bouton « Produire chevalier (60 nourriture et 75 or) » sous la fiche de l'écurie | #47 |
+| Hiérarchie | La plus chère des unités 🟢 | #47 |
+| Autres ordres | Comme tout humain : récolter, déposer, bâtir, réparer 🟢. Sans dessin de charge : il garde son dessin à cheval | #47 |
+| Nom | « Chevalier » ou « Chevalière » ; toast « Nouveau chevalier », bulle d'arrivée « En selle ! » 🟢 | #83, #47 |
 | Particularité | Plus lourd : résiste mieux à la tornade 🔵 | #75 |
-| Apparence | À cheval, plus grand (96 × 100 🔵). Repos, marche en 8 directions, attaque, coup reçu, mort. | #47 |
+
+### Apparence 🟢 (brouillon 🟡)
+| Image | Fichier | Format |
+|---|---|---|
+| Repos | `assets/shared/units/knight_idle_<direction>.png` (et `knight.png`, vu de profil) | 96 × 100 |
+| Marche | `knight_walk_<direction>.png` | bandes de 4 images |
+| Coup d'épée | `knight_attack_<direction>.png` | bandes de 4 images |
+| Mort | `knight_death.png` : le cheval bascule sur le flanc | bande de 4 images |
+| Portrait | `assets/shared/ui/portrait_knight.png` | 64 × 64 |
+
+- 5 directions dessinées (e, se, s, ne, n), les 3 autres en miroir, comme le sanglier. Caparaçon et cotte d'armes blancs semés d'hermine, heaume, écu aux bandes du Gwenn ha Du, cheval bai.
+- Premières versions, dessinées par `tools/pixel-art/make_knight.py` à partir d'un modèle en volumes (le même modèle donne toutes les directions et les poses). À retoucher dans l'atelier 🟡.
+- Anneau de sélection 1,5 fois plus large ; **coup reçu** : il clignote en rouge et recule, comme les autres.
 
 ## 3.6 Sorcière — Sprint 14 (#78)
 **Rôle** : prédire les apocalypses, dans « l'ancien temps », avant l'observatoire.

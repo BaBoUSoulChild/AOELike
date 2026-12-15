@@ -66,7 +66,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Annulation | Bouton « Annuler le chantier » dans son panneau. On récupère le pourcentage restant : un chantier fait à 40 % rend 60 % des matériaux, arrondis vers le bas. Les bâtisseurs gardent l'expérience du travail fourni. | 🟢 |
 | Panneau du chantier | En haut à gauche, quand aucun villageois n'est sélectionné : « Chantier : la maison », PV, étape, avancement, bâtisseurs et qualité des fondations en cours. | 🟢 |
 | Chantier détruit | Il disparaît, sans ruine. | 🟢 |
-| Échelle des coûts | Town Center < caserne < écurie. | 🔵 |
+| Échelle des coûts | Town Center < caserne < écurie. | 🟢 |
 | File de production | Chaque bâtiment déclare ce qu'il produit : coût, durée, places de population (`resources/classes.cfg`). | 🟢 |
 
 ### Coûts et points de vie
@@ -104,7 +104,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Effondrement | Blesse les unités à moins d'une tuile de l'emprise : 20 dégâts pour une tuile, +10 par tuile de côté en plus, 40 au plus. | 🟢 |
 | Entretenir | Le même clic droit que la réparation : les humains réparent d'abord les PV, puis remontent l'entretien. Vitesse : 0,1 % par seconde et par point de force de construction 🟡 (villageois 6 % par minute, artisan 60 %). Bulles « Un coup d'entretien, et ça repart. », « Bien entretenu, il tiendra. ». | 🟢 |
 | Coût de l'entretien | Les matériaux du bâtiment, hors or : remettre de 0 à 100 % coûte 20 % de ses matériaux, payés au fur et à mesure, une unité à la fois. Exemple : caserne en bois, 4,5 bois par tranche de 10 %. Sans stock, l'entretien s'arrête : toast « Plus de bois : l'entretien s'arrête » et narrateur. | 🟢 |
-| Reprise des fondations | Bouton « Reprendre les fondations (8 bois) » dans la fiche du bâtiment. Il coûte un quart du prix (arrondi au-dessus) et demande la moitié du travail du chantier. L'artisan le plus proche s'y met, et d'autres artisans peuvent l'aider d'un clic droit ; un villageois ne le peut pas. À la fin, les fondations prennent la qualité des artisans, si elle est meilleure. Sans artisan : « Il faut un artisan pour reprendre les fondations ». | 🟢 |
+| Reprise des fondations | Bouton « Reprendre les fondations (8 bois) » dans la fiche du bâtiment. Il coûte un quart du prix (arrondi au-dessus) et demande la moitié du travail du chantier. L'artisan le plus proche s'y met, et d'autres artisans peuvent l'aider d'un clic droit ; un villageois ne le peut pas. À la fin, les fondations prennent la qualité des artisans, si elle est meilleure. Sans artisan, le bouton est grisé : « Reprendre les fondations : il faut un artisan ». Quand aucun artisan ne ferait mieux (d'au moins 1 point), il est grisé aussi : « Fondations au niveau de vos artisans », et rien n'est payé (#114, recette du sprint 10). | 🟢 |
 | Intempéries | L'orage et la neige accéléreront l'usure (#58) : un facteur prévu dans les réglages, à 1 tant qu'il n'y a pas de météo. | 🔵 |
 | Panneau | Affiche les fondations, l'entretien, les dégâts subis (« ×1,4 ») et le matériau. | 🟢 |
 
@@ -148,25 +148,34 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 **Zone de clic** 🟢 (#33) : l'emprise au sol et tout le dessin. Un villageois ou une ressource dessiné derrière le bâtiment est caché : un clic à cet endroit va au Town Center. Devant lui, c'est l'objet de devant qui est choisi.
 
 ### Caserne
-**Sprint 11** (#46, #53). Produit le soldat.
+🟢 **En jeu** (#46, #53). Produit le soldat. Classe `Barracks` (`scenes/entities/barracks.gd`), fiche `[caserne]` de `resources/batiments.cfg`.
 
-| Caractéristique | Prévu |
+| Caractéristique | En jeu |
 |---|---|
-| Coût en bois | 225 bois et 50 or 🔵 |
-| Coût en pierre | 95 bois, 185 pierre et 50 or 🔵 |
-| Points de vie | 450 en bois, 675 en pierre 🔵 |
-| Produit | Soldat : 40 nourriture et 20 or, 10 s, 1 place 🔵 |
-| Apparence | Sprite bois et sprite pierre, avec les états de dégâts 🔵 |
+| Coût en bois | 225 bois et 50 or 🟢 |
+| Coût en pierre | 95 bois, 185 pierre et 50 or 🟢 |
+| Points de vie | 450 en bois, 675 en pierre 🟢 |
+| Emprise | 2 × 2 tuiles 🟡 |
+| Chantier | 400 de travail 🟢 : un artisan seul en 40 s, un villageois seul en 6 min 40 ; en pierre ×1,5 |
+| Produit | Soldat : 40 nourriture et 20 or, 10 s, 1 place 🟢. Bouton « Produire soldat » sous sa fiche ; clé `produit` de sa fiche |
+| Places de population | aucune 🟢 |
+| Apparence | Longue salle bretonne, Gwenn ha Du au mât, râtelier de lances ; en bois (colombages, chaume) et en pierre (granit, ardoise), avec les états de dégâts 🟢. Ébauches tirées de la maison par `tools/pixel-art/make_barracks.py`, à retoucher dans l'atelier 🟡 |
+| Récit | Toast « La caserne est terminée », le narrateur explique qu'elle produit des soldats 🟢 |
 
 ### Écurie
-**Sprint 11** (#47, #53). Produit le chevalier. Le bâtiment le plus cher 🔵.
+🟢 **En jeu** (#47, #53). Produit le chevalier. Le bâtiment le plus cher 🟢. Classe `Stable` (`scenes/entities/stable.gd`), fiche `[ecurie]` de `resources/batiments.cfg`.
 
-| Caractéristique | Prévu |
+| Caractéristique | En jeu |
 |---|---|
-| Coût en bois | 250 bois et 125 or 🔵 |
-| Coût en pierre | environ 105 bois, 210 pierre et 125 or 🔵 |
-| Points de vie | 500 en bois, 750 en pierre 🔵 |
-| Produit | Chevalier : 60 nourriture et 75 or, 14 s, 2 places 🔵 |
+| Coût en bois | 250 bois et 125 or 🟢 |
+| Coût en pierre | 105 bois, 210 pierre et 125 or 🟢 |
+| Points de vie | 500 en bois, 750 en pierre 🟢 |
+| Emprise | 2 × 2 tuiles 🟡 |
+| Chantier | 450 de travail 🟡 : un artisan seul en 45 s, un villageois seul en 7 min 30 ; en pierre ×1,5 |
+| Produit | Chevalier : 60 nourriture et 75 or, 14 s, 2 places 🟢 |
+| Places de population | aucune 🟢 |
+| Apparence | Longue écurie basse, portes des stalles ouvertes, bottes de foin ; en bois et en pierre, avec les états de dégâts 🟢. Ébauches de `tools/pixel-art/make_barracks.py`, à retoucher dans l'atelier 🟡 |
+| Récit | Toast « L'écurie est terminée », le narrateur explique qu'elle produit des chevaliers 🟢 |
 
 ### Bibliothèque
 **Sprint 16** (#85). Le lieu de la recherche et du développement 🔵.

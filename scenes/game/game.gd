@@ -42,6 +42,10 @@ const STARTING_WOOD: int = 100
 const STARTING_VILLAGERS: int = 3
 const MSG_DEPLETED: String = "Ressource épuisée"
 const MSG_ATTACKED: String = "Un villageois est attaqué"
+## Boutons de production : largeur minimale, et la place du portrait
+## (icône de 44 px) et des marges à côté du texte.
+const PRODUCE_BUTTON_WIDTH: float = 300.0
+const PRODUCE_ICON_ROOM: float = 72.0
 const MSG_NO_REPAIR_WOOD: String = "Plus de bois : la réparation s'arrête"
 const MSG_RUIN_NO_REPAIR: String = "Une ruine ne se répare pas"
 ## Construction (#53) : le fantôme est rouge, la pose est refusée.
@@ -160,6 +164,10 @@ var _queue_badge: Label = null
 var _artisan_button: Button = null
 var _artisan_bar: ProgressBar = null
 var _artisan_badge: Label = null
+## Les boutons de production de toutes les classes (#46) : classe →
+## [bouton, barre, pastille]. Ceux d'un bâtiment s'affichent quand il est
+## sélectionné.
+var _product_buttons: Dictionary = {}
 ## Récits (#82) : le narrateur, son encadré et la chronique.
 var _narrator: Narrator = null
 var _narrator_box: NarratorBox = null
@@ -274,14 +282,30 @@ func _select_building(b: Building) -> void:
 	_selected_building = b
 	if b != null:
 		b.set_selected(true)
-	_produce_button.visible = b != null and b == _town_center and not b.is_ruined()
-	_artisan_button.visible = _produce_button.visible
+	_update_product_buttons()
+
+## Les boutons de production du bâtiment sélectionné (#46) : ceux des
+## classes qu'il produit, s'il est terminé et debout.
+func _update_product_buttons() -> void:
+	var b: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) else null
+	for class_id: String in _product_buttons:
+		var button: Button = _product_buttons[class_id][0]
+		var on: bool = b != null and b.can_produce() and b.get_products().has(class_id)
+		if button.visible != on:
+			button.visible = on
 
 func _on_produce_pressed() -> void:
 	produce("villageois", _town_center)
 
 func _on_produce_artisan_pressed() -> void:
 	produce("artisan", _town_center)
+
+## Bouton d'une classe produite ailleurs qu'au Town Center (#46) : dans le
+## bâtiment sélectionné.
+func _on_produce_class_pressed(class_id: String) -> void:
+	var b: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) else null
+	if b != null and b.get_products().has(class_id):
+		produce(class_id, b)
 
 ## Production (#53) : une unité de cette classe entre dans la file du
 ## bâtiment, si la population et les réserves le permettent.
@@ -306,23 +330,47 @@ func produce(class_id: String, b: Building) -> bool:
 
 ## Une unité sort d'un bâtiment.
 func _on_unit_produced(b: Building, class_id: String) -> void:
-	if class_id == "villageois" or class_id == "artisan":
+	if UnitStats.class_sheet(class_id).get("famille", "") == "humain":
 		_on_villager_produced(b, class_id)
+
+## Le portrait d'une classe : boutons de production et toasts.
+func _portrait(class_id: String) -> Texture2D:
+	match class_id:
+		"artisan":
+			return Artisan.PORTRAIT
+		"soldat":
+			return Soldier.PORTRAIT
+		"chevalier":
+			return Knight.PORTRAIT
+	return PORTRAIT_VILLAGER
+
+## « un villageois », « une soldate », « un artisan » (#46) : pour les toasts.
+static func a_class(v: Human) -> String:
+	return ("une " if v.is_female() else "un ") + v.get_class_label().to_lower()
+
+## « Nouveau soldat », « Nouvel artisan », « Nouvelle chevalière ».
+static func new_class(v: Human) -> String:
+	var label: String = v.get_class_label().to_lower()
+	if v.is_female():
+		return "Nouvelle " + label
+	return ("Nouvel " if label.left(1) in ["a", "e", "é", "i", "o", "u"] else "Nouveau ") + label
 
 func _on_villager_produced(from: Building = null, class_id: String = "villageois") -> void:
 	var near: Vector2i = TC_TILE if from == null or from.tiles.is_empty() else from.tiles[0]
 	var tile: Vector2i = _find_free_tile_near(near)
 	var v: Human = _spawn_villager_at(tile.x, tile.y, class_id)
 	_update_resource_label()
-	if class_id == "artisan":
-		notify(ToastStack.Category.PRODUCTION, "Nouvel artisan" if not v.is_female() else "Nouvelle artisane",
-			v.position, Artisan.PORTRAIT)
-		narrate("artisan_produit", {"cout": Costs.text(UnitStats.production_cost("artisan")),
-			"artisan": v.get_class_label().to_lower()}, v)
-	else:
+	if class_id == "villageois":
 		notify(ToastStack.Category.PRODUCTION, "Nouveau villageois", v.position, PORTRAIT_VILLAGER)
 		narrate("villageois_produit", {}, v)
-	speak(v, "arrivee")
+	else:
+		notify(ToastStack.Category.PRODUCTION, new_class(v), v.position, _portrait(class_id))
+		var label: String = v.get_class_label().to_lower()
+		narrate(class_id + "_produit", {"cout": Costs.text(UnitStats.production_cost(class_id)),
+			"artisan": label, "classe": label,
+			"batiment": from.the_name() if from != null else "le Town Center"}, v)
+	# les militaires ont leurs propres mots d'arrivée (#46)
+	speak(v, "arrivee_" + class_id if Recits.has_section("bulles.arrivee_" + class_id) else "arrivee")
 
 ## Son état de dégâts change (#45) : le narrateur l'explique ; en feu, un
 ## toast d'alerte. Le Town Center a ses propres récits.
@@ -484,6 +532,11 @@ func rework_foundations(b: Building) -> bool:
 	if b.foundation_quality >= 0.999:
 		notify(ToastStack.Category.REFUSAL, "Ces fondations sont déjà parfaites")
 		return false
+	# rien à gagner : aucun artisan ne ferait mieux, rien n'est payé (#114)
+	if not rework_would_help(b):
+		notify(ToastStack.Category.REFUSAL, "Vos artisans ne feraient pas mieux (fondations à %d %%)"
+			% roundi(b.foundation_quality * 100.0))
+		return false
 	var cost: Dictionary = Upkeep.rework_cost(b.get_cost())
 	if not can_afford(cost):
 		notify(ToastStack.Category.REFUSAL, _missing_text(cost))
@@ -496,6 +549,20 @@ func rework_foundations(b: Building) -> bool:
 	notify(ToastStack.Category.PRODUCTION, "Reprise des fondations : %s" % Costs.text(cost), b.position)
 	narrate("reprise_fondations", {"batiment": b.the_name(), "cout": Costs.text(cost)}, artisans[0])
 	return true
+
+## La meilleure maîtrise des artisans du village (#114) : la qualité que
+## prendraient des fondations reprises. -1 s'il n'y a pas d'artisan.
+func best_rework_quality() -> float:
+	var best: float = -1.0
+	for v: Human in _villagers:
+		if is_instance_valid(v) and not v.is_dead() and v.can_rework():
+			best = maxf(best, BuildingCatalog.mastery(v.stats))
+	return best
+
+## Vrai si un artisan donnerait de meilleures fondations à ce bâtiment
+## (#114 : sinon la reprise coûterait sans rien apporter).
+func rework_would_help(b: Building) -> bool:
+	return best_rework_quality() > b.foundation_quality + Upkeep.REWORK_MIN_GAIN
 
 func _on_rework_finished(b: Building) -> void:
 	_stop_builds(b)
@@ -646,7 +713,9 @@ func _on_building_completed(b: Building, last: Human) -> void:
 		speak(last, "maison_finie")
 	else:
 		notify(ToastStack.Category.PRODUCTION, "%s est terminé%s" % [b.the_name(true), b.e()], b.position)
-		narrate("construction_finie", vars, last)
+		# un bâtiment qui a son propre récit (la caserne, #46)
+		var own: String = b.type_id + "_finie"
+		narrate(own if Recits.has_section("narrateur." + own) else "construction_finie", vars, last)
 		speak(last, "construction_finie")
 	_update_resource_label()
 
@@ -736,11 +805,17 @@ func _layout_left_panels() -> void:
 	# des villageois sélectionnés passent avant : leur fiche et leur menu
 	var b: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) \
 		and _selected_units.is_empty() else null
-	_building_panel.show_building(b, builders_of(b).size() if b != null else 0)
+	_building_panel.show_building(b, builders_of(b).size() if b != null else 0,
+		best_rework_quality() if b != null else -1.0)
 	if _building_panel.visible:
 		_building_panel.position = _left_column
-		_produce_button.position = Vector2(left, _building_panel.position.y + _building_panel.size.y + 6.0)
-		_artisan_button.position = _produce_button.position + Vector2(0.0, _produce_button.size.y + 6.0)
+		# les boutons de production visibles, en colonne sous la fiche
+		var pos := Vector2(left, _building_panel.position.y + _building_panel.size.y + 6.0)
+		for class_id: String in _product_buttons:
+			var button: Button = _product_buttons[class_id][0]
+			button.position = pos
+			if button.visible:
+				pos.y += button.size.y + 6.0
 
 ## Un bâtiment détruit (#38) : il reste en ruine ; un chantier, lui,
 ## disparaît.
@@ -757,21 +832,20 @@ func _on_building_destroyed(b: Building) -> void:
 		return
 	var lost: int = BuildingCatalog.places(b.type_id)
 	var vars: Dictionary = {"batiment": b.the_name(), "Batiment": b.the_name(true), "be": b.e(),
-		"places": lost, "population": _villagers.size(), "max": pop_capacity()}
+		"places": lost, "population": population_used(), "max": pop_capacity()}
 	if lost > 0:
 		notify(ToastStack.Category.ALERT, "%s est détruit%s : −%d places" % [b.the_name(true), b.e(), lost], b.position)
 	else:
 		notify(ToastStack.Category.ALERT, "%s est détruit%s" % [b.the_name(true), b.e()], b.position)
 	if not b.has_collapsed:
 		narrate("batiment_detruit", vars)
-	if lost > 0 and _villagers.size() > pop_capacity():
+	if lost > 0 and population_used() > pop_capacity():
 		narrate("places_perdues", vars)
 	_update_resource_label()
 
 ## Détruit (#38) : il reste en ruine, sans production ni dépôt.
 func _on_town_center_destroyed() -> void:
-	_produce_button.visible = false
-	_artisan_button.visible = false
+	_update_product_buttons()
 	_update_resource_label()
 	notify(ToastStack.Category.ALERT, "Le Town Center est détruit", _town_center.position)
 	if not _town_center.has_collapsed:
@@ -788,10 +862,17 @@ func pop_capacity() -> int:
 ## Une unité prête peut-elle sortir (#90) ? Il faut une place libre pour
 ## elle, sans compter le reste de la file.
 func _has_room(class_id: String) -> bool:
-	return _villagers.size() + UnitStats.production_places(class_id) <= pop_capacity()
+	return population_used() + UnitStats.production_places(class_id) <= pop_capacity()
+
+## Places occupées par les vivants (#47) : un chevalier en prend deux.
+func population_used() -> int:
+	var n: int = 0
+	for v: Human in _villagers:
+		n += UnitStats.production_places(v.class_id)
+	return n
 
 func _population_total() -> int:
-	var n: int = _villagers.size()
+	var n: int = population_used()
 	for b: Building in _buildings:
 		n += b.queued_places()
 	return n
@@ -1157,10 +1238,16 @@ func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Hu
 	_villagers.append(v)
 	return v
 
-## Un humain de cette classe (#54) : villageois ou artisan.
+## Un humain de cette classe (#54, #46, #47) : villageois, artisan, soldat
+## ou chevalier.
 func _make_human(class_id: String) -> Human:
-	if class_id == "artisan":
-		return Artisan.new()
+	match class_id:
+		"artisan":
+			return Artisan.new()
+		"soldat":
+			return Soldier.new()
+		"chevalier":
+			return Knight.new()
 	return VILLAGER_SCENE.instantiate() as Human
 
 ## Attaqué (#39) : un toast d'alerte, qui mène à lui ; pas plus d'un toutes
@@ -1173,7 +1260,15 @@ func _on_villager_attacked(unit: Unit, _attacker: Unit) -> void:
 	if _clock - _last_attack_alert < ATTACK_ALERT_COOLDOWN:
 		return
 	_last_attack_alert = _clock
-	notify(ToastStack.Category.ALERT, MSG_ATTACKED, unit.position)
+	notify(ToastStack.Category.ALERT, attacked_text(unit as Human), unit.position)
+
+## « Un villageois est attaqué », « Une soldate est attaquée » : la classe de
+## l'humain attaqué, accordée (recette du sprint 11).
+func attacked_text(v: Human) -> String:
+	if v == null or (v.class_id == "villageois" and not v.is_female()):
+		return MSG_ATTACKED
+	var who: String = a_class(v)
+	return "%s est attaqué%s" % [who.left(1).to_upper() + who.substr(1), "e" if v.is_female() else ""]
 
 ## Mort (#38) : il quitte la sélection et la population ; son corps reste
 ## quelques secondes au sol.
@@ -1182,7 +1277,8 @@ func _on_villager_died(unit: Unit) -> void:
 	_villagers.erase(v)
 	_selected_units.erase(v)
 	_update_resource_label()
-	notify(ToastStack.Category.ALERT, "Un villageois est mort", v.position)
+	notify(ToastStack.Category.ALERT, "%s est mort%s" % [a_class(v).left(1).to_upper() + a_class(v).substr(1),
+		"e" if v.is_female() else ""], v.position)
 	narrate("villageois_mort", {}, v)
 	_mourn(v)
 
@@ -1364,7 +1460,13 @@ func _selection_name() -> String:
 		ids[u.class_id] = true
 	if ids.size() > 1:
 		return "%d personnages" % n
-	return "%d villageois" % n if ids.has("villageois") else "%d artisans" % n
+	var label: String = _selected_units[0].stats.display_name if _selected_units[0].stats != null \
+		else _selected_units[0].get_class_label()
+	return "%d %s" % [n, plural(label.to_lower())]
+
+## « villageois », « artisans », « soldats », « chevaliers ».
+static func plural(word: String) -> String:
+	return word if word.ends_with("s") or word.ends_with("x") else word + "s"
 
 ## Instructions selon la sélection (rien, des villageois, le Town Center) et
 ## selon la souris ou le doigt. Rien d'autre n'écrit dans cette zone.
@@ -1396,6 +1498,13 @@ func help_text() -> String:
 		if b == _town_center:
 			return "Town Center · Produire : un villageois pour %d bois, un artisan pour %s · %s ailleurs : désélectionner" \
 				% [villager_cost_wood(), Costs.text(UnitStats.production_cost("artisan")), tap]
+		var products: Array[String] = b.get_products()
+		if not products.is_empty():
+			var parts: Array[String] = []
+			for id: String in products:
+				parts.append("un %s pour %s" % [UnitStats.class_sheet(id).get("nom", id).to_lower(),
+					Costs.text(UnitStats.production_cost(id))])
+			return "%s · Produire : %s · %s ailleurs : désélectionner" % [b.display_name(), ", ".join(parts), tap]
 		return "%s · %s ailleurs : désélectionner" % [b.display_name(), tap]
 	if _touch_mode:
 		return "Tap : sélectionner · Appui long : toute la pile · Glisser : caméra · Pincer : zoom"
@@ -1469,15 +1578,45 @@ func _setup_produce_button() -> void:
 		"Produire artisan (%s)" % Costs.text(UnitStats.production_cost("artisan")))
 	_artisan_bar = _add_production_bar(_artisan_button)
 	_artisan_badge = _add_queue_badge(_artisan_button)
+	_product_buttons["villageois"] = [_produce_button, _production_bar, _queue_badge]
+	_product_buttons["artisan"] = [_artisan_button, _artisan_bar, _artisan_badge]
+	# les classes des autres bâtiments (#46, #47), dans l'ordre du catalogue
+	for id: String in BuildingCatalog.buildable():
+		for class_id: String in BuildingCatalog.products(id):
+			_add_product_button(class_id)
+
+## Un bouton « Produire soldat (40 nourriture et 20 or) », caché tant que
+## son bâtiment n'est pas sélectionné.
+func _add_product_button(class_id: String) -> Button:
+	var button := Button.new()
+	button.visible = false
+	button.focus_mode = _produce_button.focus_mode
+	button.add_theme_font_size_override("font_size", 14)
+	_produce_button.get_parent().add_child(button)
+	button.position = Vector2(_produce_button.offset_left, _produce_button.offset_top)
+	_style_produce_button(button, _portrait(class_id), "Produire %s (%s)" % [
+		str(UnitStats.class_sheet(class_id).get("nom", class_id)).to_lower(), Costs.text(UnitStats.production_cost(class_id))])
+	button.pressed.connect(_on_produce_class_pressed.bind(class_id))
+	_product_buttons[class_id] = [button, _add_production_bar(button), _add_queue_badge(button)]
+	return button
+
+func get_product_button(class_id: String) -> Button:
+	return _product_buttons[class_id][0] if _product_buttons.has(class_id) else null
 
 func _style_produce_button(button: Button, portrait: Texture2D, text: String) -> void:
 	button.icon = portrait
 	button.expand_icon = true
 	button.text = text
-	button.custom_minimum_size = Vector2(300.0, 52.0)
+	# assez large pour le texte et le portrait : un texte long écrasait
+	# l'icône (« Produire chevalier », recette du sprint 11)
+	var font: Font = button.get_theme_font("font")
+	var text_w: float = font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1,
+		button.get_theme_font_size("font_size")).x
+	var w: float = maxf(PRODUCE_BUTTON_WIDTH, ceilf(text_w) + PRODUCE_ICON_ROOM)
+	button.custom_minimum_size = Vector2(w, 52.0)
 	button.size = button.custom_minimum_size
 	button.offset_bottom = button.offset_top + 52.0
-	button.offset_right = button.offset_left + 300.0
+	button.offset_right = button.offset_left + w
 
 func _add_production_bar(button: Button) -> ProgressBar:
 	var bar := ProgressBar.new()
@@ -1558,6 +1697,7 @@ func _setup_camera_limits() -> void:
 func _process(delta: float) -> void:
 	_clock += delta
 	_move_camera_keyboard(delta)
+	_update_product_buttons()
 	_update_production_status()
 	_update_help()
 	_check_pack_sight(delta)
@@ -1566,17 +1706,18 @@ func _process(delta: float) -> void:
 ## Barre de production sur le bouton de la classe en cours, et nombre de
 ## personnages de chaque classe en file.
 func _update_production_status() -> void:
-	var queue: Array[String] = _town_center.get_queue()
-	var current: String = queue[0] if not queue.is_empty() else ""
-	var progress: float = 0.0
-	if current != "":
-		progress = 1.0 - _town_center.get_time_left() / maxf(0.01, _town_center.current_duration())
-	for pair: Array in [["villageois", _production_bar, _queue_badge], ["artisan", _artisan_bar, _artisan_badge]]:
-		var n: int = queue.count(pair[0])
-		var bar: ProgressBar = pair[1]
-		var badge: Label = pair[2]
-		bar.visible = current == pair[0]
-		bar.value = progress
+	var sel: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) else null
+	for class_id: String in _product_buttons:
+		# la file du bâtiment sélectionné s'il produit cette classe, sinon
+		# celle du Town Center
+		var b: Building = sel if sel != null and sel.get_products().has(class_id) else _town_center
+		var queue: Array[String] = b.get_queue()
+		var current: String = queue[0] if not queue.is_empty() else ""
+		var n: int = queue.count(class_id)
+		var bar: ProgressBar = _product_buttons[class_id][1]
+		var badge: Label = _product_buttons[class_id][2]
+		bar.visible = current == class_id
+		bar.value = 1.0 - b.get_time_left() / maxf(0.01, b.current_duration()) if current != "" else 0.0
 		badge.visible = n > 0
 		badge.text = "×%d" % n
 
@@ -1923,7 +2064,7 @@ func _handle_move(world_pos: Vector2, units: Array[Human] = _selected_units) -> 
 	var base: Vector2 = _tile_to_screen(tile.x, tile.y)
 	var places: Array[Vector2] = _arrival_places(base, units)
 	for i in range(units.size()):
-		units[i].move_to(places[i])
+		units[i].order_move(places[i])
 	return true
 
 ## Places d'arrivée d'un ordre de groupe : celles de GROUP_OFFSETS, puis un

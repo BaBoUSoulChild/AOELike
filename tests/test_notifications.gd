@@ -17,6 +17,21 @@ func run() -> void:
 	await _check_lifetime()
 	await _check_click_focus()
 	await _check_production_bar()
+	await _check_long_text()
+
+# --- Un texte long passe à la ligne (#115) ------------------------------------
+func _check_long_text() -> void:
+	_clear_toasts()
+	var short: ToastStack.Toast = toasts.notify(ToastStack.Category.PRODUCTION, "Nouveau villageois")
+	var text: String = "Reprise des fondations : 4 bois et 7 pierre, pour la maison en pierre"
+	var long: ToastStack.Toast = toasts.notify(ToastStack.Category.PRODUCTION, text)
+	await frames(2)
+	check(long.label.text == text and long.label.text_overrun_behavior == TextServer.OVERRUN_NO_TRIMMING
+		and long.label.autowrap_mode != TextServer.AUTOWRAP_OFF,
+		"un texte long n'est plus coupé : il passe à la ligne")
+	check(long.label.get_line_count() >= 2 and long.size.y > short.size.y and long.size.x == ToastStack.WIDTH,
+		"le toast garde sa largeur et grandit en hauteur (%d lignes)" % long.label.get_line_count())
+	_clear_toasts()
 
 func _clear_toasts() -> void:
 	for t: ToastStack.Toast in toasts.get_toasts().duplicate():

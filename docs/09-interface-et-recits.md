@@ -59,6 +59,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - Une pile de petites bulles en haut à droite. Chaque toast glisse depuis la droite, reste **30 secondes de jeu**, puis s'efface en fondu d'une seconde. Le plus récent est en haut.
 - Au plus **5 toasts** à la fois : le plus ancien part en premier.
 - Un message identique à un toast encore affiché le regroupe (« +30 bois déposé ×4 »), le remet en haut et relance ses 30 secondes.
+- Un texte trop long passe à la ligne : le toast garde sa largeur et grandit en hauteur, rien n'est coupé 🟢 (#115).
 - Un clic ou un tap ferme le toast. S'il désigne un endroit (une alerte, un nouveau villageois), la caméra s'y centre d'abord.
 - Le jeu n'a qu'une seule porte d'entrée pour les toasts : chaque nouveau système l'utilise.
 
@@ -254,7 +255,7 @@ L'humeur, ses ressentis et ses valeurs : voir [Humeur aujourd'hui](02-caracteris
 |---|---|---|
 | Accès | Le bouton « Encyclopédie » de l'écran titre ; le bouton « Encyclopédie » en jeu, en haut à droite ; le lien « En savoir plus → » sous les textes de première fois du narrateur, et à chaque ligne de la chronique. | 🟢 |
 | Lisible | En entier dès le début. | 🔵 🟢 |
-| Fenêtre | Au centre de l'écran : le sommaire par thème à gauche, l'article à droite. Un clic sur un titre ou sur un lien ouvre l'article. En jeu, la partie est en pause pendant la lecture ; fermée, on retrouve ce qu'on lisait avant (la chronique, par exemple). | 🟢 |
+| Fenêtre | Au centre de l'écran : le sommaire par thème à gauche, l'article à droite. Un clic sur un titre ou sur un lien ouvre l'article. Un titre trop long passe à la ligne dans le sommaire (#115). En jeu, la partie est en pause pendant la lecture ; fermée, on retrouve ce qu'on lisait avant (la chronique, par exemple). | 🟢 |
 | Thèmes aujourd'hui | **Le village** : bien commencer, la population. **Les humains** : le villageois, les caractéristiques, le combat, courageux ou peureux, l'humeur. **Les animaux** : le sanglier. **Les ressources** : le bois, l'or, la nourriture. **Les bâtiments** : le Town Center, la maison, la construction, la réparation. | 🟢 |
 | Thèmes à venir | Le temps (#57), les apocalypses (#60), le savoir (#85), l'ennemi (#79), avec leurs tickets. | 🟡 |
 | Article | Ce que c'est, comment ça marche, ce que ça change, comment en tirer parti. Illustré avec les dessins de l'atelier. Les articles se renvoient l'un à l'autre par des liens. | 🟢 |

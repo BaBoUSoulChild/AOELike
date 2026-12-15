@@ -18,4 +18,4 @@ Un villageois a {villageois.pv} points de vie : quelques coups de sanglier suffi
 
 ## Comment en tirer parti
 - Ne l'attaquez qu'à plusieurs.
-- Plus tard, sa carcasse donnera de la nourriture.
+- Abattu, il laisse une carcasse de {sanglier.nourriture} de [nourriture](nourriture).

@@ -60,6 +60,7 @@ SPRITES = (
     + [
         {"key": "villager_wood", "label": "Villageois + bois", "png": UNITS + "villager_carry_wood.png", "anchor": VILLAGER},
         {"key": "villager_gold", "label": "Villageois + or", "png": UNITS + "villager_carry_gold.png", "anchor": VILLAGER},
+        {"key": "villager_meat", "label": "Villageois + viande", "png": UNITS + "villager_carry_meat.png", "anchor": VILLAGER},
         {"key": "tree", "label": "Arbre (bois)", "png": RES + "tree.png", "anchor": WOOD},
         {"key": "stump", "label": "Souche", "png": RES + "tree_stump.png", "anchor": WOOD},
         {"key": "gold", "label": "Rocher d'or", "png": RES + "gold_rock.png", "anchor": GOLD},
@@ -69,6 +70,7 @@ SPRITES = (
         {"key": "ring_building", "label": "Anneau de sélection (bâtiment)", "png": UI + "selection_ring_building.png", "anchor": GROUND},
         {"key": "icon_wood", "label": "Icône bois", "png": UI + "icon_wood.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
         {"key": "icon_gold", "label": "Icône or", "png": UI + "icon_gold.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
+        {"key": "icon_food", "label": "Icône nourriture", "png": UI + "icon_food.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
         {"key": "icon_pop", "label": "Icône population", "png": UI + "icon_population.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
         # icône du bouton de production (52 px de haut, marges comprises)
         {"key": "portrait", "label": "Portrait villageois", "png": UI + "portrait_villager.png", "ui": 44},

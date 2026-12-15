@@ -17,7 +17,7 @@ Trois meutes de sangliers vivent sur la carte (#42), avec leurs dessins (#41). L
 - **Âge** : ils vieillissent et meurent de vieillesse, avec une espérance de vie de 8 à 12 mois, comme les humains 🔵 (#64, #69).
 - **Nuit** : plus nombreux et plus actifs ; les sangliers s'éloignent davantage de leur arbre 🔵 (#57).
 - **Expression** 🟢 (#83) : des symboles plutôt que des mots, dans une bulle au-dessus de lui : « !! » en rouge quand il charge, « ! » quand il fuit. Pas plus d'une fois toutes les 6 secondes.
-- **Mort** : une carcasse qui se récolte comme nourriture ([Ressources](06-ressources.md#carcasse)).
+- **Mort** 🟢 (#52) : le sanglier laisse une carcasse qui se récolte comme nourriture ([Ressources](06-ressources.md#carcasse)). Les autres animaux en laisseront aussi (#51).
 
 ### Renouvellement de la faune (#69)
 | Règle | Prévu | Statut |

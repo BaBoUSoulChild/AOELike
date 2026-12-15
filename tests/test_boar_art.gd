@@ -102,8 +102,15 @@ func _check_hurt_and_attack() -> void:
 		return Boar.textures("attack").has(boar._sprite.texture), 6.0)
 	check(struck, "il charge : il joue son attaque")
 	await shot("attaque", (v.position + boar.position) / 2.0, 2.0)
+	var pos: Vector2 = boar.position
+	var look: Array = boar.carcass_look()
 	boar.take_damage(1000.0)
-	await wait_until(func() -> bool: return false, 1.0)
-	check(Boar.textures("death").has(boar._sprite.texture) and boar._sprite.frame == Boar.DEATH_FRAMES - 1,
-		"mort : il tombe sur le flanc et y reste")
-	await shot("mort", boar.position, 2.5)
+	await frames(2)
+	check(Boar.textures("death").has(boar._sprite.texture), "mort : il joue sa chute")
+	var id: int = boar.get_instance_id()
+	var gone: bool = await wait_until(func() -> bool: return not is_instance_id_valid(id), 2.0)
+	var carcass: ResourceNode = nearest_resource(ResourceNode.Type.FOOD, pos)
+	check(gone and carcass != null and carcass.position == pos
+		and carcass._sprite.texture == Boar.textures("carcass")[look[0]] and carcass._sprite.flip_h == look[1],
+		"sa chute finie, sa carcasse le remplace, couchée comme lui sur le flanc (#52)")
+	await shot("mort", pos, 2.5)

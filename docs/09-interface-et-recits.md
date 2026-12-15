@@ -17,7 +17,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 | Élément | Contenu |
 |---|---|
-| Bandeau des ressources | En haut à gauche : bois, or, population (« 3/10 »). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
+| Bandeau des ressources | En haut à gauche : bois, or, nourriture (#52), population (« 3/10 »). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
 | Bouton Menu | En bas à gauche : retour à l'écran titre. |
 | Bouton plein écran | En haut à droite : « ⛶ Plein écran » / « ✕ Fenêtré ». |
 | Bouton « Chronique » | En haut à droite, à gauche du bouton plein écran : ouvre la chronique (#82, voir [Le narrateur](#le-narrateur-82)). |
@@ -101,7 +101,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 ### Bandeau, plus tard
 🟡 Proposé, à régler.
 
-- Compteurs de nourriture (#52), de pierre (#70), de métal céleste (#77), de pièces (#87).
+- Compteurs de pierre (#70), de métal céleste (#77), de pièces (#87). Celui de la nourriture est en jeu (#52).
 - Consommation de nourriture à côté de son compteur (#68).
 - Horloge, date et icône de météo (#57, #58).
 - Humeur moyenne du village (#88).
@@ -159,7 +159,8 @@ Ce que le narrateur raconte aujourd'hui :
 | Villageois à l'abri | Il ne travaille plus, il ressortira | une phrase, pas plus d'une fois par 30 s | |
 | Villageois mort | Ce qui est perdu, la place qui se libère | une phrase avec la population | oui |
 | Meute de sangliers en vue (#42) | La meute, son arbre, le danger | une phrase, dans la chronique seulement | |
-| Sanglier abattu | Le danger écarté, qui reprend le travail | « Le sanglier est abattu. » | |
+| Sanglier abattu | Le danger écarté, la nourriture de sa carcasse, qui reprend le travail | une phrase tirée au hasard | |
+| Carcasse vide (#52) | Elle disparaît, les récolteurs vont à la plus proche | rien | |
 | Town Center détruit | Ce que cela change | — | oui |
 
 Exemple, plus tard : « La caserne n'est plus entretenue depuis longtemps. Ses murs fragilisés subiront deux fois plus de dégâts. »

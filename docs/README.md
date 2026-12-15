@@ -58,13 +58,13 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Observatoire | Bâtiment | à venir | Sprint 16 | [Bâtiments](05-batiments.md#observatoire) |
 | Marché | Bâtiment | à venir | Backlog | [Bâtiments](05-batiments.md#marché) |
 | Bois, or | Stock | 🟢 en jeu | — | [Ressources](06-ressources.md#61-les-stocks-du-village) |
-| Nourriture | Stock | à venir | Sprint 8 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
+| Nourriture | Stock | 🟢 en jeu (#52) | Sprint 8 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
 | Pierre | Stock | à venir | Sprint 10 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
 | Métal céleste | Stock | à venir | Sprint 14 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
 | Pièces, trésor | Stock | à venir | Backlog | [Commerce](10-ennemi-savoir-commerce.md#103-monnaie-et-commerce) |
 | Arbre, souche | Point de ressource | 🟢 en jeu | — | [Ressources](06-ressources.md#arbre) |
 | Rocher d'or | Point de ressource | 🟢 en jeu | — | [Ressources](06-ressources.md#rocher-dor) |
-| Carcasse | Point de ressource | à venir | Sprint 8 | [Ressources](06-ressources.md#carcasse) |
+| Carcasse | Point de ressource | 🟢 en jeu (#52) | Sprint 8 | [Ressources](06-ressources.md#carcasse) |
 | Carrière de pierre | Point de ressource | à venir | Sprint 10 | [Ressources](06-ressources.md#carrière-de-pierre) |
 | Buisson de baies, champ | Point de ressource | à venir | Sprint 13 | [Ressources](06-ressources.md#buisson-de-baies) |
 | Filons, bois dispersé, cratère | Point de ressource | à venir | Sprint 14 | [Ressources](06-ressources.md#filons-dor-et-de-pierre) |

@@ -13,6 +13,7 @@ const GRASS_PERIOD: int = 8
 
 const ICON_WOOD: Texture2D = preload("res://assets/shared/ui/icon_wood.png")
 const ICON_GOLD: Texture2D = preload("res://assets/shared/ui/icon_gold.png")
+const ICON_FOOD: Texture2D = preload("res://assets/shared/ui/icon_food.png")
 const ICON_POP: Texture2D = preload("res://assets/shared/ui/icon_population.png")
 const PORTRAIT_VILLAGER: Texture2D = preload("res://assets/shared/ui/portrait_villager.png")
 const HUD_ICON_SIZE: float = 32.0
@@ -69,6 +70,9 @@ var _town_center: TownCenter = null
 
 var _wood: int = STARTING_WOOD
 var _gold: int = 0
+## Nourriture (#52) : récoltée sur les carcasses. Pas encore dépensée (elle
+## paiera le soldat et le chevalier, #46, #47).
+var _food: int = 0
 var _resource_nodes: Array[ResourceNode] = []
 var _occupied_tiles: Dictionary = {}
 
@@ -90,6 +94,7 @@ var _drag_select_start: Vector2 = Vector2.ZERO
 var _select_rect: Panel = null
 var _wood_value: Label = null
 var _gold_value: Label = null
+var _food_value: Label = null
 var _pop_value: Label = null
 ## Instructions (en bas) et notifications (toasts, en haut à droite) : #61.
 var _help: HelpBar = null
@@ -363,7 +368,39 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 	var idx: int = _resource_nodes.find(node)
 	if idx >= 0:
 		_resource_nodes.remove_at(idx)
-	narrate("arbre_abattu" if node.resource_type == ResourceNode.Type.WOOD else "or_epuise")
+	match node.resource_type:
+		ResourceNode.Type.WOOD:
+			narrate("arbre_abattu")
+		ResourceNode.Type.GOLD:
+			narrate("or_epuise")
+		ResourceNode.Type.FOOD:
+			narrate("carcasse_vide")
+
+# -------------------------------------------------------------------------------
+# Carcasses (#52)
+# -------------------------------------------------------------------------------
+## Une carcasse de nourriture, couchée dans une des 5 directions dessinées du
+## sanglier (flip : retournée). Le jeu en pose une à la mort d'un sanglier ;
+## les tests peuvent en poser une à la main.
+func spawn_carcass(pos: Vector2, food: int, dir_index: int = 0, flip: bool = false) -> ResourceNode:
+	var node := ResourceNode.new()
+	node.resource_type = ResourceNode.Type.FOOD
+	node.quantity = food
+	node.food_textures = [Boar.textures("carcass")[dir_index], Boar.textures("carcass_eaten")[dir_index]]
+	node.food_flip = flip
+	node.food_offset = Boar.SPRITE_OFFSET
+	node.food_scale = Boar.SPRITE_SCALE
+	node.position = pos
+	node.depleted.connect(_on_resource_depleted)
+	_units_container.add_child(node)
+	_resource_nodes.append(node)
+	return node
+
+## Sa chute finie, le sanglier laisse place à sa carcasse, couchée comme lui.
+func _on_boar_fallen(boar: Boar) -> void:
+	var look: Array = boar.carcass_look()
+	spawn_carcass(boar.position, boar.carcass_food(), look[0], look[1])
+	boar.queue_free()
 
 # -------------------------------------------------------------------------------
 # Villageois
@@ -444,14 +481,17 @@ func _on_villager_selected(v: Villager) -> void:
 	_set_tc_selected(false)
 
 func _on_villager_collected(resource_type: int, amount: int) -> void:
-	var wood: bool = resource_type == ResourceNode.Type.WOOD
-	if wood:
-		_wood += amount
-	else:
-		_gold += amount
+	match resource_type:
+		ResourceNode.Type.WOOD:
+			_wood += amount
+			notify(ToastStack.Category.HARVEST, "+%d bois déposé" % amount, Vector2.INF, ICON_WOOD)
+		ResourceNode.Type.GOLD:
+			_gold += amount
+			notify(ToastStack.Category.HARVEST, "+%d or déposé" % amount, Vector2.INF, ICON_GOLD)
+		ResourceNode.Type.FOOD:
+			_food += amount
+			notify(ToastStack.Category.HARVEST, "+%d nourriture déposée" % amount, Vector2.INF, ICON_FOOD)
 	_update_resource_label()
-	notify(ToastStack.Category.HARVEST, "+%d %s déposé" % [amount, "bois" if wood else "or"],
-		Vector2.INF, ICON_WOOD if wood else ICON_GOLD)
 
 func _deselect_all() -> void:
 	for v: Villager in _selected_units:
@@ -601,10 +641,12 @@ func _focus_camera(world_pos: Vector2) -> void:
 		clampf(world_pos.y, _camera.get("cam_limit_top"), _camera.get("cam_limit_bottom")))
 
 func _update_resource_label() -> void:
-	_resource_label.text = "Bois: %d   Or: %d   Pop: %d/%d" % [_wood, _gold, _population_total(), POP_CAP]
+	_resource_label.text = "Bois: %d   Or: %d   Nourriture: %d   Pop: %d/%d" \
+		% [_wood, _gold, _food, _population_total(), POP_CAP]
 	if _wood_value != null:
 		_wood_value.text = str(_wood)
 		_gold_value.text = str(_gold)
+		_food_value.text = str(_food)
 		_pop_value.text = "%d/%d" % [_population_total(), POP_CAP]
 
 ## Barre de ressources en haut à gauche : icône pixel art + valeur.
@@ -617,6 +659,7 @@ func _build_resource_bar() -> void:
 	$UILayer.add_child(bar)
 	_wood_value = _add_resource_entry(bar, ICON_WOOD, "Bois")
 	_gold_value = _add_resource_entry(bar, ICON_GOLD, "Or")
+	_food_value = _add_resource_entry(bar, ICON_FOOD, "Nourriture")
 	_pop_value = _add_resource_entry(bar, ICON_POP, "Population")
 	bar.reset_size()
 	_resource_label.visible = false
@@ -781,7 +824,9 @@ func spawn_test_boar() -> Boar:
 	return boar
 
 func _watch_boar(boar: Boar) -> void:
-	boar.died.connect(func(_u: Unit) -> void: narrate("sanglier_abattu"))
+	boar.died.connect(func(_u: Unit) -> void:
+		narrate("sanglier_abattu", {"nourriture": boar.carcass_food()}))
+	boar.fallen.connect(_on_boar_fallen)
 	watch_animal(boar)
 
 ## Un animal sur la carte (#83) : un symbole quand il charge ou fuit, et la
@@ -893,7 +938,7 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	if res != null:
 		for v: Villager in _selected_units:
 			v.go_collect(res, _town_center.get_deposit_position())
-		_order_reply("ordre_bois" if res.resource_type == ResourceNode.Type.WOOD else "ordre_or", _selected_units)
+		_order_reply(["ordre_bois", "ordre_or", "ordre_nourriture"][res.resource_type], _selected_units)
 		return
 	if _depleted_resource_at(world_pos) != null:
 		notify(ToastStack.Category.REFUSAL, MSG_DEPLETED)

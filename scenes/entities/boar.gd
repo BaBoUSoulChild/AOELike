@@ -38,11 +38,19 @@ const SPRITE_OFFSET: Vector2 = Vector2(0.0, -11.0)
 ## Zone de clic sur le corps (en plus du losange au sol), calée sur le dessin.
 const HIT_RECT: Rect2 = Rect2(-20.0, -24.0, 40.0, 30.0)
 
+## Nourriture de sa carcasse, si sa fiche n'en donne pas (#52).
+const DEFAULT_FOOD: int = 100
+
+## Sa chute finie (le dessin de mort joué), il laisse sa carcasse : le jeu
+## la pose à sa place (#52).
+signal fallen(boar: Boar)
+
 ## Un seul jeu d'animations, partagé par tous les sangliers.
 static var _shared_anims: UnitAnimations = null
 
 ## Sa meute, ou null.
 var pack: BoarPack = null
+var _fallen: bool = false
 
 func _init() -> void:
 	super()  # réglages de l'animal (faction sauvage)
@@ -60,6 +68,20 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims.add_clip(UnitAnimations.HURT, textures("hurt"), HURT_FRAMES, HURT_FPS, false)
 		_shared_anims.add_clip(UnitAnimations.DEATH, textures("death"), DEATH_FRAMES, DEATH_FPS, false)
 	return _shared_anims
+
+## Nourriture de sa carcasse : « nourriture » dans sa fiche (classes.cfg).
+func carcass_food() -> int:
+	return int(UnitStats.class_sheet(class_id).get("nourriture", DEFAULT_FOOD))
+
+## Comment sa carcasse est couchée : [direction dessinée, retournée].
+func carcass_look() -> Array:
+	return UnitAnimations.MIRROR_5[_sector]
+
+func _update_death(delta: float) -> void:
+	super._update_death(delta)
+	if not _fallen and _death_time >= float(DEATH_FRAMES) / DEATH_FPS:
+		_fallen = true
+		fallen.emit(self)
 
 ## Les 5 bandes d'une activité (« idle », « walk »… ou « carcass »).
 static func textures(activity: String) -> Array[Texture2D]:

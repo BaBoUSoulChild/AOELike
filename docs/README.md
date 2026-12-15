@@ -27,7 +27,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 8. [Les apocalypses](08-apocalypses.md) : règles communes, catalogue, prévisions.
 9. [L'interface et les récits](09-interface-et-recits.md) : écran, commandes, toasts, panneau, narrateur, bulles, encyclopédie.
 10. [L'ennemi, le savoir et le commerce](10-ennemi-savoir-commerce.md) : factions, vagues, recherche, techniques, monnaie.
-11. [Points à clarifier](11-points-a-clarifier.md) : les questions ouvertes, le journal des décisions, et les écarts connus entre le jeu et les décisions.
+11. [Registre des décisions](11-points-a-clarifier.md) : les questions ouvertes, le journal des décisions, et les écarts connus entre le jeu et les décisions.
 
 ## Index des objets
 | Objet | Famille | État | Arrive au | Fiche |

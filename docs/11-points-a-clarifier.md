@@ -1,11 +1,15 @@
-# 11. Points à clarifier
+# 11. Registre des décisions
 
 [← Sommaire](README.md)
 
-Les questions qui apparaissent au fil des sprints sont rassemblées ici, chacune avec une recommandation. Une fois tranchée, la réponse est reportée dans les pages concernées et dans les tickets, puis la question rejoint le journal des décisions plus bas.
+Ce registre rassemble toutes les décisions du PO : celles qui restent ouvertes, et celles qui sont prises. Chaque question ouverte porte un numéro, une recommandation et les pages et tickets concernés. Les questions sont soumises au PO une par une, ou par petits lots. Une fois tranchée, la réponse est reportée dans les pages et dans les tickets, puis la question passe dans le journal des décisions, plus bas.
+
+Les sprints continuent de mettre à jour leurs propres pages. Ce registre ne sert qu'à arbitrer.
 
 ## Questions ouvertes
-Les propositions faites pour répondre à la revue du 14 décembre. Elles sont 🟡 dans les pages, en attendant la décision du PO.
+
+### Valeurs proposées à la revue du 14 décembre
+Elles sont 🟡 dans les pages, en attendant la décision du PO.
 
 | # | Question | Recommandation | Où |
 |---|---|---|---|
@@ -16,7 +20,43 @@ Les propositions faites pour répondre à la revue du 14 décembre. Elles sont �
 | 17 | L'animal endormi | Il dort jusqu'à ce que sa fatigue retombe à 50 %. Un coup le réveille, mais il reste épuisé (−30 %). | [Animaux](04-animaux.md#41-ce-que-tous-les-animaux-ont-en-commun), #43, #65 |
 | 18 | La couleur des petits | Marcassin roux clair rayé de beige, comme les vrais ; faon tacheté de blanc. | [Animaux](04-animaux.md#marcassin-69), #69 |
 
+### Comportement des personnages
+| # | Question | Recommandation | Où |
+|---|---|---|---|
+| 20 | Un courageux attaqué reçoit un ordre de déplacement : obéit-il, ou riposte-t-il d'abord ? Aujourd'hui, il riposte. | Comme dans Age of Empires II : **l'ordre de déplacement passe avant la riposte**. Il part sans se retourner ; une fois arrivé, s'il est encore attaqué, il riposte. C'est le seul moyen de sauver un blessé, et le soldat (#46) en aura besoin. | [Humains](03-humains.md), #39, #46 |
+| 21 | Formes féminines des classes : « Soldate » et « Chevalière » ? (« Villageoise » et « Artisane » sont déjà en jeu.) | Oui, « Soldate » et « Chevalière », comme pour les deux autres classes. | [Humains](03-humains.md), #46, #47, #83 |
+| 22 | Le prénom dans les toasts : « Nolwenn est morte » plutôt que « Une villageoise est morte » ? | Oui pour les morts et les naissances, où le prénom donne de l'émotion. Pas pour les toasts de récolte, regroupés. | [Interface](09-interface-et-recits.md), #61, #83 |
+| 23 | Ressource épuisée : la suivante est cherchée à **4 tuiles** au plus, jamais dans la zone d'alerte d'une meute (#102, provisoire). | Garder 4 tuiles et l'évitement des meutes. Un bosquet ou une forêt reste exploité sans aide, sans longue traversée. | [Humains](03-humains.md#comportement-en-jeu), #102 |
+| 24 | Bosquet de baies (#103, provisoire) : **6 buissons de 125**, à 3 à 5 tuiles du Town Center, à plus de 7 tuiles d'une meute. | Garder ces valeurs : 750 de nourriture sûre, comme dans Age of Empires II. La suite vient avec les fermes (#71). | [Ressources](06-ressources.md#buisson-de-baies), #103, #71 |
+
+### Valeurs du sprint 10 (construction, maison, pierre, artisan, entretien)
+Proposées dans la PR #113, en jeu, à valider en jouant.
+
+| # | Question | Recommandation | Où |
+|---|---|---|---|
+| 25 | Le chantier : travail de la maison 60 (un villageois seul en 1 minute, l'artisan en 6 s) ; ×1,5 en pierre ; échafaudage à 50 % du travail ; un chantier démarre à 1 PV. | Valider. La recette du 15/12 a mesuré environ 70 s pour une maison de villageois, ce qui laisse le temps de voir les étapes. | [Bâtiments](05-batiments.md), #53, #70 |
+| 26 | La maîtrise d'un bâtisseur : (force de construction + intelligence) × 5 %, soit villageois 25 %, artisan 80 %, soldat 20 %, chevalier 30 %. | Valider : elle colle aux repères donnés par le PO, et l'artisan vaut son prix. | [Caractéristiques](02-caracteristiques.md), #53, #54 |
+| 27 | Le prix de la pierre : 1,25 fois le bois, dont un tiers en bois, pour 1,5 fois plus de PV et de travail. Les carrières : 8 sur la carte, 50 pierre chacune. | Valider. Avec 400 pierre sur la carte, on bâtit une quinzaine de maisons en pierre : assez pour le MVP, à revoir quand les autres bâtiments arriveront. | [Bâtiments](05-batiments.md), [Ressources](06-ressources.md), #70 |
+| 28 | Le rythme de l'usure : un mois = 30 minutes de jeu tant que le calendrier n'existe pas. Le Town Center tombe à 0 en 100 minutes sans entretien, une maison de villageois en 40 minutes. | Valider pour le MVP. Le calendrier (#57) prendra le relais ; on réglera alors la durée du mois. | [Bâtiments](05-batiments.md), #55, #57 |
+| 29 | L'entretien : sous 25 %, −5 % de PV par minute ; alerte 5 s avant l'effondrement ; 0,1 % par seconde et par point de construction (villageois 6 %/min, artisan 60 %/min) ; coût 20 % des matériaux. | Valider. | [Bâtiments](05-batiments.md), #55 |
+| 30 | La reprise des fondations : la moitié du travail du chantier, pour un quart du prix. La recette a montré qu'elle peut ne rien apporter et coûter quand même (#114). | Garder les valeurs. Griser le bouton quand l'artisan ne ferait pas mieux, avec la raison au survol (« L'artisan ne ferait pas mieux : 77 % »). | [Bâtiments](05-batiments.md), #55, #114 |
+| 31 | Un Town Center en ruine ne donne plus de places. | Valider : perdre le Town Center doit coûter cher, comme une maison détruite. | [Bâtiments](05-batiments.md), #90 |
+
+### Dessins et carte
+| # | Question | Recommandation | Où |
+|---|---|---|---|
+| 32 | Les dessins tirés par script (arbre, Town Center abîmé, chantier, maison en bois et en pierre, carrière, artisan, bâtiments négligés, combat du villageois, sanglier, baies) sont des brouillons. Sont-ils acceptables en attendant des retouches ? | Les garder en jeu. Le PO retouche dans l'atelier ceux qui le gênent ; aucun sprint n'attend les dessins. | [Atelier pixel art](https://claude.ai/artifact/DvB9kKxoECaPWKbKv9Jgwa) |
+| 33 | Obstacles et eau : le PO a demandé une explication (PR #92), le point est resté 🟡. | Faire contourner l'eau par une vraie recherche de chemin, puis ajouter gués et ponts. À trancher quand #73 sortira du Backlog. | [Carte](07-carte-temps-monde.md#71-la-carte), #73 |
+
+### Propositions des sprints à venir
+Les chapitres 7 à 10 décrivent le temps, la météo, les apocalypses, l'ennemi, la recherche et le commerce. Leurs valeurs 🟡 seront soumises au PO au lancement de chaque sprint, par petits lots, plutôt que toutes maintenant.
+
 ## Journal des décisions
+
+### 15 décembre 2026, recette du sprint 9 (#108)
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| — | La vitesse de réparation, jugée lente à la recette (0,5 PV/s par villageois) | Inchangée : l'artisan (5 PV/s) est là pour réparer vite. Le coût reste la question 15. | [Bâtiments](05-batiments.md#réparation-45), #108 |
 
 ### 14 décembre 2026, en relisant le sprint 5 (PR #95)
 | # | Question | Décision | Où c'est reporté |

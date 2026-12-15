@@ -1,7 +1,7 @@
 # Courageux ou peureux
 
 ## Ce que c'est
-Chaque villageois naît courageux ou peureux, une chance sur deux, pour toute sa vie. Sa fiche l'indique : « courageux » en vert, « peureux » en orange.
+Chaque villageois naît courageux ou peureux, une chance sur deux, pour toute sa vie. Sa fiche l'indique : « courageux » en vert, « peureux » en orange.
 
 ## Comment ça marche
 - Attaqué, un **courageux** riposte : il se bat jusqu'à ce que l'agresseur soit mort ou parti, puis reprend son travail.

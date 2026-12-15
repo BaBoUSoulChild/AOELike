@@ -36,9 +36,20 @@ func _check_walk(t: Trails) -> void:
 	for k in range(1, 5):
 		after += t.passes_at(from + Vector2i(k, 0))
 	check(after - before >= 3, "un villageois qui traverse quatre tuiles y laisse ses passages (%d)" % (after - before))
-	var stay: int = t.passes_at(target)
-	await frames(20)
-	check(t.passes_at(target) == stay, "rester sur place ne compte pas de passage")
+	# sur place, rien ne compte ; un pas sur la tuile voisine, un passage
+	# (un compteur à part, que les autres villageois ne dérangent pas)
+	var solo := Trails.new()
+	solo.setup(game.MAP_W, game.MAP_H)
+	var here: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(v.position))
+	solo.scan([v])
+	solo.scan([v])
+	check(solo.passes_at(here) == 0, "rester sur place ne compte pas de passage")
+	var keep: Vector2 = v.position
+	v.position = game._tile_to_screen(here.x + 1, here.y)
+	solo.scan([v])
+	v.position = keep
+	check(solo.passes_at(here + Vector2i(1, 0)) == 1, "entrer sur une autre tuile compte un passage")
+	solo.free()
 
 func _check_states(t: Trails) -> void:
 	var tile := Vector2i(10, 4)
@@ -48,7 +59,7 @@ func _check_states(t: Trails) -> void:
 	t.step(tile)
 	await frames(2)
 	check(t.state_at(tile) == Trails.State.TRODDEN and game._ground.visible, "au 30e, l'herbe est foulée, et le sol la dessine")
-	check(absf(t.texture.get_image().get_pixel(tile.x, tile.y).r - 1.0 / 3.0) < 0.01,
+	check(absf(t._image.get_pixel(tile.x, tile.y).r - 1.0 / 3.0) < 0.01,
 		"l'image de l'usure garde l'état de la tuile")
 	for i in 70:
 		t.step(tile)

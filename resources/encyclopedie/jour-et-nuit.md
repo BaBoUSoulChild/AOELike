@@ -6,7 +6,7 @@
 Chaque journée a son jour et sa nuit. La lumière change doucement : aube rosée, jour neutre, crépuscule orangé, nuit bleutée. La nuit n'est jamais noire : on voit toujours ses humains, les animaux et les ressources.
 
 ## Comment ça marche
-- Le jour dure les deux tiers de la journée, la nuit le dernier tiers : {temps.nuit_minutes} minutes en vitesse normale.
+- Le jour dure les deux tiers de la journée, la nuit le dernier tiers : {temps.nuit_min} min {temps.nuit_s} s en vitesse normale.
 - Un message annonce la tombée de la nuit. Les fenêtres du Town Center s'éclairent, et des lucioles dansent près des arbres.
 - **Le froid** : la nuit, loin des bâtiments, vos humains perdent {temps.froid} % de leur force, à la récolte comme au combat. À moins de {temps.abri} tuiles du Town Center ou d'un bâtiment, ils sont à l'abri.
 - **Les animaux** sortent davantage la nuit : ils bougent plus souvent, et les [sangliers](sanglier) s'éloignent plus de leur arbre.

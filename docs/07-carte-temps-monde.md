@@ -85,7 +85,7 @@ Effets des saisons 🟡 :
 ## 7.5 La météo (#58)
 🔵 Tous les temps sont possibles, et ils changent le jeu. Ils s'enchaînent avec des transitions douces, jamais de neige juste après une canicule 🟡.
 
-🟢 En jeu depuis le sprint 12 (`scripts/weather.gd`). Durées, voisins, fréquences, effets et foudre sont dans `resources/meteo.cfg`, modifiable sans toucher au code ; le climat (#72) donne les fréquences de chaque saison. Chaque temps dure de 2 à 10 minutes de jeu selon le temps, la transition 30 secondes 🟡. Un toast l'annonce (« Il pleut », avec l'icône), l'icône du temps s'affiche à côté de l'horloge, et le narrateur explique chaque temps la première fois. Débogage : F7 passe au temps suivant. Les gouttes, les flocons et le brouillard se dessinent sous l'interface ; la neige, les flaques et l'herbe jaunie se dessinent sur le sol par un seul shader (`scenes/world/ground.gdshader`).
+🟢 En jeu depuis le sprint 12 (`scripts/weather.gd`). Durées, voisins, fréquences, effets et foudre sont dans `resources/meteo.cfg`, modifiable sans toucher au code ; le climat (#72) donne les fréquences de chaque saison. Chaque temps dure de 2 à 10 minutes de jeu selon le temps, la transition 30 secondes 🟡. Un toast l'annonce (« Il pleut », avec l'icône), l'icône du temps s'affiche à côté de l'horloge, et le narrateur explique chaque temps la première fois. Débogage : F7 passe au temps suivant. Les gouttes, les flocons et le brouillard (un voile blanc) se dessinent sous l'interface ; la neige, les flaques et l'herbe jaunie se dessinent sur le sol par un seul shader (`scenes/world/ground.gdshader`).
 
 | Temps | À l'écran 🟡 | Effet sur le jeu 🟡 |
 |---|---|---|
@@ -94,7 +94,7 @@ Effets des saisons 🟡 :
 | Vent fort | arbres et herbe plus agités (vent ×2,4), nuages plus rapides 🟢 | un incendie se propage plus vite (avec #60) |
 | Brouillard | voile qui se lève dans la matinée : épais la nuit et à l'aube, il s'éclaircit jusqu'au milieu de la matinée 🟢 | on voit moins loin : vue −40 % au plus épais 🟢 |
 | Pluie | gouttes, sol plus sombre, flaques ; le sol se mouille en 1 minute et sèche en 4 🟢 | vitesse −10 %, récolte −10 % 🟢 |
-| Orage | pluie forte, éclairs (toutes les 6 à 14 secondes), tonnerre avec le son (#59) 🟢 | usure des bâtiments ×1,5 ; une fois sur 10, l'éclair frappe un arbre (il perd la moitié de son bois) ou un bâtiment sous 50 % d'entretien (40 dégâts) 🟢 ; vitesse −10 %, récolte −15 % 🟡 ; peut faire naître une tornade (avec #60) |
+| Orage | pluie forte, éclairs (toutes les 6 à 14 secondes), tonnerre avec le son (#59) 🟢 | usure des bâtiments ×1,5 ; une fois sur 10, l'éclair frappe un arbre (il perd la moitié de son bois) ou un bâtiment sous 50 % d'entretien (40 dégâts) 🟢, au plus une frappe par minute 🟡 ; vitesse −10 %, récolte −15 % 🟡 ; peut faire naître une tornade (avec #60) |
 | Neige | flocons, sol qui blanchit peu à peu (3 minutes), puis fond (5 minutes) ; les touffes d'herbe disparaissent dessous 🟢 | déplacements −20 %, même froid que la nuit (même le jour, loin des bâtiments), usure ×1,25 🟢 |
 | Canicule | air qui ondule, lumière chaude, herbe qui jaunit (4 minutes) 🟢 | récolte −10 % en plein soleil (pas la nuit) 🟢 ; fatigue ×1,3 avec #65 |
 

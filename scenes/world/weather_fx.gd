@@ -65,6 +65,7 @@ class Precip extends Node2D:
 			draw_rect(Rect2(drops[i], Vector2(2.0, 2.0)), Color(1.0, 1.0, 1.0, 0.9) * tint)
 
 var precip: Precip = null
+const FOG_SHADER: String = "shader_type canvas_item;\nvoid fragment() {\n\tfloat v = texture(TEXTURE, UV).r;\n\tCOLOR = vec4(vec3(0.94, 0.95, 0.97), v * COLOR.a);\n}\n"
 var fog: ColorRect = null
 var fog_noise: TextureRect = null
 var flash: ColorRect = null
@@ -89,6 +90,12 @@ func _ready() -> void:
 	fog_noise.offset_top = -256.0
 	fog_noise.scale = Vector2(2.0, 1.0)
 	fog_noise.modulate = Color(1, 1, 1, 0.0)
+	# le bruit du sol est en couleurs : le voile n'en garde que l'intensité,
+	# en blanc (sinon des taches roses et vertes, recette du sprint 12)
+	var fog_mat := ShaderMaterial.new()
+	fog_mat.shader = Shader.new()
+	fog_mat.shader.code = FOG_SHADER
+	fog_noise.material = fog_mat
 	add_child(fog_noise)
 	heat = ColorRect.new()
 	heat.mouse_filter = Control.MOUSE_FILTER_IGNORE

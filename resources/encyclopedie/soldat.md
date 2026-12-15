@@ -16,5 +16,5 @@ Le premier homme d'armes du village. Cotte d'armes blanche semée d'hermine, cas
 La nourriture et l'or deviennent des armes : chaque soldat se paie en nourriture et en or, pas en bois.
 
 ## Comment en tirer parti
-- Construisez une caserne, sélectionnez-la, puis « Produire soldat ».
+- Construisez une caserne, sélectionnez-la, puis « Produire soldat ».
 - Envoyez vos soldats contre les sangliers : clic droit sur l'animal. Laissez la récolte aux villageois.

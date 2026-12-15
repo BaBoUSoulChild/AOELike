@@ -410,6 +410,11 @@ func mark_as_target() -> void:
 	_mark = MARK_TIME
 
 ## Sans type : une cible libérée entre-temps doit pouvoir être refusée ici.
+## Vrai pour le petit gibier (#51) : un chasseur envoyé sur lui le suit
+## jusqu'au bout, puisqu'il s'arrête pour brouter après chaque fuite.
+func is_game() -> bool:
+	return false
+
 func _is_valid_target(t: Variant) -> bool:
 	if not is_instance_valid(t) or not (t is Unit) or t == self:
 		return false
@@ -445,8 +450,8 @@ func _update_attack(delta: float) -> void:
 		_end_attack()
 		return
 	var to: Vector2 = _attack_target.position - position
-	if _diamond_norm(to, get_sight()) > _chase_limit:
-		_end_attack()  # trop loin : il abandonne
+	if _diamond_norm(to, get_sight()) > _chase_limit and not (_attack_ordered and _attack_target.is_game()):
+		_end_attack()  # trop loin : il abandonne (sauf un gibier qu'on lui a dit de chasser)
 		return
 	if not _move_towards(_attack_target.position, delta, get_reach(), _spread * 0.5):
 		return  # il poursuit

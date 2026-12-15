@@ -57,6 +57,9 @@ func _make_animations() -> UnitAnimations:
 	a.add_clip(UnitAnimations.DEATH, [load(base + "death.png") as Texture2D], DEATH_FRAMES, DEATH_FPS, false)
 	return a
 
+func is_game() -> bool:
+	return true
+
 ## Petit gibier : il ne pousse personne, et personne ne le pousse.
 func crowds_with(_other: Unit) -> bool:
 	return false

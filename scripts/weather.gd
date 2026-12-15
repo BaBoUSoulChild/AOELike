@@ -60,6 +60,9 @@ var wetness: float = 0.0
 var dryness: float = 0.0
 var _rng := RandomNumberGenerator.new()
 var _next_flash: float = 8.0
+## Secondes de jeu depuis la dernière frappe : au plus une par
+## [foudre] ecart_min (recette du sprint 12 : six frappes dans un orage).
+var _since_strike: float = INF
 
 ## Neige : 3 minutes de jeu pour blanchir, 5 pour fondre. Pluie : le sol
 ## se mouille en 1 minute et sèche en 4. Canicule : 4 minutes pour jaunir.
@@ -137,12 +140,17 @@ func advance(delta: float) -> void:
 	snow_cover = _approach(snow_cover, 1.0 if amount(Kind.SNOW) > 0.5 else 0.0, delta, SNOW_IN, SNOW_OUT)
 	wetness = _approach(wetness, 1.0 if amount(Kind.RAIN) + amount(Kind.STORM) > 0.5 else 0.0, delta, WET_IN, WET_OUT)
 	dryness = _approach(dryness, 1.0 if amount(Kind.HEAT) > 0.5 else 0.0, delta, DRY_IN, DRY_OUT)
+	_since_strike += delta
 	if current == Kind.STORM and blend > 0.5:
 		_next_flash -= delta
 		if _next_flash <= 0.0:
 			var iv: Array = cfg().get_value("foudre", "intervalle", [6, 14])
 			_next_flash = _rng.randf_range(float(iv[0]), float(iv[1]))
-			lightning.emit(_rng.randf() < float(cfg().get_value("foudre", "chance_frappe", 0.1)))
+			var strike: bool = _rng.randf() < float(cfg().get_value("foudre", "chance_frappe", 0.1)) \
+				and _since_strike >= float(cfg().get_value("foudre", "ecart_min", 60.0))
+			if strike:
+				_since_strike = 0.0
+			lightning.emit(strike)
 
 static func _approach(v: float, target: float, delta: float, t_in: float, t_out: float) -> float:
 	if target > v:

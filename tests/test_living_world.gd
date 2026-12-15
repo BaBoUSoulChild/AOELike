@@ -117,8 +117,8 @@ func _check_small_game() -> void:
 	check(rabbits == game.RABBIT_COUNT and deer == game.DEER_COUNT, "%d lapins et %d cerfs sur la carte" % [rabbits, deer])
 	var far_ok: bool = true
 	for an: SmallGame in animals:
-		far_ok = far_ok and Boar.tile_distance(an.position, game._town_center.position) >= game.GAME_MIN_TC_DISTANCE - 0.5
-	check(far_ok, "loin du village")
+		far_ok = far_ok and Boar.tile_distance(an.home, game._town_center.position) >= game.GAME_MIN_TC_DISTANCE - 0.5
+	check(far_ok, "ils apparaissent loin du village")
 	var r: SmallGame = _first(Rabbit)
 	check(r.move_speed >= 117 and r.move_speed <= 143, "le lapin court à 130 px/s (±10 %%) : %d" % r.move_speed)
 	check(not r.crowds_with(game._villagers[0]), "les animaux ne bloquent pas les villageois")
@@ -140,7 +140,7 @@ func _check_small_game() -> void:
 
 func _first(kind: Variant) -> SmallGame:
 	for an: SmallGame in game.get_small_game():
-		if is_instance_of(an, kind):
+		if is_instance_of(an, kind) and not an.is_dead():
 			return an
 	return null
 
@@ -160,6 +160,21 @@ func _check_hunt() -> void:
 		return not is_instance_id_valid(prey_id) or (instance_from_id(prey_id) as SmallGame).is_dead(), 90.0)
 	Engine.time_scale = 1.0
 	check(caught, "un villageois chasse un lapin : le lapin fuit, s'arrête, et le chasseur finit par l'attraper")
+	await frames(30)
+	# le cerf, plus rapide que le chasseur, visé de loin (recette du sprint 12)
+	var deer: SmallGame = _first(Deer)
+	deer.stop()
+	deer._calm_left = 0.0
+	deer.position = game._tile_to_screen(14, 6)
+	deer.home = deer.position
+	v.position = game._tile_to_screen(10, 6)
+	v.attack(deer)
+	var deer_id: int = deer.get_instance_id()
+	Engine.time_scale = 4.0
+	var got_deer: bool = await wait_until(func() -> bool:
+		return not is_instance_id_valid(deer_id) or (instance_from_id(deer_id) as SmallGame).is_dead(), 150.0)
+	Engine.time_scale = 1.0
+	check(got_deer, "un cerf visé à 4 tuiles : le chasseur le suit malgré ses fuites, jusqu'à l'abattre")
 	await frames(30)
 	for kind: Variant in [Rabbit, Deer]:
 		var an: SmallGame = _first(kind)

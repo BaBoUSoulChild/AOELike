@@ -153,6 +153,7 @@ func _check_fog(w: Weather) -> void:
 	var v: Human = game._villagers[0]
 	var dawn_sight: float = Conditions.sight
 	var veil_dawn: float = game._weather_fx.fog.color.a
+	await shot("brouillard_aube", game._town_center.position, 1.0)
 	game.clock.skip_to(0.4)
 	await frames(2)
 	check(dawn_sight < 0.65 and Conditions.sight > dawn_sight and game._weather_fx.fog.color.a < veil_dawn,

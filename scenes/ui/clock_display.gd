@@ -10,6 +10,8 @@ const TEX_SUN: Texture2D = preload("res://assets/shared/ui/sky_sun.png")
 const TEX_MOON: Texture2D = preload("res://assets/shared/ui/sky_moon.png")
 const DIAL_SIZE: Vector2 = Vector2(56.0, 30.0)
 const ICON_SIZE: float = 28.0
+## La date la plus longue à prévoir (saison, mois et année à deux chiffres).
+const WIDEST_DATE: String = "Printemps · Mois 12 · An 99"
 
 ## Le cadran : un arc où l'astre avance, du lever au coucher.
 class Dial extends Control:
@@ -68,6 +70,12 @@ func setup(game_clock: GameClock) -> void:
 	date_label.add_theme_constant_override("outline_size", 4)
 	date_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	date_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	date_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	# la place de la date la plus longue, dès le début : l'horloge ne
+	# s'élargit pas en cours de partie (les ressources de départ évitent
+	# l'interface, #36)
+	var font: Font = date_label.get_theme_font("font")
+	date_label.custom_minimum_size.x = ceilf(font.get_string_size(WIDEST_DATE, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x) + 8.0
 	add_child(date_label)
 	weather_icon = TextureRect.new()
 	weather_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -75,7 +83,6 @@ func setup(game_clock: GameClock) -> void:
 	weather_icon.custom_minimum_size = Vector2(ICON_SIZE, ICON_SIZE)
 	weather_icon.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	weather_icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	weather_icon.visible = false
 	add_child(weather_icon)
 	refresh("")
 
@@ -87,7 +94,6 @@ func refresh(season: String, weather_name: String = "", weather_tex: Texture2D =
 	var hint: String = "Jour %d du mois · %s" % [clock.day_of_month(), hour_text(clock.time_of_day())]
 	dial.tooltip_text = hint
 	date_label.tooltip_text = hint
-	weather_icon.visible = weather_tex != null
 	weather_icon.texture = weather_tex
 	weather_icon.tooltip_text = weather_name
 

@@ -1,5 +1,7 @@
 # Les sentiers
 
+![Un sentier, de la terre battue à l'herbe foulée](res://assets/shared/ui/encyclo_sentier.png)
+
 ## Ce que c'est
 L'herbe s'use là où l'on passe souvent. Peu à peu, les allées et venues de vos humains dessinent des sentiers entre le Town Center, les arbres et les mines : la carte raconte où vit le village.
 

@@ -92,8 +92,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Caractéristique | Prévu |
 |---|---|
 | Donne | Nourriture, récoltée comme les arbres 🟢 |
-| Placement | Un bosquet de 6 buissons serrés, à 3 à 5 tuiles du Town Center, à plus de 7 tuiles de l'arbre d'une meute, jamais sous l'interface : visible dès le début 🟢 (provisoire) |
-| Quantité | 125 par buisson, comme dans Age of Empires II 🟢 (provisoire) |
+| Placement | Un bosquet de 6 buissons serrés, à 3 à 5 tuiles du Town Center, à plus de 7 tuiles de l'arbre d'une meute, jamais sous l'interface : visible dès le début 🟢 🔵 (décision 24) |
+| Quantité | 125 par buisson, comme dans Age of Empires II 🟢 🔵 (décision 24) |
 | Épuisé | Reste sur place, sans baies, non ciblable 🟢 ; le narrateur l'explique la première fois |
 | Apparence | Buisson plein, puis cueilli ; villageois qui porte un panier 🟢, ébauches de `tools/pixel-art/make_berry_bush.py` à retoucher dans l'atelier |
 | Saisons | Plus abondant en été 🔵 (#71, #72) |

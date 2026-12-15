@@ -23,8 +23,6 @@ Elles sont 🟡 dans les pages, en attendant la décision du PO.
 ### Comportement des personnages
 | # | Question | Recommandation | Où |
 |---|---|---|---|
-| 23 | Ressource épuisée : la suivante est cherchée à **4 tuiles** au plus, jamais dans la zone d'alerte d'une meute (#102, provisoire). | Garder 4 tuiles et l'évitement des meutes. Un bosquet ou une forêt reste exploité sans aide, sans longue traversée. | [Humains](03-humains.md#comportement-en-jeu), #102 |
-| 24 | Bosquet de baies (#103, provisoire) : **6 buissons de 125**, à 3 à 5 tuiles du Town Center, à plus de 7 tuiles d'une meute. | Garder ces valeurs : 750 de nourriture sûre, comme dans Age of Empires II. La suite vient avec les fermes (#71). | [Ressources](06-ressources.md#buisson-de-baies), #103, #71 |
 
 ### Valeurs du sprint 10 (construction, maison, pierre, artisan, entretien)
 Proposées dans la PR #113, en jeu, à valider en jouant.
@@ -56,6 +54,8 @@ Les chapitres 7 à 10 décrivent le temps, la météo, les apocalypses, l'ennemi
 | 20 | Un courageux attaqué reçoit un ordre de déplacement : obéit-il, ou riposte-t-il d'abord ? | Comme dans Age of Empires II : **l'ordre de déplacement passe avant la riposte**. Il part sans se retourner ; une fois arrivé, s'il est encore attaqué, il riposte. Aujourd'hui il riposte : écart à corriger. | [Humains](03-humains.md#comportement-en-jeu), #46 |
 | 21 | Les formes féminines des classes militaires | « Soldate » et « Chevalière », comme « Villageoise » et « Artisane » : fiche, toasts et aide. | [Humains](03-humains.md), #46, #47 |
 | 22 | Le prénom dans les toasts | Oui pour les morts et les naissances (« Nolwenn est morte ») ; pas pour les toasts de récolte, regroupés. | [Interface](09-interface-et-recits.md), #117 |
+| 23 | Ressource épuisée : jusqu'où chercher la suivante ? | Gardé tel quel : 4 tuiles au plus autour de l'ancienne, jamais dans la zone d'alerte d'une meute. | [Humains](03-humains.md#comportement-en-jeu), #102 |
+| 24 | Le bosquet de baies | Gardé tel quel : 6 buissons de 125, à 3 à 5 tuiles du Town Center, à plus de 7 tuiles d'une meute. | [Ressources](06-ressources.md#buisson-de-baies), #103 |
 
 ### 15 décembre 2026, recette du sprint 9 (#108)
 | # | Question | Décision | Où c'est reporté |

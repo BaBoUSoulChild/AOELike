@@ -22,6 +22,8 @@ func run() -> void:
 func _check_shapes_cover_sprites() -> void:
 	var shapes: Array = [
 		["arbre", ResourceNode.HIT_WOOD, "res://assets/shared/resources/tree.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_WOOD],
+		["arbre entaillé", ResourceNode.HIT_WOOD, "res://assets/shared/resources/tree_notched.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_WOOD],
+		["arbre penché", ResourceNode.HIT_WOOD, "res://assets/shared/resources/tree_leaning.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_WOOD],
 		["rocher d'or", ResourceNode.HIT_GOLD, "res://assets/shared/resources/gold_rock.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_GOLD],
 		["Town Center", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
 	]

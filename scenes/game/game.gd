@@ -382,10 +382,27 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 	match node.resource_type:
 		ResourceNode.Type.WOOD:
 			narrate("arbre_abattu")
+			# celui qui a donné le dernier coup de hache prévient (#44)
+			var feller: Villager = _feller(node)
+			if feller != null:
+				speak(feller, "arbre_tombe")
 		ResourceNode.Type.GOLD:
 			narrate("or_epuise")
 		ResourceNode.Type.FOOD:
 			narrate("carcasse_vide")
+
+## Le villageois qui récolte cet arbre, le plus proche, ou null.
+func _feller(tree: ResourceNode) -> Villager:
+	var best: Villager = null
+	var best_d: float = INF
+	for v: Villager in _villagers:
+		if is_instance_valid(v) and not v.is_dead() and v._target_resource == tree \
+				and v._state == Unit.State.COLLECTING:
+			var d: float = v.position.distance_squared_to(tree.position)
+			if d < best_d:
+				best_d = d
+				best = v
+	return best
 
 # -------------------------------------------------------------------------------
 # Carcasses (#52)

@@ -137,6 +137,8 @@ func _update_state(delta: float) -> void:
 				var room: int = carry_capacity - _carry_amount
 				_carry_amount += _target_resource.collect(mini(collect_per_tick, room))
 				_carry_type = _gather_type
+				if _gather_type == ResourceNode.Type.WOOD:
+					_chop(_target_resource)
 				if _carry_amount >= carry_capacity:
 					_state = State.GOING_TO_DEPOT
 				elif _target_resource.is_depleted():
@@ -221,6 +223,15 @@ func move_to(world_pos: Vector2) -> void:
 func stop() -> void:
 	_target_resource = null
 	super.stop()
+
+## Un coup de hache sur l'arbre (#44) : le dessin d'attaque, tourné vers
+## lui ; l'arbre tremble à l'impact.
+func _chop(tree: ResourceNode) -> void:
+	var to: Vector2 = tree.position - position
+	_face(to)
+	_swing = SWING_TIME
+	_clip_name = &""  # le dessin repart de la première image
+	_strike_dir = to.normalized() if to.length_squared() > 0.01 else Vector2.RIGHT
 
 ## Ordre de récolte. Même type : il garde sa charge et continue de la remplir
 ## (pleine, il passe d'abord la déposer). Autre type, comme dans Age of

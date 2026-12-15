@@ -50,14 +50,15 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Donne | Bois | — | |
 | Quantité | 50 | — | |
 | Nombre au départ | 15 | — | |
-| Épuisé | Devient une souche, qui reste sur la carte et n'est plus ciblable | — | |
-| Étapes de coupe | aucune | une entaille à 2/3 du bois restant, un arbre penché ou dégarni à 1/3 ; secousse à chaque coup ; chute en option 🔵 | #44 |
+| Coup de hache | À chaque prise de bois (toutes les 1,5 s), le villageois donne un coup de hache tourné vers l'arbre, et l'arbre tremble à l'impact | — | #44 |
+| Étapes de coupe | Entaillé quand il lui reste 2/3 de son bois ; penché et dégarni au dernier tiers | — | #44 |
+| Épuisé | Au dernier coup, le haut de l'arbre bascule depuis l'entaille et s'efface (0,8 s) ; le bûcheron crie « Attention, ça tombe ! ». Il reste une souche, qui reste sur la carte et n'est plus ciblable | — | #44 |
 | Vie | immobile | feuillage dans le vent, oiseaux posés, feuilles qui tombent, copeaux à chaque coup 🔵 | #51 |
 | Selon le climat | — | feuillus, palmiers, sapins ; feuilles d'automne, arbres nus en hiver 🔵 | #72 |
 | Dangers | — | foudre pendant l'orage 🔵 ; arraché par la tornade 🔵 ; peut prendre feu autour d'un cratère 🔵 | #58, #75, #77 |
-| Sangliers | — | les meutes vivent autour de certains arbres 🔵 | #42 |
+| Sangliers | Une meute vit autour de 3 arbres de la carte, et les défend | — | #42, #43 |
 
-**Apparence** 🟢 : `tree.png` et `tree_stump.png` (souche), 96 × 116, échelle 0,72.
+**Apparence** 🟢 : `tree.png` et `tree_stump.png` (souche), 96 × 116, échelle 0,72. Les étapes de coupe (#44) sont tirées de `tree.png` par `tools/pixel-art/make_tree_stages.py`, à la même taille : `tree_notched.png` (entaillé), `tree_leaning.png` (penché) et `tree_falling.png` (le haut seul, qui tombe). Premières versions, à retoucher dans l'atelier. La zone de clic couvre les trois dessins de l'arbre.
 
 ### Rocher d'or
 🟢 **En jeu**.

@@ -18,9 +18,15 @@ from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 
-# (constante, script, PNG, constante d'échelle, constante de décalage)
+# (constante, script, PNG ou liste de PNG de même taille, constante d'échelle,
+# constante de décalage). Avec plusieurs PNG, la zone les couvre tous : l'arbre
+# garde la même zone à toutes ses étapes de coupe (#44).
 SHAPES = [
-    ("HIT_WOOD", "scripts/resource_node.gd", "assets/shared/resources/tree.png", "SPRITE_SCALE", "OFFSET_WOOD"),
+    ("HIT_WOOD", "scripts/resource_node.gd", [
+        "assets/shared/resources/tree.png",
+        "assets/shared/resources/tree_notched.png",
+        "assets/shared/resources/tree_leaning.png",
+    ], "SPRITE_SCALE", "OFFSET_WOOD"),
     ("HIT_GOLD", "scripts/resource_node.gd", "assets/shared/resources/gold_rock.png", "SPRITE_SCALE", "OFFSET_GOLD"),
     ("HIT_SPRITE", "scenes/entities/town_center.gd", "assets/shared/buildings/town_center.png", "SPRITE_SCALE", "SPRITE_OFFSET"),
 ]
@@ -73,13 +79,14 @@ def main() -> None:
     for const, script, png, scale_name, offset_name in SHAPES:
         scale = float(read_const(script, scale_name))
         ox, oy = [float(v) for v in re.match(r"Vector2\(\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\)", read_const(script, offset_name)).groups()]
-        im = Image.open(ROOT / png).convert("RGBA")
-        w, h = im.size
         corners = []
-        for y in range(h):
-            for x in range(w):
-                if im.getpixel((x, y))[3] >= ALPHA_MIN:
-                    corners += [(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)]
+        for path in ([png] if isinstance(png, str) else png):
+            im = Image.open(ROOT / path).convert("RGBA")
+            w, h = im.size
+            for y in range(h):
+                for x in range(w):
+                    if im.getpixel((x, y))[3] >= ALPHA_MIN:
+                        corners += [(x, y), (x + 1, y), (x, y + 1), (x + 1, y + 1)]
         hull = simplify(convex_hull(corners), EPSILON)
         node = [((x - w / 2 + ox) * scale, (y - h / 2 + oy) * scale) for x, y in hull]
         body = ", ".join(f"Vector2({x:.1f}, {y:.1f})" for x, y in node)

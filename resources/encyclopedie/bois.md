@@ -9,7 +9,13 @@ La première ressource du village. Il sert à produire des villageois, et servir
 - Chaque arbre contient {ressource.quantite} bois.
 - Clic droit sur un arbre avec des villageois sélectionnés : ils le coupent, puis rapportent le bois au [Town Center](town-center).
 - Jusqu'à {ressource.places} villageois travaillent autour d'un même arbre, chacun à sa place.
-- Un arbre entièrement coupé laisse une souche. Les bûcherons partent d'eux-mêmes vers l'arbre le plus proche.
+- À chaque coup de hache, l'arbre tremble. Il s'abîme à mesure qu'on le coupe : entaillé quand il lui reste les deux tiers de son bois, penché et dégarni au dernier tiers.
+
+![Un arbre entaillé](res://assets/shared/resources/tree_notched.png)
+
+![Un arbre penché](res://assets/shared/resources/tree_leaning.png)
+
+- Au dernier coup, l'arbre tombe et laisse une souche. Le bûcheron prévient : « Attention, ça tombe ! ». Les bûcherons partent d'eux-mêmes vers l'arbre le plus proche.
 
 ![Une souche](res://assets/shared/resources/tree_stump.png)
 

@@ -14,10 +14,10 @@ const TITLE_SIZE: int = 15
 const LABEL_COLOR: Color = Color(0.8, 0.78, 0.7)
 const VALUE_COLOR: Color = Color(1.0, 0.95, 0.55)
 ## Lignes de la fiche, dans l'ordre.
-const ROWS: Array[String] = ["pv", "etat", "avancement", "batisseurs", "fondations", "file"]
+const ROWS: Array[String] = ["pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "file"]
 const LABELS: Dictionary = {
 	"pv": "PV", "etat": "État", "avancement": "Avancement", "batisseurs": "Bâtisseurs",
-	"fondations": "Fondations", "file": "En production",
+	"fondations": "Fondations", "file": "En production", "materiau": "Matériau",
 }
 
 var building: Building = null
@@ -78,6 +78,9 @@ func show_building(b: Building, builders: int = 0) -> void:
 	var site: bool = not b.built and not b.is_ruined()
 	_set_title(("Chantier : " + b.the_name()) if site else b.display_name())
 	_set_value("pv", "%d / %d" % [ceili(b.health.hp), roundi(b.health.max_hp)])
+	# le matériau (#70) : pas pour le Town Center, qui n'est pas construit
+	_show_row("materiau", b.type_id != "town_center")
+	_set_value("materiau", b.build_material)
 	var state: String = DamageStates.label(b.damage_state)
 	if site:
 		state = Building.STAGE_LABELS[b.stage()]

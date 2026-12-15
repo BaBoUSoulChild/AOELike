@@ -95,6 +95,13 @@ static func values() -> Dictionary:
 		"jeu.villageois_depart": game["STARTING_VILLAGERS"],
 		"jeu.arbres": game["WOOD_COUNT"],
 		"jeu.rochers": game["GOLD_COUNT"],
+		"jeu.carrieres": game["STONE_COUNT"],
+		"pierre.surcout": (BuildingCatalog.STONE_COST_FACTOR - 1.0) * 100.0,
+		"pierre.duree": BuildingCatalog.STONE_WORK_FACTOR,
+		"pierre.pv": BuildingCatalog.STONE_HP_FACTOR,
+		"maison.cout_pierre": Costs.text(BuildingCatalog.cost("maison", "pierre")),
+		"maison.pv_pierre": BuildingCatalog.max_hp("maison", "pierre"),
+		"maison.duree_pierre": BuildingCatalog.work("maison", "pierre"),
 		"jeu.buissons": game["BERRY_COUNT"],
 		"baies.nourriture": ResourceNode.BERRY_FOOD,
 		"baies.distance": game["BERRY_MAX_TC_DISTANCE"],
@@ -142,13 +149,16 @@ static func values() -> Dictionary:
 	res.free()
 	return _values
 
-## La valeur d'un {…}, telle que le joueur la lit (« 1,5 ») ; "" si inconnue.
+## La valeur d'un {…}, telle que le joueur la lit (« 1,5 », ou un prix
+## écrit) ; "" si inconnue.
 static func value_text(key: String) -> String:
 	var v: Variant = values().get(key, null)
 	if v == null:
 		var parts: PackedStringArray = key.split(".")
 		if parts.size() == 2:
 			v = UnitStats.class_sheet(parts[0]).get(parts[1], null)
+	if v is String:
+		return v  # un prix déjà écrit (« 15 bois et 25 pierre »)
 	if v == null or not (v is int or v is float):
 		return ""
 	return SelectionPanel._decimal(float(v), 1)

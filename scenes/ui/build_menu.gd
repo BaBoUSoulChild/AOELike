@@ -4,10 +4,10 @@ class_name BuildMenu
 
 ## Menu de construction (#53) : il s'affiche quand des humains sont
 ## sélectionnés, à gauche sous leur fiche. Un bouton par bâtiment du
-## catalogue (resources/batiments.cfg), avec son prix ; grisé si les
-## ressources manquent.
+## catalogue (resources/batiments.cfg) et par matériau (#70 : bois ou
+## pierre), avec son prix ; grisé si les ressources manquent.
 
-signal build_requested(type_id: String)
+signal build_requested(type_id: String, material: String)
 
 const FONT_SIZE: int = 13
 const TITLE_COLOR: Color = Color(0.8, 0.78, 0.7)
@@ -33,26 +33,31 @@ func _ready() -> void:
 	title.add_theme_color_override("font_color", TITLE_COLOR)
 	box.add_child(title)
 	for id: String in BuildingCatalog.buildable():
-		var b := Button.new()
-		b.text = "%s · %s" % [BuildingCatalog.display_name(id), Costs.text(BuildingCatalog.cost(id))]
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.focus_mode = Control.FOCUS_NONE
-		b.add_theme_font_size_override("font_size", FONT_SIZE)
-		b.pressed.connect(func() -> void: build_requested.emit(id))
-		box.add_child(b)
-		_buttons[id] = b
+		for mat: String in BuildingCatalog.materials(id):
+			var b := Button.new()
+			b.text = "%s · %s" % [BuildingCatalog.display_name_with(id, mat), Costs.text(BuildingCatalog.cost(id, mat))]
+			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			b.focus_mode = Control.FOCUS_NONE
+			b.add_theme_font_size_override("font_size", FONT_SIZE)
+			b.pressed.connect(func() -> void: build_requested.emit(id, mat))
+			box.add_child(b)
+			_buttons[_key(id, mat)] = b
 	visible = false
+
+static func _key(id: String, mat: String) -> String:
+	return "%s:%s" % [id, mat]
 
 ## Grise les bâtiments trop chers : affordable(prix) dit si le village peut payer.
 func refresh(affordable: Callable) -> void:
-	for id: String in _buttons:
-		var b: Button = _buttons[id]
-		var cost: Dictionary = BuildingCatalog.cost(id)
+	for key: String in _buttons:
+		var b: Button = _buttons[key]
+		var parts: PackedStringArray = key.split(":")
+		var cost: Dictionary = BuildingCatalog.cost(parts[0], parts[1])
 		var ok: bool = affordable.call(cost)
 		if b.disabled == ok:
 			b.disabled = not ok
 		b.tooltip_text = "Poser un chantier : %s" % Costs.text(cost) if ok \
 			else "Pas assez de ressources : %s" % Costs.text(cost)
 
-func get_button(id: String) -> Button:
-	return _buttons.get(id, null)
+func get_button(id: String, mat: String = "bois") -> Button:
+	return _buttons.get(_key(id, mat), null)

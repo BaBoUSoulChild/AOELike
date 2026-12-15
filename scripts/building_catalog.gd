@@ -12,6 +12,14 @@ const PATH: String = "res://resources/batiments.cfg"
 ## par point de construction et d'intelligence (#62). Villageois : (1 + 4) ×
 ## 5 % = 25 % ; artisan : (10 + 6) × 5 % = 80 %.
 const MASTERY_PER_POINT: float = 0.05
+## Matériaux (#70) : chaque bâtiment se construit en bois ou en pierre.
+const MATERIALS: Array[String] = ["bois", "pierre"]
+## Version pierre (#70, à valider par le PO) : un prix total 25 % plus élevé,
+## environ 1/3 de bois et 2/3 de pierre (l'or ne change pas), des PV ×1,5,
+## un chantier ×1,5 plus long.
+const STONE_COST_FACTOR: float = 1.25
+const STONE_HP_FACTOR: float = 1.5
+const STONE_WORK_FACTOR: float = 1.5
 
 static var _sheets: Dictionary = {}
 
@@ -45,18 +53,54 @@ static func display_name(id: String) -> String:
 static func is_feminine(id: String) -> bool:
 	return bool(sheet(id).get("feminin", false))
 
-## Prix du chantier, retiré à la pose.
-static func cost(id: String) -> Dictionary:
-	var c: Variant = sheet(id).get("cout", {})
-	return (c as Dictionary).duplicate() if c is Dictionary else {}
+## Les matériaux possibles pour ce bâtiment (clé « materiaux », sinon les deux).
+static func materials(id: String) -> Array[String]:
+	var out: Array[String] = []
+	for m: Variant in sheet(id).get("materiaux", MATERIALS):
+		out.append(str(m))
+	return out
 
-static func max_hp(id: String) -> float:
-	return float(sheet(id).get("pv", 100))
+## Prix du chantier, retiré à la pose. En pierre : la clé « cout_pierre » de
+## la fiche, sinon la règle de stone_cost().
+static func cost(id: String, material: String = "bois") -> Dictionary:
+	var c: Variant = sheet(id).get("cout", {})
+	var wood: Dictionary = (c as Dictionary).duplicate() if c is Dictionary else {}
+	if material != "pierre":
+		return wood
+	var s: Variant = sheet(id).get("cout_pierre", null)
+	return (s as Dictionary).duplicate() if s is Dictionary else stone_cost(wood)
+
+## La règle de la version pierre (#70) : le bois du prix devient un total
+## 25 % plus élevé, dont un tiers en bois et le reste en pierre, arrondis à 5
+## (au plus proche, la moitié vers le haut). Le reste du prix ne change pas.
+## Caserne : 225 bois et 50 or → 95 bois, 185 pierre et 50 or.
+static func stone_cost(wood_cost: Dictionary) -> Dictionary:
+	var out: Dictionary = wood_cost.duplicate()
+	var wood: float = float(wood_cost.get("bois", 0))
+	if wood <= 0.0:
+		return out
+	var total: float = wood * STONE_COST_FACTOR
+	var w: int = _round5(total / 3.0)
+	out["bois"] = w
+	out["pierre"] = _round5(total - w)
+	return out
+
+static func _round5(x: float) -> int:
+	return int(floor(x / 5.0 + 0.5)) * 5
+
+static func max_hp(id: String, material: String = "bois") -> float:
+	var hp: float = float(sheet(id).get("pv", 100))
+	return hp * STONE_HP_FACTOR if material == "pierre" else hp
 
 ## Travail du chantier : un bâtisseur en fournit autant par seconde que sa
-## force de construction.
-static func work(id: String) -> float:
-	return float(sheet(id).get("travail", 60))
+## force de construction. En pierre, ×1,5.
+static func work(id: String, material: String = "bois") -> float:
+	var w: float = float(sheet(id).get("travail", 60))
+	return w * STONE_WORK_FACTOR if material == "pierre" else w
+
+## « Maison en pierre » : le nom et son matériau.
+static func display_name_with(id: String, material: String) -> String:
+	return "%s en %s" % [display_name(id), material]
 
 ## Côté de l'emprise, en tuiles.
 static func footprint_tiles(id: String) -> int:
@@ -68,7 +112,7 @@ static func places(id: String) -> int:
 
 ## Un nouveau bâtiment de ce type : la maison a son dessin (#90), les
 ## autres sont des blocs de couleur en attendant le leur.
-static func instantiate(id: String) -> Building:
+static func instantiate(id: String, _material: String = "bois") -> Building:
 	match id:
 		"maison":
 			return House.new()

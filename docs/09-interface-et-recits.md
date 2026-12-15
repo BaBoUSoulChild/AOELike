@@ -17,14 +17,14 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 | Élément | Contenu |
 |---|---|
-| Bandeau des ressources | En haut à gauche : bois, or, nourriture (#52), population et places (« 3/10 », puis « 12/15 » avec des maisons, #90). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
+| Bandeau des ressources | En haut à gauche : bois, pierre (#70), or, nourriture (#52), population et places (« 3/10 », puis « 12/15 » avec des maisons, #90). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
 | Bouton Menu | En bas à gauche : retour à l'écran titre. |
 | Bouton plein écran | En haut à droite : « ⛶ Plein écran » / « ✕ Fenêtré ». |
 | Bouton « Chronique » | En haut à droite, à gauche du bouton plein écran : ouvre la chronique (#82, voir [Le narrateur](#le-narrateur-82)). |
 | Bouton « Encyclopédie » | En haut à droite, à gauche du bouton « Chronique » : ouvre l'encyclopédie, la partie en pause (#84, voir [L'encyclopédie](#lencyclopédie-84)). |
 | Encadré du narrateur | En bas au centre, juste au-dessus de la zone d'instructions (#82, voir [Le narrateur](#le-narrateur-82)). |
 | Bouton « Produire villageois (50 bois) » | Sous le bandeau, visible quand le Town Center est sélectionné, avec le portrait du villageois (64 × 64) en icône. Pendant la production, une barre jaune se remplit en bas du bouton et une pastille donne la file (« ×2 ») (#61). |
-| Menu « Construire » (#53) | À gauche, sous le bandeau, quand des villageois sont sélectionnés : un bouton par bâtiment avec son coût (« Maison · 30 bois »), grisé si le village ne peut pas payer. |
+| Menu « Construire » (#53) | À gauche, sous le bandeau, quand des villageois sont sélectionnés : un bouton par bâtiment et par matériau, avec son coût (« Maison en bois · 30 bois », « Maison en pierre · 15 bois et 25 pierre », #70), grisé si le village ne peut pas payer. |
 | Fantôme de placement (#53) | Pendant la pose : un losange vert ou rouge à la taille de l'emprise, avec les fondations en transparence. Au doigt, deux boutons en haut au centre : « ✓ Poser » et « ✕ Annuler ». |
 | Panneau du bâtiment (#53) | En haut à gauche, quand un bâtiment ou un chantier est sélectionné et aucun villageois : son nom (« Chantier : la maison »), PV, état, avancement, bâtisseurs, fondations, file de production. Pour un chantier, le bouton « Annuler le chantier ». |
 | Fiche du personnage | Sous le bandeau, quand un seul personnage est sélectionné : son humeur en petit visage, son prénom et sa classe (« Tanguy Villageois », #83), puis ses caractéristiques (PV, attaque, défense, construction, intelligence, récolte, endurance, vitesse, portée, cadence, vision, potentiel, courage, humeur) (#62). |
@@ -46,7 +46,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Un villageois | « Villageois · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Clic dans le vide : désélectionner » | « Villageois · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur lui : désélectionner » |
 | Plusieurs villageois | Même chose, avec leur nombre : « 4 villageois · … » | « … · Tap sur l'un d'eux : désélectionner » |
 | Town Center | « Town Center · Produire : un villageois pour 50 bois · Clic ailleurs : désélectionner » | Même chose, avec « Tap ailleurs » |
-| Pose d'un bâtiment (#53) | « Maison (30 bois) · Clic : poser le chantier · Clic droit ou Échap : annuler » | « Maison (30 bois) · Tap : choisir l'emplacement · ✓ Poser · ✕ Annuler » |
+| Pose d'un bâtiment (#53) | « Maison en bois (30 bois) · Clic : poser le chantier · Clic droit ou Échap : annuler » | « Maison en bois (30 bois) · Tap : choisir l'emplacement · ✓ Poser · ✕ Annuler » |
 | Un chantier (#53) | « Chantier : la maison · Villageois sélectionnés, clic droit dessus : bâtir · Annuler : rend 60 % du prix » | Même chose, avec « tap dessus » |
 | Un autre bâtiment | « Maison · Clic ailleurs : désélectionner » ; en ruine : « Maison en ruine · … » | Même chose, avec « Tap ailleurs » |
 
@@ -61,7 +61,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 | Catégorie | Couleur, icône | Messages aujourd'hui |
 |---|---|---|
-| Récolte | Vert, icône de la ressource | « +30 bois déposé », « +20 or déposé »… |
+| Récolte | Vert, icône de la ressource | « +30 bois déposé », « +30 pierre déposée » (#70), « +20 or déposé »… |
 | Production | Bleu, portrait | « Nouveau villageois » (un clic mène à lui), « La maison est terminée : +5 places » (#90), « Chantier annulé : 18 bois rendus » (#53) |
 | Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39), « Un villageois est mort », « Le Town Center est en feu » (#45), « Le Town Center est détruit » (#38), « La maison est en feu », « La maison est détruite : −5 places » (#53, #90). Un clic mène à l'endroit |
 | Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum : construisez une maison », « Population maximum atteinte (50) » (#90), « Le Town Center est en ruine », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné), « Emplacement occupé » (#53) |
@@ -100,7 +100,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 | Pour un personnage | Pour un bâtiment |
 |---|---|
 | Prénom 🟢 (#83) | Points de vie 🟢 (#38, #53) |
-| Caractéristiques (#62), avec des flèches de hausse ou de baisse (#64) | Matériau, bois ou pierre (#70) |
+| Caractéristiques (#62), avec des flèches de hausse ou de baisse (#64) | Matériau, bois ou pierre 🟢 (#70) |
 | Barre de vie, barre de fatigue (#38, #65) | Fondations 🟢 (#53) ; entretien, coefficient de destruction (#55) |
 | Âge, potentiel en étoiles, mention « âgé » ou « trop vieux pour travailler » (#64, #89) | File de production 🟢 (#53, #61) |
 | Santé, par un cœur (#68) | |
@@ -111,7 +111,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 ### Bandeau, plus tard
 🟡 Proposé, à régler.
 
-- Compteurs de pierre (#70), de métal céleste (#77), de pièces (#87). Celui de la nourriture est en jeu (#52).
+- Compteurs de métal céleste (#77), de pièces (#87). Ceux de la nourriture (#52) et de la pierre (#70) sont en jeu.
 - Consommation de nourriture à côté de son compteur (#68).
 - Horloge, date et icône de météo (#57, #58).
 - Humeur moyenne du village (#88).
@@ -168,6 +168,7 @@ Ce que le narrateur raconte aujourd'hui :
 | Places perdues (#90) | Une maison détruite emporte ses places ; la production attend | « 12 habitants pour 10 places : la production attend une maison. » | |
 | Arbre abattu | La souche, les bûcherons qui changent d'arbre | rien | |
 | Rocher d'or épuisé | Les mineurs qui partent plus loin | rien | |
+| Carrière épuisée (#70) | Les tailleurs qui partent plus loin | rien | |
 | Villageois attaqué | Courageux et peureux, comment défendre | rien | oui |
 | Villageois à l'abri | Il ne travaille plus, il ressortira | une phrase, pas plus d'une fois par 30 s | |
 | Villageois mort | Ce qui est perdu, la place qui se libère | une phrase avec la population | oui |
@@ -205,7 +206,7 @@ Ce qu'ils disent aujourd'hui :
 
 | Réplique | Quand | Exemples | Importante | Pause |
 |---|---|---|---|---|
-| Réponse à un ordre | déplacement, récolte du bois, de l'or ou de la nourriture, dépôt, réparation (#45), construction (« Au chantier ! », #53), attaque | « J'y vais ! », « Encore du bois ? », « À l'attaque ! » (courageux), « S'il le faut… » (peureux) | | 8 s ; 3 s pour tout le village |
+| Réponse à un ordre | déplacement, récolte du bois, de l'or, de la pierre (« À la carrière ! », #70) ou de la nourriture, dépôt, réparation (#45), construction (« Au chantier ! », #53), attaque | « J'y vais ! », « Encore du bois ? », « À l'attaque ! » (courageux), « S'il le faut… » (peureux) | | 8 s ; 3 s pour tout le village |
 | Attaque | il est attaqué | « Tu vas me le payer ! » (courageux), « Au secours ! » (peureux) | oui | 15 s |
 | Douleur | un coup qui ne le tue pas | « Même pas mal ! » (courageux), « Aïe, ma jambe ! » (peureux) | oui | 8 s |
 | Deuil | un camarade meurt à moins de 400 pixels : le plus proche le pleure | « Non ! Erwan ! », « Adieu, Erwan… » | oui | 20 s |

@@ -9,7 +9,7 @@ const EVENTS: Array[String] = [
 	"sangliers_vus", "carcasse_vide", "buisson_vide", "meute_charge",
 	"town_center_endommage", "town_center_en_feu", "reparation", "reparation_sans_bois",
 	"chantier_pose", "construction_finie", "chantier_annule",
-	"batiment_endommage", "batiment_en_feu", "batiment_detruit", "maison_finie", "places_perdues",
+	"batiment_endommage", "batiment_en_feu", "batiment_detruit", "maison_finie", "places_perdues", "pierre_epuisee",
 ]
 
 var _saved_mode: Settings.Narration

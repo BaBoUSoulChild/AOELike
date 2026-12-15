@@ -55,6 +55,9 @@ const PROGRESS_COLOR: Color = Color(1.0, 0.85, 0.35)
 
 ## Bâtiment du catalogue (resources/batiments.cfg), ou « town_center ».
 var type_id: String = ""
+## Son matériau (#70) : « bois » ou « pierre ». Il change le prix, les PV, la
+## durée du chantier et le dessin.
+var build_material: String = "bois"
 ## Tuiles qu'il occupe sur la carte (le jeu les remplit à la pose).
 var tiles: Array[Vector2i] = []
 ## Faux tant que le chantier n'est pas fini.
@@ -86,10 +89,11 @@ var _progress_bar: HealthBar = null
 
 ## Un bâtiment du catalogue, terminé ou en chantier (à appeler avant de
 ## l'ajouter à la scène).
-func setup(id: String, as_site: bool = false) -> void:
+func setup(id: String, as_site: bool = false, mat: String = "bois") -> void:
 	type_id = id
+	build_material = mat
 	built = not as_site
-	work_needed = maxf(1.0, BuildingCatalog.work(id))
+	work_needed = maxf(1.0, BuildingCatalog.work(id, mat))
 	work_done = 0.0 if as_site else work_needed
 	if as_site:
 		foundation_quality = 0.0
@@ -120,10 +124,10 @@ func is_feminine() -> bool:
 	return BuildingCatalog.is_feminine(type_id)
 
 func get_cost() -> Dictionary:
-	return BuildingCatalog.cost(type_id)
+	return BuildingCatalog.cost(type_id, build_material)
 
 func get_max_hp() -> float:
-	return BuildingCatalog.max_hp(type_id)
+	return BuildingCatalog.max_hp(type_id, build_material)
 
 func get_footprint_tiles() -> int:
 	return BuildingCatalog.footprint_tiles(type_id)

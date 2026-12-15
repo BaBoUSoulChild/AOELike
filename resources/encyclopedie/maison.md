@@ -6,10 +6,13 @@
 Une petite maison bretonne : soubassement de granit, murs à colombages, toit de chaume. Elle loge les habitants : sans maison, le village ne grandit pas au-delà des places du [Town Center](town-center).
 
 ## Comment ça marche
-- Elle se [construit](construction) comme tout bâtiment, pour {maison.cout} bois, avec {maison.pv} points de vie. Un villageois seul la bâtit en {construction.duree_maison} secondes.
+- Elle se [construit](construction) comme tout bâtiment, en bois ou en pierre. En bois (colombages et chaume) : {maison.cout} bois, {maison.pv} points de vie ; un villageois seul la bâtit en {construction.duree_maison} secondes.
+- En [pierre](pierre) (granit et ardoise) : {maison.cout_pierre}, {maison.pv_pierre} points de vie ; un villageois seul la bâtit en {maison.duree_pierre} secondes.
 - Terminée, elle donne **{maison.places} places** de [population](population). Le Town Center en donne {jeu.places_depart} ; le village ne dépasse jamais {jeu.population_plafond} habitants, quel que soit le nombre de maisons.
 - Un chantier ne donne aucune place : seulement la maison terminée.
 - Abîmée, elle se répare comme le Town Center (voir [la réparation](reparation)). Elle prend feu sous un tiers de ses points de vie.
+
+![La maison en pierre](res://assets/shared/buildings/house_stone.png)
 
 ![Une maison en feu](res://assets/shared/buildings/house_burning.png)
 

@@ -20,7 +20,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 7 — Récits et encyclopédie | #82, #83, #84 | ✅ fusionné |
 | 8 — Le sanglier | #41, #42, #43, #52 | ✅ fusionné (PR #100) |
 | 9 — Dégâts visibles | #44, #45 | ✅ fusionné (PR #101) |
-| **10 — Construction et artisan** | #53, #90, #70, #54, #55 | 🚧 **en cours** (#53 et #90 terminés, #70 ensuite) |
+| **10 — Construction et artisan** | #53, #90, #70, #54, #55 | 🚧 **en cours** (#53, #90 et #70 terminés, #54 ensuite) |
 | 11 — Armée | #46, #47 | à faire |
 | 12 — Monde vivant | #51, #57, #58, #72, #97 | à faire |
 | 13 — La vie des personnages | #64, #65, #66, #67, #68, #69, #71, #88, #89 | à faire |
@@ -60,6 +60,14 @@ La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la dema
 - Textes : narrateur `maison_finie`, `places_perdues`, `population_max` réécrit, `batiment_detruit` remplace endommagé/en feu ; bulle `maison_finie` ; article `maison.md`, `population.md` réécrit.
 - Tests : `tests/test_house.gd` (20 vérifications), zones de clic de la maison.
 - 🟡 Un Town Center en ruine ne donne plus de places.
+
+### #70 : terminé (commit `#70 Pierre et choix bois ou pierre`)
+- `ResourceNode.Type.STONE` (ajouté à la fin de l'enum), 8 carrières (`game.STONE_COUNT`), `_stone`, compteur du bandeau entre bois et or, toast « +30 pierre déposée », bulle `ordre_pierre`, narrateur `pierre_epuisee`, article `pierre.md`.
+- Dessins tirés de ceux de l'or par `tools/pixel-art/make_stone.py` (recoloration) ; maison en pierre (granit, ardoise) dans `make_house.py`.
+- Matériau : `Building.build_material` (« material » est déjà une propriété de Godot), `BuildingCatalog.cost/max_hp/work(id, material)`, `stone_cost()` (la règle), `materials(id)`, clés optionnelles `materiaux` et `cout_pierre` dans `batiments.cfg`.
+- Menu : un bouton par bâtiment et par matériau ; `build_requested(type_id, material)` ; `start_placement` et `place_building` prennent le matériau ; ligne « Matériau » dans la fiche.
+- Tests : `tests/test_stone.gd` (21 vérifications).
+- Les résistances (usure #55, attaques #56, cataclysmes #74-#76) restent à faire dans leurs tickets.
 
 ### Valeurs proposées dans le sprint 10 (🟡, à valider par le PO)
 - Travail de la maison : 60 (un villageois seul en 1 min, l'artisan en 6 s) ; version pierre ×1,5.

@@ -1,4 +1,5 @@
-"""La maison bretonne en bois (#90), avec ses états de dégâts (#45).
+"""La maison bretonne (#90), en bois et en pierre (#70), avec ses états de
+dégâts (#45).
 
     python3 tools/pixel-art/make_house.py [--sheet APERCU.png]
 
@@ -10,7 +11,10 @@
 - house_burning.png : trous plus grands, suie (le jeu ajoute les flammes
   par-dessus, aux places FIRE_SPOTS de scenes/entities/house.gd) ;
 - house_ruin.png : le soubassement noirci, des poteaux calcinés, du chaume
-  brûlé et des pierres.
+  brûlé et des pierres ;
+- house_stone.png, house_stone_damaged.png, house_stone_burning.png,
+  house_stone_ruin.png : la version en pierre (#70), murs de granit et toit
+  d'ardoise ; sa ruine garde le bas des murs.
 
 Même toile et même ancrage que le chantier (220 × 220, ancrage (110, 160),
 une tuile = 212 × 106 pixels, affichée à l'échelle 0,6). Premières versions,
@@ -57,6 +61,23 @@ CRACK = (120, 104, 80, 255)
 SHADOW = (30, 24, 18, 95)
 FLOOR = [(60, 56, 50, 255), (48, 40, 32, 255), (74, 66, 58, 255)]
 BURNT_THATCH = [(70, 52, 30, 255), (52, 40, 26, 255), (96, 72, 40, 255)]
+# Version pierre (#70) : toit d'ardoise.
+SLATE = (74, 82, 96, 255)
+SLATE_LIGHT = (104, 114, 130, 255)
+SLATE_DARK = (52, 58, 70, 255)
+SLATE_SIDE = (60, 66, 78, 255)
+SLATE_RIDGE = (140, 136, 128, 255)
+SLATE_RUBBLE = [(74, 82, 96, 255), (52, 58, 70, 255), (104, 114, 130, 255)]
+
+## Le matériau du dessin en cours (main() le change).
+STONE = False
+
+
+def roof_colors():
+    """(pan, clair, sombre, épaisseur, faîtage) selon le matériau."""
+    if STONE:
+        return SLATE, SLATE_LIGHT, SLATE_DARK, SLATE_SIDE, SLATE_RIDGE
+    return THATCH, THATCH_LIGHT, THATCH_DARK, THATCH_SIDE, RIDGE
 
 # La maison sur son emprise (a le long du bord droit, b le long du bord gauche).
 A0, A1 = 0.16, 0.86       # murs
@@ -116,6 +137,27 @@ def granite_face(img, face, rng):
         d.point([q], fill=GRANITE_LIGHT)
 
 
+def masonry(img, face, rng, rows):
+    """Mur de granit appareillé (#70) : des rangées de pierres aux joints
+    décalés, quelques pierres plus claires ou plus sombres."""
+    d = ImageDraw.Draw(img)
+    poly(d, face, GRANITE)
+    p0, p1, p2, p3 = face
+    for r in range(rows):
+        t0, t1 = r / rows, (r + 1) / rows
+        n = 6
+        cuts = [0.0] + sorted((i + (0.5 if r % 2 else 0.0) + rng.uniform(-0.2, 0.2)) / n
+                              for i in range(1, n)) + [1.0]
+        for u0, u1 in zip(cuts, cuts[1:]):
+            if not 0.0 <= u0 < u1 <= 1.0:
+                continue
+            q = [lerp(lerp(p0, p1, u), lerp(p3, p2, u), t) for u, t in ((u0, t0), (u1, t0), (u1, t1), (u0, t1))]
+            tone = rng.random()
+            fill = GRANITE_LIGHT if tone < 0.18 else (GRANITE_DARK if tone > 0.88 else GRANITE)
+            d.polygon(q, fill=fill, outline=MORTAR)
+    d.polygon(face, outline=OUTLINE)
+
+
 def timber_face(img, d, a_or_b, fixed, s0, s1, z0, z1, along_a, door=None, window=None):
     """Mur à colombages : torchis, poteaux, sablière, écharpes en diagonale.
     along_a : la face suit l'axe a (b fixé) ; sinon elle suit l'axe b."""
@@ -150,8 +192,38 @@ def timber_face(img, d, a_or_b, fixed, s0, s1, z0, z1, along_a, door=None, windo
         poly(d, [pt(wb, wz0), pt(wb + w, wz0), pt(wb + w, wz1), pt(wb, wz1)], SHUTTER)
 
 
+def openings(d, fixed, along_a, door=None, window=None):
+    """Porte et fenêtre d'un mur de pierre, sous un linteau de granit clair."""
+    def pt(s, z):
+        return P(s, fixed, z) if along_a else P(fixed, s, z)
+
+    if door:
+        da, db, dz = door
+        poly(d, [pt(da, Z_FOOT), pt(db, Z_FOOT), pt(db, dz), pt(da, dz)], DOOR)
+        d.line([pt((da + db) / 2, Z_FOOT), pt((da + db) / 2, dz)], fill=DOOR_DARK)
+        d.line([pt(da - 0.01, dz + 1), pt(db + 0.01, dz + 1)], fill=GRANITE_LIGHT, width=3)
+    if window:
+        wa, wb, wz0, wz1 = window
+        poly(d, [pt(wa, wz0), pt(wb, wz0), pt(wb, wz1), pt(wa, wz1)], WINDOW)
+        d.line([pt((wa + wb) / 2, wz0), pt((wa + wb) / 2, wz1)], fill=TIMBER)
+        d.line([pt(wa - 0.01, wz1 + 1), pt(wb + 0.01, wz1 + 1)], fill=GRANITE_LIGHT, width=2)
+        w = (wb - wa) * 0.55
+        poly(d, [pt(wa - w, wz0), pt(wa, wz0), pt(wa, wz1), pt(wa - w, wz1)], SHUTTER)
+        poly(d, [pt(wb, wz0), pt(wb + w, wz0), pt(wb + w, wz1), pt(wb, wz1)], SHUTTER)
+
+
 def gable(img, d):
-    """Pignon (a = A1) : soubassement, mur à colombages, triangle sous le toit."""
+    """Pignon (a = A1) : soubassement, mur à colombages, triangle sous le toit.
+    En pierre : tout en granit, avec sa fenêtre."""
+    if STONE:
+        tri = [P(A1, B0, Z_WALL), P(A1, B1, Z_WALL), P(A1, MID, Z_RIDGE - 4)]
+        poly(ImageDraw.Draw(img), tri, GRANITE_DARK)
+        d = ImageDraw.Draw(img)
+        for z in range(Z_WALL + 7, Z_RIDGE - 6, 7):
+            d.line([P(A1, B0 + (z - Z_WALL) / (Z_RIDGE - Z_WALL) * (MID - B0) + 0.02, z),
+                    P(A1, B1 - (z - Z_WALL) / (Z_RIDGE - Z_WALL) * (B1 - MID) - 0.02, z)], fill=MORTAR)
+        openings(d, A1, False, window=(0.44, 0.56, 16, 27))
+        return
     timber_face(img, d, None, A1, B0, B1, Z_FOOT, Z_WALL, False, window=(0.44, 0.56, 16, 27))
     tri = [P(A1, B0, Z_WALL), P(A1, B1, Z_WALL), P(A1, MID, Z_RIDGE - 4)]
     poly(d, tri, PLASTER_SHADE)
@@ -166,33 +238,45 @@ def thatch_texture(img, pts, rng, dark_rows=True):
     ImageDraw.Draw(m).polygon(pts, fill=255)
     mp = m.load()
     px = img.load()
+    _fill, light, dark, _side, _ridge = roof_colors()
     for y in range(H):
         for x in range(W):
             if mp[x, y] and px[x, y][3] == 255:
+                if STONE:
+                    # ardoises : rangées décalées, quelques plaques plus claires
+                    if (y + x // 2) % 5 == 0:
+                        px[x, y] = dark
+                    elif (x + 3 * ((y + x // 2) // 5)) % 9 == 0:
+                        px[x, y] = dark
+                    elif rng.random() < 0.08:
+                        px[x, y] = light
+                    continue
                 r = rng.random()
                 if r < 0.16:
-                    px[x, y] = THATCH_DARK
+                    px[x, y] = dark
                 elif r < 0.30:
-                    px[x, y] = THATCH_LIGHT
+                    px[x, y] = light
                 if dark_rows and y % 7 == 0 and rng.random() < 0.6:
-                    px[x, y] = THATCH_DARK
+                    px[x, y] = dark
     return mp
 
 
 def roof(img, rng):
     d = ImageDraw.Draw(img)
+    fill, _light, dark, side, ridge = roof_colors()
+    t = 3 if STONE else 5  # l'ardoise est plus mince que le chaume
     # pan avant (vers b = 1), le seul bien visible, et son épaisseur au bord
     front = [P(RA0, MID, Z_RIDGE), P(RA1, MID, Z_RIDGE), P(RA1, RB1, Z_EAVE), P(RA0, RB1, Z_EAVE)]
-    poly(d, front, THATCH)
+    poly(d, front, fill)
     mask = thatch_texture(img, front, rng)
-    # épaisseur du chaume : bord bas et bord du pignon
-    poly(d, [P(RA0, RB1, Z_EAVE), P(RA1, RB1, Z_EAVE), P(RA1, RB1, Z_EAVE - 5), P(RA0, RB1, Z_EAVE - 5)], THATCH_SIDE)
-    poly(d, [P(RA1, MID, Z_RIDGE), P(RA1, RB1, Z_EAVE), P(RA1, RB1, Z_EAVE - 5), P(RA1, MID, Z_RIDGE - 5)], THATCH_SIDE)
+    # épaisseur : bord bas et bord du pignon
+    poly(d, [P(RA0, RB1, Z_EAVE), P(RA1, RB1, Z_EAVE), P(RA1, RB1, Z_EAVE - t), P(RA0, RB1, Z_EAVE - t)], side)
+    poly(d, [P(RA1, MID, Z_RIDGE), P(RA1, RB1, Z_EAVE), P(RA1, RB1, Z_EAVE - t), P(RA1, MID, Z_RIDGE - t)], side)
     # bout du pan arrière, au-dessus du pignon : son débord et son épaisseur
-    poly(d, [P(A1, MID, Z_RIDGE), P(RA1, MID, Z_RIDGE), P(RA1, RB0, Z_EAVE), P(A1, RB0, Z_EAVE)], THATCH_DARK)
-    poly(d, [P(RA1, MID, Z_RIDGE), P(RA1, RB0, Z_EAVE), P(RA1, RB0, Z_EAVE - 5), P(RA1, MID, Z_RIDGE - 5)], THATCH_SIDE)
+    poly(d, [P(A1, MID, Z_RIDGE), P(RA1, MID, Z_RIDGE), P(RA1, RB0, Z_EAVE), P(A1, RB0, Z_EAVE)], dark)
+    poly(d, [P(RA1, MID, Z_RIDGE), P(RA1, RB0, Z_EAVE), P(RA1, RB0, Z_EAVE - t), P(RA1, MID, Z_RIDGE - t)], side)
     # faîtage
-    d.line([P(RA0, MID, Z_RIDGE + 1), P(RA1, MID, Z_RIDGE + 1)], fill=RIDGE, width=3)
+    d.line([P(RA0, MID, Z_RIDGE + 1), P(RA1, MID, Z_RIDGE + 1)], fill=ridge, width=3)
     d.line([P(RA0, MID, Z_RIDGE + 3), P(RA1, MID, Z_RIDGE + 3)], fill=OUTLINE)
     return front, mask
 
@@ -213,13 +297,21 @@ def house(rng):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     shadow(img)
     d = ImageDraw.Draw(img)
-    poly(d, [P(RA0, MID, Z_RIDGE), P(RA1, MID, Z_RIDGE), P(RA1, RB0, Z_EAVE), P(RA0, RB0, Z_EAVE)], THATCH_DARK)
-    # soubassement de granit (faces visibles : b = B1 et a = A1)
-    granite_face(img, [P(A0, B1, 0), P(A1, B1, 0), P(A1, B1, Z_FOOT), P(A0, B1, Z_FOOT)], rng)
-    granite_face(img, [P(A1, B1, 0), P(A1, B0, 0), P(A1, B0, Z_FOOT), P(A1, B1, Z_FOOT)], rng)
+    poly(d, [P(RA0, MID, Z_RIDGE), P(RA1, MID, Z_RIDGE), P(RA1, RB0, Z_EAVE), P(RA0, RB0, Z_EAVE)], roof_colors()[2])
+    # soubassement de granit (faces visibles : b = B1 et a = A1) ; en pierre,
+    # tout le mur
+    if STONE:
+        masonry(img, [P(A0, B1, 0), P(A1, B1, 0), P(A1, B1, Z_WALL), P(A0, B1, Z_WALL)], rng, 5)
+        masonry(img, [P(A1, B1, 0), P(A1, B0, 0), P(A1, B0, Z_WALL), P(A1, B1, Z_WALL)], rng, 5)
+    else:
+        granite_face(img, [P(A0, B1, 0), P(A1, B1, 0), P(A1, B1, Z_FOOT), P(A0, B1, Z_FOOT)], rng)
+        granite_face(img, [P(A1, B1, 0), P(A1, B0, 0), P(A1, B0, Z_FOOT), P(A1, B1, Z_FOOT)], rng)
     d = ImageDraw.Draw(img)
-    timber_face(img, d, None, B1, A0, A1, Z_FOOT, Z_WALL, True,
-                door=(0.56, 0.68, 30), window=(0.28, 0.38, 17, 28))
+    if STONE:
+        openings(d, B1, True, door=(0.56, 0.68, 30), window=(0.28, 0.38, 17, 28))
+    else:
+        timber_face(img, d, None, B1, A0, A1, Z_FOOT, Z_WALL, True,
+                    door=(0.56, 0.68, 30), window=(0.28, 0.38, 17, 28))
     gable(img, d)
     front, mask = roof(img, rng)
     chimney(ImageDraw.Draw(img), rng)
@@ -245,13 +337,13 @@ def roof_holes(img, mask, rng, grow=0):
                     k = (x - cx) + 2 * (y - cy)
                     px[x, y] = RAFTER if abs(k) % 9 < 2 else HOLE
                 elif dd <= 1.2:
-                    px[x, y] = THATCH_DARK
-        # brins tombés sous le trou
+                    px[x, y] = roof_colors()[2]
+        # brins (ou éclats d'ardoise) tombés sous le trou
         for _ in range(6 + grow):
             x = cx + rng.randint(-r, r)
             y = cy + r + rng.randint(0, 4)
             if 0 <= x < W and 0 <= y < H and mask[x, y]:
-                px[x, y] = THATCH_LIGHT
+                px[x, y] = roof_colors()[1]
 
 
 def cracks(img, rng, n=6):
@@ -263,6 +355,8 @@ def cracks(img, rng, n=6):
         for _ in range(rng.randint(5, 9)):
             if 0 <= x < W and 0 <= y < H and px[x, y][:3] in (PLASTER[:3], PLASTER_SHADE[:3]):
                 px[x, y] = CRACK
+            elif STONE and 0 <= x < W and 0 <= y < H and px[x, y][:3] in (GRANITE[:3], GRANITE_LIGHT[:3]):
+                px[x, y] = OUTLINE
             ang += rng.uniform(-0.6, 0.6)
             x += round(math.cos(ang))
             y += 1
@@ -318,7 +412,8 @@ def ruin(rng):
                 dd = ((x - hx0) / rw) ** 2 + ((y - hy0) / rh) ** 2 + rng.uniform(-0.12, 0.12)
                 if dd <= 1.0:
                     up = (y - hy0) / rh
-                    pal = BURNT_THATCH if up < 0.2 else [GRANITE_DARK, (74, 70, 64, 255), CHAR]
+                    top_pal = SLATE_RUBBLE if STONE else BURNT_THATCH
+                    pal = top_pal if up < 0.2 else [GRANITE_DARK, (74, 70, 64, 255), CHAR]
                     px[x, y] = rng.choice(pal)
                 elif dd <= 1.25 and y > hy0:
                     px[x, y] = OUTLINE
@@ -327,10 +422,14 @@ def ruin(rng):
     for a, b, hgt in ((A0 + 0.02, B1, 20), (A1, B1, 14), (A1, B0 + 0.02, 24), ((A0 + A1) / 2, B1, 9)):
         x, y = P(a, b, Z_FOOT)
         d.rectangle([x - 1, y - hgt, x + 1, y], fill=CHAR, outline=OUTLINE)
-    # soubassement de devant, noirci et ébréché
-    for face in ([P(A0, B1, 0), P(A1, B1, 0), P(A1, B1, Z_FOOT), P(A0, B1, Z_FOOT)],
-                 [P(A1, B1, 0), P(A1, B0, 0), P(A1, B0, Z_FOOT), P(A1, B1, Z_FOOT)]):
-        granite_face(img, face, rng)
+    # soubassement de devant, noirci et ébréché ; en pierre, le bas des murs
+    z = Z_FOOT + 9 if STONE else Z_FOOT
+    for face in ([P(A0, B1, 0), P(A1, B1, 0), P(A1, B1, z), P(A0, B1, z)],
+                 [P(A1, B1, 0), P(A1, B0, 0), P(A1, B0, z), P(A1, B1, z)]):
+        if STONE:
+            masonry(img, face, rng, 2)
+        else:
+            granite_face(img, face, rng)
     px = img.load()
     for y in range(H):
         for x in range(W):
@@ -351,33 +450,38 @@ def fire_spots():
     return [P(a, b, roof_z(b)) for a, b, _r in HOLES[:2]]
 
 
-def main() -> None:
-    rng = random.Random(90)
-    base, front, mask = house(rng)
-    base.save(OUT / "house.png")
-
-    rng = random.Random(91)
+def states():
+    """Les quatre dessins (intact, endommagé, en feu, ruine) du matériau en cours."""
+    base, _front, _mask = house(random.Random(90))
     damaged, _f, mask_d = house(random.Random(90))
+    rng = random.Random(91)
     roof_holes(damaged, mask_d, rng)
     cracks(damaged, rng)
-    damaged.save(OUT / "house_damaged.png")
-
-    rng = random.Random(92)
     burning, _f, mask_b = house(random.Random(90))
+    rng = random.Random(92)
     roof_holes(burning, mask_b, rng, grow=3)
     cracks(burning, rng, n=9)
     soot(burning, mask_b)
-    burning.save(OUT / "house_burning.png")
-
     ruined = ruin(random.Random(93))
-    ruined.save(OUT / "house_ruin.png")
-    print("foyers des flammes :", fire_spots())
+    return [base, damaged, burning, ruined]
 
+
+def main() -> None:
+    global STONE
+    sheets = []
+    for stone, prefix in ((False, "house"), (True, "house_stone")):
+        STONE = stone
+        images = states()
+        for im, suffix in zip(images, ("", "_damaged", "_burning", "_ruin")):
+            im.save(OUT / f"{prefix}{suffix}.png")
+        sheets.append(images)
+    print("foyers des flammes :", fire_spots())
     if "--sheet" in sys.argv:
         out = pathlib.Path(sys.argv[sys.argv.index("--sheet") + 1])
-        sheet = Image.new("RGBA", (W * 4, H), (88, 138, 60, 255))
-        for i, im in enumerate([base, damaged, burning, ruined]):
-            sheet.alpha_composite(im, (W * i, 0))
+        sheet = Image.new("RGBA", (W * 4, H * 2), (88, 138, 60, 255))
+        for row, images in enumerate(sheets):
+            for i, im in enumerate(images):
+                sheet.alpha_composite(im, (W * i, H * row))
         sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST).save(out)
     print("ok")
 

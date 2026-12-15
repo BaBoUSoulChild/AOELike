@@ -13,6 +13,7 @@ const GRASS_PERIOD: int = 8
 
 const ICON_WOOD: Texture2D = preload("res://assets/shared/ui/icon_wood.png")
 const ICON_GOLD: Texture2D = preload("res://assets/shared/ui/icon_gold.png")
+const ICON_STONE: Texture2D = preload("res://assets/shared/ui/icon_stone.png")
 const ICON_FOOD: Texture2D = preload("res://assets/shared/ui/icon_food.png")
 const ICON_POP: Texture2D = preload("res://assets/shared/ui/icon_population.png")
 const PORTRAIT_VILLAGER: Texture2D = preload("res://assets/shared/ui/portrait_villager.png")
@@ -20,6 +21,8 @@ const HUD_ICON_SIZE: float = 32.0
 
 const WOOD_COUNT: int = 15
 const GOLD_COUNT: int = 8
+## Carrières de pierre (#70), placées comme les rochers d'or.
+const STONE_COUNT: int = 8
 const TC_TILE: Vector2i = Vector2i(5, 10)
 ## Zone libre autour du Town Center : aucune ressource à cette distance ou
 ## moins (en tuiles, diagonales comprises).
@@ -97,6 +100,8 @@ var _selected_building: Building = null
 var _build_menu: BuildMenu = null
 var _building_panel: BuildingPanel = null
 var _placing: String = ""
+## Le matériau choisi dans le menu (#70).
+var _placing_material: String = "bois"
 var _placing_builders: Array[Villager] = []
 var _ghost: PlacementGhost = null
 var _ghost_tile: Vector2i = Vector2i.ZERO
@@ -109,6 +114,7 @@ var _left_column: Vector2 = Vector2.ZERO
 
 var _wood: int = STARTING_WOOD
 var _gold: int = 0
+var _stone: int = 0
 ## Nourriture (#52) : récoltée sur les carcasses. Pas encore dépensée (elle
 ## paiera le soldat et le chevalier, #46, #47).
 var _food: int = 0
@@ -133,6 +139,7 @@ var _drag_select_start: Vector2 = Vector2.ZERO
 var _select_rect: Panel = null
 var _wood_value: Label = null
 var _gold_value: Label = null
+var _stone_value: Label = null
 var _food_value: Label = null
 var _pop_value: Label = null
 ## Instructions (en bas) et notifications (toasts, en haut à droite) : #61.
@@ -387,12 +394,13 @@ func can_place(type_id: String, tile: Vector2i) -> bool:
 	return true
 
 ## Bouton du menu : le fantôme du bâtiment suit la souris (ou attend un tap).
-func start_placement(type_id: String) -> void:
-	var cost: Dictionary = BuildingCatalog.cost(type_id)
+func start_placement(type_id: String, material: String = "bois") -> void:
+	var cost: Dictionary = BuildingCatalog.cost(type_id, material)
 	if not can_afford(cost):
 		notify(ToastStack.Category.REFUSAL, _missing_text(cost))
 		return
 	_placing = type_id
+	_placing_material = material
 	_placing_builders = _selected_units.duplicate()
 	_ghost.setup(type_id)
 	_ghost_has_spot = false
@@ -423,16 +431,17 @@ func confirm_placement() -> void:
 	if not can_place(_placing, _ghost_tile):
 		notify(ToastStack.Category.REFUSAL, MSG_NO_ROOM)
 		return
-	var cost: Dictionary = BuildingCatalog.cost(_placing)
+	var cost: Dictionary = BuildingCatalog.cost(_placing, _placing_material)
 	if not can_afford(cost):
 		notify(ToastStack.Category.REFUSAL, _missing_text(cost))
 		cancel_placement()
 		return
 	var id: String = _placing
+	var mat: String = _placing_material
 	var tile: Vector2i = _ghost_tile
 	var builders: Array[Villager] = _placing_builders
 	cancel_placement()
-	place_building(id, tile, builders)
+	place_building(id, tile, builders, mat)
 
 ## Clic droit, Échap ou bouton d'annulation : plus de fantôme.
 func cancel_placement() -> void:
@@ -446,12 +455,13 @@ func is_placing() -> bool:
 	return _placing != ""
 
 ## Pose un chantier : son prix est retiré, les bâtisseurs s'y mettent.
-func place_building(type_id: String, tile: Vector2i, builders: Array[Villager] = []) -> Building:
-	var cost: Dictionary = BuildingCatalog.cost(type_id)
+func place_building(type_id: String, tile: Vector2i, builders: Array[Villager] = [],
+		material: String = "bois") -> Building:
+	var cost: Dictionary = BuildingCatalog.cost(type_id, material)
 	pay(cost)
 	var n: int = BuildingCatalog.footprint_tiles(type_id)
-	var b: Building = BuildingCatalog.instantiate(type_id)
-	b.setup(type_id, true)
+	var b: Building = BuildingCatalog.instantiate(type_id, material)
+	b.setup(type_id, true, material)
 	b.position = footprint_center(tile, n)
 	_units_container.add_child(b)
 	_register_building(b, footprint_tiles(tile, n))
@@ -651,6 +661,8 @@ func stock(res: String) -> int:
 			return _wood
 		"or":
 			return _gold
+		"pierre":
+			return _stone
 		"nourriture":
 			return _food
 	return 0
@@ -661,6 +673,8 @@ func _add_stock(res: String, n: int) -> void:
 			_wood += n
 		"or":
 			_gold += n
+		"pierre":
+			_stone += n
 		"nourriture":
 			_food += n
 
@@ -688,7 +702,7 @@ func _missing_text(cost: Dictionary) -> String:
 	return ""
 
 func _resource_icon(res: String) -> Texture2D:
-	return {"bois": ICON_WOOD, "or": ICON_GOLD, "nourriture": ICON_FOOD}.get(res, null)
+	return {"bois": ICON_WOOD, "pierre": ICON_STONE, "or": ICON_GOLD, "nourriture": ICON_FOOD}.get(res, null)
 
 ## Prix d'un villageois en bois (resources/classes.cfg).
 func villager_cost_wood() -> int:
@@ -716,6 +730,7 @@ func _spawn_resources() -> void:
 		_spawn_berries(dens)
 	_spawn_resource_batch(ResourceNode.Type.WOOD, WOOD_COUNT - dens.size())
 	_spawn_resource_batch(ResourceNode.Type.GOLD, GOLD_COUNT)
+	_spawn_resource_batch(ResourceNode.Type.STONE, STONE_COUNT)
 	_spawn_packs(dens)
 
 func _spawn_resource_batch(type: ResourceNode.Type, count: int) -> void:
@@ -926,6 +941,8 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 				speak(feller, "arbre_tombe")
 		ResourceNode.Type.GOLD:
 			narrate("or_epuise", near)
+		ResourceNode.Type.STONE:
+			narrate("pierre_epuisee", near)
 		ResourceNode.Type.FOOD when node.berries:
 			narrate("buisson_vide", near)
 		ResourceNode.Type.FOOD:
@@ -1058,6 +1075,9 @@ func _on_villager_collected(resource_type: int, amount: int) -> void:
 		ResourceNode.Type.GOLD:
 			_gold += amount
 			notify(ToastStack.Category.HARVEST, "+%d or déposé" % amount, Vector2.INF, ICON_GOLD)
+		ResourceNode.Type.STONE:
+			_stone += amount
+			notify(ToastStack.Category.HARVEST, "+%d pierre déposée" % amount, Vector2.INF, ICON_STONE)
 		ResourceNode.Type.FOOD:
 			_food += amount
 			notify(ToastStack.Category.HARVEST, "+%d nourriture déposée" % amount, Vector2.INF, ICON_FOOD)
@@ -1191,7 +1211,8 @@ func _update_help() -> void:
 func help_text() -> String:
 	var tap: String = "Tap" if _touch_mode else "Clic"
 	if _placing != "":
-		var what: String = "%s (%s)" % [BuildingCatalog.display_name(_placing), Costs.text(BuildingCatalog.cost(_placing))]
+		var what: String = "%s (%s)" % [BuildingCatalog.display_name_with(_placing, _placing_material),
+			Costs.text(BuildingCatalog.cost(_placing, _placing_material))]
 		if _touch_mode:
 			return "%s · Tap : choisir l'emplacement · ✓ Poser · ✕ Annuler" % what
 		return "%s · Clic : poser le chantier · Clic droit ou Échap : annuler" % what
@@ -1224,10 +1245,11 @@ func _focus_camera(world_pos: Vector2) -> void:
 		clampf(world_pos.y, _camera.get("cam_limit_top"), _camera.get("cam_limit_bottom")))
 
 func _update_resource_label() -> void:
-	_resource_label.text = "Bois: %d   Or: %d   Nourriture: %d   Pop: %d/%d" \
-		% [_wood, _gold, _food, _population_total(), pop_capacity()]
+	_resource_label.text = "Bois: %d   Pierre: %d   Or: %d   Nourriture: %d   Pop: %d/%d" \
+		% [_wood, _stone, _gold, _food, _population_total(), pop_capacity()]
 	if _wood_value != null:
 		_wood_value.text = str(_wood)
+		_stone_value.text = str(_stone)
 		_gold_value.text = str(_gold)
 		_food_value.text = str(_food)
 		_pop_value.text = "%d/%d" % [_population_total(), pop_capacity()]
@@ -1241,6 +1263,7 @@ func _build_resource_bar() -> void:
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	$UILayer.add_child(bar)
 	_wood_value = _add_resource_entry(bar, ICON_WOOD, "Bois")
+	_stone_value = _add_resource_entry(bar, ICON_STONE, "Pierre")
 	_gold_value = _add_resource_entry(bar, ICON_GOLD, "Or")
 	_food_value = _add_resource_entry(bar, ICON_FOOD, "Nourriture")
 	_pop_value = _add_resource_entry(bar, ICON_POP, "Population")
@@ -1559,7 +1582,7 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	if res != null:
 		for v: Villager in _selected_units:
 			v.go_collect(res, _town_center.get_deposit_position())
-		var reply: String = ["ordre_bois", "ordre_or", "ordre_nourriture"][res.resource_type]
+		var reply: String = ["ordre_bois", "ordre_or", "ordre_nourriture", "ordre_pierre"][res.resource_type]
 		_order_reply("ordre_baies" if res.berries else reply, _selected_units)
 		return
 	if _depleted_resource_at(world_pos) != null:

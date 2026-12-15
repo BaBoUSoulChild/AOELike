@@ -40,7 +40,7 @@ func _check_menu() -> void:
 	_select([game._villagers[0]])
 	await frames(2)
 	var b: Button = menu.get_button("maison")
-	check(menu.visible and b != null and b.text == "Maison · 30 bois" and not b.disabled,
+	check(menu.visible and b != null and b.text == "Maison en bois · 30 bois" and not b.disabled,
 		"un villageois sélectionné : le menu Construire montre la maison et son prix (%s)" % [b.text if b else "?"])
 	check(menu.position.y > game._selection_panel.position.y + 20.0, "le menu est sous la fiche du villageois")
 	var keep: int = game._wood

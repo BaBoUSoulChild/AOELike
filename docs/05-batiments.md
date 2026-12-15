@@ -35,13 +35,14 @@ Une base commune `Building` 🟢 (#53), dont le Town Center hérite, regroupe to
 Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 
 ### Bois ou pierre
-🔵 À la pose, le joueur choisit le matériau (#70). Chaque bâtiment a deux versions, avec deux apparences.
+🟢 En jeu (#70) : le menu Construire propose chaque bâtiment en bois et en pierre (« Maison en bois · 30 bois », « Maison en pierre · 15 bois et 25 pierre »). Chaque version a son apparence ; la fiche du bâtiment affiche son matériau. Les résistances (usure, attaques, cataclysmes) viendront avec leurs tickets.
 
 | | Bois | Pierre |
 |---|---|---|
-| Coût 🔵 | bois seulement | environ 1/3 de bois et 2/3 de pierre, pour un total 25 % plus élevé |
-| Durée du chantier | rapide | plus longue |
-| Points de vie 🔵 | normaux | ×1,5 |
+| Coût 🟢 | bois seulement | règle : un total 25 % plus élevé ; le bois en fait le tiers, arrondi à 5 (la moitié vers le haut), la pierre le reste, arrondi à 5 ; l'or ne change pas. Maison : 15 bois et 25 pierre. Un prix à part peut s'écrire dans `batiments.cfg` (`cout_pierre`) |
+| Durée du chantier 🟢 | normale | ×1,5 🟡 (maison : 90 de travail au lieu de 60) |
+| Points de vie 🟢 | normaux | ×1,5 |
+| Réparation 🟢 | du bois | la moitié de ses matériaux : de la pierre et un peu de bois |
 | Usure 🔵 | −30 % d'entretien par mois | −12 % par mois |
 | Attaques | normal | résiste mieux |
 | Feu et foudre | brûle | résiste |
@@ -69,7 +70,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | File de production | Chaque bâtiment déclare ce qu'il produit : coût, durée, places de population (`resources/classes.cfg`). | 🟢 |
 
 ### Coûts et points de vie
-🔵 Validés par le PO (#53). Version bois ; la version pierre suit la règle de #70 : environ 1/3 de bois et 2/3 de pierre, pour 25 % de plus, et des PV ×1,5. L'or ne change pas.
+🔵 Validés par le PO (#53). Version bois ; la version pierre suit la règle de #70, en jeu 🟢 (`BuildingCatalog.stone_cost`) : environ 1/3 de bois et 2/3 de pierre, pour 25 % de plus, et des PV ×1,5. L'or ne change pas.
 
 | Bâtiment | Coût (bois) | PV (bois) | Coût (pierre) | PV (pierre) |
 |---|---|---|---|---|
@@ -247,7 +248,7 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu |
 |---|---|---|
-| Construction | Par le menu Construire (#53) : 30 bois, 100 PV, 60 de travail 🟡 (une minute pour un villageois seul) | version pierre (#70) 🔵 |
+| Construction | Par le menu Construire (#53). En bois : 30 bois, 100 PV, 60 de travail 🟡 (une minute pour un villageois seul). En pierre (#70) : 15 bois et 25 pierre, 150 PV, 90 de travail | — |
 | Places | **+5 places** de population, une fois terminée (un chantier n'en donne pas). Le Town Center donne les 10 de départ ; jamais plus de **50** au total, quel que soit le nombre de maisons. Valeurs dans `resources/batiments.cfg` (`places`) | — |
 | Bandeau | La population et les places, par exemple « 12/15 » | — |
 | Refus | Toast « Population maximum : construisez une maison » ; à 50 : « Population maximum atteinte (50) ». Le narrateur conseille de bâtir une maison | — |
@@ -256,7 +257,7 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 | États de dégâts | intacte, endommagée (chaume arraché, torchis fissuré), en feu (flammes sur le chaume), ruine ; réparation comme le Town Center (#45) | — |
 | Repos | — | le meilleur lieu pour se reposer : repos parfait (×2), 5 places par maison 🔵 principe · 🟡 valeurs (#65) |
 
-**Apparence** 🟡 : une maison bretonne en bois, soubassement de granit, murs à colombages, toit de chaume, cheminée de pierre. `assets/shared/buildings/house.png` (220 × 220, à l'échelle 0,6, même ancrage que le chantier), et ses états `house_damaged.png`, `house_burning.png`, `house_ruin.png`, tirés par `tools/pixel-art/make_house.py`. Premières versions, à retoucher dans l'atelier. La version en pierre viendra avec #70.
+**Apparence** 🟡 : une maison bretonne en bois, soubassement de granit, murs à colombages, toit de chaume, cheminée de pierre. `assets/shared/buildings/house.png` (220 × 220, à l'échelle 0,6, même ancrage que le chantier), et ses états `house_damaged.png`, `house_burning.png`, `house_ruin.png`, tirés par `tools/pixel-art/make_house.py`. En pierre (#70) : murs de granit appareillés, toit d'ardoise, `house_stone.png` et ses états (`house_stone_damaged.png`, `house_stone_burning.png`, `house_stone_ruin.png`, une ruine qui garde le bas des murs), tirés par le même script. Premières versions, à retoucher dans l'atelier.
 
 ### Ferme
 **Sprint 13** (#71). Source de nourriture durable.

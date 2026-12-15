@@ -43,10 +43,12 @@ func _check_carcass() -> void:
 func _check_harvest_cycle() -> void:
 	var v: Villager = game._villagers[0]
 	# la première dépasse une charge : il fait un aller-retour, puis la finit
-	var c1: ResourceNode = game.spawn_carcass(_free_spot(tc.position + Vector2(230, 120)), 45)
 	# la seconde est voisine de la première : depuis #102, ils ne passent
-	# seuls qu'à une nourriture toute proche
-	var c2: ResourceNode = game.spawn_carcass(_free_spot(c1.position + Vector2(0, 110)), 15)
+	# seuls qu'à une nourriture toute proche. Les deux places sont cherchées
+	# ensemble, pour que la carte tirée au hasard n'écarte pas la seconde.
+	var spot: Vector2 = _free_spot(tc.position + Vector2(230, 120), Vector2(0, 110))
+	var c1: ResourceNode = game.spawn_carcass(spot, 45)
+	var c2: ResourceNode = game.spawn_carcass(spot + Vector2(0, 110), 15)
 	# les carcasses vides disparaissent : on les suit par leur numéro
 	var id1: int = c1.get_instance_id()
 	var id2: int = c2.get_instance_id()
@@ -75,17 +77,21 @@ func _check_harvest_cycle() -> void:
 	game._deselect_all()
 
 ## Un endroit près de pos, loin de toute autre ressource (un clic sur la
-## carcasse ne doit pas tomber sur un arbre) et hors du Town Center.
-func _free_spot(pos: Vector2) -> Vector2:
-	for r in range(0, 400, 40):
+## carcasse ne doit pas tomber sur un arbre) et hors du Town Center ; libre
+## aussi en pos + pair si on en demande un second, voisin.
+func _free_spot(pos: Vector2, pair: Vector2 = Vector2.ZERO) -> Vector2:
+	for r in range(0, 600, 40):
 		for k in 8:
 			var p: Vector2 = pos + Vector2.RIGHT.rotated(k * PI / 4.0) * Vector2(r, r * 0.5)
-			var clear: bool = not tc.contains_point(p) and p.distance_to(tc.position) > 150.0
-			for n: ResourceNode in game._resource_nodes:
-				clear = clear and n.position.distance_to(p) > 120.0
-			if clear:
+			if _is_free(p) and (pair == Vector2.ZERO or _is_free(p + pair)):
 				return p
 	return pos
+
+func _is_free(p: Vector2) -> bool:
+	var clear: bool = not tc.contains_point(p) and p.distance_to(tc.position) > 150.0
+	for n: ResourceNode in game._resource_nodes:
+		clear = clear and n.position.distance_to(p) > 120.0
+	return clear
 
 # --- Un sanglier abattu laisse sa carcasse ------------------------------------
 func _check_boar_leaves_carcass() -> void:
@@ -98,10 +104,16 @@ func _check_boar_leaves_carcass() -> void:
 	var told: Array = game._narrator.chronicle.filter(func(e: Narrator.Entry) -> bool: return e.event == "sanglier_abattu")
 	check(not told.is_empty() and told[0].text.contains("%d de nourriture" % boar.carcass_food()),
 		"le narrateur annonce la nourriture de la carcasse (« %d de nourriture »)" % boar.carcass_food())
-	var appeared: bool = await wait_until(func() -> bool:
-		return nearest_resource(ResourceNode.Type.FOOD, pos) != null, 2.0)
-	var c: ResourceNode = nearest_resource(ResourceNode.Type.FOOD, pos)
-	check(appeared and c.position == pos and c.quantity == int(UnitStats.class_sheet("sanglier")["nourriture"]),
+	var appeared: bool = await wait_until(func() -> bool: return _carcass_at(pos) != null, 2.0)
+	var c: ResourceNode = _carcass_at(pos)
+	check(appeared and c.quantity == int(UnitStats.class_sheet("sanglier")["nourriture"]),
 		"un sanglier abattu laisse une carcasse de %s de nourriture (fiche du sanglier)" % str(UnitStats.class_sheet("sanglier")["nourriture"]))
 	await shot("carcasse", pos, 2.5)
 	game._narrator_box.close()
+
+## La carcasse posée exactement en pos, ou null.
+func _carcass_at(pos: Vector2) -> ResourceNode:
+	for n: ResourceNode in game._resource_nodes:
+		if is_instance_valid(n) and n.resource_type == ResourceNode.Type.FOOD and n.position == pos:
+			return n
+	return null

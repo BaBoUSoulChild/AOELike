@@ -110,12 +110,29 @@ static func footprint_tiles(id: String) -> int:
 static func places(id: String) -> int:
 	return int(sheet(id).get("places", 0))
 
-## Un nouveau bâtiment de ce type : la maison a son dessin (#90), les
-## autres sont des blocs de couleur en attendant le leur.
+## Les classes qu'il produit (#46, #47), dans l'ordre de la fiche.
+static func products(id: String) -> Array[String]:
+	var out: Array[String] = []
+	for c: Variant in sheet(id).get("produit", []):
+		out.append(str(c))
+	return out
+
+## Le bâtiment qui produit cette classe (« caserne » pour « soldat »), ou ""
+## (le Town Center produit les villageois et les artisans).
+static func producer_of(class_id: String) -> String:
+	for id: String in buildable():
+		if products(id).has(class_id):
+			return id
+	return ""
+
+## Un nouveau bâtiment de ce type : la maison (#90) et la caserne (#46) ont
+## leur dessin, les autres sont des blocs de couleur en attendant le leur.
 static func instantiate(id: String, _material: String = "bois") -> Building:
 	match id:
 		"maison":
 			return House.new()
+		"caserne":
+			return Barracks.new()
 	return Building.new()
 
 static func color(id: String) -> Color:

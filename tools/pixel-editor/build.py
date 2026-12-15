@@ -36,6 +36,7 @@ TOWN_CENTER = ("scenes/entities/town_center.gd", "SPRITE_SCALE", "SPRITE_OFFSET"
 FIRE = ("scenes/entities/flames.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 SITE = ("scenes/entities/building.gd", "SITE_SCALE", "SITE_OFFSET")
 HOUSE = ("scenes/entities/house.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
+BARRACKS = ("scenes/entities/barracks.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 GROUND = None  # posé au sol à l'échelle 1, sans décalage (anneau de sélection)
 
 # Les clés restent stables : les brouillons sont rangés sous ce nom dans le
@@ -71,6 +72,23 @@ SPRITES = (
     + [{"key": f"artisan_{r}", "label": f"Artisan + {lbl}", "png": UNITS + f"artisan_carry_{f}.png", "anchor": VILLAGER}
        for r, f, lbl in [("wood", "wood", "bois"), ("gold", "gold", "or"), ("stone", "stone", "pierre"),
                          ("meat", "meat", "viande"), ("berries", "berries", "baies")]]
+    # soldat (#46) : mêmes cadrage et bandes que le villageois
+    + [{"key": "soldier", "label": "Soldat", "png": UNITS + "soldier.png", "anchor": VILLAGER}]
+    + [{"key": f"soldier_walk_{d}", "label": f"Soldat marche {lbl}", "png": UNITS + f"soldier_walk_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "WALK_FRAMES")}
+       for d, lbl in WALK]
+    + [{"key": f"soldier_attack_{d}", "label": f"Soldat épée {lbl}", "png": UNITS + f"soldier_attack_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for d, lbl in WALK]
+    + [{"key": "soldier_death", "label": "Soldat mort", "png": UNITS + "soldier_death.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
+    + [{"key": f"soldier_{r}", "label": f"Soldat + {lbl}", "png": UNITS + f"soldier_carry_{r}.png", "anchor": VILLAGER}
+       for r, lbl in [("wood", "bois"), ("gold", "or"), ("stone", "pierre"), ("meat", "viande"), ("berries", "baies")]]
+    # caserne (#46)
+    + [{"key": f"barracks{m}{st}", "label": f"Caserne{ml}{sl}", "png": f"assets/shared/buildings/barracks{m}{st}.png",
+        "anchor": BARRACKS}
+       for m, ml in [("", " (bois)"), ("_stone", " en pierre")]
+       for st, sl in [("", ""), ("_damaged", " endommagée"), ("_burning", " en feu (sans flammes)"), ("_ruin", " en ruine")]]
     + [dict({"key": f"boar_{a}_{d}", "label": f"Sanglier {lbl} {dl}",
              "png": UNITS + f"boar_{a}_{d}.png", "anchor": BOAR},
             **({"frames": ("scenes/entities/boar.gd", frames)} if frames else {}))
@@ -121,6 +139,7 @@ SPRITES = (
         # icône du bouton de production (52 px de haut, marges comprises)
         {"key": "portrait", "label": "Portrait villageois", "png": UI + "portrait_villager.png", "ui": 44},
         {"key": "portrait_artisan", "label": "Portrait artisan", "png": UI + "portrait_artisan.png", "ui": 44},
+        {"key": "portrait_soldier", "label": "Portrait soldat", "png": UI + "portrait_soldier.png", "ui": 44},
     ]
 )
 

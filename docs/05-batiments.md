@@ -148,15 +148,19 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 **Zone de clic** 🟢 (#33) : l'emprise au sol et tout le dessin. Un villageois ou une ressource dessiné derrière le bâtiment est caché : un clic à cet endroit va au Town Center. Devant lui, c'est l'objet de devant qui est choisi.
 
 ### Caserne
-**Sprint 11** (#46, #53). Produit le soldat.
+🟢 **En jeu** (#46, #53). Produit le soldat. Classe `Barracks` (`scenes/entities/barracks.gd`), fiche `[caserne]` de `resources/batiments.cfg`.
 
-| Caractéristique | Prévu |
+| Caractéristique | En jeu |
 |---|---|
-| Coût en bois | 225 bois et 50 or 🔵 |
-| Coût en pierre | 95 bois, 185 pierre et 50 or 🔵 |
-| Points de vie | 450 en bois, 675 en pierre 🔵 |
-| Produit | Soldat : 40 nourriture et 20 or, 10 s, 1 place 🔵 |
-| Apparence | Sprite bois et sprite pierre, avec les états de dégâts 🔵 |
+| Coût en bois | 225 bois et 50 or 🟢 |
+| Coût en pierre | 95 bois, 185 pierre et 50 or 🟢 |
+| Points de vie | 450 en bois, 675 en pierre 🟢 |
+| Emprise | 2 × 2 tuiles 🟡 |
+| Chantier | 400 de travail 🟢 : un artisan seul en 40 s, un villageois seul en 6 min 40 ; en pierre ×1,5 |
+| Produit | Soldat : 40 nourriture et 20 or, 10 s, 1 place 🟢. Bouton « Produire soldat » sous sa fiche ; clé `produit` de sa fiche |
+| Places de population | aucune 🟢 |
+| Apparence | Longue salle bretonne, Gwenn ha Du au mât, râtelier de lances ; en bois (colombages, chaume) et en pierre (granit, ardoise), avec les états de dégâts 🟢. Ébauches tirées de la maison par `tools/pixel-art/make_barracks.py`, à retoucher dans l'atelier 🟡 |
+| Récit | Toast « La caserne est terminée », le narrateur explique qu'elle produit des soldats 🟢 |
 
 ### Écurie
 **Sprint 11** (#47, #53). Produit le chevalier. Le bâtiment le plus cher 🔵.

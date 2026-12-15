@@ -25,6 +25,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Encadré du narrateur | En bas au centre, juste au-dessus de la zone d'instructions (#82, voir [Le narrateur](#le-narrateur-82)). |
 | Bouton « Produire villageois (50 bois) » | Sous le bandeau, visible quand le Town Center est sélectionné, avec le portrait du villageois (64 × 64) en icône. Pendant la production, une barre jaune se remplit en bas du bouton et une pastille donne la file (« ×2 ») (#61). |
 | Bouton « Produire artisan (50 bois et 25 or) » | Juste sous le précédent, avec le portrait de l'artisan (#54). Chaque bouton a sa pastille (le nombre de sa classe dans la file) ; la barre avance sur le bouton de la classe en cours de production. |
+| Bouton « Produire soldat (40 nourriture et 20 or) » | Sous la fiche de la caserne sélectionnée, terminée et debout, avec le portrait du soldat (#46). Chaque bâtiment affiche les boutons des classes qu'il produit (clé `produit` de `resources/batiments.cfg`), en colonne sous sa fiche. |
 | Menu « Construire » (#53) | À gauche, sous le bandeau, quand des villageois sont sélectionnés : un bouton par bâtiment et par matériau, avec son coût (« Maison en bois · 30 bois », « Maison en pierre · 15 bois et 25 pierre », #70), grisé si le village ne peut pas payer. |
 | Fantôme de placement (#53) | Pendant la pose : un losange vert ou rouge à la taille de l'emprise, avec les fondations en transparence. Au doigt, deux boutons en haut au centre : « ✓ Poser » et « ✕ Annuler ». |
 | Panneau du bâtiment (#53) | En haut à gauche, quand un bâtiment ou un chantier est sélectionné et aucun villageois : son nom (« Chantier : la maison »), PV, état, avancement, bâtisseurs, fondations, file de production. Pour un chantier, le bouton « Annuler le chantier ». |
@@ -44,11 +45,12 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Sélection | À la souris | Au doigt |
 |---|---|---|
 | Rien | « Clic : sélectionner · Glisser : rectangle · Double-clic : tous · ZQSD : caméra · Molette : zoom » | « Tap : sélectionner · Appui long : toute la pile · Glisser : caméra · Pincer : zoom » |
-| Un personnage | « Villageois · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Clic dans le vide : désélectionner ». Le nom suit la sélection (#54) : « Villageoise », « Artisan », « 3 villageois », « 2 artisans », « 4 personnages » quand les classes se mêlent | « Villageois · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur lui : désélectionner » |
+| Un personnage | « Villageois · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Clic dans le vide : désélectionner ». Le nom suit la sélection (#54) : « Villageoise », « Artisan », « 3 villageois », « 2 artisans », « 3 soldats » (#46), « 4 personnages » quand les classes se mêlent | « Villageois · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur lui : désélectionner » |
 | Plusieurs villageois | Même chose, avec leur nombre : « 4 villageois · … » | « … · Tap sur l'un d'eux : désélectionner » |
 | Town Center | « Town Center · Produire : un villageois pour 50 bois, un artisan pour 50 bois et 25 or · Clic ailleurs : désélectionner » | Même chose, avec « Tap ailleurs » |
 | Pose d'un bâtiment (#53) | « Maison en bois (30 bois) · Clic : poser le chantier · Clic droit ou Échap : annuler » | « Maison en bois (30 bois) · Tap : choisir l'emplacement · ✓ Poser · ✕ Annuler » |
 | Un chantier (#53) | « Chantier : la maison · Villageois sélectionnés, clic droit dessus : bâtir · Annuler : rend 60 % du prix » | Même chose, avec « tap dessus » |
+| Un bâtiment qui produit (#46) | « Caserne · Produire : un soldat pour 40 nourriture et 20 or · Clic ailleurs : désélectionner » | Même chose, avec « Tap ailleurs » |
 | Un autre bâtiment | « Maison · Clic ailleurs : désélectionner » ; en ruine : « Maison en ruine · … » | Même chose, avec « Tap ailleurs » |
 
 ### Toasts (#61)
@@ -63,8 +65,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Catégorie | Couleur, icône | Messages aujourd'hui |
 |---|---|---|
 | Récolte | Vert, icône de la ressource | « +30 bois déposé », « +30 pierre déposée » (#70), « +20 or déposé »… |
-| Production | Bleu, portrait | « Nouveau villageois », « Nouvel artisan » ou « Nouvelle artisane » avec son portrait (#54) (un clic mène à lui), « La maison est terminée : +5 places » (#90), « Chantier annulé : 18 bois rendus » (#53) |
-| Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39), « Un villageois est mort », « Le Town Center est en feu » (#45), « Le Town Center est détruit » (#38), « La maison est en feu », « La maison est détruite : −5 places » (#53, #90), « La maison menace de s'effondrer », « La maison va s'effondrer : écartez-vous ! » (#55). Un clic mène à l'endroit |
+| Production | Bleu, portrait | « Nouveau villageois », « Nouvel artisan » ou « Nouvelle artisane » avec son portrait (#54), « Nouveau soldat » ou « Nouvelle soldate » (#46) (un clic mène à lui), « La caserne est terminée » (#46), « La maison est terminée : +5 places » (#90), « Chantier annulé : 18 bois rendus » (#53) |
+| Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39), « Un villageois est mort » (« Un soldat est mort », « Une artisane est morte » : la classe du mort, #46), « Le Town Center est en feu » (#45), « Le Town Center est détruit » (#38), « La maison est en feu », « La maison est détruite : −5 places » (#53, #90), « La maison menace de s'effondrer », « La maison va s'effondrer : écartez-vous ! » (#55). Un clic mène à l'endroit |
 | Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum : construisez une maison », « Population maximum atteinte (50) » (#90), « Le Town Center est en ruine », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné), « Emplacement occupé » (#53) |
 
 Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplacement vers (x, y) », « Collecte en cours... », « Dépôt au Town Center ».
@@ -170,6 +172,8 @@ Ce que le narrateur raconte aujourd'hui :
 | Effondrement (#55) | Les dégâts autour, la file remboursée, la ruine | « La maison s'effondre. » | oui |
 | Reprise des fondations (#55) | Le prix, la qualité de l'artisan | dans la chronique seulement | |
 | Nouvel artisan (#54) | Son métier (bâtir et réparer dix fois plus vite, fondations solides), son prix | « Nolwenn, artisane, rejoint le village. », dans la chronique seulement | |
+| Nouveau soldat (#46) | Il frappe fort et riposte toujours ; il récolte et bâtit mal ; son prix | « Erwan, soldat, sort de la caserne. », dans la chronique seulement | |
+| Caserne terminée (#46) | Ses fondations ; la sélectionner pour produire des soldats, payés en nourriture et en or | « La caserne est terminée. », dans la chronique seulement | |
 | Population maximale | Le Town Center ne produit plus ; bâtir une maison, jusqu'à 50 (#90) | rien | |
 | Maison terminée (#90) | Les 5 places de plus, le total, les fondations | « La maison est terminée : 5 places de plus (15 en tout). », dans la chronique seulement | |
 | Places perdues (#90) | Une maison détruite emporte ses places ; la production attend | « 12 habitants pour 10 places : la production attend une maison. » | |

@@ -4,9 +4,9 @@ class_name Costs
 
 ## Les prix (#53) : un dictionnaire ressource → quantité, comme
 ## {"bois": 225, "or": 50}. Mis en mots pour le joueur, dans l'ordre
-## bois, pierre, or, nourriture.
+## bois, pierre, nourriture, or (« 40 nourriture et 20 or », #46).
 
-const ORDER: Array[String] = ["bois", "pierre", "or", "nourriture"]
+const ORDER: Array[String] = ["bois", "pierre", "nourriture", "or"]
 
 ## « 30 bois », « 225 bois et 50 or », « 95 bois, 185 pierre et 50 or ».
 static func text(cost: Dictionary) -> String:

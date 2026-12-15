@@ -25,13 +25,15 @@ const TEX_GOLD_EMPTY: Texture2D = preload("res://assets/shared/resources/gold_ro
 const OFFSET_WOOD: Vector2 = Vector2(0.0, -28.0)
 const OFFSET_GOLD: Vector2 = Vector2(0.0, -1.5)
 
-## Étapes de coupe de l'arbre (#44) : entaillé sous 2/3 de son bois, penché
-## et dégarni sous 1/3 (dessins tirés de tree.png par
+## Étapes de coupe de l'arbre (#44) : entaillé dès le premier coup de hache
+## (sous 90 % de son bois), penché et dégarni sous la moitié (#104 : sous 1/3,
+## l'étape ne durait qu'un coup, on ne la voyait pas). Un arbre de 50 bois
+## montre chaque étape pendant deux coups (dessins tirés de tree.png par
 ## tools/pixel-art/make_tree_stages.py, même taille et même ancrage).
 const TEX_WOOD_NOTCHED: Texture2D = preload("res://assets/shared/resources/tree_notched.png")
 const TEX_WOOD_LEANING: Texture2D = preload("res://assets/shared/resources/tree_leaning.png")
-const CUT_NOTCHED_BELOW: float = 2.0 / 3.0
-const CUT_LEANING_BELOW: float = 1.0 / 3.0
+const CUT_NOTCHED_BELOW: float = 0.9
+const CUT_LEANING_BELOW: float = 0.5
 ## Une petite secousse à chaque coup de hache, au moment de l'impact (le coup
 ## du villageois dure Unit.SWING_TIME).
 const SHAKE_DELAY: float = 0.15

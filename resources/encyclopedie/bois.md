@@ -9,7 +9,7 @@ La première ressource du village. Il sert à produire des villageois, et servir
 - Chaque arbre contient {ressource.quantite} bois.
 - Clic droit sur un arbre avec des villageois sélectionnés : ils le coupent, puis rapportent le bois au [Town Center](town-center).
 - Jusqu'à {ressource.places} villageois travaillent autour d'un même arbre, chacun à sa place.
-- À chaque coup de hache, l'arbre tremble. Il s'abîme à mesure qu'on le coupe : entaillé quand il lui reste les deux tiers de son bois, penché et dégarni au dernier tiers.
+- À chaque coup de hache, l'arbre tremble. Il s'abîme à mesure qu'on le coupe : entaillé dès le premier coup de hache, penché et dégarni à la moitié de son bois.
 
 ![Un arbre entaillé](res://assets/shared/resources/tree_notched.png)
 

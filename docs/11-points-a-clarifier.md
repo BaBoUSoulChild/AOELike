@@ -29,7 +29,6 @@ Proposées dans la PR #113, en jeu, à valider en jouant.
 
 | # | Question | Recommandation | Où |
 |---|---|---|---|
-| 30 | La reprise des fondations : la moitié du travail du chantier, pour un quart du prix. Depuis #114, le bouton est grisé quand les artisans ne feraient pas mieux. | Garder les valeurs. | [Bâtiments](05-batiments.md), #55, #114 |
 
 ### Dessins et carte
 | # | Question | Recommandation | Où |
@@ -55,6 +54,7 @@ Les chapitres 7 à 10 décrivent le temps, la météo, les apocalypses, l'ennemi
 | 27 | Le prix de la pierre et les carrières | Validé : 1,25 fois le bois, dont un tiers en bois, pour 1,5 fois plus de PV et de travail ; 8 carrières de 50 pierre. | [Bâtiments](05-batiments.md), [Ressources](06-ressources.md), #70 |
 | 28 | Le rythme de l'usure | Gardé : un mois = 30 minutes de jeu tant que le calendrier n'existe pas (une maison de villageois sans entretien tient 40 minutes, le Town Center 1 h 40). C'est aussi la durée du mois à vitesse normale prévue pour le calendrier (#57). | [Bâtiments](05-batiments.md), #55, #57 |
 | 29 | L'entretien | Validé : sous 25 %, −5 % de PV par minute ; alerte 5 s avant l'effondrement ; 0,1 % par seconde et par point de construction ; coût 20 % des matériaux. | [Bâtiments](05-batiments.md), #55 |
+| 30 | La reprise des fondations | Gardée : un quart du prix, la moitié du travail du chantier ; bouton grisé quand les artisans ne feraient pas mieux (#114). | [Bâtiments](05-batiments.md), #55, #114 |
 | 31 | Le Town Center en ruine | Validé : il ne donne plus de places. | [Bâtiments](05-batiments.md), #90 |
 
 ### 15 décembre 2026, recette du sprint 9 (#108)

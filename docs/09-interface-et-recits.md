@@ -75,7 +75,6 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Désélectionner | Clic gauche dans le vide | Tap sur un villageois déjà sélectionné, s'il n'est pas caché par l'objet touché |
 | Récolter | Clic droit sur un arbre ou un rocher d'or | Tap sur la ressource, avec des villageois sélectionnés |
 | Attaquer | Clic droit sur un animal ou un ennemi : son anneau clignote en rouge (#39) | Tap sur la cible, avec des villageois sélectionnés |
-| Sanglier de test | Bouton « + Sanglier (test) » ou touche B (#39) | Bouton |
 | Se déplacer | Clic droit sur le sol (hors de la carte : ignoré) | Tap sur le sol |
 | Déposer la charge | Clic droit sur le Town Center | Tap sur le Town Center |
 | Déplacer la caméra | ZQSD, WASD ou flèches, 400 px/s (plus vite quand on dézoome) | Glisser un doigt (au-delà de 20 pixels) |
@@ -159,6 +158,7 @@ Ce que le narrateur raconte aujourd'hui :
 | Villageois attaqué | Courageux et peureux, comment défendre | rien | oui |
 | Villageois à l'abri | Il ne travaille plus, il ressortira | une phrase, pas plus d'une fois par 30 s | |
 | Villageois mort | Ce qui est perdu, la place qui se libère | une phrase avec la population | oui |
+| Meute de sangliers en vue (#42) | La meute, son arbre, le danger | une phrase, dans la chronique seulement | |
 | Sanglier abattu | Le danger écarté, qui reprend le travail | « Le sanglier est abattu. » | |
 | Town Center détruit | Ce que cela change | — | oui |
 

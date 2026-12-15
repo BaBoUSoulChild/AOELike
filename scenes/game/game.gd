@@ -39,6 +39,15 @@ const MSG_DEPLETED: String = "Ressource épuisée"
 const MSG_ATTACKED: String = "Un villageois est attaqué"
 ## Alerte d'attaque : au plus une toutes les 10 secondes de jeu.
 const ATTACK_ALERT_COOLDOWN: float = 10.0
+## Meutes de sangliers (#42) : chacune vit autour d'un arbre, loin du
+## village. Ces arbres comptent parmi les WOOD_COUNT.
+const PACK_COUNT: int = 3
+## Un arbre de meute est à plus de 6 tuiles du Town Center (en carré)…
+const DEN_MIN_TC_DISTANCE: int = 7
+## … et à 5 tuiles au moins d'un autre.
+const DEN_SPACING: float = 5.0
+## Toutes les 0,5 s, on regarde si une meute apparaît à l'écran.
+const PACK_SIGHT_INTERVAL: float = 0.5
 
 const GROUP_OFFSETS: Array[Vector2] = [
 	Vector2.ZERO, Vector2(44, 0), Vector2(-44, 0),
@@ -91,7 +100,6 @@ var _production_bar: ProgressBar = null
 ## Fiche du personnage sélectionné (#62).
 var _selection_panel: SelectionPanel = null
 ## Essai du combat (#39) : fait apparaître un sanglier (rectangle brun).
-var _boar_button: Button = null
 ## Temps de jeu écoulé (secondes) et dernière alerte d'attaque.
 var _clock: float = 0.0
 var _last_attack_alert: float = -INF
@@ -104,6 +112,12 @@ var _chronicle_button: Button = null
 var _bubbles: Bubbles = null
 var _encyclopedia: EncyclopediaPanel = null
 var _encyclopedia_button: Button = null
+## Faune sauvage (#42) : les tests la coupent avant d'ajouter la partie à
+## l'arbre des scènes, pour que rien ne vienne gêner ce qu'ils vérifient.
+var wildlife: bool = true
+var _packs: Array[BoarPack] = []
+var _packs_seen: Dictionary = {}
+var _pack_sight_timer: float = 0.0
 ## Deuil (#83) : un camarade à cette distance ou moins pleure le mort.
 const MOURN_DISTANCE: float = 400.0
 ## Victoire (#83) : les villageois à cette distance se réjouissent.
@@ -216,8 +230,12 @@ func _find_free_tile_near(center: Vector2i) -> Vector2i:
 # Ressources
 # -------------------------------------------------------------------------------
 func _spawn_resources() -> void:
-	_spawn_resource_batch(ResourceNode.Type.WOOD, WOOD_COUNT)
+	var dens: Array[ResourceNode] = []
+	if wildlife:
+		dens = _spawn_dens()
+	_spawn_resource_batch(ResourceNode.Type.WOOD, WOOD_COUNT - dens.size())
 	_spawn_resource_batch(ResourceNode.Type.GOLD, GOLD_COUNT)
+	_spawn_packs(dens)
 
 func _spawn_resource_batch(type: ResourceNode.Type, count: int) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -233,14 +251,92 @@ func _spawn_resource_batch(type: ResourceNode.Type, count: int) -> void:
 			continue
 		if _is_under_start_ui(type, _tile_to_screen(tx, ty)):
 			continue
-		_occupied_tiles[tile] = true
-		var node := ResourceNode.new()
-		node.resource_type = type
-		node.position = _tile_to_screen(tx, ty)
-		node.depleted.connect(_on_resource_depleted)
-		_units_container.add_child(node)
-		_resource_nodes.append(node)
+		_add_resource(type, tile)
 		spawned += 1
+
+func _add_resource(type: ResourceNode.Type, tile: Vector2i) -> ResourceNode:
+	_occupied_tiles[tile] = true
+	var node := ResourceNode.new()
+	node.resource_type = type
+	node.position = _tile_to_screen(tile.x, tile.y)
+	node.depleted.connect(_on_resource_depleted)
+	_units_container.add_child(node)
+	_resource_nodes.append(node)
+	return node
+
+## Les arbres des meutes (#42) : loin du Town Center, éloignés les uns des
+## autres, à une tuile au moins du bord (les sangliers tournent autour), et
+## hors de l'écran au début : le joueur les découvre en explorant.
+func _spawn_dens() -> Array[ResourceNode]:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var dens: Array[ResourceNode] = []
+	var tiles: Array[Vector2i] = []
+	var attempts: int = 0
+	while dens.size() < PACK_COUNT and attempts < 1000:
+		attempts += 1
+		var tile := Vector2i(rng.randi_range(1, MAP_W - 2), rng.randi_range(1, MAP_H - 2))
+		if not is_den_tile_allowed(tile, tiles) or _occupied_tiles.has(tile):
+			continue
+		if _is_in_start_view(_tile_to_screen(tile.x, tile.y)):
+			continue
+		tiles.append(tile)
+		dens.append(_add_resource(ResourceNode.Type.WOOD, tile))
+	return dens
+
+## Au début, la caméra cadre le Town Center à l'échelle 1. Un sanglier
+## errant autour de pos serait-il à l'écran ?
+func _is_in_start_view(pos: Vector2) -> bool:
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var r: float = IsoUtils.TILE_WIDTH / 2.0 * Boar.WANDER_TILES * sqrt(2.0) + 32.0
+	var area := Rect2(pos - Vector2(r, r / 2.0 + 32.0), Vector2(r, r / 2.0 + 32.0) * 2.0)
+	return Rect2(_town_center.position - view / 2.0, view).intersects(area)
+
+## Une meute peut-elle vivre là ? Loin du Town Center et des autres meutes.
+static func is_den_tile_allowed(tile: Vector2i, others: Array[Vector2i]) -> bool:
+	var d: Vector2i = (tile - TC_TILE).abs()
+	if maxi(d.x, d.y) < DEN_MIN_TC_DISTANCE:
+		return false
+	for o: Vector2i in others:
+		if Vector2(tile - o).length() < DEN_SPACING:
+			return false
+	return true
+
+## De 2 à 4 sangliers autour de chaque arbre de meute.
+func _spawn_packs(dens: Array[ResourceNode]) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	for den: ResourceNode in dens:
+		var pack := BoarPack.new()
+		pack.name = "Meute%d" % (_packs.size() + 1)
+		_map_container.add_child(pack)
+		pack.setup(den, rng.randi_range(BoarPack.MIN_SIZE, BoarPack.MAX_SIZE), _units_container, rng)
+		for boar: Boar in pack.members:
+			_watch_boar(boar)
+		_packs.append(pack)
+
+## Les meutes de la carte (#42).
+func get_packs() -> Array[BoarPack]:
+	return _packs
+
+## Le narrateur présente une meute la première fois qu'elle apparaît à
+## l'écran (#42).
+func _check_pack_sight(delta: float) -> void:
+	_pack_sight_timer -= delta
+	if _pack_sight_timer > 0.0 or _packs_seen.size() >= _packs.size():
+		return
+	_pack_sight_timer = PACK_SIGHT_INTERVAL
+	var view := Rect2(_camera.get_screen_center_position() - get_viewport_rect().size / 2.0 / _camera.zoom,
+		get_viewport_rect().size / _camera.zoom)
+	for pack: BoarPack in _packs:
+		if _packs_seen.has(pack):
+			continue
+		var alive: Array[Boar] = pack.alive()
+		for boar: Boar in alive:
+			if view.has_point(boar.position):
+				_packs_seen[pack] = true
+				narrate("sangliers_vus", {"nombre": alive.size()})
+				break
 
 ## Une ressource peut-elle apparaître sur cette tuile ? Pas dans la zone libre
 ## autour du Town Center.
@@ -475,15 +571,6 @@ func _build_help_and_toasts() -> void:
 	_selection_panel.position = Vector2(_produce_button.offset_left, _produce_button.offset_top)
 	$UILayer.add_child(_selection_panel)
 	_selection_panel.reset_size()
-	_boar_button = Button.new()
-	_boar_button.text = "+ Sanglier (test)"
-	_boar_button.tooltip_text = "Fait apparaître un sanglier pour essayer le combat (touche B)"
-	_boar_button.focus_mode = Control.FOCUS_NONE
-	_boar_button.add_theme_font_size_override("font_size", 13)
-	_boar_button.position = Vector2(300.0, 8.0)
-	$UILayer.add_child(_boar_button)
-	_boar_button.reset_size()
-	_boar_button.pressed.connect(spawn_test_boar)
 
 ## Instructions selon la sélection (rien, des villageois, le Town Center) et
 ## selon la souris ou le doigt. Rien d'autre n'écrit dans cette zone.
@@ -637,6 +724,7 @@ func _process(delta: float) -> void:
 	_move_camera_keyboard(delta)
 	_update_production_status()
 	_update_help()
+	_check_pack_sight(delta)
 	_selection_panel.show_unit(_selected_units[0] if _selected_units.size() == 1 else null)
 
 ## Barre de production sur le bouton, et nombre de villageois en file.
@@ -671,21 +759,17 @@ func _move_camera_keyboard(delta: float) -> void:
 # Inputs
 # -------------------------------------------------------------------------------
 ## Souris ou doigt : les instructions suivent le dernier utilisé (la souris
-## émulée par un doigt ne compte pas). Touche B : sanglier de test (#39).
+## émulée par un doigt ne compte pas).
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		_touch_mode = true
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).device != -1:
 		_touch_mode = false
-	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
-			and (event as InputEventKey).keycode == KEY_B:
-		spawn_test_boar()
 
-## Sanglier de test (#39) : un rectangle brun, à droite du centre de l'écran.
-## Attaqué, il charge ; il n'attaque jamais de lui-même.
-func spawn_test_boar() -> Animal:
-	var boar := Animal.new()
-	boar.class_id = "sanglier"
+## Sanglier isolé, pour les tests (#39) : sans meute, à droite du centre de
+## l'écran. Attaqué, il charge ; il n'attaque jamais de lui-même.
+func spawn_test_boar() -> Boar:
+	var boar := Boar.new()
 	var pos: Vector2 = _camera.position + Vector2(160.0, 40.0)
 	var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(pos))
 	if not IsoUtils.in_bounds(tile, Vector2i(MAP_W, MAP_H)):
@@ -693,9 +777,12 @@ func spawn_test_boar() -> Animal:
 		pos = _tile_to_screen(tile.x, tile.y)
 	boar.position = pos
 	_units_container.add_child(boar)
+	_watch_boar(boar)
+	return boar
+
+func _watch_boar(boar: Boar) -> void:
 	boar.died.connect(func(_u: Unit) -> void: narrate("sanglier_abattu"))
 	watch_animal(boar)
-	return boar
 
 ## Un animal sur la carte (#83) : un symbole quand il charge ou fuit, et la
 ## joie des villageois quand il est abattu.

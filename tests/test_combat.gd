@@ -138,7 +138,7 @@ func _check_fearful_obeys_order() -> void:
 	boar.take_damage(1000.0)
 	game._deselect_all()
 
-# --- Clic droit sur le sanglier de test -----------------------------------
+# --- Clic droit sur un sanglier isolé -------------------------------------
 func _check_click_on_boar() -> void:
 	var v: Villager = game._villagers[1]
 	v.move_to(v.position)
@@ -148,7 +148,7 @@ func _check_click_on_boar() -> void:
 	await frames(1)
 	boar._pause = 600.0
 	check(boar.stats != null and boar.stats.class_id == "sanglier" and boar.faction == Unit.Faction.WILD
-		and boar._placeholder != null, "le bouton de test fait apparaître un sanglier (rectangle brun)")
+		and boar._placeholder != null, "un sanglier isolé apparaît (rectangle brun)")
 	game._deselect_all()
 	v.set_selected(true)  # lui seul (un autre peut récolter au même arbre)
 	game._handle_right_action(boar.position + Vector2(0, -8))

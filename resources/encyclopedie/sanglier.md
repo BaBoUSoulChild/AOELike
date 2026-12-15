@@ -1,10 +1,12 @@
 # Le sanglier
 
 ## Ce que c'est
-Un animal sauvage, solide et agressif. Pour l'instant, il n'apparaît qu'avec le bouton « + Sanglier (test) » ou la touche B, et s'affiche comme un rectangle brun en attendant son dessin.
+Un animal sauvage, solide et agressif, qui vit en meute. Il s'affiche comme un rectangle brun en attendant son dessin.
 
 ## Comment ça marche
-- Il erre au pas autour de son coin.
+- La carte compte {meute.nombre} meutes de {meute.min} à {meute.max} sangliers, chacune autour d'un arbre : son coin. Ces arbres sont loin du village, à {meute.distance} tuiles au moins du Town Center.
+- Chaque sanglier erre au pas autour de l'arbre, à {meute.errance} tuile au plus. Il ne s'en éloigne pas, même si l'arbre est abattu.
+- Un sanglier ne bouscule pas un villageois au travail.
 - Il n'attaque jamais le premier. Attaqué, il charge son agresseur.
 - Il a {sanglier.pv} points de vie, {sanglier.attaque} d'attaque et {sanglier.defense} de défense.
 - Quand il charge, il affiche « !! » au-dessus de lui.

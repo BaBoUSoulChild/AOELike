@@ -19,6 +19,7 @@ func run() -> void:
 	await _check_start_and_box()
 	await _check_first_then_brief()
 	await _check_real_events()
+	_check_outdated_texts()
 	_check_modes_and_pause()
 	await _check_chronicle_panel()
 	await _check_title_settings()
@@ -66,6 +67,30 @@ func _check_start_and_box() -> void:
 	var closed: bool = await wait_until(func() -> bool: return not box.visible,
 		NarratorBox.reading_time(e.text) + 0.5)
 	check(closed, "il se ferme seul après %d s de lecture" % int(NarratorBox.reading_time(e.text)))
+
+## #106 : un texte devenu faux n'est plus affiché. Le Town Center détruit, le
+## narrateur ne dit plus qu'il est endommagé (ni en feu), affiché ou en
+## attente ; la chronique, elle, garde tout.
+func _check_outdated_texts() -> void:
+	var n: Narrator = game._narrator
+	var box: NarratorBox = game._narrator_box
+	while box.visible:
+		box.close()
+	var other: Narrator.Entry = n.tell("sangliers_vus", {"nombre": 3})
+	var damaged: Narrator.Entry = n.tell("town_center_endommage")
+	check(other != null and damaged != null and box.current_text() == other.text and box.waiting_count() == 1,
+		"« endommagé » attend derrière un texte d'un autre sujet")
+	var burning: Narrator.Entry = n.tell("town_center_en_feu")
+	check(box.current_text() == other.text and box.waiting_count() == 1 and box._waiting[0] == burning,
+		"« en feu » retire « endommagé » de la file, sans couper le texte de l'autre sujet")
+	box.close()
+	check(box.current_text() == burning.text, "puis « en feu » s'affiche")
+	var destroyed: Narrator.Entry = n.tell("town_center_detruit")
+	check(box.current_text() == destroyed.text and box.waiting_count() == 0,
+		"le Town Center détruit : « détruit » prend aussitôt la place de « en feu »")
+	check(n.chronicle.has(damaged) and n.chronicle.has(burning), "la chronique garde tout")
+	while box.visible:
+		box.close()
 
 ## La première fois il explique ; ensuite il est bref. Tout est daté.
 func _check_first_then_brief() -> void:

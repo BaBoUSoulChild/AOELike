@@ -106,6 +106,8 @@ static func values() -> Dictionary:
 		"meute.max": BoarPack.MAX_SIZE,
 		"meute.errance": Boar.WANDER_TILES,
 		"meute.distance": game["DEN_MIN_TC_DISTANCE"],
+		"meute.alerte": BoarPack.ALERT_TILES,
+		"meute.laisse": BoarPack.LEASH_TILES,
 		"humeur.base": Mood.BASE,
 		"humeur.content": Mood.CONTENT_MIN,
 		"humeur.mecontent": Mood.UNHAPPY_BELOW,

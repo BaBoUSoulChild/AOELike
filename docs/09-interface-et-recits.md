@@ -78,6 +78,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Se déplacer | Clic droit sur le sol (hors de la carte : ignoré) | Tap sur le sol |
 | Déposer la charge | Clic droit sur le Town Center | Tap sur le Town Center |
 | Déplacer la caméra | ZQSD, WASD ou flèches, 400 px/s (plus vite quand on dézoome) | Glisser un doigt (au-delà de 20 pixels) |
+| Zones des meutes (débogage, #43) | F3 : la zone d'alerte (orange) et la laisse (rouge) de chaque meute | — |
 | Zoomer | Molette : de 0,5 à 2,5, par pas de 0,15 | Pincer |
 
 - La caméra démarre sur le Town Center. Elle ne sort pas de la carte de plus de 200 pixels.
@@ -159,6 +160,7 @@ Ce que le narrateur raconte aujourd'hui :
 | Villageois à l'abri | Il ne travaille plus, il ressortira | une phrase, pas plus d'une fois par 30 s | |
 | Villageois mort | Ce qui est perdu, la place qui se libère | une phrase avec la population | oui |
 | Meute de sangliers en vue (#42) | La meute, son arbre, le danger | une phrase, dans la chronique seulement | |
+| Une meute charge (#43) | La zone d'alerte, la laisse | « Une meute de sangliers charge Tanguy ! », pas plus d'une fois par 15 s | oui |
 | Sanglier abattu | Le danger écarté, la nourriture de sa carcasse, qui reprend le travail | une phrase tirée au hasard | |
 | Carcasse vide (#52) | Elle disparaît, les récolteurs vont à la plus proche | rien | |
 | Town Center détruit | Ce que cela change | — | oui |

@@ -6,8 +6,11 @@ class_name Boar
 ## promène lentement, dans un rayon d'environ 1,5 tuile, avec des pauses.
 ## Sa fiche est la classe « sanglier » de resources/classes.cfg.
 ##
+## Sa meute (BoarPack) décide des charges (#43) : il fonce avec elle sur
+## l'humain qui entre dans la zone, et rentre quand elle renonce.
+##
 ## Sans meute (sanglier posé à la main, pour les tests), il erre autour de
-## l'endroit où il est apparu.
+## l'endroit où il est apparu et n'attaque jamais le premier.
 
 ## Errance : entre 0,6 et 1,5 tuile du centre de son coin (jamais sur le
 ## tronc de l'arbre).
@@ -68,6 +71,25 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims.add_clip(UnitAnimations.HURT, textures("hurt"), HURT_FRAMES, HURT_FPS, false)
 		_shared_anims.add_clip(UnitAnimations.DEATH, textures("death"), DEATH_FRAMES, DEATH_FPS, false)
 	return _shared_anims
+
+## Rentrer à l'arbre : au trot, pas à toute allure.
+const HOMEWARD_PACE: float = 0.7
+
+## Il rejoint la charge de sa meute (#43) : il fonce sur la cible et ne la
+## lâche qu'au signal de la meute (la laisse), pas à la limite de sa vue.
+func join_charge(who: Unit) -> void:
+	if is_dead() or get_attack_target() == who:
+		return
+	if attack(who, false):
+		_chase_limit = INF
+		alerted.emit(self, true)
+
+## Sa meute renonce : il rentre à son arbre, puis reprend son errance.
+func go_home() -> void:
+	if is_dead():
+		return
+	move_to(random_spot(home))
+	speed_factor = HOMEWARD_PACE
 
 ## Nourriture de sa carcasse : « nourriture » dans sa fiche (classes.cfg).
 func carcass_food() -> int:

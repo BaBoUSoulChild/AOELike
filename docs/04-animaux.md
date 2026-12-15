@@ -48,11 +48,14 @@ Validé par le PO ; les valeurs se régleront en test.
 | Meutes au début de la partie | 3 meutes de 2 à 4 sangliers, chacune autour d'un arbre, à plus de 6 tuiles du Town Center (en carré). Deux arbres de meute sont à 5 tuiles au moins l'un de l'autre et à une tuile au moins du bord. Ils comptent parmi les 15 arbres de la carte. Aucune meute n'est visible au début : on les découvre en explorant. | 🟢 (#42) |
 | Errance | Promenade lente (40 % de sa vitesse) autour de leur arbre, entre 0,6 et 1,5 tuile du tronc, avec une pause de 2 à 5 secondes. Sans sortir de la carte. Ils restent autour de leur arbre, même s'il est abattu. | 🟢 (#42) |
 | Découverte | La première fois qu'une meute apparaît à l'écran, le narrateur la présente, avec un lien vers l'article du sanglier. Les suivantes vont dans la chronique. | 🟢 (#42) |
-| Zone d'alerte | 3 tuiles autour de l'arbre. | 🔵 (#43) |
-| Charge | Quand un humain entre dans la zone, **toute la meute** charge l'humain le plus proche. | 🔵 (#43) |
-| Laisse | Si la cible s'éloigne à plus de 6 tuiles de l'arbre, la meute abandonne et rentre. | 🔵 (#43) |
-| Défense collective | Si un sanglier est attaqué, toute la meute se défend. | 🔵 (#43) |
-| Réglages | Regroupés en constantes, avec une option de débogage pour afficher la zone. | 🔵 (#43) |
+| Zone d'alerte | 3 tuiles autour de l'arbre (la meute regarde autour d'elle 4 fois par seconde). | 🟢 (#43) |
+| Charge | Quand un humain entre dans la zone, **toute la meute** charge l'humain le plus proche de l'arbre, avec un « !! » au-dessus de chacun. Le narrateur l'explique la première fois. | 🟢 (#43) |
+| Laisse | Pendant la charge, un sanglier ne lâche pas sa cible quand elle sort de sa vue : seule la laisse compte. Si la cible s'éloigne à plus de 6 tuiles de l'arbre, s'abrite ou meurt, la meute renonce et rentre au trot. | 🟢 (#43) |
+| Défense collective | Si un sanglier est attaqué, même de loin (jusqu'à la laisse), toute la meute se défend. | 🟢 (#43) |
+| Vitesse | Un sanglier (100) est moins rapide qu'un villageois (120) : celui qui s'enfuit lui échappe. | 🟢 |
+| Sans meute | Un sanglier isolé (posé par les tests) n'attaque jamais le premier. | 🟢 |
+| Réglages | Regroupés en constantes en tête de `scenes/entities/boar_pack.gd`. **F3** montre les zones de chaque meute : l'alerte en orange, la laisse en rouge. | 🟢 (#43) |
+| Sommeil | Épuisé par une longue charge, il s'allonge et s'endort : reporté à la fatigue. | 🔵 (#65) |
 
 ### Apparence (#41)
 🟢 En jeu, en ébauches à retoucher dans l'atelier de dessin.

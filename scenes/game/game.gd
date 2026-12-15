@@ -318,11 +318,22 @@ func _spawn_packs(dens: Array[ResourceNode]) -> void:
 		pack.setup(den, rng.randi_range(BoarPack.MIN_SIZE, BoarPack.MAX_SIZE), _units_container, rng)
 		for boar: Boar in pack.members:
 			_watch_boar(boar)
+		pack.charged.connect(_on_pack_charged)
 		_packs.append(pack)
 
 ## Les meutes de la carte (#42).
 func get_packs() -> Array[BoarPack]:
 	return _packs
+
+## Une meute charge un humain (#43) : le narrateur l'explique.
+func _on_pack_charged(_pack: BoarPack, target: Unit) -> void:
+	narrate("meute_charge", {"alerte": int(BoarPack.ALERT_TILES), "laisse": int(BoarPack.LEASH_TILES)}, target)
+
+## Débogage (#43) : F3 montre ou cache les zones des meutes.
+func toggle_pack_zones() -> void:
+	BoarPack.show_zones = not BoarPack.show_zones
+	for pack: BoarPack in _packs:
+		pack.queue_redraw()
 
 ## Le narrateur présente une meute la première fois qu'elle apparaît à
 ## l'écran (#42).
@@ -802,12 +813,15 @@ func _move_camera_keyboard(delta: float) -> void:
 # Inputs
 # -------------------------------------------------------------------------------
 ## Souris ou doigt : les instructions suivent le dernier utilisé (la souris
-## émulée par un doigt ne compte pas).
+## émulée par un doigt ne compte pas). F3 : zones des meutes (débogage, #43).
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		_touch_mode = true
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).device != -1:
 		_touch_mode = false
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F3:
+		toggle_pack_zones()
 
 ## Sanglier isolé, pour les tests (#39) : sans meute, à droite du centre de
 ## l'écran. Attaqué, il charge ; il n'attaque jamais de lui-même.

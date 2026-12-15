@@ -39,7 +39,7 @@ Chargement : < 5 s, aucune erreur dans la console.
 
 1. **Les villageois partent seuls se faire tuer.** Quand leur arbre ou leur rocher est épuisé, ils
    repartent d'eux-mêmes vers la ressource la plus proche, même dans la zone d'une meute.
-   Observé 3 fois sur 4 parties : 2 à 3 villageois morts en moins d'une minute sans aucun ordre.
+   Observé dans les 2 parties où on les a laissés récolter : 2 puis 3 villageois morts en moins d'une minute, sans ordre.
 2. **Une meute est imbattable en début de partie.** 3 villageois puis 5 (après 2 productions)
    contre une meute de 3-4 sangliers : 0 sanglier tué, 3 morts et 2 réfugiés. Calcul :
    un villageois fait (3 − 1) / 1,5 ≈ 1,3 dégât/s, un sanglier a 40 PV ; un sanglier fait

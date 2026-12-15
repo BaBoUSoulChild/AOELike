@@ -4,7 +4,7 @@
 
 Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler · ⚪ à définir.
 
-Trois meutes de sangliers vivent sur la carte (#42), en rectangles bruns en attendant leur dessin (#41). Les autres animaux viendront plus tard.
+Trois meutes de sangliers vivent sur la carte (#42), avec leurs dessins (#41). Les autres animaux viendront plus tard ; en attendant leurs dessins, ils s'afficheront en rectangles bruns.
 
 ## 4.1 Ce que tous les animaux ont en commun
 - **Socle** 🟢 (#37) : famille `Animal`, au-dessus du socle commun `Unit`. Un animal erre au pas (40 % de sa vitesse) autour de son coin, dans un rayon de 96 pixels, avec une pause de 2 à 5 secondes entre deux balades. Attaqué, un animal craintif (lapin, cerf) s'enfuit à toute allure à l'opposé, sur 192 pixels ; un animal agressif (sanglier) charge son attaquant, puis retourne errer quand il est mort ou parti 🟢 (#39). Son tempérament est lu dans sa fiche. Sans dessin, un animal mort s'affaisse au sol (son rectangle s'aplatit).
@@ -55,11 +55,23 @@ Validé par le PO ; les valeurs se régleront en test.
 | Réglages | Regroupés en constantes, avec une option de débogage pour afficher la zone. | 🔵 (#43) |
 
 ### Apparence (#41)
-🔵 Décidé par le PO.
+🟢 En jeu, en ébauches à retoucher dans l'atelier de dessin.
 
-- 5 directions dessinées (sud, sud-est, est, nord-est, nord) ; les 3 autres par **effet miroir** 🔵.
-- Format 64 × 48, mis à l'échelle pour arriver à la taille d'un villageois 🔵.
-- Animations : repos (2 images, respiration), marche, attaque (charge, coup de boutoir), coup reçu, mort, puis carcasse au sol.
+- 5 directions dessinées (sud, sud-est, est, nord-est, nord) ; les 3 autres par **effet miroir** 🟢.
+- Images de 64 × 48, affichées à 80 % : le sanglier arrive à mi-hauteur d'un villageois, comme en vrai 🟡.
+- Tête massive et sombre, crinière noire sur l'échine, groin rose, défenses blanches, pattes courtes et sombres 🟢.
+- Animations 🟢 :
+
+| Activité | Images | Vitesse |
+|---|---|---|
+| Repos (respiration) | 2 | 2 par seconde |
+| Marche (pas alterné) | 4 | 8 par seconde |
+| Attaque : recul, charge tête basse, coup de boutoir, garde | 4 | 12 par seconde ; la garde reste entre deux coups |
+| Coup reçu : il recule, tête relevée | 2 | 12 par seconde |
+| Mort : il titube, bascule, tombe sur le flanc | 4 | 8 par seconde ; il reste couché |
+| Carcasse pleine, puis entamée (pour la nourriture, #52) | 1 + 1 | — |
+
+- Les ébauches viennent d'un petit modèle en volume (`tools/pixel-art/make_boar.py`) : les 5 directions se ressemblent forcément. Elles sont dans l'atelier de dessin pour retouche 🟡.
 
 ### Marcassin (#69)
 Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en version réduite de l'adulte, avec une couleur adaptée 🔵 : pelage roux clair rayé de beige, comme les vrais marcassins 🟡. Même idée pour le faon, tacheté de blanc 🟡.

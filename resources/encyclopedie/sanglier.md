@@ -1,7 +1,9 @@
 # Le sanglier
 
+![La charge, en quatre temps](res://assets/shared/units/boar_attack_e.png)
+
 ## Ce que c'est
-Un animal sauvage, solide et agressif, qui vit en meute. Il s'affiche comme un rectangle brun en attendant son dessin.
+Un animal sauvage, solide et agressif, qui vit en meute. Tête massive, crinière noire sur l'échine, défenses blanches.
 
 ## Comment ça marche
 - La carte compte {meute.nombre} meutes de {meute.min} à {meute.max} sangliers, chacune autour d'un arbre : son coin. Ces arbres sont loin du village, à {meute.distance} tuiles au moins du Town Center.

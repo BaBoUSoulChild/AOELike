@@ -4,6 +4,9 @@
 réels du jeu. Il couvre tous les sprites dessinés à la main :
 - le villageois, sa marche et son coup de hache dans les 8 directions, sa
   chute et ses deux charges ;
+- le sanglier (#41) : repos, marche, attaque, coup reçu, mort et carcasse
+  (pleine, puis entamée), dans 5 directions (le jeu retourne les 3 autres). Ses ébauches viennent de
+  `tools/pixel-art/make_boar.py` : relancer ce script écrase les retouches ;
 - l'arbre et sa souche, le rocher d'or et la mine vide ;
 - le Town Center et les anneaux de sélection (villageois et bâtiment) ;
 - les icônes du HUD et le portrait.

@@ -16,12 +16,57 @@ const WANDER_TILES: float = 1.5
 ## Carte de 20 × 20 tuiles : il ne s'en écarte pas.
 const MAP_SIZE: Vector2i = Vector2i(20, 20)
 
+## Dessins (#41) : pour chaque activité, une bande d'images 64 × 48 par
+## direction dessinée (est, sud-est, sud, nord-est, nord) ; le jeu retourne
+## les autres. Ébauches de tools/pixel-art/make_boar.py, à retoucher dans
+## l'atelier (tools/pixel-editor).
+const DIR_NAMES: Array[String] = ["e", "se", "s", "ne", "n"]
+const IDLE_FRAMES: int = 2
+const IDLE_FPS: float = 2.0
+const WALK_FRAMES: int = 4
+const WALK_FPS: float = 8.0
+const ATTACK_FRAMES: int = 4
+const ATTACK_FPS: float = 12.0
+const HURT_FRAMES: int = 2
+const HURT_FPS: float = 12.0
+const DEATH_FRAMES: int = 4
+const DEATH_FPS: float = 8.0
+## Cadrage du dessin (lu aussi par l'atelier) : le point au sol est en
+## (32, 35) dans l'image.
+const SPRITE_SCALE: float = 0.8
+const SPRITE_OFFSET: Vector2 = Vector2(0.0, -11.0)
+## Zone de clic sur le corps (en plus du losange au sol), calée sur le dessin.
+const HIT_RECT: Rect2 = Rect2(-20.0, -24.0, 40.0, 30.0)
+
+## Un seul jeu d'animations, partagé par tous les sangliers.
+static var _shared_anims: UnitAnimations = null
+
 ## Sa meute, ou null.
 var pack: BoarPack = null
 
 func _init() -> void:
-	super()  # réglages de l'animal (faction sauvage, rectangle brun)
+	super()  # réglages de l'animal (faction sauvage)
 	class_id = "sanglier"
+	sprite_scale = SPRITE_SCALE
+	sprite_offset = SPRITE_OFFSET
+	hit_rect = HIT_RECT
+
+func _make_animations() -> UnitAnimations:
+	if _shared_anims == null:
+		_shared_anims = UnitAnimations.new()
+		_shared_anims.add_clip(UnitAnimations.IDLE, textures("idle"), IDLE_FRAMES, IDLE_FPS)
+		_shared_anims.add_clip(UnitAnimations.WALK, textures("walk"), WALK_FRAMES, WALK_FPS)
+		_shared_anims.add_clip(UnitAnimations.ATTACK, textures("attack"), ATTACK_FRAMES, ATTACK_FPS, false)
+		_shared_anims.add_clip(UnitAnimations.HURT, textures("hurt"), HURT_FRAMES, HURT_FPS, false)
+		_shared_anims.add_clip(UnitAnimations.DEATH, textures("death"), DEATH_FRAMES, DEATH_FPS, false)
+	return _shared_anims
+
+## Les 5 bandes d'une activité (« idle », « walk »… ou « carcass »).
+static func textures(activity: String) -> Array[Texture2D]:
+	var out: Array[Texture2D] = []
+	for d: String in DIR_NAMES:
+		out.append(load("res://assets/shared/units/boar_%s_%s.png" % [activity, d]) as Texture2D)
+	return out
 
 ## Un point au hasard autour de son coin, en tuiles puis à l'écran : la vue
 ## isométrique transforme le cercle en ellipse couchée.

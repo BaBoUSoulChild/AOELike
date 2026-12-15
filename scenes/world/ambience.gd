@@ -28,6 +28,9 @@ const TEX_BIRD_SHADOW: Texture2D = preload("res://assets/shared/ambience/bird_sh
 const TEX_BUTTERFLY: Texture2D = preload("res://assets/shared/ambience/butterfly.png")
 const TEX_LEAF: Texture2D = preload("res://assets/shared/ambience/leaf.png")
 const TEX_GLINT: Texture2D = preload("res://assets/shared/ambience/glint.png")
+## Images de l'oiseau en vol (battements d'ailes) et de l'oiseau posé.
+const BIRD_FRAMES: int = 4
+const PERCHED_FRAMES: int = 2
 
 ## Le terrain où vit le décor, en pixels du monde (la carte de 20 × 20
 ## tuiles et un peu autour).
@@ -367,7 +370,7 @@ func _make_bird(pos: Vector2, vel: Vector2, altitude: float) -> Bird:
 	b.time = _rng.randf()
 	b.sprite = Sprite2D.new()
 	b.sprite.texture = TEX_BIRD
-	b.sprite.hframes = 4
+	b.sprite.hframes = BIRD_FRAMES
 	_bird_layer.add_child(b.sprite)
 	b.shadow = Sprite2D.new()
 	b.shadow.texture = TEX_BIRD_SHADOW
@@ -420,7 +423,7 @@ func _perch(tree: ResourceNode) -> void:
 		return
 	var s := Sprite2D.new()
 	s.texture = TEX_PERCHED
-	s.hframes = 2
+	s.hframes = PERCHED_FRAMES
 	s.position = Vector2(_rng.randf_range(-14.0, 14.0), PERCH_OFFSET_Y + _rng.randf_range(-4.0, 4.0))
 	s.flip_h = _rng.randf() < 0.5
 	tree.add_child(s)

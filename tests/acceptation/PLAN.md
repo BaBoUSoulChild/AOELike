@@ -62,6 +62,16 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B4 (#114 #115) : maison bâtie par des villageois (fondations ≈ 25 %) : bouton actif, toast « Reprise des fondations : … » lisible en entier, matériaux payés, « Fondations reprises : ≈ 80 % » ; ensuite (et sur un bâtiment bâti par un artisan) bouton grisé « Fondations au niveau de vos artisans », un clic ne paie rien.
 - B5 (#115, encyclopédie) : sommaire, « Construire un bâtiment » en entier ; articles « Le soldat », « Le chevalier », « La caserne », « L'écurie » lisibles, images et légendes présentes.
 
+## Sprint 12 — Monde vivant (#57 #51 #58 #72 #97)
+- A : `clock`, `living_world`, `weather`, `climate`, `trails`, `encyclopedia`, `narrator`.
+- Préparation : écran titre, « Réglages » : ligne « Climat » (Tempéré ; les quatre autres grisés « (bientôt) »). Une seule partie pour B1 à B6 ; F9 affiche les images par seconde (noter la valeur au départ et après 10 minutes).
+- B1 (#57) : horloge en haut à droite sous les boutons : cadran avec le soleil, « Printemps · Mois 1 · An 1 », icône du temps ; au survol, jour et heure. F6 jusqu'à la nuit : toast « La nuit tombe », lumière bleutée mais carte lisible, fenêtres du Town Center éclairées, lucioles près des arbres, anneaux de sélection restés clairs ; bulle « froid » possible loin des bâtiments. Bouton « Menu » : vitesse Lente / Normale / Rapide (les personnages et l'horloge accélèrent ensemble), Ambiance, Intensité, « Reprendre », « Quitter ».
+- B2 (#51) : ombres de nuages qui glissent, arbres et touffes d'herbe qui bougent au vent, vols d'oiseaux avec ombre, oiseaux posés qui s'envolent quand un villageois approche, papillons, fumée du Town Center, poussière sous les pas, copeaux à la hache, scintillement de l'or. Menu : Ambiance coupée → tout s'arrête ; Intensité Forte → plus d'oiseaux. Lapins et cerfs : ils fuient un villageois qui approche ; un villageois envoyé sur un lapin le chasse, carcasse et nourriture au Town Center.
+- B3 (#58) : F7 fait défiler les temps : toast et icône à chaque fois (« Il pleut », « L'orage éclate »…), pluie (gouttes, sol plus sombre, flaques), orage (éclairs), neige (flocons, sol qui blanchit peu à peu, touffes cachées), brouillard (voile), canicule (air qui ondule, herbe jaunie). Le narrateur explique chaque temps la première fois. L'interface reste au-dessus des effets.
+- B4 (#72) : F8 (+1 mois) ×3 : toast « L'été arrive », saison « Été » à côté de la date, herbe un peu jaunie. ×3 encore : « L'automne arrive », arbres qui roussissent un par un pendant le mois (F8 encore : tous roux), feuilles qui tombent. ×3 : « L'hiver arrive », arbres nus, herbe terne ; un arbre nu coupé jusqu'au bout (entaillé, penché, chute) reste nu, souche normale. Narrateur à chaque première saison. ×3 : « Le printemps revient », An 2.
+- B5 (#97) : envoyer plusieurs villageois faire des allers-retours (bois lointain) pendant plusieurs minutes, en vitesse rapide : l'herbe se couche puis un sentier de terre apparaît entre le Town Center et l'arbre, bords irréguliers sans forme de tuile ; narrateur « Un sentier se dessine ». Puis plus aucun passage : F8 ×2 → le sentier pâlit d'un état par mois.
+- B6 (encyclopédie) : thème « Le monde » : « Le calendrier », « Le jour et la nuit », « Le climat et les saisons », « La météo », « Le monde vivant », « Les sentiers » ; « La chasse » dans « Les animaux ». Chiffres cohérents avec le jeu.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')
@@ -75,3 +85,4 @@ Niveau A : `godot --headless res://tests/run_tests.tscn -- --only=NOM`.
 Mobile/tactile, performances fines, usure sur 30 minutes de jeu (vérifiée par la fiche et F4),
 casernes et écuries en pierre (même code que le bois, vérifiées par le menu et l'encyclopédie),
 progression des soldats par la pratique (#64, pas encore en jeu).
+Sprint 12 : les climats autres que le tempéré (« bientôt »), le son (#59), la fatigue (#65).

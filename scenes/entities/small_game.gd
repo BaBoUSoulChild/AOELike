@@ -29,6 +29,8 @@ const IDLE_FPS: float = 2.0
 const WALK_FPS: float = 8.0
 const DEATH_FPS: float = 6.0
 const DEATH_FRAMES: int = 3
+const IDLE_FRAMES: int = 2
+const WALK_FRAMES: int = 4
 
 var _scan: float = 0.0
 var _calm_left: float = 0.0
@@ -50,8 +52,8 @@ func art_name() -> String:
 func _make_animations() -> UnitAnimations:
 	var a := UnitAnimations.new()
 	var base: String = "res://assets/shared/units/%s_" % art_name()
-	a.add_clip(UnitAnimations.IDLE, [load(base + "idle.png") as Texture2D], 2, IDLE_FPS)
-	a.add_clip(UnitAnimations.WALK, [load(base + "walk.png") as Texture2D], 4, WALK_FPS)
+	a.add_clip(UnitAnimations.IDLE, [load(base + "idle.png") as Texture2D], IDLE_FRAMES, IDLE_FPS)
+	a.add_clip(UnitAnimations.WALK, [load(base + "walk.png") as Texture2D], WALK_FRAMES, WALK_FPS)
 	a.add_clip(UnitAnimations.DEATH, [load(base + "death.png") as Texture2D], DEATH_FRAMES, DEATH_FPS, false)
 	return a
 

@@ -28,7 +28,7 @@ const REPAIR_TICK: float = 1.0
 const NEXT_RESOURCE_TILES: float = 4.0
 
 ## Image fixe montrée quand il rapporte une charge, par type de ressource
-## (ResourceNode.Type). Sans image pour ce type, il garde son animation.
+## (ResourceNode.Type), ou ResourceNode.CARRY_BERRIES. Sans image pour ce type, il garde son animation.
 var carry_textures: Dictionary = {}
 
 var _target_resource: ResourceNode = null
@@ -37,6 +37,8 @@ var _last_resource_pos: Vector2 = Vector2.ZERO
 var _depot_pos: Vector2 = Vector2.ZERO
 var _carry_amount: int = 0
 var _carry_type: int = 0
+## Le dessin de sa charge : le type, ou ResourceNode.CARRY_BERRIES (#103).
+var _carry_look: Variant = 0
 ## Après un dépôt : vrai = reprendre la récolte, faux = attendre (dépôt
 ## demandé par un clic droit sur le Town Center).
 var _resume_after_depot: bool = true
@@ -151,6 +153,7 @@ func _update_state(delta: float) -> void:
 				var room: int = carry_capacity - _carry_amount
 				_carry_amount += _target_resource.collect(mini(collect_per_tick, room))
 				_carry_type = _gather_type
+				_carry_look = _target_resource.carry_look()
 				if _gather_type == ResourceNode.Type.WOOD:
 					_chop(_target_resource)
 				if _carry_amount >= carry_capacity:
@@ -302,7 +305,7 @@ static func next_resource(tree: SceneTree, type: int, from: Vector2) -> Resource
 ## Tant qu'il porte quelque chose (hors récolte et combat), on voit sa charge.
 func _static_override() -> Texture2D:
 	if _carry_amount > 0 and _state != State.COLLECTING and _state != State.ATTACKING:
-		return carry_textures.get(_carry_type, null)
+		return carry_textures.get(_carry_look, carry_textures.get(_carry_type, null))
 	return null
 
 ## Ordre de déplacement : la récolte s'arrête, mais il garde sa charge ; il

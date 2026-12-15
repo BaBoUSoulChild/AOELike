@@ -1,15 +1,16 @@
 # La nourriture
 
-![La carcasse, pleine puis entamée](res://assets/shared/units/boar_carcass_e.png)
+![Un buisson de baies](res://assets/shared/resources/berry_bush.png)
 
 ## Ce que c'est
-La troisième ressource du village, après le bois et l'or. Pour l'instant, elle vient des carcasses de [sanglier](sanglier).
+La troisième ressource du village, après le bois et l'or. Elle vient des buissons de baies, sans danger, et des carcasses de [sanglier](sanglier).
 
 ## Comment ça marche
-- Un sanglier abattu laisse une carcasse de {sanglier.nourriture} de nourriture.
-- Clic droit sur la carcasse avec des villageois sélectionnés : ils la découpent, puis rapportent la viande au [Town Center](town-center), {villageois.charge} par voyage.
-- Sous la moitié, la carcasse est entamée : on voit ses côtes.
-- Vide, elle disparaît. Les récolteurs passent d'eux-mêmes à une nourriture voisine, à {villageois.voisinage} tuiles au plus ; sinon, ils rapportent ce qu'ils portent et attendent.
+- Un bosquet de {jeu.buissons} buissons de baies pousse à {baies.distance} tuiles au plus du [Town Center](town-center), loin des meutes. Chaque buisson donne {baies.nourriture} de nourriture.
+- Clic droit sur un buisson avec des villageois sélectionnés : ils cueillent, puis rapportent leur panier au Town Center, {villageois.charge} par voyage. Cueilli, le buisson reste là, sans baies.
+- Un sanglier abattu laisse une carcasse de {sanglier.nourriture} de nourriture. Les villageois la découpent et rapportent la viande de la même façon.
+- Sous la moitié, la carcasse est entamée : on voit ses côtes. Vide, elle disparaît.
+- Une nourriture épuisée : les récolteurs passent d'eux-mêmes à une nourriture voisine, à {villageois.voisinage} tuiles au plus ; sinon, ils rapportent ce qu'ils portent et attendent.
 - Le compteur de nourriture est en haut à gauche, à côté du bois et de l'or.
 
 ![La carcasse entamée](res://assets/shared/units/boar_carcass_eaten_e.png)
@@ -18,5 +19,6 @@ La troisième ressource du village, après le bois et l'or. Pour l'instant, elle
 La nourriture ne se dépense pas encore. Elle paiera les soldats et les chevaliers. Le villageois, lui, reste payé en bois.
 
 ## Comment en tirer parti
+- Commencez par les baies : elles sont proches du Town Center et aucune bête ne les garde.
 - Abattez les sangliers à plusieurs, puis envoyez tout de suite des récolteurs : une carcasse proche d'une meute reste dangereuse.
-- Plus tard, les lapins, les cerfs, les baies et les fermes donneront aussi de la nourriture.
+- Plus tard, les lapins, les cerfs et les fermes donneront aussi de la nourriture.

@@ -24,9 +24,14 @@ func suite_name() -> String:
 func wants_wildlife() -> bool:
 	return false
 
+## À redéfinir : vrai pour une partie avec les buissons de baies (#103).
+func wants_berries() -> bool:
+	return false
+
 func start_game() -> void:
 	game = (load("res://scenes/game/game.tscn") as PackedScene).instantiate()
 	game.wildlife = wants_wildlife()
+	game.berries = wants_berries()
 	add_child(game)
 	cam = game.get_node("IsoCamera")
 	await frames(10)

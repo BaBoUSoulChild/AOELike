@@ -6,7 +6,7 @@ extends "res://tests/base_test.gd"
 const EVENTS: Array[String] = [
 	"debut", "villageois_produit", "population_max", "arbre_abattu", "or_epuise",
 	"attaque", "abri", "villageois_mort", "sanglier_abattu", "town_center_detruit",
-	"sangliers_vus", "carcasse_vide", "meute_charge",
+	"sangliers_vus", "carcasse_vide", "buisson_vide", "meute_charge",
 	"town_center_endommage", "town_center_en_feu", "reparation", "reparation_sans_bois",
 ]
 

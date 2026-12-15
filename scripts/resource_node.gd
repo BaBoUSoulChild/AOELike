@@ -2,7 +2,8 @@ extends Node2D
 
 class_name ResourceNode
 
-## Bois, or, et nourriture (#52) : une carcasse d'animal.
+## Bois, or, et nourriture : une carcasse d'animal (#52) ou un buisson de
+## baies (#103).
 enum Type { WOOD, GOLD, FOOD }
 
 signal depleted(node: ResourceNode)
@@ -52,6 +53,18 @@ const FALL_FADE: float = 0.3
 const HIT_WOOD: Array[Vector2] = [Vector2(-28.1, -31.0), Vector2(-21.6, -46.1), Vector2(-6.5, -58.3), Vector2(5.0, -59.0), Vector2(22.3, -54.7), Vector2(30.2, -46.1), Vector2(33.8, -33.1), Vector2(33.8, -27.4), Vector2(18.7, 9.4), Vector2(-12.2, 10.1), Vector2(-28.8, -23.0)]
 const HIT_GOLD: Array[Vector2] = [Vector2(-28.1, 9.7), Vector2(-22.3, 2.5), Vector2(-6.5, -9.7), Vector2(-2.2, -9.7), Vector2(13.0, -2.5), Vector2(20.2, 4.7), Vector2(22.3, 11.2), Vector2(18.7, 22.0), Vector2(13.0, 28.4), Vector2(0.0, 30.6), Vector2(-17.3, 25.6), Vector2(-29.5, 18.4), Vector2(-30.2, 16.9)]
 
+## Buisson de baies (#103) : de la nourriture sûre, près du Town Center.
+## Plein, puis cueilli (il reste sur place, comme une souche). Dessins tirés
+## par tools/pixel-art/make_berry_bush.py.
+const TEX_BERRY: Texture2D = preload("res://assets/shared/resources/berry_bush.png")
+const TEX_BERRY_EMPTY: Texture2D = preload("res://assets/shared/resources/berry_bush_empty.png")
+const OFFSET_BERRY: Vector2 = Vector2(0.0, -14.0)
+const HIT_BERRY: Array[Vector2] = [Vector2(-15.8, -10.1), Vector2(-3.6, -19.4), Vector2(0.7, -20.2), Vector2(5.8, -18.7), Vector2(17.3, -8.6), Vector2(18.0, -5.0), Vector2(16.6, -0.7), Vector2(13.7, 2.2), Vector2(5.0, 5.8), Vector2(-6.5, 5.0), Vector2(-13.0, 2.2), Vector2(-16.6, -2.2), Vector2(-17.3, -5.0)]
+## Ce qu'il donne (comme dans Age of Empires II, provisoire).
+const BERRY_FOOD: int = 125
+## Ce que porte un villageois qui en revient : un panier, pas un jambon.
+const CARRY_BERRIES: StringName = &"baies"
+
 ## Zone de clic d'une carcasse (#52) : un ovale autour du corps couché.
 const HIT_FOOD: Array[Vector2] = [Vector2(22.0, -7.0), Vector2(15.6, 2.2), Vector2(0.0, 6.0), Vector2(-15.6, 2.2), Vector2(-22.0, -7.0), Vector2(-15.6, -16.2), Vector2(0.0, -20.0), Vector2(15.6, -16.2)]
 ## Une carcasse est entamée sous la moitié de sa nourriture : son dessin change.
@@ -63,6 +76,8 @@ var food_textures: Array[Texture2D] = []
 var food_flip: bool = false
 var food_offset: Vector2 = Vector2.ZERO
 var food_scale: float = SPRITE_SCALE
+## Vrai pour un buisson de baies (#103), faux pour une carcasse.
+var berries: bool = false
 var _initial: int = 0
 
 var _sprite: Sprite2D = null
@@ -92,6 +107,9 @@ func _build_visual() -> void:
 		Type.GOLD:
 			_sprite.texture = TEX_GOLD
 			_sprite.offset = OFFSET_GOLD
+		Type.FOOD when berries:
+			_sprite.texture = TEX_BERRY
+			_sprite.offset = OFFSET_BERRY
 		Type.FOOD:
 			_sprite.texture = food_textures[0] if not food_textures.is_empty() else null
 			_sprite.offset = food_offset
@@ -102,7 +120,10 @@ func _build_visual() -> void:
 
 ## Rectangle du dessin en coordonnées locales, avant que le nœud existe :
 ## sert à placer les ressources en début de partie.
-static func sprite_rect(type: Type) -> Rect2:
+static func sprite_rect(type: Type, bush: bool = false) -> Rect2:
+	if type == Type.FOOD and bush:
+		var s: Vector2 = TEX_BERRY.get_size()
+		return Rect2((OFFSET_BERRY - s / 2.0) * SPRITE_SCALE, s * SPRITE_SCALE)
 	if type == Type.FOOD:
 		return Rect2(-24.0, -24.0, 48.0, 32.0)  # jamais placée en début de partie
 	var tex: Texture2D = TEX_WOOD if type == Type.WOOD else TEX_GOLD
@@ -123,6 +144,11 @@ func collect(amount: int) -> int:
 	if quantity <= 0:
 		_is_depleted = true
 		remove_from_group(GROUP)
+		if resource_type == Type.FOOD and berries:
+			# un buisson cueilli reste là, dégarni
+			_sprite.texture = TEX_BERRY_EMPTY
+			emit_signal("depleted", self)
+			return taken
 		if resource_type == Type.FOOD:
 			# une carcasse vide disparaît
 			emit_signal("depleted", self)
@@ -134,6 +160,11 @@ func collect(amount: int) -> int:
 			_fall()
 		emit_signal("depleted", self)
 	return taken
+
+## Ce que porte un villageois qui en revient (clé de Human.carry_textures) :
+## le type de ressource, ou CARRY_BERRIES.
+func carry_look() -> Variant:
+	return CARRY_BERRIES if berries else int(resource_type)
 
 ## Étape de coupe de l'arbre (#44) : 0 intact, 1 entaillé, 2 penché, 3 souche.
 func cut_stage() -> int:
@@ -255,4 +286,4 @@ func get_hit_shape() -> PackedVector2Array:
 			return PackedVector2Array(HIT_WOOD)
 		Type.GOLD:
 			return PackedVector2Array(HIT_GOLD)
-	return PackedVector2Array(HIT_FOOD)
+	return PackedVector2Array(HIT_BERRY if berries else HIT_FOOD)

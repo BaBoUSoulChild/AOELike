@@ -28,6 +28,10 @@ SHAPES = [
         "assets/shared/resources/tree_leaning.png",
     ], "SPRITE_SCALE", "OFFSET_WOOD"),
     ("HIT_GOLD", "scripts/resource_node.gd", "assets/shared/resources/gold_rock.png", "SPRITE_SCALE", "OFFSET_GOLD"),
+    ("HIT_BERRY", "scripts/resource_node.gd", [
+        "assets/shared/resources/berry_bush.png",
+        "assets/shared/resources/berry_bush_empty.png",
+    ], "SPRITE_SCALE", "OFFSET_BERRY"),
     ("HIT_SPRITE", "scenes/entities/town_center.gd", "assets/shared/buildings/town_center.png", "SPRITE_SCALE", "SPRITE_OFFSET"),
     ("HIT_RUIN", "scenes/entities/town_center.gd", "assets/shared/buildings/town_center_ruin.png", "SPRITE_SCALE", "SPRITE_OFFSET"),
 ]

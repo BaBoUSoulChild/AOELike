@@ -125,7 +125,8 @@ static func producer_of(class_id: String) -> String:
 			return id
 	return ""
 
-## Un nouveau bâtiment de ce type : la maison (#90) et la caserne (#46) ont
+## Un nouveau bâtiment de ce type : la maison (#90), la caserne (#46) et
+## l'écurie (#47) ont
 ## leur dessin, les autres sont des blocs de couleur en attendant le leur.
 static func instantiate(id: String, _material: String = "bois") -> Building:
 	match id:
@@ -133,6 +134,8 @@ static func instantiate(id: String, _material: String = "bois") -> Building:
 			return House.new()
 		"caserne":
 			return Barracks.new()
+		"ecurie":
+			return Stable.new()
 	return Building.new()
 
 static func color(id: String) -> Color:

@@ -36,7 +36,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Villageois | Humain | 🟢 en jeu | — (évolue dès le Sprint 5) | [Humains](03-humains.md#32-villageois--en-jeu) |
 | Artisan | Humain | 🟢 en jeu | Sprint 10 | [Humains](03-humains.md#33-artisan---en-jeu-54) |
 | Soldat | Humain | 🟢 en jeu (#46) | Sprint 11 | [Humains](03-humains.md#34-soldat--sprint-11-46) |
-| Chevalier | Humain | à venir | Sprint 11 | [Humains](03-humains.md#35-chevalier--sprint-11-47) |
+| Chevalier | Humain | 🟢 en jeu (#47) | Sprint 11 | [Humains](03-humains.md#35-chevalier--sprint-11-47) |
 | Sorcière | Humain | à venir | Sprint 14 | [Humains](03-humains.md#36-sorcière--sprint-14-78) |
 | Recrue, retraité | Humain | à venir | Sprint 13 | [Humains](03-humains.md#38-recrues-et-retraités--sprint-13-89) |
 | Soldat et chevalier ennemis | Humain | à venir | Sprint 15 | [Humains](03-humains.md#39-unités-ennemies--sprint-15-56-79) |
@@ -47,7 +47,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Town Center | Bâtiment | 🟢 en jeu | — | [Bâtiments](05-batiments.md#town-center) |
 | Maison | Bâtiment | 🟢 en jeu (#90) | Sprint 10 | [Bâtiments](05-batiments.md#maison) |
 | Caserne | Bâtiment | 🟢 en jeu (#46) | Sprint 11 | [Bâtiments](05-batiments.md#caserne) |
-| Écurie | Bâtiment | à venir | Sprint 11 | [Bâtiments](05-batiments.md#écurie) |
+| Écurie | Bâtiment | 🟢 en jeu (#47) | Sprint 11 | [Bâtiments](05-batiments.md#écurie) |
 | Ferme | Bâtiment | à venir | Sprint 13 | [Bâtiments](05-batiments.md#ferme) |
 | Hutte de sorcière | Bâtiment | à venir | Sprint 14 | [Bâtiments](05-batiments.md#hutte-de-sorcière) |
 | Abri | Bâtiment | à venir | Sprint 14 | [Bâtiments](05-batiments.md#abri) |

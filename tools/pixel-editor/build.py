@@ -37,6 +37,8 @@ FIRE = ("scenes/entities/flames.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 SITE = ("scenes/entities/building.gd", "SITE_SCALE", "SITE_OFFSET")
 HOUSE = ("scenes/entities/house.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 BARRACKS = ("scenes/entities/barracks.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
+STABLE = ("scenes/entities/stable.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
+KNIGHT = ("scenes/entities/knight.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 GROUND = None  # posé au sol à l'échelle 1, sans décalage (anneau de sélection)
 
 # Les clés restent stables : les brouillons sont rangés sous ce nom dans le
@@ -89,6 +91,20 @@ SPRITES = (
         "anchor": BARRACKS}
        for m, ml in [("", " (bois)"), ("_stone", " en pierre")]
        for st, sl in [("", ""), ("_damaged", " endommagée"), ("_burning", " en feu (sans flammes)"), ("_ruin", " en ruine")]]
+    # écurie (#47)
+    + [{"key": f"stable{m}{st}", "label": f"Écurie{ml}{sl}", "png": f"assets/shared/buildings/stable{m}{st}.png",
+        "anchor": STABLE}
+       for m, ml in [("", " (bois)"), ("_stone", " en pierre")]
+       for st, sl in [("", ""), ("_damaged", " endommagée"), ("_burning", " en feu (sans flammes)"), ("_ruin", " en ruine")]]
+    # chevalier (#47) : 5 directions, le jeu retourne les 3 autres
+    + [{"key": "knight", "label": "Chevalier", "png": UNITS + "knight.png", "anchor": KNIGHT}]
+    + [{"key": f"knight_idle_{d}", "label": f"Chevalier repos {dl}", "png": UNITS + f"knight_idle_{d}.png", "anchor": KNIGHT}
+       for d, dl in BOAR_DIRS]
+    + [{"key": f"knight_{a}_{d}", "label": f"Chevalier {al} {dl}", "png": UNITS + f"knight_{a}_{d}.png",
+        "anchor": KNIGHT, "frames": ("scenes/entities/knight.gd", "FRAMES")}
+       for a, al in [("walk", "marche"), ("attack", "épée")] for d, dl in BOAR_DIRS]
+    + [{"key": "knight_death", "label": "Chevalier mort", "png": UNITS + "knight_death.png",
+        "anchor": KNIGHT, "frames": ("scenes/entities/knight.gd", "FRAMES")}]
     + [dict({"key": f"boar_{a}_{d}", "label": f"Sanglier {lbl} {dl}",
              "png": UNITS + f"boar_{a}_{d}.png", "anchor": BOAR},
             **({"frames": ("scenes/entities/boar.gd", frames)} if frames else {}))
@@ -140,6 +156,7 @@ SPRITES = (
         {"key": "portrait", "label": "Portrait villageois", "png": UI + "portrait_villager.png", "ui": 44},
         {"key": "portrait_artisan", "label": "Portrait artisan", "png": UI + "portrait_artisan.png", "ui": 44},
         {"key": "portrait_soldier", "label": "Portrait soldat", "png": UI + "portrait_soldier.png", "ui": 44},
+        {"key": "portrait_knight", "label": "Portrait chevalier", "png": UI + "portrait_knight.png", "ui": 44},
     ]
 )
 

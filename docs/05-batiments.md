@@ -66,7 +66,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Annulation | Bouton « Annuler le chantier » dans son panneau. On récupère le pourcentage restant : un chantier fait à 40 % rend 60 % des matériaux, arrondis vers le bas. Les bâtisseurs gardent l'expérience du travail fourni. | 🟢 |
 | Panneau du chantier | En haut à gauche, quand aucun villageois n'est sélectionné : « Chantier : la maison », PV, étape, avancement, bâtisseurs et qualité des fondations en cours. | 🟢 |
 | Chantier détruit | Il disparaît, sans ruine. | 🟢 |
-| Échelle des coûts | Town Center < caserne < écurie. | 🔵 |
+| Échelle des coûts | Town Center < caserne < écurie. | 🟢 |
 | File de production | Chaque bâtiment déclare ce qu'il produit : coût, durée, places de population (`resources/classes.cfg`). | 🟢 |
 
 ### Coûts et points de vie
@@ -163,14 +163,19 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Récit | Toast « La caserne est terminée », le narrateur explique qu'elle produit des soldats 🟢 |
 
 ### Écurie
-**Sprint 11** (#47, #53). Produit le chevalier. Le bâtiment le plus cher 🔵.
+🟢 **En jeu** (#47, #53). Produit le chevalier. Le bâtiment le plus cher 🟢. Classe `Stable` (`scenes/entities/stable.gd`), fiche `[ecurie]` de `resources/batiments.cfg`.
 
-| Caractéristique | Prévu |
+| Caractéristique | En jeu |
 |---|---|
-| Coût en bois | 250 bois et 125 or 🔵 |
-| Coût en pierre | environ 105 bois, 210 pierre et 125 or 🔵 |
-| Points de vie | 500 en bois, 750 en pierre 🔵 |
-| Produit | Chevalier : 60 nourriture et 75 or, 14 s, 2 places 🔵 |
+| Coût en bois | 250 bois et 125 or 🟢 |
+| Coût en pierre | 105 bois, 210 pierre et 125 or 🟢 |
+| Points de vie | 500 en bois, 750 en pierre 🟢 |
+| Emprise | 2 × 2 tuiles 🟡 |
+| Chantier | 450 de travail 🟡 : un artisan seul en 45 s, un villageois seul en 7 min 30 ; en pierre ×1,5 |
+| Produit | Chevalier : 60 nourriture et 75 or, 14 s, 2 places 🟢 |
+| Places de population | aucune 🟢 |
+| Apparence | Longue écurie basse, portes des stalles ouvertes, bottes de foin ; en bois et en pierre, avec les états de dégâts 🟢. Ébauches de `tools/pixel-art/make_barracks.py`, à retoucher dans l'atelier 🟡 |
+| Récit | Toast « L'écurie est terminée », le narrateur explique qu'elle produit des chevaliers 🟢 |
 
 ### Bibliothèque
 **Sprint 16** (#85). Le lieu de la recherche et du développement 🔵.

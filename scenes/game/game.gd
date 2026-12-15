@@ -336,6 +336,8 @@ func _portrait(class_id: String) -> Texture2D:
 			return Artisan.PORTRAIT
 		"soldat":
 			return Soldier.PORTRAIT
+		"chevalier":
+			return Knight.PORTRAIT
 	return PORTRAIT_VILLAGER
 
 ## « un villageois », « une soldate », « un artisan » (#46) : pour les toasts.
@@ -1212,13 +1214,16 @@ func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Hu
 	_villagers.append(v)
 	return v
 
-## Un humain de cette classe (#54, #46) : villageois, artisan ou soldat.
+## Un humain de cette classe (#54, #46, #47) : villageois, artisan, soldat
+## ou chevalier.
 func _make_human(class_id: String) -> Human:
 	match class_id:
 		"artisan":
 			return Artisan.new()
 		"soldat":
 			return Soldier.new()
+		"chevalier":
+			return Knight.new()
 	return VILLAGER_SCENE.instantiate() as Human
 
 ## Attaqué (#39) : un toast d'alerte, qui mène à lui ; pas plus d'un toutes

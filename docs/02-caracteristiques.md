@@ -57,7 +57,7 @@ Tous les personnages ont les mêmes caractéristiques : villageois, artisan, sol
 | Garçon ou fille | Une chance sur deux, quelle que soit la classe. L'apparence reste la même au début. Les textes s'accordent : « Villageoise », « courageuse », « Nolwenn est morte ». | 🟢 | #83 |
 | Prénom | Un prénom breton de garçon ou de fille, pour les humains. Un prénom déjà porté au village n'est repris que si tous le sont. | 🟢 | #83 |
 
-Exceptions au courage : les soldats et les chevaliers ripostent toujours 🟢 (`toujours_courageux` dans leur fiche ; le soldat est en jeu depuis #46). Un ordre d'attaque du joueur est obéi, même par un peureux 🟢 (#39).
+Exceptions au courage : les soldats et les chevaliers ripostent toujours 🟢 (`toujours_courageux` dans leur fiche ; le soldat et le chevalier sont en jeu depuis #46 et #47). Un ordre d'attaque du joueur est obéi, même par un peureux 🟢 (#39).
 
 ## 2.4 Les jauges qui changent en cours de partie
 | Jauge | Échelle | Ce qu'elle mesure | Elle change… | Source |

@@ -180,13 +180,27 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 
 | Caractéristique | Prévu | Source |
 |---|---|---|
-| Valeurs de départ | 100 PV · attaque 9 · défense 4 · construction 1 · intelligence 5 · récolte 2 🔵 · endurance 9 🔵 | #47, #62 |
-| Vitesse | 170 px/s 🔵 | #47 |
-| Combat | Corps à corps. Riposte toujours 🔵. | #39 |
-| Production | Écurie · 60 nourriture et 75 or · 14 s · 2 places 🔵 | #47 |
-| Hiérarchie | La plus chère des unités 🔵 | #47 |
+| Valeurs de départ | 100 PV · attaque 9 · défense 4 · construction 1 · intelligence 5 · récolte 2 · endurance 9, lues dans `resources/classes.cfg` 🟢 | #47, #62 |
+| Vitesse | 170 px/s 🟢 | #47 |
+| Combat | Corps à corps, à l'épée depuis la selle, un coup toutes les 1,4 s 🟡. Riposte toujours 🟢. Contre un sanglier : il frappe à 8 et en reçoit 1 🟢 | #39 |
+| Production | Écurie · 60 nourriture et 75 or · 14 s · 2 places 🟢 (la population compte les places de chaque classe). Bouton « Produire chevalier (60 nourriture et 75 or) » sous la fiche de l'écurie | #47 |
+| Hiérarchie | La plus chère des unités 🟢 | #47 |
+| Autres ordres | Comme tout humain : récolter, déposer, bâtir, réparer 🟢. Sans dessin de charge : il garde son dessin à cheval | #47 |
+| Nom | « Chevalier » ou « Chevalière » ; toast « Nouveau chevalier », bulle d'arrivée « En selle ! » 🟢 | #83, #47 |
 | Particularité | Plus lourd : résiste mieux à la tornade 🔵 | #75 |
-| Apparence | À cheval, plus grand (96 × 100 🔵). Repos, marche en 8 directions, attaque, coup reçu, mort. | #47 |
+
+### Apparence 🟢 (brouillon 🟡)
+| Image | Fichier | Format |
+|---|---|---|
+| Repos | `assets/shared/units/knight_idle_<direction>.png` (et `knight.png`, vu de profil) | 96 × 100 |
+| Marche | `knight_walk_<direction>.png` | bandes de 4 images |
+| Coup d'épée | `knight_attack_<direction>.png` | bandes de 4 images |
+| Mort | `knight_death.png` : le cheval bascule sur le flanc | bande de 4 images |
+| Portrait | `assets/shared/ui/portrait_knight.png` | 64 × 64 |
+
+- 5 directions dessinées (e, se, s, ne, n), les 3 autres en miroir, comme le sanglier. Caparaçon et cotte d'armes blancs semés d'hermine, heaume, écu aux bandes du Gwenn ha Du, cheval bai.
+- Premières versions, dessinées par `tools/pixel-art/make_knight.py` à partir d'un modèle en volumes (le même modèle donne toutes les directions et les poses). À retoucher dans l'atelier 🟡.
+- Anneau de sélection 1,5 fois plus large ; **coup reçu** : il clignote en rouge et recule, comme les autres.
 
 ## 3.6 Sorcière — Sprint 14 (#78)
 **Rôle** : prédire les apocalypses, dans « l'ancien temps », avant l'observatoire.

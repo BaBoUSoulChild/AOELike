@@ -84,7 +84,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Épuisée | Disparaît 🟢 ; le narrateur l'explique la première fois |
 | Récolte | Comme le bois et l'or ; quand elle est vide, le récolteur passe à une nourriture voisine (#102) ; sinon, il rapporte sa charge puis attend 🟢 |
 | Apparence | Carcasse pleine, puis entamée sous la moitié (les côtes apparaissent) ; villageois qui porte un jambon ; icône jambon 🟢, ébauches à retoucher dans l'atelier |
-| Usage | Elle paie le soldat (40 nourriture et 20 or, #46) 🟢, puis le chevalier (#47) ; le villageois reste payé en bois 🟡. Les prix s'écrivent bois, pierre, nourriture, or |
+| Usage | Elle paie le soldat (40 nourriture et 20 or, #46) et le chevalier (60 nourriture et 75 or, #47) 🟢 ; le villageois reste payé en bois 🟡. Les prix s'écrivent bois, pierre, nourriture, or |
 
 ### Buisson de baies
 **Version simple en jeu** (#103, recette du 15/12 : une meute est imbattable en début de partie, il fallait une nourriture sûre). La suite reste au Sprint 13 (#71).

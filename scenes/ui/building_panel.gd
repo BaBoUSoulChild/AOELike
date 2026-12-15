@@ -79,8 +79,10 @@ func _make_label(text: String, color: Color) -> Label:
 	return label
 
 ## Affiche la fiche de ce bâtiment (ou cache le panneau). builders : le
-## nombre d'humains qui bâtissent ce chantier.
-func show_building(b: Building, builders: int = 0) -> void:
+## nombre d'humains qui bâtissent ce chantier. rework_best : la qualité de
+## fondations que donneraient les meilleurs artisans du village (-1 : aucun
+## artisan) ; le bouton de reprise est grisé s'ils ne feraient pas mieux (#114).
+func show_building(b: Building, builders: int = 0, rework_best: float = 2.0) -> void:
 	building = b
 	visible = b != null and is_instance_valid(b)
 	if not visible:
@@ -114,8 +116,22 @@ func show_building(b: Building, builders: int = 0) -> void:
 	var rework_on: bool = standing and b.foundation_quality < 0.999 and not b.is_reworking()
 	if rework_on:
 		var text: String = "Reprendre les fondations (%s)" % Costs.text(Upkeep.rework_cost(b.get_cost()))
+		var tip: String = "Un artisan remonte les fondations à sa propre qualité"
+		var useless: bool = false
+		if rework_best < 0.0:
+			text = "Reprendre les fondations : il faut un artisan"
+			tip = "Produisez un artisan au Town Center"
+			useless = true
+		elif rework_best <= b.foundation_quality + Upkeep.REWORK_MIN_GAIN:
+			text = "Fondations au niveau de vos artisans"
+			tip = "Vos artisans ne feraient pas mieux que %d %% : rien à reprendre" % roundi(b.foundation_quality * 100.0)
+			useless = true
 		if _rework.text != text:
 			_rework.text = text
+			reset_size()
+		_rework.tooltip_text = tip
+		if _rework.disabled != useless:
+			_rework.disabled = useless
 	if _rework.visible != rework_on:
 		_rework.visible = rework_on
 		reset_size()

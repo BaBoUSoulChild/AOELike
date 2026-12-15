@@ -528,6 +528,11 @@ func rework_foundations(b: Building) -> bool:
 	if b.foundation_quality >= 0.999:
 		notify(ToastStack.Category.REFUSAL, "Ces fondations sont déjà parfaites")
 		return false
+	# rien à gagner : aucun artisan ne ferait mieux, rien n'est payé (#114)
+	if not rework_would_help(b):
+		notify(ToastStack.Category.REFUSAL, "Vos artisans ne feraient pas mieux (fondations à %d %%)"
+			% roundi(b.foundation_quality * 100.0))
+		return false
 	var cost: Dictionary = Upkeep.rework_cost(b.get_cost())
 	if not can_afford(cost):
 		notify(ToastStack.Category.REFUSAL, _missing_text(cost))
@@ -540,6 +545,20 @@ func rework_foundations(b: Building) -> bool:
 	notify(ToastStack.Category.PRODUCTION, "Reprise des fondations : %s" % Costs.text(cost), b.position)
 	narrate("reprise_fondations", {"batiment": b.the_name(), "cout": Costs.text(cost)}, artisans[0])
 	return true
+
+## La meilleure maîtrise des artisans du village (#114) : la qualité que
+## prendraient des fondations reprises. -1 s'il n'y a pas d'artisan.
+func best_rework_quality() -> float:
+	var best: float = -1.0
+	for v: Human in _villagers:
+		if is_instance_valid(v) and not v.is_dead() and v.can_rework():
+			best = maxf(best, BuildingCatalog.mastery(v.stats))
+	return best
+
+## Vrai si un artisan donnerait de meilleures fondations à ce bâtiment
+## (#114 : sinon la reprise coûterait sans rien apporter).
+func rework_would_help(b: Building) -> bool:
+	return best_rework_quality() > b.foundation_quality + Upkeep.REWORK_MIN_GAIN
 
 func _on_rework_finished(b: Building) -> void:
 	_stop_builds(b)
@@ -782,7 +801,8 @@ func _layout_left_panels() -> void:
 	# des villageois sélectionnés passent avant : leur fiche et leur menu
 	var b: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) \
 		and _selected_units.is_empty() else null
-	_building_panel.show_building(b, builders_of(b).size() if b != null else 0)
+	_building_panel.show_building(b, builders_of(b).size() if b != null else 0,
+		best_rework_quality() if b != null else -1.0)
 	if _building_panel.visible:
 		_building_panel.position = _left_column
 		# les boutons de production visibles, en colonne sous la fiche

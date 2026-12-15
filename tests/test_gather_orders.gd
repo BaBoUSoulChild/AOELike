@@ -113,7 +113,10 @@ func _check_load_kept() -> void:
 	v1.move_to(v1.position)
 	game._deselect_all()
 
-# --- Après épuisement, la ressource suivante où qu'elle soit --------------
+# --- Après épuisement : pas de longue traversée seul (#102) -----------------
+## Avant #102, ils partaient au rocher restant où qu'il soit, même au milieu
+## d'une meute. Désormais, comme dans Age of Empires II, ils rapportent leur
+## or et attendent : le joueur décide d'aller plus loin.
 func _check_far_resource() -> void:
 	var near: ResourceNode = nearest_resource(ResourceNode.Type.GOLD, tc.position)
 	var far: ResourceNode = near
@@ -123,35 +126,23 @@ func _check_far_resource() -> void:
 	for n: ResourceNode in game._resource_nodes.duplicate():
 		if n.resource_type == ResourceNode.Type.GOLD and n != near and n != far:
 			n.collect(n.quantity)
-	# assez d'or au loin pour que les deux mineurs s'y retrouvent, même s'ils
-	# arrivent l'un après l'autre
-	far.quantity = 1000
-	var tiles: float = far.position.distance_to(near.position) / 64.0
-	log_line("or : rocher proche %s, rocher restant %s (%.0f tuiles d'écart)" % [near.position, far.position, tiles])
+	near.quantity = 20
+	var tiles: float = Boar.tile_distance(far.position, near.position)
+	log_line("or : rocher proche %s, rocher restant %s (%.1f tuiles d'écart)" % [near.position, far.position, tiles])
+	check(tiles > Human.NEXT_RESOURCE_TILES, "le rocher restant est loin (%.1f tuiles)" % tiles)
 	for v: Villager in [v0, v1]:
 		v.go_collect(near, tc.get_deposit_position())
-	var idle: Dictionary = {v0: 0.0, v1: 0.0}
-	# chacun doit y miner à un moment ; pas forcément en même temps : avec
-	# leurs vitesses propres (fiche, #62), l'un peut miner pendant que
-	# l'autre fait l'aller-retour au dépôt
-	var mined_far: Dictionary = {v0: false, v1: false}
-	var worst: float = 0.0
-	var t: float = 0.0
-	var done: bool = false
-	while t < 240.0 and not done:
-		await get_tree().process_frame
-		var dt: float = get_process_delta_time()
-		t += dt
+	var went_far: Array[bool] = [false]
+	var waiting: bool = await wait_until(func() -> bool:
 		for v: Villager in [v0, v1]:
-			idle[v] = idle[v] + dt if (v._state == Villager.State.FREE and not v._moving) else 0.0
-			worst = maxf(worst, idle[v])
-			if v._target_resource == far and v._state == Villager.State.COLLECTING:
-				mined_far[v] = true
-		done = mined_far[v0] and mined_far[v1]
+			if v._target_resource == far:
+				went_far[0] = true
+		return near.is_depleted() and [v0, v1].all(func(v: Villager) -> bool:
+			return v._state == Villager.State.FREE and not v._moving and v.get_carry_amount() == 0), 120.0)
 	check(near.is_depleted(), "le rocher proche est épuisé")
-	check(done, "les deux mineurs partent seuls au rocher restant, à %.0f tuiles, et le minent" % tiles)
-	check(worst < 0.5, "aucun mineur ne s'arrête en chemin (arrêt le plus long %.1f s)" % worst)
-	await shot("rocher_lointain", far.position, 1.0)
+	check(waiting and not went_far[0],
+		"les mineurs ne partent pas seuls au rocher lointain : ils rapportent leur or et attendent")
+	await shot("rocher_lointain", tc.position, 1.0)
 
 # --- Outils ---------------------------------------------------------------
 func _select_only(v: Villager) -> void:

@@ -102,6 +102,7 @@ static func values() -> Dictionary:
 		"ressource.places": ResourceNode.SLOT_COUNT,
 		"villageois.charge": human.carry_capacity,
 		"villageois.rythme": human.collect_interval,
+		"villageois.voisinage": Human.NEXT_RESOURCE_TILES,
 		"fiche.variation": UnitStats.VARIATION * 100.0,
 		"combat.calme": Unit.CALM_TIME,
 		"combat.cadavre": Unit.CORPSE_TIME,

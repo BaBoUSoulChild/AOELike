@@ -15,7 +15,7 @@ La première ressource du village. Il sert à produire des villageois, et servir
 
 ![Un arbre penché](res://assets/shared/resources/tree_leaning.png)
 
-- Au dernier coup, l'arbre tombe et laisse une souche. Le bûcheron prévient : « Attention, ça tombe ! ». Les bûcherons partent d'eux-mêmes vers l'arbre le plus proche.
+- Au dernier coup, l'arbre tombe et laisse une souche. Le bûcheron prévient : « Attention, ça tombe ! ». Les bûcherons passent d'eux-mêmes à un arbre voisin, à {villageois.voisinage} tuiles au plus ; sinon, ils rapportent leur bois et attendent.
 
 ![Une souche](res://assets/shared/resources/tree_stump.png)
 

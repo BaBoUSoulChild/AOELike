@@ -23,6 +23,9 @@ const DEPOT_REACH: Vector2 = TownCenter.FOOTPRINT_HALF + BODY_HALF
 ## construction (#62), un coup par seconde. Villageois : 0,5 PV/s.
 const REPAIR_PER_POINT: float = 0.5
 const REPAIR_TICK: float = 1.0
+## Ressource suivante (#102) : rayon de recherche autour de la ressource
+## épuisée, en tuiles (provisoire, à régler en jouant).
+const NEXT_RESOURCE_TILES: float = 4.0
 
 ## Image fixe montrée quand il rapporte une charge, par type de ressource
 ## (ResourceNode.Type). Sans image pour ce type, il garde son animation.
@@ -166,8 +169,8 @@ func _update_state(delta: float) -> void:
 				if _carry_amount > 0:
 					emit_signal("collected", _carry_type, _carry_amount)
 					_carry_amount = 0
-				# Boucle de récolte : on retourne à la même ressource, ou à la
-				# plus proche du même type si elle est épuisée.
+				# Boucle de récolte : on retourne à la même ressource, ou à une
+				# voisine du même type si elle est épuisée (#102).
 				if not _resume_after_depot:
 					_target_resource = null
 					_state = State.FREE
@@ -263,20 +266,13 @@ func _on_died(source: Node) -> void:
 func _has_resource() -> bool:
 	return is_instance_valid(_target_resource) and not _target_resource.is_depleted()
 
-## La ressource visée est épuisée : on prend la plus proche du même type
-## (mesurée depuis l'ancienne). Sans ressource, on rapporte ce qu'on porte,
-## puis on s'arrête.
+## Ressource suivante (#102), comme dans Age of Empires II : la ressource
+## visée est épuisée, il prend la plus proche du même type, mais seulement
+## dans un rayon court autour de l'ancienne, et jamais dans la zone d'alerte
+## d'une meute. Rien autour : il rapporte ce qu'il porte, puis il attend.
+## Pas de longue traversée de la carte sans ordre.
 func _find_next_resource() -> void:
-	var best: ResourceNode = null
-	var best_dist: float = INF
-	for node: Node in get_tree().get_nodes_in_group(ResourceNode.GROUP):
-		var res := node as ResourceNode
-		if res == null or res.is_depleted() or int(res.resource_type) != _gather_type:
-			continue
-		var d: float = _last_resource_pos.distance_squared_to(res.position)
-		if d < best_dist:
-			best_dist = d
-			best = res
+	var best: ResourceNode = next_resource(get_tree(), _gather_type, _last_resource_pos)
 	if best != null:
 		_target_resource = best
 		_last_resource_pos = best.position
@@ -287,6 +283,21 @@ func _find_next_resource() -> void:
 	else:
 		_target_resource = null
 		stop()
+
+## La ressource du type donné la plus proche de from, à NEXT_RESOURCE_TILES
+## tuiles au plus, hors des zones d'alerte des meutes ; null s'il n'y en a pas.
+static func next_resource(tree: SceneTree, type: int, from: Vector2) -> ResourceNode:
+	var best: ResourceNode = null
+	var best_dist: float = NEXT_RESOURCE_TILES
+	for node: Node in tree.get_nodes_in_group(ResourceNode.GROUP):
+		var res := node as ResourceNode
+		if res == null or res.is_depleted() or int(res.resource_type) != type:
+			continue
+		var d: float = Boar.tile_distance(from, res.position)
+		if d <= best_dist and not BoarPack.guards(tree, res.position):
+			best_dist = d
+			best = res
+	return best
 
 ## Tant qu'il porte quelque chose (hors récolte et combat), on voit sa charge.
 func _static_override() -> Texture2D:

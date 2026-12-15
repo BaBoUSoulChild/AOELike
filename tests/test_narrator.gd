@@ -29,7 +29,7 @@ func _check_texts_file() -> void:
 	var unknown: Array[String] = []
 	var vars: Dictionary = {"population": 3, "max": 10, "cout": 50, "nom": "Nolwenn", "e": "e",
 		"il": "elle", "Il": "Elle", "nourriture": 100,
-		"alerte": 3, "laisse": 6, "vitesse": "0,5"}
+		"alerte": 3, "laisse": 6, "vitesse": "0,5", "voisinage": 4}
 	for e: String in EVENTS:
 		var section: String = Narrator.PREFIX + e
 		if Recits.all(section, "premiere").is_empty():

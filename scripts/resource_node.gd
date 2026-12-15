@@ -7,8 +7,8 @@ enum Type { WOOD, GOLD, FOOD }
 
 signal depleted(node: ResourceNode)
 
-## Groupe des ressources encore exploitables : les villageois y cherchent la
-## plus proche du même type quand la leur est épuisée.
+## Groupe des ressources encore exploitables : les villageois y cherchent une
+## voisine du même type quand la leur est épuisée (#102).
 const GROUP: StringName = &"resources"
 
 var resource_type: Type = Type.WOOD

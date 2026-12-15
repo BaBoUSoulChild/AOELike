@@ -442,17 +442,18 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 	var idx: int = _resource_nodes.find(node)
 	if idx >= 0:
 		_resource_nodes.remove_at(idx)
+	var near: Dictionary = {"voisinage": SelectionPanel._decimal(Human.NEXT_RESOURCE_TILES, 1)}
 	match node.resource_type:
 		ResourceNode.Type.WOOD:
-			narrate("arbre_abattu")
+			narrate("arbre_abattu", near)
 			# celui qui a donné le dernier coup de hache prévient (#44)
 			var feller: Villager = _feller(node)
 			if feller != null:
 				speak(feller, "arbre_tombe")
 		ResourceNode.Type.GOLD:
-			narrate("or_epuise")
+			narrate("or_epuise", near)
 		ResourceNode.Type.FOOD:
-			narrate("carcasse_vide")
+			narrate("carcasse_vide", near)
 
 ## Le villageois qui récolte cet arbre, le plus proche, ou null.
 func _feller(tree: ResourceNode) -> Villager:

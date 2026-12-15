@@ -79,7 +79,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 2. **Vers la ressource** : sur un clic droit (ou un tap) sur un arbre ou un rocher d'or, il y va. Il va à sa place de récolte, autour de la ressource (#63). Un ordre de récolte valide est toujours suivi, d'où qu'il parte 🟢 (#34).
 3. **Récolte** : 10 unités toutes les 1,5 s, jusqu'à porter 30.
 4. **Vers le dépôt** : il rapporte au bord du Town Center, dépose, puis repart vers la même ressource.
-5. Quand la ressource est épuisée, il part vers **la plus proche du même type**, où qu'elle soit sur la carte. S'il n'en reste aucune, il dépose ce qu'il porte puis redevient libre.
+5. Quand la ressource est épuisée, comme dans Age of Empires II 🟢 (#102) : il passe à **la plus proche du même type, à 4 tuiles au plus** de l'ancienne (provisoire), et jamais dans la zone d'alerte d'une meute. Sinon, il dépose ce qu'il porte puis redevient libre. Il ne traverse jamais seul la carte.
 - **Ce que devient sa charge** 🟢 (#34) :
   - un ordre de déplacement annule la récolte, mais il garde ce qu'il porte, et on le voit avec sa charge ;
   - un nouvel ordre sur le même type de ressource : il complète sa charge ; si elle est pleine, il passe d'abord la déposer ;

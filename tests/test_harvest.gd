@@ -40,6 +40,7 @@ func run() -> void:
 	# --- Or : dépôt au Town Center, personne ne reste bloqué --------------
 	Engine.time_scale = 4.0
 	var gold_rock: ResourceNode = nearest_resource(ResourceNode.Type.GOLD, tc.position)
+	_neighbour_of(gold_rock)  # depuis #102, ils ne passent qu'à une voisine
 	var gold_start: int = game._gold
 	var rock_total: int = gold_rock.quantity
 	v2.position = tc.position  # le pire cas : en plein milieu du dépôt
@@ -70,11 +71,12 @@ func run() -> void:
 		if not (is_instance_valid(v._target_resource) and v._target_resource != gold_rock
 				and int(v._target_resource.resource_type) == ResourceNode.Type.GOLD):
 			next_ok = false
-	check(next_ok, "après épuisement, les deux mineurs passent au rocher d'or le plus proche")
+	check(next_ok, "après épuisement, les deux mineurs passent au rocher d'or voisin")
 	check(v2.position.distance_to(tc.position) < 1.0, "le villageois planté au TC n'a pas bougé (pas de collision)")
 
 	# --- Boucle de récolte sur le bois ------------------------------------
 	var tree: ResourceNode = nearest_resource(ResourceNode.Type.WOOD, tc.position)
+	_neighbour_of(tree)
 	var tree_total: int = tree.quantity
 	var dep_start: int = deposits[v2]
 	v2.go_collect(tree, tc.get_deposit_position())
@@ -91,7 +93,7 @@ func run() -> void:
 	log_line("bois : t=%.1fs, dépôts=%d, état=%s" % [t, deposits[v2] - dep_start, state_name(v2)])
 	check(deposits[v2] - dep_start >= 2, "le villageois retourne récolter seul après un dépôt")
 	check(tree.is_depleted(), "l'arbre est récolté jusqu'au bout sans nouvel ordre")
-	check(switched_to != null and int(switched_to.resource_type) == ResourceNode.Type.WOOD, "puis il passe à l'arbre le plus proche")
+	check(switched_to != null and int(switched_to.resource_type) == ResourceNode.Type.WOOD, "puis il passe à l'arbre voisin")
 	await shot("boucle_bois", v2.position, 1.0)
 
 	# --- Ordre de déplacement : interrompt la récolte, groupe précis ------
@@ -119,3 +121,15 @@ func run() -> void:
 	check(exact, "déplacement de groupe : chacun arrive à sa place et arrête de récolter")
 	Engine.time_scale = 1.0
 	await shot("groupe", base, 2.0)
+
+## Une autre ressource du même type, posée à 2 tuiles de res, vers
+## l'extérieur (#102 : la suivante doit être à moins de
+## Human.NEXT_RESOURCE_TILES).
+func _neighbour_of(res: ResourceNode) -> void:
+	var out: Vector2 = (IsoUtils.screen_to_tile(res.position) - IsoUtils.screen_to_tile(game._town_center.position)).normalized()
+	var to: Vector2 = IsoUtils.screen_to_tile(res.position) + out * 2.0
+	for n: ResourceNode in game._resource_nodes:
+		if n != res and n.resource_type == res.resource_type and not n.is_depleted() \
+				and Boar.tile_distance(n.position, res.position) > Human.NEXT_RESOURCE_TILES:
+			n.position = IsoUtils.tile_to_screen(to.x, to.y)
+			return

@@ -9,7 +9,7 @@ La troisième ressource du village, après le bois et l'or. Pour l'instant, elle
 - Un sanglier abattu laisse une carcasse de {sanglier.nourriture} de nourriture.
 - Clic droit sur la carcasse avec des villageois sélectionnés : ils la découpent, puis rapportent la viande au [Town Center](town-center), {villageois.charge} par voyage.
 - Sous la moitié, la carcasse est entamée : on voit ses côtes.
-- Vide, elle disparaît. Les récolteurs partent d'eux-mêmes vers la carcasse la plus proche ; s'il n'y en a plus, ils rapportent ce qu'ils portent.
+- Vide, elle disparaît. Les récolteurs passent d'eux-mêmes à une nourriture voisine, à {villageois.voisinage} tuiles au plus ; sinon, ils rapportent ce qu'ils portent et attendent.
 - Le compteur de nourriture est en haut à gauche, à côté du bois et de l'or.
 
 ![La carcasse entamée](res://assets/shared/units/boar_carcass_eaten_e.png)

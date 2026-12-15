@@ -20,7 +20,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 7 — Récits et encyclopédie | #82, #83, #84 | ✅ fusionné |
 | 8 — Le sanglier | #41, #42, #43, #52 | ✅ fusionné (PR #100) |
 | 9 — Dégâts visibles | #44, #45 | ✅ fusionné (PR #101) |
-| **10 — Construction et artisan** | #53, #90, #70, #54, #55 | 🚧 **en cours** (#53, #90 et #70 terminés, #54 ensuite) |
+| **10 — Construction et artisan** | #53, #90, #70, #54, #55 | 🚧 **en cours** (#53, #90, #70 et #54 terminés, #55 ensuite) |
 | 11 — Armée | #46, #47 | à faire |
 | 12 — Monde vivant | #51, #57, #58, #72, #97 | à faire |
 | 13 — La vie des personnages | #64, #65, #66, #67, #68, #69, #71, #88, #89 | à faire |
@@ -68,6 +68,13 @@ La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la dema
 - Menu : un bouton par bâtiment et par matériau ; `build_requested(type_id, material)` ; `start_placement` et `place_building` prennent le matériau ; ligne « Matériau » dans la fiche.
 - Tests : `tests/test_stone.gd` (21 vérifications).
 - Les résistances (usure #55, attaques #56, cataclysmes #74-#76) restent à faire dans leurs tickets.
+
+### #54 : terminé (commit `#54 Artisan`)
+- `Artisan extends Human` (`scenes/entities/artisan.gd`) : ses dessins, tirés de ceux du villageois par `tools/pixel-art/make_artisan.py` (chemise bleue, tablier de cuir, marteau). Toutes ses compétences viennent de sa fiche (`classes.cfg` : construction 10 → réparation 5 PV/s, travail 10/s, maîtrise 80 %).
+- `classes.cfg` : prix 50 bois et 25 or, 8 s, 1 place.
+- `game.gd` : `_villagers` et la sélection sont des `Array[Human]` ; `_make_human(class_id)` ; bouton « Produire artisan » (`_artisan_button`, sa barre et sa pastille), production générique ; toast « Nouvel artisan / Nouvelle artisane » ; narrateur `artisan_produit` ; l'aide nomme la sélection (`_selection_name()`).
+- Article `artisan.md` ; réparation et construction le citent.
+- Tests : `tests/test_artisan.gd` (25 vérifications).
 
 ### Valeurs proposées dans le sprint 10 (🟡, à valider par le PO)
 - Travail de la maison : 60 (un villageois seul en 1 min, l'artisan en 6 s) ; version pierre ×1,5.

@@ -29,7 +29,12 @@ réels du jeu. Il couvre tous les sprites dessinés à la main :
   des pierres, l'icône. Ils viennent de `tools/pixel-art/make_stone.py`,
   qui recolore les dessins de l'or : relancer ce script écrase leurs
   retouches ;
-- les icônes du HUD (bois, or, nourriture, population) et le portrait.
+- l'artisan (#54) : repos, marche et coup de marteau dans les 8
+  directions, mort, ses charges et son portrait. Ils viennent de
+  `tools/pixel-art/make_artisan.py`, qui recolore les dessins du villageois
+  (chemise bleue, tablier de cuir, marteau) : relancer ce script écrase
+  leurs retouches ;
+- les icônes du HUD (bois, or, nourriture, population) et les portraits.
   L'icône de nourriture et le villageois qui porte la viande viennent de
   `tools/pixel-art/make_food.py`.
 

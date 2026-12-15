@@ -24,6 +24,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Bouton « Encyclopédie » | En haut à droite, à gauche du bouton « Chronique » : ouvre l'encyclopédie, la partie en pause (#84, voir [L'encyclopédie](#lencyclopédie-84)). |
 | Encadré du narrateur | En bas au centre, juste au-dessus de la zone d'instructions (#82, voir [Le narrateur](#le-narrateur-82)). |
 | Bouton « Produire villageois (50 bois) » | Sous le bandeau, visible quand le Town Center est sélectionné, avec le portrait du villageois (64 × 64) en icône. Pendant la production, une barre jaune se remplit en bas du bouton et une pastille donne la file (« ×2 ») (#61). |
+| Bouton « Produire artisan (50 bois et 25 or) » | Juste sous le précédent, avec le portrait de l'artisan (#54). Chaque bouton a sa pastille (le nombre de sa classe dans la file) ; la barre avance sur le bouton de la classe en cours de production. |
 | Menu « Construire » (#53) | À gauche, sous le bandeau, quand des villageois sont sélectionnés : un bouton par bâtiment et par matériau, avec son coût (« Maison en bois · 30 bois », « Maison en pierre · 15 bois et 25 pierre », #70), grisé si le village ne peut pas payer. |
 | Fantôme de placement (#53) | Pendant la pose : un losange vert ou rouge à la taille de l'emprise, avec les fondations en transparence. Au doigt, deux boutons en haut au centre : « ✓ Poser » et « ✕ Annuler ». |
 | Panneau du bâtiment (#53) | En haut à gauche, quand un bâtiment ou un chantier est sélectionné et aucun villageois : son nom (« Chantier : la maison »), PV, état, avancement, bâtisseurs, fondations, file de production. Pour un chantier, le bouton « Annuler le chantier ». |
@@ -43,9 +44,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Sélection | À la souris | Au doigt |
 |---|---|---|
 | Rien | « Clic : sélectionner · Glisser : rectangle · Double-clic : tous · ZQSD : caméra · Molette : zoom » | « Tap : sélectionner · Appui long : toute la pile · Glisser : caméra · Pincer : zoom » |
-| Un villageois | « Villageois · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Clic dans le vide : désélectionner » | « Villageois · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur lui : désélectionner » |
+| Un personnage | « Villageois · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Clic dans le vide : désélectionner ». Le nom suit la sélection (#54) : « Villageoise », « Artisan », « 3 villageois », « 2 artisans », « 4 personnages » quand les classes se mêlent | « Villageois · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur lui : désélectionner » |
 | Plusieurs villageois | Même chose, avec leur nombre : « 4 villageois · … » | « … · Tap sur l'un d'eux : désélectionner » |
-| Town Center | « Town Center · Produire : un villageois pour 50 bois · Clic ailleurs : désélectionner » | Même chose, avec « Tap ailleurs » |
+| Town Center | « Town Center · Produire : un villageois pour 50 bois, un artisan pour 50 bois et 25 or · Clic ailleurs : désélectionner » | Même chose, avec « Tap ailleurs » |
 | Pose d'un bâtiment (#53) | « Maison en bois (30 bois) · Clic : poser le chantier · Clic droit ou Échap : annuler » | « Maison en bois (30 bois) · Tap : choisir l'emplacement · ✓ Poser · ✕ Annuler » |
 | Un chantier (#53) | « Chantier : la maison · Villageois sélectionnés, clic droit dessus : bâtir · Annuler : rend 60 % du prix » | Même chose, avec « tap dessus » |
 | Un autre bâtiment | « Maison · Clic ailleurs : désélectionner » ; en ruine : « Maison en ruine · … » | Même chose, avec « Tap ailleurs » |
@@ -62,7 +63,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Catégorie | Couleur, icône | Messages aujourd'hui |
 |---|---|---|
 | Récolte | Vert, icône de la ressource | « +30 bois déposé », « +30 pierre déposée » (#70), « +20 or déposé »… |
-| Production | Bleu, portrait | « Nouveau villageois » (un clic mène à lui), « La maison est terminée : +5 places » (#90), « Chantier annulé : 18 bois rendus » (#53) |
+| Production | Bleu, portrait | « Nouveau villageois », « Nouvel artisan » ou « Nouvelle artisane » avec son portrait (#54) (un clic mène à lui), « La maison est terminée : +5 places » (#90), « Chantier annulé : 18 bois rendus » (#53) |
 | Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39), « Un villageois est mort », « Le Town Center est en feu » (#45), « Le Town Center est détruit » (#38), « La maison est en feu », « La maison est détruite : −5 places » (#53, #90). Un clic mène à l'endroit |
 | Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum : construisez une maison », « Population maximum atteinte (50) » (#90), « Le Town Center est en ruine », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné), « Emplacement occupé » (#53) |
 
@@ -163,6 +164,7 @@ Ce que le narrateur raconte aujourd'hui :
 |---|---|---|---|
 | Début de partie | Le village, les trois villageois, ce qu'il faut faire | — | oui |
 | Nouveau villageois | Son prix, la population et son maximum | rien | |
+| Nouvel artisan (#54) | Son métier (bâtir et réparer dix fois plus vite, fondations solides), son prix | « Nolwenn, artisane, rejoint le village. », dans la chronique seulement | |
 | Population maximale | Le Town Center ne produit plus ; bâtir une maison, jusqu'à 50 (#90) | rien | |
 | Maison terminée (#90) | Les 5 places de plus, le total, les fondations | « La maison est terminée : 5 places de plus (15 en tout). », dans la chronique seulement | |
 | Places perdues (#90) | Une maison détruite emporte ses places ; la production attend | « 12 habitants pour 10 places : la production attend une maison. » | |

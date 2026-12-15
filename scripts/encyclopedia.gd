@@ -84,6 +84,7 @@ static func values() -> Dictionary:
 	var feelings: Dictionary = Mood.FEELINGS
 	var villager: Dictionary = UnitStats.class_sheet("villageois")
 	var boar: Dictionary = UnitStats.class_sheet("sanglier")
+	var artisan: Dictionary = UnitStats.class_sheet("artisan")
 	_values = {
 		"jeu.cout_villageois": UnitStats.production_cost("villageois").get("bois", 0),
 		"jeu.places_depart": TownCenter.PLACES,
@@ -117,6 +118,16 @@ static func values() -> Dictionary:
 		"construction.duree_maison": BuildingCatalog.work("maison") / (float(villager.get("construction", 1)) * Human.BUILD_PER_POINT),
 		"construction.maitrise": BuildingCatalog.MASTERY_PER_POINT * 100.0,
 		"construction.maitrise_villageois": (float(villager.get("construction", 1)) + float(villager.get("intelligence", 4))) * BuildingCatalog.MASTERY_PER_POINT * 100.0,
+		"artisan.cout": Costs.text(UnitStats.production_cost("artisan")),
+		"artisan.production": UnitStats.production_time("artisan"),
+		"artisan.pv": artisan.get("pv", 0),
+		"artisan.construction": artisan.get("construction", 0),
+		"artisan.reparation": float(artisan.get("construction", 1)) * Human.REPAIR_PER_POINT,
+		"artisan.duree_tc": TownCenter.MAX_HP / (float(artisan.get("construction", 1)) * Human.REPAIR_PER_POINT) / 60.0,
+		"artisan.duree_maison": BuildingCatalog.work("maison") / (float(artisan.get("construction", 1)) * Human.BUILD_PER_POINT),
+		"artisan.maitrise": (float(artisan.get("construction", 1)) + float(artisan.get("intelligence", 4))) * BuildingCatalog.MASTERY_PER_POINT * 100.0,
+		"artisan.recolte": artisan.get("recolte", 0),
+		"artisan.attaque": artisan.get("attaque", 0),
 		"ressource.quantite": res.quantity,
 		"ressource.places": ResourceNode.SLOT_COUNT,
 		"villageois.charge": human.carry_capacity,

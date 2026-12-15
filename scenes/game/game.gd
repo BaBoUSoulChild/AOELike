@@ -89,8 +89,8 @@ const GROUP_OFFSETS: Array[Vector2] = [
 @onready var _fullscreen_button: Button = $UILayer/FullscreenButton
 @onready var _produce_button: Button    = $UILayer/ProduceButton
 
-var _villagers: Array[Villager] = []
-var _selected_units: Array[Villager] = []
+var _villagers: Array[Human] = []
+var _selected_units: Array[Human] = []
 var _town_center: TownCenter = null
 ## Tous les bâtiments, Town Center compris, chantiers aussi (#53).
 var _buildings: Array[Building] = []
@@ -102,7 +102,7 @@ var _building_panel: BuildingPanel = null
 var _placing: String = ""
 ## Le matériau choisi dans le menu (#70).
 var _placing_material: String = "bois"
-var _placing_builders: Array[Villager] = []
+var _placing_builders: Array[Human] = []
 var _ghost: PlacementGhost = null
 var _ghost_tile: Vector2i = Vector2i.ZERO
 var _ghost_has_spot: bool = false
@@ -155,6 +155,11 @@ var _selection_panel: SelectionPanel = null
 var _clock: float = 0.0
 var _last_attack_alert: float = -INF
 var _queue_badge: Label = null
+## Le bouton « Produire artisan » (#54), sous celui du villageois, avec sa
+## barre et sa pastille.
+var _artisan_button: Button = null
+var _artisan_bar: ProgressBar = null
+var _artisan_badge: Label = null
 ## Récits (#82) : le narrateur, son encadré et la chronique.
 var _narrator: Narrator = null
 var _narrator_box: NarratorBox = null
@@ -193,6 +198,7 @@ func _ready() -> void:
 	_back_button.pressed.connect(_on_back_pressed)
 	_fullscreen_button.pressed.connect(_on_fullscreen_pressed)
 	_produce_button.pressed.connect(_on_produce_pressed)
+	_artisan_button.pressed.connect(_on_produce_artisan_pressed)
 	_build_select_rect()
 	narrate("debut")
 	if OS.has_feature("web"):
@@ -261,9 +267,13 @@ func _select_building(b: Building) -> void:
 	if b != null:
 		b.set_selected(true)
 	_produce_button.visible = b != null and b == _town_center and not b.is_ruined()
+	_artisan_button.visible = _produce_button.visible
 
 func _on_produce_pressed() -> void:
 	produce("villageois", _town_center)
+
+func _on_produce_artisan_pressed() -> void:
+	produce("artisan", _town_center)
 
 ## Production (#53) : une unité de cette classe entre dans la file du
 ## bâtiment, si la population et les réserves le permettent.
@@ -288,16 +298,22 @@ func produce(class_id: String, b: Building) -> bool:
 
 ## Une unité sort d'un bâtiment.
 func _on_unit_produced(b: Building, class_id: String) -> void:
-	if class_id == "villageois":
-		_on_villager_produced(b)
+	if class_id == "villageois" or class_id == "artisan":
+		_on_villager_produced(b, class_id)
 
-func _on_villager_produced(from: Building = null) -> void:
+func _on_villager_produced(from: Building = null, class_id: String = "villageois") -> void:
 	var near: Vector2i = TC_TILE if from == null or from.tiles.is_empty() else from.tiles[0]
 	var tile: Vector2i = _find_free_tile_near(near)
-	var v: Villager = _spawn_villager_at(tile.x, tile.y)
+	var v: Human = _spawn_villager_at(tile.x, tile.y, class_id)
 	_update_resource_label()
-	notify(ToastStack.Category.PRODUCTION, "Nouveau villageois", v.position, PORTRAIT_VILLAGER)
-	narrate("villageois_produit", {}, v)
+	if class_id == "artisan":
+		notify(ToastStack.Category.PRODUCTION, "Nouvel artisan" if not v.is_female() else "Nouvelle artisane",
+			v.position, Artisan.PORTRAIT)
+		narrate("artisan_produit", {"cout": Costs.text(UnitStats.production_cost("artisan")),
+			"artisan": v.get_class_label().to_lower()}, v)
+	else:
+		notify(ToastStack.Category.PRODUCTION, "Nouveau villageois", v.position, PORTRAIT_VILLAGER)
+		narrate("villageois_produit", {}, v)
 	speak(v, "arrivee")
 
 ## Son état de dégâts change (#45) : le narrateur l'explique ; en feu, un
@@ -314,7 +330,7 @@ func _on_building_damage_state(state: DamageStates.State, b: Building) -> void:
 			narrate(prefix + "_en_feu", vars)
 
 func _is_repairing(b: Building) -> bool:
-	for v: Villager in _villagers:
+	for v: Human in _villagers:
 		if is_instance_valid(v) and v.get_repair_target() == b:
 			return true
 	return false
@@ -364,7 +380,7 @@ func _on_repair_tick(h: Human, building: Node2D, hp: float) -> void:
 		speak(h, "reparation_finie")
 
 func _stop_repairs(building: Node2D) -> void:
-	for v: Villager in _villagers:
+	for v: Human in _villagers:
 		if is_instance_valid(v) and v.get_repair_target() == building:
 			v.stop_repair()
 
@@ -439,7 +455,7 @@ func confirm_placement() -> void:
 	var id: String = _placing
 	var mat: String = _placing_material
 	var tile: Vector2i = _ghost_tile
-	var builders: Array[Villager] = _placing_builders
+	var builders: Array[Human] = _placing_builders
 	cancel_placement()
 	place_building(id, tile, builders, mat)
 
@@ -455,7 +471,7 @@ func is_placing() -> bool:
 	return _placing != ""
 
 ## Pose un chantier : son prix est retiré, les bâtisseurs s'y mettent.
-func place_building(type_id: String, tile: Vector2i, builders: Array[Villager] = [],
+func place_building(type_id: String, tile: Vector2i, builders: Array[Human] = [],
 		material: String = "bois") -> Building:
 	var cost: Dictionary = BuildingCatalog.cost(type_id, material)
 	pay(cost)
@@ -466,8 +482,8 @@ func place_building(type_id: String, tile: Vector2i, builders: Array[Villager] =
 	_units_container.add_child(b)
 	_register_building(b, footprint_tiles(tile, n))
 	_clear_footprint(b, builders)
-	var workers: Array[Villager] = []
-	for v: Villager in builders:
+	var workers: Array[Human] = []
+	for v: Human in builders:
 		if is_instance_valid(v) and v.go_build(b):
 			workers.append(v)
 	if not workers.is_empty():
@@ -478,8 +494,8 @@ func place_building(type_id: String, tile: Vector2i, builders: Array[Villager] =
 
 ## Les humains arrêtés sur l'emplacement s'en écartent (les bâtisseurs en
 ## sortent d'eux-mêmes avant de se mettre au travail).
-func _clear_footprint(b: Building, builders: Array[Villager]) -> void:
-	for v: Villager in _villagers:
+func _clear_footprint(b: Building, builders: Array[Human]) -> void:
+	for v: Human in _villagers:
 		if not builders.has(v) and not v.is_dead() and v.is_inside(b) and v.is_settled():
 			v.move_to(v.exit_point(b))
 
@@ -512,14 +528,14 @@ func _on_building_completed(b: Building, last: Human) -> void:
 	_update_resource_label()
 
 func _stop_builds(b: Building) -> void:
-	for v: Villager in _villagers:
+	for v: Human in _villagers:
 		if is_instance_valid(v) and v.get_build_target() == b:
 			v.stop_build()
 
 ## Les humains qui bâtissent ce chantier (ou y vont).
-func builders_of(b: Building) -> Array[Villager]:
-	var out: Array[Villager] = []
-	for v: Villager in _villagers:
+func builders_of(b: Building) -> Array[Human]:
+	var out: Array[Human] = []
+	for v: Human in _villagers:
 		if is_instance_valid(v) and v.get_build_target() == b:
 			out.append(v)
 	return out
@@ -600,6 +616,7 @@ func _layout_left_panels() -> void:
 	if _building_panel.visible:
 		_building_panel.position = _left_column
 		_produce_button.position = Vector2(left, _building_panel.position.y + _building_panel.size.y + 6.0)
+		_artisan_button.position = _produce_button.position + Vector2(0.0, _produce_button.size.y + 6.0)
 
 ## Un bâtiment détruit (#38) : il reste en ruine ; un chantier, lui,
 ## disparaît.
@@ -629,6 +646,7 @@ func _on_building_destroyed(b: Building) -> void:
 ## Détruit (#38) : il reste en ruine, sans production ni dépôt.
 func _on_town_center_destroyed() -> void:
 	_produce_button.visible = false
+	_artisan_button.visible = false
 	_update_resource_label()
 	notify(ToastStack.Category.ALERT, "Le Town Center est détruit", _town_center.position)
 	narrate("town_center_detruit")
@@ -936,7 +954,7 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 		ResourceNode.Type.WOOD:
 			narrate("arbre_abattu", near)
 			# celui qui a donné le dernier coup de hache prévient (#44)
-			var feller: Villager = _feller(node)
+			var feller: Human = _feller(node)
 			if feller != null:
 				speak(feller, "arbre_tombe")
 		ResourceNode.Type.GOLD:
@@ -949,10 +967,10 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 			narrate("carcasse_vide", near)
 
 ## Le villageois qui récolte cet arbre, le plus proche, ou null.
-func _feller(tree: ResourceNode) -> Villager:
-	var best: Villager = null
+func _feller(tree: ResourceNode) -> Human:
+	var best: Human = null
 	var best_d: float = INF
-	for v: Villager in _villagers:
+	for v: Human in _villagers:
 		if is_instance_valid(v) and not v.is_dead() and v._target_resource == tree \
 				and v._state == Unit.State.COLLECTING:
 			var d: float = v.position.distance_squared_to(tree.position)
@@ -995,8 +1013,8 @@ func _spawn_starting_villagers() -> void:
 		var tile: Vector2i = TC_TILE + START_OFFSETS[i]
 		_spawn_villager_at(tile.x, tile.y)
 
-func _spawn_villager_at(tx: int, ty: int) -> Villager:
-	var v: Villager = VILLAGER_SCENE.instantiate() as Villager
+func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Human:
+	var v: Human = _make_human(class_id)
 	v.position = _tile_to_screen(tx, ty)
 	_units_container.add_child(v)
 	v.selected.connect(_on_villager_selected)
@@ -1013,6 +1031,12 @@ func _spawn_villager_at(tx: int, ty: int) -> Villager:
 	_villagers.append(v)
 	return v
 
+## Un humain de cette classe (#54) : villageois ou artisan.
+func _make_human(class_id: String) -> Human:
+	if class_id == "artisan":
+		return Artisan.new()
+	return VILLAGER_SCENE.instantiate() as Human
+
 ## Attaqué (#39) : un toast d'alerte, qui mène à lui ; pas plus d'un toutes
 ## les 10 secondes, pour ne pas noyer le joueur pendant un combat.
 func _on_villager_attacked(unit: Unit, _attacker: Unit) -> void:
@@ -1028,7 +1052,7 @@ func _on_villager_attacked(unit: Unit, _attacker: Unit) -> void:
 ## Mort (#38) : il quitte la sélection et la population ; son corps reste
 ## quelques secondes au sol.
 func _on_villager_died(unit: Unit) -> void:
-	var v := unit as Villager
+	var v := unit as Human
 	_villagers.erase(v)
 	_selected_units.erase(v)
 	_update_resource_label()
@@ -1038,23 +1062,23 @@ func _on_villager_died(unit: Unit) -> void:
 
 ## Deuil (#83) : tout le village est triste ; le plus proche, s'il est assez
 ## près, pleure son camarade (s'il ne peut pas parler, le suivant).
-func _mourn(dead: Villager) -> void:
-	var near: Array[Villager] = []
-	for w: Villager in _villagers:
+func _mourn(dead: Human) -> void:
+	var near: Array[Human] = []
+	for w: Human in _villagers:
 		w.mood.feel("deuil", 1.0, dead.first_name)
 		if w.position.distance_to(dead.position) <= MOURN_DISTANCE:
 			near.append(w)
-	near.sort_custom(func(a: Villager, b: Villager) -> bool:
+	near.sort_custom(func(a: Human, b: Human) -> bool:
 		return a.position.distance_squared_to(dead.position) < b.position.distance_squared_to(dead.position))
-	for w: Villager in near:
+	for w: Human in near:
 		if speak(w, "deuil", {"camarade": dead.first_name}) != null:
 			return
 
 ## Victoire sur un animal (#83) : ceux qui sont près se réjouissent ; celui
 ## qui a porté le coup (ou le plus proche) le dit.
 func _celebrate(animal: Unit, source: Node) -> void:
-	var voice: Villager = source as Villager
-	for w: Villager in _villagers:
+	var voice: Human = source as Human
+	for w: Human in _villagers:
 		if w.position.distance_to(animal.position) <= JOY_DISTANCE:
 			w.mood.feel("joie")
 			if voice == null or voice.is_dead():
@@ -1062,7 +1086,7 @@ func _celebrate(animal: Unit, source: Node) -> void:
 	if voice != null and not voice.is_dead():
 		speak(voice, "victoire")
 
-func _on_villager_selected(v: Villager) -> void:
+func _on_villager_selected(v: Human) -> void:
 	if not _selected_units.has(v):
 		_selected_units.append(v)
 	_select_building(null)
@@ -1084,7 +1108,7 @@ func _on_villager_collected(resource_type: int, amount: int) -> void:
 	_update_resource_label()
 
 func _deselect_all() -> void:
-	for v: Villager in _selected_units:
+	for v: Human in _selected_units:
 		if is_instance_valid(v):
 			v.set_selected(false)
 	_selected_units.clear()
@@ -1115,8 +1139,8 @@ func speak(unit: Unit, kind: String, vars: Dictionary = {}, text: String = "") -
 	return _bubbles.say(unit, kind, vars, text)
 
 ## Réponse à un ordre de groupe : un seul répond, le premier qui peut parler.
-func _order_reply(kind: String, units: Array[Villager]) -> void:
-	for v: Villager in units:
+func _order_reply(kind: String, units: Array[Human]) -> void:
+	for v: Human in units:
 		if speak(v, kind) != null:
 			return
 
@@ -1203,6 +1227,19 @@ func _build_help_and_toasts() -> void:
 	_selection_panel.reset_size()
 	_build_construction_ui()
 
+## Qui est sélectionné (#54) : « Artisane », « 3 villageois », « 2 artisans »,
+## « 4 personnages » quand les classes se mêlent.
+func _selection_name() -> String:
+	var n: int = _selected_units.size()
+	if n == 1:
+		return _selected_units[0].get_class_label()
+	var ids: Dictionary = {}
+	for u: Human in _selected_units:
+		ids[u.class_id] = true
+	if ids.size() > 1:
+		return "%d personnages" % n
+	return "%d villageois" % n if ids.has("villageois") else "%d artisans" % n
+
 ## Instructions selon la sélection (rien, des villageois, le Town Center) et
 ## selon la souris ou le doigt. Rien d'autre n'écrit dans cette zone.
 func _update_help() -> void:
@@ -1218,7 +1255,7 @@ func help_text() -> String:
 		return "%s · Clic : poser le chantier · Clic droit ou Échap : annuler" % what
 	var n: int = _selected_units.size()
 	if n > 0:
-		var who: String = "Villageois" if n == 1 else "%d villageois" % n
+		var who: String = _selection_name()
 		if _touch_mode:
 			return "%s · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur %s : désélectionner" \
 				% [who, "lui" if n == 1 else "l'un d'eux"]
@@ -1231,8 +1268,8 @@ func help_text() -> String:
 			return "Chantier : %s · Villageois sélectionnés, %s : bâtir · Annuler : rend %d %% du prix" \
 				% [b.the_name(), "tap dessus" if _touch_mode else "clic droit dessus", floori((1.0 - b.progress()) * 100.0)]
 		if b == _town_center:
-			return "Town Center · Produire : un villageois pour %d bois · %s ailleurs : désélectionner" \
-				% [villager_cost_wood(), tap]
+			return "Town Center · Produire : un villageois pour %d bois, un artisan pour %s · %s ailleurs : désélectionner" \
+				% [villager_cost_wood(), Costs.text(UnitStats.production_cost("artisan")), tap]
 		return "%s · %s ailleurs : désélectionner" % [b.display_name(), tap]
 	if _touch_mode:
 		return "Tap : sélectionner · Appui long : toute la pile · Glisser : caméra · Pincer : zoom"
@@ -1288,46 +1325,70 @@ func _add_resource_entry(bar: HBoxContainer, icon: Texture2D, hint: String) -> L
 	bar.add_child(value)
 	return value
 
-## Le bouton de production affiche le portrait du villageois. Pendant la
-## production, une barre se remplit en bas du bouton et une pastille donne
-## le nombre de villageois en file (#61).
+## Les boutons de production affichent le portrait de la classe. Pendant la
+## production, une barre se remplit en bas du bouton de la classe en cours,
+## et une pastille donne le nombre de personnages de cette classe en file (#61).
 func _setup_produce_button() -> void:
-	_produce_button.icon = PORTRAIT_VILLAGER
-	_produce_button.expand_icon = true
-	_produce_button.text = "Produire villageois (%d bois)" % villager_cost_wood()
-	_produce_button.offset_bottom = _produce_button.offset_top + 52.0
-	_produce_button.offset_right = _produce_button.offset_left + 270.0
-	_production_bar = ProgressBar.new()
-	_production_bar.show_percentage = false
-	_production_bar.max_value = 1.0
-	_production_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_production_bar.anchor_top = 1.0
-	_production_bar.anchor_bottom = 1.0
-	_production_bar.anchor_right = 1.0
-	_production_bar.offset_left = 6.0
-	_production_bar.offset_right = -6.0
-	_production_bar.offset_top = -9.0
-	_production_bar.offset_bottom = -4.0
+	_style_produce_button(_produce_button, PORTRAIT_VILLAGER,
+		"Produire villageois (%s)" % Costs.text(UnitStats.production_cost("villageois")))
+	_production_bar = _add_production_bar(_produce_button)
+	_queue_badge = _add_queue_badge(_produce_button)
+	_artisan_button = Button.new()
+	_artisan_button.visible = false
+	_artisan_button.focus_mode = _produce_button.focus_mode
+	_artisan_button.add_theme_font_size_override("font_size", 14)
+	_produce_button.get_parent().add_child(_artisan_button)
+	_artisan_button.position = Vector2(_produce_button.offset_left, _produce_button.offset_bottom + 6.0)
+	_style_produce_button(_artisan_button, Artisan.PORTRAIT,
+		"Produire artisan (%s)" % Costs.text(UnitStats.production_cost("artisan")))
+	_artisan_bar = _add_production_bar(_artisan_button)
+	_artisan_badge = _add_queue_badge(_artisan_button)
+
+func _style_produce_button(button: Button, portrait: Texture2D, text: String) -> void:
+	button.icon = portrait
+	button.expand_icon = true
+	button.text = text
+	button.custom_minimum_size = Vector2(300.0, 52.0)
+	button.size = button.custom_minimum_size
+	button.offset_bottom = button.offset_top + 52.0
+	button.offset_right = button.offset_left + 300.0
+
+func _add_production_bar(button: Button) -> ProgressBar:
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.max_value = 1.0
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bar.anchor_top = 1.0
+	bar.anchor_bottom = 1.0
+	bar.anchor_right = 1.0
+	bar.offset_left = 6.0
+	bar.offset_right = -6.0
+	bar.offset_top = -9.0
+	bar.offset_bottom = -4.0
 	var back := StyleBoxFlat.new()
 	back.bg_color = Color(0.0, 0.0, 0.0, 0.45)
 	var fill := StyleBoxFlat.new()
 	fill.bg_color = Color(1.0, 0.85, 0.35)
-	_production_bar.add_theme_stylebox_override("background", back)
-	_production_bar.add_theme_stylebox_override("fill", fill)
-	_production_bar.visible = false
-	_produce_button.add_child(_production_bar)
-	_queue_badge = Label.new()
-	_queue_badge.anchor_left = 1.0
-	_queue_badge.anchor_right = 1.0
-	_queue_badge.offset_left = -34.0
-	_queue_badge.offset_right = -6.0
-	_queue_badge.offset_top = 4.0
-	_queue_badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-	_queue_badge.add_theme_font_size_override("font_size", 13)
-	_queue_badge.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
-	_queue_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_queue_badge.visible = false
-	_produce_button.add_child(_queue_badge)
+	bar.add_theme_stylebox_override("background", back)
+	bar.add_theme_stylebox_override("fill", fill)
+	bar.visible = false
+	button.add_child(bar)
+	return bar
+
+func _add_queue_badge(button: Button) -> Label:
+	var badge := Label.new()
+	badge.anchor_left = 1.0
+	badge.anchor_right = 1.0
+	badge.offset_left = -34.0
+	badge.offset_right = -6.0
+	badge.offset_top = 4.0
+	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	badge.add_theme_font_size_override("font_size", 13)
+	badge.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	badge.visible = false
+	button.add_child(badge)
+	return badge
 
 # -------------------------------------------------------------------------------
 # Génération de la carte
@@ -1376,14 +1437,22 @@ func _process(delta: float) -> void:
 	_check_pack_sight(delta)
 	_layout_left_panels()
 
-## Barre de production sur le bouton, et nombre de villageois en file.
+## Barre de production sur le bouton de la classe en cours, et nombre de
+## personnages de chaque classe en file.
 func _update_production_status() -> void:
-	var queue: int = _town_center.get_queue_size()
-	_production_bar.visible = queue > 0
-	_queue_badge.visible = queue > 0
-	if queue > 0:
-		_production_bar.value = 1.0 - _town_center.get_time_left() / maxf(0.01, _town_center.current_duration())
-		_queue_badge.text = "×%d" % queue
+	var queue: Array[String] = _town_center.get_queue()
+	var current: String = queue[0] if not queue.is_empty() else ""
+	var progress: float = 0.0
+	if current != "":
+		progress = 1.0 - _town_center.get_time_left() / maxf(0.01, _town_center.current_duration())
+	for pair: Array in [["villageois", _production_bar, _queue_badge], ["artisan", _artisan_bar, _artisan_badge]]:
+		var n: int = queue.count(pair[0])
+		var bar: ProgressBar = pair[1]
+		var badge: Label = pair[2]
+		bar.visible = current == pair[0]
+		bar.value = progress
+		badge.visible = n > 0
+		badge.text = "×%d" % n
 
 func _move_camera_keyboard(delta: float) -> void:
 	var dir := Vector2.ZERO
@@ -1552,7 +1621,7 @@ func _select_in_rect(a: Vector2, b: Vector2) -> void:
 	var canvas: Transform2D = get_viewport().get_canvas_transform()
 	_deselect_all()
 	_select_building(null)
-	for v: Villager in _villagers:
+	for v: Human in _villagers:
 		if rect.has_point(canvas * v.position):
 			v.set_selected(true)
 
@@ -1570,8 +1639,8 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	# un ennemi visé : attaque (#39)
 	var foe: Unit = _hostile_unit_at(world_pos)
 	if foe != null:
-		var attackers: Array[Villager] = []
-		for v: Villager in _selected_units:
+		var attackers: Array[Human] = []
+		for v: Human in _selected_units:
 			if v.attack(foe):
 				attackers.append(v)
 		if not attackers.is_empty():
@@ -1580,7 +1649,7 @@ func _handle_right_action(world_pos: Vector2) -> void:
 		return
 	var res: ResourceNode = _find_resource_at(world_pos)
 	if res != null:
-		for v: Villager in _selected_units:
+		for v: Human in _selected_units:
 			v.go_collect(res, _town_center.get_deposit_position())
 		var reply: String = ["ordre_bois", "ordre_or", "ordre_nourriture", "ordre_pierre"][res.resource_type]
 		_order_reply("ordre_baies" if res.berries else reply, _selected_units)
@@ -1594,8 +1663,8 @@ func _handle_right_action(world_pos: Vector2) -> void:
 		return
 	# un chantier : on le bâtit (#53)
 	if b != null and not b.built:
-		var builders: Array[Villager] = []
-		for v: Villager in _selected_units:
+		var builders: Array[Human] = []
+		for v: Human in _selected_units:
 			if v.go_build(b):
 				builders.append(v)
 		if not builders.is_empty():
@@ -1604,17 +1673,17 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	# un bâtiment abîmé : on le répare (#45) ; ceux qui portent quelque
 	# chose le déposent en arrivant au Town Center
 	if b != null and b.can_be_repaired():
-		var repairers: Array[Villager] = []
-		for v: Villager in _selected_units:
+		var repairers: Array[Human] = []
+		for v: Human in _selected_units:
 			if v.go_repair(b):
 				repairers.append(v)
 		if not repairers.is_empty():
 			_order_reply("ordre_reparation", repairers)
 			return
 	if b != null and b == _town_center:
-		var others: Array[Villager] = []
-		var carriers: Array[Villager] = []
-		for v: Villager in _selected_units:
+		var others: Array[Human] = []
+		var carriers: Array[Human] = []
+		for v: Human in _selected_units:
 			if v.deposit_at(_town_center.get_deposit_position()):
 				carriers.append(v)
 			else:
@@ -1632,8 +1701,8 @@ func _handle_tap(world_pos: Vector2) -> void:
 		_handle_select(world_pos)
 		return
 	# Tap sur un villageois sélectionné, s'il est l'objet de devant : désélection.
-	var touched: Villager = null
-	for v: Villager in _selected_units:
+	var touched: Human = null
+	for v: Human in _selected_units:
 		if v.hit_test(world_pos) and (touched == null or v.position.y > touched.position.y):
 			touched = v
 	if touched != null and not _is_hidden_at(touched, world_pos):
@@ -1643,7 +1712,7 @@ func _handle_tap(world_pos: Vector2) -> void:
 
 ## Vrai si une ressource ou le Town Center est dessiné devant le villageois à
 ## cet endroit : le tap vise alors cet objet, pas le villageois.
-func _is_hidden_at(v: Villager, world_pos: Vector2) -> bool:
+func _is_hidden_at(v: Human, world_pos: Vector2) -> bool:
 	var res: ResourceNode = _find_resource_at(world_pos)
 	if res != null and res.position.y > v.position.y:
 		return true
@@ -1653,8 +1722,8 @@ func _is_hidden_at(v: Villager, world_pos: Vector2) -> bool:
 ## (villageois ou Town Center) ; un clic dans le vide désélectionne tout.
 ## Un nouveau clic au même endroit passe au villageois suivant de la pile.
 func _handle_select(world_pos: Vector2) -> void:
-	var stack: Array[Villager] = _villagers_at(world_pos)
-	var picked: Villager = null
+	var stack: Array[Human] = _villagers_at(world_pos)
+	var picked: Human = null
 	if not stack.is_empty():
 		picked = stack[0]
 		if _selected_units.size() == 1 and world_pos.distance_to(_last_select_pos) <= CYCLE_RADIUS:
@@ -1686,22 +1755,22 @@ func _hostile_unit_at(world_pos: Vector2) -> Unit:
 
 ## Villageois visibles sous le point, du plus en avant au plus en arrière.
 ## Ceux que le Town Center cache à cet endroit sont exclus.
-func _villagers_at(world_pos: Vector2) -> Array[Villager]:
+func _villagers_at(world_pos: Vector2) -> Array[Human]:
 	var hidden_below: float = _cover_y(world_pos)
-	var stack: Array[Villager] = []
-	for v: Villager in _villagers:
+	var stack: Array[Human] = []
+	for v: Human in _villagers:
 		if v.hit_test(world_pos) and v.position.y > hidden_below:
 			stack.append(v)
-	stack.sort_custom(func(a: Villager, b: Villager) -> bool: return a.position.y > b.position.y)
+	stack.sort_custom(func(a: Human, b: Human) -> bool: return a.position.y > b.position.y)
 	return stack
 
 ## Appui long sur une pile : la sélectionne toute. Faux s'il n'y a personne.
 func _select_stack_at(world_pos: Vector2) -> bool:
-	var stack: Array[Villager] = _villagers_at(world_pos)
+	var stack: Array[Human] = _villagers_at(world_pos)
 	if stack.is_empty():
 		return false
 	_deselect_all()
-	for v: Villager in stack:
+	for v: Human in stack:
 		v.set_selected(true)
 	return true
 
@@ -1712,14 +1781,14 @@ func _select_all_visible_from(world_pos: Vector2) -> bool:
 		return false
 	var view: Rect2 = get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
 	_deselect_all()
-	for v: Villager in _villagers:
+	for v: Human in _villagers:
 		if view.has_point(v.position):
 			v.set_selected(true)
 	return true
 
 ## Déplacement de groupe vers la tuile visée (par défaut : la sélection).
 ## Renvoie faux si l'ordre est ignoré (hors de la carte).
-func _handle_move(world_pos: Vector2, units: Array[Villager] = _selected_units) -> bool:
+func _handle_move(world_pos: Vector2, units: Array[Human] = _selected_units) -> bool:
 	if units.is_empty():
 		return false
 	var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(world_pos))
@@ -1734,7 +1803,7 @@ func _handle_move(world_pos: Vector2, units: Array[Villager] = _selected_units) 
 ## Places d'arrivée d'un ordre de groupe : celles de GROUP_OFFSETS, puis un
 ## quadrillage d'un corps de pas, en évitant les personnages déjà arrêtés à
 ## cet endroit (hors du groupe) et l'emprise du Town Center.
-func _arrival_places(base: Vector2, units: Array[Villager]) -> Array[Vector2]:
+func _arrival_places(base: Vector2, units: Array[Human]) -> Array[Vector2]:
 	var offsets: Array[Vector2] = GROUP_OFFSETS.duplicate()
 	var grid: Array[Vector2] = []
 	for a in range(-3, 4):
@@ -1752,7 +1821,7 @@ func _arrival_places(base: Vector2, units: Array[Villager]) -> Array[Vector2]:
 		for b: Building in _buildings:
 			if Villager._diamond_norm(p - b.position, b.get_footprint_half() + Villager.BODY_HALF) < 1.0:
 				ok = false
-		for v: Villager in _villagers:
+		for v: Human in _villagers:
 			if ok and not units.has(v) and v.is_settled() \
 					and Villager._diamond_norm(p - v.position, Villager.PERSONAL_SPACE) < 1.0:
 				ok = false

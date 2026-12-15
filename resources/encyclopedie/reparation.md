@@ -3,7 +3,7 @@
 ![Le Town Center endommagé](res://assets/shared/buildings/town_center_damaged.png)
 
 ## Ce que c'est
-Un bâtiment qui reçoit des coups s'abîme, et cela se voit. Les villageois peuvent le réparer, très lentement, en payant du bois.
+Un bâtiment qui reçoit des coups s'abîme, et cela se voit. Les villageois peuvent le réparer, très lentement, en payant du bois ; les artisans, dix fois plus vite.
 
 ## Comment ça marche
 - Au-dessus de {degats.endommage} % de ses points de vie, il est intact.
@@ -18,6 +18,7 @@ Un bâtiment qui reçoit des coups s'abîme, et cela se voit. Les villageois peu
 
 - Pour réparer : sélectionnez des villageois, puis clic droit sur le bâtiment abîmé. Ceux qui portent une charge la déposent en arrivant.
 - Un villageois répare {reparation.vitesse} point de vie par seconde : il lui faut {reparation.duree} minutes pour remettre à neuf un [Town Center](town-center) de {town_center.pv} points de vie. Plusieurs villageois réparent plus vite.
+- Un [artisan](artisan) répare {artisan.reparation} points de vie par seconde, dix fois plus vite : {artisan.duree_tc} minutes pour un Town Center.
 - La réparation coûte du [bois](bois), payé au fur et à mesure : 1 bois pour {reparation.pv_par_bois} points de vie, soit {reparation.cout} bois pour un Town Center remis à neuf depuis zéro. C'est la moitié de ce qu'il vaut.
 - Sans bois, la réparation s'arrête et un message prévient.
 

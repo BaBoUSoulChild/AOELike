@@ -128,7 +128,7 @@ func _check_stone_house() -> void:
 		"pendant la pose, l'aide rappelle le matériau et le prix (« %s »)" % game.help_text())
 	game.cancel_placement()
 	var v: Villager = game._villagers[0]
-	var site: Building = game.place_building("maison", _free_tile(), [] as Array[Villager], "pierre")
+	var site: Building = game.place_building("maison", _free_tile(), [] as Array[Human], "pierre")
 	check(site is House and site.build_material == "pierre" and game._wood == 185 and game._stone == 0
 		and is_equal_approx(site.work_needed, 90.0) and is_equal_approx(site.health.max_hp, 150.0),
 		"posée en pierre : 15 bois et 25 pierre payés, 90 de travail, 150 PV")

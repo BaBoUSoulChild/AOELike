@@ -30,7 +30,8 @@ func _check_help_follows_selection() -> void:
 	var v0: Villager = game._villagers[0]
 	game._handle_select(v0.position)
 	await frames(1)
-	check(help.get_text().begins_with("Villageois · Clic droit"), "un villageois sélectionné : ses ordres au clic droit")
+	check(help.get_text().begins_with(v0.get_class_label() + " · Clic droit"),
+		"un villageois sélectionné : sa classe (« %s ») et ses ordres au clic droit" % v0.get_class_label())
 	game._select_all_visible_from(v0.position)
 	await frames(1)
 	check(help.get_text().begins_with("%d villageois" % game._selected_units.size()), "plusieurs villageois : leur nombre et leurs ordres")

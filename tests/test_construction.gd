@@ -167,7 +167,7 @@ func _check_right_click_and_exit() -> void:
 	var tile: Vector2i = _free_tile()
 	v.position = IsoUtils.tile_to_screen(float(tile.x), float(tile.y))
 	await frames(2)
-	var site: Building = game.place_building("maison", tile, [v] as Array[Villager])
+	var site: Building = game.place_building("maison", tile, [v] as Array[Human])
 	await wait_until(func() -> bool: return v.is_building(), 5.0)
 	check(v.is_building() and not v.is_inside(site), "posé sous ses pieds : il sort de l'emprise, puis bâtit")
 	var w: Villager = game._villagers[1]

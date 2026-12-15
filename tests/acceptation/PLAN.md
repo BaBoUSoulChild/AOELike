@@ -45,9 +45,17 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 (#45) : Town Center sélectionné, F4 ×n → dessin abîmé par paliers, barre de vie qui baisse.
 - B3 (#45) : clic droit d'un villageois sur le Town Center abîmé → réparation, coût retiré, PV qui remontent.
 
+## Sprint 10 — Construction et artisan (#53 #90 #70 #54 #55)
+- A : `construction`, `house`, `stone`, `artisan`, `upkeep`.
+- B1 (#53 #90) : villageois sélectionné, menu « Construire », maison en bois (30 bois) : fantôme vert sur l'herbe, rouge sur le Town Center ; chantier → échafaudage → maison en ≈ 1 min ; bandeau « 3/10 » → « 3/15 ».
+- B2 (#70) : maison en pierre grisée sans pierre ; récolte d'une carrière, compteur « Pierre » qui monte ; le bouton s'active.
+- B3 (#54) : Town Center : « Produire villageois » et « Produire artisan (50 bois et 25 or) » ; l'artisan bâtit une maison en pierre en ≈ 10 s, fondations ≈ 80 % (villageois ≈ 25 %).
+- B4 (#55) : fiche d'une maison (Fondations, Entretien, Dégâts subis, « Reprendre les fondations ») ; F4 sur la maison → en feu ; clic droit de villageois → réparation payée en bois et pierre ; F4 sur le Town Center usé (×1,1) → plus de 100 dégâts.
+- B5 : encyclopédie, articles « L'artisan », « La pierre », « La maison », « Usure et entretien ».
+
 ## Relancer
 ```
-godot --headless --export-release "Web" build/web/index.html     # export
+godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')
 python3 tests/acceptation/serveur.py build/web &                 # http://127.0.0.1:8060
 node tests/acceptation/pilote_chrome.js &                        # Chromium 1280×720, pilotable sur :9300
 curl -s localhost:9300 -d '[["click",640,422],["wait",3000],["shot","/tmp/a.png"]]'
@@ -55,4 +63,4 @@ curl -s localhost:9300 -d '[["click",640,422],["wait",3000],["shot","/tmp/a.png"
 Niveau A : `godot --headless res://tests/run_tests.tscn -- --only=NOM`.
 
 ## Hors périmètre
-Sprint 10 (construction, en cours sur une autre branche), mobile/tactile, performances fines.
+Mobile/tactile, performances fines, usure sur 30 minutes de jeu (vérifiée par la fiche et F4).

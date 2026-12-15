@@ -13,6 +13,8 @@ signal selected(unit: Unit)
 signal died(unit: Unit)
 ## Touché par un ennemi (#39) : le jeu prévient le joueur.
 signal attacked(unit: Unit, attacker: Unit)
+## Peureux entré dans un abri (#39) : le narrateur l'explique (#82).
+signal sheltered(unit: Unit)
 
 ## États. GDScript ne permet pas d'étendre une énumération dans une classe
 ## fille : les états propres aux familles (récolte, dépôt) sont déclarés ici.
@@ -166,9 +168,22 @@ func _ready() -> void:
 func _apply_stats() -> void:
 	move_speed = stats.get_stat("vitesse")
 
-## Nom affiché (panneau de sélection).
+## Nom affiché (panneau de sélection) : le prénom pour un humain (#83).
 func get_display_name() -> String:
+	return get_class_label()
+
+## Nom de sa classe (« Villageois », « Sanglier »).
+func get_class_label() -> String:
 	return stats.display_name if stats != null else "Unité"
+
+## Pour accorder les textes (#83) : vrai pour une fille.
+func is_female() -> bool:
+	return false
+
+## Valeurs des textes qui parlent de lui (#83) : {nom}, {e}, {il}, {Il}.
+func name_vars() -> Dictionary:
+	var f: bool = is_female()
+	return {"nom": get_display_name(), "e": "e" if f else "", "il": "elle" if f else "il", "Il": "Elle" if f else "Il"}
 
 ## À redéfinir : le jeu d'animations de la classe (null = rectangle).
 func _make_animations() -> UnitAnimations:
@@ -375,8 +390,12 @@ func get_attack_target() -> Unit:
 func mark_as_target() -> void:
 	_mark = MARK_TIME
 
-func _is_valid_target(t: Unit) -> bool:
-	return is_instance_valid(t) and t != self and t.is_targetable() and is_hostile_to(t)
+## Sans type : une cible libérée entre-temps doit pouvoir être refusée ici.
+func _is_valid_target(t: Variant) -> bool:
+	if not is_instance_valid(t) or not (t is Unit) or t == self:
+		return false
+	var u := t as Unit
+	return u.is_targetable() and is_hostile_to(u)
 
 ## Attaque une cible hostile : il la poursuit, s'arrête à portée et frappe.
 ## ordered : ordre du joueur, obéi même par un peureux ; ensuite il attend.
@@ -500,6 +519,7 @@ func _enter_shelter() -> void:
 	visible = false
 	velocity = Vector2.ZERO
 	remove_from_group(UNIT_GROUP)
+	sheltered.emit(self)
 
 func _leave_shelter() -> void:
 	if not _sheltered:

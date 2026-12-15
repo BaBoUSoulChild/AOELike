@@ -35,6 +35,73 @@ var _collect_timer: float = 0.0
 var _saved_resource: ResourceNode = null
 var _saved_resume_after_depot: bool = true
 
+## Prénom breton (#83), tiré à la naissance : garçon ou fille, une chance
+## sur deux (liste dans resources/recits.cfg, section [prenoms]).
+var first_name: String = ""
+var female: bool = false
+## Humeur (#83) : résume ses ressentis.
+var mood: Mood = Mood.new()
+
+func _ready() -> void:
+	if first_name == "":
+		female = randf() < 0.5
+		first_name = pick_name(female, _names_in_use())
+	super._ready()
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	mood.wounded = 0.0 if health.dead else 1.0 - health.ratio()
+	mood.update(delta)
+
+## Un prénom de la liste, de préférence pas encore porté au village.
+static func pick_name(girl: bool, used: Array) -> String:
+	var names: Array[String] = Recits.all("prenoms", "filles" if girl else "garcons")
+	if names.is_empty():
+		return "Villageoise" if girl else "Villageois"
+	var free: Array[String] = []
+	for n: String in names:
+		if not used.has(n):
+			free.append(n)
+	return str((free if not free.is_empty() else names).pick_random())
+
+func _names_in_use() -> Array:
+	var used: Array = []
+	if is_inside_tree():
+		for node: Node in get_tree().get_nodes_in_group(UNIT_GROUP):
+			if node is Human and node != self:
+				used.append((node as Human).first_name)
+	return used
+
+func get_display_name() -> String:
+	return first_name if first_name != "" else super.get_display_name()
+
+func get_class_label() -> String:
+	if female and stats != null and stats.display_name_f != "":
+		return stats.display_name_f
+	return super.get_class_label()
+
+func is_female() -> bool:
+	return female
+
+## Ce qu'il répond quand on clique sur lui : ses ressentis du moment, du
+## plus fort au plus faible, ou une phrase de « bien ».
+func how_i_feel(rng: RandomNumberGenerator = null) -> String:
+	var parts: Array[String] = []
+	var vars: Dictionary = name_vars()
+	vars["camarade"] = mood.about("deuil")
+	for feeling: String in mood.feelings():
+		var part: String = str(Recits.value("bulles.etat", feeling, ""))
+		if part != "":
+			parts.append(part.format(vars))
+	if parts.is_empty():
+		if rng == null:
+			rng = RandomNumberGenerator.new()
+			rng.randomize()
+		return Recits.pick("bulles.etat", "bien", rng).format(vars)
+	var text: String = parts[0] if parts.size() == 1 \
+		else ", ".join(PackedStringArray(parts.slice(0, parts.size() - 1))) + " et " + parts[-1]
+	return text.left(1).to_upper() + text.substr(1) + "."
+
 ## Force de récolte : directement la quantité prise à chaque coup (#62).
 func _apply_stats() -> void:
 	super._apply_stats()

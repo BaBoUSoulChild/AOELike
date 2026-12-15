@@ -8,6 +8,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 En jeu.
 
 - Un bouton « Jouer ».
+- Un bouton « Encyclopédie », juste dessous : l'encyclopédie du jeu, lisible en entier sans jouer (#84, voir [L'encyclopédie](#lencyclopédie-84)).
+- Un bouton « Réglages », juste dessous : il ouvre une petite fenêtre avec le choix de la narration (voir [Réglages du menu](#réglages-du-menu)). Le choix est gardé dans le navigateur, d'une partie à l'autre (#82).
 - Sur mobile, le premier toucher passe le navigateur en plein écran.
 
 ## 9.2 Écran de jeu aujourd'hui
@@ -18,11 +20,15 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Bandeau des ressources | En haut à gauche : bois, or, population (« 3/10 »). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
 | Bouton Menu | En bas à gauche : retour à l'écran titre. |
 | Bouton plein écran | En haut à droite : « ⛶ Plein écran » / « ✕ Fenêtré ». |
+| Bouton « Chronique » | En haut à droite, à gauche du bouton plein écran : ouvre la chronique (#82, voir [Le narrateur](#le-narrateur-82)). |
+| Bouton « Encyclopédie » | En haut à droite, à gauche du bouton « Chronique » : ouvre l'encyclopédie, la partie en pause (#84, voir [L'encyclopédie](#lencyclopédie-84)). |
+| Encadré du narrateur | En bas au centre, juste au-dessus de la zone d'instructions (#82, voir [Le narrateur](#le-narrateur-82)). |
 | Bouton « Produire villageois (50 bois) » | Sous le bandeau, visible quand le Town Center est sélectionné, avec le portrait du villageois (64 × 64) en icône. Pendant la production, une barre jaune se remplit en bas du bouton et une pastille donne la file (« ×2 ») (#61). |
-| Fiche du personnage | Sous le bandeau, quand un seul personnage est sélectionné : son nom et ses caractéristiques (PV, attaque, défense, construction, intelligence, récolte, endurance, vitesse, portée, cadence, vision, potentiel) (#62). |
+| Fiche du personnage | Sous le bandeau, quand un seul personnage est sélectionné : son humeur en petit visage, son prénom et sa classe (« Tanguy Villageois », #83), puis ses caractéristiques (PV, attaque, défense, construction, intelligence, récolte, endurance, vitesse, portée, cadence, vision, potentiel, courage, humeur) (#62). |
 | Zone d'instructions | En bas, à droite du bouton Menu (voir ci-dessous). |
 | Toasts | En haut à droite, sous le bouton plein écran (voir ci-dessous). |
 | Rectangle de sélection | Cadre bleu clair quand on glisse avec le bouton gauche. |
+| Bulles | Au-dessus de la tête des personnages qui parlent (#83, voir [Les bulles](#les-bulles-des-personnages-83)). |
 
 ### Zone d'instructions (#61)
 🟢 En jeu.
@@ -84,12 +90,12 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 
 | Pour un personnage | Pour un bâtiment |
 |---|---|
-| Prénom (#83) | Points de vie (#38) |
+| Prénom 🟢 (#83) | Points de vie (#38) |
 | Caractéristiques (#62), avec des flèches de hausse ou de baisse (#64) | Matériau, bois ou pierre (#70) |
 | Barre de vie, barre de fatigue (#38, #65) | Fondations, entretien, coefficient de destruction (#55) |
 | Âge, potentiel en étoiles, mention « âgé » ou « trop vieux pour travailler » (#64, #89) | File de production et sa barre (#53, #61) |
 | Santé, par un cœur (#68) | |
-| Humeur, par un petit visage (#83) | |
+| Humeur, par un petit visage 🟢 (#83) | |
 | Tempérament : « courageux » en vert, « peureux » en orange 🟢 (#39) | |
 | Boutons : s'entraîner (#66), mettre à la retraite (#89) | |
 
@@ -114,8 +120,8 @@ Un écran de victoire et un écran de défaite (#56).
 |---|---|---|
 | Ambiance | interrupteur, et intensité : oiseaux, nuages, vent | #51 |
 | Vitesse de jeu | rapide, normale, lente ; modifiable en cours de partie 🔵 | #57 |
-| Narration | complète, réduite, coupée | #82 |
-| Bulles | toutes, seulement les importantes, aucune | #83 |
+| Narration | complète, réduite, coupée — 🟢 en jeu, sur l'écran titre (voir [Le narrateur](#le-narrateur-82)) | #82 |
+| Bulles | toutes, seulement les importantes, aucune — 🟢 en jeu, sur l'écran titre (voir [Les bulles](#les-bulles-des-personnages-83)) | #83 |
 | Apocalypses | jamais, rare, normale, fréquente | #60 |
 | Son | volume de l'ambiance, volume des effets, muet | #59 |
 | Difficulté | facile, normale, difficile | #79 |
@@ -125,44 +131,93 @@ Un écran de victoire et un écran de défaite (#56).
 ## 9.5 Les récits (Sprint 7)
 
 ### Le narrateur (#82)
+🟢 En jeu. Les valeurs marquées 🟡 sont à régler par le PO.
+
 | Règle | Valeur | Statut |
 |---|---|---|
 | Ton | Sobre : des phrases simples et claires, toujours explicites sur les conséquences. | 🔵 |
-| Forme | Un encadré de texte lors des événements marquants. Il se referme seul ou d'un clic, sans mettre le jeu en pause. | 🟡 |
 | Contenu | Ce qui arrive, puis ce que cela change. | 🔵 |
-| La première fois | Quand une règle entre en jeu pour la première fois, le texte est plus long, avec un lien vers l'encyclopédie. Ensuite, il se fait bref. | 🟡 |
-| La chronique | Tous les textes sont gardés dans un journal daté (« Mois 3, an 1 »). | 🟡 |
-| Rangement | Dans un fichier de données séparé du code, que le PO peut relire. | 🟡 |
+| Forme | Un encadré en bas au centre de l'écran, 560 pixels de large, texte crème sur fond sombre, bordure dorée. Il ne met pas le jeu en pause. | 🟢 |
+| Fermeture | Seul, après le temps de lire : 2 secondes plus une seconde par 15 caractères, entre 5 et 18 secondes de jeu. Ou d'un clic, d'un tap. | 🟡 |
+| File d'attente | Un texte qui arrive pendant un autre attend son tour. Au-delà de 3 en attente, le plus ancien n'est pas affiché (il reste dans la chronique). | 🟡 |
+| La première fois | Quand un événement arrive pour la première fois de la partie, le texte est plus long et explique ce qu'il change. Ensuite, le narrateur se fait bref, ou se tait si l'événement n'a pas de version brève. Sous le texte de la première fois, un lien « En savoir plus → » ouvre l'article de l'encyclopédie qui explique la règle (#84). | 🟢 |
+| Pas de répétition | Un événement peut avoir une pause : il n'est pas redit avant (30 secondes pour un villageois qui s'abrite). | 🟡 |
+| La chronique | Tous les textes sont gardés, même ceux qui ne sont pas affichés. Le bouton « Chronique » les liste, du plus ancien au plus récent, datés en temps de jeu écoulé (« 12 min 05 ») ; la date du calendrier (« Mois 3, an 1 ») la remplacera avec #57. Le jeu est en pause pendant la lecture. | 🟢 |
+| Réglage | **Complète** : tout s'affiche. **Réduite** : seulement les premières fois et les grands événements. **Coupée** : rien ne s'affiche. Dans tous les cas, la chronique garde tout. Sur l'écran titre seulement, pour l'instant. | 🟢 |
+| Rangement | `resources/recits.cfg` : un fichier texte séparé du code, que le PO peut relire et corriger. Chaque événement y a son texte de première fois, ses phrases brèves, et s'il est important ou s'il a une pause. | 🟢 |
 | Voix | Plus tard (#59). | 🔵 |
 
-Exemple : « La caserne n'est plus entretenue depuis longtemps. Ses murs fragilisés subiront deux fois plus de dégâts. »
+Ce que le narrateur raconte aujourd'hui :
+
+| Événement | Première fois | Ensuite | Grand événement |
+|---|---|---|---|
+| Début de partie | Le village, les trois villageois, ce qu'il faut faire | — | oui |
+| Nouveau villageois | Son prix, la population et son maximum | rien | |
+| Population maximale | Le Town Center ne produit plus | rien | |
+| Arbre abattu | La souche, les bûcherons qui changent d'arbre | rien | |
+| Rocher d'or épuisé | Les mineurs qui partent plus loin | rien | |
+| Villageois attaqué | Courageux et peureux, comment défendre | rien | oui |
+| Villageois à l'abri | Il ne travaille plus, il ressortira | une phrase, pas plus d'une fois par 30 s | |
+| Villageois mort | Ce qui est perdu, la place qui se libère | une phrase avec la population | oui |
+| Sanglier abattu | Le danger écarté, qui reprend le travail | « Le sanglier est abattu. » | |
+| Town Center détruit | Ce que cela change | — | oui |
+
+Exemple, plus tard : « La caserne n'est plus entretenue depuis longtemps. Ses murs fragilisés subiront deux fois plus de dégâts. »
 
 ### Les bulles des personnages (#83)
+🟢 En jeu. Les valeurs marquées 🟡 sont à régler par le PO.
+
+| Règle | Valeur | Statut |
+|---|---|---|
+| Forme | Une bulle claire au-dessus de la tête, avec une pointe vers lui : son prénom en petit, puis sa phrase. Elle le suit, apparaît en fondu, et ne prend jamais un clic. Elle passe sous les boutons et les panneaux. | 🟢 |
+| Durée | Le temps de la lire : 1,2 seconde plus une seconde par 16 caractères, entre 2,5 et 6 secondes de jeu. | 🟡 |
+| Plusieurs phrases | Tirées au hasard, dans `resources/recits.cfg` (sections `[bulles.…]`). | 🟢 |
+| Caractère | Un courageux et un peureux n'ont pas les mêmes phrases quand ils sont attaqués, blessés ou envoyés au combat. | 🟢 |
+| Pas de bavardage | Au plus 4 bulles à l'écran, et une à la fois par personnage. Le même personnage ne redit pas une réplique avant sa pause (6 secondes par défaut). Un ordre à un groupe : un seul répond, et le village ne répond pas à plus d'un ordre toutes les 3 secondes. Hors de l'écran, ou à l'abri, on ne parle pas. | 🟡 |
+| Priorité | Une bulle importante prend la place d'une bulle ordinaire ; à importance égale, celle d'un personnage sélectionné passe devant. | 🟢 |
+| Réglage | **Toutes**, **Importantes** (douleur, peur, deuil, réponse au clic, « !! »), **Aucune**. Sur l'écran titre, gardé d'une partie à l'autre. | 🟢 |
+
+Ce qu'ils disent aujourd'hui :
+
+| Réplique | Quand | Exemples | Importante | Pause |
+|---|---|---|---|---|
+| Réponse à un ordre | déplacement, récolte du bois ou de l'or, dépôt, attaque | « J'y vais ! », « Encore du bois ? », « À l'attaque ! » (courageux), « S'il le faut… » (peureux) | | 8 s ; 3 s pour tout le village |
+| Attaque | il est attaqué | « Tu vas me le payer ! » (courageux), « Au secours ! » (peureux) | oui | 15 s |
+| Douleur | un coup qui ne le tue pas | « Même pas mal ! » (courageux), « Aïe, ma jambe ! » (peureux) | oui | 8 s |
+| Deuil | un camarade meurt à moins de 400 pixels : le plus proche le pleure | « Non ! Erwan ! », « Adieu, Erwan… » | oui | 20 s |
+| Victoire | un animal abattu : celui qui a porté le coup | « On l'a eu ! », « Victoire ! » | | 10 s |
+| Arrivée | un nouveau villageois | « Me voici, prête à travailler ! » | | 6 s |
+| Comment je vais | un clic sur lui | « Je vais bien ! », « J'ai peur et j'ai mal. », « Je pense à Erwan. » | oui | 1,5 s |
+| Animaux | le sanglier charge ; un animal craintif fuit | « !! » en rouge ; « ! » | « !! » | 6 s |
+
+Ce qui viendra avec les tickets suivants 🟡 :
+
 | Ressenti | Déclencheur | Exemple |
 |---|---|---|
-| Fatigue | fatigue au-dessus de 80 % | « Je n'en peux plus… » |
-| Faim | stock de nourriture vide | « Le ventre vide, on ne coupe pas de bois ! » |
-| Froid | nuit ou hiver, loin d'un abri | « Brrr, il gèle… » |
-| Douleur | blessé | « Aïe, ma jambe ! » |
-| Peur | attaque, apocalypse | « Au secours, un sanglier ! » |
-| Mécontentement | trop de travail, faim, un camarade mort | « On nous traite comme des bêtes de somme ! » |
-| Vieillesse | personnage âgé | « Mes vieux os ne me portent plus. » |
-| Joie, fierté | bâtiment terminé, progrès, victoire | « Regardez ce que nous avons bâti ! » |
-| Réponse à un ordre | ordre reçu | « J'y vais ! », « Encore du bois ? » |
+| Fatigue | fatigue au-dessus de 80 % (#65) | « Je n'en peux plus… » |
+| Faim | stock de nourriture vide (#68) | « Le ventre vide, on ne coupe pas de bois ! » |
+| Froid | nuit ou hiver, loin d'un abri (#57) | « Brrr, il gèle… » |
+| Mécontentement | trop de travail, faim (#88) | « On nous traite comme des bêtes de somme ! » |
+| Vieillesse | personnage âgé (#64) | « Mes vieux os ne me portent plus. » |
+| Fierté | bâtiment terminé (#53), découverte (#85) | « Regardez ce que nous avons bâti ! » |
 
-- Plusieurs phrases par ressenti, tirées au hasard 🟡. Un courageux et un peureux ne parlent pas pareil 🟡.
-- Un clic sur un personnage lui fait dire comment il va 🟡.
-- Pas de bavardage : pas de répétition rapprochée, un nombre de bulles limité, priorité aux personnages proches de la caméra ou sélectionnés 🟡.
-- Les animaux s'expriment par des symboles (« !! ») 🟡.
+L'humeur, ses ressentis et ses valeurs : voir [Humeur aujourd'hui](02-caracteristiques.md#humeur-aujourdhui-83).
 
 ### L'encyclopédie (#84)
 | Règle | Valeur | Statut |
 |---|---|---|
-| Accès | Depuis le menu, et par les liens du narrateur. | 🟡 |
-| Lisible | En entier dès le début. | 🔵 |
-| Thèmes | Les humains, les animaux, les ressources, les bâtiments, le temps, les apocalypses, le savoir, l'ennemi. | 🟡 |
-| Article | Ce que c'est, comment ça marche, ce que ça change, comment en tirer parti. Illustré avec les sprites de l'atelier. | 🟡 |
-| Chiffres | Lus dans les fichiers de réglages, pour rester exacts. | 🟡 |
-| Rangement | Des fichiers texte dans le dépôt. Option : publiée aussi en page web. | 🟡 |
+🟢 En jeu.
+
+| Règle | Valeur | Statut |
+|---|---|---|
+| Accès | Le bouton « Encyclopédie » de l'écran titre ; le bouton « Encyclopédie » en jeu, en haut à droite ; le lien « En savoir plus → » sous les textes de première fois du narrateur, et à chaque ligne de la chronique. | 🟢 |
+| Lisible | En entier dès le début. | 🔵 🟢 |
+| Fenêtre | Au centre de l'écran : le sommaire par thème à gauche, l'article à droite. Un clic sur un titre ou sur un lien ouvre l'article. En jeu, la partie est en pause pendant la lecture ; fermée, on retrouve ce qu'on lisait avant (la chronique, par exemple). | 🟢 |
+| Thèmes aujourd'hui | **Le village** : bien commencer, la population. **Les humains** : le villageois, les caractéristiques, le combat, courageux ou peureux, l'humeur. **Les animaux** : le sanglier. **Les ressources** : le bois, l'or. **Les bâtiments** : le Town Center. | 🟢 |
+| Thèmes à venir | Le temps (#57), les apocalypses (#60), le savoir (#85), l'ennemi (#79), avec leurs tickets. | 🟡 |
+| Article | Ce que c'est, comment ça marche, ce que ça change, comment en tirer parti. Illustré avec les dessins de l'atelier. Les articles se renvoient l'un à l'autre par des liens. | 🟢 |
+| Chiffres | Lus dans les fichiers de réglages (`resources/classes.cfg`) et les réglages du jeu, au moment de la lecture : ils restent toujours exacts. | 🟢 |
+| Rangement | Un fichier texte par article dans `resources/encyclopedie/`, et leur ordre dans `sommaire.cfg`. Le PO les relit et les corrige directement sur GitHub, qui les affiche mis en forme. Le mode d'emploi est en tête de `scripts/encyclopedia.gd`. | 🟢 |
+| Page web | Option, plus tard : la même encyclopédie publiée avec le jeu, lisible sans jouer. | 🟡 |
 
 L'encyclopédie s'adresse au joueur. Cette documentation s'adresse au PO et au développement ; l'encyclopédie s'en nourrit.

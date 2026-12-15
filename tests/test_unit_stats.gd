@@ -108,7 +108,9 @@ func _check_panel() -> void:
 	game._deselect_all()
 	game._handle_select(v.position)
 	await frames(2)
-	check(panel.visible and panel.unit == v and panel._title.text == "Villageois", "un villageois sélectionné : le panneau montre sa fiche")
+	check(panel.visible and panel.unit == v and panel._title.text == v.first_name
+		and panel._class_label.text == ("Villageoise" if v.female else "Villageois"),
+		"un villageois sélectionné : le panneau montre sa fiche, avec son prénom et sa classe (%s, %s)" % [panel._title.text, panel._class_label.text])
 	var max_hp: int = roundi(v.stats.get_stat("pv"))
 	check(panel.get_value_text("pv") == "%d / %d" % [max_hp, max_hp]
 		and panel.get_value_text("vitesse") == "%d px/s" % roundi(v.move_speed),

@@ -32,6 +32,8 @@ static var _sheets: Dictionary = {}
 
 var class_id: String = ""
 var display_name: String = ""
+## Humains : nom affiché pour une fille (#83) ; vide = le même.
+var display_name_f: String = ""
 ## « humain » ou « animal ».
 var family: String = ""
 ## Animaux : « craintif » (fuit) ou « agressif » (charge) ; vide sinon.
@@ -72,6 +74,7 @@ static func roll(id: String, rng: RandomNumberGenerator = null) -> UnitStats:
 	var s := UnitStats.new()
 	s.class_id = id
 	s.display_name = str(sheet.get("nom", id))
+	s.display_name_f = str(sheet.get("nom_feminin", ""))
 	s.family = str(sheet.get("famille", ""))
 	s.temper = str(sheet.get("temperament", ""))
 	for key: String in KEYS:

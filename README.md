@@ -24,6 +24,11 @@ Le projet est pensé en civilisations : chaque civilisation est un pack (sprites
 
 La documentation de référence décrit chaque objet du jeu et toutes ses caractéristiques : [docs/README.md](docs/README.md).
 
+Les textes du jeu se relisent et se corrigent sans toucher au code :
+- ce que disent le narrateur et les personnages, et leurs prénoms : [resources/recits.cfg](resources/recits.cfg) ;
+- l'encyclopédie du jeu, un fichier par article : [resources/encyclopedie/](resources/encyclopedie/) ;
+- les caractéristiques des classes : [resources/classes.cfg](resources/classes.cfg).
+
 ## Stack technique
 
 - **Moteur :** Godot 4.3
@@ -52,7 +57,7 @@ godot --headless --import
 godot --headless res://tests/run_tests.tscn
 ```
 
-Le bilan s'affiche à la fin (`TESTS OK` ou `TESTS EN ÉCHEC`). Pour obtenir des captures d'écran, lancer sans `--headless` et ajouter `-- --shots=/un/dossier`. Le dossier `tests/` n'est pas inclus dans le jeu publié.
+Le bilan s'affiche à la fin (`TESTS OK` ou `TESTS EN ÉCHEC`). Sur GitHub, la batterie tourne deux fois : à pleine vitesse, puis en imitant un appareil lent (`--max-fps 20`), car un jeu peut se comporter autrement avec peu d'images par seconde. Pour obtenir des captures d'écran, lancer sans `--headless` et ajouter `-- --shots=/un/dossier`. Le dossier `tests/` n'est pas inclus dans le jeu publié.
 
 ## Déploiement
 

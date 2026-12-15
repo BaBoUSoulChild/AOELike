@@ -9,6 +9,10 @@ class_name Animal
 ## Réaction à une menace : le lapin et le cerf fuient, le sanglier charge.
 enum Temper { SHY, AGGRESSIVE }
 
+## Il réagit à une menace : il charge (charging) ou il fuit (#83 : un
+## symbole s'affiche au-dessus de lui, « !! » ou « ! »).
+signal alerted(animal: Animal, charging: bool)
+
 @export var temper: Temper = Temper.SHY
 ## Errance : rayon autour du point de départ (en pixels, sur l'axe x ; deux
 ## fois moins sur l'axe y, à cause de la vue isométrique).
@@ -60,7 +64,8 @@ func _react_to_attack(attacker: Unit) -> void:
 	if temper == Temper.SHY:
 		react_to_threat(attacker)
 	elif _state != State.ATTACKING:
-		attack(attacker, false)
+		if attack(attacker, false):
+			alerted.emit(self, true)
 
 ## Une menace approche : il fuit à toute allure dans la direction opposée
 ## (lapin, cerf). Le sanglier, lui, tient bon.
@@ -72,3 +77,4 @@ func react_to_threat(source: Node2D) -> void:
 		away = Vector2.RIGHT.rotated(randf() * TAU)
 	move_to(position + away.normalized() * flee_distance)
 	speed_factor = 1.0
+	alerted.emit(self, false)

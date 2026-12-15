@@ -32,9 +32,9 @@ Toute cette documentation décrit la civilisation bretonne. Proposition (#91) : 
 
 ## Règle de fin de ticket
 Depuis le sprint 7, un ticket de jeu n'est fini que s'il apporte :
-- les textes du narrateur pour ses événements (#82) ;
+- les textes du narrateur pour ses événements, dans `resources/recits.cfg` (#82) ;
 - les répliques des personnages concernés (#83) ;
-- son article d'encyclopédie (#84) ;
+- son article d'encyclopédie, dans `resources/encyclopedie/` (#84) ;
 - **la mise à jour de cette documentation** : les fiches des objets touchés passent au statut 🟢 avec les valeurs réelles.
 
 ## Unités et repères
@@ -56,6 +56,7 @@ Pour la conversion d'une tuile en position à l'écran : la tuile (x, y) se dess
 | **Anneau de sélection** | Ellipse dessinée au sol sous ce qui est sélectionné. |
 | **Apocalypse** | Catastrophe rare : séisme, tornade, tsunami, météorites… (#60). |
 | **Atelier** | L'éditeur de pixel art du projet (`tools/pixel-editor/`). |
+| **Bulle** | Phrase courte qu'un personnage dit au-dessus de sa tête : un ressenti, une réponse à un ordre (#83). |
 | **Carcasse** | Ce que laisse un animal tué. Elle se récolte comme nourriture (#52). |
 | **Chantier** | Bâtiment en construction : fondations, échafaudage, puis terminé (#53). |
 | **Chronique** | Le journal daté de tous les textes du narrateur (#82). |
@@ -68,6 +69,7 @@ Pour la conversion d'une tuile en position à l'écran : la tuile (x, y) se dess
 | **File de production** | Les unités commandées à un bâtiment, produites l'une après l'autre. |
 | **Filon** | Nouveau gisement d'or ou de pierre, ouvert par un séisme (#74). |
 | **Fondations** | Qualité d'un bâtiment, de 0 à 100 %, fixée par ceux qui l'ont bâti (#55). |
+| **Humeur** | Jauge de 0 (mécontent) à 100 (content) qui résume les ressentis d'un personnage (#83, #88). |
 | **Maîtrise** | Savoir-faire d'un bâtisseur, calculé à partir de sa force de construction et de son intelligence (#55). |
 | **Métal céleste** | Ressource rare laissée par les météorites (#77). |
 | **Narrateur** | Encadré de texte qui explique un événement et ses conséquences (#82). |

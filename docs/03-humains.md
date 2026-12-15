@@ -19,14 +19,15 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
   - **places de récolte** : 8 places autour de chaque arbre ou rocher, sur une ellipse de 56 × 28 pixels. Chaque récolteur prend la place libre la plus proche de lui et la garde pendant ses allers-retours. Au-delà de 8, ils partagent une place et l'écartement doux les sépare ;
   - **au Town Center** : le dépôt est instantané, ils repartent aussitôt. Ceux qui y restent (dépôt demandé, plus de ressource) s'écartent le long du bâtiment ;
   - **arrivée en groupe** : les places d'arrivée évitent les personnages déjà arrêtés à cet endroit et l'emprise du Town Center.
-- **Prénom breton** 🔵 (#83), affiché dans le panneau, les bulles et la chronique.
+- **Prénom breton** 🟢 (#83), affiché dans le panneau, les bulles et la chronique. La liste est dans `resources/recits.cfg` (section `[prenoms]`) ; un prénom déjà porté au village n'est repris que si tous le sont.
   - Garçons : Erwan, Ewen, Yann, Ronan, Gwenaël, Tanguy, Loïc, Malo, Brieuc, Corentin, Tugdual, Gurvan, Maël, Goulven, Riwal, Youenn, Elouan, Gwendal, Jakez, Morvan, Konan.
   - Filles : Nolwenn, Maïwenn, Soazig, Katell, Annaig, Klervi, Bleuenn, Gwenola, Enora, Tifenn, Sterenn, Aziliz, Morgane, Gwenaëlle, Gwendoline, Gaïd, Awen.
-  - 🔵 Chaque humain est un garçon ou une fille, une chance sur deux, quelle que soit sa classe, et reçoit un prénom de la liste correspondante. L'apparence reste la même au début ; des variantes viendront plus tard dans l'atelier.
+  - 🟢 Chaque humain est un garçon ou une fille, une chance sur deux, quelle que soit sa classe, et reçoit un prénom de la liste correspondante. Sa classe s'accorde dans le panneau (« Villageoise », `nom_feminin` dans `resources/classes.cfg`). L'apparence reste la même au début ; des variantes viendront plus tard dans l'atelier.
   - Les Vikings et le Japon féodal auront leurs propres prénoms (#91).
 - **Alimentation** 🔵 (#68) : 10 de nourriture par humain et par mois, prise dans le stock. Activée quand les baies et les fermes existeront (#71).
 - **Âge, fatigue, santé, humeur, entraînement** : voir [Caractéristiques](02-caracteristiques.md#24-les-jauges-qui-changent-en-cours-de-partie).
-- **Parole** 🔵 (#83) : bulles de ressenti, réponses aux ordres, phrase « comment je vais » au clic.
+- **Parole** 🟢 (#83) : bulles de ressenti, réponses aux ordres, phrase « comment je vais » au clic. Voir [Les bulles des personnages](09-interface-et-recits.md#les-bulles-des-personnages-83).
+- **Humeur** 🟢 (#83) : affichée dans le panneau. Voir [Humeur aujourd'hui](02-caracteristiques.md#humeur-aujourdhui-83).
 - **Points de vie** 🟢 (#38) : ceux de sa fiche. Un coup reçu le fait clignoter en rouge pendant 0,15 s, et son corps recule de 3 pixels, à l'opposé de l'attaquant (#40). Ce recul tient lieu de dessin de coup reçu : une classe qui en aura un l'affichera à la place.
 - **Barre de vie** 🟢 (#38) : au-dessus de sa tête quand il est sélectionné ou blessé. Verte, jaune sous la moitié, rouge sous le quart. Elle le suit et passe devant les autres personnages.
 - **Mort** 🟢 (#38, #40) : à 0 PV, il joue son dessin de chute (le villageois bascule en arrière en 4 images, en une demi-seconde, et lâche sa hache) ; un humain sans dessin de mort tombe sur le côté. Il lâche sa charge. Son corps reste 10 secondes au sol, puis s'efface en une seconde. Il quitte aussitôt la sélection et la population, et un toast d'alerte l'annonce ; un clic sur le toast amène la caméra sur lui. Un corps ne se sélectionne pas et ne reçoit plus de coups.

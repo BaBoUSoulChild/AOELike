@@ -16,7 +16,7 @@ Aucun animal n'est encore placé sur la carte. Le socle des animaux existe déj�
 - **Fatigue** 🔵 (#43, #65) : un animal qui charge longtemps s'essouffle, puis s'allonge et s'endort aussitôt. C'est l'occasion pour les humains de l'attaquer. Il dort jusqu'à ce que sa fatigue retombe à 50 % ; un coup le réveille, mais il reste épuisé (−30 %) 🟡.
 - **Âge** : ils vieillissent et meurent de vieillesse, avec une espérance de vie de 8 à 12 mois, comme les humains 🔵 (#64, #69).
 - **Nuit** : plus nombreux et plus actifs ; les sangliers s'éloignent davantage de leur arbre 🔵 (#57).
-- **Expression** : des symboles plutôt que des mots, par exemple « !! » quand le sanglier est en alerte 🔵 (#83).
+- **Expression** 🟢 (#83) : des symboles plutôt que des mots, dans une bulle au-dessus de lui : « !! » en rouge quand il charge, « ! » quand il fuit. Pas plus d'une fois toutes les 6 secondes.
 - **Mort** : une carcasse qui se récolte comme nourriture ([Ressources](06-ressources.md#carcasse)).
 
 ### Renouvellement de la faune (#69)

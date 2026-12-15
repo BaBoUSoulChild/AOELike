@@ -23,7 +23,6 @@ Elles sont 🟡 dans les pages, en attendant la décision du PO.
 ### Comportement des personnages
 | # | Question | Recommandation | Où |
 |---|---|---|---|
-| 20 | Un courageux attaqué reçoit un ordre de déplacement : obéit-il, ou riposte-t-il d'abord ? Aujourd'hui, il riposte. | Comme dans Age of Empires II : **l'ordre de déplacement passe avant la riposte**. Il part sans se retourner ; une fois arrivé, s'il est encore attaqué, il riposte. C'est le seul moyen de sauver un blessé, et le soldat (#46) en aura besoin. | [Humains](03-humains.md), #39, #46 |
 | 21 | Formes féminines des classes : « Soldate » et « Chevalière » ? (« Villageoise » et « Artisane » sont déjà en jeu.) | Oui, « Soldate » et « Chevalière », comme pour les deux autres classes. | [Humains](03-humains.md), #46, #47, #83 |
 | 22 | Le prénom dans les toasts : « Nolwenn est morte » plutôt que « Une villageoise est morte » ? | Oui pour les morts et les naissances, où le prénom donne de l'émotion. Pas pour les toasts de récolte, regroupés. | [Interface](09-interface-et-recits.md), #61, #83 |
 | 23 | Ressource épuisée : la suivante est cherchée à **4 tuiles** au plus, jamais dans la zone d'alerte d'une meute (#102, provisoire). | Garder 4 tuiles et l'évitement des meutes. Un bosquet ou une forêt reste exploité sans aide, sans longue traversée. | [Humains](03-humains.md#comportement-en-jeu), #102 |
@@ -52,6 +51,11 @@ Proposées dans la PR #113, en jeu, à valider en jouant.
 Les chapitres 7 à 10 décrivent le temps, la météo, les apocalypses, l'ennemi, la recherche et le commerce. Leurs valeurs 🟡 seront soumises au PO au lancement de chaque sprint, par petits lots, plutôt que toutes maintenant.
 
 ## Journal des décisions
+
+### 15 décembre 2026, registre des décisions (PR #116)
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 20 | Un courageux attaqué reçoit un ordre de déplacement : obéit-il, ou riposte-t-il d'abord ? | Comme dans Age of Empires II : **l'ordre de déplacement passe avant la riposte**. Il part sans se retourner ; une fois arrivé, s'il est encore attaqué, il riposte. Aujourd'hui il riposte : écart à corriger. | [Humains](03-humains.md#comportement-en-jeu), #46 |
 
 ### 15 décembre 2026, recette du sprint 9 (#108)
 | # | Question | Décision | Où c'est reporté |
@@ -111,3 +115,4 @@ Ce que fait le jeu en ligne aujourd'hui et qui ne correspond pas encore aux déc
 
 | Le jeu aujourd'hui | Ce qui est décidé | Ticket |
 |---|---|---|
+| Un courageux attaqué riposte, même si on lui ordonne de partir. | L'ordre de déplacement passe avant la riposte (question 20). | #46 |

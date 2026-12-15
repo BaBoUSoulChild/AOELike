@@ -36,6 +36,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
   - **fin de poursuite** : la cible meurt (il s'arrête et attend un ordre), ou elle s'éloigne au-delà de sa vue (4 tuiles pour un villageois) ;
   - **jamais son propre camp** : un ordre d'attaque sur un villageois est ignoré ;
   - **courageux attaqué** : il riposte, puis reprend sa tâche (récolte, dépôt, déplacement) quand l'attaquant est mort ou parti ;
+  - **ordre de déplacement pendant un combat** 🔵 (décision 20, #46) : comme dans Age of Empires II, il obéit d'abord. Il part sans se retourner ; une fois arrivé, s'il est encore attaqué, il riposte. Aujourd'hui il riposte encore : écart à corriger ;
   - **peureux attaqué** : il court s'abriter dans le Town Center (il disparaît et ne peut plus être visé). Il en ressort et reprend sa tâche quand personne ne l'attaque plus depuis 2 secondes. Sans Town Center debout, il fuit à l'opposé de l'attaquant ;
   - **un ordre d'attaque du joueur est obéi, même par un peureux** : frappé en retour, il continue de se battre ;
   - **alerte** : un toast « Un villageois est attaqué », qui mène à lui ; pas plus d'un toutes les 10 secondes.

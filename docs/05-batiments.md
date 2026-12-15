@@ -60,7 +60,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Placement | Un fantôme suit la souris : losange vert si l'emplacement est libre, rouge sinon (ressource, bâtiment, chantier, bord de carte). Clic pour poser, clic droit ou Échap pour annuler. Au doigt : tap pour placer le fantôme, puis boutons ✓ et ✕. Un clic sur une place rouge : toast « Emplacement occupé ». | 🟢 |
 | Coût | Retiré à la pose. Les villageois sélectionnés partent aussitôt bâtir (« Au chantier ! »). | 🟢 |
 | Étapes du chantier | Fondations (des pieux et des cordeaux), puis échafaudage à partir de 50 % du travail 🟡, puis terminé. Le chantier démarre à 1 PV ; les PV montent avec le travail. | 🟢 |
-| Vitesse | Chaque bâtiment demande une quantité de travail ; chaque bâtisseur fournit 1 de travail par seconde et par point de force de construction, un coup de marteau par seconde. Maison : 60 de travail 🟡, soit une minute pour un villageois seul. Plusieurs bâtisseurs s'additionnent. Un artisan seul bâtira une caserne en 40 s 🔵. | 🟢 |
+| Vitesse | Chaque bâtiment demande une quantité de travail ; chaque bâtisseur fournit 1 de travail par seconde et par point de force de construction, un coup de marteau par seconde. Maison : 60 de travail 🟡, soit une minute pour un villageois seul. Plusieurs bâtisseurs s'additionnent. Un artisan seul bâtit une maison en 6 s 🟢, et bâtira une caserne en 40 s 🔵. | 🟢 |
 | Reprendre un chantier | Clic droit de villageois sur le chantier. | 🟢 |
 | Fin du chantier | Toast « La maison est terminée », le narrateur donne la qualité des fondations, un bâtisseur s'en réjouit. Les bâtisseurs s'arrêtent sur place. | 🟢 |
 | Annulation | Bouton « Annuler le chantier » dans son panneau. On récupère le pourcentage restant : un chantier fait à 40 % rend 60 % des matériaux, arrondis vers le bas. Les bâtisseurs gardent l'expérience du travail fourni. | 🟢 |
@@ -108,7 +108,7 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 
 ### Réparation (#45)
 - Clic droit de villageois sélectionnés sur un bâtiment abîmé 🟢 : ils y vont (« Je prends mon marteau. »), déposent leur charge s'ils en portent, puis réparent à coups de marteau, un par seconde.
-- La vitesse dépend de la force de construction 🟢 : 0,5 PV par seconde et par point. Villageois : 0,5 PV/s (de 0,45 à 0,55 selon le villageois), très, très, très lent : 20 minutes pour un Town Center de 600 PV. Plusieurs villageois s'additionnent 🟢. Artisan : 5 PV/s 🔵 (#54).
+- La vitesse dépend de la force de construction 🟢 : 0,5 PV par seconde et par point. Villageois : 0,5 PV/s (de 0,45 à 0,55 selon le villageois), très, très, très lent : 20 minutes pour un Town Center de 600 PV. Plusieurs villageois s'additionnent 🟢. Artisan : 5 PV/s 🟢 (#54) : un Town Center en 2 minutes.
 - Payante, comme dans Age of Empires II 🟢 (en jeu, à valider par le PO) : remettre un bâtiment de 0 à 100 % de ses PV coûte la moitié de ses matériaux (bois, pierre ; pas l'or), payés au fur et à mesure. Le Town Center vaut 200 bois : 100 bois pour 600 PV, soit 1 bois pour 6 PV, payé d'avance une unité à la fois. Exemple, plus tard : une caserne en bois à moitié détruite coûtera environ 56 bois à réparer.
 - Sans bois, la réparation s'arrête : toast « Plus de bois : la réparation s'arrête » et narrateur 🟢. Il faut relancer d'un clic droit.
 - Réparé : toast « Le Town Center est réparé », et le villageois s'en réjouit (« Comme neuf ! ») 🟢.
@@ -130,7 +130,7 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 | Ruine | à 0 PV : la ruine dessinée, plus basse (sa zone de clic aussi) ; plus de production (file vidée) ni de dépôt (les villageois gardent leur charge) ; il reste un obstacle et ne se répare pas. Toast d'alerte « Le Town Center est détruit » | — | #38, #45 |
 | Coût de référence | non constructible | 200 bois 🔵, toujours non constructible | #53 |
 | Fondations | parfaites | — | #53, #55 |
-| Produit | Villageois : 50 bois, 5 s, 1 place (lus dans `resources/classes.cfg`) | + artisan : 50 bois et 25 or, 8 s 🔵 | #54 |
+| Produit | Villageois : 50 bois, 5 s, 1 place ; artisan : 50 bois et 25 or, 8 s, 1 place (#54). Lus dans `resources/classes.cfg` | — | #53, #54 |
 | File | Sans limite propre ; bornée par les places de population. Un villageois prêt sans place attend dans la file (#90) | barre de progression sur le bouton 🟢 | #61, #90 |
 | Population | Donne les 10 places de départ ; +5 par maison terminée, jusqu'à 50 (#90). En ruine, il ne donne plus de places 🟡 | — | #90 |
 | Dépôt | Toutes les ressources récoltées, au bord de l'emprise | reste le **seul** point de dépôt tant que la carte fait 20 × 20 tuiles 🔵 | #53 |

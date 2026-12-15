@@ -20,7 +20,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 7 — Récits et encyclopédie | #82, #83, #84 | ✅ fusionné |
 | 8 — Le sanglier | #41, #42, #43, #52 | ✅ fusionné (PR #100) |
 | 9 — Dégâts visibles | #44, #45 | ✅ fusionné (PR #101) |
-| **10 — Construction et artisan** | #53, #90, #70, #54, #55 | 🚧 **en cours** (#53, #90 et #70 terminés, #54 ensuite) |
+| **10 — Construction et artisan** | #53, #90, #70, #54, #55 | 🚧 **en cours** (#53, #90, #70 et #54 terminés, #55 ensuite) |
 | 11 — Armée | #46, #47 | à faire |
 | 12 — Monde vivant | #51, #57, #58, #72, #97 | à faire |
 | 13 — La vie des personnages | #64, #65, #66, #67, #68, #69, #71, #88, #89 | à faire |
@@ -68,6 +68,13 @@ La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la dema
 - Menu : un bouton par bâtiment et par matériau ; `build_requested(type_id, material)` ; `start_placement` et `place_building` prennent le matériau ; ligne « Matériau » dans la fiche.
 - Tests : `tests/test_stone.gd` (21 vérifications).
 - Les résistances (usure #55, attaques #56, cataclysmes #74-#76) restent à faire dans leurs tickets.
+
+### #54 : terminé (commit `#54 Artisan : réparer et construire`)
+- `Artisan extends Villager` (`scenes/entities/artisan.gd`) : il se commande comme un villageois (tout le jeu manipule des `Villager`), seuls ses valeurs (`classes.cfg`) et ses dessins changent. `game._spawn_villager_at(x, y, "artisan")`.
+- Production : `classes.cfg` (50 bois et 25 or, 8 s, 1 place), bouton `_produce_artisan_button` sous celui du villageois (même file du Town Center), toast « Nouvel artisan » / « Nouvelle artisane », narrateur `artisan_produit`, bulle `arrivee_artisan`, toast de mort selon la classe.
+- Réparation 5 PV/s et construction ×10 viennent de sa force de construction ; `BuildingCatalog.class_mastery()` (80 %). Le texte `reparation` s'accorde (`{pv_mot}`).
+- Dessins : `tools/pixel-art/make_artisan.py` (recoloration des dessins du villageois : chemise bleue, tablier de cuir, fer sombre), ajoutés à l'atelier. 🟡 L'outil garde la forme de la hache.
+- Article `artisan.md`, docs 02/03/05/09 et README. Tests : `tests/test_artisan.gd` (18 vérifications).
 
 ### Valeurs proposées dans le sprint 10 (🟡, à valider par le PO)
 - Travail de la maison : 60 (un villageois seul en 1 min, l'artisan en 6 s) ; version pierre ×1,5.

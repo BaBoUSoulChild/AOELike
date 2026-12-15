@@ -114,20 +114,23 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Marche animée avec une charge | #48 | Backlog |
 | Animations de récolte (hache, pioche) | #49 | Backlog |
 
-## 3.3 Artisan — Sprint 10 (#54)
+## 3.3 Artisan — en jeu
 **Rôle** : le bâtisseur de métier. Il construit vite et solide, répare 10 fois plus vite qu'un villageois et entretient les bâtiments.
 
-| Caractéristique | Prévu | Source |
-|---|---|---|
-| Valeurs de départ | 30 PV · attaque 2 · défense 1 · construction 10 · intelligence 6 · récolte 4 🔵 · endurance 5 🔵 | #62 |
-| Réparation | 5 PV/s 🔵 (un Town Center de 600 PV en 2 minutes) | #54 |
-| Construction | Un artisan seul bâtit une caserne en 40 s 🔵 | #53 |
-| Fondations qu'il bâtit | autour de 80 % 🔵 | #55 |
-| Reprise des fondations | Il peut remonter la qualité des fondations d'un bâtiment, pour un quart de son prix 🔵 | #55 |
-| Fondations renforcées | Il peut renforcer un bâtiment contre les séismes, contre un peu de bois et de pierre 🔵 | #74 |
-| Courage | Au hasard, comme le villageois 🔵 | #54 |
-| Production | Town Center · 50 bois et 25 or · 8 s · 1 place 🔵 | #54 |
-| Apparence | Tablier de cuir et marteau. Repos, marche en 8 directions, travail au marteau, coup reçu, mort 🔵 | #54 |
+| Caractéristique | En jeu 🟢 | Prévu | Source |
+|---|---|---|---|
+| Valeurs de départ | 30 PV · attaque 2 · défense 1 · construction 10 · intelligence 6 · récolte 4 · endurance 5 (`resources/classes.cfg`), ±10 % par artisan | — | #62 |
+| Production | Town Center, bouton « Produire artisan (50 bois et 25 or) » sous celui du villageois · 8 s · 1 place. Toast « Nouvel artisan » (« Nouvelle artisane »), le narrateur présente son métier la première fois, l'artisan se présente (« J'ai mon marteau, où faut-il bâtir ? ») | — | #54 |
+| Réparation | 5 PV/s (de 4,5 à 5,5 selon l'artisan) : un Town Center de 600 PV en 2 minutes | — | #45, #54 |
+| Construction | 10 de travail par seconde : une maison en 6 s | Une caserne en 40 s 🔵 | #53 |
+| Fondations qu'il bâtit | Maîtrise 80 % 🟡 ((10 + 6) × 5 %) | — | #53, #55 |
+| Reprise des fondations | — | Il peut remonter la qualité des fondations d'un bâtiment, pour un quart de son prix 🔵 | #55 |
+| Fondations renforcées | — | Il peut renforcer un bâtiment contre les séismes, contre un peu de bois et de pierre 🔵 | #74 |
+| Le reste | Comme tous les humains, il sait tout faire : récolter (4 par coup), se battre (attaque 2), s'abriter. Il se commande comme un villageois | — | #37 |
+| Courage | Au hasard, comme le villageois | — | #39, #54 |
+| Apparence | Chemise bleu ardoise et tablier de cuir : repos, marche en 8 directions, coup de marteau (le geste du villageois), mort, charges portées, portrait. Premières versions tirées des dessins du villageois par `tools/pixel-art/make_artisan.py`, à retoucher dans l'atelier 🟡 (l'outil garde la forme de la hache) | Un vrai marteau | #54 |
+
+Dans le code, `Artisan` hérite de `Villager` : il se commande exactement comme lui (sélection, ordres, file, population) ; seuls ses valeurs et ses dessins changent.
 
 ## 3.4 Soldat — Sprint 11 (#46)
 **Rôle** : la première unité militaire.

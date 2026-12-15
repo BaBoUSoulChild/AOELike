@@ -23,7 +23,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Bouton « Chronique » | En haut à droite, à gauche du bouton plein écran : ouvre la chronique (#82, voir [Le narrateur](#le-narrateur-82)). |
 | Bouton « Encyclopédie » | En haut à droite, à gauche du bouton « Chronique » : ouvre l'encyclopédie, la partie en pause (#84, voir [L'encyclopédie](#lencyclopédie-84)). |
 | Encadré du narrateur | En bas au centre, juste au-dessus de la zone d'instructions (#82, voir [Le narrateur](#le-narrateur-82)). |
-| Bouton « Produire villageois (50 bois) » | Sous le bandeau, visible quand le Town Center est sélectionné, avec le portrait du villageois (64 × 64) en icône. Pendant la production, une barre jaune se remplit en bas du bouton et une pastille donne la file (« ×2 ») (#61). |
+| Bouton « Produire villageois (50 bois) » | Sous le bandeau, visible quand le Town Center est sélectionné, avec le portrait du villageois (64 × 64) en icône. Pendant la production, une barre jaune se remplit en bas du bouton et une pastille donne la file (« ×2 ») (#61). Juste dessous, le bouton « Produire artisan (50 bois et 25 or) », avec le portrait de l'artisan (#54) ; les deux partagent la file du Town Center. |
 | Menu « Construire » (#53) | À gauche, sous le bandeau, quand des villageois sont sélectionnés : un bouton par bâtiment et par matériau, avec son coût (« Maison en bois · 30 bois », « Maison en pierre · 15 bois et 25 pierre », #70), grisé si le village ne peut pas payer. |
 | Fantôme de placement (#53) | Pendant la pose : un losange vert ou rouge à la taille de l'emprise, avec les fondations en transparence. Au doigt, deux boutons en haut au centre : « ✓ Poser » et « ✕ Annuler ». |
 | Panneau du bâtiment (#53) | En haut à gauche, quand un bâtiment ou un chantier est sélectionné et aucun villageois : son nom (« Chantier : la maison »), PV, état, avancement, bâtisseurs, fondations, file de production. Pour un chantier, le bouton « Annuler le chantier ». |
@@ -45,7 +45,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Rien | « Clic : sélectionner · Glisser : rectangle · Double-clic : tous · ZQSD : caméra · Molette : zoom » | « Tap : sélectionner · Appui long : toute la pile · Glisser : caméra · Pincer : zoom » |
 | Un villageois | « Villageois · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Clic dans le vide : désélectionner » | « Villageois · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur lui : désélectionner » |
 | Plusieurs villageois | Même chose, avec leur nombre : « 4 villageois · … » | « … · Tap sur l'un d'eux : désélectionner » |
-| Town Center | « Town Center · Produire : un villageois pour 50 bois · Clic ailleurs : désélectionner » | Même chose, avec « Tap ailleurs » |
+| Town Center | « Town Center · Produire : un villageois pour 50 bois, un artisan pour 50 bois et 25 or · Clic ailleurs : désélectionner » | Même chose, avec « Tap ailleurs » |
 | Pose d'un bâtiment (#53) | « Maison en bois (30 bois) · Clic : poser le chantier · Clic droit ou Échap : annuler » | « Maison en bois (30 bois) · Tap : choisir l'emplacement · ✓ Poser · ✕ Annuler » |
 | Un chantier (#53) | « Chantier : la maison · Villageois sélectionnés, clic droit dessus : bâtir · Annuler : rend 60 % du prix » | Même chose, avec « tap dessus » |
 | Un autre bâtiment | « Maison · Clic ailleurs : désélectionner » ; en ruine : « Maison en ruine · … » | Même chose, avec « Tap ailleurs » |

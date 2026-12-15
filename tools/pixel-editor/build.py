@@ -58,6 +58,18 @@ SPRITES = (
        for d, lbl in WALK]
     + [{"key": "death", "label": "Mort", "png": UNITS + "villager_death.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
+    # l'artisan (#54) : mêmes réglages que le villageois (il en hérite)
+    + [{"key": "artisan", "label": "Artisan", "png": UNITS + "artisan.png", "anchor": VILLAGER}]
+    + [{"key": f"artisan_walk_{d}", "label": f"Artisan marche {lbl}", "png": UNITS + f"artisan_walk_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "WALK_FRAMES")}
+       for d, lbl in WALK]
+    + [{"key": f"artisan_attack_{d}", "label": f"Artisan marteau {lbl}", "png": UNITS + f"artisan_attack_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for d, lbl in WALK]
+    + [{"key": "artisan_death", "label": "Artisan mort", "png": UNITS + "artisan_death.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
+    + [{"key": f"artisan_{c}", "label": f"Artisan + {lbl}", "png": UNITS + f"artisan_carry_{c}.png", "anchor": VILLAGER}
+       for c, lbl in [("wood", "bois"), ("gold", "or"), ("stone", "pierre"), ("meat", "viande"), ("berries", "baies")]]
     + [dict({"key": f"boar_{a}_{d}", "label": f"Sanglier {lbl} {dl}",
              "png": UNITS + f"boar_{a}_{d}.png", "anchor": BOAR},
             **({"frames": ("scenes/entities/boar.gd", frames)} if frames else {}))
@@ -104,6 +116,7 @@ SPRITES = (
         {"key": "icon_pop", "label": "Icône population", "png": UI + "icon_population.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
         # icône du bouton de production (52 px de haut, marges comprises)
         {"key": "portrait", "label": "Portrait villageois", "png": UI + "portrait_villager.png", "ui": 44},
+        {"key": "portrait_artisan", "label": "Portrait artisan", "png": UI + "portrait_artisan.png", "ui": 44},
     ]
 )
 

@@ -88,6 +88,8 @@ const GROUP_OFFSETS: Array[Vector2] = [
 @onready var _back_button: Button       = $UILayer/BackButton
 @onready var _fullscreen_button: Button = $UILayer/FullscreenButton
 @onready var _produce_button: Button    = $UILayer/ProduceButton
+## Production de l'artisan (#54), sous celle du villageois.
+var _produce_artisan_button: Button = null
 
 var _villagers: Array[Villager] = []
 var _selected_units: Array[Villager] = []
@@ -193,6 +195,7 @@ func _ready() -> void:
 	_back_button.pressed.connect(_on_back_pressed)
 	_fullscreen_button.pressed.connect(_on_fullscreen_pressed)
 	_produce_button.pressed.connect(_on_produce_pressed)
+	_produce_artisan_button.pressed.connect(func() -> void: produce("artisan", _town_center))
 	_build_select_rect()
 	narrate("debut")
 	if OS.has_feature("web"):
@@ -261,6 +264,7 @@ func _select_building(b: Building) -> void:
 	if b != null:
 		b.set_selected(true)
 	_produce_button.visible = b != null and b == _town_center and not b.is_ruined()
+	_produce_artisan_button.visible = _produce_button.visible
 
 func _on_produce_pressed() -> void:
 	produce("villageois", _town_center)
@@ -290,6 +294,8 @@ func produce(class_id: String, b: Building) -> bool:
 func _on_unit_produced(b: Building, class_id: String) -> void:
 	if class_id == "villageois":
 		_on_villager_produced(b)
+	elif class_id == "artisan":
+		_on_artisan_produced(b)
 
 func _on_villager_produced(from: Building = null) -> void:
 	var near: Vector2i = TC_TILE if from == null or from.tiles.is_empty() else from.tiles[0]
@@ -299,6 +305,19 @@ func _on_villager_produced(from: Building = null) -> void:
 	notify(ToastStack.Category.PRODUCTION, "Nouveau villageois", v.position, PORTRAIT_VILLAGER)
 	narrate("villageois_produit", {}, v)
 	speak(v, "arrivee")
+
+## Un artisan sort du Town Center (#54) : « Nouvel artisan » ou « Nouvelle
+## artisane » ; la première fois, le narrateur présente son métier.
+func _on_artisan_produced(from: Building = null) -> void:
+	var near: Vector2i = TC_TILE if from == null or from.tiles.is_empty() else from.tiles[0]
+	var tile: Vector2i = _find_free_tile_near(near)
+	var a: Villager = _spawn_villager_at(tile.x, tile.y, "artisan")
+	_update_resource_label()
+	notify(ToastStack.Category.PRODUCTION, "Nouvelle artisane" if a.is_female() else "Nouvel artisan",
+		a.position, Artisan.PORTRAIT)
+	narrate("artisan_produit", {"vitesse": SelectionPanel._decimal(a.class_repair_rate(), 2),
+		"maitrise": roundi(BuildingCatalog.class_mastery("artisan") * 100.0)}, a)
+	speak(a, "arrivee_artisan")
 
 ## Son état de dégâts change (#45) : le narrateur l'explique ; en feu, un
 ## toast d'alerte. Le Town Center a ses propres récits.
@@ -357,6 +376,7 @@ func _on_repair_tick(h: Human, building: Node2D, hp: float) -> void:
 	for res: String in per_hp:
 		full[res] = roundi(float(per_hp[res]) * b.health.max_hp)
 	narrate("reparation", {"vitesse": SelectionPanel._decimal(h.class_repair_rate(), 2),
+		"pv_mot": "point de vie" if h.class_repair_rate() < 2.0 else "points de vie",
 		"cout": Costs.text(full), "batiment": b.the_name()}, h)
 	if not b.can_be_repaired():
 		_stop_repairs(b)
@@ -600,6 +620,7 @@ func _layout_left_panels() -> void:
 	if _building_panel.visible:
 		_building_panel.position = _left_column
 		_produce_button.position = Vector2(left, _building_panel.position.y + _building_panel.size.y + 6.0)
+		_produce_artisan_button.position = _produce_button.position + Vector2(0.0, _produce_button.size.y + 4.0)
 
 ## Un bâtiment détruit (#38) : il reste en ruine ; un chantier, lui,
 ## disparaît.
@@ -629,6 +650,7 @@ func _on_building_destroyed(b: Building) -> void:
 ## Détruit (#38) : il reste en ruine, sans production ni dépôt.
 func _on_town_center_destroyed() -> void:
 	_produce_button.visible = false
+	_produce_artisan_button.visible = false
 	_update_resource_label()
 	notify(ToastStack.Category.ALERT, "Le Town Center est détruit", _town_center.position)
 	narrate("town_center_detruit")
@@ -995,8 +1017,10 @@ func _spawn_starting_villagers() -> void:
 		var tile: Vector2i = TC_TILE + START_OFFSETS[i]
 		_spawn_villager_at(tile.x, tile.y)
 
-func _spawn_villager_at(tx: int, ty: int) -> Villager:
-	var v: Villager = VILLAGER_SCENE.instantiate() as Villager
+## Un humain du village : un villageois, ou un artisan (#54), qui se
+## commande de la même façon.
+func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Villager:
+	var v: Villager = Artisan.new() if class_id == "artisan" else VILLAGER_SCENE.instantiate() as Villager
 	v.position = _tile_to_screen(tx, ty)
 	_units_container.add_child(v)
 	v.selected.connect(_on_villager_selected)
@@ -1032,7 +1056,10 @@ func _on_villager_died(unit: Unit) -> void:
 	_villagers.erase(v)
 	_selected_units.erase(v)
 	_update_resource_label()
-	notify(ToastStack.Category.ALERT, "Un villageois est mort", v.position)
+	var who: String = "Un villageois est mort"
+	if v is Artisan:
+		who = "Une artisane est morte" if v.is_female() else "Un artisan est mort"
+	notify(ToastStack.Category.ALERT, who, v.position)
 	narrate("villageois_mort", {}, v)
 	_mourn(v)
 
@@ -1231,8 +1258,8 @@ func help_text() -> String:
 			return "Chantier : %s · Villageois sélectionnés, %s : bâtir · Annuler : rend %d %% du prix" \
 				% [b.the_name(), "tap dessus" if _touch_mode else "clic droit dessus", floori((1.0 - b.progress()) * 100.0)]
 		if b == _town_center:
-			return "Town Center · Produire : un villageois pour %d bois · %s ailleurs : désélectionner" \
-				% [villager_cost_wood(), tap]
+			return "Town Center · Produire : un villageois pour %d bois, un artisan pour %s · %s ailleurs : désélectionner" \
+				% [villager_cost_wood(), Costs.text(UnitStats.production_cost("artisan")), tap]
 		return "%s · %s ailleurs : désélectionner" % [b.display_name(), tap]
 	if _touch_mode:
 		return "Tap : sélectionner · Appui long : toute la pile · Glisser : caméra · Pincer : zoom"
@@ -1328,6 +1355,21 @@ func _setup_produce_button() -> void:
 	_queue_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_queue_badge.visible = false
 	_produce_button.add_child(_queue_badge)
+	# l'artisan (#54) : même bouton, juste dessous
+	_produce_artisan_button = Button.new()
+	_produce_artisan_button.name = "ProduceArtisanButton"
+	_produce_artisan_button.focus_mode = Control.FOCUS_NONE
+	_produce_artisan_button.icon = Artisan.PORTRAIT
+	_produce_artisan_button.expand_icon = true
+	_produce_artisan_button.alignment = _produce_button.alignment
+	_produce_artisan_button.add_theme_font_size_override("font_size",
+		_produce_button.get_theme_font_size("font_size"))
+	_produce_artisan_button.text = "Produire artisan (%s)" % Costs.text(UnitStats.production_cost("artisan"))
+	_produce_artisan_button.position = Vector2(_produce_button.offset_left, _produce_button.offset_bottom + 4.0)
+	_produce_artisan_button.size = Vector2(_produce_button.offset_right - _produce_button.offset_left,
+		_produce_button.offset_bottom - _produce_button.offset_top)
+	_produce_artisan_button.visible = _produce_button.visible
+	$UILayer.add_child(_produce_artisan_button)
 
 # -------------------------------------------------------------------------------
 # Génération de la carte

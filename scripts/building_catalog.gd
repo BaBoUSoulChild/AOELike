@@ -126,3 +126,10 @@ static func mastery(stats: UnitStats) -> float:
 	if stats == null:
 		return 0.0
 	return clampf((stats.get_stat("construction") + stats.get_stat("intelligence")) * MASTERY_PER_POINT, 0.0, 1.0)
+
+## La maîtrise de la classe, sans l'écart propre à chacun (±10 %) : celle
+## que le narrateur et l'encyclopédie annoncent (#54). Artisan : 80 %.
+static func class_mastery(class_id: String) -> float:
+	var sheet: Dictionary = UnitStats.class_sheet(class_id)
+	return clampf((float(sheet.get("construction", 0.0)) + float(sheet.get("intelligence", 0.0)))
+		* MASTERY_PER_POINT, 0.0, 1.0)

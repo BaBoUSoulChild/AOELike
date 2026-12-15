@@ -218,6 +218,8 @@ var weather: Weather = null
 ## Le climat de la carte (#72), choisi à l'écran titre : il décide des
 ## saisons, de leur météo, de leur froid et du décor.
 var climate: Climate = null
+## Les sentiers (#97) : l'herbe s'use là où l'on passe souvent.
+var trails: Trails = null
 var _season_refresh: float = 0.0
 const SEASON_REFRESH: float = 1.0
 var weather_changes: bool = true
@@ -242,6 +244,7 @@ func _ready() -> void:
 	_build_climate()
 	_generate_tilemap()
 	_build_ground()
+	_build_trails()
 	_spawn_town_center()
 	# l'interface avant les ressources : sa place est réservée
 	_setup_produce_button()
@@ -357,6 +360,21 @@ func _on_new_season(season: int) -> void:
 	narrate("saison_" + climate.season_id(season))
 	apply_season()
 	_clock_display.refresh(season_name(), weather.display_name(), weather.icon())
+
+## Les sentiers (#97) : le compte des passages, et le sol qui s'use.
+func _build_trails() -> void:
+	trails = Trails.new()
+	trails.name = "Sentiers"
+	add_child(trails)
+	trails.setup(MAP_W, MAP_H)
+	_ground.set_wear(trails.texture, false)
+	trails.changed.connect(_on_trail_changed)
+	clock.new_month.connect(func(_m: int, _y: int) -> void: trails.regrow())
+
+func _on_trail_changed(_tile: Vector2i, state: int) -> void:
+	_ground.set_wear(trails.texture, trails.any_wear())
+	if state == Trails.State.PATH:
+		narrate("sentier")
 
 ## Le sol par-dessus l'herbe : neige, flaques, herbe jaunie.
 func _build_ground() -> void:

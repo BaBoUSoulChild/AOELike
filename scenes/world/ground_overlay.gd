@@ -3,7 +3,8 @@ extends Polygon2D
 class_name GroundOverlay
 
 ## Ce qui se dessine sur le sol par-dessus l'herbe (#58) : herbe jaunie,
-## sol mouillé et flaques, neige. Un seul polygone couvre toute la carte et
+## sol mouillé et flaques, neige ; la teinte de la saison (#72) et l'usure
+## des sentiers (#97). Un seul polygone couvre toute la carte et
 ## un shader dessine les plaques (scenes/world/ground.gdshader) : léger pour
 ## le navigateur. Les touffes, les ressources et les personnages passent
 ## dessus.
@@ -13,6 +14,7 @@ const NOISE: Texture2D = preload("res://assets/shared/terrain/ground_noise.png")
 
 var _weather_on: bool = false
 var _season_on: bool = false
+var _wear_on: bool = false
 
 func setup(map_w: int, map_h: int) -> void:
 	polygon = PackedVector2Array([
@@ -22,6 +24,7 @@ func setup(map_w: int, map_h: int) -> void:
 	var mat := ShaderMaterial.new()
 	mat.shader = SHADER
 	mat.set_shader_parameter("noise_tex", NOISE)
+	mat.set_shader_parameter("map_size", Vector2(map_w, map_h))
 	material = mat
 	set_weather(0.0, 0.0, 0.0)
 
@@ -44,8 +47,15 @@ func set_season(tint: Color) -> void:
 func get_season() -> Color:
 	return (material as ShaderMaterial).get_shader_parameter("season")
 
+## L'usure des sentiers (#97) : une image d'une tuile par pixel (Trails),
+## et s'il y a au moins une tuile usée.
+func set_wear(wear_map: Texture2D, any: bool) -> void:
+	(material as ShaderMaterial).set_shader_parameter("wear_map", wear_map)
+	_wear_on = any
+	_update_visible()
+
 func _update_visible() -> void:
-	visible = _weather_on or _season_on
+	visible = _weather_on or _season_on or _wear_on
 
 func get_param(name: StringName) -> float:
 	return float((material as ShaderMaterial).get_shader_parameter(name))

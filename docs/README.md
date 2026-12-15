@@ -68,7 +68,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Carrière de pierre | Point de ressource | à venir | Sprint 10 | [Ressources](06-ressources.md#carrière-de-pierre) |
 | Buisson de baies, champ | Point de ressource | à venir | Sprint 13 | [Ressources](06-ressources.md#buisson-de-baies) |
 | Filons, bois dispersé, cratère | Point de ressource | à venir | Sprint 14 | [Ressources](06-ressources.md#filons-dor-et-de-pierre) |
-| Carte et terrain | Monde | 🟢 en jeu | — | [Monde](07-carte-temps-monde.md#71-la-carte) |
+| Carte et terrain, sentiers | Monde | 🟢 en jeu ; sentiers (#97) | Sprint 12 | [Monde](07-carte-temps-monde.md#71-la-carte) |
 | Calendrier, jour et nuit | Monde | 🟢 en jeu (#57) | Sprint 12 | [Monde](07-carte-temps-monde.md#72-le-calendrier-et-les-vitesses-de-jeu-57) |
 | Saisons, climats, météo | Monde | 🟢 en jeu : météo (#58), climat tempéré et saisons (#72) | Sprint 12 | [Monde](07-carte-temps-monde.md#74-les-saisons-et-les-climats-72) |
 | Eau | Monde | à venir | Backlog | [Monde](07-carte-temps-monde.md#71-la-carte) |

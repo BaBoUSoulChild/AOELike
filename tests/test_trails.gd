@@ -1,0 +1,109 @@
+extends "res://tests/base_test.gd"
+
+## Les sentiers (#97) : l'herbe s'use là où l'on passe souvent, puis
+## repousse quand plus personne n'y passe.
+
+func run() -> void:
+	game.clock.running = false
+	game.clock.skip_to(0.3)
+	var t: Trails = game.trails
+	_check_rules(t)
+	await _check_walk(t)
+	await _check_states(t)
+	await _check_regrow(t)
+	await _check_look(t)
+
+func _check_rules(t: Trails) -> void:
+	check(Trails.THRESHOLDS == [30, 100, 250], "herbe foulée à 30 passages, sentier à 100, terre battue à 250")
+	check(Trails.state_for(29) == Trails.State.GRASS and Trails.state_for(30) == Trails.State.TRODDEN
+		and Trails.state_for(100) == Trails.State.PATH and Trails.state_for(999) == Trails.State.DIRT,
+		"chaque seuil fait passer à l'état suivant")
+	check(t.width == game.MAP_W and t.height == game.MAP_H and not t.any_wear(), "au début, toute la carte est en herbe")
+	check(not game._ground.visible, "sans usure ni météo, le sol n'a rien à dessiner")
+
+## Un villageois qui marche compte un passage par tuile où il entre.
+func _check_walk(t: Trails) -> void:
+	var v: Human = game._villagers[0]
+	var from: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(v.position))
+	var target: Vector2i = from + Vector2i(4, 0)
+	var before: int = 0
+	for k in range(1, 5):
+		before += t.passes_at(from + Vector2i(k, 0))
+	v.move_to(game._tile_to_screen(target.x, target.y))
+	await wait_until(func() -> bool: return IsoUtils.round_tile(IsoUtils.screen_to_tile(v.position)) == target, 10.0)
+	await frames(15)
+	var after: int = 0
+	for k in range(1, 5):
+		after += t.passes_at(from + Vector2i(k, 0))
+	check(after - before >= 3, "un villageois qui traverse quatre tuiles y laisse ses passages (%d)" % (after - before))
+	var stay: int = t.passes_at(target)
+	await frames(20)
+	check(t.passes_at(target) == stay, "rester sur place ne compte pas de passage")
+
+func _check_states(t: Trails) -> void:
+	var tile := Vector2i(10, 4)
+	for i in 29:
+		t.step(tile)
+	check(t.state_at(tile) == Trails.State.GRASS, "29 passages : encore de l'herbe")
+	t.step(tile)
+	await frames(2)
+	check(t.state_at(tile) == Trails.State.TRODDEN and game._ground.visible, "au 30e, l'herbe est foulée, et le sol la dessine")
+	check(absf(t.texture.get_image().get_pixel(tile.x, tile.y).r - 1.0 / 3.0) < 0.01,
+		"l'image de l'usure garde l'état de la tuile")
+	for i in 70:
+		t.step(tile)
+	check(t.state_at(tile) == Trails.State.PATH, "au 100e, c'est un sentier")
+	var said: bool = false
+	for e: Narrator.Entry in game._narrator.chronicle:
+		said = said or e.event == "sentier"
+	check(said, "le narrateur explique le premier sentier")
+	for i in 150:
+		t.step(tile)
+	check(t.state_at(tile) == Trails.State.DIRT, "au 250e, de la terre battue")
+	t.step(Vector2i(-1, 3))
+	t.step(Vector2i(game.MAP_W, 3))
+	check(t.passes_at(Vector2i(-1, 3)) == 0, "hors de la carte, rien ne compte")
+
+func _check_regrow(t: Trails) -> void:
+	var worn := Vector2i(10, 4)        # terre battue, plus personne n'y passe
+	var busy := Vector2i(12, 4)
+	for i in 100:
+		t.step(busy)
+	# le mois se termine : busy vient d'être parcouru ; worn aussi, ce mois-ci
+	game.clock.advance(GameClock.MONTH_SECONDS)
+	await frames(2)
+	check(t.state_at(worn) == Trails.State.DIRT and t.state_at(busy) == Trails.State.PATH,
+		"une tuile parcourue pendant le mois ne repousse pas")
+	t.step(busy)
+	game.clock.advance(GameClock.MONTH_SECONDS)
+	await frames(2)
+	check(t.state_at(worn) == Trails.State.PATH and t.passes_at(worn) == Trails.THRESHOLDS[1],
+		"un mois sans passage : la terre battue redevient sentier")
+	check(t.state_at(busy) == Trails.State.PATH, "le sentier encore parcouru reste")
+	game.clock.advance(GameClock.MONTH_SECONDS)
+	await frames(2)
+	check(t.state_at(worn) == Trails.State.TRODDEN and t.state_at(busy) == Trails.State.TRODDEN,
+		"un état par mois : le mois suivant, sentier et sentier délaissé redeviennent herbe foulée")
+	game.clock.advance(GameClock.MONTH_SECONDS)
+	await frames(2)
+	check(t.state_at(worn) == Trails.State.GRASS and t.passes_at(worn) == 0 and not t.any_wear(),
+		"puis l'herbe revient partout")
+	game.clock.skip_to(0.3)
+
+## Un chemin du Town Center vers l'est, de la terre battue à l'herbe
+## foulée, pour la capture.
+func _check_look(t: Trails) -> void:
+	var tc: Vector2i = game.TC_TILE
+	var path: Array[Vector2i] = []
+	for k in range(2, 10):
+		path.append(tc + Vector2i(k, 0))
+	path.append(tc + Vector2i(9, 1))
+	path.append(tc + Vector2i(9, 2))
+	for i in path.size():
+		var n: int = 260 if i < 3 else (120 if i < 7 else 40)
+		for j in n:
+			t.step(path[i])
+	await frames(2)
+	check(t.state_at(path[0]) == Trails.State.DIRT and t.state_at(path[5]) == Trails.State.PATH
+		and t.state_at(path[9]) == Trails.State.TRODDEN, "un chemin : terre battue, sentier, herbe foulée")
+	await shot("chemin", game._tile_to_screen(tc.x + 5, tc.y + 1), 0.9)

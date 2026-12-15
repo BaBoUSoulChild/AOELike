@@ -100,3 +100,93 @@ intermittent (un autre personnage passe sans doute sur la tuile pendant l'attent
 5. Encyclopédie : durée de la nuit « 3 min 20 s », guillemets insécables (plus de « » » seul en début de ligne), image pour « Les sentiers ».
 
 Restent : la barre de défilement du sommaire et la molette lente (déjà relevées au sprint 11), les nuages qui passent sous le bandeau (voulu : le décor reste sous l'interface).
+
+---
+
+## Contre-recette — sprint 12 « Monde vivant » — 15 décembre 2026
+
+Version testée : commit b03ab57 (corrections faites après la première recette, et nouveaux seuils
+des sentiers décidés par le PO : herbe foulée à 10 passages, sentier à 33, terre battue à 83,
++10 % de vitesse sur sentier et terre battue).
+Export Web Godot 4.3 (preset « Web »), servi par `serveur.py` (COOP/COEP) sur 8060, Chromium
+piloté par `pilote_chrome.js` (1280 × 720, rendu WebGL logiciel SwiftShader), souris et clavier.
+Chargement en moins de 30 s ; sur toute la séance, la console n'a montré que les avertissements
+WebGL « GPU stall due to ReadPixels » du rendu logiciel, aucune erreur.
+Une seule partie (≈ 20 minutes réelles), en vitesse Normale puis Rapide, du printemps de l'an 1
+au printemps de l'an 2 (avec F7 et F8). Le jeu tourne entre deux commandes du pilote : les durées
+sont approximatives. Captures dans `/tmp/rec12b/`.
+
+Images par seconde (F9) : **31** au départ (`10-depart.png`) ; **17** après ≈ 10 minutes, de nuit
+sous l'orage (`60-orage-debut.png`) ; 20 à 23 pendant les allers-retours (pluie), 15 sous le
+brouillard sur la neige, 16-17 pendant les saisons, **21** à la fin (≈ 20 minutes,
+`104-fin-fps.png`) ; 26 à 30 quand la caméra montre en partie le vide hors carte. Rendu logiciel :
+ces valeurs ne disent rien d'une vraie carte graphique.
+
+### Niveau A — tests automatiques : 255 / 255 ✅
+
+| Fichier | Vérifications |
+|---|---|
+| clock | 35 / 35 ✅ |
+| living_world | 35 / 35 ✅ |
+| weather | 34 / 34 ✅ |
+| climate | 42 / 42 ✅ |
+| trails | 22 / 22 ✅ (3 lancements, 0 échec) |
+| encyclopedia | 26 / 26 ✅ |
+| narrator | 26 / 26 ✅ |
+| knight | 35 / 35 ✅ |
+
+`test_trails`, rouge à la première recette, passe désormais à chaque lancement.
+
+### Niveau B — scénarios dans Chrome
+
+| Scénario | Ce qui a été vu | Verdict |
+|---|---|---|
+| B1 Horloge, nuit, menu (#57) — rapide | Horloge sous les boutons : cadran, « Printemps · Mois 1 · An 1 », icône du temps ; au survol « Jour 2 du mois · 20 h 26 » puis « Jour 3 du mois · 8 h 55 » (`60-orage-debut.png`, `63-orage-150s.png`). Nuit : toast « La nuit tombe », lune sur le cadran, lumière bleutée, carte lisible, fenêtres du Town Center éclairées, anneaux de sélection jaunes visibles (`60-orage-debut.png`, `88-cerf3-large.png`). F6 fait passer au moment suivant (`75-printemps-jour.png`). Menu : « Vitesse de jeu » avec la liste Lente / Normale / Rapide, « Ambiance », « Intensité », « Reprendre », « Quitter la partie » (`26-vitesse-liste.png`, `59-menu.png`). Vitesse Rapide utilisée ensuite. | ✅ |
+| B2 Chasse (#51, correction 1) | **Lapin** : après l'ordre pris (`28-lapin-ordre2.png`), le villageois le poursuit et l'abat en ≈ 18 s réelles (vitesse Normale) ; carcasse au sol (`31-carcasse.png`) ; chronique « Un lapin est abattu. Sa carcasse donne 25 de nourriture ». Découpe demandée (`34-decoupe.png`), mais la découpeuse, Gwenaëlle, s'approche d'une meute de sangliers : « Gwenaëlle s'est approchée trop près d'une meute », « Gwenaëlle est morte… ce qu'elle portait est perdu » (`97-chr-c.png`) ; nourriture restée à 0 (`35-nourriture.png`). **Cerf** (vitesse Rapide, deux villageois) : le troisième clic droit est pris pour une attaque (bulle « Il va voir ce qu'il va voir ! », « ! » sur le cerf, `84-cerf-ordre3.png`) ; le cerf fuit, les chasseurs le suivent hors de l'écran sans abandonner ; il est abattu moins de 32 s réelles après l'ordre, carcasse entre les deux chasseurs (`90-cerf3-zoom.png`) ; chronique « Un cerf est abattu : 80 de nourriture ». Découpe demandée : 45 s plus tard, **60 de nourriture au Town Center** (`92-cerf-45s.png`). Mais la fuite a mené les chasseurs près d'une meute : « Une meute de sangliers charge Gwenaël ! », Gwenaël s'abrite au Town Center (10/25 PV), puis « Le village pleure Tugdual. Population : 3 » (`94-chronique-fin2.png`). Les deux premiers clics droits sur le cerf sont devenus des déplacements (bulles « En route ! », « C'est parti. », `77-cerf-ordre.png`, `80-cerf-ordre2.png`). | ⚠️ poursuite corrigée ; voir points 1 et 5 |
+| B3 Météo (#58, corrections 2 et 3) | **Brouillard de jour sur sol enneigé** : neige forcée par F7, sol blanc après ≈ 60 s réelles (`67-neige-60s.png`) ; F7 → « La canicule s'installe », « Le soleil revient », « Le ciel se couvre », « Le vent se lève », « Le brouillard tombe » (`c-f7.png`, `68-brouillard-jour-neige.png`), à 14 h en plein jour : voile blanc-gris uniforme, aucune tache colorée, personnages et bâtiments lisibles (`68-brouillard-jour-neige.png`, vue large `69-brouillard-jour-large.png`). Mesure sur la zone centrale : aucun pixel rose ou violet, couleurs plus ternes qu'avant le brouillard. **Orage** : un orage naturel (chronique : « L'orage éclate » jour 2 à 7 h 04, « Il pleut » à 13 h 42, soit ≈ 2,8 minutes de jeu) avec une seule frappe « La foudre frappe un arbre ! » à 11 h 47 ; puis un orage forcé par F7 à 20 h 26 (vitesse Rapide), toujours en cours 50 s réelles plus tard (≈ 1,7 minute de jeu, `61-orage-50s.png`), fini à 100 s réelles (`62-orage-100s.png`), avec une seule frappe à 22 h 07 (`65-chronique-fin.png`). Au total 2 frappes en ≈ 4,5 minutes de jeu d'orage, à plus de 4 minutes de jeu d'écart : conforme à « au plus une par minute ». Toasts et bulles au-dessus des effets. | ✅ |
+| B4 Saisons (#72) | F8 ×3 : toast « L'été arrive », « Été · Mois 4 · An 1 », narrateur (`70-ete.png`). ×3 : « L'automne arrive » + narrateur, « Automne · Mois 7 » ; ×3 : « L'hiver arrive » + narrateur, « Hiver · Mois 10 » (`c-71-72.png`). ×3 : **« Le printemps revient »**, **« Printemps · Mois 1 · An 2 »**, narrateur « Le printemps revient : les arbres reverdissent, l'herbe aussi. Le froid ne vient plus que la nuit… » (`73-printemps-an2.png`) ; un arbre encore nu au moment du toast, puis au mois 2 de l'an 2, de jour : arbres feuillus et verts, herbe verte (`75-printemps-jour.png`). Mais la neige tombée au mois 1 de l'an 1 était encore au sol en été, en automne et au retour du printemps (`70-ete.png`, `73-printemps-an2.png`). | ✅ voir point 4 |
+| B5 Sentiers (#97, nouveaux seuils) | Vitesse Rapide, quatre villageois envoyés entre le Town Center et un rocher d'or ≈ 6 tuiles au sud-ouest, ≈ 2 minutes d'allers-retours puis 10 allers-retours forcés (≈ 80 s) : à ≈ 4 minutes réelles, une large bande de terre brune relie le Town Center au rocher, bords irréguliers, aucune forme de tuile (`50-b5-sentier-zoom.png`). Les vues à 1 et 2 minutes (`46-b5-1min.png`, `48-b5-2min.png`) sont trop éloignées pour dater l'apparition. Première recette : ≈ 5 minutes avec sept villageois ; ici ≈ 4 minutes avec quatre : plus rapide, sans mesure fine. Narrateur, lu dans la chronique : « Un sentier se dessine : à force de passer au même endroit, vos humains usent l'herbe. Herbe foulée, puis sentier, puis terre battue. Sur un sentier, on marche 10 % plus vite. Si plus personne n'y passe, l'herbe repousse peu à peu. » (`64-chronique-orage.png`), daté « Mois 1, jour 1, 10 h 51 », soit ≈ 2 minutes après le début, **avant** les allers-retours (voir point 3). Comparaison à l'œil, même villageois (115 px/s), même pluie, 1,2 s de marche : ≈ 470 px sur le sentier contre ≈ 440 px sur l'herbe (`55`–`58-v-*.png`) : cohérent avec +10 %, mais la latence du pilote rend la mesure imprécise. Après les 12 F8 des saisons, sans passage, plus de trace du sentier (`75-printemps-jour.png`). | ✅ voir point 3 |
+| B6 Encyclopédie (correction 5) — rapide | « Le jour et la nuit » : nuit de « 3 min 20 s » (`03-jour-nuit.png`). « Les sentiers » : image avec légende « Un sentier, de la terre battue à l'herbe foulée », « Après 10 passages… foulée », « Après 33 passages… sentier », « Après 83 passages… terre battue », passages des humains et des animaux, « Sur un sentier ou de la terre battue, on marche 10 % plus vite » (`c-101.png`, `c-103.png`). **« Le calendrier » : « (« Mois 3 · An 1 » puis « ») » seul en début de ligne suivante** (`100-calendrier.png`, `c-100.png`), alors que le texte source contient bien une espace insécable (U+00A0) avant « » ». Titres encore coupés dans le sommaire (« Le calendrier et la vitesse », « Lapins et cerfs : la chasse », `98-encyclo-jeu.png`, `99-encyclo-sommaire.png`), déjà connu. | ⚠️ voir point 2 |
+| F9 | 31 au départ, 17 vers 10 minutes (nuit, orage), 21 vers 20 minutes ; 15 au plus bas (brouillard sur la neige). | ✅ (indicatif) |
+
+### Points encore relevés (du plus gênant au moins gênant)
+
+1. **La chasse mène les chasseurs dans les meutes de sangliers.** Les deux chasses de la séance
+   finissent par la mort d'un villageois : Gwenaëlle, en découpant ou en rapportant le lapin,
+   s'approche d'une meute et meurt (la nourriture qu'elle portait est perdue) ; le cerf fuit vers
+   l'arbre d'une meute, Tugdual meurt et Gwenaël s'abrite à 10/25 PV. La poursuite elle-même est
+   corrigée (l'animal est rattrapé et abattu), mais le chasseur suit sa proie sans tenir compte
+   des meutes, et la carcasse peut tomber à côté de leur arbre. À juger côté jeu (avertissement,
+   abandon près d'une meute, ou simple conseil dans l'encyclopédie).
+2. **« » » encore seul en début de ligne dans « Le calendrier »** (`c-100.png`) : l'espace
+   insécable est dans le texte, mais l'affichage coupe quand même la ligne avant « » ». Mineur.
+3. **Premier message « Un sentier se dessine » trop tôt et attribué aux humains.** Il arrive
+   ≈ 2 minutes après le début (10 h 51 du premier jour), avant tout aller-retour demandé ; on voit
+   des taches de terre autour des arbres des meutes de sangliers (`48-b5-2min.png`,
+   `90-cerf3-zoom.png`). Les animaux comptent aussi des passages (l'encyclopédie le dit), mais le
+   narrateur parle de « vos humains ». Probable, non prouvé : l'endroit du premier sentier n'a pas
+   été vu. Mineur.
+4. **Neige qui reste au sol pendant des mois après F8.** La neige du mois 1 de l'an 1 était
+   encore là en été (`70-ete.png`), en automne et au printemps de l'an 2 (`73-printemps-an2.png`),
+   puis partie au mois 2 de l'an 2 après quelques secondes de jeu. Vu seulement avec F8 (raccourci
+   de débogage) : en partie normale, non vérifié. Dans le même esprit, F8 ×12 empile des dizaines
+   de « La nuit tombe » / « Le jour se lève » à la même heure dans la chronique (`95-chr-a.png`,
+   toast « La nuit tombe ×37 »). Mineur, débogage.
+5. **Viser un cerf ou un lapin demande plusieurs clics** : deux clics droits sur trois, sur un
+   cerf qui broutait, sont devenus des déplacements (`77-cerf-ordre.png`, `80-cerf-ordre2.png`) ;
+   même difficulté sur le lapin. Mineur, ergonomie.
+6. Déjà connus et laissés : titres coupés dans le sommaire de l'encyclopédie, molette lente,
+   nuages qui passent sous le bandeau.
+
+### Non vérifié
+- Moment exact où le sentier apparaît sur le trajet des allers-retours (vues à 1 et 2 minutes trop
+  éloignées) ; cadre du narrateur « Un sentier se dessine » vu seulement dans la chronique, pas à
+  l'écran.
+- Gain de 10 % sur sentier : seulement estimé à l'œil (≈ +7 %, mesure imprécise).
+- Nourriture du lapin rapportée au Town Center : la découpeuse a été tuée par une meute avant.
+- Pâlissement du sentier d'un état par mois (F8 ×2) : seule la disparition complète après
+  12 mois a été vue.
+- Éclairs sans frappe (fréquence), effets de la météo sur la vitesse et la récolte, monde vivant
+  fin (oiseaux, papillons, poussière, copeaux), Ambiance et Intensité : non refaits dans cette
+  contre-recette.
+- Vitesse Lente / Normale / Rapide re-mesurée à l'horloge : non refait (seule la liste a été vue).

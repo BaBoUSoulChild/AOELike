@@ -107,8 +107,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Caractéristique | En jeu |
 |---|---|
 | Donne | Pierre, récoltée comme l'or : clic droit sur une carrière (« À la carrière ! »), dépôt au Town Center, toast « +30 pierre déposée » 🟢 |
-| Placement | 8 carrières de granit sur la carte, placées comme les rochers d'or (hors de la zone libre du Town Center, jamais sous l'interface) 🟢 ; nombre 🟡 |
-| Quantité | 50 par carrière, comme un rocher d'or 🟡 |
+| Placement | 8 carrières de granit sur la carte, placées comme les rochers d'or (hors de la zone libre du Town Center, jamais sous l'interface) 🟢 ; nombre 🔵 |
+| Quantité | 50 par carrière, comme un rocher d'or 🔵 |
 | Épuisée | Reste sur place, vide, non ciblable ; les tailleurs passent à une carrière voisine (#102) ; le narrateur l'explique la première fois 🟢 |
 | Compteur | Dans le bandeau, entre le bois et l'or, avec son icône ; 0 au départ 🟢 |
 | Apparence | Rocher de granit gris aux blocs clairs, puis carrière vide ; villageois qui porte des pierres ; icône 🟢. Tirés des dessins de l'or par `tools/pixel-art/make_stone.py` (en changeant les couleurs), à retoucher dans l'atelier 🟡 |

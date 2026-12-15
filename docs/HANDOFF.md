@@ -85,7 +85,7 @@ La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la dema
 - Tests : `tests/test_upkeep.gd` (37 vérifications).
 - Météo (#58) : `Upkeep.WEATHER_FACTOR` à 1 en attendant.
 
-### Valeurs proposées dans le sprint 10 (🟡, à valider par le PO)
+### Valeurs proposées dans le sprint 10 (validées par le PO le 15/12, sauf le rythme de l'usure et la reprise des fondations : voir docs/11, questions 28 et 30)
 - Travail de la maison : 60 (un villageois seul en 1 min, l'artisan en 6 s) ; version pierre ×1,5.
 - Maîtrise d'un bâtisseur = (construction + intelligence) × 5 % → villageois 25 %, artisan 80 %, soldat 20 %, chevalier 30 % (colle aux repères du PO).
 - Version pierre (#70) : total = 1,25 × bois ; bois = arrondi à 5 de total/3 ; pierre = arrondi à 5 (au plus proche, demi vers le haut) du reste. Retrouve tous les chiffres de `docs/05`.

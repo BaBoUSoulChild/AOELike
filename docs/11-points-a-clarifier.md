@@ -29,13 +29,8 @@ Proposées dans la PR #113, en jeu, à valider en jouant.
 
 | # | Question | Recommandation | Où |
 |---|---|---|---|
-| 25 | Le chantier : travail de la maison 60 (un villageois seul en 1 minute, l'artisan en 6 s) ; ×1,5 en pierre ; échafaudage à 50 % du travail ; un chantier démarre à 1 PV. | Valider. La recette du 15/12 a mesuré environ 70 s pour une maison de villageois, ce qui laisse le temps de voir les étapes. | [Bâtiments](05-batiments.md), #53, #70 |
-| 26 | La maîtrise d'un bâtisseur : (force de construction + intelligence) × 5 %, soit villageois 25 %, artisan 80 %, soldat 20 %, chevalier 30 %. | Valider : elle colle aux repères donnés par le PO, et l'artisan vaut son prix. | [Caractéristiques](02-caracteristiques.md), #53, #54 |
-| 27 | Le prix de la pierre : 1,25 fois le bois, dont un tiers en bois, pour 1,5 fois plus de PV et de travail. Les carrières : 8 sur la carte, 50 pierre chacune. | Valider. Avec 400 pierre sur la carte, on bâtit une quinzaine de maisons en pierre : assez pour le MVP, à revoir quand les autres bâtiments arriveront. | [Bâtiments](05-batiments.md), [Ressources](06-ressources.md), #70 |
 | 28 | Le rythme de l'usure : un mois = 30 minutes de jeu tant que le calendrier n'existe pas. Le Town Center tombe à 0 en 100 minutes sans entretien, une maison de villageois en 40 minutes. | Valider pour le MVP. Le calendrier (#57) prendra le relais ; on réglera alors la durée du mois. | [Bâtiments](05-batiments.md), #55, #57 |
-| 29 | L'entretien : sous 25 %, −5 % de PV par minute ; alerte 5 s avant l'effondrement ; 0,1 % par seconde et par point de construction (villageois 6 %/min, artisan 60 %/min) ; coût 20 % des matériaux. | Valider. | [Bâtiments](05-batiments.md), #55 |
 | 30 | La reprise des fondations : la moitié du travail du chantier, pour un quart du prix. La recette a montré qu'elle peut ne rien apporter et coûter quand même (#114). | Garder les valeurs. Griser le bouton quand l'artisan ne ferait pas mieux, avec la raison au survol (« L'artisan ne ferait pas mieux : 77 % »). | [Bâtiments](05-batiments.md), #55, #114 |
-| 31 | Un Town Center en ruine ne donne plus de places. | Valider : perdre le Town Center doit coûter cher, comme une maison détruite. | [Bâtiments](05-batiments.md), #90 |
 
 ### Dessins et carte
 | # | Question | Recommandation | Où |
@@ -56,6 +51,11 @@ Les chapitres 7 à 10 décrivent le temps, la météo, les apocalypses, l'ennemi
 | 22 | Le prénom dans les toasts | Oui pour les morts et les naissances (« Nolwenn est morte ») ; pas pour les toasts de récolte, regroupés. | [Interface](09-interface-et-recits.md), #117 |
 | 23 | Ressource épuisée : jusqu'où chercher la suivante ? | Gardé tel quel : 4 tuiles au plus autour de l'ancienne, jamais dans la zone d'alerte d'une meute. | [Humains](03-humains.md#comportement-en-jeu), #102 |
 | 24 | Le bosquet de baies | Gardé tel quel : 6 buissons de 125, à 3 à 5 tuiles du Town Center, à plus de 7 tuiles d'une meute. | [Ressources](06-ressources.md#buisson-de-baies), #103 |
+| 25 | Le chantier | Validé : maison 60 de travail (un villageois seul en 1 minute, l'artisan en 6 s) ; ×1,5 en pierre ; échafaudage à 50 % du travail ; un chantier démarre à 1 PV. | [Bâtiments](05-batiments.md), #53, #70 |
+| 26 | La maîtrise d'un bâtisseur | Validé : (force de construction + intelligence) × 5 %, soit villageois 25 %, artisan 80 %, soldat 20 %, chevalier 30 %. | [Caractéristiques](02-caracteristiques.md), #53, #54 |
+| 27 | Le prix de la pierre et les carrières | Validé : 1,25 fois le bois, dont un tiers en bois, pour 1,5 fois plus de PV et de travail ; 8 carrières de 50 pierre. | [Bâtiments](05-batiments.md), [Ressources](06-ressources.md), #70 |
+| 29 | L'entretien | Validé : sous 25 %, −5 % de PV par minute ; alerte 5 s avant l'effondrement ; 0,1 % par seconde et par point de construction ; coût 20 % des matériaux. | [Bâtiments](05-batiments.md), #55 |
+| 31 | Le Town Center en ruine | Validé : il ne donne plus de places. | [Bâtiments](05-batiments.md), #90 |
 
 ### 15 décembre 2026, recette du sprint 9 (#108)
 | # | Question | Décision | Où c'est reporté |

@@ -32,7 +32,9 @@ const COLOR_OUTSIDE_MAP: Color = Color(0.07, 0.07, 0.08)
 const START_OFFSETS: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, 0), Vector2i(0, 1)]
 
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/entities/villager.tscn")
-const POP_CAP: int = 10
+## Plafond de la population (#90) : le Town Center donne 10 places, chaque
+## maison 5 de plus, jamais plus de 50 en tout.
+const POP_LIMIT: int = 50
 const STARTING_WOOD: int = 100
 const STARTING_VILLAGERS: int = 3
 const MSG_DEPLETED: String = "Ressource épuisée"
@@ -228,6 +230,7 @@ func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 		_occupied_tiles[t] = true
 	_buildings.append(b)
 	b.unit_produced.connect(_on_unit_produced)
+	b.room_check = _has_room
 	b.destroyed.connect(_on_building_destroyed.bind(b))
 	b.damage_state_changed.connect(_on_building_damage_state.bind(b))
 
@@ -261,9 +264,12 @@ func produce(class_id: String, b: Building) -> bool:
 	if b.is_ruined():
 		notify(ToastStack.Category.REFUSAL, "%s est en ruine" % b.the_name(true))
 		return false
-	if _population_total() + UnitStats.production_places(class_id) > POP_CAP:
-		notify(ToastStack.Category.REFUSAL, "Population maximum atteinte (%d)" % POP_CAP)
-		narrate("population_max")
+	if _population_total() + UnitStats.production_places(class_id) > pop_capacity():
+		if pop_capacity() >= POP_LIMIT:
+			notify(ToastStack.Category.REFUSAL, "Population maximum atteinte (%d)" % POP_LIMIT)
+		else:
+			notify(ToastStack.Category.REFUSAL, "Population maximum : construisez une maison")
+		narrate("population_max", {"max": pop_capacity(), "plafond": POP_LIMIT})
 		return false
 	var cost: Dictionary = UnitStats.production_cost(class_id)
 	if not can_afford(cost):
@@ -444,7 +450,7 @@ func place_building(type_id: String, tile: Vector2i, builders: Array[Villager] =
 	var cost: Dictionary = BuildingCatalog.cost(type_id)
 	pay(cost)
 	var n: int = BuildingCatalog.footprint_tiles(type_id)
-	var b := Building.new()
+	var b: Building = BuildingCatalog.instantiate(type_id)
 	b.setup(type_id, true)
 	b.position = footprint_center(tile, n)
 	_units_container.add_child(b)
@@ -480,10 +486,19 @@ func _on_build_tick(h: Human, site: Node2D, work: float) -> void:
 ## Chantier terminé : les bâtisseurs s'arrêtent, le village est prévenu.
 func _on_building_completed(b: Building, last: Human) -> void:
 	_stop_builds(b)
-	notify(ToastStack.Category.PRODUCTION, "%s est terminé%s" % [b.the_name(true), b.e()], b.position)
-	narrate("construction_finie", {"batiment": b.the_name(), "Batiment": b.the_name(true), "be": b.e(),
-		"qualite": roundi(b.foundation_quality * 100.0)}, last)
-	speak(last, "construction_finie")
+	var places: int = b.get_places()
+	var vars: Dictionary = {"batiment": b.the_name(), "Batiment": b.the_name(true), "be": b.e(),
+		"qualite": roundi(b.foundation_quality * 100.0), "places": places, "max": pop_capacity(),
+		"plafond": POP_LIMIT}
+	if places > 0:
+		notify(ToastStack.Category.PRODUCTION, "%s est terminé%s : +%d places" % [b.the_name(true), b.e(), places],
+			b.position)
+		narrate("maison_finie", vars, last)
+		speak(last, "maison_finie")
+	else:
+		notify(ToastStack.Category.PRODUCTION, "%s est terminé%s" % [b.the_name(true), b.e()], b.position)
+		narrate("construction_finie", vars, last)
+		speak(last, "construction_finie")
 	_update_resource_label()
 
 func _stop_builds(b: Building) -> void:
@@ -589,8 +604,17 @@ func _on_building_destroyed(b: Building) -> void:
 		_unregister_building(b)
 		b.queue_free()
 		return
-	notify(ToastStack.Category.ALERT, "%s est détruit%s" % [b.the_name(true), b.e()], b.position)
-	narrate("batiment_detruit", {"batiment": b.the_name(), "Batiment": b.the_name(true), "be": b.e()})
+	var lost: int = BuildingCatalog.places(b.type_id)
+	var vars: Dictionary = {"batiment": b.the_name(), "Batiment": b.the_name(true), "be": b.e(),
+		"places": lost, "population": _villagers.size(), "max": pop_capacity()}
+	if lost > 0:
+		notify(ToastStack.Category.ALERT, "%s est détruit%s : −%d places" % [b.the_name(true), b.e(), lost], b.position)
+	else:
+		notify(ToastStack.Category.ALERT, "%s est détruit%s" % [b.the_name(true), b.e()], b.position)
+	narrate("batiment_detruit", vars)
+	if lost > 0 and _villagers.size() > pop_capacity():
+		narrate("places_perdues", vars)
+	_update_resource_label()
 
 ## Détruit (#38) : il reste en ruine, sans production ni dépôt.
 func _on_town_center_destroyed() -> void:
@@ -598,6 +622,19 @@ func _on_town_center_destroyed() -> void:
 	_update_resource_label()
 	notify(ToastStack.Category.ALERT, "Le Town Center est détruit", _town_center.position)
 	narrate("town_center_detruit")
+
+## Places de population (#90) : celles du Town Center et des maisons
+## terminées et debout, jamais plus de POP_LIMIT.
+func pop_capacity() -> int:
+	var n: int = 0
+	for b: Building in _buildings:
+		n += b.get_places()
+	return mini(n, POP_LIMIT)
+
+## Une unité prête peut-elle sortir (#90) ? Il faut une place libre pour
+## elle, sans compter le reste de la file.
+func _has_room(class_id: String) -> bool:
+	return _villagers.size() + UnitStats.production_places(class_id) <= pop_capacity()
 
 func _population_total() -> int:
 	var n: int = _villagers.size()
@@ -1046,7 +1083,7 @@ func notify(category: ToastStack.Category, text: String, world_pos: Vector2 = Ve
 ## unit : le personnage dont il parle ({nom}, {e}, {il}, {Il}, #83).
 func narrate(event: String, vars: Dictionary = {}, unit: Unit = null) -> Narrator.Entry:
 	var all_vars: Dictionary = {
-		"population": _population_total(), "max": POP_CAP, "cout": villager_cost_wood(),
+		"population": _population_total(), "max": pop_capacity(), "cout": villager_cost_wood(),
 	}
 	if unit != null:
 		all_vars.merge(unit.name_vars(), true)
@@ -1188,12 +1225,12 @@ func _focus_camera(world_pos: Vector2) -> void:
 
 func _update_resource_label() -> void:
 	_resource_label.text = "Bois: %d   Or: %d   Nourriture: %d   Pop: %d/%d" \
-		% [_wood, _gold, _food, _population_total(), POP_CAP]
+		% [_wood, _gold, _food, _population_total(), pop_capacity()]
 	if _wood_value != null:
 		_wood_value.text = str(_wood)
 		_gold_value.text = str(_gold)
 		_food_value.text = str(_food)
-		_pop_value.text = "%d/%d" % [_population_total(), POP_CAP]
+		_pop_value.text = "%d/%d" % [_population_total(), pop_capacity()]
 
 ## Barre de ressources en haut à gauche : icône pixel art + valeur.
 ## Elle remplace l'affichage texte de ResourceLabel, gardé caché dans la scène.

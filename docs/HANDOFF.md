@@ -20,7 +20,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 7 — Récits et encyclopédie | #82, #83, #84 | ✅ fusionné |
 | 8 — Le sanglier | #41, #42, #43, #52 | ✅ fusionné (PR #100) |
 | 9 — Dégâts visibles | #44, #45 | ✅ fusionné (PR #101) |
-| **10 — Construction et artisan** | #53, #90, #70, #54, #55 | 🚧 **en cours** (#53 terminé, #90 ensuite) |
+| **10 — Construction et artisan** | #53, #90, #70, #54, #55 | 🚧 **en cours** (#53 et #90 terminés, #70 ensuite) |
 | 11 — Armée | #46, #47 | à faire |
 | 12 — Monde vivant | #51, #57, #58, #72, #97 | à faire |
 | 13 — La vie des personnages | #64, #65, #66, #67, #68, #69, #71, #88, #89 | à faire |
@@ -52,6 +52,14 @@ La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la dema
 - Textes (narrateur, bulles), article d'encyclopédie `construction.md`, dessins du chantier (`make_construction_site.py`), atelier republié, docs 02/03/05/09 en 🟢.
 - Tests : `tests/test_construction.gd` (30 vérifications) ; suite complète verte dans les deux passes.
 - La maison se construit mais ne donne pas encore de places : c'est #90.
+
+### #90 : terminé (commit `#90 Maison : population`)
+- `House extends Building` (`scenes/entities/house.gd`) : dessin breton en bois et ses états de dégâts, tirés par `tools/pixel-art/make_house.py` ; `BuildingCatalog.instantiate(id)` choisit la classe.
+- Places : clé `places` dans `batiments.cfg` (maison 5), `TownCenter.PLACES` 10, `Building.get_places()` (terminé et debout), `game.pop_capacity()` plafonnée à `POP_LIMIT` 50.
+- Production : refus « Population maximum : construisez une maison » (ou « … atteinte (50) ») ; une unité prête sans place attend dans la file (`Building.room_check`).
+- Textes : narrateur `maison_finie`, `places_perdues`, `population_max` réécrit, `batiment_detruit` remplace endommagé/en feu ; bulle `maison_finie` ; article `maison.md`, `population.md` réécrit.
+- Tests : `tests/test_house.gd` (20 vérifications), zones de clic de la maison.
+- 🟡 Un Town Center en ruine ne donne plus de places.
 
 ### Valeurs proposées dans le sprint 10 (🟡, à valider par le PO)
 - Travail de la maison : 60 (un villageois seul en 1 min, l'artisan en 6 s) ; version pierre ×1,5.

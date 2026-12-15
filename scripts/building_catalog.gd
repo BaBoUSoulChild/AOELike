@@ -62,6 +62,18 @@ static func work(id: String) -> float:
 static func footprint_tiles(id: String) -> int:
 	return int(sheet(id).get("emprise", 1))
 
+## Places de population données une fois terminé (#90).
+static func places(id: String) -> int:
+	return int(sheet(id).get("places", 0))
+
+## Un nouveau bâtiment de ce type : la maison a son dessin (#90), les
+## autres sont des blocs de couleur en attendant le leur.
+static func instantiate(id: String) -> Building:
+	match id:
+		"maison":
+			return House.new()
+	return Building.new()
+
 static func color(id: String) -> Color:
 	return Color.from_string(str(sheet(id).get("couleur", "9a8a70")), Color(0.6, 0.55, 0.45))
 

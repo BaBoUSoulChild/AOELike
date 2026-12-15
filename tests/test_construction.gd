@@ -122,8 +122,9 @@ func _check_site_and_build() -> void:
 	await shot("echafaudage", site.position, 1.4)
 	check(site.contributions.size() == 3, "le chantier retient le travail de chaque bâtisseur")
 	await wait_until(func() -> bool: return site.built, 30.0)
-	check(site.built and site.is_block() and is_equal_approx(site.health.hp, site.health.max_hp),
-		"terminé : la maison (un bloc en attendant son dessin), à tous ses PV")
+	check(site.built and site is House and site.get_texture() == House.TEXTURE
+		and is_equal_approx(site.health.hp, site.health.max_hp),
+		"terminé : la maison bretonne, à tous ses PV")
 	var expected: float = 0.0
 	var total: float = 0.0
 	for v: Villager in builders:
@@ -137,7 +138,7 @@ func _check_site_and_build() -> void:
 	for v: Villager in builders:
 		idle = idle and v.get_build_target() == null and v.build_work > 0.0
 	check(idle, "les bâtisseurs s'arrêtent, et gardent le travail fourni")
-	check(game._toasts.find_toast("La maison est terminée") != null and _told("construction_finie") != null,
+	check(game._toasts.find_toast("La maison est terminée : +5 places") != null and _told("maison_finie") != null,
 		"un toast et le narrateur annoncent la fin du chantier")
 	await shot("maison_terminee", site.position, 1.4)
 

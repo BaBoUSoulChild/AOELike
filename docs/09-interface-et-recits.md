@@ -17,7 +17,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 | Élément | Contenu |
 |---|---|
-| Bandeau des ressources | En haut à gauche : bois, or, nourriture (#52), population (« 3/10 »). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
+| Bandeau des ressources | En haut à gauche : bois, or, nourriture (#52), population et places (« 3/10 », puis « 12/15 » avec des maisons, #90). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
 | Bouton Menu | En bas à gauche : retour à l'écran titre. |
 | Bouton plein écran | En haut à droite : « ⛶ Plein écran » / « ✕ Fenêtré ». |
 | Bouton « Chronique » | En haut à droite, à gauche du bouton plein écran : ouvre la chronique (#82, voir [Le narrateur](#le-narrateur-82)). |
@@ -62,9 +62,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Catégorie | Couleur, icône | Messages aujourd'hui |
 |---|---|---|
 | Récolte | Vert, icône de la ressource | « +30 bois déposé », « +20 or déposé »… |
-| Production | Bleu, portrait | « Nouveau villageois » (un clic mène à lui), « La maison est terminée », « Chantier annulé : 18 bois rendus » (#53) |
-| Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39), « Un villageois est mort », « Le Town Center est en feu » (#45), « Le Town Center est détruit » (#38), « La maison est en feu », « La maison est détruite » (#53). Un clic mène à l'endroit |
-| Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum atteinte (10) », « Le Town Center est en ruine », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné), « Emplacement occupé » (#53) |
+| Production | Bleu, portrait | « Nouveau villageois » (un clic mène à lui), « La maison est terminée : +5 places » (#90), « Chantier annulé : 18 bois rendus » (#53) |
+| Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39), « Un villageois est mort », « Le Town Center est en feu » (#45), « Le Town Center est détruit » (#38), « La maison est en feu », « La maison est détruite : −5 places » (#53, #90). Un clic mène à l'endroit |
+| Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum : construisez une maison », « Population maximum atteinte (50) » (#90), « Le Town Center est en ruine », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné), « Emplacement occupé » (#53) |
 
 Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplacement vers (x, y) », « Collecte en cours... », « Dépôt au Town Center ».
 
@@ -163,7 +163,9 @@ Ce que le narrateur raconte aujourd'hui :
 |---|---|---|---|
 | Début de partie | Le village, les trois villageois, ce qu'il faut faire | — | oui |
 | Nouveau villageois | Son prix, la population et son maximum | rien | |
-| Population maximale | Le Town Center ne produit plus | rien | |
+| Population maximale | Le Town Center ne produit plus ; bâtir une maison, jusqu'à 50 (#90) | rien | |
+| Maison terminée (#90) | Les 5 places de plus, le total, les fondations | « La maison est terminée : 5 places de plus (15 en tout). », dans la chronique seulement | |
+| Places perdues (#90) | Une maison détruite emporte ses places ; la production attend | « 12 habitants pour 10 places : la production attend une maison. » | |
 | Arbre abattu | La souche, les bûcherons qui changent d'arbre | rien | |
 | Rocher d'or épuisé | Les mineurs qui partent plus loin | rien | |
 | Villageois attaqué | Courageux et peureux, comment défendre | rien | oui |
@@ -209,6 +211,7 @@ Ce qu'ils disent aujourd'hui :
 | Deuil | un camarade meurt à moins de 400 pixels : le plus proche le pleure | « Non ! Erwan ! », « Adieu, Erwan… » | oui | 20 s |
 | Victoire | un animal abattu : celui qui a porté le coup | « On l'a eu ! », « Victoire ! » | | 10 s |
 | Construction finie (#53) | le bâtiment terminé : celui qui a donné le dernier coup | « Et voilà, c'est debout ! », « Ça tiendra… j'espère. » | | 10 s ; 5 s pour tout le village |
+| Maison finie (#90) | la maison terminée : celui qui a donné le dernier coup, à la place de « Construction finie » | « Enfin un toit ! », « De la place pour de nouveaux voisins ! » | | 10 s ; 5 s pour tout le village |
 | Réparation finie (#45) | le bâtiment remis à neuf : celui qui a donné le dernier coup | « Comme neuf ! », « Et voilà, réparé ! » | | 10 s ; 5 s pour tout le village |
 | Arbre qui tombe (#44) | le dernier coup de hache : le bûcheron le plus proche | « Attention, ça tombe ! », « Gare à l'arbre ! » | | 10 s ; 4 s pour tout le village |
 | Arrivée | un nouveau villageois | « Me voici, prête à travailler ! » | | 6 s |
@@ -238,7 +241,7 @@ L'humeur, ses ressentis et ses valeurs : voir [Humeur aujourd'hui](02-caracteris
 | Accès | Le bouton « Encyclopédie » de l'écran titre ; le bouton « Encyclopédie » en jeu, en haut à droite ; le lien « En savoir plus → » sous les textes de première fois du narrateur, et à chaque ligne de la chronique. | 🟢 |
 | Lisible | En entier dès le début. | 🔵 🟢 |
 | Fenêtre | Au centre de l'écran : le sommaire par thème à gauche, l'article à droite. Un clic sur un titre ou sur un lien ouvre l'article. En jeu, la partie est en pause pendant la lecture ; fermée, on retrouve ce qu'on lisait avant (la chronique, par exemple). | 🟢 |
-| Thèmes aujourd'hui | **Le village** : bien commencer, la population. **Les humains** : le villageois, les caractéristiques, le combat, courageux ou peureux, l'humeur. **Les animaux** : le sanglier. **Les ressources** : le bois, l'or. **Les bâtiments** : le Town Center. | 🟢 |
+| Thèmes aujourd'hui | **Le village** : bien commencer, la population. **Les humains** : le villageois, les caractéristiques, le combat, courageux ou peureux, l'humeur. **Les animaux** : le sanglier. **Les ressources** : le bois, l'or, la nourriture. **Les bâtiments** : le Town Center, la maison, la construction, la réparation. | 🟢 |
 | Thèmes à venir | Le temps (#57), les apocalypses (#60), le savoir (#85), l'ennemi (#79), avec leurs tickets. | 🟡 |
 | Article | Ce que c'est, comment ça marche, ce que ça change, comment en tirer parti. Illustré avec les dessins de l'atelier. Les articles se renvoient l'un à l'autre par des liens. | 🟢 |
 | Chiffres | Lus dans les fichiers de réglages (`resources/classes.cfg`) et les réglages du jeu, au moment de la lecture : ils restent toujours exacts. | 🟢 |

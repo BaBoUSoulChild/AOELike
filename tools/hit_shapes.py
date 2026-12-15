@@ -37,6 +37,12 @@ SHAPES = [
     # chantier d'une tuile (#53)
     ("HIT_FOUNDATION", "scenes/entities/building.gd", "assets/shared/buildings/site_foundation.png", "SITE_SCALE", "SITE_OFFSET"),
     ("HIT_SCAFFOLD", "scenes/entities/building.gd", "assets/shared/buildings/site_scaffold.png", "SITE_SCALE", "SITE_OFFSET"),
+    ("HIT_SPRITE", "scenes/entities/house.gd", [
+        "assets/shared/buildings/house.png",
+        "assets/shared/buildings/house_damaged.png",
+        "assets/shared/buildings/house_burning.png",
+    ], "SPRITE_SCALE", "SPRITE_OFFSET"),
+    ("HIT_RUIN", "scenes/entities/house.gd", "assets/shared/buildings/house_ruin.png", "SPRITE_SCALE", "SPRITE_OFFSET"),
 ]
 ALPHA_MIN = 128  # un pixel compte comme opaque à partir de cette opacité
 EPSILON = 1.0    # tolérance de simplification, en pixels du sprite

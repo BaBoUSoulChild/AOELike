@@ -71,6 +71,9 @@ var is_selected: bool = false
 ## Matériaux déjà payés pour la réparation, pas encore employés (#45).
 var repair_credit: Dictionary = {}
 
+## Le jeu dit si une unité de cette classe peut sortir (#90) : sans place
+## de population, elle attend, prête, dans la file.
+var room_check: Callable = Callable()
 var _queue: Array[String] = []
 var _time_left: float = 0.0
 var _ruined: bool = false
@@ -155,6 +158,10 @@ func _hit_polygon() -> Array[Vector2]:
 ## Hauteur de la barre de vie au-dessus du centre de l'emprise.
 func _bar_height() -> float:
 	return (BLOCK_HEIGHT + 20.0) * get_footprint_tiles() + get_footprint_half().y
+
+## Places de population qu'il donne (#90) : terminé et debout seulement.
+func get_places() -> int:
+	return BuildingCatalog.places(type_id) if built and not _ruined else 0
 
 ## Les peureux s'y abritent (#39) : le Town Center seulement, pour l'instant.
 func is_refuge() -> bool:
@@ -451,8 +458,10 @@ func current_duration() -> float:
 func _update_production(delta: float) -> void:
 	if _queue.is_empty():
 		return
-	_time_left -= delta
+	_time_left = maxf(_time_left - delta, 0.0)
 	if _time_left <= 0.0:
+		if room_check.is_valid() and not room_check.call(_queue[0]):
+			return  # pas de place : elle attend, prête (#90)
 		var id: String = _queue.pop_front()
 		if not _queue.is_empty():
 			_time_left = UnitStats.production_time(_queue[0])

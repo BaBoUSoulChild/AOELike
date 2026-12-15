@@ -31,6 +31,9 @@ const REFERENCE_COST_WOOD: int = 200
 const HIT_RUIN: Array[Vector2] = [Vector2(-65.4, -36.6), Vector2(0.6, -57.0), Vector2(65.4, -36.6), Vector2(63.0, 0.6), Vector2(58.2, 4.8), Vector2(18.6, 25.2), Vector2(-3.0, 33.0), Vector2(-58.2, 4.8), Vector2(-63.6, 0.0)]
 const HIT_SPRITE: Array[Vector2] = [Vector2(-65.4, -36.6), Vector2(-10.2, -88.8), Vector2(0.6, -94.2), Vector2(65.4, -36.6), Vector2(63.0, 0.6), Vector2(-0.6, 31.8), Vector2(-63.6, 0.0)]
 
+## Places de population de départ (#90) ; les maisons en ajoutent.
+const PLACES: int = 10
+
 ## Emprise au sol du bâtiment : losange d'une tuile (demi-largeur, demi-hauteur).
 const FOOTPRINT_HALF: Vector2 = Vector2(64.0, 32.0)
 
@@ -56,6 +59,9 @@ func get_max_hp() -> float:
 
 func get_footprint_tiles() -> int:
 	return 1
+
+func get_places() -> int:
+	return PLACES if not _ruined else 0
 
 func get_products() -> Array[String]:
 	return ["villageois"]

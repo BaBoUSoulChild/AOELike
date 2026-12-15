@@ -21,6 +21,9 @@ réels du jeu. Il couvre tous les sprites dessinés à la main :
 - le chantier (#53) : les fondations, puis l'échafaudage. Ils viennent de
   `tools/pixel-art/make_construction_site.py` : relancer ce script écrase
   leurs retouches ;
+- la maison bretonne en bois (#90) et ses états de dégâts (endommagée, en
+  feu, ruine). Ils viennent de `tools/pixel-art/make_house.py` : relancer
+  ce script écrase leurs retouches ;
 - les icônes du HUD (bois, or, nourriture, population) et le portrait.
   L'icône de nourriture et le villageois qui porte la viande viennent de
   `tools/pixel-art/make_food.py`.

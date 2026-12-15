@@ -4,7 +4,7 @@
 
 Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler · ⚪ à définir.
 
-Le système de construction est en jeu (#53) 🟢 : les villageois bâtissent la maison, pour l'instant dessinée comme un simple bloc coloré. Les autres bâtiments arrivent un par un dans les sprints suivants.
+Le système de construction est en jeu (#53) 🟢 : les villageois bâtissent la maison, qui augmente la population (#90). Les autres bâtiments arrivent un par un dans les sprints suivants.
 
 ## 5.1 Règles communes à tous les bâtiments
 Une base commune `Building` 🟢 (#53), dont le Town Center hérite, regroupe tout ce qui suit. Les bâtiments constructibles sont décrits dans `resources/batiments.cfg` (nom, coût, PV, travail, emprise, couleur) : on peut changer une valeur sans toucher au code 🟢.
@@ -130,8 +130,8 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 | Coût de référence | non constructible | 200 bois 🔵, toujours non constructible | #53 |
 | Fondations | parfaites | — | #53, #55 |
 | Produit | Villageois : 50 bois, 5 s, 1 place (lus dans `resources/classes.cfg`) | + artisan : 50 bois et 25 or, 8 s 🔵 | #54 |
-| File | Sans limite propre ; bornée par la population maximale (10) | barre de progression sur le bouton 🟢 | #61 |
-| Population | Fixe à 10 places | donne les 10 places de départ ; +5 par maison, jusqu'à 50 🔵 | #90 |
+| File | Sans limite propre ; bornée par les places de population. Un villageois prêt sans place attend dans la file (#90) | barre de progression sur le bouton 🟢 | #61, #90 |
+| Population | Donne les 10 places de départ ; +5 par maison terminée, jusqu'à 50 (#90). En ruine, il ne donne plus de places 🟡 | — | #90 |
 | Dépôt | Toutes les ressources récoltées, au bord de l'emprise | reste le **seul** point de dépôt tant que la carte fait 20 × 20 tuiles 🔵 | #53 |
 | Sélection | Clic sur tout le bâtiment, toit compris ; anneau doré au sol, à la taille de l'emprise | — | #33 |
 | Refuge | — | les peureux s'y abritent 🔵 ; pas de froid à proximité 🔵 ; on s'y repose bien, moins bien au loin 🔵 (le repos parfait est dans les maisons) | #39, #57, #65 |
@@ -243,20 +243,20 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 | Disponible | Dès le début, en digue simple 🔵. La technique « Digues » (#85) la rend plus solide 🔵. |
 
 ### Maison
-**Sprint 10** (#90). Augmente la population 🔵.
+🟢 **En jeu** (#90). Augmente la population.
 
-🟢 Déjà constructible (#53) : 30 bois, 100 PV, 60 de travail 🟡. En attendant son dessin, elle s'affiche comme un bloc de couleur bois, et ne donne pas encore de places.
+| Caractéristique | En jeu aujourd'hui 🟢 | Prévu |
+|---|---|---|
+| Construction | Par le menu Construire (#53) : 30 bois, 100 PV, 60 de travail 🟡 (une minute pour un villageois seul) | version pierre (#70) 🔵 |
+| Places | **+5 places** de population, une fois terminée (un chantier n'en donne pas). Le Town Center donne les 10 de départ ; jamais plus de **50** au total, quel que soit le nombre de maisons. Valeurs dans `resources/batiments.cfg` (`places`) | — |
+| Bandeau | La population et les places, par exemple « 12/15 » | — |
+| Refus | Toast « Population maximum : construisez une maison » ; à 50 : « Population maximum atteinte (50) ». Le narrateur conseille de bâtir une maison | — |
+| Fin du chantier | Toast « La maison est terminée : +5 places », le narrateur, et un bâtisseur : « Enfin un toit ! » | — |
+| Détruite | Une ruine, qui ne se répare pas. Ses places disparaissent : toast « La maison est détruite : −5 places ». Personne ne meurt ni ne part, mais la production attend tant que la population dépasse les places : un villageois déjà prêt reste dans la file, et sort dès qu'une place se libère. Le narrateur l'explique | effondrement par l'usure (#55) 🔵 |
+| États de dégâts | intacte, endommagée (chaume arraché, torchis fissuré), en feu (flammes sur le chaume), ruine ; réparation comme le Town Center (#45) | — |
+| Repos | — | le meilleur lieu pour se reposer : repos parfait (×2), 5 places par maison 🔵 principe · 🟡 valeurs (#65) |
 
-| Caractéristique | Prévu |
-|---|---|
-| Matériau | Bois ou pierre 🔵 |
-| Coût, PV | 30 bois, 100 PV (version bois) 🔵 |
-| Places | +5 places de population ; le Town Center donne les 10 de départ ; jamais plus de 50 au total 🔵 |
-| Repos | Le meilleur lieu pour se reposer : repos parfait (×2), 5 places par maison 🔵 principe · 🟡 valeurs (#65) |
-| Détruite ou effondrée | Ses places disparaissent. Personne ne meurt ni ne part, mais la production reste bloquée tant que la population dépasse les places 🔵 |
-| Bandeau | La population et les places disponibles, par exemple « 12/15 » 🔵 |
-| Refus | Toast « Population maximum : construisez une maison » 🔵 |
-| Apparence | Une maison bretonne, en bois et en pierre, avec ses états de dégâts 🔵 |
+**Apparence** 🟡 : une maison bretonne en bois, soubassement de granit, murs à colombages, toit de chaume, cheminée de pierre. `assets/shared/buildings/house.png` (220 × 220, à l'échelle 0,6, même ancrage que le chantier), et ses états `house_damaged.png`, `house_burning.png`, `house_ruin.png`, tirés par `tools/pixel-art/make_house.py`. Premières versions, à retoucher dans l'atelier. La version en pierre viendra avec #70.
 
 ### Ferme
 **Sprint 13** (#71). Source de nourriture durable.

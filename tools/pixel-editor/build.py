@@ -34,6 +34,7 @@ BERRY = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_BERRY")
 TOWN_CENTER = ("scenes/entities/town_center.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 FIRE = ("scenes/entities/flames.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 SITE = ("scenes/entities/building.gd", "SITE_SCALE", "SITE_OFFSET")
+HOUSE = ("scenes/entities/house.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 GROUND = None  # posé au sol à l'échelle 1, sans décalage (anneau de sélection)
 
 # Les clés restent stables : les brouillons sont rangés sous ce nom dans le
@@ -80,6 +81,10 @@ SPRITES = (
         {"key": "town_center_ruin", "label": "Ruine du Town Center", "png": "assets/shared/buildings/town_center_ruin.png", "anchor": TOWN_CENTER},
         {"key": "site_foundation", "label": "Chantier : fondations", "png": "assets/shared/buildings/site_foundation.png", "anchor": SITE},
         {"key": "site_scaffold", "label": "Chantier : échafaudage", "png": "assets/shared/buildings/site_scaffold.png", "anchor": SITE},
+        {"key": "house", "label": "Maison (bois)", "png": "assets/shared/buildings/house.png", "anchor": HOUSE},
+        {"key": "house_damaged", "label": "Maison endommagée", "png": "assets/shared/buildings/house_damaged.png", "anchor": HOUSE},
+        {"key": "house_burning", "label": "Maison en feu (sans flammes)", "png": "assets/shared/buildings/house_burning.png", "anchor": HOUSE},
+        {"key": "house_ruin", "label": "Ruine de la maison", "png": "assets/shared/buildings/house_ruin.png", "anchor": HOUSE},
         {"key": "fire", "label": "Flammes (bâtiment en feu)", "png": "assets/shared/buildings/fire.png", "anchor": FIRE,
          "frames": ("scenes/entities/flames.gd", "FRAMES")},
         {"key": "ring", "label": "Anneau de sélection", "png": UI + "selection_ring.png", "anchor": GROUND},

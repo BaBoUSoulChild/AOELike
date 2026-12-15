@@ -94,6 +94,8 @@ var wet: bool = false
 var snow_cover: float = 0.0
 ## Saison (#72) : les feuilles qui tombent sont rousses en automne.
 var autumn: bool = false
+## Papillons ou non selon la saison (#72) : pas en automne ni en hiver.
+var insects: bool = true
 
 var _time: float = 0.0
 var _rng := RandomNumberGenerator.new()
@@ -477,7 +479,7 @@ func butterflies_shown() -> int:
 	return _butterflies.shown
 
 func _update_butterflies() -> void:
-	var day: bool = Conditions.darkness < 0.3 and not wet
+	var day: bool = Conditions.darkness < 0.3 and not wet and insects
 	_butterflies.shown = roundi(BUTTERFLIES * level) if day else 0
 	_butterflies.visible = _butterflies.shown > 0
 

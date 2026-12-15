@@ -12,6 +12,8 @@ const COLOR: Color = Color(1.0, 0.95, 0.45)
 var _spots: Array[Vector2] = []
 var _phases: Array[float] = []
 var _time: float = 0.0
+## Pas de lucioles en automne ni en hiver (#72, le climat en décide).
+var season_ok: bool = true
 
 ## Les lucioles volent près de ces arbres.
 func setup(trees: Array[Vector2]) -> void:
@@ -34,7 +36,7 @@ func is_shining() -> bool:
 
 func _process(delta: float) -> void:
 	_time += delta
-	visible = Conditions.darkness > 0.05 and not _spots.is_empty()
+	visible = Conditions.darkness > 0.05 and not _spots.is_empty() and season_ok
 	if visible:
 		queue_redraw()
 

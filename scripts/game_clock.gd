@@ -88,7 +88,7 @@ func _on_new_day(day_index: int) -> void:
 		var m: int = day_index / DAYS_PER_MONTH
 		new_month.emit(m % MONTHS_PER_YEAR + 1, m / MONTHS_PER_YEAR + 1)
 		if m % MONTHS_PER_SEASON == 0:
-			new_season.emit(season_index())
+			new_season.emit((m % MONTHS_PER_YEAR) / MONTHS_PER_SEASON)
 
 ## Heure du jour : 0 au lever, 2/3 à la tombée de la nuit, 1 au lever suivant.
 func time_of_day() -> float:
@@ -119,6 +119,15 @@ func season_index() -> int:
 	return (month() - 1) / MONTHS_PER_SEASON
 
 ## Part du mois écoulée (0 à 1).
+## Saisons écoulées depuis le début de la partie (0 pendant la première).
+func seasons_elapsed() -> int:
+	return months_elapsed() / MONTHS_PER_SEASON
+
+## Mois écoulés depuis le début de la saison en cours, avec la fraction du
+## mois en cours (de 0 à MONTHS_PER_SEASON).
+func months_into_season() -> float:
+	return float(months_elapsed() % MONTHS_PER_SEASON) + month_progress()
+
 func month_progress() -> float:
 	return fposmod(elapsed, MONTH_SECONDS) / MONTH_SECONDS
 

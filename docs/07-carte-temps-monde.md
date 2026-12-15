@@ -8,7 +8,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu | Source |
 |---|---|---|---|
 | Taille | 20 × 20 tuiles de 128 × 64 pixels | — | |
-| Sol | Herbe, tirée d'un atlas de 1024 × 512 qui se répète toutes les 8 tuiles, sans couture visible | sols par climat : herbe jaunie, sable, neige 🔵 | #72 |
+| Sol | Herbe, tirée d'un atlas de 1024 × 512 qui se répète toutes les 8 tuiles, sans couture visible ; sa teinte suit la saison (#72) | sols des autres climats : sable, neige 🔵 | #72 |
 | Extérieur de la carte | Couleur unie gris très foncé (`#121214`), sans bordure ; la caméra n'est pas bloquée au bord | — | #36 |
 | Contenu au départ | Town Center en (5, 10) ; 3 villageois autour de lui ; 15 arbres, 8 rochers d'or et 8 carrières de pierre (#70), hors de la zone libre du Town Center | meutes de sangliers, lapins, cerfs, baies | #36, #42, #51, #70, #71 |
 | Obstacles | Les personnages vont en ligne droite, sans recherche de chemin | eau (mer, côte, rivière, lac) que l'on contourne ; gués et ponts plus tard 🟡 | #73 |
@@ -54,6 +54,17 @@ Ce que cela donne en temps réel 🔵 :
 
 ## 7.4 Les saisons et les climats (#72)
 🔵 Un seul climat par carte ; il décide des saisons. On commence par le tempéré.
+
+🟢 En jeu depuis le sprint 12 (`scripts/climate.gd`) : le climat tempéré, choisi dans les réglages de l'écran titre (les autres sont listés, grisés, « bientôt »). Tout est dans `resources/climats.cfg`, modifiable sans toucher au code. La partie commence au printemps ; la saison s'affiche avec la date (« Printemps · Mois 1 · An 1 »), un toast annonce chaque nouvelle saison (« L'hiver arrive ») et le narrateur l'explique la première fois. Pendant le premier mois de la saison, l'herbe change de teinte peu à peu et les arbres changent un par un 🟡.
+
+| Saison (tempéré) | Froid 🟡 | Météo la plus fréquente 🟡 | Décor 🟢 |
+|---|---|---|---|
+| Printemps | la nuit | pluie, nuages | herbe verte, arbres verts, papillons et lucioles |
+| Été | aucun (nuits douces) | soleil, canicule, orages | herbe un peu jaunie |
+| Automne | la nuit | nuages, pluie, vent, brouillard | herbe roussie, arbres roux, feuilles qui tombent ; plus d'insectes |
+| Hiver | jour et nuit, loin des bâtiments | neige, nuages | herbe terne, arbres nus ; plus d'insectes |
+
+Le froid est celui de la nuit (#57) : −10 % de force loin des bâtiments. Les arbres d'automne et d'hiver sont tirés des dessins de l'arbre par `tools/pixel-art/make_seasonal_trees.py`, à retoucher dans l'atelier. Les fermes (rien ne pousse en hiver), les baies plus abondantes en été et les naissances du printemps viendront avec leurs tickets (#71, #69).
 
 | Climat | Saisons | Météo typique | Nuits |
 |---|---|---|---|

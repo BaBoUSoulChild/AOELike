@@ -15,7 +15,7 @@
 | Civilisations | On commence avec les **Bretons** : c'est le jeu actuel. Les **Vikings**, puis le **Japon féodal**, viendront ensuite, toujours au Moyen Âge. | #91 |
 | Prénoms | Les Bretons portent uniquement des prénoms bretons. Chaque civilisation aura sa propre liste. | #83, #91 |
 | Factions | Trois factions : le **joueur**, les animaux **sauvages** et l'**ennemi**. À terme, des **alliés**, avec les mêmes règles pour tous les camps. | #39, #56, #93 |
-| Climat | Un seul climat par carte. Le tempéré vient en premier. | #72 |
+| Climat | Un seul climat par carte. Le tempéré vient en premier (🟢 en jeu, sprint 12). | #72 |
 
 Toute cette documentation décrit la civilisation bretonne. Proposition (#91) : les autres civilisations suivront les mêmes règles, et différeront par l'apparence, les prénoms et, au besoin, quelques valeurs de départ.
 

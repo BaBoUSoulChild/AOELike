@@ -6,7 +6,7 @@
 Le temps passe dans le village. L'horloge, en haut de l'écran, donne la date (« Mois 3 · An 1 ») ; sur son petit cadran, le soleil avance pendant le jour, puis la lune pendant la nuit. Passez la souris dessus pour voir l'heure et le jour du mois.
 
 ## Comment ça marche
-- Un mois compte {temps.jours_mois} journées. Une saison dure {temps.mois_saison} mois, une année 12 mois.
+- Un mois compte {temps.jours_mois} journées. Une [saison](saisons) dure {temps.mois_saison} mois, une année 12 mois.
 - En vitesse normale, une journée dure {temps.jour_minutes} minutes et un mois {temps.mois_minutes} minutes.
 - **Vitesse de jeu** : choisissez-la dans le menu (bouton « Menu »), même en cours de partie. Elle accélère tout le jeu à la fois : les personnages, la production et le calendrier, comme dans Age of Empires II. Un mois dure {temps.mois_lente} minutes en lente, {temps.mois_minutes} en normale, {temps.mois_rapide} en rapide.
 - Ce qui suit le calendrier : l'[usure des bâtiments](entretien), et plus tard l'âge et la santé des humains.

@@ -215,6 +215,11 @@ var _shelter_refresh: float = 0.0
 ## La météo (#58) : le temps qu'il fait, ce qu'il montre à l'écran (sous
 ## l'interface) et sur le sol. Les tests la gardent au grand soleil.
 var weather: Weather = null
+## Le climat de la carte (#72), choisi à l'écran titre : il décide des
+## saisons, de leur météo, de leur froid et du décor.
+var climate: Climate = null
+var _season_refresh: float = 0.0
+const SEASON_REFRESH: float = 1.0
 var weather_changes: bool = true
 var _weather_fx: WeatherFX = null
 var _ground: GroundOverlay = null
@@ -234,6 +239,7 @@ func _ready() -> void:
 	Conditions.reset()
 	_build_clock()
 	_build_weather()
+	_build_climate()
 	_generate_tilemap()
 	_build_ground()
 	_spawn_town_center()
@@ -249,6 +255,7 @@ func _ready() -> void:
 		_spawn_small_game()
 	_build_fireflies()
 	_build_ambience()
+	apply_season()
 	_setup_camera_limits()
 	_update_help()
 	_update_resource_label()
@@ -308,6 +315,48 @@ func _build_weather() -> void:
 	_weather_fx.name = "EffetsMeteo"
 	add_child(_weather_fx)
 	_weather_rng.randomize()
+
+# -------------------------------------------------------------------------------
+# Le climat et les saisons (#72)
+# -------------------------------------------------------------------------------
+func _build_climate() -> void:
+	climate = Climate.make(Settings.climate)
+	clock.new_season.connect(_on_new_season)
+	weather.season_weights = climate.weather_weights(clock.season_index())
+
+## Le nom de la saison en cours (« Printemps »).
+func season_name() -> String:
+	return climate.season_name(clock.season_index())
+
+## Où en est le passage à la saison en cours (0 à 1, Climate.change_progress).
+func season_progress() -> float:
+	return Climate.change_progress(clock.months_into_season(), clock.seasons_elapsed() == 0)
+
+## Le décor de la saison : la teinte de l'herbe, l'aspect des arbres (un par
+## un pendant le premier mois), les feuilles qui tombent, les insectes.
+func apply_season() -> void:
+	var season: int = clock.season_index()
+	var progress: float = season_progress()
+	if _ground != null:
+		_ground.set_season(climate.grass_tint_at(season, progress))
+	for n: ResourceNode in _resource_nodes:
+		if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD:
+			n.set_look(climate.tree_look_at(season, progress, n.season_turn))
+	var insects: bool = climate.insects(season)
+	if _ambience != null:
+		_ambience.autumn = climate.falling_leaves(season)
+		_ambience.insects = insects
+	if _fireflies != null:
+		_fireflies.season_ok = insects
+
+## Nouvelle saison : sa météo, un toast, et le narrateur explique ce qu'elle
+## change, la première fois.
+func _on_new_season(season: int) -> void:
+	weather.season_weights = climate.weather_weights(season)
+	notify(ToastStack.Category.WORLD, climate.announce(season), Vector2.INF)
+	narrate("saison_" + climate.season_id(season))
+	apply_season()
+	_clock_display.refresh(season_name(), weather.display_name(), weather.icon())
 
 ## Le sol par-dessus l'herbe : neige, flaques, herbe jaunie.
 func _build_ground() -> void:
@@ -432,7 +481,7 @@ func _build_fireflies() -> void:
 func _update_world(delta: float) -> void:
 	Conditions.darkness = clock.darkness()
 	Conditions.light = clock.light_color()
-	Conditions.cold = Conditions.darkness
+	Conditions.cold = climate.cold(clock.season_index(), Conditions.darkness)
 	Conditions.fatigue = lerpf(1.0, Conditions.COLD_FATIGUE, Conditions.cold)
 	Conditions.animal_activity = lerpf(1.0, Conditions.NIGHT_ACTIVITY, Conditions.darkness)
 	_apply_weather()
@@ -450,7 +499,11 @@ func _update_world(delta: float) -> void:
 	_clock_refresh -= delta
 	if _clock_refresh <= 0.0:
 		_clock_refresh = CLOCK_REFRESH
-		_clock_display.refresh("", weather.display_name(), weather.icon())
+		_clock_display.refresh(season_name(), weather.display_name(), weather.icon())
+	_season_refresh -= delta
+	if _season_refresh <= 0.0:
+		_season_refresh = SEASON_REFRESH
+		apply_season()
 
 ## Date d'un récit de la chronique : « Mois 1, jour 2, 14 h 05 ».
 func chronicle_date() -> String:

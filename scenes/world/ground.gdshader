@@ -1,6 +1,6 @@
 shader_type canvas_item;
 
-// Le sol par-dessus l'herbe (#58) : herbe jaunie par la canicule, sol
+// Le sol par-dessus l'herbe (#58) : la teinte de la saison (#72), herbe jaunie par la canicule, sol
 // mouillé et flaques après la pluie, neige qui blanchit le pré peu à peu.
 // Un seul polygone couvre toute la carte ; ses sommets sont en pixels du
 // monde. Grain de 2 pixels, comme le pixel art du jeu.
@@ -9,6 +9,8 @@ uniform sampler2D noise_tex : repeat_enable, filter_nearest;
 uniform float snow = 0.0;
 uniform float wet = 0.0;
 uniform float dry = 0.0;
+// la saison (#72) : couleur, et opacité dans l'alpha
+uniform vec4 season = vec4(1.0, 1.0, 1.0, 0.0);
 
 varying vec2 world_pos;
 
@@ -28,6 +30,10 @@ void fragment() {
 	vec3 n = texture(noise_tex, g / 1024.0).rgb;
 	float fine = texture(noise_tex, g / 256.0 + vec2(0.31, 0.77)).g;
 	vec4 c = vec4(0.0);
+	// saison : l'herbe change de teinte, un peu inégale d'une plaque à l'autre
+	if (season.a > 0.001) {
+		c = over(c, season.rgb, season.a * (0.7 + 0.6 * n.g * fine));
+	}
 	// canicule : l'herbe jaunit par plaques
 	if (dry > 0.001) {
 		float m = smoothstep(1.0 - dry, 1.0 - dry + 0.2, n.r * 0.7 + fine * 0.3);

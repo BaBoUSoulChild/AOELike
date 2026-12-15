@@ -30,6 +30,10 @@ enum Intensity { LOW, MEDIUM, HIGH }
 const INTENSITY_LABELS: Array[String] = ["Discrète", "Moyenne", "Forte"]
 const INTENSITY_SCALES: Array[float] = [0.5, 1.0, 1.6]
 
+## Climat de la carte (#72), choisi à l'écran titre : son identifiant dans
+## resources/climats.cfg. Seul le tempéré est jouable pour l'instant.
+const DEFAULT_CLIMATE: String = "tempere"
+
 const PATH: String = "user://reglages.cfg"
 
 static var narration: Narration = Narration.FULL
@@ -37,6 +41,7 @@ static var bubbles: BubbleMode = BubbleMode.ALL
 static var game_speed: Speed = Speed.NORMAL
 static var ambience: bool = true
 static var intensity: Intensity = Intensity.MEDIUM
+static var climate: String = DEFAULT_CLIMATE
 static var _loaded: bool = false
 
 static func ensure_loaded() -> void:
@@ -51,6 +56,7 @@ static func ensure_loaded() -> void:
 	game_speed = clampi(int(cfg.get_value("jeu", "vitesse", Speed.NORMAL)), 0, Speed.FAST) as Speed
 	ambience = bool(cfg.get_value("ambiance", "active", true))
 	intensity = clampi(int(cfg.get_value("ambiance", "intensite", Intensity.MEDIUM)), 0, Intensity.HIGH) as Intensity
+	climate = str(cfg.get_value("jeu", "climat", DEFAULT_CLIMATE))
 
 static func save() -> void:
 	var cfg := ConfigFile.new()
@@ -59,6 +65,7 @@ static func save() -> void:
 	cfg.set_value("jeu", "vitesse", int(game_speed))
 	cfg.set_value("ambiance", "active", ambience)
 	cfg.set_value("ambiance", "intensite", int(intensity))
+	cfg.set_value("jeu", "climat", climate)
 	cfg.save(PATH)
 
 static func set_narration(value: Narration) -> void:
@@ -93,3 +100,8 @@ static func set_intensity(value: Intensity) -> void:
 ## Dose de l'ambiance : 0 coupée, puis 0,5, 1 ou 1,6 selon l'intensité.
 static func ambience_scale() -> float:
 	return INTENSITY_SCALES[int(intensity)] if ambience else 0.0
+
+static func set_climate(value: String) -> void:
+	ensure_loaded()
+	climate = value
+	save()

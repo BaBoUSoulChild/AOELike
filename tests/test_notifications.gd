@@ -72,7 +72,7 @@ func _check_events_become_toasts() -> void:
 	var harvest: ToastStack.Toast = toasts.find_toast("+30 bois déposé")
 	check(harvest != null and harvest.category == ToastStack.Category.HARVEST and toasts.find_toast("+20 or déposé") != null,
 		"un dépôt de bois ou d'or donne un toast de récolte")
-	var refusal: ToastStack.Toast = toasts.find_toast("Pas assez de bois (%d nécessaires)" % game.VILLAGER_COST_WOOD)
+	var refusal: ToastStack.Toast = toasts.find_toast("Pas assez de bois (%d nécessaires)" % game.villager_cost_wood())
 	check(refusal != null and refusal.category == ToastStack.Category.REFUSAL, "pas assez de bois : toast de refus")
 	check(toasts.get_toasts()[0].text == "Un villageois est attaqué", "le plus récent est en haut de la pile")
 	await wait_until(func() -> bool: return false, 0.5)

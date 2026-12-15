@@ -64,6 +64,18 @@ static func sheets() -> Dictionary:
 static func class_sheet(id: String) -> Dictionary:
 	return sheets().get(id, {})
 
+## Production (#53) : prix, durée en secondes et places de population d'une
+## classe, produite dans son bâtiment.
+static func production_cost(id: String) -> Dictionary:
+	var c: Variant = class_sheet(id).get("cout_production", {})
+	return (c as Dictionary).duplicate() if c is Dictionary else {}
+
+static func production_time(id: String) -> float:
+	return float(class_sheet(id).get("duree_production", 5.0))
+
+static func production_places(id: String) -> int:
+	return int(class_sheet(id).get("places", 1))
+
 ## Crée un individu de la classe : ses valeurs, son courage et son potentiel.
 static func roll(id: String, rng: RandomNumberGenerator = null) -> UnitStats:
 	var sheet: Dictionary = class_sheet(id)

@@ -121,10 +121,10 @@ func _check_repair_order() -> void:
 func _check_payment() -> void:
 	var v: Villager = game._villagers[0]
 	var wood0: int = game._wood
-	var credit0: float = tc.repair_credit
+	var credit0: float = tc.repair_credit.get("bois", 0.0)
 	var hp0: float = tc.health.hp
 	game._on_repair_tick(v, tc, 30.0)
-	var paid: float = float(wood0 - game._wood) + credit0 - tc.repair_credit
+	var paid: float = float(wood0 - game._wood) + credit0 - float(tc.repair_credit.get("bois", 0.0))
 	check(is_equal_approx(tc.health.hp - hp0, 30.0) and absf(paid - 5.0) < 0.001,
 		"30 PV réparés coûtent 5 bois : la moitié de son coût (200 bois) pour 600 PV")
 
@@ -146,7 +146,7 @@ func _check_resume_after_fight() -> void:
 func _check_no_wood() -> void:
 	var v: Villager = game._villagers[0]
 	game._wood = 0
-	tc.repair_credit = 0.0
+	tc.repair_credit = {}
 	game._update_resource_label()
 	var stopped: bool = await wait_until(func() -> bool: return v._state == Unit.State.FREE, 3.0)
 	check(stopped and game._toasts.find_toast(game.MSG_NO_REPAIR_WOOD) != null

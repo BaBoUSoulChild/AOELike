@@ -84,14 +84,14 @@ static func values() -> Dictionary:
 	var villager: Dictionary = UnitStats.class_sheet("villageois")
 	var boar: Dictionary = UnitStats.class_sheet("sanglier")
 	_values = {
-		"jeu.cout_villageois": game["VILLAGER_COST_WOOD"],
+		"jeu.cout_villageois": UnitStats.production_cost("villageois").get("bois", 0),
 		"jeu.population_max": game["POP_CAP"],
 		"jeu.bois_depart": game["STARTING_WOOD"],
 		"jeu.villageois_depart": game["STARTING_VILLAGERS"],
 		"jeu.arbres": game["WOOD_COUNT"],
 		"jeu.rochers": game["GOLD_COUNT"],
 		"town_center.pv": TownCenter.MAX_HP,
-		"town_center.production": TownCenter.PRODUCTION_TIME,
+		"town_center.production": UnitStats.production_time("villageois"),
 		"degats.endommage": DamageStates.DAMAGED_AT * 100.0,
 		"degats.feu": DamageStates.BURNING_BELOW * 100.0,
 		"reparation.vitesse": float(villager.get("construction", 1)) * Human.REPAIR_PER_POINT,

@@ -67,7 +67,7 @@ func _check_values() -> void:
 	var sheet: Dictionary = UnitStats.class_sheet("villageois")
 	check(Encyclopedia.value_text("villageois.pv") == str(sheet["pv"])
 		and Encyclopedia.value_text("villageois.cadence") == "1,5"
-		and Encyclopedia.value_text("jeu.cout_villageois") == str(game.VILLAGER_COST_WOOD)
+		and Encyclopedia.value_text("jeu.cout_villageois") == str(game.villager_cost_wood())
 		and Encyclopedia.value_text("villageois.charge") == "30"
 		and Encyclopedia.value_text("ressource.quantite") == "50",
 		"les chiffres sont lus dans les réglages : PV %s, cadence %s, prix %s, charge %s"

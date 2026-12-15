@@ -13,6 +13,9 @@ const COLOR_LOW: Color = Color(0.9, 0.25, 0.2)
 
 var width: float = 32.0
 var ratio: float = 1.0
+## Couleur fixe (barre d'avancement d'un chantier, #53) ; transparente = la
+## couleur suit le niveau, comme une barre de vie.
+var fixed_color: Color = Color(0.0, 0.0, 0.0, 0.0)
 
 func _init(bar_width: float = 32.0) -> void:
 	width = bar_width
@@ -25,6 +28,8 @@ func set_ratio(value: float) -> void:
 		queue_redraw()
 
 func fill_color() -> Color:
+	if fixed_color.a > 0.0:
+		return fixed_color
 	if ratio > 0.5:
 		return COLOR_HIGH
 	return COLOR_MID if ratio > 0.25 else COLOR_LOW

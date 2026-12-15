@@ -12,6 +12,18 @@ func run() -> void:
 	_check_outside_color()
 	await _check_resources_clear_of_ui()
 	await _check_free_zone()
+	_check_title_screen()
+
+## #107 : l'écran d'accueil ne parle plus du chantier (« Sprint 1 »).
+func _check_title_screen() -> void:
+	var main: Node = (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
+	var texts: Array[String] = []
+	for node: Node in main.find_children("*", "Label", true, false):
+		texts.append((node as Label).text)
+	main.free()
+	check(not texts.is_empty() and texts.all(func(t: String) -> bool:
+		return not t.contains("Sprint") and not t.contains("Pipeline")),
+		"l'écran d'accueil ne parle plus de sprint ni de pipeline %s" % [texts])
 
 func _check_start_villagers() -> void:
 	var tc: TownCenter = game._town_center

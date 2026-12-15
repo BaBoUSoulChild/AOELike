@@ -6,7 +6,9 @@ class_name NarratorBox
 ## le jeu en pause. Il se referme seul, après le temps de lire le texte, ou
 ## d'un clic (d'un tap). Les textes suivants attendent leur tour ; au-delà de
 ## 3 en attente, le plus ancien n'est pas affiché (il reste dans la
-## chronique). Sous un texte de première fois, un lien « En savoir plus »
+## chronique). Un texte qui en rend d'autres faux (clé « remplace » de
+## recits.cfg, #106) les retire de la file, et prend tout de suite la place de
+## celui affiché s'il en fait partie. Sous un texte de première fois, un lien « En savoir plus »
 ## ouvre l'article de l'encyclopédie qui explique la règle (#84).
 
 const WIDTH: float = 560.0
@@ -90,7 +92,8 @@ static func reading_time(text: String) -> float:
 	return clampf(2.0 + text.length() / CHARS_PER_SECOND, MIN_TIME, MAX_TIME)
 
 func say(entry: Narrator.Entry) -> void:
-	if _current == null:
+	_waiting = _waiting.filter(func(w: Narrator.Entry) -> bool: return not entry.replaces.has(w.event))
+	if _current == null or entry.replaces.has(_current.event):
 		_show(entry)
 		return
 	_waiting.append(entry)

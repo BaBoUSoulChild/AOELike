@@ -48,6 +48,20 @@ const ATTACK_ALERT_COOLDOWN: float = 10.0
 ## Meutes de sangliers (#42) : chacune vit autour d'un arbre, loin du
 ## village. Ces arbres comptent parmi les WOOD_COUNT.
 const PACK_COUNT: int = 3
+## Buissons de baies (#103) : un bosquet, comme dans Age of Empires II,
+## à quelques tuiles du Town Center et loin des meutes (provisoire).
+const BERRY_COUNT: int = 6
+const BERRY_MIN_TC_DISTANCE: int = 3
+const BERRY_MAX_TC_DISTANCE: int = 5
+## Distance minimale (tuiles) entre un buisson et l'arbre d'une meute.
+const BERRY_DEN_DISTANCE: float = BoarPack.LEASH_TILES + 1.0
+## Marge (pixels) entre un buisson et le bord de l'écran de départ.
+const BERRY_VIEW_MARGIN: float = 60.0
+## Places du bosquet autour de sa première tuile, dans l'ordre.
+const BERRY_OFFSETS: Array[Vector2i] = [
+	Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 0), Vector2i(0, -1),
+	Vector2i(2, 0), Vector2i(0, 2), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(2, 1), Vector2i(1, 2),
+]
 ## Un arbre de meute est à plus de 6 tuiles du Town Center (en carré)…
 const DEN_MIN_TC_DISTANCE: int = 7
 ## … et à 5 tuiles au moins d'un autre.
@@ -125,6 +139,8 @@ var _encyclopedia_button: Button = null
 ## Faune sauvage (#42) : les tests la coupent avant d'ajouter la partie à
 ## l'arbre des scènes, pour que rien ne vienne gêner ce qu'ils vérifient.
 var wildlife: bool = true
+## Faux : une partie sans buissons de baies (#103) ; les tests s'en servent.
+var berries: bool = true
 var _packs: Array[BoarPack] = []
 var _packs_seen: Dictionary = {}
 var _pack_sight_timer: float = 0.0
@@ -261,7 +277,7 @@ func _on_repair_tick(h: Human, building: Node2D, hp: float) -> void:
 	tc.repair_credit -= cost
 	tc.repair(hp)
 	# la première fois, le narrateur explique la règle ; ensuite il se tait
-	narrate("reparation", {"vitesse": String.num(h.repair_rate(), 2).replace(".", ","),
+	narrate("reparation", {"vitesse": SelectionPanel._decimal(h.class_repair_rate(), 2),
 		"cout": roundi(TownCenter.REFERENCE_COST_WOOD * TownCenter.REPAIR_COST_SHARE)}, h)
 	if not tc.can_be_repaired():
 		_stop_repairs(tc)
@@ -301,6 +317,8 @@ func _spawn_resources() -> void:
 	var dens: Array[ResourceNode] = []
 	if wildlife:
 		dens = _spawn_dens()
+	if berries:
+		_spawn_berries(dens)
 	_spawn_resource_batch(ResourceNode.Type.WOOD, WOOD_COUNT - dens.size())
 	_spawn_resource_batch(ResourceNode.Type.GOLD, GOLD_COUNT)
 	_spawn_packs(dens)
@@ -322,15 +340,76 @@ func _spawn_resource_batch(type: ResourceNode.Type, count: int) -> void:
 		_add_resource(type, tile)
 		spawned += 1
 
-func _add_resource(type: ResourceNode.Type, tile: Vector2i) -> ResourceNode:
+func _add_resource(type: ResourceNode.Type, tile: Vector2i, bush: bool = false) -> ResourceNode:
 	_occupied_tiles[tile] = true
 	var node := ResourceNode.new()
 	node.resource_type = type
+	if bush:
+		node.berries = true
+		node.quantity = ResourceNode.BERRY_FOOD
 	node.position = _tile_to_screen(tile.x, tile.y)
 	node.depleted.connect(_on_resource_depleted)
 	_units_container.add_child(node)
 	_resource_nodes.append(node)
 	return node
+
+## Le bosquet de baies (#103) : BERRY_COUNT buissons serrés, entre
+## BERRY_MIN_TC_DISTANCE et BERRY_MAX_TC_DISTANCE tuiles du Town Center,
+## jamais près d'une meute ni sous l'interface. Ils sont à l'écran dès le
+## début : la première nourriture du village, sans danger.
+func _spawn_berries(dens: Array[ResourceNode]) -> Array[ResourceNode]:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var starts: Array[Vector2i] = []
+	for tx in MAP_W:
+		for ty in MAP_H:
+			var d: Vector2i = (Vector2i(tx, ty) - TC_TILE).abs()
+			if maxi(d.x, d.y) >= BERRY_MIN_TC_DISTANCE and maxi(d.x, d.y) <= BERRY_MAX_TC_DISTANCE:
+				starts.append(Vector2i(tx, ty))
+	# le meilleur départ : celui qui loge le plus de buissons
+	var best: Array[Vector2i] = []
+	for start: Vector2i in _shuffled(starts, rng):
+		var tiles: Array[Vector2i] = []
+		for off: Vector2i in BERRY_OFFSETS:
+			if tiles.size() < BERRY_COUNT and _is_berry_tile_allowed(start + off, dens):
+				tiles.append(start + off)
+		if tiles.size() > best.size():
+			best = tiles
+		if best.size() >= BERRY_COUNT:
+			break
+	var out: Array[ResourceNode] = []
+	for tile: Vector2i in best:
+		out.append(_add_resource(ResourceNode.Type.FOOD, tile, true))
+	return out
+
+func _shuffled(tiles: Array[Vector2i], rng: RandomNumberGenerator) -> Array[Vector2i]:
+	var out: Array[Vector2i] = tiles.duplicate()
+	for i in range(out.size() - 1, 0, -1):
+		var j: int = rng.randi_range(0, i)
+		var t: Vector2i = out[i]
+		out[i] = out[j]
+		out[j] = t
+	return out
+
+## Un buisson peut-il pousser là ? Dans la carte, sur une tuile libre, hors
+## de la zone libre du Town Center et de l'interface, loin des meutes.
+func _is_berry_tile_allowed(tile: Vector2i, dens: Array[ResourceNode]) -> bool:
+	if not IsoUtils.in_bounds(tile, Vector2i(MAP_W, MAP_H)) or _occupied_tiles.has(tile):
+		return false
+	var d: Vector2i = (tile - TC_TILE).abs()
+	if maxi(d.x, d.y) < BERRY_MIN_TC_DISTANCE or maxi(d.x, d.y) > BERRY_MAX_TC_DISTANCE + 1:
+		return false
+	var pos: Vector2 = _tile_to_screen(tile.x, tile.y)
+	if _is_under_start_ui(ResourceNode.Type.FOOD, pos, true):
+		return false
+	# à l'écran dès le début : la caméra cadre le Town Center à l'échelle 1
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	if not Rect2(_town_center.position - view / 2.0, view).grow(-BERRY_VIEW_MARGIN).has_point(pos):
+		return false
+	for den: ResourceNode in dens:
+		if Boar.tile_distance(pos, den.position) < BERRY_DEN_DISTANCE:
+			return false
+	return true
 
 ## Les arbres des meutes (#42) : loin du Town Center, éloignés les uns des
 ## autres, à une tuile au moins du bord (les sangliers tournent autour), et
@@ -426,9 +505,9 @@ func _is_resource_tile_allowed(tile: Vector2i) -> bool:
 ## Au démarrage, la caméra cadre le Town Center à l'échelle 1 : aucune
 ## ressource n'apparaît sous un élément d'interface, même caché (bouton de
 ## production), avec une petite marge.
-func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2) -> bool:
+func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2, bush: bool = false) -> bool:
 	var view: Vector2 = get_viewport().get_visible_rect().size
-	var rect: Rect2 = ResourceNode.sprite_rect(type)
+	var rect: Rect2 = ResourceNode.sprite_rect(type, bush)
 	rect.position += pos - _town_center.position + view / 2.0
 	for child: Node in $UILayer.get_children():
 		if child.is_in_group(NarratorBox.TRANSIENT_GROUP):
@@ -442,17 +521,20 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 	var idx: int = _resource_nodes.find(node)
 	if idx >= 0:
 		_resource_nodes.remove_at(idx)
+	var near: Dictionary = {"voisinage": SelectionPanel._decimal(Human.NEXT_RESOURCE_TILES, 1)}
 	match node.resource_type:
 		ResourceNode.Type.WOOD:
-			narrate("arbre_abattu")
+			narrate("arbre_abattu", near)
 			# celui qui a donné le dernier coup de hache prévient (#44)
 			var feller: Villager = _feller(node)
 			if feller != null:
 				speak(feller, "arbre_tombe")
 		ResourceNode.Type.GOLD:
-			narrate("or_epuise")
+			narrate("or_epuise", near)
+		ResourceNode.Type.FOOD when node.berries:
+			narrate("buisson_vide", near)
 		ResourceNode.Type.FOOD:
-			narrate("carcasse_vide")
+			narrate("carcasse_vide", near)
 
 ## Le villageois qui récolte cet arbre, le plus proche, ou null.
 func _feller(tree: ResourceNode) -> Villager:
@@ -1038,7 +1120,8 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	if res != null:
 		for v: Villager in _selected_units:
 			v.go_collect(res, _town_center.get_deposit_position())
-		_order_reply(["ordre_bois", "ordre_or", "ordre_nourriture"][res.resource_type], _selected_units)
+		var reply: String = ["ordre_bois", "ordre_or", "ordre_nourriture"][res.resource_type]
+		_order_reply("ordre_baies" if res.berries else reply, _selected_units)
 		return
 	if _depleted_resource_at(world_pos) != null:
 		notify(ToastStack.Category.REFUSAL, MSG_DEPLETED)

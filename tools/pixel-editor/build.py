@@ -30,6 +30,7 @@ VILLAGER = ("scenes/entities/villager.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 BOAR = ("scenes/entities/boar.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 WOOD = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_WOOD")
 GOLD = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_GOLD")
+BERRY = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_BERRY")
 TOWN_CENTER = ("scenes/entities/town_center.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 FIRE = ("scenes/entities/flames.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 GROUND = None  # posé au sol à l'échelle 1, sans décalage (anneau de sélection)
@@ -62,6 +63,7 @@ SPRITES = (
         {"key": "villager_wood", "label": "Villageois + bois", "png": UNITS + "villager_carry_wood.png", "anchor": VILLAGER},
         {"key": "villager_gold", "label": "Villageois + or", "png": UNITS + "villager_carry_gold.png", "anchor": VILLAGER},
         {"key": "villager_meat", "label": "Villageois + viande", "png": UNITS + "villager_carry_meat.png", "anchor": VILLAGER},
+        {"key": "villager_berries", "label": "Villageois + baies", "png": UNITS + "villager_carry_berries.png", "anchor": VILLAGER},
         {"key": "tree", "label": "Arbre (bois)", "png": RES + "tree.png", "anchor": WOOD},
         {"key": "tree_notched", "label": "Arbre entaillé", "png": RES + "tree_notched.png", "anchor": WOOD},
         {"key": "tree_leaning", "label": "Arbre penché", "png": RES + "tree_leaning.png", "anchor": WOOD},
@@ -69,6 +71,8 @@ SPRITES = (
         {"key": "stump", "label": "Souche", "png": RES + "tree_stump.png", "anchor": WOOD},
         {"key": "gold", "label": "Rocher d'or", "png": RES + "gold_rock.png", "anchor": GOLD},
         {"key": "gold_empty", "label": "Mine vide", "png": RES + "gold_rock_empty.png", "anchor": GOLD},
+        {"key": "berry_bush", "label": "Buisson de baies", "png": RES + "berry_bush.png", "anchor": BERRY},
+        {"key": "berry_bush_empty", "label": "Buisson cueilli", "png": RES + "berry_bush_empty.png", "anchor": BERRY},
         {"key": "town_center", "label": "Town Center", "png": "assets/shared/buildings/town_center.png", "anchor": TOWN_CENTER},
         {"key": "town_center_damaged", "label": "Town Center endommagé", "png": "assets/shared/buildings/town_center_damaged.png", "anchor": TOWN_CENTER},
         {"key": "town_center_burning", "label": "Town Center en feu (sans flammes)", "png": "assets/shared/buildings/town_center_burning.png", "anchor": TOWN_CENTER},

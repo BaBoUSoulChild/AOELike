@@ -24,6 +24,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Bouton « Encyclopédie » | En haut à droite, à gauche du bouton « Chronique » : ouvre l'encyclopédie, la partie en pause (#84, voir [L'encyclopédie](#lencyclopédie-84)). |
 | Encadré du narrateur | En bas au centre, juste au-dessus de la zone d'instructions (#82, voir [Le narrateur](#le-narrateur-82)). |
 | Bouton « Produire villageois (50 bois) » | Sous le bandeau, visible quand le Town Center est sélectionné, avec le portrait du villageois (64 × 64) en icône. Pendant la production, une barre jaune se remplit en bas du bouton et une pastille donne la file (« ×2 ») (#61). |
+| Menu « Construire » (#53) | À gauche, sous le bandeau, quand des villageois sont sélectionnés : un bouton par bâtiment avec son coût (« Maison · 30 bois »), grisé si le village ne peut pas payer. |
+| Fantôme de placement (#53) | Pendant la pose : un losange vert ou rouge à la taille de l'emprise, avec les fondations en transparence. Au doigt, deux boutons en haut au centre : « ✓ Poser » et « ✕ Annuler ». |
+| Panneau du bâtiment (#53) | En haut à gauche, quand un bâtiment ou un chantier est sélectionné et aucun villageois : son nom (« Chantier : la maison »), PV, état, avancement, bâtisseurs, fondations, file de production. Pour un chantier, le bouton « Annuler le chantier ». |
 | Fiche du personnage | Sous le bandeau, quand un seul personnage est sélectionné : son humeur en petit visage, son prénom et sa classe (« Tanguy Villageois », #83), puis ses caractéristiques (PV, attaque, défense, construction, intelligence, récolte, endurance, vitesse, portée, cadence, vision, potentiel, courage, humeur) (#62). |
 | Zone d'instructions | En bas, à droite du bouton Menu (voir ci-dessous). |
 | Toasts | En haut à droite, sous le bouton plein écran (voir ci-dessous). |
@@ -40,9 +43,12 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Sélection | À la souris | Au doigt |
 |---|---|---|
 | Rien | « Clic : sélectionner · Glisser : rectangle · Double-clic : tous · ZQSD : caméra · Molette : zoom » | « Tap : sélectionner · Appui long : toute la pile · Glisser : caméra · Pincer : zoom » |
-| Un villageois | « Villageois · Clic droit : récolter, déposer au Town Center ou déplacer · Clic dans le vide : désélectionner » | « Villageois · Tap : récolter, déposer au Town Center ou déplacer · Tap sur lui : désélectionner » |
+| Un villageois | « Villageois · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Clic dans le vide : désélectionner » | « Villageois · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur lui : désélectionner » |
 | Plusieurs villageois | Même chose, avec leur nombre : « 4 villageois · … » | « … · Tap sur l'un d'eux : désélectionner » |
 | Town Center | « Town Center · Produire : un villageois pour 50 bois · Clic ailleurs : désélectionner » | Même chose, avec « Tap ailleurs » |
+| Pose d'un bâtiment (#53) | « Maison (30 bois) · Clic : poser le chantier · Clic droit ou Échap : annuler » | « Maison (30 bois) · Tap : choisir l'emplacement · ✓ Poser · ✕ Annuler » |
+| Un chantier (#53) | « Chantier : la maison · Villageois sélectionnés, clic droit dessus : bâtir · Annuler : rend 60 % du prix » | Même chose, avec « tap dessus » |
+| Un autre bâtiment | « Maison · Clic ailleurs : désélectionner » ; en ruine : « Maison en ruine · … » | Même chose, avec « Tap ailleurs » |
 
 ### Toasts (#61)
 🟢 En jeu.
@@ -56,9 +62,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Catégorie | Couleur, icône | Messages aujourd'hui |
 |---|---|---|
 | Récolte | Vert, icône de la ressource | « +30 bois déposé », « +20 or déposé »… |
-| Production | Bleu, portrait | « Nouveau villageois » (un clic mène à lui) |
-| Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39), « Un villageois est mort », « Le Town Center est en feu » (#45), « Le Town Center est détruit » (#38). Un clic mène à l'endroit |
-| Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum atteinte (10) », « Le Town Center est en ruine », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné) |
+| Production | Bleu, portrait | « Nouveau villageois » (un clic mène à lui), « La maison est terminée », « Chantier annulé : 18 bois rendus » (#53) |
+| Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39), « Un villageois est mort », « Le Town Center est en feu » (#45), « Le Town Center est détruit » (#38), « La maison est en feu », « La maison est détruite » (#53). Un clic mène à l'endroit |
+| Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum atteinte (10) », « Le Town Center est en ruine », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné), « Emplacement occupé » (#53) |
 
 Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplacement vers (x, y) », « Collecte en cours... », « Dépôt au Town Center ».
 
@@ -74,12 +80,14 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Toute une pile | — | Appui long (une demi-seconde) sur la pile (#63) |
 | Désélectionner | Clic gauche dans le vide | Tap sur un villageois déjà sélectionné, s'il n'est pas caché par l'objet touché |
 | Récolter | Clic droit sur un arbre ou un rocher d'or | Tap sur la ressource, avec des villageois sélectionnés |
+| Construire (#53) | Bouton « Construire », choix du bâtiment, clic sur un emplacement vert ; clic droit ou Échap pour annuler | Bouton, puis tap sur l'emplacement et « ✓ Poser » |
+| Bâtir un chantier (#53) | Clic droit sur le chantier | Tap sur le chantier, avec des villageois sélectionnés |
 | Attaquer | Clic droit sur un animal ou un ennemi : son anneau clignote en rouge (#39) | Tap sur la cible, avec des villageois sélectionnés |
 | Se déplacer | Clic droit sur le sol (hors de la carte : ignoré) | Tap sur le sol |
 | Déposer la charge | Clic droit sur le Town Center | Tap sur le Town Center |
 | Déplacer la caméra | ZQSD, WASD ou flèches, 400 px/s (plus vite quand on dézoome) | Glisser un doigt (au-delà de 20 pixels) |
 | Zones des meutes (débogage, #43) | F3 : la zone d'alerte (orange) et la laisse (rouge) de chaque meute | — |
-| Dégâts au Town Center (débogage, #45) | F4 : 100 dégâts, en attendant l'ennemi | — |
+| Dégâts à un bâtiment (débogage, #45, #53) | F4 : 100 dégâts au bâtiment sélectionné, sinon au Town Center, en attendant l'ennemi | — |
 | Zoomer | Molette : de 0,5 à 2,5, par pas de 0,15 | Pincer |
 
 - La caméra démarre sur le Town Center. Elle ne sort pas de la carte de plus de 200 pixels.
@@ -91,10 +99,10 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 
 | Pour un personnage | Pour un bâtiment |
 |---|---|
-| Prénom 🟢 (#83) | Points de vie (#38) |
+| Prénom 🟢 (#83) | Points de vie 🟢 (#38, #53) |
 | Caractéristiques (#62), avec des flèches de hausse ou de baisse (#64) | Matériau, bois ou pierre (#70) |
-| Barre de vie, barre de fatigue (#38, #65) | Fondations, entretien, coefficient de destruction (#55) |
-| Âge, potentiel en étoiles, mention « âgé » ou « trop vieux pour travailler » (#64, #89) | File de production et sa barre (#53, #61) |
+| Barre de vie, barre de fatigue (#38, #65) | Fondations 🟢 (#53) ; entretien, coefficient de destruction (#55) |
+| Âge, potentiel en étoiles, mention « âgé » ou « trop vieux pour travailler » (#64, #89) | File de production 🟢 (#53, #61) |
 | Santé, par un cœur (#68) | |
 | Humeur, par un petit visage 🟢 (#83) | |
 | Tempérament : « courageux » en vert, « peureux » en orange 🟢 (#39) | |
@@ -164,11 +172,16 @@ Ce que le narrateur raconte aujourd'hui :
 | Une meute charge (#43) | La zone d'alerte, la laisse | « Une meute de sangliers charge Tanguy ! », pas plus d'une fois par 15 s | oui |
 | Sanglier abattu | Le danger écarté, la nourriture de sa carcasse, qui reprend le travail | une phrase tirée au hasard | |
 | Carcasse vide (#52) | Elle disparaît, les récolteurs vont à la plus proche | rien | |
-| Town Center endommagé (#45) | Les états de dégâts, comment réparer | rien | |
+| Chantier posé (#53) | Le prix payé, le travail des bâtisseurs, les fondations, l'annulation | rien | |
+| Bâtiment terminé (#53) | La qualité de ses fondations, qui en dépend | « La maison est terminée. », dans la chronique seulement | |
+| Chantier annulé (#53) | Ce qui est rendu, le travail qui compte pour l'expérience | « Chantier annulé : 18 bois rendus. », dans la chronique seulement | |
+| Town Center endommagé (#45) ; autre bâtiment endommagé (#53) | Les états de dégâts, comment réparer | rien | |
 | Town Center en feu (#45) | Le danger de la ruine, réparer vite | « Le Town Center brûle ! », pas plus d'une fois par 30 s | oui |
-| Réparation (#45) | La vitesse (0,5 PV/s), le coût en bois, à plusieurs plus vite | rien | |
+| Autre bâtiment en feu (#53) | Réparer vite, une ruine ne se répare pas | « La maison est en feu ! », pas plus d'une fois par 30 s | oui |
+| Réparation (#45) | La vitesse (0,5 PV/s), le coût pour le remettre à neuf, à plusieurs plus vite | rien | |
 | Plus de bois pour réparer (#45) | Rapporter du bois, relancer | une phrase, dans la chronique seulement | |
 | Town Center détruit | Ce que cela change ; une ruine ne se répare pas | — | oui |
+| Autre bâtiment détruit (#53) | Il n'en reste qu'une ruine ; un chantier détruit disparaît | — | oui |
 
 Exemple, plus tard : « La caserne n'est plus entretenue depuis longtemps. Ses murs fragilisés subiront deux fois plus de dégâts. »
 
@@ -189,11 +202,12 @@ Ce qu'ils disent aujourd'hui :
 
 | Réplique | Quand | Exemples | Importante | Pause |
 |---|---|---|---|---|
-| Réponse à un ordre | déplacement, récolte du bois, de l'or ou de la nourriture, dépôt, réparation (#45), attaque | « J'y vais ! », « Encore du bois ? », « À l'attaque ! » (courageux), « S'il le faut… » (peureux) | | 8 s ; 3 s pour tout le village |
+| Réponse à un ordre | déplacement, récolte du bois, de l'or ou de la nourriture, dépôt, réparation (#45), construction (« Au chantier ! », #53), attaque | « J'y vais ! », « Encore du bois ? », « À l'attaque ! » (courageux), « S'il le faut… » (peureux) | | 8 s ; 3 s pour tout le village |
 | Attaque | il est attaqué | « Tu vas me le payer ! » (courageux), « Au secours ! » (peureux) | oui | 15 s |
 | Douleur | un coup qui ne le tue pas | « Même pas mal ! » (courageux), « Aïe, ma jambe ! » (peureux) | oui | 8 s |
 | Deuil | un camarade meurt à moins de 400 pixels : le plus proche le pleure | « Non ! Erwan ! », « Adieu, Erwan… » | oui | 20 s |
 | Victoire | un animal abattu : celui qui a porté le coup | « On l'a eu ! », « Victoire ! » | | 10 s |
+| Construction finie (#53) | le bâtiment terminé : celui qui a donné le dernier coup | « Et voilà, c'est debout ! », « Ça tiendra… j'espère. » | | 10 s ; 5 s pour tout le village |
 | Réparation finie (#45) | le bâtiment remis à neuf : celui qui a donné le dernier coup | « Comme neuf ! », « Et voilà, réparé ! » | | 10 s ; 5 s pour tout le village |
 | Arbre qui tombe (#44) | le dernier coup de hache : le bûcheron le plus proche | « Attention, ça tombe ! », « Gare à l'arbre ! » | | 10 s ; 4 s pour tout le village |
 | Arrivée | un nouveau villageois | « Me voici, prête à travailler ! » | | 6 s |

@@ -16,6 +16,9 @@ réels du jeu. Il couvre tous les sprites dessinés à la main :
   bâtiment). Les états de dégâts viennent de
   `tools/pixel-art/make_town_center_damage.py` : relancer ce script écrase
   leurs retouches ;
+- le chantier (#53) : les fondations, puis l'échafaudage. Ils viennent de
+  `tools/pixel-art/make_construction_site.py` : relancer ce script écrase
+  leurs retouches ;
 - les icônes du HUD (bois, or, nourriture, population) et le portrait.
   L'icône de nourriture et le villageois qui porte la viande viennent de
   `tools/pixel-art/make_food.py`.

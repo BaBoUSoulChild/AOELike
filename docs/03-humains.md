@@ -10,7 +10,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 - **Socle** 🟢 (#37) : tous les personnages héritent d'un socle commun `Unit` (déplacement, orientation sur 8 directions, contournement des bâtiments, écartement doux, sélection, camp). Les humains en ont une famille, `Human`, qui porte la récolte et le dépôt. Le villageois (`villager.gd`) ne garde que ses dessins et leur cadrage. Un nouvel humain se crée sans recopier de code : sans dessin, il s'affiche en rectangle de couleur et sait déjà récolter.
 - **Animations** 🟢 (#37) : chaque classe décrit ses activités (repos, marche, attaque, coup reçu, mort) avec 8 directions, ou 5 et l'effet miroir, ou une seule image retournée vers la gauche. Une activité pas encore dessinée prend l'image de repos.
 - **Tous les humains peuvent tout faire** 🔵 : se déplacer, récolter et déposer, construire, réparer, entretenir, attaquer, s'entraîner, se reposer.
-- **États communs** 🟢 (#37, #38, #39) : repos, déplacement, attaque, fuite, touché et mort. En plus pour les humains : récolte et dépôt 🟢 ; réparation 🟢 (#45) ; construction, entraînement 🔵.
+- **États communs** 🟢 (#37, #38, #39) : repos, déplacement, attaque, fuite, touché et mort. En plus pour les humains : récolte et dépôt 🟢 ; réparation 🟢 (#45) ; construction 🟢 (#53) ; entraînement 🔵.
 - **Faction** 🟢 (#37) : joueur, sauvage ou ennemi. Deux camps différents sont ennemis ; aucune règle n'est écrite pour un camp en particulier (#93).
 - **Physique** 🟢 : les personnages ne se bloquent pas entre eux, mais sont arrêtés par les obstacles. Ils vont en ligne droite : il n'y a pas encore de recherche de chemin (#73).
 - **Bâtiments** 🟢 (#35) : ils ne marchent jamais sur un bâtiment. Si la ligne droite traverse le Town Center, ils le contournent par ses coins. Un ordre de déplacement sur le bâtiment les arrête à son bord, de leur côté. Derrière le bâtiment, ils sont cachés par lui ; devant, ils sont dessinés par-dessus.
@@ -42,7 +42,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 - **Affichage prévu** : barre de fatigue sous la barre de vie (#65), « zzz » au repos (#65), symbole quand il souffre (#68).
 
 ## 3.2 Villageois — en jeu
-**Rôle** : la main-d'œuvre du village. Il récolte, rapporte au Town Center, et plus tard construit, répare et se défend.
+**Rôle** : la main-d'œuvre du village. Il récolte, rapporte au Town Center, construit, répare et se défend.
 
 ### Caractéristiques
 Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 % par villageois 🟢. Son panneau les affiche quand on le sélectionne 🟢.
@@ -52,7 +52,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Points de vie | **25** (23 à 28 selon le villageois) ; affichés dans son panneau (« 20 / 25 ») | — | #38, #62 |
 | Attaque | **3** (2,7 à 3,3), corps à corps, 1 coup toutes les **1,5 s** (1,35 à 1,65) | — | #39, #62 |
 | Défense | 0 | — | #62 |
-| Construction | 1 dans la fiche : il répare (voir plus bas), mais ne construit pas encore | construction très, très, très lente 🔵 | #45, #53 |
+| Construction | 1 dans la fiche : il bâtit à 1 de travail par seconde (une maison en une minute) et répare (voir plus bas) ; maîtrise 25 % : des fondations médiocres | — | #45, #53 |
 | Intelligence | 4 | — | #62 |
 | Récolte | **10 par coup** (9 à 11 selon le villageois), un coup toutes les **1,5 s** | — | #62 |
 | Capacité de transport | **30** : le dernier coup s'arrête à 30, jamais plus | — | |
@@ -179,7 +179,7 @@ Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec p
 | Forgeron | Forge | La force de construction règle la vitesse de forge. | #86 |
 | Astronome | Observatoire | Un personnage intelligent tient l'observatoire. | #78 |
 | Fermier | Ferme | Il cultive le champ. | #71 |
-| Bâtisseur | Chantier | Force de construction et intelligence : vitesse et qualité des fondations. | #53, #55 |
+| Bâtisseur 🟢 | Chantier | Force de construction et intelligence : vitesse et qualité des fondations. Il gagne déjà du travail fourni, compté pour sa future expérience. | #53, #55 |
 
 ## 3.8 Recrues et retraités — Sprint 13 (#89)
 | Règle | Prévu | Statut |

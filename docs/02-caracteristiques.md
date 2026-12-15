@@ -9,7 +9,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 ## 2.1 La fiche commune
 Tous les personnages ont les mêmes caractéristiques : villageois, artisan, soldat, chevalier, sorcière, sanglier, lapin, cerf, et les unités ennemies. 🔵 (#62)
 
-🟢 En jeu (#62) : les fiches sont dans le fichier `resources/classes.cfg`. On peut changer une valeur sans toucher au code. Le jeu lit déjà la vitesse et la récolte du villageois dans sa fiche ; les autres valeurs attendent leur système (combat, construction, fatigue). Le panneau du personnage sélectionné affiche toute sa fiche.
+🟢 En jeu (#62) : les fiches sont dans le fichier `resources/classes.cfg`. On peut changer une valeur sans toucher au code. Le jeu lit déjà la vitesse et la récolte du villageois dans sa fiche ; la construction et la réparation lisent la force de construction ; les autres valeurs attendent leur système (combat, fatigue). Le panneau du personnage sélectionné affiche toute sa fiche.
 
 | Caractéristique | Ce qu'elle règle | Comment elle évolue |
 |---|---|---|
@@ -226,7 +226,9 @@ Exemple 🔵 : avec un potentiel de 0,10, un personnage qui passe la moitié du 
 | Dégâts sur un bâtiment | dégâts × coefficient de destruction (×1 à 100 % d'entretien, jusqu'à ×3 à 0 %). Un bon entretien n'empêche pas la destruction ; mais un bâtiment mal entretenu est plus fragile. | 🔵 | #55 |
 | Réparation | 0,5 PV par seconde et par point de force de construction : villageois 0,5 PV/s 🟢, artisan 5 PV/s 🔵. | 🟢 | #45, #54 |
 | Coût de la réparation | Remettre un bâtiment de 0 à 100 % de ses PV coûte la moitié de ses matériaux, payés au fur et à mesure (Town Center : 1 bois pour 6 PV). En jeu, à valider par le PO. | 🟢 | #45 |
-| Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail fourni par chacun. | 🔵 | #55 |
+| Construction | 1 de travail par seconde et par point de force de construction. Maison : 60 de travail 🟡. | 🟢 | #53 |
+| Maîtrise d'un bâtisseur | (force de construction + intelligence) × 5 %, au plus 100 % : villageois 25 %, artisan 80 %. Valeur 🟡. | 🟢 | #53 |
+| Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail fourni par chacun. | 🟢 | #53, #55 |
 | Variation individuelle | valeur de classe × (1 + un tirage entre −0,10 et +0,10). | 🔵 | #62 |
 
 ### Bonus et malus à appliquer aux forces

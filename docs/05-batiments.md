@@ -4,10 +4,10 @@
 
 Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler · ⚪ à définir.
 
-Aujourd'hui, le seul bâtiment du jeu est le Town Center. Tous les autres arrivent avec le système de construction (Sprint 10, #53).
+Le système de construction est en jeu (#53) 🟢 : les villageois bâtissent la maison, pour l'instant dessinée comme un simple bloc coloré. Les autres bâtiments arrivent un par un dans les sprints suivants.
 
 ## 5.1 Règles communes à tous les bâtiments
-Une base commune `Building` 🔵 (#53), dont le Town Center héritera, regroupe tout ce qui suit.
+Une base commune `Building` 🟢 (#53), dont le Town Center hérite, regroupe tout ce qui suit. Les bâtiments constructibles sont décrits dans `resources/batiments.cfg` (nom, coût, PV, travail, emprise, couleur) : on peut changer une valeur sans toucher au code 🟢.
 
 ### Jauges d'un bâtiment
 | Jauge | Échelle | Ce qu'elle mesure | Source |
@@ -50,17 +50,23 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Tsunami | emporté | résiste mieux |
 
 ### Construction (#53)
+🟢 En jeu. Les valeurs marquées 🟡 sont à régler par le PO.
+
 | Règle | Valeur | Statut |
 |---|---|---|
-| Qui construit | Tous les humains. Au joueur de s'organiser. | 🔵 |
-| Menu | Quand des humains sont sélectionnés : liste des bâtiments avec leur coût, grisés si les ressources manquent. | 🔵 |
-| Placement | Un fantôme suit la souris : vert si l'emplacement est libre, rouge sinon (ressource, bâtiment, bord de carte). Clic pour poser, clic droit pour annuler. Sur mobile : tap puis bouton de validation. | 🔵 |
-| Coût | Retiré à la pose. | 🔵 |
-| Étapes du chantier | Fondations, échafaudage, terminé. Les PV montent avec l'avancement. | 🔵 |
-| Vitesse | Chaque bâtiment demande une quantité de travail ; chaque bâtisseur en fournit selon sa force de construction. Un artisan seul bâtit une caserne en 40 s. | 🔵 |
-| Annulation | On récupère le pourcentage restant : un chantier fait à 40 % rend 60 % des matériaux. Les bâtisseurs gardent l'expérience du travail fourni. | 🔵 |
+| Qui construit | Tous les humains. Au joueur de s'organiser. | 🟢 |
+| Menu | Bouton **Construire** à gauche, quand des villageois sont sélectionnés : la liste des bâtiments avec leur coût (« Maison · 30 bois »), grisés si les ressources manquent. | 🟢 |
+| Placement | Un fantôme suit la souris : losange vert si l'emplacement est libre, rouge sinon (ressource, bâtiment, chantier, bord de carte). Clic pour poser, clic droit ou Échap pour annuler. Au doigt : tap pour placer le fantôme, puis boutons ✓ et ✕. Un clic sur une place rouge : toast « Emplacement occupé ». | 🟢 |
+| Coût | Retiré à la pose. Les villageois sélectionnés partent aussitôt bâtir (« Au chantier ! »). | 🟢 |
+| Étapes du chantier | Fondations (des pieux et des cordeaux), puis échafaudage à partir de 50 % du travail 🟡, puis terminé. Le chantier démarre à 1 PV ; les PV montent avec le travail. | 🟢 |
+| Vitesse | Chaque bâtiment demande une quantité de travail ; chaque bâtisseur fournit 1 de travail par seconde et par point de force de construction, un coup de marteau par seconde. Maison : 60 de travail 🟡, soit une minute pour un villageois seul. Plusieurs bâtisseurs s'additionnent. Un artisan seul bâtira une caserne en 40 s 🔵. | 🟢 |
+| Reprendre un chantier | Clic droit de villageois sur le chantier. | 🟢 |
+| Fin du chantier | Toast « La maison est terminée », le narrateur donne la qualité des fondations, un bâtisseur s'en réjouit. Les bâtisseurs s'arrêtent sur place. | 🟢 |
+| Annulation | Bouton « Annuler le chantier » dans son panneau. On récupère le pourcentage restant : un chantier fait à 40 % rend 60 % des matériaux, arrondis vers le bas. Les bâtisseurs gardent l'expérience du travail fourni. | 🟢 |
+| Panneau du chantier | En haut à gauche, quand aucun villageois n'est sélectionné : « Chantier : la maison », PV, étape, avancement, bâtisseurs et qualité des fondations en cours. | 🟢 |
+| Chantier détruit | Il disparaît, sans ruine. | 🟢 |
 | Échelle des coûts | Town Center < caserne < écurie. | 🔵 |
-| File de production | Chaque bâtiment déclare ce qu'il produit : coût, durée, places de population. | 🔵 |
+| File de production | Chaque bâtiment déclare ce qu'il produit : coût, durée, places de population (`resources/classes.cfg`). | 🟢 |
 
 ### Coûts et points de vie
 🔵 Validés par le PO (#53). Version bois ; la version pierre suit la règle de #70 : environ 1/3 de bois et 2/3 de pierre, pour 25 % de plus, et des PV ×1,5. L'or ne change pas.
@@ -85,8 +91,8 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 ### Fondations, usure et entretien (#55)
 | Règle | Valeur | Statut |
 |---|---|---|
-| Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail de chacun. La maîtrise vient de la force de construction et de l'intelligence. | 🔵 |
-| Repères | Bâti par des artisans : environ 80 %. Par des villageois : environ 25 %. | 🔵 |
+| Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail de chacun, fixée à la fin du chantier et affichée dans le panneau. Maîtrise = (force de construction + intelligence) × 5 % 🟡, au plus 100 %. | 🟢 |
+| Repères | Bâti par des artisans : environ 80 % 🔵. Par des villageois : environ 25 % 🟢. | 🟢 |
 | Vitesse d'usure | Elle suit le calendrier (#57), pas les minutes réelles : bois −30 % par mois, pierre −12 % par mois, en moyenne selon la composition. C'est −1 % et −0,4 % par minute en vitesse normale. Elle est multipliée par 1 pour des fondations parfaites, jusqu'à 3 pour les pires. | 🔵 |
 | Coefficient de destruction | ×1 à 100 % d'entretien, montée régulière jusqu'à ×3 à 0 %. À 50 %, un coup de 10 en fait 20. | 🔵 |
 | Sous 50 % d'entretien | Le bâtiment a l'air négligé (mousse, planches disjointes). | 🔵 |
@@ -122,8 +128,8 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 | États de dégâts | intact, endommagé, en feu (flammes animées), ruine, selon ses PV | — | #45 |
 | Ruine | à 0 PV : la ruine dessinée, plus basse (sa zone de clic aussi) ; plus de production (file vidée) ni de dépôt (les villageois gardent leur charge) ; il reste un obstacle et ne se répare pas. Toast d'alerte « Le Town Center est détruit » | — | #38, #45 |
 | Coût de référence | non constructible | 200 bois 🔵, toujours non constructible | #53 |
-| Fondations | — | parfaites 🔵 | #55 |
-| Produit | Villageois : 50 bois, 5 s, 1 place | + artisan : 50 bois et 25 or, 8 s 🔵 | #54 |
+| Fondations | parfaites | — | #53, #55 |
+| Produit | Villageois : 50 bois, 5 s, 1 place (lus dans `resources/classes.cfg`) | + artisan : 50 bois et 25 or, 8 s 🔵 | #54 |
 | File | Sans limite propre ; bornée par la population maximale (10) | barre de progression sur le bouton 🟢 | #61 |
 | Population | Fixe à 10 places | donne les 10 places de départ ; +5 par maison, jusqu'à 50 🔵 | #90 |
 | Dépôt | Toutes les ressources récoltées, au bord de l'emprise | reste le **seul** point de dépôt tant que la carte fait 20 × 20 tuiles 🔵 | #53 |
@@ -238,6 +244,8 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 
 ### Maison
 **Sprint 10** (#90). Augmente la population 🔵.
+
+🟢 Déjà constructible (#53) : 30 bois, 100 PV, 60 de travail 🟡. En attendant son dessin, elle s'affiche comme un bloc de couleur bois, et ne donne pas encore de places.
 
 | Caractéristique | Prévu |
 |---|---|

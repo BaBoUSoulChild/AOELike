@@ -20,7 +20,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 7 — Récits et encyclopédie | #82, #83, #84 | ✅ fusionné |
 | 8 — Le sanglier | #41, #42, #43, #52 | ✅ fusionné (PR #100) |
 | 9 — Dégâts visibles | #44, #45 | ✅ fusionné (PR #101) |
-| **10 — Construction et artisan** | #53, #90, #70, #54, #55 | 🚧 **en cours** (#53 commencé) |
+| **10 — Construction et artisan** | #53, #90, #70, #54, #55 | 🚧 **en cours** (#53 terminé, #90 ensuite) |
 | 11 — Armée | #46, #47 | à faire |
 | 12 — Monde vivant | #51, #57, #58, #72, #97 | à faire |
 | 13 — La vie des personnages | #64, #65, #66, #67, #68, #69, #71, #88, #89 | à faire |
@@ -41,26 +41,17 @@ La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la dema
 5. **#55 Usure et entretien** — fondations, jauge d'entretien, coefficient de destruction, effondrement.
 6. PR du sprint 10.
 
-### #53 : déjà fait (commit « en cours » sur la branche)
+### #53 : terminé (commit `#53 Construction de bâtiments`)
 - `resources/batiments.cfg` (catalogue modifiable par le PO : coût, PV, travail, emprise, couleur) et `scripts/building_catalog.gd`.
 - `scripts/costs.gd` : prix en dictionnaire `{"bois": 30}`, mis en mots (« 225 bois et 50 or »).
-- `scenes/entities/building.gd` : base commune `Building` (emprise, PV, sélection, zone de clic, états de dégâts, réparation multi-ressources, file de production générique, chantier en 3 étapes, travail par bâtisseur, qualité des fondations, remboursement à l'annulation, bloc de couleur sans dessin).
-- `TownCenter` hérite de `Building` (mêmes dessins, constantes conservées pour les tests).
-- `classes.cfg` : `cout_production`, `duree_production`, `places` (villageois : 50 bois, 5 s, 1 place) ; lus par `UnitStats.production_*`. La constante `VILLAGER_COST_WOOD` a disparu au profit de `game.villager_cost_wood()`.
-- `Human` : états `GOING_TO_BUILD` / `BUILDING`, `go_build`, `stop_build`, signal `build_tick`, `build_work` (expérience future, #64), sortie de l'emprise avant de bâtir. `Unit` : `is_inside`, `exit_point`, refuge = `is_refuge()` (Town Center seulement).
-- `game.gd` : liste `_buildings`, sélection d'un bâtiment quelconque, `produce()`, réserves (`stock`, `can_afford`, `pay`, `refund`), menu de construction, fantôme de placement (vert/rouge, clic, clic droit/Échap, boutons tactiles ✓/✕), `place_building`, `_on_build_tick`, fin de chantier, `cancel_site`, clic droit générique (bâtir, réparer, déposer), objets cachés derrière n'importe quel bâtiment (`_cover_y`), F4 frappe le bâtiment sélectionné.
-- UI : `scenes/ui/build_menu.gd`, `building_panel.gd`, `placement_ghost.gd`.
-- Dessins du chantier : `tools/pixel-art/make_construction_site.py` → `site_foundation.png`, `site_scaffold.png` ; zones de clic ajoutées à `tools/hit_shapes.py`.
-- Tests : 365/366 à vitesse normale.
-
-### #53 : reste à faire
-- **Textes** (`resources/recits.cfg`) : narrateur `chantier_pose`, `construction_finie`, `chantier_annule`, `batiment_endommage`, `batiment_en_feu`, `batiment_detruit` ; adapter `reparation` (le jeu passe maintenant `{cout}` = « 100 bois » et `{batiment}` : écrire `{cout}` au lieu de `{cout} bois`, c'est le seul test en échec) ; bulles `ordre_construction` et `construction_finie`. Variables : `{batiment}`, `{Batiment}`, `{be}` (accord du bâtiment, « terminé{be} »), `{qualite}`, `{rendu}`, `{part}`, `{travail}`. Ajouter ces événements et variables à `tests/test_narrator.gd`.
-- **Encyclopédie** : article `construction.md` (+ sommaire `batiments`), valeurs dans `scripts/encyclopedia.gd` (maîtrise 5 % par point, travail de la maison…).
-- **Tests** `tests/test_construction.gd` : placement valide/invalide (ressource, bâtiment, bord), coût retiré, étapes fondations → échafaudage → terminé, PV qui montent, plusieurs bâtisseurs plus rapides, qualité des fondations (villageois ≈ 25 %), annulation (rend la part restante, arrondie au-dessous), clic droit sur un chantier, sortie de l'emprise, lignes du chantier dans `test_click_zones.gd`.
-- **Atelier** : ajouter `site_foundation` et `site_scaffold` à `tools/pixel-editor/build.py` (ancre `("scenes/entities/building.gd", "SITE_SCALE", "SITE_OFFSET")`), régénérer `index.html`, republier l'artefact.
-- **Docs** : passer en 🟢 les lignes « Construction » de `docs/05-batiments.md`, et mettre à jour `docs/02`, `docs/03`, `docs/09` (aide, toasts, menu).
-- Vérifier en capture d'écran (menu, fantôme vert/rouge, chantier, maison en bloc).
-- Lancer les deux passes complètes (normale et lente), puis commit `#53 …` final.
+- `scenes/entities/building.gd` : base commune `Building` (emprise, PV, sélection, zone de clic, états de dégâts, réparation multi-ressources, file de production générique, chantier en 3 étapes, travail par bâtisseur, qualité des fondations, remboursement à l'annulation, bloc de couleur sans dessin). `TownCenter` en hérite.
+- `classes.cfg` : `cout_production`, `duree_production`, `places`, lus par `UnitStats.production_*` ; `game.villager_cost_wood()` remplace l'ancienne constante.
+- `Human` : états `GOING_TO_BUILD` / `BUILDING`, `go_build`, `stop_build`, signal `build_tick`, `build_work` (expérience future, #64).
+- `game.gd` : liste `_buildings`, réserves (`stock`, `can_afford`, `pay`, `refund`), menu Construire, fantôme de placement, `place_building`, fin de chantier, `cancel_site`, clic droit générique, F4 sur le bâtiment sélectionné.
+- UI : `build_menu.gd`, `building_panel.gd`, `placement_ghost.gd`. Le panneau du bâtiment ne s'affiche que si aucun villageois n'est sélectionné.
+- Textes (narrateur, bulles), article d'encyclopédie `construction.md`, dessins du chantier (`make_construction_site.py`), atelier republié, docs 02/03/05/09 en 🟢.
+- Tests : `tests/test_construction.gd` (30 vérifications) ; suite complète verte dans les deux passes.
+- La maison se construit mais ne donne pas encore de places : c'est #90.
 
 ### Valeurs proposées dans le sprint 10 (🟡, à valider par le PO)
 - Travail de la maison : 60 (un villageois seul en 1 min, l'artisan en 6 s) ; version pierre ×1,5.

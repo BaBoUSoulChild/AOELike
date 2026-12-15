@@ -32,6 +32,7 @@ WOOD = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_WOOD")
 GOLD = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_GOLD")
 TOWN_CENTER = ("scenes/entities/town_center.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 FIRE = ("scenes/entities/flames.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
+SITE = ("scenes/entities/building.gd", "SITE_SCALE", "SITE_OFFSET")
 GROUND = None  # posé au sol à l'échelle 1, sans décalage (anneau de sélection)
 
 # Les clés restent stables : les brouillons sont rangés sous ce nom dans le
@@ -73,6 +74,8 @@ SPRITES = (
         {"key": "town_center_damaged", "label": "Town Center endommagé", "png": "assets/shared/buildings/town_center_damaged.png", "anchor": TOWN_CENTER},
         {"key": "town_center_burning", "label": "Town Center en feu (sans flammes)", "png": "assets/shared/buildings/town_center_burning.png", "anchor": TOWN_CENTER},
         {"key": "town_center_ruin", "label": "Ruine du Town Center", "png": "assets/shared/buildings/town_center_ruin.png", "anchor": TOWN_CENTER},
+        {"key": "site_foundation", "label": "Chantier : fondations", "png": "assets/shared/buildings/site_foundation.png", "anchor": SITE},
+        {"key": "site_scaffold", "label": "Chantier : échafaudage", "png": "assets/shared/buildings/site_scaffold.png", "anchor": SITE},
         {"key": "fire", "label": "Flammes (bâtiment en feu)", "png": "assets/shared/buildings/fire.png", "anchor": FIRE,
          "frames": ("scenes/entities/flames.gd", "FRAMES")},
         {"key": "ring", "label": "Anneau de sélection", "png": UI + "selection_ring.png", "anchor": GROUND},

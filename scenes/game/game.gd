@@ -88,6 +88,8 @@ var _ghost_has_spot: bool = false
 ## Au doigt : un tap place le fantôme, puis on valide ou on annule.
 var _place_confirm: Button = null
 var _place_cancel: Button = null
+## Coin de la colonne de gauche (fiches, menu, production), sous le bandeau.
+var _left_column: Vector2 = Vector2.ZERO
 
 var _wood: int = STARTING_WOOD
 var _gold: int = 0
@@ -504,6 +506,7 @@ func _update_place_buttons() -> void:
 
 ## Le menu de construction, la fiche du bâtiment, et les boutons de pose.
 func _build_construction_ui() -> void:
+	_left_column = Vector2(_produce_button.offset_left, _produce_button.offset_top)
 	_build_menu = BuildMenu.new()
 	_build_menu.position = Vector2(_produce_button.offset_left, _produce_button.offset_top)
 	$UILayer.add_child(_build_menu)
@@ -537,8 +540,8 @@ func _make_place_button(text: String, pos: Vector2) -> Button:
 ## Fiche du personnage ou du bâtiment sélectionné, menu de construction et
 ## bouton de production, en colonne à gauche sous le bandeau des ressources.
 func _layout_left_panels() -> void:
-	var left: float = _produce_button.offset_left
-	var y: float = _produce_button.offset_top
+	var left: float = _left_column.x
+	var y: float = _left_column.y
 	_selection_panel.show_unit(_selected_units[0] if _selected_units.size() == 1 else null)
 	if _selection_panel.visible:
 		y = _selection_panel.position.y + _selection_panel.size.y + 6.0
@@ -546,10 +549,12 @@ func _layout_left_panels() -> void:
 	if _build_menu.visible:
 		_build_menu.position = Vector2(left, y)
 		_build_menu.refresh(can_afford)
-	var b: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) else null
+	# des villageois sélectionnés passent avant : leur fiche et leur menu
+	var b: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) \
+		and _selected_units.is_empty() else null
 	_building_panel.show_building(b, builders_of(b).size() if b != null else 0)
 	if _building_panel.visible:
-		_building_panel.position = Vector2(left, _produce_button.offset_top)
+		_building_panel.position = _left_column
 		_produce_button.position = Vector2(left, _building_panel.position.y + _building_panel.size.y + 6.0)
 
 ## Un bâtiment détruit (#38) : il reste en ruine ; un chantier, lui,

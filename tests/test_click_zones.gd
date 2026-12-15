@@ -25,6 +25,8 @@ func _check_shapes_cover_sprites() -> void:
 		["arbre entaillé", ResourceNode.HIT_WOOD, "res://assets/shared/resources/tree_notched.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_WOOD],
 		["arbre penché", ResourceNode.HIT_WOOD, "res://assets/shared/resources/tree_leaning.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_WOOD],
 		["rocher d'or", ResourceNode.HIT_GOLD, "res://assets/shared/resources/gold_rock.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_GOLD],
+		["buisson de baies", ResourceNode.HIT_BERRY, "res://assets/shared/resources/berry_bush.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_BERRY],
+		["buisson cueilli", ResourceNode.HIT_BERRY, "res://assets/shared/resources/berry_bush_empty.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_BERRY],
 		["Town Center", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
 		["Town Center endommagé", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center_damaged.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
 		["Town Center en feu", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center_burning.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],

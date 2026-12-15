@@ -9,7 +9,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|---|---|
 | **Bois** | 🟢 | arbres ; plus tard bois dispersé par la tornade, bois flotté | villageois, bâtiments, entretien, ressemer les fermes | #53, #55 |
 | **Or** | 🟢 | rochers d'or ; plus tard filons ouverts par un séisme | artisan, soldat, chevalier, caserne, écurie, armes célestes | #46, #47, #54 |
-| **Nourriture** | 🟢 (#52) | carcasses de sanglier ; puis lapins, cerfs, baies, fermes | pas encore dépensée ; plus tard soldat, chevalier, alimentation de chacun | #52, #68 |
+| **Nourriture** | 🟢 (#52, #103) | buissons de baies, carcasses de sanglier ; puis lapins, cerfs, fermes | pas encore dépensée ; plus tard soldat, chevalier, alimentation de chacun | #52, #68 |
 | **Pierre** | Sprint 10 | carrières ; plus tard filons ouverts par un séisme | bâtiments en pierre, entretien, fondations renforcées | #70 |
 | **Métal céleste** | Sprint 14 | cratères de météorites | armes et armures (#86), monnaie (#87) | #77 |
 | **Pièces (trésor)** | Backlog | impôts sur les échanges | acheter aux marchands et aux autres villages, financer de grands projets | #87 |
@@ -51,7 +51,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Quantité | 50 | — | |
 | Nombre au départ | 15 | — | |
 | Coup de hache | À chaque prise de bois (toutes les 1,5 s), le villageois donne un coup de hache tourné vers l'arbre, et l'arbre tremble à l'impact | — | #44 |
-| Étapes de coupe | Entaillé quand il lui reste 2/3 de son bois ; penché et dégarni au dernier tiers | — | #44 |
+| Étapes de coupe | Entaillé dès le premier coup (sous 90 % de son bois) ; penché et dégarni sous la moitié. Un arbre de 50 bois montre chaque étape pendant deux coups | — | #44, #104 |
 | Épuisé | Au dernier coup, le haut de l'arbre bascule depuis l'entaille et s'efface (0,8 s) ; le bûcheron crie « Attention, ça tombe ! ». Il reste une souche, qui reste sur la carte et n'est plus ciblable | — | #44 |
 | Vie | immobile | feuillage dans le vent, oiseaux posés, feuilles qui tombent, copeaux à chaque coup 🔵 | #51 |
 | Selon le climat | — | feuillus, palmiers, sapins ; feuilles d'automne, arbres nus en hiver 🔵 | #72 |
@@ -82,20 +82,21 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Apparition | Quand le sanglier a fini de tomber (une demi-seconde), sa carcasse le remplace, couchée comme lui 🟢 |
 | Quantité | Sanglier 100 🟢 (clé `nourriture` de sa fiche, `resources/classes.cfg`) ; lapin 25, cerf 80 🔵 (#51) |
 | Épuisée | Disparaît 🟢 ; le narrateur l'explique la première fois |
-| Récolte | Comme le bois et l'or ; quand elle est vide, le récolteur passe à la plus proche ; s'il n'y en a plus, il rapporte sa charge puis attend 🟢 |
+| Récolte | Comme le bois et l'or ; quand elle est vide, le récolteur passe à une nourriture voisine (#102) ; sinon, il rapporte sa charge puis attend 🟢 |
 | Apparence | Carcasse pleine, puis entamée sous la moitié (les côtes apparaissent) ; villageois qui porte un jambon ; icône jambon 🟢, ébauches à retoucher dans l'atelier |
 | Usage | Pas encore dépensée. Elle paiera le soldat et le chevalier (#46, #47) ; le villageois reste payé en bois 🟡 |
 
 ### Buisson de baies
-**Sprint 13** (#71).
+**Version simple en jeu** (#103, recette du 15/12 : une meute est imbattable en début de partie, il fallait une nourriture sûre). La suite reste au Sprint 13 (#71).
 
 | Caractéristique | Prévu |
 |---|---|
-| Donne | Nourriture, récoltée comme les arbres 🔵 |
-| Placement | Quelques groupes près du départ 🔵 |
-| Saisons | Plus abondant en été 🔵 |
-| Quantité | ⚪ |
-| Apparence | Buisson plein, puis vide 🔵 |
+| Donne | Nourriture, récoltée comme les arbres 🟢 |
+| Placement | Un bosquet de 6 buissons serrés, à 3 à 5 tuiles du Town Center, à plus de 7 tuiles de l'arbre d'une meute, jamais sous l'interface : visible dès le début 🟢 (provisoire) |
+| Quantité | 125 par buisson, comme dans Age of Empires II 🟢 (provisoire) |
+| Épuisé | Reste sur place, sans baies, non ciblable 🟢 ; le narrateur l'explique la première fois |
+| Apparence | Buisson plein, puis cueilli ; villageois qui porte un panier 🟢, ébauches de `tools/pixel-art/make_berry_bush.py` à retoucher dans l'atelier |
+| Saisons | Plus abondant en été 🔵 (#71, #72) |
 
 ### Champ de ferme
 **Sprint 13** (#71). Voir la [ferme](05-batiments.md#ferme).

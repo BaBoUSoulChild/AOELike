@@ -19,9 +19,10 @@ func _check_stages_by_hand() -> void:
 	var tree: ResourceNode = nearest_resource(ResourceNode.Type.WOOD, game._town_center.position + Vector2(900.0, 300.0))
 	var sprite: Sprite2D = tree._sprite
 	var per_take: int = 10
-	var expected: Array[int] = [0, 1, 1, 2, 3]  # après 40, 30, 20, 10, 0 bois (sur 50)
-	var textures: Array[Texture2D] = [ResourceNode.TEX_WOOD, ResourceNode.TEX_WOOD_NOTCHED,
-		ResourceNode.TEX_WOOD_NOTCHED, ResourceNode.TEX_WOOD_LEANING, ResourceNode.TEX_WOOD_EMPTY]
+	# après 40, 30, 20, 10, 0 bois (sur 50) : chaque étape dure deux coups (#104)
+	var expected: Array[int] = [1, 1, 2, 2, 3]
+	var textures: Array[Texture2D] = [ResourceNode.TEX_WOOD_NOTCHED, ResourceNode.TEX_WOOD_NOTCHED,
+		ResourceNode.TEX_WOOD_LEANING, ResourceNode.TEX_WOOD_LEANING, ResourceNode.TEX_WOOD_EMPTY]
 	var stages: Array[int] = []
 	var ok_tex: bool = true
 	cam.position = tree.position
@@ -45,11 +46,11 @@ func _check_stages_by_hand() -> void:
 		ok_tex = ok_tex and sprite.texture == textures[i]
 		if i == 1:
 			await shot("entaille", tree.position, 2.0)
-		if i == 3:
+		if i == 2:
 			await shot("penche", tree.position, 2.0)
 		await wait_until(func() -> bool: return not tree.is_shaking(), 1.0)
 	check(stages.slice(0, 4) == expected.slice(0, 4) and ok_tex,
-		"entaillé sous 2/3 de son bois, penché sous 1/3 (étapes %s)" % [stages])
+		"entaillé dès le premier coup, penché à la moitié : deux coups chacun (étapes %s)" % [stages])
 
 	# dernier coup : la souche, et le haut qui bascule depuis l'entaille
 	tree.collect(per_take)

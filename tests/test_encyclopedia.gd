@@ -61,6 +61,16 @@ func _check_files() -> void:
 		if a == "" or not Encyclopedia.has_article(a):
 			narrator_links.append(section)
 	check(narrator_links.is_empty(), "chaque texte du narrateur mène à un article %s" % [narrator_links])
+	# #105 : une légende sur sa propre ligne, sous l'image, jamais à côté
+	var lines: PackedStringArray = Encyclopedia.to_bbcode("sanglier").split("\n")
+	var img_line: int = -1
+	for i in lines.size():
+		if lines[i].contains("[img"):
+			img_line = i
+			break
+	check(img_line >= 0 and lines[img_line].ends_with("[/img]")
+		and lines[img_line + 1] == "[i]La charge, en quatre temps[/i]",
+		"la légende d'une image est sous elle, sur sa propre ligne (« La charge, en quatre temps »)")
 
 ## Les chiffres viennent des fichiers de réglages.
 func _check_values() -> void:

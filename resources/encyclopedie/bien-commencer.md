@@ -3,11 +3,11 @@
 ![](res://assets/shared/buildings/town_center.png)
 
 ## Ce que c'est
-Votre village commence autour de son [Town Center](town-center), avec {jeu.villageois_depart} villageois et {jeu.bois_depart} bois. Autour de lui : {jeu.arbres} arbres et {jeu.rochers} rochers d'or.
+Votre village commence autour de son [Town Center](town-center), avec {jeu.villageois_depart} villageois et {jeu.bois_depart} bois. Autour de lui : {jeu.arbres} arbres, {jeu.rochers} rochers d'or et un bosquet de {jeu.buissons} buissons de [baies](nourriture).
 
 ## Comment ça marche
 - Cliquez sur un villageois pour le sélectionner, ou glissez pour en prendre plusieurs.
-- Clic droit sur un arbre ou un rocher d'or : ils récoltent, puis rapportent tout seuls leur charge au Town Center.
+- Clic droit sur un arbre, un rocher d'or ou un buisson de baies : ils récoltent, puis rapportent tout seuls leur charge au Town Center.
 - Cliquez sur le Town Center, puis sur « Produire » : un nouveau villageois coûte {jeu.cout_villageois} bois.
 - Au doigt : touchez un villageois pour le sélectionner, puis touchez sa destination ou sa cible.
 

@@ -44,7 +44,9 @@ func _check_harvest_cycle() -> void:
 	var v: Villager = game._villagers[0]
 	# la première dépasse une charge : il fait un aller-retour, puis la finit
 	var c1: ResourceNode = game.spawn_carcass(_free_spot(tc.position + Vector2(230, 120)), 45)
-	var c2: ResourceNode = game.spawn_carcass(_free_spot(tc.position + Vector2(-260, 150)), 15)
+	# la seconde est voisine de la première : depuis #102, ils ne passent
+	# seuls qu'à une nourriture toute proche
+	var c2: ResourceNode = game.spawn_carcass(_free_spot(c1.position + Vector2(0, 110)), 15)
 	# les carcasses vides disparaissent : on les suit par leur numéro
 	var id1: int = c1.get_instance_id()
 	var id2: int = c2.get_instance_id()
@@ -66,7 +68,7 @@ func _check_harvest_cycle() -> void:
 	var moved_on: bool = await wait_until(func() -> bool:
 		return (not is_instance_id_valid(id1) and is_instance_id_valid(id2)
 			and v._target_resource == instance_from_id(id2)), 30.0)
-	check(moved_on, "la carcasse vide, il part de lui-même vers la plus proche")
+	check(moved_on, "la carcasse vide, il passe de lui-même à la voisine")
 	var stopped: bool = await wait_until(func() -> bool:
 		return not is_instance_id_valid(id2) and v._state == Villager.State.FREE and v.get_carry_amount() == 0, 40.0)
 	check(stopped and game._food == 60, "plus de carcasse : il rapporte sa charge, puis attend (%d de nourriture en tout, 60 attendus)" % game._food)

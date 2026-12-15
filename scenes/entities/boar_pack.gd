@@ -28,6 +28,10 @@ static var show_zones: bool = false
 ## La meute charge un humain (le jeu le fait raconter au narrateur).
 signal charged(pack: BoarPack, target: Unit)
 
+## Groupe des meutes : les villageois évitent leur zone d'alerte quand ils
+## cherchent seuls une ressource (#102).
+const GROUP: StringName = &"meutes"
+
 ## L'arbre de la meute.
 var den: ResourceNode = null
 var members: Array[Boar] = []
@@ -36,6 +40,17 @@ var target: Unit = null
 var _scan: float = 0.0
 
 ## Pose la meute autour de son arbre : count sangliers, ajoutés à container.
+func _ready() -> void:
+	add_to_group(GROUP)
+
+## Vrai si pos est dans la zone d'alerte d'une meute encore en vie.
+static func guards(tree: SceneTree, pos: Vector2) -> bool:
+	for node: Node in tree.get_nodes_in_group(GROUP):
+		var pack := node as BoarPack
+		if pack != null and not pack.alive().is_empty() and pack.tiles_from_den(pos) <= ALERT_TILES:
+			return true
+	return false
+
 func setup(den_tree: ResourceNode, count: int, container: Node, rng: RandomNumberGenerator) -> void:
 	den = den_tree
 	position = den_tree.position

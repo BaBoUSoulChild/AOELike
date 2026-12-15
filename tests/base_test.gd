@@ -28,6 +28,11 @@ func wants_wildlife() -> bool:
 func wants_berries() -> bool:
 	return false
 
+## À redéfinir : vrai pour une partie où le temps change de lui-même (#58).
+## Sans météo par défaut : grand soleil, rien ne ralentit.
+func wants_weather() -> bool:
+	return false
+
 ## À redéfinir : vrai pour une partie avec le décor vivant (#51) : nuages,
 ## oiseaux, papillons, détails. Sans lui par défaut.
 func wants_ambience() -> bool:
@@ -50,6 +55,7 @@ func start_game() -> void:
 	game.wildlife = wants_wildlife()
 	game.berries = wants_berries()
 	game.wear = wants_wear()
+	game.weather_changes = wants_weather()
 	game.living_world = wants_ambience()
 	game.small_game = wants_small_game()
 	add_child(game)

@@ -19,7 +19,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|
 | Bandeau des ressources | En haut à gauche : bois, pierre (#70), or, nourriture (#52), population et places (« 3/10 », puis « 12/15 » avec des maisons, #90). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
 | Bouton Menu | En bas à gauche : ouvre le menu de la partie, au centre de l'écran : la vitesse de jeu (#57), l'interrupteur « Ambiance » et son intensité (#51), puis « Reprendre » ou « Quitter la partie » (retour à l'écran titre). |
-| Horloge (#57) | En haut à droite, sous les boutons : un petit cadran où le soleil, puis la lune, avancent d'un bord à l'autre, et la date (« Mois 3 · An 1 »). Au survol, le jour du mois et l'heure (« Jour 2 du mois · 14 h 05 » ; midi au tiers de la journée, la nuit tombe à 20 h). Les toasts passent dessous. |
+| Horloge (#57) | En haut à droite, sous les boutons : un petit cadran où le soleil, puis la lune, avancent d'un bord à l'autre, et la date (« Mois 3 · An 1 »). Au survol, le jour du mois et l'heure (« Jour 2 du mois · 14 h 05 » ; midi au tiers de la journée, la nuit tombe à 20 h). À droite de la date, l'icône du temps qu'il fait (#58), avec son nom au survol. Les toasts passent dessous. |
 | Bouton plein écran | En haut à droite : « ⛶ Plein écran » / « ✕ Fenêtré ». |
 | Bouton « Chronique » | En haut à droite, à gauche du bouton plein écran : ouvre la chronique (#82, voir [Le narrateur](#le-narrateur-82)). |
 | Bouton « Encyclopédie » | En haut à droite, à gauche du bouton « Chronique » : ouvre l'encyclopédie, la partie en pause (#84, voir [L'encyclopédie](#lencyclopédie-84)). |
@@ -70,7 +70,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Production | Bleu, portrait | « Nouveau villageois », « Nouvel artisan » ou « Nouvelle artisane » avec son portrait (#54), « Nouveau soldat » ou « Nouvelle soldate » (#46), « Nouveau chevalier » ou « Nouvelle chevalière » (#47) (un clic mène à lui), « La caserne est terminée » (#46), « L'écurie est terminée » (#47), « La maison est terminée : +5 places » (#90), « Chantier annulé : 18 bois rendus » (#53) |
 | Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39 ; « Une soldate est attaquée », « Un chevalier est attaqué » : la classe de l'attaqué, sprint 11), « Un villageois est mort » (« Un soldat est mort », « Une artisane est morte » : la classe du mort, #46), « Le Town Center est en feu » (#45), « Le Town Center est détruit » (#38), « La maison est en feu », « La maison est détruite : −5 places » (#53, #90), « La maison menace de s'effondrer », « La maison va s'effondrer : écartez-vous ! » (#55). Un clic mène à l'endroit |
 | Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum : construisez une maison », « Population maximum atteinte (50) » (#90), « Le Town Center est en ruine », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné), « Emplacement occupé » (#53) |
-| Le monde (#57) | Violet, icône du ciel | « La nuit tombe » (la lune) |
+| Le monde (#57, #58) | Violet, icône du ciel | « La nuit tombe » (la lune) ; le temps qui change : « Le soleil revient », « Le ciel se couvre », « Le vent se lève », « Le brouillard tombe », « Il pleut », « L'orage éclate », « Il neige », « La canicule s'installe » ; « La foudre frappe un arbre ». En alerte (rouge) : « La foudre frappe la maison » |
 
 Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplacement vers (x, y) », « Collecte en cours... », « Dépôt au Town Center ».
 
@@ -95,6 +95,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Zones des meutes (débogage, #43) | F3 : la zone d'alerte (orange) et la laisse (rouge) de chaque meute | — |
 | Dégâts à un bâtiment (débogage, #45, #53) | F4 : 100 dégâts au bâtiment sélectionné, sinon au Town Center, en attendant l'ennemi | — |
 | Le temps (débogage, #57) | F6 : moment suivant de la journée (midi, crépuscule, nuit, aube) ; F8 : un mois plus tard | — |
+| La météo (débogage, #58) | F7 : le temps suivant, tout de suite | — |
 | Fluidité (débogage, #51) | F9 : affiche ou cache les images par seconde | — |
 | Zoomer | Molette : de 0,5 à 2,5, par pas de 0,15 | Pincer |
 
@@ -121,7 +122,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 
 - Compteurs de métal céleste (#77), de pièces (#87). Ceux de la nourriture (#52) et de la pierre (#70) sont en jeu.
 - Consommation de nourriture à côté de son compteur (#68).
-- Icône de météo à côté de l'horloge (#58). L'horloge et la date sont en jeu (#57).
+- L'horloge, la date (#57) et l'icône de la météo (#58) sont en jeu.
 - Humeur moyenne du village (#88).
 - Boutons « Sonner l'alarme » (#60) et « Renouveler les anciens » (#89).
 
@@ -260,7 +261,7 @@ L'humeur, ses ressentis et ses valeurs : voir [Humeur aujourd'hui](02-caracteris
 | Accès | Le bouton « Encyclopédie » de l'écran titre ; le bouton « Encyclopédie » en jeu, en haut à droite ; le lien « En savoir plus → » sous les textes de première fois du narrateur, et à chaque ligne de la chronique. | 🟢 |
 | Lisible | En entier dès le début. | 🔵 🟢 |
 | Fenêtre | Au centre de l'écran : le sommaire par thème à gauche, l'article à droite. Un clic sur un titre ou sur un lien ouvre l'article. Un titre trop long passe à la ligne dans le sommaire (#115). En jeu, la partie est en pause pendant la lecture ; fermée, on retrouve ce qu'on lisait avant (la chronique, par exemple). | 🟢 |
-| Thèmes aujourd'hui | **Le village** : bien commencer, la population. **Les humains** : le villageois, les caractéristiques, le combat, courageux ou peureux, l'humeur. **Les animaux** : le sanglier, lapins et cerfs (la chasse, #51). **Les ressources** : le bois, l'or, la nourriture. **Les bâtiments** : le Town Center, la maison, la construction, la réparation. **Le monde** (#57, #51) : le calendrier et la vitesse de jeu, le jour et la nuit, le monde vivant. | 🟢 |
+| Thèmes aujourd'hui | **Le village** : bien commencer, la population. **Les humains** : le villageois, les caractéristiques, le combat, courageux ou peureux, l'humeur. **Les animaux** : le sanglier, lapins et cerfs (la chasse, #51). **Les ressources** : le bois, l'or, la nourriture. **Les bâtiments** : le Town Center, la maison, la construction, la réparation. **Le monde** (#57, #51) : le calendrier et la vitesse de jeu, le jour et la nuit, la météo (#58), le monde vivant. | 🟢 |
 | Thèmes à venir | Les apocalypses (#60), le savoir (#85), l'ennemi (#79), avec leurs tickets. | 🟡 |
 | Article | Ce que c'est, comment ça marche, ce que ça change, comment en tirer parti. Illustré avec les dessins de l'atelier. Les articles se renvoient l'un à l'autre par des liens. | 🟢 |
 | Chiffres | Lus dans les fichiers de réglages (`resources/classes.cfg`) et les réglages du jeu, au moment de la lecture : ils restent toujours exacts. | 🟢 |

@@ -212,6 +212,13 @@ var _clock_refresh: float = 0.0
 var _game_menu: GameMenu = null
 var _fireflies: Fireflies = null
 var _shelter_refresh: float = 0.0
+## La météo (#58) : le temps qu'il fait, ce qu'il montre à l'écran (sous
+## l'interface) et sur le sol. Les tests la gardent au grand soleil.
+var weather: Weather = null
+var weather_changes: bool = true
+var _weather_fx: WeatherFX = null
+var _ground: GroundOverlay = null
+var _weather_rng := RandomNumberGenerator.new()
 const CLOCK_REFRESH: float = 0.5
 const CLOCK_HEIGHT: float = 32.0
 const SHELTER_REFRESH: float = 1.0
@@ -226,7 +233,9 @@ func _ready() -> void:
 	Settings.ensure_loaded()
 	Conditions.reset()
 	_build_clock()
+	_build_weather()
 	_generate_tilemap()
+	_build_ground()
 	_spawn_town_center()
 	# l'interface avant les ressources : sa place est réservée
 	_setup_produce_button()
@@ -285,6 +294,90 @@ func _build_clock() -> void:
 	clock.dawn.connect(_on_dawn)
 	clock.new_month.connect(_on_new_month)
 
+# -------------------------------------------------------------------------------
+# La météo (#58)
+# -------------------------------------------------------------------------------
+func _build_weather() -> void:
+	weather = Weather.new()
+	weather.name = "Meteo"
+	weather.running = weather_changes
+	add_child(weather)
+	weather.changed.connect(_on_weather_changed)
+	weather.lightning.connect(_on_lightning)
+	_weather_fx = WeatherFX.new()
+	_weather_fx.name = "EffetsMeteo"
+	add_child(_weather_fx)
+	_weather_rng.randomize()
+
+## Le sol par-dessus l'herbe : neige, flaques, herbe jaunie.
+func _build_ground() -> void:
+	_ground = GroundOverlay.new()
+	_ground.name = "Sol"
+	_map_container.add_child(_ground)
+	_ground.setup(MAP_W, MAP_H)
+
+## Ce que la météo change en ce moment, ajouté à la nuit (#57).
+func _apply_weather() -> void:
+	var w: Weather = weather
+	var heat: float = w.amount(Weather.Kind.HEAT)
+	Conditions.light = clock.light_color() * w.tint()
+	Conditions.move = w.effect("deplacement")
+	# la canicule ralentit la récolte en plein soleil seulement
+	Conditions.harvest = lerpf(w.effect("recolte"), 1.0, Conditions.darkness * heat)
+	var fog: float = w.amount(Weather.Kind.FOG) * Weather.fog_density(clock.time_of_day())
+	Conditions.sight = lerpf(1.0, Weather._fx(Weather.Kind.FOG, "vue", 1.0), fog)
+	Conditions.wear = w.effect("usure")
+	Conditions.cold = maxf(Conditions.cold, w.effect("froid"))
+	Conditions.fatigue = lerpf(1.0, Conditions.COLD_FATIGUE, Conditions.cold) * w.effect("fatigue")
+	var rain: float = w.amount(Weather.Kind.RAIN) + 2.0 * w.amount(Weather.Kind.STORM)
+	var snow: float = w.amount(Weather.Kind.SNOW)
+	if _ambience != null:
+		_ambience.cloudiness = w.cloudiness()
+		_ambience.wind = w.wind()
+		_ambience.wet = rain + snow > 0.3
+		_ambience.snow_cover = w.snow_cover
+	_ground.set_weather(w.snow_cover, w.wetness, w.dryness)
+	_weather_fx.show_weather(rain, snow, fog, heat * (1.0 - Conditions.darkness), w.wind(), Conditions.light)
+
+## Nouveau temps : un toast avec son icône, et le narrateur explique ce
+## qu'il change, la première fois.
+func _on_weather_changed(kind: Weather.Kind) -> void:
+	notify(ToastStack.Category.WORLD, Weather.ANNOUNCES[kind], Vector2.INF, Weather.ICONS[kind])
+	narrate("meteo_" + Weather.id_of(kind))
+	_clock_refresh = 0.0
+	if _ambience != null:
+		_ambience.refresh_sky()
+
+## Un éclair (#58) : l'écran blanchit. Parfois, la foudre frappe un bâtiment
+## mal entretenu (dégâts) ou un arbre (il perd la moitié de son bois).
+func _on_lightning(strike: bool) -> void:
+	_weather_fx.lightning()
+	if strike:
+		lightning_strike()
+
+func lightning_strike() -> Node2D:
+	var weak: Array[Building] = []
+	for b: Building in _buildings:
+		if is_instance_valid(b) and b.built and not b.is_ruined() and b.is_neglected():
+			weak.append(b)
+	var trees: Array[ResourceNode] = []
+	for n: ResourceNode in _resource_nodes:
+		if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD and not n.is_depleted() and n.quantity >= 2:
+			trees.append(n)
+	if not weak.is_empty() and (trees.is_empty() or _weather_rng.randf() < 0.5):
+		var b: Building = weak[_weather_rng.randi() % weak.size()]
+		b.take_damage(float(Weather.cfg().get_value("foudre", "degats", 40)))
+		notify(ToastStack.Category.ALERT, "La foudre frappe %s" % b.the_name(), b.position)
+		narrate("foudre", {"cible": b.the_name()})
+		return b
+	if trees.is_empty():
+		return null
+	var t: ResourceNode = trees[_weather_rng.randi() % trees.size()]
+	t.collect(t.quantity / 2)
+	notify(ToastStack.Category.WORLD, "La foudre frappe un arbre", t.position, Weather.ICONS[Weather.Kind.STORM])
+	narrate("foudre", {"cible": "un arbre"})
+	return t
+
 ## Vitesse de jeu (#57) : elle accélère tout le jeu à la fois (le temps du
 ## moteur), horloge comprise.
 func apply_game_speed() -> void:
@@ -342,6 +435,7 @@ func _update_world(delta: float) -> void:
 	Conditions.cold = Conditions.darkness
 	Conditions.fatigue = lerpf(1.0, Conditions.COLD_FATIGUE, Conditions.cold)
 	Conditions.animal_activity = lerpf(1.0, Conditions.NIGHT_ACTIVITY, Conditions.darkness)
+	_apply_weather()
 	_daylight.color = Conditions.light
 	_shelter_refresh -= delta
 	if _shelter_refresh <= 0.0:
@@ -356,7 +450,7 @@ func _update_world(delta: float) -> void:
 	_clock_refresh -= delta
 	if _clock_refresh <= 0.0:
 		_clock_refresh = CLOCK_REFRESH
-		_clock_display.refresh("")
+		_clock_display.refresh("", weather.display_name(), weather.icon())
 
 ## Date d'un récit de la chronique : « Mois 1, jour 2, 14 h 05 ».
 func chronicle_date() -> String:
@@ -1983,7 +2077,8 @@ func _move_camera_keyboard(delta: float) -> void:
 ## Souris ou doigt : les instructions suivent le dernier utilisé (la souris
 ## émulée par un doigt ne compte pas). F3 : zones des meutes (débogage, #43) ;
 ## F4 : 100 dégâts au Town Center (débogage, #45) ; F6 : moment suivant de
-## la journée, F8 : un mois plus tard (débogage, #57) ; F9 : images par
+## la journée, F7 : temps suivant (débogage, #58), F8 : un mois plus tard
+## (débogage, #57) ; F9 : images par
 ## seconde (mesure de la fluidité, #51).
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
@@ -1999,6 +2094,9 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_F6:
 		clock.skip_to_next_phase()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F7:
+		weather.cycle()
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_F8:
 		clock.advance(GameClock.MONTH_SECONDS)

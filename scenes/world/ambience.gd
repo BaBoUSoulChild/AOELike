@@ -90,6 +90,8 @@ var cloudiness: float = 0.0
 var wind: float = 1.0
 ## Pluie ou neige (#58) : pas de papillons.
 var wet: bool = false
+## Neige au sol (#58) : les touffes d'herbe disparaissent dessous.
+var snow_cover: float = 0.0
 ## Saison (#72) : les feuilles qui tombent sont rousses en automne.
 var autumn: bool = false
 
@@ -178,6 +180,11 @@ func setup(g: Node2D, ground_parent: Node2D) -> void:
 	_build_tufts()
 	_build_butterflies()
 	_build_sky()
+
+## La météo a changé (#58) : plus ou moins d'ombres et de nuages.
+func refresh_sky() -> void:
+	if level > 0.0:
+		_build_sky()
 
 func set_level(value: float) -> void:
 	level = value
@@ -268,6 +275,7 @@ func _update_wind(delta: float) -> void:
 		tree.sway((sin(_time * 1.3 + ph) * SWAY + _gust_at(tree.position) * GUST_SWAY) * wind)
 	for i in _tufts.size():
 		var t: Sprite2D = _tufts[i]
+		t.visible = snow_cover < 0.5
 		t.skew = (sin(_time * 2.0 + _tuft_phase[i]) * 0.08 + _gust_at(t.position) * 0.45) * wind
 
 func _wind_dot(p: Vector2) -> float:

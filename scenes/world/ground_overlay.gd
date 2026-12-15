@@ -1,0 +1,34 @@
+extends Polygon2D
+
+class_name GroundOverlay
+
+## Ce qui se dessine sur le sol par-dessus l'herbe (#58) : herbe jaunie,
+## sol mouillé et flaques, neige. Un seul polygone couvre toute la carte et
+## un shader dessine les plaques (scenes/world/ground.gdshader) : léger pour
+## le navigateur. Les touffes, les ressources et les personnages passent
+## dessus.
+
+const SHADER: Shader = preload("res://scenes/world/ground.gdshader")
+const NOISE: Texture2D = preload("res://assets/shared/terrain/ground_noise.png")
+
+func setup(map_w: int, map_h: int) -> void:
+	polygon = PackedVector2Array([
+		IsoUtils.tile_to_screen(-0.5, -0.5), IsoUtils.tile_to_screen(map_w - 0.5, -0.5),
+		IsoUtils.tile_to_screen(map_w - 0.5, map_h - 0.5), IsoUtils.tile_to_screen(-0.5, map_h - 0.5),
+	])
+	var mat := ShaderMaterial.new()
+	mat.shader = SHADER
+	mat.set_shader_parameter("noise_tex", NOISE)
+	material = mat
+	set_weather(0.0, 0.0, 0.0)
+
+## Neige au sol, sol mouillé, herbe jaunie : de 0 à 1.
+func set_weather(snow: float, wet: float, dry: float) -> void:
+	var mat := material as ShaderMaterial
+	mat.set_shader_parameter("snow", snow)
+	mat.set_shader_parameter("wet", wet)
+	mat.set_shader_parameter("dry", dry)
+	visible = snow > 0.001 or wet > 0.001 or dry > 0.001
+
+func get_param(name: StringName) -> float:
+	return float((material as ShaderMaterial).get_shader_parameter(name))

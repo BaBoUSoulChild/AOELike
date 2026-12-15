@@ -35,7 +35,7 @@ Une base commune `Building` 🟢 (#53), dont le Town Center hérite, regroupe to
 Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 
 ### Bois ou pierre
-🟢 En jeu (#70) : le menu Construire propose chaque bâtiment en bois et en pierre (« Maison en bois · 30 bois », « Maison en pierre · 15 bois et 25 pierre »). Chaque version a son apparence ; la fiche du bâtiment affiche son matériau. Les résistances (usure, attaques, cataclysmes) viendront avec leurs tickets.
+🟢 En jeu (#70) : le menu Construire propose chaque bâtiment en bois et en pierre (« Maison en bois · 30 bois », « Maison en pierre · 15 bois et 25 pierre »). Chaque version a son apparence ; la fiche du bâtiment affiche son matériau. L'usure selon le matériau est en jeu (#55) ; les autres résistances (attaques, cataclysmes) viendront avec leurs tickets.
 
 | | Bois | Pierre |
 |---|---|---|
@@ -43,7 +43,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Durée du chantier 🟢 | normale | ×1,5 🟡 (maison : 90 de travail au lieu de 60) |
 | Points de vie 🟢 | normaux | ×1,5 |
 | Réparation 🟢 | du bois | la moitié de ses matériaux : de la pierre et un peu de bois |
-| Usure 🔵 | −30 % d'entretien par mois | −12 % par mois |
+| Usure 🟢 | −30 % d'entretien par mois | −12 % par mois |
 | Attaques | normal | résiste mieux |
 | Feu et foudre | brûle | résiste |
 | Séisme | souple : résiste mieux | rigide : se fissure davantage |
@@ -90,21 +90,24 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5 près.
 
 ### Fondations, usure et entretien (#55)
+🟢 En jeu. Réglages regroupés en constantes dans `scenes/entities/building.gd` (et `Human.MAINTAIN_PER_POINT`). Les valeurs 🟡 sont à régler par le PO.
+
 | Règle | Valeur | Statut |
 |---|---|---|
 | Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail de chacun, fixée à la fin du chantier et affichée dans le panneau. Maîtrise = (force de construction + intelligence) × 5 % 🟡, au plus 100 %. | 🟢 |
-| Repères | Bâti par des artisans : environ 80 % 🔵. Par des villageois : environ 25 % 🟢. | 🟢 |
-| Vitesse d'usure | Elle suit le calendrier (#57), pas les minutes réelles : bois −30 % par mois, pierre −12 % par mois, en moyenne selon la composition. C'est −1 % et −0,4 % par minute en vitesse normale. Elle est multipliée par 1 pour des fondations parfaites, jusqu'à 3 pour les pires. | 🔵 |
-| Coefficient de destruction | ×1 à 100 % d'entretien, montée régulière jusqu'à ×3 à 0 %. À 50 %, un coup de 10 en fait 20. | 🔵 |
-| Sous 50 % d'entretien | Le bâtiment a l'air négligé (mousse, planches disjointes). | 🔵 |
-| Sous 25 % | Il perd lentement des PV. Toast : « La caserne menace de s'effondrer ». | 🔵 |
-| À 0 % | Il s'effondre et devient une ruine. La file de production est remboursée. | 🔵 |
-| Effondrement | Blesse les unités à moins d'une tuile de l'emprise : 20 à 40 dégâts selon la taille. Un toast prévient quelques secondes avant. | 🔵 |
-| Entretenir | Clic droit d'un humain sur le bâtiment. Vitesse selon la force de construction. | 🔵 |
-| Coût de l'entretien | Les matériaux du bâtiment : remettre de 0 à 100 % coûte 20 % de ses matériaux. Exemple : caserne en bois, 4,5 bois par tranche de 10 %. Sans stock, l'entretien s'arrête et un toast prévient. | 🔵 |
-| Reprise des fondations | Par un artisan, pour un quart du prix du bâtiment. | 🔵 |
-| Intempéries | L'orage et la neige accélèrent l'usure. | 🔵 |
-| Panneau | Affiche les fondations, l'entretien, le coefficient actuel et le matériau. | 🔵 |
+| Repères | Bâti par des artisans : environ 80 %. Par des villageois : environ 25 %. Le Town Center : parfaites (100 %). | 🟢 |
+| Jauge d'entretien | 100 % à la fin du chantier, puis elle baisse avec le temps de jeu (un chantier ne s'use pas). | 🟢 |
+| Vitesse d'usure | Elle suit le calendrier (#57) : bois −30 % par mois, pierre −12 % par mois, en moyenne selon la composition (la part de chaque matériau dans le prix, hors or). En attendant l'horloge, un mois dure 30 minutes de jeu : −1 % et −0,4 % par minute. Multipliée par 1 pour des fondations parfaites, jusqu'à 3 pour les pires (montée régulière). Exemples : Town Center −1 %/min ; maison en bois de villageois −2,5 %/min ; maison en pierre (15 bois, 25 pierre) parfaite −0,625 %/min. | 🟢 |
+| Coefficient de destruction | ×1 à 100 % d'entretien, montée régulière jusqu'à ×3 à 0 %. À 50 %, un coup de 10 en fait 20. Il s'applique à tous les coups reçus (attaques, F4, plus tard météo et apocalypses), pas à un chantier. | 🟢 |
+| Sous 50 % d'entretien | Le bâtiment a l'air négligé : sa couleur se ternit et verdit (en attendant des dessins de mousse et de planches disjointes 🟡). Le narrateur explique l'usure la première fois. | 🟢 |
+| Sous 25 % | Il perd 0,1 % de ses PV par seconde 🟡. Toast d'alerte « La maison menace de s'effondrer » et narrateur. | 🟢 |
+| À 0 % | Toast « La maison va s'effondrer : écartez-vous ! », puis il s'effondre 5 s plus tard 🟡 et devient une ruine. Toast « La maison s'est effondrée : −5 places ». La file de production est remboursée. Entretenu à temps, il ne s'effondre pas. | 🟢 |
+| Effondrement | Blesse toutes les unités à moins d'une tuile de l'emprise : 20 dégâts pour une tuile de côté, +10 par tuile, 40 au plus. | 🟢 |
+| Entretenir | Clic droit d'humains sélectionnés sur le bâtiment usé (« Je resserre tout ça. »). Ceux qui portent une charge vers le Town Center la déposent d'abord (le clic droit sur le Town Center reste un dépôt pour eux). 0,1 % par seconde et par point de force de construction 🟡 : villageois 0,1 %/s (près de 17 minutes de 0 à 100 %), artisan 1 %/s. À 100 % : « La maison est entretenue ». | 🟢 |
+| Coût de l'entretien | Les matériaux du bâtiment, hors or : remettre de 0 à 100 % coûte 20 % de ses matériaux, payés d'avance une unité à la fois. Maison en bois : 6 bois. Caserne en bois : 4,5 bois par tranche de 10 %. Sans stock : toast « Plus de bois : l'entretien s'arrête ». | 🟢 |
+| Reprise des fondations | Bouton « Reprendre les fondations (8 bois) » dans la fiche d'un bâtiment aux fondations sous 70 % 🟡 : un quart du prix, payé d'avance. Puis un artisan doit faire la moitié du travail du chantier 🟡 : l'artisan libre le plus proche y va de lui-même, sinon un clic droit d'artisan. Les villageois ne savent pas. À la fin, les fondations prennent la maîtrise des artisans (jamais moins qu'avant). | 🟢 |
+| Intempéries | L'orage et la neige accéléreront l'usure (#58) : le facteur `WEATHER_WEAR_FACTOR` vaut 1 en attendant la météo. | 🔵 |
+| Panneau | Fondations, entretien (orange sous 50 %, rouge sous 25 %), « Dégâts subis ×1,25 » (le coefficient), matériau, avancement de la reprise. | 🟢 |
 
 ### Réparation (#45)
 - Clic droit de villageois sélectionnés sur un bâtiment abîmé 🟢 : ils y vont (« Je prends mon marteau. »), déposent leur charge s'ils en portent, puis réparent à coups de marteau, un par seconde.
@@ -114,7 +117,7 @@ Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5
 - Réparé : toast « Le Town Center est réparé », et le villageois s'en réjouit (« Comme neuf ! ») 🟢.
 - Attaqué pendant la réparation : il riposte ou s'abrite, puis reprend son marteau 🟢.
 - Une ruine ne se répare pas : clic droit refusé, « Une ruine ne se répare pas » 🟢.
-- La réparation remonte les PV ; l'entretien est une autre jauge (#55).
+- La réparation remonte les PV ; l'entretien est une autre jauge (#55, voir plus haut).
 
 ## 5.2 Les bâtiments
 
@@ -253,7 +256,7 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 | Bandeau | La population et les places, par exemple « 12/15 » | — |
 | Refus | Toast « Population maximum : construisez une maison » ; à 50 : « Population maximum atteinte (50) ». Le narrateur conseille de bâtir une maison | — |
 | Fin du chantier | Toast « La maison est terminée : +5 places », le narrateur, et un bâtisseur : « Enfin un toit ! » | — |
-| Détruite | Une ruine, qui ne se répare pas. Ses places disparaissent : toast « La maison est détruite : −5 places ». Personne ne meurt ni ne part, mais la production attend tant que la population dépasse les places : un villageois déjà prêt reste dans la file, et sort dès qu'une place se libère. Le narrateur l'explique | effondrement par l'usure (#55) 🔵 |
+| Détruite | Une ruine, qui ne se répare pas. Ses places disparaissent : toast « La maison est détruite : −5 places ». Personne ne meurt ni ne part, mais la production attend tant que la population dépasse les places : un villageois déjà prêt reste dans la file, et sort dès qu'une place se libère. Le narrateur l'explique | effondrement par l'usure (#55) 🟢 |
 | États de dégâts | intacte, endommagée (chaume arraché, torchis fissuré), en feu (flammes sur le chaume), ruine ; réparation comme le Town Center (#45) | — |
 | Repos | — | le meilleur lieu pour se reposer : repos parfait (×2), 5 places par maison 🔵 principe · 🟡 valeurs (#65) |
 

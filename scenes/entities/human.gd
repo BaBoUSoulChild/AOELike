@@ -15,6 +15,9 @@ signal repair_tick(human: Human, building: Node2D, hp: float)
 ## Construction (#53) : un coup de marteau sur le chantier, qui vaut work
 ## de travail. Le jeu l'ajoute au chantier.
 signal build_tick(human: Human, site: Node2D, work: float)
+## Entretien (#55) : un coup de marteau qui remonte l'entretien d'autant
+## (de 0 à 1). Le jeu fait payer les matériaux et l'applique (ou l'arrête).
+signal upkeep_tick(human: Human, building: Node2D, amount: float)
 
 @export var collect_interval: float = 1.5
 @export var collect_per_tick: int = 10
@@ -30,6 +33,11 @@ const REPAIR_TICK: float = 1.0
 ## construction (#62), un coup par seconde. Villageois : 1 par seconde.
 const BUILD_PER_POINT: float = 1.0
 const BUILD_TICK: float = 1.0
+## Entretien (#55) : 0,1 % par seconde et par point de force de construction
+## (provisoire). Villageois : 0 à 100 % en près de 17 minutes, très, très,
+## très lent ; artisan : en moins de 2 minutes.
+const MAINTAIN_PER_POINT: float = 0.001
+const MAINTAIN_TICK: float = 1.0
 
 ## Ressource suivante (#102) : rayon de recherche autour de la ressource
 ## épuisée, en tuiles (provisoire, à régler en jouant).
@@ -62,6 +70,10 @@ var _saved_repair: Node2D = null
 var _build_target: Node2D = null
 var _build_timer: float = 0.0
 var _saved_build: Node2D = null
+## Le bâtiment qu'il entretient (#55), et son rythme.
+var _maintain_target: Node2D = null
+var _maintain_timer: float = 0.0
+var _saved_maintain: Node2D = null
 ## Travail de construction fourni depuis sa naissance : il compte pour son
 ## expérience (#64), même si le chantier est annulé.
 var build_work: float = 0.0
@@ -141,7 +153,7 @@ func _apply_stats() -> void:
 ## Arrêté (libre, sans ordre en cours) ou en train de récolter.
 func is_settled() -> bool:
 	return super.is_settled() or _state == State.COLLECTING or _state == State.REPAIRING \
-		or _state == State.BUILDING
+		or _state == State.BUILDING or _state == State.MAINTAINING
 
 func _update_state(delta: float) -> void:
 	match _state:
@@ -239,6 +251,26 @@ func _update_state(delta: float) -> void:
 				var work: float = build_rate() * BUILD_TICK
 				build_work += work
 				build_tick.emit(self, _build_target, work)
+		State.GOING_TO_MAINTAIN:
+			if not _can_maintain(_maintain_target):
+				_end_maintain()
+				return
+			if _move_towards(_maintain_target.position, delta, reach_of(_maintain_target), _spread):
+				# au passage, il dépose ce qu'il porte (le Town Center est un dépôt)
+				if _carry_amount > 0 and _maintain_target is TownCenter:
+					emit_signal("collected", _carry_type, _carry_amount)
+					_carry_amount = 0
+				_maintain_timer = 0.0
+				_state = State.MAINTAINING
+		State.MAINTAINING:
+			if not _can_maintain(_maintain_target):
+				_end_maintain()
+				return
+			_maintain_timer += delta
+			if _maintain_timer >= MAINTAIN_TICK:
+				_maintain_timer = 0.0
+				_hammer(_maintain_target)
+				upkeep_tick.emit(self, _maintain_target, maintain_rate() * MAINTAIN_TICK)
 		_:
 			super._update_state(delta)
 
@@ -268,6 +300,7 @@ func go_build(site: Node2D) -> bool:
 	_has_task_saved = false
 	_target_resource = null
 	_repair_target = null
+	_maintain_target = null
 	_build_target = site
 	_moving = false
 	_state = State.GOING_TO_BUILD
@@ -290,8 +323,57 @@ func is_building() -> bool:
 func get_build_target() -> Node2D:
 	return _build_target
 
+## Un chantier (#53), ou une reprise de fondations s'il est artisan (#55).
 func _can_build(site: Node2D) -> bool:
-	return is_instance_valid(site) and site.has_method("needs_work") and site.needs_work()
+	return is_instance_valid(site) and site.has_method("accepts_work") and site.accepts_work(self)
+
+## Entretien gagné par seconde (#55), de 0 à 1.
+func maintain_rate() -> float:
+	var force: float = stats.get_stat("construction") if stats != null else 1.0
+	return force * MAINTAIN_PER_POINT
+
+## La règle : la vitesse d'entretien de sa classe, sans l'écart propre à
+## chacun (±10 %). C'est elle que le narrateur annonce.
+func class_maintain_rate() -> float:
+	var sheet: Dictionary = UnitStats.class_sheet(class_id) if class_id != "" else {}
+	return float(sheet.get("construction", 1.0)) * MAINTAIN_PER_POINT
+
+## Ordre d'entretien (#55) : clic droit sur un bâtiment usé. Renvoie faux
+## s'il n'y a rien à entretenir (à 100 %, ou en ruine).
+func go_maintain(building: Node2D) -> bool:
+	if is_dead() or not _can_maintain(building):
+		return false
+	_leave_shelter()
+	_attack_target = null
+	_has_task_saved = false
+	_target_resource = null
+	_build_target = null
+	_repair_target = null
+	_maintain_target = building
+	_moving = false
+	_state = State.GOING_TO_MAINTAIN
+	return true
+
+## Il arrête d'entretenir (à 100 %, en ruine, plus de matériaux) et attend.
+func stop_maintain() -> void:
+	if _state == State.GOING_TO_MAINTAIN or _state == State.MAINTAINING:
+		_end_maintain()
+
+func _end_maintain() -> void:
+	_maintain_target = null
+	_state = State.FREE
+	_moving = false
+	velocity = Vector2.ZERO
+
+func is_maintaining() -> bool:
+	return _state == State.MAINTAINING
+
+func get_maintain_target() -> Node2D:
+	return _maintain_target
+
+func _can_maintain(building: Node2D) -> bool:
+	return is_instance_valid(building) and building.has_method("needs_upkeep") \
+		and building.needs_upkeep()
 
 ## La règle (#108) : la vitesse de réparation de sa classe, sans l'écart
 ## propre à chacun (±10 %). C'est elle que le narrateur annonce.
@@ -309,6 +391,7 @@ func go_repair(building: Node2D) -> bool:
 	_has_task_saved = false
 	_target_resource = null
 	_build_target = null
+	_maintain_target = null
 	_repair_target = building
 	_moving = false
 	_state = State.GOING_TO_REPAIR
@@ -405,12 +488,14 @@ func move_to(world_pos: Vector2) -> void:
 	_target_resource = null
 	_repair_target = null
 	_build_target = null
+	_maintain_target = null
 	super.move_to(world_pos)
 
 func stop() -> void:
 	_target_resource = null
 	_repair_target = null
 	_build_target = null
+	_maintain_target = null
 	super.stop()
 
 ## Un coup de hache sur l'arbre (#44) : le dessin d'attaque, tourné vers
@@ -434,6 +519,7 @@ func go_collect(resource: ResourceNode, depot_pos: Vector2) -> void:
 	_has_task_saved = false
 	_repair_target = null
 	_build_target = null
+	_maintain_target = null
 	_target_resource = resource
 	_gather_type = int(resource.resource_type)
 	_last_resource_pos = resource.position
@@ -457,6 +543,7 @@ func deposit_at(depot_pos: Vector2) -> bool:
 	_target_resource = null
 	_repair_target = null
 	_build_target = null
+	_maintain_target = null
 	_depot_pos = depot_pos
 	_moving = false
 	_resume_after_depot = false
@@ -473,6 +560,7 @@ func attack(target: Unit, ordered: bool = true) -> bool:
 		_target_resource = null
 		_repair_target = null
 		_build_target = null
+		_maintain_target = null
 	return ok
 
 func _save_task() -> void:
@@ -481,6 +569,7 @@ func _save_task() -> void:
 	_saved_resume_after_depot = _resume_after_depot
 	_saved_repair = _repair_target
 	_saved_build = _build_target
+	_saved_maintain = _maintain_target
 
 ## Après une riposte ou une fuite : il retourne à sa ressource, ou va
 ## déposer ce qu'il rapportait.
@@ -489,10 +578,15 @@ func _resume_task() -> void:
 	var resource: ResourceNode = _saved_resource
 	var repair: Node2D = _saved_repair
 	var site: Node2D = _saved_build
+	var upkept: Node2D = _saved_maintain
 	_saved_resource = null
 	_saved_repair = null
 	_saved_build = null
+	_saved_maintain = null
 	super._resume_task()
+	if state == State.GOING_TO_MAINTAIN or state == State.MAINTAINING:
+		go_maintain(upkept)
+		return
 	if state == State.GOING_TO_REPAIR or state == State.REPAIRING:
 		go_repair(repair)
 		return

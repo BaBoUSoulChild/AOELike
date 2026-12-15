@@ -61,7 +61,8 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Courage | tiré à la naissance, une chance sur deux, définitif : **courageux** (riposte) ou **peureux** (s'abrite). Affiché dans son panneau, en vert ou en orange | — | #39, #62 |
 | Potentiel | tiré à la naissance (0 à 0,10), sans effet encore | fait progresser l'intelligence 🔵 | #64 |
 | Réparation | **0,5 PV/s** (0,45 à 0,55 selon le villageois), un coup de marteau par seconde : un Town Center de 600 PV en 20 minutes. Payée en bois au fur et à mesure. Lenteur confirmée par le PO après la recette du 15/12 : l'artisan (#54) répare 10 fois plus vite. Le narrateur annonce la vitesse de la classe (0,5) | — | #45, #108 |
-| Fondations qu'il bâtit | — | autour de 25 % 🔵 | #55 |
+| Fondations qu'il bâtit | Maîtrise 25 % : un bâtiment qui s'use 2,5 fois plus vite que des fondations parfaites 🟢 | — | #55 |
+| Entretien | **0,1 % par seconde** 🟡, très, très, très lent : près de 17 minutes de 0 à 100 %. Clic droit sur un bâtiment usé ; payé en matériaux au fur et à mesure. Il ne sait pas reprendre des fondations (l'artisan seul) | — | #55 |
 
 ### Production
 | | En jeu aujourd'hui 🟢 |
@@ -124,7 +125,8 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Réparation | 5 PV/s (de 4,5 à 5,5 selon l'artisan) : un Town Center de 600 PV en 2 minutes | — | #45, #54 |
 | Construction | 10 de travail par seconde : une maison en 6 s | Une caserne en 40 s 🔵 | #53 |
 | Fondations qu'il bâtit | Maîtrise 80 % 🟡 ((10 + 6) × 5 %) | — | #53, #55 |
-| Reprise des fondations | — | Il peut remonter la qualité des fondations d'un bâtiment, pour un quart de son prix 🔵 | #55 |
+| Entretien | 1 % d'entretien par seconde 🟡, dix fois plus vite qu'un villageois (clic droit sur un bâtiment usé) | — | #55 |
+| Reprise des fondations | Lui seul sait la faire : bouton « Reprendre les fondations » de la fiche d'un bâtiment (fondations sous 70 %), un quart de son prix ; l'artisan libre le plus proche y va. Les fondations prennent sa maîtrise | — | #55 |
 | Fondations renforcées | — | Il peut renforcer un bâtiment contre les séismes, contre un peu de bois et de pierre 🔵 | #74 |
 | Le reste | Comme tous les humains, il sait tout faire : récolter (4 par coup), se battre (attaque 2), s'abriter. Il se commande comme un villageois | — | #37 |
 | Courage | Au hasard, comme le villageois | — | #39, #54 |

@@ -10,7 +10,8 @@ const EVENTS: Array[String] = [
 	"town_center_endommage", "town_center_en_feu", "reparation", "reparation_sans_bois",
 	"chantier_pose", "construction_finie", "chantier_annule",
 	"batiment_endommage", "batiment_en_feu", "batiment_detruit", "maison_finie", "places_perdues", "pierre_epuisee",
-	"artisan_produit",
+	"artisan_produit", "batiment_neglige", "menace_effondrement", "effondrement", "entretien",
+	"entretien_sans_materiaux", "reprise_fondations",
 ]
 
 var _saved_mode: Settings.Narration
@@ -36,7 +37,8 @@ func _check_texts_file() -> void:
 		"alerte": 3, "laisse": 6, "vitesse": "0,5",
 		"batiment": "la maison", "Batiment": "La maison", "be": "e", "qualite": 25, "rendu": "18 bois",
 		"part": 60, "travail": 60, "voisinage": 4, "places": 5, "plafond": 50, "pv_mot": "point de vie",
-		"maitrise": 80}
+		"maitrise": 80, "entretien": 40, "coef": "1,2", "usure": "2,5", "ressource": "bois",
+		"degats": 20, "blesses": 1}
 	for e: String in EVENTS:
 		var section: String = Narrator.PREFIX + e
 		if Recits.all(section, "premiere").is_empty():

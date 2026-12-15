@@ -223,12 +223,13 @@ Exemple 🔵 : avec un potentiel de 0,10, un personnage qui passe la moitié du 
 | Formule | Règle | Statut | Source |
 |---|---|---|---|
 | Dégâts sur un personnage | attaque − défense, au moins 1. | 🔵 | #62 |
-| Dégâts sur un bâtiment | dégâts × coefficient de destruction (×1 à 100 % d'entretien, jusqu'à ×3 à 0 %). Un bon entretien n'empêche pas la destruction ; mais un bâtiment mal entretenu est plus fragile. | 🔵 | #55 |
+| Dégâts sur un bâtiment | dégâts × coefficient de destruction (×1 à 100 % d'entretien, jusqu'à ×3 à 0 %). Un bon entretien n'empêche pas la destruction ; mais un bâtiment mal entretenu est plus fragile. | 🟢 | #55 |
 | Réparation | 0,5 PV par seconde et par point de force de construction : villageois 0,5 PV/s 🟢, artisan 5 PV/s 🟢. | 🟢 | #45, #54 |
 | Coût de la réparation | Remettre un bâtiment de 0 à 100 % de ses PV coûte la moitié de ses matériaux, payés au fur et à mesure (Town Center : 1 bois pour 6 PV). En jeu, à valider par le PO. | 🟢 | #45 |
 | Construction | 1 de travail par seconde et par point de force de construction. Maison : 60 de travail 🟡. | 🟢 | #53 |
 | Maîtrise d'un bâtisseur | (force de construction + intelligence) × 5 %, au plus 100 % : villageois 25 %, artisan 80 %. Valeur 🟡. | 🟢 | #53 |
 | Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail fourni par chacun. | 🟢 | #53, #55 |
+| Entretien | 0,1 % d'entretien par seconde et par point de force de construction 🟡 : villageois 0,1 %/s, artisan 1 %/s. Coût : 20 % des matériaux du bâtiment pour 0 à 100 %. | 🟢 | #55 |
 | Variation individuelle | valeur de classe × (1 + un tirage entre −0,10 et +0,10). | 🔵 | #62 |
 
 ### Bonus et malus à appliquer aux forces

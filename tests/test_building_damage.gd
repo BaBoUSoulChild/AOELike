@@ -56,6 +56,8 @@ func _check_debug_key() -> void:
 	var key := InputEventKey.new()
 	key.keycode = KEY_F4
 	key.pressed = true
+	# bien entretenu (#55) : le coefficient de destruction vaut ×1
+	tc.upkeep = 1.0
 	game._input(key)
 	check(is_equal_approx(tc.health.hp, 500.0) and tc.damage_state == DamageStates.State.INTACT
 		and tc.get_texture() == TownCenter.TEXTURE,

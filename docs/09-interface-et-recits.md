@@ -26,7 +26,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Bouton « Produire villageois (50 bois) » | Sous le bandeau, visible quand le Town Center est sélectionné, avec le portrait du villageois (64 × 64) en icône. Pendant la production, une barre jaune se remplit en bas du bouton et une pastille donne la file (« ×2 ») (#61). Juste dessous, le bouton « Produire artisan (50 bois et 25 or) », avec le portrait de l'artisan (#54) ; les deux partagent la file du Town Center. |
 | Menu « Construire » (#53) | À gauche, sous le bandeau, quand des villageois sont sélectionnés : un bouton par bâtiment et par matériau, avec son coût (« Maison en bois · 30 bois », « Maison en pierre · 15 bois et 25 pierre », #70), grisé si le village ne peut pas payer. |
 | Fantôme de placement (#53) | Pendant la pose : un losange vert ou rouge à la taille de l'emprise, avec les fondations en transparence. Au doigt, deux boutons en haut au centre : « ✓ Poser » et « ✕ Annuler ». |
-| Panneau du bâtiment (#53) | En haut à gauche, quand un bâtiment ou un chantier est sélectionné et aucun villageois : son nom (« Chantier : la maison »), PV, état, avancement, bâtisseurs, fondations, file de production. Pour un chantier, le bouton « Annuler le chantier ». |
+| Panneau du bâtiment (#53) | En haut à gauche, quand un bâtiment ou un chantier est sélectionné et aucun villageois : son nom (« Chantier : la maison »), PV, état, avancement, bâtisseurs, fondations, file de production. Pour un chantier, le bouton « Annuler le chantier ». Pour un bâtiment terminé (#55) : entretien, dégâts subis, et pour des fondations sous 70 % le bouton « Reprendre les fondations (8 bois) » (grisé si le village ne peut pas payer), puis l'avancement de la reprise. |
 | Fiche du personnage | Sous le bandeau, quand un seul personnage est sélectionné : son humeur en petit visage, son prénom et sa classe (« Tanguy Villageois », #83), puis ses caractéristiques (PV, attaque, défense, construction, intelligence, récolte, endurance, vitesse, portée, cadence, vision, potentiel, courage, humeur) (#62). |
 | Zone d'instructions | En bas, à droite du bouton Menu (voir ci-dessous). |
 | Toasts | En haut à droite, sous le bouton plein écran (voir ci-dessous). |
@@ -62,9 +62,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Catégorie | Couleur, icône | Messages aujourd'hui |
 |---|---|---|
 | Récolte | Vert, icône de la ressource | « +30 bois déposé », « +30 pierre déposée » (#70), « +20 or déposé »… |
-| Production | Bleu, portrait | « Nouveau villageois » (un clic mène à lui), « La maison est terminée : +5 places » (#90), « Chantier annulé : 18 bois rendus » (#53) |
-| Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39), « Un villageois est mort », « Le Town Center est en feu » (#45), « Le Town Center est détruit » (#38), « La maison est en feu », « La maison est détruite : −5 places » (#53, #90). Un clic mène à l'endroit |
-| Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum : construisez une maison », « Population maximum atteinte (50) » (#90), « Le Town Center est en ruine », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné), « Emplacement occupé » (#53) |
+| Production | Bleu, portrait | « Nouveau villageois » (un clic mène à lui), « La maison est terminée : +5 places » (#90), « Chantier annulé : 18 bois rendus » (#53), « Nouvel artisan » / « Nouvelle artisane » (#54), « La maison est entretenue », « Reprise des fondations : Maël s'en charge », « Fondations reprises : 25 % → 81 % » (#55) |
+| Alerte | Rouge, « ! » | « Un villageois est attaqué » (au plus un toutes les 10 s, #39), « Un villageois est mort », « Le Town Center est en feu » (#45), « Le Town Center est détruit » (#38), « La maison est en feu », « La maison est détruite : −5 places » (#53, #90), « Un artisan est mort » (#54), « La maison menace de s'effondrer », « La maison va s'effondrer : écartez-vous ! », « La maison s'est effondrée : −5 places » (#55). Un clic mène à l'endroit |
+| Refus | Orange, « × » | « Pas assez de bois (50 nécessaires) », « Population maximum : construisez une maison », « Population maximum atteinte (50) » (#90), « Le Town Center est en ruine », « Ressource épuisée » (clic droit sur une souche ou une mine vide : aucun ordre n'est donné), « Emplacement occupé » (#53), « Pas assez d'or (25 nécessaires) » (#54), « Plus de bois : l'entretien s'arrête », « Reprise payée : envoyez un artisan (clic droit sur la maison) » (#55) |
 
 Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplacement vers (x, y) », « Collecte en cours... », « Dépôt au Town Center ».
 
@@ -101,7 +101,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 |---|---|
 | Prénom 🟢 (#83) | Points de vie 🟢 (#38, #53) |
 | Caractéristiques (#62), avec des flèches de hausse ou de baisse (#64) | Matériau, bois ou pierre 🟢 (#70) |
-| Barre de vie, barre de fatigue (#38, #65) | Fondations 🟢 (#53) ; entretien, coefficient de destruction (#55) |
+| Barre de vie, barre de fatigue (#38, #65) | Fondations 🟢 (#53) ; entretien (orange sous 50 %, rouge sous 25 %) et coefficient de destruction (« Dégâts subis ×1,25 ») 🟢 (#55) |
 | Âge, potentiel en étoiles, mention « âgé » ou « trop vieux pour travailler » (#64, #89) | File de production 🟢 (#53, #61) |
 | Santé, par un cœur (#68) | |
 | Humeur, par un petit visage 🟢 (#83) | |
@@ -186,8 +186,13 @@ Ce que le narrateur raconte aujourd'hui :
 | Plus de bois pour réparer (#45) | Rapporter du bois, relancer | une phrase, dans la chronique seulement | |
 | Town Center détruit | Ce que cela change ; une ruine ne se répare pas | — | oui |
 | Autre bâtiment détruit (#53) | Il n'en reste qu'une ruine ; un chantier détruit disparaît | — | oui |
-
-Exemple, plus tard : « La caserne n'est plus entretenue depuis longtemps. Ses murs fragilisés subiront deux fois plus de dégâts. »
+| Nouvel artisan (#54) | Son métier : construction ×10, réparation 5 PV/s, fondations 80 % ; il sait aussi récolter et se battre | « Maël, artisan, rejoint le village. », dans la chronique seulement | |
+| Bâtiment négligé (#55) | Sous 50 % : l'usure (bois, pierre, fondations), sa vitesse, le coefficient de destruction, comment entretenir | rien | |
+| Menace d'effondrement (#55) | Sous 25 % : il perd des PV, à 0 il s'effondre et blesse | « La maison menace de s'effondrer (24 %). », pas plus d'une fois par 30 s | oui |
+| Effondrement (#55) | Une ruine, les blessés à moins d'une tuile, la file remboursée | « La maison s'est effondrée. » | oui |
+| Entretien (#55) | La vitesse (villageois lent, artisan dix fois plus vite), le coût en matériaux | rien | |
+| Plus de matériaux pour l'entretien (#55) | Rapporter des matériaux, relancer | une phrase, dans la chronique seulement | |
+| Reprise des fondations (#55) | Le prix payé, seul un artisan sait la faire, les fondations attendues | une phrase, dans la chronique seulement | |
 
 ### Les bulles des personnages (#83)
 🟢 En jeu. Les valeurs marquées 🟡 sont à régler par le PO.
@@ -206,7 +211,7 @@ Ce qu'ils disent aujourd'hui :
 
 | Réplique | Quand | Exemples | Importante | Pause |
 |---|---|---|---|---|
-| Réponse à un ordre | déplacement, récolte du bois, de l'or, de la pierre (« À la carrière ! », #70) ou de la nourriture, dépôt, réparation (#45), construction (« Au chantier ! », #53), attaque | « J'y vais ! », « Encore du bois ? », « À l'attaque ! » (courageux), « S'il le faut… » (peureux) | | 8 s ; 3 s pour tout le village |
+| Réponse à un ordre | déplacement, récolte du bois, de l'or, de la pierre (« À la carrière ! », #70) ou de la nourriture, dépôt, réparation (#45), construction (« Au chantier ! », #53), entretien (« Je resserre tout ça. », #55), attaque | « J'y vais ! », « Encore du bois ? », « À l'attaque ! » (courageux), « S'il le faut… » (peureux) | | 8 s ; 3 s pour tout le village |
 | Attaque | il est attaqué | « Tu vas me le payer ! » (courageux), « Au secours ! » (peureux) | oui | 15 s |
 | Douleur | un coup qui ne le tue pas | « Même pas mal ! » (courageux), « Aïe, ma jambe ! » (peureux) | oui | 8 s |
 | Deuil | un camarade meurt à moins de 400 pixels : le plus proche le pleure | « Non ! Erwan ! », « Adieu, Erwan… » | oui | 20 s |
@@ -214,6 +219,8 @@ Ce qu'ils disent aujourd'hui :
 | Construction finie (#53) | le bâtiment terminé : celui qui a donné le dernier coup | « Et voilà, c'est debout ! », « Ça tiendra… j'espère. » | | 10 s ; 5 s pour tout le village |
 | Maison finie (#90) | la maison terminée : celui qui a donné le dernier coup, à la place de « Construction finie » | « Enfin un toit ! », « De la place pour de nouveaux voisins ! » | | 10 s ; 5 s pour tout le village |
 | Réparation finie (#45) | le bâtiment remis à neuf : celui qui a donné le dernier coup | « Comme neuf ! », « Et voilà, réparé ! » | | 10 s ; 5 s pour tout le village |
+| Entretien fini (#55) | le bâtiment à 100 % : celui qui a donné le dernier coup | « Propre et solide ! » | | 10 s ; 5 s pour tout le village |
+| Arrivée d'un artisan (#54) | il sort du Town Center | « J'ai mon marteau, où faut-il bâtir ? » | | 6 s |
 | Arbre qui tombe (#44) | le dernier coup de hache : le bûcheron le plus proche | « Attention, ça tombe ! », « Gare à l'arbre ! » | | 10 s ; 4 s pour tout le village |
 | Arrivée | un nouveau villageois | « Me voici, prête à travailler ! » | | 6 s |
 | Comment je vais | un clic sur lui | « Je vais bien ! », « J'ai peur et j'ai mal. », « Je pense à Erwan. » | oui | 1,5 s |

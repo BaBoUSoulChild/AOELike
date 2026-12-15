@@ -124,6 +124,28 @@ static func values() -> Dictionary:
 		"artisan.reparation_duree": TownCenter.MAX_HP / (float(artisan.get("construction", 10)) * Human.REPAIR_PER_POINT) / 60.0,
 		"artisan.duree_maison": BuildingCatalog.work("maison") / (float(artisan.get("construction", 10)) * Human.BUILD_PER_POINT),
 		"artisan.maitrise": BuildingCatalog.class_mastery("artisan") * 100.0,
+		"usure.bois": float(Building.WEAR_PER_MONTH["bois"]) * 100.0,
+		"usure.pierre": float(Building.WEAR_PER_MONTH["pierre"]) * 100.0,
+		"usure.bois_minute": float(Building.WEAR_PER_MONTH["bois"]) * 100.0 * 60.0 / Building.MONTH_SECONDS,
+		"usure.pierre_minute": float(Building.WEAR_PER_MONTH["pierre"]) * 100.0 * 60.0 / Building.MONTH_SECONDS,
+		"usure.mois": Building.MONTH_SECONDS / 60.0,
+		"usure.fondations": Building.WEAR_WORST_FOUNDATIONS,
+		"usure.destruction": Building.DESTRUCTION_MAX,
+		"usure.neglige": Building.NEGLECTED_BELOW * 100.0,
+		"usure.menace": Building.CRUMBLING_BELOW * 100.0,
+		"usure.perte_pv": Building.CRUMBLE_HP_PER_SECOND * 100.0,
+		"usure.delai": Building.COLLAPSE_WARNING,
+		"usure.degats_min": Building.COLLAPSE_DAMAGE_MIN,
+		"usure.degats_max": Building.COLLAPSE_DAMAGE_MAX,
+		"entretien.cout": Building.UPKEEP_COST_SHARE * 100.0,
+		"entretien.cout_maison": Costs.text(_rounded_cost(BuildingCatalog.cost("maison"), Building.UPKEEP_COST_SHARE)),
+		"entretien.villageois": float(villager.get("construction", 1)) * Human.MAINTAIN_PER_POINT * 100.0,
+		"entretien.artisan": float(artisan.get("construction", 10)) * Human.MAINTAIN_PER_POINT * 100.0,
+		"entretien.duree_villageois": 1.0 / (float(villager.get("construction", 1)) * Human.MAINTAIN_PER_POINT) / 60.0,
+		"entretien.duree_artisan": 1.0 / (float(artisan.get("construction", 10)) * Human.MAINTAIN_PER_POINT) / 60.0,
+		"reprise.cout": Building.REFOUND_COST_SHARE * 100.0,
+		"reprise.travail": Building.REFOUND_WORK_SHARE * 100.0,
+		"reprise.seuil": Building.REFOUND_BELOW * 100.0,
 		"ressource.quantite": res.quantity,
 		"ressource.places": ResourceNode.SLOT_COUNT,
 		"villageois.charge": human.carry_capacity,
@@ -155,6 +177,14 @@ static func values() -> Dictionary:
 	human.free()
 	res.free()
 	return _values
+
+## Un prix multiplié par f, arrondi à l'unité (au moins 1).
+static func _rounded_cost(cost: Dictionary, f: float) -> Dictionary:
+	var out: Dictionary = {}
+	for r: String in cost:
+		if r != "or":
+			out[r] = maxi(1, roundi(float(cost[r]) * f))
+	return out
 
 ## La valeur d'un {…}, telle que le joueur la lit (« 1,5 », ou un prix
 ## écrit) ; "" si inconnue.

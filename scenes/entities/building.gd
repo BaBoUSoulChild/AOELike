@@ -21,6 +21,15 @@ signal damage_state_changed(state: DamageStates.State)
 signal unit_produced(building: Building, class_id: String)
 ## Le chantier est terminé.
 signal completed(building: Building)
+## Usure (#55) : il passe sous le seuil où il a l'air négligé (50 %).
+signal neglected(building: Building)
+## Usure : il passe sous le seuil où il menace de s'effondrer (25 %).
+signal crumbling(building: Building)
+## Usure : l'entretien est à 0, il s'effondrera dans COLLAPSE_WARNING secondes.
+signal collapse_warning(building: Building)
+## Il s'effondre (juste avant de devenir une ruine) : la file qu'il
+## emporte, pour la rembourser.
+signal collapsed(building: Building, queue: Array[String])
 
 ## Groupe des bâtiments : les personnages les contournent (Unit._steer).
 const GROUP: StringName = &"buildings"
@@ -53,6 +62,48 @@ const RUIN_TINT: Color = Color(0.35, 0.32, 0.3)
 ## Barre d'avancement du chantier.
 const PROGRESS_COLOR: Color = Color(1.0, 0.85, 0.35)
 
+## --- Usure et entretien (#55) -------------------------------------------------
+## Décision du PO : l'usure suit le calendrier (#57), pas les minutes réelles.
+## En attendant l'horloge, un mois dure 30 minutes de jeu à vitesse normale.
+const MONTH_SECONDS: float = 1800.0
+## Usure par mois, selon le matériau : bois −30 %, pierre −12 % (décision du
+## PO). Un bâtiment mêlé s'use selon sa composition (la part de chaque
+## matériau dans son prix, l'or ne compte pas).
+const WEAR_PER_MONTH: Dictionary = {"bois": 0.30, "pierre": 0.12}
+## L'usure est multipliée par 1 pour des fondations parfaites, jusqu'à 3
+## pour les pires.
+const WEAR_WORST_FOUNDATIONS: float = 3.0
+## Coefficient de destruction : ×1 à 100 % d'entretien, montée régulière
+## jusqu'à ×3 à 0 %. À 50 %, un coup de 10 en fait 20.
+const DESTRUCTION_MAX: float = 3.0
+## Sous 50 % : il a l'air négligé (sa couleur se ternit et verdit).
+const NEGLECTED_BELOW: float = 0.5
+const NEGLECTED_TINT: Color = Color(0.78, 0.86, 0.68)
+## Sous 25 % : il perd lentement des points de vie (0,1 % de ses PV par
+## seconde, provisoire) et une alerte prévient le joueur.
+const CRUMBLING_BELOW: float = 0.25
+const CRUMBLE_HP_PER_SECOND: float = 0.001
+## À 0 % : une alerte, puis il s'effondre quelques secondes plus tard.
+const COLLAPSE_WARNING: float = 5.0
+## L'effondrement blesse les unités à moins d'une tuile de son emprise :
+## 20 dégâts pour une tuile, 10 de plus par tuile de côté, 40 au plus.
+const COLLAPSE_DAMAGE_MIN: float = 20.0
+const COLLAPSE_DAMAGE_PER_TILE: float = 10.0
+const COLLAPSE_DAMAGE_MAX: float = 40.0
+const COLLAPSE_REACH_TILES: float = 1.0
+## Entretenir : remettre de 0 à 100 % coûte 20 % de ses matériaux (hors or),
+## payés au fur et à mesure.
+const UPKEEP_COST_SHARE: float = 0.2
+## Reprise des fondations, par un artisan : un quart du prix du bâtiment,
+## payé d'avance, puis la moitié du travail du chantier (provisoire).
+const REFOUND_COST_SHARE: float = 0.25
+const REFOUND_WORK_SHARE: float = 0.5
+## Elle n'est proposée que pour des fondations fragiles : sous 70 %
+## (provisoire ; un artisan en fait environ 80 %).
+const REFOUND_BELOW: float = 0.7
+## Les intempéries (#58) accéléreront l'usure : ce facteur viendra de la météo.
+const WEATHER_WEAR_FACTOR: float = 1.0
+
 ## Bâtiment du catalogue (resources/batiments.cfg), ou « town_center ».
 var type_id: String = ""
 ## Son matériau (#70) : « bois » ou « pierre ». Il change le prix, les PV, la
@@ -73,6 +124,22 @@ var damage_state: DamageStates.State = DamageStates.State.INTACT
 var is_selected: bool = false
 ## Matériaux déjà payés pour la réparation, pas encore employés (#45).
 var repair_credit: Dictionary = {}
+## Entretien (#55), de 0 à 1 : il baisse avec le temps une fois le bâtiment
+## terminé, et remonte quand on l'entretient.
+var upkeep: float = 1.0
+## Matériaux déjà payés pour l'entretien, pas encore employés.
+var upkeep_credit: Dictionary = {}
+## Reprise des fondations (#55) : travail restant (0 = aucune en cours), et
+## travail fourni par chaque artisan : id → [travail, maîtrise].
+var refound_left: float = 0.0
+var refound_needed: float = 0.0
+var refound_contributions: Dictionary = {}
+## Vrai s'il s'est effondré (plutôt que détruit par des coups).
+var has_collapsed: bool = false
+var _neglected_sent: bool = false
+var _crumbling_sent: bool = false
+## Secondes avant l'effondrement (négatif : pas d'effondrement annoncé).
+var _collapse_timer: float = -1.0
 
 ## Le jeu dit si une unité de cette classe peut sortir (#90) : sans place
 ## de population, elle attend, prête, dans la file.
@@ -238,12 +305,14 @@ func _refresh_look() -> void:
 		_sprite.texture = textures[damage_state]
 		_sprite.scale = Vector2(_sprite_scale(), _sprite_scale())
 		_sprite.offset = _sprite_offset()
+		# négligé (#55) : sa couleur se ternit (en attendant ses dessins)
+		_sprite.modulate = NEGLECTED_TINT if is_neglected() else Color.WHITE
 	else:
 		_sprite.visible = false
 		_block.visible = true
 		_block.color = BuildingCatalog.color(type_id)
 		_block.height = (RUIN_BLOCK_HEIGHT if _ruined else BLOCK_HEIGHT) * tiles
-		_block.tint = RUIN_TINT if _ruined else Color.WHITE
+		_block.tint = RUIN_TINT if _ruined else (NEGLECTED_TINT if is_neglected() else Color.WHITE)
 		_block.queue_redraw()
 	_flames.visible = built and damage_state == DamageStates.State.BURNING
 
@@ -257,6 +326,7 @@ func _process(delta: float) -> void:
 	if _progress_bar.visible:
 		_progress_bar.set_ratio(progress())
 	_update_production(delta)
+	wear(delta)
 
 func set_selected(value: bool) -> void:
 	is_selected = value
@@ -352,6 +422,7 @@ func compute_quality() -> float:
 func _complete() -> void:
 	built = true
 	work_done = work_needed
+	upkeep = 1.0
 	foundation_quality = compute_quality()
 	damage_state = DamageStates.state_for(health)
 	_refresh_look()
@@ -367,8 +438,10 @@ func cancel_refund() -> Dictionary:
 # -------------------------------------------------------------------------------
 # Points de vie, dégâts, ruine
 # -------------------------------------------------------------------------------
+## Un coup reçu (attaque, météo, apocalypse) : multiplié par le coefficient
+## de destruction (#55).
 func take_damage(amount: float, source: Node = null) -> float:
-	return health.take_damage(amount, source)
+	return health.take_damage(amount * destruction_factor(), source)
 
 func is_ruined() -> bool:
 	return _ruined
@@ -398,6 +471,194 @@ func _update_damage_state() -> void:
 	damage_state = state
 	_refresh_look()
 	damage_state_changed.emit(state)
+
+# -------------------------------------------------------------------------------
+# Usure, entretien et effondrement (#55)
+# -------------------------------------------------------------------------------
+## Le bâtiment s'use : terminé et debout seulement (un chantier ne s'use pas).
+func wears() -> bool:
+	return built and not _ruined
+
+## Usure par seconde de jeu à fondations parfaites : la moyenne de l'usure
+## de ses matériaux, pondérée par leur part dans son prix (hors or).
+func material_wear_per_second() -> float:
+	var total: float = 0.0
+	var weighted: float = 0.0
+	var cost: Dictionary = get_cost()
+	for res: String in cost:
+		if WEAR_PER_MONTH.has(res):
+			total += float(cost[res])
+			weighted += float(cost[res]) * float(WEAR_PER_MONTH[res])
+	var per_month: float = weighted / total if total > 0.0 else float(WEAR_PER_MONTH["bois"])
+	return per_month / MONTH_SECONDS
+
+## Multiplicateur d'usure des fondations : ×1 parfaites, ×3 les pires.
+func foundation_wear_factor() -> float:
+	return 1.0 + (WEAR_WORST_FOUNDATIONS - 1.0) * (1.0 - clampf(foundation_quality, 0.0, 1.0))
+
+## Entretien perdu par seconde de jeu.
+func wear_per_second() -> float:
+	return material_wear_per_second() * foundation_wear_factor() * WEATHER_WEAR_FACTOR
+
+## Coefficient de destruction : ×1 bien entretenu, jusqu'à ×3 à 0 %.
+func destruction_factor() -> float:
+	if not built:
+		return 1.0
+	return 1.0 + (DESTRUCTION_MAX - 1.0) * (1.0 - clampf(upkeep, 0.0, 1.0))
+
+func is_neglected() -> bool:
+	return built and not _ruined and upkeep < NEGLECTED_BELOW
+
+## Sous 25 % : il menace de s'effondrer.
+func is_crumbling() -> bool:
+	return built and not _ruined and upkeep < CRUMBLING_BELOW
+
+## L'effondrement est annoncé : il tombera dans quelques secondes.
+func is_collapsing() -> bool:
+	return _collapse_timer >= 0.0
+
+func collapse_time_left() -> float:
+	return maxf(_collapse_timer, 0.0)
+
+## Le temps passe (delta secondes de jeu) : l'entretien baisse ; sous 25 %,
+## il perd des PV ; à 0, l'effondrement est annoncé, puis a lieu.
+func wear(delta: float) -> void:
+	if not wears() or delta <= 0.0:
+		return
+	var was_neglected: bool = is_neglected()
+	upkeep = maxf(0.0, upkeep - wear_per_second() * delta)
+	if is_neglected() != was_neglected:
+		_refresh_look()
+	if is_neglected() and not _neglected_sent:
+		_neglected_sent = true
+		neglected.emit(self)
+	if is_crumbling():
+		if not _crumbling_sent:
+			_crumbling_sent = true
+			crumbling.emit(self)
+		# une perte directe : le coefficient de destruction ne s'y applique pas
+		health.take_damage(health.max_hp * CRUMBLE_HP_PER_SECOND * delta)
+		if _ruined:
+			return
+	if upkeep <= 0.0:
+		if _collapse_timer < 0.0:
+			_collapse_timer = COLLAPSE_WARNING
+			collapse_warning.emit(self)
+		else:
+			_collapse_timer -= delta
+			if _collapse_timer <= 0.0:
+				collapse()
+
+## L'effondrement : la file est emportée (le jeu la rembourse et blesse les
+## unités proches), puis il devient une ruine.
+func collapse() -> void:
+	if _ruined:
+		return
+	has_collapsed = true
+	_collapse_timer = -1.0
+	var lost: Array[String] = _queue.duplicate()
+	collapsed.emit(self, lost)
+	health.take_damage(health.hp)
+
+## Dégâts de l'effondrement : selon la taille du bâtiment.
+func collapse_damage() -> float:
+	return clampf(COLLAPSE_DAMAGE_MIN + COLLAPSE_DAMAGE_PER_TILE * float(get_footprint_tiles() - 1),
+		COLLAPSE_DAMAGE_MIN, COLLAPSE_DAMAGE_MAX)
+
+## Vrai si ce point est à moins d'une tuile de son emprise : là, un
+## effondrement blesse.
+func in_collapse_reach(world_pos: Vector2) -> bool:
+	var local: Vector2 = world_pos - global_position
+	var half: Vector2 = get_footprint_half() + Vector2(64.0, 32.0) * COLLAPSE_REACH_TILES
+	return absf(local.x) / half.x + absf(local.y) / half.y <= 1.0
+
+## On peut l'entretenir : terminé, debout, et pas à 100 %.
+func needs_upkeep() -> bool:
+	return built and not _ruined and upkeep < 0.999
+
+## Matériaux à payer pour 100 % d'entretien : 20 % de son prix, hors or.
+func upkeep_cost_full() -> Dictionary:
+	var out: Dictionary = {}
+	var cost: Dictionary = get_cost()
+	for res: String in cost:
+		if res != "or":
+			out[res] = float(cost[res]) * UPKEEP_COST_SHARE
+	return out
+
+## Remonte l'entretien (les matériaux sont payés par le jeu) ; renvoie ce
+## qui a vraiment été rendu.
+func maintain(amount: float) -> float:
+	if not needs_upkeep():
+		return 0.0
+	var before: float = upkeep
+	var was_neglected: bool = is_neglected()
+	upkeep = minf(1.0, upkeep + maxf(0.0, amount))
+	if upkeep > 0.0:
+		_collapse_timer = -1.0
+	if upkeep >= CRUMBLING_BELOW:
+		_crumbling_sent = false
+	if upkeep >= NEGLECTED_BELOW:
+		_neglected_sent = false
+	if is_neglected() != was_neglected:
+		_refresh_look()
+	return upkeep - before
+
+## Reprise des fondations : possible s'il est debout, sans reprise en
+## cours, et si ses fondations sont fragiles (sous 70 %).
+func can_refound() -> bool:
+	return built and not _ruined and refound_left <= 0.0 and foundation_quality < REFOUND_BELOW
+
+## Le prix d'une reprise : un quart du prix du bâtiment.
+func refound_cost() -> Dictionary:
+	var out: Dictionary = {}
+	var cost: Dictionary = get_cost()
+	for res: String in cost:
+		out[res] = ceili(float(cost[res]) * REFOUND_COST_SHARE - 0.0001)
+	return out
+
+## La reprise est payée : elle attend le travail d'artisans.
+func start_refound() -> void:
+	refound_needed = maxf(1.0, work_needed * REFOUND_WORK_SHARE)
+	refound_left = refound_needed
+	refound_contributions = {}
+
+func refound_pending() -> bool:
+	return built and not _ruined and refound_left > 0.0
+
+## Avancement de la reprise, de 0 à 1.
+func refound_progress() -> float:
+	return 1.0 - refound_left / refound_needed if refound_needed > 0.0 else 0.0
+
+## Un humain peut-il y travailler (#53, #55) ? Un chantier : tout le monde.
+## Une reprise de fondations : un artisan seulement.
+func accepts_work(worker: Node) -> bool:
+	if needs_work():
+		return true
+	return refound_pending() and worker != null and str(worker.get("class_id")) == "artisan"
+
+## Du travail de reprise : à la fin, les fondations prennent la maîtrise des
+## artisans qui l'ont faite (jamais moins qu'avant). Renvoie vrai si elle
+## vient de se terminer.
+func add_refound_work(worker: Node, amount: float, mastery: float) -> bool:
+	if not refound_pending() or amount <= 0.0:
+		return false
+	var w: float = minf(amount, refound_left)
+	refound_left -= w
+	var key: int = worker.get_instance_id() if worker != null else 0
+	var c: Array = refound_contributions.get(key, [0.0, mastery])
+	refound_contributions[key] = [float(c[0]) + w, mastery]
+	if refound_left > 0.0001:
+		return false
+	refound_left = 0.0
+	var total: float = 0.0
+	var weighted: float = 0.0
+	for k: Array in refound_contributions.values():
+		total += float(k[0])
+		weighted += float(k[0]) * float(k[1])
+	if total > 0.0:
+		foundation_quality = maxf(foundation_quality, weighted / total)
+	refound_contributions = {}
+	return true
 
 # -------------------------------------------------------------------------------
 # Réparation (#45)

@@ -20,7 +20,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 7 — Récits et encyclopédie | #82, #83, #84 | ✅ fusionné |
 | 8 — Le sanglier | #41, #42, #43, #52 | ✅ fusionné (PR #100) |
 | 9 — Dégâts visibles | #44, #45 | ✅ fusionné (PR #101) |
-| **10 — Construction et artisan** | #53, #90, #70, #54, #55 | 🚧 **en cours** (#53, #90, #70 et #54 terminés, #55 ensuite) |
+| **10 — Construction et artisan** | #53, #90, #70, #54, #55 | ✅ terminé, PR du sprint ouverte |
 | 11 — Armée | #46, #47 | à faire |
 | 12 — Monde vivant | #51, #57, #58, #72, #97 | à faire |
 | 13 — La vie des personnages | #64, #65, #66, #67, #68, #69, #71, #88, #89 | à faire |
@@ -76,11 +76,21 @@ La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la dema
 - Dessins : `tools/pixel-art/make_artisan.py` (recoloration des dessins du villageois : chemise bleue, tablier de cuir, fer sombre), ajoutés à l'atelier. 🟡 L'outil garde la forme de la hache.
 - Article `artisan.md`, docs 02/03/05/09 et README. Tests : `tests/test_artisan.gd` (18 vérifications).
 
+### #55 : terminé (commit `#55 Usure et entretien des bâtiments`)
+- `Building` : jauge `upkeep` (0 à 1), `wear(delta)` appelé à chaque image, `wear_per_second()` (composition du prix hors or × facteur des fondations ×1 à ×3), `destruction_factor()` appliqué dans `take_damage` (pas aux chantiers), seuils négligé 50 % (teinte), menace 25 % (−0,1 % PV/s), effondrement annoncé à 0 % puis 5 s plus tard (`collapse()`), dégâts 20 à 40 à moins d'une tuile, file remboursée. Signaux `neglected`, `crumbling`, `collapse_warning`, `collapsed`. Constantes en tête du fichier ; `MONTH_SECONDS` = 1800 en attendant l'horloge (#57), `WEATHER_WEAR_FACTOR` = 1 en attendant la météo (#58).
+- Entretien : états `GOING_TO_MAINTAIN` / `MAINTAINING` de `Human`, `go_maintain`, signal `upkeep_tick` ; 0,1 % par seconde et par point de construction ; payé d'avance (20 % des matériaux pour 0 à 100 %) dans `game._on_upkeep_tick`. Clic droit : chantier, reprise (artisans), réparation, dépôt (porteurs au Town Center), puis entretien.
+- Reprise des fondations : bouton de la fiche (`BuildingPanel.refound_requested`) sous 70 % de fondations, un quart du prix ; `Building.accepts_work()` ne l'ouvre qu'aux artisans ; travail = moitié du chantier ; `game.start_refound()` envoie l'artisan libre le plus proche.
+- Textes : narrateur `batiment_neglige`, `menace_effondrement`, `effondrement`, `entretien`, `entretien_sans_materiaux`, `reprise_fondations` ; bulles `ordre_entretien`, `entretien_fini`. Article `usure.md`. Docs 02/03/05/09 en 🟢.
+- Tests : `tests/test_upkeep.gd` (44 vérifications).
+- 🟡 Pas encore de dessins « négligé » (mousse, planches) : une teinte terne en attendant l'atelier.
+
 ### Valeurs proposées dans le sprint 10 (🟡, à valider par le PO)
 - Travail de la maison : 60 (un villageois seul en 1 min, l'artisan en 6 s) ; version pierre ×1,5.
 - Maîtrise d'un bâtisseur = (construction + intelligence) × 5 % → villageois 25 %, artisan 80 %, soldat 20 %, chevalier 30 % (colle aux repères du PO).
 - Version pierre (#70) : total = 1,25 × bois ; bois = arrondi à 5 de total/3 ; pierre = arrondi à 5 (au plus proche, demi vers le haut) du reste. Retrouve tous les chiffres de `docs/05`.
 - Échafaudage à partir de 50 % du travail ; un chantier démarre à 1 PV.
+- Artisan (#54) : maîtrise 80 %, dessins recolorés du villageois.
+- Usure (#55) : entretien 0,1 %/s par point de construction ; perte de PV sous 25 % : 0,1 % des PV max par seconde ; effondrement 5 s après l'alerte ; reprise proposée sous 70 % de fondations, pour la moitié du travail du chantier.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

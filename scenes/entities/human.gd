@@ -209,6 +209,12 @@ func repair_rate() -> float:
 	var force: float = stats.get_stat("construction") if stats != null else 1.0
 	return force * REPAIR_PER_POINT
 
+## La règle (#108) : la vitesse de réparation de sa classe, sans l'écart
+## propre à chacun (±10 %). C'est elle que le narrateur annonce.
+func class_repair_rate() -> float:
+	var sheet: Dictionary = UnitStats.class_sheet(class_id) if class_id != "" else {}
+	return float(sheet.get("construction", 1.0)) * REPAIR_PER_POINT
+
 ## Ordre de réparation (#45) : clic droit sur un bâtiment abîmé. Renvoie
 ## faux s'il n'y a rien à réparer (intact, ou en ruine).
 func go_repair(building: Node2D) -> bool:

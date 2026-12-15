@@ -113,8 +113,10 @@ func _check_repair_order() -> void:
 		"il répare à coups de marteau, très lentement : 0,5 PV par seconde (+%.1f PV en 4 s)" % gained)
 	check(game._wood == 11, "le bois est payé au fur et à mesure : 1 bois d'avance pour 6 PV (bois : %d)" % game._wood)
 	var told: Narrator.Entry = _told("reparation")
-	check(told != null and told.text.contains("0,5") and told.text.contains("100 bois"),
-		"le narrateur explique la vitesse et le coût de la réparation")
+	# #108 : la vitesse de la règle (0,5), pas celle du villageois (0,45 à 0,55)
+	check(told != null and told.text.contains(" 0,5 point de vie") and told.text.contains("100 bois"),
+		"le narrateur explique la vitesse (celle de la règle : 0,5 PV/s, ce villageois : %s) et le coût de la réparation"
+		% SelectionPanel._decimal(v.repair_rate(), 2))
 	await shot("reparation", tc.position, 1.5)
 
 # --- Le prix --------------------------------------------------------------------------

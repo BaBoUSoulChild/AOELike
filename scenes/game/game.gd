@@ -277,7 +277,7 @@ func _on_repair_tick(h: Human, building: Node2D, hp: float) -> void:
 	tc.repair_credit -= cost
 	tc.repair(hp)
 	# la première fois, le narrateur explique la règle ; ensuite il se tait
-	narrate("reparation", {"vitesse": String.num(h.repair_rate(), 2).replace(".", ","),
+	narrate("reparation", {"vitesse": SelectionPanel._decimal(h.class_repair_rate(), 2),
 		"cout": roundi(TownCenter.REFERENCE_COST_WOOD * TownCenter.REPAIR_COST_SHARE)}, h)
 	if not tc.can_be_repaired():
 		_stop_repairs(tc)

@@ -90,12 +90,14 @@ Les probabilités sont regroupées dans un réglage, et dépendent du climat et 
 ## 7.6 Le monde vivant (#51)
 🔵 Toujours quelque chose qui bouge discrètement, sans gêner la lecture du jeu. Un interrupteur « Ambiance » et un réglage d'intensité dans le menu.
 
+🟢 En jeu depuis le sprint 12 (`scenes/world/ambience.gd`) : les quatre lots, l'interrupteur « Ambiance » et l'intensité (discrète ×0,5, moyenne ×1, forte ×1,6) dans le menu de la partie, gardés d'une partie à l'autre. F9 affiche les images par seconde, pour mesurer la fluidité.
+
 | Lot | Contenu 🟡 |
 |---|---|
-| 1. Ciel et vent | Ombres de nuages, petits nuages qui deviennent transparents au zoom, vent dans le feuillage (décalé d'un arbre à l'autre) et dans l'herbe. |
-| 2. Oiseaux | Vols qui traversent la carte avec leur ombre ; oiseaux posés qui s'envolent. |
-| 3. Petite faune | Papillons, lapins, cerfs ([Animaux](04-animaux.md)). |
-| 4. Détails vivants | Fumée du Town Center, poussière sous les pieds, copeaux et éclats, scintillement de l'or, feuilles qui tombent. |
+| 1. Ciel et vent | Ombres de nuages, petits nuages qui deviennent transparents au zoom, vent dans le feuillage (décalé d'un arbre à l'autre) et dans l'herbe. En jeu : 3 ombres de nuages par beau temps (plus par temps couvert, #58), 2 petits nuages qui s'effacent entre les zooms 0,6 et 1,1 ; 40 touffes d'herbe ; une rafale traverse la carte toutes les 6 à 14 secondes 🟡 🟢 |
+| 2. Oiseaux | Vols qui traversent la carte avec leur ombre ; oiseaux posés qui s'envolent ([Animaux](04-animaux.md#45-faune-de-décor-non-cliquable--sprint-12-51)) 🟢 |
+| 3. Petite faune | Papillons, lapins, cerfs ([Animaux](04-animaux.md)) 🟢 |
+| 4. Détails vivants | Fumée du Town Center, poussière sous les pieds, copeaux et éclats, scintillement de l'or, feuilles qui tombent 🟢 |
 
 Règles 🔵 : le décor ne bloque rien, ne passe pas au-dessus de l'interface, et le jeu reste fluide dans le navigateur.
 

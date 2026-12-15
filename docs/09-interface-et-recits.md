@@ -95,6 +95,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Zones des meutes (débogage, #43) | F3 : la zone d'alerte (orange) et la laisse (rouge) de chaque meute | — |
 | Dégâts à un bâtiment (débogage, #45, #53) | F4 : 100 dégâts au bâtiment sélectionné, sinon au Town Center, en attendant l'ennemi | — |
 | Le temps (débogage, #57) | F6 : moment suivant de la journée (midi, crépuscule, nuit, aube) ; F8 : un mois plus tard | — |
+| Fluidité (débogage, #51) | F9 : affiche ou cache les images par seconde | — |
 | Zoomer | Molette : de 0,5 à 2,5, par pas de 0,15 | Pincer |
 
 - La caméra démarre sur le Town Center. Elle ne sort pas de la carte de plus de 200 pixels.
@@ -134,7 +135,7 @@ Un écran de victoire et un écran de défaite (#56).
 
 | Réglage | Choix | Source |
 |---|---|---|
-| Ambiance | interrupteur, et intensité : oiseaux, nuages, vent | #51 |
+| Ambiance | interrupteur, et intensité : oiseaux, nuages, vent — 🟢 en jeu, dans le menu de la partie : « Ambiance » et « Intensité » (discrète, moyenne, forte) ; gardés d'une partie à l'autre | #51 |
 | Vitesse de jeu | rapide, normale, lente ; modifiable en cours de partie 🔵 — 🟢 en jeu, dans le menu de la partie (bouton « Menu ») ; gardée d'une partie à l'autre | #57 |
 | Narration | complète, réduite, coupée — 🟢 en jeu, sur l'écran titre (voir [Le narrateur](#le-narrateur-82)) | #82 |
 | Bulles | toutes, seulement les importantes, aucune — 🟢 en jeu, sur l'écran titre (voir [Les bulles](#les-bulles-des-personnages-83)) | #83 |
@@ -259,7 +260,7 @@ L'humeur, ses ressentis et ses valeurs : voir [Humeur aujourd'hui](02-caracteris
 | Accès | Le bouton « Encyclopédie » de l'écran titre ; le bouton « Encyclopédie » en jeu, en haut à droite ; le lien « En savoir plus → » sous les textes de première fois du narrateur, et à chaque ligne de la chronique. | 🟢 |
 | Lisible | En entier dès le début. | 🔵 🟢 |
 | Fenêtre | Au centre de l'écran : le sommaire par thème à gauche, l'article à droite. Un clic sur un titre ou sur un lien ouvre l'article. Un titre trop long passe à la ligne dans le sommaire (#115). En jeu, la partie est en pause pendant la lecture ; fermée, on retrouve ce qu'on lisait avant (la chronique, par exemple). | 🟢 |
-| Thèmes aujourd'hui | **Le village** : bien commencer, la population. **Les humains** : le villageois, les caractéristiques, le combat, courageux ou peureux, l'humeur. **Les animaux** : le sanglier. **Les ressources** : le bois, l'or, la nourriture. **Les bâtiments** : le Town Center, la maison, la construction, la réparation. **Le temps** (#57) : le calendrier et la vitesse de jeu, le jour et la nuit. | 🟢 |
+| Thèmes aujourd'hui | **Le village** : bien commencer, la population. **Les humains** : le villageois, les caractéristiques, le combat, courageux ou peureux, l'humeur. **Les animaux** : le sanglier, lapins et cerfs (la chasse, #51). **Les ressources** : le bois, l'or, la nourriture. **Les bâtiments** : le Town Center, la maison, la construction, la réparation. **Le monde** (#57, #51) : le calendrier et la vitesse de jeu, le jour et la nuit, le monde vivant. | 🟢 |
 | Thèmes à venir | Les apocalypses (#60), le savoir (#85), l'ennemi (#79), avec leurs tickets. | 🟡 |
 | Article | Ce que c'est, comment ça marche, ce que ça change, comment en tirer parti. Illustré avec les dessins de l'atelier. Les articles se renvoient l'un à l'autre par des liens. | 🟢 |
 | Chiffres | Lus dans les fichiers de réglages (`resources/classes.cfg`) et les réglages du jeu, au moment de la lecture : ils restent toujours exacts. | 🟢 |

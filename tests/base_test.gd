@@ -28,6 +28,15 @@ func wants_wildlife() -> bool:
 func wants_berries() -> bool:
 	return false
 
+## À redéfinir : vrai pour une partie avec le décor vivant (#51) : nuages,
+## oiseaux, papillons, détails. Sans lui par défaut.
+func wants_ambience() -> bool:
+	return false
+
+## À redéfinir : vrai pour une partie avec les lapins et les cerfs (#51).
+func wants_small_game() -> bool:
+	return false
+
 ## À redéfinir : vrai pour une partie où les bâtiments s'usent (#55).
 ## Sans usure par défaut : les dégâts restent exacts (coefficient ×1).
 func wants_wear() -> bool:
@@ -41,6 +50,8 @@ func start_game() -> void:
 	game.wildlife = wants_wildlife()
 	game.berries = wants_berries()
 	game.wear = wants_wear()
+	game.living_world = wants_ambience()
+	game.small_game = wants_small_game()
 	add_child(game)
 	cam = game.get_node("IsoCamera")
 	await frames(10)

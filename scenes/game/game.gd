@@ -186,6 +186,18 @@ var berries: bool = true
 ## Usure des bâtiments (#55). Les tests l'éteignent par défaut, pour garder
 ## des dégâts exacts.
 var wear: bool = true
+## Le décor vivant (#51) et le petit gibier (lapins, cerfs). Les tests les
+## coupent par défaut.
+var living_world: bool = true
+var small_game: bool = true
+var _ambience: Ambience = null
+var _fps_label: Label = null
+## Petit gibier au départ (#51) : lapins loin du village, cerfs à l'orée
+## des arbres.
+const RABBIT_COUNT: int = 4
+const DEER_COUNT: int = 3
+const GAME_MIN_TC_DISTANCE: int = 5
+var _small_game: Array[SmallGame] = []
 var _packs: Array[BoarPack] = []
 var _packs_seen: Dictionary = {}
 var _pack_sight_timer: float = 0.0
@@ -224,7 +236,10 @@ func _ready() -> void:
 	_build_narration()
 	_spawn_resources()
 	_spawn_starting_villagers()
+	if small_game:
+		_spawn_small_game()
 	_build_fireflies()
+	_build_ambience()
 	_setup_camera_limits()
 	_update_help()
 	_update_resource_label()
@@ -291,7 +306,21 @@ func _build_game_menu() -> void:
 	_game_menu = GameMenu.new()
 	$UILayer.add_child(_game_menu)
 	_game_menu.speed_changed.connect(apply_game_speed)
+	_game_menu.ambience_changed.connect(apply_ambience)
 	_game_menu.quit_requested.connect(_on_back_pressed)
+
+## Le décor vivant (#51) : sous les personnages pour ce qui est au sol
+## (touffes, poussière, ombres des oiseaux), au-dessus pour le reste.
+func _build_ambience() -> void:
+	_ambience = Ambience.new()
+	_ambience.name = "Ambiance"
+	add_child(_ambience)
+	_ambience.setup(self, _map_container)
+	apply_ambience()
+
+## Interrupteur « Ambiance » et intensité, choisis dans le menu (#51).
+func apply_ambience() -> void:
+	_ambience.set_level(Settings.ambience_scale() if living_world else 0.0)
 
 func _build_fireflies() -> void:
 	_fireflies = Fireflies.new()
@@ -322,6 +351,8 @@ func _update_world(delta: float) -> void:
 			if is_instance_valid(b) and b.built and not b.is_ruined():
 				spots.append(b.position)
 		Conditions.shelters = spots
+	if _fps_label != null and _fps_label.visible:
+		_fps_label.text = "%d images/s" % Engine.get_frames_per_second()
 	_clock_refresh -= delta
 	if _clock_refresh <= 0.0:
 		_clock_refresh = CLOCK_REFRESH
@@ -330,6 +361,22 @@ func _update_world(delta: float) -> void:
 ## Date d'un récit de la chronique : « Mois 1, jour 2, 14 h 05 ».
 func chronicle_date() -> String:
 	return "Mois %d, jour %d, %s" % [clock.month(), clock.day_of_month(), ClockDisplay.hour_text(clock.time_of_day())]
+
+## Débogage (#51) : le nombre d'images par seconde, en bas à droite, pour
+## mesurer la fluidité avant et après le décor vivant.
+func toggle_fps() -> void:
+	if _fps_label == null:
+		_fps_label = Label.new()
+		_fps_label.add_theme_font_size_override("font_size", 14)
+		_fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_fps_label.add_theme_constant_override("outline_size", 4)
+		_fps_label.anchor_left = 1.0
+		_fps_label.anchor_right = 1.0
+		_fps_label.offset_left = -110.0
+		_fps_label.offset_top = 300.0
+		_fps_label.visible = false
+		$UILayer.add_child(_fps_label)
+	_fps_label.visible = not _fps_label.visible
 
 func _on_night() -> void:
 	notify(ToastStack.Category.WORLD, MSG_NIGHT, Vector2.INF, ICON_MOON)
@@ -1309,19 +1356,83 @@ func _feller(tree: ResourceNode) -> Human:
 ## Une carcasse de nourriture, couchée dans une des 5 directions dessinées du
 ## sanglier (flip : retournée). Le jeu en pose une à la mort d'un sanglier ;
 ## les tests peuvent en poser une à la main.
-func spawn_carcass(pos: Vector2, food: int, dir_index: int = 0, flip: bool = false) -> ResourceNode:
+func spawn_carcass(pos: Vector2, food: int, dir_index: int = 0, flip: bool = false,
+		textures: Array[Texture2D] = [], offset: Vector2 = Boar.SPRITE_OFFSET, scale: float = Boar.SPRITE_SCALE) -> ResourceNode:
 	var node := ResourceNode.new()
 	node.resource_type = ResourceNode.Type.FOOD
 	node.quantity = food
-	node.food_textures = [Boar.textures("carcass")[dir_index], Boar.textures("carcass_eaten")[dir_index]]
+	if textures.is_empty():
+		node.food_textures = [Boar.textures("carcass")[dir_index], Boar.textures("carcass_eaten")[dir_index]]
+	else:
+		node.food_textures = textures
 	node.food_flip = flip
-	node.food_offset = Boar.SPRITE_OFFSET
-	node.food_scale = Boar.SPRITE_SCALE
+	node.food_offset = offset
+	node.food_scale = scale
 	node.position = pos
 	node.depleted.connect(_on_resource_depleted)
 	_units_container.add_child(node)
 	_resource_nodes.append(node)
 	return node
+
+# -------------------------------------------------------------------------------
+# Petit gibier (#51)
+# -------------------------------------------------------------------------------
+## Des lapins dans les prés, loin du village ; des cerfs à l'orée des arbres.
+func _spawn_small_game() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var trees: Array[Vector2i] = []
+	for n: ResourceNode in _resource_nodes:
+		if n.resource_type == ResourceNode.Type.WOOD:
+			trees.append(IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position)))
+	for i in RABBIT_COUNT:
+		var tile: Vector2i = _free_game_tile(rng, [])
+		if tile.x >= 0:
+			spawn_small_game("lapin", _tile_to_screen(tile.x, tile.y))
+	for i in DEER_COUNT:
+		var tile: Vector2i = _free_game_tile(rng, trees)
+		if tile.x >= 0:
+			spawn_small_game("cerf", _tile_to_screen(tile.x, tile.y))
+
+## Une tuile libre, loin du Town Center ; à côté d'un arbre si near n'est
+## pas vide. (-1, -1) si aucune ne convient.
+func _free_game_tile(rng: RandomNumberGenerator, near: Array[Vector2i]) -> Vector2i:
+	for attempt in 80:
+		var tile: Vector2i
+		if not near.is_empty():
+			tile = near[rng.randi() % near.size()] + Vector2i(rng.randi_range(-1, 1), rng.randi_range(-1, 1))
+		else:
+			tile = Vector2i(rng.randi_range(0, MAP_W - 1), rng.randi_range(0, MAP_H - 1))
+		var d: Vector2i = (tile - TC_TILE).abs()
+		if IsoUtils.in_bounds(tile, Vector2i(MAP_W, MAP_H)) and not _occupied_tiles.has(tile) \
+				and maxi(d.x, d.y) >= GAME_MIN_TC_DISTANCE:
+			return tile
+	return Vector2i(-1, -1)
+
+## Pose un lapin (« lapin ») ou un cerf (« cerf ») à cet endroit.
+func spawn_small_game(kind: String, pos: Vector2) -> SmallGame:
+	var a: SmallGame = Rabbit.new() if kind == "lapin" else Deer.new()
+	a.position = pos
+	_units_container.add_child(a)
+	_small_game.append(a)
+	watch_animal(a)
+	a.fallen.connect(_on_small_game_fallen)
+	a.died.connect(func(_u: Unit) -> void:
+		narrate("gibier_abattu", {"animal": a.get_class_label().to_lower(), "nourriture": a.carcass_food()}))
+	return a
+
+func get_small_game() -> Array[SmallGame]:
+	var out: Array[SmallGame] = []
+	for a: SmallGame in _small_game:
+		if is_instance_valid(a):
+			out.append(a)
+	return out
+
+## Sa chute finie, le gibier laisse sa carcasse, tournée comme lui.
+func _on_small_game_fallen(a: SmallGame) -> void:
+	spawn_carcass(a.position, a.carcass_food(), 0, a._facing_left, a.carcass_textures(), a.sprite_offset, a.sprite_scale)
+	_small_game.erase(a)
+	a.queue_free()
 
 ## Sa chute finie, le sanglier laisse place à sa carcasse, couchée comme lui.
 func _on_boar_fallen(boar: Boar) -> void:
@@ -1339,6 +1450,7 @@ func _spawn_starting_villagers() -> void:
 
 func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Human:
 	var v: Human = _make_human(class_id)
+	v.struck.connect(_on_struck)
 	v.position = _tile_to_screen(tx, ty)
 	_units_container.add_child(v)
 	v.selected.connect(_on_villager_selected)
@@ -1366,6 +1478,11 @@ func _make_human(class_id: String) -> Human:
 		"chevalier":
 			return Knight.new()
 	return VILLAGER_SCENE.instantiate() as Human
+
+## Un coup de hache ou de pioche : copeaux, éclats (#51).
+func _on_struck(_h: Human, resource: ResourceNode) -> void:
+	if _ambience != null:
+		_ambience.on_strike(resource)
 
 ## Attaqué (#39) : un toast d'alerte, qui mène à lui ; pas plus d'un toutes
 ## les 10 secondes, pour ne pas noyer le joueur pendant un combat.
@@ -1866,7 +1983,8 @@ func _move_camera_keyboard(delta: float) -> void:
 ## Souris ou doigt : les instructions suivent le dernier utilisé (la souris
 ## émulée par un doigt ne compte pas). F3 : zones des meutes (débogage, #43) ;
 ## F4 : 100 dégâts au Town Center (débogage, #45) ; F6 : moment suivant de
-## la journée, F8 : un mois plus tard (débogage, #57).
+## la journée, F8 : un mois plus tard (débogage, #57) ; F9 : images par
+## seconde (mesure de la fluidité, #51).
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		_touch_mode = true
@@ -1884,7 +2002,9 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_F8:
 		clock.advance(GameClock.MONTH_SECONDS)
-
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F9:
+		toggle_fps()
 	elif event is InputEventKey and (event as InputEventKey).pressed and _placing != "" \
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		cancel_placement()

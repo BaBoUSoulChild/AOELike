@@ -9,6 +9,8 @@ class_name Human
 
 signal collected(resource_type: int, amount: int)
 signal collecting_started
+## Chaque coup de hache ou de pioche (#51) : copeaux de bois, éclats de roche.
+signal struck(human: Human, resource: ResourceNode)
 ## Réparation (#45) : un coup de marteau sur le bâtiment, qui vaut hp points
 ## de vie. Le jeu fait payer le bois et remonte les PV (ou l'arrête).
 signal repair_tick(human: Human, building: Node2D, hp: float)
@@ -168,6 +170,7 @@ func _update_state(delta: float) -> void:
 				_collect_timer = 0.0
 				# jamais plus que ce qu'il peut porter
 				var room: int = carry_capacity - _carry_amount
+				struck.emit(self, _target_resource)
 				_carry_amount += _target_resource.collect(mini(harvest_per_tick(), room))
 				_carry_type = _gather_type
 				_carry_look = _target_resource.carry_look()

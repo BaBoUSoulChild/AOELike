@@ -208,6 +208,14 @@ func _show_cut_stage() -> void:
 	_shake_tween.tween_property(_sprite, "position:x", -SHAKE_PIXELS, step * 1.5)
 	_shake_tween.tween_property(_sprite, "position:x", 0.0, step * 1.5)
 
+## Le vent dans le feuillage (#51) : l'arbre penche un peu, depuis son pied.
+func sway(amount: float) -> void:
+	if _sprite != null and resource_type == Type.WOOD and not _is_depleted:
+		_sprite.skew = amount
+
+func get_sway() -> float:
+	return _sprite.skew if _sprite != null else 0.0
+
 ## Vrai pendant la petite secousse d'un coup de hache.
 func is_shaking() -> bool:
 	return _shake_tween != null and _shake_tween.is_running()

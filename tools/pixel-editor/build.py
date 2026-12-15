@@ -27,6 +27,7 @@ UI = "assets/shared/ui/"
 
 # Échelle et ancrage : (script, constante d'échelle, constante d'offset).
 VILLAGER = ("scenes/entities/villager.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
+BOAR = ("scenes/entities/boar.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 WOOD = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_WOOD")
 GOLD = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_GOLD")
 TOWN_CENTER = ("scenes/entities/town_center.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
@@ -36,6 +37,12 @@ GROUND = None  # posé au sol à l'échelle 1, sans décalage (anneau de sélect
 # navigateur. Pour les icônes, ui = taille affichée à l'écran en pixels.
 WALK = [("s", "S"), ("se", "SE"), ("e", "E"), ("ne", "NE"),
         ("n", "N"), ("nw", "NO"), ("w", "O"), ("sw", "SO")]
+# Sanglier (#41) : 5 directions dessinées, le jeu retourne les 3 autres.
+BOAR_DIRS = [("s", "S"), ("se", "SE"), ("e", "E"), ("ne", "NE"), ("n", "N")]
+BOAR_ANIMS = [("idle", "repos", "IDLE_FRAMES"), ("walk", "marche", "WALK_FRAMES"),
+              ("attack", "attaque", "ATTACK_FRAMES"), ("hurt", "coup reçu", "HURT_FRAMES"),
+              ("death", "mort", "DEATH_FRAMES"), ("carcass", "carcasse", None),
+              ("carcass_eaten", "carcasse entamée", None)]
 SPRITES = (
     [{"key": "villager", "label": "Villageois", "png": UNITS + "villager.png", "anchor": VILLAGER}]
     + [{"key": f"walk_{d}", "label": f"Marche {lbl}", "png": UNITS + f"villager_walk_{d}.png",
@@ -46,9 +53,14 @@ SPRITES = (
        for d, lbl in WALK]
     + [{"key": "death", "label": "Mort", "png": UNITS + "villager_death.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
+    + [dict({"key": f"boar_{a}_{d}", "label": f"Sanglier {lbl} {dl}",
+             "png": UNITS + f"boar_{a}_{d}.png", "anchor": BOAR},
+            **({"frames": ("scenes/entities/boar.gd", frames)} if frames else {}))
+       for a, lbl, frames in BOAR_ANIMS for d, dl in BOAR_DIRS]
     + [
         {"key": "villager_wood", "label": "Villageois + bois", "png": UNITS + "villager_carry_wood.png", "anchor": VILLAGER},
         {"key": "villager_gold", "label": "Villageois + or", "png": UNITS + "villager_carry_gold.png", "anchor": VILLAGER},
+        {"key": "villager_meat", "label": "Villageois + viande", "png": UNITS + "villager_carry_meat.png", "anchor": VILLAGER},
         {"key": "tree", "label": "Arbre (bois)", "png": RES + "tree.png", "anchor": WOOD},
         {"key": "stump", "label": "Souche", "png": RES + "tree_stump.png", "anchor": WOOD},
         {"key": "gold", "label": "Rocher d'or", "png": RES + "gold_rock.png", "anchor": GOLD},
@@ -58,6 +70,7 @@ SPRITES = (
         {"key": "ring_building", "label": "Anneau de sélection (bâtiment)", "png": UI + "selection_ring_building.png", "anchor": GROUND},
         {"key": "icon_wood", "label": "Icône bois", "png": UI + "icon_wood.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
         {"key": "icon_gold", "label": "Icône or", "png": UI + "icon_gold.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
+        {"key": "icon_food", "label": "Icône nourriture", "png": UI + "icon_food.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
         {"key": "icon_pop", "label": "Icône population", "png": UI + "icon_population.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
         # icône du bouton de production (52 px de haut, marges comprises)
         {"key": "portrait", "label": "Portrait villageois", "png": UI + "portrait_villager.png", "ui": 44},

@@ -4,20 +4,20 @@
 
 Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler · ⚪ à définir.
 
-Aucun animal n'est encore placé sur la carte. Le socle des animaux existe déjà (#37) : les tests en créent un, affiché en rectangle brun.
+Trois meutes de sangliers vivent sur la carte (#42), avec leurs dessins (#41). Les autres animaux viendront plus tard ; en attendant leurs dessins, ils s'afficheront en rectangles bruns.
 
 ## 4.1 Ce que tous les animaux ont en commun
 - **Socle** 🟢 (#37) : famille `Animal`, au-dessus du socle commun `Unit`. Un animal erre au pas (40 % de sa vitesse) autour de son coin, dans un rayon de 96 pixels, avec une pause de 2 à 5 secondes entre deux balades. Attaqué, un animal craintif (lapin, cerf) s'enfuit à toute allure à l'opposé, sur 192 pixels ; un animal agressif (sanglier) charge son attaquant, puis retourne errer quand il est mort ou parti 🟢 (#39). Son tempérament est lu dans sa fiche. Sans dessin, un animal mort s'affaisse au sol (son rectangle s'aplatit).
-- **Sanglier de test** 🟢 (#39) : le bouton « + Sanglier (test) » (ou la touche B) fait apparaître un sanglier, un rectangle brun, à droite du centre de l'écran, pour essayer le combat. Il n'attaque jamais de lui-même. Ce bouton disparaîtra quand les vrais sangliers seront sur la carte (#41).
+- **Sanglier de test** : le bouton « + Sanglier (test) » et la touche B (#39) ont disparu avec l'arrivée des meutes 🟢 (#42). Les tests automatiques savent toujours poser un sanglier isolé, sans meute.
 - **Faction** 🟢 : sauvage.
 - **Fiche commune** : mêmes caractéristiques que les humains ([Caractéristiques](02-caracteristiques.md)), avec ±10 % par individu.
-- **Pas de collision** avec les humains : ils ne gênent ni la récolte ni les déplacements 🔵 (#42, #51).
+- **Pas de collision** avec les humains : ils ne gênent ni la récolte ni les déplacements. L'écartement doux ne joue qu'entre animaux, ou entre humains : un sanglier ne bouscule pas un villageois au travail 🟢 (#42).
 - **Ne s'attaquent pas aux bâtiments** 🔵 (#45).
 - **Fatigue** 🔵 (#43, #65) : un animal qui charge longtemps s'essouffle, puis s'allonge et s'endort aussitôt. C'est l'occasion pour les humains de l'attaquer. Il dort jusqu'à ce que sa fatigue retombe à 50 % ; un coup le réveille, mais il reste épuisé (−30 %) 🟡.
 - **Âge** : ils vieillissent et meurent de vieillesse, avec une espérance de vie de 8 à 12 mois, comme les humains 🔵 (#64, #69).
 - **Nuit** : plus nombreux et plus actifs ; les sangliers s'éloignent davantage de leur arbre 🔵 (#57).
 - **Expression** 🟢 (#83) : des symboles plutôt que des mots, dans une bulle au-dessus de lui : « !! » en rouge quand il charge, « ! » quand il fuit. Pas plus d'une fois toutes les 6 secondes.
-- **Mort** : une carcasse qui se récolte comme nourriture ([Ressources](06-ressources.md#carcasse)).
+- **Mort** 🟢 (#52) : le sanglier laisse une carcasse qui se récolte comme nourriture ([Ressources](06-ressources.md#carcasse)). Les autres animaux en laisseront aussi (#51).
 
 ### Renouvellement de la faune (#69)
 | Règle | Prévu | Statut |
@@ -41,24 +41,40 @@ Aucun animal n'est encore placé sur la carte. Le socle des animaux existe déj�
 | Carcasse | 100 de nourriture 🔵 | #52 |
 
 ### Comportement (#42, #43)
-🔵 Validé par le PO ; les valeurs se régleront en test.
+Validé par le PO ; les valeurs se régleront en test.
 
-| Règle | Valeur |
-|---|---|
-| Meutes au début de la partie | 3 meutes de 2 à 4 sangliers, chacune autour d'un arbre, à plus de 6 tuiles du Town Center. |
-| Errance | Promenade lente autour de leur arbre, dans un rayon d'environ 1,5 tuile, avec des pauses. |
-| Zone d'alerte | 3 tuiles autour de l'arbre. |
-| Charge | Quand un humain entre dans la zone, **toute la meute** charge l'humain le plus proche. |
-| Laisse | Si la cible s'éloigne à plus de 6 tuiles de l'arbre, la meute abandonne et rentre. |
-| Défense collective | Si un sanglier est attaqué, toute la meute se défend. |
-| Réglages | Regroupés en constantes, avec une option de débogage pour afficher la zone. |
+| Règle | Valeur | Statut |
+|---|---|---|
+| Meutes au début de la partie | 3 meutes de 2 à 4 sangliers, chacune autour d'un arbre, à plus de 6 tuiles du Town Center (en carré). Deux arbres de meute sont à 5 tuiles au moins l'un de l'autre et à une tuile au moins du bord. Ils comptent parmi les 15 arbres de la carte. Aucune meute n'est visible au début : on les découvre en explorant. | 🟢 (#42) |
+| Errance | Promenade lente (40 % de sa vitesse) autour de leur arbre, entre 0,6 et 1,5 tuile du tronc, avec une pause de 2 à 5 secondes. Sans sortir de la carte. Ils restent autour de leur arbre, même s'il est abattu. | 🟢 (#42) |
+| Découverte | La première fois qu'une meute apparaît à l'écran, le narrateur la présente, avec un lien vers l'article du sanglier. Les suivantes vont dans la chronique. | 🟢 (#42) |
+| Zone d'alerte | 3 tuiles autour de l'arbre (la meute regarde autour d'elle 4 fois par seconde). | 🟢 (#43) |
+| Charge | Quand un humain entre dans la zone, **toute la meute** charge l'humain le plus proche de l'arbre, avec un « !! » au-dessus de chacun. Le narrateur l'explique la première fois. | 🟢 (#43) |
+| Laisse | Pendant la charge, un sanglier ne lâche pas sa cible quand elle sort de sa vue : seule la laisse compte. Si la cible s'éloigne à plus de 6 tuiles de l'arbre, s'abrite ou meurt, la meute renonce et rentre au trot. | 🟢 (#43) |
+| Défense collective | Si un sanglier est attaqué, même de loin (jusqu'à la laisse), toute la meute se défend. | 🟢 (#43) |
+| Vitesse | Un sanglier (100) est moins rapide qu'un villageois (120) : celui qui s'enfuit lui échappe. | 🟢 |
+| Sans meute | Un sanglier isolé (posé par les tests) n'attaque jamais le premier. | 🟢 |
+| Réglages | Regroupés en constantes en tête de `scenes/entities/boar_pack.gd`. **F3** montre les zones de chaque meute : l'alerte en orange, la laisse en rouge. | 🟢 (#43) |
+| Sommeil | Épuisé par une longue charge, il s'allonge et s'endort : reporté à la fatigue. | 🔵 (#65) |
 
 ### Apparence (#41)
-🔵 Décidé par le PO.
+🟢 En jeu, en ébauches à retoucher dans l'atelier de dessin.
 
-- 5 directions dessinées (sud, sud-est, est, nord-est, nord) ; les 3 autres par **effet miroir** 🔵.
-- Format 64 × 48, mis à l'échelle pour arriver à la taille d'un villageois 🔵.
-- Animations : repos (2 images, respiration), marche, attaque (charge, coup de boutoir), coup reçu, mort, puis carcasse au sol.
+- 5 directions dessinées (sud, sud-est, est, nord-est, nord) ; les 3 autres par **effet miroir** 🟢.
+- Images de 64 × 48, affichées à 80 % : le sanglier arrive à mi-hauteur d'un villageois, comme en vrai 🟡.
+- Tête massive et sombre, crinière noire sur l'échine, groin rose, défenses blanches, pattes courtes et sombres 🟢.
+- Animations 🟢 :
+
+| Activité | Images | Vitesse |
+|---|---|---|
+| Repos (respiration) | 2 | 2 par seconde |
+| Marche (pas alterné) | 4 | 8 par seconde |
+| Attaque : recul, charge tête basse, coup de boutoir, garde | 4 | 12 par seconde ; la garde reste entre deux coups |
+| Coup reçu : il recule, tête relevée | 2 | 12 par seconde |
+| Mort : il titube, bascule, tombe sur le flanc | 4 | 8 par seconde ; il reste couché |
+| Carcasse pleine, puis entamée (pour la nourriture, #52) | 1 + 1 | — |
+
+- Les ébauches viennent d'un petit modèle en volume (`tools/pixel-art/make_boar.py`) : les 5 directions se ressemblent forcément. Elles sont dans l'atelier de dessin pour retouche 🟡.
 
 ### Marcassin (#69)
 Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en version réduite de l'adulte, avec une couleur adaptée 🔵 : pelage roux clair rayé de beige, comme les vrais marcassins 🟡. Même idée pour le faon, tacheté de blanc 🟡.

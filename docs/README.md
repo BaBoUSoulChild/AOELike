@@ -40,7 +40,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Sorcière | Humain | à venir | Sprint 14 | [Humains](03-humains.md#36-sorcière--sprint-14-78) |
 | Recrue, retraité | Humain | à venir | Sprint 13 | [Humains](03-humains.md#38-recrues-et-retraités--sprint-13-89) |
 | Soldat et chevalier ennemis | Humain | à venir | Sprint 15 | [Humains](03-humains.md#39-unités-ennemies--sprint-15-56-79) |
-| Sanglier, marcassin | Animal | à venir | Sprint 8 (petits : Sprint 13) | [Animaux](04-animaux.md#42-sanglier--sprint-8-41-42-43) |
+| Sanglier, marcassin | Animal | 🟢 meutes en jeu (#42) | Sprint 8 (petits : Sprint 13) | [Animaux](04-animaux.md#42-sanglier--sprint-8-41-42-43) |
 | Lapin, lapereau | Animal | à venir | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#43-lapin--sprint-12-51-lot-3) |
 | Cerf, faon | Animal | à venir | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#44-cerf--sprint-12-51-lot-3) |
 | Oiseaux, papillons, lucioles | Décor | à venir | Sprint 12 | [Animaux](04-animaux.md#45-faune-de-décor-non-cliquable--sprint-12-51) |
@@ -58,13 +58,13 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Observatoire | Bâtiment | à venir | Sprint 16 | [Bâtiments](05-batiments.md#observatoire) |
 | Marché | Bâtiment | à venir | Backlog | [Bâtiments](05-batiments.md#marché) |
 | Bois, or | Stock | 🟢 en jeu | — | [Ressources](06-ressources.md#61-les-stocks-du-village) |
-| Nourriture | Stock | à venir | Sprint 8 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
+| Nourriture | Stock | 🟢 en jeu (#52) | Sprint 8 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
 | Pierre | Stock | à venir | Sprint 10 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
 | Métal céleste | Stock | à venir | Sprint 14 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
 | Pièces, trésor | Stock | à venir | Backlog | [Commerce](10-ennemi-savoir-commerce.md#103-monnaie-et-commerce) |
 | Arbre, souche | Point de ressource | 🟢 en jeu | — | [Ressources](06-ressources.md#arbre) |
 | Rocher d'or | Point de ressource | 🟢 en jeu | — | [Ressources](06-ressources.md#rocher-dor) |
-| Carcasse | Point de ressource | à venir | Sprint 8 | [Ressources](06-ressources.md#carcasse) |
+| Carcasse | Point de ressource | 🟢 en jeu (#52) | Sprint 8 | [Ressources](06-ressources.md#carcasse) |
 | Carrière de pierre | Point de ressource | à venir | Sprint 10 | [Ressources](06-ressources.md#carrière-de-pierre) |
 | Buisson de baies, champ | Point de ressource | à venir | Sprint 13 | [Ressources](06-ressources.md#buisson-de-baies) |
 | Filons, bois dispersé, cratère | Point de ressource | à venir | Sprint 14 | [Ressources](06-ressources.md#filons-dor-et-de-pierre) |

@@ -14,9 +14,10 @@ func run() -> void:
 	await _check_fearful_obeys_order()
 	await _check_click_on_boar()
 
-## Un sanglier immobile (longue pause d'errance) à cet endroit.
+## Un sanglier immobile (longue pause d'errance) à cet endroit. Un autre
+## animal (lapin) n'a pas encore de dessin : un rectangle brun.
 func _boar_at(pos: Vector2, id: String = "sanglier") -> Animal:
-	var b := Animal.new()
+	var b: Animal = Boar.new() if id == "sanglier" else Animal.new()
 	b.class_id = id
 	b.wander_pause_min = 600.0
 	b.wander_pause_max = 600.0
@@ -53,8 +54,9 @@ func _check_pursuit_and_strike() -> void:
 	await frames(2)
 	check(v._state == Villager.State.FREE and v.get_attack_target() == null, "la cible meurt : il s'arrête et attend")
 	await _wait_game(0.6)
-	check(boar._placeholder.scale.y < 0.5 and is_zero_approx(boar._placeholder.rotation),
-		"sans dessin de mort, le sanglier s'affaisse au sol (il ne bascule pas)")
+	check(Boar.textures("death").has(boar._sprite.texture) and boar._sprite.frame == Boar.DEATH_FRAMES - 1
+		and is_zero_approx(boar._sprite.rotation),
+		"le sanglier mort joue son dessin de chute, puis reste couché sur le flanc")
 
 # --- Fin de poursuite : la cible s'éloigne trop ----------------------------
 func _check_chase_gives_up() -> void:
@@ -138,7 +140,7 @@ func _check_fearful_obeys_order() -> void:
 	boar.take_damage(1000.0)
 	game._deselect_all()
 
-# --- Clic droit sur le sanglier de test -----------------------------------
+# --- Clic droit sur un sanglier isolé -------------------------------------
 func _check_click_on_boar() -> void:
 	var v: Villager = game._villagers[1]
 	v.move_to(v.position)
@@ -148,7 +150,7 @@ func _check_click_on_boar() -> void:
 	await frames(1)
 	boar._pause = 600.0
 	check(boar.stats != null and boar.stats.class_id == "sanglier" and boar.faction == Unit.Faction.WILD
-		and boar._placeholder != null, "le bouton de test fait apparaître un sanglier (rectangle brun)")
+		and boar._placeholder == null and boar._sprite.visible, "un sanglier isolé apparaît, avec son dessin")
 	game._deselect_all()
 	v.set_selected(true)  # lui seul (un autre peut récolter au même arbre)
 	game._handle_right_action(boar.position + Vector2(0, -8))

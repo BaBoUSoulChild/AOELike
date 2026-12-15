@@ -19,8 +19,14 @@ func run() -> void:
 func suite_name() -> String:
 	return get_script().resource_path.get_file().get_basename()
 
+## À redéfinir : vrai pour une partie avec les meutes de sangliers (#42).
+## Sans elles par défaut : rien ne vient gêner ce que le fichier vérifie.
+func wants_wildlife() -> bool:
+	return false
+
 func start_game() -> void:
 	game = (load("res://scenes/game/game.tscn") as PackedScene).instantiate()
+	game.wildlife = wants_wildlife()
 	add_child(game)
 	cam = game.get_node("IsoCamera")
 	await frames(10)

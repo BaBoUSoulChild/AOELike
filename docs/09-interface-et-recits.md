@@ -17,7 +17,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 | Élément | Contenu |
 |---|---|
-| Bandeau des ressources | En haut à gauche : bois, or, population (« 3/10 »). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
+| Bandeau des ressources | En haut à gauche : bois, or, nourriture (#52), population (« 3/10 »). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
 | Bouton Menu | En bas à gauche : retour à l'écran titre. |
 | Bouton plein écran | En haut à droite : « ⛶ Plein écran » / « ✕ Fenêtré ». |
 | Bouton « Chronique » | En haut à droite, à gauche du bouton plein écran : ouvre la chronique (#82, voir [Le narrateur](#le-narrateur-82)). |
@@ -75,10 +75,10 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Désélectionner | Clic gauche dans le vide | Tap sur un villageois déjà sélectionné, s'il n'est pas caché par l'objet touché |
 | Récolter | Clic droit sur un arbre ou un rocher d'or | Tap sur la ressource, avec des villageois sélectionnés |
 | Attaquer | Clic droit sur un animal ou un ennemi : son anneau clignote en rouge (#39) | Tap sur la cible, avec des villageois sélectionnés |
-| Sanglier de test | Bouton « + Sanglier (test) » ou touche B (#39) | Bouton |
 | Se déplacer | Clic droit sur le sol (hors de la carte : ignoré) | Tap sur le sol |
 | Déposer la charge | Clic droit sur le Town Center | Tap sur le Town Center |
 | Déplacer la caméra | ZQSD, WASD ou flèches, 400 px/s (plus vite quand on dézoome) | Glisser un doigt (au-delà de 20 pixels) |
+| Zones des meutes (débogage, #43) | F3 : la zone d'alerte (orange) et la laisse (rouge) de chaque meute | — |
 | Zoomer | Molette : de 0,5 à 2,5, par pas de 0,15 | Pincer |
 
 - La caméra démarre sur le Town Center. Elle ne sort pas de la carte de plus de 200 pixels.
@@ -102,7 +102,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 ### Bandeau, plus tard
 🟡 Proposé, à régler.
 
-- Compteurs de nourriture (#52), de pierre (#70), de métal céleste (#77), de pièces (#87).
+- Compteurs de pierre (#70), de métal céleste (#77), de pièces (#87). Celui de la nourriture est en jeu (#52).
 - Consommation de nourriture à côté de son compteur (#68).
 - Horloge, date et icône de météo (#57, #58).
 - Humeur moyenne du village (#88).
@@ -159,7 +159,10 @@ Ce que le narrateur raconte aujourd'hui :
 | Villageois attaqué | Courageux et peureux, comment défendre | rien | oui |
 | Villageois à l'abri | Il ne travaille plus, il ressortira | une phrase, pas plus d'une fois par 30 s | |
 | Villageois mort | Ce qui est perdu, la place qui se libère | une phrase avec la population | oui |
-| Sanglier abattu | Le danger écarté, qui reprend le travail | « Le sanglier est abattu. » | |
+| Meute de sangliers en vue (#42) | La meute, son arbre, le danger | une phrase, dans la chronique seulement | |
+| Une meute charge (#43) | La zone d'alerte, la laisse | « Une meute de sangliers charge Tanguy ! », pas plus d'une fois par 15 s | oui |
+| Sanglier abattu | Le danger écarté, la nourriture de sa carcasse, qui reprend le travail | une phrase tirée au hasard | |
+| Carcasse vide (#52) | Elle disparaît, les récolteurs vont à la plus proche | rien | |
 | Town Center détruit | Ce que cela change | — | oui |
 
 Exemple, plus tard : « La caserne n'est plus entretenue depuis longtemps. Ses murs fragilisés subiront deux fois plus de dégâts. »

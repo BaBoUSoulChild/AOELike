@@ -3,7 +3,7 @@
 ![](res://assets/shared/units/villager.png)
 
 ## Ce que c'est
-L'habitant du village. Il récolte le bois et l'or, et peut se battre. Chacun porte un prénom breton, de garçon ou de fille.
+L'habitant du village. Il récolte le bois, l'or et la [nourriture](nourriture), et peut se battre. Chacun porte un prénom breton, de garçon ou de fille.
 
 ## Comment ça marche
 - Il récolte toutes les {villageois.rythme} secondes ; à chaque coup, il prend autant que sa force de récolte (environ {villageois.recolte}).

@@ -3,10 +3,15 @@
 Éditeur de sprites calé sur les dimensions, l'échelle et l'ancrage au sol
 réels du jeu. Il couvre tous les sprites dessinés à la main :
 - le villageois, sa marche et son coup de hache dans les 8 directions, sa
-  chute et ses deux charges ;
+  chute et ses trois charges (bois, or, viande) ;
+- le sanglier (#41) : repos, marche, attaque, coup reçu, mort et carcasse
+  (pleine, puis entamée), dans 5 directions (le jeu retourne les 3 autres). Ses ébauches viennent de
+  `tools/pixel-art/make_boar.py` : relancer ce script écrase les retouches ;
 - l'arbre et sa souche, le rocher d'or et la mine vide ;
 - le Town Center et les anneaux de sélection (villageois et bâtiment) ;
-- les icônes du HUD et le portrait.
+- les icônes du HUD (bois, or, nourriture, population) et le portrait.
+  L'icône de nourriture et le villageois qui porte la viande viennent de
+  `tools/pixel-art/make_food.py`.
 
 L'herbe n'y est pas : elle est générée par `tools/terrain/generate_grass.py`.
 

@@ -8,6 +8,7 @@ class_name Villager
 const TEXTURE: Texture2D = preload("res://assets/shared/units/villager.png")
 const TEX_CARRY_WOOD: Texture2D = preload("res://assets/shared/units/villager_carry_wood.png")
 const TEX_CARRY_GOLD: Texture2D = preload("res://assets/shared/units/villager_carry_gold.png")
+const TEX_CARRY_MEAT: Texture2D = preload("res://assets/shared/units/villager_carry_meat.png")
 ## Marche : une bande de 4 images 64x92 par direction, dans l'ordre des
 ## secteurs de 45° comptés depuis l'est dans le sens horaire de l'écran.
 const WALK_TEXTURES: Array[Texture2D] = [
@@ -59,6 +60,7 @@ func _init() -> void:
 	carry_textures = {
 		ResourceNode.Type.WOOD: TEX_CARRY_WOOD,
 		ResourceNode.Type.GOLD: TEX_CARRY_GOLD,
+		ResourceNode.Type.FOOD: TEX_CARRY_MEAT,
 	}
 
 func _make_animations() -> UnitAnimations:

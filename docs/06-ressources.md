@@ -9,16 +9,16 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|---|---|
 | **Bois** | 🟢 | arbres ; plus tard bois dispersé par la tornade, bois flotté | villageois, bâtiments, entretien, ressemer les fermes | #53, #55 |
 | **Or** | 🟢 | rochers d'or ; plus tard filons ouverts par un séisme | artisan, soldat, chevalier, caserne, écurie, armes célestes | #46, #47, #54 |
-| **Nourriture** | Sprint 8 | carcasses de sanglier ; puis lapins, cerfs, baies, fermes | soldat, chevalier ; alimentation de chacun | #52, #68 |
+| **Nourriture** | 🟢 (#52) | carcasses de sanglier ; puis lapins, cerfs, baies, fermes | pas encore dépensée ; plus tard soldat, chevalier, alimentation de chacun | #52, #68 |
 | **Pierre** | Sprint 10 | carrières ; plus tard filons ouverts par un séisme | bâtiments en pierre, entretien, fondations renforcées | #70 |
 | **Métal céleste** | Sprint 14 | cratères de météorites | armes et armures (#86), monnaie (#87) | #77 |
 | **Pièces (trésor)** | Backlog | impôts sur les échanges | acheter aux marchands et aux autres villages, financer de grands projets | #87 |
 
 | Règle | Valeur | Statut |
 |---|---|---|
-| Stock de départ | 100 bois, 0 or | 🟢 |
+| Stock de départ | 100 bois, 0 or, 0 nourriture | 🟢 |
 | Point de dépôt | Le Town Center, pour toutes les ressources. Il reste le seul dépôt tant que la carte fait 20 × 20 tuiles. | 🟢 · 🔵 |
-| Bandeau | Un compteur avec icône par ressource. En jeu : bois, or, population. | 🟢 |
+| Bandeau | Un compteur avec icône par ressource. En jeu : bois, or, nourriture (un jambon), population. | 🟢 |
 | Alimentation | 10 de nourriture par humain et par mois, avec le nombre de mois de réserve affiché | 🔵 (#68) |
 | Limite de stockage | Aucune pour l'instant. Si le Town Center reçoit une limite, des zones de stockage par ressource prendront le relais. | 🟡 idée du PO (#94) |
 
@@ -38,6 +38,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - Clic droit (ou tap) d'un humain sur la ressource : il récolte, rapporte au Town Center et repart.
 - **Zone de clic** 🟢 (#33) : le losange de la tuile au pied du dessin, et tout le dessin (feuillage de l'arbre, rocher entier). Si deux ressources se superposent, celle de devant est choisie. Une ressource cachée derrière le Town Center n'est pas ciblée à travers lui.
 - Une ressource épuisée n'est plus ciblable 🟢. Un clic droit sur sa tuile ne donne aucun ordre, avec le message « Ressource épuisée » 🟢 (#34).
+- Une carcasse est plus petite : seul son corps compte pour le clic, pas toute la tuile 🟢 (#52).
+- Au dépôt, un toast par ressource : « +30 bois déposé », « +30 or déposé », « +30 nourriture déposée » 🟢.
 - Après l'épuisement, les villageois partent vers la plus proche du même type, **où qu'elle soit sur la carte** 🟢 (#34, vérifié par les tests automatisés).
 
 ### Arbre
@@ -75,11 +77,13 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 | Caractéristique | Prévu |
 |---|---|
-| Donne | Nourriture 🔵 |
-| Quantité | Sanglier 100, lapin 25, cerf 80 🔵 |
-| Épuisée | Disparaît 🔵 |
-| Récolte | Comme le bois et l'or ; quand elle est vide, le récolteur passe à la plus proche 🔵 |
-| Apparence | Carcasse pleine, puis entamée ; villageois qui porte de la viande ; icône nourriture 🔵 |
+| Donne | Nourriture 🟢 |
+| Apparition | Quand le sanglier a fini de tomber (une demi-seconde), sa carcasse le remplace, couchée comme lui 🟢 |
+| Quantité | Sanglier 100 🟢 (clé `nourriture` de sa fiche, `resources/classes.cfg`) ; lapin 25, cerf 80 🔵 (#51) |
+| Épuisée | Disparaît 🟢 ; le narrateur l'explique la première fois |
+| Récolte | Comme le bois et l'or ; quand elle est vide, le récolteur passe à la plus proche ; s'il n'y en a plus, il rapporte sa charge puis attend 🟢 |
+| Apparence | Carcasse pleine, puis entamée sous la moitié (les côtes apparaissent) ; villageois qui porte un jambon ; icône jambon 🟢, ébauches à retoucher dans l'atelier |
+| Usage | Pas encore dépensée. Elle paiera le soldat et le chevalier (#46, #47) ; le villageois reste payé en bois 🟡 |
 
 ### Buisson de baies
 **Sprint 13** (#71).

@@ -6,6 +6,7 @@ extends "res://tests/base_test.gd"
 const EVENTS: Array[String] = [
 	"debut", "villageois_produit", "population_max", "arbre_abattu", "or_epuise",
 	"attaque", "abri", "villageois_mort", "sanglier_abattu", "town_center_detruit",
+	"sangliers_vus", "carcasse_vide", "meute_charge",
 ]
 
 var _saved_mode: Settings.Narration
@@ -26,7 +27,8 @@ func _check_texts_file() -> void:
 	var missing: Array[String] = []
 	var unknown: Array[String] = []
 	var vars: Dictionary = {"population": 3, "max": 10, "cout": 50, "nom": "Nolwenn", "e": "e",
-		"il": "elle", "Il": "Elle"}
+		"il": "elle", "Il": "Elle", "nourriture": 100,
+		"alerte": 3, "laisse": 6}
 	for e: String in EVENTS:
 		var section: String = Narrator.PREFIX + e
 		if Recits.all(section, "premiere").is_empty():

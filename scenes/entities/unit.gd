@@ -549,13 +549,18 @@ func _resume_task() -> void:
 # -------------------------------------------------------------------------------
 ## Un personnage arrêté s'éloigne des autres personnages arrêtés trop
 ## proches. En marche, on se croise librement (jamais de blocage).
+## L'écartement doux ne joue qu'entre animaux, ou entre humains : un
+## sanglier ne pousse pas un villageois au travail (#42).
+func crowds_with(other: Unit) -> bool:
+	return (faction == Faction.WILD) == (other.faction == Faction.WILD)
+
 func _separate(delta: float) -> void:
 	if not is_settled():
 		return
 	var push: Vector2 = Vector2.ZERO
 	for node: Node in get_tree().get_nodes_in_group(UNIT_GROUP):
 		var other := node as Unit
-		if other == null or other == self or not other.is_settled():
+		if other == null or other == self or not other.is_settled() or not crowds_with(other):
 			continue
 		var d: Vector2 = position - other.position
 		var norm: float = _diamond_norm(d, PERSONAL_SPACE)

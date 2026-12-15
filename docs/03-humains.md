@@ -10,7 +10,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 - **Socle** 🟢 (#37) : tous les personnages héritent d'un socle commun `Unit` (déplacement, orientation sur 8 directions, contournement des bâtiments, écartement doux, sélection, camp). Les humains en ont une famille, `Human`, qui porte la récolte et le dépôt. Le villageois (`villager.gd`) ne garde que ses dessins et leur cadrage. Un nouvel humain se crée sans recopier de code : sans dessin, il s'affiche en rectangle de couleur et sait déjà récolter.
 - **Animations** 🟢 (#37) : chaque classe décrit ses activités (repos, marche, attaque, coup reçu, mort) avec 8 directions, ou 5 et l'effet miroir, ou une seule image retournée vers la gauche. Une activité pas encore dessinée prend l'image de repos.
 - **Tous les humains peuvent tout faire** 🔵 : se déplacer, récolter et déposer, construire, réparer, entretenir, attaquer, s'entraîner, se reposer.
-- **États communs** 🟢 (#37, #38, #39) : repos, déplacement, attaque, fuite, touché et mort. En plus pour les humains : récolte et dépôt 🟢 ; réparation 🟢 (#45) ; construction, entraînement 🔵.
+- **États communs** 🟢 (#37, #38, #39) : repos, déplacement, attaque, fuite, touché et mort. En plus pour les humains : récolte et dépôt 🟢 ; réparation 🟢 (#45) ; construction 🟢 (#53) ; entraînement 🔵.
 - **Faction** 🟢 (#37) : joueur, sauvage ou ennemi. Deux camps différents sont ennemis ; aucune règle n'est écrite pour un camp en particulier (#93).
 - **Physique** 🟢 : les personnages ne se bloquent pas entre eux, mais sont arrêtés par les obstacles. Ils vont en ligne droite : il n'y a pas encore de recherche de chemin (#73).
 - **Bâtiments** 🟢 (#35) : ils ne marchent jamais sur un bâtiment. Si la ligne droite traverse le Town Center, ils le contournent par ses coins. Un ordre de déplacement sur le bâtiment les arrête à son bord, de leur côté. Derrière le bâtiment, ils sont cachés par lui ; devant, ils sont dessinés par-dessus.
@@ -42,7 +42,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 - **Affichage prévu** : barre de fatigue sous la barre de vie (#65), « zzz » au repos (#65), symbole quand il souffre (#68).
 
 ## 3.2 Villageois — en jeu
-**Rôle** : la main-d'œuvre du village. Il récolte, rapporte au Town Center, et plus tard construit, répare et se défend.
+**Rôle** : la main-d'œuvre du village. Il récolte, rapporte au Town Center, construit, répare et se défend.
 
 ### Caractéristiques
 Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 % par villageois 🟢. Son panneau les affiche quand on le sélectionne 🟢.
@@ -52,7 +52,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Points de vie | **25** (23 à 28 selon le villageois) ; affichés dans son panneau (« 20 / 25 ») | — | #38, #62 |
 | Attaque | **3** (2,7 à 3,3), corps à corps, 1 coup toutes les **1,5 s** (1,35 à 1,65) | — | #39, #62 |
 | Défense | 0 | — | #62 |
-| Construction | 1 dans la fiche : il répare (voir plus bas), mais ne construit pas encore | construction très, très, très lente 🔵 | #45, #53 |
+| Construction | 1 dans la fiche : il bâtit à 1 de travail par seconde (une maison en une minute) et répare (voir plus bas) ; maîtrise 25 % : des fondations médiocres | — | #45, #53 |
 | Intelligence | 4 | — | #62 |
 | Récolte | **10 par coup** (9 à 11 selon le villageois), un coup toutes les **1,5 s** | — | #62 |
 | Capacité de transport | **30** : le dernier coup s'arrête à 30, jamais plus | — | |
@@ -61,7 +61,8 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Courage | tiré à la naissance, une chance sur deux, définitif : **courageux** (riposte) ou **peureux** (s'abrite). Affiché dans son panneau, en vert ou en orange | — | #39, #62 |
 | Potentiel | tiré à la naissance (0 à 0,10), sans effet encore | fait progresser l'intelligence 🔵 | #64 |
 | Réparation | **0,5 PV/s** (0,45 à 0,55 selon le villageois), un coup de marteau par seconde : un Town Center de 600 PV en 20 minutes. Payée en bois au fur et à mesure. Lenteur confirmée par le PO après la recette du 15/12 : l'artisan (#54) répare 10 fois plus vite. Le narrateur annonce la vitesse de la classe (0,5) | — | #45, #108 |
-| Fondations qu'il bâtit | — | autour de 25 % 🔵 | #55 |
+| Fondations qu'il bâtit | autour de 25 % 🟢 | — | #53, #55 |
+| Entretien | **6 % par minute** (0,1 % par seconde), payé avec les matériaux du bâtiment, après la réparation, avec le même clic droit 🟢 | — | #55 |
 
 ### Production
 | | En jeu aujourd'hui 🟢 |
@@ -114,20 +115,36 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Marche animée avec une charge | #48 | Backlog |
 | Animations de récolte (hache, pioche) | #49 | Backlog |
 
-## 3.3 Artisan — Sprint 10 (#54)
-**Rôle** : le bâtisseur de métier. Il construit vite et solide, répare 10 fois plus vite qu'un villageois et entretient les bâtiments.
+## 3.3 Artisan — 🟢 en jeu (#54)
+**Rôle** : le bâtisseur de métier. Il construit vite et solide, répare et entretient 10 fois plus vite qu'un villageois, et reprend les fondations (#55).
 
-| Caractéristique | Prévu | Source |
+| Caractéristique | En jeu | Source |
 |---|---|---|
-| Valeurs de départ | 30 PV · attaque 2 · défense 1 · construction 10 · intelligence 6 · récolte 4 🔵 · endurance 5 🔵 | #62 |
-| Réparation | 5 PV/s 🔵 (un Town Center de 600 PV en 2 minutes) | #54 |
-| Construction | Un artisan seul bâtit une caserne en 40 s 🔵 | #53 |
-| Fondations qu'il bâtit | autour de 80 % 🔵 | #55 |
-| Reprise des fondations | Il peut remonter la qualité des fondations d'un bâtiment, pour un quart de son prix 🔵 | #55 |
-| Fondations renforcées | Il peut renforcer un bâtiment contre les séismes, contre un peu de bois et de pierre 🔵 | #74 |
-| Courage | Au hasard, comme le villageois 🔵 | #54 |
-| Production | Town Center · 50 bois et 25 or · 8 s · 1 place 🔵 | #54 |
-| Apparence | Tablier de cuir et marteau. Repos, marche en 8 directions, travail au marteau, coup reçu, mort 🔵 | #54 |
+| Valeurs de départ | 30 PV · attaque 2 · défense 1 · construction 10 · intelligence 6 · récolte 4 · endurance 5, lues dans `resources/classes.cfg` 🟢 | #62 |
+| Production | Town Center · 50 bois et 25 or · 8 s · 1 place 🟢. Bouton « Produire artisan (50 bois et 25 or) » sous celui du villageois | #54 |
+| Réparation | 5 PV/s 🟢 (un Town Center de 600 PV en 2 minutes), payée en bois comme pour le villageois | #45, #54 |
+| Construction | 10 de travail par seconde 🟢 : une maison en 6 s seul. Une caserne en 40 s 🔵 (#46) | #53 |
+| Fondations qu'il bâtit | environ 80 % 🟢 (maîtrise = (construction + intelligence) × 5 %) | #53 |
+| Reprise des fondations | Il remonte la qualité des fondations d'un bâtiment à la sienne, pour un quart de son prix (bouton de la fiche du bâtiment) 🟢 | #55 |
+| Entretien | 60 % par minute, contre 6 % pour un villageois 🟢 | #55 |
+| Fondations renforcées | Il pourra renforcer un bâtiment contre les séismes, contre un peu de bois et de pierre 🔵 | #74 |
+| Autres ordres | Comme tout humain : récolter, déposer, se battre, se mettre à l'abri 🟢. Il récolte 4 par coup et frappe à 2 : moins bien qu'un villageois | #54 |
+| Courage | Au hasard, comme le villageois 🟢 | #54 |
+| Nom | Prénom breton ; « Artisan » ou « Artisane » dans sa fiche, ses toasts et l'aide 🟢 | #83, #54 |
+
+### Apparence 🟢 (brouillon 🟡)
+| Image | Fichier | Format |
+|---|---|---|
+| Repos | `assets/shared/units/artisan.png` | 64 × 92 |
+| Marche, 8 directions | `artisan_walk_<direction>.png` | bandes de 4 images, comme le villageois |
+| Coup de marteau, 8 directions | `artisan_attack_<direction>.png` | bandes de 4 images ; joué au combat, au chantier et à la réparation |
+| Mort | `artisan_death.png` | bande de 4 images |
+| Charges | `artisan_carry_<ressource>.png` (bois, or, pierre, viande, baies) | 64 × 92 |
+| Portrait | `assets/shared/ui/portrait_artisan.png` | 64 × 64 |
+
+- Chemise bleu-gris, tablier de cuir sur le devant, marteau à la place de la hache. Même cadrage et même zone de clic que le villageois.
+- Ce sont des premières versions, tirées des dessins du villageois par `tools/pixel-art/make_artisan.py`. Elles se retouchent dans l'atelier de dessin 🟡.
+- **Coup reçu** : comme le villageois, il clignote en rouge et recule.
 
 ## 3.4 Soldat — Sprint 11 (#46)
 **Rôle** : la première unité militaire.
@@ -179,7 +196,7 @@ Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec p
 | Forgeron | Forge | La force de construction règle la vitesse de forge. | #86 |
 | Astronome | Observatoire | Un personnage intelligent tient l'observatoire. | #78 |
 | Fermier | Ferme | Il cultive le champ. | #71 |
-| Bâtisseur | Chantier | Force de construction et intelligence : vitesse et qualité des fondations. | #53, #55 |
+| Bâtisseur 🟢 | Chantier | Force de construction et intelligence : vitesse et qualité des fondations. Il gagne déjà du travail fourni, compté pour sa future expérience. | #53, #55 |
 
 ## 3.8 Recrues et retraités — Sprint 13 (#89)
 | Règle | Prévu | Statut |

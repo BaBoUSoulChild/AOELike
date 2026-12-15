@@ -30,9 +30,12 @@ VILLAGER = ("scenes/entities/villager.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 BOAR = ("scenes/entities/boar.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 WOOD = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_WOOD")
 GOLD = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_GOLD")
+STONE = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_STONE")
 BERRY = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_BERRY")
 TOWN_CENTER = ("scenes/entities/town_center.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 FIRE = ("scenes/entities/flames.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
+SITE = ("scenes/entities/building.gd", "SITE_SCALE", "SITE_OFFSET")
+HOUSE = ("scenes/entities/house.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 GROUND = None  # posé au sol à l'échelle 1, sans décalage (anneau de sélection)
 
 # Les clés restent stables : les brouillons sont rangés sous ce nom dans le
@@ -55,6 +58,19 @@ SPRITES = (
        for d, lbl in WALK]
     + [{"key": "death", "label": "Mort", "png": UNITS + "villager_death.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
+    # artisan (#54) : mêmes cadrage et bandes que le villageois
+    + [{"key": "artisan", "label": "Artisan", "png": UNITS + "artisan.png", "anchor": VILLAGER}]
+    + [{"key": f"artisan_walk_{d}", "label": f"Artisan marche {lbl}", "png": UNITS + f"artisan_walk_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "WALK_FRAMES")}
+       for d, lbl in WALK]
+    + [{"key": f"artisan_attack_{d}", "label": f"Artisan marteau {lbl}", "png": UNITS + f"artisan_attack_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for d, lbl in WALK]
+    + [{"key": "artisan_death", "label": "Artisan mort", "png": UNITS + "artisan_death.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
+    + [{"key": f"artisan_{r}", "label": f"Artisan + {lbl}", "png": UNITS + f"artisan_carry_{f}.png", "anchor": VILLAGER}
+       for r, f, lbl in [("wood", "wood", "bois"), ("gold", "gold", "or"), ("stone", "stone", "pierre"),
+                         ("meat", "meat", "viande"), ("berries", "berries", "baies")]]
     + [dict({"key": f"boar_{a}_{d}", "label": f"Sanglier {lbl} {dl}",
              "png": UNITS + f"boar_{a}_{d}.png", "anchor": BOAR},
             **({"frames": ("scenes/entities/boar.gd", frames)} if frames else {}))
@@ -62,6 +78,7 @@ SPRITES = (
     + [
         {"key": "villager_wood", "label": "Villageois + bois", "png": UNITS + "villager_carry_wood.png", "anchor": VILLAGER},
         {"key": "villager_gold", "label": "Villageois + or", "png": UNITS + "villager_carry_gold.png", "anchor": VILLAGER},
+        {"key": "villager_stone", "label": "Villageois + pierre", "png": UNITS + "villager_carry_stone.png", "anchor": VILLAGER},
         {"key": "villager_meat", "label": "Villageois + viande", "png": UNITS + "villager_carry_meat.png", "anchor": VILLAGER},
         {"key": "villager_berries", "label": "Villageois + baies", "png": UNITS + "villager_carry_berries.png", "anchor": VILLAGER},
         {"key": "tree", "label": "Arbre (bois)", "png": RES + "tree.png", "anchor": WOOD},
@@ -71,22 +88,39 @@ SPRITES = (
         {"key": "stump", "label": "Souche", "png": RES + "tree_stump.png", "anchor": WOOD},
         {"key": "gold", "label": "Rocher d'or", "png": RES + "gold_rock.png", "anchor": GOLD},
         {"key": "gold_empty", "label": "Mine vide", "png": RES + "gold_rock_empty.png", "anchor": GOLD},
+        {"key": "stone", "label": "Carrière de pierre", "png": RES + "stone_rock.png", "anchor": STONE},
+        {"key": "stone_empty", "label": "Carrière épuisée", "png": RES + "stone_rock_empty.png", "anchor": STONE},
         {"key": "berry_bush", "label": "Buisson de baies", "png": RES + "berry_bush.png", "anchor": BERRY},
         {"key": "berry_bush_empty", "label": "Buisson cueilli", "png": RES + "berry_bush_empty.png", "anchor": BERRY},
         {"key": "town_center", "label": "Town Center", "png": "assets/shared/buildings/town_center.png", "anchor": TOWN_CENTER},
         {"key": "town_center_damaged", "label": "Town Center endommagé", "png": "assets/shared/buildings/town_center_damaged.png", "anchor": TOWN_CENTER},
         {"key": "town_center_burning", "label": "Town Center en feu (sans flammes)", "png": "assets/shared/buildings/town_center_burning.png", "anchor": TOWN_CENTER},
         {"key": "town_center_ruin", "label": "Ruine du Town Center", "png": "assets/shared/buildings/town_center_ruin.png", "anchor": TOWN_CENTER},
+        {"key": "town_center_neglected", "label": "Town Center négligé", "png": "assets/shared/buildings/town_center_neglected.png", "anchor": TOWN_CENTER},
+        {"key": "site_foundation", "label": "Chantier : fondations", "png": "assets/shared/buildings/site_foundation.png", "anchor": SITE},
+        {"key": "site_scaffold", "label": "Chantier : échafaudage", "png": "assets/shared/buildings/site_scaffold.png", "anchor": SITE},
+        {"key": "house", "label": "Maison (bois)", "png": "assets/shared/buildings/house.png", "anchor": HOUSE},
+        {"key": "house_damaged", "label": "Maison endommagée", "png": "assets/shared/buildings/house_damaged.png", "anchor": HOUSE},
+        {"key": "house_burning", "label": "Maison en feu (sans flammes)", "png": "assets/shared/buildings/house_burning.png", "anchor": HOUSE},
+        {"key": "house_ruin", "label": "Ruine de la maison", "png": "assets/shared/buildings/house_ruin.png", "anchor": HOUSE},
+        {"key": "house_stone", "label": "Maison en pierre", "png": "assets/shared/buildings/house_stone.png", "anchor": HOUSE},
+        {"key": "house_stone_damaged", "label": "Maison en pierre endommagée", "png": "assets/shared/buildings/house_stone_damaged.png", "anchor": HOUSE},
+        {"key": "house_stone_burning", "label": "Maison en pierre en feu (sans flammes)", "png": "assets/shared/buildings/house_stone_burning.png", "anchor": HOUSE},
+        {"key": "house_stone_ruin", "label": "Ruine de la maison en pierre", "png": "assets/shared/buildings/house_stone_ruin.png", "anchor": HOUSE},
+        {"key": "house_neglected", "label": "Maison négligée", "png": "assets/shared/buildings/house_neglected.png", "anchor": HOUSE},
+        {"key": "house_stone_neglected", "label": "Maison en pierre négligée", "png": "assets/shared/buildings/house_stone_neglected.png", "anchor": HOUSE},
         {"key": "fire", "label": "Flammes (bâtiment en feu)", "png": "assets/shared/buildings/fire.png", "anchor": FIRE,
          "frames": ("scenes/entities/flames.gd", "FRAMES")},
         {"key": "ring", "label": "Anneau de sélection", "png": UI + "selection_ring.png", "anchor": GROUND},
         {"key": "ring_building", "label": "Anneau de sélection (bâtiment)", "png": UI + "selection_ring_building.png", "anchor": GROUND},
         {"key": "icon_wood", "label": "Icône bois", "png": UI + "icon_wood.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
         {"key": "icon_gold", "label": "Icône or", "png": UI + "icon_gold.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
+        {"key": "icon_stone", "label": "Icône pierre", "png": UI + "icon_stone.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
         {"key": "icon_food", "label": "Icône nourriture", "png": UI + "icon_food.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
         {"key": "icon_pop", "label": "Icône population", "png": UI + "icon_population.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
         # icône du bouton de production (52 px de haut, marges comprises)
         {"key": "portrait", "label": "Portrait villageois", "png": UI + "portrait_villager.png", "ui": 44},
+        {"key": "portrait_artisan", "label": "Portrait artisan", "png": UI + "portrait_artisan.png", "ui": 44},
     ]
 )
 

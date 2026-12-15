@@ -54,7 +54,7 @@ func _check_death() -> void:
 	check(died[0] and v.is_dead() and v.health.hp == 0.0, "à 0 PV, il meurt")
 	check(not game._villagers.has(v) and not game._selected_units.has(v) and game._selected_units.has(other),
 		"il quitte la sélection ; les autres restent sélectionnés")
-	check(game._population_total() == pop_before - 1 and game._pop_value.text == "%d/%d" % [pop_before - 1, game.POP_CAP],
+	check(game._population_total() == pop_before - 1 and game._pop_value.text == "%d/%d" % [pop_before - 1, game.pop_capacity()],
 		"la population baisse d'un (%s)" % game._pop_value.text)
 	var toast: ToastStack.Toast = game._toasts.find_toast("Un villageois est mort")
 	check(toast != null and toast.category == ToastStack.Category.ALERT and toast.world_pos == v.position,

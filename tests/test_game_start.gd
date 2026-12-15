@@ -84,6 +84,7 @@ func _check_free_zone() -> void:
 			await start_game()
 		var wood: int = 0
 		var gold: int = 0
+		var stone: int = 0
 		under_ui += await _count_under_ui_at_start(i)
 		for res: ResourceNode in game._resource_nodes:
 			var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(res.position))
@@ -91,13 +92,17 @@ func _check_free_zone() -> void:
 			if maxi(d.x, d.y) <= game.TC_FREE_RADIUS:
 				too_close += 1
 				log_line("carte %d : ressource sur la tuile %s, trop près du Town Center" % [i, tile])
-			if res.resource_type == ResourceNode.Type.WOOD:
-				wood += 1
-			else:
-				gold += 1
-		counts_ok = counts_ok and wood == game.WOOD_COUNT and gold == game.GOLD_COUNT
+			match res.resource_type:
+				ResourceNode.Type.WOOD:
+					wood += 1
+				ResourceNode.Type.GOLD:
+					gold += 1
+				ResourceNode.Type.STONE:
+					stone += 1
+		counts_ok = counts_ok and wood == game.WOOD_COUNT and gold == game.GOLD_COUNT and stone == game.STONE_COUNT
 	check(too_close == 0, "%d cartes : aucune ressource à %d tuiles ou moins du Town Center" % [MAPS, game.TC_FREE_RADIUS])
-	check(counts_ok, "toujours %d arbres et %d rochers d'or" % [game.WOOD_COUNT, game.GOLD_COUNT])
+	check(counts_ok, "toujours %d arbres, %d rochers d'or et %d carrières de pierre"
+		% [game.WOOD_COUNT, game.GOLD_COUNT, game.STONE_COUNT])
 	check(under_ui == 0, "%d cartes : au démarrage, aucune ressource sous l'interface" % MAPS)
 
 func _ui_rects() -> Array[Rect2]:

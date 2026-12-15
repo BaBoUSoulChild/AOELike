@@ -71,4 +71,3 @@ Ce que fait le jeu en ligne aujourd'hui et qui ne correspond pas encore aux déc
 
 | Le jeu aujourd'hui | Ce qui est décidé | Ticket |
 |---|---|---|
-| La population est bloquée à 10. | Le Town Center donne 10 places, chaque maison 5 de plus, jusqu'à 50. | #90 |

@@ -20,11 +20,17 @@ func _check_rule() -> void:
 	var tree: SceneTree = get_tree()
 	var pack: BoarPack = game.get_packs()[0]
 	var den: Vector2 = pack.position
+	# une seule meute pendant ce test : selon la carte tirée, l'arbre « hors
+	# zone » pouvait tomber dans la zone d'une autre meute, ou près de son arbre
+	for other: BoarPack in game.get_packs().slice(1):
+		for boar: Boar in other.alive():
+			boar.take_damage(10000.0)
+		other.den.collect(other.den.quantity)
 	var to_tc: Vector2 = (IsoUtils.screen_to_tile(tc.position) - IsoUtils.screen_to_tile(den)).normalized()
 	# un arbre hors de la zone de la meute, un autre dedans, à 3,5 tuiles de lui
 	var outside: ResourceNode = _gold_at(den, to_tc * 4.5, ResourceNode.Type.WOOD)
 	var inside: ResourceNode = _gold_at(den, to_tc * 1.0, ResourceNode.Type.WOOD)
-	_keep_only(ResourceNode.Type.WOOD, [outside, inside] + _den_trees())
+	_keep_only(ResourceNode.Type.WOOD, [outside, inside, pack.den])
 	check(Boar.tile_distance(outside.position, inside.position) < Human.NEXT_RESOURCE_TILES
 		and BoarPack.guards(tree, inside.position) and not BoarPack.guards(tree, outside.position),
 		"un arbre voisin est dans la zone d'alerte d'une meute, l'autre non")

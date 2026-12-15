@@ -84,24 +84,67 @@ static func values() -> Dictionary:
 	var feelings: Dictionary = Mood.FEELINGS
 	var villager: Dictionary = UnitStats.class_sheet("villageois")
 	var boar: Dictionary = UnitStats.class_sheet("sanglier")
+	var artisan: Dictionary = UnitStats.class_sheet("artisan")
 	_values = {
-		"jeu.cout_villageois": game["VILLAGER_COST_WOOD"],
-		"jeu.population_max": game["POP_CAP"],
+		"jeu.cout_villageois": UnitStats.production_cost("villageois").get("bois", 0),
+		"jeu.places_depart": TownCenter.PLACES,
+		"jeu.population_plafond": game["POP_LIMIT"],
+		"maison.places": BuildingCatalog.places("maison"),
+		"maison.cout": BuildingCatalog.cost("maison").get("bois", 0),
+		"maison.pv": BuildingCatalog.max_hp("maison"),
 		"jeu.bois_depart": game["STARTING_WOOD"],
 		"jeu.villageois_depart": game["STARTING_VILLAGERS"],
 		"jeu.arbres": game["WOOD_COUNT"],
 		"jeu.rochers": game["GOLD_COUNT"],
+		"jeu.carrieres": game["STONE_COUNT"],
+		"pierre.surcout": (BuildingCatalog.STONE_COST_FACTOR - 1.0) * 100.0,
+		"pierre.duree": BuildingCatalog.STONE_WORK_FACTOR,
+		"pierre.pv": BuildingCatalog.STONE_HP_FACTOR,
+		"maison.cout_pierre": Costs.text(BuildingCatalog.cost("maison", "pierre")),
+		"maison.pv_pierre": BuildingCatalog.max_hp("maison", "pierre"),
+		"maison.duree_pierre": BuildingCatalog.work("maison", "pierre"),
 		"jeu.buissons": game["BERRY_COUNT"],
 		"baies.nourriture": ResourceNode.BERRY_FOOD,
 		"baies.distance": game["BERRY_MAX_TC_DISTANCE"],
 		"town_center.pv": TownCenter.MAX_HP,
-		"town_center.production": TownCenter.PRODUCTION_TIME,
+		"town_center.production": UnitStats.production_time("villageois"),
 		"degats.endommage": DamageStates.DAMAGED_AT * 100.0,
 		"degats.feu": DamageStates.BURNING_BELOW * 100.0,
 		"reparation.vitesse": float(villager.get("construction", 1)) * Human.REPAIR_PER_POINT,
 		"reparation.duree": TownCenter.MAX_HP / (float(villager.get("construction", 1)) * Human.REPAIR_PER_POINT) / 60.0,
 		"reparation.cout": TownCenter.REFERENCE_COST_WOOD * TownCenter.REPAIR_COST_SHARE,
 		"reparation.pv_par_bois": TownCenter.MAX_HP / (TownCenter.REFERENCE_COST_WOOD * TownCenter.REPAIR_COST_SHARE),
+		"construction.travail_maison": BuildingCatalog.work("maison"),
+		"construction.duree_maison": BuildingCatalog.work("maison") / (float(villager.get("construction", 1)) * Human.BUILD_PER_POINT),
+		"construction.maitrise": BuildingCatalog.MASTERY_PER_POINT * 100.0,
+		"construction.maitrise_villageois": (float(villager.get("construction", 1)) + float(villager.get("intelligence", 4))) * BuildingCatalog.MASTERY_PER_POINT * 100.0,
+		"artisan.cout": Costs.text(UnitStats.production_cost("artisan")),
+		"artisan.production": UnitStats.production_time("artisan"),
+		"artisan.pv": artisan.get("pv", 0),
+		"artisan.construction": artisan.get("construction", 0),
+		"artisan.reparation": float(artisan.get("construction", 1)) * Human.REPAIR_PER_POINT,
+		"artisan.duree_tc": TownCenter.MAX_HP / (float(artisan.get("construction", 1)) * Human.REPAIR_PER_POINT) / 60.0,
+		"artisan.duree_maison": BuildingCatalog.work("maison") / (float(artisan.get("construction", 1)) * Human.BUILD_PER_POINT),
+		"artisan.maitrise": (float(artisan.get("construction", 1)) + float(artisan.get("intelligence", 4))) * BuildingCatalog.MASTERY_PER_POINT * 100.0,
+		"artisan.recolte": artisan.get("recolte", 0),
+		"artisan.attaque": artisan.get("attaque", 0),
+		"usure.mois": Upkeep.MINUTES_PER_MONTH,
+		"usure.bois_mois": float(Upkeep.WEAR_PER_MONTH["bois"]) * 100.0,
+		"usure.pierre_mois": float(Upkeep.WEAR_PER_MONTH["pierre"]) * 100.0,
+		"usure.bois_minute": float(Upkeep.WEAR_PER_MONTH["bois"]) * 100.0 / Upkeep.MINUTES_PER_MONTH,
+		"usure.pierre_minute": float(Upkeep.WEAR_PER_MONTH["pierre"]) * 100.0 / Upkeep.MINUTES_PER_MONTH,
+		"usure.fondations_max": Upkeep.FOUNDATION_FACTOR_MAX,
+		"usure.destruction_max": Upkeep.DESTRUCTION_MAX,
+		"usure.neglige": Upkeep.NEGLECTED_BELOW * 100.0,
+		"usure.menace": Upkeep.THREAT_BELOW * 100.0,
+		"usure.perte_pv": Upkeep.DECAY_PER_MINUTE * 100.0,
+		"usure.alerte": Upkeep.COLLAPSE_WARNING,
+		"usure.degats_min": Upkeep.COLLAPSE_DAMAGE_MIN,
+		"usure.degats_max": Upkeep.COLLAPSE_DAMAGE_MAX,
+		"usure.cout": Upkeep.COST_SHARE * 100.0,
+		"usure.villageois": float(villager.get("construction", 1)) * Upkeep.PER_POINT * 6000.0,
+		"usure.artisan": float(artisan.get("construction", 1)) * Upkeep.PER_POINT * 6000.0,
+		"usure.reprise": Upkeep.REWORK_COST_SHARE * 100.0,
 		"ressource.quantite": res.quantity,
 		"ressource.places": ResourceNode.SLOT_COUNT,
 		"villageois.charge": human.carry_capacity,
@@ -134,13 +177,16 @@ static func values() -> Dictionary:
 	res.free()
 	return _values
 
-## La valeur d'un {…}, telle que le joueur la lit (« 1,5 ») ; "" si inconnue.
+## La valeur d'un {…}, telle que le joueur la lit (« 1,5 », ou un prix
+## écrit) ; "" si inconnue.
 static func value_text(key: String) -> String:
 	var v: Variant = values().get(key, null)
 	if v == null:
 		var parts: PackedStringArray = key.split(".")
 		if parts.size() == 2:
 			v = UnitStats.class_sheet(parts[0]).get(parts[1], null)
+	if v is String:
+		return v  # un prix déjà écrit (« 15 bois et 25 pierre »)
 	if v == null or not (v is int or v is float):
 		return ""
 	return SelectionPanel._decimal(float(v), 1)

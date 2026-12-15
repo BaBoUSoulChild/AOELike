@@ -1,0 +1,155 @@
+extends PanelContainer
+
+class_name BuildingPanel
+
+## Fiche du bâtiment sélectionné (#53), en haut à gauche sous le bandeau des
+## ressources : son nom, ses points de vie, son état, et pour un chantier
+## son avancement et le bouton d'annulation. Les boutons de production du
+## Town Center s'affichent juste dessous.
+
+signal cancel_requested
+## Reprise des fondations par un artisan (#55).
+signal rework_requested
+
+const FONT_SIZE: int = 12
+const TITLE_SIZE: int = 15
+const LABEL_COLOR: Color = Color(0.8, 0.78, 0.7)
+const VALUE_COLOR: Color = Color(1.0, 0.95, 0.55)
+## Lignes de la fiche, dans l'ordre.
+const ROWS: Array[String] = ["pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "file"]
+const LABELS: Dictionary = {
+	"pv": "PV", "etat": "État", "avancement": "Avancement", "batisseurs": "Bâtisseurs",
+	"fondations": "Fondations", "file": "En production", "materiau": "Matériau",
+	"entretien": "Entretien", "coefficient": "Dégâts subis",
+}
+
+var building: Building = null
+var _title: Label
+var _labels: Dictionary = {}
+var _values: Dictionary = {}
+var _cancel: Button
+var _rework: Button
+
+func _ready() -> void:
+	mouse_filter = Control.MOUSE_FILTER_STOP
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.08, 0.07, 0.06, 0.82)
+	style.set_corner_radius_all(4)
+	style.content_margin_left = 10.0
+	style.content_margin_right = 10.0
+	style.content_margin_top = 6.0
+	style.content_margin_bottom = 8.0
+	add_theme_stylebox_override("panel", style)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	add_child(box)
+	_title = Label.new()
+	_title.add_theme_font_size_override("font_size", TITLE_SIZE)
+	box.add_child(_title)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 12)
+	grid.add_theme_constant_override("v_separation", 1)
+	box.add_child(grid)
+	for key: String in ROWS:
+		_labels[key] = _make_label(LABELS[key], LABEL_COLOR)
+		grid.add_child(_labels[key])
+		_values[key] = _make_label("—", VALUE_COLOR)
+		_values[key].custom_minimum_size = Vector2(110.0, 0.0)
+		grid.add_child(_values[key])
+	_cancel = Button.new()
+	_cancel.text = "Annuler le chantier"
+	_cancel.focus_mode = Control.FOCUS_NONE
+	_cancel.add_theme_font_size_override("font_size", 13)
+	_cancel.pressed.connect(func() -> void: cancel_requested.emit())
+	box.add_child(_cancel)
+	_rework = Button.new()
+	_rework.focus_mode = Control.FOCUS_NONE
+	_rework.add_theme_font_size_override("font_size", 13)
+	_rework.pressed.connect(func() -> void: rework_requested.emit())
+	_rework.visible = false
+	box.add_child(_rework)
+	visible = false
+
+func _make_label(text: String, color: Color) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.add_theme_font_size_override("font_size", FONT_SIZE)
+	label.add_theme_color_override("font_color", color)
+	return label
+
+## Affiche la fiche de ce bâtiment (ou cache le panneau). builders : le
+## nombre d'humains qui bâtissent ce chantier.
+func show_building(b: Building, builders: int = 0) -> void:
+	building = b
+	visible = b != null and is_instance_valid(b)
+	if not visible:
+		return
+	var site: bool = not b.built and not b.is_ruined()
+	_set_title(("Chantier : " + b.the_name()) if site else b.display_name())
+	_set_value("pv", "%d / %d" % [ceili(b.health.hp), roundi(b.health.max_hp)])
+	# le matériau (#70) : pas pour le Town Center, qui n'est pas construit
+	_show_row("materiau", b.type_id != "town_center")
+	_set_value("materiau", b.build_material)
+	var state: String = DamageStates.label(b.damage_state)
+	if site:
+		state = Building.STAGE_LABELS[b.stage()]
+	_set_value("etat", state)
+	_show_row("avancement", site)
+	_show_row("batisseurs", site)
+	if site:
+		_set_value("avancement", "%d %%" % floori(b.progress() * 100.0))
+		_set_value("batisseurs", str(builders) if builders > 0 else "aucun")
+	var standing: bool = b.built and not b.is_ruined()
+	_show_row("fondations", standing)
+	var found: String = "%d %%" % roundi(b.foundation_quality * 100.0)
+	if b.is_reworking():
+		found += " (reprise : %d %%)" % floori(b.rework_done / b.rework_needed * 100.0)
+	_set_value("fondations", found)
+	# usure (#55) : l'entretien, et ce qu'il fait aux dégâts reçus
+	_show_row("entretien", standing)
+	_set_value("entretien", "%d %%" % ceili(b.upkeep * 100.0 - 0.0001))
+	_show_row("coefficient", standing)
+	_set_value("coefficient", "×%s" % SelectionPanel._decimal(b.destruction_coefficient(), 1))
+	var rework_on: bool = standing and b.foundation_quality < 0.999 and not b.is_reworking()
+	if rework_on:
+		var text: String = "Reprendre les fondations (%s)" % Costs.text(Upkeep.rework_cost(b.get_cost()))
+		if _rework.text != text:
+			_rework.text = text
+	if _rework.visible != rework_on:
+		_rework.visible = rework_on
+		reset_size()
+	_show_row("file", b.get_queue_size() > 0)
+	_set_value("file", str(b.get_queue_size()))
+	if _cancel.visible != site:
+		_cancel.visible = site
+		reset_size()
+
+func _set_title(text: String) -> void:
+	if _title.text != text:
+		_title.text = text
+		reset_size()
+
+func _show_row(key: String, on: bool) -> void:
+	if (_labels[key] as Label).visible != on:
+		(_labels[key] as Label).visible = on
+		(_values[key] as Label).visible = on
+		reset_size()
+
+func _set_value(key: String, text: String) -> void:
+	var label: Label = _values[key]
+	if label.text != text:
+		label.text = text
+
+func get_value_text(key: String) -> String:
+	var label: Label = _values[key]
+	return label.text if label.visible else ""
+
+func get_title() -> String:
+	return _title.text
+
+func get_cancel_button() -> Button:
+	return _cancel
+
+func get_rework_button() -> Button:
+	return _rework

@@ -14,7 +14,8 @@ L'herbe s'use là où l'on passe souvent. Peu à peu, les allées et venues de v
 - Une tuile où personne n'est passé de tout le mois repousse d'un état : la terre battue redevient sentier, puis herbe foulée, puis herbe.
 
 ## Ce que ça change
-Rien pour l'instant : les sentiers ne font ni marcher plus vite ni récolter plus. Ils montrent les chemins que prennent vos humains.
+Sur un sentier ou de la terre battue, on marche {sentiers.vitesse} % plus vite. L'herbe foulée ne change rien. Les sentiers montrent aussi les chemins que prennent vos humains.
 
 ## Comment en tirer parti
+- Plus vos humains font le même trajet, plus il devient rapide.
 - Un long sentier entre le Town Center et une ressource lointaine dit que vos villageois marchent beaucoup : des ressources plus proches leur feraient gagner du temps.

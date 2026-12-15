@@ -613,7 +613,8 @@ func _separate(delta: float) -> void:
 ## (en visant dest + aim_offset).
 func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vector2 = Vector2.ZERO) -> bool:
 	# la pluie et la neige ralentissent tout le monde (#58)
-	var speed: float = move_speed * speed_factor * Conditions.move
+	# et l'on marche plus vite sur un sentier (#97)
+	var speed: float = move_speed * speed_factor * Conditions.move * Trails.speed_at(position)
 	var to: Vector2 = dest - position
 	var arrived: bool
 	if reach == Vector2.ZERO:

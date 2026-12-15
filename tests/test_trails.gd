@@ -14,9 +14,9 @@ func run() -> void:
 	await _check_look(t)
 
 func _check_rules(t: Trails) -> void:
-	check(Trails.THRESHOLDS == [30, 100, 250], "herbe foulée à 30 passages, sentier à 100, terre battue à 250")
-	check(Trails.state_for(29) == Trails.State.GRASS and Trails.state_for(30) == Trails.State.TRODDEN
-		and Trails.state_for(100) == Trails.State.PATH and Trails.state_for(999) == Trails.State.DIRT,
+	check(Trails.THRESHOLDS == [10, 33, 83], "herbe foulée à 10 passages, sentier à 33, terre battue à 83 (décision du PO)")
+	check(Trails.state_for(9) == Trails.State.GRASS and Trails.state_for(10) == Trails.State.TRODDEN
+		and Trails.state_for(33) == Trails.State.PATH and Trails.state_for(999) == Trails.State.DIRT,
 		"chaque seuil fait passer à l'état suivant")
 	check(t.width == game.MAP_W and t.height == game.MAP_H and not t.any_wear(), "au début, toute la carte est en herbe")
 	check(not game._ground.visible, "sans usure ni météo, le sol n'a rien à dessiner")
@@ -53,32 +53,52 @@ func _check_walk(t: Trails) -> void:
 
 func _check_states(t: Trails) -> void:
 	var tile := Vector2i(10, 4)
-	for i in 29:
+	for i in 9:
 		t.step(tile)
-	check(t.state_at(tile) == Trails.State.GRASS, "29 passages : encore de l'herbe")
+	check(t.state_at(tile) == Trails.State.GRASS, "9 passages : encore de l'herbe")
 	t.step(tile)
 	await frames(2)
-	check(t.state_at(tile) == Trails.State.TRODDEN and game._ground.visible, "au 30e, l'herbe est foulée, et le sol la dessine")
+	check(t.state_at(tile) == Trails.State.TRODDEN and game._ground.visible, "au 10e, l'herbe est foulée, et le sol la dessine")
 	check(absf(t._image.get_pixel(tile.x, tile.y).r - 1.0 / 3.0) < 0.01,
 		"l'image de l'usure garde l'état de la tuile")
-	for i in 70:
+	for i in 23:
 		t.step(tile)
-	check(t.state_at(tile) == Trails.State.PATH, "au 100e, c'est un sentier")
+	check(t.state_at(tile) == Trails.State.PATH, "au 33e, c'est un sentier")
 	var said: bool = false
 	for e: Narrator.Entry in game._narrator.chronicle:
 		said = said or e.event == "sentier"
 	check(said, "le narrateur explique le premier sentier")
-	for i in 150:
+	for i in 50:
 		t.step(tile)
-	check(t.state_at(tile) == Trails.State.DIRT, "au 250e, de la terre battue")
+	check(t.state_at(tile) == Trails.State.DIRT, "au 83e, de la terre battue")
+	await _check_speed(t, tile)
 	t.step(Vector2i(-1, 3))
 	t.step(Vector2i(game.MAP_W, 3))
 	check(t.passes_at(Vector2i(-1, 3)) == 0, "hors de la carte, rien ne compte")
 
+## On marche 10 % plus vite sur un sentier ou de la terre battue (décision du PO).
+func _check_speed(t: Trails, tile: Vector2i) -> void:
+	var on_path: Vector2 = game._tile_to_screen(tile.x, tile.y)
+	var on_grass: Vector2 = game._tile_to_screen(tile.x, tile.y + 3)
+	check(t.state_at(IsoUtils.round_tile(IsoUtils.screen_to_tile(on_grass))) == Trails.State.GRASS
+		and is_equal_approx(Trails.speed_at(on_path), 1.1) and is_equal_approx(Trails.speed_at(on_grass), 1.0),
+		"sur la terre battue, on marche 10 % plus vite ; sur l'herbe, à vitesse normale")
+	# sa vitesse de marche, sur l'herbe puis sur le sentier
+	var v: Human = game._villagers[1]
+	var dist: Array[float] = []
+	for start: Vector2 in [on_grass, on_path]:
+		v.position = start
+		v.move_to(start + Vector2(0, 300))
+		v._move_towards(start + Vector2(0, 300), 0.1, Vector2.ZERO)
+		dist.append(v.velocity.length())
+		v.stop()
+	check(dist[1] > dist[0] * 1.08 and dist[1] < dist[0] * 1.12, "un villageois avance plus vite sur le sentier (%.0f contre %.0f px/s)" % [dist[1], dist[0]])
+	await frames(1)
+
 func _check_regrow(t: Trails) -> void:
 	var worn := Vector2i(10, 4)        # terre battue, plus personne n'y passe
 	var busy := Vector2i(12, 4)
-	for i in 100:
+	for i in 33:
 		t.step(busy)
 	# le mois se termine : busy vient d'être parcouru ; worn aussi, ce mois-ci
 	game.clock.advance(GameClock.MONTH_SECONDS)
@@ -111,7 +131,7 @@ func _check_look(t: Trails) -> void:
 	path.append(tc + Vector2i(9, 1))
 	path.append(tc + Vector2i(9, 2))
 	for i in path.size():
-		var n: int = 260 if i < 3 else (120 if i < 7 else 40)
+		var n: int = 90 if i < 3 else (40 if i < 7 else 15)
 		for j in n:
 			t.step(path[i])
 	await frames(2)

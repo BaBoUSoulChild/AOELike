@@ -179,6 +179,7 @@ static func values() -> Dictionary:
 		"sentiers.foulee": Trails.THRESHOLDS[0],
 		"sentiers.sentier": Trails.THRESHOLDS[1],
 		"sentiers.terre": Trails.THRESHOLDS[2],
+		"sentiers.vitesse": (Trails.PATH_SPEED - 1.0) * 100.0,
 		"meteo.pluie_deplacement": (1.0 - Weather._fx(Weather.Kind.RAIN, "deplacement", 1.0)) * 100.0,
 		"meteo.pluie_recolte": (1.0 - Weather._fx(Weather.Kind.RAIN, "recolte", 1.0)) * 100.0,
 		"meteo.orage_usure": Weather._fx(Weather.Kind.STORM, "usure", 1.0),

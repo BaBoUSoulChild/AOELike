@@ -4,10 +4,10 @@ class_name Trails
 
 ## Les sentiers (#97) : l'herbe s'use là où les personnages passent souvent.
 ## Chaque tuile compte les passages (un personnage qui y entre, humain ou
-## animal) ; à 30 passages l'herbe est foulée, à 100 c'est un sentier, à 250
-## de la terre battue. Une tuile où personne n'est passé de tout le mois
-## repousse d'un état. Aucun effet en jeu : c'est le décor qui raconte où
-## vit le village.
+## animal) ; à 10 passages l'herbe est foulée, à 33 c'est un sentier, à 83
+## de la terre battue (décision du PO du 15/12, question 45). Une tuile où
+## personne n'est passé de tout le mois repousse d'un état. Sur un sentier
+## et sur la terre battue, on marche 10 % plus vite.
 ##
 ## Les états sont rangés dans une petite image (une tuile = un pixel), que le
 ## shader du sol lit pour dessiner l'usure avec des bords irréguliers et sans
@@ -16,8 +16,13 @@ class_name Trails
 
 enum State { GRASS, TRODDEN, PATH, DIRT }
 const STATE_NAMES: Array[String] = ["herbe", "herbe foulée", "sentier", "terre battue"]
-## Passages pour atteindre chaque état (foulée, sentier, terre battue) 🟡.
-const THRESHOLDS: Array[int] = [30, 100, 250]
+## Passages pour atteindre chaque état (foulée, sentier, terre battue).
+const THRESHOLDS: Array[int] = [10, 33, 83]
+## Vitesse de marche sur un sentier ou de la terre battue.
+const PATH_SPEED: float = 1.1
+
+## Les sentiers de la partie en cours (un seul à la fois).
+static var current: Trails = null
 ## Tous les combien de secondes de jeu on regarde où sont les personnages.
 const SCAN: float = 0.2
 
@@ -35,6 +40,8 @@ var _last: Dictionary = {}
 var _scan: float = 0.0
 
 func setup(map_w: int, map_h: int) -> void:
+	if is_inside_tree():
+		current = self
 	width = map_w
 	height = map_h
 	passes.resize(width * height)
@@ -66,6 +73,18 @@ func state_at(tile: Vector2i) -> int:
 
 func passes_at(tile: Vector2i) -> int:
 	return passes[_index(tile)] if in_bounds(tile) else 0
+
+func _exit_tree() -> void:
+	if current == self:
+		current = null
+
+## La vitesse de marche à cet endroit : ×1,1 sur un sentier ou de la terre
+## battue, ×1 ailleurs (ou sans partie en cours).
+static func speed_at(pos: Vector2) -> float:
+	if current == null:
+		return 1.0
+	var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(pos))
+	return PATH_SPEED if current.state_at(tile) >= State.PATH else 1.0
 
 ## Vrai si au moins une tuile est usée.
 func any_wear() -> bool:

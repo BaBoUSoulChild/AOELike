@@ -105,7 +105,7 @@ La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la dema
 - Gibier : 4 lapins (25 de nourriture), 3 cerfs (80) ; fuite à 2 tuiles, sur 3 tuiles.
 - Météo : durées, fréquences, effets et foudre de `meteo.cfg` (pluie −10 %, neige −20 % et froid, orage usure ×1,5, brouillard vue −40 %, canicule récolte −10 %).
 - Saisons du tempéré : fréquences, froid (été sans froid, hiver froid le jour), teintes de l'herbe dans `climats.cfg` ; décor qui change pendant le premier mois.
-- Sentiers : seuils 30 / 100 / 250 passages, humains et animaux comptés, repousse d'un état par mois sans passage, sans effet en jeu.
+- Sentiers : humains et animaux comptés. Seuils 10 / 33 / 83, repousse d'un état par mois et marche +10 % sur un sentier : décidés par le PO (question 45).
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

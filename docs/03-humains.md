@@ -154,6 +154,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 |---|---|---|
 | Valeurs de départ | 45 PV · attaque 6 · défense 2 · construction 1 · intelligence 3 · récolte 2 🔵 · endurance 8 🔵 | #46, #62 |
 | Vitesse | 110 px/s 🔵 | #46 |
+| Nom | Prénom breton ; « Soldat » ou « Soldate » dans sa fiche, ses toasts et l'aide 🔵 (décision 21) | #83, #46 |
 | Combat | Corps à corps, à l'épée. Riposte toujours 🔵. | #39, #46 |
 | Production | Caserne · 40 nourriture et 20 or · 10 s · 1 place 🔵 | #46 |
 | Hiérarchie | Plus cher qu'un villageois, moins qu'un chevalier 🔵 | #46 |
@@ -168,6 +169,7 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 |---|---|---|
 | Valeurs de départ | 100 PV · attaque 9 · défense 4 · construction 1 · intelligence 5 · récolte 2 🔵 · endurance 9 🔵 | #47, #62 |
 | Vitesse | 170 px/s 🔵 | #47 |
+| Nom | Prénom breton ; « Chevalier » ou « Chevalière » dans sa fiche, ses toasts et l'aide 🔵 (décision 21) | #83, #47 |
 | Combat | Corps à corps. Riposte toujours 🔵. | #39 |
 | Production | Écurie · 60 nourriture et 75 or · 14 s · 2 places 🔵 | #47 |
 | Hiérarchie | La plus chère des unités 🔵 | #47 |

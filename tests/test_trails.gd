@@ -85,6 +85,7 @@ func _check_speed(t: Trails, tile: Vector2i) -> void:
 		"sur la terre battue, on marche 10 % plus vite ; sur l'herbe, à vitesse normale")
 	# sa vitesse de marche, sur l'herbe puis sur le sentier
 	var v: Human = game._villagers[1]
+	var home: Vector2 = v.position  # remis en place avant le prochain relevé des passages
 	var dist: Array[float] = []
 	for start: Vector2 in [on_grass, on_path]:
 		v.position = start
@@ -92,6 +93,7 @@ func _check_speed(t: Trails, tile: Vector2i) -> void:
 		v._move_towards(start + Vector2(0, 300), 0.1, Vector2.ZERO)
 		dist.append(v.velocity.length())
 		v.stop()
+	v.position = home
 	check(dist[1] > dist[0] * 1.08 and dist[1] < dist[0] * 1.12, "un villageois avance plus vite sur le sentier (%.0f contre %.0f px/s)" % [dist[1], dist[0]])
 	await frames(1)
 

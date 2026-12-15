@@ -77,7 +77,7 @@ Validé par le PO ; les valeurs se régleront en test.
 - Les ébauches viennent d'un petit modèle en volume (`tools/pixel-art/make_boar.py`) : les 5 directions se ressemblent forcément. Elles sont dans l'atelier de dessin pour retouche 🟡.
 
 ### Marcassin (#69)
-Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en version réduite de l'adulte, avec une couleur adaptée 🔵 : pelage roux clair rayé de beige, comme les vrais marcassins 🟡. Même idée pour le faon, tacheté de blanc 🟡.
+Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en version réduite de l'adulte, avec une couleur adaptée 🔵 : pelage roux clair rayé de beige, comme les vrais marcassins 🔵. Même idée pour le faon, tacheté de blanc 🔵.
 
 ## 4.3 Lapin — Sprint 12 (#51, lot 3)
 | Caractéristique | Prévu | Source |

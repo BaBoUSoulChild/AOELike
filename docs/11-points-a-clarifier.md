@@ -7,41 +7,59 @@ Ce registre rassemble toutes les décisions du PO : celles qui restent ouvertes,
 Les sprints continuent de mettre à jour leurs propres pages. Ce registre ne sert qu'à arbitrer.
 
 ## Questions ouvertes
+Toutes les questions posées jusqu'au 15 décembre sont tranchées. Restent à soumettre au prochain formulaire :
 
-### Valeurs proposées à la revue du 14 décembre
-Elles sont 🟡 dans les pages, en attendant la décision du PO.
+| Sujet | Proposition actuelle | Où |
+|---|---|---|
+| Emprise de la caserne et de l'écurie | 2 × 2 tuiles | [Bâtiments](05-batiments.md#caserne), #46, #47 |
+| Travail du chantier de l'écurie | 450 (un artisan seul en 45 s) | [Bâtiments](05-batiments.md#écurie), #47 |
+| Taille du sanglier | Affiché à 80 %, à mi-hauteur d'un villageois | [Animaux](04-animaux.md), #41 |
+| Zones de stockage | Une zone par ressource quand le Town Center atteint une limite | [Ressources](06-ressources.md#61-les-stocks-du-village), #94 |
+| Panneau de sélection à venir | Âge, potentiel, santé, boutons s'entraîner et retraite | [Interface](09-interface-et-recits.md#panneau-de-sélection), #64, #68, #89 |
+| Son | Ambiance, actions, voix, musique | [Carte et temps](07-carte-temps-monde.md#77-le-son-59-backlog), #59 |
+| Premières techniques, marchands de passage, ordre des échanges | Voir le chapitre | [Savoir et commerce](10-ennemi-savoir-commerce.md), #85, #87 |
+| Encyclopédie | Thèmes à venir ; page web lisible sans jouer | [Interface](09-interface-et-recits.md#lencyclopédie-84), #84 |
 
-| # | Question | Recommandation | Où |
-|---|---|---|---|
-| 13 | Les conséquences concrètes d'être en souffrance | Les malus de la cause ; −2 % de santé par journée de jeu ; une récupération deux fois plus lente ; aucun gain à l'entraînement ; une humeur en baisse ; un symbole, un toast et une bulle. | [Caractéristiques](02-caracteristiques.md#en-souffrance-68), #68 |
-| 16 | Le rendement du « trop vieux » | Un quart de son rendement normal, comme le plancher des malus. | [Caractéristiques](02-caracteristiques.md#âge-et-expérience-64), #89 |
-| 17 | L'animal endormi | Il dort jusqu'à ce que sa fatigue retombe à 50 %. Un coup le réveille, mais il reste épuisé (−30 %). | [Animaux](04-animaux.md#41-ce-que-tous-les-animaux-ont-en-commun), #43, #65 |
-| 18 | La couleur des petits | Marcassin roux clair rayé de beige, comme les vrais ; faon tacheté de blanc. | [Animaux](04-animaux.md#marcassin-69), #69 |
-
-### Comportement des personnages
-| # | Question | Recommandation | Où |
-|---|---|---|---|
-
-### Valeurs du sprint 10 (construction, maison, pierre, artisan, entretien)
-Proposées dans la PR #113, en jeu, à valider en jouant.
-
-| # | Question | Recommandation | Où |
-|---|---|---|---|
-
-### Dessins et carte
-| # | Question | Recommandation | Où |
-|---|---|---|---|
-| 32 | Les dessins tirés par script (arbre, Town Center abîmé, chantier, maison en bois et en pierre, carrière, artisan, bâtiments négligés, combat du villageois, sanglier, baies) sont des brouillons. Sont-ils acceptables en attendant des retouches ? | Les garder en jeu. Le PO retouche dans l'atelier ceux qui le gênent ; aucun sprint n'attend les dessins. | [Atelier pixel art](https://claude.ai/artifact/DvB9kKxoECaPWKbKv9Jgwa) |
-| 33 | Obstacles et eau : le PO a demandé une explication (PR #92), le point est resté 🟡. | Faire contourner l'eau par une vraie recherche de chemin, puis ajouter gués et ponts. À trancher quand #73 sortira du Backlog. | [Carte](07-carte-temps-monde.md#71-la-carte), #73 |
-
-### Propositions des sprints à venir
-Les chapitres 7 à 10 décrivent le temps, la météo, les apocalypses, l'ennemi, la recherche et le commerce. Leurs valeurs 🟡 seront soumises au PO au lancement de chaque sprint, par petits lots, plutôt que toutes maintenant.
+Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouches du PO dans l'atelier (décision 32) : ce ne sont pas des questions.
 
 ## Journal des décisions
 
-### 15 décembre 2026, registre des décisions (PR #116)
+### 15 décembre 2026, registre des décisions et formulaire (PR #116)
+Les questions 13 à 58 ont été tranchées une à une, puis par un [formulaire](https://claude.ai/artifact/9i2c1KD18eVtsqrHA7npy4). Toutes les recommandations ont été suivies, sauf pour les sentiers (45).
+
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
+| 13 | Être en souffrance | Validé : malus de la cause, −2 % de santé par journée, récupération 2 fois plus lente, pas de gain à l'entraînement, humeur en baisse, symbole, toast et bulle. | [Caractéristiques](02-caracteristiques.md#en-souffrance-68), #68 |
+| 16 | Le « trop vieux » | Validé : un quart de son rendement normal. | [Caractéristiques](02-caracteristiques.md), #64, #89 |
+| 17 | L'animal endormi | Validé : il dort jusqu'à 50 % de fatigue ; réveillé par un coup, il reste épuisé (−30 %). | [Animaux](04-animaux.md), #43, #65 |
+| 18 | La couleur des petits | Validé : marcassin roux clair rayé de beige, faon tacheté de blanc. | [Animaux](04-animaux.md#marcassin-69), #69 |
+| 32 | Les dessins brouillons | Ils restent en jeu ; le PO retouche dans l'atelier ceux qui le gênent. | [Atelier pixel art](https://claude.ai/artifact/DvB9kKxoECaPWKbKv9Jgwa) |
+| 33 | L'eau sur la carte | Validé pour #73 : recherche de chemin pour contourner l'eau, puis gués et ponts. | [Carte](07-carte-temps-monde.md#71-la-carte), #73 |
+| 34 | Blessé (sous 50 % de PV) | Validé : −20 % de vitesse. | [Caractéristiques](02-caracteristiques.md), #68 |
+| 35 | L'humeur | Validé : 70 sans ressenti, content dès 60, mécontent sous 35 ; douleur, peur, deuil et joie comme proposés. | [Caractéristiques](02-caracteristiques.md#humeur-aujourdhui-83), #83, #88 |
+| 36 | Les bulles à venir | Validé : fatigue, faim, froid, mécontentement, vieillesse, fierté. | [Interface](09-interface-et-recits.md#les-bulles-des-personnages-83) |
+| 37 | La cadence d'attaque | Validé : artisan 1,5 s, soldat 1,2 s, chevalier 1,4 s, sanglier 1,5 s. | [Caractéristiques](02-caracteristiques.md#22-valeurs-de-départ-par-classe) |
+| 38 | La vision | Validé : villageois 4, artisan 4, soldat 5, chevalier 6, sanglier 3, lapin 4, cerf 5 tuiles. | [Caractéristiques](02-caracteristiques.md#22-valeurs-de-départ-par-classe) |
+| 39 | La vitesse de l'artisan | Validé : 120 px/s. | [Caractéristiques](02-caracteristiques.md#22-valeurs-de-départ-par-classe), #54 |
+| 40 | Le prix du villageois | Il passera à 50 nourriture quand les fermes arriveront ; en bois d'ici là. | [Ressources](06-ressources.md), #71 |
+| 41 | Le narrateur | Validé : 2 s + 1 s par 15 caractères (5 à 18 s), 3 textes en attente au plus. | [Interface](09-interface-et-recits.md#le-narrateur-82), #82 |
+| 42 | Les bulles | Validé : 1,2 s + 1 s par 16 caractères (2,5 à 6 s), 4 bulles à l'écran au plus, pause de 6 s. | [Interface](09-interface-et-recits.md#les-bulles-des-personnages-83), #83 |
+| 43 | Le bandeau, plus tard | Validé : métal céleste, pièces, consommation de nourriture, horloge et météo, humeur moyenne, boutons d'alarme et de renouvellement. | [Interface](09-interface-et-recits.md) |
+| 44 | Les réglages du menu | Validé, tels que proposés. | [Interface](09-interface-et-recits.md#réglages-du-menu) |
+| 45 | Les sentiers | **Seuils divisés par 3** (10, 33 et 83 passages ; le PO les trouvait étonnamment hauts), repousse d'un état par mois, et **on marche 10 % plus vite sur un sentier**. | [Carte](07-carte-temps-monde.md#71-la-carte), #97 |
+| 46 | Climats et saisons | Validé : tempéré d'abord, effets des saisons comme proposés. | [Carte](07-carte-temps-monde.md), #72 |
+| 47 | La météo | Validé : tous les effets proposés, transitions douces. | [Carte](07-carte-temps-monde.md#75-la-météo-58), #58 |
+| 48 | Le monde vivant | Validé : ciel et vent, oiseaux, petite faune, puis détails. | [Carte](07-carte-temps-monde.md#76-le-monde-vivant-51), #51 |
+| 49 | Apocalypses : règles communes | Validé, telles que proposées. | [Apocalypses](08-apocalypses.md#81-règles-communes-60), #60 |
+| 50 | Le catalogue des apocalypses | Validé : les déroulés proposés. | [Apocalypses](08-apocalypses.md#82-le-catalogue), #74 à #77 |
+| 51 | Ce que laisse le tsunami | Validé : bois flotté, poissons et coquillages, limon fertile. | [Apocalypses](08-apocalypses.md#82-le-catalogue), #76 |
+| 52 | Sorcière et observatoire | Validé : sorcière 4 fausses alertes sur 10 au début, environ un jour avant ; observatoire 1 sur 10, plusieurs jours avant. | [Apocalypses](08-apocalypses.md#83-prévoir-les-apocalypses-78), #78 |
+| 53 | Les vagues | Validé : première après 10 minutes, puis toutes les 5 minutes, 10 vagues pour gagner. | [Ennemi](10-ennemi-savoir-commerce.md), #79 |
+| 54 | Attaquer son propre camp | Jamais. | [Ennemi](10-ennemi-savoir-commerce.md), #39 |
+| 55 | La couleur du joueur | Bleu. | [Ennemi](10-ennemi-savoir-commerce.md), #56 |
+| 56 | La vraie IA | Validé : décisions en couches, mêmes règles, pas de triche au niveau normal. | [Ennemi](10-ennemi-savoir-commerce.md), #81 |
+| 57 | La recherche | Validé, telle que proposée. | [Savoir](10-ennemi-savoir-commerce.md#102-recherche-et-développement), #85 |
+| 58 | Le commerce | Validé : trésor en pièces, prix selon l'offre et la demande, impôts de 0 à 30 % (10 % par défaut). | [Commerce](10-ennemi-savoir-commerce.md), #87 |
 | 20 | Un courageux attaqué reçoit un ordre de déplacement : obéit-il, ou riposte-t-il d'abord ? | Comme dans Age of Empires II : **l'ordre de déplacement passe avant la riposte**. Il part sans se retourner ; une fois arrivé, s'il est encore attaqué, il riposte. En jeu depuis le sprint 11. | [Humains](03-humains.md#comportement-en-jeu), #46 |
 | 21 | Les formes féminines des classes militaires | « Soldate » et « Chevalière », comme « Villageoise » et « Artisane » : fiche, toasts et aide. | [Humains](03-humains.md), #46, #47 |
 | 22 | Le prénom dans les toasts | Oui pour les morts et les naissances (« Nolwenn est morte ») ; pas pour les toasts de récolte, regroupés. | [Interface](09-interface-et-recits.md), #117 |

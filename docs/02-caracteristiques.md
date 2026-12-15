@@ -31,14 +31,14 @@ Tous les personnages ont les mêmes caractéristiques : villageois, artisan, sol
 
 | Classe | PV | Attaque | Défense | Construction | Intelligence | Récolte | Endurance | Vitesse (px/s) | Portée | Cadence | Vision (tuiles) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Villageois | 25 | 3 | 0 | 1 | 4 | 10 🟢 | 5 | 120 🟢 | corps à corps | 1 coup / 1,5 s | 4 🟡 |
-| Artisan | 30 | 2 | 1 | 10 | 6 | 4 🔵 | 5 | 120 🟡 | corps à corps | 1 coup / 1,5 s 🟡 | 4 🟡 |
-| Soldat | 45 | 6 | 2 | 1 | 3 | 2 🔵 | 8 | 110 | corps à corps (épée) | 1 coup / 1,2 s 🟡 | 5 🟡 |
-| Chevalier | 100 | 9 | 4 | 1 | 5 | 2 🔵 | 9 | 170 | corps à corps | 1 coup / 1,4 s 🟡 | 6 🟡 |
+| Villageois | 25 | 3 | 0 | 1 | 4 | 10 🟢 | 5 | 120 🟢 | corps à corps | 1 coup / 1,5 s | 4 🔵 |
+| Artisan | 30 | 2 | 1 | 10 | 6 | 4 🔵 | 5 | 120 🔵 | corps à corps | 1 coup / 1,5 s 🔵 | 4 🔵 |
+| Soldat | 45 | 6 | 2 | 1 | 3 | 2 🔵 | 8 | 110 | corps à corps (épée) | 1 coup / 1,2 s 🔵 | 5 🔵 |
+| Chevalier | 100 | 9 | 4 | 1 | 5 | 2 🔵 | 9 | 170 | corps à corps | 1 coup / 1,4 s 🔵 | 6 🔵 |
 | Sorcière | ⚪ | ⚪ | ⚪ | ⚪ | **élevée** 🔵 | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ |
-| Sanglier | 40 | 4 | 1 | 0 | 1 | 0 | 6 | 100 | corps à corps (charge) | 1 coup / 1,5 s 🟡 | 3 🟡 |
-| Lapin | 5 | 0 | 0 | 0 | 1 | 0 | 3 | 130 🔵 | — | — | 4 🟡 |
-| Cerf | 20 | 0 | 0 | 0 | 1 | 0 | 7 | 140 🔵 | — | — | 5 🟡 |
+| Sanglier | 40 | 4 | 1 | 0 | 1 | 0 | 6 | 100 | corps à corps (charge) | 1 coup / 1,5 s 🔵 | 3 🔵 |
+| Lapin | 5 | 0 | 0 | 0 | 1 | 0 | 3 | 130 🔵 | — | — | 4 🔵 |
+| Cerf | 20 | 0 | 0 | 0 | 1 | 0 | 7 | 140 🔵 | — | — | 5 🔵 |
 
 - La sorcière n'a pas encore de fiche dans le fichier : elle viendra avec son ticket.
 - Affichage : PV, récolte et vitesse sont arrondis à l'unité ; les autres valeurs au dixième, pour que la variation de ±10 % reste visible (une attaque de 3 vaut de 2,7 à 3,3).
@@ -128,11 +128,11 @@ Effets :
 - **maladies** : une santé basse rend plus fragile aux épidémies.
 
 ### En souffrance (#68)
-🔵 Définition · 🟡 conséquences, à régler.
+🔵 Définition et conséquences (décision 13).
 
 Un personnage est **en souffrance** s'il est blessé (moins de 50 % de PV), épuisé (plus de 80 % de fatigue) ou en mauvaise santé (moins de 30 %).
 
-Ce que cela change concrètement 🟡 :
+Ce que cela change concrètement 🔵 :
 
 | Conséquence | Détail |
 |---|---|
@@ -145,7 +145,7 @@ Ce que cela change concrètement 🟡 :
 | Il en sort | Dès que la cause disparaît : repos (le mieux, dans une maison), nourriture, PV qui remontent. |
 
 ### Humeur aujourd'hui (#83)
-🟢 En jeu, sans effet sur le jeu pour l'instant : ses conséquences viendront avec #88. Les valeurs sont 🟡, à régler.
+🟢 En jeu, sans effet sur le jeu pour l'instant : ses conséquences viendront avec #88. Les valeurs sont validées 🔵 (décision 35).
 
 - De 0 à 100. Sans aucun ressenti : 70. **Content** dès 60, **neutre** de 35 à 60, **mécontent** sous 35.
 - Elle s'affiche dans le panneau de sélection : un petit visage (vert et souriant, jaune, rouge et triste) à côté du prénom, et le mot sur la ligne « Humeur ».
@@ -193,7 +193,7 @@ Une retraite n'entraîne pas de deuil 🔵 (#89).
 | Vieillissement | Tous les 6 mois : −5 % d'attaque et de défense. | 🔵 |
 | Plancher du vieillissement | Jamais sous la moitié de la valeur de départ. | 🔵 |
 | « Âgé » | Mention dans le panneau et toast à l'approche de la fin. | 🔵 |
-| « Trop vieux » | Les 2 derniers mois de l'espérance de vie. Il produit encore, mais au minimum : un quart de son rendement 🟡. Il faudra le remplacer (#89). | 🔵 |
+| « Trop vieux » | Les 2 derniers mois de l'espérance de vie. Il produit encore, mais au minimum : un quart de son rendement 🔵. Il faudra le remplacer (#89). | 🔵 |
 | Mort de vieillesse | Pour toutes les classes, animaux compris. Libère la place de population. | 🔵 |
 | Intelligence | Chaque mois : + potentiel × intelligence de départ. Potentiel 0 : jamais ; 0,10 : +10 % par mois. | 🔵 |
 | Apprentissage par la pratique | Chaque mois, chaque activité pratiquée fait progresser sa caractéristique : gain = potentiel × part du mois passée à cette activité × valeur de départ. | 🔵 |
@@ -237,10 +237,10 @@ Exemple 🔵 : avec un potentiel de 0,10, un personnage qui passe la moitié du 
 | Froid (nuit ou hiver, loin d'un abri) | −10 % sur les forces, fatigue ×1,5 | 🔵 | #57 |
 | Fatigue > 50 % / > 80 % | −10 % / −30 % | 🔵 | #65 |
 | Santé à 100 % / sous 30 % | +10 % / −20 % | 🔵 | #68 |
-| Blessé (sous 50 % de PV) | vitesse −20 % | 🟡 | #68 |
+| Blessé (sous 50 % de PV) | vitesse −20 % | 🔵 | #68 |
 | Content / mécontent | +10 % / −10 à −30 % | 🔵 | #88 |
 | Pluie / neige | vitesse −10 % / −20 % | 🔵 | #58 |
 | Arme / armure en métal céleste | +30 % attaque / +30 % défense | 🔵 | #86 |
-| Trop vieux (2 derniers mois) | rendement ×0,25 | 🟡 | #64, #89 |
+| Trop vieux (2 derniers mois) | rendement ×0,25 | 🔵 | #64, #89 |
 
 **Cumul** 🔵 (#62) : les bonus et malus s'appliquent l'un après l'autre, en multipliant. Exemple : la nuit (−10 %) et 80 % de fatigue (−30 %) donnent 0,9 × 0,7 = 0,63, soit −37 %. Plancher : jamais moins d'un quart de la valeur normale.

@@ -108,7 +108,7 @@ Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les
 2. ~~Coût et vitesse de la réparation~~ Tranchés le 15/12 : moitié des matériaux (décision 15), 0,5 PV/s inchangé (#108).
 3. ~~Un ordre de déplacement doit-il passer avant la riposte d'un courageux ?~~ Tranché le 15/12 : oui, comme dans AoE2 (décision 20, #46).
 4. Prénoms dans les toasts : morts et naissances seulement, tranché le 15/12 (décision 22, #117). Formes féminines : Soldate et Chevalière, tranché le 15/12 (décision 21).
-5. Questions restantes de `docs/11-points-a-clarifier.md`.
+5. Toutes les questions du registre (`docs/11-points-a-clarifier.md`) sont tranchées au 15/12 ; la liste des sujets à soumettre ensuite y figure.
 
 ## 5. Conventions du projet
 

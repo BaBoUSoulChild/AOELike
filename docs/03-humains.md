@@ -154,7 +154,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 |---|---|---|
 | Valeurs de départ | 45 PV · attaque 6 · défense 2 · construction 1 · intelligence 3 · récolte 2 · endurance 8, lues dans `resources/classes.cfg` 🟢 | #46, #62 |
 | Vitesse | 110 px/s 🟢 | #46 |
-| Combat | Corps à corps, à l'épée, un coup toutes les 1,2 s 🟡. Riposte toujours 🟢 (`toujours_courageux`). Contre un sanglier : il frappe à 5 et en reçoit 2 🟢 | #39, #46 |
+| Combat | Corps à corps, à l'épée, un coup toutes les 1,2 s 🔵. Riposte toujours 🟢 (`toujours_courageux`). Contre un sanglier : il frappe à 5 et en reçoit 2 🟢 | #39, #46 |
 | Production | Caserne · 40 nourriture et 20 or · 10 s · 1 place 🟢. Bouton « Produire soldat (40 nourriture et 20 or) » sous la fiche de la caserne | #46 |
 | Hiérarchie | Plus cher qu'un villageois, moins qu'un chevalier 🟢 | #46 |
 | Autres ordres | Comme tout humain : récolter, déposer, bâtir, réparer 🟢. Il récolte 2 par coup et bâtit comme un villageois (maîtrise 20 %) | #46 |
@@ -183,7 +183,7 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 |---|---|---|
 | Valeurs de départ | 100 PV · attaque 9 · défense 4 · construction 1 · intelligence 5 · récolte 2 · endurance 9, lues dans `resources/classes.cfg` 🟢 | #47, #62 |
 | Vitesse | 170 px/s 🟢 | #47 |
-| Combat | Corps à corps, à l'épée depuis la selle, un coup toutes les 1,4 s 🟡. Riposte toujours 🟢. Contre un sanglier : il frappe à 8 et en reçoit 1 🟢 | #39 |
+| Combat | Corps à corps, à l'épée depuis la selle, un coup toutes les 1,4 s 🔵. Riposte toujours 🟢. Contre un sanglier : il frappe à 8 et en reçoit 1 🟢 | #39 |
 | Production | Écurie · 60 nourriture et 75 or · 14 s · 2 places 🟢 (la population compte les places de chaque classe). Bouton « Produire chevalier (60 nourriture et 75 or) » sous la fiche de l'écurie | #47 |
 | Hiérarchie | La plus chère des unités 🟢 | #47 |
 | Autres ordres | Comme tout humain : récolter, déposer, bâtir, réparer 🟢. Sans dessin de charge : il garde son dessin à cheval | #47 |
@@ -231,7 +231,7 @@ Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec p
 ## 3.8 Recrues et retraités — Sprint 13 (#89)
 | Règle | Prévu | Statut |
 |---|---|---|
-| Trop vieux | Les 2 derniers mois de l'espérance de vie. Il produit encore, mais au minimum : un quart de son rendement 🟡. Il faudra le remplacer. Mention dans le panneau ; le personnage le dit. | 🔵 |
+| Trop vieux | Les 2 derniers mois de l'espérance de vie. Il produit encore, mais au minimum : un quart de son rendement 🔵. Il faudra le remplacer. Mention dans le panneau ; le personnage le dit. | 🔵 |
 | Mise à la retraite | Un bouton dans son panneau. Il cesse de travailler, **quitte la carte** par le bord le plus proche et libère sa place. | 🔵 il quitte la carte |
 | Remplacement | Une recrue de la même classe arrive au bâtiment qui produit cette classe : jeune, sans expérience, avec un nouveau potentiel, un nouveau courage et un nouveau prénom. | 🔵 |
 | Prix de la recrue | Le prix normal de sa classe et son temps de production. | 🔵 |

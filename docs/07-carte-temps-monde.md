@@ -11,9 +11,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Sol | Herbe, tirée d'un atlas de 1024 × 512 qui se répète toutes les 8 tuiles, sans couture visible | sols par climat : herbe jaunie, sable, neige 🔵 | #72 |
 | Extérieur de la carte | Couleur unie gris très foncé (`#121214`), sans bordure ; la caméra n'est pas bloquée au bord | — | #36 |
 | Contenu au départ | Town Center en (5, 10) ; 3 villageois autour de lui ; 15 arbres, 8 rochers d'or et 8 carrières de pierre (#70), hors de la zone libre du Town Center | meutes de sangliers, lapins, cerfs, baies | #36, #42, #51, #70, #71 |
-| Obstacles | Les personnages vont en ligne droite, sans recherche de chemin | eau (mer, côte, rivière, lac) que l'on contourne ; gués et ponts plus tard 🟡 | #73 |
-| Traces | — | cratères, débris, arbres couchés, qui s'effacent avec le temps 🟡 | #60 |
-| Sentiers | — | l'herbe s'use là où les personnages passent souvent : herbe foulée, sentier, puis terre battue 🔵. Elle repousse quand plus personne n'y passe 🔵. Seuils (30, 100, 250 passages) et repousse (un état par mois) 🟡. Sans effet en jeu au début 🟡 | #97 |
+| Obstacles | Les personnages vont en ligne droite, sans recherche de chemin | eau (mer, côte, rivière, lac) que l'on contourne ; gués et ponts plus tard 🔵 | #73 |
+| Traces | — | cratères, débris, arbres couchés, qui s'effacent avec le temps 🔵 | #60 |
+| Sentiers | — | l'herbe s'use là où les personnages passent souvent : herbe foulée, sentier, puis terre battue 🔵. Elle repousse quand plus personne n'y passe 🔵. Seuils (10, 33 et 83 passages, le tiers de la première proposition) et repousse (un état par mois) 🔵. On marche 10 % plus vite sur un sentier 🔵 (décision 45) | #97 |
 
 ## 7.2 Le calendrier et les vitesses de jeu (#57)
 | Règle | Valeur | Statut |
@@ -61,18 +61,18 @@ Ce que cela donne en temps réel 🔵 :
 | Désertique | presque pas de saisons | canicule, tempêtes de sable | très froides |
 | Nordique | été court, long hiver | neige, blizzard | glaciales |
 
-Le climat règle 🟡 : la durée des saisons, la fréquence de chaque temps, le froid des nuits, les apocalypses les plus probables (par exemple les tornades en climat tropical), le décor (sol, arbres).
+Le climat règle 🔵 : la durée des saisons, la fréquence de chaque temps, le froid des nuits, les apocalypses les plus probables (par exemple les tornades en climat tropical), le décor (sol, arbres).
 
-Effets des saisons 🟡 :
+Effets des saisons 🔵 :
 - **hiver** : froid permanent, peu de nourriture, rien ne pousse dans les fermes en climat tempéré ;
 - **printemps** : davantage de naissances d'animaux ;
 - **été** : baies plus abondantes, nuits douces ;
 - **décor** : feuilles d'automne, neige au sol, arbres nus en hiver.
 
 ## 7.5 La météo (#58)
-🔵 Tous les temps sont possibles, et ils changent le jeu. Ils s'enchaînent avec des transitions douces, jamais de neige juste après une canicule 🟡.
+🔵 Tous les temps sont possibles, et ils changent le jeu. Ils s'enchaînent avec des transitions douces, jamais de neige juste après une canicule 🔵.
 
-| Temps | À l'écran 🟡 | Effet sur le jeu 🟡 |
+| Temps | À l'écran 🔵 | Effet sur le jeu 🔵 |
 |---|---|---|
 | Grand soleil | — | — |
 | Nuageux | plus d'ombres de nuages | — |
@@ -83,12 +83,12 @@ Effets des saisons 🟡 :
 | Neige | flocons, sol qui blanchit peu à peu | déplacements −20 %, même froid que la nuit, usure plus rapide |
 | Canicule | air qui ondule, herbe qui jaunit | fatigue plus rapide, récolte ralentie en plein soleil |
 
-Les probabilités sont regroupées dans un réglage, et dépendent du climat et de la saison 🟡.
+Les probabilités sont regroupées dans un réglage, et dépendent du climat et de la saison 🔵.
 
 ## 7.6 Le monde vivant (#51)
 🔵 Toujours quelque chose qui bouge discrètement, sans gêner la lecture du jeu. Un interrupteur « Ambiance » et un réglage d'intensité dans le menu.
 
-| Lot | Contenu 🟡 |
+| Lot | Contenu 🔵 |
 |---|---|
 | 1. Ciel et vent | Ombres de nuages, petits nuages qui deviennent transparents au zoom, vent dans le feuillage (décalé d'un arbre à l'autre) et dans l'herbe. |
 | 2. Oiseaux | Vols qui traversent la carte avec leur ombre ; oiseaux posés qui s'envolent. |

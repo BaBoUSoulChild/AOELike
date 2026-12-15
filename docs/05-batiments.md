@@ -51,7 +51,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Tsunami | emporté | résiste mieux |
 
 ### Construction (#53)
-🟢 En jeu. Les valeurs du sprint 10 sont validées par le PO 🔵 (décisions 25 à 31, sauf 28 et 30) ; celles encore marquées 🟡 sont à régler.
+🟢 En jeu. Les valeurs du sprint 10 sont validées par le PO 🔵 (décisions 25 à 31) ; celles encore marquées 🟡 sont à régler.
 
 | Règle | Valeur | Statut |
 |---|---|---|

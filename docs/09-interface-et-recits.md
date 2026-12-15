@@ -113,7 +113,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 | Boutons : s'entraîner (#66), mettre à la retraite (#89) | |
 
 ### Bandeau, plus tard
-🟡 Proposé, à régler.
+🔵 Proposé, à régler.
 
 - Compteurs de métal céleste (#77), de pièces (#87). Ceux de la nourriture (#52) et de la pierre (#70) sont en jeu.
 - Consommation de nourriture à côté de son compteur (#68).
@@ -127,7 +127,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 Un écran de victoire et un écran de défaite (#56).
 
 ### Réglages du menu
-🟡 Proposé, à régler.
+🔵 Proposé, à régler.
 
 | Réglage | Choix | Source |
 |---|---|---|
@@ -144,18 +144,18 @@ Un écran de victoire et un écran de défaite (#56).
 ## 9.5 Les récits (Sprint 7)
 
 ### Le narrateur (#82)
-🟢 En jeu. Les valeurs marquées 🟡 sont à régler par le PO.
+🟢 En jeu. Valeurs validées par le PO 🔵 (décision 41).
 
 | Règle | Valeur | Statut |
 |---|---|---|
 | Ton | Sobre : des phrases simples et claires, toujours explicites sur les conséquences. | 🔵 |
 | Contenu | Ce qui arrive, puis ce que cela change. | 🔵 |
 | Forme | Un encadré en bas au centre de l'écran, 560 pixels de large, texte crème sur fond sombre, bordure dorée. Il ne met pas le jeu en pause. | 🟢 |
-| Fermeture | Seul, après le temps de lire : 2 secondes plus une seconde par 15 caractères, entre 5 et 18 secondes de jeu. Ou d'un clic, d'un tap. | 🟡 |
-| File d'attente | Un texte qui arrive pendant un autre attend son tour. Au-delà de 3 en attente, le plus ancien n'est pas affiché (il reste dans la chronique). | 🟡 |
+| Fermeture | Seul, après le temps de lire : 2 secondes plus une seconde par 15 caractères, entre 5 et 18 secondes de jeu. Ou d'un clic, d'un tap. | 🔵 |
+| File d'attente | Un texte qui arrive pendant un autre attend son tour. Au-delà de 3 en attente, le plus ancien n'est pas affiché (il reste dans la chronique). | 🔵 |
 | Textes périmés | Un texte qui en rend d'autres faux les retire de la file, et remplace aussitôt celui affiché s'il en fait partie : « détruit » efface « endommagé » et « en feu » ; « en feu » efface « endommagé » (clé `remplace` de `recits.cfg`). Ils restent dans la chronique. | 🟢 (#106) |
 | La première fois | Quand un événement arrive pour la première fois de la partie, le texte est plus long et explique ce qu'il change. Ensuite, le narrateur se fait bref, ou se tait si l'événement n'a pas de version brève. Sous le texte de la première fois, un lien « En savoir plus → » ouvre l'article de l'encyclopédie qui explique la règle (#84). | 🟢 |
-| Pas de répétition | Un événement peut avoir une pause : il n'est pas redit avant (30 secondes pour un villageois qui s'abrite). | 🟡 |
+| Pas de répétition | Un événement peut avoir une pause : il n'est pas redit avant (30 secondes pour un villageois qui s'abrite). | 🔵 |
 | La chronique | Tous les textes sont gardés, même ceux qui ne sont pas affichés. Le bouton « Chronique » les liste, du plus ancien au plus récent, datés en temps de jeu écoulé (« 12 min 05 ») ; la date du calendrier (« Mois 3, an 1 ») la remplacera avec #57. Le jeu est en pause pendant la lecture. | 🟢 |
 | Réglage | **Complète** : tout s'affiche. **Réduite** : seulement les premières fois et les grands événements. **Coupée** : rien ne s'affiche. Dans tous les cas, la chronique garde tout. Sur l'écran titre seulement, pour l'instant. | 🟢 |
 | Rangement | `resources/recits.cfg` : un fichier texte séparé du code, que le PO peut relire et corriger. Chaque événement y a son texte de première fois, ses phrases brèves, et s'il est important ou s'il a une pause. | 🟢 |
@@ -204,15 +204,15 @@ Ce que le narrateur raconte aujourd'hui :
 Exemple, plus tard : « La caserne n'est plus entretenue depuis longtemps. Ses murs fragilisés subiront deux fois plus de dégâts. »
 
 ### Les bulles des personnages (#83)
-🟢 En jeu. Les valeurs marquées 🟡 sont à régler par le PO.
+🟢 En jeu. Les valeurs marquées 🔵 sont à régler par le PO.
 
 | Règle | Valeur | Statut |
 |---|---|---|
 | Forme | Une bulle claire au-dessus de la tête, avec une pointe vers lui : son prénom en petit, puis sa phrase. Elle le suit, apparaît en fondu, et ne prend jamais un clic. Elle passe sous les boutons et les panneaux. | 🟢 |
-| Durée | Le temps de la lire : 1,2 seconde plus une seconde par 16 caractères, entre 2,5 et 6 secondes de jeu. | 🟡 |
+| Durée | Le temps de la lire : 1,2 seconde plus une seconde par 16 caractères, entre 2,5 et 6 secondes de jeu. | 🔵 |
 | Plusieurs phrases | Tirées au hasard, dans `resources/recits.cfg` (sections `[bulles.…]`). | 🟢 |
 | Caractère | Un courageux et un peureux n'ont pas les mêmes phrases quand ils sont attaqués, blessés ou envoyés au combat. | 🟢 |
-| Pas de bavardage | Au plus 4 bulles à l'écran, et une à la fois par personnage. Le même personnage ne redit pas une réplique avant sa pause (6 secondes par défaut). Un ordre à un groupe : un seul répond, et le village ne répond pas à plus d'un ordre toutes les 3 secondes. Hors de l'écran, ou à l'abri, on ne parle pas. | 🟡 |
+| Pas de bavardage | Au plus 4 bulles à l'écran, et une à la fois par personnage. Le même personnage ne redit pas une réplique avant sa pause (6 secondes par défaut). Un ordre à un groupe : un seul répond, et le village ne répond pas à plus d'un ordre toutes les 3 secondes. Hors de l'écran, ou à l'abri, on ne parle pas. | 🔵 |
 | Priorité | Une bulle importante prend la place d'une bulle ordinaire ; à importance égale, celle d'un personnage sélectionné passe devant. | 🟢 |
 | Réglage | **Toutes**, **Importantes** (douleur, peur, deuil, réponse au clic, « !! »), **Aucune**. Sur l'écran titre, gardé d'une partie à l'autre. | 🟢 |
 
@@ -233,7 +233,7 @@ Ce qu'ils disent aujourd'hui :
 | Comment je vais | un clic sur lui | « Je vais bien ! », « J'ai peur et j'ai mal. », « Je pense à Erwan. » | oui | 1,5 s |
 | Animaux | le sanglier charge ; un animal craintif fuit | « !! » en rouge ; « ! » | « !! » | 6 s |
 
-Ce qui viendra avec les tickets suivants 🟡 :
+Ce qui viendra avec les tickets suivants 🔵 :
 
 | Ressenti | Déclencheur | Exemple |
 |---|---|---|

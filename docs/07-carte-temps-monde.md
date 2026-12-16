@@ -12,8 +12,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Extérieur de la carte | Couleur unie gris très foncé (`#121214`), sans bordure ; la caméra n'est pas bloquée au bord | — | #36 |
 | Distances | Toutes en mètres dans `resources/distances.cfg` (#129) : baies entre 15 et 21 m du centre du Town Center, arbres des meutes à 27 m au moins, gibier à 21 m au moins ; alerte des meutes 9 m, laisse 18 m ; le gibier s'inquiète à 6 m et fuit sur 9 m ; à l'abri du froid à 9 m d'un bâtiment ; ressource voisine à 12 m ; deuil et joie à 15 m 🟡 valeurs proposées au PO | | #129 |
 | Contenu au départ | Town Center de 6 × 6 tuiles centré sur (5, 10) (#125) ; 3 villageois autour de lui ; 15 arbres, 8 rochers d'or et 8 carrières de pierre (#70), hors de la zone libre du Town Center (2 tuiles tout autour de son emprise, pour en faire le tour) | meutes de sangliers, lapins, cerfs, baies | #36, #42, #51, #70, #71 |
-| Obstacles | Les personnages vont en ligne droite, sans recherche de chemin | eau (mer, côte, rivière, lac) que l'on contourne ; gués et ponts plus tard 🟡 | #73 |
-| Traces | — | cratères, débris, arbres couchés, qui s'effacent avec le temps 🟡 | #60 |
+| Obstacles | Les personnages vont en ligne droite, sans recherche de chemin | eau (mer, côte, rivière, lac) que l'on contourne ; gués et ponts plus tard 🔵 (décision 33) | #73 |
+| Traces | — | cratères, débris, arbres couchés, qui s'effacent avec le temps 🔵 | #60 |
 | Sentiers | L'herbe s'use là où les personnages (humains et animaux) passent souvent : herbe foulée, sentier avec quelques cailloux, puis terre battue, avec des bords irréguliers qui ne dessinent pas les tuiles. Elle repousse d'un état par mois sans passage (`scripts/trails.gd`, dessin par le shader du sol). Seuils 10, 33, 83 passages et repousse d'un état par mois (décision du PO, 15/12) ; un passage = un personnage qui entre sur la tuile 🟡. Sur un sentier ou de la terre battue, on marche 10 % plus vite (décision du PO) | — | #97 |
 
 ## 7.2 Le calendrier et les vitesses de jeu (#57)
@@ -75,20 +75,20 @@ Le froid est celui de la nuit (#57) : −10 % de force loin des bâtiments. Les 
 | Désertique | presque pas de saisons | canicule, tempêtes de sable | très froides |
 | Nordique | été court, long hiver | neige, blizzard | glaciales |
 
-Le climat règle 🟡 : la durée des saisons, la fréquence de chaque temps, le froid des nuits, les apocalypses les plus probables (par exemple les tornades en climat tropical), le décor (sol, arbres).
+Le climat règle 🔵 : la durée des saisons, la fréquence de chaque temps, le froid des nuits, les apocalypses les plus probables (par exemple les tornades en climat tropical), le décor (sol, arbres).
 
-Effets des saisons 🟡 :
+Effets des saisons 🔵 :
 - **hiver** : froid permanent, peu de nourriture, rien ne pousse dans les fermes en climat tempéré ;
 - **printemps** : davantage de naissances d'animaux ;
 - **été** : baies plus abondantes, nuits douces ;
 - **décor** : feuilles d'automne, neige au sol, arbres nus en hiver.
 
 ## 7.5 La météo (#58)
-🔵 Tous les temps sont possibles, et ils changent le jeu. Ils s'enchaînent avec des transitions douces, jamais de neige juste après une canicule 🟡.
+🔵 Tous les temps sont possibles, et ils changent le jeu. Ils s'enchaînent avec des transitions douces, jamais de neige juste après une canicule 🔵.
 
 🟢 En jeu depuis le sprint 12 (`scripts/weather.gd`). Durées, voisins, fréquences, effets et foudre sont dans `resources/meteo.cfg`, modifiable sans toucher au code ; le climat (#72) donne les fréquences de chaque saison. Chaque temps dure de 2 à 10 minutes de jeu selon le temps, la transition 30 secondes 🟡. Un toast l'annonce (« Il pleut », avec l'icône), l'icône du temps s'affiche à côté de l'horloge, et le narrateur explique chaque temps la première fois. Débogage : F7 passe au temps suivant. Les gouttes, les flocons et le brouillard (un voile blanc) se dessinent sous l'interface ; la neige, les flaques et l'herbe jaunie se dessinent sur le sol par un seul shader (`scenes/world/ground.gdshader`).
 
-| Temps | À l'écran 🟡 | Effet sur le jeu 🟡 |
+| Temps | À l'écran 🔵 | Effet sur le jeu 🔵 (décision 47) |
 |---|---|---|
 | Grand soleil | — | — 🟢 |
 | Nuageux | plus d'ombres de nuages (jusqu'à 9), lumière un peu grise 🟢 | — |
@@ -106,7 +106,7 @@ Les probabilités sont regroupées dans un réglage (`resources/meteo.cfg`) 🟢
 
 🟢 En jeu depuis le sprint 12 (`scenes/world/ambience.gd`) : les quatre lots, l'interrupteur « Ambiance » et l'intensité (discrète ×0,5, moyenne ×1, forte ×1,6) dans le menu de la partie, gardés d'une partie à l'autre. F9 affiche les images par seconde, pour mesurer la fluidité.
 
-| Lot | Contenu 🟡 |
+| Lot | Contenu 🔵 (décision 48) |
 |---|---|
 | 1. Ciel et vent | Ombres de nuages, petits nuages qui deviennent transparents au zoom, vent dans le feuillage (décalé d'un arbre à l'autre) et dans l'herbe. En jeu : 3 ombres de nuages par beau temps (plus par temps couvert, #58), 2 petits nuages qui s'effacent entre les zooms 0,6 et 1,1 ; 40 touffes d'herbe ; une rafale traverse la carte toutes les 6 à 14 secondes 🟡 🟢 |
 | 2. Oiseaux | Vols qui traversent la carte avec leur ombre ; oiseaux posés qui s'envolent ([Animaux](04-animaux.md#45-faune-de-décor-non-cliquable--sprint-12-51)) 🟢 |

@@ -40,7 +40,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | | Bois | Pierre |
 |---|---|---|
 | Coût 🟢 | bois seulement | règle : un total 25 % plus élevé ; le bois en fait le tiers, arrondi à 5 (la moitié vers le haut), la pierre le reste, arrondi à 5 ; l'or ne change pas. Maison : 15 bois et 25 pierre. Un prix à part peut s'écrire dans `batiments.cfg` (`cout_pierre`) |
-| Durée du chantier 🟢 | normale | ×1,5 🟡 (maison : 90 de travail au lieu de 60) |
+| Durée du chantier 🟢 | normale | ×1,5 🔵 (maison : 90 de travail au lieu de 60) |
 | Points de vie 🟢 | normaux | ×1,5 |
 | Réparation 🟢 | du bois | la moitié de ses matériaux : de la pierre et un peu de bois |
 | Usure 🔵 | −30 % d'entretien par mois | −12 % par mois |
@@ -51,7 +51,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Tsunami | emporté | résiste mieux |
 
 ### Construction (#53)
-🟢 En jeu. Les valeurs marquées 🟡 sont à régler par le PO.
+🟢 En jeu. Les valeurs du sprint 10 sont validées par le PO 🔵 (décisions 25 à 31) ; celles encore marquées 🟡 sont à régler.
 
 | Règle | Valeur | Statut |
 |---|---|---|
@@ -59,8 +59,8 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Menu | Bouton **Construire** à gauche, quand des villageois sont sélectionnés : la liste des bâtiments avec leur coût (« Maison · 30 bois »), grisés si les ressources manquent. | 🟢 |
 | Placement | Un fantôme suit la souris : losange vert si l'emplacement est libre, rouge sinon (ressource, bâtiment, chantier, bord de carte). Clic pour poser, clic droit ou Échap pour annuler. Au doigt : tap pour placer le fantôme, puis boutons ✓ et ✕. Un clic sur une place rouge : toast « Emplacement occupé ». | 🟢 |
 | Coût | Retiré à la pose. Les villageois sélectionnés partent aussitôt bâtir (« Au chantier ! »). | 🟢 |
-| Étapes du chantier | Fondations (des pieux et des cordeaux), puis échafaudage à partir de 50 % du travail 🟡, puis terminé. Le chantier démarre à 1 PV ; les PV montent avec le travail. | 🟢 |
-| Vitesse | Chaque bâtiment demande une quantité de travail ; chaque bâtisseur fournit 1 de travail par seconde et par point de force de construction, un coup de marteau par seconde. Maison : 60 de travail 🟡, soit une minute pour un villageois seul. Plusieurs bâtisseurs s'additionnent. Un artisan seul bâtit une maison en 6 s 🟢, et bâtira une caserne en 40 s 🔵. | 🟢 |
+| Étapes du chantier | Fondations (des pieux et des cordeaux), puis échafaudage à partir de 50 % du travail 🔵, puis terminé. Le chantier démarre à 1 PV ; les PV montent avec le travail. | 🟢 |
+| Vitesse | Chaque bâtiment demande une quantité de travail ; chaque bâtisseur fournit 1 de travail par seconde et par point de force de construction, un coup de marteau par seconde. Maison : 60 de travail 🔵, soit une minute pour un villageois seul. Plusieurs bâtisseurs s'additionnent. Un artisan seul bâtit une maison en 6 s 🟢, et bâtira une caserne en 40 s 🔵. | 🟢 |
 | Reprendre un chantier | Clic droit de villageois sur le chantier. | 🟢 |
 | Fin du chantier | Toast « La maison est terminée », le narrateur donne la qualité des fondations, un bâtisseur s'en réjouit. Les bâtisseurs s'arrêtent sur place. | 🟢 |
 | Annulation | Bouton « Annuler le chantier » dans son panneau. On récupère le pourcentage restant : un chantier fait à 40 % rend 60 % des matériaux, arrondis vers le bas. Les bâtisseurs gardent l'expérience du travail fourni. | 🟢 |
@@ -94,24 +94,24 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 
 | Règle | Valeur | Statut |
 |---|---|---|
-| Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail de chacun, fixée à la fin du chantier et affichée dans le panneau. Maîtrise = (force de construction + intelligence) × 5 % 🟡, au plus 100 %. | 🟢 |
+| Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail de chacun, fixée à la fin du chantier et affichée dans le panneau. Maîtrise = (force de construction + intelligence) × 5 % 🔵, au plus 100 %. | 🟢 |
 | Repères | Bâti par des artisans : environ 80 %. Par des villageois : environ 25 %. Le Town Center de départ : 100 %. | 🟢 |
-| Vitesse d'usure | Elle suit le calendrier : bois −30 % par mois, pierre −12 % par mois, en moyenne selon la composition (l'or ne s'use pas). Tant que le calendrier (#57) n'existe pas, un mois dure 30 minutes de jeu : −1 % et −0,4 % par minute. Multipliée par 1 pour des fondations parfaites, jusqu'à 3 pour les pires. | 🟢 |
+| Vitesse d'usure | Elle suit le calendrier : bois −30 % par mois, pierre −12 % par mois, en moyenne selon la composition (l'or ne s'use pas). Tant que le calendrier (#57) n'existe pas, un mois dure 30 minutes de jeu 🔵 (décision 28, comme la vitesse normale du calendrier) : −1 % et −0,4 % par minute. Sans entretien, une maison de villageois s'effondre en 40 minutes, le Town Center en 1 h 40. Multipliée par 1 pour des fondations parfaites, jusqu'à 3 pour les pires. | 🟢 |
 | Coefficient de destruction | ×1 à 100 % d'entretien, montée régulière jusqu'à ×3 à 0 %. À 50 %, un coup de 10 en fait 20. Il s'applique à tous les coups reçus. | 🟢 |
 | Sous 50 % d'entretien | Le bâtiment a l'air négligé : couleurs passées, mousse, planches disjointes (dessins `*_neglected.png`, brouillons 🟡 tirés par `tools/pixel-art/make_neglected.py`). Endommagé ou en feu, ce sont les dessins de dégâts qui l'emportent. | 🟢 |
-| Sous 25 % | Il perd 5 % de ses PV par minute 🟡. Toast d'alerte « La maison menace de s'effondrer » et narrateur, une fois par passage sous le seuil. | 🟢 |
-| À 0 % | Toast d'alerte « La maison va s'effondrer : écartez-vous ! », puis 5 secondes 🟡 plus tard il s'effondre et devient une ruine. La file de production est remboursée. | 🟢 |
+| Sous 25 % | Il perd 5 % de ses PV par minute 🔵. Toast d'alerte « La maison menace de s'effondrer » et narrateur, une fois par passage sous le seuil. | 🟢 |
+| À 0 % | Toast d'alerte « La maison va s'effondrer : écartez-vous ! », puis 5 secondes 🔵 plus tard il s'effondre et devient une ruine. La file de production est remboursée. | 🟢 |
 | Effondrement | Blesse les unités à moins de 3 m (une tuile) de l'emprise : 20 dégâts pour une maison (3 tuiles de côté), +5 par tuile de côté en plus (caserne 30, Town Center 35), 40 au plus (#125). | 🟢 |
-| Entretenir | Le même clic droit que la réparation : les humains réparent d'abord les PV, puis remontent l'entretien. Vitesse : 0,1 % par seconde et par point de force de construction 🟡 (villageois 6 % par minute, artisan 60 %). Bulles « Un coup d'entretien, et ça repart. », « Bien entretenu, il tiendra. ». | 🟢 |
+| Entretenir | Le même clic droit que la réparation : les humains réparent d'abord les PV, puis remontent l'entretien. Vitesse : 0,1 % par seconde et par point de force de construction 🔵 (villageois 6 % par minute, artisan 60 %). Bulles « Un coup d'entretien, et ça repart. », « Bien entretenu, il tiendra. ». | 🟢 |
 | Coût de l'entretien | Les matériaux du bâtiment, hors or : remettre de 0 à 100 % coûte 20 % de ses matériaux, payés au fur et à mesure, une unité à la fois. Exemple : caserne en bois, 4,5 bois par tranche de 10 %. Sans stock, l'entretien s'arrête : toast « Plus de bois : l'entretien s'arrête » et narrateur. | 🟢 |
-| Reprise des fondations | Bouton « Reprendre les fondations (8 bois) » dans la fiche du bâtiment. Il coûte un quart du prix (arrondi au-dessus) et demande la moitié du travail du chantier. L'artisan le plus proche s'y met, et d'autres artisans peuvent l'aider d'un clic droit ; un villageois ne le peut pas. À la fin, les fondations prennent la qualité des artisans, si elle est meilleure. Sans artisan, le bouton est grisé : « Reprendre les fondations : il faut un artisan ». Quand aucun artisan ne ferait mieux (d'au moins 1 point), il est grisé aussi : « Fondations au niveau de vos artisans », et rien n'est payé (#114, recette du sprint 10). | 🟢 |
+| Reprise des fondations | Bouton « Reprendre les fondations (8 bois) » dans la fiche du bâtiment. Il coûte un quart du prix (arrondi au-dessus) et demande la moitié du travail du chantier 🔵 (décision 30). L'artisan le plus proche s'y met, et d'autres artisans peuvent l'aider d'un clic droit ; un villageois ne le peut pas. À la fin, les fondations prennent la qualité des artisans, si elle est meilleure. Sans artisan, le bouton est grisé : « Reprendre les fondations : il faut un artisan ». Quand aucun artisan ne ferait mieux (d'au moins 1 point), il est grisé aussi : « Fondations au niveau de vos artisans », et rien n'est payé (#114, recette du sprint 10). | 🟢 |
 | Intempéries | L'orage et la neige accéléreront l'usure (#58) : un facteur prévu dans les réglages, à 1 tant qu'il n'y a pas de météo. | 🔵 |
 | Panneau | Affiche les fondations, l'entretien, les dégâts subis (« ×1,4 ») et le matériau. | 🟢 |
 
 ### Réparation (#45)
 - Clic droit de villageois sélectionnés sur un bâtiment abîmé 🟢 : ils y vont (« Je prends mon marteau. »), déposent leur charge s'ils en portent, puis réparent à coups de marteau, un par seconde.
 - La vitesse dépend de la force de construction 🟢 : 0,5 PV par seconde et par point. Villageois : 0,5 PV/s (de 0,45 à 0,55 selon le villageois), très, très, très lent : 20 minutes pour un Town Center de 600 PV. Plusieurs villageois s'additionnent 🟢. Artisan : 5 PV/s 🟢 (#54).
-- Payante, comme dans Age of Empires II 🟢 (en jeu, à valider par le PO) : remettre un bâtiment de 0 à 100 % de ses PV coûte la moitié de ses matériaux (bois, pierre ; pas l'or), payés au fur et à mesure. Le Town Center vaut 200 bois : 100 bois pour 600 PV, soit 1 bois pour 6 PV, payé d'avance une unité à la fois. Exemple, plus tard : une caserne en bois à moitié détruite coûtera environ 56 bois à réparer.
+- Payante, comme dans Age of Empires II 🟢 🔵 (décision 15) : remettre un bâtiment de 0 à 100 % de ses PV coûte la moitié de ses matériaux (bois, pierre ; pas l'or), payés au fur et à mesure. Le Town Center vaut 200 bois : 100 bois pour 600 PV, soit 1 bois pour 6 PV, payé d'avance une unité à la fois. Exemple, plus tard : une caserne en bois à moitié détruite coûtera environ 56 bois à réparer.
 - Sans bois, la réparation s'arrête : toast « Plus de bois : la réparation s'arrête » et narrateur 🟢. Il faut relancer d'un clic droit.
 - Réparé : toast « Le Town Center est réparé », et le villageois s'en réjouit (« Comme neuf ! ») 🟢.
 - Attaqué pendant la réparation : il riposte ou s'abrite, puis reprend son marteau 🟢.
@@ -134,7 +134,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Fondations | parfaites | — | #53, #55 |
 | Produit | Villageois : 50 bois, 5 s, 1 place ; artisan : 50 bois et 25 or, 8 s, 1 place 🟢 (lus dans `resources/classes.cfg`) | — | #53, #54 |
 | File | Sans limite propre ; bornée par les places de population. Un villageois prêt sans place attend dans la file (#90) | barre de progression sur le bouton 🟢 | #61, #90 |
-| Population | Donne les 10 places de départ ; +5 par maison terminée, jusqu'à 50 (#90). En ruine, il ne donne plus de places 🟡 | — | #90 |
+| Population | Donne les 10 places de départ ; +5 par maison terminée, jusqu'à 50 (#90). En ruine, il ne donne plus de places 🔵 | — | #90 |
 | Dépôt | Toutes les ressources récoltées, au bord de l'emprise | reste le **seul** point de dépôt tant que la carte fait 20 × 20 tuiles 🔵 | #53 |
 | Sélection | Clic sur tout le bâtiment, toit compris ; anneau doré au sol, à la taille de l'emprise | — | #33 |
 | Refuge | — | les peureux s'y abritent 🔵 ; pas de froid à proximité 🔵 ; on s'y repose bien, moins bien au loin 🔵 (le repos parfait est dans les maisons) | #39, #57, #65 |
@@ -259,7 +259,7 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu |
 |---|---|---|
-| Construction | Par le menu Construire (#53). En bois : 30 bois, 100 PV, 60 de travail 🟡 (une minute pour un villageois seul). En pierre (#70) : 15 bois et 25 pierre, 150 PV, 90 de travail | — |
+| Construction | Par le menu Construire (#53). En bois : 30 bois, 100 PV, 60 de travail 🔵 (une minute pour un villageois seul). En pierre (#70) : 15 bois et 25 pierre, 150 PV, 90 de travail | — |
 | Emprise | 3 × 3 tuiles, 9 m de côté (#125) ; avant, 1 tuile. Dessin d'origine agrandi trois fois, à redessiner 🟡 | longère rectangulaire 4 × 2 🟡 |
 | Places | **+5 places** de population, une fois terminée (un chantier n'en donne pas). Le Town Center donne les 10 de départ ; jamais plus de **50** au total, quel que soit le nombre de maisons. Valeurs dans `resources/batiments.cfg` (`places`) | — |
 | Bandeau | La population et les places, par exemple « 12/15 » | — |

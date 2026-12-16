@@ -36,6 +36,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
   - **fin de poursuite** : la cible meurt (il s'arrête et attend un ordre), ou elle s'éloigne au-delà de sa vue (4 tuiles pour un villageois) ;
   - **jamais son propre camp** : un ordre d'attaque sur un villageois est ignoré ;
   - **courageux attaqué** : il riposte, puis reprend sa tâche (récolte, dépôt, déplacement) quand l'attaquant est mort ou parti ;
+  - **ordre de déplacement pendant un combat** 🟢 (décision 20, #46) : comme dans Age of Empires II, il obéit d'abord. Il part sans se retourner ; une fois arrivé, s'il est encore attaqué, il riposte. Un déplacement décidé par le jeu (s'écarter d'un chantier) ne change rien ;
   - **peureux attaqué** : il court s'abriter dans le Town Center (il disparaît et ne peut plus être visé). Il en ressort et reprend sa tâche quand personne ne l'attaque plus depuis 2 secondes. Sans Town Center debout, il fuit à l'opposé de l'attaquant ;
   - **un ordre d'attaque du joueur est obéi, même par un peureux** : frappé en retour, il continue de se battre ;
   - **alerte** : un toast « Un villageois est attaqué », qui mène à lui ; pas plus d'un toutes les 10 secondes.
@@ -80,7 +81,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 2. **Vers la ressource** : sur un clic droit (ou un tap) sur un arbre ou un rocher d'or, il y va. Il va à sa place de récolte, autour de la ressource (#63). Un ordre de récolte valide est toujours suivi, d'où qu'il parte 🟢 (#34).
 3. **Récolte** : 10 unités toutes les 1,5 s, jusqu'à porter 30.
 4. **Vers le dépôt** : il rapporte au bord du Town Center, dépose, puis repart vers la même ressource.
-5. Quand la ressource est épuisée, comme dans Age of Empires II 🟢 (#102) : il passe à **la plus proche du même type, à 4 tuiles au plus** de l'ancienne (provisoire), et jamais dans la zone d'alerte d'une meute. Sinon, il dépose ce qu'il porte puis redevient libre. Il ne traverse jamais seul la carte.
+5. Quand la ressource est épuisée, comme dans Age of Empires II 🟢 (#102) : il passe à **la plus proche du même type, à 4 tuiles au plus** de l'ancienne 🔵 (décision 23), et jamais dans la zone d'alerte d'une meute. Sinon, il dépose ce qu'il porte puis redevient libre. Il ne traverse jamais seul la carte.
 - **Ce que devient sa charge** 🟢 (#34) :
   - un ordre de déplacement annule la récolte, mais il garde ce qu'il porte, et on le voit avec sa charge ;
   - un nouvel ordre sur le même type de ressource : il complète sa charge ; si elle est pleine, il passe d'abord la déposer ;
@@ -153,7 +154,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 |---|---|---|
 | Valeurs de départ | 45 PV · attaque 6 · défense 2 · construction 1 · intelligence 3 · récolte 2 · endurance 8, lues dans `resources/classes.cfg` 🟢 | #46, #62 |
 | Vitesse | 3,7 m/s 🟢 | #46 |
-| Combat | Corps à corps, à l'épée, un coup toutes les 1,2 s 🟡. Riposte toujours 🟢 (`toujours_courageux`). Contre un sanglier : il frappe à 5 et en reçoit 2 🟢 | #39, #46 |
+| Combat | Corps à corps, à l'épée, un coup toutes les 1,2 s 🔵. Riposte toujours 🟢 (`toujours_courageux`). Contre un sanglier : il frappe à 5 et en reçoit 2 🟢 | #39, #46 |
 | Production | Caserne · 40 nourriture et 20 or · 10 s · 1 place 🟢. Bouton « Produire soldat (40 nourriture et 20 or) » sous la fiche de la caserne | #46 |
 | Hiérarchie | Plus cher qu'un villageois, moins qu'un chevalier 🟢 | #46 |
 | Autres ordres | Comme tout humain : récolter, déposer, bâtir, réparer 🟢. Il récolte 2 par coup et bâtit comme un villageois (maîtrise 20 %) | #46 |
@@ -182,7 +183,7 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 |---|---|---|
 | Valeurs de départ | 100 PV · attaque 9 · défense 4 · construction 1 · intelligence 5 · récolte 2 · endurance 9, lues dans `resources/classes.cfg` 🟢 | #47, #62 |
 | Vitesse | 5,7 m/s 🟢 | #47 |
-| Combat | Corps à corps, à l'épée depuis la selle, un coup toutes les 1,4 s 🟡. Riposte toujours 🟢. Contre un sanglier : il frappe à 8 et en reçoit 1 🟢 | #39 |
+| Combat | Corps à corps, à l'épée depuis la selle, un coup toutes les 1,4 s 🔵. Riposte toujours 🟢. Contre un sanglier : il frappe à 8 et en reçoit 1 🟢 | #39 |
 | Production | Écurie · 60 nourriture et 75 or · 14 s · 2 places 🟢 (la population compte les places de chaque classe). Bouton « Produire chevalier (60 nourriture et 75 or) » sous la fiche de l'écurie | #47 |
 | Hiérarchie | La plus chère des unités 🟢 | #47 |
 | Autres ordres | Comme tout humain : récolter, déposer, bâtir, réparer 🟢. Sans dessin de charge : il garde son dessin à cheval | #47 |

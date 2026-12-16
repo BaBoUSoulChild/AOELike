@@ -1,0 +1,27 @@
+# Les commandes
+
+## Ce que c'est
+Tout se joue à la souris ou au doigt. Le jeu passe aux commandes au doigt dès que vous touchez l'écran, et revient à la souris au premier clic. La ligne d'aide, en bas de l'écran, rappelle toujours ce que vous pouvez faire.
+
+## Comment ça marche
+**À la souris**
+- Clic gauche sur un personnage ou un bâtiment : il est sélectionné, à la place du reste.
+- Glisser avec le bouton gauche : un rectangle sélectionne tous vos personnages qu'il contient.
+- Double-clic sur un personnage : tous vos personnages visibles à l'écran.
+- Clic droit : l'ordre. Récolter une ressource, bâtir un chantier, réparer un bâtiment abîmé, attaquer un animal, déposer une charge au [Town Center](town-center), ou se déplacer.
+- Clic dans le vide, ou le bouton ✕ de la fiche : plus rien n'est sélectionné.
+
+**Au doigt**
+- Touchez un de vos personnages : il est sélectionné, même si un autre l'était déjà. Il vous dit comment il va.
+- Touchez autre chose : c'est l'ordre, pour toute la sélection. Une ressource, un animal, le sol.
+- Sur un bâtiment, l'ordre s'il a un sens : un chantier se bâtit, un bâtiment abîmé se répare, le Town Center reçoit les charges. Sinon, le bâtiment est sélectionné.
+- Touchez de nouveau le personnage sélectionné, ou le bouton ✕ de sa fiche : il n'est plus sélectionné.
+- Appui long sur une pile de personnages : toute la pile.
+- Glisser un doigt déplace la vue, pincer zoome.
+
+## Ce que ça change
+Un doigt est moins précis qu'une souris. Si vous touchez juste à côté d'un personnage, à un demi-doigt près, c'est lui qui est pris. Vous n'avez donc pas à viser un personnage qui marche.
+
+## Comment en tirer parti
+- Pour passer d'un personnage à l'autre, touchez simplement le suivant : inutile de désélectionner d'abord.
+- Avec des villageois sélectionnés, touchez un chantier pour qu'ils le bâtissent, puis touchez la [maison](maison) terminée pour lire sa fiche.

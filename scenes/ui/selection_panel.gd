@@ -5,7 +5,12 @@ class_name SelectionPanel
 ## Panneau de sélection (#62) : la fiche de caractéristiques du personnage
 ## sélectionné, en haut à gauche sous le bandeau des ressources. Il ne
 ## s'affiche que pour un seul personnage sélectionné. En titre : son humeur
-## en petit visage, son prénom et sa classe (#83).
+## en petit visage, son prénom et sa classe (#83). Pour un groupe, le
+## nombre de personnages par classe (#121). Le bouton ✕ désélectionne,
+## sans viser un personnage qui bouge (#120).
+
+## Le joueur a touché ✕ : la sélection se vide.
+signal deselect_requested
 
 const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
@@ -23,6 +28,10 @@ var _title: Label
 var _class_label: Label
 var _face: MoodFace
 var _values: Dictionary = {}
+var _grid: GridContainer
+## Le groupe sélectionné (#121) : « 2 villageois · 1 artisan ».
+var _group_label: Label
+var _close: Button
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP  # un clic sur le panneau ne sélectionne rien derrière
@@ -48,7 +57,22 @@ func _ready() -> void:
 	_class_label = _make_label("", CLASS_COLOR)
 	_class_label.size_flags_vertical = Control.SIZE_SHRINK_END
 	head.add_child(_class_label)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(spacer)
+	_close = Button.new()
+	_close.text = "✕"
+	_close.tooltip_text = "Désélectionner"
+	_close.focus_mode = Control.FOCUS_NONE
+	_close.custom_minimum_size = Vector2(32.0, 28.0)
+	_close.add_theme_font_size_override("font_size", 14)
+	_close.pressed.connect(func() -> void: deselect_requested.emit())
+	head.add_child(_close)
+	_group_label = _make_label("", VALUE_COLOR)
+	_group_label.visible = false
+	box.add_child(_group_label)
 	var grid := GridContainer.new()
+	_grid = grid
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 1)
@@ -70,12 +94,75 @@ func _make_label(text: String, color: Color) -> Label:
 	label.add_theme_color_override("font_color", color)
 	return label
 
+## La sélection : la fiche d'un personnage seul, le résumé d'un groupe
+## (#121), rien si elle est vide.
+func show_selection(units: Array[Human]) -> void:
+	if units.size() == 1:
+		show_unit(units[0])
+	else:
+		show_group(units)
+
+## Un groupe (#121) : son nombre en titre, puis le nombre par classe.
+func show_group(units: Array[Human]) -> void:
+	unit = null
+	visible = units.size() > 1
+	if not visible:
+		return
+	_face.visible = false
+	if _grid.visible:
+		_grid.visible = false
+		_group_label.visible = true
+		reset_size.call_deferred()
+	var title: String = group_title(units)
+	if _title.text != title:
+		_title.text = title
+	_class_label.text = ""
+	var text: String = group_text(units)
+	if _group_label.text != text:
+		_group_label.text = text
+		reset_size.call_deferred()
+
+## « 4 personnages » ; « 3 villageois » si tous sont de la même classe.
+static func group_title(units: Array[Human]) -> String:
+	var counts: Dictionary = class_counts(units)
+	if counts.size() == 1:
+		return "%d %s" % [units.size(), _plural(counts.keys()[0], units.size())]
+	return "%d personnages" % units.size()
+
+## « 2 villageois · 1 artisan · 1 soldate » : par classe, dans l'ordre de
+## la sélection.
+static func group_text(units: Array[Human]) -> String:
+	var counts: Dictionary = class_counts(units)
+	var parts: Array[String] = []
+	for label: String in counts:
+		parts.append("%d %s" % [counts[label], _plural(label, counts[label])])
+	return " · ".join(parts)
+
+## Nombre de personnages par classe (le nom de la classe en minuscules).
+static func class_counts(units: Array[Human]) -> Dictionary:
+	var counts: Dictionary = {}
+	for h: Human in units:
+		if not is_instance_valid(h):
+			continue
+		var label: String = (h.stats.display_name if h.stats != null else h.get_class_label()).to_lower()
+		counts[label] = counts.get(label, 0) + 1
+	return counts
+
+static func _plural(word: String, n: int) -> String:
+	if n <= 1 or word.ends_with("s") or word.ends_with("x"):
+		return word
+	return word + "s"
+
 ## Affiche la fiche de ce personnage (ou cache le panneau s'il n'en a pas).
 func show_unit(u: Unit) -> void:
 	unit = u
 	visible = u != null and u.stats != null
 	if not visible:
 		return
+	if not _grid.visible:
+		_grid.visible = true
+		_group_label.visible = false
+		reset_size.call_deferred()
 	_title.text = u.get_display_name()
 	# un humain a un prénom : on rappelle sa classe à côté
 	_class_label.text = u.get_class_label() if u.get_display_name() != u.get_class_label() else ""

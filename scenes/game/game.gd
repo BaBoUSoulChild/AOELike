@@ -137,6 +137,9 @@ const DRAG_SELECT_THRESHOLD: float = 12.0
 const CYCLE_RADIUS: float = 8.0
 ## Appui long au doigt (millisecondes) : sélectionne toute la pile.
 const LONG_PRESS_MS: int = 500
+## Tolérance du tap au doigt (#120), en pixels de l'écran : un tap qui ne
+## touche personne prend le personnage du joueur le plus proche dans ce rayon.
+const TAP_RADIUS: float = 24.0
 var _last_select_pos: Vector2 = Vector2.INF
 var _skip_next_release: bool = false
 var _touch_start_ms: int = 0
@@ -1124,7 +1127,7 @@ func _make_place_button(text: String, pos: Vector2) -> Button:
 func _layout_left_panels() -> void:
 	var left: float = _left_column.x
 	var y: float = _left_column.y
-	_selection_panel.show_unit(_selected_units[0] if _selected_units.size() == 1 else null)
+	_selection_panel.show_selection(_selected_units)
 	if _selection_panel.visible:
 		y = _selection_panel.position.y + _selection_panel.size.y + 6.0
 	_build_menu.visible = not _selected_units.is_empty() and _placing == ""
@@ -1847,6 +1850,7 @@ func _build_help_and_toasts() -> void:
 	_selection_panel.position = Vector2(_produce_button.offset_left, _produce_button.offset_top)
 	$UILayer.add_child(_selection_panel)
 	_selection_panel.reset_size()
+	_selection_panel.deselect_requested.connect(_deselect_all)
 	_build_construction_ui()
 
 ## Qui est sélectionné (#54) : « Artisane », « 3 villageois », « 2 artisans »,
@@ -1885,8 +1889,7 @@ func help_text() -> String:
 	if n > 0:
 		var who: String = _selection_name()
 		if _touch_mode:
-			return "%s · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur %s : désélectionner" \
-				% [who, "lui" if n == 1 else "l'un d'eux"]
+			return "%s · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur un autre : le sélectionner · ✕ : désélectionner" % who
 		return "%s · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Clic dans le vide : désélectionner" % who
 	var b: Building = _selected_building
 	if b != null and is_instance_valid(b):
@@ -2380,9 +2383,16 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	if _handle_move(world_pos):
 		_order_reply("ordre_deplacement", _selected_units)
 
+## Tap au doigt (#120), la règle des RTS mobiles : taper un des siens le
+## sélectionne, taper le reste donne l'ordre. Sur le personnage déjà
+## sélectionné : désélection. Sur un bâtiment : l'ordre s'il a un sens
+## (bâtir un chantier, réparer un bâtiment abîmé, déposer une charge au
+## Town Center), sinon il est sélectionné (décision du PO, 15/12). Un tap
+## qui ne touche rien prend le personnage du joueur le plus proche, à
+## TAP_RADIUS pixels de l'écran près.
 func _handle_tap(world_pos: Vector2) -> void:
 	if _selected_units.is_empty():
-		_handle_select(world_pos)
+		_handle_select(world_pos, true)
 		return
 	# Tap sur un villageois sélectionné, s'il est l'objet de devant : désélection.
 	var touched: Human = null
@@ -2392,7 +2402,72 @@ func _handle_tap(world_pos: Vector2) -> void:
 	if touched != null and not _is_hidden_at(touched, world_pos):
 		_deselect_all()
 		return
+	# un autre des siens, devant ce qu'on touche : il remplace la sélection
+	var own: Human = _own_unit_at(world_pos)
+	var foe: Unit = _hostile_unit_at(world_pos)
+	if own != null and (foe == null or own.position.y >= foe.position.y):
+		_select_unit(own)
+		return
+	if foe == null and _find_resource_at(world_pos) == null and _depleted_resource_at(world_pos) == null:
+		var b: Building = _building_at(world_pos)
+		if b != null:
+			if not tap_order_makes_sense(b):
+				_deselect_all()
+				_select_building(b)
+				return
+		else:
+			var near: Human = _nearest_own_unit(world_pos)
+			if near != null:
+				_select_unit(near)
+				return
 	_handle_right_action(world_pos)
+
+## Vrai si un tap sur ce bâtiment donne un ordre à la sélection (#120) :
+## un chantier ou des fondations à reprendre, un bâtiment blessé ou
+## négligé, le Town Center quand l'un d'eux porte une charge.
+func tap_order_makes_sense(b: Building) -> bool:
+	if b.is_ruined():
+		return false
+	if b.needs_work() or (b.built and (b.health.is_wounded() or b.is_neglected())):
+		return true
+	if b == _town_center:
+		for v: Human in _selected_units:
+			if v.get_carry_amount() > 0:
+				return true
+	return false
+
+## Le personnage du joueur touché, le plus en avant, s'il n'est pas caché par
+## une ressource ou un bâtiment à cet endroit.
+func _own_unit_at(world_pos: Vector2) -> Human:
+	for v: Human in _villagers_at(world_pos):
+		if not _is_hidden_at(v, world_pos):
+			return v
+	return null
+
+## Le personnage du joueur le plus proche du point, à TAP_RADIUS pixels de
+## l'écran au plus de son dessin (#120), ou null.
+func _nearest_own_unit(world_pos: Vector2) -> Human:
+	var radius: float = TAP_RADIUS / maxf(0.01, get_viewport().get_canvas_transform().get_scale().x)
+	var picked: Human = null
+	var best: float = radius
+	for v: Human in _villagers:
+		if v.is_dead():
+			continue
+		var rect: Rect2 = Rect2(v.position + v.hit_rect.position, v.hit_rect.size)
+		var closest := Vector2(clampf(world_pos.x, rect.position.x, rect.end.x),
+			clampf(world_pos.y, rect.position.y, rect.end.y))
+		var d: float = closest.distance_to(world_pos)
+		if d <= best and not _is_hidden_at(v, closest):
+			best = d
+			picked = v
+	return picked
+
+## Ce personnage seul devient la sélection ; il dit comment il va (#83).
+func _select_unit(v: Human) -> void:
+	_deselect_all()
+	_select_building(null)
+	v.set_selected(true)
+	speak(v, "etat", {}, v.how_i_feel())
 
 ## Vrai si une ressource ou le Town Center est dessiné devant le villageois à
 ## cet endroit : le tap vise alors cet objet, pas le villageois.
@@ -2405,8 +2480,14 @@ func _is_hidden_at(v: Human, world_pos: Vector2) -> bool:
 ## Sélection au clic : l'objet le plus en avant à l'écran sous le point
 ## (villageois ou Town Center) ; un clic dans le vide désélectionne tout.
 ## Un nouveau clic au même endroit passe au villageois suivant de la pile.
-func _handle_select(world_pos: Vector2) -> void:
+## Au doigt (tolerant), un tap qui ne touche personne prend le personnage le
+## plus proche, à TAP_RADIUS pixels près (#120).
+func _handle_select(world_pos: Vector2, tolerant: bool = false) -> void:
 	var stack: Array[Human] = _villagers_at(world_pos)
+	if stack.is_empty() and tolerant and _building_at(world_pos) == null:
+		var near: Human = _nearest_own_unit(world_pos)
+		if near != null:
+			stack.append(near)
 	var picked: Human = null
 	if not stack.is_empty():
 		picked = stack[0]

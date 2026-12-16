@@ -88,8 +88,14 @@ func _check_values() -> void:
 		"les dégâts d'un villageois sur un sanglier sont calculés (attaque moins défense)")
 	# un « » » ne reste jamais seul en début de ligne (recette du sprint 12)
 	var cal: String = Encyclopedia.to_bbcode("calendrier")
-	check(not cal.contains(" »") and not cal.contains("« ") and cal.contains("«\u202fMois 3 · An 1\u202f»"),
+	check(not cal.contains(" »") and not cal.contains("« ") and cal.contains("«" + Encyclopedia.NBSP + "Mois 3 · An 1" + Encyclopedia.NBSP + "»"),
 		"guillemets et deux-points tiennent au mot par une espace insécable")
+	# sur le web, Godot coupe à toute espace, même insécable : on écrit un
+	# caractère qui n'en est pas une, que la police des symboles dessine
+	# (recette du sprint 13)
+	var symbols: Font = load(Settings.SYMBOL_FONT) as Font
+	check(symbols != null and symbols.has_char(Encyclopedia.NBSP.unicode_at(0)),
+		"la police des symboles dessine l'espace insécable")
 
 # --- En jeu ---------------------------------------------------------------------
 func _check_narrator_link() -> void:

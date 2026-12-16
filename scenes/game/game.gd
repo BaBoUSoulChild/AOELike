@@ -3346,7 +3346,7 @@ func _select_in_rect(a: Vector2, b: Vector2, add: bool = false) -> void:
 		_deselect_all()
 	_select_building(null)
 	for v: Human in _villagers:
-		if rect.has_point(canvas * v.position):
+		if v.can_be_picked() and rect.has_point(canvas * v.position):
 			v.set_selected(true)
 
 # -------------------------------------------------------------------------------
@@ -3538,7 +3538,7 @@ func _toggle_unit(v: Human) -> void:
 func multi_select_all_visible() -> void:
 	var view: Rect2 = get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
 	for v: Human in _villagers:
-		if not v.is_dead() and view.has_point(v.position) and not _selected_units.has(v):
+		if v.can_be_picked() and view.has_point(v.position) and not _selected_units.has(v):
 			v.set_selected(true)
 	_refresh_multi_bar()
 
@@ -3594,7 +3594,7 @@ func _nearest_own_unit(world_pos: Vector2) -> Human:
 	var picked: Human = null
 	var best: float = radius
 	for v: Human in _villagers:
-		if v.is_dead():
+		if not v.can_be_picked():
 			continue
 		var rect: Rect2 = Rect2(v.position + v.hit_rect.position, v.hit_rect.size)
 		var closest := Vector2(clampf(world_pos.x, rect.position.x, rect.end.x),
@@ -3689,7 +3689,7 @@ func _select_all_visible_from(world_pos: Vector2) -> bool:
 	var view: Rect2 = get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
 	_deselect_all()
 	for v: Human in _villagers:
-		if view.has_point(v.position):
+		if v.can_be_picked() and view.has_point(v.position):
 			v.set_selected(true)
 	return true
 

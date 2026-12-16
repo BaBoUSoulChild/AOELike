@@ -4,6 +4,7 @@ extends "res://tests/base_test.gd"
 ## pour montrer un des siens (#128) ne cache plus rien au clic. Un tap sur
 ## un personnage vu au travers le sélectionne ; taper le bâtiment à côté le
 ## sélectionne toujours ; opaque, il cache ce qui est derrière lui.
+## Un personnage à l'abri, invisible, ne se sélectionne pas (#142).
 
 var tc: TownCenter
 var camp: Camp
@@ -24,6 +25,7 @@ func run() -> void:
 	await _check_camp()
 	await _check_town_center()
 	await _check_tree()
+	await _check_sheltered()
 
 ## Un camp de bûcheron terminé, à l'écart du Town Center et des arbres.
 func _build_camp() -> void:
@@ -114,6 +116,41 @@ func _check_tree() -> void:
 	game._handle_tap(tap)
 	check(game._selected_units == [v], "un tap sur lui, au travers de l'arbre, le sélectionne au lieu d'y envoyer l'autre")
 	check(other._state != Unit.State.GOING_TO_RES, "l'autre ne part pas couper l'arbre")
+	game._deselect_all()
+
+## Au repos dans une maison, il est invisible : ni le tap, ni le clic, ni
+## le rectangle, ni « tous à l'écran » ne le prennent (#142).
+func _check_sheltered() -> void:
+	var spot: Vector2i = free_site("maison", game.TC_TILE + Vector2i(8, 0))
+	var house: Building = game.place_building("maison", spot)
+	house.add_work(null, house.work_needed, 0.8)
+	game._on_building_completed(house, v)
+	game._narrator_box.close()
+	v.position = house.position + Vector2(0.0, house.get_footprint_half().y + 10.0)
+	v._rest_house = house
+	v.add_to_group(Human.HOUSE_REST_GROUP)
+	v._state = Unit.State.RESTING
+	var inside: bool = await wait_until(func() -> bool: return v.is_resting_inside(), 20.0)
+	check(inside and not v.visible and not v.can_be_picked(), "au repos dans la maison : invisible, il ne se sélectionne plus")
+	# tout de suite : reposé (sa fatigue est nulle ici), il ressortirait
+	other.position = house.position + Vector2(300.0, 200.0)
+	var tap: Vector2 = v.position + Vector2(0.0, -20.0)
+	game._deselect_all()
+	game._handle_tap(tap)
+	check(not game._selected_units.has(v) and game._selected_building == house,
+		"un tap à l'endroit où il est entré sélectionne la maison, pas lui")
+	game._select_building(null)
+	game._deselect_all()
+	game._handle_select(tap)
+	check(not game._selected_units.has(v), "un clic non plus")
+	var screen: Transform2D = get_viewport().get_canvas_transform()
+	game._select_in_rect(screen * (v.position - Vector2(80, 80)), screen * (v.position + Vector2(80, 80)))
+	check(not game._selected_units.has(v), "le rectangle de sélection ne le prend pas")
+	game._deselect_all()
+	game._select_unit(other)
+	game.multi_select_all_visible()
+	check(not game._selected_units.has(v) and game._selected_units.has(other),
+		"« Tous à l'écran » ne prend que les personnages visibles")
 	game._deselect_all()
 
 func suite_name() -> String:

@@ -1138,13 +1138,19 @@ func set_selected(value: bool) -> void:
 func touch_test(world_pos: Vector2, size: float) -> bool:
 	if hit_test(world_pos):
 		return true
-	if is_dead():
+	if not can_be_picked():
 		return false
 	var d: Vector2 = (world_pos - position - hit_rect.get_center()).abs()
 	return d.x <= size * 0.5 and d.y <= size * 0.5
 
+## Vrai si on peut le sélectionner : vivant et visible. À l'abri (repos
+## dans une maison, Town Center, grotte), il est invisible : ni clic, ni
+## tap, ni rectangle, ni « tous à l'écran » ne le prennent (#142).
+func can_be_picked() -> bool:
+	return not is_dead() and not _sheltered and visible
+
 func hit_test(world_pos: Vector2) -> bool:
-	if is_dead():
+	if not can_be_picked():
 		return false
 	var local: Vector2 = world_pos - position
 	if absf(local.x) / BODY_HALF.x + absf(local.y) / BODY_HALF.y <= 1.0:

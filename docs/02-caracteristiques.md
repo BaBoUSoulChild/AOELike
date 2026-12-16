@@ -249,6 +249,9 @@ Exemple 🔵 : avec un potentiel de 0,10, un personnage qui passe la moitié du 
 | Qui | Tous les humains, pas les animaux. | 🟢 |
 | Dessins | En attendant les pompes, abdos et sauts de l'atelier, il saute sur place, plus lentement s'il souffre. | 🟡 |
 
+### L'outil d'équilibrage (#67)
+🟢 En place depuis le sprint 13. `python3 -B tools/balance/simulate.py` simule, minute par minute de jeu, un personnage sur toute sa vie : âge, potentiel, apprentissage par la pratique, vieillissement, mort de vieillesse, entraînement, fatigue et santé. Il lit les mêmes fichiers que le jeu (`resources/vie.cfg`, `resources/classes.cfg`) : une seule source pour tous les réglages. Il écrit dans `tools/balance/resultats/` un tableau (`resultats.md`, avec les trois repères du PO et leur verdict) et une image de courbes par scénario : un villageois qui ne s'entraîne jamais, un peu, un soldat qui s'entraîne souvent, les potentiels 0, 0,05 et 0,10, un soldat qui construit beaucoup, un blessé qui s'entraîne, une armée du début de partie, et la durée d'une vie aux trois vitesses. Les courbes sont jointes à la PR de chaque changement de réglage.
+
 ## 2.5 Formules
 | Formule | Règle | Statut | Source |
 |---|---|---|---|

@@ -9,6 +9,8 @@ class_name Human
 
 signal collected(resource_type: int, amount: int)
 signal collecting_started
+## Chaque coup de hache ou de pioche (#51) : copeaux de bois, éclats de roche.
+signal struck(human: Human, resource: ResourceNode)
 ## Réparation (#45) : un coup de marteau sur le bâtiment, qui vaut hp points
 ## de vie. Le jeu fait payer le bois et remonte les PV (ou l'arrête).
 signal repair_tick(human: Human, building: Node2D, hp: float)
@@ -162,12 +164,14 @@ func _update_state(delta: float) -> void:
 			if not _has_resource():
 				_find_next_resource()
 				return
-			_collect_timer += delta
+			# la pluie et la canicule ralentissent la récolte (#58)
+			_collect_timer += delta * Conditions.harvest
 			if _collect_timer >= collect_interval:
 				_collect_timer = 0.0
 				# jamais plus que ce qu'il peut porter
 				var room: int = carry_capacity - _carry_amount
-				_carry_amount += _target_resource.collect(mini(collect_per_tick, room))
+				struck.emit(self, _target_resource)
+				_carry_amount += _target_resource.collect(mini(harvest_per_tick(), room))
 				_carry_type = _gather_type
 				_carry_look = _target_resource.carry_look()
 				if _gather_type == ResourceNode.Type.WOOD:
@@ -241,6 +245,19 @@ func _update_state(delta: float) -> void:
 				build_tick.emit(self, _build_target, work)
 		_:
 			super._update_state(delta)
+
+## Quantité prise à chaque coup : sa force de récolte, moins 10 % dans le
+## froid de la nuit, loin des bâtiments (#57).
+func harvest_per_tick() -> int:
+	return maxi(1, roundi(float(collect_per_tick) * Conditions.force_factor_at(position)))
+
+## Force d'attaque : moins 10 % dans le froid, loin des bâtiments (#57).
+func get_attack() -> float:
+	return super.get_attack() * Conditions.force_factor_at(position)
+
+## Vrai s'il a froid : la nuit (ou l'hiver), loin de tout bâtiment (#57).
+func feels_cold() -> bool:
+	return Conditions.force_factor_at(position) < 1.0
 
 ## Points de vie rendus par seconde de réparation.
 func repair_rate() -> float:

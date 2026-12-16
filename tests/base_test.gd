@@ -28,16 +28,38 @@ func wants_wildlife() -> bool:
 func wants_berries() -> bool:
 	return false
 
+## À redéfinir : vrai pour une partie où le temps change de lui-même (#58).
+## Sans météo par défaut : grand soleil, rien ne ralentit.
+func wants_weather() -> bool:
+	return false
+
+## À redéfinir : vrai pour une partie avec le décor vivant (#51) : nuages,
+## oiseaux, papillons, détails. Sans lui par défaut.
+func wants_ambience() -> bool:
+	return false
+
+## À redéfinir : vrai pour une partie avec les lapins et les cerfs (#51).
+func wants_small_game() -> bool:
+	return false
+
 ## À redéfinir : vrai pour une partie où les bâtiments s'usent (#55).
 ## Sans usure par défaut : les dégâts restent exacts (coefficient ×1).
 func wants_wear() -> bool:
 	return false
 
 func start_game() -> void:
+	# vitesse normale (#57), quel que soit le réglage gardé du joueur
+	Settings.ensure_loaded()
+	Settings.game_speed = Settings.Speed.NORMAL
+	# climat tempéré (#72), quel que soit le réglage gardé du joueur
+	Settings.climate = Settings.DEFAULT_CLIMATE
 	game = (load("res://scenes/game/game.tscn") as PackedScene).instantiate()
 	game.wildlife = wants_wildlife()
 	game.berries = wants_berries()
 	game.wear = wants_wear()
+	game.weather_changes = wants_weather()
+	game.living_world = wants_ambience()
+	game.small_game = wants_small_game()
 	add_child(game)
 	cam = game.get_node("IsoCamera")
 	await frames(10)

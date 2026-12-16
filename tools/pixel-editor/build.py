@@ -39,6 +39,17 @@ HOUSE = ("scenes/entities/house.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 BARRACKS = ("scenes/entities/barracks.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 STABLE = ("scenes/entities/stable.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 KNIGHT = ("scenes/entities/knight.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
+RABBIT = ("scenes/entities/rabbit.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
+DEER = ("scenes/entities/deer.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
+AMB = "assets/shared/ambience/"
+GAME_ANIMS = [("idle", "repos", "IDLE_FRAMES"), ("walk", "marche", "WALK_FRAMES"),
+              ("death", "mort", "DEATH_FRAMES"), ("carcass", "carcasse", None),
+              ("carcass_eaten", "carcasse entamée", None)]
+SEASONS = [("autumn", "en automne"), ("winter", "en hiver")]
+TREE_STAGES = [("tree", "Arbre"), ("tree_notched", "Arbre entaillé"),
+               ("tree_leaning", "Arbre penché"), ("tree_falling", "Arbre qui tombe (le haut)")]
+WEATHERS = [("clear", "soleil"), ("cloudy", "nuageux"), ("fog", "brouillard"), ("rain", "pluie"),
+            ("storm", "orage"), ("snow", "neige"), ("heat", "canicule"), ("wind", "vent")]
 GROUND = None  # posé au sol à l'échelle 1, sans décalage (anneau de sélection)
 
 # Les clés restent stables : les brouillons sont rangés sous ce nom dans le
@@ -109,6 +120,14 @@ SPRITES = (
              "png": UNITS + f"boar_{a}_{d}.png", "anchor": BOAR},
             **({"frames": ("scenes/entities/boar.gd", frames)} if frames else {}))
        for a, lbl, frames in BOAR_ANIMS for d, dl in BOAR_DIRS]
+    # petit gibier (#51)
+    + [dict({"key": f"{k}_{a}", "label": f"{kl} {lbl}", "png": UNITS + f"{k}_{a}.png", "anchor": anchor},
+            **({"frames": ("scenes/entities/small_game.gd", frames)} if frames else {}))
+       for k, kl, anchor in [("rabbit", "Lapin", RABBIT), ("deer", "Cerf", DEER)]
+       for a, lbl, frames in GAME_ANIMS]
+    # arbres selon la saison (#72)
+    + [{"key": f"{t}_{se}", "label": f"{tl} {sl}", "png": RES + f"{t}_{se}.png", "anchor": WOOD}
+       for t, tl in TREE_STAGES for se, sl in SEASONS]
     + [
         {"key": "villager_wood", "label": "Villageois + bois", "png": UNITS + "villager_carry_wood.png", "anchor": VILLAGER},
         {"key": "villager_gold", "label": "Villageois + or", "png": UNITS + "villager_carry_gold.png", "anchor": VILLAGER},
@@ -143,6 +162,7 @@ SPRITES = (
         {"key": "house_stone_ruin", "label": "Ruine de la maison en pierre", "png": "assets/shared/buildings/house_stone_ruin.png", "anchor": HOUSE},
         {"key": "house_neglected", "label": "Maison négligée", "png": "assets/shared/buildings/house_neglected.png", "anchor": HOUSE},
         {"key": "house_stone_neglected", "label": "Maison en pierre négligée", "png": "assets/shared/buildings/house_stone_neglected.png", "anchor": HOUSE},
+        {"key": "town_center_lights", "label": "Town Center : fenêtres éclairées (nuit)", "png": "assets/shared/buildings/town_center_lights.png", "anchor": TOWN_CENTER},
         {"key": "fire", "label": "Flammes (bâtiment en feu)", "png": "assets/shared/buildings/fire.png", "anchor": FIRE,
          "frames": ("scenes/entities/flames.gd", "FRAMES")},
         {"key": "ring", "label": "Anneau de sélection", "png": UI + "selection_ring.png", "anchor": GROUND},
@@ -157,7 +177,26 @@ SPRITES = (
         {"key": "portrait_artisan", "label": "Portrait artisan", "png": UI + "portrait_artisan.png", "ui": 44},
         {"key": "portrait_soldier", "label": "Portrait soldat", "png": UI + "portrait_soldier.png", "ui": 44},
         {"key": "portrait_knight", "label": "Portrait chevalier", "png": UI + "portrait_knight.png", "ui": 44},
+        # monde vivant (#51) : posés au sol ou dans le ciel, à l'échelle 1
+        {"key": "amb_bird_fly", "label": "Oiseau en vol", "png": AMB + "bird_fly.png", "anchor": GROUND,
+         "frames": ("scenes/world/ambience.gd", "BIRD_FRAMES")},
+        {"key": "amb_bird_perched", "label": "Oiseau posé", "png": AMB + "bird_perched.png", "anchor": GROUND,
+         "frames": ("scenes/world/ambience.gd", "PERCHED_FRAMES")},
+        {"key": "amb_bird_shadow", "label": "Ombre d'oiseau", "png": AMB + "bird_shadow.png", "anchor": GROUND},
+        {"key": "amb_butterfly", "label": "Papillons (3 couleurs)", "png": AMB + "butterfly.png", "anchor": GROUND},
+        {"key": "amb_cloud_1", "label": "Nuage 1", "png": AMB + "cloud_1.png", "anchor": GROUND},
+        {"key": "amb_cloud_2", "label": "Nuage 2", "png": AMB + "cloud_2.png", "anchor": GROUND},
+        {"key": "amb_tuft_1", "label": "Touffe d'herbe 1", "png": AMB + "tuft_1.png", "anchor": GROUND},
+        {"key": "amb_tuft_2", "label": "Touffe d'herbe 2", "png": AMB + "tuft_2.png", "anchor": GROUND},
+        {"key": "amb_tuft_3", "label": "Touffe d'herbe 3", "png": AMB + "tuft_3.png", "anchor": GROUND},
+        {"key": "amb_leaf", "label": "Feuilles (verte, rousse)", "png": AMB + "leaf.png", "anchor": GROUND},
+        {"key": "amb_glint", "label": "Scintillement de l'or", "png": AMB + "glint.png", "anchor": GROUND},
+        # horloge et météo (#57, #58)
+        {"key": "sky_sun", "label": "Soleil (horloge)", "png": UI + "sky_sun.png", "ui": 16},
+        {"key": "sky_moon", "label": "Lune (horloge)", "png": UI + "sky_moon.png", "ui": 16},
     ]
+    + [{"key": f"weather_{w}", "label": f"Icône météo : {wl}", "png": UI + f"weather_{w}.png",
+        "ui": ("scenes/ui/clock_display.gd", "ICON_SIZE")} for w, wl in WEATHERS]
 )
 
 

@@ -48,6 +48,19 @@ const SHAKE_TIME: float = 0.2
 ## puis il ne reste que la souche. FALL_HINGE : la pointe de l'entaille, en
 ## pixels du dessin (voir make_tree_stages.py).
 const TEX_WOOD_FALLING: Texture2D = preload("res://assets/shared/resources/tree_falling.png")
+
+## L'arbre selon la saison (#72) : vert, feuilles d'automne, nu en hiver
+## (tools/pixel-art/make_seasonal_trees.py, même taille et même ancrage).
+## La souche ne change pas.
+enum Look { GREEN, AUTUMN, BARE }
+## Pour chaque aspect : intact, entaillé, penché, puis le haut qui tombe.
+const WOOD_LOOKS: Array = [
+	[TEX_WOOD, TEX_WOOD_NOTCHED, TEX_WOOD_LEANING, TEX_WOOD_FALLING],
+	[preload("res://assets/shared/resources/tree_autumn.png"), preload("res://assets/shared/resources/tree_notched_autumn.png"),
+		preload("res://assets/shared/resources/tree_leaning_autumn.png"), preload("res://assets/shared/resources/tree_falling_autumn.png")],
+	[preload("res://assets/shared/resources/tree_winter.png"), preload("res://assets/shared/resources/tree_notched_winter.png"),
+		preload("res://assets/shared/resources/tree_leaning_winter.png"), preload("res://assets/shared/resources/tree_falling_winter.png")],
+]
 const FALL_HINGE: Vector2 = Vector2(50.0, 81.0)
 const FALL_ANGLE: float = 1.35
 const FALL_TIME: float = 0.8
@@ -88,6 +101,11 @@ var berries: bool = false
 var _initial: int = 0
 
 var _sprite: Sprite2D = null
+## L'aspect de l'arbre en ce moment (Look).
+var look: int = Look.GREEN
+## Son tour au changement de saison (0 à 1) : les arbres ne changent pas
+## tous en même temps (Climate.tree_look_at).
+var season_turn: float = 0.0
 var _shake_tween: Tween = null
 ## Le haut de l'arbre qui tombe (#44), le temps de sa chute.
 var _falling: Sprite2D = null
@@ -102,6 +120,7 @@ var _slot_owners: Array = []
 func _ready() -> void:
 	add_to_group(GROUP)
 	_initial = quantity
+	season_turn = float(absi(hash(position)) % 1000) / 1000.0
 	_build_visual()
 
 func _build_visual() -> void:
@@ -109,7 +128,7 @@ func _build_visual() -> void:
 	_sprite.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE)
 	match resource_type:
 		Type.WOOD:
-			_sprite.texture = TEX_WOOD
+			_sprite.texture = wood_texture(0)
 			_sprite.offset = OFFSET_WOOD
 		Type.GOLD:
 			_sprite.texture = TEX_GOLD
@@ -191,11 +210,8 @@ func cut_stage() -> int:
 func _show_cut_stage() -> void:
 	if _sprite == null:
 		return
-	match cut_stage():
-		1:
-			_sprite.texture = TEX_WOOD_NOTCHED
-		2:
-			_sprite.texture = TEX_WOOD_LEANING
+	if cut_stage() < 3:
+		_sprite.texture = wood_texture(cut_stage())
 	if _shake_tween != null:
 		_shake_tween.kill()
 	_sprite.position.x = 0.0
@@ -208,6 +224,27 @@ func _show_cut_stage() -> void:
 	_shake_tween.tween_property(_sprite, "position:x", -SHAKE_PIXELS, step * 1.5)
 	_shake_tween.tween_property(_sprite, "position:x", 0.0, step * 1.5)
 
+## Le dessin de l'arbre à cette étape de coupe (0 à 2, 3 pour le haut qui
+## tombe), dans l'aspect de la saison.
+func wood_texture(stage: int) -> Texture2D:
+	return WOOD_LOOKS[clampi(look, 0, Look.BARE)][clampi(stage, 0, 3)]
+
+## Change l'aspect de l'arbre (#72). Une souche reste une souche.
+func set_look(value: int) -> void:
+	if value == look or resource_type != Type.WOOD:
+		return
+	look = value
+	if _sprite != null and not _is_depleted:
+		_sprite.texture = wood_texture(cut_stage())
+
+## Le vent dans le feuillage (#51) : l'arbre penche un peu, depuis son pied.
+func sway(amount: float) -> void:
+	if _sprite != null and resource_type == Type.WOOD and not _is_depleted:
+		_sprite.skew = amount
+
+func get_sway() -> float:
+	return _sprite.skew if _sprite != null else 0.0
+
 ## Vrai pendant la petite secousse d'un coup de hache.
 func is_shaking() -> bool:
 	return _shake_tween != null and _shake_tween.is_running()
@@ -217,10 +254,10 @@ func is_shaking() -> bool:
 func _fall() -> void:
 	if _sprite == null:
 		return
-	var half: Vector2 = TEX_WOOD_FALLING.get_size() / 2.0
+	var half: Vector2 = wood_texture(3).get_size() / 2.0
 	var hinge: Vector2 = FALL_HINGE - half  # depuis le centre du dessin
 	_falling = Sprite2D.new()
-	_falling.texture = TEX_WOOD_FALLING
+	_falling.texture = wood_texture(3)
 	_falling.scale = _sprite.scale
 	_falling.offset = -hinge
 	_falling.position = (OFFSET_WOOD + hinge) * SPRITE_SCALE

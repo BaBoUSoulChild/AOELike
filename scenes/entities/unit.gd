@@ -292,6 +292,9 @@ func _update_overlays() -> void:
 		_hp_bar.set_ratio(health.ratio())
 	_ring.visible = is_selected or _mark > 0.0
 	_ring.modulate = MARK_COLOR if _mark > 0.0 and not is_selected else Color.WHITE
+	# la nuit (#57), l'anneau garde sa couleur du jour : bien visible
+	if _ring.visible:
+		_ring.self_modulate = Conditions.compensation()
 
 ## Chute (ou dessin de mort), corps au sol, puis effacement.
 func _update_death(delta: float) -> void:
@@ -382,7 +385,8 @@ func get_reach() -> Vector2:
 
 ## Ce qu'il voit, en losange autour de lui (4 tuiles sans fiche).
 func get_sight() -> Vector2:
-	return TILE_DIAMOND * maxf(1.0, stats.get_stat("vision") if stats != null else 4.0)
+	# le brouillard réduit la vue (#58)
+	return TILE_DIAMOND * maxf(1.0, (stats.get_stat("vision") if stats != null else 4.0) * Conditions.sight)
 
 func can_attack() -> bool:
 	return get_attack() > 0.0 and get_cadence() > 0.0
@@ -406,6 +410,11 @@ func mark_as_target() -> void:
 	_mark = MARK_TIME
 
 ## Sans type : une cible libérée entre-temps doit pouvoir être refusée ici.
+## Vrai pour le petit gibier (#51) : un chasseur envoyé sur lui le suit
+## jusqu'au bout, puisqu'il s'arrête pour brouter après chaque fuite.
+func is_game() -> bool:
+	return false
+
 func _is_valid_target(t: Variant) -> bool:
 	if not is_instance_valid(t) or not (t is Unit) or t == self:
 		return false
@@ -441,8 +450,8 @@ func _update_attack(delta: float) -> void:
 		_end_attack()
 		return
 	var to: Vector2 = _attack_target.position - position
-	if _diamond_norm(to, get_sight()) > _chase_limit:
-		_end_attack()  # trop loin : il abandonne
+	if _diamond_norm(to, get_sight()) > _chase_limit and not (_attack_ordered and _attack_target.is_game()):
+		_end_attack()  # trop loin : il abandonne (sauf un gibier qu'on lui a dit de chasser)
 		return
 	if not _move_towards(_attack_target.position, delta, get_reach(), _spread * 0.5):
 		return  # il poursuit
@@ -603,7 +612,9 @@ func _separate(delta: float) -> void:
 ## s'arrête en entrant dans le losange de demi-taille reach autour de dest
 ## (en visant dest + aim_offset).
 func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vector2 = Vector2.ZERO) -> bool:
-	var speed: float = move_speed * speed_factor
+	# la pluie et la neige ralentissent tout le monde (#58)
+	# et l'on marche plus vite sur un sentier (#97)
+	var speed: float = move_speed * speed_factor * Conditions.move * Trails.speed_at(position)
 	var to: Vector2 = dest - position
 	var arrived: bool
 	if reach == Vector2.ZERO:

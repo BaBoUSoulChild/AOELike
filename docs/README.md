@@ -41,9 +41,9 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Recrue, retraité | Humain | à venir | Sprint 13 | [Humains](03-humains.md#38-recrues-et-retraités--sprint-13-89) |
 | Soldat et chevalier ennemis | Humain | à venir | Sprint 15 | [Humains](03-humains.md#39-unités-ennemies--sprint-15-56-79) |
 | Sanglier, marcassin | Animal | 🟢 meutes en jeu (#42) | Sprint 8 (petits : Sprint 13) | [Animaux](04-animaux.md#42-sanglier--sprint-8-41-42-43) |
-| Lapin, lapereau | Animal | à venir | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#43-lapin--sprint-12-51-lot-3) |
-| Cerf, faon | Animal | à venir | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#44-cerf--sprint-12-51-lot-3) |
-| Oiseaux, papillons, lucioles | Décor | à venir | Sprint 12 | [Animaux](04-animaux.md#45-faune-de-décor-non-cliquable--sprint-12-51) |
+| Lapin, lapereau | Animal | 🟢 lapin en jeu (#51) | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#43-lapin--sprint-12-51-lot-3) |
+| Cerf, faon | Animal | 🟢 cerf en jeu (#51) | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#44-cerf--sprint-12-51-lot-3) |
+| Oiseaux, papillons, lucioles | Décor | 🟢 en jeu (#51, #57) | Sprint 12 | [Animaux](04-animaux.md#45-faune-de-décor-non-cliquable--sprint-12-51) |
 | Town Center | Bâtiment | 🟢 en jeu | — | [Bâtiments](05-batiments.md#town-center) |
 | Maison | Bâtiment | 🟢 en jeu (#90) | Sprint 10 | [Bâtiments](05-batiments.md#maison) |
 | Caserne | Bâtiment | 🟢 en jeu (#46) | Sprint 11 | [Bâtiments](05-batiments.md#caserne) |
@@ -68,9 +68,9 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Carrière de pierre | Point de ressource | à venir | Sprint 10 | [Ressources](06-ressources.md#carrière-de-pierre) |
 | Buisson de baies, champ | Point de ressource | à venir | Sprint 13 | [Ressources](06-ressources.md#buisson-de-baies) |
 | Filons, bois dispersé, cratère | Point de ressource | à venir | Sprint 14 | [Ressources](06-ressources.md#filons-dor-et-de-pierre) |
-| Carte et terrain | Monde | 🟢 en jeu | — | [Monde](07-carte-temps-monde.md#71-la-carte) |
-| Calendrier, jour et nuit | Monde | à venir | Sprint 12 | [Monde](07-carte-temps-monde.md#72-le-calendrier-et-les-vitesses-de-jeu-57) |
-| Saisons, climats, météo | Monde | à venir | Sprint 12 | [Monde](07-carte-temps-monde.md#74-les-saisons-et-les-climats-72) |
+| Carte et terrain, sentiers | Monde | 🟢 en jeu ; sentiers (#97) | Sprint 12 | [Monde](07-carte-temps-monde.md#71-la-carte) |
+| Calendrier, jour et nuit | Monde | 🟢 en jeu (#57) | Sprint 12 | [Monde](07-carte-temps-monde.md#72-le-calendrier-et-les-vitesses-de-jeu-57) |
+| Saisons, climats, météo | Monde | 🟢 en jeu : météo (#58), climat tempéré et saisons (#72) | Sprint 12 | [Monde](07-carte-temps-monde.md#74-les-saisons-et-les-climats-72) |
 | Eau | Monde | à venir | Backlog | [Monde](07-carte-temps-monde.md#71-la-carte) |
 | Séisme, tornade, tsunami, météorites | Apocalypse | à venir | Sprint 14 | [Apocalypses](08-apocalypses.md#82-le-catalogue) |
 | Bandeau, boutons, caméra | Interface | 🟢 en jeu | — | [Interface](09-interface-et-recits.md#92-écran-de-jeu-aujourdhui) |

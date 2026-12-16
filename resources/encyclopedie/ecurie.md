@@ -8,7 +8,7 @@ Une longue écurie bretonne, basse, aux portes ouvertes sur les stalles, avec se
 ## Comment ça marche
 - Elle se [construit](construction) comme tout bâtiment, sur deux tuiles de côté. En bois : {ecurie.cout}, {ecurie.pv} points de vie. En [pierre](pierre) : {ecurie.cout_pierre}, {ecurie.pv_pierre} points de vie.
 - Un [artisan](artisan) seul la bâtit en {ecurie.duree_artisan} secondes, un villageois seul en {ecurie.duree_villageois} minutes.
-- Terminée, sélectionnez-la : le bouton « Produire chevalier » apparaît sous sa fiche.
+- Terminée, sélectionnez-la : le bouton « Produire chevalier » apparaît sous sa fiche.
 - Elle ne donne pas de places de [population](population).
 - Abîmée, elle se répare et s'entretient comme les autres bâtiments ([réparation](reparation), [entretien](entretien)).
 

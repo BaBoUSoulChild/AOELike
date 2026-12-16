@@ -8,7 +8,7 @@ Votre village commence autour de son [Town Center](town-center), avec {jeu.villa
 ## Comment ça marche
 - Cliquez sur un villageois pour le sélectionner, ou glissez pour en prendre plusieurs.
 - Clic droit sur un arbre, un rocher d'or ou un buisson de baies : ils récoltent, puis rapportent tout seuls leur charge au Town Center.
-- Cliquez sur le Town Center, puis sur « Produire » : un nouveau villageois coûte {jeu.cout_villageois} bois.
+- Cliquez sur le Town Center, puis sur « Produire » : un nouveau villageois coûte {jeu.cout_villageois} bois.
 - Au doigt : touchez un villageois pour le sélectionner, puis touchez sa destination ou sa cible.
 
 ## Ce que ça change
@@ -17,4 +17,4 @@ Tout ce qui est rapporté au Town Center s'ajoute à vos réserves, en haut à g
 ## Comment en tirer parti
 - Mettez tout de suite vos villageois au travail : un villageois qui attend ne rapporte rien.
 - Gardez du bois pour produire de nouveaux villageois, jusqu'à la [population](population) maximale.
-- Le narrateur explique chaque règle la première fois qu'elle entre en jeu. Le bouton « Chronique » vous permet de relire ce qu'il a raconté.
+- Le narrateur explique chaque règle la première fois qu'elle entre en jeu. Le bouton « Chronique » vous permet de relire ce qu'il a raconté.

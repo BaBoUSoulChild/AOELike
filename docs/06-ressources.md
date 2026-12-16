@@ -54,7 +54,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Étapes de coupe | Entaillé dès le premier coup (sous 90 % de son bois) ; penché et dégarni sous la moitié. Un arbre de 50 bois montre chaque étape pendant deux coups | — | #44, #104 |
 | Épuisé | Au dernier coup, le haut de l'arbre bascule depuis l'entaille et s'efface (0,8 s) ; le bûcheron crie « Attention, ça tombe ! ». Il reste une souche, qui reste sur la carte et n'est plus ciblable | — | #44 |
 | Vie | immobile | feuillage dans le vent, oiseaux posés, feuilles qui tombent, copeaux à chaque coup 🔵 | #51 |
-| Selon le climat | — | feuillus, palmiers, sapins ; feuilles d'automne, arbres nus en hiver 🔵 | #72 |
+| Selon le climat | Feuilles rousses en automne, arbres nus en hiver, à chaque étape de coupe (#72) | palmiers, sapins des autres climats 🔵 | #72 |
 | Dangers | — | foudre pendant l'orage 🔵 ; arraché par la tornade 🔵 ; peut prendre feu autour d'un cratère 🔵 | #58, #75, #77 |
 | Sangliers | Une meute vit autour de 3 arbres de la carte, et les défend | — | #42, #43 |
 

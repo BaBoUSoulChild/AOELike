@@ -17,5 +17,5 @@ Le combattant à cheval. Caparaçon et cotte d'armes semés d'hermine, heaume d'
 Un chevalier vaut plusieurs soldats au combat, mais il coûte cher en or et prend deux places.
 
 ## Comment en tirer parti
-- Construisez une écurie, sélectionnez-la, puis « Produire chevalier ».
+- Construisez une écurie, sélectionnez-la, puis « Produire chevalier ».
 - Sa vitesse en fait le premier arrivé sur une meute qui menace vos villageois.

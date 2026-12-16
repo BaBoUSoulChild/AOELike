@@ -16,8 +16,11 @@ signal spoken(entry: Entry)
 class Entry:
 	var event: String = ""
 	var text: String = ""
-	## Temps de jeu (secondes) : la date, en attendant le calendrier (#57).
+	## Temps de jeu (secondes) depuis le début de la partie.
 	var time: float = 0.0
+	## Date du calendrier (#57) : « Mois 1, jour 2, 14 h 05 » ; vide sans
+	## horloge (le temps de jeu sert alors de date).
+	var stamp: String = ""
 	var first: bool = false
 	## Affiché à l'écran (sinon seulement gardé dans la chronique).
 	var shown: bool = false
@@ -27,8 +30,10 @@ class Entry:
 	## affiche plus (ils restent dans la chronique).
 	var replaces: Array[String] = []
 
-	## « 2 min 05 » : temps de jeu écoulé depuis le début de la partie.
+	## La date du calendrier, ou « 2 min 05 » de temps de jeu sans horloge.
 	func date() -> String:
+		if stamp != "":
+			return stamp
 		var s: int = int(time)
 		return "%d min %02d" % [s / 60, s % 60]
 
@@ -40,6 +45,8 @@ var _seen: Dictionary = {}
 var _last_said: Dictionary = {}
 var _time: float = 0.0
 var _rng := RandomNumberGenerator.new()
+## Donne la date du calendrier (#57) ; sans elle, le temps de jeu.
+var date_source: Callable = Callable()
 
 func _ready() -> void:
 	_rng.randomize()
@@ -72,6 +79,8 @@ func tell(event: String, vars: Dictionary = {}) -> Entry:
 	entry.event = event
 	entry.text = text.format(vars)
 	entry.time = _time
+	if date_source.is_valid():
+		entry.stamp = str(date_source.call())
 	entry.first = first
 	entry.article = str(Recits.value(section, "article", ""))
 	for e: Variant in Recits.value(section, "remplace", []):

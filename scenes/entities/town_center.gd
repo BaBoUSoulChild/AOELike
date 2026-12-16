@@ -39,6 +39,11 @@ const PLACES: int = 10
 ## Emprise au sol du bâtiment : losange d'une tuile (demi-largeur, demi-hauteur).
 const FOOTPRINT_HALF: Vector2 = Vector2(64.0, 32.0)
 
+## La nuit (#57), ses fenêtres s'éclairent : les vitres en jaune chaud, tirées
+## du dessin par tools/pixel-art/make_night_lights.py.
+const TEX_LIGHTS: Texture2D = preload("res://assets/shared/buildings/town_center_lights.png")
+var _lights: Sprite2D = null
+
 func _init() -> void:
 	type_id = "town_center"
 	built = true
@@ -94,6 +99,33 @@ func is_refuge() -> bool:
 
 func get_footprint_half() -> Vector2:
 	return FOOTPRINT_HALF
+
+func _build_visual() -> void:
+	super._build_visual()
+	_lights = Sprite2D.new()
+	_lights.texture = TEX_LIGHTS
+	_lights.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE)
+	_lights.offset = SPRITE_OFFSET
+	_lights.visible = false
+	add_child(_lights)
+	move_child(_lights, _sprite.get_index() + 1)
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	_update_lights()
+
+## Fenêtres éclairées : de la tombée du jour à l'aube, tant que le Town
+## Center est debout et pas en feu. La lumière compense le bleu de la nuit.
+func _update_lights() -> void:
+	var on: float = Conditions.darkness
+	_lights.visible = on > 0.01 and built and (damage_state == DamageStates.State.INTACT \
+		or damage_state == DamageStates.State.DAMAGED)
+	if _lights.visible:
+		var c: Color = Conditions.compensation()
+		_lights.modulate = Color(c.r, c.g, c.b, on)
+
+func are_lights_on() -> bool:
+	return _lights != null and _lights.visible
 
 func get_deposit_position() -> Vector2:
 	return global_position

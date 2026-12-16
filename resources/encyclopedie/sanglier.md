@@ -13,7 +13,7 @@ Un animal sauvage, solide et agressif, qui vit en meute. Tête massive, crinièr
 - Si sa cible s'éloigne à plus de {meute.laisse} tuiles de l'arbre, ou s'abrite dans le Town Center, la meute renonce et rentre.
 - Attaqué, même de loin, un sanglier n'est jamais seul : toute la meute se défend.
 - Il a {sanglier.pv} points de vie, {sanglier.attaque} d'attaque et {sanglier.defense} de défense.
-- Quand il charge, il affiche « !! » au-dessus de lui.
+- Quand il charge, il affiche « !! » au-dessus de lui.
 
 ## Ce que ça change
 Un villageois a {villageois.pv} points de vie : quelques coups de sanglier suffisent à le tuer. Voir [le combat](combat). Les arbres des meutes sont dangereux à couper.

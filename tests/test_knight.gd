@@ -132,7 +132,8 @@ func _check_values(k: Knight) -> void:
 	check(k.is_brave(), "il riposte toujours")
 	var alert: String = "Une chevalière est attaquée" if k.is_female() else "Un chevalier est attaqué"
 	check(game.attacked_text(k) == alert, "l'alerte d'attaque donne sa classe : « %s »" % game.attacked_text(k))
-	check(k.move_speed > s.move_speed * 1.3, "nettement plus rapide qu'un soldat (%.0f contre %.0f)" % [k.move_speed, s.move_speed])
+	# 170 contre 110 sur leurs fiches ; ±10 % par individu : au pire 153 contre 121
+	check(k.move_speed > s.move_speed * 1.2, "nettement plus rapide qu'un soldat (%.0f contre %.0f)" % [k.move_speed, s.move_speed])
 	check(k.health.max_hp > s.health.max_hp * 1.8 and k.get_attack() > s.get_attack() and k.get_defense() > s.get_defense(),
 		"nettement plus solide : %d PV contre %d" % [k.health.max_hp, s.health.max_hp])
 	check(k.get_class_label() == ("Chevalière" if k.is_female() else "Chevalier"), "sa fiche le nomme « %s »" % k.get_class_label())

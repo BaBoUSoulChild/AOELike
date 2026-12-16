@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 15 décembre 2026 (mis à jour à la fin du sprint 11).
+État au 15 décembre 2026 (mis à jour à la fin du sprint 12).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -21,8 +21,8 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 8 — Le sanglier | #41, #42, #43, #52 | ✅ fusionné (PR #100) |
 | 9 — Dégâts visibles | #44, #45 | ✅ fusionné (PR #101) |
 | 10 — Construction et artisan | #53, #90, #70, #54, #55 | ✅ fusionné (PR #113) |
-| **11 — Armée** | #46, #47, #114, #115 | 🚧 PR du sprint ouverte (branche `claude/project-thread-3jtk9i`), recette Chrome faite |
-| 12 — Monde vivant | #51, #57, #58, #72, #97 | à faire |
+| 11 — Armée | #46, #47, #114, #115 | ✅ fusionné (PR #118) |
+| **12 — Monde vivant** | #57, #51, #58, #72, #97 | 🚧 PR du sprint ouverte (branche `claude/project-thread-fyyh8x`), recette Chrome faite |
 | 13 — La vie des personnages | #64, #65, #66, #67, #68, #69, #71, #88, #89 | à faire |
 | 14 — Apocalypses | #60, #74, #75, #76, #77, #78 | à faire |
 | 15 — L'ennemi | #56, #79, #80 | à faire |
@@ -83,7 +83,7 @@ La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la dema
 - `game.gd` : `_maintain_tick`, alertes, effondrement (blessures, file remboursée), `rework_foundations()` et bouton de la fiche (`BuildingPanel` : lignes Entretien et Dégâts subis).
 - Dessins négligés (`make_neglected.py`), récits `entretien`, `entretien_sans_materiaux`, `menace_effondrement`, `effondrement`, `reprise_fondations`, bulles `ordre_entretien`, `entretien_fini`, article `entretien.md`.
 - Tests : `tests/test_upkeep.gd` (37 vérifications).
-- Météo (#58) : `Upkeep.WEATHER_FACTOR` à 1 en attendant.
+- Météo (#58) : l'usure suit `Conditions.wear` (orage ×1,5, neige ×1,25), depuis le sprint 12.
 
 ### Valeurs proposées dans le sprint 10 (🟡, à valider par le PO)
 - Travail de la maison : 60 (un villageois seul en 1 min, l'artisan en 6 s) ; version pierre ×1,5.
@@ -91,6 +91,21 @@ La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la dema
 - Version pierre (#70) : total = 1,25 × bois ; bois = arrondi à 5 de total/3 ; pierre = arrondi à 5 (au plus proche, demi vers le haut) du reste. Retrouve tous les chiffres de `docs/05`.
 - Échafaudage à partir de 50 % du travail ; un chantier démarre à 1 PV.
 - Usure (#55) : un mois = 30 minutes de jeu tant que le calendrier n'existe pas ; sous 25 %, −5 % de PV par minute ; alerte 5 s avant l'effondrement ; entretien 0,1 %/s par point de construction ; reprise des fondations = moitié du travail du chantier.
+
+## Sprint 12 : Monde vivant (un commit par ticket)
+- **#57 Le temps qui passe** : `GameClock` (journée 10 min, mois 3 journées = 30 min, saison 3 mois), `Conditions` (nuit, lumière, froid, vitesse, récolte, vue, usure, fatigue, activité animale, abris), lumière par `CanvasModulate`, horloge en haut à droite (`ClockDisplay`), menu de la partie (`GameMenu` : vitesse lente/normale/rapide = `Engine.time_scale` 0,5/1/2, ambiance), lucioles, fenêtres du Town Center éclairées. F6 moment suivant, F8 +1 mois.
+- **#51 Le monde vivant** : `Ambience` (ombres de nuages, nuages, vent dans les arbres et l'herbe, oiseaux en vol et posés, papillons, fumée, poussière, copeaux, scintillement, feuilles), petit gibier chassable (`SmallGame` : lapins, cerfs). F9 images par seconde.
+- **#58 La météo** : `Weather` + `resources/meteo.cfg` (8 temps, voisins, durées, effets, foudre), sol par shader (`GroundOverlay` : neige, flaques, herbe jaunie), `WeatherFX` (pluie, neige, brouillard, chaleur, éclairs). F7 temps suivant.
+- **#72 Climat et saisons** : `Climate` + `resources/climats.cfg` (tempéré jouable, 4 autres « bientôt »), choix à l'écran titre (`Settings.climate`), saison avec la date, météo/froid/décor par saison, arbres roux et nus (`make_seasonal_trees.py`), changement progressif pendant le premier mois.
+- **#97 Sentiers** : `Trails` (passages par tuile, image d'un pixel par tuile lue par le shader du sol), repousse mensuelle.
+- Tests : `test_clock`, `test_living_world`, `test_weather`, `test_climate`, `test_trails` ; drapeaux de `base_test` : `wants_ambience`, `wants_small_game`, `wants_weather` (faux par défaut), climat tempéré et vitesse normale forcés.
+
+### Valeurs proposées dans le sprint 12 (🟡, à valider par le PO)
+- Ombres des objets fixes (elles ne tournent pas avec le soleil) ; froid de la nuit −10 % de force à plus de 3 tuiles d'un bâtiment.
+- Gibier : 4 lapins (25 de nourriture), 3 cerfs (80) ; fuite à 2 tuiles, sur 3 tuiles.
+- Météo : durées, fréquences, effets et foudre de `meteo.cfg` (pluie −10 %, neige −20 % et froid, orage usure ×1,5, brouillard vue −40 %, canicule récolte −10 %).
+- Saisons du tempéré : fréquences, froid (été sans froid, hiver froid le jour), teintes de l'herbe dans `climats.cfg` ; décor qui change pendant le premier mois.
+- Sentiers : humains et animaux comptés. Seuils 10 / 33 / 83, repousse d'un état par mois et marche +10 % sur un sentier : décidés par le PO (question 45).
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

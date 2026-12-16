@@ -18,6 +18,6 @@ Le bâtisseur de métier. Chemise bleue, tablier de cuir, marteau à la main : i
 Les villageois réparent très lentement et bâtissent des fondations fragiles. Un artisan rend vos bâtiments plus sûrs et vos chantiers plus courts.
 
 ## Comment en tirer parti
-- Sélectionnez le Town Center, puis « Produire artisan ».
+- Sélectionnez le Town Center, puis « Produire artisan ».
 - Envoyez-le sur les chantiers et les bâtiments abîmés ; laissez la récolte aux villageois.
 - Il reçoit les mêmes ordres qu'un villageois : clic droit sur un chantier pour bâtir, sur un bâtiment abîmé pour réparer.

@@ -9,7 +9,7 @@ Ce que ressent un personnage, de 0 (mécontent) à 100 (content). Elle s'affiche
 - **Peur** : un villageois attaqué perd {humeur.peur} points pendant {humeur.peur_duree} secondes ; un courageux deux fois moins.
 - **Deuil** : quand un villageois meurt, tout le village perd {humeur.deuil} points pendant {humeur.deuil_duree} secondes.
 - **Joie** : un animal abattu réjouit ceux qui sont près : {humeur.joie} points pendant {humeur.joie_duree} secondes.
-- Cliquez sur un villageois : il dit comment il va, par exemple « J'ai peur et j'ai mal. »
+- Cliquez sur un villageois : il dit comment il va, par exemple « J'ai peur et j'ai mal. »
 
 ## Ce que ça change
 Pour l'instant, l'humeur se lit mais ne change rien au travail. Bientôt, un villageois content travaillera mieux, et un mécontent moins bien.

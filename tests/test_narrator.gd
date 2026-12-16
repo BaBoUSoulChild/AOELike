@@ -174,7 +174,7 @@ func _check_chronicle_panel() -> void:
 	await frames(2)
 	var lines: Array[String] = panel.lines()
 	check(panel.is_open() and get_tree().paused, "le bouton Chronique ouvre la chronique et met le jeu en pause")
-	check(lines.size() == n.chronicle.size() and lines[0].begins_with("0 min 00 · Votre village"),
+	check(lines.size() == n.chronicle.size() and lines[0].begins_with("Mois 1, jour 1, 6 h 24 · Votre village"),
 		"elle liste tout ce qui a été raconté, daté (« %s… »)" % lines[0].left(30))
 	await shot("chronique", game._town_center.position, 1.0)
 	panel.close()

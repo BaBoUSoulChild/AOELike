@@ -8,25 +8,27 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu | Source |
 |---|---|---|---|
 | Taille | 20 × 20 tuiles de 128 × 64 pixels | — | |
-| Sol | Herbe, tirée d'un atlas de 1024 × 512 qui se répète toutes les 8 tuiles, sans couture visible | sols par climat : herbe jaunie, sable, neige 🔵 | #72 |
+| Sol | Herbe, tirée d'un atlas de 1024 × 512 qui se répète toutes les 8 tuiles, sans couture visible ; sa teinte suit la saison (#72) | sols des autres climats : sable, neige 🔵 | #72 |
 | Extérieur de la carte | Couleur unie gris très foncé (`#121214`), sans bordure ; la caméra n'est pas bloquée au bord | — | #36 |
 | Contenu au départ | Town Center en (5, 10) ; 3 villageois autour de lui ; 15 arbres, 8 rochers d'or et 8 carrières de pierre (#70), hors de la zone libre du Town Center | meutes de sangliers, lapins, cerfs, baies | #36, #42, #51, #70, #71 |
 | Obstacles | Les personnages vont en ligne droite, sans recherche de chemin | eau (mer, côte, rivière, lac) que l'on contourne ; gués et ponts plus tard 🟡 | #73 |
 | Traces | — | cratères, débris, arbres couchés, qui s'effacent avec le temps 🟡 | #60 |
-| Sentiers | — | l'herbe s'use là où les personnages passent souvent : herbe foulée, sentier, puis terre battue 🔵. Elle repousse quand plus personne n'y passe 🔵. Seuils (30, 100, 250 passages) et repousse (un état par mois) 🟡. Sans effet en jeu au début 🟡 | #97 |
+| Sentiers | L'herbe s'use là où les personnages (humains et animaux) passent souvent : herbe foulée, sentier avec quelques cailloux, puis terre battue, avec des bords irréguliers qui ne dessinent pas les tuiles. Elle repousse d'un état par mois sans passage (`scripts/trails.gd`, dessin par le shader du sol). Seuils 10, 33, 83 passages et repousse d'un état par mois (décision du PO, 15/12) ; un passage = un personnage qui entre sur la tuile 🟡. Sur un sentier ou de la terre battue, on marche 10 % plus vite (décision du PO) | — | #97 |
 
 ## 7.2 Le calendrier et les vitesses de jeu (#57)
+🟢 En jeu depuis le sprint 12 : l'horloge (`scripts/game_clock.gd`), la vitesse de jeu dans le menu de la partie, la date dans le bandeau. Débogage : F6 passe au moment suivant de la journée, F8 avance d'un mois.
+
 | Règle | Valeur | Statut |
 |---|---|---|
-| Vitesse de jeu | Rapide, normale ou lente, choisie dans le menu. Elle peut changer en cours de partie. | 🔵 |
-| Un mois | 15 minutes (rapide), 30 minutes (normale), 1 heure (lente). | 🔵 |
-| Ce que la vitesse change | Tout le jeu, comme dans Age of Empires II : les personnages, la production et le calendrier accélèrent ou ralentissent ensemble. | 🔵 |
-| Un mois | 3 journées. | 🔵 |
-| Une journée | 2/3 de jour, 1/3 de nuit. | 🔵 |
+| Vitesse de jeu | Rapide, normale ou lente, choisie dans le menu de la partie (bouton « Menu »). Elle peut changer en cours de partie, et reste choisie pour la partie suivante. | 🔵 🟢 |
+| Un mois | 15 minutes (rapide), 30 minutes (normale), 1 heure (lente). | 🔵 🟢 |
+| Ce que la vitesse change | Tout le jeu, comme dans Age of Empires II : les personnages, la production et le calendrier accélèrent ou ralentissent ensemble (le temps du moteur, ×0,5, ×1 ou ×2). La caméra garde sa vitesse. | 🔵 🟢 |
+| Un mois | 3 journées. | 🔵 🟢 |
+| Une journée | 2/3 de jour, 1/3 de nuit. L'aube dure les premiers 6 % de la journée, le crépuscule commence à 58 %. Pour l'heure affichée, midi tombe au tiers de la journée : le jour se lève à 4 h, la nuit tombe à 20 h 🟡. | 🔵 🟢 |
 | Une saison | 3 mois. | 🔵 (en climat tempéré) |
-| Une année | 12 mois. | 🔵 |
-| Signaux | aube, midi, crépuscule, nuit, nouveau jour, nouveau mois. | 🔵 |
-| Affichage | Une icône soleil ou lune qui avance, et la date : « Mois 3 · An 1 ». Une icône de météo à côté. | 🔵 |
+| Une année | 12 mois. | 🔵 🟢 |
+| Signaux | aube, midi, crépuscule, nuit, nouveau jour, nouveau mois, nouvelle saison. | 🔵 🟢 |
+| Affichage | Une icône soleil ou lune qui avance sur un petit cadran, et la date : « Mois 3 · An 1 », en haut à droite. Une icône de météo à côté (#58). La partie commence au matin du premier jour. | 🔵 🟢 |
 
 Ce que cela donne en temps réel 🔵 :
 
@@ -43,15 +45,26 @@ Ce que cela donne en temps réel 🔵 :
 ## 7.3 Le jour et la nuit (#57)
 | Règle | Valeur | Statut |
 |---|---|---|
-| Lumière | Aube rosée, jour neutre, crépuscule orangé, nuit bleutée. La nuit n'est jamais noire. | 🔵 |
-| Ombres | Elles tournent et s'allongent selon l'heure ; ombres fixes si c'est trop coûteux. | 🔵 |
-| Ambiance de nuit | Fenêtres du Town Center éclairées, lucioles, anneau de sélection bien visible. | 🔵 |
-| Animaux | Plus nombreux et plus actifs ; les sangliers s'éloignent davantage ; les nouveaux arrivent surtout la nuit. | 🔵 |
-| Froid | −10 % sur les forces, fatigue 1,5 fois plus rapide. Pas d'effet près du Town Center ou d'un bâtiment. Dépend du climat et de la saison. | 🔵 |
-| Annonce | Un toast à la tombée de la nuit. | 🔵 |
+| Lumière | Aube rosée, jour neutre, crépuscule orangé, nuit bleutée. La nuit n'est jamais noire : au moins 62 % de la lumière du jour. L'interface n'est pas teintée. | 🔵 🟢 |
+| Ombres | Elles tournent et s'allongent selon l'heure ; ombres fixes si c'est trop coûteux. Aujourd'hui, les ombres restent fixes (elles sont dans les dessins) ; des ombres tournantes demanderaient de séparer l'ombre de chaque dessin. | 🔵 🟡 |
+| Ambiance de nuit | Fenêtres du Town Center éclairées (tirées du dessin par `make_night_lights.py`), lucioles près des arbres, anneau de sélection qui garde sa couleur du jour. | 🔵 🟢 |
+| Animaux | Plus nombreux et plus actifs ; les sangliers s'éloignent davantage ; les nouveaux arrivent surtout la nuit. En jeu : ils bougent 1,5 fois plus souvent, et les sangliers errent jusqu'à 2,1 tuiles de leur arbre au lieu de 1,5 🟡. Les naissances viendront avec #69. | 🔵 🟢 |
+| Froid | −10 % sur les forces, fatigue 1,5 fois plus rapide. Pas d'effet près du Town Center ou d'un bâtiment. Dépend du climat et de la saison. En jeu : −10 % sur la récolte et l'attaque, à plus de 3 tuiles d'un bâtiment debout 🟡 ; la fatigue suivra avec #65. Une bulle « Brrr, il gèle… ». | 🔵 🟢 |
+| Annonce | Un toast à la tombée de la nuit (« La nuit tombe »), et le narrateur la première fois. | 🔵 🟢 |
 
 ## 7.4 Les saisons et les climats (#72)
 🔵 Un seul climat par carte ; il décide des saisons. On commence par le tempéré.
+
+🟢 En jeu depuis le sprint 12 (`scripts/climate.gd`) : le climat tempéré, choisi dans les réglages de l'écran titre (les autres sont listés, grisés, « bientôt »). Tout est dans `resources/climats.cfg`, modifiable sans toucher au code. La partie commence au printemps ; la saison s'affiche avec la date (« Printemps · Mois 1 · An 1 »), un toast annonce chaque nouvelle saison (« L'hiver arrive ») et le narrateur l'explique la première fois. Pendant le premier mois de la saison, l'herbe change de teinte peu à peu et les arbres changent un par un 🟡.
+
+| Saison (tempéré) | Froid 🟡 | Météo la plus fréquente 🟡 | Décor 🟢 |
+|---|---|---|---|
+| Printemps | la nuit | pluie, nuages | herbe verte, arbres verts, papillons et lucioles |
+| Été | aucun (nuits douces) | soleil, canicule, orages | herbe un peu jaunie |
+| Automne | la nuit | nuages, pluie, vent, brouillard | herbe roussie, arbres roux, feuilles qui tombent ; plus d'insectes |
+| Hiver | jour et nuit, loin des bâtiments | neige, nuages | herbe terne, arbres nus ; plus d'insectes |
+
+Le froid est celui de la nuit (#57) : −10 % de force loin des bâtiments. Les arbres d'automne et d'hiver sont tirés des dessins de l'arbre par `tools/pixel-art/make_seasonal_trees.py`, à retoucher dans l'atelier. Les fermes (rien ne pousse en hiver), les baies plus abondantes en été et les naissances du printemps viendront avec leurs tickets (#71, #69).
 
 | Climat | Saisons | Météo typique | Nuits |
 |---|---|---|---|
@@ -72,28 +85,32 @@ Effets des saisons 🟡 :
 ## 7.5 La météo (#58)
 🔵 Tous les temps sont possibles, et ils changent le jeu. Ils s'enchaînent avec des transitions douces, jamais de neige juste après une canicule 🟡.
 
+🟢 En jeu depuis le sprint 12 (`scripts/weather.gd`). Durées, voisins, fréquences, effets et foudre sont dans `resources/meteo.cfg`, modifiable sans toucher au code ; le climat (#72) donne les fréquences de chaque saison. Chaque temps dure de 2 à 10 minutes de jeu selon le temps, la transition 30 secondes 🟡. Un toast l'annonce (« Il pleut », avec l'icône), l'icône du temps s'affiche à côté de l'horloge, et le narrateur explique chaque temps la première fois. Débogage : F7 passe au temps suivant. Les gouttes, les flocons et le brouillard (un voile blanc) se dessinent sous l'interface ; la neige, les flaques et l'herbe jaunie se dessinent sur le sol par un seul shader (`scenes/world/ground.gdshader`).
+
 | Temps | À l'écran 🟡 | Effet sur le jeu 🟡 |
 |---|---|---|
-| Grand soleil | — | — |
-| Nuageux | plus d'ombres de nuages | — |
-| Vent fort | arbres et herbe plus agités | un incendie se propage plus vite |
-| Brouillard | voile qui se lève dans la matinée | on voit moins loin (vision) |
-| Pluie | gouttes, sol plus sombre, flaques | vitesse −10 %, récolte un peu ralentie |
-| Orage | pluie forte, éclairs, tonnerre | usure des bâtiments plus rapide ; la foudre frappe rarement un arbre ou un bâtiment mal entretenu ; peut faire naître une tornade |
-| Neige | flocons, sol qui blanchit peu à peu | déplacements −20 %, même froid que la nuit, usure plus rapide |
-| Canicule | air qui ondule, herbe qui jaunit | fatigue plus rapide, récolte ralentie en plein soleil |
+| Grand soleil | — | — 🟢 |
+| Nuageux | plus d'ombres de nuages (jusqu'à 9), lumière un peu grise 🟢 | — |
+| Vent fort | arbres et herbe plus agités (vent ×2,4), nuages plus rapides 🟢 | un incendie se propage plus vite (avec #60) |
+| Brouillard | voile qui se lève dans la matinée : épais la nuit et à l'aube, il s'éclaircit jusqu'au milieu de la matinée 🟢 | on voit moins loin : vue −40 % au plus épais 🟢 |
+| Pluie | gouttes, sol plus sombre, flaques ; le sol se mouille en 1 minute et sèche en 4 🟢 | vitesse −10 %, récolte −10 % 🟢 |
+| Orage | pluie forte, éclairs (toutes les 6 à 14 secondes), tonnerre avec le son (#59) 🟢 | usure des bâtiments ×1,5 ; une fois sur 10, l'éclair frappe un arbre (il perd la moitié de son bois) ou un bâtiment sous 50 % d'entretien (40 dégâts) 🟢, au plus une frappe par minute 🟡 ; vitesse −10 %, récolte −15 % 🟡 ; peut faire naître une tornade (avec #60) |
+| Neige | flocons, sol qui blanchit peu à peu (3 minutes), puis fond (5 minutes) ; les touffes d'herbe disparaissent dessous 🟢 | déplacements −20 %, même froid que la nuit (même le jour, loin des bâtiments), usure ×1,25 🟢 |
+| Canicule | air qui ondule, lumière chaude, herbe qui jaunit (4 minutes) 🟢 | récolte −10 % en plein soleil (pas la nuit) 🟢 ; fatigue ×1,3 avec #65 |
 
-Les probabilités sont regroupées dans un réglage, et dépendent du climat et de la saison 🟡.
+Les probabilités sont regroupées dans un réglage (`resources/meteo.cfg`) 🟢, et dépendent du climat et de la saison (#72).
 
 ## 7.6 Le monde vivant (#51)
 🔵 Toujours quelque chose qui bouge discrètement, sans gêner la lecture du jeu. Un interrupteur « Ambiance » et un réglage d'intensité dans le menu.
 
+🟢 En jeu depuis le sprint 12 (`scenes/world/ambience.gd`) : les quatre lots, l'interrupteur « Ambiance » et l'intensité (discrète ×0,5, moyenne ×1, forte ×1,6) dans le menu de la partie, gardés d'une partie à l'autre. F9 affiche les images par seconde, pour mesurer la fluidité.
+
 | Lot | Contenu 🟡 |
 |---|---|
-| 1. Ciel et vent | Ombres de nuages, petits nuages qui deviennent transparents au zoom, vent dans le feuillage (décalé d'un arbre à l'autre) et dans l'herbe. |
-| 2. Oiseaux | Vols qui traversent la carte avec leur ombre ; oiseaux posés qui s'envolent. |
-| 3. Petite faune | Papillons, lapins, cerfs ([Animaux](04-animaux.md)). |
-| 4. Détails vivants | Fumée du Town Center, poussière sous les pieds, copeaux et éclats, scintillement de l'or, feuilles qui tombent. |
+| 1. Ciel et vent | Ombres de nuages, petits nuages qui deviennent transparents au zoom, vent dans le feuillage (décalé d'un arbre à l'autre) et dans l'herbe. En jeu : 3 ombres de nuages par beau temps (plus par temps couvert, #58), 2 petits nuages qui s'effacent entre les zooms 0,6 et 1,1 ; 40 touffes d'herbe ; une rafale traverse la carte toutes les 6 à 14 secondes 🟡 🟢 |
+| 2. Oiseaux | Vols qui traversent la carte avec leur ombre ; oiseaux posés qui s'envolent ([Animaux](04-animaux.md#45-faune-de-décor-non-cliquable--sprint-12-51)) 🟢 |
+| 3. Petite faune | Papillons, lapins, cerfs ([Animaux](04-animaux.md)) 🟢 |
+| 4. Détails vivants | Fumée du Town Center, poussière sous les pieds, copeaux et éclats, scintillement de l'or, feuilles qui tombent 🟢 |
 
 Règles 🔵 : le décor ne bloque rien, ne passe pas au-dessus de l'interface, et le jeu reste fluide dans le navigateur.
 

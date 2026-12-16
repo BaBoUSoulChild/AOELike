@@ -80,23 +80,27 @@ Validé par le PO ; les valeurs se régleront en test.
 Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en version réduite de l'adulte, avec une couleur adaptée 🔵 : pelage roux clair rayé de beige, comme les vrais marcassins 🟡. Même idée pour le faon, tacheté de blanc 🟡.
 
 ## 4.3 Lapin — Sprint 12 (#51, lot 3)
+🟢 En jeu depuis le sprint 12 : `Rabbit` (`scenes/entities/rabbit.gd`), sur le socle commun du petit gibier `SmallGame`. Dessins de profil (repos en broutant, bonds, chute, carcasse entière puis entamée) tirés par `tools/pixel-art/make_small_game.py`, à retoucher dans l'atelier. 4 lapins au départ, à 5 tuiles au moins du Town Center 🟡.
+
 | Caractéristique | Prévu | Source |
 |---|---|---|
 | Valeurs de départ | 5 PV · attaque 0 · défense 0 · intelligence 1 · endurance 3 🔵 | #62 |
 | Vitesse | 130 px/s 🔵 | #51 |
 | Vision | ⚪ | |
-| Comportement | Sautille ; s'enfuit quand un humain s'approche, sur environ 3 tuiles, puis s'arrête 🔵 : un chasseur finit par le rattraper | #51 |
-| Chasse | Chassable 🔵 ; carcasse de 25 de nourriture 🔵 | #51 |
+| Comportement | Sautille ; s'enfuit quand un humain s'approche, sur environ 3 tuiles, puis s'arrête 🔵 : un chasseur finit par le rattraper. En jeu : un humain à moins de 2 tuiles le fait fuir ; après une fuite, il broute 6 secondes sans se soucier de qui approche ; chaque coup le fait fuir de nouveau 🟡 🟢 | #51 |
+| Chasse | Chassable 🔵 ; carcasse de 25 de nourriture 🔵 🟢. Un chasseur envoyé sur un lapin ou un cerf ne lâche pas sa proie, même si elle l'entraîne près d'une meute de sangliers 🔵 (décision du PO, 15/12) 🟢 | #51 |
 | Petit | Lapereau (#69) | #69 |
 
 ## 4.4 Cerf — Sprint 12 (#51, lot 3)
+🟢 En jeu depuis le sprint 12 : `Deer` (`scenes/entities/deer.gd`), mêmes règles que le lapin. 3 cerfs au départ, à côté d'un arbre, à 5 tuiles au moins du Town Center 🟡.
+
 | Caractéristique | Prévu | Source |
 |---|---|---|
 | Valeurs de départ | 20 PV · attaque 0 · défense 0 · intelligence 1 · endurance 7 🔵 | #62 |
 | Vitesse | 140 px/s 🔵 | #51 |
 | Vision | ⚪ | |
-| Comportement | Broute à l'orée des groupes d'arbres ; s'enfuit quand un humain s'approche, sur environ 3 tuiles, puis se remet à brouter 🔵 | #51 |
-| Chasse | Chassable 🔵 ; carcasse de 80 de nourriture 🔵 | #51 |
+| Comportement | Broute à l'orée des groupes d'arbres ; s'enfuit quand un humain s'approche, sur environ 3 tuiles, puis se remet à brouter 🔵 🟢 | #51 |
+| Chasse | Chassable 🔵 ; carcasse de 80 de nourriture 🔵 🟢. Un chasseur envoyé sur un lapin ou un cerf ne lâche pas sa proie, même si elle l'entraîne près d'une meute de sangliers 🔵 (décision du PO, 15/12) 🟢 | #51 |
 | Petit | Faon (#69) | #69 |
 
 ## 4.5 Faune de décor (non cliquable) — Sprint 12 (#51)
@@ -104,9 +108,9 @@ Ces animaux font vivre le monde. Ils ne se sélectionnent pas, ne bloquent rien 
 
 | Objet | Comportement | Apparence | Statut |
 |---|---|---|---|
-| Oiseaux en vol | De temps en temps, un petit groupe traverse la carte, avec battements d'ailes et ombre au sol. | Oiseau en 3 ou 4 images, et son ombre. | 🔵 |
-| Oiseaux posés | Sur les arbres ; ils s'envolent quand un humain approche ou qu'on coupe leur arbre. Ils s'envolent aussi avant un séisme (#74). | Mêmes sprites. | 🔵 |
-| Papillons | Volettent près des fleurs de l'herbe. | ⚪ | 🔵 |
-| Lucioles | La nuit, près des arbres (#57). | ⚪ | 🔵 |
+| Oiseaux en vol | De temps en temps (toutes les 25 à 45 secondes, pas la nuit), un groupe de 3 à 5 oiseaux traverse la carte, avec battements d'ailes et ombre au sol. | Oiseau en 4 images, et son ombre (`bird_fly.png`, `bird_shadow.png`). | 🔵 🟢 |
+| Oiseaux posés | Jusqu'à 4, sur les arbres ; ils arrivent en volant. Ils s'envolent quand un humain approche à moins de 2 tuiles ou qu'on coupe leur arbre 🟢. Ils s'envoleront aussi avant un séisme (#74). | 2 images : tête droite, il picore (`bird_perched.png`). | 🔵 🟢 |
+| Papillons | Volettent près des fleurs de l'herbe, de préférence près du village ; le jour seulement. | 2 images, en jaune, blanc ou bleu (`butterfly.png`). | 🔵 🟢 |
+| Lucioles | La nuit, près des arbres (#57). | De petites lumières qui clignotent. | 🔵 🟢 |
 
-Un interrupteur « Ambiance » dans le menu coupe ces effets, et un réglage dose leur nombre 🔵 (#51).
+Un interrupteur « Ambiance » dans le menu coupe ces effets, et un réglage dose leur nombre 🔵 (#51) 🟢. Les dessins sont tirés par `tools/pixel-art/make_living_world.py` (dossier `assets/shared/ambience/`), à retoucher dans l'atelier.

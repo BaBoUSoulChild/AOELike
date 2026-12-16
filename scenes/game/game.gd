@@ -16,6 +16,8 @@ const ICON_GOLD: Texture2D = preload("res://assets/shared/ui/icon_gold.png")
 const ICON_STONE: Texture2D = preload("res://assets/shared/ui/icon_stone.png")
 const ICON_FOOD: Texture2D = preload("res://assets/shared/ui/icon_food.png")
 const ICON_POP: Texture2D = preload("res://assets/shared/ui/icon_population.png")
+const ICON_MOON: Texture2D = preload("res://assets/shared/ui/sky_moon.png")
+const ICON_SUN: Texture2D = preload("res://assets/shared/ui/sky_sun.png")
 const PORTRAIT_VILLAGER: Texture2D = preload("res://assets/shared/ui/portrait_villager.png")
 const HUD_ICON_SIZE: float = 32.0
 
@@ -184,29 +186,84 @@ var berries: bool = true
 ## Usure des bâtiments (#55). Les tests l'éteignent par défaut, pour garder
 ## des dégâts exacts.
 var wear: bool = true
+## Le décor vivant (#51) et le petit gibier (lapins, cerfs). Les tests les
+## coupent par défaut.
+var living_world: bool = true
+var small_game: bool = true
+var _ambience: Ambience = null
+var _fps_label: Label = null
+## Petit gibier au départ (#51) : lapins loin du village, cerfs à l'orée
+## des arbres.
+const RABBIT_COUNT: int = 4
+const DEER_COUNT: int = 3
+const GAME_MIN_TC_DISTANCE: int = 5
+var _small_game: Array[SmallGame] = []
 var _packs: Array[BoarPack] = []
 var _packs_seen: Dictionary = {}
 var _pack_sight_timer: float = 0.0
 ## Deuil (#83) : un camarade à cette distance ou moins pleure le mort.
+## Le temps qui passe (#57) : l'horloge, la lumière du soleil (qui teinte
+## tout le monde, pas l'interface), l'horloge du bandeau, le menu de la
+## partie (vitesse de jeu, ambiance) et les lucioles.
+var clock: GameClock = null
+var _daylight: CanvasModulate = null
+var _clock_display: ClockDisplay = null
+var _clock_refresh: float = 0.0
+var _game_menu: GameMenu = null
+var _fireflies: Fireflies = null
+var _shelter_refresh: float = 0.0
+## La météo (#58) : le temps qu'il fait, ce qu'il montre à l'écran (sous
+## l'interface) et sur le sol. Les tests la gardent au grand soleil.
+var weather: Weather = null
+## Le climat de la carte (#72), choisi à l'écran titre : il décide des
+## saisons, de leur météo, de leur froid et du décor.
+var climate: Climate = null
+## Les sentiers (#97) : l'herbe s'use là où l'on passe souvent.
+var trails: Trails = null
+var _season_refresh: float = 0.0
+const SEASON_REFRESH: float = 1.0
+var weather_changes: bool = true
+var _weather_fx: WeatherFX = null
+var _ground: GroundOverlay = null
+var _weather_rng := RandomNumberGenerator.new()
+const CLOCK_REFRESH: float = 0.5
+const CLOCK_HEIGHT: float = 32.0
+const SHELTER_REFRESH: float = 1.0
+const MSG_NIGHT: String = "La nuit tombe"
+
 const MOURN_DISTANCE: float = 400.0
 ## Victoire (#83) : les villageois à cette distance se réjouissent.
 const JOY_DISTANCE: float = 400.0
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
+	Settings.ensure_loaded()
+	Conditions.reset()
+	_build_clock()
+	_build_weather()
+	_build_climate()
 	_generate_tilemap()
+	_build_ground()
+	_build_trails()
 	_spawn_town_center()
 	# l'interface avant les ressources : sa place est réservée
 	_setup_produce_button()
 	_build_resource_bar()
+	_build_clock_display()
 	_build_help_and_toasts()
 	_build_narration()
 	_spawn_resources()
 	_spawn_starting_villagers()
+	if small_game:
+		_spawn_small_game()
+	_build_fireflies()
+	_build_ambience()
+	apply_season()
 	_setup_camera_limits()
 	_update_help()
 	_update_resource_label()
-	_back_button.pressed.connect(_on_back_pressed)
+	_build_game_menu()
+	_back_button.pressed.connect(_game_menu.toggle)
 	_fullscreen_button.pressed.connect(_on_fullscreen_pressed)
 	_produce_button.pressed.connect(_on_produce_pressed)
 	_artisan_button.pressed.connect(_on_produce_artisan_pressed)
@@ -226,7 +283,279 @@ func _ready() -> void:
 
 func _on_back_pressed() -> void:
 	get_tree().paused = false
+	Engine.time_scale = 1.0
 	get_tree().change_scene_to_file("res://scenes/main/main.tscn")
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+# -------------------------------------------------------------------------------
+# Le temps qui passe (#57)
+# -------------------------------------------------------------------------------
+func _build_clock() -> void:
+	clock = GameClock.new()
+	clock.name = "Horloge"
+	add_child(clock)
+	_daylight = CanvasModulate.new()
+	_daylight.name = "Lumiere"
+	add_child(_daylight)
+	apply_game_speed()
+	clock.night.connect(_on_night)
+	clock.dawn.connect(_on_dawn)
+	clock.new_month.connect(_on_new_month)
+
+# -------------------------------------------------------------------------------
+# La météo (#58)
+# -------------------------------------------------------------------------------
+func _build_weather() -> void:
+	weather = Weather.new()
+	weather.name = "Meteo"
+	weather.running = weather_changes
+	add_child(weather)
+	weather.changed.connect(_on_weather_changed)
+	weather.lightning.connect(_on_lightning)
+	_weather_fx = WeatherFX.new()
+	_weather_fx.name = "EffetsMeteo"
+	add_child(_weather_fx)
+	_weather_rng.randomize()
+
+# -------------------------------------------------------------------------------
+# Le climat et les saisons (#72)
+# -------------------------------------------------------------------------------
+func _build_climate() -> void:
+	climate = Climate.make(Settings.climate)
+	clock.new_season.connect(_on_new_season)
+	weather.season_weights = climate.weather_weights(clock.season_index())
+
+## Le nom de la saison en cours (« Printemps »).
+func season_name() -> String:
+	return climate.season_name(clock.season_index())
+
+## Où en est le passage à la saison en cours (0 à 1, Climate.change_progress).
+func season_progress() -> float:
+	return Climate.change_progress(clock.months_into_season(), clock.seasons_elapsed() == 0)
+
+## Le décor de la saison : la teinte de l'herbe, l'aspect des arbres (un par
+## un pendant le premier mois), les feuilles qui tombent, les insectes.
+func apply_season() -> void:
+	var season: int = clock.season_index()
+	var progress: float = season_progress()
+	if _ground != null:
+		_ground.set_season(climate.grass_tint_at(season, progress))
+	for n: ResourceNode in _resource_nodes:
+		if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD:
+			n.set_look(climate.tree_look_at(season, progress, n.season_turn))
+	var insects: bool = climate.insects(season)
+	if _ambience != null:
+		_ambience.autumn = climate.falling_leaves(season)
+		_ambience.insects = insects
+	if _fireflies != null:
+		_fireflies.season_ok = insects
+
+## Nouvelle saison : sa météo, un toast, et le narrateur explique ce qu'elle
+## change, la première fois.
+func _on_new_season(season: int) -> void:
+	weather.season_weights = climate.weather_weights(season)
+	notify(ToastStack.Category.WORLD, climate.announce(season), Vector2.INF)
+	narrate("saison_" + climate.season_id(season))
+	apply_season()
+	_clock_display.refresh(season_name(), weather.display_name(), weather.icon())
+
+## Les sentiers (#97) : le compte des passages, et le sol qui s'use.
+func _build_trails() -> void:
+	trails = Trails.new()
+	trails.name = "Sentiers"
+	add_child(trails)
+	trails.setup(MAP_W, MAP_H)
+	_ground.set_wear(trails.texture, false)
+	trails.changed.connect(_on_trail_changed)
+	clock.new_month.connect(func(_m: int, _y: int) -> void: trails.regrow())
+
+func _on_trail_changed(_tile: Vector2i, state: int) -> void:
+	_ground.set_wear(trails.texture, trails.any_wear())
+	if state == Trails.State.PATH:
+		narrate("sentier")
+
+## Le sol par-dessus l'herbe : neige, flaques, herbe jaunie.
+func _build_ground() -> void:
+	_ground = GroundOverlay.new()
+	_ground.name = "Sol"
+	_map_container.add_child(_ground)
+	_ground.setup(MAP_W, MAP_H)
+
+## Ce que la météo change en ce moment, ajouté à la nuit (#57).
+func _apply_weather() -> void:
+	var w: Weather = weather
+	var heat: float = w.amount(Weather.Kind.HEAT)
+	Conditions.light = clock.light_color() * w.tint()
+	Conditions.move = w.effect("deplacement")
+	# la canicule ralentit la récolte en plein soleil seulement
+	Conditions.harvest = lerpf(w.effect("recolte"), 1.0, Conditions.darkness * heat)
+	var fog: float = w.amount(Weather.Kind.FOG) * Weather.fog_density(clock.time_of_day())
+	Conditions.sight = lerpf(1.0, Weather._fx(Weather.Kind.FOG, "vue", 1.0), fog)
+	Conditions.wear = w.effect("usure")
+	Conditions.cold = maxf(Conditions.cold, w.effect("froid"))
+	Conditions.fatigue = lerpf(1.0, Conditions.COLD_FATIGUE, Conditions.cold) * w.effect("fatigue")
+	var rain: float = w.amount(Weather.Kind.RAIN) + 2.0 * w.amount(Weather.Kind.STORM)
+	var snow: float = w.amount(Weather.Kind.SNOW)
+	if _ambience != null:
+		_ambience.cloudiness = w.cloudiness()
+		_ambience.wind = w.wind()
+		_ambience.wet = rain + snow > 0.3
+		_ambience.snow_cover = w.snow_cover
+	_ground.set_weather(w.snow_cover, w.wetness, w.dryness)
+	_weather_fx.show_weather(rain, snow, fog, heat * (1.0 - Conditions.darkness), w.wind(), Conditions.light)
+
+## Nouveau temps : un toast avec son icône, et le narrateur explique ce
+## qu'il change, la première fois.
+func _on_weather_changed(kind: Weather.Kind) -> void:
+	notify(ToastStack.Category.WORLD, Weather.ANNOUNCES[kind], Vector2.INF, Weather.ICONS[kind])
+	narrate("meteo_" + Weather.id_of(kind))
+	_clock_refresh = 0.0
+	if _ambience != null:
+		_ambience.refresh_sky()
+
+## Un éclair (#58) : l'écran blanchit. Parfois, la foudre frappe un bâtiment
+## mal entretenu (dégâts) ou un arbre (il perd la moitié de son bois).
+func _on_lightning(strike: bool) -> void:
+	_weather_fx.lightning()
+	if strike:
+		lightning_strike()
+
+func lightning_strike() -> Node2D:
+	var weak: Array[Building] = []
+	for b: Building in _buildings:
+		if is_instance_valid(b) and b.built and not b.is_ruined() and b.is_neglected():
+			weak.append(b)
+	var trees: Array[ResourceNode] = []
+	for n: ResourceNode in _resource_nodes:
+		if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD and not n.is_depleted() and n.quantity >= 2:
+			trees.append(n)
+	if not weak.is_empty() and (trees.is_empty() or _weather_rng.randf() < 0.5):
+		var b: Building = weak[_weather_rng.randi() % weak.size()]
+		b.take_damage(float(Weather.cfg().get_value("foudre", "degats", 40)))
+		notify(ToastStack.Category.ALERT, "La foudre frappe %s" % b.the_name(), b.position)
+		narrate("foudre", {"cible": b.the_name()})
+		return b
+	if trees.is_empty():
+		return null
+	var t: ResourceNode = trees[_weather_rng.randi() % trees.size()]
+	t.collect(t.quantity / 2)
+	notify(ToastStack.Category.WORLD, "La foudre frappe un arbre", t.position, Weather.ICONS[Weather.Kind.STORM])
+	narrate("foudre", {"cible": "un arbre"})
+	return t
+
+## Vitesse de jeu (#57) : elle accélère tout le jeu à la fois (le temps du
+## moteur), horloge comprise.
+func apply_game_speed() -> void:
+	Engine.time_scale = Settings.speed_scale()
+
+func _build_clock_display() -> void:
+	_clock_display = ClockDisplay.new()
+	_clock_display.setup(clock)
+	# en haut à droite, sous les boutons ; les toasts passent dessous
+	_clock_display.anchor_left = 1.0
+	_clock_display.anchor_right = 1.0
+	_clock_display.offset_right = -8.0
+	_clock_display.offset_left = -8.0
+	_clock_display.offset_top = _fullscreen_button.offset_bottom + 4.0
+	_clock_display.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	$UILayer.add_child(_clock_display)
+
+func _build_game_menu() -> void:
+	_game_menu = GameMenu.new()
+	$UILayer.add_child(_game_menu)
+	_game_menu.speed_changed.connect(apply_game_speed)
+	_game_menu.ambience_changed.connect(apply_ambience)
+	_game_menu.quit_requested.connect(_on_back_pressed)
+
+## Le décor vivant (#51) : sous les personnages pour ce qui est au sol
+## (touffes, poussière, ombres des oiseaux), au-dessus pour le reste.
+func _build_ambience() -> void:
+	_ambience = Ambience.new()
+	_ambience.name = "Ambiance"
+	add_child(_ambience)
+	_ambience.setup(self, _map_container)
+	apply_ambience()
+
+## Interrupteur « Ambiance » et intensité, choisis dans le menu (#51).
+func apply_ambience() -> void:
+	_ambience.set_level(Settings.ambience_scale() if living_world else 0.0)
+
+func _build_fireflies() -> void:
+	_fireflies = Fireflies.new()
+	_fireflies.name = "Lucioles"
+	_fireflies.z_index = 5
+	var trees: Array[Vector2] = []
+	for n: ResourceNode in _resource_nodes:
+		if n.resource_type == ResourceNode.Type.WOOD:
+			trees.append(n.position)
+	_fireflies.setup(trees)
+	add_child(_fireflies)
+
+## Ce que le ciel fait au jeu en ce moment (Conditions) : la nuit, sa
+## lumière, son froid, les animaux plus actifs. Les bâtiments debout
+## abritent du froid.
+func _update_world(delta: float) -> void:
+	Conditions.darkness = clock.darkness()
+	Conditions.light = clock.light_color()
+	Conditions.cold = climate.cold(clock.season_index(), Conditions.darkness)
+	Conditions.fatigue = lerpf(1.0, Conditions.COLD_FATIGUE, Conditions.cold)
+	Conditions.animal_activity = lerpf(1.0, Conditions.NIGHT_ACTIVITY, Conditions.darkness)
+	_apply_weather()
+	_daylight.color = Conditions.light
+	_shelter_refresh -= delta
+	if _shelter_refresh <= 0.0:
+		_shelter_refresh = SHELTER_REFRESH
+		var spots: Array[Vector2] = []
+		for b: Building in _buildings:
+			if is_instance_valid(b) and b.built and not b.is_ruined():
+				spots.append(b.position)
+		Conditions.shelters = spots
+	if _fps_label != null and _fps_label.visible:
+		_fps_label.text = "%d images/s" % Engine.get_frames_per_second()
+	_clock_refresh -= delta
+	if _clock_refresh <= 0.0:
+		_clock_refresh = CLOCK_REFRESH
+		_clock_display.refresh(season_name(), weather.display_name(), weather.icon())
+	_season_refresh -= delta
+	if _season_refresh <= 0.0:
+		_season_refresh = SEASON_REFRESH
+		apply_season()
+
+## Date d'un récit de la chronique : « Mois 1, jour 2, 14 h 05 ».
+func chronicle_date() -> String:
+	return "Mois %d, jour %d, %s" % [clock.month(), clock.day_of_month(), ClockDisplay.hour_text(clock.time_of_day())]
+
+## Débogage (#51) : le nombre d'images par seconde, en bas à droite, pour
+## mesurer la fluidité avant et après le décor vivant.
+func toggle_fps() -> void:
+	if _fps_label == null:
+		_fps_label = Label.new()
+		_fps_label.add_theme_font_size_override("font_size", 14)
+		_fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_fps_label.add_theme_constant_override("outline_size", 4)
+		_fps_label.anchor_left = 1.0
+		_fps_label.anchor_right = 1.0
+		_fps_label.offset_left = -110.0
+		_fps_label.offset_top = 300.0
+		_fps_label.visible = false
+		$UILayer.add_child(_fps_label)
+	_fps_label.visible = not _fps_label.visible
+
+func _on_night() -> void:
+	notify(ToastStack.Category.WORLD, MSG_NIGHT, Vector2.INF, ICON_MOON)
+	narrate("nuit")
+	# un humain loin des bâtiments le dit : il a froid
+	for h: Human in _villagers:
+		if not h.is_dead() and h.feels_cold() and speak(h, "froid") != null:
+			break
+
+func _on_dawn() -> void:
+	narrate("aube", {"jour": clock.day_of_month()})
+
+func _on_new_month(month: int, year: int) -> void:
+	narrate("nouveau_mois", {"mois": month, "an": year})
 
 func _on_fullscreen_pressed() -> void:
 	var mode := DisplayServer.window_get_mode()
@@ -1192,19 +1521,83 @@ func _feller(tree: ResourceNode) -> Human:
 ## Une carcasse de nourriture, couchée dans une des 5 directions dessinées du
 ## sanglier (flip : retournée). Le jeu en pose une à la mort d'un sanglier ;
 ## les tests peuvent en poser une à la main.
-func spawn_carcass(pos: Vector2, food: int, dir_index: int = 0, flip: bool = false) -> ResourceNode:
+func spawn_carcass(pos: Vector2, food: int, dir_index: int = 0, flip: bool = false,
+		textures: Array[Texture2D] = [], offset: Vector2 = Boar.SPRITE_OFFSET, scale: float = Boar.SPRITE_SCALE) -> ResourceNode:
 	var node := ResourceNode.new()
 	node.resource_type = ResourceNode.Type.FOOD
 	node.quantity = food
-	node.food_textures = [Boar.textures("carcass")[dir_index], Boar.textures("carcass_eaten")[dir_index]]
+	if textures.is_empty():
+		node.food_textures = [Boar.textures("carcass")[dir_index], Boar.textures("carcass_eaten")[dir_index]]
+	else:
+		node.food_textures = textures
 	node.food_flip = flip
-	node.food_offset = Boar.SPRITE_OFFSET
-	node.food_scale = Boar.SPRITE_SCALE
+	node.food_offset = offset
+	node.food_scale = scale
 	node.position = pos
 	node.depleted.connect(_on_resource_depleted)
 	_units_container.add_child(node)
 	_resource_nodes.append(node)
 	return node
+
+# -------------------------------------------------------------------------------
+# Petit gibier (#51)
+# -------------------------------------------------------------------------------
+## Des lapins dans les prés, loin du village ; des cerfs à l'orée des arbres.
+func _spawn_small_game() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var trees: Array[Vector2i] = []
+	for n: ResourceNode in _resource_nodes:
+		if n.resource_type == ResourceNode.Type.WOOD:
+			trees.append(IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position)))
+	for i in RABBIT_COUNT:
+		var tile: Vector2i = _free_game_tile(rng, [])
+		if tile.x >= 0:
+			spawn_small_game("lapin", _tile_to_screen(tile.x, tile.y))
+	for i in DEER_COUNT:
+		var tile: Vector2i = _free_game_tile(rng, trees)
+		if tile.x >= 0:
+			spawn_small_game("cerf", _tile_to_screen(tile.x, tile.y))
+
+## Une tuile libre, loin du Town Center ; à côté d'un arbre si near n'est
+## pas vide. (-1, -1) si aucune ne convient.
+func _free_game_tile(rng: RandomNumberGenerator, near: Array[Vector2i]) -> Vector2i:
+	for attempt in 80:
+		var tile: Vector2i
+		if not near.is_empty():
+			tile = near[rng.randi() % near.size()] + Vector2i(rng.randi_range(-1, 1), rng.randi_range(-1, 1))
+		else:
+			tile = Vector2i(rng.randi_range(0, MAP_W - 1), rng.randi_range(0, MAP_H - 1))
+		var d: Vector2i = (tile - TC_TILE).abs()
+		if IsoUtils.in_bounds(tile, Vector2i(MAP_W, MAP_H)) and not _occupied_tiles.has(tile) \
+				and maxi(d.x, d.y) >= GAME_MIN_TC_DISTANCE:
+			return tile
+	return Vector2i(-1, -1)
+
+## Pose un lapin (« lapin ») ou un cerf (« cerf ») à cet endroit.
+func spawn_small_game(kind: String, pos: Vector2) -> SmallGame:
+	var a: SmallGame = Rabbit.new() if kind == "lapin" else Deer.new()
+	a.position = pos
+	_units_container.add_child(a)
+	_small_game.append(a)
+	watch_animal(a)
+	a.fallen.connect(_on_small_game_fallen)
+	a.died.connect(func(_u: Unit) -> void:
+		narrate("gibier_abattu", {"animal": a.get_class_label().to_lower(), "nourriture": a.carcass_food()}))
+	return a
+
+func get_small_game() -> Array[SmallGame]:
+	var out: Array[SmallGame] = []
+	for a: SmallGame in _small_game:
+		if is_instance_valid(a):
+			out.append(a)
+	return out
+
+## Sa chute finie, le gibier laisse sa carcasse, tournée comme lui.
+func _on_small_game_fallen(a: SmallGame) -> void:
+	spawn_carcass(a.position, a.carcass_food(), 0, a._facing_left, a.carcass_textures(), a.sprite_offset, a.sprite_scale)
+	_small_game.erase(a)
+	a.queue_free()
 
 ## Sa chute finie, le sanglier laisse place à sa carcasse, couchée comme lui.
 func _on_boar_fallen(boar: Boar) -> void:
@@ -1222,6 +1615,7 @@ func _spawn_starting_villagers() -> void:
 
 func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Human:
 	var v: Human = _make_human(class_id)
+	v.struck.connect(_on_struck)
 	v.position = _tile_to_screen(tx, ty)
 	_units_container.add_child(v)
 	v.selected.connect(_on_villager_selected)
@@ -1249,6 +1643,11 @@ func _make_human(class_id: String) -> Human:
 		"chevalier":
 			return Knight.new()
 	return VILLAGER_SCENE.instantiate() as Human
+
+## Un coup de hache ou de pioche : copeaux, éclats (#51).
+func _on_struck(_h: Human, resource: ResourceNode) -> void:
+	if _ambience != null:
+		_ambience.on_strike(resource)
 
 ## Attaqué (#39) : un toast d'alerte, qui mène à lui ; pas plus d'un toutes
 ## les 10 secondes, pour ne pas noyer le joueur pendant un combat.
@@ -1370,6 +1769,7 @@ func _order_reply(kind: String, units: Array[Human]) -> void:
 ## instructions ; le bouton « Chronique » en haut à droite.
 func _build_narration() -> void:
 	_narrator = Narrator.new()
+	_narrator.date_source = chronicle_date
 	add_child(_narrator)
 	_narrator_box = NarratorBox.new()
 	$UILayer.add_child(_narrator_box)
@@ -1437,7 +1837,7 @@ func _build_help_and_toasts() -> void:
 	_toasts.anchor_right = 1.0
 	_toasts.offset_left = -8.0
 	_toasts.offset_right = -8.0
-	_toasts.offset_top = _fullscreen_button.offset_bottom + 8.0
+	_toasts.offset_top = _fullscreen_button.offset_bottom + 4.0 + CLOCK_HEIGHT + 4.0
 	_toasts.offset_bottom = _toasts.offset_top
 	$UILayer.add_child(_toasts)
 	_toasts.focus_requested.connect(_focus_camera)
@@ -1696,7 +2096,9 @@ func _setup_camera_limits() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	_move_camera_keyboard(delta)
+	_update_world(delta)
+	# la caméra garde sa vitesse, quelle que soit la vitesse de jeu (#57)
+	_move_camera_keyboard(delta / maxf(0.01, Engine.time_scale))
 	_update_product_buttons()
 	_update_production_status()
 	_update_help()
@@ -1745,7 +2147,10 @@ func _move_camera_keyboard(delta: float) -> void:
 # -------------------------------------------------------------------------------
 ## Souris ou doigt : les instructions suivent le dernier utilisé (la souris
 ## émulée par un doigt ne compte pas). F3 : zones des meutes (débogage, #43) ;
-## F4 : 100 dégâts au Town Center (débogage, #45).
+## F4 : 100 dégâts au Town Center (débogage, #45) ; F6 : moment suivant de
+## la journée, F7 : temps suivant (débogage, #58), F8 : un mois plus tard
+## (débogage, #57) ; F9 : images par
+## seconde (mesure de la fluidité, #51).
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		_touch_mode = true
@@ -1757,6 +2162,18 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_F4:
 		debug_damage_town_center()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F6:
+		clock.skip_to_next_phase()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F7:
+		weather.cycle()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F8:
+		clock.advance(GameClock.MONTH_SECONDS)
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F9:
+		toggle_fps()
 	elif event is InputEventKey and (event as InputEventKey).pressed and _placing != "" \
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		cancel_placement()

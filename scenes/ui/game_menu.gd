@@ -1,0 +1,112 @@
+extends PanelContainer
+
+class_name GameMenu
+
+## Le menu de la partie (bouton « Menu ») : la vitesse de jeu, qui peut
+## changer en cours de partie (#57), l'interrupteur « Ambiance » et son
+## intensité (#51), puis reprendre ou quitter. Les choix sont gardés d'une
+## partie à l'autre (Settings).
+
+signal speed_changed
+signal ambience_changed
+signal quit_requested
+
+const SPEED_HELP: String = "Elle accélère tout le jeu : les personnages, la production et le calendrier.\nUn mois dure 1 heure (lente), 30 minutes (normale) ou 15 minutes (rapide)."
+const AMBIENCE_HELP: String = "Nuages, vent, oiseaux, petite faune, fumée. Coupée, le décor ne bouge plus.\nL'intensité dose le nombre d'oiseaux, la fréquence des nuages et la force du vent."
+
+var speed_choice: OptionButton
+var ambience_check: CheckButton
+var intensity_choice: OptionButton
+var resume_button: Button
+var quit_button: Button
+
+func _ready() -> void:
+	visible = false
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color(0.12, 0.12, 0.16, 0.97)
+	style.border_color = Color(0.85, 0.7, 0.35)
+	style.set_border_width_all(2)
+	style.set_corner_radius_all(8)
+	style.set_content_margin_all(16.0)
+	add_theme_stylebox_override("panel", style)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	add_child(box)
+	var title := Label.new()
+	title.text = "Menu"
+	title.add_theme_font_size_override("font_size", 22)
+	box.add_child(title)
+	speed_choice = OptionButton.new()
+	for i in Settings.SPEED_LABELS.size():
+		speed_choice.add_item(Settings.SPEED_LABELS[i], i)
+	_row(box, "Vitesse de jeu", speed_choice)
+	_help(box, SPEED_HELP)
+	speed_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_game_speed(i as Settings.Speed)
+		speed_changed.emit())
+	ambience_check = CheckButton.new()
+	ambience_check.text = "Ambiance"
+	box.add_child(ambience_check)
+	ambience_check.toggled.connect(func(on: bool) -> void:
+		Settings.set_ambience(on)
+		intensity_choice.disabled = not on
+		ambience_changed.emit())
+	intensity_choice = OptionButton.new()
+	for i in Settings.INTENSITY_LABELS.size():
+		intensity_choice.add_item(Settings.INTENSITY_LABELS[i], i)
+	_row(box, "Intensité", intensity_choice)
+	_help(box, AMBIENCE_HELP)
+	intensity_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_intensity(i as Settings.Intensity)
+		ambience_changed.emit())
+	var buttons := HBoxContainer.new()
+	buttons.add_theme_constant_override("separation", 12)
+	box.add_child(buttons)
+	resume_button = Button.new()
+	resume_button.text = "Reprendre"
+	resume_button.pressed.connect(close)
+	buttons.add_child(resume_button)
+	quit_button = Button.new()
+	quit_button.text = "Quitter la partie"
+	quit_button.pressed.connect(func() -> void: quit_requested.emit())
+	buttons.add_child(quit_button)
+	set_anchors_preset(Control.PRESET_CENTER)
+	grow_horizontal = Control.GROW_DIRECTION_BOTH
+	grow_vertical = Control.GROW_DIRECTION_BOTH
+
+func _row(box: VBoxContainer, label_text: String, control: Control) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	var label := Label.new()
+	label.text = label_text
+	label.custom_minimum_size.x = 120.0
+	row.add_child(label)
+	row.add_child(control)
+
+func _help(box: VBoxContainer, text: String) -> void:
+	var help := Label.new()
+	help.text = text
+	help.add_theme_font_size_override("font_size", 13)
+	help.modulate = Color(0.8, 0.8, 0.8)
+	box.add_child(help)
+
+## Ouvre le menu sur les réglages du moment.
+func open() -> void:
+	Settings.ensure_loaded()
+	speed_choice.selected = int(Settings.game_speed)
+	ambience_check.set_pressed_no_signal(Settings.ambience)
+	intensity_choice.selected = int(Settings.intensity)
+	intensity_choice.disabled = not Settings.ambience
+	visible = true
+	reset_size()
+	position = (get_viewport_rect().size - size) * 0.5
+
+func close() -> void:
+	visible = false
+
+func toggle() -> void:
+	if visible:
+		close()
+	else:
+		open()

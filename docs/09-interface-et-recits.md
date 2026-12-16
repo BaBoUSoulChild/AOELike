@@ -107,7 +107,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 
 - La caméra démarre sur le Town Center. Elle ne sort pas de la carte de plus de 200 pixels.
 - **Vue de loin** 🟢 (#128) : au plus loin (0,2), on voit environ 210 × 120 m sur un écran de 1280 × 720. Sous le zoom 0,3 (recette du sprint 14 ; le jeu démarre à 0,5), chaque personnage reçoit une pastille de couleur de taille fixe à l'écran : bleue pour les siens (plus claire s'il est sélectionné), brune pour le gibier, rouge pour les sangliers et l'ennemi. Les rochers d'or, les carrières et les buissons de baies ont leur icône ; les arbres et les bâtiments, assez grands, restent dessinés 🟢. Bâtiments simplifiés au loin : pas nécessaires à 0,2, à revoir avec la grande carte 🟡.
-- **Transparence** 🟢 (#128) : un arbre ou un bâtiment dessiné devant un des personnages du joueur s'efface en partie (opacité 0,45), en fondu, et redevient opaque quand plus personne n'est derrière. Le clic, lui, vise toujours ce qui est devant.
+- **Transparence** 🟢 (#128) : un arbre ou un bâtiment dessiné devant un des personnages du joueur s'efface en partie (opacité 0,45), en fondu, et redevient opaque quand plus personne n'est derrière. Au clic et au doigt, un dessin transparent ne cache plus rien : un personnage vu au travers se sélectionne, et un tap sur le bâtiment à côté des personnages sélectionne le bâtiment (#141). Un arbre ou un bâtiment opaque cache toujours ce qui est derrière lui.
 - **Au doigt** 🟢 : un tap prend le personnage du joueur le plus proche à 24 pixels près (#120) ; un animal se touche dans un carré d'au moins 44 pixels d'écran (#127).
 
 ## 9.4 Ce qui est prévu

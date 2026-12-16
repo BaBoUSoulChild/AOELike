@@ -3612,12 +3612,15 @@ func _select_unit(v: Human) -> void:
 	v.set_selected(true)
 	speak(v, "etat", {}, v.how_i_feel())
 
-## Vrai si une ressource ou le Town Center est dessiné devant le villageois à
-## cet endroit : le tap vise alors cet objet, pas le villageois.
+## Vrai si une ressource ou un bâtiment est dessiné devant le villageois à
+## cet endroit : le tap vise alors cet objet, pas le villageois. Un arbre ou
+## un bâtiment devenu transparent pour montrer un des siens (#128) ne cache
+## plus rien : le tap prend le personnage qu'on voit au travers (#141).
 func _is_hidden_at(v: Human, world_pos: Vector2) -> bool:
-	var res: ResourceNode = _find_resource_at(world_pos)
-	if res != null and res.position.y > v.position.y:
-		return true
+	for node: ResourceNode in resources_in(Rect2(world_pos + PICK_ZONE.position, PICK_ZONE.size)):
+		if is_instance_valid(node) and node.position.y > v.position.y \
+				and node.contains_point(world_pos) and not is_see_through(node._sprite):
+			return true
 	return _cover_y(world_pos) > v.position.y
 
 ## Sélection au clic : l'objet le plus en avant à l'écran sous le point
@@ -3797,8 +3800,6 @@ func _building_at(world_pos: Vector2) -> Building:
 			picked = b
 	return picked
 
-## Profondeur du bâtiment le plus en avant sous le point (-INF s'il n'y en a
-## pas) : ce qui est dessiné derrière lui, à cet endroit, est caché.
 ## Transparence (#128) : toutes les SEE_THROUGH_EVERY secondes, cherche les
 ## arbres et les bâtiments dessinés devant un des siens ; chaque image, leur
 ## opacité glisse vers SEE_THROUGH_ALPHA, ou revient à 1.
@@ -3876,9 +3877,17 @@ func find_covers() -> Dictionary:
 func is_see_through(sprite: Sprite2D) -> bool:
 	return _covers.has(sprite)
 
+## Profondeur du bâtiment opaque le plus en avant sous le point (-INF s'il
+## n'y en a pas) : ce qui est dessiné derrière lui, à cet endroit, est caché.
+## Un bâtiment transparent (#128) laisse voir, et donc toucher, ce qui est
+## derrière lui (#141) ; taper à côté des personnages le sélectionne toujours.
 func _cover_y(world_pos: Vector2) -> float:
-	var b: Building = _building_at(world_pos)
-	return b.position.y if b != null else -INF
+	var depth: float = -INF
+	for b: Building in _buildings:
+		if is_instance_valid(b) and b.position.y > depth and b.contains_point(world_pos) \
+				and not is_see_through(b._sprite):
+			depth = b.position.y
+	return depth
 
 # -------------------------------------------------------------------------------
 # Coordonnées

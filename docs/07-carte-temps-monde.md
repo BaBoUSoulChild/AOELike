@@ -7,7 +7,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 ## 7.1 La carte
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu | Source |
 |---|---|---|---|
-| Taille | 20 × 20 tuiles de 128 × 64 pixels | — | |
+| Taille | 20 × 20 tuiles de 128 × 64 pixels ; une tuile fait 3 m de côté, la carte 60 m (#124). Réglable dans `resources/echelle.cfg` ; les tests jouent toujours sur 20 × 20 | 192 × 192 tuiles, environ 576 m (sprint 15) 🔵 | #124, #132 |
 | Sol | Herbe, tirée d'un atlas de 1024 × 512 qui se répète toutes les 8 tuiles, sans couture visible ; sa teinte suit la saison (#72) | sols des autres climats : sable, neige 🔵 | #72 |
 | Extérieur de la carte | Couleur unie gris très foncé (`#121214`), sans bordure ; la caméra n'est pas bloquée au bord | — | #36 |
 | Contenu au départ | Town Center en (5, 10) ; 3 villageois autour de lui ; 15 arbres, 8 rochers d'or et 8 carrières de pierre (#70), hors de la zone libre du Town Center | meutes de sangliers, lapins, cerfs, baies | #36, #42, #51, #70, #71 |

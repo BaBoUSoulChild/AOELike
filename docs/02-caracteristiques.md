@@ -22,23 +22,23 @@ Tous les personnages ont les mêmes caractéristiques : villageois, artisan, sol
 | **Force de récolte** | La quantité récoltée à chaque coup de hache ou de pioche : c'est directement ce nombre 🔵. | Progresse en récoltant. |
 | **Endurance** | Ralentit la fatigue (#65). | Progresse avec l'effort en général. |
 | **Courage** | Riposter ou fuir quand on est attaqué (#39). | Tiré au hasard à la création, puis fixe. |
-| **Vitesse** | Le déplacement, en px/s. | Baisse avec la fatigue, la pluie, la neige. |
+| **Vitesse** | Le déplacement, en mètres par seconde au sol (#124). | Baisse avec la fatigue, la pluie, la neige. |
 | **Portée et cadence** | La distance et le rythme d'attaque. | — |
-| **Vision** | La distance à laquelle l'unité voit. Sert la nuit et dans le brouillard (#57, #58). | Baisse dans le brouillard. |
+| **Vision** | La distance à laquelle l'unité voit, en mètres (#124). Sert la nuit et dans le brouillard (#57, #58). | Baisse dans le brouillard. |
 
 ## 2.2 Valeurs de départ par classe
 🔵 Valeurs de départ validées par le PO (#62 et les tickets de chaque classe). Les tests et la simulation (#67) serviront à les régler. 🟡 : valeur provisoire, mise dans le fichier pour que la fiche soit complète, à régler en jouant. ⚪ : encore à définir.
 
-| Classe | PV | Attaque | Défense | Construction | Intelligence | Récolte | Endurance | Vitesse (px/s) | Portée | Cadence | Vision (tuiles) |
+| Classe | PV | Attaque | Défense | Construction | Intelligence | Récolte | Endurance | Vitesse (m/s) | Portée | Cadence | Vision (m) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Villageois | 25 | 3 | 0 | 1 | 4 | 10 🟢 | 5 | 120 🟢 | corps à corps | 1 coup / 1,5 s | 4 🟡 |
-| Artisan | 30 | 2 | 1 | 10 | 6 | 4 🔵 | 5 | 120 🟡 | corps à corps | 1 coup / 1,5 s 🟡 | 4 🟡 |
-| Soldat | 45 | 6 | 2 | 1 | 3 | 2 🔵 | 8 | 110 | corps à corps (épée) | 1 coup / 1,2 s 🟡 | 5 🟡 |
-| Chevalier | 100 | 9 | 4 | 1 | 5 | 2 🔵 | 9 | 170 | corps à corps | 1 coup / 1,4 s 🟡 | 6 🟡 |
+| Villageois | 25 | 3 | 0 | 1 | 4 | 10 🟢 | 5 | 4 🟢 | corps à corps | 1 coup / 1,5 s | 12 🟡 |
+| Artisan | 30 | 2 | 1 | 10 | 6 | 4 🔵 | 5 | 4 🟡 | corps à corps | 1 coup / 1,5 s 🟡 | 12 🟡 |
+| Soldat | 45 | 6 | 2 | 1 | 3 | 2 🔵 | 8 | 3,7 | corps à corps (épée) | 1 coup / 1,2 s 🟡 | 15 🟡 |
+| Chevalier | 100 | 9 | 4 | 1 | 5 | 2 🔵 | 9 | 5,7 | corps à corps | 1 coup / 1,4 s 🟡 | 18 🟡 |
 | Sorcière | ⚪ | ⚪ | ⚪ | ⚪ | **élevée** 🔵 | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ |
-| Sanglier | 40 | 4 | 1 | 0 | 1 | 0 | 6 | 100 | corps à corps (charge) | 1 coup / 1,5 s 🟡 | 3 🟡 |
-| Lapin | 5 | 0 | 0 | 0 | 1 | 0 | 3 | 130 🔵 | — | — | 4 🟡 |
-| Cerf | 20 | 0 | 0 | 0 | 1 | 0 | 7 | 140 🔵 | — | — | 5 🟡 |
+| Sanglier | 40 | 4 | 1 | 0 | 1 | 0 | 6 | 3,3 | corps à corps (charge) | 1 coup / 1,5 s 🟡 | 9 🟡 |
+| Lapin | 5 | 0 | 0 | 0 | 1 | 0 | 3 | 4,3 🔵 | — | — | 12 🟡 |
+| Cerf | 20 | 0 | 0 | 0 | 1 | 0 | 7 | 4,7 🔵 | — | — | 15 🟡 |
 
 - La sorcière n'a pas encore de fiche dans le fichier : elle viendra avec son ticket.
 - Affichage : PV, récolte et vitesse sont arrondis à l'unité ; les autres valeurs au dixième, pour que la variation de ±10 % reste visible (une attaque de 3 vaut de 2,7 à 3,3).

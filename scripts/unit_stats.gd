@@ -20,7 +20,7 @@ const LABELS: Dictionary = {
 ## Valeurs arrondies à l'unité (la récolte est une quantité entière) ; les
 ## autres au dixième, pour garder la variation des petites valeurs : une
 ## attaque de 3 peut valoir 2,8 ou 3,2.
-const INTEGER_KEYS: Array[String] = ["pv", "recolte", "vitesse"]
+const INTEGER_KEYS: Array[String] = ["pv", "recolte"]
 ## Variation individuelle autour des valeurs de la classe.
 const VARIATION: float = 0.10
 ## Potentiel : entre 0 et 0,10 ; la plupart entre 0,03 et 0,05.

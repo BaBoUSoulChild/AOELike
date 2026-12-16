@@ -6,7 +6,7 @@
 La fiche de chaque personnage, visible dans le panneau quand il est seul sélectionné.
 
 ## Comment ça marche
-- Chaque classe a ses valeurs de départ. Un villageois : {villageois.pv} points de vie, {villageois.attaque} d'attaque, {villageois.defense} de défense, {villageois.vitesse} pixels par seconde.
+- Chaque classe a ses valeurs de départ. Un villageois : {villageois.pv} points de vie, {villageois.attaque} d'attaque, {villageois.defense} de défense, {villageois.vitesse} mètres par seconde.
 - Chaque personnage tire ses propres valeurs à sa naissance, entre -{fiche.variation} % et +{fiche.variation} % autour de celles de sa classe.
 - **Points de vie** : ce qu'il peut encaisser.
 - **Attaque** et **défense** : voir le [combat](combat).

@@ -1,7 +1,9 @@
 extends Node2D
 
-const MAP_W: int = 20
-const MAP_H: int = 20
+## Taille de la carte, en tuiles de 3 m (#124) : réglée dans
+## resources/echelle.cfg, lue à la création de la partie.
+var MAP_W: int = Echelle.map_size().x
+var MAP_H: int = Echelle.map_size().y
 
 const TILE_W: int = 128
 const TILE_H: int = 64
@@ -251,9 +253,11 @@ const CLOCK_HEIGHT: float = 32.0
 const SHELTER_REFRESH: float = 1.0
 const MSG_NIGHT: String = "La nuit tombe"
 
-const MOURN_DISTANCE: float = 400.0
-## Victoire (#83) : les villageois à cette distance se réjouissent.
-const JOY_DISTANCE: float = 400.0
+## Deuil (#83) : les villageois à cette distance, en mètres au sol (#124).
+const MOURN_DISTANCE: float = 15.0
+## Victoire (#83) : les villageois à cette distance (en mètres au sol, #124)
+## se réjouissent.
+const JOY_DISTANCE: float = 15.0
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
@@ -1670,7 +1674,7 @@ func get_packs() -> Array[BoarPack]:
 
 ## Une meute charge un humain (#43) : le narrateur l'explique.
 func _on_pack_charged(_pack: BoarPack, target: Unit) -> void:
-	narrate("meute_charge", {"alerte": int(BoarPack.ALERT_TILES), "laisse": int(BoarPack.LEASH_TILES)}, target)
+	narrate("meute_charge", {"alerte": roundi(Echelle.metres(BoarPack.ALERT_TILES)), "laisse": roundi(Echelle.metres(BoarPack.LEASH_TILES))}, target)
 
 ## Débogage (#43) : F3 montre ou cache les zones des meutes.
 func toggle_pack_zones() -> void:
@@ -1722,7 +1726,7 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 	var idx: int = _resource_nodes.find(node)
 	if idx >= 0:
 		_resource_nodes.remove_at(idx)
-	var near: Dictionary = {"voisinage": SelectionPanel._decimal(Human.NEXT_RESOURCE_TILES, 1)}
+	var near: Dictionary = {"voisinage": SelectionPanel._decimal(Echelle.metres(Human.NEXT_RESOURCE_TILES), 1)}
 	match node.resource_type:
 		ResourceNode.Type.WOOD:
 			narrate("arbre_abattu", near)
@@ -2005,7 +2009,7 @@ func retire(v: Human, replace: bool = true, unhappy: bool = false) -> bool:
 		speak(v, "retraite")
 		# pas de deuil : un petit moment de joie pour ceux qui sont là (#89)
 		for w: Human in _villagers:
-			if w.position.distance_to(v.position) <= JOY_DISTANCE:
+			if Echelle.ground_distance(w.position, v.position) <= JOY_DISTANCE:
 				w.mood.feel("joie", 0.5)
 	_update_resource_label()
 	if replace:
@@ -2074,7 +2078,7 @@ func _mourn(dead: Human) -> void:
 	var near: Array[Human] = []
 	for w: Human in _villagers:
 		w.mood.feel("deuil", 1.0, dead.first_name)
-		if w.position.distance_to(dead.position) <= MOURN_DISTANCE:
+		if Echelle.ground_distance(w.position, dead.position) <= MOURN_DISTANCE:
 			near.append(w)
 	near.sort_custom(func(a: Human, b: Human) -> bool:
 		return a.position.distance_squared_to(dead.position) < b.position.distance_squared_to(dead.position))
@@ -2087,7 +2091,7 @@ func _mourn(dead: Human) -> void:
 func _celebrate(animal: Unit, source: Node) -> void:
 	var voice: Human = source as Human
 	for w: Human in _villagers:
-		if w.position.distance_to(animal.position) <= JOY_DISTANCE:
+		if Echelle.ground_distance(w.position, animal.position) <= JOY_DISTANCE:
 			w.mood.feel("joie")
 			if voice == null or voice.is_dead():
 				voice = w

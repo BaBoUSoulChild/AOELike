@@ -57,7 +57,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Récolte | **10 par coup** (9 à 11 selon le villageois), un coup toutes les **1,5 s** | — | #62 |
 | Capacité de transport | **30** : le dernier coup s'arrête à 30, jamais plus | — | |
 | Endurance | 5 | ralentit la fatigue 🔵 | #62, #65 |
-| Vitesse | **120 px/s** (108 à 132 selon le villageois) | — | #62 |
+| Vitesse | **4 m/s** au sol (3,6 à 4,4 selon le villageois), dans toutes les directions (#124) | — | #62 |
 | Courage | tiré à la naissance, une chance sur deux, définitif : **courageux** (riposte) ou **peureux** (s'abrite). Affiché dans son panneau, en vert ou en orange | — | #39, #62 |
 | Potentiel | tiré à la naissance (0 à 0,10), sans effet encore | fait progresser l'intelligence 🔵 | #64 |
 | Réparation | **0,5 PV/s** (0,45 à 0,55 selon le villageois), un coup de marteau par seconde : un Town Center de 600 PV en 20 minutes. Payée en bois au fur et à mesure. Lenteur confirmée par le PO après la recette du 15/12 : l'artisan (#54) répare 10 fois plus vite. Le narrateur annonce la vitesse de la classe (0,5) | — | #45, #108 |
@@ -152,7 +152,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Caractéristique | Prévu | Source |
 |---|---|---|
 | Valeurs de départ | 45 PV · attaque 6 · défense 2 · construction 1 · intelligence 3 · récolte 2 · endurance 8, lues dans `resources/classes.cfg` 🟢 | #46, #62 |
-| Vitesse | 110 px/s 🟢 | #46 |
+| Vitesse | 3,7 m/s 🟢 | #46 |
 | Combat | Corps à corps, à l'épée, un coup toutes les 1,2 s 🟡. Riposte toujours 🟢 (`toujours_courageux`). Contre un sanglier : il frappe à 5 et en reçoit 2 🟢 | #39, #46 |
 | Production | Caserne · 40 nourriture et 20 or · 10 s · 1 place 🟢. Bouton « Produire soldat (40 nourriture et 20 or) » sous la fiche de la caserne | #46 |
 | Hiérarchie | Plus cher qu'un villageois, moins qu'un chevalier 🟢 | #46 |
@@ -181,7 +181,7 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 | Caractéristique | Prévu | Source |
 |---|---|---|
 | Valeurs de départ | 100 PV · attaque 9 · défense 4 · construction 1 · intelligence 5 · récolte 2 · endurance 9, lues dans `resources/classes.cfg` 🟢 | #47, #62 |
-| Vitesse | 170 px/s 🟢 | #47 |
+| Vitesse | 5,7 m/s 🟢 | #47 |
 | Combat | Corps à corps, à l'épée depuis la selle, un coup toutes les 1,4 s 🟡. Riposte toujours 🟢. Contre un sanglier : il frappe à 8 et en reçoit 1 🟢 | #39 |
 | Production | Écurie · 60 nourriture et 75 or · 14 s · 2 places 🟢 (la population compte les places de chaque classe). Bouton « Produire chevalier (60 nourriture et 75 or) » sous la fiche de l'écurie | #47 |
 | Hiérarchie | La plus chère des unités 🟢 | #47 |

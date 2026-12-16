@@ -18,6 +18,6 @@ Chaque carte a un seul climat, choisi dans les réglages de l'écran titre. Il d
 L'hiver pèse sur le village : vos humains travaillent moins bien loin des bâtiments, et la neige ralentit tout le monde ([la météo](meteo)).
 
 ## Comment en tirer parti
-- En hiver, faites récolter près du Town Center et des bâtiments : à moins de {temps.abri} tuiles, vos humains n'ont pas froid.
+- En hiver, faites récolter près du Town Center et des bâtiments : à moins de {temps.abri} m, vos humains n'ont pas froid.
 - Profitez de l'été, sans froid, pour les longues expéditions.
 - Entretenez vos bâtiments avant l'hiver ([entretien](entretien)).

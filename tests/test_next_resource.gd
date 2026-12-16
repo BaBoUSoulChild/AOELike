@@ -73,8 +73,8 @@ func _check_neighbour_then_stop() -> void:
 	check(v.position.distance_to(tc.position) < 260.0, "il attend au Town Center, pas au milieu de la carte")
 	Engine.time_scale = 1.0
 	check(game._narrator.chronicle.any(func(e: Narrator.Entry) -> bool:
-		return e.event == "or_epuise" and e.text.contains("4 tuiles")),
-		"le narrateur explique la règle (4 tuiles au plus)")
+		return e.event == "or_epuise" and e.text.contains("12 m")),
+		"le narrateur explique la règle (12 m au plus)")
 
 # --- Outils ---------------------------------------------------------------
 ## Une ressource du type voulu déplacée à `tiles` (en tuiles) de `from`.

@@ -39,7 +39,7 @@ Trois meutes de sangliers vivent sur la carte (#42), avec leurs dessins (#41). L
 | Caractéristique | Prévu | Source |
 |---|---|---|
 | Valeurs de départ | 40 PV · attaque 4 · défense 1 · construction 0 · intelligence 1 · récolte 0 · endurance 6 🔵 | #42, #62 |
-| Vitesse | 100 px/s 🔵 (le villageois va à 120) | #42 |
+| Vitesse | 3,3 m/s 🔵 (le villageois va à 4) | #42 |
 | Combat | Corps à corps : charge et coup de boutoir | #41 |
 | Carcasse | 100 de nourriture 🔵 | #52 |
 
@@ -55,7 +55,7 @@ Validé par le PO ; les valeurs se régleront en test.
 | Charge | Quand un humain entre dans la zone, **toute la meute** charge l'humain le plus proche de l'arbre, avec un « !! » au-dessus de chacun. Le narrateur l'explique la première fois. | 🟢 (#43) |
 | Laisse | Pendant la charge, un sanglier ne lâche pas sa cible quand elle sort de sa vue : seule la laisse compte. Si la cible s'éloigne à plus de 6 tuiles de l'arbre, s'abrite ou meurt, la meute renonce et rentre au trot. | 🟢 (#43) |
 | Défense collective | Si un sanglier est attaqué, même de loin (jusqu'à la laisse), toute la meute se défend. | 🟢 (#43) |
-| Vitesse | Un sanglier (100) est moins rapide qu'un villageois (120) : celui qui s'enfuit lui échappe. | 🟢 |
+| Vitesse | Un sanglier (3,3 m/s) est moins rapide qu'un villageois (4 m/s) : celui qui s'enfuit lui échappe. | 🟢 |
 | Sans meute | Un sanglier isolé (posé par les tests) n'attaque jamais le premier. | 🟢 |
 | Réglages | Regroupés en constantes en tête de `scenes/entities/boar_pack.gd`. **F3** montre les zones de chaque meute : l'alerte en orange, la laisse en rouge. | 🟢 (#43) |
 | Sommeil | Épuisé par une longue charge, il s'allonge et s'endort ; endormi, il ne suit plus sa meute. | 🟢 (#65) |
@@ -88,7 +88,7 @@ Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en v
 | Caractéristique | Prévu | Source |
 |---|---|---|
 | Valeurs de départ | 5 PV · attaque 0 · défense 0 · intelligence 1 · endurance 3 🔵 | #62 |
-| Vitesse | 130 px/s 🔵 | #51 |
+| Vitesse | 4,3 m/s 🔵 | #51 |
 | Vision | ⚪ | |
 | Comportement | Sautille ; s'enfuit quand un humain s'approche, sur environ 3 tuiles, puis s'arrête 🔵 : un chasseur finit par le rattraper. En jeu : un humain à moins de 2 tuiles le fait fuir ; après une fuite, il broute 6 secondes sans se soucier de qui approche ; chaque coup le fait fuir de nouveau 🟡 🟢 | #51 |
 | Chasse | Chassable 🔵 ; carcasse de 25 de nourriture 🔵 🟢. Un chasseur envoyé sur un lapin ou un cerf ne lâche pas sa proie, même si elle l'entraîne près d'une meute de sangliers 🔵 (décision du PO, 15/12) 🟢 | #51 |
@@ -100,7 +100,7 @@ Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en v
 | Caractéristique | Prévu | Source |
 |---|---|---|
 | Valeurs de départ | 20 PV · attaque 0 · défense 0 · intelligence 1 · endurance 7 🔵 | #62 |
-| Vitesse | 140 px/s 🔵 | #51 |
+| Vitesse | 4,7 m/s 🔵 | #51 |
 | Vision | ⚪ | |
 | Comportement | Broute à l'orée des groupes d'arbres ; s'enfuit quand un humain s'approche, sur environ 3 tuiles, puis se remet à brouter 🔵 🟢 | #51 |
 | Chasse | Chassable 🔵 ; carcasse de 80 de nourriture 🔵 🟢. Un chasseur envoyé sur un lapin ou un cerf ne lâche pas sa proie, même si elle l'entraîne près d'une meute de sangliers 🔵 (décision du PO, 15/12) 🟢 | #51 |

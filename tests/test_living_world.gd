@@ -120,7 +120,7 @@ func _check_small_game() -> void:
 		far_ok = far_ok and Boar.tile_distance(an.home, game._town_center.position) >= game.GAME_MIN_TC_DISTANCE - 0.5
 	check(far_ok, "ils apparaissent loin du village")
 	var r: SmallGame = _first(Rabbit)
-	check(r.move_speed >= 117 and r.move_speed <= 143, "le lapin court à 130 px/s (±10 %%) : %d" % r.move_speed)
+	check(r.move_speed >= 3.85 and r.move_speed <= 4.75, "le lapin court à 4,3 m/s (±10 %%) : %.2f" % r.move_speed)
 	check(not r.crowds_with(game._villagers[0]), "les animaux ne bloquent pas les villageois")
 	# fuite : environ 3 tuiles, puis il broute
 	var v: Human = game._villagers[0]

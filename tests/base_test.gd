@@ -58,12 +58,19 @@ func wants_gauges() -> bool:
 func wants_renewal() -> bool:
 	return false
 
+## À redéfinir : la taille de la carte de la partie de test, en tuiles.
+func test_map_size() -> Vector2i:
+	return Vector2i(20, 20)
+
 func start_game() -> void:
 	# vitesse normale (#57), quel que soit le réglage gardé du joueur
 	Settings.ensure_loaded()
 	Settings.game_speed = Settings.Speed.NORMAL
 	# climat tempéré (#72), quel que soit le réglage gardé du joueur
 	Settings.climate = Settings.DEFAULT_CLIMATE
+	# carte de test fixe (#124) : les tests ne dépendent pas de la taille
+	# réglée pour le joueur
+	Echelle.map_override = test_map_size()
 	game = (load("res://scenes/game/game.tscn") as PackedScene).instantiate()
 	game.wildlife = wants_wildlife()
 	game.berries = wants_berries()

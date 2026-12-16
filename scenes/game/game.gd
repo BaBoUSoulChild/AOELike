@@ -8,10 +8,8 @@ var MAP_H: int = Echelle.map_size().y
 const TILE_W: int = 128
 const TILE_H: int = 64
 
-# Herbe : un seul pré continu découpé en losanges (tools/terrain/generate_grass.py).
-# L'atlas contient GRASS_PERIOD x GRASS_PERIOD tuiles qui se raccordent entre elles.
-const GRASS_ATLAS: Texture2D = preload("res://assets/shared/terrain/grass_atlas.png")
-const GRASS_PERIOD: int = 8
+# Herbe : un seul pré continu découpé en losanges (tools/terrain/generate_grass.py),
+# dessiné d'un seul bloc par GrassGround (#130).
 
 const ICON_WOOD: Texture2D = preload("res://assets/shared/ui/icon_wood.png")
 const ICON_GOLD: Texture2D = preload("res://assets/shared/ui/icon_gold.png")
@@ -222,6 +220,11 @@ var tree_sizes: bool = true
 ## Zoom de départ (recette du sprint 14) : au zoom 1, le Town Center de 18 m
 ## remplissait l'écran ; à 0,5 on voit le village et ses abords. Les tests
 ## partent au zoom 1.
+## Hors de l'écran, les dessins dorment (#130) : les personnages ne sont plus
+## animés au-delà de AWAKE_MARGIN pixels d'écran du bord. Les tests
+## l'éteignent par défaut (wants_sleep()).
+var sleep_offscreen: bool = true
+const AWAKE_MARGIN: float = 160.0
 const START_ZOOM: float = 0.5
 var start_zoom: float = START_ZOOM
 ## Usure des bâtiments (#55). Les tests l'éteignent par défaut, pour garder
@@ -274,9 +277,11 @@ var climate: Climate = null
 var trails: Trails = null
 var _season_refresh: float = 0.0
 const SEASON_REFRESH: float = 1.0
+var _season_key: Vector2 = Vector2(-1.0, -1.0)
 var weather_changes: bool = true
 var _weather_fx: WeatherFX = null
 var _ground: GroundOverlay = null
+var _grass: GrassGround = null
 var _weather_rng := RandomNumberGenerator.new()
 const CLOCK_REFRESH: float = 0.5
 const CLOCK_HEIGHT: float = 32.0
@@ -294,6 +299,9 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
 	Settings.ensure_loaded()
 	Conditions.reset()
+	# l'index spatial des ressources (#130), avant qu'elles soient posées
+	ResourceNode.index = SpatialGrid.new()
+	Unit.crowd = SpatialGrid.new()
 	_build_clock()
 	_build_weather()
 	_build_climate()
@@ -345,6 +353,7 @@ func _on_back_pressed() -> void:
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
+	Unit.awake_rect = Rect2()
 
 # -------------------------------------------------------------------------------
 # Le temps qui passe (#57)
@@ -394,16 +403,21 @@ func season_progress() -> float:
 
 ## Le décor de la saison : la teinte de l'herbe, l'aspect des arbres (un par
 ## un pendant le premier mois), les feuilles qui tombent, les insectes.
-func apply_season() -> void:
+## Sans `force`, les arbres ne sont revus que si la saison ou son
+## avancement ont changé : sur une grande carte, des milliers d'arbres (#130).
+func apply_season(force: bool = true) -> void:
 	var season: int = clock.season_index()
 	var progress: float = season_progress()
 	ResourceNode.crops_grow = climate.crops_grow(season)
 	ResourceNode.berry_factor = climate.berry_factor(season)
 	if _ground != null:
 		_ground.set_season(climate.grass_tint_at(season, progress))
-	for n: ResourceNode in _resource_nodes:
-		if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD:
-			n.set_look(climate.tree_look_at(season, progress, n.season_turn))
+	var key := Vector2(season, progress)
+	if force or key != _season_key:
+		_season_key = key
+		for n: ResourceNode in _resource_nodes:
+			if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD:
+				n.set_look(climate.tree_look_at(season, progress, n.season_turn))
 	var insects: bool = climate.insects(season)
 	if _ambience != null:
 		_ambience.autumn = climate.falling_leaves(season)
@@ -580,8 +594,11 @@ func _update_world(delta: float) -> void:
 			if is_instance_valid(b) and b.built and not b.is_ruined():
 				spots.append(b.position)
 		Conditions.shelters = spots
+	if DisplayServer.get_name() != "headless":
+		watch_fluidity(Engine.get_frames_per_second(), delta / maxf(0.01, Engine.time_scale))
 	if _fps_label != null and _fps_label.visible:
-		_fps_label.text = "%d images/s" % Engine.get_frames_per_second()
+		_fps_label.text = fps_text(Engine.get_frames_per_second())
+		_fps_label.modulate = fps_color(Engine.get_frames_per_second())
 	_clock_refresh -= delta
 	if _clock_refresh <= 0.0:
 		_clock_refresh = CLOCK_REFRESH
@@ -589,7 +606,7 @@ func _update_world(delta: float) -> void:
 	_season_refresh -= delta
 	if _season_refresh <= 0.0:
 		_season_refresh = SEASON_REFRESH
-		apply_season()
+		apply_season(false)
 
 ## Date d'un récit de la chronique : « Mois 1, jour 2, 14 h 05 ».
 func chronicle_date() -> String:
@@ -597,6 +614,45 @@ func chronicle_date() -> String:
 
 ## Débogage (#51) : le nombre d'images par seconde, en bas à droite, pour
 ## mesurer la fluidité avant et après le décor vivant.
+## Le budget de fluidité (#130) : 60 images par seconde sur un ordinateur,
+## 30 sur un téléphone ou une tablette.
+const FPS_TARGET_PC: int = 60
+const FPS_TARGET_MOBILE: int = 30
+
+static func is_mobile() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+
+static func fps_target() -> int:
+	return FPS_TARGET_MOBILE if is_mobile() else FPS_TARGET_PC
+
+## « 58 images/s (objectif 60) ».
+static func fps_text(fps: float) -> String:
+	return "%d images/s (objectif %d)" % [roundi(fps), fps_target()]
+
+## Vert si le budget est tenu (à 10 % près), orange au-dessus de 30, rouge
+## en dessous.
+static func fps_color(fps: float) -> Color:
+	if fps >= fps_target() * 0.9:
+		return Color(0.55, 1.0, 0.55)
+	if fps >= FPS_TARGET_MOBILE * 0.9:
+		return Color(1.0, 0.8, 0.35)
+	return Color(1.0, 0.45, 0.4)
+
+## Le jeu peine (#130) : sous 60 % du budget pendant SLOW_WARN_SECONDS, le
+## narrateur explique une fois comment l'alléger. Pas sans écran (tests).
+const SLOW_WARN_RATIO: float = 0.6
+const SLOW_WARN_SECONDS: float = 15.0
+var _slow_time: float = 0.0
+
+func watch_fluidity(fps: float, delta: float) -> void:
+	if fps >= fps_target() * SLOW_WARN_RATIO:
+		_slow_time = 0.0
+		return
+	_slow_time += delta
+	if _slow_time >= SLOW_WARN_SECONDS:
+		_slow_time = -INF  # une seule fois par partie
+		narrate("fluidite", {"images": roundi(fps), "objectif": fps_target()})
+
 func toggle_fps() -> void:
 	if _fps_label == null:
 		_fps_label = Label.new()
@@ -605,7 +661,7 @@ func toggle_fps() -> void:
 		_fps_label.add_theme_constant_override("outline_size", 4)
 		_fps_label.anchor_left = 1.0
 		_fps_label.anchor_right = 1.0
-		_fps_label.offset_left = -110.0
+		_fps_label.offset_left = -190.0
 		_fps_label.offset_top = 300.0
 		_fps_label.visible = false
 		$UILayer.add_child(_fps_label)
@@ -2560,16 +2616,13 @@ func _add_queue_badge(button: Button) -> Label:
 # -------------------------------------------------------------------------------
 # Génération de la carte
 # -------------------------------------------------------------------------------
+## L'herbe de toute la carte, d'un seul bloc (#130) : un shader, plus une
+## image par tuile.
 func _generate_tilemap() -> void:
-	for tx in range(MAP_W):
-		for ty in range(MAP_H):
-			var tile := Sprite2D.new()
-			tile.texture = GRASS_ATLAS
-			tile.hframes = GRASS_PERIOD
-			tile.vframes = GRASS_PERIOD
-			tile.frame = (ty % GRASS_PERIOD) * GRASS_PERIOD + (tx % GRASS_PERIOD)
-			tile.position = _tile_to_screen(tx, ty)
-			_map_container.add_child(tile)
+	_grass = GrassGround.new()
+	_grass.name = "Herbe"
+	_grass.setup(MAP_W, MAP_H)
+	_map_container.add_child(_grass)
 
 # -------------------------------------------------------------------------------
 # Caméra
@@ -2599,6 +2652,8 @@ func _setup_camera_limits() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	# hors de l'écran, les dessins des personnages dorment (#130)
+	Unit.awake_rect = view_rect(AWAKE_MARGIN) if sleep_offscreen else Rect2()
 	_update_world(delta)
 	_update_see_through(delta)
 	# la caméra garde sa vitesse, quelle que soit la vitesse de jeu (#57)
@@ -3204,12 +3259,13 @@ func _find_resource_at(world_pos: Vector2) -> ResourceNode:
 	var picked: ResourceNode = null
 	# d'abord les petites ressources sous le point (buisson, rocher, carcasse,
 	# champ) : depuis #126, la cime d'un grand arbre les couvre
-	for node: ResourceNode in _resource_nodes:
+	var near: Array[ResourceNode] = resources_in(Rect2(world_pos + PICK_ZONE.position, PICK_ZONE.size))
+	for node: ResourceNode in near:
 		if is_instance_valid(node) and node.resource_type != ResourceNode.Type.WOOD and node.contains_point(world_pos) \
 				and (picked == null or node.position.y > picked.position.y):
 			picked = node
 	if picked == null:
-		for node: ResourceNode in _resource_nodes:
+		for node: ResourceNode in near:
 			if is_instance_valid(node) and node.contains_point(world_pos) \
 					and (picked == null or node.position.y > picked.position.y):
 				picked = node
@@ -3263,12 +3319,39 @@ func _update_see_through(delta: float) -> void:
 
 ## Les dessins (arbres, bâtiments) qui cachent en ce moment un des
 ## personnages du joueur.
+## Où peut se tenir le pied d'un arbre qui cache un personnage : devant lui
+## (plus bas à l'écran), à moins d'une cime de distance (#130).
+const COVER_ZONE: Rect2 = Rect2(-320.0, 0.0, 640.0, 760.0)
+## Où peut se tenir le pied d'une ressource dessinée sur un point de
+## l'écran : un peu au-dessus, ou plus bas (sa cime monte jusqu'au point).
+const PICK_ZONE: Rect2 = Rect2(-320.0, -80.0, 640.0, 840.0)
+
+## Les ressources dont le pied est dans ce rectangle de l'écran (index
+## spatial, #130).
+func resources_in(rect: Rect2) -> Array[ResourceNode]:
+	var out: Array[ResourceNode] = []
+	if ResourceNode.index == null:
+		out.assign(_resource_nodes)
+		return out
+	for obj: Variant in ResourceNode.index.in_rect(rect):
+		if is_instance_valid(obj) and rect.has_point((obj as Node2D).position):
+			out.append(obj as ResourceNode)
+	return out
+
+## Le rectangle du monde que montre la caméra, agrandi de `margin` pixels
+## d'écran de chaque côté.
+func view_rect(margin: float = 0.0) -> Rect2:
+	var size: Vector2 = get_viewport_rect().size / _camera.zoom
+	var m: Vector2 = Vector2(margin, margin) / _camera.zoom
+	return Rect2(_camera.position - size * 0.5 - m, size + m * 2.0)
+
 func find_covers() -> Dictionary:
 	var out: Dictionary = {}
 	for h: Human in _villagers:
 		if h.is_dead() or not h.visible:
 			continue
-		for n: ResourceNode in _resource_nodes:
+		# seuls les arbres plantés juste devant lui peuvent le cacher (#130)
+		for n: ResourceNode in resources_in(Rect2(h.position + COVER_ZONE.position, COVER_ZONE.size)):
 			if n.resource_type != ResourceNode.Type.WOOD or n.is_depleted() or n._sprite == null \
 					or n.position.y <= h.position.y or out.has(n._sprite):
 				continue

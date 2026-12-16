@@ -169,6 +169,28 @@ var _saved_state: State = State.FREE
 var _saved_target: Vector2 = Vector2.ZERO
 var _saved_moving: bool = false
 
+## Index spatial des personnages de la partie en cours (#130) : chacun s'y
+## range en entrant dans la scène et change de case en marchant. L'écartement
+## doux ne regarde plus que ses voisins, au lieu de tous les personnages de
+## la carte.
+static var crowd: SpatialGrid = null
+## Ce que montre la caméra, avec une marge (#130) : hors de ce rectangle, un
+## personnage « dort » : il vit, marche et travaille, mais son dessin n'est
+## plus animé. Vide : tout le monde est animé (les tests, par défaut).
+static var awake_rect: Rect2 = Rect2()
+
+func _enter_tree() -> void:
+	if crowd != null:
+		crowd.add(self)
+
+func _exit_tree() -> void:
+	if crowd != null:
+		crowd.remove(self)
+
+## Vrai si son dessin est animé : à l'écran, ou quand rien ne dort.
+func is_awake() -> bool:
+	return awake_rect.size == Vector2.ZERO or awake_rect.has_point(position)
+
 func _ready() -> void:
 	collision_layer = LAYER_UNITS
 	collision_mask = LAYER_OBSTACLES
@@ -296,9 +318,13 @@ func _process(delta: float) -> void:
 	_swing = maxf(0.0, _swing - delta)
 	_mark = maxf(0.0, _mark - delta)
 	_update_state(delta)
+	if crowd != null:
+		crowd.update(self)
 	_separate(delta)
-	_update_sprite(delta)
-	_update_overlays()
+	# hors de l'écran, le dessin n'est plus animé (#130)
+	if is_awake():
+		_update_sprite(delta)
+		_update_overlays()
 
 ## Ce qu'il fait en ce moment, pour l'expérience (#64) et la fatigue (#65) :
 ## combat, fuite, marche ou repos. Les humains y ajoutent leurs métiers.
@@ -760,7 +786,11 @@ func _separate(delta: float) -> void:
 	if not is_settled():
 		return
 	var push: Vector2 = Vector2.ZERO
-	for node: Node in get_tree().get_nodes_in_group(UNIT_GROUP):
+	# seulement les voisins (index spatial, #130)
+	var near: Array = crowd.near(position, 1.0) if crowd != null else get_tree().get_nodes_in_group(UNIT_GROUP)
+	for node: Variant in near:
+		if not is_instance_valid(node):
+			continue
 		var other := node as Unit
 		if other == null or other == self or not other.is_settled() or not crowds_with(other):
 			continue

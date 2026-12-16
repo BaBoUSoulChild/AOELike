@@ -212,6 +212,9 @@ static func values() -> Dictionary:
 		"arbres.adulte_bois": TreeSizes.wood("adulte"),
 		"arbres.grand_hauteur": TreeSizes.height("grand"),
 		"arbres.grand_bois": TreeSizes.wood("grand"),
+		# le budget de fluidité (#130), comme FPS_TARGET_PC et FPS_TARGET_MOBILE (game.gd)
+		"fluidite.pc": 60,
+		"fluidite.mobile": 30,
 		# l'échelle du monde (#124) : resources/echelle.cfg
 		"echelle.humain": 1.65,
 		"echelle.tuile": Echelle.metres_per_tile(),

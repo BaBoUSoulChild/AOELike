@@ -84,8 +84,8 @@ func _gold_at(from: Vector2, tiles: Vector2, type: int = ResourceNode.Type.GOLD)
 		if int(n.resource_type) == type and not n.is_depleted() and not used.has(n) \
 				and not n.has_meta("deplacee") and n.position != from:
 			n.set_meta("deplacee", true)
-			n.position = IsoUtils.tile_to_screen(IsoUtils.screen_to_tile(from).x + tiles.x,
-				IsoUtils.screen_to_tile(from).y + tiles.y)
+			move_resource(n, IsoUtils.tile_to_screen(IsoUtils.screen_to_tile(from).x + tiles.x,
+				IsoUtils.screen_to_tile(from).y + tiles.y))
 			return n
 	push_error("plus de ressource à déplacer")
 	return null

@@ -143,16 +143,16 @@ func _check_frontmost() -> void:
 			game._resource_nodes.erase(n)
 			n.queue_free()
 	var b_saved: Vector2 = b.position
-	b.position = a.position + Vector2(0, 20)
+	move_resource(b, a.position + Vector2(0, 20))
 	check(game._find_resource_at(a.position + Vector2(0, -30)) == b, "deux arbres superposés : clic sur celui de devant")
-	b.position = a.position + Vector2(0, -20)
+	move_resource(b, a.position + Vector2(0, -20))
 	check(game._find_resource_at(a.position + Vector2(0, -30)) == a, "deux arbres superposés, ordre inversé : toujours celui de devant")
 
-	b.position = tc.position + Vector2(0, -30)
+	move_resource(b, tc.position + Vector2(0, -30))
 	check(game._find_resource_at(tc.position + Vector2(0, -60)) == null, "arbre caché derrière le Town Center : pas ciblé à travers le toit")
-	b.position = tc.position + Vector2(0, 40)
+	move_resource(b, tc.position + Vector2(0, 40))
 	check(game._find_resource_at(b.position + FOLIAGE) == b, "arbre devant le Town Center : ciblé")
-	b.position = b_saved
+	move_resource(b, b_saved)
 
 	var v: Villager = game._villagers[1]
 	var v_saved: Vector2 = v.position

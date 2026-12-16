@@ -588,16 +588,20 @@ func _find_next_resource() -> void:
 ## La ressource du type donné la plus proche de from, à NEXT_RESOURCE_TILES
 ## tuiles au plus, hors des zones d'alerte des meutes ; null s'il n'y en a pas.
 static func next_resource(tree: SceneTree, type: int, from: Vector2) -> ResourceNode:
+	var ok := func(res: Object) -> bool:
+		var r := res as ResourceNode
+		return r != null and not r.is_depleted() and int(r.resource_type) == type \
+			and not BoarPack.guards(tree, r.position)
+	# l'index spatial (#130) ne fouille que les cases voisines
+	if ResourceNode.index != null:
+		return ResourceNode.index.nearest(from, NEXT_RESOURCE_TILES, ok) as ResourceNode
 	var best: ResourceNode = null
 	var best_dist: float = NEXT_RESOURCE_TILES
 	for node: Node in tree.get_nodes_in_group(ResourceNode.GROUP):
-		var res := node as ResourceNode
-		if res == null or res.is_depleted() or int(res.resource_type) != type:
-			continue
-		var d: float = Boar.tile_distance(from, res.position)
-		if d <= best_dist and not BoarPack.guards(tree, res.position):
+		var d: float = Boar.tile_distance(from, (node as Node2D).position)
+		if d <= best_dist and ok.call(node):
 			best_dist = d
-			best = res
+			best = node as ResourceNode
 	return best
 
 ## Tant qu'il porte quelque chose (hors récolte et combat), on voit sa charge.

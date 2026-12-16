@@ -100,7 +100,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Dégâts à un bâtiment (débogage, #45, #53) | F4 : 100 dégâts au bâtiment sélectionné, sinon au Town Center, en attendant l'ennemi | — |
 | Le temps (débogage, #57) | F6 : moment suivant de la journée (midi, crépuscule, nuit, aube) ; F8 : un mois plus tard | — |
 | La météo (débogage, #58) | F7 : le temps suivant, tout de suite | — |
-| Fluidité (débogage, #51) | F9 : affiche ou cache les images par seconde | — |
+| Fluidité (débogage, #51, #130) | F9 : affiche ou cache les images par seconde et l'objectif (60 sur ordinateur, 30 sur mobile), en vert si le budget est tenu, orange au-dessus de 30, rouge en dessous 🟢 | — |
 | Zoomer | Molette : de 0,2 à 2,5 (#128) ; chaque cran multiplie ou divise le zoom par 1,15. La partie démarre au zoom 0,5, centrée sur le Town Center (recette du sprint 14) | Pincer |
 
 - La caméra démarre sur le Town Center. Elle ne sort pas de la carte de plus de 200 pixels.

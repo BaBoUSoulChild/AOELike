@@ -64,6 +64,12 @@ func wants_renewal() -> bool:
 func wants_tree_sizes() -> bool:
 	return false
 
+## À redéfinir : vrai pour une partie où les personnages hors de l'écran ne
+## sont plus animés (#130). Animés partout par défaut : un test regarde
+## souvent un dessin loin de la caméra.
+func wants_sleep() -> bool:
+	return false
+
 ## À redéfinir : la taille de la carte de la partie de test, en tuiles.
 func test_map_size() -> Vector2i:
 	return Vector2i(32, 32)
@@ -87,6 +93,7 @@ func start_game() -> void:
 	game.living_world = wants_ambience()
 	game.small_game = wants_small_game()
 	game.renewal = wants_renewal()
+	game.sleep_offscreen = wants_sleep()
 	Life.gauges = wants_gauges()
 	game.eating = wants_gauges()
 	add_child(game)
@@ -170,6 +177,13 @@ func clear_resources_over(units: Array) -> void:
 		var r: Rect2 = Rect2(u.position + u.hit_rect.position, u.hit_rect.size)
 		for p: Vector2 in [r.position, r.end, Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.position.y), r.get_center()]:
 			clear_resources_at(p)
+
+## Déplace une ressource et la range tout de suite dans l'index spatial
+## (#130) : sinon elle ne changerait de case qu'à la fin de l'image.
+func move_resource(n: ResourceNode, world_pos: Vector2) -> void:
+	n.position = world_pos
+	if ResourceNode.index != null:
+		ResourceNode.index.update(n)
 
 ## Ressource exploitable du type donné la plus proche de `from`.
 func nearest_resource(type: int, from: Vector2) -> ResourceNode:

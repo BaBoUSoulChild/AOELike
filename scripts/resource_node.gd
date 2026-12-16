@@ -144,6 +144,34 @@ const SLOT_RADIUS: Vector2 = Vector2(56.0, 28.0)
 const ROCK_SLOT_FACTOR: float = 0.85
 var _slot_owners: Array = []
 
+## L'index spatial des ressources de la partie en cours (#130) : chaque
+## ressource s'y range en entrant dans la scène et s'en retire en la
+## quittant. Les recherches de voisinage (la plus proche, celles à l'écran)
+## ne parcourent plus toute la carte.
+static var index: SpatialGrid = null
+## Prévenu quand une ressource entre dans la scène ou la quitte (la grille de
+## la recherche de chemin, #131).
+static var on_enter: Callable = Callable()
+static var on_exit: Callable = Callable()
+
+func _enter_tree() -> void:
+	if index != null:
+		index.add(self)
+		# une ressource déplacée (les tests le font) change de case
+		set_notify_transform(true)
+	if on_enter.is_valid():
+		on_enter.call(self)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_TRANSFORM_CHANGED and index != null and is_inside_tree():
+		index.update(self)
+
+func _exit_tree() -> void:
+	if index != null:
+		index.remove(self)
+	if on_exit.is_valid():
+		on_exit.call(self)
+
 func _ready() -> void:
 	add_to_group(GROUP)
 	_initial = quantity

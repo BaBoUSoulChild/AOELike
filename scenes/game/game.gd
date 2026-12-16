@@ -357,6 +357,8 @@ func season_progress() -> float:
 func apply_season() -> void:
 	var season: int = clock.season_index()
 	var progress: float = season_progress()
+	ResourceNode.crops_grow = climate.crops_grow(season)
+	ResourceNode.berry_factor = climate.berry_factor(season)
 	if _ground != null:
 		_ground.set_season(climate.grass_tint_at(season, progress))
 	for n: ResourceNode in _resource_nodes:
@@ -376,6 +378,8 @@ func _on_new_season(season: int) -> void:
 	notify(ToastStack.Category.WORLD, climate.announce(season), Vector2.INF)
 	narrate("saison_" + climate.season_id(season))
 	apply_season()
+	if not climate.crops_grow(season) and not farms().is_empty():
+		narrate("hiver_fermes")
 	_clock_display.refresh(season_name(), weather.display_name(), weather.icon())
 
 ## Les sentiers (#97) : le compte des passages, et le sol qui s'use.
@@ -1158,7 +1162,55 @@ func _on_building_completed(b: Building, last: Human) -> void:
 		var own: String = b.type_id + "_finie"
 		narrate(own if Recits.has_section("narrateur." + own) else "construction_finie", vars, last)
 		speak(last, "construction_finie")
+	if b is Farm:
+		_sow_field(b as Farm)
 	_update_resource_label()
+
+# -------------------------------------------------------------------------------
+# Fermes (#71)
+# -------------------------------------------------------------------------------
+## Une ferme terminée porte son champ : une ressource de nourriture que les
+## villageois récoltent et rapportent au Town Center.
+func _sow_field(farm: Farm) -> ResourceNode:
+	var node := ResourceNode.new()
+	node.resource_type = ResourceNode.Type.FOOD
+	node.quantity = Farm.field_food()
+	node.farm = farm
+	node.position = farm.position
+	node.depleted.connect(_on_resource_depleted)
+	_units_container.add_child(node)
+	_resource_nodes.append(node)
+	farm.field = node
+	return node
+
+## Ressemer un champ en chaume : il coûte du bois, puis il redonne sa
+## nourriture. Faux (et un toast) si le village n'a pas de quoi.
+func reseed_farm(farm: Farm) -> bool:
+	if farm == null or not farm.is_fallow():
+		return false
+	var cost: Dictionary = Farm.reseed_cost()
+	if not can_afford(cost):
+		notify(ToastStack.Category.REFUSAL, "Pas assez de ressources pour ressemer : %s" % Costs.text(cost), farm.position)
+		return false
+	pay(cost)
+	if farm.field == null or not is_instance_valid(farm.field):
+		_sow_field(farm)
+	else:
+		farm.field.refill(Farm.field_food())
+		if not _resource_nodes.has(farm.field):
+			_resource_nodes.append(farm.field)
+	notify(ToastStack.Category.PRODUCTION, "Champ ressemé : %s" % Costs.text(cost), farm.position)
+	narrate("ferme_ressemee", {"cout": Costs.text(cost), "nourriture": Farm.field_food()})
+	_update_resource_label()
+	return true
+
+## Les fermes du village (terminées, debout).
+func farms() -> Array[Farm]:
+	var out: Array[Farm] = []
+	for b: Building in _buildings:
+		if is_instance_valid(b) and b is Farm and b.built and not b.is_ruined():
+			out.append(b as Farm)
+	return out
 
 func _stop_builds(b: Building) -> void:
 	for v: Human in _villagers:
@@ -1609,6 +1661,8 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 			narrate("or_epuise", near)
 		ResourceNode.Type.STONE:
 			narrate("pierre_epuisee", near)
+		ResourceNode.Type.FOOD when node.farm != null:
+			narrate("ferme_epuisee", {"cout": Costs.text(Farm.reseed_cost())})
 		ResourceNode.Type.FOOD when node.berries:
 			narrate("buisson_vide", near)
 		ResourceNode.Type.FOOD:
@@ -2514,7 +2568,15 @@ func _handle_right_action(world_pos: Vector2) -> void:
 		for v: Human in _selected_units:
 			v.go_collect(res, _town_center.get_deposit_position())
 		var reply: String = ["ordre_bois", "ordre_or", "ordre_nourriture", "ordre_pierre"][res.resource_type]
-		_order_reply("ordre_baies" if res.berries else reply, _selected_units)
+		_order_reply("ordre_moisson" if res.farm != null else ("ordre_baies" if res.berries else reply), _selected_units)
+		return
+	# un champ en chaume : on le ressème, puis on le moissonne (#71)
+	var fallow := _building_at(world_pos) as Farm
+	if fallow != null and fallow.is_fallow():
+		if reseed_farm(fallow):
+			for v: Human in _selected_units:
+				v.go_collect(fallow.field, _town_center.get_deposit_position())
+			_order_reply("ordre_moisson", _selected_units)
 		return
 	if _depleted_resource_at(world_pos) != null:
 		notify(ToastStack.Category.REFUSAL, MSG_DEPLETED)
@@ -2690,6 +2752,8 @@ func tap_order_makes_sense(b: Building) -> bool:
 	if b.is_ruined():
 		return false
 	if b.needs_work() or (b.built and (b.health.is_wounded() or b.is_neglected())):
+		return true
+	if b is Farm and (b as Farm).is_fallow():
 		return true
 	if b == _town_center:
 		for v: Human in _selected_units:

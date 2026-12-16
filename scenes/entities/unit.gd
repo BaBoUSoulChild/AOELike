@@ -846,6 +846,8 @@ func _face(dir: Vector2) -> void:
 func _steer(dest: Vector2) -> Vector2:
 	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
 		var building := node as Node2D
+		if (building as Building).is_walkable():
+			continue  # on marche à travers champs (#71)
 		var half: Vector2 = building.get_footprint_half()
 		var core: Vector2 = half + BODY_HALF * AVOID_CORE_BODY
 		var c: Vector2 = building.position
@@ -910,6 +912,8 @@ static func _crosses_diamond(a: Vector2, b: Vector2, c: Vector2, half: Vector2) 
 func _is_in_building(p: Vector2) -> bool:
 	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
 		var building := node as Node2D
+		if (building as Building).is_walkable():
+			continue  # on marche à travers champs (#71)
 		var core: Vector2 = building.get_footprint_half() + BODY_HALF * AVOID_CORE_BODY
 		if _diamond_norm(p - building.position, core) < 1.0:
 			return true
@@ -933,6 +937,8 @@ func exit_point(building: Node2D) -> Vector2:
 func _outside_buildings(dest: Vector2) -> Vector2:
 	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
 		var building := node as Node2D
+		if (building as Building).is_walkable():
+			continue  # on marche à travers champs (#71)
 		var half: Vector2 = building.get_footprint_half()
 		var core: Vector2 = half + BODY_HALF * AVOID_CORE_BODY
 		var c: Vector2 = building.position

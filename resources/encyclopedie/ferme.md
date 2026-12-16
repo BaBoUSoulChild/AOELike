@@ -1,0 +1,24 @@
+# La ferme
+
+![Un champ mûr](res://assets/shared/buildings/farm_ripe.png)
+
+## Ce que c'est
+Un champ de blé bordé d'une haie basse, avec un épouvantail. C'est la nourriture sûre du village : elle ne s'enfuit pas comme le gibier et ne se défend pas comme le [sanglier](sanglier).
+
+## Comment ça marche
+- Elle se [construit](construction) comme tout bâtiment, sur deux tuiles de côté, pour {ferme.cout}. Un villageois seul la bâtit en {ferme.duree_villageois} secondes.
+- Terminée, son champ porte {ferme.nourriture} de [nourriture](nourriture). Envoyez-y des villageois comme sur un buisson de baies : ils moissonnent et rapportent la récolte au Town Center.
+- Le champ change d'aspect à mesure qu'on le moissonne : mûr, puis plus clair, puis en chaume.
+- Moissonné, il reste en chaume : touchez-le avec des villageois sélectionnés pour le ressemer, pour {ferme.ressemer}. Ils s'y remettent aussitôt.
+- En hiver, rien ne pousse : un champ ne donne rien jusqu'au printemps.
+- On marche à travers champs : la ferme ne bloque pas le passage.
+
+![Le champ en chaume](res://assets/shared/buildings/farm_fallow.png)
+
+## Ce que ça change
+Les baies et le gibier s'épuisent ; la ferme, elle, se ressème tant que le village a du bois. Elle demande des bras : un villageois aux champs ne coupe pas de bois.
+
+## Comment en tirer parti
+- Posez vos fermes près du Town Center : les allers-retours sont courts.
+- Faites des réserves avant l'hiver, quand les champs se taisent.
+- L'été, les buissons donnent {ferme.baies_ete} % de baies en plus : c'est le moment de les cueillir.

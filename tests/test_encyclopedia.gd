@@ -88,7 +88,7 @@ func _check_values() -> void:
 		"les dégâts d'un villageois sur un sanglier sont calculés (attaque moins défense)")
 	# un « » » ne reste jamais seul en début de ligne (recette du sprint 12)
 	var cal: String = Encyclopedia.to_bbcode("calendrier")
-	check(not cal.contains(" »") and not cal.contains("« ") and cal.contains("«\u00a0Mois 3 · An 1\u00a0»"),
+	check(not cal.contains(" »") and not cal.contains("« ") and cal.contains("«\u202fMois 3 · An 1\u202f»"),
 		"guillemets et deux-points tiennent au mot par une espace insécable")
 
 # --- En jeu ---------------------------------------------------------------------

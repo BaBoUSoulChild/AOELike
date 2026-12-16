@@ -345,10 +345,14 @@ static func _inline(text: String) -> String:
 
 ## Typographie française : une espace insécable dans les guillemets et
 ## devant « : ; ? ! », pour qu'un « » » ne se retrouve jamais seul en début
-## de ligne (recette du sprint 12).
-const NBSP: String = "\u00a0"
+## de ligne (recette du sprint 12). C'est l'espace fine insécable (U+202F) :
+## sur le web, Godot coupe quand même la ligne à l'espace insécable
+## ordinaire (U+00A0), pas à la fine (recette du sprint 13).
+const NBSP: String = "\u202f"
 
 static func french_spacing(text: String) -> String:
+	# les insécables ordinaires déjà écrits dans les articles, aussi
+	text = text.replace("\u00a0", NBSP)
 	text = text.replace("« ", "«" + NBSP).replace(" »", NBSP + "»")
 	for mark: String in [":", ";", "?", "!"]:
 		text = text.replace(" " + mark, NBSP + mark)

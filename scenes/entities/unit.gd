@@ -29,7 +29,9 @@ enum State { FREE, GOING_TO_RES, COLLECTING, GOING_TO_DEPOT, ATTACKING, FLEEING,
 ## sont jamais écrites pour un camp en particulier.
 enum Faction { PLAYER, WILD, ENEMY }
 
-@export var move_speed: float = 120.0
+## Vitesse au sol, en mètres par seconde (#124) : la même dans toutes les
+## directions, quelle que soit la forme des tuiles à l'écran.
+@export var move_speed: float = 4.0
 @export var faction: Faction = Faction.PLAYER
 ## Classe du personnage dans resources/classes.cfg (#62) ; vide = pas de
 ## fiche (unité de test), il garde alors les valeurs du code.
@@ -68,7 +70,8 @@ const CORPSE_TIME: float = 10.0
 const CORPSE_FADE: float = 1.0
 const CORPSE_TINT: Color = Color(0.7, 0.66, 0.66)
 
-## Combat (#39). Une tuile, en losange : portée et vue se comptent en tuiles.
+## Combat (#39). Une tuile, en losange : portée et vue, écrites en mètres
+## dans la fiche, deviennent des tuiles (Echelle, #124).
 const TILE_DIAMOND: Vector2 = Vector2(128.0, 64.0)
 ## Corps à corps : les deux corps se touchent, à une petite marge près.
 const MELEE_REACH: Vector2 = BODY_HALF * 2.0 + Vector2(8.0, 4.0)
@@ -551,12 +554,13 @@ func get_cadence() -> float:
 
 ## Portée d'attaque, en losange autour de lui.
 func get_reach() -> Vector2:
-	return MELEE_REACH + TILE_DIAMOND * (stats.get_stat("portee") if stats != null else 0.0)
+	return MELEE_REACH + TILE_DIAMOND * Echelle.tiles(stats.get_stat("portee") if stats != null else 0.0)
 
-## Ce qu'il voit, en losange autour de lui (4 tuiles sans fiche).
+## Ce qu'il voit, en losange autour de lui (12 m sans fiche, au moins une tuile).
 func get_sight() -> Vector2:
 	# le brouillard réduit la vue (#58)
-	return TILE_DIAMOND * maxf(1.0, (stats.get_stat("vision") if stats != null else 4.0) * Conditions.sight)
+	var metres: float = (stats.get_stat("vision") if stats != null else 12.0) * Conditions.sight
+	return TILE_DIAMOND * maxf(1.0, Echelle.tiles(metres))
 
 func can_attack() -> bool:
 	return get_attack() > 0.0 and get_cadence() > 0.0
@@ -786,9 +790,12 @@ func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vect
 	# la pluie et la neige ralentissent tout le monde (#58)
 	# et l'on marche plus vite sur un sentier (#97)
 	# la fatigue freine (#65)
-	var speed: float = move_speed * speed_factor * Conditions.move * Trails.speed_at(position) * efficiency() \
+	var speed_mps: float = move_speed * speed_factor * Conditions.move * Trails.speed_at(position) * efficiency() \
 		* wound_slowdown()
 	var to: Vector2 = dest - position
+	# pixels d'écran par seconde dans la direction du but : même vitesse au
+	# sol vers le bas de l'écran que vers la droite (#124)
+	var speed: float = speed_mps * Echelle.pixels_per_ground_metre(to)
 	var arrived: bool
 	if reach == Vector2.ZERO:
 		arrived = to.length() <= maxf(1.0, speed * delta)
@@ -801,10 +808,10 @@ func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vect
 		return true
 	var goal: Vector2 = dest + aim_offset
 	var aim: Vector2 = _steer(goal)
-	if aim != goal and position.distance_to(aim) <= speed * delta:
+	if aim != goal and position.distance_to(aim) <= speed_mps * Echelle.pixels_per_ground_metre(aim - position) * delta:
 		position = aim  # coin du contournement atteint, sans le dépasser
 		return false
-	velocity = (aim - position).normalized() * speed
+	velocity = Echelle.screen_velocity(aim - position, speed_mps)
 	_face(velocity)
 	# Un grand pas (appareil lent, peu d'images par seconde) ne traverse pas
 	# la zone d'arrivée : il s'arrête à son bord, comme avec des petits pas.
@@ -842,7 +849,9 @@ func _face(dir: Vector2) -> void:
 ## Prochain point à viser pour aller à dest sans marcher sur un bâtiment :
 ## dest elle-même si la ligne droite est libre, sinon un coin du bâtiment.
 ## Un bâtiment qui contient dest (dépôt) ou le personnage (il en sort) est
-## ignoré.
+## ignoré. Un personnage qui longe le mur, un rien dans la marge d'un
+## demi-corps (arrondis du calcul), contourne quand même en serrant le mur :
+## sinon il traverserait tout le bâtiment.
 func _steer(dest: Vector2) -> Vector2:
 	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
 		var building := node as Node2D
@@ -851,8 +860,11 @@ func _steer(dest: Vector2) -> Vector2:
 		var half: Vector2 = building.get_footprint_half()
 		var core: Vector2 = half + BODY_HALF * AVOID_CORE_BODY
 		var c: Vector2 = building.position
-		if _diamond_norm(position - c, core) < 1.0 or _diamond_norm(dest - c, core) < 1.0:
+		if _diamond_norm(position - c, half) < 1.0 or _diamond_norm(dest - c, core) < 1.0:
 			continue
+		var inside: float = _diamond_norm(position - c, core)
+		if inside < 1.0:
+			core *= inside * 0.999
 		if _crosses_diamond(position, dest, c, core):
 			return _detour(dest, c, core, half + BODY_HALF + AVOID_MARGIN)
 	return dest
@@ -1027,6 +1039,17 @@ func set_selected(value: bool) -> void:
 
 ## Vrai si le point (coordonnées monde) touche le personnage : son losange
 ## au sol ou son corps. Un corps au sol ne se sélectionne pas.
+## Au doigt (#127) : la zone de toucher fait au moins `size` pixels du monde
+## de côté (TOUCH_MIN_PX d'écran), centrée sur le dessin, même pour un
+## lapin de 30 cm.
+func touch_test(world_pos: Vector2, size: float) -> bool:
+	if hit_test(world_pos):
+		return true
+	if is_dead():
+		return false
+	var d: Vector2 = (world_pos - position - hit_rect.get_center()).abs()
+	return d.x <= size * 0.5 and d.y <= size * 0.5
+
 func hit_test(world_pos: Vector2) -> bool:
 	if is_dead():
 		return false

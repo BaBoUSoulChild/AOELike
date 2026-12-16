@@ -64,6 +64,10 @@ func _state_textures() -> Array[Texture2D]:
 	var t: Texture2D = field_texture() if built else TEX_SOWN
 	return [t, t, t, TEX_FALLOW]
 
+## Le dessin a été fait pour une emprise de 2 tuiles (#125).
+func _drawing_tiles() -> int:
+	return 2
+
 func _sprite_scale() -> float:
 	return SPRITE_SCALE
 

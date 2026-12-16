@@ -80,9 +80,10 @@ static func cost_per_unit(cost: Dictionary) -> Dictionary:
 			out[res] = float(cost[res]) * COST_SHARE
 	return out
 
-## Dégâts de l'effondrement selon la taille de l'emprise.
+## Dégâts de l'effondrement selon la taille de l'emprise : le minimum pour
+## une maison (3 tuiles, 9 m, #125), 5 de plus par tuile de côté en plus.
 static func collapse_damage(footprint_tiles: int) -> float:
-	return clampf(COLLAPSE_DAMAGE_MIN + 10.0 * float(footprint_tiles - 1), COLLAPSE_DAMAGE_MIN, COLLAPSE_DAMAGE_MAX)
+	return clampf(COLLAPSE_DAMAGE_MIN + 5.0 * float(footprint_tiles - 3), COLLAPSE_DAMAGE_MIN, COLLAPSE_DAMAGE_MAX)
 
 ## Prix de la reprise des fondations : un quart du prix, arrondi au-dessus.
 static func rework_cost(cost: Dictionary) -> Dictionary:

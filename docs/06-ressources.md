@@ -36,7 +36,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 En jeu.
 
 - Clic droit (ou tap) d'un humain sur la ressource : il récolte, rapporte au Town Center et repart.
-- **Zone de clic** 🟢 (#33) : le losange de la tuile au pied du dessin, et tout le dessin (feuillage de l'arbre, rocher entier). Si deux ressources se superposent, celle de devant est choisie. Une ressource cachée derrière le Town Center n'est pas ciblée à travers lui.
+- **Zone de clic** 🟢 (#33) : le losange de la tuile au pied du dessin, et tout le dessin (feuillage de l'arbre, rocher entier). Si deux ressources se superposent, celle de devant est choisie. Une ressource cachée derrière le Town Center n'est pas ciblée à travers lui ; aucune n'est posée là en début de partie (#125).
 - Une ressource épuisée n'est plus ciblable 🟢. Un clic droit sur sa tuile ne donne aucun ordre, avec le message « Ressource épuisée » 🟢 (#34).
 - Une carcasse est plus petite : seul son corps compte pour le clic, pas toute la tuile 🟢 (#52).
 - Au dépôt, un toast par ressource : « +30 bois déposé », « +30 or déposé », « +30 nourriture déposée » 🟢.
@@ -48,7 +48,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu | Source |
 |---|---|---|---|
 | Donne | Bois | — | |
-| Quantité | 50 | — | |
+| Tailles | Trois tailles, à leur vraie hauteur (#126, `resources/arbres.cfg`) : jeune arbre 7 m (la moitié des arbres), arbre adulte 14 m (40 %), grand arbre 20 m (10 %) 🟡 parts | | #126 |
+| Espèces | Cinq espèces (#136, `resources/arbres.cfg`) : chêne 30 %, sapin 25 %, bouleau 20 %, pin parasol 15 %, saule pleureur 10 % 🟡 parts. Elles se regroupent en bosquets : un arbre à moins de 4 tuiles d'un autre prend son espèce 7 fois sur 10 🟡. Nom affiché : taille et espèce (« Jeune sapin », « Grand saule pleureur ») 🟢. Même bois pour toutes, selon la taille 🟢 | châtaignier, espèces selon le terrain (saules au bord de l'eau) 🔵 | #136 |
+| Quantité | Selon la taille : 50, 100, 200 bois 🟡 | — | #126 |
 | Nombre au départ | 15 | — | |
 | Coup de hache | À chaque prise de bois (toutes les 1,5 s), le villageois donne un coup de hache tourné vers l'arbre, et l'arbre tremble à l'impact | — | #44 |
 | Étapes de coupe | Entaillé dès le premier coup (sous 90 % de son bois) ; penché et dégarni sous la moitié. Un arbre de 50 bois montre chaque étape pendant deux coups | — | #44, #104 |
@@ -58,7 +60,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Dangers | — | foudre pendant l'orage 🔵 ; arraché par la tornade 🔵 ; peut prendre feu autour d'un cratère 🔵 | #58, #75, #77 |
 | Sangliers | Une meute vit autour de 3 arbres de la carte, et les défend | — | #42, #43 |
 
-**Apparence** 🟢 : `tree.png` et `tree_stump.png` (souche), 96 × 116, échelle 0,72. Les étapes de coupe (#44) sont tirées de `tree.png` par `tools/pixel-art/make_tree_stages.py`, à la même taille : `tree_notched.png` (entaillé), `tree_leaning.png` (penché) et `tree_falling.png` (le haut seul, qui tombe). Premières versions, à retoucher dans l'atelier. La zone de clic couvre les trois dessins de l'arbre.
+**Apparence** 🟢 : `tree.png` et `tree_stump.png` (souche), 96 × 116, agrandis à la hauteur de l'arbre (#126 : 2,2 fois pour un jeune arbre, 6,2 fois pour un grand chêne ; échelle 0,72 avant le sprint 14). Dessin provisoire en attendant l'habillage. Les étapes de coupe (#44) sont tirées de `tree.png` par `tools/pixel-art/make_tree_stages.py`, à la même taille : `tree_notched.png` (entaillé), `tree_leaning.png` (penché) et `tree_falling.png` (le haut seul, qui tombe). Premières versions, à retoucher dans l'atelier. La zone de clic couvre les trois dessins de l'arbre.
+
+**Espèces** 🟢 (#136) : `tree_sapin.png`, `tree_pin.png`, `tree_bouleau.png`, `tree_saule.png`, avec `_autumn` et `_winter`, dessinés à 30 pixels par mètre par `tools/pixel-art/make_tree_species.py` (premières versions, à retoucher dans l'atelier ; relancer le script écrase les retouches). Sapin et pin restent verts, avec de la neige en hiver ; bouleau doré et saule jaune à l'automne, nus en hiver. Ces espèces n'ont qu'un dessin par saison : penché sous la moitié de son bois, l'arbre tourne un peu autour de son pied ; au dernier coup, il tombe tout entier depuis son pied et laisse la souche du chêne, à sa mesure (`souche` dans `arbres.cfg`). Leur zone de clic est calculée par le jeu sur leurs trois dessins (pixels opaques, sans l'ombre). L'oiseau se pose en haut du feuillage, quelle que soit la taille.
 
 ### Rocher d'or
 🟢 **En jeu**.
@@ -71,7 +75,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Épuisé | Devient un rocher vide, non ciblable | — | |
 | Vie | immobile | scintillement discret, éclats à chaque coup 🔵 | #51 |
 
-**Apparence** 🟢 : `gold_rock.png` et `gold_rock_empty.png`, 96 × 92, échelle 0,72.
+**Apparence** 🟢 : `gold_rock.png` et `gold_rock_empty.png`, 96 × 92, échelle 0,72 agrandie 1,9 fois (#127) : le rocher fait 2,5 m de haut et presque toute sa tuile. Il grandit autour de son centre ; sa zone de clic et ses places de récolte grandissent avec lui. Même taille pour la carrière de pierre.
 
 ### Carcasse
 **Sprint 8** (#52), puis Sprint 12 pour le lapin et le cerf (#51).
@@ -95,7 +99,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Placement | Un bosquet de 6 buissons serrés, à 3 à 5 tuiles du Town Center, à plus de 7 tuiles de l'arbre d'une meute, jamais sous l'interface : visible dès le début 🟢 🔵 (décision 24) |
 | Quantité | 125 par buisson, comme dans Age of Empires II 🟢 🔵 (décision 24) |
 | Épuisé | Reste sur place, sans baies, non ciblable 🟢 ; le narrateur l'explique la première fois |
-| Apparence | Buisson plein, puis cueilli ; villageois qui porte un panier 🟢, ébauches de `tools/pixel-art/make_berry_bush.py` à retoucher dans l'atelier |
+| Apparence | Buisson plein, puis cueilli, 1,2 m de haut (dessin agrandi 1,4 fois, #127) ; villageois qui porte un panier 🟢, ébauches de `tools/pixel-art/make_berry_bush.py` à retoucher dans l'atelier |
 | Saisons | Plus abondant en été : chaque cueillette donne 25 % de plus (`baies = 1.25` dans `resources/climats.cfg`) 🟢 (#71) |
 
 ### Champ de ferme

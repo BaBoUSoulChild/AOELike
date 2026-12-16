@@ -293,13 +293,13 @@ func get_value_text(key: String) -> String:
 static func format_stat(key: String, v: float) -> String:
 	match key:
 		"portee":
-			return "contact" if v < 0.05 else "%s tuiles" % _decimal(v, 1)
+			return "contact" if v < 0.05 else "%s m" % _decimal(v, 1)
 		"cadence":
 			return "—" if v < 0.05 else "1 / %s s" % _decimal(v, 1)
 		"vision":
-			return "%s tuiles" % _decimal(v, 1)
+			return "%s m" % _decimal(v, 1)
 		"vitesse":
-			return "%d px/s" % roundi(v)
+			return "%s m/s" % _decimal(v, 1)
 	return _decimal(v, 1)
 
 ## Nombre à la française : virgule, sans décimale inutile.

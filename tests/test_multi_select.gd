@@ -17,6 +17,13 @@ func run() -> void:
 	a = game._spawn_villager_at(base.x, base.y)
 	b = game._spawn_villager_at(base.x + 2, base.y)
 	soldier = game._spawn_villager_at(base.x, base.y + 2, "soldat")
+	park_others([a, b, soldier])
+	# depuis #126, la cime d'un grand arbre voisin peut couvrir un des trois :
+	# le tap viserait l'arbre, de devant
+	for u: Human in [a, b, soldier]:
+		var r: Rect2 = Rect2(u.position + u.hit_rect.position, u.hit_rect.size)
+		for p: Vector2 in [r.position, r.end, Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.position.y), r.get_center()]:
+			clear_resources_at(p)
 	cam.position = b.position
 	cam.force_update_scroll()
 	await frames(3)
@@ -28,6 +35,16 @@ func run() -> void:
 	game._touch_mode = false
 	_check_ctrl_click()
 	_check_shift_rect()
+
+## Un point sans personne autour : les villageois du départ circulent, un tap
+## près de l'un d'eux le ferait entrer dans le groupe.
+func _empty_point_near(from: Vector2) -> Vector2:
+	for offset: Vector2 in [Vector2(250, 80), Vector2(-250, 80), Vector2(250, -80), Vector2(-250, -80),
+			Vector2(400, 0), Vector2(-400, 0), Vector2(0, 250)]:
+		var p: Vector2 = from + offset
+		if game._nearest_own_unit(p) == null and game._building_at(p) == null:
+			return p
+	return from + Vector2(250, 80)
 
 func _free_spot() -> Vector2i:
 	for r: int in range(4, 9):
@@ -84,7 +101,7 @@ func _check_toggle_by_tap() -> void:
 	game._handle_tap(b.position + Vector2(0, -20))
 	check(_sel().size() == 2 and not _sel().has(b) and not b.is_selected, "un nouveau tap le retire")
 	var a_pos: Vector2 = a.position
-	game._handle_tap(a.position + Vector2(250.0, 80.0))
+	game._handle_tap(_empty_point_near(a.position))
 	check(_sel().size() == 2 and not a._moving and a.position.distance_to(a_pos) < 1.0,
 		"un tap ailleurs ne fait rien : ni ordre, ni changement")
 	game._layout_left_panels()

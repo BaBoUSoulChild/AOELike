@@ -1,7 +1,9 @@
 extends Node2D
 
-const MAP_W: int = 20
-const MAP_H: int = 20
+## Taille de la carte, en tuiles de 3 m (#124) : réglée dans
+## resources/echelle.cfg, lue à la création de la partie.
+var MAP_W: int = Echelle.map_size().x
+var MAP_H: int = Echelle.map_size().y
 
 const TILE_W: int = 128
 const TILE_H: int = 64
@@ -28,13 +30,17 @@ const STONE_COUNT: int = 8
 const TC_TILE: Vector2i = Vector2i(5, 10)
 ## Zone libre autour du Town Center : aucune ressource à cette distance ou
 ## moins (en tuiles, diagonales comprises).
-const TC_FREE_RADIUS: int = 2
+const TC_FREE_RADIUS: int = 5
+## Bosquets (#136) : un arbre à moins de GROVE_TILES tuiles d'un autre prend
+## son espèce, avec cette probabilité.
+const GROVE_TILES: float = 4.0
+const GROVE_SAME_SPECIES: float = 0.7
 ## Marge autour de l'interface sans ressource dans la vue de départ (pixels).
 const START_UI_MARGIN: float = 8.0
 ## Hors de la carte : couleur unie sombre.
 const COLOR_OUTSIDE_MAP: Color = Color(0.07, 0.07, 0.08)
 ## Villageois de départ : autour du Town Center, côté écran (devant lui).
-const START_OFFSETS: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, 0), Vector2i(0, 1)]
+const START_OFFSETS: Array[Vector2i] = [Vector2i(4, 2), Vector2i(4, 1), Vector2i(2, 4)]
 
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/entities/villager.tscn")
 ## Plafond de la population (#90) : le Town Center donne 10 places, chaque
@@ -63,10 +69,11 @@ const PACK_COUNT: int = 3
 ## Buissons de baies (#103) : un bosquet, comme dans Age of Empires II,
 ## à quelques tuiles du Town Center et loin des meutes (provisoire).
 const BERRY_COUNT: int = 6
-const BERRY_MIN_TC_DISTANCE: int = 3
-const BERRY_MAX_TC_DISTANCE: int = 5
+## (en tuiles, comptées en carré ; en mètres dans resources/distances.cfg, #129)
+var BERRY_MIN_TC_DISTANCE: int = Distances.whole_tiles("depart", "baies_min", 15.0)
+var BERRY_MAX_TC_DISTANCE: int = Distances.whole_tiles("depart", "baies_max", 21.0)
 ## Distance minimale (tuiles) entre un buisson et l'arbre d'une meute.
-const BERRY_DEN_DISTANCE: float = BoarPack.LEASH_TILES + 1.0
+var BERRY_DEN_DISTANCE: float = BoarPack.LEASH_TILES + Distances.tiles("meute", "baies_marge", 3.0)
 ## Marge (pixels) entre un buisson et le bord de l'écran de départ.
 const BERRY_VIEW_MARGIN: float = 60.0
 ## Places du bosquet autour de sa première tuile, dans l'ordre.
@@ -74,8 +81,8 @@ const BERRY_OFFSETS: Array[Vector2i] = [
 	Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 0), Vector2i(0, -1),
 	Vector2i(2, 0), Vector2i(0, 2), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(2, 1), Vector2i(1, 2),
 ]
-## Un arbre de meute est à plus de 6 tuiles du Town Center (en carré)…
-const DEN_MIN_TC_DISTANCE: int = 7
+## Un arbre de meute est à 27 m au moins du Town Center (9 tuiles, en carré)…
+var DEN_MIN_TC_DISTANCE: int = Distances.whole_tiles("depart", "repaire_min", 27.0)
 ## … et à 5 tuiles au moins d'un autre.
 const DEN_SPACING: float = 5.0
 ## Toutes les 0,5 s, on regarde si une meute apparaît à l'écran.
@@ -140,6 +147,18 @@ const LONG_PRESS_MS: int = 500
 ## Tolérance du tap au doigt (#120), en pixels de l'écran : un tap qui ne
 ## touche personne prend le personnage du joueur le plus proche dans ce rayon.
 const TAP_RADIUS: float = 24.0
+## Au doigt, un animal se touche dans un carré d'au moins TOUCH_MIN_PX pixels
+## d'écran, même tout petit (#127 : le lapin fait 30 cm).
+const TOUCH_MIN_PX: float = 44.0
+## Transparence (#128) : un arbre ou un bâtiment dessiné devant un des
+## personnages du joueur s'efface en partie, pour qu'on le voie derrière.
+## Le clic, lui, reste au premier plan.
+const SEE_THROUGH_ALPHA: float = 0.45
+const SEE_THROUGH_EVERY: float = 0.1
+## Vitesse du fondu, en opacité par seconde.
+const SEE_THROUGH_FADE: float = 4.0
+## Points du corps testés : le ventre et la tête, au-dessus des pieds.
+const SEE_THROUGH_PROBES: Array[Vector2] = [Vector2(0.0, -22.0), Vector2(0.0, -44.0)]
 ## Le mode « Multi-sélection » au doigt (#121) : ouvert par un appui long sur
 ## un personnage, chaque tap ajoute ou retire un personnage.
 var _multi_select: bool = false
@@ -162,6 +181,12 @@ var _help: HelpBar = null
 var _toasts: ToastStack = null
 ## Vrai si le joueur utilise le doigt : les instructions parlent de taps.
 var _touch_mode: bool = false
+var _lod: LodLayer = null
+var _see_through_timer: float = 0.0
+## Les dessins qui couvrent un des siens en ce moment (Sprite2D → vrai).
+var _covers: Dictionary = {}
+## Les dessins en cours de fondu (Sprite2D → vrai).
+var _fading: Dictionary = {}
 var _production_bar: ProgressBar = null
 ## Fiche du personnage sélectionné (#62).
 var _selection_panel: SelectionPanel = null
@@ -192,6 +217,13 @@ var _encyclopedia_button: Button = null
 var wildlife: bool = true
 ## Faux : une partie sans buissons de baies (#103) ; les tests s'en servent.
 var berries: bool = true
+## Faux pour une partie où tous les arbres sont de jeunes chênes (tests, #126, #136).
+var tree_sizes: bool = true
+## Zoom de départ (recette du sprint 14) : au zoom 1, le Town Center de 18 m
+## remplissait l'écran ; à 0,5 on voit le village et ses abords. Les tests
+## partent au zoom 1.
+const START_ZOOM: float = 0.5
+var start_zoom: float = START_ZOOM
 ## Usure des bâtiments (#55). Les tests l'éteignent par défaut, pour garder
 ## des dégâts exacts.
 var wear: bool = true
@@ -216,7 +248,7 @@ var _fps_label: Label = null
 ## des arbres.
 const RABBIT_COUNT: int = 4
 const DEER_COUNT: int = 3
-const GAME_MIN_TC_DISTANCE: int = 5
+var GAME_MIN_TC_DISTANCE: int = Distances.whole_tiles("depart", "gibier_min", 21.0)
 var _small_game: Array[SmallGame] = []
 var _packs: Array[BoarPack] = []
 var _packs_seen: Dictionary = {}
@@ -251,9 +283,12 @@ const CLOCK_HEIGHT: float = 32.0
 const SHELTER_REFRESH: float = 1.0
 const MSG_NIGHT: String = "La nuit tombe"
 
-const MOURN_DISTANCE: float = 400.0
-## Victoire (#83) : les villageois à cette distance se réjouissent.
-const JOY_DISTANCE: float = 400.0
+## Deuil (#83) : les villageois à cette distance, en mètres au sol (#124,
+## resources/distances.cfg).
+var MOURN_DISTANCE: float = Distances.metres("village", "deuil", 15.0)
+## Victoire (#83) : les villageois à cette distance (en mètres au sol)
+## se réjouissent.
+var JOY_DISTANCE: float = Distances.metres("village", "joie", 15.0)
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
@@ -279,6 +314,7 @@ func _ready() -> void:
 	_build_fireflies()
 	_build_ambience()
 	_build_wildlife()
+	_build_lod()
 	apply_season()
 	_setup_camera_limits()
 	_update_help()
@@ -496,6 +532,13 @@ func _build_game_menu() -> void:
 
 ## Le décor vivant (#51) : sous les personnages pour ce qui est au sol
 ## (touffes, poussière, ombres des oiseaux), au-dessus pour le reste.
+## La vue de loin (#128) : pastilles et icônes sous LodLayer.LOD_ZOOM.
+func _build_lod() -> void:
+	_lod = LodLayer.new()
+	_lod.name = "VueDeLoin"
+	_lod.game = self
+	add_child(_lod)
+
 func _build_ambience() -> void:
 	_ambience = Ambience.new()
 	_ambience.name = "Ambiance"
@@ -728,9 +771,16 @@ func _on_fullscreen_pressed() -> void:
 # -------------------------------------------------------------------------------
 func _spawn_town_center() -> void:
 	_town_center = TownCenter.new()
-	_town_center.position = _tile_to_screen(TC_TILE.x, TC_TILE.y)
+	var origin: Vector2i = tc_origin()
+	_town_center.position = footprint_center(origin, TownCenter.FOOTPRINT_TILES)
 	_units_container.add_child(_town_center)
-	_register_building(_town_center, [TC_TILE])
+	_register_building(_town_center, footprint_tiles(origin, TownCenter.FOOTPRINT_TILES))
+
+## Coin du haut de l'emprise du Town Center (#125) : TC_TILE est au cœur de
+## ses 6 × 6 tuiles.
+static func tc_origin() -> Vector2i:
+	@warning_ignore("integer_division")
+	return TC_TILE - Vector2i.ONE * ((TownCenter.FOOTPRINT_TILES - 1) / 2)
 
 ## Un bâtiment entre dans le village : ses tuiles sont prises, le jeu suit
 ## sa production, ses dégâts et sa destruction.
@@ -1527,15 +1577,47 @@ func _spawn_resource_batch(type: ResourceNode.Type, count: int) -> void:
 		var tile := Vector2i(tx, ty)
 		if _occupied_tiles.has(tile) or not _is_resource_tile_allowed(tile):
 			continue
-		if _is_under_start_ui(type, _tile_to_screen(tx, ty)):
+		# arbres de tailles et d'espèces variées (#126, #136) ; un seul arbre
+		# (jeune chêne) dans les tests
+		var size: String = TreeSizes.pick(rng) if tree_sizes else TreeSizes.DEFAULT
+		var species: String = _pick_species(tile, rng) if tree_sizes else TreeSizes.DEFAULT_SPECIES
+		var pos: Vector2 = _tile_to_screen(tx, ty)
+		if _is_under_start_ui(type, pos, false, size, species) or is_behind_town_center(pos):
 			continue
-		_add_resource(type, tile)
+		_add_resource(type, tile, false, size, species)
 		spawned += 1
 
-func _add_resource(type: ResourceNode.Type, tile: Vector2i, bush: bool = false) -> ResourceNode:
+## Les espèces se regroupent en bosquets (#136) : un arbre prend souvent
+## l'espèce de son plus proche voisin, s'il en a un tout près.
+func _pick_species(tile: Vector2i, rng: RandomNumberGenerator) -> String:
+	var nearest: ResourceNode = null
+	var best: float = GROVE_TILES
+	for n: ResourceNode in _resource_nodes:
+		if n.resource_type != ResourceNode.Type.WOOD:
+			continue
+		var d: float = (IsoUtils.screen_to_tile(n.position) - Vector2(tile)).length()
+		if d <= best:
+			best = d
+			nearest = n
+	if nearest != null and rng.randf() < GROVE_SAME_SPECIES:
+		return nearest.tree_species
+	return TreeSizes.pick_species(rng)
+
+## Vrai si le dessin du Town Center cache ce point (#125) : une ressource
+## posée là ne se verrait pas et ne se toucherait pas.
+func is_behind_town_center(pos: Vector2) -> bool:
+	return _town_center != null and (_town_center.contains_point(pos) \
+		or _town_center.contains_point(pos + Vector2(0.0, -20.0)))
+
+func _add_resource(type: ResourceNode.Type, tile: Vector2i, bush: bool = false,
+		size: String = TreeSizes.DEFAULT, species: String = TreeSizes.DEFAULT_SPECIES) -> ResourceNode:
 	_occupied_tiles[tile] = true
 	var node := ResourceNode.new()
 	node.resource_type = type
+	if type == ResourceNode.Type.WOOD:
+		node.tree_size = size
+		node.tree_species = species
+		node.quantity = TreeSizes.wood(size)
 	if bush:
 		node.berries = true
 		node.quantity = ResourceNode.BERRY_FOOD
@@ -1594,6 +1676,9 @@ func _is_berry_tile_allowed(tile: Vector2i, dens: Array[ResourceNode]) -> bool:
 	var pos: Vector2 = _tile_to_screen(tile.x, tile.y)
 	if _is_under_start_ui(ResourceNode.Type.FOOD, pos, true):
 		return false
+	# pas derrière le Town Center : son dessin le cacherait (#125)
+	if is_behind_town_center(pos):
+		return false
 	# à l'écran dès le début : la caméra cadre le Town Center à l'échelle 1
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	if not Rect2(_town_center.position - view / 2.0, view).grow(-BERRY_VIEW_MARGIN).has_point(pos):
@@ -1632,7 +1717,7 @@ func _is_in_start_view(pos: Vector2) -> bool:
 	return Rect2(_town_center.position - view / 2.0, view).intersects(area)
 
 ## Une meute peut-elle vivre là ? Loin du Town Center et des autres meutes.
-static func is_den_tile_allowed(tile: Vector2i, others: Array[Vector2i]) -> bool:
+func is_den_tile_allowed(tile: Vector2i, others: Array[Vector2i]) -> bool:
 	var d: Vector2i = (tile - TC_TILE).abs()
 	if maxi(d.x, d.y) < DEN_MIN_TC_DISTANCE:
 		return false
@@ -1670,7 +1755,7 @@ func get_packs() -> Array[BoarPack]:
 
 ## Une meute charge un humain (#43) : le narrateur l'explique.
 func _on_pack_charged(_pack: BoarPack, target: Unit) -> void:
-	narrate("meute_charge", {"alerte": int(BoarPack.ALERT_TILES), "laisse": int(BoarPack.LEASH_TILES)}, target)
+	narrate("meute_charge", {"alerte": roundi(Echelle.metres(BoarPack.ALERT_TILES)), "laisse": roundi(Echelle.metres(BoarPack.LEASH_TILES))}, target)
 
 ## Débogage (#43) : F3 montre ou cache les zones des meutes.
 func toggle_pack_zones() -> void:
@@ -1698,18 +1783,25 @@ func _check_pack_sight(delta: float) -> void:
 				break
 
 ## Une ressource peut-elle apparaître sur cette tuile ? Pas dans la zone libre
-## autour du Town Center.
+## autour du Town Center : TC_FREE_RADIUS - 3 tuiles de chaque côté de son
+## emprise de 6 × 6 (#125), pour qu'on en fasse le tour sans buter sur un arbre.
 func _is_resource_tile_allowed(tile: Vector2i) -> bool:
-	var d: Vector2i = (tile - TC_TILE).abs()
-	return maxi(d.x, d.y) > TC_FREE_RADIUS
+	return tc_free_distance(tile) > TC_FREE_RADIUS
 
-## Au démarrage, la caméra cadre le Town Center à l'échelle 1 : aucune
+## Distance d'une tuile au centre de l'emprise du Town Center, en tuiles,
+## arrondie vers le haut (la même de tous les côtés).
+static func tc_free_distance(tile: Vector2i) -> int:
+	var d: Vector2i = (tile * 2 - TC_TILE * 2 - Vector2i.ONE).abs()
+	return (maxi(d.x, d.y) + 1) / 2
+
+## Au démarrage, la caméra cadre le Town Center au zoom start_zoom : aucune
 ## ressource n'apparaît sous un élément d'interface, même caché (bouton de
 ## production), avec une petite marge.
-func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2, bush: bool = false) -> bool:
+func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2, bush: bool = false,
+		size: String = TreeSizes.DEFAULT, species: String = TreeSizes.DEFAULT_SPECIES) -> bool:
 	var view: Vector2 = get_viewport().get_visible_rect().size
-	var rect: Rect2 = ResourceNode.sprite_rect(type, bush)
-	rect.position += pos - _town_center.position + view / 2.0
+	var rect: Rect2 = ResourceNode.sprite_rect(type, bush, size, species)
+	rect = Rect2((rect.position + pos - _town_center.position) * start_zoom + view / 2.0, rect.size * start_zoom)
 	for child: Node in $UILayer.get_children():
 		if child.is_in_group(NarratorBox.TRANSIENT_GROUP):
 			continue  # narrateur, chronique, bulles : passagers, ils se referment
@@ -1722,7 +1814,7 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 	var idx: int = _resource_nodes.find(node)
 	if idx >= 0:
 		_resource_nodes.remove_at(idx)
-	var near: Dictionary = {"voisinage": SelectionPanel._decimal(Human.NEXT_RESOURCE_TILES, 1)}
+	var near: Dictionary = {"voisinage": SelectionPanel._decimal(Echelle.metres(Human.NEXT_RESOURCE_TILES), 1)}
 	match node.resource_type:
 		ResourceNode.Type.WOOD:
 			narrate("arbre_abattu", near)
@@ -2005,7 +2097,7 @@ func retire(v: Human, replace: bool = true, unhappy: bool = false) -> bool:
 		speak(v, "retraite")
 		# pas de deuil : un petit moment de joie pour ceux qui sont là (#89)
 		for w: Human in _villagers:
-			if w.position.distance_to(v.position) <= JOY_DISTANCE:
+			if Echelle.ground_distance(w.position, v.position) <= JOY_DISTANCE:
 				w.mood.feel("joie", 0.5)
 	_update_resource_label()
 	if replace:
@@ -2074,7 +2166,7 @@ func _mourn(dead: Human) -> void:
 	var near: Array[Human] = []
 	for w: Human in _villagers:
 		w.mood.feel("deuil", 1.0, dead.first_name)
-		if w.position.distance_to(dead.position) <= MOURN_DISTANCE:
+		if Echelle.ground_distance(w.position, dead.position) <= MOURN_DISTANCE:
 			near.append(w)
 	near.sort_custom(func(a: Human, b: Human) -> bool:
 		return a.position.distance_squared_to(dead.position) < b.position.distance_squared_to(dead.position))
@@ -2087,7 +2179,7 @@ func _mourn(dead: Human) -> void:
 func _celebrate(animal: Unit, source: Node) -> void:
 	var voice: Human = source as Human
 	for w: Human in _villagers:
-		if w.position.distance_to(animal.position) <= JOY_DISTANCE:
+		if Echelle.ground_distance(w.position, animal.position) <= JOY_DISTANCE:
 			w.mood.feel("joie")
 			if voice == null or voice.is_dead():
 				voice = w
@@ -2499,6 +2591,7 @@ func _setup_camera_limits() -> void:
 	var margin := 200.0
 	# Au démarrage, la caméra cadre le Town Center (loin du HUD en haut à gauche).
 	_camera.position = _town_center.position
+	_camera.zoom = Vector2(start_zoom, start_zoom)
 	_camera.set("cam_limit_left",   min_x - margin)
 	_camera.set("cam_limit_right",  max_x + margin)
 	_camera.set("cam_limit_top",    min_y - margin)
@@ -2507,6 +2600,7 @@ func _setup_camera_limits() -> void:
 func _process(delta: float) -> void:
 	_clock += delta
 	_update_world(delta)
+	_update_see_through(delta)
 	# la caméra garde sa vitesse, quelle que soit la vitesse de jeu (#57)
 	_move_camera_keyboard(delta / maxf(0.01, Engine.time_scale))
 	_update_product_buttons()
@@ -3027,11 +3121,13 @@ func _handle_select(world_pos: Vector2, tolerant: bool = false) -> void:
 func _hostile_unit_at(world_pos: Vector2) -> Unit:
 	var hidden_below: float = _cover_y(world_pos)
 	var picked: Unit = null
+	var touch: float = TOUCH_MIN_PX / maxf(0.01, get_viewport().get_canvas_transform().get_scale().x)
 	for node: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
 		var u := node as Unit
 		if u == null or u.faction == Unit.Faction.PLAYER or not u.is_targetable():
 			continue
-		if u.hit_test(world_pos) and u.position.y > hidden_below \
+		var hit: bool = u.touch_test(world_pos, touch) if _touch_mode else u.hit_test(world_pos)
+		if hit and u.position.y > hidden_below \
 				and (picked == null or u.position.y > picked.position.y):
 			picked = u
 	return picked
@@ -3106,10 +3202,17 @@ func _arrival_places(base: Vector2, units: Array[Human]) -> Array[Vector2]:
 ## ressource cachée derrière le Town Center à cet endroit n'est pas visée.
 func _find_resource_at(world_pos: Vector2) -> ResourceNode:
 	var picked: ResourceNode = null
+	# d'abord les petites ressources sous le point (buisson, rocher, carcasse,
+	# champ) : depuis #126, la cime d'un grand arbre les couvre
 	for node: ResourceNode in _resource_nodes:
-		if is_instance_valid(node) and node.contains_point(world_pos) \
+		if is_instance_valid(node) and node.resource_type != ResourceNode.Type.WOOD and node.contains_point(world_pos) \
 				and (picked == null or node.position.y > picked.position.y):
 			picked = node
+	if picked == null:
+		for node: ResourceNode in _resource_nodes:
+			if is_instance_valid(node) and node.contains_point(world_pos) \
+					and (picked == null or node.position.y > picked.position.y):
+				picked = node
 	if picked != null and _cover_y(world_pos) > picked.position.y:
 		return null
 	return picked
@@ -3138,6 +3241,56 @@ func _building_at(world_pos: Vector2) -> Building:
 
 ## Profondeur du bâtiment le plus en avant sous le point (-INF s'il n'y en a
 ## pas) : ce qui est dessiné derrière lui, à cet endroit, est caché.
+## Transparence (#128) : toutes les SEE_THROUGH_EVERY secondes, cherche les
+## arbres et les bâtiments dessinés devant un des siens ; chaque image, leur
+## opacité glisse vers SEE_THROUGH_ALPHA, ou revient à 1.
+func _update_see_through(delta: float) -> void:
+	_see_through_timer -= delta
+	if _see_through_timer <= 0.0:
+		_see_through_timer = SEE_THROUGH_EVERY
+		_covers = find_covers()
+		for sprite: Variant in _covers:
+			_fading[sprite] = true
+	for sprite: Variant in _fading.keys():
+		if not is_instance_valid(sprite):
+			_fading.erase(sprite)
+			continue
+		var s2d := sprite as Sprite2D
+		var target: float = SEE_THROUGH_ALPHA if _covers.has(sprite) else 1.0
+		s2d.modulate.a = move_toward(s2d.modulate.a, target, SEE_THROUGH_FADE * delta)
+		if is_equal_approx(s2d.modulate.a, 1.0) and not _covers.has(sprite):
+			_fading.erase(sprite)
+
+## Les dessins (arbres, bâtiments) qui cachent en ce moment un des
+## personnages du joueur.
+func find_covers() -> Dictionary:
+	var out: Dictionary = {}
+	for h: Human in _villagers:
+		if h.is_dead() or not h.visible:
+			continue
+		for n: ResourceNode in _resource_nodes:
+			if n.resource_type != ResourceNode.Type.WOOD or n.is_depleted() or n._sprite == null \
+					or n.position.y <= h.position.y or out.has(n._sprite):
+				continue
+			for probe: Vector2 in SEE_THROUGH_PROBES:
+				if Geometry2D.is_point_in_polygon(h.position + probe - n.position, n.get_hit_shape()):
+					out[n._sprite] = true
+					break
+		for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
+			var b := node as Building
+			if b == null or not b.built or b.is_walkable() or b._sprite == null \
+					or b.position.y <= h.position.y or out.has(b._sprite):
+				continue
+			for probe: Vector2 in SEE_THROUGH_PROBES:
+				if b.contains_point(h.position + probe):
+					out[b._sprite] = true
+					break
+	return out
+
+## Vrai si ce dessin s'efface en ce moment pour montrer un des siens.
+func is_see_through(sprite: Sprite2D) -> bool:
+	return _covers.has(sprite)
+
 func _cover_y(world_pos: Vector2) -> float:
 	var b: Building = _building_at(world_pos)
 	return b.position.y if b != null else -INF

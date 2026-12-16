@@ -105,7 +105,7 @@ static func values() -> Dictionary:
 		"maison.duree_pierre": BuildingCatalog.work("maison", "pierre"),
 		"jeu.buissons": game["BERRY_COUNT"],
 		"baies.nourriture": ResourceNode.BERRY_FOOD,
-		"baies.distance": game["BERRY_MAX_TC_DISTANCE"],
+		"baies.distance": Distances.metres("depart", "baies_max"),
 		"town_center.pv": TownCenter.MAX_HP,
 		"town_center.production": UnitStats.production_time("villageois"),
 		"degats.endommage": DamageStates.DAMAGED_AT * 100.0,
@@ -160,6 +160,12 @@ static func values() -> Dictionary:
 		"ferme.duree_villageois": BuildingCatalog.work("ferme") / (float(villager.get("construction", 1)) * Human.BUILD_PER_POINT),
 		"ferme.baies_ete": roundi((Climate.make("tempere").berry_factor(1) - 1.0) * 100.0),
 		"caserne.cout": Costs.text(BuildingCatalog.cost("caserne")),
+		# emprises en mètres (#125)
+		"caserne.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("caserne")),
+		"ecurie.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("ecurie")),
+		"ferme.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("ferme")),
+		"maison.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("maison")),
+		"town_center.emprise": Echelle.metres(TownCenter.FOOTPRINT_TILES),
 		"caserne.cout_pierre": Costs.text(BuildingCatalog.cost("caserne", "pierre")),
 		"caserne.pv": BuildingCatalog.max_hp("caserne"),
 		"caserne.pv_pierre": BuildingCatalog.max_hp("caserne", "pierre"),
@@ -199,7 +205,20 @@ static func values() -> Dictionary:
 		"temps.nuit_min": floori(GameClock.DAY_SECONDS * (1.0 - GameClock.NIGHT_START) / 60.0),
 		"temps.nuit_s": roundi(fmod(GameClock.DAY_SECONDS * (1.0 - GameClock.NIGHT_START), 60.0)),
 		"temps.froid": Conditions.COLD_FORCE_MALUS * 100.0,
-		"temps.abri": Conditions.SHELTER_TILES,
+		# les arbres à l'échelle (#126) : resources/arbres.cfg
+		"arbres.jeune_hauteur": TreeSizes.height("jeune"),
+		"arbres.jeune_bois": TreeSizes.wood("jeune"),
+		"arbres.adulte_hauteur": TreeSizes.height("adulte"),
+		"arbres.adulte_bois": TreeSizes.wood("adulte"),
+		"arbres.grand_hauteur": TreeSizes.height("grand"),
+		"arbres.grand_bois": TreeSizes.wood("grand"),
+		# l'échelle du monde (#124) : resources/echelle.cfg
+		"echelle.humain": 1.65,
+		"echelle.tuile": Echelle.metres_per_tile(),
+		"echelle.carte_largeur": Echelle.metres(Echelle.map_size().x),
+		"echelle.carte_hauteur": Echelle.metres(Echelle.map_size().y),
+		# les distances se disent en mètres (#124) : le code compte en tuiles de 3 m
+		"temps.abri": Echelle.metres(Conditions.SHELTER_TILES),
 		"sentiers.foulee": Trails.THRESHOLDS[0],
 		"sentiers.sentier": Trails.THRESHOLDS[1],
 		"sentiers.terre": Trails.THRESHOLDS[2],
@@ -217,8 +236,8 @@ static func values() -> Dictionary:
 		"lapin.vitesse": UnitStats.class_sheet("lapin").get("vitesse", 0),
 		"cerf.nourriture": UnitStats.class_sheet("cerf").get("nourriture", 0),
 		"cerf.vitesse": UnitStats.class_sheet("cerf").get("vitesse", 0),
-		"chasse.fuite": SmallGame.FLEE_TILES,
-		"chasse.alerte": SmallGame.ALERT_TILES,
+		"chasse.fuite": Echelle.metres(SmallGame.FLEE_TILES),
+		"chasse.alerte": Echelle.metres(SmallGame.ALERT_TILES),
 		"chasse.calme": SmallGame.CALM_AFTER_FLEE,
 		"jeu.lapins": game["RABBIT_COUNT"],
 		"jeu.cerfs": game["DEER_COUNT"],
@@ -226,7 +245,7 @@ static func values() -> Dictionary:
 		"ressource.places": ResourceNode.SLOT_COUNT,
 		"villageois.charge": human.carry_capacity,
 		"villageois.rythme": human.collect_interval,
-		"villageois.voisinage": Human.NEXT_RESOURCE_TILES,
+		"villageois.voisinage": Echelle.metres(Human.NEXT_RESOURCE_TILES),
 		"fiche.variation": UnitStats.VARIATION * 100.0,
 		"combat.calme": Unit.CALM_TIME,
 		"combat.cadavre": Unit.CORPSE_TIME,
@@ -235,10 +254,10 @@ static func values() -> Dictionary:
 		"meute.nombre": game["PACK_COUNT"],
 		"meute.min": BoarPack.MIN_SIZE,
 		"meute.max": BoarPack.MAX_SIZE,
-		"meute.errance": Boar.WANDER_TILES,
-		"meute.distance": game["DEN_MIN_TC_DISTANCE"],
-		"meute.alerte": BoarPack.ALERT_TILES,
-		"meute.laisse": BoarPack.LEASH_TILES,
+		"meute.errance": Echelle.metres(Boar.WANDER_TILES),
+		"meute.distance": Distances.metres("depart", "repaire_min"),
+		"meute.alerte": Echelle.metres(BoarPack.ALERT_TILES),
+		"meute.laisse": Echelle.metres(BoarPack.LEASH_TILES),
 		"humeur.base": Mood.BASE,
 		"humeur.content": Mood.CONTENT_MIN,
 		"humeur.mecontent": Mood.UNHAPPY_BELOW,
@@ -358,4 +377,10 @@ static func french_spacing(text: String) -> String:
 	text = text.replace("« ", "«" + NBSP).replace(" »", NBSP + "»")
 	for mark: String in [":", ";", "?", "!"]:
 		text = text.replace(" " + mark, NBSP + mark)
-	return text
+	# un nombre et son unité restent ensemble : « 12 m », « 4 m/s », « 30 % »
+	# (recette du sprint 14 : « 12 » en fin de ligne, « m » au début de la suivante)
+	if _unit_rx == null:
+		_unit_rx = RegEx.create_from_string("(\\d) (m/s|m|%)(?![\\wÀ-ÿ])")
+	return _unit_rx.sub(text, "$1" + NBSP + "$2", true)
+
+static var _unit_rx: RegEx = null

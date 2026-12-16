@@ -127,7 +127,8 @@ func _on_more_pressed() -> void:
 
 func _show(entry: Narrator.Entry) -> void:
 	_current = entry
-	_label.text = entry.text
+	# typographie française : jamais « : » seul en début de ligne (recette du sprint 14)
+	_label.text = Encyclopedia.french_spacing(entry.text)
 	_more.visible = entry.first and entry.article != "" and Encyclopedia.has_article(entry.article)
 	_left = reading_time(entry.text)
 	visible = true

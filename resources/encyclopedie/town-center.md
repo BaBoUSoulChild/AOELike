@@ -3,7 +3,7 @@
 ![](res://assets/shared/buildings/town_center.png)
 
 ## Ce que c'est
-Le cœur du village. Il produit les villageois, reçoit les ressources et abrite les peureux.
+Le cœur du village, un manoir de {town_center.emprise} m de côté. Il produit les villageois, reçoit les ressources et abrite les peureux.
 
 ## Comment ça marche
 - Il produit un villageois en {town_center.production} secondes, pour {jeu.cout_villageois} bois, tant que la [population](population) le permet.

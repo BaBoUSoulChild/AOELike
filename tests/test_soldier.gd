@@ -1,7 +1,7 @@
 extends "res://tests/base_test.gd"
 
 ## Le soldat et la caserne (#46) : on construit une caserne (225 bois et
-## 50 or, 450 PV, deux tuiles), on y produit un soldat (40 nourriture et
+## 50 or, 450 PV, cinq tuiles), on y produit un soldat (40 nourriture et
 ## 20 or, 10 s, une place), capable d'attaquer un sanglier. Il riposte
 ## toujours, et garde les ordres de tous les humains.
 
@@ -49,7 +49,7 @@ func _check_catalog() -> void:
 	check(BuildingCatalog.cost("caserne", "pierre") == {"bois": 95, "pierre": 185, "or": 50}
 		and BuildingCatalog.max_hp("caserne", "pierre") == 675.0,
 		"en pierre : 95 bois, 185 pierre et 50 or, 675 PV (docs/05)")
-	check(BuildingCatalog.footprint_tiles("caserne") == 2, "elle occupe deux tuiles de côté")
+	check(BuildingCatalog.footprint_tiles("caserne") == 5, "elle occupe cinq tuiles de côté, 15 m (#125)")
 	check(BuildingCatalog.products("caserne") == ["soldat"] and BuildingCatalog.producer_of("soldat") == "caserne",
 		"elle produit le soldat")
 	check(is_equal_approx(BuildingCatalog.work("caserne") / 10.0, 40.0), "un artisan seul la bâtit en 40 s")
@@ -65,8 +65,8 @@ func _check_build() -> Barracks:
 	game._gold = 500
 	var tile: Vector2i = _free_tile("caserne")
 	var site: Building = game.place_building("caserne", tile)
-	check(site is Barracks and not site.built and site.tiles.size() == 4,
-		"le chantier de la caserne est posé sur 4 tuiles")
+	check(site is Barracks and not site.built and site.tiles.size() == 25,
+		"le chantier de la caserne est posé sur 25 tuiles")
 	check(game._wood == 775 and game._gold == 450, "225 bois et 50 or retirés à la pose")
 	check(site.get_queue_size() == 0 and not site.can_produce(), "un chantier ne produit rien")
 	site.add_work(null, site.work_needed, 0.8)

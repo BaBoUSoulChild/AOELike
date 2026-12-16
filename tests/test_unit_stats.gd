@@ -28,8 +28,8 @@ func _check_sheets_complete() -> void:
 				missing.append("%s.%s" % [id, key])
 	check(missing.is_empty(), "les 7 classes ont une fiche complète dans resources/classes.cfg %s" % [missing])
 	var v: Dictionary = UnitStats.class_sheet("villageois")
-	check(v.get("pv") == 25 and v.get("recolte") == 10 and v.get("vitesse") == 120,
-		"fiche du villageois : 25 PV, récolte 10, vitesse 120")
+	check(v.get("pv") == 25 and v.get("recolte") == 10 and is_equal_approx(float(v.get("vitesse")), 4.0),
+		"fiche du villageois : 25 PV, récolte 10, vitesse 4 m/s")
 
 func _check_variation() -> void:
 	var outside: int = 0
@@ -105,6 +105,8 @@ func _check_carry_never_exceeds() -> void:
 func _check_panel() -> void:
 	var panel: SelectionPanel = game._selection_panel
 	var v: Villager = game._villagers[0]
+	# un potentiel tiré sous 0,005 s'afficherait « 0 » : on en fixe un
+	v.stats.potential = 0.37
 	game._deselect_all()
 	game._handle_select(v.position)
 	await frames(2)
@@ -113,7 +115,7 @@ func _check_panel() -> void:
 		"un villageois sélectionné : le panneau montre sa fiche, avec son prénom et sa classe (%s, %s)" % [panel._title.text, panel._class_label.text])
 	var max_hp: int = roundi(v.stats.get_stat("pv"))
 	check(panel.get_value_text("pv") == "%d / %d" % [max_hp, max_hp]
-		and panel.get_value_text("vitesse") == "%d px/s" % roundi(v.move_speed),
+		and panel.get_value_text("vitesse") == "%s m/s" % SelectionPanel._decimal(v.move_speed, 1),
 		"ses PV (%s) et sa vitesse (%s) sont affichés" % [panel.get_value_text("pv"), panel.get_value_text("vitesse")])
 	check(panel.get_value_text("potentiel").begins_with(SelectionPanel._decimal(v.stats.potential, 2) + " ")
 		and panel.get_value_text("potentiel").begins_with("0,") and SelectionPanel._decimal(0.04, 2) == "0,04",

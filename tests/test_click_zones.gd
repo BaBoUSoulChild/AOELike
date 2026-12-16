@@ -111,6 +111,11 @@ func _check_depleted() -> void:
 	var v0: Villager = game._villagers[0]
 	for spec: Array in [[ResourceNode.Type.WOOD, FOLIAGE, "souche"], [ResourceNode.Type.GOLD, ROCK, "mine vide"]]:
 		var node: ResourceNode = _free_resource(spec[0], spec[1])
+		# la cime d'un grand arbre voisin (#126) ne doit pas recevoir le clic droit
+		for n: ResourceNode in game._resource_nodes.duplicate():
+			if n != node and n.contains_point(node.position):
+				game._resource_nodes.erase(n)
+				n.queue_free()
 		node.collect(node.quantity)
 		var hit_sprite: bool = node.contains_point(node.position + spec[1])
 		var hit_ground: bool = node.contains_point(node.position)
@@ -128,9 +133,15 @@ func _check_frontmost() -> void:
 	var a: ResourceNode = _free_resource(ResourceNode.Type.WOOD, FOLIAGE)
 	var b: ResourceNode = null
 	for n: ResourceNode in game._resource_nodes:
-		if n != a and n.resource_type == ResourceNode.Type.WOOD:
+		if n != a and n.resource_type == ResourceNode.Type.WOOD and not n.is_depleted():
 			b = n
 			break
+	# depuis #126, la cime d'un grand arbre voisin peut aussi couvrir le point
+	# visé : on ne garde que les deux arbres du test
+	for n: ResourceNode in game._resource_nodes.duplicate():
+		if n != a and n != b and n.position.distance_to(a.position) < 400.0:
+			game._resource_nodes.erase(n)
+			n.queue_free()
 	var b_saved: Vector2 = b.position
 	b.position = a.position + Vector2(0, 20)
 	check(game._find_resource_at(a.position + Vector2(0, -30)) == b, "deux arbres superposés : clic sur celui de devant")

@@ -117,7 +117,7 @@ func _check_fearful_flees() -> void:
 	await frames(2)
 	check(boar.get_attack_target() == null, "le sanglier perd sa cible")
 	var back: bool = await wait_until(func() -> bool: return v.visible and v._target_resource == tree \
-		and (v._state == Villager.State.GOING_TO_RES or v._state == Villager.State.COLLECTING), Unit.CALM_TIME + 3.0)
+		and (v._state == Villager.State.GOING_TO_RES or v._state == Villager.State.COLLECTING), Unit.CALM_TIME + 8.0)
 	check(back, "le danger passé, il ressort et reprend sa récolte")
 	check(not v.stats.brave, "il reste peureux")
 	boar.take_damage(1000.0)

@@ -6,7 +6,7 @@
 Une longue salle bretonne où s'entraînent les hommes d'armes, avec le Gwenn ha Du au mât et un râtelier de lances contre le pignon. Elle produit le [soldat](soldat).
 
 ## Comment ça marche
-- Elle se [construit](construction) comme tout bâtiment, sur deux tuiles de côté. En bois : {caserne.cout}, {caserne.pv} points de vie. En [pierre](pierre) : {caserne.cout_pierre}, {caserne.pv_pierre} points de vie.
+- Elle se [construit](construction) comme tout bâtiment, sur {caserne.emprise} m de côté. En bois : {caserne.cout}, {caserne.pv} points de vie. En [pierre](pierre) : {caserne.cout_pierre}, {caserne.pv_pierre} points de vie.
 - Le chantier est long : un [artisan](artisan) seul la bâtit en {caserne.duree_artisan} secondes, un villageois seul en {caserne.duree_villageois} minutes.
 - Terminée, sélectionnez-la : le bouton « Produire soldat » apparaît sous sa fiche.
 - Elle ne donne pas de places de [population](population) : il faut des [maisons](maison) pour loger les soldats.

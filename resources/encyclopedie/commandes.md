@@ -20,6 +20,8 @@ Tout se joue à la souris ou au doigt. Le jeu passe aux commandes au doigt dès 
 - Touchez de nouveau le personnage sélectionné, ou le bouton ✕ de sa fiche : il n'est plus sélectionné.
 - Appui long sur un personnage : le mode **Multi-sélection** s'ouvre. Chaque personnage touché s'ajoute au groupe, ou en sort s'il y était. « Tous à l'écran » prend tous ceux que vous voyez. **OK** garde le groupe : touchez alors un sanglier, une mine ou le sol, et tout le groupe obéit. **✕** abandonne.
 - Glisser un doigt déplace la vue, pincer zoome.
+- De très loin, chaque personnage devient une pastille de couleur : bleue pour les vôtres, brune pour le gibier, rouge pour les sangliers. L'or, la pierre et les baies ont leur icône.
+- Un arbre ou un bâtiment devant un de vos personnages devient transparent : vous le voyez derrière.
 
 ## Ce que ça change
 Un doigt est moins précis qu'une souris. Si vous touchez juste à côté d'un personnage, à un demi-doigt près, c'est lui qui est pris. Vous n'avez donc pas à viser un personnage qui marche.

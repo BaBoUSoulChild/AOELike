@@ -83,6 +83,16 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B6 (#88) : visage du village à droite du bandeau (au survol « Humeur du village : … / 100 »). Fiche : humeur et ressentis au clic (« J'ai faim et je suis épuisé. »).
 - B7 (#69, encyclopédie) : F8 plusieurs fois : narrateur « Un marcassin est né » ou un petit près d'une meute (roux clair rayé) ; articles « La ferme », « Naissances et arrivées », « Retraite et renouvellement », « L'humeur », « La fatigue », « La santé », « L'entraînement » ; guillemets jamais seuls en début de ligne dans « Le calendrier ».
 
+## Sprint 14 — À l'échelle (#124 #125 #126 #136 #127 #128 #129)
+- A : `scale`, `trees`, `far_view`, `town_center_depth`, `game_start`, `living_world`, `combat`, `notifications`, `encyclopedia`, `narrator`.
+- Préparation : une seule partie pour B1 à B6.
+- B1 (#124 #125, départ) : la partie démarre au zoom 0,5, centrée sur le Town Center (6 × 6 tuiles, 18 m) : on voit le village, les trois villageois, les baies, l'or et la pierre autour ; aucune ressource sous l'interface ni collée au Town Center (2 tuiles libres tout autour).
+- B2 (#126 #136, arbres) : trois tailles (jeune, adulte, grand) et cinq espèces en bosquets : chêne, sapin, pin parasol, bouleau, saule pleureur. Envoyer les trois villageois sur un jeune arbre : copeaux, toasts « +bois », l'arbre penche puis tombe, souche à sa taille, narrateur « Cet arbre est entièrement coupé… à 12 m au plus » (« 12 m » jamais coupé en fin de ligne).
+- B3 (#127, proportions) : villageois de 1,6 m (environ 50 px au zoom 1), lapin petit, cerf, sanglier, chevalier plus haut qu'un villageois ; rochers d'or et carrières plus gros que des cailloux.
+- B4 (#128, caméra) : molette de 0,2 à 2,5, chaque cran ×1,15. Un cran plus loin que le départ : toujours les personnages dessinés. Sous 0,3 : pastilles bleues (les siens), brunes (gibier), rouges (sangliers), icônes sur l'or, la pierre et les baies. Un villageois derrière un arbre ou le Town Center : l'arbre ou le bâtiment s'efface en partie.
+- B5 (saisons) : F8 jusqu'à l'automne puis l'hiver : chênes roux puis nus, bouleaux jaunes puis nus, sapins et pins toujours verts.
+- B6 (#129, encyclopédie et aide) : « L'échelle du monde » (carrés de 3 m, carte de 96 × 96 m, 4 m/s, vue à 12 m) ; « Le bois » (trois tailles, cinq espèces avec leurs images) ; « Les commandes » (vue de loin) ; distances en mètres partout. Trois villageois sélectionnés : la ligne d'aide passe à la ligne au lieu de sortir de l'écran. Narrateur : « : » et « m » jamais seuls en début de ligne.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

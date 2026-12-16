@@ -22,6 +22,10 @@ var quit_button: Button
 
 func _ready() -> void:
 	visible = false
+	# panneau qu'on ouvre et qu'on referme, comme l'encyclopédie : fermé, il
+	# n'est placé qu'à l'ouverture, et ne compte pas parmi l'interface que les
+	# ressources du départ doivent éviter
+	add_to_group(NarratorBox.TRANSIENT_GROUP)
 	var style := StyleBoxFlat.new()
 	style.bg_color = Color(0.12, 0.12, 0.16, 0.97)
 	style.border_color = Color(0.85, 0.7, 0.35)

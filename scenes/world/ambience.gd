@@ -344,7 +344,7 @@ func _update_birds(delta: float) -> void:
 			else:
 				var to: Vector2 = b.land_on.position - b.pos
 				b.vel = to.normalized() * BIRD_SPEED
-				b.altitude = lerpf(-PERCH_OFFSET_Y, BIRD_ALTITUDE, clampf(to.length() / 400.0, 0.0, 1.0))
+				b.altitude = lerpf(-perch_height(b.land_on), BIRD_ALTITUDE, clampf(to.length() / 400.0, 0.0, 1.0))
 				if to.length() < 6.0:
 					_perch(b.land_on)
 					_free_bird(b)
@@ -424,10 +424,16 @@ func _perch(tree: ResourceNode) -> void:
 	var s := Sprite2D.new()
 	s.texture = TEX_PERCHED
 	s.hframes = PERCHED_FRAMES
-	s.position = Vector2(_rng.randf_range(-14.0, 14.0), PERCH_OFFSET_Y + _rng.randf_range(-4.0, 4.0))
+	var k: float = tree.look_scale()
+	s.position = Vector2(_rng.randf_range(-14.0, 14.0) * k, perch_height(tree) + _rng.randf_range(-4.0, 4.0))
 	s.flip_h = _rng.randf() < 0.5
 	tree.add_child(s)
 	_perched[tree] = s
+
+## Hauteur où se pose l'oiseau (négative, depuis le pied) : le haut du
+## feuillage, quelle que soit la taille de l'arbre (#126).
+static func perch_height(tree: ResourceNode) -> float:
+	return PERCH_OFFSET_Y * tree.look_scale()
 
 ## Débogage et tests : un oiseau se pose tout de suite sur cet arbre.
 func perch_now(tree: ResourceNode) -> void:

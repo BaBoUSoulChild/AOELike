@@ -108,7 +108,7 @@ func _make_line(e: Narrator.Entry) -> RichTextLabel:
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_theme_font_size_override("normal_font_size", FONT_SIZE)
 	line.add_theme_color_override("default_color", TEXT_COLOR)
-	line.text = "[color=#%s]%s[/color] · %s" % [DATE_COLOR.to_html(false), e.date(), e.text.replace("[", "[lb]")]
+	line.text = "[color=#%s]%s[/color] · %s" % [DATE_COLOR.to_html(false), e.date(), Encyclopedia.french_spacing(e.text).replace("[", "[lb]")]
 	if e.article != "" and Encyclopedia.has_article(e.article):
 		line.text += "  [url=%s][color=#%s]En savoir plus →[/color][/url]" % [e.article, LINK_COLOR.to_html(false)]
 		line.meta_clicked.connect(func(meta: Variant) -> void: article_requested.emit(str(meta)))

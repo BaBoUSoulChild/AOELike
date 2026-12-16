@@ -63,8 +63,9 @@ func _check_rules() -> void:
 		"coefficient de destruction : ×1 à 100 %, ×2 à 50 %, ×3 à 0 %")
 	check(Upkeep.cost_per_unit({"bois": 225, "or": 50}) == {"bois": 45.0},
 		"entretien : 20 % des matériaux, hors or (caserne en bois : 4,5 bois par tranche de 10 %)")
-	check(Upkeep.collapse_damage(1) == 20.0 and Upkeep.collapse_damage(2) == 30.0 and Upkeep.collapse_damage(4) == 40.0,
-		"effondrement : 20 à 40 dégâts selon la taille")
+	check(Upkeep.collapse_damage(3) == 20.0 and Upkeep.collapse_damage(5) == 30.0 and Upkeep.collapse_damage(6) == 35.0
+		and Upkeep.collapse_damage(8) == 40.0,
+		"effondrement : 20 à 40 dégâts selon la taille (maison 20, caserne 30, Town Center 35)")
 	check(Upkeep.rework_cost({"bois": 30}) == {"bois": 8}, "reprise des fondations : un quart du prix (30 bois → 8)")
 
 # --- L'usure avec le temps ------------------------------------------------------------

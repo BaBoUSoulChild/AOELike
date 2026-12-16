@@ -7,10 +7,11 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 ## 7.1 La carte
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu | Source |
 |---|---|---|---|
-| Taille | 20 × 20 tuiles de 128 × 64 pixels | — | |
+| Taille | 32 × 32 tuiles de 128 × 64 pixels ; une tuile fait 3 m de côté, la carte 96 m (#124, #125 : 20 × 20 avant, trop petit pour des bâtiments à la vraie taille). Réglable dans `resources/echelle.cfg` ; les tests jouent toujours sur 32 × 32 | 192 × 192 tuiles, environ 576 m (sprint 15) 🔵 | #124, #132 |
 | Sol | Herbe, tirée d'un atlas de 1024 × 512 qui se répète toutes les 8 tuiles, sans couture visible ; sa teinte suit la saison (#72) | sols des autres climats : sable, neige 🔵 | #72 |
 | Extérieur de la carte | Couleur unie gris très foncé (`#121214`), sans bordure ; la caméra n'est pas bloquée au bord | — | #36 |
-| Contenu au départ | Town Center en (5, 10) ; 3 villageois autour de lui ; 15 arbres, 8 rochers d'or et 8 carrières de pierre (#70), hors de la zone libre du Town Center | meutes de sangliers, lapins, cerfs, baies | #36, #42, #51, #70, #71 |
+| Distances | Toutes en mètres dans `resources/distances.cfg` (#129) : baies entre 15 et 21 m du centre du Town Center, arbres des meutes à 27 m au moins, gibier à 21 m au moins ; alerte des meutes 9 m, laisse 18 m ; le gibier s'inquiète à 6 m et fuit sur 9 m ; à l'abri du froid à 9 m d'un bâtiment ; ressource voisine à 12 m ; deuil et joie à 15 m 🟡 valeurs proposées au PO | | #129 |
+| Contenu au départ | Town Center de 6 × 6 tuiles centré sur (5, 10) (#125) ; 3 villageois autour de lui ; 15 arbres, 8 rochers d'or et 8 carrières de pierre (#70), hors de la zone libre du Town Center (2 tuiles tout autour de son emprise, pour en faire le tour) | meutes de sangliers, lapins, cerfs, baies | #36, #42, #51, #70, #71 |
 | Obstacles | Les personnages vont en ligne droite, sans recherche de chemin | eau (mer, côte, rivière, lac) que l'on contourne ; gués et ponts plus tard 🔵 (décision 33) | #73 |
 | Traces | — | cratères, débris, arbres couchés, qui s'effacent avec le temps 🔵 | #60 |
 | Sentiers | L'herbe s'use là où les personnages (humains et animaux) passent souvent : herbe foulée, sentier avec quelques cailloux, puis terre battue, avec des bords irréguliers qui ne dessinent pas les tuiles. Elle repousse d'un état par mois sans passage (`scripts/trails.gd`, dessin par le shader du sol). Seuils 10, 33, 83 passages et repousse d'un état par mois (décision du PO, 15/12) ; un passage = un personnage qui entre sur la tuile 🟡. Sur un sentier ou de la terre battue, on marche 10 % plus vite (décision du PO) | — | #97 |

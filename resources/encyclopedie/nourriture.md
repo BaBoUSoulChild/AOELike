@@ -6,11 +6,11 @@
 La troisième ressource du village, après le bois et l'or. Elle vient des buissons de baies, sans danger, et des carcasses de [sanglier](sanglier).
 
 ## Comment ça marche
-- Un bosquet de {jeu.buissons} buissons de baies pousse à {baies.distance} tuiles au plus du [Town Center](town-center), loin des meutes. Chaque buisson donne {baies.nourriture} de nourriture.
+- Un bosquet de {jeu.buissons} buissons de baies pousse à {baies.distance} m au plus du [Town Center](town-center), loin des meutes. Chaque buisson donne {baies.nourriture} de nourriture.
 - Clic droit sur un buisson avec des villageois sélectionnés : ils cueillent, puis rapportent leur panier au Town Center, {villageois.charge} par voyage. Cueilli, le buisson reste là, sans baies.
 - Un sanglier abattu laisse une carcasse de {sanglier.nourriture} de nourriture. Les villageois la découpent et rapportent la viande de la même façon.
 - Sous la moitié, la carcasse est entamée : on voit ses côtes. Vide, elle disparaît.
-- Une nourriture épuisée : les récolteurs passent d'eux-mêmes à une nourriture voisine, à {villageois.voisinage} tuiles au plus ; sinon, ils rapportent ce qu'ils portent et attendent.
+- Une nourriture épuisée : les récolteurs passent d'eux-mêmes à une nourriture voisine, à {villageois.voisinage} m au plus ; sinon, ils rapportent ce qu'ils portent et attendent.
 - Le compteur de nourriture est en haut à gauche, à côté du bois et de l'or.
 
 ![La carcasse entamée](res://assets/shared/units/boar_carcass_eaten_e.png)

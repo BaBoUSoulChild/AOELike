@@ -69,10 +69,12 @@ func _check_birds() -> void:
 	a.perch_now(tree)
 	check(a.is_perched_on(tree), "un oiseau se pose sur un arbre")
 	var v: Human = game._villagers[0]
-	var flying: int = a.flying_count()
+	# un oiseau du vol peut quitter la carte au même moment : on cherche le nouveau
+	var before: Array = a._birds.duplicate()
 	v.position = tree.position + Vector2(60, 30)
 	await wait_until(func() -> bool: return not a.is_perched_on(tree), 1.0)
-	check(not a.is_perched_on(tree) and a.flying_count() > flying, "un villageois approche : l'oiseau s'envole")
+	var took_off: bool = a._birds.any(func(bird: Ambience.Bird) -> bool: return not before.has(bird))
+	check(not a.is_perched_on(tree) and took_off, "un villageois approche : l'oiseau s'envole")
 	v.position = game._town_center.position + Vector2(120, 60)
 	var tree2: ResourceNode = _far_tree(tree)
 	a.perch_now(tree2)
@@ -88,6 +90,10 @@ func _far_tree(other: ResourceNode = null) -> ResourceNode:
 	var best: ResourceNode = null
 	for n: ResourceNode in game._resource_nodes:
 		if n.resource_type != ResourceNode.Type.WOOD or n == other or n.is_depleted():
+			continue
+		# pas au bord : un oiseau qui s'envole de là quitte aussitôt la carte
+		var t: Vector2 = IsoUtils.screen_to_tile(n.position)
+		if minf(t.x, t.y) < 4.0 or maxf(t.x - game.MAP_W, t.y - game.MAP_H) > -5.0:
 			continue
 		if best == null or n.position.distance_to(game._town_center.position) > best.position.distance_to(game._town_center.position):
 			best = n
@@ -120,7 +126,7 @@ func _check_small_game() -> void:
 		far_ok = far_ok and Boar.tile_distance(an.home, game._town_center.position) >= game.GAME_MIN_TC_DISTANCE - 0.5
 	check(far_ok, "ils apparaissent loin du village")
 	var r: SmallGame = _first(Rabbit)
-	check(r.move_speed >= 117 and r.move_speed <= 143, "le lapin court à 130 px/s (±10 %%) : %d" % r.move_speed)
+	check(r.move_speed >= 3.85 and r.move_speed <= 4.75, "le lapin court à 4,3 m/s (±10 %%) : %.2f" % r.move_speed)
 	check(not r.crowds_with(game._villagers[0]), "les animaux ne bloquent pas les villageois")
 	# fuite : environ 3 tuiles, puis il broute
 	var v: Human = game._villagers[0]
@@ -180,6 +186,10 @@ func _check_hunt() -> void:
 		var an: SmallGame = _first(kind)
 		var food: int = an.carcass_food()
 		an.stop()
+		# seul à cet endroit : un animal de sa harde peut être pile au même point
+		for other: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
+			if other != an and other is Unit and (other as Unit).hit_test(an.position + Vector2(0, -8)):
+				(other as Unit).position += Vector2(0, 200)
 		v.position = an.position + Vector2(40, 0)
 		var picked: Unit = game._hostile_unit_at(an.position + Vector2(0, -8))
 		an.health.take_damage(9999.0, v)

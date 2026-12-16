@@ -133,7 +133,7 @@ Le PO a validé toutes les recommandations. Pour la première, il a précisé : 
 | 6 | Garçons et filles | Une chance sur deux pour chaque humain, quelle que soit la classe ; même apparence au début. | [Humains](03-humains.md), #83 |
 | 7 | Obtenir la sorcière | Hutte à 75 bois dès le début ; sorcière à 50 or, 1 place, une par hutte. | [Bâtiments](05-batiments.md#hutte-de-sorcière), #78 |
 | 8 | Abri, digues, fondations renforcées | Une version simple dès le début ; les techniques de la bibliothèque les améliorent. | [Apocalypses](08-apocalypses.md), [Savoir](10-ennemi-savoir-commerce.md#102-recherche-et-développement), #60, #74, #76, #85 |
-| 9 | Les animaux | Espérance de vie de 8 à 12 mois ; lapin 130 px/s, cerf 140 px/s, fuite sur environ 3 tuiles. | [Animaux](04-animaux.md), #51, #69 |
+| 9 | Les animaux | Espérance de vie de 8 à 12 mois ; lapin 4,3 m/s, cerf 4,7 m/s (130 et 140 px/s avant #124), fuite sur environ 9 m. | [Animaux](04-animaux.md), #51, #69 |
 | 10 | Coûts et PV des bâtiments | Le tableau proposé est validé. | [Bâtiments](05-batiments.md#coûts-et-points-de-vie), #53 |
 | 11 | Un seul point de dépôt | Le Town Center, tant que la carte fait 20 × 20 tuiles. | [Ressources](06-ressources.md#61-les-stocks-du-village), #53 |
 | 12 | Durée des toasts de récolte | 30 secondes pour tous, avec le regroupement des messages identiques. | [Interface](09-interface-et-recits.md), #61 |

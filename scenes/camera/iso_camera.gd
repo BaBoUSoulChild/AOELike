@@ -7,9 +7,13 @@ extends Camera2D
 
 # --- Paramètres exportés -------------------------------------------------------
 @export var move_speed: float = 400.0          ## pixels/s au clavier
-@export var zoom_min: float = 0.5
+## De 0,2 (au plus loin, environ 210 × 120 m sur un écran de 1280 × 720) à
+## 2,5 (#128).
+@export var zoom_min: float = 0.2
 @export var zoom_max: float = 2.5
-@export var zoom_step: float = 0.15            ## par cran de molette
+## Par cran de molette, le zoom est multiplié ou divisé par 1 + zoom_step :
+## chaque cran change autant la vue, de près comme de loin (#128).
+@export var zoom_step: float = 0.15
 @export var drag_sensitivity: float = 1.0
 
 # --- État interne ---------------------------------------------------------------
@@ -69,9 +73,9 @@ func _handle_keyboard(delta: float) -> void:
 # Molette souris
 func _handle_mouse_button(event: InputEventMouseButton) -> void:
 	if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
-		_apply_zoom(zoom_step, event.position)
+		_apply_zoom(zoom.x * zoom_step, event.position)
 	elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
-		_apply_zoom(-zoom_step, event.position)
+		_apply_zoom(zoom.x * (1.0 / (1.0 + zoom_step) - 1.0), event.position)
 	# Drag souris (bouton du milieu ou gauche sans clic sur unité — géré dans game.gd)
 	elif event.button_index == MOUSE_BUTTON_MIDDLE:
 		_is_dragging = event.pressed

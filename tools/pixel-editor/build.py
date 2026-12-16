@@ -138,6 +138,11 @@ SPRITES = (
     # ferme (#71) : le champ à ses quatre stades
     + [{"key": f"farm_{st}", "label": f"Ferme : {sl}", "png": f"assets/shared/buildings/farm_{st}.png", "anchor": FARM}
        for st, sl in [("sown", "semée"), ("growing", "en pousse"), ("ripe", "mûre"), ("fallow", "en chaume")]]
+    # espèces d'arbres (#136), dans les trois saisons
+    + [{"key": f"tree_{sp}{suf}", "label": f"{lbl}{sl}", "png": RES + f"tree_{sp}{suf}.png",
+        "species": sp}
+       for sp, lbl in [("sapin", "Sapin"), ("pin", "Pin parasol"), ("bouleau", "Bouleau"), ("saule", "Saule pleureur")]
+       for suf, sl in [("", ""), ("_autumn", " en automne"), ("_winter", " en hiver")]]
     # arbres selon la saison (#72)
     + [{"key": f"{t}_{se}", "label": f"{tl} {sl}", "png": RES + f"{t}_{se}.png", "anchor": WOOD}
        for t, tl in TREE_STAGES for se, sl in SEASONS]
@@ -238,6 +243,18 @@ def data_url(data: bytes) -> str:
     return "data:image/png;base64," + base64.b64encode(data).decode("ascii")
 
 
+def species_anchor(species: str, png: str) -> dict:
+    """Espèce d'arbre (#136) : échelle d'un arbre adulte (14 m, 30 pixels par
+    mètre) et décalage qui pose le pied du tronc sur le centre de la tuile,
+    lus dans resources/arbres.cfg."""
+    cfg = (ROOT / "resources/arbres.cfg").read_text(encoding="utf-8")
+    section = cfg.split(f"[{species}]")[1].split("\n[")[0]
+    foot = parse_vector2(re.search(r"pied = (Vector2\([^)]*\))", section).group(1))
+    drawn = float(re.search(r"hauteur_dessin = ([0-9.]+)", section).group(1))
+    w, h = png_size((ROOT / png).read_bytes())
+    return {"scale": 14.0 * 30.0 / drawn, "offset": (w / 2 - foot[0], h / 2 - foot[1])}
+
+
 def main() -> None:
     config = {}
     bases = 0
@@ -248,7 +265,11 @@ def main() -> None:
         entry = {"label": spec["label"], "filename": png.name, "w": w, "h": h,
                  "scale": 1.0, "offsetX": 0.0, "offsetY": 0.0, "ref": data_url(data)}
         anchor = spec.get("anchor")
-        if anchor:
+        if "species" in spec:
+            tree = species_anchor(spec["species"], spec["png"])
+            entry["scale"] = tree["scale"]
+            entry["offsetX"], entry["offsetY"] = tree["offset"]
+        elif anchor:
             script, scale_name, offset_name = anchor
             entry["scale"] = float(read_const(script, scale_name))
             entry["offsetX"], entry["offsetY"] = parse_vector2(read_const(script, offset_name))

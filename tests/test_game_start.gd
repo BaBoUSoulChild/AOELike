@@ -32,7 +32,7 @@ func _check_start_villagers() -> void:
 	for v: Villager in game._villagers:
 		var d: Vector2 = v.position - tc.position
 		var norm: float = absf(d.x) / core.x + absf(d.y) / core.y
-		if d.length() > 100.0 or norm < 1.0 or d.y <= 0.0:
+		if Echelle.ground_metres(d) > Echelle.metres(TownCenter.FOOTPRINT_TILES) or norm < 1.0 or d.y <= 0.0:
 			around = false
 			log_line("villageois de départ à %s du Town Center" % d)
 	check(around, "les 3 villageois de départ sont autour du Town Center, devant lui, hors de son emprise")
@@ -88,8 +88,7 @@ func _check_free_zone() -> void:
 		under_ui += await _count_under_ui_at_start(i)
 		for res: ResourceNode in game._resource_nodes:
 			var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(res.position))
-			var d: Vector2i = (tile - game.TC_TILE).abs()
-			if maxi(d.x, d.y) <= game.TC_FREE_RADIUS:
+			if game.tc_free_distance(tile) <= game.TC_FREE_RADIUS:
 				too_close += 1
 				log_line("carte %d : ressource sur la tuile %s, trop près du Town Center" % [i, tile])
 			match res.resource_type:

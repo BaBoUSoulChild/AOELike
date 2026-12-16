@@ -70,11 +70,11 @@ func _check_neighbour_then_stop() -> void:
 		return neighbour.is_depleted() and v._state == Villager.State.FREE and not v._moving, 90.0)
 	check(stopped and not went_far[0] and v.get_carry_amount() == 0,
 		"le voisin épuisé, il ne part pas au rocher lointain (%.1f tuiles) : il rapporte son or et attend" % far_tiles)
-	check(v.position.distance_to(tc.position) < 260.0, "il attend au Town Center, pas au milieu de la carte")
+	check(Echelle.ground_distance(v.position, tc.position) < Echelle.metres(TownCenter.FOOTPRINT_TILES), "il attend au Town Center, pas au milieu de la carte")
 	Engine.time_scale = 1.0
 	check(game._narrator.chronicle.any(func(e: Narrator.Entry) -> bool:
-		return e.event == "or_epuise" and e.text.contains("4 tuiles")),
-		"le narrateur explique la règle (4 tuiles au plus)")
+		return e.event == "or_epuise" and e.text.contains("12 m")),
+		"le narrateur explique la règle (12 m au plus)")
 
 # --- Outils ---------------------------------------------------------------
 ## Une ressource du type voulu déplacée à `tiles` (en tuiles) de `from`.

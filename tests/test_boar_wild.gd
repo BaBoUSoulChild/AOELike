@@ -79,15 +79,14 @@ func _check_zone_entry() -> void:
 	check(told, "le narrateur raconte la charge de la meute")
 	await _wait_game(0.4)
 	await shot("charge", pack.position, 1.5)
-	far.move_to(tc.position + Vector2(120, 80))
+	far.move_to(tc.position + Vector2(0.0, TownCenter.FOOTPRINT_HALF.y + 40.0))
 	game._narrator_box.close()
 
 # --- La laisse : trop loin de l'arbre, la meute rentre -------------------------
 func _check_leash() -> void:
 	var v: Villager = game._villagers[0]
 	# un ordre de déplacement : il court loin de l'arbre, plus vite qu'eux
-	var away: Vector2 = pack.position + (tc.position - pack.position).normalized() * 900.0
-	v.move_to(away)
+	v.order_move(_far_from_den(BoarPack.LEASH_TILES + 3.0))
 	var chased: bool = await wait_until(func() -> bool: return pack.tiles_from_den(v.position) > 4.5, 8.0)
 	check(chased and pack.target == v and _targets(v) >= 1,
 		"il s'enfuit : la meute le poursuit au-delà de sa vue, tant qu'il reste en laisse")
@@ -97,6 +96,27 @@ func _check_leash() -> void:
 	var home: bool = await wait_until(_all_home, 12.0)
 	check(home, "et rentre à son arbre")
 
+## Un point de la carte à `tiles` tuiles de l'arbre, hors des bâtiments (le
+## Town Center fait 6 × 6 tuiles depuis #125 : il ne doit pas barrer la route).
+func _far_from_den(tiles: float) -> Vector2:
+	var den: Vector2 = IsoUtils.screen_to_tile(pack.position)
+	for k in 16:
+		var a: float = TAU * float(k) / 16.0
+		var t: Vector2 = den + Vector2(cos(a), sin(a)) * tiles
+		if t.x < 1.0 or t.y < 1.0 or t.x > game.MAP_W - 2.0 or t.y > game.MAP_H - 2.0:
+			continue
+		var p: Vector2 = IsoUtils.tile_to_screen(t.x, t.y)
+		var blocked: bool = false
+		for b: Building in game._buildings:
+			blocked = blocked or Unit._diamond_norm(p - b.position, b.get_footprint_half() * 1.3) < 1.0 \
+				or Unit._crosses_diamond(v_start(), p, b.position, b.get_footprint_half())
+		if not blocked:
+			return p
+	return IsoUtils.tile_to_screen(den.x + tiles, den.y)
+
+func v_start() -> Vector2:
+	return game._villagers[0].position
+
 # --- Défense collective --------------------------------------------------------
 func _check_collective_defense() -> void:
 	var v: Villager = _villager_at(0, BoarPack.ALERT_TILES + 1.5)
@@ -105,7 +125,7 @@ func _check_collective_defense() -> void:
 	v.attack(boar)
 	var all: bool = await wait_until(func() -> bool: return _targets(v) == pack.alive().size(), 10.0)
 	check(all and pack.target == v, "un sanglier attaqué hors de la zone : toute la meute se défend")
-	v.move_to(tc.position + Vector2(160, 100))
+	v.move_to(_far_from_den(BoarPack.LEASH_TILES + 3.0))
 	await wait_until(func() -> bool: return pack.target == null, 10.0)
 	await wait_until(_all_home, 12.0)
 
@@ -117,7 +137,7 @@ func _check_brave_and_fearful() -> void:
 	# hors de la laisse d'un coup : en marchant, un coup reçu au départ le
 	# ferait riposter encore, et la meute garderait sa cible
 	brave.stop()
-	brave.position = tc.position + Vector2(160, 100)
+	brave.position = tc.position + Vector2(0.0, TownCenter.FOOTPRINT_HALF.y + 40.0)
 	await wait_until(func() -> bool: return pack.target == null, 10.0)
 	await wait_until(_all_home, 12.0)
 	var shy: Villager = _villager_at(1, BoarPack.ALERT_TILES - 0.8, false)

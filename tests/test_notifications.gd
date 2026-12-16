@@ -50,6 +50,17 @@ func _check_help_follows_selection() -> void:
 	game._select_all_visible_from(v0.position)
 	await frames(1)
 	check(help.get_text().begins_with("%d villageois" % game._selected_units.size()), "plusieurs villageois : leur nombre et leurs ordres")
+	# recette du sprint 14 : à 1280 px, cette ligne sortait de l'écran à droite
+	var keep_text: String = help.get_text()
+	help.set_text(keep_text + " · " + keep_text)
+	await frames(2)
+	var view: Rect2 = game.get_viewport().get_visible_rect()
+	check(help.is_wrapped() and help.get_global_rect().end.x <= view.end.x + 0.5
+		and help._label.get_line_count() >= 2,
+		"une ligne d'aide trop longue passe à la ligne au lieu de sortir de l'écran")
+	help.set_text("Clic")
+	check(not help.is_wrapped(), "une ligne courte reste sur une ligne")
+	help.set_text(keep_text)
 	game._touch_mode = true
 	await frames(1)
 	check(help.get_text().contains("Tap : récolter"), "au doigt, les instructions parlent de taps")

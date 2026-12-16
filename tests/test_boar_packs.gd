@@ -70,11 +70,12 @@ func _check_layout() -> void:
 func _check_den_rule() -> void:
 	var tc: Vector2i = game.TC_TILE
 	var none: Array[Vector2i] = []
+	var n: int = game.DEN_MIN_TC_DISTANCE
 	check(not game.is_den_tile_allowed(tc + Vector2i(3, 0), none)
-		and not game.is_den_tile_allowed(tc + Vector2i(6, -6), none)
-		and game.is_den_tile_allowed(tc + Vector2i(7, 0), none)
-		and game.is_den_tile_allowed(tc + Vector2i(2, -7), none),
-		"une meute vit à plus de 6 tuiles du Town Center (en carré)")
+		and not game.is_den_tile_allowed(tc + Vector2i(n - 1, 1 - n), none)
+		and game.is_den_tile_allowed(tc + Vector2i(n, 0), none)
+		and game.is_den_tile_allowed(tc + Vector2i(2, -n), none),
+		"une meute vit à %d tuiles au moins du cœur du Town Center (en carré)" % n)
 	var other: Array[Vector2i] = [tc + Vector2i(10, 0)]
 	check(not game.is_den_tile_allowed(tc + Vector2i(10, 3), other)
 		and game.is_den_tile_allowed(tc + Vector2i(10, 5), other),

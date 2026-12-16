@@ -189,7 +189,11 @@ func _settle_point(kind: String) -> Vector2:
 		for n: ResourceNode in game._resource_nodes:
 			if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD:
 				trees.append(IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position)))
-	var tile: Vector2i = game._free_game_tile(rng, trees)
+	var tile := Vector2i(-1, -1)
+	for attempt in 10:
+		tile = game._free_game_tile(rng, trees)
+		if tile.x >= 2 and tile.y >= 2 and tile.x <= game.MAP_W - 3 and tile.y <= game.MAP_H - 3:
+			break  # loin du bord : ils traversent un peu la carte pour s'installer
 	if tile.x < 0:
 		return IsoUtils.tile_to_screen(rng.randf_range(2.0, game.MAP_W - 3.0), rng.randf_range(2.0, game.MAP_H - 3.0))
 	return IsoUtils.tile_to_screen(float(tile.x), float(tile.y))

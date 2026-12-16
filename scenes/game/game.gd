@@ -69,10 +69,11 @@ const PACK_COUNT: int = 3
 ## Buissons de baies (#103) : un bosquet, comme dans Age of Empires II,
 ## à quelques tuiles du Town Center et loin des meutes (provisoire).
 const BERRY_COUNT: int = 6
-const BERRY_MIN_TC_DISTANCE: int = 5
-const BERRY_MAX_TC_DISTANCE: int = 7
+## (en tuiles, comptées en carré ; en mètres dans resources/distances.cfg, #129)
+var BERRY_MIN_TC_DISTANCE: int = Distances.whole_tiles("depart", "baies_min", 15.0)
+var BERRY_MAX_TC_DISTANCE: int = Distances.whole_tiles("depart", "baies_max", 21.0)
 ## Distance minimale (tuiles) entre un buisson et l'arbre d'une meute.
-const BERRY_DEN_DISTANCE: float = BoarPack.LEASH_TILES + 1.0
+var BERRY_DEN_DISTANCE: float = BoarPack.LEASH_TILES + Distances.tiles("meute", "baies_marge", 3.0)
 ## Marge (pixels) entre un buisson et le bord de l'écran de départ.
 const BERRY_VIEW_MARGIN: float = 60.0
 ## Places du bosquet autour de sa première tuile, dans l'ordre.
@@ -80,8 +81,8 @@ const BERRY_OFFSETS: Array[Vector2i] = [
 	Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 0), Vector2i(0, -1),
 	Vector2i(2, 0), Vector2i(0, 2), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(2, 1), Vector2i(1, 2),
 ]
-## Un arbre de meute est à plus de 6 tuiles du Town Center (en carré)…
-const DEN_MIN_TC_DISTANCE: int = 9
+## Un arbre de meute est à 27 m au moins du Town Center (9 tuiles, en carré)…
+var DEN_MIN_TC_DISTANCE: int = Distances.whole_tiles("depart", "repaire_min", 27.0)
 ## … et à 5 tuiles au moins d'un autre.
 const DEN_SPACING: float = 5.0
 ## Toutes les 0,5 s, on regarde si une meute apparaît à l'écran.
@@ -242,7 +243,7 @@ var _fps_label: Label = null
 ## des arbres.
 const RABBIT_COUNT: int = 4
 const DEER_COUNT: int = 3
-const GAME_MIN_TC_DISTANCE: int = 7
+var GAME_MIN_TC_DISTANCE: int = Distances.whole_tiles("depart", "gibier_min", 21.0)
 var _small_game: Array[SmallGame] = []
 var _packs: Array[BoarPack] = []
 var _packs_seen: Dictionary = {}
@@ -277,11 +278,12 @@ const CLOCK_HEIGHT: float = 32.0
 const SHELTER_REFRESH: float = 1.0
 const MSG_NIGHT: String = "La nuit tombe"
 
-## Deuil (#83) : les villageois à cette distance, en mètres au sol (#124).
-const MOURN_DISTANCE: float = 15.0
-## Victoire (#83) : les villageois à cette distance (en mètres au sol, #124)
+## Deuil (#83) : les villageois à cette distance, en mètres au sol (#124,
+## resources/distances.cfg).
+var MOURN_DISTANCE: float = Distances.metres("village", "deuil", 15.0)
+## Victoire (#83) : les villageois à cette distance (en mètres au sol)
 ## se réjouissent.
-const JOY_DISTANCE: float = 15.0
+var JOY_DISTANCE: float = Distances.metres("village", "joie", 15.0)
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
@@ -1710,7 +1712,7 @@ func _is_in_start_view(pos: Vector2) -> bool:
 	return Rect2(_town_center.position - view / 2.0, view).intersects(area)
 
 ## Une meute peut-elle vivre là ? Loin du Town Center et des autres meutes.
-static func is_den_tile_allowed(tile: Vector2i, others: Array[Vector2i]) -> bool:
+func is_den_tile_allowed(tile: Vector2i, others: Array[Vector2i]) -> bool:
 	var d: Vector2i = (tile - TC_TILE).abs()
 	if maxi(d.x, d.y) < DEN_MIN_TC_DISTANCE:
 		return false

@@ -27,6 +27,9 @@ func _check_rules() -> void:
 	check(is_equal_approx(Echelle.ground_distance(game._tile_to_screen(2, 3), game._tile_to_screen(5, 7)), 15.0),
 		"la distance au sol se mesure en tuiles : 3 et 4 tuiles d'écart font 15 m")
 	check(game.MAP_W == 32 and game.MAP_H == 32, "les tests jouent sur une carte fixe de 32 × 32 tuiles")
+	check(is_equal_approx(Distances.metres("meute", "laisse"), 18.0) and is_equal_approx(BoarPack.LEASH_TILES, 6.0)
+		and is_equal_approx(Human.NEXT_RESOURCE_TILES, 4.0) and game.DEN_MIN_TC_DISTANCE == 9,
+		"les distances se règlent en mètres (resources/distances.cfg) : la laisse des meutes, 18 m, fait 6 tuiles")
 	var v: Dictionary = UnitStats.class_sheet("villageois")
 	check(is_equal_approx(float(v.get("vitesse")), 4.0) and int(v.get("vision")) == 12,
 		"fiche du villageois en mètres : 4 m/s, vue à 12 m")

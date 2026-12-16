@@ -33,8 +33,9 @@ static var shelters: Array[Vector2] = []
 ## 1,5 fois plus rapide (décision du PO, valeurs 🟡 à régler avec #67).
 const COLD_FORCE_MALUS: float = 0.10
 const COLD_FATIGUE: float = 1.5
-## À l'abri du froid à moins de 3 tuiles du centre d'un bâtiment.
-const SHELTER_TILES: float = 3.0
+## À l'abri du froid à moins de 9 m du centre d'un bâtiment
+## (resources/distances.cfg, #129).
+static var SHELTER_TILES: float = Distances.tiles("village", "abri", 9.0)
 ## La nuit, les animaux bougent une fois et demie plus.
 const NIGHT_ACTIVITY: float = 1.5
 

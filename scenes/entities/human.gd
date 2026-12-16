@@ -34,8 +34,8 @@ const BUILD_PER_POINT: float = 1.0
 const BUILD_TICK: float = 1.0
 
 ## Ressource suivante (#102) : rayon de recherche autour de la ressource
-## épuisée, en tuiles (provisoire, à régler en jouant).
-const NEXT_RESOURCE_TILES: float = 4.0
+## épuisée, en tuiles (12 m dans resources/distances.cfg, #129).
+static var NEXT_RESOURCE_TILES: float = Distances.tiles("village", "voisinage", 12.0)
 
 ## Image fixe montrée quand il rapporte une charge, par type de ressource
 ## (ResourceNode.Type), ou ResourceNode.CARRY_BERRIES. Sans image pour ce type, il garde son animation.

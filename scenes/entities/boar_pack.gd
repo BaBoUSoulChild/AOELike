@@ -14,10 +14,11 @@ const MIN_SIZE: int = 2
 const MAX_SIZE: int = 4
 
 # --- Réglages du comportement sauvage (#43), en tuiles depuis l'arbre --------
+# (en mètres dans resources/distances.cfg, #129)
 ## Zone d'alerte : un humain plus près que ça déclenche la charge.
-const ALERT_TILES: float = 3.0
+static var ALERT_TILES: float = Distances.tiles("meute", "alerte", 9.0)
 ## Laisse : une cible plus loin que ça, la meute renonce et rentre.
-const LEASH_TILES: float = 6.0
+static var LEASH_TILES: float = Distances.tiles("meute", "laisse", 18.0)
 ## La meute regarde autour d'elle 4 fois par seconde.
 const SCAN_INTERVAL: float = 0.25
 ## Débogage : la touche F3 montre les zones (alerte en orange, laisse en rouge).

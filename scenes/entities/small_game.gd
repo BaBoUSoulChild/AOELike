@@ -16,11 +16,11 @@ class_name SmallGame
 ## Sa chute finie, il laisse sa carcasse : le jeu la pose à sa place.
 signal fallen(animal: SmallGame)
 
-## Fuite : 3 tuiles (décision du PO : « environ 3 tuiles »).
-const FLEE_TILES: float = 3.0
-## Un humain à moins de 2 tuiles l'inquiète ; il regarde autour de lui deux
-## fois par seconde.
-const ALERT_TILES: float = 2.0
+## Fuite : 9 m (décision du PO : « environ 3 tuiles ») ; un humain à moins de
+## 6 m l'inquiète (resources/distances.cfg, #129). Il regarde autour de lui
+## deux fois par seconde.
+static var FLEE_TILES: float = Distances.tiles("gibier", "fuite", 9.0)
+static var ALERT_TILES: float = Distances.tiles("gibier", "alerte", 6.0)
 const SCAN_INTERVAL: float = 0.5
 ## Après une fuite, il broute un moment sans se soucier des humains qui
 ## approchent (un coup le fait fuir de nouveau).

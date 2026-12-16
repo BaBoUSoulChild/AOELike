@@ -10,7 +10,8 @@ et reproduit les règles de scripts/life.gd minute par minute de jeu.
 Lancer depuis la racine du dépôt :
   python3 -B tools/balance/simulate.py
 Il écrit dans tools/balance/resultats/ :
-  resultats.md     le tableau des scénarios et les repères du PO
+  resultats.md     le tableau des scénarios et les repères du PO, puis les
+                   trajets de récolte (#129)
   <scenario>.png   les courbes de chaque scénario
 
 Il ne demande que Python 3 et Pillow (déjà utilisé par les outils de dessin).
@@ -65,6 +66,8 @@ def read_cfg(path):
 
 VIE = read_cfg(os.path.join(ROOT, "resources", "vie.cfg"))
 CLASSES = read_cfg(os.path.join(ROOT, "resources", "classes.cfg"))
+DISTANCES = read_cfg(os.path.join(ROOT, "resources", "distances.cfg"))
+ECHELLE = read_cfg(os.path.join(ROOT, "resources", "echelle.cfg"))
 
 
 def v(section, key, default=0.0):
@@ -295,6 +298,58 @@ def pct(x):
     return ("%+.0f %%" % (x - 100)).replace("+-", "−").replace("-", "−")
 
 
+# --- Trajets de récolte (#129) ---------------------------------------------------
+def gd_const(script, name):
+    """Valeur d'une constante ou d'une variable exportée d'un script GDScript."""
+    import re
+    with open(os.path.join(ROOT, script), encoding="utf-8") as f:
+        m = re.search(r"(?:const|var) %s\s*:\s*\w+\s*=\s*([-\d.]+)" % name, f.read())
+    return float(m.group(1))
+
+
+def harvest_per_minute(distance_m, sheet="villageois"):
+    """Ressource rapportée par minute par un villageois qui récolte à
+    distance_m mètres du bord du Town Center : il remplit sa charge à
+    sa cadence, puis fait l'aller-retour à sa vitesse (la même dans toutes les
+    directions, #124)."""
+    per_hit = float(CLASSES[sheet]["recolte"])
+    speed = float(CLASSES[sheet]["vitesse"])
+    interval = gd_const("scenes/entities/human.gd", "collect_interval")
+    carry = gd_const("scenes/entities/human.gd", "carry_capacity")
+    hits = -(-carry // per_hit)
+    work = hits * interval
+    trip = 2.0 * distance_m / speed
+    return carry * 60.0 / (work + trip), work, trip
+
+
+def trips_section():
+    tile = float(ECHELLE["echelle"]["metres_par_tuile"])
+    tc_half = gd_const("scenes/entities/town_center.gd", "FOOTPRINT_TILES") * tile / 2.0
+    free = gd_const("scenes/game/game.gd", "TC_FREE_RADIUS") * tile
+    d = DISTANCES["depart"]
+    lines = ["", "## Trajets de récolte (#129)", "",
+             "Un villageois récolte %g par coup toutes les %g s, porte %g, marche à %g m/s dans toutes les directions. "
+             "Le Town Center fait %g m de côté : ses dépôts sont au bord, à %g m de son centre." % (
+                 CLASSES["villageois"]["recolte"], gd_const("scenes/entities/human.gd", "collect_interval"),
+                 gd_const("scenes/entities/human.gd", "carry_capacity"), CLASSES["villageois"]["vitesse"],
+                 2 * tc_half, tc_half), "",
+             "| Distance du bord du Town Center | Remplir sa charge | Aller-retour | Rapporté par minute |",
+             "|---|---|---|---|"]
+    for dist in [3, 6, 9, 12, 15, 21, 30, 45, 60, 90]:
+        rate, work, trip = harvest_per_minute(dist)
+        lines.append("| %g m | %.1f s | %.1f s | %.0f |" % (dist, work, trip, rate))
+    near_rate = harvest_per_minute(free - tc_half)[0]
+    berry_rate = harvest_per_minute(d["baies_max"] - tc_half)[0]
+    lines += ["", "Au départ (resources/distances.cfg) : rien ne pousse à moins de %g m du centre du Town Center, "
+              "soit %g m de son bord (%.0f par minute pour l'arbre le plus proche) ; les baies sont entre %g et %g m du centre "
+              "(%.0f par minute au plus loin) ; les meutes à %g m au moins, le gibier à %g m au moins." % (
+                  free, free - tc_half, near_rate, d["baies_min"], d["baies_max"], berry_rate,
+                  d["repaire_min"], d["gibier_min"]),
+              "", "Sur la grande carte (sprint 15), une ressource à 90 m rapporte quatre fois moins qu'à 15 m : "
+              "les camps de récolte (#135) servent à raccourcir ces trajets."]
+    return lines
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     results = {}
@@ -340,6 +395,7 @@ def main():
               "| Un personnage qui travaille normalement n'est jamais épuisé plus de 10 %% du temps | %.0f %% du temps au-dessus de 80 %% de fatigue | %s |" % (
                   tired, "✅" if tired <= 10 else "⚠️ à régler"),
               "", "Les courbes sont dans ce dossier, une image par scénario (100 % = valeur de départ)."]
+    lines += trips_section()
     with open(os.path.join(OUT, "resultats.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))

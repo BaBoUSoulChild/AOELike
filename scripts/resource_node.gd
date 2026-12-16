@@ -175,6 +175,8 @@ func collect(amount: int) -> int:
 		return 0
 	if farm != null and not crops_grow:
 		return 0  # rien ne pousse en hiver (#71)
+	if farm != null and amount > 0:
+		amount = maxi(1, roundi(float(amount) * Farm.harvest_share()))
 	if berries and amount > 0:
 		amount = maxi(1, roundi(float(amount) * berry_factor))
 	var taken: int = mini(amount, quantity)

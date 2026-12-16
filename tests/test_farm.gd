@@ -83,22 +83,22 @@ func _check_harvest(farm: Farm) -> void:
 	await frames(1)
 	check(v._target_resource == farm.field, "clic droit sur le champ : le villageois va moissonner")
 	var food0: int = game._food
-	var back: bool = await wait_until(func() -> bool: return game._food > food0, 40.0)
+	var back: bool = await wait_until(func() -> bool: return game._food > food0, 120.0)
 	check(back and farm.field.quantity < 300, "il moissonne et rapporte la récolte au Town Center (+%d)" % (game._food - food0))
 	check(v._sprite.texture != null, "il porte sa récolte")
 	game._deselect_all()
 	v.stop()
-	farm.field.collect(farm.field.quantity - 150)
+	farm.field.quantity = 150
 	await frames(1)
 	check(farm.get_texture() == Farm.TEX_GROWING, "à moitié moissonné, le champ s'éclaircit")
-	farm.field.collect(100)
+	farm.field.quantity = 50
 	await frames(1)
 	check(farm.get_texture() == Farm.TEX_SOWN, "presque fini, il est ras")
 
 # --- Le chaume, puis le champ ressemé -----------------------------------------
 func _check_fallow_and_reseed(farm: Farm) -> void:
 	var field: ResourceNode = farm.field
-	field.collect(field.quantity)
+	field.collect(field.quantity * 4 + 4)
 	check(field.is_depleted() and is_instance_valid(field) and not game._resource_nodes.has(field),
 		"moissonné, le champ reste en place mais ne se récolte plus")
 	check(farm.is_fallow() and farm.field_texture() == Farm.TEX_FALLOW, "il est en chaume")
@@ -135,7 +135,7 @@ func _check_seasons(farm: Farm) -> void:
 	var before: int = farm.field.quantity
 	check(farm.field.collect(10) == 0 and farm.field.quantity == before, "en hiver, le champ ne donne rien")
 	ResourceNode.crops_grow = true
-	check(farm.field.collect(10) == 10, "au printemps, il redonne")
+	check(farm.field.collect(12) == 3, "au printemps, il redonne : on moissonne 4 fois moins vite qu'on ne cueille (12 → 3)")
 	var bush := ResourceNode.new()
 	bush.resource_type = ResourceNode.Type.FOOD
 	bush.berries = true

@@ -201,7 +201,7 @@ Les 8 scénarios, validés par le PO :
 | 3 | Le refus | Sous 20, il refuse une fois sur deux un ordre pénible (récolter, bâtir, réparer, s'entraîner), avec une bulle selon la cause (« Pas question, je suis épuisé ! ») et le narrateur. | 🟢 · 🟡 valeurs |
 | 4 | La grève | Au moins la moitié du village (et au moins 3 personnes) mécontente : les mécontents arrêtent le travail et refusent tout ordre pénible. Toast d'alerte, narrateur avec la cause et le remède. Fin quand moins d'un tiers est mécontent. | 🟢 · 🟡 valeurs |
 | 5 | Le départ | Mécontent un mois d'affilée : il quitte le village par le bord de la carte, sa place se libère, son expérience est perdue. Personne ne le remplace d'office. | 🟢 |
-| 6 | La fête | Une meute entière abattue, un champ entièrement moissonné : +40 pour tout le village pendant 120 s, toast, narrateur, bulles. Plus tard : une découverte (#85). | 🟢 |
+| 6 | La fête | Une meute entière abattue, un champ entièrement moissonné : +40 pour tout le village pendant 120 s, toast, narrateur, bulles ; pas plus d'une fête par mois pour la même raison. Plus tard : une découverte (#85). | 🟢 |
 | 7 | Le deuil | À la mort d'un personnage, le village perd 25 points pendant 60 s (#83). | 🟢 |
 | 8 | La contagion | Toutes les 5 s, l'humeur de chacun se rapproche de celle de ses voisins (3 tuiles) : 20 % de l'écart, 15 points au plus. | 🟢 · 🟡 valeurs |
 

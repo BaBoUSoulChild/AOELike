@@ -281,7 +281,7 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 | Stockage | La récolte va au Town Center. Si son stock atteint une limite, des zones de stockage par ressource prendront le relais 🟡 (#94) |
 | Bonus | Technique « Agriculture » (#85) ; limon fertile après un tsunami (#76) 🔵 |
 | Coût, PV | 60 bois, 100 PV, bois seulement 🟢 |
-| Rendement | Celui de la cueillette des baies (caractéristique Récolte du personnage) 🟡 |
+| Rendement | Un quart de la cueillette des baies (`rendement = 0.25`) : à la recette du 16/12, un champ de 300 se vidait en 40 secondes avec deux villageois 🟡 |
 | Apparence | Champ de blé bordé d'une haie, avec un épouvantail : semé, en pousse, mûr, en chaume. `farm_*.png` (264 × 160), tirés par `tools/pixel-art/make_farm.py`, ébauches à retoucher dans l'atelier 🟢 |
 | Récits | Narrateur à la fin du chantier, au champ moissonné, au champ ressemé, au premier hiver ; article « La ferme » 🟢 |
 

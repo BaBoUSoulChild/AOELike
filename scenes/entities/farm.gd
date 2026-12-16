@@ -35,6 +35,11 @@ static func reseed_cost() -> Dictionary:
 	var c: Variant = BuildingCatalog.sheet("ferme").get("ressemer", {"bois": 30})
 	return (c as Dictionary).duplicate() if c is Dictionary else {"bois": 30}
 
+## La moisson par rapport à la cueillette (recette du 16/12 : un champ de
+## 300 se vidait en 40 secondes).
+static func harvest_share() -> float:
+	return float(BuildingCatalog.sheet("ferme").get("rendement", 0.25))
+
 func is_walkable() -> bool:
 	return true
 

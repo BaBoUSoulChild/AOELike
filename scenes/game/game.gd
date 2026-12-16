@@ -3167,6 +3167,7 @@ const GRIEVANCE_CURE: Dictionary = {
 }
 var _mood_timer: float = 0.0
 var _strikers: Array[Human] = []
+var _last_party: Dictionary = {}
 var _mood_rng := RandomNumberGenerator.new()
 
 ## Vrai pendant une grève.
@@ -3300,6 +3301,11 @@ func check_departures() -> void:
 func celebrate_village(reason: String) -> void:
 	if _villagers.is_empty():
 		return
+	# pas plus d'une fête par mois pour la même raison (une ferme moissonnée
+	# toutes les quelques minutes ne fait pas une fête permanente)
+	if _clock - float(_last_party.get(reason, -INF)) < Life.month_seconds():
+		return
+	_last_party[reason] = _clock
 	for v: Human in _villagers:
 		v.mood.feel("fete")
 	notify(ToastStack.Category.PRODUCTION, "Le village fait la fête : %s" % reason)

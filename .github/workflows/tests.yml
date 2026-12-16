@@ -13,7 +13,8 @@ jobs:
   tests:
     name: Tests automatisés
     runs-on: ubuntu-22.04
-    timeout-minutes: 15
+    # deux passes de 8 à 9 minutes chacune depuis le sprint 14 (1 128 vérifications)
+    timeout-minutes: 30
 
     steps:
       - name: Checkout
@@ -30,10 +31,10 @@ jobs:
         run: timeout 300 godot --headless --import
 
       - name: Lancer les tests
-        run: timeout 600 godot --headless res://tests/run_tests.tscn
+        run: timeout 900 godot --headless res://tests/run_tests.tscn
 
       # Même batterie, en imitant un appareil lent : 20 images par seconde,
       # donc de grands pas à chaque image. Un pas trop grand faisait monter un
       # villageois sur le Town Center ; ce passage l'aurait vu.
       - name: Lancer les tests sur une machine lente (20 images par seconde)
-        run: timeout 600 godot --headless --max-fps 20 res://tests/run_tests.tscn
+        run: timeout 900 godot --headless --max-fps 20 res://tests/run_tests.tscn

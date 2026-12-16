@@ -60,7 +60,7 @@ func wants_renewal() -> bool:
 
 ## À redéfinir : la taille de la carte de la partie de test, en tuiles.
 func test_map_size() -> Vector2i:
-	return Vector2i(20, 20)
+	return Vector2i(32, 32)
 
 func start_game() -> void:
 	# vitesse normale (#57), quel que soit le réglage gardé du joueur
@@ -124,6 +124,19 @@ func shot(shot_name: String, focus: Vector2, zoom: float) -> void:
 	get_viewport().get_texture().get_image().save_png(path)
 	cam.position = keep_pos
 	cam.zoom = keep_zoom
+
+## Coin du haut d'un emplacement libre pour ce bâtiment, le plus près
+## possible de `near` (anneaux de plus en plus larges) ; (-1, -1) sinon.
+func free_site(type_id: String, near: Vector2i, skip: Array[Vector2i] = []) -> Vector2i:
+	for r in range(0, maxi(game.MAP_W, game.MAP_H)):
+		for dx in range(-r, r + 1):
+			for dy in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var t: Vector2i = near + Vector2i(dx, dy)
+				if not skip.has(t) and game.can_place(type_id, t):
+					return t
+	return Vector2i(-1, -1)
 
 ## Ressource exploitable du type donné la plus proche de `from`.
 func nearest_resource(type: int, from: Vector2) -> ResourceNode:

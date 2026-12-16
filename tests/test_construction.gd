@@ -55,12 +55,10 @@ func _check_menu() -> void:
 	await shot("menu", tc.position, 1.0)
 
 # --- Où peut-on poser ? --------------------------------------------------------------
+## Un emplacement libre pour une maison, près du Town Center (#125 : la
+## maison couvre 3 × 3 tuiles, le Town Center 6 × 6).
 func _free_tile(skip: Array[Vector2i] = []) -> Vector2i:
-	for t: Vector2i in [Vector2i(3, 10), Vector2i(5, 8), Vector2i(3, 12), Vector2i(7, 8), Vector2i(4, 8)]:
-		var tile: Vector2i = t
-		if not game._occupied_tiles.has(tile) and not skip.has(tile):
-			return tile
-	return Vector2i(-1, -1)
+	return free_site("maison", game.TC_TILE + Vector2i(4, -1), skip)
 
 func _check_can_place() -> void:
 	var res: ResourceNode = game._resource_nodes[0]
@@ -76,7 +74,7 @@ func _check_ghost() -> void:
 	_select([game._villagers[0]])
 	game.start_placement("maison")
 	var ghost: PlacementGhost = game._ghost
-	game.move_ghost(IsoUtils.tile_to_screen(float(_free_tile().x), float(_free_tile().y)))
+	game.move_ghost(game.footprint_center(_free_tile(), 3))
 	check(game.is_placing() and ghost.visible and ghost.valid, "le fantôme suit la souris : vert sur une tuile libre")
 	await shot("fantome_vert", ghost.position, 1.0)
 	game.move_ghost(tc.position)
@@ -100,7 +98,7 @@ func _check_site_and_build() -> void:
 	_select(builders)
 	game.start_placement("maison")
 	var tile: Vector2i = _free_tile()
-	game.move_ghost(IsoUtils.tile_to_screen(float(tile.x), float(tile.y)))
+	game.move_ghost(game.footprint_center(tile, 3))
 	game.confirm_placement()
 	var site: Building = game._buildings[-1]
 	check(game._wood == 170 and site.type_id == "maison" and not site.built and game._occupied_tiles.has(tile),

@@ -43,7 +43,7 @@ func _check_catalog() -> void:
 	check(BuildingCatalog.buildable().has("ferme") and BuildingCatalog.display_name("ferme") == "Ferme",
 		"la ferme est dans le catalogue des bâtiments")
 	check(BuildingCatalog.cost("ferme") == {"bois": 60} and BuildingCatalog.max_hp("ferme") == 100.0
-		and BuildingCatalog.footprint_tiles("ferme") == 2, "60 bois, 100 PV, deux tuiles de côté (docs/05)")
+		and BuildingCatalog.footprint_tiles("ferme") == 8, "60 bois, 100 PV, huit tuiles de côté, 24 m (#125)")
 	check(Farm.field_food() == 300 and Farm.reseed_cost() == {"bois": 30},
 		"son champ donne 300 de nourriture ; le ressemer coûte 30 bois")
 	check(game._build_menu.get_button("ferme", "bois") != null and game._build_menu.get_button("ferme", "pierre") == null,

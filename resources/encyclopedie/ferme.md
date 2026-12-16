@@ -6,7 +6,7 @@
 Un champ de blé bordé d'une haie basse, avec un épouvantail. C'est la nourriture sûre du village : elle ne s'enfuit pas comme le gibier et ne se défend pas comme le [sanglier](sanglier).
 
 ## Comment ça marche
-- Elle se [construit](construction) comme tout bâtiment, sur deux tuiles de côté, pour {ferme.cout}. Un villageois seul la bâtit en {ferme.duree_villageois} secondes.
+- Elle se [construit](construction) comme tout bâtiment, sur {ferme.emprise} m de côté, pour {ferme.cout}. Un villageois seul la bâtit en {ferme.duree_villageois} secondes.
 - Terminée, son champ porte {ferme.nourriture} de [nourriture](nourriture). Envoyez-y des villageois comme sur un buisson de baies : ils moissonnent, quatre fois moins vite qu'on ne cueille des baies, et rapportent la récolte au Town Center.
 - Le champ change d'aspect à mesure qu'on le moissonne : mûr, puis plus clair, puis en chaume.
 - Moissonné, il reste en chaume : touchez-le avec des villageois sélectionnés pour le ressemer, pour {ferme.ressemer}. Ils s'y remettent aussitôt.

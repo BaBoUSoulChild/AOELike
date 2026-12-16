@@ -36,8 +36,10 @@ const HIT_SPRITE: Array[Vector2] = [Vector2(-65.4, -36.6), Vector2(-10.2, -88.8)
 ## Places de population de départ (#90) ; les maisons en ajoutent.
 const PLACES: int = 10
 
-## Emprise au sol du bâtiment : losange d'une tuile (demi-largeur, demi-hauteur).
-const FOOTPRINT_HALF: Vector2 = Vector2(64.0, 32.0)
+## Emprise au sol : 6 tuiles de côté, 18 m (#125, un manoir), en losange
+## (demi-largeur, demi-hauteur).
+const FOOTPRINT_TILES: int = 6
+const FOOTPRINT_HALF: Vector2 = Vector2(64.0, 32.0) * FOOTPRINT_TILES
 
 ## La nuit (#57), ses fenêtres s'éclairent : les vitres en jaune chaud, tirées
 ## du dessin par tools/pixel-art/make_night_lights.py.
@@ -65,7 +67,7 @@ func get_max_hp() -> float:
 	return MAX_HP
 
 func get_footprint_tiles() -> int:
-	return 1
+	return FOOTPRINT_TILES
 
 func get_places() -> int:
 	return PLACES if not _ruined else 0
@@ -79,6 +81,10 @@ func _state_textures() -> Array[Texture2D]:
 func _neglected_texture() -> Texture2D:
 	return TEX_NEGLECTED
 
+## Le dessin a été fait pour une emprise de 1 tuile (#125).
+func _drawing_tiles() -> int:
+	return 1
+
 func _sprite_scale() -> float:
 	return SPRITE_SCALE
 
@@ -88,10 +94,10 @@ func _sprite_offset() -> Vector2:
 func _fire_spots() -> Array[Vector2]:
 	return FIRE_SPOTS
 
-func _hit_polygon() -> Array[Vector2]:
+func _drawing_hit_polygon() -> Array[Vector2]:
 	return HIT_RUIN if _ruined else HIT_SPRITE
 
-func _bar_height() -> float:
+func _drawing_bar_height() -> float:
 	return 104.0
 
 func is_refuge() -> bool:
@@ -104,7 +110,7 @@ func _build_visual() -> void:
 	super._build_visual()
 	_lights = Sprite2D.new()
 	_lights.texture = TEX_LIGHTS
-	_lights.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE)
+	_lights.scale = Vector2(display_scale(), display_scale())
 	_lights.offset = SPRITE_OFFSET
 	_lights.visible = false
 	add_child(_lights)

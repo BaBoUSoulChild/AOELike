@@ -23,7 +23,7 @@ func _check_rules() -> void:
 			SelectionPanel._decimal(right, 1), SelectionPanel._decimal(down, 1)])
 	check(is_equal_approx(Echelle.ground_distance(game._tile_to_screen(2, 3), game._tile_to_screen(5, 7)), 15.0),
 		"la distance au sol se mesure en tuiles : 3 et 4 tuiles d'écart font 15 m")
-	check(game.MAP_W == 20 and game.MAP_H == 20, "les tests jouent sur une carte fixe de 20 × 20 tuiles")
+	check(game.MAP_W == 32 and game.MAP_H == 32, "les tests jouent sur une carte fixe de 32 × 32 tuiles")
 	var v: Dictionary = UnitStats.class_sheet("villageois")
 	check(is_equal_approx(float(v.get("vitesse")), 4.0) and int(v.get("vision")) == 12,
 		"fiche du villageois en mètres : 4 m/s, vue à 12 m")

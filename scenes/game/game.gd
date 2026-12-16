@@ -30,13 +30,13 @@ const STONE_COUNT: int = 8
 const TC_TILE: Vector2i = Vector2i(5, 10)
 ## Zone libre autour du Town Center : aucune ressource à cette distance ou
 ## moins (en tuiles, diagonales comprises).
-const TC_FREE_RADIUS: int = 2
+const TC_FREE_RADIUS: int = 4
 ## Marge autour de l'interface sans ressource dans la vue de départ (pixels).
 const START_UI_MARGIN: float = 8.0
 ## Hors de la carte : couleur unie sombre.
 const COLOR_OUTSIDE_MAP: Color = Color(0.07, 0.07, 0.08)
 ## Villageois de départ : autour du Town Center, côté écran (devant lui).
-const START_OFFSETS: Array[Vector2i] = [Vector2i(1, 1), Vector2i(1, 0), Vector2i(0, 1)]
+const START_OFFSETS: Array[Vector2i] = [Vector2i(4, 2), Vector2i(4, 1), Vector2i(2, 4)]
 
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/entities/villager.tscn")
 ## Plafond de la population (#90) : le Town Center donne 10 places, chaque
@@ -65,8 +65,8 @@ const PACK_COUNT: int = 3
 ## Buissons de baies (#103) : un bosquet, comme dans Age of Empires II,
 ## à quelques tuiles du Town Center et loin des meutes (provisoire).
 const BERRY_COUNT: int = 6
-const BERRY_MIN_TC_DISTANCE: int = 3
-const BERRY_MAX_TC_DISTANCE: int = 5
+const BERRY_MIN_TC_DISTANCE: int = 5
+const BERRY_MAX_TC_DISTANCE: int = 7
 ## Distance minimale (tuiles) entre un buisson et l'arbre d'une meute.
 const BERRY_DEN_DISTANCE: float = BoarPack.LEASH_TILES + 1.0
 ## Marge (pixels) entre un buisson et le bord de l'écran de départ.
@@ -77,7 +77,7 @@ const BERRY_OFFSETS: Array[Vector2i] = [
 	Vector2i(2, 0), Vector2i(0, 2), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(2, 1), Vector2i(1, 2),
 ]
 ## Un arbre de meute est à plus de 6 tuiles du Town Center (en carré)…
-const DEN_MIN_TC_DISTANCE: int = 7
+const DEN_MIN_TC_DISTANCE: int = 9
 ## … et à 5 tuiles au moins d'un autre.
 const DEN_SPACING: float = 5.0
 ## Toutes les 0,5 s, on regarde si une meute apparaît à l'écran.
@@ -218,7 +218,7 @@ var _fps_label: Label = null
 ## des arbres.
 const RABBIT_COUNT: int = 4
 const DEER_COUNT: int = 3
-const GAME_MIN_TC_DISTANCE: int = 5
+const GAME_MIN_TC_DISTANCE: int = 7
 var _small_game: Array[SmallGame] = []
 var _packs: Array[BoarPack] = []
 var _packs_seen: Dictionary = {}
@@ -732,9 +732,16 @@ func _on_fullscreen_pressed() -> void:
 # -------------------------------------------------------------------------------
 func _spawn_town_center() -> void:
 	_town_center = TownCenter.new()
-	_town_center.position = _tile_to_screen(TC_TILE.x, TC_TILE.y)
+	var origin: Vector2i = tc_origin()
+	_town_center.position = footprint_center(origin, TownCenter.FOOTPRINT_TILES)
 	_units_container.add_child(_town_center)
-	_register_building(_town_center, [TC_TILE])
+	_register_building(_town_center, footprint_tiles(origin, TownCenter.FOOTPRINT_TILES))
+
+## Coin du haut de l'emprise du Town Center (#125) : TC_TILE est au cœur de
+## ses 6 × 6 tuiles.
+static func tc_origin() -> Vector2i:
+	@warning_ignore("integer_division")
+	return TC_TILE - Vector2i.ONE * ((TownCenter.FOOTPRINT_TILES - 1) / 2)
 
 ## Un bâtiment entre dans le village : ses tuiles sont prises, le jeu suit
 ## sa production, ses dégâts et sa destruction.
@@ -1597,6 +1604,9 @@ func _is_berry_tile_allowed(tile: Vector2i, dens: Array[ResourceNode]) -> bool:
 		return false
 	var pos: Vector2 = _tile_to_screen(tile.x, tile.y)
 	if _is_under_start_ui(ResourceNode.Type.FOOD, pos, true):
+		return false
+	# pas derrière le Town Center : ses 6 tuiles de dessin le cacheraient (#125)
+	if _town_center.contains_point(pos) or _town_center.contains_point(pos + Vector2(0.0, -20.0)):
 		return false
 	# à l'écran dès le début : la caméra cadre le Town Center à l'échelle 1
 	var view: Vector2 = get_viewport().get_visible_rect().size

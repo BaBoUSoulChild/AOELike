@@ -117,7 +117,7 @@ func _check_brave_and_fearful() -> void:
 	# hors de la laisse d'un coup : en marchant, un coup reçu au départ le
 	# ferait riposter encore, et la meute garderait sa cible
 	brave.stop()
-	brave.position = tc.position + Vector2(160, 100)
+	brave.position = tc.position + Vector2(0.0, TownCenter.FOOTPRINT_HALF.y + 40.0)
 	await wait_until(func() -> bool: return pack.target == null, 10.0)
 	await wait_until(_all_home, 12.0)
 	var shy: Villager = _villager_at(1, BoarPack.ALERT_TILES - 0.8, false)

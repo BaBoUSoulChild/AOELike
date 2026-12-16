@@ -21,7 +21,7 @@ func run() -> void:
 	var v: Villager = game._villagers[0]
 	for other: Villager in game._villagers:
 		if other != v:
-			other.position = tc.position + Vector2(0, 600)
+			other.position = tc.position + Vector2(0, core.y * 3.0)
 			other.move_to(other.position)
 	check(game._units_container.y_sort_enabled and tc.get_parent() == v.get_parent(),
 		"villageois et Town Center sont triés ensemble selon leur pied (tri en Y)")
@@ -32,7 +32,9 @@ func run() -> void:
 	var front_ok: bool = true
 	for side: String in SIDES:
 		var dir: Vector2 = SIDES[side].normalized()
-		v.position = tc.position + dir * 320.0
+		# un peu hors du bâtiment, quelle que soit sa taille (#125)
+		var away: float = 1.6 / (absf(dir.x) / core.x + absf(dir.y) / core.y)
+		v.position = tc.position + dir * away
 		v.move_to(v.position)
 		await frames(1)
 		v._carry_amount = 10
@@ -49,10 +51,12 @@ func run() -> void:
 		if side in ["nord", "nord-est", "nord-ouest"]:
 			await shot("depot_" + side, tc.position + Vector2(0, -30), 2.0)
 		# puis il repart de l'autre côté du bâtiment
-		var target: Vector2 = tc.position - dir * 320.0
+		var target: Vector2 = tc.position - dir * away
 		v.move_to(target)
 		closest = await _follow(v, func() -> bool: return not v._moving)
 		worst_cross = minf(worst_cross, closest)
+		if closest < 0.98:
+			log_line("traversée depuis le %s : trop près du bâtiment (marge %.2f), parti de %s" % [side, closest, dir * away])
 		if v.position.distance_to(target) > 1.0:
 			log_line("traversée depuis le %s : arrivé à %s au lieu de %s" % [side, v.position, target])
 			worst_cross = minf(worst_cross, -1.0)
@@ -62,7 +66,7 @@ func run() -> void:
 	check(worst_cross >= 0.98, "aller de l'autre côté : il contourne le bâtiment et arrive (marge %.2f)" % worst_cross)
 
 	# ordre de déplacement sur le Town Center : il s'arrête au bord, de son côté
-	v.position = tc.position + Vector2(0, 300)
+	v.position = tc.position + Vector2(0, core.y * 1.6)
 	v.move_to(tc.position)
 	var closest_tc: float = await _follow(v, func() -> bool: return not v._moving)
 	check(closest_tc >= 0.98 and v.position.y > tc.position.y,
@@ -71,7 +75,7 @@ func run() -> void:
 
 	# un villageois posé dans le bâtiment en sort tout droit
 	v.position = tc.position
-	var exit_to: Vector2 = tc.position + Vector2(400, 0)
+	var exit_to: Vector2 = tc.position + Vector2(core.x * 1.3, 0)
 	v.move_to(exit_to)
 	await wait_until(func() -> bool: return not v._moving, 30.0)
 	check(v.position.distance_to(exit_to) < 1.0, "un villageois posé dans le bâtiment en sort")

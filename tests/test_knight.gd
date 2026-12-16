@@ -1,7 +1,7 @@
 extends "res://tests/base_test.gd"
 
 ## Le chevalier et l'écurie (#47) : on construit une écurie (250 bois et
-## 125 or, 500 PV, deux tuiles), on y produit un chevalier (60 nourriture et
+## 125 or, 500 PV, cinq tuiles), on y produit un chevalier (60 nourriture et
 ## 75 or, 14 s, deux places), nettement plus rapide et plus solide qu'un
 ## soldat. Ses dessins, plus grands, ont 5 directions retournées en miroir.
 
@@ -47,7 +47,7 @@ func _check_catalog() -> void:
 	check(BuildingCatalog.cost("ecurie", "pierre") == {"bois": 105, "pierre": 210, "or": 125}
 		and BuildingCatalog.max_hp("ecurie", "pierre") == 750.0,
 		"en pierre : 105 bois, 210 pierre et 125 or, 750 PV (docs/05)")
-	check(BuildingCatalog.footprint_tiles("ecurie") == 2, "elle occupe deux tuiles de côté")
+	check(BuildingCatalog.footprint_tiles("ecurie") == 5, "elle occupe cinq tuiles de côté, 15 m (#125)")
 	var tc_cost: int = TownCenter.REFERENCE_COST_WOOD
 	var barracks: Dictionary = BuildingCatalog.cost("caserne")
 	var stable: Dictionary = BuildingCatalog.cost("ecurie")
@@ -66,7 +66,7 @@ func _check_build() -> Stable:
 	game._wood = 1000
 	game._gold = 500
 	var site: Building = game.place_building("ecurie", _free_tile("ecurie"))
-	check(site is Stable and site.tiles.size() == 4, "le chantier de l'écurie est posé sur 4 tuiles")
+	check(site is Stable and site.tiles.size() == 25, "le chantier de l'écurie est posé sur 25 tuiles")
 	site.add_work(null, site.work_needed, 0.8)
 	game._on_building_completed(site, game._villagers[0])
 	await frames(2)

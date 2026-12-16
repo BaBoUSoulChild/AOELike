@@ -160,6 +160,12 @@ static func values() -> Dictionary:
 		"ferme.duree_villageois": BuildingCatalog.work("ferme") / (float(villager.get("construction", 1)) * Human.BUILD_PER_POINT),
 		"ferme.baies_ete": roundi((Climate.make("tempere").berry_factor(1) - 1.0) * 100.0),
 		"caserne.cout": Costs.text(BuildingCatalog.cost("caserne")),
+		# emprises en mètres (#125)
+		"caserne.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("caserne")),
+		"ecurie.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("ecurie")),
+		"ferme.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("ferme")),
+		"maison.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("maison")),
+		"town_center.emprise": Echelle.metres(TownCenter.FOOTPRINT_TILES),
 		"caserne.cout_pierre": Costs.text(BuildingCatalog.cost("caserne", "pierre")),
 		"caserne.pv": BuildingCatalog.max_hp("caserne"),
 		"caserne.pv_pierre": BuildingCatalog.max_hp("caserne", "pierre"),

@@ -127,13 +127,10 @@ func _check_buildings() -> void:
 	tc.repair(tc.health.max_hp)
 	game._deselect_all()
 
+## Un emplacement de maison à droite du Town Center à l'écran, pas derrière
+## lui : ses 18 m de haut cacheraient la maison (#125).
 func _house_tile() -> Vector2i:
-	for r: int in range(3, 10):
-		for dx: int in range(-r, r + 1):
-			var t: Vector2i = game.TC_TILE + Vector2i(dx, -r)
-			if game.can_place("maison", t):
-				return t
-	return Vector2i(-1, -1)
+	return free_site("maison", game.TC_TILE + Vector2i(6, -6))
 
 # --- Le bouton ✕ ------------------------------------------------------------------------
 func _check_close_button() -> void:

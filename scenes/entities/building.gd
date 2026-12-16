@@ -175,6 +175,36 @@ func _neglected_texture() -> Texture2D:
 func _sprite_scale() -> float:
 	return SITE_SCALE
 
+## Côté, en tuiles, de l'emprise pour laquelle le dessin a été fait. Le
+## dessin est agrandi à l'emprise réelle (#125) : il reste provisoire tant
+## qu'il n'est pas redessiné à la bonne taille.
+func _drawing_tiles() -> int:
+	return get_footprint_tiles()
+
+## Agrandissement du dessin pour couvrir l'emprise réelle (1 : dessiné à la
+## bonne taille).
+func look_scale() -> float:
+	return float(get_footprint_tiles()) / float(maxi(1, _drawing_tiles()))
+
+## Échelle du dessin à l'écran.
+func display_scale() -> float:
+	return _sprite_scale() * look_scale()
+
+## Zone de clic du dessin, en coordonnées locales, à la taille du dessin
+## d'origine ; vide : pas de dessin (bloc de couleur).
+func _drawing_hit_polygon() -> Array[Vector2]:
+	return []
+
+## Hauteur de la barre de vie pour le dessin d'origine ; 0 : pas de dessin.
+func _drawing_bar_height() -> float:
+	return 0.0
+
+static func scaled_polygon(poly: Array[Vector2], k: float) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for p: Vector2 in poly:
+		out.append(p * k)
+	return out
+
 func _sprite_offset() -> Vector2:
 	return Vector2.ZERO
 
@@ -184,6 +214,9 @@ func _fire_spots() -> Array[Vector2]:
 
 ## Zone de clic du dessin terminé, en coordonnées locales.
 func _hit_polygon() -> Array[Vector2]:
+	var drawn: Array[Vector2] = _drawing_hit_polygon()
+	if not drawn.is_empty():
+		return scaled_polygon(drawn, look_scale())
 	var half: Vector2 = get_footprint_half()
 	var h: float = (RUIN_BLOCK_HEIGHT if _ruined else BLOCK_HEIGHT) * get_footprint_tiles()
 	return [Vector2(-half.x, 0.0), Vector2(-half.x, -h), Vector2(0.0, -half.y - h),
@@ -191,6 +224,8 @@ func _hit_polygon() -> Array[Vector2]:
 
 ## Hauteur de la barre de vie au-dessus du centre de l'emprise.
 func _bar_height() -> float:
+	if _drawing_bar_height() > 0.0:
+		return _drawing_bar_height() * look_scale()
 	return (BLOCK_HEIGHT + 20.0) * get_footprint_tiles() + get_footprint_half().y
 
 ## Vrai si l'on marche à travers (un champ, #71) : il n'est pas un obstacle.
@@ -241,8 +276,8 @@ func _build_visual() -> void:
 	if not textures.is_empty():
 		var half: Vector2 = textures[0].get_size() / 2.0
 		for px: Vector2 in _fire_spots():
-			spots.append((px - half + _sprite_offset()) * _sprite_scale())
-	_flames.setup(spots, _sprite_scale())
+			spots.append((px - half + _sprite_offset()) * display_scale())
+	_flames.setup(spots, display_scale())
 	_flames.visible = false
 	add_child(_flames)
 	_hp_bar = HealthBar.new(96.0 * minf(tiles, 1.5))
@@ -272,7 +307,7 @@ func _refresh_look() -> void:
 		_sprite.texture = textures[damage_state]
 		if damage_state == DamageStates.State.INTACT and is_neglected() and _neglected_texture() != null:
 			_sprite.texture = _neglected_texture()
-		_sprite.scale = Vector2(_sprite_scale(), _sprite_scale())
+		_sprite.scale = Vector2(display_scale(), display_scale())
 		_sprite.offset = _sprite_offset()
 	else:
 		_sprite.visible = false

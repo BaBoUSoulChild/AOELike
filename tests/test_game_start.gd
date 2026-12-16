@@ -32,7 +32,7 @@ func _check_start_villagers() -> void:
 	for v: Villager in game._villagers:
 		var d: Vector2 = v.position - tc.position
 		var norm: float = absf(d.x) / core.x + absf(d.y) / core.y
-		if d.length() > 100.0 or norm < 1.0 or d.y <= 0.0:
+		if Echelle.ground_metres(d) > Echelle.metres(TownCenter.FOOTPRINT_TILES) or norm < 1.0 or d.y <= 0.0:
 			around = false
 			log_line("villageois de départ à %s du Town Center" % d)
 	check(around, "les 3 villageois de départ sont autour du Town Center, devant lui, hors de son emprise")

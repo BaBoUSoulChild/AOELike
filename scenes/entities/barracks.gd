@@ -37,6 +37,10 @@ func _state_textures() -> Array[Texture2D]:
 		return [TEX_STONE, TEX_STONE_DAMAGED, TEX_STONE_BURNING, TEX_STONE_RUIN]
 	return [TEXTURE, TEX_DAMAGED, TEX_BURNING, TEX_RUIN]
 
+## Le dessin a été fait pour une emprise de 2 tuiles (#125).
+func _drawing_tiles() -> int:
+	return 2
+
 func _sprite_scale() -> float:
 	return SPRITE_SCALE
 
@@ -46,10 +50,10 @@ func _sprite_offset() -> Vector2:
 func _fire_spots() -> Array[Vector2]:
 	return FIRE_SPOTS
 
-func _hit_polygon() -> Array[Vector2]:
+func _drawing_hit_polygon() -> Array[Vector2]:
 	if build_material == "pierre":
 		return HIT_STONE_RUIN if _ruined else HIT_STONE
 	return HIT_RUIN if _ruined else HIT_SPRITE
 
-func _bar_height() -> float:
+func _drawing_bar_height() -> float:
 	return 115.0

@@ -100,7 +100,7 @@ func _check_first_wave() -> void:
 	check(game._toasts.find_toast("La vague 1 sur 5 arrive par %s" % Waves.SIDE_NAMES[raids.sides[0]]) != null,
 		"toast « La vague 1 sur 5 arrive »")
 	game._update_goal()
-	check(_plain(game._goal_label.text).contains("vague 2 sur 5") and _plain(game._goal_label.text).contains("1 ennemi sur la carte"),
+	check(_plain(game._goal_label.text).contains("vague 2 sur 5") and _plain(game._goal_label.text).contains("· 1 ennemi"),
 		"l'objectif compte l'ennemi sur la carte (%s)" % _plain(game._goal_label.text))
 	var walked: bool = await wait_until(func() -> bool: return foes[0].position.distance_to(tc.position) < 500.0, 30.0)
 	check(walked, "il s'approche du Town Center")
@@ -116,6 +116,10 @@ func _check_victory() -> void:
 	tc.health.hp = tc.health.max_hp
 	for i in range(1, raids.waves.count()):
 		raids.skip_to_next()
+		if i == 1:
+			check(game.foes().is_empty() and raids.next == 1, "F10 mène d'abord à l'annonce de la vague suivante")
+		while raids.next <= i:
+			raids.skip_to_next()
 		await frames(2)
 		var want: int = raids.waves.size_of(i)
 		if game.foes().size() != want:

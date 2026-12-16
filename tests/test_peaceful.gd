@@ -55,11 +55,13 @@ func _check_start() -> void:
 	var text: String = _goal()
 	check(game._goal_label.visible and text.contains("3/20 habitants") and text.contains("0/3 maisons")
 		and text.contains("0/1 ferme"), "l'objectif et sa progression en haut de l'écran (%s)" % text)
-	var told: Narrator.Entry = _told("objectif_paisible")
-	check(told != null and told.text.contains("20 habitants"), "le narrateur explique l'objectif au départ")
+	check(_told("objectif_paisible") == null, "le narrateur laisse d'abord lire son mot d'accueil")
 
 # --- La progression et la victoire ----------------------------------------------------
 func _check_progress() -> void:
+	await wait_until(func() -> bool: return _told("objectif_paisible") != null, game.GOAL_TELL_DELAY + 5.0)
+	var told: Narrator.Entry = _told("objectif_paisible")
+	check(told != null and told.text.contains("20 habitants"), "puis il explique l'objectif")
 	park_others([])
 	_build("maison")
 	await frames(2)

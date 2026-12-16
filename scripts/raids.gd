@@ -56,10 +56,15 @@ func tick() -> void:
 
 ## Avance le temps jusqu'à l'arrivée de la prochaine vague (touche de mise
 ## au point et tests).
+## Un premier appui mène à l'annonce, le suivant à l'arrivée.
 func skip_to_next() -> void:
-	if next < waves.count():
+	if next >= waves.count():
+		return
+	if _warned < next:
+		elapsed = maxf(elapsed, waves.time_of(next) - Waves.warning())
+	else:
 		elapsed = maxf(elapsed, waves.time_of(next))
-		tick()
+	tick()
 
 ## Secondes avant la prochaine vague, ou -1 s'il n'en reste plus à venir.
 func time_to_next() -> float:

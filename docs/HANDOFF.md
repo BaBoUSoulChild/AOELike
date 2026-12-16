@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 16 décembre 2026 (mis à jour au début du sprint 16, après le bilan avant la V1).
+État au 16 décembre 2026 (mis à jour à la fin du sprint 16, « Une vraie partie »).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -26,7 +26,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 13 — La vie des personnages | #120, #121, #64, #65, #68, #66, #67, #71, #69, #89, #88 | ✅ fusionné (PR #123) |
 | 14 — À l'échelle | #124, #125, #126, #136, #127, #128, #129 | ✅ fusionné (PR #138) |
 | 15 — La grande carte | #130, #131, #132, #133, #135, #134 | ✅ fusionné (PR #139) |
-| **16 — Une vraie partie (V1)** | #56, #79, #145 | 🚧 en cours (branche `claude/project-thread-t1h4xw`) |
+| **16 — Une vraie partie (V1)** | #56, #79, #145 | 🚧 PR du sprint ouverte (branche `claude/project-thread-t1h4xw`) |
 | 17 — Première partie (V1) | #146, #147, #148, #149 | à faire |
 | 18 — Finitions V1 | #150, #151, #152, #153, #141, #142, #144 | à faire (#141, #142, #144 : PR 143) |
 | Session de test V1 | une partie de chaque mode par la partenaire du PO | après le sprint 18 |
@@ -176,6 +176,18 @@ Décision du PO du 16/12 (bilan avant la V1, Claude Doc « Bilan checkpoint : Ed
 2. **#79 Vagues d'attaque** — mode Survie : calendrier dans `resources/vagues.cfg`, apparition au bord de la carte, toast d'alerte, marche sur le village, 5 vagues en Facile (10 en Normale), victoire et défaite.
 3. **#145 Village paisible** — choix du mode à l'écran titre, objectif affiché avec sa progression, écran de fin commun aux deux modes (durée, bilan, « Rejouer cette carte », « Écran titre »).
 4. Recette dans Chrome, rapport, puis la PR du sprint.
+
+### Ce qui est livré
+- **#56 Faction ennemie : socle** : `Factions` (`resources/factions.cfg` : nom, couleur, `degats_batiments` 0,25, `vigilance` 0,5 s) ; couleur de camp par shader (`scenes/entities/team_color.gdshader`), portée par les classes `couleur_de_camp` (soldat, chevalier) : joueur bleu (décision 55), pillards rouges. `Building.faction` et signal `attacked` ; `Unit` : état `SIEGING`, `attack_building`, `can_siege` (jamais la faune), `vigilant` (classes.cfg), `raid(goal)` (assaut), `enemy_in_sight`, `nearest_enemy_building`, `has_life` (faux pour les pillards : ni âge, ni faim, ni fatigue) ; refuge seulement chez les siens. `game.spawn_foe`, `foes()`, alerte « … est attaqué » (20 s par bâtiment), mini-carte à la couleur du camp, bâtiments transparents devant un ennemi caché. Récit `batiment_attaque`, article `ennemis.md` (thème « L'ennemi »).
+- **#79 Vagues** : `Waves` (`resources/vagues.cfg` : difficultés, première vague, intervalle, compositions), `Raids` (`scripts/raids.gd` : annonce 60 s avant, côté tiré par `map_rng("vagues")`, apparition à 3 tuiles d'une pointe, assaut sur le Town Center, vague repoussée, `all_repelled`). `game` : `mode`, `difficulty`, `raids`, objectif en haut au centre (`goal_text`, Timer 0,25 s), `end_game`, `summary_lines`, `tally` ; défaite quand le Town Center tombe (modes avec but). `EndScreen` (`scenes/ui/end_screen.gd`). Difficulté dans les réglages de l'écran titre (`Settings.difficulty`). F10 : vague suivante. Récits `vague_annoncee`, `vague_arrivee`, `vague_repoussee`, `victoire`, `defaite` ; article `vagues.md`.
+- **#145 Village paisible** : `GameModes` (`resources/modes.cfg` : noms, phrases, objectif 20 / 3 / 1), boutons de mode sur l'écran titre (`main.gd` : `mode_buttons`, `mode_help`, `Settings.mode`), `peaceful_count`, `_check_peaceful` ; récits `objectif_paisible` (20 s après le départ), `objectif_partie` ; article `modes-de-jeu.md`.
+- Tests : `test_enemy` (36), `test_waves` (40), `test_peaceful` (23) ; `base_test.wants_mode()` vaut « libre » par défaut (ni vagues, ni objectif, ni fin).
+- Recette dans Chrome : `tests/acceptation/RESULTATS-2026-12-16-sprint16.md`, 6 défauts corrigés ; captures dans `/mnt/project-files/recette-sprint16/`.
+
+### Valeurs du sprint 16
+- 🔵 Validées par le PO le 16/12 (décisions 59 à 61) : Facile 5 vagues (10 min, puis toutes les 5 min ; 1, 2, 3 soldats, 3 + 1 chevalier, 4 + 2 chevaliers) ; dégâts sur un bâtiment ×0,25 ; objectif paisible 20 habitants, 3 maisons, 1 ferme.
+- 🟡 Proposées : Normale et Difficile (`vagues.cfg`), annonce 60 s, alerte de bâtiment toutes les 20 s, vigilance 0,5 s.
+- Point à surveiller (recette) : un soldat seul bat trois villageois ; à revoir avec #148 et #149 après la session de test.
 
 ### Décisions du PO pour la V1 (16/12)
 - V1 avant les apocalypses ; deux modes : Survie (5 vagues en Facile) et Village paisible.

@@ -66,6 +66,10 @@ func _check_spawn() -> Human:
 	var colors: Array = game._mini_map_units().filter(func(e: Array) -> bool: return e[0] == foe.position)
 	check(colors.size() == 1 and (colors[0][1] as Color).is_equal_approx(Factions.color_of(Unit.Faction.ENEMY)),
 		"la mini-carte le montre à la couleur de son camp")
+	var keep: Vector2 = foe.position
+	foe.position = tc.position - Vector2(0.0, 40.0)
+	check(game.find_covers().has(tc._sprite), "derrière le Town Center, il reste visible : le bâtiment s'efface")
+	foe.position = keep
 	return foe
 
 # --- L'attaque d'un bâtiment ------------------------------------------------------

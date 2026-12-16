@@ -66,6 +66,15 @@ func _build_mode_choice() -> void:
 		b.button_group = group
 		b.custom_minimum_size = Vector2(190, 44)
 		b.add_theme_font_size_override("font_size", 20)
+		# le mode choisi : cadre doré, bien visible (recette du sprint 16)
+		var chosen := StyleBoxFlat.new()
+		chosen.bg_color = Color(0.32, 0.25, 0.1)
+		chosen.border_color = Color(0.95, 0.78, 0.35)
+		chosen.set_border_width_all(3)
+		chosen.set_corner_radius_all(6)
+		b.add_theme_stylebox_override("pressed", chosen)
+		b.add_theme_stylebox_override("hover_pressed", chosen)
+		b.add_theme_color_override("font_pressed_color", Color(1.0, 0.92, 0.65))
 		b.button_pressed = Settings.mode == id
 		b.pressed.connect(_choose_mode.bind(id))
 		row.add_child(b)

@@ -3908,8 +3908,10 @@ func view_rect(margin: float = 0.0) -> Rect2:
 
 func find_covers() -> Dictionary:
 	var out: Dictionary = {}
-	for h: Human in _villagers:
-		if h.is_dead() or not h.visible:
+	# les siens, et les ennemis : un pillard derrière un bâtiment reste visible (recette du sprint 16)
+	var watched: Array[Human] = _villagers + _foes
+	for h: Human in watched:
+		if not is_instance_valid(h) or h.is_dead() or not h.visible:
 			continue
 		# seuls les arbres plantés juste devant lui peuvent le cacher (#130)
 		for n: ResourceNode in resources_in(Rect2(h.position + COVER_ZONE.position, COVER_ZONE.size)):
@@ -4144,6 +4146,9 @@ var _end_screen: EndScreen = null
 ## L'objectif, en haut au centre de l'écran, avec sa progression.
 var _goal_label: Label = null
 const GOAL_REFRESH: float = 0.25
+## Village paisible : le narrateur dit l'objectif après ce temps, une fois
+## lu son mot d'accueil.
+const GOAL_TELL_DELAY: float = 20.0
 ## Le bilan de la partie, pour l'écran de fin : recrues produites, morts
 ## (hors vieillesse), bâtiments terminés, ennemis abattus.
 var tally: Dictionary = {"recrues": 0, "morts": 0, "batiments": 0, "ennemis": 0}
@@ -4169,6 +4174,8 @@ func _build_goal() -> void:
 	_goal_label.offset_top = 48.0
 	_goal_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	$UILayer.add_child(_goal_label)
+	# sous les panneaux (encyclopédie, chronique, menus) : recette du sprint 16
+	$UILayer.move_child(_goal_label, 0)
 	_end_screen = EndScreen.new()
 	$UILayer.add_child(_end_screen)
 	_end_screen.replay_requested.connect(replay_map)
@@ -4178,7 +4185,9 @@ func _build_goal() -> void:
 	_goal_label.visible = has_goal()
 	if mode == MODE_PEACEFUL:
 		_parts_told.clear()
-		narrate("objectif_paisible", {"objectif": GameModes.goal_text()})
+		# après le mot d'accueil du narrateur, pas à sa place (recette du sprint 16)
+		get_tree().create_timer(GOAL_TELL_DELAY, false).timeout.connect(func() -> void:
+			narrate("objectif_paisible", {"objectif": GameModes.goal_text()}))
 	var timer := Timer.new()
 	timer.wait_time = GOAL_REFRESH
 	timer.autostart = true
@@ -4245,7 +4254,7 @@ func goal_text() -> String:
 			parts.append("Survie : dernière vague")
 		var left: int = raids.foes_left()
 		if left > 0:
-			parts.append("%d ennemi%s sur la carte" % [left, "s" if left > 1 else ""])
+			parts.append("%d ennemi%s" % [left, "s" if left > 1 else ""])
 		return " · ".join(parts)
 	if mode == MODE_PEACEFUL:
 		var parts: Array[String] = []
@@ -4324,6 +4333,8 @@ func summary_lines() -> Array[String]:
 	# le dernier grand moment de la chronique
 	for k in range(_narrator.chronicle.size() - 1, -1, -1):
 		var e: Narrator.Entry = _narrator.chronicle[k]
+		if e.event in ["town_center_detruit", "victoire", "defaite"]:
+			continue  # l'écran de fin le dit déjà
 		if e.first or Recits.value("narrateur." + e.event, "important", false):
 			lines.append("")
 			lines.append("Dans la chronique : « %s »" % e.text)

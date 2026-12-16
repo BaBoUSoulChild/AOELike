@@ -72,6 +72,17 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B5 (#97) : envoyer plusieurs villageois faire des allers-retours (bois lointain) pendant plusieurs minutes, en vitesse rapide : l'herbe se couche puis un sentier de terre apparaît entre le Town Center et l'arbre, bords irréguliers sans forme de tuile ; narrateur « Un sentier se dessine » ; on y marche 10 % plus vite. Puis plus aucun passage : F8 ×2 → le sentier pâlit d'un état par mois.
 - B6 (encyclopédie) : thème « Le monde » : « Le calendrier », « Le jour et la nuit », « Le climat et les saisons », « La météo », « Le monde vivant », « Les sentiers » ; « La chasse » dans « Les animaux ». Chiffres cohérents avec le jeu.
 
+## Sprint 13 — La vie des personnages (#120 #121 #64 #65 #68 #66 #67 #71 #69 #89 #88)
+- A : `tap_select`, `multi_select`, `age`, `fatigue`, `fitness`, `training`, `farm`, `births`, `retirement`, `mood_effects`, `encyclopedia`, `narrator`.
+- Préparation : une seule partie pour B1 à B7.
+- B1 (#120 #121, souris) : clic sur un villageois puis ✕ de la fiche → désélection ; Ctrl+clic sur un deuxième → fiche de groupe « 2 villageois » ; rectangle avec Maj → ajoute au groupe.
+- B2 (#64 #65 #68) : fiche d'un villageois : lignes Âge (« 0 mois »), potentiel en étoiles, Fatigue, Santé (« ♥ … % »). Plusieurs minutes de récolte : la fatigue monte ; F8 (+1 mois) : âge 1 mois, toast « −N/mois » de nourriture près du compteur, narrateur du progrès.
+- B3 (#66) : bouton « S'entraîner » sous la fiche : le villageois sautille sur place, bulle, narrateur.
+- B4 (#71) : menu « Construire » : « Ferme en bois · 60 bois » (pas de version pierre) ; chantier, champ mûr, narrateur ; clic droit sur le champ → « Aux champs ! », récolte rapportée au Town Center ; on marche à travers le champ.
+- B5 (#89) : F8 jusqu'à ce qu'un villageois soit « trop vieux » (toast) ; bouton « Mettre à la retraite » : il part vers le bord de la carte, toast « … prend sa retraite », un villageois entre dans la file du Town Center. Town Center sélectionné : « Renouveler les anciens (N) » et la case « Renouvellement automatique ».
+- B6 (#88) : visage du village à droite du bandeau (au survol « Humeur du village : … / 100 »). Fiche : humeur et ressentis au clic (« J'ai faim et je suis épuisé. »).
+- B7 (#69, encyclopédie) : F8 plusieurs fois : narrateur « Un marcassin est né » ou un petit près d'une meute (roux clair rayé) ; articles « La ferme », « Naissances et arrivées », « Retraite et renouvellement », « L'humeur », « La fatigue », « La santé », « L'entraînement » ; guillemets jamais seuls en début de ligne dans « Le calendrier ».
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')
@@ -85,4 +96,5 @@ Niveau A : `godot --headless res://tests/run_tests.tscn -- --only=NOM`.
 Mobile/tactile, performances fines, usure sur 30 minutes de jeu (vérifiée par la fiche et F4),
 casernes et écuries en pierre (même code que le bois, vérifiées par le menu et l'encyclopédie),
 progression des soldats par la pratique (#64, pas encore en jeu).
-Sprint 12 : les climats autres que le tempéré (« bientôt »), le son (#59), la fatigue (#65).
+Sprint 12 : les climats autres que le tempéré (« bientôt »), le son (#59).
+Sprint 13 : grève, départ et contagion (couverts par les tests automatiques : il faut des dizaines de minutes de mécontentement pour les voir en jeu), arrivées d'animaux (aléatoires, la nuit).

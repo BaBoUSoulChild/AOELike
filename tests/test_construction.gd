@@ -42,7 +42,12 @@ func _check_menu() -> void:
 	var b: Button = menu.get_button("maison")
 	check(menu.visible and b != null and b.text == "Maison en bois · 30 bois" and not b.disabled,
 		"un villageois sélectionné : le menu Construire montre la maison et son prix (%s)" % [b.text if b else "?"])
-	check(menu.position.y > game._selection_panel.position.y + 20.0, "le menu est sous la fiche du villageois")
+	var sp: Control = game._selection_panel
+	var below: bool = menu.position.y > sp.position.y + 20.0
+	var beside: bool = menu.position.x >= sp.position.x + sp.size.x and menu.position.y >= game._clock_display.position.y + game._clock_display.size.y
+	var vh: float = game.get_viewport().get_visible_rect().size.y
+	check((below or beside) and menu.position.y + menu.size.y <= vh - game.BUILD_MENU_BOTTOM_MARGIN + 0.5,
+		"le menu est sous la fiche du villageois, ou en haut à droite sous l'horloge s'il n'y tient pas : il reste entier à l'écran")
 	var keep: int = game._wood
 	game._wood = 10
 	await frames(2)

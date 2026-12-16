@@ -718,7 +718,7 @@ func _on_fullscreen_pressed() -> void:
 	var mode := DisplayServer.window_get_mode()
 	if mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-		_fullscreen_button.text = "⛶ Plein écran"
+		_fullscreen_button.text = "⊡ Plein écran"
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		_fullscreen_button.text = "✕ Fenêtré"
@@ -1336,6 +1336,10 @@ func _make_place_button(text: String, pos: Vector2) -> Button:
 
 ## Fiche du personnage ou du bâtiment sélectionné, menu de construction et
 ## bouton de production, en colonne à gauche sous le bandeau des ressources.
+## Place gardée en bas de l'écran pour la barre d'aide, sous le menu
+## « Construire ».
+const BUILD_MENU_BOTTOM_MARGIN: float = 56.0
+
 func _layout_left_panels() -> void:
 	var left: float = _left_column.x
 	var y: float = _left_column.y
@@ -1344,8 +1348,15 @@ func _layout_left_panels() -> void:
 		y = _selection_panel.position.y + _selection_panel.size.y + 6.0
 	_build_menu.visible = not _selected_units.is_empty() and _placing == ""
 	if _build_menu.visible:
-		_build_menu.position = Vector2(left, y)
 		_build_menu.refresh(can_afford)
+		_build_menu.position = Vector2(left, y)
+		# trop haut sous la fiche (elle a grandi au sprint 13) : en haut à
+		# droite, sous l'horloge, pour que la dernière ligne (la ferme) reste
+		# visible sans cacher le village au centre
+		var view: Vector2 = get_viewport().get_visible_rect().size
+		if _selection_panel.visible and y + _build_menu.size.y > view.y - BUILD_MENU_BOTTOM_MARGIN:
+			var top: float = _clock_display.position.y + _clock_display.size.y + 8.0 if _clock_display != null else 100.0
+			_build_menu.position = Vector2(view.x - _build_menu.size.x - 8.0, top)
 	# des villageois sélectionnés passent avant : leur fiche et leur menu
 	var b: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) \
 		and _selected_units.is_empty() else null

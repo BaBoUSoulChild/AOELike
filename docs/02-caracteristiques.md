@@ -214,8 +214,8 @@ Une retraite n'entraîne pas de deuil 🔵 (#89).
 | Espérance de vie | 8 à 12 mois, tirée à la création. Jusqu'à +2 mois en très bonne santé (#68). | 🟢 · 🔵 santé |
 | Vieillissement | Tous les 6 mois : −5 % d'attaque et de défense (5 % de la valeur de départ). | 🟢 |
 | Plancher du vieillissement | Jamais sous la moitié de la valeur de départ. | 🟢 |
-| « Âgé » | Les 2 derniers mois de l'espérance de vie : « 9 mois · âgé » en orange dans la fiche, le toast « Un villageois est âgé : pensez à le remplacer », le narrateur (`age_avance`) et une bulle (`vieux`). | 🟢 |
-| « Trop vieux » | Les 2 derniers mois de l'espérance de vie. Il produit encore, mais au minimum : un quart de son rendement (question 16, validée le 16 décembre). Il faudra le remplacer (#89). | 🔵 |
+| « Âgé » | Les 2 derniers mois de l'espérance de vie : depuis #89, « 9 mois · trop vieux » en orange dans la fiche, le toast « Un villageois est trop vieux : pensez à le remplacer », le narrateur (`age_avance`) et une bulle (`vieux`). | 🟢 |
+| « Trop vieux » | Les 2 derniers mois de l'espérance de vie : « 9 mois · trop vieux » en orange dans la fiche (remplace « âgé »). Il produit encore, mais au minimum : un quart de son rendement (question 16, validée le 16 décembre). Voir la [retraite](03-humains.md#38-recrues-et-retraités--sprint-13-89). | 🟢 |
 | Mort de vieillesse | Pour toutes les classes, animaux compris : il s'allonge, sans coup ni cri. Libère la place de population. Toast « Un soldat est mort de vieillesse » (sans alerte rouge), narrateur `mort_vieillesse`. Le deuil des camarades reste. | 🟢 |
 | Intelligence | À la fin de chacun de ses mois : + potentiel × intelligence de départ. Potentiel 0 : jamais ; 0,10 : +10 % par mois. | 🟢 |
 | Apprentissage par la pratique | À la fin de chacun de ses mois, chaque activité pratiquée fait progresser sa caractéristique : gain = potentiel × part du mois passée à cette activité × valeur de départ. Le premier progrès du village est expliqué par le narrateur (`progres`). | 🟢 |
@@ -274,6 +274,6 @@ Exemple 🔵 : avec un potentiel de 0,10, un personnage qui passe la moitié du 
 | Content / mécontent | +10 % / −10 à −30 % | 🔵 | #88 |
 | Pluie / neige | vitesse −10 % / −20 % | 🔵 | #58 |
 | Arme / armure en métal céleste | +30 % attaque / +30 % défense | 🔵 | #86 |
-| Trop vieux (2 derniers mois) | rendement ×0,25 | 🟡 | #64, #89 |
+| Trop vieux (2 derniers mois) | rendement ×0,25 | 🟢 | #64, #89 |
 
 **Cumul** 🔵 (#62) : les bonus et malus s'appliquent l'un après l'autre, en multipliant. Exemple : la nuit (−10 %) et 80 % de fatigue (−30 %) donnent 0,9 × 0,7 = 0,63, soit −37 %. Plancher : jamais moins d'un quart de la valeur normale.

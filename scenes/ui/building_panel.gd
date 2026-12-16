@@ -10,6 +10,10 @@ class_name BuildingPanel
 signal cancel_requested
 ## Reprise des fondations par un artisan (#55).
 signal rework_requested
+## Town Center (#89) : « Renouveler les anciens », et la case du
+## renouvellement automatique.
+signal renew_requested
+signal auto_renew_toggled(on: bool)
 
 const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
@@ -29,6 +33,8 @@ var _labels: Dictionary = {}
 var _values: Dictionary = {}
 var _cancel: Button
 var _rework: Button
+var _renew: Button
+var _auto: CheckBox
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -69,7 +75,36 @@ func _ready() -> void:
 	_rework.pressed.connect(func() -> void: rework_requested.emit())
 	_rework.visible = false
 	box.add_child(_rework)
+	_renew = Button.new()
+	_renew.focus_mode = Control.FOCUS_NONE
+	_renew.add_theme_font_size_override("font_size", 13)
+	_renew.tooltip_text = "Met à la retraite tous les personnages trop vieux, et produit leurs remplaçants dans la limite des ressources"
+	_renew.pressed.connect(func() -> void: renew_requested.emit())
+	_renew.visible = false
+	box.add_child(_renew)
+	_auto = CheckBox.new()
+	_auto.text = "Renouvellement automatique"
+	_auto.focus_mode = Control.FOCUS_NONE
+	_auto.add_theme_font_size_override("font_size", 13)
+	_auto.tooltip_text = "Chaque personnage trop vieux part à la retraite et se fait remplacer, au fil de l'eau"
+	_auto.toggled.connect(func(on: bool) -> void: auto_renew_toggled.emit(on))
+	_auto.visible = false
+	box.add_child(_auto)
 	visible = false
+
+## Le Town Center (#89) : combien de personnages trop vieux, et la case du
+## renouvellement automatique.
+func show_renewal(on: bool, elders: int = 0, auto: bool = false) -> void:
+	var text: String = "Renouveler les anciens (%d)" % elders
+	if _renew.text != text:
+		_renew.text = text
+	_renew.disabled = elders == 0
+	if _renew.visible != on:
+		_renew.visible = on
+		_auto.visible = on
+		reset_size()
+	if _auto.button_pressed != auto:
+		_auto.set_pressed_no_signal(auto)
 
 func _make_label(text: String, color: Color) -> Label:
 	var label := Label.new()

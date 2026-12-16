@@ -152,6 +152,7 @@ static func values() -> Dictionary:
 		"faune.plafond": roundi(LifeRules.num("faune", "plafond", 40.0)),
 		"faune.arrivee_chance": roundi(LifeRules.num("faune", "arrivee_chance", 0.15) * 100.0),
 		"faune.arrivee_chance_rare": roundi(LifeRules.num("faune", "arrivee_chance_rare", 0.5) * 100.0),
+		"age.rendement_vieux": roundi(LifeRules.num("age", "rendement_vieux", 0.25) * 100.0),
 		"ferme.cout": Costs.text(BuildingCatalog.cost("ferme")),
 		"ferme.pv": BuildingCatalog.max_hp("ferme"),
 		"ferme.nourriture": Farm.field_food(),

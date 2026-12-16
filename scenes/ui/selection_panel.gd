@@ -13,6 +13,8 @@ class_name SelectionPanel
 signal deselect_requested
 ## Le joueur a touché « S'entraîner » (#66).
 signal train_requested
+## « Mettre à la retraite » (#89).
+signal retire_requested
 
 const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
@@ -38,6 +40,7 @@ var _group_label: Label
 var _close: Button
 var _suffer_label: Label
 var _train: Button
+var _retire: Button
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP  # un clic sur le panneau ne sélectionne rien derrière
@@ -104,6 +107,14 @@ func _ready() -> void:
 	_train.add_theme_font_size_override("font_size", 13)
 	_train.pressed.connect(func() -> void: train_requested.emit())
 	box.add_child(_train)
+	# la retraite (#89) : il part, une jeune recrue le remplace
+	_retire = Button.new()
+	_retire.text = "Mettre à la retraite"
+	_retire.tooltip_text = "Il quitte le village par le bord de la carte ; une jeune recrue de sa classe le remplace, au prix normal"
+	_retire.focus_mode = Control.FOCUS_NONE
+	_retire.add_theme_font_size_override("font_size", 13)
+	_retire.pressed.connect(func() -> void: retire_requested.emit())
+	box.add_child(_retire)
 	visible = false
 
 func _make_label(text: String, color: Color) -> Label:
@@ -232,7 +243,7 @@ static func age_text(life: Life, female: bool) -> String:
 	var months: int = floori(life.age)
 	var text: String = "%d mois" % months
 	if life.is_old():
-		text += " · " + ("âgée" if female else "âgé")
+		text += " · " + ("trop vieille" if female else "trop vieux")
 	return text
 
 ## « 35 % », « 100 % · au repos » (#65).

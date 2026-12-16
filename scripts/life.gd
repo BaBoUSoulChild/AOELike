@@ -330,6 +330,11 @@ func _grow_older() -> void:
 func is_old() -> bool:
 	return age >= effective_lifespan() - LifeRules.num("age", "age_avance", 2.0)
 
+## Trop vieux (#89, décision du PO du 14 décembre) : dans ses derniers
+## mois, il ne produit plus qu'une part de son rendement (un quart).
+func work_factor() -> float:
+	return LifeRules.num("age", "rendement_vieux", 0.25) if is_old() else 1.0
+
 ## Mois qui lui restent à vivre.
 func months_left() -> float:
 	return maxf(0.0, effective_lifespan() - age)

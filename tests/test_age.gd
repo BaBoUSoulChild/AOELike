@@ -134,14 +134,14 @@ func _check_old_and_death() -> void:
 	var pop: int = game.population_used()
 	v.life.advance(MONTH * 1.2)
 	await frames(1)
-	check(v.life.is_old() and game._toasts.find_toast(("Une soldate est âgée" if v.female else "Un soldat est âgé")
-		+ " : pensez à le remplacer") != null,
-		"dans ses 2 derniers mois : « âgé », et un toast prévient")
+	check(v.life.is_old() and game._toasts.find_toast(("Une soldate est trop vieille : pensez à la remplacer" if v.female
+		else "Un soldat est trop vieux : pensez à le remplacer")) != null,
+		"dans ses 2 derniers mois : « trop vieux », et un toast prévient (#89)")
 	check(_told("age_avance") != null, "le narrateur explique l'âge")
 	game._deselect_all()
 	v.set_selected(true)
 	game._layout_left_panels()
-	check(game._selection_panel.get_value_text("age").contains("âgé"),
+	check(game._selection_panel.get_value_text("age").contains("trop vie"),
 		"la fiche le dit : « %s »" % game._selection_panel.get_value_text("age"))
 	game._deselect_all()
 	v.life.advance(MONTH * 2.0)

@@ -1301,6 +1301,11 @@ func _build_construction_ui() -> void:
 	$UILayer.add_child(_building_panel)
 	_building_panel.cancel_requested.connect(func() -> void: cancel_site(_selected_building))
 	_building_panel.rework_requested.connect(func() -> void: rework_foundations(_selected_building))
+	_building_panel.renew_requested.connect(func() -> void: renew_elders())
+	_building_panel.auto_renew_toggled.connect(func(on: bool) -> void:
+		auto_renew = on
+		if on:
+			renew_elders())
 	# leur vraie taille tout de suite : les ressources s'écartent de leur place
 	_build_menu.reset_size()
 	_building_panel.reset_size()
@@ -1343,6 +1348,7 @@ func _layout_left_panels() -> void:
 		and _selected_units.is_empty() else null
 	_building_panel.show_building(b, builders_of(b).size() if b != null else 0,
 		best_rework_quality() if b != null else -1.0)
+	_building_panel.show_renewal(b != null and b == _town_center and not b.is_ruined(), elders().size(), auto_renew)
 	if _building_panel.visible:
 		_building_panel.position = _left_column
 		# les boutons de production visibles, en colonne sous la fiche
@@ -1923,10 +1929,101 @@ func _on_became_old(v: Human) -> void:
 	if v.is_dead():
 		return
 	var who: String = a_class(v).left(1).to_upper() + a_class(v).substr(1)
-	notify(ToastStack.Category.PRODUCTION, "%s est âgé%s : pensez à le remplacer" % [who, "e" if v.is_female() else ""],
-		v.position)
-	narrate("age_avance", {}, v)
+	var e: String = "e" if v.is_female() else ""
+	if auto_renew:
+		retire(v)
+		return
+	notify(ToastStack.Category.PRODUCTION, "%s est trop %s : pensez à %s remplacer" % [who, "vieille" if e != "" else "vieux",
+		"la" if e != "" else "le"], v.position)
+	narrate("age_avance", {"rendement": roundi(LifeRules.num("age", "rendement_vieux", 0.25) * 100.0)}, v)
 	speak(v, "vieux")
+
+# -------------------------------------------------------------------------------
+# Retraite et renouvellement (#89)
+# -------------------------------------------------------------------------------
+## Le renouvellement automatique : chaque trop vieux part à la retraite et
+## se fait remplacer, au fil de l'eau.
+var auto_renew: bool = false
+
+## Les personnages trop vieux du village.
+func elders() -> Array[Human]:
+	var out: Array[Human] = []
+	for v: Human in _villagers:
+		if is_instance_valid(v) and not v.is_dead() and v.is_too_old():
+			out.append(v)
+	return out
+
+## Le point du bord de la carte le plus proche de lui.
+func nearest_exit(pos: Vector2) -> Vector2:
+	var t: Vector2 = IsoUtils.screen_to_tile(pos)
+	var w: float = float(MAP_W - 1)
+	var h: float = float(MAP_H - 1)
+	var options: Array[Vector2] = [Vector2(0.0, t.y), Vector2(w, t.y), Vector2(t.x, 0.0), Vector2(t.x, h)]
+	var best: Vector2 = options[0]
+	for o: Vector2 in options:
+		if o.distance_to(t) < best.distance_to(t):
+			best = o
+	return IsoUtils.tile_to_screen(clampf(best.x, 0.0, w), clampf(best.y, 0.0, h))
+
+## Mise à la retraite : il quitte la carte par le bord le plus proche, sa
+## place de population se libère, et (replace) une jeune recrue de sa classe
+## entre en production, au prix normal. Faux s'il ne peut pas partir.
+func retire(v: Human, replace: bool = true) -> bool:
+	if v == null or not is_instance_valid(v) or v.is_dead() or v.retired:
+		return false
+	var e: String = "e" if v.is_female() else ""
+	v.retire(nearest_exit(v.position))
+	_villagers.erase(v)
+	_selected_units.erase(v)
+	v.left_map.connect(func(u: Human) -> void: u.queue_free())
+	notify(ToastStack.Category.PRODUCTION, "%s prend sa retraite" % v.get_display_name(), v.position)
+	narrate("retraite", {"age": floori(v.life.age) if v.life != null else 0}, v)
+	speak(v, "retraite")
+	_update_resource_label()
+	if replace:
+		replace_retiree(v.class_id)
+	return true
+
+## Le remplaçant : la classe produite par son bâtiment (Town Center,
+## caserne, écurie…), s'il en reste un debout et que le village peut payer.
+func replace_retiree(class_id: String) -> bool:
+	var type: String = BuildingCatalog.producer_of(class_id)
+	for b: Building in _buildings:
+		if is_instance_valid(b) and b.can_produce() and (b.type_id == type or (type == "" and b == _town_center)) \
+				and b.get_products().has(class_id):
+			return produce(class_id, b)
+	notify(ToastStack.Category.REFUSAL, "Pas de bâtiment pour remplacer ce personnage")
+	return false
+
+## « Mettre à la retraite », sur la sélection.
+func retire_selection() -> void:
+	for v: Human in _selected_units.duplicate():
+		retire(v)
+
+## « Renouveler les anciens » : tous les trop vieux partent, leurs
+## remplaçants entrent en production dans la limite des ressources.
+## Renvoie [partis, remplaçants en production].
+func renew_elders() -> Array[int]:
+	var gone: int = 0
+	var replaced: int = 0
+	for v: Human in elders():
+		var queued: int = _queued_total()
+		if retire(v):
+			gone += 1
+			if _queued_total() > queued:
+				replaced += 1
+	if gone > 0:
+		notify(ToastStack.Category.PRODUCTION, "Renouvellement : %d retraite%s, %d remplaçant%s en production"
+			% [gone, "s" if gone > 1 else "", replaced, "s" if replaced > 1 else ""])
+		narrate("renouvellement", {"partis": gone, "remplacants": replaced})
+	return [gone, replaced]
+
+func _queued_total() -> int:
+	var n: int = 0
+	for b: Building in _buildings:
+		if is_instance_valid(b):
+			n += b.get_queue_size()
+	return n
 
 ## Fin d'un mois de sa vie (#64) : la première fois que quelqu'un progresse,
 ## le narrateur explique l'expérience.
@@ -2111,6 +2208,7 @@ func _build_help_and_toasts() -> void:
 	_selection_panel.reset_size()
 	_selection_panel.deselect_requested.connect(func() -> void: end_multi_select(false))
 	_selection_panel.train_requested.connect(train_selection)
+	_selection_panel.retire_requested.connect(retire_selection)
 	_build_multi_bar()
 	_build_construction_ui()
 

@@ -85,6 +85,8 @@ var _train_timer: float = 0.0
 var _train_time: float = 0.0
 ## Une période se termine : gain (en forme) ou blessure (en souffrance).
 signal trained(unit: Human, hurt: bool)
+## Retraité (#89), il a quitté la carte par le bord : le jeu le retire.
+signal left_map(unit: Human)
 
 func _ready() -> void:
 	if first_name == "":
@@ -93,6 +95,9 @@ func _ready() -> void:
 	super._ready()
 
 func _process(delta: float) -> void:
+	if retired:
+		_update_retired(delta)
+		return
 	super._process(delta)
 	mood.wounded = 0.0 if health.dead else 1.0 - health.ratio()
 	mood.update(delta)
@@ -421,7 +426,7 @@ func _update_state(delta: float) -> void:
 ## Quantité prise à chaque coup : sa force de récolte, moins 10 % dans le
 ## froid de la nuit, loin des bâtiments (#57).
 func harvest_per_tick() -> int:
-	return maxi(1, roundi(float(collect_per_tick) * Conditions.force_factor_at(position) * efficiency()))
+	return maxi(1, roundi(float(collect_per_tick) * Conditions.force_factor_at(position) * work_efficiency()))
 
 ## Force d'attaque : moins 10 % dans le froid, loin des bâtiments (#57).
 func get_attack() -> float:
@@ -434,7 +439,7 @@ func feels_cold() -> bool:
 ## Points de vie rendus par seconde de réparation.
 func repair_rate() -> float:
 	var force: float = stats.get_stat("construction") if stats != null else 1.0
-	return force * REPAIR_PER_POINT * efficiency()
+	return force * REPAIR_PER_POINT * work_efficiency()
 
 ## Arrivé au bâtiment : son pied touche l'emprise (agrandie d'un demi-corps).
 func reach_of(building: Node2D) -> Vector2:
@@ -445,7 +450,7 @@ func reach_of(building: Node2D) -> Vector2:
 ## Travail de construction fourni par seconde (#53).
 func build_rate() -> float:
 	var force: float = stats.get_stat("construction") if stats != null else 1.0
-	return force * BUILD_PER_POINT * efficiency()
+	return force * BUILD_PER_POINT * work_efficiency()
 
 ## Ordre de construction (#53) : il va au chantier et le bâtit. Renvoie faux
 ## s'il n'y a rien à bâtir (terminé, détruit).
@@ -492,7 +497,7 @@ func can_rework() -> bool:
 ## Entretien remonté par seconde (#55) : 0,1 % par point de force de construction.
 func maintain_rate() -> float:
 	var force: float = stats.get_stat("construction") if stats != null else 1.0
-	return force * Upkeep.PER_POINT * efficiency()
+	return force * Upkeep.PER_POINT * work_efficiency()
 
 ## La règle (#108) : la vitesse de réparation de sa classe, sans l'écart
 ## propre à chacun (±10 %). C'est elle que le narrateur annonce.
@@ -707,3 +712,41 @@ func _resume_task() -> void:
 		_target_resource = resource
 		_resume_after_depot = _saved_resume_after_depot
 		_state = State.GOING_TO_DEPOT
+
+# -------------------------------------------------------------------------------
+# Retraite (#89)
+# -------------------------------------------------------------------------------
+## Vrai une fois mis à la retraite : il quitte la carte et ne compte plus.
+var retired: bool = false
+
+## Rendement au travail : la fatigue et la santé (#65, #68), et l'âge : trop
+## vieux, il ne produit plus qu'un quart (#89).
+func work_efficiency() -> float:
+	return efficiency() * (life.work_factor() if life != null else 1.0)
+
+## Vrai dans ses derniers mois : il faudra le remplacer.
+func is_too_old() -> bool:
+	return life != null and life.is_old()
+
+## À la retraite : il lâche tout et part vers ce point du bord de la carte.
+func retire(exit: Vector2) -> void:
+	if retired or is_dead():
+		return
+	stop()
+	_leave_shelter()
+	_carry_amount = 0
+	set_selected(false)
+	retired = true
+	_target = exit
+	_moving = true
+	speed_factor = 1.0
+
+func is_targetable() -> bool:
+	return not retired and super.is_targetable()
+
+func _update_retired(delta: float) -> void:
+	if _moving and _move_towards(_target, delta, Vector2.ZERO):
+		_moving = false
+		left_map.emit(self)
+	_update_sprite(delta)
+	_update_overlays()

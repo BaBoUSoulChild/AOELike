@@ -13,6 +13,9 @@ const FONT_SIZE: int = 13
 const TITLE_COLOR: Color = Color(0.8, 0.78, 0.7)
 
 var _buttons: Dictionary = {}
+## Les boutons, en une colonne, ou en deux (bois et pierre côte à côte)
+## quand la place manque sous la fiche (recette du sprint 13).
+var _grid: GridContainer
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP  # un clic sur le menu ne donne pas d'ordre derrière
@@ -32,6 +35,11 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 12)
 	title.add_theme_color_override("font_color", TITLE_COLOR)
 	box.add_child(title)
+	_grid = GridContainer.new()
+	_grid.columns = 1
+	_grid.add_theme_constant_override("h_separation", 4)
+	_grid.add_theme_constant_override("v_separation", 3)
+	box.add_child(_grid)
 	for id: String in BuildingCatalog.buildable():
 		for mat: String in BuildingCatalog.materials(id):
 			var b := Button.new()
@@ -40,9 +48,28 @@ func _ready() -> void:
 			b.focus_mode = Control.FOCUS_NONE
 			b.add_theme_font_size_override("font_size", FONT_SIZE)
 			b.pressed.connect(func() -> void: build_requested.emit(id, mat))
-			box.add_child(b)
+			_grid.add_child(b)
 			_buttons[_key(id, mat)] = b
+		# en deux colonnes, un bâtiment sans version pierre garde sa ligne
+		if BuildingCatalog.materials(id).size() == 1:
+			var spacer := Control.new()
+			spacer.set_meta("spacer", true)
+			spacer.visible = false
+			_grid.add_child(spacer)
 	visible = false
+
+## Une ou deux colonnes.
+func set_columns(n: int) -> void:
+	if _grid.columns == n:
+		return
+	_grid.columns = n
+	for c: Node in _grid.get_children():
+		if c.has_meta("spacer"):
+			(c as Control).visible = n == 2
+	reset_size()
+
+func get_columns() -> int:
+	return _grid.columns
 
 static func _key(id: String, mat: String) -> String:
 	return "%s:%s" % [id, mat]

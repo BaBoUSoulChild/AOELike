@@ -70,6 +70,17 @@ func wants_tree_sizes() -> bool:
 func wants_sleep() -> bool:
 	return false
 
+## À redéfinir : vrai pour une partie sur un paysage généré (#132) :
+## forêts, collines, gisements. Sans lui par défaut : les ressources semées
+## au hasard sur la petite carte des tests.
+func wants_landscape() -> bool:
+	return false
+
+## À redéfinir : la graine de la carte (#132). Fixe par défaut : une partie
+## de test tire toujours la même carte.
+func test_seed() -> int:
+	return 20261216
+
 ## À redéfinir : la taille de la carte de la partie de test, en tuiles.
 func test_map_size() -> Vector2i:
 	return Vector2i(32, 32)
@@ -94,6 +105,8 @@ func start_game() -> void:
 	game.small_game = wants_small_game()
 	game.renewal = wants_renewal()
 	game.sleep_offscreen = wants_sleep()
+	game.landscape = wants_landscape()
+	game.map_seed = test_seed()
 	Life.gauges = wants_gauges()
 	game.eating = wants_gauges()
 	add_child(game)

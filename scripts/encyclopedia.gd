@@ -212,6 +212,13 @@ static func values() -> Dictionary:
 		"arbres.adulte_bois": TreeSizes.wood("adulte"),
 		"arbres.grand_hauteur": TreeSizes.height("grand"),
 		"arbres.grand_bois": TreeSizes.wood("grand"),
+		# la grande carte (#132) : resources/carte.cfg
+		"carte.zone_libre": Echelle.metres(Carte.num("depart", "zone_libre", 7.0)),
+		"carte.bois_min": Echelle.metres(Carte.num("depart", "bois_min", 9.0)),
+		"carte.bois_max": Echelle.metres(Carte.num("depart", "bois_max", 15.0)),
+		"carte.gisement_min": Echelle.metres(Carte.num("depart", "gisement_min", 12.0)),
+		"carte.gisement_max": Echelle.metres(Carte.num("depart", "gisement_max", 20.0)),
+		"carte.forets": Carte.num("foret", "couverture", 0.27) * 100.0,
 		# la recherche de chemin (#131)
 		"chemin.case": Echelle.metres(1.0 / PathGrid.CELLS_PER_TILE),
 		# le budget de fluidité (#130), comme FPS_TARGET_PC et FPS_TARGET_MOBILE (game.gd)

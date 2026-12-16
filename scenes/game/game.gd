@@ -25,7 +25,10 @@ const WOOD_COUNT: int = 15
 const GOLD_COUNT: int = 8
 ## Carrières de pierre (#70), placées comme les rochers d'or.
 const STONE_COUNT: int = 8
-const TC_TILE: Vector2i = Vector2i(5, 10)
+## Le cœur du Town Center : fixe sur la carte des tests ; sur une grande
+## carte (#132), tiré par la génération dans le milieu de la carte.
+const TC_TILE_SMALL: Vector2i = Vector2i(5, 10)
+var TC_TILE: Vector2i = TC_TILE_SMALL
 ## Zone libre autour du Town Center : aucune ressource à cette distance ou
 ## moins (en tuiles, diagonales comprises).
 const TC_FREE_RADIUS: int = 5
@@ -62,6 +65,9 @@ const MSG_NO_PATH: String = "Impossible d'y aller : le passage est bouché"
 const DETOUR_RATIO: float = 1.5
 const DETOUR_MIN_METRES: float = 12.0
 var last_move_detour: bool = false
+## Un ordre de déplacement lointain (#132) : 60 m ou plus.
+const FAR_ORDER_METRES: float = 60.0
+var last_move_far: bool = false
 ## Débogage (#45) : F4 inflige ces dégâts au Town Center, tant que la faction
 ## ennemie (#56) n'existe pas.
 const DEBUG_TC_DAMAGE: float = 100.0
@@ -313,6 +319,7 @@ func _ready() -> void:
 	_build_clock()
 	_build_weather()
 	_build_climate()
+	_plan_map()
 	_generate_tilemap()
 	_build_ground()
 	_build_trails()
@@ -467,6 +474,8 @@ func _build_ground() -> void:
 	_ground.name = "Sol"
 	_map_container.add_child(_ground)
 	_ground.setup(MAP_W, MAP_H)
+	if plan != null:
+		_ground.set_terrain(ImageTexture.create_from_image(plan.ground_image()))
 
 ## Ce que la météo change en ce moment, ajouté à la nuit (#57).
 func _apply_weather() -> void:
@@ -553,6 +562,15 @@ func _build_game_menu() -> void:
 	_game_menu.speed_changed.connect(apply_game_speed)
 	_game_menu.ambience_changed.connect(apply_ambience)
 	_game_menu.quit_requested.connect(_on_back_pressed)
+	_game_menu.map_seed = map_seed
+	_game_menu.replay_requested.connect(replay_map)
+
+## « Rejouer cette carte » (#132) : une nouvelle partie sur la même graine.
+func replay_map() -> void:
+	Settings.map_seed = map_seed
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	get_tree().reload_current_scene()
 
 ## Le décor vivant (#51) : sous les personnages pour ce qui est au sol
 ## (touffes, poussière, ombres des oiseaux), au-dessus pour le reste.
@@ -844,7 +862,7 @@ func _spawn_town_center() -> void:
 
 ## Coin du haut de l'emprise du Town Center (#125) : TC_TILE est au cœur de
 ## ses 6 × 6 tuiles.
-static func tc_origin() -> Vector2i:
+func tc_origin() -> Vector2i:
 	@warning_ignore("integer_division")
 	return TC_TILE - Vector2i.ONE * ((TownCenter.FOOTPRINT_TILES - 1) / 2)
 
@@ -1671,14 +1689,94 @@ func _spawn_resources() -> void:
 		dens = _spawn_dens()
 	if berries:
 		_spawn_berries(dens)
-	_spawn_resource_batch(ResourceNode.Type.WOOD, WOOD_COUNT - dens.size())
-	_spawn_resource_batch(ResourceNode.Type.GOLD, GOLD_COUNT)
-	_spawn_resource_batch(ResourceNode.Type.STONE, STONE_COUNT)
+	if landscape:
+		_spawn_landscape()
+	else:
+		_spawn_resource_batch(ResourceNode.Type.WOOD, WOOD_COUNT - dens.size())
+		_spawn_resource_batch(ResourceNode.Type.GOLD, GOLD_COUNT)
+		_spawn_resource_batch(ResourceNode.Type.STONE, STONE_COUNT)
 	_spawn_packs(dens)
 
-func _spawn_resource_batch(type: ResourceNode.Type, count: int) -> void:
+# -------------------------------------------------------------------------------
+# La grande carte (#132)
+# -------------------------------------------------------------------------------
+## Un paysage généré (forêts, collines, gisements, départ équitable) ; faux :
+## les ressources semées au hasard d'avant (les tests, par défaut).
+var landscape: bool = true
+## La graine de la carte : la même graine donne la même carte. 0 au départ :
+## celle des réglages (Settings.map_seed), ou une au hasard.
+var map_seed: int = 0
+## Le plan de la carte générée (null sans paysage).
+var plan: MapGen = null
+
+## Une graine au hasard, de 6 chiffres au plus : facile à recopier.
+static func random_seed() -> int:
+	return randi_range(1, 999999)
+
+func _choose_seed() -> void:
+	if map_seed == 0:
+		map_seed = Settings.map_seed if Settings.map_seed > 0 else random_seed()
+
+## Un tirage au hasard propre à une étape de la génération, tiré de la graine
+## de la carte : chaque étape garde ses tirages, quoi que fassent les autres.
+func map_rng(step: String) -> RandomNumberGenerator:
 	var rng := RandomNumberGenerator.new()
-	rng.randomize()
+	rng.seed = hash(str(map_seed) + ":" + step)
+	return rng
+
+func _plan_map() -> void:
+	_choose_seed()
+	if not landscape:
+		return
+	plan = MapGen.new()
+	plan.generate(MAP_W, MAP_H, map_seed, TownCenter.FOOTPRINT_TILES)
+	TC_TILE = plan.tc_tile
+
+## La première fois que la caméra s'éloigne de EXPLORE_TILES tuiles du Town
+## Center, le narrateur présente la carte et sa graine.
+const EXPLORE_TILES: float = 40.0
+var _explored: bool = false
+
+func _check_exploration() -> void:
+	if _explored or plan == null or _town_center == null:
+		return
+	if Boar.tile_distance(_camera.position, _town_center.position) < EXPLORE_TILES:
+		return
+	_explored = true
+	narrate("exploration", {"cote": roundi(Echelle.metres(MAP_W)), "graine": map_seed})
+
+## Combien de meutes au départ.
+func pack_count() -> int:
+	return Carte.whole("faune", "meutes", PACK_COUNT) if landscape else PACK_COUNT
+
+## Pose le paysage du plan : arbres, rochers d'or et de pierre. Près du Town
+## Center, rien sous l'interface ni derrière le bâtiment.
+func _spawn_landscape() -> void:
+	var near_ui: float = 24.0  # tuiles : au-delà, l'interface du départ ne couvre rien
+	for y in plan.height:
+		for x in plan.width:
+			var t := Vector2i(x, y)
+			var kind: int = plan.things[y * plan.width + x]
+			if kind == MapGen.Thing.NONE or kind == MapGen.Thing.RESERVED or _occupied_tiles.has(t):
+				continue
+			var type: ResourceNode.Type = ResourceNode.Type.WOOD
+			if kind == MapGen.Thing.GOLD:
+				type = ResourceNode.Type.GOLD
+			elif kind == MapGen.Thing.STONE:
+				type = ResourceNode.Type.STONE
+			var size: String = plan.tree_size.get(t, TreeSizes.DEFAULT)
+			var species: String = plan.tree_species.get(t, TreeSizes.DEFAULT_SPECIES)
+			if not tree_sizes:
+				size = TreeSizes.DEFAULT
+				species = TreeSizes.DEFAULT_SPECIES
+			if plan.tc_distance(t) < near_ui:
+				var pos: Vector2 = _tile_to_screen(x, y)
+				if _is_under_start_ui(type, pos, false, size, species) or is_behind_town_center(pos):
+					continue
+			_add_resource(type, t, false, size, species)
+
+func _spawn_resource_batch(type: ResourceNode.Type, count: int) -> void:
+	var rng: RandomNumberGenerator = map_rng("lot%d" % int(type))
 	var spawned: int = 0
 	var attempts: int = 0
 	while spawned < count and attempts < 500:
@@ -1743,8 +1841,7 @@ func _add_resource(type: ResourceNode.Type, tile: Vector2i, bush: bool = false,
 ## jamais près d'une meute ni sous l'interface. Ils sont à l'écran dès le
 ## début : la première nourriture du village, sans danger.
 func _spawn_berries(dens: Array[ResourceNode]) -> Array[ResourceNode]:
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
+	var rng: RandomNumberGenerator = map_rng("baies")
 	var starts: Array[Vector2i] = []
 	for tx in MAP_W:
 		for ty in MAP_H:
@@ -1803,12 +1900,11 @@ func _is_berry_tile_allowed(tile: Vector2i, dens: Array[ResourceNode]) -> bool:
 ## autres, à une tuile au moins du bord (les sangliers tournent autour), et
 ## hors de l'écran au début : le joueur les découvre en explorant.
 func _spawn_dens() -> Array[ResourceNode]:
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
+	var rng: RandomNumberGenerator = map_rng("meutes")
 	var dens: Array[ResourceNode] = []
 	var tiles: Array[Vector2i] = []
 	var attempts: int = 0
-	while dens.size() < PACK_COUNT and attempts < 1000:
+	while dens.size() < pack_count() and attempts < 1000:
 		attempts += 1
 		var tile := Vector2i(rng.randi_range(1, MAP_W - 2), rng.randi_range(1, MAP_H - 2))
 		if not is_den_tile_allowed(tile, tiles) or _occupied_tiles.has(tile):
@@ -1839,8 +1935,7 @@ func is_den_tile_allowed(tile: Vector2i, others: Array[Vector2i]) -> bool:
 
 ## De 2 à 4 sangliers autour de chaque arbre de meute.
 func _spawn_packs(dens: Array[ResourceNode]) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
+	var rng: RandomNumberGenerator = map_rng("sangliers")
 	for den: ResourceNode in dens:
 		add_pack(den, rng.randi_range(BoarPack.MIN_SIZE, BoarPack.MAX_SIZE), rng)
 
@@ -1901,7 +1996,7 @@ func _is_resource_tile_allowed(tile: Vector2i) -> bool:
 
 ## Distance d'une tuile au centre de l'emprise du Town Center, en tuiles,
 ## arrondie vers le haut (la même de tous les côtés).
-static func tc_free_distance(tile: Vector2i) -> int:
+func tc_free_distance(tile: Vector2i) -> int:
 	var d: Vector2i = (tile * 2 - TC_TILE * 2 - Vector2i.ONE).abs()
 	return (maxi(d.x, d.y) + 1) / 2
 
@@ -1989,17 +2084,16 @@ func spawn_carcass(pos: Vector2, food: int, dir_index: int = 0, flip: bool = fal
 # -------------------------------------------------------------------------------
 ## Des lapins dans les prés, loin du village ; des cerfs à l'orée des arbres.
 func _spawn_small_game() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
+	var rng: RandomNumberGenerator = map_rng("gibier")
 	var trees: Array[Vector2i] = []
 	for n: ResourceNode in _resource_nodes:
 		if n.resource_type == ResourceNode.Type.WOOD:
 			trees.append(IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position)))
-	for i in RABBIT_COUNT:
+	for i in (Carte.whole("faune", "lapins", RABBIT_COUNT) if landscape else RABBIT_COUNT):
 		var tile: Vector2i = _free_game_tile(rng, [])
 		if tile.x >= 0:
 			spawn_small_game("lapin", _tile_to_screen(tile.x, tile.y))
-	for i in DEER_COUNT:
+	for i in (Carte.whole("faune", "cerfs", DEER_COUNT) if landscape else DEER_COUNT):
 		var tile: Vector2i = _free_game_tile(rng, trees)
 		if tile.x >= 0:
 			spawn_small_game("cerf", _tile_to_screen(tile.x, tile.y))
@@ -2719,6 +2813,7 @@ func _process(delta: float) -> void:
 	_update_production_status()
 	_update_help()
 	_check_pack_sight(delta)
+	_check_exploration()
 	_update_village_mood(delta)
 	_layout_left_panels()
 	_refresh_multi_bar()
@@ -3018,7 +3113,8 @@ func _handle_right_action(world_pos: Vector2) -> void:
 			return
 	if _handle_move(world_pos):
 		# un grand détour (#131) : ils le disent
-		_order_reply("ordre_detour" if last_move_detour else "ordre_deplacement", _selected_units)
+		_order_reply("ordre_detour" if last_move_detour else ("ordre_loin" if last_move_far else "ordre_deplacement"),
+			_selected_units)
 
 ## Tap au doigt (#120), la règle des RTS mobiles : taper un des siens le
 ## sélectionne, taper le reste donne l'ordre. Sur le personnage déjà
@@ -3285,13 +3381,15 @@ func _handle_move(world_pos: Vector2, units: Array[Human] = _selected_units) -> 
 	middle /= units.size()
 	var shared: PackedVector2Array = path_grid.find_path(middle, base) if path_grid != null else PackedVector2Array()
 	last_move_detour = false
+	last_move_far = false
 	if path_grid != null and path_grid.last_failed:
 		# passage bouché (une clairière fermée par la forêt) : on n'y va pas
 		notify(ToastStack.Category.REFUSAL, MSG_NO_PATH, base)
 		narrate("chemin_bloque")
 		return false
+	var straight: float = Echelle.ground_distance(middle, base)
+	last_move_far = straight >= FAR_ORDER_METRES
 	if not shared.is_empty():
-		var straight: float = Echelle.ground_distance(middle, base)
 		last_move_detour = straight > DETOUR_MIN_METRES \
 			and PathGrid.length_metres(middle, shared) > straight * DETOUR_RATIO
 	var places: Array[Vector2] = _arrival_places(base, units)

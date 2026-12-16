@@ -40,6 +40,9 @@ const AREA: Rect2 = Rect2(-1500.0, -250.0, 3000.0, 1750.0)
 ## Marge autour de la vue, en pixels d'écran, où le vent anime encore les
 ## arbres et les touffes.
 const AWAKE_MARGIN: float = 160.0
+## Sous ce zoom, le vent n'anime plus rien : à cette distance, le balancement
+## d'un arbre fait moins d'un pixel, et des centaines d'arbres sont à l'écran.
+const SWAY_MIN_ZOOM: float = 0.35
 ## Ombres de nuages : jusqu'à 3 par beau temps, 9 par temps couvert (#58).
 const SHADOWS_CLEAR: float = 3.0
 const SHADOWS_CLOUDY: float = 6.0
@@ -284,7 +287,12 @@ func _update_wind(delta: float) -> void:
 		_gust_front += GUST_SPEED * delta
 		if _gust_front > _wind_dot(_area.end) + GUST_WIDTH * 2.0:
 			_gust_front = INF
-	# seuls les arbres et les touffes à l'écran bougent (#130)
+	# seuls les arbres et les touffes à l'écran bougent (#130) ; de très loin,
+	# le balancement ne se voit plus : tout le décor dort
+	var zoom: float = game._camera.zoom.x if game != null else 1.0
+	if zoom < SWAY_MIN_ZOOM:
+		_awake_trees.clear()
+		return
 	_awake_trees = awake_trees()
 	for tree: ResourceNode in _awake_trees:
 		if not is_instance_valid(tree) or tree.is_depleted():

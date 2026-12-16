@@ -42,6 +42,18 @@ static var game_speed: Speed = Speed.NORMAL
 static var ambience: bool = true
 static var intensity: Intensity = Intensity.MEDIUM
 static var climate: String = DEFAULT_CLIMATE
+## La graine de la prochaine carte (#132) : 0, une carte au hasard. Elle se
+## choisit dans les réglages de l'écran titre, ou par « Rejouer cette carte »
+## dans le menu de la partie. Elle n'est pas gardée d'une session à l'autre.
+static var map_seed: int = 0
+
+## Lit une graine tapée par le joueur : des chiffres, sinon 0 (au hasard).
+static func parse_seed(text: String) -> int:
+	var digits: String = ""
+	for ch: String in text.strip_edges():
+		if ch >= "0" and ch <= "9":
+			digits += ch
+	return clampi(int(digits), 0, 999999999) if digits != "" else 0
 static var _loaded: bool = false
 
 static func ensure_loaded() -> void:

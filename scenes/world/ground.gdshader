@@ -15,6 +15,11 @@ uniform vec4 season = vec4(1.0, 1.0, 1.0, 0.0);
 // sentier, 1 terre battue ; lu en filtrage linéaire pour des bords doux
 uniform sampler2D wear_map : filter_linear, repeat_disable;
 uniform vec2 map_size = vec2(20.0, 20.0);
+// le paysage de la grande carte (#132) : un pixel par tuile, rouge = forêt
+// (sous-bois), vert = colline, bleu = eau (#73, pas encore posée) ; lu en
+// filtrage linéaire pour des bords doux
+uniform sampler2D terrain_map : filter_linear, repeat_disable;
+uniform bool has_terrain = false;
 
 varying vec2 world_pos;
 
@@ -34,6 +39,30 @@ void fragment() {
 	vec3 n = texture(noise_tex, g / 1024.0).rgb;
 	float fine = texture(noise_tex, g / 256.0 + vec2(0.31, 0.77)).g;
 	vec4 c = vec4(0.0);
+	vec2 tile = vec2(p.x / 64.0 + p.y / 32.0, p.y / 32.0 - p.x / 64.0) * 0.5;
+	// paysage (#132) : collines plus claires, sous-bois sombre et mousseux
+	if (has_terrain) {
+		vec3 land = texture(terrain_map, (tile + 0.5) / map_size).rgb;
+		float edge = (n.g - 0.5) * 0.35 + (fine - 0.5) * 0.15;
+		float hill = smoothstep(0.25, 0.75, land.g + edge);
+		if (hill > 0.001) {
+			vec3 hill_col = mix(vec3(0.62, 0.66, 0.36), vec3(0.72, 0.72, 0.44), n.r);
+			c = over(c, hill_col, 0.38 * hill);
+			// quelques pierres affleurent sur les pentes
+			if (fine > 0.9 && n.b > 0.55) {
+				c = over(c, vec3(0.62, 0.6, 0.54), 0.7 * hill);
+			}
+		}
+		float forest = smoothstep(0.3, 0.8, land.r + edge);
+		if (forest > 0.001) {
+			vec3 floor_col = mix(vec3(0.2, 0.3, 0.14), vec3(0.3, 0.33, 0.17), n.g);
+			c = over(c, floor_col, 0.55 * forest);
+			// feuilles mortes et aiguilles
+			if (fine > 0.8) {
+				c = over(c, vec3(0.45, 0.36, 0.2), 0.5 * forest);
+			}
+		}
+	}
 	// saison : l'herbe change de teinte, un peu inégale d'une plaque à l'autre
 	if (season.a > 0.001) {
 		c = over(c, season.rgb, season.a * (0.7 + 0.6 * n.g * fine));
@@ -44,7 +73,6 @@ void fragment() {
 		c = over(c, vec3(0.78, 0.7, 0.32), 0.45 * m * dry);
 	}
 	// sentiers : l'usure, entre les centres des tuiles, bordée de taches
-	vec2 tile = vec2(p.x / 64.0 + p.y / 32.0, p.y / 32.0 - p.x / 64.0) * 0.5;
 	float wear = texture(wear_map, (tile + 0.5) / map_size).r;
 	if (wear > 0.01) {
 		float v = wear * 1.15 + (n.g - 0.5) * 0.3 + (fine - 0.5) * 0.16;

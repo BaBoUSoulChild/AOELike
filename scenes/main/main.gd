@@ -2,7 +2,7 @@ extends Control
 
 ## Écran titre : « Jouer », l'encyclopédie (#84) et les réglages du
 ## joueur : narration (#82), bulles des personnages (#83), climat de la
-## carte (#72).
+## carte (#72), graine de la carte (#132).
 
 @onready var _play_button: Button = $CenterContainer/VBoxContainer/PlayButton
 
@@ -11,11 +11,13 @@ var _settings_panel: PanelContainer
 var _narration_choice: OptionButton
 var _bubbles_choice: OptionButton
 var _climate_choice: OptionButton
+var _seed_edit: LineEdit
 var _encyclopedia_button: Button
 var _encyclopedia: EncyclopediaPanel
 
 const NARRATION_HELP: String = "Complète : le narrateur raconte tout.\nRéduite : seulement les premières fois et les grands événements.\nCoupée : il se tait. La chronique garde tout, quel que soit le choix."
 const CLIMATE_HELP: String = "Un seul climat par carte : il décide des saisons, de la météo et du froid.\nTempéré : printemps, été, automne et hiver, de 3 mois chacun. Les autres climats arrivent bientôt."
+const SEED_HELP: String = "Une même graine donne toujours la même carte. Vide : une carte au hasard.\nLa graine de la partie s'affiche dans son menu, avec « Rejouer cette carte »."
 const BUBBLES_HELP: String = "Toutes : les personnages disent ce qu'ils ressentent et répondent aux ordres.\nImportantes : douleur, peur, deuil, et leur réponse quand on clique sur eux.\nAucune : ils se taisent."
 
 func _ready() -> void:
@@ -80,6 +82,26 @@ func _build_settings_panel() -> void:
 		_climate_choice.set_item_disabled(i, not Climate.is_available(str(ids[i])))
 	_climate_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_climate(str(ids[i])))
+	# graine de la carte (#132) : vide, une carte au hasard
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 12)
+	box.add_child(row)
+	var label := Label.new()
+	label.text = "Graine"
+	label.custom_minimum_size.x = 90.0
+	row.add_child(label)
+	_seed_edit = LineEdit.new()
+	_seed_edit.placeholder_text = "au hasard"
+	_seed_edit.custom_minimum_size.x = 140.0
+	_seed_edit.max_length = 9
+	_seed_edit.text = str(Settings.map_seed) if Settings.map_seed > 0 else ""
+	_seed_edit.text_changed.connect(func(t: String) -> void: Settings.map_seed = Settings.parse_seed(t))
+	row.add_child(_seed_edit)
+	var help := Label.new()
+	help.text = SEED_HELP
+	help.add_theme_font_size_override("font_size", 13)
+	help.modulate = Color(0.8, 0.8, 0.8)
+	box.add_child(help)
 	var close := Button.new()
 	close.text = "Fermer"
 	close.pressed.connect(func() -> void: _settings_panel.visible = false)

@@ -89,6 +89,8 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Mode Multi-sélection (#121) | — | Appui long (une demi-seconde) sur un personnage : le mode s'ouvre avec lui (ou toute la pile sous le doigt), une courte vibration si le navigateur le permet. Un bandeau en haut : « Multi-sélection · 3 personnages », **Tous à l'écran**, **OK**, **✕**. Chaque tap sur un personnage l'ajoute ou le retire ; un tap ailleurs ne fait rien ; glisser déplace la caméra, pincer zoome. OK ferme le mode et garde la sélection : le tap suivant donne l'ordre à tout le groupe. ✕ ferme le mode et désélectionne. Le rectangle au doigt n'est pas prévu (décision du PO, 15/12) |
 | Désélectionner | Clic gauche dans le vide, ou bouton ✕ de la fiche (#120) | Tap sur un personnage déjà sélectionné, s'il n'est pas caché par l'objet touché, ou bouton ✕ de la fiche (#120) |
 | Récolter | Clic droit sur un arbre ou un rocher d'or | Tap sur la ressource, avec des villageois sélectionnés |
+| Mini-carte (#134) | En bas à droite, au-dessus de la barre d'aide : tout le pays en losange de 240 × 120 pixels, tourné comme la vue. Fond : prés, forêts plus sombres, collines plus claires, arbres, rochers d'or (jaunes) et de pierre (gris), baies, grottes. Par-dessus, redessinés 5 fois par seconde : bâtiments en bleu (gris en ruine), personnages du joueur en blanc, sangliers en rouge, autres animaux en brun, cadre blanc de la vue. Clic (et glissé) : la vue s'y rend ; clic droit avec des villageois sélectionnés : ils y vont. Bouton « Carte » ou touche M : la cacher ou la remontrer (le narrateur rappelle comment). L'encadré du narrateur glisse à gauche pour ne pas la couvrir 🟢 · tailles 🟡 | 300 pixels de large au doigt (jamais plus de 42 % de l'écran) ; toucher et glisser déplace la vue, le doigt posé dessus ne fait pas glisser la carte 🟢 |
+| S'abriter dans une grotte (#133) | Clic droit sur une grotte libre, avec des villageois sélectionnés ; clic gauche sur la grotte : sa fiche (habitants, « 2 / 20 personnes » à l'abri, « Faire sortir ») | Tap sur la grotte, avec des villageois sélectionnés ; sans sélection, le tap ouvre sa fiche |
 | Construire (#53) | Bouton « Construire », choix du bâtiment, clic sur un emplacement vert ; clic droit ou Échap pour annuler | Bouton, puis tap sur l'emplacement et « ✓ Poser » |
 | Bâtir un chantier (#53) | Clic droit sur le chantier | Tap sur le chantier, avec des villageois sélectionnés |
 | Tap sur un bâtiment, avec des personnages sélectionnés (#120) | — | L'ordre s'il a un sens, sinon la sélection (décision du PO, 15/12) : un chantier ou des fondations à reprendre → bâtir ; un bâtiment blessé ou négligé (entretien sous le seuil) → réparer ; le Town Center, si l'un d'eux porte une charge → déposer ; sinon (intact, en ruine) → le bâtiment est sélectionné |
@@ -100,7 +102,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Dégâts à un bâtiment (débogage, #45, #53) | F4 : 100 dégâts au bâtiment sélectionné, sinon au Town Center, en attendant l'ennemi | — |
 | Le temps (débogage, #57) | F6 : moment suivant de la journée (midi, crépuscule, nuit, aube) ; F8 : un mois plus tard | — |
 | La météo (débogage, #58) | F7 : le temps suivant, tout de suite | — |
-| Fluidité (débogage, #51) | F9 : affiche ou cache les images par seconde | — |
+| Fluidité (débogage, #51, #130) | F9 : affiche ou cache les images par seconde et l'objectif (60 sur ordinateur, 30 sur mobile), en vert si le budget est tenu, orange au-dessus de 30, rouge en dessous 🟢 | — |
 | Zoomer | Molette : de 0,2 à 2,5 (#128) ; chaque cran multiplie ou divise le zoom par 1,15. La partie démarre au zoom 0,5, centrée sur le Town Center (recette du sprint 14) | Pincer |
 
 - La caméra démarre sur le Town Center. Elle ne sort pas de la carte de plus de 200 pixels.
@@ -151,6 +153,7 @@ Un écran de victoire et un écran de défaite (#56).
 | Son | volume de l'ambiance, volume des effets, muet | #59 |
 | Difficulté | facile, normale, difficile | #79 |
 | Climat | au lancement de la partie 🔵 — 🟢 en jeu, sur l'écran titre : tempéré ; méditerranéen, tropical, désertique et nordique grisés, « bientôt » ; gardé d'une partie à l'autre | #72 |
+| Graine de la carte | écran titre, réglages : un nombre (vide : au hasard) ; affichée dans le menu de la partie avec « Rejouer cette carte » ; pas gardée d'une session à l'autre 🟢 | #132 |
 | Impôts | de 0 à 30 %, 10 % par défaut | #87 |
 
 ## 9.5 Les récits (Sprint 7)
@@ -232,7 +235,7 @@ Ce qu'ils disent aujourd'hui :
 
 | Réplique | Quand | Exemples | Importante | Pause |
 |---|---|---|---|---|
-| Réponse à un ordre | déplacement, récolte du bois, de l'or, de la pierre (« À la carrière ! », #70) ou de la nourriture, dépôt, réparation (#45), construction (« Au chantier ! », #53), attaque | « J'y vais ! », « Encore du bois ? », « À l'attaque ! » (courageux), « S'il le faut… » (peureux) | | 8 s ; 3 s pour tout le village |
+| Réponse à un ordre | déplacement, récolte du bois, de l'or, de la pierre (« À la carrière ! », #70) ou de la nourriture, dépôt, réparation (#45), construction (« Au chantier ! », #53), attaque ; grand détour (« Il va falloir faire le tour. », #131), ordre lointain à 60 m ou plus (« On part en exploration ! », #132), abri dans une grotte (« À la grotte ! », #133), sortie de la grotte (« Enfin de l'air ! », #133), dépôt dans un camp (« Moins de marche, plus de récolte. », #135, 60 s ; 20 s pour tout le village) | « J'y vais ! », « Encore du bois ? », « À l'attaque ! » (courageux), « S'il le faut… » (peureux) | | 8 s ; 3 s pour tout le village |
 | Attaque | il est attaqué | « Tu vas me le payer ! » (courageux), « Au secours ! » (peureux) | oui | 15 s |
 | Douleur | un coup qui ne le tue pas | « Même pas mal ! » (courageux), « Aïe, ma jambe ! » (peureux) | oui | 8 s |
 | Deuil | un camarade meurt à moins de 400 pixels : le plus proche le pleure | « Non ! Erwan ! », « Adieu, Erwan… » | oui | 20 s |

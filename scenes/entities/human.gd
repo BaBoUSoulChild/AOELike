@@ -45,6 +45,11 @@ var _target_resource: ResourceNode = null
 var _gather_type: int = 0
 var _last_resource_pos: Vector2 = Vector2.ZERO
 var _depot_pos: Vector2 = Vector2.ZERO
+## Jusqu'où il s'approche du dépôt (son emprise et un demi-corps).
+var _depot_reach: Vector2 = DEPOT_REACH
+## Vrai : il choisit lui-même le dépôt le plus proche qui accepte sa charge
+## (#135) ; faux : celui que le joueur a visé.
+var _auto_depot: bool = true
 var _carry_amount: int = 0
 var _carry_type: int = 0
 ## Le dessin de sa charge : le type, ou ResourceNode.CARRY_BERRIES (#103).
@@ -240,8 +245,14 @@ func _update_rest(delta: float) -> void:
 			return
 	super._update_rest(delta)
 
-## Il sort de la maison (tout ordre, ou repos terminé).
+## Il sort de la maison ou de la grotte (tout ordre, ou repos terminé). La
+## grotte l'oublie et il ressort devant l'entrée (#133).
 func _leave_shelter() -> void:
+	if _in_cave != null:
+		var cave: Cave = _in_cave
+		_in_cave = null
+		position = cave.entrance()
+		cave.forget(self)
 	if _rest_house != null:
 		_rest_house = null
 		remove_from_group(HOUSE_REST_GROUP)
@@ -322,6 +333,7 @@ func is_settled() -> bool:
 		or _state == State.BUILDING
 
 func _update_state(delta: float) -> void:
+	_check_cave_arrival()
 	match _state:
 		State.GOING_TO_RES:
 			if not _has_resource():
@@ -353,14 +365,17 @@ func _update_state(delta: float) -> void:
 				if _gather_type == ResourceNode.Type.WOOD:
 					_chop(_target_resource)
 				if _carry_amount >= carry_capacity:
-					_state = State.GOING_TO_DEPOT
+					_head_to_depot()
 				elif _target_resource.is_depleted():
 					_find_next_resource()
 		State.GOING_TO_DEPOT:
 			# arrivée mesurée depuis le centre du bâtiment (jamais sur son emprise),
 			# le décalage propre au personnage ne change que l'endroit visé
-			if _move_towards(_depot_pos, delta, DEPOT_REACH, _spread):
+			if _move_towards(_depot_pos, delta, _depot_reach, _spread):
 				if not _depot_open():
+					# un autre dépôt debout (#135) : il y va
+					if _choose_depot():
+						return
 					# Town Center en ruine (#38) : il garde sa charge et attend
 					_target_resource = null
 					_state = State.FREE
@@ -551,6 +566,34 @@ func _hammer(building: Node2D) -> void:
 	_clip_name = &""
 	_strike_dir = to.normalized() if to.length_squared() > 0.01 else Vector2.RIGHT
 
+## Il part déposer sa charge, au dépôt le plus proche qui l'accepte (#135).
+func _head_to_depot() -> void:
+	_choose_depot()
+	_state = State.GOING_TO_DEPOT
+
+## Choisit le dépôt le plus proche qui accepte sa charge (Town Center ou
+## camp). Vrai s'il en a changé. Rien ne change si le joueur a visé un dépôt.
+func _choose_depot() -> bool:
+	if not _auto_depot or not is_inside_tree():
+		return false
+	var depot: Building = Building.nearest_depot(get_tree(), position, _carry_type)
+	if depot == null or depot.position == _depot_pos:
+		return false
+	_depot_pos = depot.position
+	_depot_reach = reach_of(depot)
+	return true
+
+## Le dépôt visé, ou null (tests).
+func get_depot_position() -> Vector2:
+	return _depot_pos
+
+func get_carry_type() -> int:
+	return _carry_type
+
+## La distance de son dernier trajet de la ressource au dépôt, en mètres.
+func last_haul_metres() -> float:
+	return Echelle.ground_distance(_last_resource_pos, _depot_pos)
+
 ## Le bâtiment de dépôt accepte-t-il encore les ressources ? (Pas une ruine.)
 func _depot_open() -> bool:
 	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
@@ -580,7 +623,7 @@ func _find_next_resource() -> void:
 		_state = State.GOING_TO_RES
 	elif _carry_amount > 0:
 		_target_resource = null
-		_state = State.GOING_TO_DEPOT
+		_head_to_depot()
 	else:
 		_target_resource = null
 		stop()
@@ -588,16 +631,20 @@ func _find_next_resource() -> void:
 ## La ressource du type donné la plus proche de from, à NEXT_RESOURCE_TILES
 ## tuiles au plus, hors des zones d'alerte des meutes ; null s'il n'y en a pas.
 static func next_resource(tree: SceneTree, type: int, from: Vector2) -> ResourceNode:
+	var ok := func(res: Object) -> bool:
+		var r := res as ResourceNode
+		return r != null and not r.is_depleted() and int(r.resource_type) == type \
+			and not BoarPack.guards(tree, r.position)
+	# l'index spatial (#130) ne fouille que les cases voisines
+	if ResourceNode.index != null:
+		return ResourceNode.index.nearest(from, NEXT_RESOURCE_TILES, ok) as ResourceNode
 	var best: ResourceNode = null
 	var best_dist: float = NEXT_RESOURCE_TILES
 	for node: Node in tree.get_nodes_in_group(ResourceNode.GROUP):
-		var res := node as ResourceNode
-		if res == null or res.is_depleted() or int(res.resource_type) != type:
-			continue
-		var d: float = Boar.tile_distance(from, res.position)
-		if d <= best_dist and not BoarPack.guards(tree, res.position):
+		var d: float = Boar.tile_distance(from, (node as Node2D).position)
+		if d <= best_dist and ok.call(node):
 			best_dist = d
-			best = res
+			best = node as ResourceNode
 	return best
 
 ## Tant qu'il porte quelque chose (hors récolte et combat), on voit sa charge.
@@ -612,7 +659,55 @@ func move_to(world_pos: Vector2) -> void:
 	_target_resource = null
 	_repair_target = null
 	_build_target = null
+	_cave_target = null
 	super.move_to(world_pos)
+
+# -------------------------------------------------------------------------------
+# S'abriter dans une grotte (#133)
+# -------------------------------------------------------------------------------
+## La grotte vers laquelle il marche, ou celle où il est à l'abri.
+var _cave_target: Cave = null
+var _in_cave: Cave = null
+
+## Ordre : aller s'abriter dans la grotte. Faux si elle refuse (une meute y
+## vit, ou elle est pleine).
+func go_shelter(cave: Cave) -> bool:
+	if is_dead() or cave == null or not cave.can_shelter():
+		return false
+	move_to(cave.entrance())
+	_cave_target = cave
+	return true
+
+## La grotte vers laquelle il marche pour s'abriter, ou null.
+func get_cave_target() -> Cave:
+	return _cave_target
+
+func is_in_cave() -> bool:
+	return _in_cave != null
+
+func get_cave() -> Cave:
+	return _in_cave
+
+## Il ressort, à ce point devant l'entrée.
+func leave_cave(at: Vector2) -> void:
+	if _in_cave == null:
+		return
+	_in_cave = null
+	position = at
+	_leave_shelter()
+	stop()
+
+func _check_cave_arrival() -> void:
+	if _cave_target == null or _state != State.FREE or _moving:
+		return
+	var cave: Cave = _cave_target
+	_cave_target = null
+	if not is_instance_valid(cave) or Echelle.ground_distance(position, cave.entrance()) > 4.5:
+		return
+	if cave.admit(self):
+		_in_cave = cave
+		set_selected(false)
+		_enter_shelter()
 
 func stop() -> void:
 	_target_resource = null
@@ -645,19 +740,23 @@ func go_collect(resource: ResourceNode, depot_pos: Vector2) -> void:
 	_gather_type = int(resource.resource_type)
 	_last_resource_pos = resource.position
 	_depot_pos = depot_pos
+	_depot_reach = DEPOT_REACH
+	_auto_depot = true
 	_moving = false
 	_collect_timer = 0.0
 	_resume_after_depot = true
 	if _carry_amount >= carry_capacity and _carry_type == _gather_type:
-		_state = State.GOING_TO_DEPOT
+		_head_to_depot()
 	else:
 		_state = State.GOING_TO_RES
 
 ## Clic droit sur le Town Center : il va y déposer ce qu'il porte, puis
 ## attend. Renvoie faux s'il ne porte rien.
-func deposit_at(depot_pos: Vector2) -> bool:
+func deposit_at(depot_pos: Vector2, depot: Node2D = null) -> bool:
 	if _carry_amount <= 0 or is_dead():
 		return false
+	_auto_depot = false
+	_depot_reach = reach_of(depot) if depot != null else DEPOT_REACH
 	_leave_shelter()
 	_attack_target = null
 	_has_task_saved = false

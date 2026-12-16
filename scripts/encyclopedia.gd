@@ -212,6 +212,32 @@ static func values() -> Dictionary:
 		"arbres.adulte_bois": TreeSizes.wood("adulte"),
 		"arbres.grand_hauteur": TreeSizes.height("grand"),
 		"arbres.grand_bois": TreeSizes.wood("grand"),
+		# la grande carte (#132) : resources/carte.cfg
+		"carte.zone_libre": Echelle.metres(Carte.num("depart", "zone_libre", 7.0)),
+		"carte.bois_min": Echelle.metres(Carte.num("depart", "bois_min", 9.0)),
+		"carte.bois_max": Echelle.metres(Carte.num("depart", "bois_max", 15.0)),
+		"carte.gisement_min": Echelle.metres(Carte.num("depart", "gisement_min", 12.0)),
+		"carte.gisement_max": Echelle.metres(Carte.num("depart", "gisement_max", 20.0)),
+		"carte.forets": Carte.num("foret", "couverture", 0.27) * 100.0,
+		# la recherche de chemin (#131)
+		"chemin.case": Echelle.metres(1.0 / PathGrid.CELLS_PER_TILE),
+		# la mini-carte (#134)
+		"minicarte.largeur": roundi(MiniMap.WIDTH_MOUSE),
+		"minicarte.doigt": roundi(MiniMap.WIDTH_TOUCH),
+		# les camps de récolte (#135)
+		"camp_bucheron.cout": Costs.text(BuildingCatalog.cost("camp_bucheron")),
+		"camp_mineur.cout": Costs.text(BuildingCatalog.cost("camp_mineur")),
+		"camp.pv": BuildingCatalog.max_hp("camp_bucheron"),
+		"camp.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("camp_bucheron")),
+		"camp.conseil": roundi(Camp.HINT_METRES),
+				# les grottes (#133)
+		"grotte.places": Cave.CAPACITY,
+		"grotte.largeur": Echelle.metres(Cave.SIZE.x),
+		"grotte.profondeur": Echelle.metres(Cave.SIZE.y),
+		"grotte.distance": Echelle.metres(Carte.num("grottes", "distance_min", 30.0)),
+		# le budget de fluidité (#130), comme FPS_TARGET_PC et FPS_TARGET_MOBILE (game.gd)
+		"fluidite.pc": 60,
+		"fluidite.mobile": 30,
 		# l'échelle du monde (#124) : resources/echelle.cfg
 		"echelle.humain": 1.65,
 		"echelle.tuile": Echelle.metres_per_tile(),

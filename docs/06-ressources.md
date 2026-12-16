@@ -17,7 +17,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Règle | Valeur | Statut |
 |---|---|---|
 | Stock de départ | 100 bois, 0 or, 0 nourriture | 🟢 |
-| Point de dépôt | Le Town Center, pour toutes les ressources. Il reste le seul dépôt tant que la carte fait 20 × 20 tuiles. | 🟢 · 🔵 |
+| Point de dépôt | Le dépôt le plus proche qui accepte la charge : le Town Center (toutes les ressources), le camp de bûcheron (bois) ou le camp de mineur (or et pierre), #135. La nourriture va au Town Center. | 🟢 |
 | Bandeau | Un compteur avec icône par ressource. En jeu : bois, or, nourriture (un jambon), population. | 🟢 |
 | Alimentation | 10 de nourriture par humain et par mois, avec le nombre de mois de réserve affiché | 🔵 (#68) |
 | Limite de stockage | Aucune pour l'instant. Si le Town Center reçoit une limite, des zones de stockage par ressource prendront le relais. | 🟡 idée du PO (#94) |

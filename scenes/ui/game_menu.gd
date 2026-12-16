@@ -10,6 +10,8 @@ class_name GameMenu
 signal speed_changed
 signal ambience_changed
 signal quit_requested
+## « Rejouer cette carte » (#132) : une nouvelle partie, même graine.
+signal replay_requested
 
 const SPEED_HELP: String = "Elle accélère tout le jeu : les personnages, la production et le calendrier.\nUn mois dure 1 heure (lente), 30 minutes (normale) ou 15 minutes (rapide)."
 const AMBIENCE_HELP: String = "Nuages, vent, oiseaux, petite faune, fumée. Coupée, le décor ne bouge plus.\nL'intensité dose le nombre d'oiseaux, la fréquence des nuages et la force du vent."
@@ -19,6 +21,10 @@ var ambience_check: CheckButton
 var intensity_choice: OptionButton
 var resume_button: Button
 var quit_button: Button
+var seed_label: Label
+var replay_button: Button
+## La graine de la carte en cours (#132).
+var map_seed: int = 0
 
 func _ready() -> void:
 	visible = false
@@ -63,6 +69,18 @@ func _ready() -> void:
 	intensity_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_intensity(i as Settings.Intensity)
 		ambience_changed.emit())
+	# la graine de la carte (#132) : affichée, et rejouable
+	var seed_row := HBoxContainer.new()
+	seed_row.add_theme_constant_override("separation", 12)
+	box.add_child(seed_row)
+	seed_label = Label.new()
+	seed_label.custom_minimum_size.x = 120.0
+	seed_row.add_child(seed_label)
+	replay_button = Button.new()
+	replay_button.text = "Rejouer cette carte"
+	replay_button.pressed.connect(func() -> void: replay_requested.emit())
+	seed_row.add_child(replay_button)
+	_help(box, "Une même graine donne toujours la même carte. Notez-la pour la rejouer, ou la partager.")
 	var buttons := HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 12)
 	box.add_child(buttons)
@@ -102,6 +120,7 @@ func open() -> void:
 	ambience_check.set_pressed_no_signal(Settings.ambience)
 	intensity_choice.selected = int(Settings.intensity)
 	intensity_choice.disabled = not Settings.ambience
+	seed_label.text = "Graine : %d" % map_seed
 	visible = true
 	reset_size()
 	position = (get_viewport_rect().size - size) * 0.5

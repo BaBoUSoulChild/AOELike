@@ -236,6 +236,26 @@ func is_walkable() -> bool:
 func get_places() -> int:
 	return BuildingCatalog.places(type_id) if built and not _ruined else 0
 
+## Dépôt (#135) : accepte-t-il cette ressource (ResourceNode.Type) ? Le
+## Town Center accepte tout, un camp ce que dit sa fiche.
+func accepts(_resource_type: int) -> bool:
+	return false
+
+## Le dépôt le plus proche de `from` qui accepte cette ressource (terminé et
+## debout), ou null.
+static func nearest_depot(tree: SceneTree, from: Vector2, resource_type: int) -> Building:
+	var best: Building = null
+	var best_d: float = INF
+	for node: Node in tree.get_nodes_in_group(GROUP):
+		var b := node as Building
+		if b == null or not b.accepts(resource_type):
+			continue
+		var d: float = Echelle.ground_distance(from, b.position)
+		if d < best_d:
+			best_d = d
+			best = b
+	return best
+
 ## Les peureux s'y abritent (#39) : le Town Center seulement, pour l'instant.
 func is_refuge() -> bool:
 	return false
@@ -250,6 +270,13 @@ func the_name(capital: bool = false) -> String:
 		else ("la " if is_feminine() else "le ")
 	var text: String = article + noun
 	return text.left(1).to_upper() + text.substr(1) if capital else text
+
+## « du camp », « de la maison », « de l'écurie » (de + article contracté).
+func of_the_name() -> String:
+	var the: String = the_name()
+	if the.begins_with("le "):
+		return "du " + the.substr(3)
+	return "de " + the
 
 ## Accord : « e » au féminin (« terminée », « détruite »).
 func e() -> String:

@@ -135,3 +135,7 @@ func are_lights_on() -> bool:
 
 func get_deposit_position() -> Vector2:
 	return global_position
+
+## Le Town Center accepte toutes les ressources (#135), s'il est debout.
+func accepts(_resource_type: int) -> bool:
+	return not is_ruined()

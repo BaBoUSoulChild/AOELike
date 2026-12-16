@@ -50,12 +50,8 @@ func _ready() -> void:
 			b.pressed.connect(func() -> void: build_requested.emit(id, mat))
 			_grid.add_child(b)
 			_buttons[_key(id, mat)] = b
-		# en deux colonnes, un bâtiment sans version pierre garde sa ligne
-		if BuildingCatalog.materials(id).size() == 1:
-			var spacer := Control.new()
-			spacer.set_meta("spacer", true)
-			spacer.visible = false
-			_grid.add_child(spacer)
+		# en deux colonnes, les bâtiments sans version pierre (en fin de
+		# liste) se rangent deux par ligne : le menu reste à l'écran (#135)
 	visible = false
 
 ## Une ou deux colonnes.
@@ -63,9 +59,6 @@ func set_columns(n: int) -> void:
 	if _grid.columns == n:
 		return
 	_grid.columns = n
-	for c: Node in _grid.get_children():
-		if c.has_meta("spacer"):
-			(c as Control).visible = n == 2
 	reset_size()
 
 func get_columns() -> int:

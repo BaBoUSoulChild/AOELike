@@ -50,6 +50,7 @@ Validé par le PO ; les valeurs se régleront en test.
 |---|---|---|
 | Meutes au début de la partie | 3 meutes de 2 à 4 sangliers, chacune autour d'un arbre, à plus de 6 tuiles du Town Center (en carré). Deux arbres de meute sont à 5 tuiles au moins l'un de l'autre et à une tuile au moins du bord. Ils comptent parmi les 15 arbres de la carte. Aucune meute n'est visible au début : on les découvre en explorant. | 🟢 (#42) |
 | Errance | Promenade lente (40 % de sa vitesse) autour de leur arbre, entre 0,6 et 1,5 tuile du tronc, avec une pause de 2 à 5 secondes. Sans sortir de la carte. Ils restent autour de leur arbre, même s'il est abattu. | 🟢 (#42) |
+| Meutes des grottes | Sur la grande carte (#133), les premières meutes vivent chacune dans une grotte et tournent devant son entrée ; les suivantes autour d'un arbre. Une meute anéantie laisse sa grotte libre : le narrateur l'annonce, elle devient un abri. | 🟢 (#133) · 🟡 valeurs |
 | Découverte | La première fois qu'une meute apparaît à l'écran, le narrateur la présente, avec un lien vers l'article du sanglier. Les suivantes vont dans la chronique. | 🟢 (#42) |
 | Zone d'alerte | 3 tuiles autour de l'arbre (la meute regarde autour d'elle 4 fois par seconde). | 🟢 (#43) |
 | Charge | Quand un humain entre dans la zone, **toute la meute** charge l'humain le plus proche de l'arbre, avec un « !! » au-dessus de chacun. Le narrateur l'explique la première fois. | 🟢 (#43) |

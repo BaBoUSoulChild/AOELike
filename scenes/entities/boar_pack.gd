@@ -54,7 +54,19 @@ static func guards(tree: SceneTree, pos: Vector2) -> bool:
 
 func setup(den_tree: ResourceNode, count: int, container: Node, rng: RandomNumberGenerator) -> void:
 	den = den_tree
-	position = den_tree.position
+	setup_at(den_tree.position, count, container, rng)
+
+## La grotte de la meute (#133), ou null (elle vit autour d'un arbre).
+var cave: Cave = null
+
+## Une meute qui vit dans une grotte : elle tourne devant l'entrée.
+func setup_in_cave(home_cave: Cave, count: int, container: Node, rng: RandomNumberGenerator) -> void:
+	cave = home_cave
+	home_cave.pack = self
+	setup_at(home_cave.lair(), count, container, rng)
+
+func setup_at(home: Vector2, count: int, container: Node, rng: RandomNumberGenerator) -> void:
+	position = home
 	for i in count:
 		var boar := Boar.new()
 		boar.position = Boar.random_spot(position, rng)

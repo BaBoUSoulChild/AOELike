@@ -129,17 +129,26 @@ static func textures(activity: String, art: String = "boar") -> Array[Texture2D]
 	return out
 
 ## Un point au hasard autour de son coin, en tuiles puis à l'écran : la vue
-## isométrique transforme le cercle en ellipse couchée.
-static func random_spot(center: Vector2, rng: RandomNumberGenerator = null, reach: float = WANDER_TILES) -> Vector2:
+## isométrique transforme le cercle en ellipse couchée. Avec `from` (#131),
+## un point libre que l'on voit d'ici, en ligne droite : on flâne autour de
+## son arbre sans faire le tour d'un bosquet. Sans point possible, `from`.
+static func random_spot(center: Vector2, rng: RandomNumberGenerator = null, reach: float = WANDER_TILES,
+		from: Vector2 = Vector2.INF) -> Vector2:
 	var home_tile: Vector2 = IsoUtils.screen_to_tile(center)
+	var grid: PathGrid = PathGrid.current if from != Vector2.INF else null
 	for attempt in 12:
 		var a: float = (rng.randf() if rng != null else randf()) * TAU
 		var u: float = rng.randf() if rng != null else randf()
 		var r: float = sqrt(lerpf(WANDER_MIN_TILES * WANDER_MIN_TILES, reach * reach, u))
 		var t: Vector2 = home_tile + Vector2(cos(a), sin(a)) * r
-		if IsoUtils.in_bounds(IsoUtils.round_tile(t), MAP_SIZE):
-			return IsoUtils.tile_to_screen(t.x, t.y)
-	return center
+		if not IsoUtils.in_bounds(IsoUtils.round_tile(t), MAP_SIZE):
+			continue
+		var spot: Vector2 = IsoUtils.tile_to_screen(t.x, t.y)
+		if grid != null and (grid.is_blocked_at(spot)
+				or not grid.line_clear(PathGrid.cell_space(from), PathGrid.cell_space(spot), true)):
+			continue
+		return spot
+	return center if grid == null else from
 
 ## Distance en tuiles entre deux points de l'écran.
 static func tile_distance(a: Vector2, b: Vector2) -> float:
@@ -151,5 +160,13 @@ const NIGHT_WANDER: float = 1.4
 func _wander() -> void:
 	if _follow_parent():
 		return
-	move_to(random_spot(home, null, WANDER_TILES * lerpf(1.0, NIGHT_WANDER, Conditions.darkness)))
+	var reach: float = WANDER_TILES * lerpf(1.0, NIGHT_WANDER, Conditions.darkness)
+	var spot: Vector2 = random_spot(home, null, reach, position)
+	if spot == position:
+		# son arbre au milieu d'un bosquet serré (#131) : il se faufile entre
+		# les troncs, tout droit, comme avant
+		move_to(random_spot(home, null, reach))
+		direct_walk = true
+	else:
+		move_to(spot)
 	speed_factor = wander_pace

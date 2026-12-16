@@ -77,6 +77,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Town Center | 200 bois (référence, non constructible) | 600 | — | — |
 | Maison | 30 bois | 100 | environ 15 bois et 25 pierre | 150 |
 | Ferme | 60 bois | 100 | environ 25 bois et 50 pierre | 150 |
+| Camp de bûcheron, camp de mineur (#135) | 100 bois 🟡 | 200 🟡 | — (bois seulement) | — |
 | Hutte de sorcière | 75 bois | 150 | environ 30 bois et 65 pierre | 225 |
 | Abri | 100 bois | 300 | environ 40 bois et 85 pierre | 450 |
 | Marché | 175 bois | 350 | environ 75 bois et 145 pierre | 525 |
@@ -135,7 +136,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Produit | Villageois : 50 bois, 5 s, 1 place ; artisan : 50 bois et 25 or, 8 s, 1 place 🟢 (lus dans `resources/classes.cfg`) | — | #53, #54 |
 | File | Sans limite propre ; bornée par les places de population. Un villageois prêt sans place attend dans la file (#90) | barre de progression sur le bouton 🟢 | #61, #90 |
 | Population | Donne les 10 places de départ ; +5 par maison terminée, jusqu'à 50 (#90). En ruine, il ne donne plus de places 🔵 | — | #90 |
-| Dépôt | Toutes les ressources récoltées, au bord de l'emprise | reste le **seul** point de dépôt tant que la carte fait 20 × 20 tuiles 🔵 | #53 |
+| Dépôt | Toutes les ressources récoltées, au bord de l'emprise. Depuis #135, les camps de bûcheron et de mineur prennent le bois, l'or et la pierre quand ils sont plus près 🟢 | — | #53, #135 |
 | Sélection | Clic sur tout le bâtiment, toit compris ; anneau doré au sol, à la taille de l'emprise | — | #33 |
 | Refuge | — | les peureux s'y abritent 🔵 ; pas de froid à proximité 🔵 ; on s'y repose bien, moins bien au loin 🔵 (le repos parfait est dans les maisons) | #39, #57, #65 |
 | Défaite | — | perdre le Town Center fait perdre la partie 🔵 | #56 |
@@ -286,6 +287,20 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 | Rendement | Un quart de la cueillette des baies (`rendement = 0.25`) : à la recette du 16/12, un champ de 300 se vidait en 40 secondes avec deux villageois 🟡 |
 | Apparence | Champ de blé bordé d'une haie, avec un épouvantail : semé, en pousse, mûr, en chaume. `farm_*.png` (264 × 160), tirés par `tools/pixel-art/make_farm.py`, ébauches à retoucher dans l'atelier 🟢 |
 | Récits | Narrateur à la fin du chantier, au champ moissonné, au champ ressemé, au premier hiver ; article « La ferme » 🟢 |
+
+### Camps de récolte (#135)
+🟢 **En jeu**. Deux dépôts à bâtir près des ressources, sur la grande carte où le Town Center est loin des forêts et des gisements. Réglages dans `resources/batiments.cfg` (sections `[camp_bucheron]` et `[camp_mineur]`). Une partie de #94.
+
+| Caractéristique | En jeu |
+|---|---|
+| Fonction | **Camp de bûcheron** : dépôt de bois. **Camp de mineur** : dépôt d'or et de pierre. La nourriture va toujours au Town Center 🟢 |
+| Dépôt le plus proche | Un récolteur chargé va au dépôt le plus proche, en ligne droite, qui accepte sa charge : le Town Center (tout) ou un camp terminé et debout. Un camp en ruine ne prend plus rien : il repart vers le suivant 🟢 |
+| Ordre | Clic droit (ou tap) sur un camp avec des villageois chargés : ceux qui portent ce qu'il accepte y déposent (« ordre_depot ») 🟢 |
+| Emprise | 3 × 3 tuiles, 9 m de côté 🟡 |
+| Coût, PV, chantier | 100 bois chacun, 200 PV, 50 de travail (un villageois seul en 50 s), bois seulement 🟡 |
+| Conseil | Un récolteur porte sa charge sur plus de 45 m sans camp pour cette ressource : le narrateur conseille d'en bâtir un (au plus toutes les 4 minutes) 🟡 |
+| Apparence | Appentis de planches ; rondins, chevalet et billot pour le bûcheron ; caisses, brouette d'or, blocs de pierre et pics pour le mineur ; endommagé, en feu, en ruine. Dessinés à la bonne taille (`lumber_camp*.png`, `mining_camp*.png`, 420 × 340), tirés par `tools/pixel-art/make_camps.py`, ébauches à retoucher 🟢 |
+| Récits | Narrateur à la fin du chantier et au long trajet ; bulle au dépôt dans un camp (« Moins de marche, plus de récolte. ») ; article « Les camps de récolte » 🟢 |
 
 ### Autres idées, moins prioritaires
 🔵 Le PO les garde pour plus tard.

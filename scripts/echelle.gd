@@ -31,14 +31,14 @@ static func pixels_per_metre() -> float:
 static func metres_per_tile() -> float:
 	return float(cfg().get_value("echelle", "metres_par_tuile", 3.0))
 
-## Taille de la carte, en tuiles. Une partie peut la forcer (tests) avec
-## map_override.
+## Taille de la carte, en tuiles : réglée dans resources/carte.cfg (#132).
+## Une partie peut la forcer (tests) avec map_override.
 static var map_override: Vector2i = Vector2i.ZERO
 
 static func map_size() -> Vector2i:
 	if map_override != Vector2i.ZERO:
 		return map_override
-	return Vector2i(int(cfg().get_value("carte", "largeur", 20)), int(cfg().get_value("carte", "hauteur", 20)))
+	return Carte.size()
 
 ## Des mètres en tuiles, et l'inverse.
 static func tiles(metres: float) -> float:

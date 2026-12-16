@@ -33,8 +33,16 @@ const BIRD_FRAMES: int = 4
 const PERCHED_FRAMES: int = 2
 
 ## Le terrain où vit le décor, en pixels du monde (la carte de 20 × 20
-## tuiles et un peu autour).
+## tuiles et un peu autour). Depuis la grande carte (#130), cette zone suit
+## la caméra (`_area`) : nuages, ombres et oiseaux vivent autour de la vue,
+## ce qui est loin dort.
 const AREA: Rect2 = Rect2(-1500.0, -250.0, 3000.0, 1750.0)
+## Marge autour de la vue, en pixels d'écran, où le vent anime encore les
+## arbres et les touffes.
+const AWAKE_MARGIN: float = 160.0
+## Sous ce zoom, le vent n'anime plus rien : à cette distance, le balancement
+## d'un arbre fait moins d'un pixel, et des centaines d'arbres sont à l'écran.
+const SWAY_MIN_ZOOM: float = 0.35
 ## Ombres de nuages : jusqu'à 3 par beau temps, 9 par temps couvert (#58).
 const SHADOWS_CLEAR: float = 3.0
 const SHADOWS_CLOUDY: float = 6.0
@@ -52,8 +60,10 @@ const SWAY: float = 0.018
 const GUST_SWAY: float = 0.05
 const GUST_SPEED: float = 300.0
 const GUST_WIDTH: float = 140.0
-## Touffes d'herbe (avec l'intensité moyenne).
+## Touffes d'herbe (avec l'intensité moyenne), pour 32 × 32 tuiles ; une
+## plus grande carte en reçoit davantage, jusqu'à TUFTS_MAX.
 const TUFTS: int = 40
+const TUFTS_MAX: int = 600
 ## Vols d'oiseaux : un toutes les 25 à 45 secondes, de 3 à 5 oiseaux.
 const FLOCK_EVERY: Vector2 = Vector2(25.0, 45.0)
 const BIRD_SPEED: float = 95.0
@@ -115,6 +125,10 @@ var _tufts: Array[Sprite2D] = []
 var _tuft_phase: Array[float] = []
 var _trees: Array[ResourceNode] = []
 var _tree_phase: Dictionary = {}
+## La zone du décor autour de la caméra (#130).
+var _area: Rect2 = AREA
+## Ce que le vent anime en ce moment : les arbres et les touffes à l'écran.
+var _awake_trees: Array[ResourceNode] = []
 var _birds: Array[Bird] = []
 var _perched: Dictionary = {}
 var _butterflies: Butterflies = null
@@ -243,12 +257,12 @@ func _build_sky() -> void:
 		_clouds.pop_back().queue_free()
 
 func _random_point() -> Vector2:
-	return Vector2(_rng.randf_range(AREA.position.x, AREA.end.x), _rng.randf_range(AREA.position.y, AREA.end.y))
+	return Vector2(_rng.randf_range(_area.position.x, _area.end.x), _rng.randf_range(_area.position.y, _area.end.y))
 
 ## Ce qui sort du terrain d'un côté revient de l'autre.
 func _wrap(p: Vector2) -> Vector2:
-	return Vector2(fposmod(p.x - AREA.position.x, AREA.size.x) + AREA.position.x,
-		fposmod(p.y - AREA.position.y, AREA.size.y) + AREA.position.y)
+	return Vector2(fposmod(p.x - _area.position.x, _area.size.x) + _area.position.x,
+		fposmod(p.y - _area.position.y, _area.size.y) + _area.position.y)
 
 func _update_sky(delta: float) -> void:
 	var drift: Vector2 = _wind_dir * CLOUD_SPEED * maxf(0.3, wind) * delta
@@ -268,20 +282,29 @@ func _update_wind(delta: float) -> void:
 	_next_gust -= delta * maxf(0.3, wind)
 	if _next_gust <= 0.0:
 		_next_gust = _rng.randf_range(6.0, 14.0)
-		_gust_front = _wind_dot(Vector2(AREA.position.x, AREA.position.y)) - GUST_WIDTH * 2.0
+		_gust_front = _wind_dot(Vector2(_area.position.x, _area.position.y)) - GUST_WIDTH * 2.0
 	if _gust_front < INF:
 		_gust_front += GUST_SPEED * delta
-		if _gust_front > _wind_dot(AREA.end) + GUST_WIDTH * 2.0:
+		if _gust_front > _wind_dot(_area.end) + GUST_WIDTH * 2.0:
 			_gust_front = INF
-	for tree: ResourceNode in _trees:
+	# seuls les arbres et les touffes à l'écran bougent (#130) ; de très loin,
+	# le balancement ne se voit plus : tout le décor dort
+	var zoom: float = game._camera.zoom.x if game != null else 1.0
+	if zoom < SWAY_MIN_ZOOM:
+		_awake_trees.clear()
+		return
+	_awake_trees = awake_trees()
+	for tree: ResourceNode in _awake_trees:
 		if not is_instance_valid(tree) or tree.is_depleted():
 			continue
-		var ph: float = float(_tree_phase.get(tree, 0.0))
+		var ph: float = float(_tree_phase.get(tree, float(absi(hash(tree.position)) % 628) / 100.0))
 		tree.sway((sin(_time * 1.3 + ph) * SWAY + _gust_at(tree.position) * GUST_SWAY) * wind)
+	var view: Rect2 = game.view_rect(AWAKE_MARGIN) if game != null and game.has_method("view_rect") else _area
 	for i in _tufts.size():
 		var t: Sprite2D = _tufts[i]
 		t.visible = snow_cover < 0.5
-		t.skew = (sin(_time * 2.0 + _tuft_phase[i]) * 0.08 + _gust_at(t.position) * 0.45) * wind
+		if view.has_point(t.position):
+			t.skew = (sin(_time * 2.0 + _tuft_phase[i]) * 0.08 + _gust_at(t.position) * 0.45) * wind
 
 func _wind_dot(p: Vector2) -> float:
 	return p.dot(_wind_dir)
@@ -301,7 +324,7 @@ func start_gust() -> void:
 	_next_gust = 0.0
 
 func _build_tufts() -> void:
-	var n: int = TUFTS
+	var n: int = mini(TUFTS_MAX, roundi(TUFTS * float(game.MAP_W * game.MAP_H) / 1024.0))
 	var tries: int = 0
 	while _tufts.size() < n and tries < n * 10:
 		tries += 1
@@ -356,7 +379,7 @@ func _update_birds(delta: float) -> void:
 		b.sprite.flip_h = b.vel.x < 0.0
 		b.shadow.position = b.pos
 		b.shadow.modulate.a = clampf(1.0 - b.altitude / 260.0, 0.3, 1.0)
-		if not AREA.grow(320.0).has_point(b.pos):
+		if not _area.grow(320.0).has_point(b.pos):
 			_free_bird(b)
 			continue
 		keep.append(b)
@@ -387,8 +410,8 @@ func spawn_flock() -> void:
 	var dir: Vector2 = Vector2.RIGHT.rotated(_rng.randf_range(-0.5, 0.5))
 	if _rng.randf() < 0.5:
 		dir = -dir
-	var start: Vector2 = Vector2(AREA.position.x - 40.0 if dir.x > 0.0 else AREA.end.x + 40.0,
-		_rng.randf_range(AREA.position.y + 200.0, AREA.end.y - 200.0))
+	var start: Vector2 = Vector2(_area.position.x - 40.0 if dir.x > 0.0 else _area.end.x + 40.0,
+		_rng.randf_range(_area.position.y + 200.0, _area.end.y - 200.0))
 	var n: int = _rng.randi_range(3, 5)
 	for i in n:
 		var off := Vector2(-dir.x * (i * 26.0 + _rng.randf() * 10.0), (i - n / 2.0) * 18.0 + _rng.randf() * 6.0)
@@ -407,7 +430,8 @@ func _landing_count() -> int:
 ## Un oiseau arrive d'un bord et vient se poser sur un arbre tranquille.
 func _send_bird_to_tree() -> void:
 	var calm: Array[ResourceNode] = []
-	for t: ResourceNode in _trees:
+	# un arbre à l'écran : ailleurs, personne ne le verrait se poser (#130)
+	for t: ResourceNode in (_awake_trees if not _awake_trees.is_empty() else _trees):
 		if is_instance_valid(t) and not t.is_depleted() and not _perched.has(t) and not _human_near(t.position):
 			calm.append(t)
 	if calm.is_empty():
@@ -557,10 +581,11 @@ func _update_details(delta: float) -> void:
 			_air_puffs.add(p)
 
 func _random_tree() -> ResourceNode:
+	var pool: Array[ResourceNode] = _awake_trees if not _awake_trees.is_empty() else _trees
 	for i in 6:
-		if _trees.is_empty():
+		if pool.is_empty():
 			return null
-		var t: ResourceNode = _trees[_rng.randi() % _trees.size()]
+		var t: ResourceNode = pool[_rng.randi() % pool.size()]
 		if is_instance_valid(t) and not t.is_depleted():
 			return t
 	return null
@@ -617,11 +642,33 @@ func _process(delta: float) -> void:
 	_time += delta
 	if level <= 0.0:
 		return
+	_follow_camera()
 	_update_sky(delta)
 	_update_wind(delta)
 	_update_birds(delta)
 	_update_butterflies()
 	_update_details(delta)
+
+## La zone du décor suit la caméra (#130) : au moins AREA, et toujours plus
+## grande que la vue.
+func _follow_camera() -> void:
+	if game == null or not game.has_method("view_rect"):
+		return
+	var view: Rect2 = game.view_rect(AWAKE_MARGIN)
+	var size: Vector2 = AREA.size.max(view.size * 1.2)
+	_area = Rect2(view.get_center() - size * 0.5, size)
+
+## Les arbres que le vent anime : ceux à l'écran, avec une marge (#130). Les
+## autres dorment, immobiles.
+func awake_trees() -> Array[ResourceNode]:
+	var out: Array[ResourceNode] = []
+	if game == null or not game.has_method("resources_in"):
+		out.assign(_trees)
+		return out
+	for n: ResourceNode in game.resources_in(game.view_rect(AWAKE_MARGIN)):
+		if n.resource_type == ResourceNode.Type.WOOD:
+			out.append(n)
+	return out
 
 ## Ambiance coupée : le décor redevient immobile.
 func _clear_all() -> void:

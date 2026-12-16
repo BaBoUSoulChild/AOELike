@@ -8,10 +8,8 @@ var MAP_H: int = Echelle.map_size().y
 const TILE_W: int = 128
 const TILE_H: int = 64
 
-# Herbe : un seul pré continu découpé en losanges (tools/terrain/generate_grass.py).
-# L'atlas contient GRASS_PERIOD x GRASS_PERIOD tuiles qui se raccordent entre elles.
-const GRASS_ATLAS: Texture2D = preload("res://assets/shared/terrain/grass_atlas.png")
-const GRASS_PERIOD: int = 8
+# Herbe : un seul pré continu découpé en losanges (tools/terrain/generate_grass.py),
+# dessiné d'un seul bloc par GrassGround (#130).
 
 const ICON_WOOD: Texture2D = preload("res://assets/shared/ui/icon_wood.png")
 const ICON_GOLD: Texture2D = preload("res://assets/shared/ui/icon_gold.png")
@@ -27,7 +25,10 @@ const WOOD_COUNT: int = 15
 const GOLD_COUNT: int = 8
 ## Carrières de pierre (#70), placées comme les rochers d'or.
 const STONE_COUNT: int = 8
-const TC_TILE: Vector2i = Vector2i(5, 10)
+## Le cœur du Town Center : fixe sur la carte des tests ; sur une grande
+## carte (#132), tiré par la génération dans le milieu de la carte.
+const TC_TILE_SMALL: Vector2i = Vector2i(5, 10)
+var TC_TILE: Vector2i = TC_TILE_SMALL
 ## Zone libre autour du Town Center : aucune ressource à cette distance ou
 ## moins (en tuiles, diagonales comprises).
 const TC_FREE_RADIUS: int = 5
@@ -58,6 +59,18 @@ const MSG_NO_REPAIR_WOOD: String = "Plus de bois : la réparation s'arrête"
 const MSG_RUIN_NO_REPAIR: String = "Une ruine ne se répare pas"
 ## Construction (#53) : le fantôme est rouge, la pose est refusée.
 const MSG_NO_ROOM: String = "Emplacement occupé"
+## Recherche de chemin (#131) : destination enfermée, ou grand détour (un
+## chemin une fois et demie plus long que la ligne droite, au-delà de 12 m).
+const MSG_NO_PATH: String = "Impossible d'y aller : le passage est bouché"
+## Grottes (#133) : les refus d'abri.
+const MSG_CAVE_DEN: String = "Une meute vit dans cette grotte"
+const MSG_CAVE_FULL: String = "La grotte est pleine (%d places)"
+const DETOUR_RATIO: float = 1.5
+const DETOUR_MIN_METRES: float = 12.0
+var last_move_detour: bool = false
+## Un ordre de déplacement lointain (#132) : 60 m ou plus.
+const FAR_ORDER_METRES: float = 60.0
+var last_move_far: bool = false
 ## Débogage (#45) : F4 inflige ces dégâts au Town Center, tant que la faction
 ## ennemie (#56) n'existe pas.
 const DEBUG_TC_DAMAGE: float = 100.0
@@ -222,6 +235,11 @@ var tree_sizes: bool = true
 ## Zoom de départ (recette du sprint 14) : au zoom 1, le Town Center de 18 m
 ## remplissait l'écran ; à 0,5 on voit le village et ses abords. Les tests
 ## partent au zoom 1.
+## Hors de l'écran, les dessins dorment (#130) : les personnages ne sont plus
+## animés au-delà de AWAKE_MARGIN pixels d'écran du bord. Les tests
+## l'éteignent par défaut (wants_sleep()).
+var sleep_offscreen: bool = true
+const AWAKE_MARGIN: float = 160.0
 const START_ZOOM: float = 0.5
 var start_zoom: float = START_ZOOM
 ## Usure des bâtiments (#55). Les tests l'éteignent par défaut, pour garder
@@ -251,6 +269,15 @@ const DEER_COUNT: int = 3
 var GAME_MIN_TC_DISTANCE: int = Distances.whole_tiles("depart", "gibier_min", 21.0)
 var _small_game: Array[SmallGame] = []
 var _packs: Array[BoarPack] = []
+## Les grottes de la carte (#133), celle qui est sélectionnée, sa fiche.
+var _caves: Array[Cave] = []
+## La mini-carte (#134).
+var _mini_map: MiniMap = null
+var _mini_touch: bool = false
+var _selected_cave: Cave = null
+var _cave_panel: CavePanel = null
+var _caves_seen: Dictionary = {}
+var _caves_freed: Dictionary = {}
 var _packs_seen: Dictionary = {}
 var _pack_sight_timer: float = 0.0
 ## Deuil (#83) : un camarade à cette distance ou moins pleure le mort.
@@ -274,9 +301,11 @@ var climate: Climate = null
 var trails: Trails = null
 var _season_refresh: float = 0.0
 const SEASON_REFRESH: float = 1.0
+var _season_key: Vector2 = Vector2(-1.0, -1.0)
 var weather_changes: bool = true
 var _weather_fx: WeatherFX = null
 var _ground: GroundOverlay = null
+var _grass: GrassGround = null
 var _weather_rng := RandomNumberGenerator.new()
 const CLOCK_REFRESH: float = 0.5
 const CLOCK_HEIGHT: float = 32.0
@@ -294,9 +323,15 @@ func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
 	Settings.ensure_loaded()
 	Conditions.reset()
+	# l'index spatial des ressources (#130), avant qu'elles soient posées
+	ResourceNode.index = SpatialGrid.new()
+	Unit.crowd = SpatialGrid.new()
+	# la grille de la recherche de chemin (#131), avant les obstacles
+	_build_path_grid()
 	_build_clock()
 	_build_weather()
 	_build_climate()
+	_plan_map()
 	_generate_tilemap()
 	_build_ground()
 	_build_trails()
@@ -325,6 +360,7 @@ func _ready() -> void:
 	_produce_button.pressed.connect(_on_produce_pressed)
 	_artisan_button.pressed.connect(_on_produce_artisan_pressed)
 	_build_select_rect()
+	_build_mini_map()
 	narrate("debut")
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("""
@@ -345,6 +381,9 @@ func _on_back_pressed() -> void:
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
+	Unit.awake_rect = Rect2()
+	if PathGrid.current == path_grid:
+		PathGrid.current = null
 
 # -------------------------------------------------------------------------------
 # Le temps qui passe (#57)
@@ -394,16 +433,21 @@ func season_progress() -> float:
 
 ## Le décor de la saison : la teinte de l'herbe, l'aspect des arbres (un par
 ## un pendant le premier mois), les feuilles qui tombent, les insectes.
-func apply_season() -> void:
+## Sans `force`, les arbres ne sont revus que si la saison ou son
+## avancement ont changé : sur une grande carte, des milliers d'arbres (#130).
+func apply_season(force: bool = true) -> void:
 	var season: int = clock.season_index()
 	var progress: float = season_progress()
 	ResourceNode.crops_grow = climate.crops_grow(season)
 	ResourceNode.berry_factor = climate.berry_factor(season)
 	if _ground != null:
 		_ground.set_season(climate.grass_tint_at(season, progress))
-	for n: ResourceNode in _resource_nodes:
-		if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD:
-			n.set_look(climate.tree_look_at(season, progress, n.season_turn))
+	var key := Vector2(season, progress)
+	if force or key != _season_key:
+		_season_key = key
+		for n: ResourceNode in _resource_nodes:
+			if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD:
+				n.set_look(climate.tree_look_at(season, progress, n.season_turn))
 	var insects: bool = climate.insects(season)
 	if _ambience != null:
 		_ambience.autumn = climate.falling_leaves(season)
@@ -443,6 +487,8 @@ func _build_ground() -> void:
 	_ground.name = "Sol"
 	_map_container.add_child(_ground)
 	_ground.setup(MAP_W, MAP_H)
+	if plan != null:
+		_ground.set_terrain(ImageTexture.create_from_image(plan.ground_image()))
 
 ## Ce que la météo change en ce moment, ajouté à la nuit (#57).
 func _apply_weather() -> void:
@@ -529,6 +575,15 @@ func _build_game_menu() -> void:
 	_game_menu.speed_changed.connect(apply_game_speed)
 	_game_menu.ambience_changed.connect(apply_ambience)
 	_game_menu.quit_requested.connect(_on_back_pressed)
+	_game_menu.map_seed = map_seed
+	_game_menu.replay_requested.connect(replay_map)
+
+## « Rejouer cette carte » (#132) : une nouvelle partie sur la même graine.
+func replay_map() -> void:
+	Settings.map_seed = map_seed
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	get_tree().reload_current_scene()
 
 ## Le décor vivant (#51) : sous les personnages pour ce qui est au sol
 ## (touffes, poussière, ombres des oiseaux), au-dessus pour le reste.
@@ -580,8 +635,11 @@ func _update_world(delta: float) -> void:
 			if is_instance_valid(b) and b.built and not b.is_ruined():
 				spots.append(b.position)
 		Conditions.shelters = spots
+	if DisplayServer.get_name() != "headless":
+		watch_fluidity(Engine.get_frames_per_second(), delta / maxf(0.01, Engine.time_scale))
 	if _fps_label != null and _fps_label.visible:
-		_fps_label.text = "%d images/s" % Engine.get_frames_per_second()
+		_fps_label.text = fps_text(Engine.get_frames_per_second())
+		_fps_label.modulate = fps_color(Engine.get_frames_per_second())
 	_clock_refresh -= delta
 	if _clock_refresh <= 0.0:
 		_clock_refresh = CLOCK_REFRESH
@@ -589,7 +647,7 @@ func _update_world(delta: float) -> void:
 	_season_refresh -= delta
 	if _season_refresh <= 0.0:
 		_season_refresh = SEASON_REFRESH
-		apply_season()
+		apply_season(false)
 
 ## Date d'un récit de la chronique : « Mois 1, jour 2, 14 h 05 ».
 func chronicle_date() -> String:
@@ -597,6 +655,45 @@ func chronicle_date() -> String:
 
 ## Débogage (#51) : le nombre d'images par seconde, en bas à droite, pour
 ## mesurer la fluidité avant et après le décor vivant.
+## Le budget de fluidité (#130) : 60 images par seconde sur un ordinateur,
+## 30 sur un téléphone ou une tablette.
+const FPS_TARGET_PC: int = 60
+const FPS_TARGET_MOBILE: int = 30
+
+static func is_mobile() -> bool:
+	return OS.has_feature("mobile") or OS.has_feature("web_android") or OS.has_feature("web_ios")
+
+static func fps_target() -> int:
+	return FPS_TARGET_MOBILE if is_mobile() else FPS_TARGET_PC
+
+## « 58 images/s (objectif 60) ».
+static func fps_text(fps: float) -> String:
+	return "%d images/s (objectif %d)" % [roundi(fps), fps_target()]
+
+## Vert si le budget est tenu (à 10 % près), orange au-dessus de 30, rouge
+## en dessous.
+static func fps_color(fps: float) -> Color:
+	if fps >= fps_target() * 0.9:
+		return Color(0.55, 1.0, 0.55)
+	if fps >= FPS_TARGET_MOBILE * 0.9:
+		return Color(1.0, 0.8, 0.35)
+	return Color(1.0, 0.45, 0.4)
+
+## Le jeu peine (#130) : sous 60 % du budget pendant SLOW_WARN_SECONDS, le
+## narrateur explique une fois comment l'alléger. Pas sans écran (tests).
+const SLOW_WARN_RATIO: float = 0.6
+const SLOW_WARN_SECONDS: float = 15.0
+var _slow_time: float = 0.0
+
+func watch_fluidity(fps: float, delta: float) -> void:
+	if fps >= fps_target() * SLOW_WARN_RATIO:
+		_slow_time = 0.0
+		return
+	_slow_time += delta
+	if _slow_time >= SLOW_WARN_SECONDS:
+		_slow_time = -INF  # une seule fois par partie
+		narrate("fluidite", {"images": roundi(fps), "objectif": fps_target()})
+
 func toggle_fps() -> void:
 	if _fps_label == null:
 		_fps_label = Label.new()
@@ -605,7 +702,7 @@ func toggle_fps() -> void:
 		_fps_label.add_theme_constant_override("outline_size", 4)
 		_fps_label.anchor_left = 1.0
 		_fps_label.anchor_right = 1.0
-		_fps_label.offset_left = -110.0
+		_fps_label.offset_left = -190.0
 		_fps_label.offset_top = 300.0
 		_fps_label.visible = false
 		$UILayer.add_child(_fps_label)
@@ -778,9 +875,52 @@ func _spawn_town_center() -> void:
 
 ## Coin du haut de l'emprise du Town Center (#125) : TC_TILE est au cœur de
 ## ses 6 × 6 tuiles.
-static func tc_origin() -> Vector2i:
+func tc_origin() -> Vector2i:
 	@warning_ignore("integer_division")
 	return TC_TILE - Vector2i.ONE * ((TownCenter.FOOTPRINT_TILES - 1) / 2)
+
+# -------------------------------------------------------------------------------
+# Recherche de chemin (#131)
+# -------------------------------------------------------------------------------
+var path_grid: PathGrid = null
+## Les cases que bouche chaque obstacle (ressource ou bâtiment).
+var _blocking: Dictionary = {}
+
+func _build_path_grid() -> void:
+	path_grid = PathGrid.new()
+	path_grid.setup(MAP_W, MAP_H)
+	PathGrid.current = path_grid
+	ResourceNode.on_enter = _on_resource_entered
+	ResourceNode.on_exit = _unblock
+
+## Les arbres, les rochers d'or et de pierre bouchent leur tuile ; un
+## buisson, une carcasse ou un champ se traversent.
+static func blocks_path(n: ResourceNode) -> bool:
+	if n.is_depleted():
+		return false
+	return n.resource_type == ResourceNode.Type.WOOD or n.resource_type == ResourceNode.Type.GOLD \
+		or n.resource_type == ResourceNode.Type.STONE
+
+func _on_resource_entered(n: ResourceNode) -> void:
+	if blocks_path(n):
+		_block(n, [IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position))])
+	if _mini_map != null:
+		_mini_map.mark(IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position)), MiniMap.resource_color(n))
+
+func _block(obj: Object, tiles: Array[Vector2i]) -> void:
+	if path_grid == null or _blocking.has(obj):
+		return
+	var cells: Array[Vector2i] = []
+	for t: Vector2i in tiles:
+		cells.append_array(PathGrid.tile_cells(t))
+	_blocking[obj] = cells
+	path_grid.block_cells(cells, 1)
+
+func _unblock(obj: Object) -> void:
+	if path_grid == null or not _blocking.has(obj):
+		return
+	path_grid.block_cells(_blocking[obj], -1)
+	_blocking.erase(obj)
 
 ## Un bâtiment entre dans le village : ses tuiles sont prises, le jeu suit
 ## sa production, ses dégâts et sa destruction.
@@ -788,6 +928,9 @@ func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 	b.tiles = tiles
 	for t: Vector2i in tiles:
 		_occupied_tiles[t] = true
+	# on contourne le bâtiment, sauf un champ que l'on traverse (#131)
+	if not b.is_walkable():
+		_block(b, tiles)
 	_buildings.append(b)
 	b.unit_produced.connect(_on_unit_produced)
 	b.room_check = _has_room
@@ -803,6 +946,7 @@ func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 func _unregister_building(b: Building) -> void:
 	for t: Vector2i in b.tiles:
 		_occupied_tiles.erase(t)
+	_unblock(b)
 	_buildings.erase(b)
 	if _selected_building == b:
 		_select_building(null)
@@ -813,6 +957,7 @@ func _set_tc_selected(value: bool) -> void:
 ## Sélectionne un bâtiment (ou aucun) : sa fiche s'affiche, et pour le Town
 ## Center, le bouton de production.
 func _select_building(b: Building) -> void:
+	_unselect_cave()
 	if _selected_building != null and is_instance_valid(_selected_building):
 		_selected_building.set_selected(false)
 	_selected_building = b
@@ -992,7 +1137,7 @@ func _maintain_tick(h: Human, b: Building) -> void:
 			if stock(res) < 1:
 				_stop_repairs(b)
 				notify(ToastStack.Category.REFUSAL, "Plus %s : l'entretien s'arrête" % Costs.of_word(res), b.position, _resource_icon(res))
-				narrate("entretien_sans_materiaux", {"ressource": res, "batiment": b.the_name()})
+				narrate("entretien_sans_materiaux", {"ressource": res, "batiment": b.the_name(), "du_batiment": b.of_the_name()})
 				return
 			_add_stock(res, -1)
 			b.upkeep_credit[res] = float(b.upkeep_credit.get(res, 0.0)) + 1.0
@@ -1083,7 +1228,7 @@ func rework_foundations(b: Building) -> bool:
 		return x.position.distance_to(b.position) < y.position.distance_to(b.position))
 	artisans[0].go_build(b)
 	notify(ToastStack.Category.PRODUCTION, "Reprise des fondations : %s" % Costs.text(cost), b.position)
-	narrate("reprise_fondations", {"batiment": b.the_name(), "cout": Costs.text(cost)}, artisans[0])
+	narrate("reprise_fondations", {"batiment": b.the_name(), "du_batiment": b.of_the_name(), "cout": Costs.text(cost)}, artisans[0])
 	return true
 
 ## La meilleure maîtrise des artisans du village (#114) : la qualité que
@@ -1215,7 +1360,7 @@ func place_building(type_id: String, tile: Vector2i, builders: Array[Human] = []
 			workers.append(v)
 	if not workers.is_empty():
 		_order_reply("ordre_construction", workers)
-	narrate("chantier_pose", {"batiment": b.the_name(), "be": b.e(), "cout": Costs.text(cost),
+	narrate("chantier_pose", {"batiment": b.the_name(), "du_batiment": b.of_the_name(), "be": b.e(), "cout": Costs.text(cost),
 		"travail": roundi(b.work_needed)})
 	return b
 
@@ -1359,6 +1504,10 @@ func _build_construction_ui() -> void:
 		auto_renew = on
 		if on:
 			renew_elders())
+	_cave_panel = CavePanel.new()
+	_cave_panel.position = _left_column
+	$UILayer.add_child(_cave_panel)
+	_cave_panel.release_requested.connect(func() -> void: release_cave(_selected_cave))
 	# leur vraie taille tout de suite : les ressources s'écartent de leur place
 	_build_menu.reset_size()
 	_building_panel.reset_size()
@@ -1389,6 +1538,8 @@ func _make_place_button(text: String, pos: Vector2) -> Button:
 ## Place gardée en bas de l'écran pour la barre d'aide, sous le menu
 ## « Construire ».
 const BUILD_MENU_BOTTOM_MARGIN: float = 56.0
+var _menu_fit_key := Vector2(-1.0, -1.0)
+var _menu_beside: bool = false
 
 func _layout_left_panels() -> void:
 	var left: float = _left_column.x
@@ -1404,16 +1555,32 @@ func _layout_left_panels() -> void:
 		# colonnes, bois et pierre côte à côte, pour que la dernière ligne
 		# (la ferme) reste visible
 		var bottom: float = get_viewport().get_visible_rect().size.y - BUILD_MENU_BOTTOM_MARGIN
-		if _build_menu.get_columns() == 1 and y + _build_menu.size.y > bottom:
-			_build_menu.set_columns(2)
-		elif _build_menu.get_columns() == 2 and y + _build_menu.size.y * 2.0 < bottom:
+		# la place a changé (fiche, écran) : on cherche à nouveau la disposition
+		var key := Vector2(y, bottom)
+		if key != _menu_fit_key:
+			_menu_fit_key = key
 			_build_menu.set_columns(1)
+			_menu_beside = false
+			if y + _build_menu.size.y > bottom:
+				_build_menu.set_columns(2)
+			# toujours trop haut (la fiche d'un seul personnage, deux camps de
+			# plus au sprint 15) : le menu se met à droite de la fiche, sur une colonne
+			if y + _build_menu.size.y > bottom and _selection_panel.visible:
+				_build_menu.set_columns(1)
+				_menu_beside = true
+		if _menu_beside:
+			_build_menu.position = Vector2(_selection_panel.position.x + _selection_panel.size.x + 6.0, _left_column.y)
 	# des villageois sélectionnés passent avant : leur fiche et leur menu
 	var b: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) \
 		and _selected_units.is_empty() else null
 	_building_panel.show_building(b, builders_of(b).size() if b != null else 0,
 		best_rework_quality() if b != null else -1.0)
 	_building_panel.show_renewal(b != null and b == _town_center and not b.is_ruined(), elders().size(), auto_renew)
+	var cave: Cave = _selected_cave if _selected_cave != null and is_instance_valid(_selected_cave) \
+		and _selected_units.is_empty() else null
+	_cave_panel.show_cave(cave)
+	if cave != null:
+		_cave_panel.position = _left_column
 	if _building_panel.visible:
 		_building_panel.position = _left_column
 		# les boutons de production visibles, en colonne sous la fiche
@@ -1556,18 +1723,344 @@ func _find_free_tile_near(center: Vector2i) -> Vector2i:
 # -------------------------------------------------------------------------------
 func _spawn_resources() -> void:
 	var dens: Array[ResourceNode] = []
+	if landscape:
+		_spawn_caves()
 	if wildlife:
-		dens = _spawn_dens()
+		dens = _spawn_dens(maxi(0, pack_count() - _caves.size()))
 	if berries:
 		_spawn_berries(dens)
-	_spawn_resource_batch(ResourceNode.Type.WOOD, WOOD_COUNT - dens.size())
-	_spawn_resource_batch(ResourceNode.Type.GOLD, GOLD_COUNT)
-	_spawn_resource_batch(ResourceNode.Type.STONE, STONE_COUNT)
+	if landscape:
+		_spawn_landscape()
+	else:
+		_spawn_resource_batch(ResourceNode.Type.WOOD, WOOD_COUNT - dens.size())
+		_spawn_resource_batch(ResourceNode.Type.GOLD, GOLD_COUNT)
+		_spawn_resource_batch(ResourceNode.Type.STONE, STONE_COUNT)
 	_spawn_packs(dens)
+	if wildlife:
+		_spawn_cave_packs()
+
+# -------------------------------------------------------------------------------
+# La mini-carte (#134)
+# -------------------------------------------------------------------------------
+## En bas à droite, au-dessus de la barre d'aide : le sol du plan, les
+## ressources et les grottes ; les bâtiments, les personnages et la vue
+## redessinés quelques fois par seconde.
+func _build_mini_map() -> void:
+	_mini_map = MiniMap.new()
+	_mini_map.name = "MiniCarte"
+	$UILayer.add_child(_mini_map)
+	var ground := PackedByteArray()
+	if plan != null:
+		ground = plan.ground
+	_mini_map.setup(Vector2i(MAP_W, MAP_H), ground)
+	for n: ResourceNode in _resource_nodes:
+		if not n.is_depleted():
+			_mini_map.mark(IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position)), MiniMap.resource_color(n))
+	for cave: Cave in _caves:
+		for t: Vector2i in cave.tiles():
+			_mini_map.mark(t, MiniMap.COLOR_CAVE)
+	_mini_map.buildings_source = _mini_map_buildings
+	_mini_map.units_source = _mini_map_units
+	_mini_map.view_source = func() -> Rect2: return view_rect(0.0)
+	_mini_map.jump_requested.connect(_focus_camera)
+	_mini_map.order_requested.connect(_mini_map_order)
+	_mini_map.toggled.connect(func(on: bool) -> void:
+		_layout_mini_map()
+		if not on:
+			narrate("minicarte_cachee"))
+	# sous l'encadré du narrateur, qui passe devant
+	$UILayer.move_child(_mini_map, _narrator_box.get_index())
+	_camera.ui_blockers.append(_mini_map)
+	get_viewport().size_changed.connect(_layout_mini_map)
+	_help.resized.connect(_layout_mini_map)
+	_layout_mini_map()
+
+## Taille et place : plus grande au doigt, jamais plus de 42 % de l'écran ;
+## collée au bord droit, au-dessus de la barre d'aide.
+func _layout_mini_map() -> void:
+	if _mini_map == null:
+		return
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var w: float = MiniMap.WIDTH_TOUCH if _touch_mode else MiniMap.WIDTH_MOUSE
+	w = minf(w, view.x * MiniMap.MAX_SCREEN_SHARE)
+	_mini_map.set_width(w)
+	# au-dessus de la barre d'aide, même quand elle passe sur deux lignes
+	var bottom: float = minf(view.y + _help.offset_top, _help.get_global_rect().position.y) - 6.0
+	_mini_map.position = Vector2(view.x - w - 10.0, bottom - _mini_map.size.y)
+	# l'encadré du narrateur, au centre, glisse à gauche s'il touchait la mini-carte
+	_narrator_box.place(-_help.offset_top + 8.0, view.x)
+	if _mini_map.is_shown():
+		var overlap: float = view.x / 2.0 + _narrator_box.offset_right - (_mini_map.position.x - 8.0)
+		var room: float = view.x / 2.0 + _narrator_box.offset_left - 16.0
+		var dx: float = clampf(overlap, 0.0, maxf(0.0, room))
+		_narrator_box.offset_left -= dx
+		_narrator_box.offset_right -= dx
+
+func _mini_map_buildings() -> Array:
+	var out: Array = []
+	for b: Building in _buildings:
+		if b.tiles.is_empty():
+			continue
+		var top: Vector2i = b.tiles[0]
+		for t: Vector2i in b.tiles:
+			top = Vector2i(mini(top.x, t.x), mini(top.y, t.y))
+		out.append([top, b.get_footprint_tiles(), MiniMap.COLOR_RUIN if b.is_ruined() else MiniMap.COLOR_BUILDING])
+	return out
+
+func _mini_map_units() -> Array:
+	var out: Array = []
+	for node: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
+		var u := node as Unit
+		if u == null or u.is_dead() or not u.visible:
+			continue
+		var color: Color = MiniMap.COLOR_VILLAGER
+		if u.faction != Unit.Faction.PLAYER:
+			color = MiniMap.COLOR_WILD if u is Boar else MiniMap.COLOR_GAME
+		out.append([u.position, color])
+	return out
+
+## Clic droit sur la mini-carte : les villageois sélectionnés y vont.
+func _mini_map_order(world_pos: Vector2) -> void:
+	if _selected_units.is_empty():
+		return
+	if _handle_move(world_pos):
+		_order_reply("ordre_detour" if last_move_detour else ("ordre_loin" if last_move_far else "ordre_deplacement"),
+			_selected_units)
+
+## Touche M : montrer ou cacher la mini-carte.
+func toggle_mini_map() -> void:
+	if _mini_map != null:
+		_mini_map.set_shown(not _mini_map.is_shown(), true)
+
+# -------------------------------------------------------------------------------
+# Les grottes (#133)
+# -------------------------------------------------------------------------------
+## Pose les grottes du plan : leur emprise est prise (ni bâtiment ni
+## ressource) et bouchée pour la recherche de chemin.
+func _spawn_caves() -> void:
+	if plan == null:
+		return
+	for top: Vector2i in plan.caves:
+		add_cave(top)
+
+## Une meute dans chaque grotte, tant qu'il en reste à placer (les autres
+## vivent autour d'un arbre).
+func _spawn_cave_packs() -> void:
+	var rng: RandomNumberGenerator = map_rng("grottes")
+	for i in mini(_caves.size(), pack_count()):
+		add_cave_pack(_caves[i], rng.randi_range(BoarPack.MIN_SIZE, BoarPack.MAX_SIZE), rng)
+
+## Une meute qui vit dans cette grotte, avec count sangliers.
+func add_cave_pack(cave: Cave, count: int, rng: RandomNumberGenerator = null) -> BoarPack:
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var pack := BoarPack.new()
+	pack.name = "Meute%d" % (_packs.size() + 1)
+	_map_container.add_child(pack)
+	pack.setup_in_cave(cave, count, _units_container, rng)
+	for boar: Boar in pack.members:
+		_watch_boar(boar)
+	pack.charged.connect(_on_pack_charged)
+	_packs.append(pack)
+	return pack
+
+## Les grottes de la carte.
+func get_caves() -> Array[Cave]:
+	return _caves
+
+## Ajoute une grotte (tests, ou une carte sans paysage).
+func add_cave(top: Vector2i) -> Cave:
+	var cave := Cave.new()
+	cave.name = "Grotte%d" % (_caves.size() + 1)
+	_units_container.add_child(cave)
+	cave.place(top)
+	var tiles: Array[Vector2i] = cave.tiles()
+	for t: Vector2i in tiles:
+		_occupied_tiles[t] = true
+	_block(cave, tiles)
+	_caves.append(cave)
+	return cave
+
+## La grotte sous ce point, ou null.
+func _cave_at(world_pos: Vector2) -> Cave:
+	var picked: Cave = null
+	for cave: Cave in _caves:
+		if cave.contains_point(world_pos) and (picked == null or cave.position.y > picked.position.y):
+			picked = cave
+	return picked
+
+func select_cave(cave: Cave) -> void:
+	_deselect_all()
+	_select_building(null)
+	_selected_cave = cave
+	if cave != null:
+		cave.set_selected(true)
+	_layout_left_panels()
+
+func get_selected_cave() -> Cave:
+	return _selected_cave
+
+func _unselect_cave() -> void:
+	if _selected_cave != null and is_instance_valid(_selected_cave):
+		_selected_cave.set_selected(false)
+	_selected_cave = null
+
+## Ordre : les villageois sélectionnés vont s'abriter dans la grotte. Refus
+## si une meute y vit, ou s'il n'y a plus de place. Renvoie ceux qui y vont.
+func order_shelter(cave: Cave) -> Array[Human]:
+	var going: Array[Human] = []
+	if cave.is_den():
+		notify(ToastStack.Category.REFUSAL, MSG_CAVE_DEN, cave.entrance())
+		narrate("grotte_repaire")
+		return going
+	var room: int = Cave.CAPACITY - cave.sheltered_count() - _walking_to(cave)
+	if room <= 0:
+		notify(ToastStack.Category.REFUSAL, MSG_CAVE_FULL % Cave.CAPACITY, cave.entrance())
+		return going
+	for v: Human in _selected_units:
+		if going.size() >= room:
+			break
+		if v.go_shelter(cave):
+			going.append(v)
+	if going.size() < _selected_units.size():
+		notify(ToastStack.Category.REFUSAL, MSG_CAVE_FULL % Cave.CAPACITY, cave.entrance())
+	if not going.is_empty():
+		_order_reply("ordre_grotte", going)
+	return going
+
+## Combien de villageois marchent déjà vers cette grotte.
+func _walking_to(cave: Cave) -> int:
+	var n: int = 0
+	for v: Human in _villagers:
+		if v.get_cave_target() == cave:
+			n += 1
+	return n
+
+## « Faire sortir » : tout le monde ressort devant l'entrée.
+func release_cave(cave: Cave) -> int:
+	if cave == null or not is_instance_valid(cave):
+		return 0
+	var out: Array[Human] = cave.occupants.duplicate()
+	var n: int = cave.release_all()
+	if n > 0 and not out.is_empty():
+		speak(out[0], "sortie_grotte")
+	_layout_left_panels()
+	return n
+
+## Un humain se met à l'abri : dans la grotte, il quitte la sélection.
+func _on_sheltered(u: Unit) -> void:
+	var h := u as Human
+	if h != null and h.is_in_cave():
+		_selected_units.erase(h)
+		narrate("grotte_abri", {"places": Cave.CAPACITY}, h)
+		_layout_left_panels()
+	else:
+		narrate("abri", {}, u)
+
+## Le narrateur présente une grotte la première fois qu'elle paraît à
+## l'écran, et annonce celle qu'une meute a laissée libre.
+var _cave_timer: float = 0.0
+
+func _check_caves(delta: float) -> void:
+	if _caves.is_empty():
+		return
+	_cave_timer -= delta
+	if _cave_timer > 0.0:
+		return
+	_cave_timer = PACK_SIGHT_INTERVAL
+	var view: Rect2 = view_rect(0.0)
+	for cave: Cave in _caves:
+		if not _caves_seen.has(cave) and view.has_point(cave.position):
+			_caves_seen[cave] = true
+			narrate("grotte_vue" if cave.is_den() else "grotte_vue_libre", {"places": Cave.CAPACITY})
+		if cave.pack != null and not cave.is_den() and not _caves_freed.has(cave):
+			_caves_freed[cave] = true
+			narrate("grotte_libre", {"places": Cave.CAPACITY})
+		if cave == _selected_cave:
+			_layout_left_panels()
+
+# -------------------------------------------------------------------------------
+# La grande carte (#132)
+# -------------------------------------------------------------------------------
+## Un paysage généré (forêts, collines, gisements, départ équitable) ; faux :
+## les ressources semées au hasard d'avant (les tests, par défaut).
+var landscape: bool = true
+## La graine de la carte : la même graine donne la même carte. 0 au départ :
+## celle des réglages (Settings.map_seed), ou une au hasard.
+var map_seed: int = 0
+## Le plan de la carte générée (null sans paysage).
+var plan: MapGen = null
+
+## Une graine au hasard, de 6 chiffres au plus : facile à recopier.
+static func random_seed() -> int:
+	return randi_range(1, 999999)
+
+func _choose_seed() -> void:
+	if map_seed == 0:
+		map_seed = Settings.map_seed if Settings.map_seed > 0 else random_seed()
+
+## Un tirage au hasard propre à une étape de la génération, tiré de la graine
+## de la carte : chaque étape garde ses tirages, quoi que fassent les autres.
+func map_rng(step: String) -> RandomNumberGenerator:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(str(map_seed) + ":" + step)
+	return rng
+
+func _plan_map() -> void:
+	_choose_seed()
+	if not landscape:
+		return
+	plan = MapGen.new()
+	plan.generate(MAP_W, MAP_H, map_seed, TownCenter.FOOTPRINT_TILES)
+	TC_TILE = plan.tc_tile
+
+## La première fois que la caméra s'éloigne de EXPLORE_TILES tuiles du Town
+## Center, le narrateur présente la carte et sa graine.
+const EXPLORE_TILES: float = 40.0
+var _explored: bool = false
+
+func _check_exploration() -> void:
+	if _explored or plan == null or _town_center == null:
+		return
+	if Boar.tile_distance(_camera.position, _town_center.position) < EXPLORE_TILES:
+		return
+	_explored = true
+	narrate("exploration", {"cote": roundi(Echelle.metres(MAP_W)), "graine": map_seed})
+
+## Combien de meutes au départ.
+func pack_count() -> int:
+	return Carte.whole("faune", "meutes", PACK_COUNT) if landscape else PACK_COUNT
+
+## Pose le paysage du plan : arbres, rochers d'or et de pierre. Près du Town
+## Center, rien sous l'interface ni derrière le bâtiment.
+func _spawn_landscape() -> void:
+	var near_ui: float = 24.0  # tuiles : au-delà, l'interface du départ ne couvre rien
+	for y in plan.height:
+		for x in plan.width:
+			var t := Vector2i(x, y)
+			var kind: int = plan.things[y * plan.width + x]
+			if kind == MapGen.Thing.NONE or kind == MapGen.Thing.RESERVED or kind == MapGen.Thing.CAVE \
+					or _occupied_tiles.has(t):
+				continue
+			var type: ResourceNode.Type = ResourceNode.Type.WOOD
+			if kind == MapGen.Thing.GOLD:
+				type = ResourceNode.Type.GOLD
+			elif kind == MapGen.Thing.STONE:
+				type = ResourceNode.Type.STONE
+			var size: String = plan.tree_size.get(t, TreeSizes.DEFAULT)
+			var species: String = plan.tree_species.get(t, TreeSizes.DEFAULT_SPECIES)
+			if not tree_sizes:
+				size = TreeSizes.DEFAULT
+				species = TreeSizes.DEFAULT_SPECIES
+			if plan.tc_distance(t) < near_ui:
+				var pos: Vector2 = _tile_to_screen(x, y)
+				if _is_under_start_ui(type, pos, false, size, species) or is_behind_town_center(pos):
+					continue
+			_add_resource(type, t, false, size, species)
 
 func _spawn_resource_batch(type: ResourceNode.Type, count: int) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
+	var rng: RandomNumberGenerator = map_rng("lot%d" % int(type))
 	var spawned: int = 0
 	var attempts: int = 0
 	while spawned < count and attempts < 500:
@@ -1632,8 +2125,7 @@ func _add_resource(type: ResourceNode.Type, tile: Vector2i, bush: bool = false,
 ## jamais près d'une meute ni sous l'interface. Ils sont à l'écran dès le
 ## début : la première nourriture du village, sans danger.
 func _spawn_berries(dens: Array[ResourceNode]) -> Array[ResourceNode]:
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
+	var rng: RandomNumberGenerator = map_rng("baies")
 	var starts: Array[Vector2i] = []
 	for tx in MAP_W:
 		for ty in MAP_H:
@@ -1691,13 +2183,14 @@ func _is_berry_tile_allowed(tile: Vector2i, dens: Array[ResourceNode]) -> bool:
 ## Les arbres des meutes (#42) : loin du Town Center, éloignés les uns des
 ## autres, à une tuile au moins du bord (les sangliers tournent autour), et
 ## hors de l'écran au début : le joueur les découvre en explorant.
-func _spawn_dens() -> Array[ResourceNode]:
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
+func _spawn_dens(wanted: int = -1) -> Array[ResourceNode]:
+	if wanted < 0:
+		wanted = pack_count()
+	var rng: RandomNumberGenerator = map_rng("meutes")
 	var dens: Array[ResourceNode] = []
 	var tiles: Array[Vector2i] = []
 	var attempts: int = 0
-	while dens.size() < PACK_COUNT and attempts < 1000:
+	while dens.size() < wanted and attempts < 1000:
 		attempts += 1
 		var tile := Vector2i(rng.randi_range(1, MAP_W - 2), rng.randi_range(1, MAP_H - 2))
 		if not is_den_tile_allowed(tile, tiles) or _occupied_tiles.has(tile):
@@ -1728,8 +2221,7 @@ func is_den_tile_allowed(tile: Vector2i, others: Array[Vector2i]) -> bool:
 
 ## De 2 à 4 sangliers autour de chaque arbre de meute.
 func _spawn_packs(dens: Array[ResourceNode]) -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
+	var rng: RandomNumberGenerator = map_rng("sangliers")
 	for den: ResourceNode in dens:
 		add_pack(den, rng.randi_range(BoarPack.MIN_SIZE, BoarPack.MAX_SIZE), rng)
 
@@ -1779,7 +2271,9 @@ func _check_pack_sight(delta: float) -> void:
 		for boar: Boar in alive:
 			if view.has_point(boar.position):
 				_packs_seen[pack] = true
-				narrate("sangliers_vus", {"nombre": alive.size()})
+				# une meute de grotte (#133) : c'est la grotte que le narrateur présente
+				if pack.cave == null:
+					narrate("sangliers_vus", {"nombre": alive.size()})
 				break
 
 ## Une ressource peut-elle apparaître sur cette tuile ? Pas dans la zone libre
@@ -1790,7 +2284,7 @@ func _is_resource_tile_allowed(tile: Vector2i) -> bool:
 
 ## Distance d'une tuile au centre de l'emprise du Town Center, en tuiles,
 ## arrondie vers le haut (la même de tous les côtés).
-static func tc_free_distance(tile: Vector2i) -> int:
+func tc_free_distance(tile: Vector2i) -> int:
 	var d: Vector2i = (tile * 2 - TC_TILE * 2 - Vector2i.ONE).abs()
 	return (maxi(d.x, d.y) + 1) / 2
 
@@ -1811,6 +2305,10 @@ func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2, bush: bool = fals
 	return false
 
 func _on_resource_depleted(node: ResourceNode) -> void:
+	# une souche ou une mine vide se traverse (#131)
+	_unblock(node)
+	if _mini_map != null:
+		_mini_map.clear(IsoUtils.round_tile(IsoUtils.screen_to_tile(node.position)))
 	var idx: int = _resource_nodes.find(node)
 	if idx >= 0:
 		_resource_nodes.remove_at(idx)
@@ -1876,17 +2374,16 @@ func spawn_carcass(pos: Vector2, food: int, dir_index: int = 0, flip: bool = fal
 # -------------------------------------------------------------------------------
 ## Des lapins dans les prés, loin du village ; des cerfs à l'orée des arbres.
 func _spawn_small_game() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.randomize()
+	var rng: RandomNumberGenerator = map_rng("gibier")
 	var trees: Array[Vector2i] = []
 	for n: ResourceNode in _resource_nodes:
 		if n.resource_type == ResourceNode.Type.WOOD:
 			trees.append(IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position)))
-	for i in RABBIT_COUNT:
+	for i in (Carte.whole("faune", "lapins", RABBIT_COUNT) if landscape else RABBIT_COUNT):
 		var tile: Vector2i = _free_game_tile(rng, [])
 		if tile.x >= 0:
 			spawn_small_game("lapin", _tile_to_screen(tile.x, tile.y))
-	for i in DEER_COUNT:
+	for i in (Carte.whole("faune", "cerfs", DEER_COUNT) if landscape else DEER_COUNT):
 		var tile: Vector2i = _free_game_tile(rng, trees)
 		if tile.x >= 0:
 			spawn_small_game("cerf", _tile_to_screen(tile.x, tile.y))
@@ -1955,11 +2452,12 @@ func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Hu
 	_units_container.add_child(v)
 	v.selected.connect(_on_villager_selected)
 	v.collected.connect(_on_villager_collected)
+	v.collected.connect(func(type: int, _amount: int) -> void: _check_long_haul(v, type))
 	v.repair_tick.connect(_on_repair_tick)
 	v.build_tick.connect(_on_build_tick)
 	v.died.connect(_on_villager_died)
 	v.attacked.connect(_on_villager_attacked)
-	v.sheltered.connect(func(u: Unit) -> void: narrate("abri", {}, u))
+	v.sheltered.connect(_on_sheltered)
 	# l'âge et l'expérience (#64)
 	v.life.became_old.connect(_on_became_old.bind(v))
 	v.life.month_passed.connect(_on_month_passed.bind(v))
@@ -2191,6 +2689,23 @@ func _on_villager_selected(v: Human) -> void:
 		_selected_units.append(v)
 	_select_building(null)
 
+## Camps (#135) : un récolteur qui vient de porter sa charge sur plus de
+## Camp.HINT_METRES, sans camp pour cette ressource : le narrateur conseille
+## d'en bâtir un près de la ressource.
+func _check_long_haul(v: Human, type: int) -> void:
+	# déposé dans un camp : il s'en félicite (de temps en temps)
+	for b: Building in _buildings:
+		if b is Camp and b.position == v.get_depot_position():
+			speak(v, "depot_camp")
+			return
+	if type == ResourceNode.Type.FOOD or v.last_haul_metres() < Camp.HINT_METRES:
+		return
+	var camp: String = "camp_bucheron" if type == ResourceNode.Type.WOOD else "camp_mineur"
+	for b: Building in _buildings:
+		if b.type_id == camp and not b.is_ruined():
+			return
+	narrate("depot_loin", {"distance": roundi(v.last_haul_metres()), "camp": BuildingCatalog.display_name(camp).to_lower()}, v)
+
 func _on_villager_collected(resource_type: int, amount: int) -> void:
 	match resource_type:
 		ResourceNode.Type.WOOD:
@@ -2208,6 +2723,7 @@ func _on_villager_collected(resource_type: int, amount: int) -> void:
 	_update_resource_label()
 
 func _deselect_all() -> void:
+	_unselect_cave()
 	for v: Human in _selected_units:
 		if is_instance_valid(v):
 			v.set_selected(false)
@@ -2560,16 +3076,13 @@ func _add_queue_badge(button: Button) -> Label:
 # -------------------------------------------------------------------------------
 # Génération de la carte
 # -------------------------------------------------------------------------------
+## L'herbe de toute la carte, d'un seul bloc (#130) : un shader, plus une
+## image par tuile.
 func _generate_tilemap() -> void:
-	for tx in range(MAP_W):
-		for ty in range(MAP_H):
-			var tile := Sprite2D.new()
-			tile.texture = GRASS_ATLAS
-			tile.hframes = GRASS_PERIOD
-			tile.vframes = GRASS_PERIOD
-			tile.frame = (ty % GRASS_PERIOD) * GRASS_PERIOD + (tx % GRASS_PERIOD)
-			tile.position = _tile_to_screen(tx, ty)
-			_map_container.add_child(tile)
+	_grass = GrassGround.new()
+	_grass.name = "Herbe"
+	_grass.setup(MAP_W, MAP_H)
+	_map_container.add_child(_grass)
 
 # -------------------------------------------------------------------------------
 # Caméra
@@ -2599,6 +3112,8 @@ func _setup_camera_limits() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	# hors de l'écran, les dessins des personnages dorment (#130)
+	Unit.awake_rect = view_rect(AWAKE_MARGIN) if sleep_offscreen else Rect2()
 	_update_world(delta)
 	_update_see_through(delta)
 	# la caméra garde sa vitesse, quelle que soit la vitesse de jeu (#57)
@@ -2607,6 +3122,12 @@ func _process(delta: float) -> void:
 	_update_production_status()
 	_update_help()
 	_check_pack_sight(delta)
+	_check_caves(delta)
+	# souris ou doigt : la mini-carte change de taille
+	if _mini_map != null and _mini_touch != _touch_mode:
+		_mini_touch = _touch_mode
+		_layout_mini_map()
+	_check_exploration()
 	_update_village_mood(delta)
 	_layout_left_panels()
 	_refresh_multi_bar()
@@ -2680,6 +3201,9 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_F9:
 		toggle_fps()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_M:
+		toggle_mini_map()
 	elif event is InputEventKey and (event as InputEventKey).pressed and _placing != "" \
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		cancel_placement()
@@ -2891,11 +3415,12 @@ func _handle_right_action(world_pos: Vector2) -> void:
 		if not repairers.is_empty():
 			_order_reply("ordre_reparation" if b.health.is_wounded() else "ordre_entretien", repairers)
 			return
-	if b != null and b == _town_center:
+	# un dépôt (Town Center, camp #135) : ceux qui portent ce qu'il accepte y déposent
+	if b != null and (b == _town_center or b is Camp):
 		var others: Array[Human] = []
 		var carriers: Array[Human] = []
 		for v: Human in _selected_units:
-			if v.deposit_at(_town_center.get_deposit_position()):
+			if b.accepts(v.get_carry_type()) and v.deposit_at(b.position, b):
 				carriers.append(v)
 			else:
 				others.append(v)
@@ -2904,8 +3429,14 @@ func _handle_right_action(world_pos: Vector2) -> void:
 				_handle_move(world_pos, others)
 			_order_reply("ordre_depot", carriers)
 			return
+	var cave: Cave = _cave_at(world_pos)
+	if cave != null:
+		order_shelter(cave)
+		return
 	if _handle_move(world_pos):
-		_order_reply("ordre_deplacement", _selected_units)
+		# un grand détour (#131) : ils le disent
+		_order_reply("ordre_detour" if last_move_detour else ("ordre_loin" if last_move_far else "ordre_deplacement"),
+			_selected_units)
 
 ## Tap au doigt (#120), la règle des RTS mobiles : taper un des siens le
 ## sélectionne, taper le reste donne l'ordre. Sur le personnage déjà
@@ -2942,7 +3473,7 @@ func _handle_tap(world_pos: Vector2) -> void:
 				_deselect_all()
 				_select_building(b)
 				return
-		else:
+		elif _cave_at(world_pos) == null:
 			var near: Human = _nearest_own_unit(world_pos)
 			if near != null:
 				_select_unit(near)
@@ -3042,9 +3573,9 @@ func tap_order_makes_sense(b: Building) -> bool:
 		return true
 	if b is Farm and (b as Farm).is_fallow():
 		return true
-	if b == _town_center:
+	if b == _town_center or b is Camp:
 		for v: Human in _selected_units:
-			if v.get_carry_amount() > 0:
+			if v.get_carry_amount() > 0 and b.accepts(v.get_carry_type()):
 				return true
 	return false
 
@@ -3096,7 +3627,7 @@ func _is_hidden_at(v: Human, world_pos: Vector2) -> bool:
 ## plus proche, à TAP_RADIUS pixels près (#120).
 func _handle_select(world_pos: Vector2, tolerant: bool = false) -> void:
 	var stack: Array[Human] = _villagers_at(world_pos)
-	if stack.is_empty() and tolerant and _building_at(world_pos) == null:
+	if stack.is_empty() and tolerant and _building_at(world_pos) == null and _cave_at(world_pos) == null:
 		var near: Human = _nearest_own_unit(world_pos)
 		if near != null:
 			stack.append(near)
@@ -3114,7 +3645,11 @@ func _handle_select(world_pos: Vector2, tolerant: bool = false) -> void:
 		# un clic sur lui : il dit comment il va (#83)
 		speak(picked, "etat", {}, picked.how_i_feel())
 		return
-	_select_building(_building_at(world_pos))
+	var b: Building = _building_at(world_pos)
+	if b == null and _cave_at(world_pos) != null:
+		select_cave(_cave_at(world_pos))
+		return
+	_select_building(b)
 
 ## Personnage hostile au joueur sous le point, le plus en avant ; ceux que
 ## le Town Center cache à cet endroit sont exclus.
@@ -3164,9 +3699,30 @@ func _handle_move(world_pos: Vector2, units: Array[Human] = _selected_units) -> 
 	if not IsoUtils.in_bounds(tile, Vector2i(MAP_W, MAP_H)):
 		return false
 	var base: Vector2 = _tile_to_screen(tile.x, tile.y)
+	# un seul chemin pour le groupe (#131), du milieu du groupe à la tuile
+	# visée ; chacun rejoint ensuite sa place dans la formation
+	var middle: Vector2 = Vector2.ZERO
+	for u: Human in units:
+		middle += u.position
+	middle /= units.size()
+	var shared: PackedVector2Array = path_grid.find_path(middle, base) if path_grid != null else PackedVector2Array()
+	last_move_detour = false
+	last_move_far = false
+	if path_grid != null and path_grid.last_failed:
+		# passage bouché (une clairière fermée par la forêt) : on n'y va pas
+		notify(ToastStack.Category.REFUSAL, MSG_NO_PATH, base)
+		narrate("chemin_bloque")
+		return false
+	var straight: float = Echelle.ground_distance(middle, base)
+	last_move_far = straight >= FAR_ORDER_METRES
+	if not shared.is_empty():
+		last_move_detour = straight > DETOUR_MIN_METRES \
+			and PathGrid.length_metres(middle, shared) > straight * DETOUR_RATIO
 	var places: Array[Vector2] = _arrival_places(base, units)
 	for i in range(units.size()):
 		units[i].order_move(places[i])
+		if not shared.is_empty():
+			units[i].follow_path(shared, places[i])
 	return true
 
 ## Places d'arrivée d'un ordre de groupe : celles de GROUP_OFFSETS, puis un
@@ -3186,7 +3742,8 @@ func _arrival_places(base: Vector2, units: Array[Human]) -> Array[Vector2]:
 	var taken: Array[Vector2] = []
 	for o: Vector2 in offsets:
 		var p: Vector2 = base + o
-		var ok: bool = true
+		# jamais sur un arbre ou un rocher (#131)
+		var ok: bool = path_grid == null or not path_grid.is_blocked_at(p)
 		for b: Building in _buildings:
 			if Villager._diamond_norm(p - b.position, b.get_footprint_half() + Villager.BODY_HALF) < 1.0:
 				ok = false
@@ -3204,12 +3761,13 @@ func _find_resource_at(world_pos: Vector2) -> ResourceNode:
 	var picked: ResourceNode = null
 	# d'abord les petites ressources sous le point (buisson, rocher, carcasse,
 	# champ) : depuis #126, la cime d'un grand arbre les couvre
-	for node: ResourceNode in _resource_nodes:
+	var near: Array[ResourceNode] = resources_in(Rect2(world_pos + PICK_ZONE.position, PICK_ZONE.size))
+	for node: ResourceNode in near:
 		if is_instance_valid(node) and node.resource_type != ResourceNode.Type.WOOD and node.contains_point(world_pos) \
 				and (picked == null or node.position.y > picked.position.y):
 			picked = node
 	if picked == null:
-		for node: ResourceNode in _resource_nodes:
+		for node: ResourceNode in near:
 			if is_instance_valid(node) and node.contains_point(world_pos) \
 					and (picked == null or node.position.y > picked.position.y):
 				picked = node
@@ -3263,12 +3821,39 @@ func _update_see_through(delta: float) -> void:
 
 ## Les dessins (arbres, bâtiments) qui cachent en ce moment un des
 ## personnages du joueur.
+## Où peut se tenir le pied d'un arbre qui cache un personnage : devant lui
+## (plus bas à l'écran), à moins d'une cime de distance (#130).
+const COVER_ZONE: Rect2 = Rect2(-320.0, 0.0, 640.0, 760.0)
+## Où peut se tenir le pied d'une ressource dessinée sur un point de
+## l'écran : un peu au-dessus, ou plus bas (sa cime monte jusqu'au point).
+const PICK_ZONE: Rect2 = Rect2(-320.0, -80.0, 640.0, 840.0)
+
+## Les ressources dont le pied est dans ce rectangle de l'écran (index
+## spatial, #130).
+func resources_in(rect: Rect2) -> Array[ResourceNode]:
+	var out: Array[ResourceNode] = []
+	if ResourceNode.index == null:
+		out.assign(_resource_nodes)
+		return out
+	for obj: Variant in ResourceNode.index.in_rect(rect):
+		if is_instance_valid(obj) and rect.has_point((obj as Node2D).position):
+			out.append(obj as ResourceNode)
+	return out
+
+## Le rectangle du monde que montre la caméra, agrandi de `margin` pixels
+## d'écran de chaque côté.
+func view_rect(margin: float = 0.0) -> Rect2:
+	var size: Vector2 = get_viewport_rect().size / _camera.zoom
+	var m: Vector2 = Vector2(margin, margin) / _camera.zoom
+	return Rect2(_camera.position - size * 0.5 - m, size + m * 2.0)
+
 func find_covers() -> Dictionary:
 	var out: Dictionary = {}
 	for h: Human in _villagers:
 		if h.is_dead() or not h.visible:
 			continue
-		for n: ResourceNode in _resource_nodes:
+		# seuls les arbres plantés juste devant lui peuvent le cacher (#130)
+		for n: ResourceNode in resources_in(Rect2(h.position + COVER_ZONE.position, COVER_ZONE.size)):
 			if n.resource_type != ResourceNode.Type.WOOD or n.is_depleted() or n._sprite == null \
 					or n.position.y <= h.position.y or out.has(n._sprite):
 				continue

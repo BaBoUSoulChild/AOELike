@@ -90,7 +90,19 @@ func _handle_mouse_motion(event: InputEventMouseMotion) -> void:
 		_clamp_position()
 
 # Tactile — un doigt (drag) ou deux doigts (pinch)
+## Des éléments d'interface où un doigt posé ne fait pas glisser la caméra
+## (la mini-carte, #134) : chacun a covers_screen_point(position).
+var ui_blockers: Array[Control] = []
+
+func _blocked(screen_pos: Vector2) -> bool:
+	for c: Control in ui_blockers:
+		if is_instance_valid(c) and c.call("covers_screen_point", screen_pos):
+			return true
+	return false
+
 func _handle_touch(event: InputEventScreenTouch) -> void:
+	if event.pressed and _blocked(event.position):
+		return
 	if event.pressed:
 		_touch_points[event.index] = event.position
 	else:
@@ -108,6 +120,8 @@ func _handle_touch(event: InputEventScreenTouch) -> void:
 		_pinch_start_zoom = zoom.x
 
 func _handle_screen_drag(event: InputEventScreenDrag) -> void:
+	if not _touch_points.has(event.index):
+		return  # posé sur la mini-carte
 	_touch_points[event.index] = event.position
 
 	if _touch_points.size() == 2:

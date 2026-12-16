@@ -64,7 +64,14 @@ func _draw() -> void:
 	if cam == null:
 		return
 	var k: float = 1.0 / cam.zoom.x
-	for node: Node in get_tree().get_nodes_in_group(ResourceNode.GROUP):
+	# seulement ce qui est à l'écran (index spatial, #130)
+	var view: Rect2 = Rect2(cam.get_screen_center_position() - get_viewport_rect().size * 0.5 * k,
+		get_viewport_rect().size * k).grow(ICON_SIZE * 2.0 * k)
+	var res: Array = ResourceNode.index.in_rect(view) if ResourceNode.index != null \
+		else get_tree().get_nodes_in_group(ResourceNode.GROUP)
+	for node: Variant in res:
+		if not is_instance_valid(node) or not view.has_point((node as Node2D).position):
+			continue
 		var n := node as ResourceNode
 		var icon: Texture2D = icon_for(n) if n != null else null
 		if icon != null:
@@ -72,7 +79,7 @@ func _draw() -> void:
 			draw_texture_rect(icon, Rect2(n.position - Vector2(size.x * 0.5, size.y * 1.2), size), false)
 	for node: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
 		var u := node as Unit
-		if u == null or u.is_dead() or not u.visible:
+		if u == null or u.is_dead() or not u.visible or not view.has_point(u.position):
 			continue
 		var at: Vector2 = u.position + Vector2(0.0, -DOT_RADIUS * k)
 		draw_circle(at, (DOT_RADIUS + 1.5) * k, COLOR_OUTLINE)

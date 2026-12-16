@@ -29,7 +29,7 @@ from PIL import Image
 
 TILE_W = 128
 TILE_H = 64
-PERIOD = 8  # en tuiles ; doit rester synchro avec GRASS_PERIOD dans game.gd
+PERIOD = 8  # en tuiles ; doit rester synchro avec GrassGround.PERIOD (scenes/world/grass_ground.gd)
 BLEED = 1   # pixels de recouvrement entre tuiles voisines (évite les fentes)
 
 # Palette reprise des tuiles d'herbe dessinées pour le jeu (du plus sombre au

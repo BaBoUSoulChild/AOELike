@@ -23,7 +23,7 @@ signal suffering_started(unit: Unit)
 
 ## États. GDScript ne permet pas d'étendre une énumération dans une classe
 ## fille : les états propres aux familles (récolte, dépôt) sont déclarés ici.
-enum State { FREE, GOING_TO_RES, COLLECTING, GOING_TO_DEPOT, ATTACKING, FLEEING, DEAD, GOING_TO_REPAIR, REPAIRING, GOING_TO_BUILD, BUILDING, RESTING }
+enum State { FREE, GOING_TO_RES, COLLECTING, GOING_TO_DEPOT, ATTACKING, FLEEING, DEAD, GOING_TO_REPAIR, REPAIRING, GOING_TO_BUILD, BUILDING, RESTING, TRAINING }
 
 ## Camps (#39, #56, #93) : deux camps différents sont ennemis. Les règles ne
 ## sont jamais écrites pour un camp en particulier.
@@ -370,6 +370,10 @@ func end_rest() -> void:
 func _update_rest(_delta: float) -> void:
 	if life == null or life.is_rested():
 		end_rest()
+
+## L'entraînement (#66) : hauteur du saut du moment (humains).
+func training_bounce() -> float:
+	return 0.0
 
 ## Mort de vieillesse (#64) : il s'allonge paisiblement, sans coup ni cri.
 func die_of_old_age() -> void:
@@ -724,7 +728,8 @@ func _leave_shelter() -> void:
 ## Garde la tâche en cours, pour la reprendre après une riposte ou une fuite.
 func _save_task() -> void:
 	_has_task_saved = true
-	_saved_state = _state if _state != State.ATTACKING and _state != State.FLEEING and _state != State.RESTING else State.FREE
+	# se reposer et s'entraîner ne se reprennent pas : une attaque arrête l'entraînement (#66)
+	_saved_state = _state if not _state in [State.ATTACKING, State.FLEEING, State.RESTING, State.TRAINING] else State.FREE
 	_saved_target = _target
 	_saved_moving = _moving
 
@@ -973,6 +978,8 @@ func _update_sprite(delta: float) -> void:
 	_sprite.modulate = tint
 	_sprite.position = lunge
 	_sprite.scale = Vector2(sprite_scale, sprite_scale * squash)
+	if _state == State.TRAINING:
+		_sprite.position.y -= training_bounce()
 	var override: Texture2D = _static_override()
 	if override != null:
 		_clip_name = &""

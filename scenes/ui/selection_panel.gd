@@ -11,6 +11,8 @@ class_name SelectionPanel
 
 ## Le joueur a touché ✕ : la sélection se vide.
 signal deselect_requested
+## Le joueur a touché « S'entraîner » (#66).
+signal train_requested
 
 const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
@@ -35,6 +37,7 @@ var _grid: GridContainer
 var _group_label: Label
 var _close: Button
 var _suffer_label: Label
+var _train: Button
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP  # un clic sur le panneau ne sélectionne rien derrière
@@ -93,6 +96,14 @@ func _ready() -> void:
 		_values[key] = _make_label("—", VALUE_COLOR)
 		_values[key].custom_minimum_size = Vector2(58.0, 0.0)
 		grid.add_child(_values[key])
+	# l'ordre « S'entraîner » (#66), pour lui seul ou tout le groupe
+	_train = Button.new()
+	_train.text = "S'entraîner"
+	_train.tooltip_text = "Pompes, abdos et sauts sur place : +1 % d'attaque et de défense toutes les 30 secondes, en forme"
+	_train.focus_mode = Control.FOCUS_NONE
+	_train.add_theme_font_size_override("font_size", 13)
+	_train.pressed.connect(func() -> void: train_requested.emit())
+	box.add_child(_train)
 	visible = false
 
 func _make_label(text: String, color: Color) -> Label:

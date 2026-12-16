@@ -623,6 +623,34 @@ static func months_text(months: float) -> String:
 		return "moins d'un mois"
 	return "%d mois" % floori(months)
 
+## « S'entraîner » (#66) : les humains sélectionnés font de la gym sur
+## place. Celui qui souffre obéit, mais un toast prévient que cela lui fait
+## du mal.
+func train_selection() -> void:
+	var trainees: Array[Human] = []
+	for v: Human in _selected_units:
+		if v.start_training():
+			trainees.append(v)
+	if trainees.is_empty():
+		return
+	_order_reply("ordre_entrainement", trainees)
+	narrate("entrainement", {}, trainees[0])
+	for v: Human in trainees:
+		if v.life.is_suffering():
+			_warn_training(v)
+
+## « Ce villageois est blessé : l'entraînement lui fait du mal » (#66).
+func _warn_training(v: Human) -> void:
+	var causes: Array[String] = v.life.suffering_causes(v.is_female())
+	var who: String = ("Cette " if v.is_female() else "Ce ") + v.get_class_label().to_lower()
+	notify(ToastStack.Category.REFUSAL, "%s est %s : l'entraînement lui fait du mal" % [who, causes[0] if not causes.is_empty() else "en souffrance"],
+		v.position)
+
+## Une période d'entraînement : en souffrance, le toast le rappelle.
+func _on_trained(v: Human, hurt: bool) -> void:
+	if hurt and not v.is_dead():
+		_warn_training(v)
+
 ## Il entre en souffrance (#68) : un toast (pas plus d'un toutes les deux
 ## minutes pour le même), le narrateur la première fois, une bulle.
 func _on_suffering(u: Unit) -> void:
@@ -1714,6 +1742,7 @@ func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Hu
 	v.life.month_passed.connect(_on_month_passed.bind(v))
 	# la fatigue (#65) : épuisé, il s'arrête et le dit
 	v.suffering_started.connect(_on_suffering)
+	v.trained.connect(_on_trained)
 	v.exhausted.connect(func(u: Unit) -> void:
 		narrate("epuise", {}, u)
 		speak(u, "epuise"))
@@ -1972,6 +2001,7 @@ func _build_help_and_toasts() -> void:
 	$UILayer.add_child(_selection_panel)
 	_selection_panel.reset_size()
 	_selection_panel.deselect_requested.connect(func() -> void: end_multi_select(false))
+	_selection_panel.train_requested.connect(train_selection)
 	_build_multi_bar()
 	_build_construction_ui()
 

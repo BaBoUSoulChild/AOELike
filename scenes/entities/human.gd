@@ -79,6 +79,12 @@ var _rest_house: Node2D = null
 var _resting_inside: bool = false
 ## Groupe des humains qui se reposent dans une maison (places comptées).
 const HOUSE_REST_GROUP: StringName = &"repos_maison"
+## Entraînement (#66) : secondes depuis la dernière période complète, et
+## l'animation (pompes, abdos, sauts).
+var _train_timer: float = 0.0
+var _train_time: float = 0.0
+## Une période se termine : gain (en forme) ou blessure (en souffrance).
+signal trained(unit: Human, hurt: bool)
 
 func _ready() -> void:
 	if first_name == "":
@@ -239,6 +245,57 @@ func _leave_shelter() -> void:
 		_sheltered = true
 	super._leave_shelter()
 
+# -------------------------------------------------------------------------------
+# Entraînement (#66)
+# -------------------------------------------------------------------------------
+## Ordre « S'entraîner » : il fait de la gym sur place (pompes, abdos,
+## sauts). Il ne récolte ni ne bâtit pendant ce temps. Tout autre ordre, ou
+## une attaque, l'arrête. Renvoie faux s'il ne peut pas (mort).
+func start_training() -> bool:
+	if is_dead():
+		return false
+	_leave_shelter()
+	_attack_target = null
+	_has_task_saved = false
+	_target_resource = null
+	_repair_target = null
+	_build_target = null
+	_moving = false
+	velocity = Vector2.ZERO
+	_train_timer = 0.0
+	_train_time = 0.0
+	_state = State.TRAINING
+	return true
+
+func is_training() -> bool:
+	return _state == State.TRAINING
+
+## Toutes les 30 secondes sans interruption : en forme, +1 % d'attaque et
+## de défense ; en souffrance, aucun gain et un risque de se blesser.
+func _update_training(delta: float) -> void:
+	_train_time += delta
+	_train_timer += delta
+	var period: float = LifeRules.num("entrainement", "periode", 30.0)
+	if _train_timer < period:
+		return
+	_train_timer -= period
+	if life == null:
+		return
+	if life.is_suffering():
+		var hurt: bool = randf() < LifeRules.num("entrainement", "risque", 0.3)
+		if hurt:
+			health.take_damage(health.max_hp * LifeRules.num("entrainement", "blessure", 0.05))
+		trained.emit(self, true)
+	else:
+		life.train()
+		trained.emit(self, false)
+
+## La gym en attendant ses dessins dans l'atelier : il saute sur place,
+## plus lentement s'il souffre.
+func training_bounce() -> float:
+	var pace: float = 4.0 if life != null and life.is_suffering() else 7.0
+	return absf(sin(_train_time * pace)) * 7.0
+
 ## Ses métiers, pour l'expérience (#64) : récolter, bâtir, réparer et
 ## entretenir ; aller et venir compte comme de la marche.
 func current_activity() -> String:
@@ -247,6 +304,8 @@ func current_activity() -> String:
 			return Life.HARVEST
 		State.BUILDING, State.REPAIRING:
 			return Life.BUILD
+		State.TRAINING:
+			return Life.TRAIN
 		State.GOING_TO_RES, State.GOING_TO_DEPOT, State.GOING_TO_BUILD, State.GOING_TO_REPAIR:
 			return Life.WALK
 	return super.current_activity()
@@ -354,6 +413,8 @@ func _update_state(delta: float) -> void:
 				var work: float = build_rate() * BUILD_TICK
 				build_work += work
 				build_tick.emit(self, _build_target, work)
+		State.TRAINING:
+			_update_training(delta)
 		_:
 			super._update_state(delta)
 

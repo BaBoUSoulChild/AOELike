@@ -143,6 +143,9 @@ func health_rate(activity: String) -> float:
 	var rate: float = 0.0
 	if activity == REST:
 		rate += LifeRules.num("sante", "repos", 8.0)
+	elif activity == TRAIN:
+		# l'entraînement (#66) : bon en forme, néfaste en souffrance
+		rate += LifeRules.num("entrainement", "sante_souffrance" if is_suffering() else "sante_forme", 0.0)
 	if fed:
 		rate += LifeRules.num("sante", "nourri", 3.0)
 	else:
@@ -152,6 +155,21 @@ func health_rate(activity: String) -> float:
 	if is_suffering():
 		rate -= LifeRules.num("sante", "souffrance_par_jour", 2.0) * GameClock.DAYS_PER_MONTH
 	return rate
+
+## Une période d'entraînement réussie, en forme (#66) : +1 % de la valeur de
+## départ en attaque et en défense, jusqu'à +25 %. Renvoie le gain d'attaque.
+func train() -> float:
+	var gain: float = LifeRules.num("entrainement", "gain", 0.01)
+	var cap: float = 1.0 + LifeRules.num("entrainement", "plafond", 0.25)
+	var won: float = 0.0
+	for key: String in AGING_KEYS:
+		var b: float = float(base.get(key, 0.0))
+		var now: float = stats.get_stat(key)
+		var after: float = maxf(now, minf(now + gain * b, b * cap))
+		stats.values[key] = after
+		if key == "attaque":
+			won = after - now
+	return won
 
 ## Un mois de nourriture (#68) : nourri ou pas. La faim qui dure fait
 ## baisser la santé de plus en plus vite.

@@ -234,15 +234,20 @@ Activités comptées 🟢 : récolte (à la hache, à la pioche, à la cueillett
 Exemple 🔵 : avec un potentiel de 0,10, un personnage qui passe la moitié du mois à construire gagne +5 % de force de construction.
 
 ### Entraînement (#66)
+🟢 En jeu depuis le sprint 13. Réglages dans `resources/vie.cfg` (section `[entrainement]`).
+
 | Règle | Valeur | Statut |
 |---|---|---|
-| Gain en forme | Toutes les 30 s d'entraînement sans interruption : +1 % d'attaque et de défense. | 🔵 |
-| Santé | Monte un peu en forme ; baisse en souffrance. | 🔵 |
-| En souffrance | Aucun gain, la santé baisse, risque de perdre quelques PV, toast d'avertissement. | 🔵 |
-| Plafond | +25 % au-dessus de la valeur de départ. | 🔵 |
-| Fatigue | +12 par minute : trop s'entraîner fait basculer en souffrance. | 🔵 |
-| Interruption | Une attaque ou un autre ordre arrête l'entraînement. | 🔵 |
-| Qui | Tous les humains, pas les animaux. | 🔵 |
+| L'ordre | Bouton « S'entraîner » dans la fiche, pour un personnage ou tout un groupe. Il s'entraîne sur place ; réplique (`ordre_entrainement`) et narrateur la première fois (`entrainement`). | 🟢 |
+| Gain en forme | Toutes les 30 s d'entraînement sans interruption : +1 % (de la valeur de départ) d'attaque et de défense. | 🟢 |
+| Santé | +20 par mois d'entraînement en forme ; −20 en souffrance 🟡. | 🟢 |
+| En souffrance | L'ordre est obéi, mais aucun gain ; la santé baisse ; à chaque demi-minute, 3 chances sur 10 de perdre 5 % de ses PV 🟡 ; toast « Ce villageois est blessé : l'entraînement lui fait du mal ». | 🟢 |
+| Plafond | +25 % au-dessus de la valeur de départ. | 🟢 |
+| Fatigue | +12 par minute : trop s'entraîner fait basculer en souffrance, puis épuisé, il s'arrête. | 🟢 |
+| Interruption | Une attaque ou un autre ordre arrête l'entraînement ; il ne reprend pas de lui-même. | 🟢 |
+| Pendant ce temps | Il ne récolte pas et ne bâtit pas. | 🟢 |
+| Qui | Tous les humains, pas les animaux. | 🟢 |
+| Dessins | En attendant les pompes, abdos et sauts de l'atelier, il saute sur place, plus lentement s'il souffre. | 🟡 |
 
 ## 2.5 Formules
 | Formule | Règle | Statut | Source |

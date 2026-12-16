@@ -31,14 +31,14 @@ Tous les personnages ont les mêmes caractéristiques : villageois, artisan, sol
 
 | Classe | PV | Attaque | Défense | Construction | Intelligence | Récolte | Endurance | Vitesse (px/s) | Portée | Cadence | Vision (tuiles) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| Villageois | 25 | 3 | 0 | 1 | 4 | 10 🟢 | 5 | 120 🟢 | corps à corps | 1 coup / 1,5 s | 4 🟡 |
-| Artisan | 30 | 2 | 1 | 10 | 6 | 4 🔵 | 5 | 120 🟡 | corps à corps | 1 coup / 1,5 s 🟡 | 4 🟡 |
-| Soldat | 45 | 6 | 2 | 1 | 3 | 2 🔵 | 8 | 110 | corps à corps (épée) | 1 coup / 1,2 s 🟡 | 5 🟡 |
-| Chevalier | 100 | 9 | 4 | 1 | 5 | 2 🔵 | 9 | 170 | corps à corps | 1 coup / 1,4 s 🟡 | 6 🟡 |
+| Villageois | 25 | 3 | 0 | 1 | 4 | 10 🟢 | 5 | 120 🟢 | corps à corps | 1 coup / 1,5 s | 4 🔵 |
+| Artisan | 30 | 2 | 1 | 10 | 6 | 4 🔵 | 5 | 120 🔵 | corps à corps | 1 coup / 1,5 s 🔵 | 4 🔵 |
+| Soldat | 45 | 6 | 2 | 1 | 3 | 2 🔵 | 8 | 110 | corps à corps (épée) | 1 coup / 1,2 s 🔵 | 5 🔵 |
+| Chevalier | 100 | 9 | 4 | 1 | 5 | 2 🔵 | 9 | 170 | corps à corps | 1 coup / 1,4 s 🔵 | 6 🔵 |
 | Sorcière | ⚪ | ⚪ | ⚪ | ⚪ | **élevée** 🔵 | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ | ⚪ |
-| Sanglier | 40 | 4 | 1 | 0 | 1 | 0 | 6 | 100 | corps à corps (charge) | 1 coup / 1,5 s 🟡 | 3 🟡 |
-| Lapin | 5 | 0 | 0 | 0 | 1 | 0 | 3 | 130 🔵 | — | — | 4 🟡 |
-| Cerf | 20 | 0 | 0 | 0 | 1 | 0 | 7 | 140 🔵 | — | — | 5 🟡 |
+| Sanglier | 40 | 4 | 1 | 0 | 1 | 0 | 6 | 100 | corps à corps (charge) | 1 coup / 1,5 s 🔵 | 3 🔵 |
+| Lapin | 5 | 0 | 0 | 0 | 1 | 0 | 3 | 130 🔵 | — | — | 4 🔵 |
+| Cerf | 20 | 0 | 0 | 0 | 1 | 0 | 7 | 140 🔵 | — | — | 5 🔵 |
 
 - La sorcière n'a pas encore de fiche dans le fichier : elle viendra avec son ticket.
 - Affichage : PV, récolte et vitesse sont arrondis à l'unité ; les autres valeurs au dixième, pour que la variation de ±10 % reste visible (une attaque de 3 vaut de 2,7 à 3,3).
@@ -165,7 +165,7 @@ Ce que cela change concrètement 🟢 :
 | Il en sort | Dès que la cause disparaît : repos (le mieux, dans une maison), nourriture, PV qui remontent. |
 
 ### Humeur aujourd'hui (#83)
-🟢 En jeu, sans effet sur le jeu pour l'instant : ses conséquences viendront avec #88. Les valeurs sont 🟡, à régler.
+🟢 En jeu, sans effet sur le jeu pour l'instant : ses conséquences viendront avec #88. Les valeurs sont validées 🔵 (décision 35).
 
 - De 0 à 100. Sans aucun ressenti : 70. **Content** dès 60, **neutre** de 35 à 60, **mécontent** sous 35.
 - Elle s'affiche dans le panneau de sélection : un petit visage (vert et souriant, jaune, rouge et triste) à côté du prénom, et le mot sur la ligne « Humeur ».
@@ -263,8 +263,8 @@ Exemple 🔵 : avec un potentiel de 0,10, un personnage qui passe la moitié du 
 | Dégâts sur un bâtiment | dégâts × coefficient de destruction (×1 à 100 % d'entretien, jusqu'à ×3 à 0 %). Un bon entretien n'empêche pas la destruction ; mais un bâtiment mal entretenu est plus fragile. | 🟢 | #55 |
 | Réparation | 0,5 PV par seconde et par point de force de construction : villageois 0,5 PV/s 🟢, artisan 5 PV/s 🟢. | 🟢 | #45, #54 |
 | Coût de la réparation | Remettre un bâtiment de 0 à 100 % de ses PV coûte la moitié de ses matériaux, payés au fur et à mesure (Town Center : 1 bois pour 6 PV). En jeu, à valider par le PO. | 🟢 | #45 |
-| Construction | 1 de travail par seconde et par point de force de construction. Maison : 60 de travail 🟡. | 🟢 | #53 |
-| Maîtrise d'un bâtisseur | (force de construction + intelligence) × 5 %, au plus 100 % : villageois 25 %, artisan 80 %. Valeur 🟡. | 🟢 | #53 |
+| Construction | 1 de travail par seconde et par point de force de construction. Maison : 60 de travail 🔵. | 🟢 | #53 |
+| Maîtrise d'un bâtisseur | (force de construction + intelligence) × 5 %, au plus 100 % : villageois 25 %, artisan 80 %. Valeur 🔵. | 🟢 | #53 |
 | Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail fourni par chacun. | 🟢 | #53, #55 |
 | Variation individuelle | valeur de classe × (1 + un tirage entre −0,10 et +0,10). | 🔵 | #62 |
 
@@ -274,7 +274,7 @@ Exemple 🔵 : avec un potentiel de 0,10, un personnage qui passe la moitié du 
 | Froid (nuit ou hiver, loin d'un abri) | −10 % sur les forces, fatigue ×1,5 | 🔵 | #57 |
 | Fatigue > 50 % / > 80 % | −10 % / −30 % | 🔵 | #65 |
 | Santé à 100 % / sous 30 % | +10 % / −20 % | 🔵 | #68 |
-| Blessé (sous 50 % de PV) | vitesse −20 % | 🟡 | #68 |
+| Blessé (sous 50 % de PV) | vitesse −20 % | 🔵 (décision 34) | #68 |
 | Content / mécontent | +10 % / −10 à −30 % | 🟢 | #88 |
 | Pluie / neige | vitesse −10 % / −20 % | 🔵 | #58 |
 | Arme / armure en métal céleste | +30 % attaque / +30 % défense | 🔵 | #86 |

@@ -84,7 +84,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Épuisée | Disparaît 🟢 ; le narrateur l'explique la première fois |
 | Récolte | Comme le bois et l'or ; quand elle est vide, le récolteur passe à une nourriture voisine (#102) ; sinon, il rapporte sa charge puis attend 🟢 |
 | Apparence | Carcasse pleine, puis entamée sous la moitié (les côtes apparaissent) ; villageois qui porte un jambon ; icône jambon 🟢, ébauches à retoucher dans l'atelier |
-| Usage | Elle paie le soldat (40 nourriture et 20 or, #46) et le chevalier (60 nourriture et 75 or, #47) 🟢 ; le villageois reste payé en bois 🟡. Les prix s'écrivent bois, pierre, nourriture, or |
+| Usage | Elle paie le soldat (40 nourriture et 20 or, #46) et le chevalier (60 nourriture et 75 or, #47) 🟢 ; le villageois reste payé en bois, puis coûtera 50 nourriture quand les fermes arriveront 🔵 (décision 40, #71). Les prix s'écrivent bois, pierre, nourriture, or |
 
 ### Buisson de baies
 **Version simple en jeu** (#103, recette du 15/12 : une meute est imbattable en début de partie, il fallait une nourriture sûre). La suite reste au Sprint 13 (#71).
@@ -92,8 +92,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Caractéristique | Prévu |
 |---|---|
 | Donne | Nourriture, récoltée comme les arbres 🟢 |
-| Placement | Un bosquet de 6 buissons serrés, à 3 à 5 tuiles du Town Center, à plus de 7 tuiles de l'arbre d'une meute, jamais sous l'interface : visible dès le début 🟢 (provisoire) |
-| Quantité | 125 par buisson, comme dans Age of Empires II 🟢 (provisoire) |
+| Placement | Un bosquet de 6 buissons serrés, à 3 à 5 tuiles du Town Center, à plus de 7 tuiles de l'arbre d'une meute, jamais sous l'interface : visible dès le début 🟢 🔵 (décision 24) |
+| Quantité | 125 par buisson, comme dans Age of Empires II 🟢 🔵 (décision 24) |
 | Épuisé | Reste sur place, sans baies, non ciblable 🟢 ; le narrateur l'explique la première fois |
 | Apparence | Buisson plein, puis cueilli ; villageois qui porte un panier 🟢, ébauches de `tools/pixel-art/make_berry_bush.py` à retoucher dans l'atelier |
 | Saisons | Plus abondant en été : chaque cueillette donne 25 % de plus (`baies = 1.25` dans `resources/climats.cfg`) 🟢 (#71) |
@@ -107,8 +107,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Caractéristique | En jeu |
 |---|---|
 | Donne | Pierre, récoltée comme l'or : clic droit sur une carrière (« À la carrière ! »), dépôt au Town Center, toast « +30 pierre déposée » 🟢 |
-| Placement | 8 carrières de granit sur la carte, placées comme les rochers d'or (hors de la zone libre du Town Center, jamais sous l'interface) 🟢 ; nombre 🟡 |
-| Quantité | 50 par carrière, comme un rocher d'or 🟡 |
+| Placement | 8 carrières de granit sur la carte, placées comme les rochers d'or (hors de la zone libre du Town Center, jamais sous l'interface) 🟢 ; nombre 🔵 |
+| Quantité | 50 par carrière, comme un rocher d'or 🔵 |
 | Épuisée | Reste sur place, vide, non ciblable ; les tailleurs passent à une carrière voisine (#102) ; le narrateur l'explique la première fois 🟢 |
 | Compteur | Dans le bandeau, entre le bois et l'or, avec son icône ; 0 au départ 🟢 |
 | Apparence | Rocher de granit gris aux blocs clairs, puis carrière vide ; villageois qui porte des pierres ; icône 🟢. Tirés des dessins de l'or par `tools/pixel-art/make_stone.py` (en changeant les couleurs), à retoucher dans l'atelier 🟡 |

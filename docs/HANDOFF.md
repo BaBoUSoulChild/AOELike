@@ -85,7 +85,7 @@ La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la dema
 - Tests : `tests/test_upkeep.gd` (37 vérifications).
 - Météo (#58) : l'usure suit `Conditions.wear` (orage ×1,5, neige ×1,25), depuis le sprint 12.
 
-### Valeurs proposées dans le sprint 10 (🟡, à valider par le PO)
+### Valeurs proposées dans le sprint 10 (toutes validées par le PO le 15/12 : docs/11, décisions 25 à 31)
 - Travail de la maison : 60 (un villageois seul en 1 min, l'artisan en 6 s) ; version pierre ×1,5.
 - Maîtrise d'un bâtisseur = (construction + intelligence) × 5 % → villageois 25 %, artisan 80 %, soldat 20 %, chevalier 30 % (colle aux repères du PO).
 - Version pierre (#70) : total = 1,25 × bois ; bois = arrondi à 5 de total/3 ; pierre = arrondi à 5 (au plus proche, demi vers le haut) du reste. Retrouve tous les chiffres de `docs/05`.
@@ -139,10 +139,10 @@ Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les
 
 ### Questions ouvertes posées au PO (sans réponse à ce jour)
 1. Les nouveaux dessins (arbre, Town Center abîmé, chantier) sont des brouillons à retoucher dans l'atelier.
-2. Coût de réparation (≈ 1 bois pour 6 PV) et vitesse (0,5 PV/s) : à valider.
-3. Un ordre de déplacement doit-il passer avant la riposte d'un courageux (comme dans AoE2) ? Aujourd'hui il riposte.
-4. Prénoms dans les toasts ; formes féminines Artisane / Soldate / Chevalière.
-5. Questions restantes de `docs/11-points-a-clarifier.md`.
+2. ~~Coût et vitesse de la réparation~~ Tranchés le 15/12 : moitié des matériaux (décision 15), 0,5 PV/s inchangé (#108).
+3. ~~Un ordre de déplacement doit-il passer avant la riposte d'un courageux ?~~ Tranché le 15/12 : oui, comme dans AoE2 (décision 20, #46).
+4. Prénoms dans les toasts : morts et naissances seulement, tranché le 15/12 (décision 22, #117). Formes féminines : Soldate et Chevalière, tranché le 15/12 (décision 21).
+5. Toutes les questions du registre (`docs/11-points-a-clarifier.md`) sont tranchées au 15/12 ; la liste des sujets à soumettre ensuite y figure.
 
 ## 5. Conventions du projet
 

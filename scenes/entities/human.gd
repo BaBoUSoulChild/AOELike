@@ -781,6 +781,15 @@ func attack(target: Unit, ordered: bool = true) -> bool:
 		_build_target = null
 	return ok
 
+## Ordre d'attaquer un bâtiment ennemi (#56) : il quitte son travail.
+func attack_building(b: Node2D, ordered: bool = true) -> bool:
+	var ok: bool = super.attack_building(b, ordered)
+	if ok and ordered:
+		_target_resource = null
+		_repair_target = null
+		_build_target = null
+	return ok
+
 func _save_task() -> void:
 	super._save_task()
 	_saved_resource = _target_resource

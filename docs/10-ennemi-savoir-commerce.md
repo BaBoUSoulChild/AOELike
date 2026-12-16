@@ -4,17 +4,40 @@
 
 Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler · ⚪ à définir.
 
-## 10.1 L'ennemi (Sprint 15, #56)
+## 10.1 L'ennemi (Sprint 16, #56, #79)
 
 ### Les factions
+🟢 En jeu (#56). Réglages dans `resources/factions.cfg`, classe `Factions`.
+
 | Faction | Qui | Couleur |
 |---|---|---|
-| Joueur | le village | bleu 🔵 (décision 55) |
+| Joueur | le village | bleu `3a6fd8` 🟢 (décision 55) |
 | Sauvage | sangliers, lapins, cerfs | — |
-| Ennemi | soldats et chevaliers adverses | une couleur d'équipe, par recoloration automatique 🔵 |
-| Allié | à terme, un village qui joue avec le joueur (#93) | une couleur d'équipe |
+| Ennemi (« les pillards ») | soldats et chevaliers adverses | rouge `c8322a` 🟢, par recoloration automatique |
+| Allié | à terme, un village qui joue avec le joueur (#93) | une couleur d'équipe ⚪ |
 
-On n'attaque pas sa propre faction 🔵 (#39).
+- 🟢 La couleur de camp recolore les tissus clairs et peu colorés du dessin (tunique, cotte) par un shader (`scenes/entities/team_color.gdshader`). Seuls les combattants la portent (`couleur_de_camp` dans `classes.cfg`) : villageois et artisans gardent leurs habits.
+- 🟢 On n'attaque pas sa propre faction (#39) ; on ne s'abrite que dans ses propres bâtiments.
+- 🟢 Chaque bâtiment a un camp (`Building.faction`) ; tous sont au joueur pour l'instant.
+- 🟢 Un personnage d'un autre camp n'a pas de vie au village (`Unit.has_life` faux) : ni âge, ni faim, ni fatigue. Il ne compte pas dans la population et ne se sélectionne pas.
+
+### Le combat contre les bâtiments
+🟢 En jeu (#56).
+
+| Règle | Valeur | Statut |
+|---|---|---|
+| Qui attaque les bâtiments | tout personnage d'un autre camp ; jamais la faune (décision du PO, #45) | 🟢 🔵 |
+| Dégâts d'un coup sur un mur | attaque × 0,25 (la défense ne compte pas) : soldat 1,5, chevalier 2,25 | 🟢 🟡 |
+| Exemple | deux soldats abattent le Town Center (600 PV) en 4 minutes environ | 🟢 🟡 |
+| Chantiers | ils s'attaquent aussi | 🟢 |
+| Alerte | toast « La maison est attaquée », une fois par bâtiment toutes les 20 s ; récit `batiment_attaque` | 🟢 |
+
+### Vigilance et assaut
+🟢 En jeu (#56).
+
+- **Vigilance** : un soldat ou un chevalier arrêté (`vigilant` dans `classes.cfg`) attaque de lui-même l'ennemi le plus proche qu'il voit, jamais la faune. Il regarde autour de lui toutes les 0,5 s (`vigilance`). Une fois l'ennemi tombé, il reste où il est.
+- **Assaut** (`Unit.raid`) : le personnage marche sur un point ; en chemin, il attaque l'ennemi qu'il voit, sinon le bâtiment ennemi qu'il voit ; arrivé, il s'en prend au bâtiment ennemi le plus proche, puis au suivant. Attaqué pendant qu'il frappe un mur, il riposte, puis retourne au mur.
+- La mini-carte montre chaque personnage à la couleur de son camp.
 
 ### Trois étapes
 🔵 Décidé par le PO.
@@ -48,7 +71,7 @@ On n'attaque pas sa propre faction 🔵 (#39).
 - Pas de triche au niveau normal.
 
 ## 10.2 Recherche et développement
-**Sprint 16** (#85). Le lieu du savoir est la [bibliothèque](05-batiments.md#bibliothèque) 🔵.
+**Sprint 21** (#85). Le lieu du savoir est la [bibliothèque](05-batiments.md#bibliothèque) 🔵.
 
 | Règle | Valeur | Statut |
 |---|---|---|

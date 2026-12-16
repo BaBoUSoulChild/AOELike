@@ -311,6 +311,11 @@ static func values() -> Dictionary:
 		"humeur.malus_max": roundi(LifeRules.num("humeur", "malus_max") * 100.0),
 		"humeur.refus": roundi(LifeRules.num("humeur", "refus_sous")),
 		"humeur.depart": LifeRules.num("humeur", "depart_mois"),
+		# les autres camps (#56)
+		"ennemis.degats_batiments": roundi(Factions.building_damage() * 100.0),
+		"ennemis.soldat_batiment": UnitStats.damage(float(UnitStats.class_sheet("soldat").get("attaque", 0)), 0.0) * Factions.building_damage(),
+		"ennemis.chevalier_batiment": UnitStats.damage(float(UnitStats.class_sheet("chevalier").get("attaque", 0)), 0.0) * Factions.building_damage(),
+		"ennemis.town_center_pv": TownCenter.MAX_HP,
 	}
 	human.free()
 	res.free()

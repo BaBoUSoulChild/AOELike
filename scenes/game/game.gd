@@ -941,6 +941,7 @@ func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 	b.collapse_warning.connect(_on_collapse_warning)
 	b.collapsed.connect(_on_collapsed)
 	b.rework_finished.connect(_on_rework_finished)
+	b.attacked.connect(_on_building_attacked)
 
 ## Il quitte le village (chantier annulé ou détruit) : ses tuiles se libèrent.
 func _unregister_building(b: Building) -> void:
@@ -1814,8 +1815,10 @@ func _mini_map_units() -> Array:
 		if u == null or u.is_dead() or not u.visible:
 			continue
 		var color: Color = MiniMap.COLOR_VILLAGER
-		if u.faction != Unit.Faction.PLAYER:
+		if u.faction == Unit.Faction.WILD:
 			color = MiniMap.COLOR_WILD if u is Boar else MiniMap.COLOR_GAME
+		elif u.faction != Unit.Faction.PLAYER:
+			color = Factions.color_of(u.faction)  # couleur de camp (#56)
 		out.append([u.position, color])
 	return out
 
@@ -2473,6 +2476,49 @@ func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Hu
 			speak(v, "douleur"))
 	_villagers.append(v)
 	return v
+
+# -------------------------------------------------------------------------------
+# Les autres camps (#56)
+# -------------------------------------------------------------------------------
+## Les personnages vivants des autres camps (les pillards d'une vague, #79) :
+## ils ne comptent pas dans la population et ne se sélectionnent pas.
+var _foes: Array[Human] = []
+## Alerte « attaqué » d'un bâtiment : une fois par bâtiment toutes les
+## BUILDING_ALERT_COOLDOWN secondes, pour ne pas noyer le joueur.
+const BUILDING_ALERT_COOLDOWN: float = 20.0
+var _building_alerts: Dictionary = {}
+
+## Un humain d'un autre camp, à cette position : soldat ou chevalier aux
+## couleurs de son camp, sans vie au village (ni âge, ni faim, ni fatigue).
+func spawn_foe(class_id: String, pos: Vector2, camp: int = Unit.Faction.ENEMY) -> Human:
+	var u: Human = _make_human(class_id)
+	u.faction = camp as Unit.Faction
+	u.has_life = false
+	u.position = pos
+	_units_container.add_child(u)
+	u.died.connect(_on_foe_died)
+	_foes.append(u)
+	return u
+
+## Les personnages vivants des autres camps.
+func foes() -> Array[Human]:
+	var out: Array[Human] = []
+	for u: Human in _foes:
+		if is_instance_valid(u) and not u.is_dead():
+			out.append(u)
+	return out
+
+func _on_foe_died(u: Unit) -> void:
+	_foes.erase(u)
+
+## Un bâtiment frappé par un autre camp : alerte et récit, avec le moyen
+## de le défendre.
+func _on_building_attacked(b: Building, _attacker: Node) -> void:
+	if _clock - float(_building_alerts.get(b, -INF)) < BUILDING_ALERT_COOLDOWN:
+		return
+	_building_alerts[b] = _clock
+	notify(ToastStack.Category.ALERT, "%s est attaqué%s" % [b.the_name(true), b.e()], b.position)
+	narrate("batiment_attaque", {"batiment": b.the_name(), "Batiment": b.the_name(true), "be": b.e()})
 
 ## Un humain de cette classe (#54, #46, #47) : villageois, artisan, soldat
 ## ou chevalier.

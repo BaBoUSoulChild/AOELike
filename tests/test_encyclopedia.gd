@@ -86,6 +86,10 @@ func _check_values() -> void:
 	var text: String = Encyclopedia.to_bbcode("combat")
 	check(text.contains("ne lui retire que %d points" % roundi(UnitStats.damage(float(sheet["attaque"]), float(UnitStats.class_sheet("sanglier")["defense"])))),
 		"les dégâts d'un villageois sur un sanglier sont calculés (attaque moins défense)")
+	# un « » » ne reste jamais seul en début de ligne (recette du sprint 12)
+	var cal: String = Encyclopedia.to_bbcode("calendrier")
+	check(not cal.contains(" »") and not cal.contains("« ") and cal.contains("«\u00a0Mois 3 · An 1\u00a0»"),
+		"guillemets et deux-points tiennent au mot par une espace insécable")
 
 # --- En jeu ---------------------------------------------------------------------
 func _check_narrator_link() -> void:

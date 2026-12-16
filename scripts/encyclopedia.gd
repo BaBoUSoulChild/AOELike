@@ -341,4 +341,15 @@ static func _inline(text: String) -> String:
 		var v: String = value_text(m.get_string(1))
 		if v != "":
 			text = text.replace(m.get_string(0), v)
+	return french_spacing(text)
+
+## Typographie française : une espace insécable dans les guillemets et
+## devant « : ; ? ! », pour qu'un « » » ne se retrouve jamais seul en début
+## de ligne (recette du sprint 12).
+const NBSP: String = "\u00a0"
+
+static func french_spacing(text: String) -> String:
+	text = text.replace("« ", "«" + NBSP).replace(" »", NBSP + "»")
+	for mark: String in [":", ";", "?", "!"]:
+		text = text.replace(" " + mark, NBSP + mark)
 	return text

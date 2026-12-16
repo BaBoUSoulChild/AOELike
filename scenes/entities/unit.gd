@@ -105,6 +105,10 @@ var is_selected: bool = false
 var stats: UnitStats = null
 ## Ses points de vie (#38).
 var health: Health = null
+## Sa vie (#64) : âge, espérance de vie, expérience.
+var life: Life = null
+## Mort de vieillesse (#64), pas sous les coups.
+var died_of_age: bool = false
 var anims: UnitAnimations = null
 var _state: State = State.FREE
 var _target: Vector2 = Vector2.ZERO
@@ -155,6 +159,10 @@ func _ready() -> void:
 		stats = UnitStats.roll(class_id)
 	if stats != null:
 		_apply_stats()
+		if life == null:
+			life = Life.new(stats)
+	if life != null and not life.lifespan_reached.is_connected(die_of_old_age):
+		life.lifespan_reached.connect(die_of_old_age)
 	if health == null:
 		health = Health.new()
 		health.name = "Health"
@@ -231,6 +239,10 @@ func _process(delta: float) -> void:
 	if _state == State.DEAD:
 		_update_death(delta)
 		return
+	if life != null:
+		life.tick(delta, current_activity())
+		if _state == State.DEAD:
+			return
 	_flash = maxf(0.0, _flash - delta)
 	_swing = maxf(0.0, _swing - delta)
 	_mark = maxf(0.0, _mark - delta)
@@ -238,6 +250,23 @@ func _process(delta: float) -> void:
 	_separate(delta)
 	_update_sprite(delta)
 	_update_overlays()
+
+## Ce qu'il fait en ce moment, pour l'expérience (#64) et la fatigue (#65) :
+## combat, fuite, marche ou repos. Les humains y ajoutent leurs métiers.
+func current_activity() -> String:
+	match _state:
+		State.ATTACKING:
+			return Life.FIGHT
+		State.FLEEING:
+			return Life.FLEE
+	return Life.WALK if _moving else Life.REST
+
+## Mort de vieillesse (#64) : il s'allonge paisiblement, sans coup ni cri.
+func die_of_old_age() -> void:
+	if is_dead() or health == null:
+		return
+	died_of_age = true
+	health.kill()
 
 ## Arrêté : libre, sans ordre en cours. Les familles ajoutent leurs états
 ## « au travail » (récolte).

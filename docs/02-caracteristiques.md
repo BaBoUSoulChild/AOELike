@@ -186,18 +186,23 @@ Les 8 scénarios, validés par le PO 🔵 :
 Une retraite n'entraîne pas de deuil 🔵 (#89).
 
 ### Âge et expérience (#64)
+🟢 En jeu depuis le sprint 13. Réglages dans `resources/vie.cfg` (sections `[age]` et `[experience]`), règles dans `scripts/life.gd` (`Life`), une par personnage, humains et animaux.
+
 | Règle | Valeur | Statut |
 |---|---|---|
-| Âge | En mois, avance avec le calendrier (#57), quelle que soit la vitesse de jeu. | 🔵 |
-| Espérance de vie | 8 à 12 mois, tirée à la création. Jusqu'à +2 mois en très bonne santé. | 🔵 |
-| Vieillissement | Tous les 6 mois : −5 % d'attaque et de défense. | 🔵 |
-| Plancher du vieillissement | Jamais sous la moitié de la valeur de départ. | 🔵 |
-| « Âgé » | Mention dans le panneau et toast à l'approche de la fin. | 🔵 |
+| Âge | En mois de jeu, depuis l'arrivée du personnage : chacun compte ses propres mois (30 minutes de jeu en vitesse normale, 15 en rapide, une heure en lente). F8 (débogage) fait vieillir tout le monde d'un mois. | 🟢 |
+| Espérance de vie | 8 à 12 mois, tirée à la création. Jusqu'à +2 mois en très bonne santé (#68). | 🟢 · 🔵 santé |
+| Vieillissement | Tous les 6 mois : −5 % d'attaque et de défense (5 % de la valeur de départ). | 🟢 |
+| Plancher du vieillissement | Jamais sous la moitié de la valeur de départ. | 🟢 |
+| « Âgé » | Les 2 derniers mois de l'espérance de vie : « 9 mois · âgé » en orange dans la fiche, le toast « Un villageois est âgé : pensez à le remplacer », le narrateur (`age_avance`) et une bulle (`vieux`). | 🟢 |
 | « Trop vieux » | Les 2 derniers mois de l'espérance de vie. Il produit encore, mais au minimum : un quart de son rendement 🟡. Il faudra le remplacer (#89). | 🔵 |
-| Mort de vieillesse | Pour toutes les classes, animaux compris. Libère la place de population. | 🔵 |
-| Intelligence | Chaque mois : + potentiel × intelligence de départ. Potentiel 0 : jamais ; 0,10 : +10 % par mois. | 🔵 |
-| Apprentissage par la pratique | Chaque mois, chaque activité pratiquée fait progresser sa caractéristique : gain = potentiel × part du mois passée à cette activité × valeur de départ. | 🔵 |
+| Mort de vieillesse | Pour toutes les classes, animaux compris : il s'allonge, sans coup ni cri. Libère la place de population. Toast « Un soldat est mort de vieillesse » (sans alerte rouge), narrateur `mort_vieillesse`. Le deuil des camarades reste. | 🟢 |
+| Intelligence | À la fin de chacun de ses mois : + potentiel × intelligence de départ. Potentiel 0 : jamais ; 0,10 : +10 % par mois. | 🟢 |
+| Apprentissage par la pratique | À la fin de chacun de ses mois, chaque activité pratiquée fait progresser sa caractéristique : gain = potentiel × part du mois passée à cette activité × valeur de départ. Le premier progrès du village est expliqué par le narrateur (`progres`). | 🟢 |
+| Affichage | Dans la fiche : l'âge en mois, le potentiel en étoiles (une par 0,02, sur 5) et de petites flèches ↑ ↓ sur les caractéristiques qui ont monté ou baissé depuis l'arrivée. | 🟢 |
 | L'expérience reste acquise | Annuler un chantier ne retire pas l'expérience du travail fourni. | 🔵 (#53) |
+
+Activités comptées 🟢 : récolte (à la hache, à la pioche, à la cueillette), construction (bâtir, réparer, entretenir), combat, fuite, marche (aller et venir), repos (attendre).
 
 | Activité pratiquée | Caractéristique qui progresse |
 |---|---|

@@ -115,7 +115,7 @@ func _check_panel() -> void:
 	check(panel.get_value_text("pv") == "%d / %d" % [max_hp, max_hp]
 		and panel.get_value_text("vitesse") == "%d px/s" % roundi(v.move_speed),
 		"ses PV (%s) et sa vitesse (%s) sont affichés" % [panel.get_value_text("pv"), panel.get_value_text("vitesse")])
-	check(panel.get_value_text("potentiel") == SelectionPanel._decimal(v.stats.potential, 2)
+	check(panel.get_value_text("potentiel").begins_with(SelectionPanel._decimal(v.stats.potential, 2) + " ")
 		and panel.get_value_text("potentiel").begins_with("0,") and SelectionPanel._decimal(0.04, 2) == "0,04",
 		"son potentiel s'affiche avec deux décimales (%s)" % panel.get_value_text("potentiel"))
 	await shot("fiche_villageois", v.position + Vector2(-200, 80), 1.0)

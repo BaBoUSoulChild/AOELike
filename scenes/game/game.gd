@@ -1636,6 +1636,9 @@ func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Hu
 	v.died.connect(_on_villager_died)
 	v.attacked.connect(_on_villager_attacked)
 	v.sheltered.connect(func(u: Unit) -> void: narrate("abri", {}, u))
+	# l'âge et l'expérience (#64)
+	v.life.became_old.connect(_on_became_old.bind(v))
+	v.life.month_passed.connect(_on_month_passed.bind(v))
 	# douleur (#83) : un coup qui ne le tue pas
 	v.health.hurt.connect(func(_amount: float, _source: Node) -> void:
 		if v.health.hp > 0.0:
@@ -1687,10 +1690,42 @@ func _on_villager_died(unit: Unit) -> void:
 	_villagers.erase(v)
 	_selected_units.erase(v)
 	_update_resource_label()
-	notify(ToastStack.Category.ALERT, "%s est mort%s" % [a_class(v).left(1).to_upper() + a_class(v).substr(1),
-		"e" if v.is_female() else ""], v.position)
-	narrate("villageois_mort", {}, v)
+	var who: String = a_class(v).left(1).to_upper() + a_class(v).substr(1)
+	var e: String = "e" if v.is_female() else ""
+	if v.died_of_age:
+		# de vieillesse (#64) : un toast plus doux, et le narrateur l'explique
+		notify(ToastStack.Category.PRODUCTION, "%s est mort%s de vieillesse" % [who, e], v.position)
+		narrate("mort_vieillesse", {}, v)
+	else:
+		notify(ToastStack.Category.ALERT, "%s est mort%s" % [who, e], v.position)
+		narrate("villageois_mort", {}, v)
 	_mourn(v)
+
+## Un personnage entre dans ses derniers mois (#64) : le panneau dit
+## « âgé », un toast prévient, le narrateur explique, il le dit lui-même.
+func _on_became_old(v: Human) -> void:
+	if v.is_dead():
+		return
+	var who: String = a_class(v).left(1).to_upper() + a_class(v).substr(1)
+	notify(ToastStack.Category.PRODUCTION, "%s est âgé%s : pensez à le remplacer" % [who, "e" if v.is_female() else ""],
+		v.position)
+	narrate("age_avance", {}, v)
+	speak(v, "vieux")
+
+## Fin d'un mois de sa vie (#64) : la première fois que quelqu'un progresse,
+## le narrateur explique l'expérience.
+func _on_month_passed(gains: Dictionary, v: Human) -> void:
+	if not gains.is_empty() and not v.is_dead():
+		narrate("progres", {}, v)
+
+## F8 (débogage) : un mois plus tard, pour l'horloge et pour la vie de
+## chaque personnage (#57, #64).
+func skip_month() -> void:
+	clock.advance(GameClock.MONTH_SECONDS)
+	for node: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
+		var u := node as Unit
+		if u != null and u.life != null and not u.is_dead():
+			u.life.advance(GameClock.MONTH_SECONDS)
 
 ## Deuil (#83) : tout le village est triste ; le plus proche, s'il est assez
 ## près, pleure son camarade (s'il ne peut pas parler, le suivant).
@@ -2186,7 +2221,7 @@ func _input(event: InputEvent) -> void:
 		weather.cycle()
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_F8:
-		clock.advance(GameClock.MONTH_SECONDS)
+		skip_month()
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_F9:
 		toggle_fps()

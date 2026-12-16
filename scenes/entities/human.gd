@@ -140,6 +140,18 @@ func _apply_stats() -> void:
 	super._apply_stats()
 	collect_per_tick = maxi(1, roundi(stats.get_stat("recolte")))
 
+## Ses métiers, pour l'expérience (#64) : récolter, bâtir, réparer et
+## entretenir ; aller et venir compte comme de la marche.
+func current_activity() -> String:
+	match _state:
+		State.COLLECTING:
+			return Life.HARVEST
+		State.BUILDING, State.REPAIRING:
+			return Life.BUILD
+		State.GOING_TO_RES, State.GOING_TO_DEPOT, State.GOING_TO_BUILD, State.GOING_TO_REPAIR:
+			return Life.WALK
+	return super.current_activity()
+
 ## Arrêté (libre, sans ordre en cours) ou en train de récolter.
 func is_settled() -> bool:
 	return super.is_settled() or _state == State.COLLECTING or _state == State.REPAIRING \

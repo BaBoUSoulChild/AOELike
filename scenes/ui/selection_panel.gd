@@ -20,6 +20,8 @@ const VALUE_COLOR: Color = Color(1.0, 0.95, 0.55)
 const BRAVE_COLOR: Color = Color(0.55, 0.9, 0.45)
 const FEARFUL_COLOR: Color = Color(1.0, 0.62, 0.3)
 const CLASS_COLOR: Color = Color(0.7, 0.68, 0.6)
+## « âgé » (#64) : en orange, pour qu'on pense à le remplacer.
+const OLD_COLOR: Color = Color(1.0, 0.62, 0.3)
 ## Humeur (#83) : content, neutre, mécontent (MoodFace.COLORS).
 const MOOD_WORDS: Array[String] = ["content", "neutre", "mécontent"]
 
@@ -78,8 +80,8 @@ func _ready() -> void:
 	grid.add_theme_constant_override("v_separation", 1)
 	box.add_child(grid)
 	var keys: Array[String] = UnitStats.KEYS.duplicate()
-	keys.append_array(["potentiel", "courage", "humeur"])
-	var extra: Dictionary = {"potentiel": "Potentiel", "courage": "Courage", "humeur": "Humeur"}
+	keys.append_array(["potentiel", "courage", "humeur", "age"])
+	var extra: Dictionary = {"potentiel": "Potentiel", "courage": "Courage", "humeur": "Humeur", "age": "Âge"}
 	for key: String in keys:
 		grid.add_child(_make_label(UnitStats.LABELS.get(key, extra.get(key, key)), LABEL_COLOR))
 		_values[key] = _make_label("—", VALUE_COLOR)
@@ -175,13 +177,35 @@ func show_unit(u: Unit) -> void:
 		_set_value("humeur", gendered(MOOD_WORDS[level], human.female))
 		(_values["humeur"] as Label).add_theme_color_override("font_color", MoodFace.COLORS[level])
 	for key: String in UnitStats.KEYS:
-		_set_value(key, format_stat(key, u.stats.get_stat(key)))
+		# une petite flèche si elle a monté ou baissé depuis sa création (#64)
+		var arrow: String = ""
+		if u.life != null and key != "pv":
+			arrow = [" ↓", "", " ↑"][u.life.trend(key) + 1]
+		_set_value(key, format_stat(key, u.stats.get_stat(key)) + arrow)
 	# PV : actuels sur maximum (#38)
 	_set_value("pv", "%d / %d" % [ceili(u.health.hp), roundi(u.health.max_hp)])
 	_set_value("potentiel", _decimal(u.stats.potential, 2))
+	# l'âge (#64), en mois, et « âgé » dans ses derniers mois ; le potentiel en étoiles
+	_set_value("age", "—")
+	if u.life != null:
+		_set_value("potentiel", "%s %s" % [_decimal(u.stats.potential, 2), stars_text(u.life.stars())])
+		_set_value("age", age_text(u.life, u.is_female()))
+		(_values["age"] as Label).add_theme_color_override("font_color", OLD_COLOR if u.life.is_old() else VALUE_COLOR)
 	# tempérament (#39) : il riposte ou il fuit
 	_set_value("courage", gendered("courageux" if u.stats.brave else "peureux", u.is_female()))
 	(_values["courage"] as Label).add_theme_color_override("font_color", BRAVE_COLOR if u.stats.brave else FEARFUL_COLOR)
+
+## « 3 mois », « 9 mois · âgé » (#64).
+static func age_text(life: Life, female: bool) -> String:
+	var months: int = floori(life.age)
+	var text: String = "%d mois" % months
+	if life.is_old():
+		text += " · " + ("âgée" if female else "âgé")
+	return text
+
+## Le potentiel en étoiles pleines et vides, sur 5 (#64).
+static func stars_text(n: int) -> String:
+	return "★".repeat(n) + "☆".repeat(5 - n)
 
 func _set_value(key: String, text: String) -> void:
 	var label: Label = _values[key]

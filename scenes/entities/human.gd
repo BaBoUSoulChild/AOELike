@@ -45,6 +45,11 @@ var _target_resource: ResourceNode = null
 var _gather_type: int = 0
 var _last_resource_pos: Vector2 = Vector2.ZERO
 var _depot_pos: Vector2 = Vector2.ZERO
+## Jusqu'où il s'approche du dépôt (son emprise et un demi-corps).
+var _depot_reach: Vector2 = DEPOT_REACH
+## Vrai : il choisit lui-même le dépôt le plus proche qui accepte sa charge
+## (#135) ; faux : celui que le joueur a visé.
+var _auto_depot: bool = true
 var _carry_amount: int = 0
 var _carry_type: int = 0
 ## Le dessin de sa charge : le type, ou ResourceNode.CARRY_BERRIES (#103).
@@ -360,14 +365,17 @@ func _update_state(delta: float) -> void:
 				if _gather_type == ResourceNode.Type.WOOD:
 					_chop(_target_resource)
 				if _carry_amount >= carry_capacity:
-					_state = State.GOING_TO_DEPOT
+					_head_to_depot()
 				elif _target_resource.is_depleted():
 					_find_next_resource()
 		State.GOING_TO_DEPOT:
 			# arrivée mesurée depuis le centre du bâtiment (jamais sur son emprise),
 			# le décalage propre au personnage ne change que l'endroit visé
-			if _move_towards(_depot_pos, delta, DEPOT_REACH, _spread):
+			if _move_towards(_depot_pos, delta, _depot_reach, _spread):
 				if not _depot_open():
+					# un autre dépôt debout (#135) : il y va
+					if _choose_depot():
+						return
 					# Town Center en ruine (#38) : il garde sa charge et attend
 					_target_resource = null
 					_state = State.FREE
@@ -558,6 +566,34 @@ func _hammer(building: Node2D) -> void:
 	_clip_name = &""
 	_strike_dir = to.normalized() if to.length_squared() > 0.01 else Vector2.RIGHT
 
+## Il part déposer sa charge, au dépôt le plus proche qui l'accepte (#135).
+func _head_to_depot() -> void:
+	_choose_depot()
+	_state = State.GOING_TO_DEPOT
+
+## Choisit le dépôt le plus proche qui accepte sa charge (Town Center ou
+## camp). Vrai s'il en a changé. Rien ne change si le joueur a visé un dépôt.
+func _choose_depot() -> bool:
+	if not _auto_depot or not is_inside_tree():
+		return false
+	var depot: Building = Building.nearest_depot(get_tree(), position, _carry_type)
+	if depot == null or depot.position == _depot_pos:
+		return false
+	_depot_pos = depot.position
+	_depot_reach = reach_of(depot)
+	return true
+
+## Le dépôt visé, ou null (tests).
+func get_depot_position() -> Vector2:
+	return _depot_pos
+
+func get_carry_type() -> int:
+	return _carry_type
+
+## La distance de son dernier trajet de la ressource au dépôt, en mètres.
+func last_haul_metres() -> float:
+	return Echelle.ground_distance(_last_resource_pos, _depot_pos)
+
 ## Le bâtiment de dépôt accepte-t-il encore les ressources ? (Pas une ruine.)
 func _depot_open() -> bool:
 	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
@@ -587,7 +623,7 @@ func _find_next_resource() -> void:
 		_state = State.GOING_TO_RES
 	elif _carry_amount > 0:
 		_target_resource = null
-		_state = State.GOING_TO_DEPOT
+		_head_to_depot()
 	else:
 		_target_resource = null
 		stop()
@@ -704,19 +740,23 @@ func go_collect(resource: ResourceNode, depot_pos: Vector2) -> void:
 	_gather_type = int(resource.resource_type)
 	_last_resource_pos = resource.position
 	_depot_pos = depot_pos
+	_depot_reach = DEPOT_REACH
+	_auto_depot = true
 	_moving = false
 	_collect_timer = 0.0
 	_resume_after_depot = true
 	if _carry_amount >= carry_capacity and _carry_type == _gather_type:
-		_state = State.GOING_TO_DEPOT
+		_head_to_depot()
 	else:
 		_state = State.GOING_TO_RES
 
 ## Clic droit sur le Town Center : il va y déposer ce qu'il porte, puis
 ## attend. Renvoie faux s'il ne porte rien.
-func deposit_at(depot_pos: Vector2) -> bool:
+func deposit_at(depot_pos: Vector2, depot: Node2D = null) -> bool:
 	if _carry_amount <= 0 or is_dead():
 		return false
+	_auto_depot = false
+	_depot_reach = reach_of(depot) if depot != null else DEPOT_REACH
 	_leave_shelter()
 	_attack_target = null
 	_has_task_saved = false

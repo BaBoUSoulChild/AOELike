@@ -117,6 +117,25 @@ static func products(id: String) -> Array[String]:
 		out.append(str(c))
 	return out
 
+## Les ressources qu'un camp accepte en dépôt (#135), en ResourceNode.Type.
+const DEPOT_NAMES: Dictionary = {"bois": 0, "or": 1, "nourriture": 2, "pierre": 3}
+
+static func depot_types(id: String) -> Array[int]:
+	var out: Array[int] = []
+	for name: Variant in sheet(id).get("depot", []):
+		if DEPOT_NAMES.has(str(name)):
+			out.append(int(DEPOT_NAMES[str(name)]))
+	return out
+
+## « bois », « or et pierre » : ce qu'il accepte, en mots.
+static func depot_text(id: String) -> String:
+	var names: Array[String] = []
+	for name: Variant in sheet(id).get("depot", []):
+		names.append(str(name))
+	if names.size() <= 1:
+		return "".join(names)
+	return ", ".join(names.slice(0, names.size() - 1)) + " et " + names[names.size() - 1]
+
 ## Le bâtiment qui produit cette classe (« caserne » pour « soldat »), ou ""
 ## (le Town Center produit les villageois et les artisans).
 static func producer_of(class_id: String) -> String:
@@ -138,6 +157,8 @@ static func instantiate(id: String, _material: String = "bois") -> Building:
 			return Stable.new()
 		"ferme":
 			return Farm.new()
+		"camp_bucheron", "camp_mineur":
+			return Camp.new(id)
 	return Building.new()
 
 static func color(id: String) -> Color:

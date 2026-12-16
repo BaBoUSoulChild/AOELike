@@ -221,7 +221,13 @@ static func values() -> Dictionary:
 		"carte.forets": Carte.num("foret", "couverture", 0.27) * 100.0,
 		# la recherche de chemin (#131)
 		"chemin.case": Echelle.metres(1.0 / PathGrid.CELLS_PER_TILE),
-		# les grottes (#133)
+		# les camps de récolte (#135)
+		"camp_bucheron.cout": Costs.text(BuildingCatalog.cost("camp_bucheron")),
+		"camp_mineur.cout": Costs.text(BuildingCatalog.cost("camp_mineur")),
+		"camp.pv": BuildingCatalog.max_hp("camp_bucheron"),
+		"camp.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("camp_bucheron")),
+		"camp.conseil": roundi(Camp.HINT_METRES),
+				# les grottes (#133)
 		"grotte.places": Cave.CAPACITY,
 		"grotte.largeur": Echelle.metres(Cave.SIZE.x),
 		"grotte.profondeur": Echelle.metres(Cave.SIZE.y),

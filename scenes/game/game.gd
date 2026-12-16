@@ -2336,6 +2336,7 @@ func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Hu
 	_units_container.add_child(v)
 	v.selected.connect(_on_villager_selected)
 	v.collected.connect(_on_villager_collected)
+	v.collected.connect(func(type: int, _amount: int) -> void: _check_long_haul(v, type))
 	v.repair_tick.connect(_on_repair_tick)
 	v.build_tick.connect(_on_build_tick)
 	v.died.connect(_on_villager_died)
@@ -2571,6 +2572,23 @@ func _on_villager_selected(v: Human) -> void:
 	if not _selected_units.has(v):
 		_selected_units.append(v)
 	_select_building(null)
+
+## Camps (#135) : un récolteur qui vient de porter sa charge sur plus de
+## Camp.HINT_METRES, sans camp pour cette ressource : le narrateur conseille
+## d'en bâtir un près de la ressource.
+func _check_long_haul(v: Human, type: int) -> void:
+	# déposé dans un camp : il s'en félicite (de temps en temps)
+	for b: Building in _buildings:
+		if b is Camp and b.position == v.get_depot_position():
+			speak(v, "depot_camp")
+			return
+	if type == ResourceNode.Type.FOOD or v.last_haul_metres() < Camp.HINT_METRES:
+		return
+	var camp: String = "camp_bucheron" if type == ResourceNode.Type.WOOD else "camp_mineur"
+	for b: Building in _buildings:
+		if b.type_id == camp and not b.is_ruined():
+			return
+	narrate("depot_loin", {"distance": roundi(v.last_haul_metres()), "camp": BuildingCatalog.display_name(camp).to_lower()}, v)
 
 func _on_villager_collected(resource_type: int, amount: int) -> void:
 	match resource_type:
@@ -3274,11 +3292,12 @@ func _handle_right_action(world_pos: Vector2) -> void:
 		if not repairers.is_empty():
 			_order_reply("ordre_reparation" if b.health.is_wounded() else "ordre_entretien", repairers)
 			return
-	if b != null and b == _town_center:
+	# un dépôt (Town Center, camp #135) : ceux qui portent ce qu'il accepte y déposent
+	if b != null and (b == _town_center or b is Camp):
 		var others: Array[Human] = []
 		var carriers: Array[Human] = []
 		for v: Human in _selected_units:
-			if v.deposit_at(_town_center.get_deposit_position()):
+			if b.accepts(v.get_carry_type()) and v.deposit_at(b.position, b):
 				carriers.append(v)
 			else:
 				others.append(v)
@@ -3431,9 +3450,9 @@ func tap_order_makes_sense(b: Building) -> bool:
 		return true
 	if b is Farm and (b as Farm).is_fallow():
 		return true
-	if b == _town_center:
+	if b == _town_center or b is Camp:
 		for v: Human in _selected_units:
-			if v.get_carry_amount() > 0:
+			if v.get_carry_amount() > 0 and b.accepts(v.get_carry_type()):
 				return true
 	return false
 

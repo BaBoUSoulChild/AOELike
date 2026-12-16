@@ -140,6 +140,12 @@ const LONG_PRESS_MS: int = 500
 ## Tolérance du tap au doigt (#120), en pixels de l'écran : un tap qui ne
 ## touche personne prend le personnage du joueur le plus proche dans ce rayon.
 const TAP_RADIUS: float = 24.0
+## Le mode « Multi-sélection » au doigt (#121) : ouvert par un appui long sur
+## un personnage, chaque tap ajoute ou retire un personnage.
+var _multi_select: bool = false
+var _multi_bar: MultiSelectBar = null
+## Vibration courte à l'ouverture du mode (millisecondes).
+const MULTI_VIBRATE_MS: int = 40
 var _last_select_pos: Vector2 = Vector2.INF
 var _skip_next_release: bool = false
 var _touch_start_ms: int = 0
@@ -932,6 +938,8 @@ func can_place(type_id: String, tile: Vector2i) -> bool:
 
 ## Bouton du menu : le fantôme du bâtiment suit la souris (ou attend un tap).
 func start_placement(type_id: String, material: String = "bois") -> void:
+	if _multi_select:
+		end_multi_select(true)
 	var cost: Dictionary = BuildingCatalog.cost(type_id, material)
 	if not can_afford(cost):
 		notify(ToastStack.Category.REFUSAL, _missing_text(cost))
@@ -1850,7 +1858,8 @@ func _build_help_and_toasts() -> void:
 	_selection_panel.position = Vector2(_produce_button.offset_left, _produce_button.offset_top)
 	$UILayer.add_child(_selection_panel)
 	_selection_panel.reset_size()
-	_selection_panel.deselect_requested.connect(_deselect_all)
+	_selection_panel.deselect_requested.connect(func() -> void: end_multi_select(false))
+	_build_multi_bar()
 	_build_construction_ui()
 
 ## Qui est sélectionné (#54) : « Artisane », « 3 villageois », « 2 artisans »,
@@ -1886,11 +1895,14 @@ func help_text() -> String:
 			return "%s · Tap : choisir l'emplacement · ✓ Poser · ✕ Annuler" % what
 		return "%s · Clic : poser le chantier · Clic droit ou Échap : annuler" % what
 	var n: int = _selected_units.size()
+	if _multi_select:
+		return "%s · Tap sur un personnage : l'ajouter ou le retirer · OK : donner un ordre au groupe · ✕ : tout désélectionner" \
+			% MultiSelectBar.label_text(n)
 	if n > 0:
 		var who: String = _selection_name()
 		if _touch_mode:
 			return "%s · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur un autre : le sélectionner · ✕ : désélectionner" % who
-		return "%s · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Clic dans le vide : désélectionner" % who
+		return "%s · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Ctrl+clic : ajouter ou retirer · Clic dans le vide : désélectionner" % who
 	var b: Building = _selected_building
 	if b != null and is_instance_valid(b):
 		if b.is_ruined():
@@ -1910,8 +1922,8 @@ func help_text() -> String:
 			return "%s · Produire : %s · %s ailleurs : désélectionner" % [b.display_name(), ", ".join(parts), tap]
 		return "%s · %s ailleurs : désélectionner" % [b.display_name(), tap]
 	if _touch_mode:
-		return "Tap : sélectionner · Appui long : toute la pile · Glisser : caméra · Pincer : zoom"
-	return "Clic : sélectionner · Glisser : rectangle · Double-clic : tous · ZQSD : caméra · Molette : zoom"
+		return "Tap : sélectionner · Appui long : multi-sélection · Glisser : caméra · Pincer : zoom"
+	return "Clic : sélectionner · Glisser : rectangle (Maj : ajouter) · Double-clic : tous · ZQSD : caméra · Molette : zoom"
 
 ## Centre la caméra sur un point du monde (clic sur un toast).
 func _focus_camera(world_pos: Vector2) -> void:
@@ -2107,6 +2119,7 @@ func _process(delta: float) -> void:
 	_update_help()
 	_check_pack_sight(delta)
 	_layout_left_panels()
+	_refresh_multi_bar()
 
 ## Barre de production sur le bouton de la classe en cours, et nombre de
 ## personnages de chaque classe en file.
@@ -2227,7 +2240,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				_drag_select_active = false
 				_select_rect.visible = false
 				if mbe.position.distance_to(_drag_select_start) > DRAG_SELECT_THRESHOLD:
-					_select_in_rect(_drag_select_start, mbe.position)
+					_select_in_rect(_drag_select_start, mbe.position, mbe.shift_pressed)
+				elif mbe.is_command_or_control_pressed():
+					toggle_unit_at(_screen_to_world(mbe.position))
 				else:
 					_handle_select(_screen_to_world(mbe.position))
 		elif mbe.button_index == MOUSE_BUTTON_RIGHT and mbe.pressed:
@@ -2252,7 +2267,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif not _touch_moved:
 			var world: Vector2 = _screen_to_world(ste.position)
 			var long_press: bool = Time.get_ticks_msec() - _touch_start_ms >= LONG_PRESS_MS
-			if not (long_press and _select_stack_at(world)):
+			if not (long_press and not _multi_select and start_multi_select(world)):
 				_handle_tap(world)
 
 	elif event is InputEventScreenDrag:
@@ -2303,10 +2318,13 @@ func _update_select_rect(a: Vector2, b: Vector2) -> void:
 	_select_rect.position = Vector2(minf(a.x, b.x), minf(a.y, b.y))
 	_select_rect.size = (b - a).abs()
 
-func _select_in_rect(a: Vector2, b: Vector2) -> void:
+## Maj+rectangle (#121) : les personnages du rectangle s'ajoutent à la
+## sélection au lieu de la remplacer.
+func _select_in_rect(a: Vector2, b: Vector2, add: bool = false) -> void:
 	var rect := Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (b - a).abs())
 	var canvas: Transform2D = get_viewport().get_canvas_transform()
-	_deselect_all()
+	if not add:
+		_deselect_all()
 	_select_building(null)
 	for v: Human in _villagers:
 		if rect.has_point(canvas * v.position):
@@ -2391,6 +2409,9 @@ func _handle_right_action(world_pos: Vector2) -> void:
 ## qui ne touche rien prend le personnage du joueur le plus proche, à
 ## TAP_RADIUS pixels de l'écran près.
 func _handle_tap(world_pos: Vector2) -> void:
+	if _multi_select:
+		_multi_tap(world_pos)
+		return
 	if _selected_units.is_empty():
 		_handle_select(world_pos, true)
 		return
@@ -2421,6 +2442,89 @@ func _handle_tap(world_pos: Vector2) -> void:
 				_select_unit(near)
 				return
 	_handle_right_action(world_pos)
+
+# -------------------------------------------------------------------------------
+# Multi-sélection (#121)
+# -------------------------------------------------------------------------------
+## Appui long sur un personnage : ouvre le mode « Multi-sélection », avec ce
+## personnage (ou toute la pile sous le doigt) déjà choisi. Faux s'il n'y a
+## personne : l'appui long compte alors comme un tap.
+func start_multi_select(world_pos: Vector2) -> bool:
+	var stack: Array[Human] = _villagers_at(world_pos)
+	if stack.is_empty() and _building_at(world_pos) == null:
+		var near: Human = _nearest_own_unit(world_pos)
+		if near != null:
+			stack.append(near)
+	if stack.is_empty():
+		return false
+	_deselect_all()
+	_select_building(null)
+	for v: Human in stack:
+		v.set_selected(true)
+	_multi_select = true
+	_multi_bar.visible = true
+	_refresh_multi_bar()
+	Input.vibrate_handheld(MULTI_VIBRATE_MS)
+	return true
+
+func is_multi_selecting() -> bool:
+	return _multi_select
+
+## Dans le mode : un tap sur un personnage l'ajoute ou le retire ; ailleurs,
+## rien (glisser déplace toujours la caméra, pincer zoome).
+func _multi_tap(world_pos: Vector2) -> void:
+	var v: Human = _own_unit_at(world_pos)
+	if v == null and _building_at(world_pos) == null:
+		v = _nearest_own_unit(world_pos)
+	if v != null:
+		_toggle_unit(v)
+
+## Ctrl+clic sur un personnage (#121) : il entre dans la sélection, ou en
+## sort s'il y était. Faux si le clic ne touche personne.
+func toggle_unit_at(world_pos: Vector2) -> bool:
+	var stack: Array[Human] = _villagers_at(world_pos)
+	if stack.is_empty():
+		return false
+	_toggle_unit(stack[0])
+	return true
+
+func _toggle_unit(v: Human) -> void:
+	if _selected_units.has(v):
+		v.set_selected(false)
+		_selected_units.erase(v)
+	else:
+		_select_building(null)
+		v.set_selected(true)
+	_refresh_multi_bar()
+
+## Tous à l'écran : les personnages visibles s'ajoutent au groupe.
+func multi_select_all_visible() -> void:
+	var view: Rect2 = get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
+	for v: Human in _villagers:
+		if not v.is_dead() and view.has_point(v.position) and not _selected_units.has(v):
+			v.set_selected(true)
+	_refresh_multi_bar()
+
+## OK : le mode se ferme, la sélection reste ; le tap suivant donne l'ordre
+## à tout le groupe. ✕ (cancel) : le mode se ferme et tout est désélectionné.
+func end_multi_select(keep: bool = true) -> void:
+	_multi_select = false
+	_multi_bar.visible = false
+	if not keep:
+		_deselect_all()
+
+func _refresh_multi_bar() -> void:
+	if _multi_bar != null and _multi_select:
+		_multi_bar.set_count(_selected_units.size())
+		var view: Vector2 = get_viewport().get_visible_rect().size
+		_multi_bar.position = Vector2((view.x - _multi_bar.size.x) / 2.0, 52.0)
+
+func _build_multi_bar() -> void:
+	_multi_bar = MultiSelectBar.new()
+	$UILayer.add_child(_multi_bar)
+	_multi_bar.all_requested.connect(multi_select_all_visible)
+	_multi_bar.ok_requested.connect(end_multi_select.bind(true))
+	_multi_bar.cancel_requested.connect(end_multi_select.bind(false))
 
 ## Vrai si un tap sur ce bâtiment donne un ordre à la sélection (#120) :
 ## un chantier ou des fondations à reprendre, un bâtiment blessé ou
@@ -2528,16 +2632,6 @@ func _villagers_at(world_pos: Vector2) -> Array[Human]:
 			stack.append(v)
 	stack.sort_custom(func(a: Human, b: Human) -> bool: return a.position.y > b.position.y)
 	return stack
-
-## Appui long sur une pile : la sélectionne toute. Faux s'il n'y a personne.
-func _select_stack_at(world_pos: Vector2) -> bool:
-	var stack: Array[Human] = _villagers_at(world_pos)
-	if stack.is_empty():
-		return false
-	_deselect_all()
-	for v: Human in stack:
-		v.set_selected(true)
-	return true
 
 ## Double-clic sur un villageois : sélectionne tous les villageois visibles à
 ## l'écran. Faux si le double-clic ne touche aucun villageois.

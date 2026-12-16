@@ -163,8 +163,9 @@ func _check_long_press() -> void:
 	up.pressed = false
 	game._unhandled_input(up)
 	var all_three: bool = trio.all(func(v: Villager) -> bool: return v.is_selected)
-	check(all_three and game._selected_units.size() == 3, "appui long sur une pile : toute la pile est sélectionnée")
-	game._deselect_all()
+	check(all_three and game._selected_units.size() == 3 and game.is_multi_selecting(),
+		"appui long sur une pile : toute la pile est sélectionnée, le mode Multi-sélection s'ouvre (#121)")
+	game.end_multi_select(false)
 
 # --- Outils ---------------------------------------------------------------
 ## Aucun villageois à moins d'un corps d'un autre (petite tolérance).

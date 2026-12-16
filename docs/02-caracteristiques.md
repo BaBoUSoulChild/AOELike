@@ -101,9 +101,9 @@ Points de fatigue par minute, avant l'effet de l'endurance :
 - 🟢 Affichage : une petite barre bleue sous la barre de vie du personnage sélectionné, et la ligne « Fatigue 35 % » (« 100 % · au repos ») dans sa fiche, en orange au-dessus de 50 %.
 - Le lieu et l'heure comptent pour le repos : voir le tableau ci-dessous.
 - Rester longtemps épuisé abîme la santé (#68).
-- 🟢 Les animaux aussi (question 17, proposée) : épuisé, il s'allonge et s'endort, même en pleine charge ; il ne répond plus à l'appel de sa meute ; un coup le réveille, encore épuisé (−30 %). Le narrateur (`animal_endormi`) le signale la première fois.
+- 🟢 Les animaux aussi (question 17, validée le 16 décembre) : épuisé, il s'allonge et s'endort, même en pleine charge ; il ne répond plus à l'appel de sa meute ; un coup le réveille, encore épuisé (−30 %). Le narrateur (`animal_endormi`) le signale la première fois.
 
-Où se reposer : 🔵 principe (#65, #90) · 🟢 en jeu · 🟡 valeurs (question 14).
+Où se reposer : 🟢 en jeu · 🔵 valeurs validées par le PO le 16 décembre (question 14).
 
 | Lieu | Efficacité du repos |
 |---|---|
@@ -115,7 +115,18 @@ Où se reposer : 🔵 principe (#65, #90) · 🟢 en jeu · 🟡 valeurs (questi
 Un personnage épuisé rejoint la maison libre la plus proche si elle est à moins de 5 tuiles ; sinon, il s'assoit sur place. 🟢 Dans la maison, il est invisible et hors d'atteinte, comme à l'abri ; il ressort une fois reposé, ou au premier ordre.
 
 ### Santé (#68)
-🔵 Validé par le PO ; les valeurs se régleront en test (#67).
+🟢 En jeu depuis le sprint 13. Réglages dans `resources/vie.cfg` (sections `[sante]`, `[souffrance]`, `[alimentation]`), jauge dans `Life` ; les valeurs 🟡 se régleront avec l'outil d'équilibrage (#67).
+
+En jeu, en points de santé par mois de jeu 🟢 · 🟡 valeurs :
+
+| Cause | Effet |
+|---|---|
+| Repos | +8 par mois passé au repos (un quart du mois au repos : +2) |
+| Nourri ce mois-ci | +3 par mois |
+| Faim | −5 par mois, fois le nombre de mois de faim d'affilée |
+| Âge | −2 par mois après 6 mois |
+| En souffrance (blessures, épuisement, mauvaise santé) | −2 par journée de jeu, soit −6 par mois |
+| Entraînement | voir #66 |
 
 | Fait monter | Fait baisser |
 |---|---|
@@ -126,27 +137,31 @@ Un personnage épuisé rejoint la maison libre la plus proche si elle est à moi
 | | la faim |
 | | plus tard, les maladies et les intempéries |
 
-Effets :
-- **forces** : +10 % à 100 % de santé, −20 % sous 30 % ;
-- **récupération** : en bonne santé, on récupère plus vite de la fatigue et les blessures guérissent lentement ;
+Effets 🟢 :
+- **forces** : +10 % à 100 % de santé (de ×1 à 70 % jusqu'à ×1,1 à 100 %), −20 % sous 30 % ; sur la vitesse, le rendement et l'attaque, multiplié avec la fatigue ;
+- **récupération** : à partir de 70 % de santé, le repos est 1,2 fois plus efficace ; à partir de 50 %, les blessures guérissent seules, de 1 % des PV par minute, hors combat 🟡 ;
 - **vieillissement** : au-dessus de 80 % de santé, la perte de 5 % tous les 6 mois est réduite de moitié, et l'espérance de vie gagne jusqu'à 2 mois ;
-- **maladies** : une santé basse rend plus fragile aux épidémies.
+- **maladies** : une santé basse rend plus fragile aux épidémies (#60, à venir).
+
+Affichage 🟢 : la ligne « Santé ♥ 78 % ↑ » de la fiche (la flèche suit sa pente du moment, en orange sous 30 %).
+
+Alimentation 🟢 (décision du PO : la nourriture entretient la santé) : au début de chaque mois du calendrier, chaque humain prend 10 de nourriture dans le stock 🟡. Sans stock, il a faim : toast « Le village a faim : 3 sans nourriture » et le narrateur (`faim`). Sous 2 mois de réserve, toast « Nourriture : 1 mois de réserve ». Le bandeau montre la consommation à côté du compteur : « −50/mois ».
 
 ### En souffrance (#68)
-🔵 Définition · 🟡 conséquences, à régler.
+🟢 En jeu depuis le sprint 13. Conséquences validées par le PO le 16 décembre (question 13).
 
 Un personnage est **en souffrance** s'il est blessé (moins de 50 % de PV), épuisé (plus de 80 % de fatigue) ou en mauvaise santé (moins de 30 %).
 
-Ce que cela change concrètement 🟡 :
+Ce que cela change concrètement 🟢 :
 
 | Conséquence | Détail |
 |---|---|
 | Il travaille moins bien | Les malus de sa cause s'appliquent : −30 % s'il est épuisé, −20 % en mauvaise santé ; blessé, il marche 20 % moins vite. Plusieurs causes se cumulent, comme tous les bonus et malus (voir plus bas). |
 | Sa santé baisse | −2 % par journée de jeu tant que dure la souffrance, soit −6 % par mois. |
 | Il récupère moins bien | La fatigue descend et les blessures guérissent deux fois moins vite. |
-| Il ne progresse plus à l'entraînement | Aucun gain, et il risque d'y perdre quelques PV (voir l'entraînement plus bas). |
+| Il ne progresse plus à l'entraînement (#66) | Aucun gain, et il risque d'y perdre quelques PV (voir l'entraînement plus bas). |
 | Son humeur baisse | Il devient peu à peu mécontent (#88). |
-| On le voit | Un symbole au-dessus de lui, la cause dans son panneau, un toast quand il entre en souffrance : « Ronan est épuisé ». Il le dit aussi dans une bulle (#83). |
+| On le voit | Un « ! » orange au-dessus de lui, « En souffrance : blessé » dans sa fiche, un toast quand il entre en souffrance (au plus un toutes les deux minutes pour le même) : « Un villageois est en souffrance : blessé ». Le narrateur l'explique (`souffrance`) ; il le dit dans une bulle (`souffrance`). |
 | Il en sort | Dès que la cause disparaît : repos (le mieux, dans une maison), nourriture, PV qui remontent. |
 
 ### Humeur aujourd'hui (#83)
@@ -200,7 +215,7 @@ Une retraite n'entraîne pas de deuil 🔵 (#89).
 | Vieillissement | Tous les 6 mois : −5 % d'attaque et de défense (5 % de la valeur de départ). | 🟢 |
 | Plancher du vieillissement | Jamais sous la moitié de la valeur de départ. | 🟢 |
 | « Âgé » | Les 2 derniers mois de l'espérance de vie : « 9 mois · âgé » en orange dans la fiche, le toast « Un villageois est âgé : pensez à le remplacer », le narrateur (`age_avance`) et une bulle (`vieux`). | 🟢 |
-| « Trop vieux » | Les 2 derniers mois de l'espérance de vie. Il produit encore, mais au minimum : un quart de son rendement 🟡. Il faudra le remplacer (#89). | 🔵 |
+| « Trop vieux » | Les 2 derniers mois de l'espérance de vie. Il produit encore, mais au minimum : un quart de son rendement (question 16, validée le 16 décembre). Il faudra le remplacer (#89). | 🔵 |
 | Mort de vieillesse | Pour toutes les classes, animaux compris : il s'allonge, sans coup ni cri. Libère la place de population. Toast « Un soldat est mort de vieillesse » (sans alerte rouge), narrateur `mort_vieillesse`. Le deuil des camarades reste. | 🟢 |
 | Intelligence | À la fin de chacun de ses mois : + potentiel × intelligence de départ. Potentiel 0 : jamais ; 0,10 : +10 % par mois. | 🟢 |
 | Apprentissage par la pratique | À la fin de chacun de ses mois, chaque activité pratiquée fait progresser sa caractéristique : gain = potentiel × part du mois passée à cette activité × valeur de départ. Le premier progrès du village est expliqué par le narrateur (`progres`). | 🟢 |

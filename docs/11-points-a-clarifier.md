@@ -5,18 +5,22 @@
 Les questions qui apparaissent au fil des sprints sont rassemblées ici, chacune avec une recommandation. Une fois tranchée, la réponse est reportée dans les pages concernées et dans les tickets, puis la question rejoint le journal des décisions plus bas.
 
 ## Questions ouvertes
-Les propositions faites pour répondre à la revue du 14 décembre. Elles sont 🟡 dans les pages, en attendant la décision du PO.
-
 | # | Question | Recommandation | Où |
 |---|---|---|---|
-| 13 | Les conséquences concrètes d'être en souffrance | Les malus de la cause ; −2 % de santé par journée de jeu ; une récupération deux fois plus lente ; aucun gain à l'entraînement ; une humeur en baisse ; un symbole, un toast et une bulle. | [Caractéristiques](02-caracteristiques.md#en-souffrance-68), #68 |
-| 14 | Le repos selon le lieu | Dans une maison ×2, avec 5 places par maison ; près du Town Center ×1 ; ailleurs ×0,5 ; la nuit ×1,5. Un personnage épuisé rejoint une maison libre à moins de 5 tuiles. | [Caractéristiques](02-caracteristiques.md#fatigue-65), #65, #90 |
 | 15 | Le coût de la réparation | Payante, comme dans Age of Empires II : la moitié des matériaux du bâtiment (bois, pierre ; pas l'or) pour remettre 100 % des PV, payée au fur et à mesure. Sans stock, la réparation s'arrête et un toast prévient. **En jeu depuis #45, tel que proposé** (Town Center : 1 bois pour 6 PV) : à valider en jouant. | [Bâtiments](05-batiments.md#réparation-45), #45 |
-| 16 | Le rendement du « trop vieux » | Un quart de son rendement normal, comme le plancher des malus. | [Caractéristiques](02-caracteristiques.md#âge-et-expérience-64), #89 |
-| 17 | L'animal endormi | Il dort jusqu'à ce que sa fatigue retombe à 50 %. Un coup le réveille, mais il reste épuisé (−30 %). | [Animaux](04-animaux.md#41-ce-que-tous-les-animaux-ont-en-commun), #43, #65 |
-| 18 | La couleur des petits | Marcassin roux clair rayé de beige, comme les vrais ; faon tacheté de blanc. | [Animaux](04-animaux.md#marcassin-69), #69 |
 
 ## Journal des décisions
+
+### 16 décembre 2026, au lancement du sprint 13
+Le PO valide les cinq propositions qui touchent le sprint, telles quelles.
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 13 | Les conséquences d'être en souffrance | Les malus de la cause ; −2 % de santé par journée de jeu ; une récupération deux fois plus lente ; aucun gain à l'entraînement ; une humeur en baisse ; un symbole, la cause dans la fiche, un toast et une bulle. | [Caractéristiques](02-caracteristiques.md#en-souffrance-68), #68 |
+| 14 | Le repos selon le lieu | Dans une maison ×2, autant de places que sa population (5) ; près du Town Center ×1 ; ailleurs ×0,5 ; la nuit ×1,5. Un personnage épuisé rejoint une maison libre à moins de 5 tuiles. | [Caractéristiques](02-caracteristiques.md#fatigue-65), #65, #90 |
+| 16 | Le rendement du « trop vieux » | Un quart de son rendement normal. | [Caractéristiques](02-caracteristiques.md#âge-et-expérience-64), #89 |
+| 17 | L'animal endormi | Il dort jusqu'à ce que sa fatigue retombe à 50 %. Un coup le réveille, mais il reste épuisé (−30 %). | [Animaux](04-animaux.md#41-ce-que-tous-les-animaux-ont-en-commun), #65 |
+| 18 | La couleur des petits | Marcassin roux clair rayé de beige ; faon tacheté de blanc. | [Animaux](04-animaux.md#marcassin-69), #69 |
 
 ### 14 décembre 2026, en relisant le sprint 5 (PR #95)
 | # | Question | Décision | Où c'est reporté |

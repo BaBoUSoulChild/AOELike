@@ -18,6 +18,8 @@ signal sheltered(unit: Unit)
 ## Épuisé, il s'arrête pour se reposer (#65) ; puis il se relève.
 signal exhausted(unit: Unit)
 signal rested(unit: Unit)
+## Il entre en souffrance (#68) : blessé, épuisé ou en mauvaise santé.
+signal suffering_started(unit: Unit)
 
 ## États. GDScript ne permet pas d'étendre une énumération dans une classe
 ## fille : les états propres aux familles (récolte, dépôt) sont déclarés ici.
@@ -133,6 +135,10 @@ var _hp_bar: HealthBar
 ## sélectionné, et des « z » au-dessus de lui quand il se repose, épuisé.
 var _fatigue_bar: HealthBar
 var _zzz: Label
+## En souffrance (#68) : un petit « ! » orange au-dessus de lui.
+var _suffer_mark: Label
+var _was_suffering: bool = false
+const SUFFER_COLOR: Color = Color(1.0, 0.55, 0.2)
 ## Au repos, épuisé : assis (humains) ou allongé (animaux), le corps tassé.
 const REST_SQUASH: float = 0.78
 const FATIGUE_COLOR: Color = Color(0.45, 0.65, 1.0)
@@ -253,6 +259,16 @@ func _build_visuals() -> void:
 	_zzz.z_index = 10
 	_zzz.visible = false
 	add_child(_zzz)
+	_suffer_mark = Label.new()
+	_suffer_mark.text = "!"
+	_suffer_mark.add_theme_font_size_override("font_size", 16)
+	_suffer_mark.add_theme_color_override("font_color", SUFFER_COLOR)
+	_suffer_mark.add_theme_color_override("font_outline_color", Color(0.15, 0.05, 0.0))
+	_suffer_mark.add_theme_constant_override("outline_size", 4)
+	_suffer_mark.position = Vector2(-22.0, hit_rect.position.y - 24.0)
+	_suffer_mark.z_index = 10
+	_suffer_mark.visible = false
+	add_child(_suffer_mark)
 
 func _make_diamond(half_w: float, half_h: float) -> PackedVector2Array:
 	return PackedVector2Array([
@@ -268,9 +284,11 @@ func _process(delta: float) -> void:
 		# à bout de forces (#65) : il s'arrête avant de faire un pas de plus
 		if Life.gauges and life.is_exhausted() and can_collapse_from_fatigue():
 			start_rest()
+		life.hp_ratio = health.ratio()
 		life.tick(delta, current_activity(), rest_factor())
 		if _state == State.DEAD:
 			return
+		_update_suffering(delta)
 	_flash = maxf(0.0, _flash - delta)
 	_swing = maxf(0.0, _swing - delta)
 	_mark = maxf(0.0, _mark - delta)
@@ -318,6 +336,21 @@ func start_rest() -> void:
 	_moving = false
 	velocity = Vector2.ZERO
 	exhausted.emit(self)
+
+## La souffrance et la guérison (#68) : en assez bonne santé, ses blessures
+## guérissent seules, lentement, s'il ne se bat pas.
+func _update_suffering(delta: float) -> void:
+	if not Life.gauges:
+		return
+	if _state != State.ATTACKING and health.is_wounded():
+		health.heal(health.max_hp * life.healing_per_second() * delta)
+	var suffering: bool = life.is_suffering()
+	if suffering and not _was_suffering:
+		suffering_started.emit(self)
+	_was_suffering = suffering
+
+func is_suffering() -> bool:
+	return life != null and life.is_suffering()
 
 func is_resting() -> bool:
 	return _state == State.RESTING
@@ -394,6 +427,7 @@ func _on_died(_source: Node) -> void:
 	_clip_name = &""
 	_zzz.visible = false
 	_fatigue_bar.visible = false
+	_suffer_mark.visible = false
 	died.emit(self)
 
 ## Barre de vie (quand il est sélectionné ou blessé) et anneau : blanc
@@ -405,6 +439,7 @@ func _update_overlays() -> void:
 	_fatigue_bar.visible = is_selected and Life.gauges and life != null and life.fatigue >= 1.0
 	if _fatigue_bar.visible:
 		_fatigue_bar.set_ratio(life.fatigue / 100.0)
+	_suffer_mark.visible = _was_suffering
 	_zzz.visible = _state == State.RESTING
 	if _zzz.visible:
 		_zzz.modulate.a = 0.55 + 0.45 * sin(Time.get_ticks_msec() / 400.0)
@@ -492,7 +527,14 @@ func stop() -> void:
 func get_attack() -> float:
 	return (stats.get_stat("attaque") if stats != null else default_attack) * efficiency()
 
-## Ce qui freine ou aide ses forces en ce moment (#65 : la fatigue).
+## Blessé (moins de la moitié de ses PV), il marche 20 % moins vite (#68).
+func wound_slowdown() -> float:
+	if life != null and Life.gauges and life.is_wounded():
+		return 1.0 - LifeRules.num("souffrance", "vitesse_blesse", 0.2)
+	return 1.0
+
+## Ce qui freine ou aide ses forces en ce moment : la fatigue (#65), la
+## santé (#68).
 func efficiency() -> float:
 	return life.efficiency() if life != null and Life.gauges else 1.0
 
@@ -739,7 +781,8 @@ func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vect
 	# la pluie et la neige ralentissent tout le monde (#58)
 	# et l'on marche plus vite sur un sentier (#97)
 	# la fatigue freine (#65)
-	var speed: float = move_speed * speed_factor * Conditions.move * Trails.speed_at(position) * efficiency()
+	var speed: float = move_speed * speed_factor * Conditions.move * Trails.speed_at(position) * efficiency() \
+		* wound_slowdown()
 	var to: Vector2 = dest - position
 	var arrived: bool
 	if reach == Vector2.ZERO:

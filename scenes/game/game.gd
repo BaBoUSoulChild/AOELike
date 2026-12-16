@@ -195,6 +195,14 @@ var berries: bool = true
 ## Usure des bâtiments (#55). Les tests l'éteignent par défaut, pour garder
 ## des dégâts exacts.
 var wear: bool = true
+## Faux : personne ne mange (#68). Les tests le coupent par défaut, avec
+## les jauges de la vie.
+var eating: bool = true
+## Souffrance (#68) : dernier toast pour chaque personnage (temps de jeu).
+var _suffer_told: Dictionary = {}
+const SUFFER_TOAST_PAUSE: float = 120.0
+## Nourriture mangée par mois (#68), affichée à côté du compteur.
+var _food_use: Label = null
 ## Le décor vivant (#51) et le petit gibier (lapins, cerfs). Les tests les
 ## coupent par défaut.
 var living_world: bool = true
@@ -565,6 +573,71 @@ func _on_dawn() -> void:
 
 func _on_new_month(month: int, year: int) -> void:
 	narrate("nouveau_mois", {"mois": month, "an": year})
+	if eating:
+		feed_village()
+
+## Le repas du mois (#68) : chaque humain prend sa part de nourriture dans
+## le stock. Ceux qui n'en ont pas ont faim. Un toast prévient quand la
+## réserve baisse, avec le nombre de mois qui restent.
+func feed_village() -> void:
+	var share: int = food_per_month()
+	var hungry: int = 0
+	for v: Human in _villagers:
+		if v.is_dead():
+			continue
+		var enough: bool = _food >= share
+		if enough:
+			_food -= share
+		else:
+			hungry += 1
+		v.life.eat(enough)
+	_update_resource_label()
+	if hungry > 0:
+		notify(ToastStack.Category.ALERT, "Le village a faim : %d sans nourriture" % hungry)
+		narrate("faim", {"affames": hungry})
+		return
+	var months: float = food_months_left()
+	if months < LifeRules.num("alimentation", "alerte_mois", 2.0):
+		notify(ToastStack.Category.REFUSAL, "Nourriture : %s de réserve" % months_text(months))
+
+## Ce qu'un humain mange par mois (#68).
+static func food_per_month() -> int:
+	return int(LifeRules.value("alimentation", "par_mois", 10))
+
+## Ce que le village mange par mois.
+func food_use() -> int:
+	var n: int = 0
+	for v: Human in _villagers:
+		if not v.is_dead():
+			n += 1
+	return n * food_per_month()
+
+## Mois de réserve au rythme actuel.
+func food_months_left() -> float:
+	var use: int = food_use()
+	return INF if use <= 0 else float(_food) / float(use)
+
+## « moins d'un mois », « 1 mois », « 3 mois ».
+static func months_text(months: float) -> String:
+	if months < 1.0:
+		return "moins d'un mois"
+	return "%d mois" % floori(months)
+
+## Il entre en souffrance (#68) : un toast (pas plus d'un toutes les deux
+## minutes pour le même), le narrateur la première fois, une bulle.
+func _on_suffering(u: Unit) -> void:
+	var v := u as Human
+	if v == null or v.is_dead():
+		return
+	var last: float = float(_suffer_told.get(v.get_instance_id(), -INF))
+	if _clock - last < SUFFER_TOAST_PAUSE:
+		return
+	_suffer_told[v.get_instance_id()] = _clock
+	var causes: String = " et ".join(PackedStringArray(v.life.suffering_causes(v.is_female())))
+	var who: String = a_class(v).left(1).to_upper() + a_class(v).substr(1)
+	notify(ToastStack.Category.ALERT, "%s est en souffrance : %s" % [who, causes], v.position)
+	narrate("souffrance", {"causes": causes}, v)
+	speak(v, "souffrance")
 
 func _on_fullscreen_pressed() -> void:
 	var mode := DisplayServer.window_get_mode()
@@ -1640,6 +1713,7 @@ func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Hu
 	v.life.became_old.connect(_on_became_old.bind(v))
 	v.life.month_passed.connect(_on_month_passed.bind(v))
 	# la fatigue (#65) : épuisé, il s'arrête et le dit
+	v.suffering_started.connect(_on_suffering)
 	v.exhausted.connect(func(u: Unit) -> void:
 		narrate("epuise", {}, u)
 		speak(u, "epuise"))
@@ -1978,6 +2052,9 @@ func _update_resource_label() -> void:
 		_stone_value.text = str(_stone)
 		_gold_value.text = str(_gold)
 		_food_value.text = str(_food)
+		if _food_use != null:
+			_food_use.visible = eating and food_use() > 0
+			_food_use.text = "−%d/mois" % food_use()
 		_pop_value.text = "%d/%d" % [_population_total(), pop_capacity()]
 
 ## Barre de ressources en haut à gauche : icône pixel art + valeur.
@@ -1992,6 +2069,15 @@ func _build_resource_bar() -> void:
 	_stone_value = _add_resource_entry(bar, ICON_STONE, "Pierre")
 	_gold_value = _add_resource_entry(bar, ICON_GOLD, "Or")
 	_food_value = _add_resource_entry(bar, ICON_FOOD, "Nourriture")
+	# ce que le village mange par mois (#68), en petit à côté
+	_food_use = Label.new()
+	_food_use.add_theme_font_size_override("font_size", 11)
+	_food_use.add_theme_color_override("font_color", Color(0.95, 0.75, 0.55))
+	_food_use.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04, 1))
+	_food_use.add_theme_constant_override("outline_size", 3)
+	_food_use.tooltip_text = "Nourriture mangée par mois"
+	_food_use.visible = false
+	bar.add_child(_food_use)
 	_pop_value = _add_resource_entry(bar, ICON_POP, "Population")
 	bar.reset_size()
 	_resource_label.visible = false

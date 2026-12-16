@@ -38,6 +38,8 @@ func _told(event: String) -> Narrator.Entry:
 func _check_rates() -> void:
 	var v := Life.new(UnitStats.roll("villageois"))
 	v.stats.values["endurance"] = 5.0
+	# santé neutre (#68) : ni bonus de récupération, ni malus
+	v.fitness = 50.0
 	var table: Dictionary = {"marche": 2.0, "recolte": 5.0, "construction": 6.0, "fuite": 8.0, "combat": 10.0, "entrainement": 12.0}
 	var ok: bool = true
 	for activity: String in table:
@@ -63,6 +65,7 @@ func _check_rates() -> void:
 func _check_effects() -> void:
 	var v: Human = _new_human()
 	await frames(2)
+	v.life.fitness = 50.0
 	var speed0: float = v.move_speed * v.efficiency()
 	var harvest0: int = v.harvest_per_tick()
 	var build0: float = v.build_rate()
@@ -114,6 +117,7 @@ func _check_exhaustion_and_resume() -> void:
 func _check_order_interrupts() -> void:
 	var v: Human = _new_human("villageois", Vector2i(-6, 3))
 	await frames(2)
+	v.life.fitness = 50.0
 	v.life.fatigue = 100.0
 	await frames(2)
 	check(v.is_resting(), "épuisé, il se repose")
@@ -180,6 +184,7 @@ func _check_house() -> void:
 func _check_animal() -> void:
 	var boar: Boar = game.spawn_test_boar()
 	await frames(2)
+	boar.life.fitness = 50.0
 	boar.life.fatigue = 100.0
 	await frames(2)
 	check(boar.is_resting() and boar._zzz.visible, "un sanglier épuisé s'allonge et s'endort")

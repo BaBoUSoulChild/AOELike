@@ -23,6 +23,11 @@ class_name Life
 ##   moins vite avec une bonne endurance, et redescend au repos, plus ou
 ##   moins bien selon le lieu et l'heure. Au-dessus de 50, puis de 80, elle
 ##   freine la vitesse, le rendement et l'attaque.
+## - Santé (#68) : la forme physique, de 0 à 100, au fil des mois. Le repos
+##   régulier et la nourriture la font monter ; la faim, l'âge et la
+##   souffrance la font baisser. Elle joue sur les forces, la récupération
+##   et le vieillissement.
+## - En souffrance (#68) : blessé, épuisé ou en mauvaise santé.
 ##
 ## Les réglages sont dans resources/vie.cfg (LifeRules).
 
@@ -56,6 +61,15 @@ static var gauges: bool = true
 var stats: UnitStats = null
 ## Fatigue (#65), de 0 à 100.
 var fatigue: float = 0.0
+## Santé (#68), de 0 à 100.
+var fitness: float = 80.0
+## Points de vie restants (0 à 1), donnés par son porteur à chaque image.
+var hp_ratio: float = 1.0
+## Nourri ce mois-ci (#68) ; mois de faim d'affilée.
+var fed: bool = true
+var hunger: int = 0
+## Santé gagnée ou perdue par mois, au dernier calcul (flèche du panneau).
+var fitness_rate: float = 0.0
 ## Âge en mois de jeu.
 var age: float = 0.0
 ## Espérance de vie en mois, tirée à la création.
@@ -77,6 +91,7 @@ func _init(sheet: UnitStats = null, rng: RandomNumberGenerator = null) -> void:
 		rng = RandomNumberGenerator.new()
 		rng.randomize()
 	lifespan = rng.randf_range(LifeRules.num("age", "esperance_min", 8.0), LifeRules.num("age", "esperance_max", 12.0))
+	fitness = rng.randf_range(LifeRules.num("sante", "depart_min", 70.0), LifeRules.num("sante", "depart_max", 90.0))
 	if stats != null:
 		base = stats.values.duplicate()
 
@@ -94,6 +109,7 @@ func tick(delta: float, activity: String = REST, rest: float = 1.0) -> void:
 		return
 	if gauges:
 		_tire(delta, activity, rest)
+		_care(delta, activity)
 	var month: float = month_seconds()
 	while delta > 0.0 and not _end_told:
 		# on s'arrête à chaque fin de mois, pour compter le mois écoulé
@@ -111,7 +127,94 @@ func tick(delta: float, activity: String = REST, rest: float = 1.0) -> void:
 ## avec une bonne endurance, plus vite la nuit et par canicule), le repos la
 ## fait descendre, selon l'efficacité du lieu.
 func _tire(delta: float, activity: String, rest: float) -> void:
-	fatigue = clampf(fatigue + fatigue_rate(activity, rest) * delta / 60.0, 0.0, 100.0)
+	var rate: float = fatigue_rate(activity, rest)
+	if rate < 0.0:
+		rate *= recovery_factor()
+	fatigue = clampf(fatigue + rate * delta / 60.0, 0.0, 100.0)
+
+## La santé au fil du temps (#68), en points par mois de jeu.
+func _care(delta: float, activity: String) -> void:
+	fitness_rate = health_rate(activity)
+	fitness = clampf(fitness + fitness_rate * delta / month_seconds(), 0.0, 100.0)
+
+## Santé gagnée (ou perdue) par mois, à cette activité : le repos, la
+## nourriture ou la faim, l'âge, la souffrance.
+func health_rate(activity: String) -> float:
+	var rate: float = 0.0
+	if activity == REST:
+		rate += LifeRules.num("sante", "repos", 8.0)
+	if fed:
+		rate += LifeRules.num("sante", "nourri", 3.0)
+	else:
+		rate -= LifeRules.num("sante", "faim", 5.0) * maxi(1, hunger)
+	if age >= LifeRules.num("sante", "age_debut", 6.0):
+		rate -= LifeRules.num("sante", "age", 2.0)
+	if is_suffering():
+		rate -= LifeRules.num("sante", "souffrance_par_jour", 2.0) * GameClock.DAYS_PER_MONTH
+	return rate
+
+## Un mois de nourriture (#68) : nourri ou pas. La faim qui dure fait
+## baisser la santé de plus en plus vite.
+func eat(enough: bool) -> void:
+	fed = enough
+	hunger = 0 if enough else hunger + 1
+
+# --- En souffrance (#68) -----------------------------------------------------------------
+func is_wounded() -> bool:
+	return hp_ratio < LifeRules.num("souffrance", "blesse", 0.5)
+
+func is_worn_out() -> bool:
+	return fatigue > LifeRules.num("souffrance", "epuise", 80.0)
+
+func is_unhealthy() -> bool:
+	return fitness < LifeRules.num("sante", "mauvaise", 30.0)
+
+## En souffrance : blessé, épuisé ou en mauvaise santé (#68).
+func is_suffering() -> bool:
+	return gauges and (is_wounded() or is_worn_out() or is_unhealthy())
+
+## Les causes de sa souffrance, dans l'ordre : « blessé », « épuisé »,
+## « en mauvaise santé » (accordées au féminin).
+func suffering_causes(female: bool = false) -> Array[String]:
+	var out: Array[String] = []
+	if not gauges:
+		return out
+	if is_wounded():
+		out.append("blessée" if female else "blessé")
+	if is_worn_out():
+		out.append("épuisée" if female else "épuisé")
+	if is_unhealthy():
+		out.append("en mauvaise santé")
+	return out
+
+## La récupération (#68) : meilleure en bonne santé, deux fois plus lente
+## en souffrance. Pour le repos et la guérison des blessures.
+func recovery_factor() -> float:
+	var f: float = 1.0
+	if fitness >= LifeRules.num("sante", "bonne", 70.0):
+		f *= LifeRules.num("sante", "repos_bonne_sante", 1.2)
+	if is_suffering():
+		f *= LifeRules.num("souffrance", "recuperation", 0.5)
+	return f
+
+## Part des PV qui guérit par seconde (#68) : en assez bonne santé, les
+## blessures guérissent seules, lentement.
+func healing_per_second() -> float:
+	if not gauges or fitness < LifeRules.num("sante", "guerison_min", 50.0):
+		return 0.0
+	return LifeRules.num("sante", "guerison", 1.0) / 100.0 / 60.0 * recovery_factor()
+
+## L'effet de la santé sur les forces (#68) : −20 % sous 30 ; de ×1 à 70
+## jusqu'à ×1,1 à 100.
+func health_factor() -> float:
+	if not gauges:
+		return 1.0
+	if fitness < LifeRules.num("sante", "mauvaise", 30.0):
+		return 1.0 - LifeRules.num("sante", "malus_mauvaise", 0.2)
+	var good: float = LifeRules.num("sante", "bonne", 70.0)
+	if fitness > good:
+		return 1.0 + LifeRules.num("sante", "bonus_max", 0.1) * (fitness - good) / maxf(1.0, 100.0 - good)
+	return 1.0
 
 ## Fatigue gagnée par minute à cette activité (négative au repos).
 func fatigue_rate(activity: String, rest: float = 1.0) -> float:
@@ -141,7 +244,16 @@ func is_rested() -> bool:
 ## Ce qui freine ou aide ses forces en ce moment : vitesse, rendement,
 ## attaque. Les bonus et malus se multiplient, jamais sous un quart (#62).
 func efficiency() -> float:
-	return maxf(0.25, fatigue_factor())
+	return maxf(0.25, fatigue_factor() * health_factor())
+
+## Espérance de vie, avec le bonus d'une très bonne santé (#68) : jusqu'à
+## +2 mois à 100 de santé, à partir de 80.
+func effective_lifespan() -> float:
+	if not gauges:
+		return lifespan
+	var top: float = LifeRules.num("sante", "tres_bonne", 80.0)
+	var bonus: float = clampf((fitness - top) / maxf(1.0, 100.0 - top), 0.0, 1.0)
+	return lifespan + LifeRules.num("sante", "vie_bonus", 2.0) * bonus
 
 ## Fait passer le temps d'un coup (débogage F8, tests), au repos.
 func advance(seconds: float, activity: String = REST) -> void:
@@ -180,7 +292,7 @@ func _check_age() -> void:
 	if not _old_told and is_old():
 		_old_told = true
 		became_old.emit()
-	if not _end_told and age >= lifespan:
+	if not _end_told and age >= effective_lifespan():
 		_end_told = true
 		lifespan_reached.emit()
 
@@ -188,6 +300,9 @@ func _check_age() -> void:
 ## moitié de la valeur de départ.
 func _grow_older() -> void:
 	var loss: float = LifeRules.num("age", "vieillissement_perte", 0.05)
+	# en très bonne santé, la perte est réduite de moitié (#68)
+	if gauges and fitness > LifeRules.num("sante", "tres_bonne", 80.0):
+		loss *= 0.5
 	var floor_share: float = LifeRules.num("age", "vieillissement_plancher", 0.5)
 	for key: String in AGING_KEYS:
 		var b: float = float(base.get(key, 0.0))
@@ -195,11 +310,11 @@ func _grow_older() -> void:
 
 ## Dans ses derniers mois (2 par défaut) : « âgé ».
 func is_old() -> bool:
-	return age >= lifespan - LifeRules.num("age", "age_avance", 2.0)
+	return age >= effective_lifespan() - LifeRules.num("age", "age_avance", 2.0)
 
 ## Mois qui lui restent à vivre.
 func months_left() -> float:
-	return maxf(0.0, lifespan - age)
+	return maxf(0.0, effective_lifespan() - age)
 
 ## +1 si la caractéristique a monté depuis sa création, −1 si elle a baissé.
 func trend(key: String) -> int:

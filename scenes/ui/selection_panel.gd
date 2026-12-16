@@ -34,6 +34,7 @@ var _grid: GridContainer
 ## Le groupe sélectionné (#121) : « 2 villageois · 1 artisan ».
 var _group_label: Label
 var _close: Button
+var _suffer_label: Label
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP  # un clic sur le panneau ne sélectionne rien derrière
@@ -73,6 +74,10 @@ func _ready() -> void:
 	_group_label = _make_label("", VALUE_COLOR)
 	_group_label.visible = false
 	box.add_child(_group_label)
+	# en souffrance (#68) : sa cause, sous le titre
+	_suffer_label = _make_label("", Unit.SUFFER_COLOR)
+	_suffer_label.visible = false
+	box.add_child(_suffer_label)
 	var grid := GridContainer.new()
 	_grid = grid
 	grid.columns = 4
@@ -80,9 +85,9 @@ func _ready() -> void:
 	grid.add_theme_constant_override("v_separation", 1)
 	box.add_child(grid)
 	var keys: Array[String] = UnitStats.KEYS.duplicate()
-	keys.append_array(["potentiel", "courage", "humeur", "age", "fatigue"])
+	keys.append_array(["potentiel", "courage", "humeur", "age", "fatigue", "sante"])
 	var extra: Dictionary = {"potentiel": "Potentiel", "courage": "Courage", "humeur": "Humeur", "age": "Âge",
-		"fatigue": "Fatigue"}
+		"fatigue": "Fatigue", "sante": "Santé"}
 	for key: String in keys:
 		grid.add_child(_make_label(UnitStats.LABELS.get(key, extra.get(key, key)), LABEL_COLOR))
 		_values[key] = _make_label("—", VALUE_COLOR)
@@ -112,6 +117,8 @@ func show_group(units: Array[Human]) -> void:
 	if not visible:
 		return
 	_face.visible = false
+	_suffer_label.visible = false
+	_suffer_label.text = ""
 	if _grid.visible:
 		_grid.visible = false
 		_group_label.visible = true
@@ -166,6 +173,11 @@ func show_unit(u: Unit) -> void:
 		_grid.visible = true
 		_group_label.visible = false
 		reset_size.call_deferred()
+	var suffer: String = suffering_text(u)
+	if _suffer_label.text != suffer:
+		_suffer_label.text = suffer
+		_suffer_label.visible = suffer != ""
+		reset_size.call_deferred()
 	_title.text = u.get_display_name()
 	# un humain a un prénom : on rappelle sa classe à côté
 	_class_label.text = u.get_class_label() if u.get_display_name() != u.get_class_label() else ""
@@ -194,6 +206,10 @@ func show_unit(u: Unit) -> void:
 		(_values["age"] as Label).add_theme_color_override("font_color", OLD_COLOR if u.life.is_old() else VALUE_COLOR)
 		# la fatigue (#65) : en orange au-dessus de 50, « au repos » s'il souffle
 		_set_value("fatigue", fatigue_text(u))
+		# la santé (#68) : un cœur, le pourcentage, une flèche selon sa pente
+		_set_value("sante", health_text(u.life))
+		(_values["sante"] as Label).add_theme_color_override("font_color",
+			Unit.SUFFER_COLOR if u.life.is_unhealthy() and Life.gauges else VALUE_COLOR)
 		(_values["fatigue"] as Label).add_theme_color_override("font_color",
 			OLD_COLOR if u.life.fatigue_factor() < 1.0 else VALUE_COLOR)
 	# tempérament (#39) : il riposte ou il fuit
@@ -214,6 +230,19 @@ static func fatigue_text(u: Unit) -> String:
 	if u.is_resting():
 		text += " · au repos"
 	return text
+
+## « ♥ 78 % ↑ » (#68) : la flèche dit si elle monte ou baisse en ce moment.
+static func health_text(life: Life) -> String:
+	var text: String = "♥ %d %%" % roundi(life.fitness)
+	if Life.gauges and absf(life.fitness_rate) >= 1.0:
+		text += " ↑" if life.fitness_rate > 0.0 else " ↓"
+	return text
+
+## « En souffrance : blessé et épuisé » (#68), ou rien.
+static func suffering_text(u: Unit) -> String:
+	if u.life == null or not u.life.is_suffering():
+		return ""
+	return "En souffrance : " + " et ".join(PackedStringArray(u.life.suffering_causes(u.is_female())))
 
 ## Le potentiel en étoiles pleines et vides, sur 5 (#64).
 static func stars_text(n: int) -> String:

@@ -16,7 +16,7 @@ La troisième ressource du village, après le bois et l'or. Elle vient des buiss
 ![La carcasse entamée](res://assets/shared/units/boar_carcass_eaten_e.png)
 
 ## Ce que ça change
-La nourriture ne se dépense pas encore. Elle paiera les soldats et les chevaliers. Le villageois, lui, reste payé en bois.
+La nourriture paie les soldats et les chevaliers. Surtout, le village mange : au début de chaque mois, chaque habitant prend sa part dans les réserves. Bien nourri, il garde la [santé](sante) ; sans nourriture, il s'affaiblit. Le bandeau montre, à côté du compteur, ce que le village mange par mois.
 
 ## Comment en tirer parti
 - Commencez par les baies : elles sont proches du Town Center et aucune bête ne les garde.

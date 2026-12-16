@@ -67,6 +67,7 @@ func start_game() -> void:
 	game.living_world = wants_ambience()
 	game.small_game = wants_small_game()
 	Life.gauges = wants_gauges()
+	game.eating = wants_gauges()
 	add_child(game)
 	cam = game.get_node("IsoCamera")
 	await frames(10)

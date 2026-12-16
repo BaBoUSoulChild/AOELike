@@ -41,6 +41,7 @@ STABLE = ("scenes/entities/stable.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 KNIGHT = ("scenes/entities/knight.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 RABBIT = ("scenes/entities/rabbit.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 DEER = ("scenes/entities/deer.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
+FARM = ("scenes/entities/farm.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 AMB = "assets/shared/ambience/"
 GAME_ANIMS = [("idle", "repos", "IDLE_FRAMES"), ("walk", "marche", "WALK_FRAMES"),
               ("death", "mort", "DEATH_FRAMES"), ("carcass", "carcasse", None),
@@ -125,6 +126,18 @@ SPRITES = (
             **({"frames": ("scenes/entities/small_game.gd", frames)} if frames else {}))
        for k, kl, anchor in [("rabbit", "Lapin", RABBIT), ("deer", "Cerf", DEER)]
        for a, lbl, frames in GAME_ANIMS]
+    # les petits (#69) : marcassin, faon, lapereau (le jeu les affiche réduits)
+    + [dict({"key": f"boarlet_{a}_{d}", "label": f"Marcassin {lbl} {dl}",
+             "png": UNITS + f"boarlet_{a}_{d}.png", "anchor": BOAR},
+            **({"frames": ("scenes/entities/boar.gd", frames)} if frames else {}))
+       for a, lbl, frames in BOAR_ANIMS[:5] for d, dl in BOAR_DIRS]
+    + [dict({"key": f"{k}_{a}", "label": f"{kl} {lbl}", "png": UNITS + f"{k}_{a}.png", "anchor": anchor},
+            **({"frames": ("scenes/entities/small_game.gd", frames)} if frames else {}))
+       for k, kl, anchor in [("kit", "Lapereau", RABBIT), ("fawn", "Faon", DEER)]
+       for a, lbl, frames in GAME_ANIMS[:3]]
+    # ferme (#71) : le champ à ses quatre stades
+    + [{"key": f"farm_{st}", "label": f"Ferme : {sl}", "png": f"assets/shared/buildings/farm_{st}.png", "anchor": FARM}
+       for st, sl in [("sown", "semée"), ("growing", "en pousse"), ("ripe", "mûre"), ("fallow", "en chaume")]]
     # arbres selon la saison (#72)
     + [{"key": f"{t}_{se}", "label": f"{tl} {sl}", "png": RES + f"{t}_{se}.png", "anchor": WOOD}
        for t, tl in TREE_STAGES for se, sl in SEASONS]

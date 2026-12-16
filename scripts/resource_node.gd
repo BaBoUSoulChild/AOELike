@@ -98,6 +98,14 @@ var food_offset: Vector2 = Vector2.ZERO
 var food_scale: float = SPRITE_SCALE
 ## Vrai pour un buisson de baies (#103), faux pour une carcasse.
 var berries: bool = false
+## Le champ d'une ferme (#71) : la ferme le dessine ; épuisé, il reste en
+## chaume jusqu'à ce qu'on le ressème.
+var farm: Node2D = null
+## La saison (#71) : faux quand rien ne pousse (l'hiver tempéré) ; la
+## cueillette des baies, multipliée (plus abondantes l'été). Le jeu les règle
+## à chaque saison.
+static var crops_grow: bool = true
+static var berry_factor: float = 1.0
 var _initial: int = 0
 
 var _sprite: Sprite2D = null
@@ -136,6 +144,8 @@ func _build_visual() -> void:
 		Type.STONE:
 			_sprite.texture = TEX_STONE
 			_sprite.offset = OFFSET_STONE
+		Type.FOOD when farm != null:
+			_sprite.visible = false
 		Type.FOOD when berries:
 			_sprite.texture = TEX_BERRY
 			_sprite.offset = OFFSET_BERRY
@@ -163,6 +173,12 @@ static func sprite_rect(type: Type, bush: bool = false) -> Rect2:
 func collect(amount: int) -> int:
 	if _is_depleted:
 		return 0
+	if farm != null and not crops_grow:
+		return 0  # rien ne pousse en hiver (#71)
+	if farm != null and amount > 0:
+		amount = maxi(1, roundi(float(amount) * Farm.harvest_share()))
+	if berries and amount > 0:
+		amount = maxi(1, roundi(float(amount) * berry_factor))
 	var taken: int = mini(amount, quantity)
 	quantity -= taken
 	if resource_type == Type.WOOD and taken > 0:
@@ -173,6 +189,10 @@ func collect(amount: int) -> int:
 	if quantity <= 0:
 		_is_depleted = true
 		remove_from_group(GROUP)
+		if farm != null:
+			# un champ moissonné reste en chaume, à ressemer (#71)
+			emit_signal("depleted", self)
+			return taken
 		if resource_type == Type.FOOD and berries:
 			# un buisson cueilli reste là, dégarni
 			_sprite.texture = TEX_BERRY_EMPTY
@@ -193,7 +213,7 @@ func collect(amount: int) -> int:
 ## Ce que porte un villageois qui en revient (clé de Human.carry_textures) :
 ## le type de ressource, ou CARRY_BERRIES.
 func carry_look() -> Variant:
-	return CARRY_BERRIES if berries else int(resource_type)
+	return CARRY_BERRIES if berries or farm != null else int(resource_type)
 
 ## Étape de coupe de l'arbre (#44) : 0 intact, 1 entaillé, 2 penché, 3 souche.
 func cut_stage() -> int:
@@ -333,4 +353,15 @@ func get_hit_shape() -> PackedVector2Array:
 			return PackedVector2Array(HIT_WOOD)
 		Type.GOLD, Type.STONE:
 			return PackedVector2Array(HIT_GOLD)
+	if farm != null:
+		var h: Vector2 = farm.get_footprint_half() * 0.95
+		return PackedVector2Array([Vector2(0.0, -h.y), Vector2(h.x, 0.0), Vector2(0.0, h.y), Vector2(-h.x, 0.0)])
 	return PackedVector2Array(HIT_BERRY if berries else HIT_FOOD)
+
+## Ressemer un champ (#71) : il redonne sa nourriture.
+func refill(amount: int) -> void:
+	quantity = amount
+	_initial = amount
+	if _is_depleted:
+		_is_depleted = false
+		add_to_group(GROUP)

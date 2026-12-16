@@ -5,7 +5,16 @@ class_name SelectionPanel
 ## Panneau de sélection (#62) : la fiche de caractéristiques du personnage
 ## sélectionné, en haut à gauche sous le bandeau des ressources. Il ne
 ## s'affiche que pour un seul personnage sélectionné. En titre : son humeur
-## en petit visage, son prénom et sa classe (#83).
+## en petit visage, son prénom et sa classe (#83). Pour un groupe, le
+## nombre de personnages par classe (#121). Le bouton ✕ désélectionne,
+## sans viser un personnage qui bouge (#120).
+
+## Le joueur a touché ✕ : la sélection se vide.
+signal deselect_requested
+## Le joueur a touché « S'entraîner » (#66).
+signal train_requested
+## « Mettre à la retraite » (#89).
+signal retire_requested
 
 const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
@@ -15,6 +24,8 @@ const VALUE_COLOR: Color = Color(1.0, 0.95, 0.55)
 const BRAVE_COLOR: Color = Color(0.55, 0.9, 0.45)
 const FEARFUL_COLOR: Color = Color(1.0, 0.62, 0.3)
 const CLASS_COLOR: Color = Color(0.7, 0.68, 0.6)
+## « âgé » (#64) : en orange, pour qu'on pense à le remplacer.
+const OLD_COLOR: Color = Color(1.0, 0.62, 0.3)
 ## Humeur (#83) : content, neutre, mécontent (MoodFace.COLORS).
 const MOOD_WORDS: Array[String] = ["content", "neutre", "mécontent"]
 
@@ -23,6 +34,13 @@ var _title: Label
 var _class_label: Label
 var _face: MoodFace
 var _values: Dictionary = {}
+var _grid: GridContainer
+## Le groupe sélectionné (#121) : « 2 villageois · 1 artisan ».
+var _group_label: Label
+var _close: Button
+var _suffer_label: Label
+var _train: Button
+var _retire: Button
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP  # un clic sur le panneau ne sélectionne rien derrière
@@ -48,19 +66,55 @@ func _ready() -> void:
 	_class_label = _make_label("", CLASS_COLOR)
 	_class_label.size_flags_vertical = Control.SIZE_SHRINK_END
 	head.add_child(_class_label)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(spacer)
+	_close = Button.new()
+	_close.text = "✕"
+	_close.tooltip_text = "Désélectionner"
+	_close.focus_mode = Control.FOCUS_NONE
+	_close.custom_minimum_size = Vector2(32.0, 28.0)
+	_close.add_theme_font_size_override("font_size", 14)
+	_close.pressed.connect(func() -> void: deselect_requested.emit())
+	head.add_child(_close)
+	_group_label = _make_label("", VALUE_COLOR)
+	_group_label.visible = false
+	box.add_child(_group_label)
+	# en souffrance (#68) : sa cause, sous le titre
+	_suffer_label = _make_label("", Unit.SUFFER_COLOR)
+	_suffer_label.visible = false
+	box.add_child(_suffer_label)
 	var grid := GridContainer.new()
+	_grid = grid
 	grid.columns = 4
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 1)
 	box.add_child(grid)
 	var keys: Array[String] = UnitStats.KEYS.duplicate()
-	keys.append_array(["potentiel", "courage", "humeur"])
-	var extra: Dictionary = {"potentiel": "Potentiel", "courage": "Courage", "humeur": "Humeur"}
+	keys.append_array(["potentiel", "courage", "humeur", "age", "fatigue", "sante"])
+	var extra: Dictionary = {"potentiel": "Potentiel", "courage": "Courage", "humeur": "Humeur", "age": "Âge",
+		"fatigue": "Fatigue", "sante": "Santé"}
 	for key: String in keys:
 		grid.add_child(_make_label(UnitStats.LABELS.get(key, extra.get(key, key)), LABEL_COLOR))
 		_values[key] = _make_label("—", VALUE_COLOR)
 		_values[key].custom_minimum_size = Vector2(58.0, 0.0)
 		grid.add_child(_values[key])
+	# l'ordre « S'entraîner » (#66), pour lui seul ou tout le groupe
+	_train = Button.new()
+	_train.text = "S'entraîner"
+	_train.tooltip_text = "Pompes, abdos et sauts sur place : +1 % d'attaque et de défense toutes les 30 secondes, en forme"
+	_train.focus_mode = Control.FOCUS_NONE
+	_train.add_theme_font_size_override("font_size", 13)
+	_train.pressed.connect(func() -> void: train_requested.emit())
+	box.add_child(_train)
+	# la retraite (#89) : il part, une jeune recrue le remplace
+	_retire = Button.new()
+	_retire.text = "Mettre à la retraite"
+	_retire.tooltip_text = "Il quitte le village par le bord de la carte ; une jeune recrue de sa classe le remplace, au prix normal"
+	_retire.focus_mode = Control.FOCUS_NONE
+	_retire.add_theme_font_size_override("font_size", 13)
+	_retire.pressed.connect(func() -> void: retire_requested.emit())
+	box.add_child(_retire)
 	visible = false
 
 func _make_label(text: String, color: Color) -> Label:
@@ -70,12 +124,82 @@ func _make_label(text: String, color: Color) -> Label:
 	label.add_theme_color_override("font_color", color)
 	return label
 
+## La sélection : la fiche d'un personnage seul, le résumé d'un groupe
+## (#121), rien si elle est vide.
+func show_selection(units: Array[Human]) -> void:
+	if units.size() == 1:
+		show_unit(units[0])
+	else:
+		show_group(units)
+
+## Un groupe (#121) : son nombre en titre, puis le nombre par classe.
+func show_group(units: Array[Human]) -> void:
+	unit = null
+	visible = units.size() > 1
+	if not visible:
+		return
+	_face.visible = false
+	_suffer_label.visible = false
+	_suffer_label.text = ""
+	if _grid.visible:
+		_grid.visible = false
+		_group_label.visible = true
+		reset_size.call_deferred()
+	var title: String = group_title(units)
+	if _title.text != title:
+		_title.text = title
+	_class_label.text = ""
+	var text: String = group_text(units)
+	if _group_label.text != text:
+		_group_label.text = text
+		reset_size.call_deferred()
+
+## « 4 personnages » ; « 3 villageois » si tous sont de la même classe.
+static func group_title(units: Array[Human]) -> String:
+	var counts: Dictionary = class_counts(units)
+	if counts.size() == 1:
+		return "%d %s" % [units.size(), _plural(counts.keys()[0], units.size())]
+	return "%d personnages" % units.size()
+
+## « 2 villageois · 1 artisan · 1 soldate » : par classe, dans l'ordre de
+## la sélection.
+static func group_text(units: Array[Human]) -> String:
+	var counts: Dictionary = class_counts(units)
+	var parts: Array[String] = []
+	for label: String in counts:
+		parts.append("%d %s" % [counts[label], _plural(label, counts[label])])
+	return " · ".join(parts)
+
+## Nombre de personnages par classe (le nom de la classe en minuscules).
+static func class_counts(units: Array[Human]) -> Dictionary:
+	var counts: Dictionary = {}
+	for h: Human in units:
+		if not is_instance_valid(h):
+			continue
+		var label: String = (h.stats.display_name if h.stats != null else h.get_class_label()).to_lower()
+		counts[label] = counts.get(label, 0) + 1
+	return counts
+
+static func _plural(word: String, n: int) -> String:
+	if n <= 1 or word.ends_with("s") or word.ends_with("x"):
+		return word
+	return word + "s"
+
 ## Affiche la fiche de ce personnage (ou cache le panneau s'il n'en a pas).
 func show_unit(u: Unit) -> void:
 	unit = u
 	visible = u != null and u.stats != null
 	if not visible:
 		return
+	if not _grid.visible:
+		_grid.visible = true
+		_group_label.visible = false
+		reset_size.call_deferred()
+	var suffer: String = suffering_text(u)
+	if _suffer_label.text != suffer:
+		_suffer_label.text = suffer
+		_suffer_label.visible = suffer != ""
+		reset_size.call_deferred()
 	_title.text = u.get_display_name()
 	# un humain a un prénom : on rappelle sa classe à côté
 	_class_label.text = u.get_class_label() if u.get_display_name() != u.get_class_label() else ""
@@ -88,13 +212,63 @@ func show_unit(u: Unit) -> void:
 		_set_value("humeur", gendered(MOOD_WORDS[level], human.female))
 		(_values["humeur"] as Label).add_theme_color_override("font_color", MoodFace.COLORS[level])
 	for key: String in UnitStats.KEYS:
-		_set_value(key, format_stat(key, u.stats.get_stat(key)))
+		# une petite flèche si elle a monté ou baissé depuis sa création (#64)
+		var arrow: String = ""
+		if u.life != null and key != "pv":
+			arrow = [" ↓", "", " ↑"][u.life.trend(key) + 1]
+		_set_value(key, format_stat(key, u.stats.get_stat(key)) + arrow)
 	# PV : actuels sur maximum (#38)
 	_set_value("pv", "%d / %d" % [ceili(u.health.hp), roundi(u.health.max_hp)])
 	_set_value("potentiel", _decimal(u.stats.potential, 2))
+	# l'âge (#64), en mois, et « âgé » dans ses derniers mois ; le potentiel en étoiles
+	_set_value("age", "—")
+	if u.life != null:
+		_set_value("potentiel", "%s %s" % [_decimal(u.stats.potential, 2), stars_text(u.life.stars())])
+		_set_value("age", age_text(u.life, u.is_female()))
+		(_values["age"] as Label).add_theme_color_override("font_color", OLD_COLOR if u.life.is_old() else VALUE_COLOR)
+		# la fatigue (#65) : en orange au-dessus de 50, « au repos » s'il souffle
+		_set_value("fatigue", fatigue_text(u))
+		# la santé (#68) : un cœur, le pourcentage, une flèche selon sa pente
+		_set_value("sante", health_text(u.life))
+		(_values["sante"] as Label).add_theme_color_override("font_color",
+			Unit.SUFFER_COLOR if u.life.is_unhealthy() and Life.gauges else VALUE_COLOR)
+		(_values["fatigue"] as Label).add_theme_color_override("font_color",
+			OLD_COLOR if u.life.fatigue_factor() < 1.0 else VALUE_COLOR)
 	# tempérament (#39) : il riposte ou il fuit
 	_set_value("courage", gendered("courageux" if u.stats.brave else "peureux", u.is_female()))
 	(_values["courage"] as Label).add_theme_color_override("font_color", BRAVE_COLOR if u.stats.brave else FEARFUL_COLOR)
+
+## « 3 mois », « 9 mois · âgé » (#64).
+static func age_text(life: Life, female: bool) -> String:
+	var months: int = floori(life.age)
+	var text: String = "%d mois" % months
+	if life.is_old():
+		text += " · " + ("trop vieille" if female else "trop vieux")
+	return text
+
+## « 35 % », « 100 % · au repos » (#65).
+static func fatigue_text(u: Unit) -> String:
+	var text: String = "%d %%" % roundi(u.life.fatigue)
+	if u.is_resting():
+		text += " · au repos"
+	return text
+
+## « ♥ 78 % ↑ » (#68) : la flèche dit si elle monte ou baisse en ce moment.
+static func health_text(life: Life) -> String:
+	var text: String = "♥ %d %%" % roundi(life.fitness)
+	if Life.gauges and absf(life.fitness_rate) >= 1.0:
+		text += " ↑" if life.fitness_rate > 0.0 else " ↓"
+	return text
+
+## « En souffrance : blessé et épuisé » (#68), ou rien.
+static func suffering_text(u: Unit) -> String:
+	if u.life == null or not u.life.is_suffering():
+		return ""
+	return "En souffrance : " + " et ".join(PackedStringArray(u.life.suffering_causes(u.is_female())))
+
+## Le potentiel en étoiles pleines et vides, sur 5 (#64).
+static func stars_text(n: int) -> String:
+	return "★".repeat(n) + "☆".repeat(5 - n)
 
 func _set_value(key: String, text: String) -> void:
 	var label: Label = _values[key]

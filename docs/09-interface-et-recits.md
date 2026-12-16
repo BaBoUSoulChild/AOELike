@@ -30,7 +30,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Menu « Construire » (#53) | À gauche, sous le bandeau, quand des villageois sont sélectionnés : un bouton par bâtiment et par matériau, avec son coût (« Maison en bois · 30 bois », « Maison en pierre · 15 bois et 25 pierre », #70), grisé si le village ne peut pas payer. |
 | Fantôme de placement (#53) | Pendant la pose : un losange vert ou rouge à la taille de l'emprise, avec les fondations en transparence. Au doigt, deux boutons en haut au centre : « ✓ Poser » et « ✕ Annuler ». |
 | Panneau du bâtiment (#53) | En haut à gauche, quand un bâtiment ou un chantier est sélectionné et aucun villageois : son nom (« Chantier : la maison »), PV, état, avancement, bâtisseurs, fondations, file de production. Pour un chantier, le bouton « Annuler le chantier ». |
-| Fiche du personnage | Sous le bandeau, quand un seul personnage est sélectionné : son humeur en petit visage, son prénom et sa classe (« Tanguy Villageois », #83), puis ses caractéristiques (PV, attaque, défense, construction, intelligence, récolte, endurance, vitesse, portée, cadence, vision, potentiel, courage, humeur) (#62). |
+| Fiche du personnage | Un bouton ✕ en haut à droite désélectionne (#120). Pour un groupe : son nombre et le nombre par classe, « 3 personnages · 2 villageois · 1 soldat » (#121). Sous le bandeau, quand un seul personnage est sélectionné : son humeur en petit visage, son prénom et sa classe (« Tanguy Villageois », #83), puis ses caractéristiques (PV, attaque, défense, construction, intelligence, récolte, endurance, vitesse, portée, cadence, vision, potentiel, courage, humeur) (#62). |
 | Zone d'instructions | En bas, à droite du bouton Menu (voir ci-dessous). |
 | Toasts | En haut à droite, sous l'horloge (voir ci-dessous). |
 | Rectangle de sélection | Cadre bleu clair quand on glisse avec le bouton gauche. |
@@ -45,9 +45,10 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 | Sélection | À la souris | Au doigt |
 |---|---|---|
-| Rien | « Clic : sélectionner · Glisser : rectangle · Double-clic : tous · ZQSD : caméra · Molette : zoom » | « Tap : sélectionner · Appui long : toute la pile · Glisser : caméra · Pincer : zoom » |
-| Un personnage | « Villageois · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Clic dans le vide : désélectionner ». Le nom suit la sélection (#54) : « Villageoise », « Artisan », « 3 villageois », « 2 artisans », « 3 soldats » (#46), « 4 personnages » quand les classes se mêlent | « Villageois · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur lui : désélectionner » |
-| Plusieurs villageois | Même chose, avec leur nombre : « 4 villageois · … » | « … · Tap sur l'un d'eux : désélectionner » |
+| Rien | « Clic : sélectionner · Glisser : rectangle (Maj : ajouter) · Double-clic : tous · ZQSD : caméra · Molette : zoom » | « Tap : sélectionner · Appui long : multi-sélection · Glisser : caméra · Pincer : zoom » |
+| Un personnage | « Villageois · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Ctrl+clic : ajouter ou retirer · Clic dans le vide : désélectionner » (#121). Le nom suit la sélection (#54) : « Villageoise », « Artisan », « 3 villageois », « 2 artisans », « 3 soldats » (#46), « 4 personnages » quand les classes se mêlent | « Villageois · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur un autre : le sélectionner · ✕ : désélectionner » (#120) |
+| Plusieurs villageois | Même chose, avec leur nombre : « 4 villageois · … » | Même chose, avec leur nombre |
+| Mode Multi-sélection (#121) | — | « Multi-sélection · 3 personnages · Tap sur un personnage : l'ajouter ou le retirer · OK : donner un ordre au groupe · ✕ : tout désélectionner » |
 | Town Center | « Town Center · Produire : un villageois pour 50 bois, un artisan pour 50 bois et 25 or · Clic ailleurs : désélectionner » | Même chose, avec « Tap ailleurs » |
 | Pose d'un bâtiment (#53) | « Maison en bois (30 bois) · Clic : poser le chantier · Clic droit ou Échap : annuler » | « Maison en bois (30 bois) · Tap : choisir l'emplacement · ✓ Poser · ✕ Annuler » |
 | Un chantier (#53) | « Chantier : la maison · Villageois sélectionnés, clic droit dessus : bâtir · Annuler : rend 60 % du prix » | Même chose, avec « tap dessus » |
@@ -79,15 +80,17 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 
 | Action | Souris et clavier | Tactile |
 |---|---|---|
-| Sélectionner | Clic gauche sur un villageois ou le Town Center | Tap |
-| Sélection multiple | Glisser avec le bouton gauche (au-delà de 12 pixels) | — |
+| Sélectionner | Clic gauche sur un personnage ou un bâtiment : il remplace la sélection | Tap sur un de ses personnages, même quand un autre est sélectionné : il le remplace et dit comment il va (#120). Un tap qui ne touche personne prend le personnage le plus proche, à 24 pixels de l'écran près |
+| Sélection multiple | Glisser avec le bouton gauche (au-delà de 12 pixels) ; avec Maj, les personnages du rectangle s'ajoutent à la sélection (#121) | Mode « Multi-sélection » (#121, voir plus bas) |
+| Ajouter ou retirer un personnage (#121) | Ctrl+clic sur lui (Cmd+clic sur Mac) | Dans le mode Multi-sélection : tap sur lui |
 | Villageois suivant d'une pile | Nouveau clic au même endroit (à 8 pixels près) : le suivant, du plus en avant au plus en arrière, puis on reboucle (#63) | — |
 | Tous les villageois visibles | Double-clic sur un villageois (#63) | — |
-| Toute une pile | — | Appui long (une demi-seconde) sur la pile (#63) |
-| Désélectionner | Clic gauche dans le vide | Tap sur un villageois déjà sélectionné, s'il n'est pas caché par l'objet touché |
+| Mode Multi-sélection (#121) | — | Appui long (une demi-seconde) sur un personnage : le mode s'ouvre avec lui (ou toute la pile sous le doigt), une courte vibration si le navigateur le permet. Un bandeau en haut : « Multi-sélection · 3 personnages », **Tous à l'écran**, **OK**, **✕**. Chaque tap sur un personnage l'ajoute ou le retire ; un tap ailleurs ne fait rien ; glisser déplace la caméra, pincer zoome. OK ferme le mode et garde la sélection : le tap suivant donne l'ordre à tout le groupe. ✕ ferme le mode et désélectionne. Le rectangle au doigt n'est pas prévu (décision du PO, 15/12) |
+| Désélectionner | Clic gauche dans le vide, ou bouton ✕ de la fiche (#120) | Tap sur un personnage déjà sélectionné, s'il n'est pas caché par l'objet touché, ou bouton ✕ de la fiche (#120) |
 | Récolter | Clic droit sur un arbre ou un rocher d'or | Tap sur la ressource, avec des villageois sélectionnés |
 | Construire (#53) | Bouton « Construire », choix du bâtiment, clic sur un emplacement vert ; clic droit ou Échap pour annuler | Bouton, puis tap sur l'emplacement et « ✓ Poser » |
 | Bâtir un chantier (#53) | Clic droit sur le chantier | Tap sur le chantier, avec des villageois sélectionnés |
+| Tap sur un bâtiment, avec des personnages sélectionnés (#120) | — | L'ordre s'il a un sens, sinon la sélection (décision du PO, 15/12) : un chantier ou des fondations à reprendre → bâtir ; un bâtiment blessé ou négligé (entretien sous le seuil) → réparer ; le Town Center, si l'un d'eux porte une charge → déposer ; sinon (intact, en ruine) → le bâtiment est sélectionné |
 | Attaquer | Clic droit sur un animal ou un ennemi : son anneau clignote en rouge (#39) | Tap sur la cible, avec des villageois sélectionnés |
 | Se déplacer | Clic droit sur le sol (hors de la carte : ignoré) | Tap sur le sol |
 | Déposer la charge | Clic droit sur le Town Center | Tap sur le Town Center |

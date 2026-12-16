@@ -228,16 +228,19 @@ Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec p
 | Bâtisseur 🟢 | Chantier | Force de construction et intelligence : vitesse et qualité des fondations. Il gagne déjà du travail fourni, compté pour sa future expérience. | #53, #55 |
 
 ## 3.8 Recrues et retraités — Sprint 13 (#89)
-| Règle | Prévu | Statut |
+🟢 **En jeu**. Réglage `rendement_vieux` dans `resources/vie.cfg` (section `[age]`).
+
+| Règle | En jeu | Statut |
 |---|---|---|
-| Trop vieux | Les 2 derniers mois de l'espérance de vie. Il produit encore, mais au minimum : un quart de son rendement 🟡. Il faudra le remplacer. Mention dans le panneau ; le personnage le dit. | 🔵 |
-| Mise à la retraite | Un bouton dans son panneau. Il cesse de travailler, **quitte la carte** par le bord le plus proche et libère sa place. | 🔵 il quitte la carte |
-| Remplacement | Une recrue de la même classe arrive au bâtiment qui produit cette classe : jeune, sans expérience, avec un nouveau potentiel, un nouveau courage et un nouveau prénom. | 🔵 |
-| Prix de la recrue | Le prix normal de sa classe et son temps de production. | 🔵 |
-| Renouveler les anciens | Un bouton met à la retraite tous ceux qui sont trop vieux et lance leurs remplacements, dans la limite des ressources. | 🔵 |
-| Renouvellement automatique | Une case pour le faire au fil de l'eau. | 🔵 |
-| Deuil | Une retraite n'entraîne pas de deuil ; un petit moment de fête. | 🔵 |
-| Narration | « Après une vie de labeur, Erwan prend sa retraite. » | 🔵 |
+| Trop vieux | Les 2 derniers mois de l'espérance de vie : récolte, chantier, réparation et entretien au quart (`Human.work_efficiency`). La fiche dit « 9 mois · trop vieux » en orange ; toast « Un villageois est trop vieux : pensez à le remplacer », narrateur et bulle. | 🟢 · 🟡 valeur |
+| Mise à la retraite | Bouton « Mettre à la retraite » sous la fiche (pour un personnage ou toute la sélection). Il lâche sa charge, quitte la population et la sélection, n'est plus une cible, marche jusqu'au bord de la carte le plus proche et disparaît. Toast « Erwan prend sa retraite » et narrateur. | 🟢 |
+| Remplacement | Une recrue de la même classe entre aussitôt dans la file du bâtiment qui la produit (Town Center, caserne, écurie) : jeune, sans expérience, nouveau potentiel, nouveau courage, nouveau prénom. | 🟢 |
+| Prix de la recrue | Le prix normal de sa classe et son temps de production ; sans les ressources, le toast habituel le dit et la recrue n'est pas lancée. | 🟢 |
+| Renouveler les anciens | Bouton du Town Center « Renouveler les anciens (N) » : tous les trop vieux partent, leurs remplaçants entrent en production tant que les ressources suffisent. Toast de bilan « Renouvellement : 3 retraites, 2 remplaçants en production ». | 🟢 |
+| Renouvellement automatique | Case du Town Center : chaque personnage qui devient trop vieux part aussitôt et se fait remplacer. | 🟢 |
+| Deuil | Une retraite n'entraîne pas de deuil ; le petit moment de fête viendra avec l'humeur (#88). | 🟢 pas de deuil · 🔵 fête |
+| Narration | « Après une vie de labeur, Erwan prend sa retraite. » ; bulle d'au revoir ; article « Retraite et renouvellement ». | 🟢 |
+| Ennemi | La faction ennemie renouvellera aussi ses anciens, quand elle existera (#81). | 🔵 plus tard |
 
 ## 3.9 Unités ennemies — Sprint 15 (#56, #79)
 - **Pour le MVP** 🔵 : des ennemis préconfigurés, soldats et chevaliers aux mêmes caractéristiques que ceux du joueur (#79, #80).

@@ -144,6 +144,21 @@ static func values() -> Dictionary:
 		"usure.cout": Upkeep.COST_SHARE * 100.0,
 		"soldat.cout": Costs.text(UnitStats.production_cost("soldat")),
 		"soldat.production": UnitStats.production_time("soldat"),
+		"faune.adultes_min": roundi(LifeRules.num("faune", "adultes_min", 2.0)),
+		"faune.meute_max": roundi(LifeRules.num("faune", "meute_max", 6.0)),
+		"faune.lapins_max": roundi(LifeRules.num("faune", "lapins_max", 10.0)),
+		"faune.cerfs_max": roundi(LifeRules.num("faune", "cerfs_max", 8.0)),
+		"faune.croissance": LifeRules.num("faune", "croissance", 2.0),
+		"faune.plafond": roundi(LifeRules.num("faune", "plafond", 40.0)),
+		"faune.arrivee_chance": roundi(LifeRules.num("faune", "arrivee_chance", 0.15) * 100.0),
+		"faune.arrivee_chance_rare": roundi(LifeRules.num("faune", "arrivee_chance_rare", 0.5) * 100.0),
+		"age.rendement_vieux": roundi(LifeRules.num("age", "rendement_vieux", 0.25) * 100.0),
+		"ferme.cout": Costs.text(BuildingCatalog.cost("ferme")),
+		"ferme.pv": BuildingCatalog.max_hp("ferme"),
+		"ferme.nourriture": Farm.field_food(),
+		"ferme.ressemer": Costs.text(Farm.reseed_cost()),
+		"ferme.duree_villageois": BuildingCatalog.work("ferme") / (float(villager.get("construction", 1)) * Human.BUILD_PER_POINT),
+		"ferme.baies_ete": roundi((Climate.make("tempere").berry_factor(1) - 1.0) * 100.0),
 		"caserne.cout": Costs.text(BuildingCatalog.cost("caserne")),
 		"caserne.cout_pierre": Costs.text(BuildingCatalog.cost("caserne", "pierre")),
 		"caserne.pv": BuildingCatalog.max_hp("caserne"),
@@ -166,6 +181,15 @@ static func values() -> Dictionary:
 		"usure.villageois": float(villager.get("construction", 1)) * Upkeep.PER_POINT * 6000.0,
 		"usure.artisan": float(artisan.get("construction", 1)) * Upkeep.PER_POINT * 6000.0,
 		"usure.reprise": Upkeep.REWORK_COST_SHARE * 100.0,
+		# la vie des personnages (#64) : resources/vie.cfg
+		"age.esperance_min": LifeRules.num("age", "esperance_min"),
+		"age.esperance_max": LifeRules.num("age", "esperance_max"),
+		"age.periode": LifeRules.num("age", "vieillissement_periode"),
+		"age.perte": LifeRules.num("age", "vieillissement_perte") * 100.0,
+		"age.plancher": LifeRules.num("age", "vieillissement_plancher") * 100.0,
+		"age.avance": LifeRules.num("age", "age_avance"),
+		"age.heures_min": LifeRules.num("age", "esperance_min") * GameClock.MONTH_SECONDS / 3600.0,
+		"age.heures_max": LifeRules.num("age", "esperance_max") * GameClock.MONTH_SECONDS / 3600.0,
 		"temps.jour_minutes": GameClock.DAY_SECONDS / 60.0,
 		"temps.mois_minutes": GameClock.MONTH_SECONDS / 60.0,
 		"temps.mois_rapide": GameClock.MONTH_SECONDS / 60.0 / Settings.SPEED_SCALES[Settings.Speed.FAST],
@@ -225,6 +249,23 @@ static func values() -> Dictionary:
 		"humeur.deuil_duree": feelings["deuil"]["duree"],
 		"humeur.joie": feelings["joie"]["effet"],
 		"humeur.joie_duree": feelings["joie"]["duree"],
+		"humeur.faim": roundi(LifeRules.num("humeur", "faim")),
+		"humeur.epuisement": roundi(LifeRules.num("humeur", "epuisement")),
+		"humeur.froid": roundi(LifeRules.num("humeur", "froid")),
+		"humeur.maladie": roundi(LifeRules.num("humeur", "maladie")),
+		"humeur.surmenage": roundi(LifeRules.num("humeur", "surmenage")),
+		"humeur.surmenage_minutes": roundi(LifeRules.num("humeur", "surmenage_minutes")),
+		"humeur.chaleur": "+%d" % roundi(LifeRules.num("humeur", "chaleur")),
+		"humeur.fierte": roundi(Mood.effect("fierte")),
+		"humeur.fete": roundi(Mood.effect("fete")),
+		"humeur.fete_duree": roundi(Mood.duration("fete")),
+		"humeur.contagion_max": roundi(LifeRules.num("humeur", "contagion_max")),
+		"humeur.tres_content": roundi(LifeRules.num("humeur", "tres_content")),
+		"humeur.bonus": roundi(LifeRules.num("humeur", "bonus_content") * 100.0),
+		"humeur.malus_min": roundi(LifeRules.num("humeur", "malus_min") * 100.0),
+		"humeur.malus_max": roundi(LifeRules.num("humeur", "malus_max") * 100.0),
+		"humeur.refus": roundi(LifeRules.num("humeur", "refus_sous")),
+		"humeur.depart": LifeRules.num("humeur", "depart_mois"),
 	}
 	human.free()
 	res.free()
@@ -300,4 +341,21 @@ static func _inline(text: String) -> String:
 		var v: String = value_text(m.get_string(1))
 		if v != "":
 			text = text.replace(m.get_string(0), v)
+	return french_spacing(text)
+
+## Typographie française : une espace insécable dans les guillemets et
+## devant « : ; ? ! », pour qu'un « » » ne se retrouve jamais seul en début
+## de ligne (recette du sprint 12). Sur le web, Godot n'a pas les règles
+## de coupure d'ICU et coupe à toute espace, même insécable (U+00A0, U+202F) :
+## on écrit donc U+E000, un caractère de la zone privée que la police des
+## symboles affiche comme une espace fine vide (tools/fonts/espace_insecable.py,
+## recette du sprint 13).
+const NBSP: String = "\ue000"
+
+static func french_spacing(text: String) -> String:
+	# les insécables ordinaires déjà écrits dans les articles, aussi
+	text = text.replace("\u00a0", NBSP)
+	text = text.replace("« ", "«" + NBSP).replace(" »", NBSP + "»")
+	for mark: String in [":", ";", "?", "!"]:
+		text = text.replace(" " + mark, NBSP + mark)
 	return text

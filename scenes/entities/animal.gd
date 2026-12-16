@@ -28,6 +28,18 @@ signal alerted(animal: Animal, charging: bool)
 var home: Vector2 = Vector2.ZERO
 var _pause: float = 0.0
 
+## Le petit devient adulte (#69) : le jeu le raconte.
+signal grew_up(animal: Animal)
+
+## Croissance (#69) : 0 à la naissance, 1 adulte. Un petit est plus petit,
+## n'attaque pas, fuit, et suit un adulte (parent). Le jeu met growth à 0
+## avant de le poser sur la carte, pour qu'il ait les dessins des petits.
+var growth: float = 1.0
+var parent: Animal = null
+var _adult_scale: float = 0.0
+var _adult_hit: Rect2 = Rect2()
+var _adult_hp: float = 0.0
+
 func _init() -> void:
 	faction = Faction.WILD
 	falls_over = false
@@ -40,9 +52,59 @@ func _ready() -> void:
 		temper = Temper.AGGRESSIVE if stats.temper == "agressif" else Temper.SHY
 	home = position
 	_pause = randf_range(wander_pause_min, wander_pause_max)
+	_adult_scale = sprite_scale
+	_adult_hit = hit_rect
+	_adult_hp = health.max_hp
+	if is_young():
+		temper = Temper.SHY
+		_apply_growth()
+
+## Le nom du petit (« petit » dans sa fiche) tant qu'il grandit.
+func get_class_label() -> String:
+	if is_young():
+		var young: String = str(UnitStats.class_sheet(class_id).get("petit", ""))
+		if young != "":
+			return young
+	return super.get_class_label()
+
+## Vrai tant que c'est un petit (marcassin, lapereau, faon).
+func is_young() -> bool:
+	return growth < 1.0
+
+## Sa taille par rapport à l'adulte : taille_petit à la naissance, puis 1.
+func size_share() -> float:
+	return lerpf(LifeRules.num("faune", "taille_petit", 0.6), 1.0, clampf(growth, 0.0, 1.0))
+
+## Part de la nourriture d'un adulte que donne sa carcasse.
+func food_share() -> float:
+	return lerpf(LifeRules.num("faune", "nourriture_petit", 0.3), 1.0, clampf(growth, 0.0, 1.0))
+
+func _apply_growth() -> void:
+	var k: float = size_share()
+	sprite_scale = _adult_scale * k
+	hit_rect = Rect2(_adult_hit.position * k, _adult_hit.size * k)
+	var ratio: float = health.ratio()
+	health.max_hp = _adult_hp * lerpf(LifeRules.num("faune", "pv_petit", 0.4), 1.0, clampf(growth, 0.0, 1.0))
+	health.hp = health.max_hp * ratio
+
+## Il grandit : adulte en « croissance » mois (#69). Ses caractéristiques
+## montent avec lui ; adulte, il prend les dessins et le tempérament des
+## adultes.
+func grow(delta: float) -> void:
+	if not is_young() or is_dead():
+		return
+	growth = minf(1.0, growth + delta / (LifeRules.num("faune", "croissance", 2.0) * Life.month_seconds()))
+	_apply_growth()
+	if not is_young():
+		parent = null
+		if stats != null and stats.temper != "":
+			temper = Temper.AGGRESSIVE if stats.temper == "agressif" else Temper.SHY
+		anims = _make_animations()
+		grew_up.emit(self)
 
 func _update_state(delta: float) -> void:
 	super._update_state(delta)
+	grow(delta)
 	if not is_settled():
 		return
 	speed_factor = 1.0
@@ -52,8 +114,21 @@ func _update_state(delta: float) -> void:
 		_pause = randf_range(wander_pause_min, wander_pause_max)
 		_wander()
 
+## Épuisé (#65) : il s'allonge et s'endort, même en pleine charge.
+func can_collapse_from_fatigue() -> bool:
+	return _state != State.RESTING and _state != State.DEAD and _state != State.FLEEING
+
+## Endormi, il ne répond pas à l'appel de sa meute : seul un coup le
+## réveille (#65, proposition du 14 décembre).
+func attack(target: Unit, ordered: bool = true) -> bool:
+	if _state == State.RESTING or is_young():
+		return false  # un petit n'attaque pas, il fuit (#69)
+	return super.attack(target, ordered)
+
 ## Fait quelques pas au hasard autour de son coin.
 func _wander() -> void:
+	if _follow_parent():
+		return
 	var a: float = randf() * TAU
 	var r: float = sqrt(randf()) * wander_radius
 	move_to(home + Vector2(cos(a) * r, sin(a) * r * 0.5))
@@ -79,3 +154,12 @@ func react_to_threat(source: Node2D) -> void:
 	move_to(position + away.normalized() * flee_distance)
 	speed_factor = 1.0
 	alerted.emit(self, false)
+
+## Un petit suit son parent (#69) : il trotte à côté de lui.
+func _follow_parent() -> bool:
+	if not is_young() or parent == null or not is_instance_valid(parent) or parent.is_dead():
+		return false
+	var a: float = randf() * TAU
+	move_to(parent.position + Vector2(cos(a) * 22.0, sin(a) * 11.0))
+	speed_factor = maxf(wander_pace, 0.6)
+	return true

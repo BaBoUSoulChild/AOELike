@@ -95,6 +95,15 @@ func tree_look(season: int) -> int:
 func insects(season: int) -> bool:
 	return bool(_value(season, "insectes", true))
 
+## Les fermes donnent-elles en cette saison (#71) ? Rien ne pousse en
+## hiver en climat tempéré.
+func crops_grow(season: int) -> bool:
+	return bool(_value(season, "cultures", true))
+
+## La cueillette des baies en cette saison (#71) : plus abondantes l'été.
+func berry_factor(season: int) -> float:
+	return float(_value(season, "baies", 1.0))
+
 func falling_leaves(season: int) -> bool:
 	return bool(_value(season, "feuilles", false))
 

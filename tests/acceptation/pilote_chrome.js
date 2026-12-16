@@ -22,6 +22,8 @@ const http = require('http');
           else if (op === 'down') await page.mouse.down({ button: a[0] || 'left' });
           else if (op === 'up') await page.mouse.up({ button: a[0] || 'left' });
           else if (op === 'key') await page.keyboard.press(a[0]);
+          else if (op === 'kdown') await page.keyboard.down(a[0]);
+          else if (op === 'kup') await page.keyboard.up(a[0]);
           else if (op === 'hold') { await page.keyboard.down(a[0]); await page.waitForTimeout(a[1]); await page.keyboard.up(a[0]); }
           else if (op === 'wait') await page.waitForTimeout(a[0]);
           else if (op === 'shot') await page.screenshot({ path: a[0], type: 'png' });

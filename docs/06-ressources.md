@@ -9,7 +9,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|---|---|
 | **Bois** | 🟢 | arbres ; plus tard bois dispersé par la tornade, bois flotté | villageois, bâtiments, entretien, ressemer les fermes | #53, #55 |
 | **Or** | 🟢 | rochers d'or ; plus tard filons ouverts par un séisme | artisan, soldat, chevalier, caserne, écurie, armes célestes | #46, #47, #54 |
-| **Nourriture** | 🟢 (#52, #103) | buissons de baies, carcasses de sanglier ; puis lapins, cerfs, fermes | pas encore dépensée ; plus tard soldat, chevalier, alimentation de chacun | #52, #68 |
+| **Nourriture** | 🟢 (#52, #103, #71) | buissons de baies, carcasses de sanglier, fermes (#71) ; puis lapins, cerfs | pas encore dépensée ; plus tard soldat, chevalier, alimentation de chacun | #52, #68 |
 | **Pierre** | 🟢 (#70) | carrières ; plus tard filons ouverts par un séisme | bâtiments en pierre (et leur réparation) ; plus tard entretien, fondations renforcées | #70 |
 | **Métal céleste** | Sprint 14 | cratères de météorites | armes et armures (#86), monnaie (#87) | #77 |
 | **Pièces (trésor)** | Backlog | impôts sur les échanges | acheter aux marchands et aux autres villages, financer de grands projets | #87 |
@@ -96,10 +96,10 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Quantité | 125 par buisson, comme dans Age of Empires II 🟢 (provisoire) |
 | Épuisé | Reste sur place, sans baies, non ciblable 🟢 ; le narrateur l'explique la première fois |
 | Apparence | Buisson plein, puis cueilli ; villageois qui porte un panier 🟢, ébauches de `tools/pixel-art/make_berry_bush.py` à retoucher dans l'atelier |
-| Saisons | Plus abondant en été 🔵 (#71, #72) |
+| Saisons | Plus abondant en été : chaque cueillette donne 25 % de plus (`baies = 1.25` dans `resources/climats.cfg`) 🟢 (#71) |
 
 ### Champ de ferme
-**Sprint 13** (#71). Voir la [ferme](05-batiments.md#ferme).
+🟢 **En jeu** (#71). Une ressource de nourriture posée sur la ferme terminée : voir la [ferme](05-batiments.md#ferme).
 
 ### Carrière de pierre
 🟢 **En jeu** (#70).

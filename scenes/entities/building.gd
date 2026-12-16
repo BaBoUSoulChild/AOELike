@@ -193,6 +193,10 @@ func _hit_polygon() -> Array[Vector2]:
 func _bar_height() -> float:
 	return (BLOCK_HEIGHT + 20.0) * get_footprint_tiles() + get_footprint_half().y
 
+## Vrai si l'on marche à travers (un champ, #71) : il n'est pas un obstacle.
+func is_walkable() -> bool:
+	return false
+
 ## Places de population qu'il donne (#90) : terminé et debout seulement.
 func get_places() -> int:
 	return BuildingCatalog.places(type_id) if built and not _ruined else 0

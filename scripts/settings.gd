@@ -48,6 +48,7 @@ static func ensure_loaded() -> void:
 	if _loaded:
 		return
 	_loaded = true
+	_add_symbol_font()
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) != OK:
 		return
@@ -105,3 +106,18 @@ static func set_climate(value: String) -> void:
 	ensure_loaded()
 	climate = value
 	save()
+
+## Les symboles de l'interface (★ ☆ ♥ ↑ ↓ ✕…) : la police par défaut ne
+## les a pas dans la version web, qui n'a pas les polices du système. Une
+## police de secours, tirée de DejaVu Sans (licence libre), les fournit
+## (recette du sprint 13).
+const SYMBOL_FONT: String = "res://assets/fonts/symboles.ttf"
+
+static func _add_symbol_font() -> void:
+	var base: Font = ThemeDB.fallback_font
+	var symbols: Font = load(SYMBOL_FONT) as Font
+	if base == null or symbols == null or base.fallbacks.has(symbols):
+		return
+	var list: Array[Font] = base.fallbacks.duplicate()
+	list.append(symbols)
+	base.fallbacks = list

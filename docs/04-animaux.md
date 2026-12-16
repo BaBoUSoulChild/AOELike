@@ -13,21 +13,24 @@ Trois meutes de sangliers vivent sur la carte (#42), avec leurs dessins (#41). L
 - **Fiche commune** : mêmes caractéristiques que les humains ([Caractéristiques](02-caracteristiques.md)), avec ±10 % par individu.
 - **Pas de collision** avec les humains : ils ne gênent ni la récolte ni les déplacements. L'écartement doux ne joue qu'entre animaux, ou entre humains : un sanglier ne bouscule pas un villageois au travail 🟢 (#42).
 - **Ne s'attaquent pas aux bâtiments** 🟢 (#45).
-- **Fatigue** 🔵 (#43, #65) : un animal qui charge longtemps s'essouffle, puis s'allonge et s'endort aussitôt. C'est l'occasion pour les humains de l'attaquer. Il dort jusqu'à ce que sa fatigue retombe à 50 % ; un coup le réveille, mais il reste épuisé (−30 %) 🟡.
-- **Âge** : ils vieillissent et meurent de vieillesse, avec une espérance de vie de 8 à 12 mois, comme les humains 🔵 (#64, #69).
+- **Fatigue** 🟢 (#43, #65) : un animal qui charge longtemps s'essouffle, puis s'allonge et s'endort aussitôt. C'est l'occasion pour les humains de l'attaquer. Il dort jusqu'à ce que sa fatigue retombe à 50 % ; un coup le réveille, mais il reste épuisé (−30 %) 🔵 (question 17, validée le 16 décembre).
+- **Âge** : ils vieillissent et meurent de vieillesse, avec une espérance de vie de 8 à 12 mois, comme les humains 🟢 (#64). Un sanglier mort de vieillesse laisse sa carcasse. Des petits naissent et des animaux arrivent pour les remplacer 🟢 (#69).
 - **Nuit** : plus nombreux et plus actifs ; les sangliers s'éloignent davantage de leur arbre 🔵 (#57).
 - **Expression** 🟢 (#83) : des symboles plutôt que des mots, dans une bulle au-dessus de lui : « !! » en rouge quand il charge, « ! » quand il fuit. Pas plus d'une fois toutes les 6 secondes.
 - **Mort** 🟢 (#52) : le sanglier laisse une carcasse qui se récolte comme nourriture ([Ressources](06-ressources.md#carcasse)). Les autres animaux en laisseront aussi (#51).
 
 ### Renouvellement de la faune (#69)
-| Règle | Prévu | Statut |
+🟢 **En jeu**. Réglages dans `resources/vie.cfg`, section `[faune]` ; code dans `scripts/wildlife.gd`.
+
+| Règle | En jeu | Statut |
 |---|---|---|
-| Naissances | Un petit par mois et par groupe, si le groupe compte au moins deux adultes et n'a pas atteint sa taille maximale. | 🔵 |
-| Le petit | Plus petit et d'une couleur adaptée, suit les adultes, n'attaque pas et fuit. Adulte en 2 mois : ses valeurs montent jusqu'à celles d'un adulte. | 🔵 |
-| Tirages du petit | Potentiel et espérance de vie, comme tout personnage. | 🔵 |
-| Arrivées | De petits groupes entrent par le bord de la carte et s'installent près d'un arbre libre. | 🔵 |
-| Quand | Surtout la nuit, et plus souvent quand la faune a beaucoup diminué. Plus de naissances au printemps (#72). | 🔵 |
-| Plafond | Un nombre maximal d'animaux sur la carte. | 🔵 principe · ⚪ valeur |
+| Naissances | À chaque nouveau mois : un marcassin par meute qui compte au moins deux adultes et moins de 6 sangliers ; un lapereau ou un faon par couple d'adultes, jusqu'à 10 lapins et 8 cerfs sur la carte. Lapins et cerfs vivent seuls sur la carte : le « groupe » est l'espèce entière, d'où un petit par couple. | 🟢 · 🟡 valeurs |
+| Le petit | Il naît à 60 % de la taille, 40 % des PV et 30 % de la nourriture d'un adulte ; tout monte avec lui, et il est adulte en 2 mois. Il suit sa mère, n'attaque pas et fuit. Son nom : marcassin, lapereau, faon. | 🟢 |
+| Couleurs | Marcassin roux clair rayé de beige, faon tacheté de blanc et sans bois, lapereau au pelage plus clair (question 18). Dessins tirés des adultes par `tools/pixel-art/make_young.py`, ébauches à retoucher dans l'atelier. | 🟢 |
+| Tirages du petit | Potentiel et espérance de vie, comme tout personnage. | 🟢 |
+| Arrivées | À chaque tombée de la nuit : 15 % de chance qu'un groupe de 2 ou 3 lapins, cerfs ou sangliers entre par le bord de la carte ; 50 % quand la faune a fondu de moitié. Lapins et cerfs vont s'installer loin du village ; une meute nouvelle s'installe autour d'un arbre libre, loin du Town Center et des autres meutes. Un toast, le narrateur et une bulle du villageois le plus proche l'annoncent. | 🟢 · 🟡 valeurs |
+| Plafond | 40 animaux sur la carte : au-delà, ni naissance ni arrivée. | 🟢 · 🟡 valeur |
+| Printemps | Plus de naissances au printemps (#72). | 🔵 plus tard |
 
 ## 4.2 Sanglier — Sprint 8 (#41, #42, #43)
 **Rôle** : le danger sauvage, et la première source de nourriture.
@@ -55,7 +58,7 @@ Validé par le PO ; les valeurs se régleront en test.
 | Vitesse | Un sanglier (100) est moins rapide qu'un villageois (120) : celui qui s'enfuit lui échappe. | 🟢 |
 | Sans meute | Un sanglier isolé (posé par les tests) n'attaque jamais le premier. | 🟢 |
 | Réglages | Regroupés en constantes en tête de `scenes/entities/boar_pack.gd`. **F3** montre les zones de chaque meute : l'alerte en orange, la laisse en rouge. | 🟢 (#43) |
-| Sommeil | Épuisé par une longue charge, il s'allonge et s'endort : reporté à la fatigue. | 🔵 (#65) |
+| Sommeil | Épuisé par une longue charge, il s'allonge et s'endort ; endormi, il ne suit plus sa meute. | 🟢 (#65) |
 
 ### Apparence (#41)
 🟢 En jeu, en ébauches à retoucher dans l'atelier de dessin.
@@ -77,7 +80,7 @@ Validé par le PO ; les valeurs se régleront en test.
 - Les ébauches viennent d'un petit modèle en volume (`tools/pixel-art/make_boar.py`) : les 5 directions se ressemblent forcément. Elles sont dans l'atelier de dessin pour retouche 🟡.
 
 ### Marcassin (#69)
-Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en version réduite de l'adulte, avec une couleur adaptée 🔵 : pelage roux clair rayé de beige, comme les vrais marcassins 🟡. Même idée pour le faon, tacheté de blanc 🟡.
+Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en version réduite de l'adulte, avec une couleur adaptée : pelage roux clair rayé de beige, comme les vrais marcassins ; faon tacheté de blanc 🟢 (question 18, `boarlet_*.png`, `fawn_*.png`, `kit_*.png`).
 
 ## 4.3 Lapin — Sprint 12 (#51, lot 3)
 🟢 En jeu depuis le sprint 12 : `Rabbit` (`scenes/entities/rabbit.gd`), sur le socle commun du petit gibier `SmallGame`. Dessins de profil (repos en broutant, bonds, chute, carcasse entière puis entamée) tirés par `tools/pixel-art/make_small_game.py`, à retoucher dans l'atelier. 4 lapins au départ, à 5 tuiles au moins du Town Center 🟡.

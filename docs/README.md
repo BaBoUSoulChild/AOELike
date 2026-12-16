@@ -39,7 +39,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Chevalier | Humain | 🟢 en jeu (#47) | Sprint 11 | [Humains](03-humains.md#35-chevalier--sprint-11-47) |
 | Sorcière | Humain | à venir | Sprint 14 | [Humains](03-humains.md#36-sorcière--sprint-14-78) |
 | Recrue, retraité | Humain | à venir | Sprint 13 | [Humains](03-humains.md#38-recrues-et-retraités--sprint-13-89) |
-| Soldat et chevalier ennemis | Humain | à venir | Sprint 15 | [Humains](03-humains.md#39-unités-ennemies--sprint-15-56-79) |
+| Soldat et chevalier ennemis | Humain | 🟢 en jeu (#56) | Sprint 16 | [Humains](03-humains.md#39-unités-ennemies--sprint-16-56-79) |
 | Sanglier, marcassin | Animal | 🟢 meutes en jeu (#42) | Sprint 8 (petits : Sprint 13) | [Animaux](04-animaux.md#42-sanglier--sprint-8-41-42-43) |
 | Lapin, lapereau | Animal | 🟢 lapin en jeu (#51) | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#43-lapin--sprint-12-51-lot-3) |
 | Cerf, faon | Animal | 🟢 cerf en jeu (#51) | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#44-cerf--sprint-12-51-lot-3) |
@@ -52,7 +52,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Hutte de sorcière | Bâtiment | à venir | Sprint 14 | [Bâtiments](05-batiments.md#hutte-de-sorcière) |
 | Abri | Bâtiment | à venir | Sprint 14 | [Bâtiments](05-batiments.md#abri) |
 | Digue | Bâtiment | à venir | Sprint 14, avec l'eau (Backlog) | [Bâtiments](05-batiments.md#digue) |
-| Camp ennemi | Bâtiment | à venir | Sprint 15 | [Bâtiments](05-batiments.md#bâtiments-ennemis) |
+| Camp ennemi | Bâtiment | à venir | Sprint 20 | [Bâtiments](05-batiments.md#bâtiments-ennemis) |
 | Bibliothèque | Bâtiment | à venir | Sprint 16 | [Bâtiments](05-batiments.md#bibliothèque) |
 | Forge | Bâtiment | à venir | Sprint 16 | [Bâtiments](05-batiments.md#forge) |
 | Observatoire | Bâtiment | à venir | Sprint 16 | [Bâtiments](05-batiments.md#observatoire) |
@@ -78,7 +78,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Narrateur, chronique | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#le-narrateur-82) |
 | Bulles, prénoms, humeur | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#les-bulles-des-personnages-83) |
 | Encyclopédie | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#lencyclopédie-84) |
-| Techniques de la bibliothèque | Savoir | à venir | Sprint 16 | [Savoir](10-ennemi-savoir-commerce.md#102-recherche-et-développement) |
+| Techniques de la bibliothèque | Savoir | à venir | Sprint 21 | [Savoir](10-ennemi-savoir-commerce.md#102-recherche-et-développement) |
 
 ## Règles de mise à jour
 1. **Une PR qui change un objet met à jour sa fiche dans la même PR.** La valeur passe au statut 🟢, avec le chiffre réel du jeu. C'est ajouté à la règle de fin de ticket (#50).

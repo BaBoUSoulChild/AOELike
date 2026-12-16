@@ -13,7 +13,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 - **États communs** 🟢 (#37, #38, #39) : repos, déplacement, attaque, fuite, touché et mort. En plus pour les humains : récolte et dépôt 🟢 ; réparation 🟢 (#45) ; construction 🟢 (#53) ; entraînement 🔵.
 - **Faction** 🟢 (#37) : joueur, sauvage ou ennemi. Deux camps différents sont ennemis ; aucune règle n'est écrite pour un camp en particulier (#93).
 - **Physique** 🟢 : les personnages ne se bloquent pas entre eux, mais sont arrêtés par les obstacles.
-- **Recherche de chemin** 🟢 (#131) : une grille de cases de 1,5 m (deux par tuile, `scripts/path_grid.gd`, A* de Godot). Arbres, rochers d'or et de pierre et bâtiments (sauf la ferme) bouchent leurs cases ; une souche ou une mine vide se traverse. En ligne droite quand rien ne gêne ; sinon un chemin lissé (seulement les virages), sans couper un coin entre deux obstacles. Chemins gardés en cache tant qu'aucune case ne se remplit. Un ordre de groupe donne un seul chemin, puis chacun rejoint sa place. Un endroit fermé de tous côtés est refusé (« Impossible d'y aller : le passage est bouché », narrateur la première fois) ; un détour de plus de 1,5 fois la ligne droite (au-delà de 12 m) fait dire « Il va falloir faire le tour » 🟡. Les animaux suivent la même grille ; un sanglier dont l'arbre est au milieu d'un bosquet serré se faufile entre les troncs.
+- **Recherche de chemin** 🟢 (#131) : une grille de cases de 1,5 m (deux par tuile, `scripts/path_grid.gd`, A* de Godot). Arbres, rochers d'or et de pierre et bâtiments (sauf la ferme) bouchent leurs cases ; une souche ou une mine vide se traverse. En ligne droite quand rien ne gêne ; sinon un chemin lissé (seulement les virages), sans couper un coin entre deux obstacles. Chemins gardés en cache tant qu'aucune case ne se remplit. Un ordre de groupe donne un seul chemin, puis chacun rejoint sa place. Un endroit fermé de tous côtés est refusé (« Impossible d'y aller : le passage est bouché », narrateur la première fois) ; un détour de plus de 1,5 fois la ligne droite (au-delà de 12 m) fait dire « Il va falloir faire le tour » 🔵. Les animaux suivent la même grille ; un sanglier dont l'arbre est au milieu d'un bosquet serré se faufile entre les troncs.
 - **Bâtiments** 🟢 (#35) : ils ne marchent jamais sur un bâtiment. Depuis #131, ils le contournent par la recherche de chemin. Un ordre de déplacement sur le bâtiment les arrête à son bord, de leur côté. Derrière le bâtiment, ils sont cachés par lui ; devant, ils sont dessinés par-dessus.
 - **Répartition** 🟢 (#63) :
   - **écartement doux** : arrêtés ou au travail, deux personnages à moins d'un corps l'un de l'autre (losange de 44 × 22 pixels) s'écartent à 40 pixels par seconde, sans jamais monter sur un bâtiment. En marche, ils se croisent librement : personne n'est jamais bloqué ;
@@ -244,10 +244,11 @@ Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec p
 | Narration | « Après une vie de labeur, Erwan prend sa retraite. » ; bulle d'au revoir ; article « Retraite et renouvellement ». | 🟢 |
 | Ennemi | La faction ennemie renouvellera aussi ses anciens, quand elle existera (#81). | 🔵 plus tard |
 
-## 3.9 Unités ennemies — Sprint 15 (#56, #79)
-- **Pour le MVP** 🔵 : des ennemis préconfigurés, soldats et chevaliers aux mêmes caractéristiques que ceux du joueur (#79, #80).
+## 3.9 Unités ennemies — Sprint 16 (#56, #79)
+- **Pour le MVP** 🟢 : des ennemis préconfigurés, soldats et chevaliers aux mêmes caractéristiques que ceux du joueur (`classes.cfg`), dans le camp « ennemi » (#56).
 - **À terme** 🔵 : la symétrie d'Age of Empires II. Chaque camp, joueur, ennemi ou allié, a les mêmes unités, les mêmes bâtiments et les mêmes règles. Un adversaire ou un allié est tenu par une IA qui fait la même chose que le joueur, et plus tard peut-être par un autre joueur (#81, #93).
-- Ils sont recolorés automatiquement à la couleur de leur camp, pour ne pas tout redessiner 🔵.
-- Ils attaquent les personnages et les bâtiments du joueur, en visant en priorité la bibliothèque 🔵.
-- Ils subissent les mêmes règles : âge, fatigue, santé, renouvellement des anciens (#81, #89).
+- 🟢 Recolorés automatiquement à la couleur de leur camp (rouge), pour ne pas tout redessiner ; les soldats et chevaliers du joueur portent son bleu (décision 55).
+- 🟢 Ils attaquent les personnages et les bâtiments du joueur, chantiers compris ; un coup sur un mur ne retire que 25 % des dégâts 🔵. Viser la bibliothèque en priorité 🔵 viendra avec elle (#85).
+- 🟢 Pour le MVP, ils n'ont pas de vie au village : ni âge, ni faim, ni fatigue. Les mêmes règles que le joueur (âge, fatigue, santé, renouvellement) viendront avec la vraie IA 🔵 (#81, #89).
+- 🟢 Vigilance (#56) : les soldats et chevaliers, du joueur comme de l'ennemi, attaquent d'eux-mêmes l'ennemi qu'ils voient quand ils sont arrêtés, jamais la faune.
 - Voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md).

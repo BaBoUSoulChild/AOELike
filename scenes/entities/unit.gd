@@ -23,7 +23,8 @@ signal suffering_started(unit: Unit)
 
 ## États. GDScript ne permet pas d'étendre une énumération dans une classe
 ## fille : les états propres aux familles (récolte, dépôt) sont déclarés ici.
-enum State { FREE, GOING_TO_RES, COLLECTING, GOING_TO_DEPOT, ATTACKING, FLEEING, DEAD, GOING_TO_REPAIR, REPAIRING, GOING_TO_BUILD, BUILDING, RESTING, TRAINING }
+## SIEGING (#56) : il attaque un bâtiment.
+enum State { FREE, GOING_TO_RES, COLLECTING, GOING_TO_DEPOT, ATTACKING, FLEEING, DEAD, GOING_TO_REPAIR, REPAIRING, GOING_TO_BUILD, BUILDING, RESTING, TRAINING, SIEGING }
 
 ## Camps (#39, #56, #93) : deux camps différents sont ennemis. Les règles ne
 ## sont jamais écrites pour un camp en particulier.
@@ -57,6 +58,7 @@ const LAYER_OBSTACLES: int = 1
 const LAYER_UNITS: int = 2
 
 const TEX_RING: Texture2D = preload("res://assets/shared/ui/selection_ring.png")
+const TEAM_SHADER: Shader = preload("res://scenes/entities/team_color.gdshader")
 
 ## Coup reçu (#38) : bref clignotement rouge, et le corps recule un peu,
 ## à l'opposé de l'attaquant (#40).
@@ -117,6 +119,9 @@ var health: Health = null
 var life: Life = null
 ## Mort de vieillesse (#64), pas sous les coups.
 var died_of_age: bool = false
+## Faux : il n'a pas de vie (#64) : ni âge, ni fatigue, ni faim. Ainsi des
+## pillards d'une vague (#79), qui ne vivent pas au village.
+var has_life: bool = true
 var anims: UnitAnimations = null
 var _state: State = State.FREE
 var _target: Vector2 = Vector2.ZERO
@@ -168,6 +173,18 @@ var _has_task_saved: bool = false
 var _saved_state: State = State.FREE
 var _saved_target: Vector2 = Vector2.ZERO
 var _saved_moving: bool = false
+var _saved_siege: Node2D = null
+## Bâtiment qu'il attaque (#56).
+var _siege_target: Node2D = null
+## Vigilant (#56) : arrêté, il attaque de lui-même un ennemi qu'il voit
+## (jamais la faune). Les soldats et les chevaliers (classes.cfg).
+var vigilant: bool = false
+var _watch_timer: float = 0.0
+## Assaut (#56, #79) : il marche sur ce point et attaque en chemin les
+## ennemis et les bâtiments ennemis qu'il voit ; arrivé, il s'en prend au
+## bâtiment ennemi le plus proche.
+var _raiding: bool = false
+var _raid_goal: Vector2 = Vector2.ZERO
 ## Le chemin en cours (#131) : ses virages, le prochain à atteindre, la
 ## destination pour laquelle il a été calculé et l'état de la grille alors.
 var _path := PackedVector2Array()
@@ -213,7 +230,7 @@ func _ready() -> void:
 		stats = UnitStats.roll(class_id)
 	if stats != null:
 		_apply_stats()
-		if life == null:
+		if life == null and has_life:
 			life = Life.new(stats)
 	if life != null and not life.lifespan_reached.is_connected(die_of_old_age):
 		life.lifespan_reached.connect(die_of_old_age)
@@ -231,6 +248,7 @@ func _ready() -> void:
 ## Les systèmes lisent la fiche au lieu de chiffres écrits dans le code.
 func _apply_stats() -> void:
 	move_speed = stats.get_stat("vitesse")
+	vigilant = stats.vigilant
 
 ## Nom affiché (panneau de sélection) : le prénom pour un humain (#83).
 func get_display_name() -> String:
@@ -263,6 +281,7 @@ func _build_visuals() -> void:
 	_sprite.scale = Vector2(sprite_scale, sprite_scale)
 	_sprite.offset = sprite_offset
 	add_child(_sprite)
+	apply_team_color()
 
 	if anims == null or not anims.has_clip(UnitAnimations.IDLE):
 		var h: Vector2 = Vector2(placeholder_size.x / 2.0, placeholder_size.y)
@@ -308,6 +327,29 @@ func _build_visuals() -> void:
 	_suffer_mark.visible = false
 	add_child(_suffer_mark)
 
+## Couleur de camp (#56) : les tissus clairs du dessin prennent la couleur
+## du camp, s'il en a une (factions.cfg). Seuls les combattants la portent
+## (couleur_de_camp dans classes.cfg) : les villageois gardent leurs habits.
+func apply_team_color() -> void:
+	if _sprite == null:
+		return
+	var wears: bool = class_id != "" and bool(UnitStats.class_sheet(class_id).get("couleur_de_camp", false))
+	if not wears or not Factions.has_color(faction):
+		_sprite.material = null
+		return
+	var mat := ShaderMaterial.new()
+	mat.shader = TEAM_SHADER
+	mat.set_shader_parameter("team_color", Factions.color_of(faction))
+	_sprite.material = mat
+	if _placeholder != null:
+		_placeholder.color = Factions.color_of(faction)
+
+## La couleur de camp de son dessin (blanc sans couleur), pour les tests.
+func team_color() -> Color:
+	if _sprite == null or _sprite.material == null:
+		return Color.WHITE
+	return (_sprite.material as ShaderMaterial).get_shader_parameter("team_color")
+
 func _make_diamond(half_w: float, half_h: float) -> PackedVector2Array:
 	return PackedVector2Array([
 		Vector2(0.0, -half_h), Vector2(half_w, 0.0),
@@ -345,7 +387,7 @@ func current_activity() -> String:
 	match _state:
 		State.RESTING:
 			return Life.REST
-		State.ATTACKING:
+		State.ATTACKING, State.SIEGING:
 			return Life.FIGHT
 		State.FLEEING:
 			return Life.FLEE
@@ -463,6 +505,8 @@ func _on_died(_source: Node) -> void:
 	stop()
 	_state = State.DEAD
 	_attack_target = null
+	_siege_target = null
+	_raiding = false
 	_threat = null
 	_death_time = 0.0
 	_flash = 0.0
@@ -525,8 +569,11 @@ func _update_state(delta: float) -> void:
 		State.FREE:
 			if _moving and _move_towards(_target, delta, Vector2.ZERO):
 				_moving = false
+			_watch(delta)
 		State.ATTACKING:
 			_update_attack(delta)
+		State.SIEGING:
+			_update_siege(delta)
 		State.FLEEING:
 			_update_flee(delta)
 		State.RESTING:
@@ -538,6 +585,7 @@ func move_to(world_pos: Vector2) -> void:
 		return
 	_leave_shelter()
 	_attack_target = null
+	_siege_target = null
 	_has_task_saved = false
 	_state = State.FREE
 	_target = _outside_buildings(world_pos)
@@ -551,6 +599,7 @@ func move_to(world_pos: Vector2) -> void:
 ## riposte.
 func order_move(world_pos: Vector2) -> void:
 	move_to(world_pos)
+	_raiding = false
 	_move_ordered = not is_dead()
 
 ## Vrai pendant un déplacement ordonné par le joueur, jusqu'à l'arrivée.
@@ -563,6 +612,7 @@ func stop() -> void:
 		return
 	_leave_shelter()
 	_attack_target = null
+	_siege_target = null
 	_threat = null
 	_state = State.FREE
 	_moving = false
@@ -697,6 +747,7 @@ func _end_attack() -> void:
 func _react_to_attack(attacker: Unit) -> void:
 	if _state == State.ATTACKING:
 		return
+	# à l'assaut d'un bâtiment, seul un courageux se retourne (#56)
 	# l'ordre de déplacement d'abord : il ripostera une fois arrivé
 	if is_move_ordered() and is_brave():
 		return
@@ -736,6 +787,9 @@ func _find_refuge() -> Node2D:
 	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
 		var building := node as Node2D
 		if not building.has_method("is_refuge") or not building.is_refuge():
+			continue
+		# on ne s'abrite que chez les siens (#56)
+		if int(building.get("faction")) != int(faction):
 			continue
 		if best == null or position.distance_squared_to(building.position) < position.distance_squared_to(best.position):
 			best = building
@@ -778,15 +832,158 @@ func _save_task() -> void:
 	_saved_state = _state if not _state in [State.ATTACKING, State.FLEEING, State.RESTING, State.TRAINING] else State.FREE
 	_saved_target = _target
 	_saved_moving = _moving
+	_saved_siege = _siege_target if _state == State.SIEGING else null
 
 ## Reprend la tâche gardée (ici : son déplacement ; les familles ajoutent
 ## les leurs, comme la récolte).
 func _resume_task() -> void:
 	_has_task_saved = false
-	if _saved_moving and _saved_state == State.FREE:
+	var siege: Node2D = _saved_siege
+	_saved_siege = null
+	if _saved_state == State.SIEGING and can_siege(siege):
+		_state = State.FREE
+		attack_building(siege, false)
+	elif _saved_moving and _saved_state == State.FREE:
 		move_to(_saved_target)
 	else:
 		stop()
+
+# -------------------------------------------------------------------------------
+# Bâtiments ennemis, vigilance et assaut (#56)
+# -------------------------------------------------------------------------------
+## Peut-il attaquer ce bâtiment ? Celui d'un autre camp, debout (un chantier
+## compte). La faune n'attaque jamais les bâtiments (décision du PO, #45).
+func can_siege(b: Variant) -> bool:
+	if not is_instance_valid(b) or not (b is Building) or faction == Faction.WILD:
+		return false
+	var building := b as Building
+	return int(building.faction) != int(faction) and not building.is_ruined() \
+		and building.health != null and not building.health.dead
+
+## Attaque un bâtiment : il marche jusqu'au mur et frappe à chaque coup.
+## ordered : ordre du joueur, gardé jusqu'au bout ; sinon (assaut), il
+## reprend sa marche une fois le bâtiment tombé. Faux si c'est impossible.
+func attack_building(b: Node2D, ordered: bool = true) -> bool:
+	if is_dead() or not can_attack() or not can_siege(b):
+		return false
+	_leave_shelter()
+	if ordered:
+		_has_task_saved = false
+	elif not _has_task_saved and not _state in [State.ATTACKING, State.FLEEING, State.SIEGING]:
+		_save_task()
+	_siege_target = b
+	_attack_target = null
+	_attack_ordered = ordered
+	_state = State.SIEGING
+	_moving = false
+	_threat = null
+	_forget_path()
+	speed_factor = 1.0
+	return true
+
+## Le bâtiment qu'il attaque, ou null.
+func get_siege_target() -> Node2D:
+	return _siege_target if _state == State.SIEGING else null
+
+## Arrivé au bâtiment : son pied touche l'emprise, à une petite marge près.
+func siege_reach(b: Node2D) -> Vector2:
+	return (b as Building).get_footprint_half() + BODY_HALF + Vector2(8.0, 4.0)
+
+func _update_siege(delta: float) -> void:
+	_cooldown = maxf(0.0, _cooldown - delta)
+	if not can_siege(_siege_target):
+		_end_siege()
+		return
+	if not _move_towards(_siege_target.position, delta, siege_reach(_siege_target), _spread):
+		return
+	_face(_siege_target.position - position)
+	if _cooldown <= 0.0:
+		_strike_building(_siege_target)
+		_cooldown = get_cadence()
+
+## Un coup sur un mur : une part seulement de son attaque (factions.cfg).
+func _strike_building(b: Node2D) -> void:
+	_swing = SWING_TIME
+	_clip_name = &""
+	_strike_dir = (b.position - position).normalized()
+	(b as Building).take_damage(building_damage(), self)
+
+## Dégâts d'un de ses coups sur un bâtiment.
+func building_damage() -> float:
+	return UnitStats.damage(get_attack(), 0.0) * Factions.building_damage()
+
+func _end_siege() -> void:
+	_siege_target = null
+	if not _attack_ordered and _has_task_saved:
+		_resume_task()
+	else:
+		stop()
+	_attack_ordered = false
+
+## Sa vue, en tuiles (au moins une ; le brouillard la réduit, #58).
+func sight_tiles() -> float:
+	var metres: float = (stats.get_stat("vision") if stats != null else 12.0) * Conditions.sight
+	return maxf(1.0, Echelle.tiles(metres))
+
+## L'ennemi visible le plus proche, hors de la faune, ou null.
+func enemy_in_sight() -> Unit:
+	if crowd == null:
+		return null
+	return crowd.nearest(position, sight_tiles(), func(o: Object) -> bool:
+		var u := o as Unit
+		return u != null and u.visible and u.faction != Faction.WILD and _is_valid_target(u)) as Unit
+
+## Distance au sol, en tuiles, de son pied au bord de ce bâtiment.
+func tiles_to_building(b: Building) -> float:
+	var d: float = IsoUtils.screen_to_tile(b.position - position).length()
+	return maxf(0.0, d - float(b.get_footprint_tiles()) * 0.5)
+
+## Le bâtiment ennemi le plus proche à moins de `max_tiles`, ou null.
+func nearest_enemy_building(max_tiles: float = INF) -> Building:
+	var best: Building = null
+	var best_d: float = max_tiles
+	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
+		if not can_siege(node):
+			continue
+		var d: float = tiles_to_building(node as Building)
+		if d <= best_d:
+			best_d = d
+			best = node as Building
+	return best
+
+## Assaut : il marche sur ce point en attaquant ce qu'il croise.
+func raid(goal: Vector2) -> void:
+	if is_dead():
+		return
+	move_to(goal)
+	_raiding = true
+	_raid_goal = goal
+	_watch_timer = 0.0
+
+func is_raiding() -> bool:
+	return _raiding and not is_dead()
+
+## Coup d'œil, tous les `vigilance` secondes : un vigilant arrêté, ou un
+## assaillant, cherche un ennemi à attaquer ; l'assaillant s'en prend
+## ensuite aux bâtiments ennemis qu'il voit, puis, arrivé, au plus proche.
+func _watch(delta: float) -> void:
+	if not (_raiding or (vigilant and not _moving)) or not can_attack():
+		return
+	_watch_timer -= delta
+	if _watch_timer > 0.0:
+		return
+	_watch_timer = Factions.vigilance_period()
+	var foe: Unit = enemy_in_sight()
+	if foe != null:
+		attack(foe, false)
+		return
+	if not _raiding:
+		return
+	var b: Building = nearest_enemy_building(sight_tiles())
+	if b == null and not _moving:
+		b = nearest_enemy_building()
+	if b != null:
+		attack_building(b, false)
 
 # -------------------------------------------------------------------------------
 # Écartement doux
@@ -1060,7 +1257,7 @@ func _outside_buildings(dest: Vector2) -> Vector2:
 ## sinon il garde son activité (et le coup porté fait un élan du corps).
 ## Arrêté au contact de sa cible, il reste en garde entre deux coups.
 func _current_clip() -> StringName:
-	var fighting: bool = _state == State.ATTACKING and velocity.length_squared() <= 1.0
+	var fighting: bool = (_state == State.ATTACKING or _state == State.SIEGING) and velocity.length_squared() <= 1.0
 	if (_swing > 0.0 or fighting) and anims.has_clip(UnitAnimations.ATTACK):
 		return UnitAnimations.ATTACK
 	if _flash > 0.0 and anims.has_clip(UnitAnimations.HURT):

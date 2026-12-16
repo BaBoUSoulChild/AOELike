@@ -7,6 +7,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 ## 9.1 Écran titre
 🟢 En jeu.
 
+- 🟢 Au-dessus de « Jouer », le choix du mode (#145) : deux boutons, **Survie** et **Village paisible**, et une phrase qui explique le mode choisi (`resources/modes.cfg`). Le choix est gardé d'une partie à l'autre.
 - Un bouton « Jouer ».
 - Un bouton « Encyclopédie », juste dessous : l'encyclopédie du jeu, lisible en entier sans jouer (#84, voir [L'encyclopédie](#lencyclopédie-84)).
 - Un bouton « Réglages », juste dessous : il ouvre une petite fenêtre avec le choix de la narration (voir [Réglages du menu](#réglages-du-menu)). Le choix est gardé dans le navigateur, d'une partie à l'autre (#82).
@@ -89,7 +90,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Mode Multi-sélection (#121) | — | Appui long (une demi-seconde) sur un personnage : le mode s'ouvre avec lui (ou toute la pile sous le doigt), une courte vibration si le navigateur le permet. Un bandeau en haut : « Multi-sélection · 3 personnages », **Tous à l'écran**, **OK**, **✕**. Chaque tap sur un personnage l'ajoute ou le retire ; un tap ailleurs ne fait rien ; glisser déplace la caméra, pincer zoome. OK ferme le mode et garde la sélection : le tap suivant donne l'ordre à tout le groupe. ✕ ferme le mode et désélectionne. Le rectangle au doigt n'est pas prévu (décision du PO, 15/12) |
 | Désélectionner | Clic gauche dans le vide, ou bouton ✕ de la fiche (#120) | Tap sur un personnage déjà sélectionné, s'il n'est pas caché par l'objet touché, ou bouton ✕ de la fiche (#120) |
 | Récolter | Clic droit sur un arbre ou un rocher d'or | Tap sur la ressource, avec des villageois sélectionnés |
-| Mini-carte (#134) | En bas à droite, au-dessus de la barre d'aide : tout le pays en losange de 240 × 120 pixels, tourné comme la vue. Fond : prés, forêts plus sombres, collines plus claires, arbres, rochers d'or (jaunes) et de pierre (gris), baies, grottes. Par-dessus, redessinés 5 fois par seconde : bâtiments en bleu (gris en ruine), personnages du joueur en blanc, sangliers en rouge, autres animaux en brun, cadre blanc de la vue. Clic (et glissé) : la vue s'y rend ; clic droit avec des villageois sélectionnés : ils y vont. Bouton « Carte » ou touche M : la cacher ou la remontrer (le narrateur rappelle comment). L'encadré du narrateur glisse à gauche pour ne pas la couvrir 🟢 · tailles 🟡 | 300 pixels de large au doigt (jamais plus de 42 % de l'écran) ; toucher et glisser déplace la vue, le doigt posé dessus ne fait pas glisser la carte 🟢 |
+| Mini-carte (#134) | En bas à droite, au-dessus de la barre d'aide : tout le pays en losange de 240 × 120 pixels, tourné comme la vue. Fond : prés, forêts plus sombres, collines plus claires, arbres, rochers d'or (jaunes) et de pierre (gris), baies, grottes. Par-dessus, redessinés 5 fois par seconde : bâtiments en bleu (gris en ruine), personnages du joueur en blanc, sangliers en rouge, autres animaux en brun, cadre blanc de la vue. Clic (et glissé) : la vue s'y rend ; clic droit avec des villageois sélectionnés : ils y vont. Bouton « Carte » ou touche M : la cacher ou la remontrer (le narrateur rappelle comment). L'encadré du narrateur glisse à gauche pour ne pas la couvrir 🟢 · tailles 🔵 | 300 pixels de large au doigt (jamais plus de 42 % de l'écran) ; toucher et glisser déplace la vue, le doigt posé dessus ne fait pas glisser la carte 🟢 |
 | S'abriter dans une grotte (#133) | Clic droit sur une grotte libre, avec des villageois sélectionnés ; clic gauche sur la grotte : sa fiche (habitants, « 2 / 20 personnes » à l'abri, « Faire sortir ») | Tap sur la grotte, avec des villageois sélectionnés ; sans sélection, le tap ouvre sa fiche |
 | Construire (#53) | Bouton « Construire », choix du bâtiment, clic sur un emplacement vert ; clic droit ou Échap pour annuler | Bouton, puis tap sur l'emplacement et « ✓ Poser » |
 | Bâtir un chantier (#53) | Clic droit sur le chantier | Tap sur le chantier, avec des villageois sélectionnés |
@@ -136,10 +137,15 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - Humeur moyenne du village (#88).
 - Boutons « Sonner l'alarme » (#60) et « Renouveler les anciens » (#89).
 
-### Écrans de fin
-🔵 Décidé par le PO.
+### Objectif et écran de fin
+🟢 En jeu (#79, #145).
 
-Un écran de victoire et un écran de défaite (#56).
+- **Objectif**, en haut au centre de l'écran, rafraîchi 4 fois par seconde :
+  - Survie : « Survie : vague 2 sur 5 dans 4:12 · 3 ennemis sur la carte » ;
+  - Village paisible : « Objectif : 12/20 habitants · 1/3 maisons · 0/1 ferme ».
+- **Village paisible** : objectif 20 habitants, 3 maisons et 1 ferme 🔵 (décision 61). Une maison ou une ferme compte terminée et debout ; les habitants sont la population. Chaque partie atteinte est saluée une fois (toast, récit `objectif_partie`) ; tout atteint, c'est la victoire. Pas de vagues ; défaite si le Town Center tombe (meutes, usure).
+- **Écran de fin**, commun aux deux modes (`EndScreen`) : « Victoire ! » ou « Défaite », la raison, puis le bilan : durée, mode (et difficulté), vagues repoussées et ennemis abattus en Survie, habitants, recrues et morts, bâtiments construits, et le dernier grand moment de la chronique. Boutons « Rejouer cette carte » (même graine) et « Écran titre ». Le jeu est en pause derrière.
+- Récits `victoire`, `defaite`, `objectif_paisible` ; article d'encyclopédie « Les modes de jeu ».
 
 ### Réglages du menu
 🔵 Proposé, à régler.

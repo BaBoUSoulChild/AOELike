@@ -2,7 +2,8 @@ extends Control
 
 ## Écran titre : « Jouer », l'encyclopédie (#84) et les réglages du
 ## joueur : narration (#82), bulles des personnages (#83), climat de la
-## carte (#72), graine de la carte (#132).
+## carte (#72), graine de la carte (#132), difficulté du mode Survie (#79)
+## et, avant « Jouer », le choix du mode : Survie ou Village paisible (#145).
 
 @onready var _play_button: Button = $CenterContainer/VBoxContainer/PlayButton
 
@@ -11,6 +12,11 @@ var _settings_panel: PanelContainer
 var _narration_choice: OptionButton
 var _bubbles_choice: OptionButton
 var _climate_choice: OptionButton
+var _difficulty_choice: OptionButton
+## Le choix du mode (#145), avant « Jouer » : un bouton par mode, et une
+## phrase qui explique celui qui est choisi.
+var mode_buttons: Dictionary = {}
+var mode_help: Label
 var _seed_edit: LineEdit
 var _encyclopedia_button: Button
 var _encyclopedia: EncyclopediaPanel
@@ -18,12 +24,14 @@ var _encyclopedia: EncyclopediaPanel
 const NARRATION_HELP: String = "Complète : le narrateur raconte tout.\nRéduite : seulement les premières fois et les grands événements.\nCoupée : il se tait. La chronique garde tout, quel que soit le choix."
 const CLIMATE_HELP: String = "Un seul climat par carte : il décide des saisons, de la météo et du froid.\nTempéré : printemps, été, automne et hiver, de 3 mois chacun. Les autres climats arrivent bientôt."
 const SEED_HELP: String = "Une même graine donne toujours la même carte. Vide : une carte au hasard.\nLa graine de la partie s'affiche dans son menu, avec « Rejouer cette carte »."
+const DIFFICULTY_HELP: String = "Mode Survie : le nombre et la force des vagues de pillards.\nFacile : 5 vagues, la première après 10 minutes. Normale : 10 vagues. Difficile : 10 vagues plus tôt et plus fortes."
 const BUBBLES_HELP: String = "Toutes : les personnages disent ce qu'ils ressentent et répondent aux ordres.\nImportantes : douleur, peur, deuil, et leur réponse quand on clique sur eux.\nAucune : ils se taisent."
 
 func _ready() -> void:
 	set_process_input(true)
 	Settings.ensure_loaded()
 	_play_button.pressed.connect(_on_play_pressed)
+	_build_mode_choice()
 	_settings_button = Button.new()
 	_settings_button.text = "Réglages"
 	_settings_button.custom_minimum_size = Vector2(200, 44)
@@ -44,6 +52,48 @@ func _ready() -> void:
 		_encyclopedia.open("", false))
 	$CenterContainer/VBoxContainer.add_child(_encyclopedia_button)
 	$CenterContainer/VBoxContainer.move_child(_encyclopedia_button, _settings_button.get_index())
+
+func _build_mode_choice() -> void:
+	var vbox: VBoxContainer = $CenterContainer/VBoxContainer
+	var row := HBoxContainer.new()
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	var group := ButtonGroup.new()
+	for id: String in GameModes.ids():
+		var b := Button.new()
+		b.text = GameModes.name_of(id)
+		b.toggle_mode = true
+		b.button_group = group
+		b.custom_minimum_size = Vector2(190, 44)
+		b.add_theme_font_size_override("font_size", 20)
+		# le mode choisi : cadre doré, bien visible (recette du sprint 16)
+		var chosen := StyleBoxFlat.new()
+		chosen.bg_color = Color(0.32, 0.25, 0.1)
+		chosen.border_color = Color(0.95, 0.78, 0.35)
+		chosen.set_border_width_all(3)
+		chosen.set_corner_radius_all(6)
+		b.add_theme_stylebox_override("pressed", chosen)
+		b.add_theme_stylebox_override("hover_pressed", chosen)
+		b.add_theme_color_override("font_pressed_color", Color(1.0, 0.92, 0.65))
+		b.button_pressed = Settings.mode == id
+		b.pressed.connect(_choose_mode.bind(id))
+		row.add_child(b)
+		mode_buttons[id] = b
+	vbox.add_child(row)
+	vbox.move_child(row, _play_button.get_index())
+	mode_help = Label.new()
+	mode_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mode_help.add_theme_font_size_override("font_size", 15)
+	mode_help.modulate = Color(0.85, 0.85, 0.85)
+	vbox.add_child(mode_help)
+	vbox.move_child(mode_help, _play_button.get_index())
+	_choose_mode(Settings.mode)
+
+func _choose_mode(id: String) -> void:
+	Settings.set_mode(id)
+	for k: String in mode_buttons:
+		(mode_buttons[k] as Button).set_pressed_no_signal(k == Settings.mode)
+	mode_help.text = Encyclopedia.french_spacing(GameModes.phrase_of(Settings.mode))
 
 func _on_play_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/game/game.tscn")
@@ -71,6 +121,14 @@ func _build_settings_panel() -> void:
 	_bubbles_choice = _add_choice(box, "Bulles", Settings.BUBBLES_LABELS, int(Settings.bubbles), BUBBLES_HELP)
 	_bubbles_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_bubbles(i as Settings.BubbleMode))
+	# difficulté du mode Survie (#79)
+	var diffs: Array[String] = Waves.difficulties()
+	var diff_labels: Array[String] = []
+	for d: String in diffs:
+		diff_labels.append(Waves.name_of(d))
+	_difficulty_choice = _add_choice(box, "Difficulté", diff_labels, maxi(0, diffs.find(Settings.difficulty)), DIFFICULTY_HELP)
+	_difficulty_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_difficulty(diffs[i]))
 	# climat de la carte (#72) : les climats pas encore jouables sont grisés
 	var ids: Array = Climate.ids()
 	var labels: Array[String] = []

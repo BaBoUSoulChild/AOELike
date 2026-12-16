@@ -46,6 +46,12 @@ static var climate: String = DEFAULT_CLIMATE
 ## choisit dans les réglages de l'écran titre, ou par « Rejouer cette carte »
 ## dans le menu de la partie. Elle n'est pas gardée d'une session à l'autre.
 static var map_seed: int = 0
+## Le mode de jeu (#79, #145), choisi à l'écran titre : « survie » (les
+## vagues d'attaque) ou « paisible » (un village à faire grandir).
+const MODES: Array[String] = ["survie", "paisible"]
+static var mode: String = "survie"
+## La difficulté du mode Survie (#79) : une section de resources/vagues.cfg.
+static var difficulty: String = "facile"
 
 ## Lit une graine tapée par le joueur : des chiffres, sinon 0 (au hasard).
 static func parse_seed(text: String) -> int:
@@ -70,6 +76,10 @@ static func ensure_loaded() -> void:
 	ambience = bool(cfg.get_value("ambiance", "active", true))
 	intensity = clampi(int(cfg.get_value("ambiance", "intensite", Intensity.MEDIUM)), 0, Intensity.HIGH) as Intensity
 	climate = str(cfg.get_value("jeu", "climat", DEFAULT_CLIMATE))
+	mode = str(cfg.get_value("jeu", "mode", "survie"))
+	if not mode in MODES:
+		mode = "survie"
+	difficulty = str(cfg.get_value("jeu", "difficulte", "facile"))
 
 static func save() -> void:
 	var cfg := ConfigFile.new()
@@ -79,6 +89,8 @@ static func save() -> void:
 	cfg.set_value("ambiance", "active", ambience)
 	cfg.set_value("ambiance", "intensite", int(intensity))
 	cfg.set_value("jeu", "climat", climate)
+	cfg.set_value("jeu", "mode", mode)
+	cfg.set_value("jeu", "difficulte", difficulty)
 	cfg.save(PATH)
 
 static func set_narration(value: Narration) -> void:
@@ -113,6 +125,16 @@ static func set_intensity(value: Intensity) -> void:
 ## Dose de l'ambiance : 0 coupée, puis 0,5, 1 ou 1,6 selon l'intensité.
 static func ambience_scale() -> float:
 	return INTENSITY_SCALES[int(intensity)] if ambience else 0.0
+
+static func set_mode(value: String) -> void:
+	ensure_loaded()
+	mode = value if value in MODES else "survie"
+	save()
+
+static func set_difficulty(value: String) -> void:
+	ensure_loaded()
+	difficulty = value
+	save()
 
 static func set_climate(value: String) -> void:
 	ensure_loaded()

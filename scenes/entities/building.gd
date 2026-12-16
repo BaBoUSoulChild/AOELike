@@ -30,6 +30,8 @@ signal collapse_warning(building: Building)
 signal collapsed(building: Building)
 ## La reprise des fondations par les artisans est finie.
 signal rework_finished(building: Building)
+## Frappé par un personnage d'un autre camp (#56) : le jeu prévient le joueur.
+signal attacked(building: Building, attacker: Node)
 
 ## Groupe des bâtiments : les personnages les contournent (Unit._steer).
 const GROUP: StringName = &"buildings"
@@ -64,6 +66,9 @@ const PROGRESS_COLOR: Color = Color(1.0, 0.85, 0.35)
 
 ## Bâtiment du catalogue (resources/batiments.cfg), ou « town_center ».
 var type_id: String = ""
+## Son camp (#56, Unit.Faction) : les personnages des autres camps
+## l'attaquent. Tous les bâtiments sont au joueur pour l'instant.
+var faction: int = 0
 ## Son matériau (#70) : « bois » ou « pierre ». Il change le prix, les PV, la
 ## durée du chantier et le dessin.
 var build_material: String = "bois"
@@ -476,7 +481,10 @@ func cancel_refund() -> Dictionary:
 # -------------------------------------------------------------------------------
 ## Un coup : multiplié par le coefficient de destruction (#55).
 func take_damage(amount: float, source: Node = null) -> float:
-	return health.take_damage(amount * destruction_coefficient(), source)
+	var lost: float = health.take_damage(amount * destruction_coefficient(), source)
+	if lost > 0.0 and source is Unit and int((source as Unit).faction) != faction:
+		attacked.emit(self, source)
+	return lost
 
 func is_ruined() -> bool:
 	return _ruined

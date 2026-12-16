@@ -311,6 +311,23 @@ static func values() -> Dictionary:
 		"humeur.malus_max": roundi(LifeRules.num("humeur", "malus_max") * 100.0),
 		"humeur.refus": roundi(LifeRules.num("humeur", "refus_sous")),
 		"humeur.depart": LifeRules.num("humeur", "depart_mois"),
+		# les autres camps (#56)
+		"ennemis.degats_batiments": roundi(Factions.building_damage() * 100.0),
+		"ennemis.soldat_batiment": UnitStats.damage(float(UnitStats.class_sheet("soldat").get("attaque", 0)), 0.0) * Factions.building_damage(),
+		"ennemis.chevalier_batiment": UnitStats.damage(float(UnitStats.class_sheet("chevalier").get("attaque", 0)), 0.0) * Factions.building_damage(),
+		"ennemis.town_center_pv": TownCenter.MAX_HP,
+		# les vagues d'attaque (#79)
+		"vagues.facile_nombre": Waves.make("facile").count(),
+		"vagues.facile_premiere": Waves.make("facile").first / 60.0,
+		"vagues.facile_intervalle": Waves.make("facile").interval / 60.0,
+		"vagues.facile_premiere_compo": Waves.describe(Waves.make("facile").composition(0)),
+		"vagues.facile_derniere_compo": Waves.describe(Waves.make("facile").composition(Waves.make("facile").count() - 1)),
+		"vagues.normale_nombre": Waves.make("normale").count(),
+		"vagues.difficile_nombre": Waves.make("difficile").count(),
+		"vagues.annonce": Waves.warning(),
+		# les modes de jeu (#145)
+		"modes.objectif": GameModes.goal_text(),
+		"modes.habitants": GameModes.target("habitants"),
 	}
 	human.free()
 	res.free()

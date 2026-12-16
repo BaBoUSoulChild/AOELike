@@ -219,6 +219,11 @@ var wildlife: bool = true
 var berries: bool = true
 ## Faux pour une partie où tous les arbres sont de jeunes chênes (tests, #126, #136).
 var tree_sizes: bool = true
+## Zoom de départ (recette du sprint 14) : au zoom 1, le Town Center de 18 m
+## remplissait l'écran ; à 0,5 on voit le village et ses abords. Les tests
+## partent au zoom 1.
+const START_ZOOM: float = 0.5
+var start_zoom: float = START_ZOOM
 ## Usure des bâtiments (#55). Les tests l'éteignent par défaut, pour garder
 ## des dégâts exacts.
 var wear: bool = true
@@ -1789,14 +1794,14 @@ static func tc_free_distance(tile: Vector2i) -> int:
 	var d: Vector2i = (tile * 2 - TC_TILE * 2 - Vector2i.ONE).abs()
 	return (maxi(d.x, d.y) + 1) / 2
 
-## Au démarrage, la caméra cadre le Town Center à l'échelle 1 : aucune
+## Au démarrage, la caméra cadre le Town Center au zoom start_zoom : aucune
 ## ressource n'apparaît sous un élément d'interface, même caché (bouton de
 ## production), avec une petite marge.
 func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2, bush: bool = false,
 		size: String = TreeSizes.DEFAULT, species: String = TreeSizes.DEFAULT_SPECIES) -> bool:
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	var rect: Rect2 = ResourceNode.sprite_rect(type, bush, size, species)
-	rect.position += pos - _town_center.position + view / 2.0
+	rect = Rect2((rect.position + pos - _town_center.position) * start_zoom + view / 2.0, rect.size * start_zoom)
 	for child: Node in $UILayer.get_children():
 		if child.is_in_group(NarratorBox.TRANSIENT_GROUP):
 			continue  # narrateur, chronique, bulles : passagers, ils se referment
@@ -2586,6 +2591,7 @@ func _setup_camera_limits() -> void:
 	var margin := 200.0
 	# Au démarrage, la caméra cadre le Town Center (loin du HUD en haut à gauche).
 	_camera.position = _town_center.position
+	_camera.zoom = Vector2(start_zoom, start_zoom)
 	_camera.set("cam_limit_left",   min_x - margin)
 	_camera.set("cam_limit_right",  max_x + margin)
 	_camera.set("cam_limit_top",    min_y - margin)

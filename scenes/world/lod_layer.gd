@@ -8,8 +8,10 @@ class_name LodLayer
 ## les sangliers et l'ennemi), et les petites ressources (or, pierre, baies)
 ## une icône. Pastilles et icônes gardent la même taille à l'écran.
 
-## Zoom sous lequel la vue de loin s'affiche.
-const LOD_ZOOM: float = 0.45
+## Zoom sous lequel la vue de loin s'affiche. 0,3 depuis la recette du
+## sprint 14 : à 0,45, un seul cran de molette depuis le zoom de départ (0,5)
+## basculait déjà en pastilles, alors qu'un villageois y mesure encore 20 px.
+const LOD_ZOOM: float = 0.3
 ## Rayon d'une pastille et taille d'une icône, en pixels d'écran.
 const DOT_RADIUS: float = 5.0
 const ICON_SIZE: float = 16.0

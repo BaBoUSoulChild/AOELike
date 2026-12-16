@@ -377,4 +377,10 @@ static func french_spacing(text: String) -> String:
 	text = text.replace("« ", "«" + NBSP).replace(" »", NBSP + "»")
 	for mark: String in [":", ";", "?", "!"]:
 		text = text.replace(" " + mark, NBSP + mark)
-	return text
+	# un nombre et son unité restent ensemble : « 12 m », « 4 m/s », « 30 % »
+	# (recette du sprint 14 : « 12 » en fin de ligne, « m » au début de la suivante)
+	if _unit_rx == null:
+		_unit_rx = RegEx.create_from_string("(\\d) (m/s|m|%)(?![\\wÀ-ÿ])")
+	return _unit_rx.sub(text, "$1" + NBSP + "$2", true)
+
+static var _unit_rx: RegEx = null

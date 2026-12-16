@@ -42,6 +42,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - Une ligne discrète en bas de l'écran, réservée aux commandes. Son texte suit la sélection, et la souris ou le doigt : on passe aux instructions au doigt dès qu'on touche l'écran, et on revient à la souris au premier clic.
 - Aucun événement ne l'efface.
 - Le bouton « ? », à sa gauche, la replie et la déplie.
+- Trop longue pour l'écran, la ligne passe à la ligne et son cadre prend toute la largeur, au lieu de sortir à droite (recette du sprint 14).
 
 | Sélection | À la souris | Au doigt |
 |---|---|---|
@@ -100,10 +101,10 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Le temps (débogage, #57) | F6 : moment suivant de la journée (midi, crépuscule, nuit, aube) ; F8 : un mois plus tard | — |
 | La météo (débogage, #58) | F7 : le temps suivant, tout de suite | — |
 | Fluidité (débogage, #51) | F9 : affiche ou cache les images par seconde | — |
-| Zoomer | Molette : de 0,2 à 2,5 (#128) ; chaque cran multiplie ou divise le zoom par 1,15 | Pincer |
+| Zoomer | Molette : de 0,2 à 2,5 (#128) ; chaque cran multiplie ou divise le zoom par 1,15. La partie démarre au zoom 0,5, centrée sur le Town Center (recette du sprint 14) | Pincer |
 
 - La caméra démarre sur le Town Center. Elle ne sort pas de la carte de plus de 200 pixels.
-- **Vue de loin** 🟢 (#128) : au plus loin (0,2), on voit environ 210 × 120 m sur un écran de 1280 × 720. Sous le zoom 0,45, chaque personnage reçoit une pastille de couleur de taille fixe à l'écran : bleue pour les siens (plus claire s'il est sélectionné), brune pour le gibier, rouge pour les sangliers et l'ennemi. Les rochers d'or, les carrières et les buissons de baies ont leur icône ; les arbres et les bâtiments, assez grands, restent dessinés 🟢. Bâtiments simplifiés au loin : pas nécessaires à 0,2, à revoir avec la grande carte 🟡.
+- **Vue de loin** 🟢 (#128) : au plus loin (0,2), on voit environ 210 × 120 m sur un écran de 1280 × 720. Sous le zoom 0,3 (recette du sprint 14 ; le jeu démarre à 0,5), chaque personnage reçoit une pastille de couleur de taille fixe à l'écran : bleue pour les siens (plus claire s'il est sélectionné), brune pour le gibier, rouge pour les sangliers et l'ennemi. Les rochers d'or, les carrières et les buissons de baies ont leur icône ; les arbres et les bâtiments, assez grands, restent dessinés 🟢. Bâtiments simplifiés au loin : pas nécessaires à 0,2, à revoir avec la grande carte 🟡.
 - **Transparence** 🟢 (#128) : un arbre ou un bâtiment dessiné devant un des personnages du joueur s'efface en partie (opacité 0,45), en fondu, et redevient opaque quand plus personne n'est derrière. Le clic, lui, vise toujours ce qui est devant.
 - **Au doigt** 🟢 : un tap prend le personnage du joueur le plus proche à 24 pixels près (#120) ; un animal se touche dans un carré d'au moins 44 pixels d'écran (#127).
 

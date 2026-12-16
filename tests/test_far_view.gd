@@ -41,9 +41,12 @@ func _check_far_view() -> void:
 	cam.zoom = Vector2.ONE
 	await frames(2)
 	check(not game._lod.visible, "de près, ni pastilles ni icônes")
-	cam.zoom = Vector2(0.3, 0.3)
+	cam.zoom = Vector2.ONE * (game.START_ZOOM / 1.15)
 	await frames(2)
-	check(game._lod.visible, "de loin (sous 0,45), la vue de loin s'affiche")
+	check(not game._lod.visible, "un cran plus loin que le zoom de départ, pas encore de pastilles")
+	cam.zoom = Vector2(0.25, 0.25)
+	await frames(2)
+	check(game._lod.visible, "de loin (sous 0,3), la vue de loin s'affiche")
 	check(LodLayer.dot_color(v) == LodLayer.COLOR_OWN, "les siens : une pastille bleue")
 	v.set_selected(true)
 	check(LodLayer.dot_color(v) == LodLayer.COLOR_SELECTED, "sélectionné : sa pastille s'éclaircit")
@@ -55,7 +58,7 @@ func _check_far_view() -> void:
 	var boar := Boar.new()
 	check(LodLayer.dot_color(boar) == LodLayer.COLOR_HOSTILE, "un sanglier : une pastille rouge")
 	boar.free()
-	await shot("vue_de_loin", game._town_center.position + Vector2(300, 200), 0.3)
+	await shot("vue_de_loin", game._town_center.position + Vector2(300, 200), 0.25)
 	cam.zoom = Vector2.ONE
 
 ## Un jeune chêne isolé, loin de tout.

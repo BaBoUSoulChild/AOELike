@@ -81,6 +81,7 @@ func start_game() -> void:
 	game.wildlife = wants_wildlife()
 	game.berries = wants_berries()
 	game.tree_sizes = wants_tree_sizes()
+	game.start_zoom = 1.0
 	game.wear = wants_wear()
 	game.weather_changes = wants_weather()
 	game.living_world = wants_ambience()

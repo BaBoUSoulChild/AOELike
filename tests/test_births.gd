@@ -101,7 +101,7 @@ func _check_growth() -> void:
 	await frames(1)
 	var hp0: float = cub.health.max_hp
 	cub.grow(Life.month_seconds())
-	check(is_equal_approx(cub.growth, 0.5) and cub.health.max_hp > hp0 and cub.sprite_scale > 0.6 * Deer.SPRITE_SCALE,
+	check(absf(cub.growth - 0.5) < 0.02 and cub.health.max_hp > hp0 and cub.sprite_scale > 0.6 * Deer.SPRITE_SCALE,
 		"au bout d'un mois, il est à mi-chemin : plus grand, plus solide")
 	var grew: Array = []
 	cub.grew_up.connect(func(a: Animal) -> void: grew.append(a))

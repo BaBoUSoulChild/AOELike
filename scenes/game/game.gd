@@ -3185,7 +3185,68 @@ func _process(delta: float) -> void:
 	_check_exploration()
 	_update_village_mood(delta)
 	_layout_left_panels()
+	_reveal_selection(delta / maxf(0.01, Engine.time_scale))
 	_refresh_multi_bar()
+
+# -------------------------------------------------------------------------------
+# La sélection reste visible (#144)
+# -------------------------------------------------------------------------------
+## Une nouvelle sélection cachée par sa fiche ou le menu « Construire » (à
+## gauche) : la caméra glisse pour la montrer dans le tiers droit de l'écran,
+## à REVEAL_X de sa largeur (décision du PO, 16/12). Rien ne bouge si elle
+## est déjà visible, en mode multi-sélection, ou dès que le joueur reprend
+## la caméra.
+const REVEAL_X: float = 5.0 / 6.0
+## Marge autour des panneaux, en pixels d'écran.
+const REVEAL_MARGIN: float = 16.0
+## Vitesse du glissement : la moitié du chemin en 0,07 s environ.
+const REVEAL_RATE: float = 10.0
+var reveal_selection: bool = true
+var _revealed_for: Array[Human] = []
+var _reveal_target: Variant = null  # position visée par la caméra, ou null
+
+func _reveal_selection(delta: float) -> void:
+	if _selected_units != _revealed_for:
+		_revealed_for = _selected_units.duplicate()
+		_reveal_target = null
+		if reveal_selection and not _multi_select and not _selected_units.is_empty():
+			_reveal_target = reveal_target()
+	if _reveal_target == null:
+		return
+	if _camera.call("is_held"):
+		_reveal_target = null
+		return
+	var goal: Vector2 = _reveal_target
+	_camera.position = _camera.position.lerp(goal, 1.0 - exp(-REVEAL_RATE * delta))
+	if _camera.position.distance_to(goal) * _camera.zoom.x < 1.0:
+		_camera.position = goal
+		_reveal_target = null
+
+## Où mettre la caméra pour que la sélection sorte de sous les panneaux de
+## gauche, ou null si on la voit déjà.
+func reveal_target() -> Variant:
+	var covers: Array[Rect2] = []
+	for panel: Control in [_selection_panel, _build_menu]:
+		if panel != null and panel.visible:
+			covers.append(panel.get_global_rect().grow(REVEAL_MARGIN))
+	if covers.is_empty():
+		return null
+	var canvas: Transform2D = get_viewport().get_canvas_transform()
+	var middle: Vector2 = Vector2.ZERO
+	for v: Human in _selected_units:
+		middle += v.position + v.hit_rect.get_center()
+	middle /= _selected_units.size()
+	var screen: Vector2 = canvas * middle
+	var hidden: bool = false
+	for r: Rect2 in covers:
+		hidden = hidden or r.has_point(screen)
+	if not hidden:
+		return null
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var shift: float = (view.x * REVEAL_X - screen.x) / _camera.zoom.x
+	return Vector2(
+		clampf(_camera.position.x - shift, _camera.get("cam_limit_left"), _camera.get("cam_limit_right")),
+		_camera.position.y)
 
 ## Barre de production sur le bouton de la classe en cours, et nombre de
 ## personnages de chaque classe en file.
@@ -3217,6 +3278,7 @@ func _move_camera_keyboard(delta: float) -> void:
 		dir.y += 1.0
 	if dir == Vector2.ZERO:
 		return
+	_reveal_target = null  # le joueur reprend la caméra
 	var speed: float = 400.0 / _camera.zoom.x
 	_camera.position += dir.normalized() * speed * delta
 	_camera.position.x = clampf(_camera.position.x,
@@ -3405,7 +3467,7 @@ func _select_in_rect(a: Vector2, b: Vector2, add: bool = false) -> void:
 		_deselect_all()
 	_select_building(null)
 	for v: Human in _villagers:
-		if rect.has_point(canvas * v.position):
+		if v.can_be_picked() and rect.has_point(canvas * v.position):
 			v.set_selected(true)
 
 # -------------------------------------------------------------------------------
@@ -3597,7 +3659,7 @@ func _toggle_unit(v: Human) -> void:
 func multi_select_all_visible() -> void:
 	var view: Rect2 = get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
 	for v: Human in _villagers:
-		if not v.is_dead() and view.has_point(v.position) and not _selected_units.has(v):
+		if v.can_be_picked() and view.has_point(v.position) and not _selected_units.has(v):
 			v.set_selected(true)
 	_refresh_multi_bar()
 
@@ -3653,7 +3715,7 @@ func _nearest_own_unit(world_pos: Vector2) -> Human:
 	var picked: Human = null
 	var best: float = radius
 	for v: Human in _villagers:
-		if v.is_dead():
+		if not v.can_be_picked():
 			continue
 		var rect: Rect2 = Rect2(v.position + v.hit_rect.position, v.hit_rect.size)
 		var closest := Vector2(clampf(world_pos.x, rect.position.x, rect.end.x),
@@ -3671,12 +3733,15 @@ func _select_unit(v: Human) -> void:
 	v.set_selected(true)
 	speak(v, "etat", {}, v.how_i_feel())
 
-## Vrai si une ressource ou le Town Center est dessiné devant le villageois à
-## cet endroit : le tap vise alors cet objet, pas le villageois.
+## Vrai si une ressource ou un bâtiment est dessiné devant le villageois à
+## cet endroit : le tap vise alors cet objet, pas le villageois. Un arbre ou
+## un bâtiment devenu transparent pour montrer un des siens (#128) ne cache
+## plus rien : le tap prend le personnage qu'on voit au travers (#141).
 func _is_hidden_at(v: Human, world_pos: Vector2) -> bool:
-	var res: ResourceNode = _find_resource_at(world_pos)
-	if res != null and res.position.y > v.position.y:
-		return true
+	for node: ResourceNode in resources_in(Rect2(world_pos + PICK_ZONE.position, PICK_ZONE.size)):
+		if is_instance_valid(node) and node.position.y > v.position.y \
+				and node.contains_point(world_pos) and not is_see_through(node._sprite):
+			return true
 	return _cover_y(world_pos) > v.position.y
 
 ## Sélection au clic : l'objet le plus en avant à l'écran sous le point
@@ -3745,7 +3810,7 @@ func _select_all_visible_from(world_pos: Vector2) -> bool:
 	var view: Rect2 = get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
 	_deselect_all()
 	for v: Human in _villagers:
-		if view.has_point(v.position):
+		if v.can_be_picked() and view.has_point(v.position):
 			v.set_selected(true)
 	return true
 
@@ -3856,8 +3921,6 @@ func _building_at(world_pos: Vector2) -> Building:
 			picked = b
 	return picked
 
-## Profondeur du bâtiment le plus en avant sous le point (-INF s'il n'y en a
-## pas) : ce qui est dessiné derrière lui, à cet endroit, est caché.
 ## Transparence (#128) : toutes les SEE_THROUGH_EVERY secondes, cherche les
 ## arbres et les bâtiments dessinés devant un des siens ; chaque image, leur
 ## opacité glisse vers SEE_THROUGH_ALPHA, ou revient à 1.
@@ -3937,9 +4000,17 @@ func find_covers() -> Dictionary:
 func is_see_through(sprite: Sprite2D) -> bool:
 	return _covers.has(sprite)
 
+## Profondeur du bâtiment opaque le plus en avant sous le point (-INF s'il
+## n'y en a pas) : ce qui est dessiné derrière lui, à cet endroit, est caché.
+## Un bâtiment transparent (#128) laisse voir, et donc toucher, ce qui est
+## derrière lui (#141) ; taper à côté des personnages le sélectionne toujours.
 func _cover_y(world_pos: Vector2) -> float:
-	var b: Building = _building_at(world_pos)
-	return b.position.y if b != null else -INF
+	var depth: float = -INF
+	for b: Building in _buildings:
+		if is_instance_valid(b) and b.position.y > depth and b.contains_point(world_pos) \
+				and not is_see_through(b._sprite):
+			depth = b.position.y
+	return depth
 
 # -------------------------------------------------------------------------------
 # Coordonnées

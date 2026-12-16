@@ -76,6 +76,12 @@ func wants_sleep() -> bool:
 func wants_landscape() -> bool:
 	return false
 
+## À redéfinir : vrai pour une partie où la caméra glisse pour montrer une
+## sélection cachée par les panneaux de gauche (#144). Immobile par défaut :
+## un test place souvent la caméra lui-même.
+func wants_reveal() -> bool:
+	return false
+
 ## À redéfinir : le mode de jeu (#79, #145). « libre » par défaut : ni
 ## vagues, ni objectif, ni fin de partie ; rien ne vient gêner le fichier.
 func wants_mode() -> String:
@@ -112,6 +118,7 @@ func start_game() -> void:
 	game.sleep_offscreen = wants_sleep()
 	game.landscape = wants_landscape()
 	game.map_seed = test_seed()
+	game.reveal_selection = wants_reveal()
 	game.mode = wants_mode()
 	Life.gauges = wants_gauges()
 	game.eating = wants_gauges()

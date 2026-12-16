@@ -271,6 +271,9 @@ var _small_game: Array[SmallGame] = []
 var _packs: Array[BoarPack] = []
 ## Les grottes de la carte (#133), celle qui est sélectionnée, sa fiche.
 var _caves: Array[Cave] = []
+## La mini-carte (#134).
+var _mini_map: MiniMap = null
+var _mini_touch: bool = false
 var _selected_cave: Cave = null
 var _cave_panel: CavePanel = null
 var _caves_seen: Dictionary = {}
@@ -357,6 +360,7 @@ func _ready() -> void:
 	_produce_button.pressed.connect(_on_produce_pressed)
 	_artisan_button.pressed.connect(_on_produce_artisan_pressed)
 	_build_select_rect()
+	_build_mini_map()
 	narrate("debut")
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("""
@@ -900,6 +904,8 @@ static func blocks_path(n: ResourceNode) -> bool:
 func _on_resource_entered(n: ResourceNode) -> void:
 	if blocks_path(n):
 		_block(n, [IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position))])
+	if _mini_map != null:
+		_mini_map.mark(IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position)), MiniMap.resource_color(n))
 
 func _block(obj: Object, tiles: Array[Vector2i]) -> void:
 	if path_grid == null or _blocking.has(obj):
@@ -1721,6 +1727,97 @@ func _spawn_resources() -> void:
 		_spawn_cave_packs()
 
 # -------------------------------------------------------------------------------
+# La mini-carte (#134)
+# -------------------------------------------------------------------------------
+## En bas à droite, au-dessus de la barre d'aide : le sol du plan, les
+## ressources et les grottes ; les bâtiments, les personnages et la vue
+## redessinés quelques fois par seconde.
+func _build_mini_map() -> void:
+	_mini_map = MiniMap.new()
+	_mini_map.name = "MiniCarte"
+	$UILayer.add_child(_mini_map)
+	var ground := PackedByteArray()
+	if plan != null:
+		ground = plan.ground
+	_mini_map.setup(Vector2i(MAP_W, MAP_H), ground)
+	for n: ResourceNode in _resource_nodes:
+		if not n.is_depleted():
+			_mini_map.mark(IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position)), MiniMap.resource_color(n))
+	for cave: Cave in _caves:
+		for t: Vector2i in cave.tiles():
+			_mini_map.mark(t, MiniMap.COLOR_CAVE)
+	_mini_map.buildings_source = _mini_map_buildings
+	_mini_map.units_source = _mini_map_units
+	_mini_map.view_source = func() -> Rect2: return view_rect(0.0)
+	_mini_map.jump_requested.connect(_focus_camera)
+	_mini_map.order_requested.connect(_mini_map_order)
+	_mini_map.toggled.connect(func(on: bool) -> void:
+		_layout_mini_map()
+		if not on:
+			narrate("minicarte_cachee"))
+	# sous l'encadré du narrateur, qui passe devant
+	$UILayer.move_child(_mini_map, _narrator_box.get_index())
+	_camera.ui_blockers.append(_mini_map)
+	get_viewport().size_changed.connect(_layout_mini_map)
+	_layout_mini_map()
+
+## Taille et place : plus grande au doigt, jamais plus de 42 % de l'écran ;
+## collée au bord droit, au-dessus de la barre d'aide.
+func _layout_mini_map() -> void:
+	if _mini_map == null:
+		return
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var w: float = MiniMap.WIDTH_TOUCH if _touch_mode else MiniMap.WIDTH_MOUSE
+	w = minf(w, view.x * MiniMap.MAX_SCREEN_SHARE)
+	_mini_map.set_width(w)
+	var bottom: float = view.y + _help.offset_top - 6.0
+	_mini_map.position = Vector2(view.x - w - 10.0, bottom - _mini_map.size.y)
+	# l'encadré du narrateur, au centre, glisse à gauche s'il touchait la mini-carte
+	_narrator_box.place(-_help.offset_top + 8.0, view.x)
+	if _mini_map.is_shown():
+		var overlap: float = view.x / 2.0 + _narrator_box.offset_right - (_mini_map.position.x - 8.0)
+		var room: float = view.x / 2.0 + _narrator_box.offset_left - 16.0
+		var dx: float = clampf(overlap, 0.0, maxf(0.0, room))
+		_narrator_box.offset_left -= dx
+		_narrator_box.offset_right -= dx
+
+func _mini_map_buildings() -> Array:
+	var out: Array = []
+	for b: Building in _buildings:
+		if b.tiles.is_empty():
+			continue
+		var top: Vector2i = b.tiles[0]
+		for t: Vector2i in b.tiles:
+			top = Vector2i(mini(top.x, t.x), mini(top.y, t.y))
+		out.append([top, b.get_footprint_tiles(), MiniMap.COLOR_RUIN if b.is_ruined() else MiniMap.COLOR_BUILDING])
+	return out
+
+func _mini_map_units() -> Array:
+	var out: Array = []
+	for node: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
+		var u := node as Unit
+		if u == null or u.is_dead() or not u.visible:
+			continue
+		var color: Color = MiniMap.COLOR_VILLAGER
+		if u.faction != Unit.Faction.PLAYER:
+			color = MiniMap.COLOR_WILD if u is Boar else MiniMap.COLOR_GAME
+		out.append([u.position, color])
+	return out
+
+## Clic droit sur la mini-carte : les villageois sélectionnés y vont.
+func _mini_map_order(world_pos: Vector2) -> void:
+	if _selected_units.is_empty():
+		return
+	if _handle_move(world_pos):
+		_order_reply("ordre_detour" if last_move_detour else ("ordre_loin" if last_move_far else "ordre_deplacement"),
+			_selected_units)
+
+## Touche M : montrer ou cacher la mini-carte.
+func toggle_mini_map() -> void:
+	if _mini_map != null:
+		_mini_map.set_shown(not _mini_map.is_shown(), true)
+
+# -------------------------------------------------------------------------------
 # Les grottes (#133)
 # -------------------------------------------------------------------------------
 ## Pose les grottes du plan : leur emprise est prise (ni bâtiment ni
@@ -2193,6 +2290,8 @@ func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2, bush: bool = fals
 func _on_resource_depleted(node: ResourceNode) -> void:
 	# une souche ou une mine vide se traverse (#131)
 	_unblock(node)
+	if _mini_map != null:
+		_mini_map.clear(IsoUtils.round_tile(IsoUtils.screen_to_tile(node.position)))
 	var idx: int = _resource_nodes.find(node)
 	if idx >= 0:
 		_resource_nodes.remove_at(idx)
@@ -3007,6 +3106,10 @@ func _process(delta: float) -> void:
 	_update_help()
 	_check_pack_sight(delta)
 	_check_caves(delta)
+	# souris ou doigt : la mini-carte change de taille
+	if _mini_map != null and _mini_touch != _touch_mode:
+		_mini_touch = _touch_mode
+		_layout_mini_map()
 	_check_exploration()
 	_update_village_mood(delta)
 	_layout_left_panels()
@@ -3081,6 +3184,9 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_F9:
 		toggle_fps()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_M:
+		toggle_mini_map()
 	elif event is InputEventKey and (event as InputEventKey).pressed and _placing != "" \
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		cancel_placement()

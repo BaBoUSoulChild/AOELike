@@ -221,6 +221,9 @@ static func values() -> Dictionary:
 		"carte.forets": Carte.num("foret", "couverture", 0.27) * 100.0,
 		# la recherche de chemin (#131)
 		"chemin.case": Echelle.metres(1.0 / PathGrid.CELLS_PER_TILE),
+		# la mini-carte (#134)
+		"minicarte.largeur": roundi(MiniMap.WIDTH_MOUSE),
+		"minicarte.doigt": roundi(MiniMap.WIDTH_TOUCH),
 		# les camps de récolte (#135)
 		"camp_bucheron.cout": Costs.text(BuildingCatalog.cost("camp_bucheron")),
 		"camp_mineur.cout": Costs.text(BuildingCatalog.cost("camp_mineur")),

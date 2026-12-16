@@ -240,8 +240,14 @@ func _update_rest(delta: float) -> void:
 			return
 	super._update_rest(delta)
 
-## Il sort de la maison (tout ordre, ou repos terminé).
+## Il sort de la maison ou de la grotte (tout ordre, ou repos terminé). La
+## grotte l'oublie et il ressort devant l'entrée (#133).
 func _leave_shelter() -> void:
+	if _in_cave != null:
+		var cave: Cave = _in_cave
+		_in_cave = null
+		position = cave.entrance()
+		cave.forget(self)
 	if _rest_house != null:
 		_rest_house = null
 		remove_from_group(HOUSE_REST_GROUP)
@@ -322,6 +328,7 @@ func is_settled() -> bool:
 		or _state == State.BUILDING
 
 func _update_state(delta: float) -> void:
+	_check_cave_arrival()
 	match _state:
 		State.GOING_TO_RES:
 			if not _has_resource():
@@ -616,7 +623,55 @@ func move_to(world_pos: Vector2) -> void:
 	_target_resource = null
 	_repair_target = null
 	_build_target = null
+	_cave_target = null
 	super.move_to(world_pos)
+
+# -------------------------------------------------------------------------------
+# S'abriter dans une grotte (#133)
+# -------------------------------------------------------------------------------
+## La grotte vers laquelle il marche, ou celle où il est à l'abri.
+var _cave_target: Cave = null
+var _in_cave: Cave = null
+
+## Ordre : aller s'abriter dans la grotte. Faux si elle refuse (une meute y
+## vit, ou elle est pleine).
+func go_shelter(cave: Cave) -> bool:
+	if is_dead() or cave == null or not cave.can_shelter():
+		return false
+	move_to(cave.entrance())
+	_cave_target = cave
+	return true
+
+## La grotte vers laquelle il marche pour s'abriter, ou null.
+func get_cave_target() -> Cave:
+	return _cave_target
+
+func is_in_cave() -> bool:
+	return _in_cave != null
+
+func get_cave() -> Cave:
+	return _in_cave
+
+## Il ressort, à ce point devant l'entrée.
+func leave_cave(at: Vector2) -> void:
+	if _in_cave == null:
+		return
+	_in_cave = null
+	position = at
+	_leave_shelter()
+	stop()
+
+func _check_cave_arrival() -> void:
+	if _cave_target == null or _state != State.FREE or _moving:
+		return
+	var cave: Cave = _cave_target
+	_cave_target = null
+	if not is_instance_valid(cave) or Echelle.ground_distance(position, cave.entrance()) > 4.5:
+		return
+	if cave.admit(self):
+		_in_cave = cave
+		set_selected(false)
+		_enter_shelter()
 
 func stop() -> void:
 	_target_resource = null

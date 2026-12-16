@@ -62,6 +62,9 @@ const MSG_NO_ROOM: String = "Emplacement occupé"
 ## Recherche de chemin (#131) : destination enfermée, ou grand détour (un
 ## chemin une fois et demie plus long que la ligne droite, au-delà de 12 m).
 const MSG_NO_PATH: String = "Impossible d'y aller : le passage est bouché"
+## Grottes (#133) : les refus d'abri.
+const MSG_CAVE_DEN: String = "Une meute vit dans cette grotte"
+const MSG_CAVE_FULL: String = "La grotte est pleine (%d places)"
 const DETOUR_RATIO: float = 1.5
 const DETOUR_MIN_METRES: float = 12.0
 var last_move_detour: bool = false
@@ -266,6 +269,12 @@ const DEER_COUNT: int = 3
 var GAME_MIN_TC_DISTANCE: int = Distances.whole_tiles("depart", "gibier_min", 21.0)
 var _small_game: Array[SmallGame] = []
 var _packs: Array[BoarPack] = []
+## Les grottes de la carte (#133), celle qui est sélectionnée, sa fiche.
+var _caves: Array[Cave] = []
+var _selected_cave: Cave = null
+var _cave_panel: CavePanel = null
+var _caves_seen: Dictionary = {}
+var _caves_freed: Dictionary = {}
 var _packs_seen: Dictionary = {}
 var _pack_sight_timer: float = 0.0
 ## Deuil (#83) : un camarade à cette distance ou moins pleure le mort.
@@ -942,6 +951,7 @@ func _set_tc_selected(value: bool) -> void:
 ## Sélectionne un bâtiment (ou aucun) : sa fiche s'affiche, et pour le Town
 ## Center, le bouton de production.
 func _select_building(b: Building) -> void:
+	_unselect_cave()
 	if _selected_building != null and is_instance_valid(_selected_building):
 		_selected_building.set_selected(false)
 	_selected_building = b
@@ -1488,6 +1498,10 @@ func _build_construction_ui() -> void:
 		auto_renew = on
 		if on:
 			renew_elders())
+	_cave_panel = CavePanel.new()
+	_cave_panel.position = _left_column
+	$UILayer.add_child(_cave_panel)
+	_cave_panel.release_requested.connect(func() -> void: release_cave(_selected_cave))
 	# leur vraie taille tout de suite : les ressources s'écartent de leur place
 	_build_menu.reset_size()
 	_building_panel.reset_size()
@@ -1543,6 +1557,11 @@ func _layout_left_panels() -> void:
 	_building_panel.show_building(b, builders_of(b).size() if b != null else 0,
 		best_rework_quality() if b != null else -1.0)
 	_building_panel.show_renewal(b != null and b == _town_center and not b.is_ruined(), elders().size(), auto_renew)
+	var cave: Cave = _selected_cave if _selected_cave != null and is_instance_valid(_selected_cave) \
+		and _selected_units.is_empty() else null
+	_cave_panel.show_cave(cave)
+	if cave != null:
+		_cave_panel.position = _left_column
 	if _building_panel.visible:
 		_building_panel.position = _left_column
 		# les boutons de production visibles, en colonne sous la fiche
@@ -1685,8 +1704,10 @@ func _find_free_tile_near(center: Vector2i) -> Vector2i:
 # -------------------------------------------------------------------------------
 func _spawn_resources() -> void:
 	var dens: Array[ResourceNode] = []
+	if landscape:
+		_spawn_caves()
 	if wildlife:
-		dens = _spawn_dens()
+		dens = _spawn_dens(maxi(0, pack_count() - _caves.size()))
 	if berries:
 		_spawn_berries(dens)
 	if landscape:
@@ -1696,6 +1717,156 @@ func _spawn_resources() -> void:
 		_spawn_resource_batch(ResourceNode.Type.GOLD, GOLD_COUNT)
 		_spawn_resource_batch(ResourceNode.Type.STONE, STONE_COUNT)
 	_spawn_packs(dens)
+	if wildlife:
+		_spawn_cave_packs()
+
+# -------------------------------------------------------------------------------
+# Les grottes (#133)
+# -------------------------------------------------------------------------------
+## Pose les grottes du plan : leur emprise est prise (ni bâtiment ni
+## ressource) et bouchée pour la recherche de chemin.
+func _spawn_caves() -> void:
+	if plan == null:
+		return
+	for top: Vector2i in plan.caves:
+		add_cave(top)
+
+## Une meute dans chaque grotte, tant qu'il en reste à placer (les autres
+## vivent autour d'un arbre).
+func _spawn_cave_packs() -> void:
+	var rng: RandomNumberGenerator = map_rng("grottes")
+	for i in mini(_caves.size(), pack_count()):
+		add_cave_pack(_caves[i], rng.randi_range(BoarPack.MIN_SIZE, BoarPack.MAX_SIZE), rng)
+
+## Une meute qui vit dans cette grotte, avec count sangliers.
+func add_cave_pack(cave: Cave, count: int, rng: RandomNumberGenerator = null) -> BoarPack:
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var pack := BoarPack.new()
+	pack.name = "Meute%d" % (_packs.size() + 1)
+	_map_container.add_child(pack)
+	pack.setup_in_cave(cave, count, _units_container, rng)
+	for boar: Boar in pack.members:
+		_watch_boar(boar)
+	pack.charged.connect(_on_pack_charged)
+	_packs.append(pack)
+	return pack
+
+## Les grottes de la carte.
+func get_caves() -> Array[Cave]:
+	return _caves
+
+## Ajoute une grotte (tests, ou une carte sans paysage).
+func add_cave(top: Vector2i) -> Cave:
+	var cave := Cave.new()
+	cave.name = "Grotte%d" % (_caves.size() + 1)
+	_units_container.add_child(cave)
+	cave.place(top)
+	var tiles: Array[Vector2i] = cave.tiles()
+	for t: Vector2i in tiles:
+		_occupied_tiles[t] = true
+	_block(cave, tiles)
+	_caves.append(cave)
+	return cave
+
+## La grotte sous ce point, ou null.
+func _cave_at(world_pos: Vector2) -> Cave:
+	var picked: Cave = null
+	for cave: Cave in _caves:
+		if cave.contains_point(world_pos) and (picked == null or cave.position.y > picked.position.y):
+			picked = cave
+	return picked
+
+func select_cave(cave: Cave) -> void:
+	_deselect_all()
+	_select_building(null)
+	_selected_cave = cave
+	if cave != null:
+		cave.set_selected(true)
+	_layout_left_panels()
+
+func get_selected_cave() -> Cave:
+	return _selected_cave
+
+func _unselect_cave() -> void:
+	if _selected_cave != null and is_instance_valid(_selected_cave):
+		_selected_cave.set_selected(false)
+	_selected_cave = null
+
+## Ordre : les villageois sélectionnés vont s'abriter dans la grotte. Refus
+## si une meute y vit, ou s'il n'y a plus de place. Renvoie ceux qui y vont.
+func order_shelter(cave: Cave) -> Array[Human]:
+	var going: Array[Human] = []
+	if cave.is_den():
+		notify(ToastStack.Category.REFUSAL, MSG_CAVE_DEN, cave.entrance())
+		narrate("grotte_repaire")
+		return going
+	var room: int = Cave.CAPACITY - cave.sheltered_count() - _walking_to(cave)
+	if room <= 0:
+		notify(ToastStack.Category.REFUSAL, MSG_CAVE_FULL % Cave.CAPACITY, cave.entrance())
+		return going
+	for v: Human in _selected_units:
+		if going.size() >= room:
+			break
+		if v.go_shelter(cave):
+			going.append(v)
+	if going.size() < _selected_units.size():
+		notify(ToastStack.Category.REFUSAL, MSG_CAVE_FULL % Cave.CAPACITY, cave.entrance())
+	if not going.is_empty():
+		_order_reply("ordre_grotte", going)
+	return going
+
+## Combien de villageois marchent déjà vers cette grotte.
+func _walking_to(cave: Cave) -> int:
+	var n: int = 0
+	for v: Human in _villagers:
+		if v.get_cave_target() == cave:
+			n += 1
+	return n
+
+## « Faire sortir » : tout le monde ressort devant l'entrée.
+func release_cave(cave: Cave) -> int:
+	if cave == null or not is_instance_valid(cave):
+		return 0
+	var out: Array[Human] = cave.occupants.duplicate()
+	var n: int = cave.release_all()
+	if n > 0 and not out.is_empty():
+		speak(out[0], "sortie_grotte")
+	_layout_left_panels()
+	return n
+
+## Un humain se met à l'abri : dans la grotte, il quitte la sélection.
+func _on_sheltered(u: Unit) -> void:
+	var h := u as Human
+	if h != null and h.is_in_cave():
+		_selected_units.erase(h)
+		narrate("grotte_abri", {"places": Cave.CAPACITY}, h)
+		_layout_left_panels()
+	else:
+		narrate("abri", {}, u)
+
+## Le narrateur présente une grotte la première fois qu'elle paraît à
+## l'écran, et annonce celle qu'une meute a laissée libre.
+var _cave_timer: float = 0.0
+
+func _check_caves(delta: float) -> void:
+	if _caves.is_empty():
+		return
+	_cave_timer -= delta
+	if _cave_timer > 0.0:
+		return
+	_cave_timer = PACK_SIGHT_INTERVAL
+	var view: Rect2 = view_rect(0.0)
+	for cave: Cave in _caves:
+		if not _caves_seen.has(cave) and view.has_point(cave.position):
+			_caves_seen[cave] = true
+			narrate("grotte_vue" if cave.is_den() else "grotte_vue_libre", {"places": Cave.CAPACITY})
+		if cave.pack != null and not cave.is_den() and not _caves_freed.has(cave):
+			_caves_freed[cave] = true
+			narrate("grotte_libre", {"places": Cave.CAPACITY})
+		if cave == _selected_cave:
+			_layout_left_panels()
 
 # -------------------------------------------------------------------------------
 # La grande carte (#132)
@@ -1757,7 +1928,8 @@ func _spawn_landscape() -> void:
 		for x in plan.width:
 			var t := Vector2i(x, y)
 			var kind: int = plan.things[y * plan.width + x]
-			if kind == MapGen.Thing.NONE or kind == MapGen.Thing.RESERVED or _occupied_tiles.has(t):
+			if kind == MapGen.Thing.NONE or kind == MapGen.Thing.RESERVED or kind == MapGen.Thing.CAVE \
+					or _occupied_tiles.has(t):
 				continue
 			var type: ResourceNode.Type = ResourceNode.Type.WOOD
 			if kind == MapGen.Thing.GOLD:
@@ -1899,12 +2071,14 @@ func _is_berry_tile_allowed(tile: Vector2i, dens: Array[ResourceNode]) -> bool:
 ## Les arbres des meutes (#42) : loin du Town Center, éloignés les uns des
 ## autres, à une tuile au moins du bord (les sangliers tournent autour), et
 ## hors de l'écran au début : le joueur les découvre en explorant.
-func _spawn_dens() -> Array[ResourceNode]:
+func _spawn_dens(wanted: int = -1) -> Array[ResourceNode]:
+	if wanted < 0:
+		wanted = pack_count()
 	var rng: RandomNumberGenerator = map_rng("meutes")
 	var dens: Array[ResourceNode] = []
 	var tiles: Array[Vector2i] = []
 	var attempts: int = 0
-	while dens.size() < pack_count() and attempts < 1000:
+	while dens.size() < wanted and attempts < 1000:
 		attempts += 1
 		var tile := Vector2i(rng.randi_range(1, MAP_W - 2), rng.randi_range(1, MAP_H - 2))
 		if not is_den_tile_allowed(tile, tiles) or _occupied_tiles.has(tile):
@@ -2166,7 +2340,7 @@ func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Hu
 	v.build_tick.connect(_on_build_tick)
 	v.died.connect(_on_villager_died)
 	v.attacked.connect(_on_villager_attacked)
-	v.sheltered.connect(func(u: Unit) -> void: narrate("abri", {}, u))
+	v.sheltered.connect(_on_sheltered)
 	# l'âge et l'expérience (#64)
 	v.life.became_old.connect(_on_became_old.bind(v))
 	v.life.month_passed.connect(_on_month_passed.bind(v))
@@ -2415,6 +2589,7 @@ func _on_villager_collected(resource_type: int, amount: int) -> void:
 	_update_resource_label()
 
 func _deselect_all() -> void:
+	_unselect_cave()
 	for v: Human in _selected_units:
 		if is_instance_valid(v):
 			v.set_selected(false)
@@ -2813,6 +2988,7 @@ func _process(delta: float) -> void:
 	_update_production_status()
 	_update_help()
 	_check_pack_sight(delta)
+	_check_caves(delta)
 	_check_exploration()
 	_update_village_mood(delta)
 	_layout_left_panels()
@@ -3111,6 +3287,10 @@ func _handle_right_action(world_pos: Vector2) -> void:
 				_handle_move(world_pos, others)
 			_order_reply("ordre_depot", carriers)
 			return
+	var cave: Cave = _cave_at(world_pos)
+	if cave != null:
+		order_shelter(cave)
+		return
 	if _handle_move(world_pos):
 		# un grand détour (#131) : ils le disent
 		_order_reply("ordre_detour" if last_move_detour else ("ordre_loin" if last_move_far else "ordre_deplacement"),
@@ -3151,7 +3331,7 @@ func _handle_tap(world_pos: Vector2) -> void:
 				_deselect_all()
 				_select_building(b)
 				return
-		else:
+		elif _cave_at(world_pos) == null:
 			var near: Human = _nearest_own_unit(world_pos)
 			if near != null:
 				_select_unit(near)
@@ -3305,7 +3485,7 @@ func _is_hidden_at(v: Human, world_pos: Vector2) -> bool:
 ## plus proche, à TAP_RADIUS pixels près (#120).
 func _handle_select(world_pos: Vector2, tolerant: bool = false) -> void:
 	var stack: Array[Human] = _villagers_at(world_pos)
-	if stack.is_empty() and tolerant and _building_at(world_pos) == null:
+	if stack.is_empty() and tolerant and _building_at(world_pos) == null and _cave_at(world_pos) == null:
 		var near: Human = _nearest_own_unit(world_pos)
 		if near != null:
 			stack.append(near)
@@ -3323,7 +3503,11 @@ func _handle_select(world_pos: Vector2, tolerant: bool = false) -> void:
 		# un clic sur lui : il dit comment il va (#83)
 		speak(picked, "etat", {}, picked.how_i_feel())
 		return
-	_select_building(_building_at(world_pos))
+	var b: Building = _building_at(world_pos)
+	if b == null and _cave_at(world_pos) != null:
+		select_cave(_cave_at(world_pos))
+		return
+	_select_building(b)
 
 ## Personnage hostile au joueur sous le point, le plus en avant ; ceux que
 ## le Town Center cache à cet endroit sont exclus.

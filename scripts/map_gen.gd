@@ -16,7 +16,8 @@ class_name MapGen
 enum Ground { GRASS, FOREST, HILL, WATER }
 
 ## Ce qui occupe une tuile du plan.
-enum Thing { NONE, TREE, GOLD, STONE, RESERVED }
+## CAVE : l'emprise d'une grotte (#133).
+enum Thing { NONE, TREE, GOLD, STONE, RESERVED, CAVE }
 
 var width: int = 0
 var height: int = 0
@@ -31,6 +32,8 @@ var things := PackedByteArray()
 ## Arbres : la taille et l'espèce de chaque tuile boisée.
 var tree_size: Dictionary = {}
 var tree_species: Dictionary = {}
+## Les grottes (#133) : le coin du haut de chaque emprise.
+var caves: Array[Vector2i] = []
 ## Statistiques du dernier tirage (tests, mesure).
 var carved: int = 0
 var filled: int = 0
@@ -53,14 +56,17 @@ func generate(map_w: int, map_h: int, map_seed: int, tc_footprint: int = 6) -> v
 	things.fill(Thing.NONE)
 	tree_size.clear()
 	tree_species.clear()
+	caves.clear()
 	_place_town_center()
 	_paint_hills()
 	_paint_forests()
 	_scatter_groves()
 	_place_water()
 	_place_deposits()
+	_place_caves()
 	_fair_start()
 	_connect()
+	_link_caves()
 
 # --- Outils --------------------------------------------------------------------
 func index(t: Vector2i) -> int:
@@ -214,9 +220,13 @@ func _fair_start() -> void:
 		_grow_cluster(_ring_spot(wood_lo + 1.0, wood_hi - 1.0), want, Thing.TREE)
 	var dep_lo: float = Carte.num("depart", "gisement_min", 12.0)
 	var dep_hi: float = Carte.num("depart", "gisement_max", 20.0)
+	var dep_min: int = Carte.whole("gisements", "rochers_min", 4)
 	for kind: int in [Thing.GOLD, Thing.STONE]:
-		if count_near(kind, dep_lo, dep_hi) < Carte.whole("gisements", "rochers_min", 4):
-			_grow_cluster(_ring_spot(dep_lo + 1.0, dep_hi - 1.0), Carte.whole("gisements", "rochers_min", 4) + 1, kind)
+		# un amas peut déborder de l'anneau : on recommence, quelques fois
+		for attempt in 5:
+			if count_near(kind, dep_lo, dep_hi) >= dep_min:
+				break
+			_grow_cluster(_ring_spot(dep_lo + 1.0, dep_hi - 1.0), dep_min + 1, kind)
 
 ## Combien de tuiles de ce genre entre lo et hi tuiles du Town Center.
 func count_near(kind: int, lo: float, hi: float) -> int:
@@ -308,7 +318,7 @@ func _connect() -> void:
 	for pocket: Array[Vector2i] in pockets:
 		if reached[index(pocket[0])] == 1:
 			continue  # reliée en taillant le passage d'une autre poche
-		if pocket.size() <= POCKET_FILL:
+		if pocket.size() <= POCKET_FILL and not _holds_cave_front(pocket):
 			for t: Vector2i in pocket:
 				_plant(t)
 			filled += pocket.size()
@@ -369,6 +379,8 @@ func _flood(start: Vector2i) -> Array[Vector2i]:
 ## Taille un passage tout droit de `from` vers le Town Center, jusqu'à la
 ## première tuile déjà joignable.
 func _carve_from(from: Vector2i, reached: PackedByteArray) -> Array[Vector2i]:
+	if _line_hits_cave(from, tc_tile):
+		return _link(from, reached)
 	var opened: Array[Vector2i] = [from]
 	var to: Vector2 = Vector2(tc_tile)
 	var p: Vector2 = Vector2(from)
@@ -388,9 +400,155 @@ func _carve_from(from: Vector2i, reached: PackedByteArray) -> Array[Vector2i]:
 	return opened
 
 func _open(t: Vector2i) -> void:
-	if in_bounds(t) and not walkable(t):
+	if in_bounds(t) and not walkable(t) and things[index(t)] != Thing.CAVE:
 		_clear(t)
 		carved += 1
+
+func _line_hits_cave(from: Vector2i, to: Vector2i) -> bool:
+	if caves.is_empty():
+		return false
+	var steps: int = maxi(1, ceili(Vector2(from).distance_to(Vector2(to))) * 2)
+	for k in steps + 1:
+		var t: Vector2i = Vector2i(Vector2(from).lerp(Vector2(to), float(k) / steps).round())
+		if in_bounds(t) and things[index(t)] == Thing.CAVE:
+			return true
+	return false
+
+## Relie `from` à la tuile joignable la plus proche, en contournant les
+## grottes : le chemin le plus court à travers tout le reste, que l'on taille.
+func _link(from: Vector2i, reached: PackedByteArray) -> Array[Vector2i]:
+	var parent: Dictionary = {from: from}
+	var queue: Array[Vector2i] = [from]
+	var head: int = 0
+	var found := Vector2i(-1, -1)
+	while head < queue.size():
+		var t: Vector2i = queue[head]
+		head += 1
+		if reached[index(t)] == 1:
+			found = t
+			break
+		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			var k: Vector2i = t + d
+			if in_bounds(k) and not parent.has(k) and things[index(k)] != Thing.CAVE:
+				parent[k] = t
+				queue.append(k)
+	var opened: Array[Vector2i] = []
+	if found.x < 0:
+		return opened
+	var t: Vector2i = found
+	while true:
+		_open(t)
+		opened.append(t)
+		if t == from:
+			break
+		t = parent[t]
+	return opened
+
+# --- Les grottes (#133) ------------------------------------------------------------
+## Grottes : loin du Town Center et les unes des autres, sur les collines de
+## préférence. L'emprise et un tour d'une tuile sont dégagés ; devant
+## l'entrée, une avancée libre ; autour, un anneau de rochers de pierre.
+func _place_caves() -> void:
+	# un tirage à part : les grottes ne changent pas le reste de la carte
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(str(seed_value) + ":grottes")
+	var area: float = float(width * height) / 10000.0
+	var n: int = roundi(Carte.num("grottes", "nombre", 1.0) * area)
+	var min_tc: float = Carte.num("grottes", "distance_min", 30.0)
+	var spacing: float = Carte.num("grottes", "espacement", 40.0)
+	var size := Vector2i(10, 8)  # Cave.SIZE (le plan ne charge pas la scène)
+	for g in n:
+		var best := Vector2i(-1, -1)
+		var best_score: float = -INF
+		for attempt in 80:
+			var top := Vector2i(rng.randi_range(3, width - size.x - 3), rng.randi_range(3, height - size.y - 5))
+			var centre: Vector2 = Vector2(top) + Vector2(size) / 2.0
+			if centre.distance_to(Vector2(tc_tile)) < min_tc:
+				continue
+			var ok: bool = true
+			for c: Vector2i in caves:
+				if centre.distance_to(Vector2(c) + Vector2(size) / 2.0) < spacing:
+					ok = false
+					break
+			if not ok or _touches_reserved(top - Vector2i.ONE, size + Vector2i(2, 4)):
+				continue
+			# les collines d'abord, puis le moins d'arbres à abattre
+			var score: float = 0.0
+			for dy in size.y:
+				for dx in size.x:
+					var t: Vector2i = top + Vector2i(dx, dy)
+					if ground[index(t)] == Ground.HILL:
+						score += 1.0
+					if things[index(t)] == Thing.TREE:
+						score -= 0.3
+			if score > best_score:
+				best_score = score
+				best = top
+		if best.x >= 0:
+			_carve_cave(best, size, rng)
+
+func _touches_reserved(top: Vector2i, size: Vector2i) -> bool:
+	for dy in size.y:
+		for dx in size.x:
+			var t: Vector2i = top + Vector2i(dx, dy)
+			if not in_bounds(t):
+				return true
+			var k: int = things[index(t)]
+			if k == Thing.RESERVED or k == Thing.CAVE:
+				return true
+	return false
+
+func _carve_cave(top: Vector2i, size: Vector2i, rng: RandomNumberGenerator) -> void:
+	caves.append(top)
+	# un tour d'une tuile, et deux rangs devant l'entrée
+	for dy in range(-1, size.y + 3):
+		for dx in range(-1, size.x + 1):
+			var t: Vector2i = top + Vector2i(dx, dy)
+			if in_bounds(t):
+				_clear(t)
+	for dy in size.y:
+		for dx in size.x:
+			things[index(top + Vector2i(dx, dy))] = Thing.CAVE
+	# l'anneau de pierre, sur le tour, loin de l'entrée (x 4 à 6 sur la face avant)
+	var ring: Array[Vector2i] = []
+	for dx in range(-1, size.x + 1):
+		ring.append(top + Vector2i(dx, -1))
+		if dx < 2 or dx > 8:
+			ring.append(top + Vector2i(dx, size.y))
+	for dy in size.y:
+		ring.append(top + Vector2i(-1, dy))
+		ring.append(top + Vector2i(size.x, dy))
+	var want: int = rng.randi_range(Carte.whole("grottes", "pierre_min", 6), Carte.whole("grottes", "pierre_max", 10))
+	for i in want:
+		if ring.is_empty():
+			break
+		var t: Vector2i = ring[rng.randi() % ring.size()]
+		ring.erase(t)
+		if in_bounds(t):
+			things[index(t)] = Thing.STONE
+
+## Les tuiles devant l'entrée de cette grotte.
+func cave_front(top: Vector2i) -> Array[Vector2i]:
+	return [top + Vector2i(4, 8), top + Vector2i(5, 8)]
+
+## Vrai si cette poche touche l'entrée d'une grotte (on ne la bouche pas).
+func _holds_cave_front(pocket: Array[Vector2i]) -> bool:
+	for top: Vector2i in caves:
+		for f: Vector2i in cave_front(top):
+			if pocket.has(f):
+				return true
+	return false
+
+## Chaque grotte doit être joignable : on ouvre un passage jusqu'à son entrée.
+func _link_caves() -> void:
+	if caves.is_empty():
+		return
+	var reached: PackedByteArray = reach_from_tc()
+	for top: Vector2i in caves:
+		var front: Vector2i = cave_front(top)[0]
+		if reached[index(front)] == 0:
+			var opened: Array[Vector2i] = _link(front, reached)
+			_spread_reach(opened, reached)
 
 # --- Lecture ---------------------------------------------------------------------
 ## Le nombre de tuiles de ce genre sur toute la carte.

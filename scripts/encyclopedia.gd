@@ -221,6 +221,11 @@ static func values() -> Dictionary:
 		"carte.forets": Carte.num("foret", "couverture", 0.27) * 100.0,
 		# la recherche de chemin (#131)
 		"chemin.case": Echelle.metres(1.0 / PathGrid.CELLS_PER_TILE),
+		# les grottes (#133)
+		"grotte.places": Cave.CAPACITY,
+		"grotte.largeur": Echelle.metres(Cave.SIZE.x),
+		"grotte.profondeur": Echelle.metres(Cave.SIZE.y),
+		"grotte.distance": Echelle.metres(Carte.num("grottes", "distance_min", 30.0)),
 		# le budget de fluidité (#130), comme FPS_TARGET_PC et FPS_TARGET_MOBILE (game.gd)
 		"fluidite.pc": 60,
 		"fluidite.mobile": 30,

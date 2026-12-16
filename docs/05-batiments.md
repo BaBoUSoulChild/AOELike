@@ -77,7 +77,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Town Center | 200 bois (référence, non constructible) | 600 | — | — |
 | Maison | 30 bois | 100 | environ 15 bois et 25 pierre | 150 |
 | Ferme | 60 bois | 100 | environ 25 bois et 50 pierre | 150 |
-| Camp de bûcheron, camp de mineur (#135) | 100 bois 🟡 | 200 🟡 | — (bois seulement) | — |
+| Camp de bûcheron, camp de mineur (#135) | 100 bois 🔵 | 200 🔵 | — (bois seulement) | — |
 | Hutte de sorcière | 75 bois | 150 | environ 30 bois et 65 pierre | 225 |
 | Abri | 100 bois | 300 | environ 40 bois et 85 pierre | 450 |
 | Marché | 175 bois | 350 | environ 75 bois et 145 pierre | 525 |
@@ -296,9 +296,9 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 | Fonction | **Camp de bûcheron** : dépôt de bois. **Camp de mineur** : dépôt d'or et de pierre. La nourriture va toujours au Town Center 🟢 |
 | Dépôt le plus proche | Un récolteur chargé va au dépôt le plus proche, en ligne droite, qui accepte sa charge : le Town Center (tout) ou un camp terminé et debout. Un camp en ruine ne prend plus rien : il repart vers le suivant 🟢 |
 | Ordre | Clic droit (ou tap) sur un camp avec des villageois chargés : ceux qui portent ce qu'il accepte y déposent (« ordre_depot ») 🟢 |
-| Emprise | 3 × 3 tuiles, 9 m de côté 🟡 |
-| Coût, PV, chantier | 100 bois chacun, 200 PV, 50 de travail (un villageois seul en 50 s), bois seulement 🟡 |
-| Conseil | Un récolteur porte sa charge sur plus de 45 m sans camp pour cette ressource : le narrateur conseille d'en bâtir un (au plus toutes les 4 minutes) 🟡 |
+| Emprise | 3 × 3 tuiles, 9 m de côté 🔵 |
+| Coût, PV, chantier | 100 bois chacun, 200 PV, 50 de travail (un villageois seul en 50 s), bois seulement 🔵 |
+| Conseil | Un récolteur porte sa charge sur plus de 45 m sans camp pour cette ressource : le narrateur conseille d'en bâtir un (au plus toutes les 4 minutes) 🔵 |
 | Apparence | Appentis de planches ; rondins, chevalet et billot pour le bûcheron ; caisses, brouette d'or, blocs de pierre et pics pour le mineur ; endommagé, en feu, en ruine. Dessinés à la bonne taille (`lumber_camp*.png`, `mining_camp*.png`, 420 × 340), tirés par `tools/pixel-art/make_camps.py`, ébauches à retoucher 🟢 |
 | Récits | Narrateur à la fin du chantier et au long trajet ; bulle au dépôt dans un camp (« Moins de marche, plus de récolte. ») ; article « Les camps de récolte » 🟢 |
 

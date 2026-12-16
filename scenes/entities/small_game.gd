@@ -51,11 +51,15 @@ func art_name() -> String:
 
 func _make_animations() -> UnitAnimations:
 	var a := UnitAnimations.new()
-	var base: String = "res://assets/shared/units/%s_" % art_name()
+	var base: String = "res://assets/shared/units/%s_" % (young_art_name() if is_young() else art_name())
 	a.add_clip(UnitAnimations.IDLE, [load(base + "idle.png") as Texture2D], IDLE_FRAMES, IDLE_FPS)
 	a.add_clip(UnitAnimations.WALK, [load(base + "walk.png") as Texture2D], WALK_FRAMES, WALK_FPS)
 	a.add_clip(UnitAnimations.DEATH, [load(base + "death.png") as Texture2D], DEATH_FRAMES, DEATH_FPS, false)
 	return a
+
+## À redéfinir : le début du nom des dessins du petit (#69).
+func young_art_name() -> String:
+	return art_name()
 
 func is_game() -> bool:
 	return true
@@ -125,7 +129,7 @@ func is_fleeing() -> bool:
 
 ## Nourriture de sa carcasse : « nourriture » dans sa fiche.
 func carcass_food() -> int:
-	return int(UnitStats.class_sheet(class_id).get("nourriture", 0))
+	return roundi(float(UnitStats.class_sheet(class_id).get("nourriture", 0)) * food_share())
 
 ## Sa carcasse : entière, puis entamée.
 func carcass_textures() -> Array[Texture2D]:

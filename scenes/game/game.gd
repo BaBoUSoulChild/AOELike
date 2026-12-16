@@ -207,6 +207,9 @@ var _food_use: Label = null
 ## coupent par défaut.
 var living_world: bool = true
 var small_game: bool = true
+## Naissances et arrivées des animaux (#69). Les tests les coupent.
+var renewal: bool = true
+var wildlife_renewal: Wildlife = null
 var _ambience: Ambience = null
 var _fps_label: Label = null
 ## Petit gibier au départ (#51) : lapins loin du village, cerfs à l'orée
@@ -275,6 +278,7 @@ func _ready() -> void:
 		_spawn_small_game()
 	_build_fireflies()
 	_build_ambience()
+	_build_wildlife()
 	apply_season()
 	_setup_camera_limits()
 	_update_help()
@@ -579,6 +583,45 @@ func _on_new_month(month: int, year: int) -> void:
 	narrate("nouveau_mois", {"mois": month, "an": year})
 	if eating:
 		feed_village()
+	if renewal and wildlife_renewal != null:
+		wildlife_renewal.monthly_births()
+
+# -------------------------------------------------------------------------------
+# La faune se renouvelle (#69)
+# -------------------------------------------------------------------------------
+func _build_wildlife() -> void:
+	wildlife_renewal = Wildlife.new(self)
+	wildlife_renewal.name = "Faune"
+	add_child(wildlife_renewal)
+	wildlife_renewal.start_count = wildlife_renewal.count()
+	wildlife_renewal.born.connect(_on_animal_born)
+	wildlife_renewal.arrived.connect(_on_animals_arrived)
+	clock.night.connect(func() -> void:
+		if renewal:
+			wildlife_renewal.on_night())
+
+func _on_animal_born(young: Animal) -> void:
+	young.grew_up.connect(func(a: Animal) -> void:
+		narrate("petit_adulte", {"petit": young.get_class_label().to_lower(), "animal": a.get_class_label().to_lower()}))
+	narrate("naissance", {"petit": young.get_class_label().to_lower(),
+		"croissance": SelectionPanel._decimal(LifeRules.num("faune", "croissance", 2.0), 1)})
+
+const ARRIVAL_NAMES: Dictionary = {"lapin": "lapins", "cerf": "cerfs", "sanglier": "sangliers"}
+
+func _on_animals_arrived(kind: String, animals: Array[Animal]) -> void:
+	var what: String = "%d %s" % [animals.size(), ARRIVAL_NAMES.get(kind, kind)]
+	notify(ToastStack.Category.WORLD, "Des %s arrivent par le bord de la carte" % ARRIVAL_NAMES.get(kind, kind),
+		animals[0].position if not animals.is_empty() else Vector2.INF)
+	narrate("arrivee_sangliers" if kind == "sanglier" else "arrivee_animaux", {"animaux": what})
+	# le villageois le plus proche les a vus (#83)
+	if not animals.is_empty():
+		var best: Human = null
+		for v: Human in _villagers:
+			if is_instance_valid(v) and not v.is_dead() and (best == null
+					or v.position.distance_squared_to(animals[0].position) < best.position.distance_squared_to(animals[0].position)):
+				best = v
+		if best != null:
+			speak(best, "animaux_arrivent", {"animaux": ARRIVAL_NAMES.get(kind, kind)})
 
 ## Le repas du mois (#68) : chaque humain prend sa part de nourriture dans
 ## le stock. Ceux qui n'en ont pas ont faim. Un toast prévient quand la
@@ -1582,14 +1625,23 @@ func _spawn_packs(dens: Array[ResourceNode]) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	for den: ResourceNode in dens:
-		var pack := BoarPack.new()
-		pack.name = "Meute%d" % (_packs.size() + 1)
-		_map_container.add_child(pack)
-		pack.setup(den, rng.randi_range(BoarPack.MIN_SIZE, BoarPack.MAX_SIZE), _units_container, rng)
-		for boar: Boar in pack.members:
-			_watch_boar(boar)
-		pack.charged.connect(_on_pack_charged)
-		_packs.append(pack)
+		add_pack(den, rng.randi_range(BoarPack.MIN_SIZE, BoarPack.MAX_SIZE), rng)
+
+## Une meute autour de cet arbre, avec count sangliers (0 : ils arriveront
+## par le bord de la carte, #69).
+func add_pack(den: ResourceNode, count: int, rng: RandomNumberGenerator = null) -> BoarPack:
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var pack := BoarPack.new()
+	pack.name = "Meute%d" % (_packs.size() + 1)
+	_map_container.add_child(pack)
+	pack.setup(den, count, _units_container, rng)
+	for boar: Boar in pack.members:
+		_watch_boar(boar)
+	pack.charged.connect(_on_pack_charged)
+	_packs.append(pack)
+	return pack
 
 ## Les meutes de la carte (#42).
 func get_packs() -> Array[BoarPack]:
@@ -1740,9 +1792,12 @@ func _free_game_tile(rng: RandomNumberGenerator, near: Array[Vector2i]) -> Vecto
 			return tile
 	return Vector2i(-1, -1)
 
-## Pose un lapin (« lapin ») ou un cerf (« cerf ») à cet endroit.
-func spawn_small_game(kind: String, pos: Vector2) -> SmallGame:
+## Pose un lapin (« lapin ») ou un cerf (« cerf ») à cet endroit ; young :
+## un lapereau ou un faon (#69).
+func spawn_small_game(kind: String, pos: Vector2, young: bool = false) -> SmallGame:
 	var a: SmallGame = Rabbit.new() if kind == "lapin" else Deer.new()
+	if young:
+		a.growth = 0.0
 	a.position = pos
 	_units_container.add_child(a)
 	_small_game.append(a)
@@ -1768,7 +1823,7 @@ func _on_small_game_fallen(a: SmallGame) -> void:
 ## Sa chute finie, le sanglier laisse place à sa carcasse, couchée comme lui.
 func _on_boar_fallen(boar: Boar) -> void:
 	var look: Array = boar.carcass_look()
-	spawn_carcass(boar.position, boar.carcass_food(), look[0], look[1])
+	spawn_carcass(boar.position, boar.carcass_food(), look[0], look[1], [], Boar.SPRITE_OFFSET, boar.sprite_scale)
 	boar.queue_free()
 
 # -------------------------------------------------------------------------------

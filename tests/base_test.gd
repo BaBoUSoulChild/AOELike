@@ -53,6 +53,11 @@ func wants_wear() -> bool:
 func wants_gauges() -> bool:
 	return false
 
+## À redéfinir : vrai pour une partie où les animaux naissent et arrivent
+## (#69). Sans eux par défaut : le nombre d'animaux reste fixe.
+func wants_renewal() -> bool:
+	return false
+
 func start_game() -> void:
 	# vitesse normale (#57), quel que soit le réglage gardé du joueur
 	Settings.ensure_loaded()
@@ -66,6 +71,7 @@ func start_game() -> void:
 	game.weather_changes = wants_weather()
 	game.living_world = wants_ambience()
 	game.small_game = wants_small_game()
+	game.renewal = wants_renewal()
 	Life.gauges = wants_gauges()
 	game.eating = wants_gauges()
 	add_child(game)

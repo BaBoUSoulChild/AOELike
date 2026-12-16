@@ -22,3 +22,7 @@ func _init() -> void:
 
 func art_name() -> String:
 	return "deer"
+
+## Le faon (#69).
+func young_art_name() -> String:
+	return "fawn"

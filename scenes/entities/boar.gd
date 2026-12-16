@@ -48,8 +48,10 @@ const DEFAULT_FOOD: int = 100
 ## la pose à sa place (#52).
 signal fallen(boar: Boar)
 
-## Un seul jeu d'animations, partagé par tous les sangliers.
+## Un seul jeu d'animations, partagé par tous les sangliers ; un autre pour
+## les marcassins (#69).
 static var _shared_anims: UnitAnimations = null
+static var _young_anims: UnitAnimations = null
 
 ## Sa meute, ou null.
 var pack: BoarPack = null
@@ -63,6 +65,10 @@ func _init() -> void:
 	hit_rect = HIT_RECT
 
 func _make_animations() -> UnitAnimations:
+	if is_young():
+		if _young_anims == null:
+			_young_anims = _build_anims("boarlet")
+		return _young_anims
 	if _shared_anims == null:
 		_shared_anims = UnitAnimations.new()
 		_shared_anims.add_clip(UnitAnimations.IDLE, textures("idle"), IDLE_FRAMES, IDLE_FPS)
@@ -71,6 +77,15 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims.add_clip(UnitAnimations.HURT, textures("hurt"), HURT_FRAMES, HURT_FPS, false)
 		_shared_anims.add_clip(UnitAnimations.DEATH, textures("death"), DEATH_FRAMES, DEATH_FPS, false)
 	return _shared_anims
+
+static func _build_anims(art: String) -> UnitAnimations:
+	var a := UnitAnimations.new()
+	a.add_clip(UnitAnimations.IDLE, textures("idle", art), IDLE_FRAMES, IDLE_FPS)
+	a.add_clip(UnitAnimations.WALK, textures("walk", art), WALK_FRAMES, WALK_FPS)
+	a.add_clip(UnitAnimations.ATTACK, textures("attack", art), ATTACK_FRAMES, ATTACK_FPS, false)
+	a.add_clip(UnitAnimations.HURT, textures("hurt", art), HURT_FRAMES, HURT_FPS, false)
+	a.add_clip(UnitAnimations.DEATH, textures("death", art), DEATH_FRAMES, DEATH_FPS, false)
+	return a
 
 ## Rentrer à l'arbre : au trot, pas à toute allure.
 const HOMEWARD_PACE: float = 0.7
@@ -93,7 +108,7 @@ func go_home() -> void:
 
 ## Nourriture de sa carcasse : « nourriture » dans sa fiche (classes.cfg).
 func carcass_food() -> int:
-	return int(UnitStats.class_sheet(class_id).get("nourriture", DEFAULT_FOOD))
+	return roundi(float(UnitStats.class_sheet(class_id).get("nourriture", DEFAULT_FOOD)) * food_share())
 
 ## Comment sa carcasse est couchée : [direction dessinée, retournée].
 func carcass_look() -> Array:
@@ -106,10 +121,11 @@ func _update_death(delta: float) -> void:
 		fallen.emit(self)
 
 ## Les 5 bandes d'une activité (« idle », « walk »… ou « carcass »).
-static func textures(activity: String) -> Array[Texture2D]:
+## art : « boar », ou « boarlet » pour le marcassin (#69).
+static func textures(activity: String, art: String = "boar") -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
 	for d: String in DIR_NAMES:
-		out.append(load("res://assets/shared/units/boar_%s_%s.png" % [activity, d]) as Texture2D)
+		out.append(load("res://assets/shared/units/%s_%s_%s.png" % [art, activity, d]) as Texture2D)
 	return out
 
 ## Un point au hasard autour de son coin, en tuiles puis à l'écran : la vue
@@ -133,5 +149,7 @@ static func tile_distance(a: Vector2, b: Vector2) -> float:
 const NIGHT_WANDER: float = 1.4
 
 func _wander() -> void:
+	if _follow_parent():
+		return
 	move_to(random_spot(home, null, WANDER_TILES * lerpf(1.0, NIGHT_WANDER, Conditions.darkness)))
 	speed_factor = wander_pace

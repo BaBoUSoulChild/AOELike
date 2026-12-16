@@ -17,6 +17,7 @@ func run() -> void:
 	a = game._spawn_villager_at(base.x, base.y)
 	b = game._spawn_villager_at(base.x + 2, base.y)
 	soldier = game._spawn_villager_at(base.x, base.y + 2, "soldat")
+	park_others([a, b, soldier])
 	cam.position = b.position
 	cam.force_update_scroll()
 	await frames(3)

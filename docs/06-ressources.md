@@ -48,7 +48,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu | Source |
 |---|---|---|---|
 | Donne | Bois | — | |
-| Tailles | Trois tailles, à leur vraie hauteur (#126, `resources/arbres.cfg`) : jeune arbre 7 m (la moitié des arbres), arbre adulte 14 m (40 %), grand chêne 20 m (10 %) 🟡 parts | pins, bouleaux, châtaigniers, chênes, avec l'habillage 🔵 | #126 |
+| Tailles | Trois tailles, à leur vraie hauteur (#126, `resources/arbres.cfg`) : jeune arbre 7 m (la moitié des arbres), arbre adulte 14 m (40 %), grand arbre 20 m (10 %) 🟡 parts | | #126 |
+| Espèces | Cinq espèces (#136, `resources/arbres.cfg`) : chêne 30 %, sapin 25 %, bouleau 20 %, pin parasol 15 %, saule pleureur 10 % 🟡 parts. Elles se regroupent en bosquets : un arbre à moins de 4 tuiles d'un autre prend son espèce 7 fois sur 10 🟡. Nom affiché : taille et espèce (« Jeune sapin », « Grand saule pleureur ») 🟢. Même bois pour toutes, selon la taille 🟢 | châtaignier, espèces selon le terrain (saules au bord de l'eau) 🔵 | #136 |
 | Quantité | Selon la taille : 50, 100, 200 bois 🟡 | — | #126 |
 | Nombre au départ | 15 | — | |
 | Coup de hache | À chaque prise de bois (toutes les 1,5 s), le villageois donne un coup de hache tourné vers l'arbre, et l'arbre tremble à l'impact | — | #44 |
@@ -60,6 +61,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Sangliers | Une meute vit autour de 3 arbres de la carte, et les défend | — | #42, #43 |
 
 **Apparence** 🟢 : `tree.png` et `tree_stump.png` (souche), 96 × 116, agrandis à la hauteur de l'arbre (#126 : 2,2 fois pour un jeune arbre, 6,2 fois pour un grand chêne ; échelle 0,72 avant le sprint 14). Dessin provisoire en attendant l'habillage. Les étapes de coupe (#44) sont tirées de `tree.png` par `tools/pixel-art/make_tree_stages.py`, à la même taille : `tree_notched.png` (entaillé), `tree_leaning.png` (penché) et `tree_falling.png` (le haut seul, qui tombe). Premières versions, à retoucher dans l'atelier. La zone de clic couvre les trois dessins de l'arbre.
+
+**Espèces** 🟢 (#136) : `tree_sapin.png`, `tree_pin.png`, `tree_bouleau.png`, `tree_saule.png`, avec `_autumn` et `_winter`, dessinés à 30 pixels par mètre par `tools/pixel-art/make_tree_species.py` (premières versions, à retoucher dans l'atelier ; relancer le script écrase les retouches). Sapin et pin restent verts, avec de la neige en hiver ; bouleau doré et saule jaune à l'automne, nus en hiver. Ces espèces n'ont qu'un dessin par saison : penché sous la moitié de son bois, l'arbre tourne un peu autour de son pied ; au dernier coup, il tombe tout entier depuis son pied et laisse la souche du chêne, à sa mesure (`souche` dans `arbres.cfg`). Leur zone de clic est calculée par le jeu sur leurs trois dessins (pixels opaques, sans l'ombre). L'oiseau se pose en haut du feuillage, quelle que soit la taille.
 
 ### Rocher d'or
 🟢 **En jeu**.

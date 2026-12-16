@@ -210,8 +210,8 @@ static func values() -> Dictionary:
 		"arbres.jeune_bois": TreeSizes.wood("jeune"),
 		"arbres.adulte_hauteur": TreeSizes.height("adulte"),
 		"arbres.adulte_bois": TreeSizes.wood("adulte"),
-		"arbres.chene_hauteur": TreeSizes.height("grand_chene"),
-		"arbres.chene_bois": TreeSizes.wood("grand_chene"),
+		"arbres.grand_hauteur": TreeSizes.height("grand"),
+		"arbres.grand_bois": TreeSizes.wood("grand"),
 		# l'échelle du monde (#124) : resources/echelle.cfg
 		"echelle.humain": 1.65,
 		"echelle.tuile": Echelle.metres_per_tile(),

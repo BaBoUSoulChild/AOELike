@@ -31,6 +31,10 @@ const TC_TILE: Vector2i = Vector2i(5, 10)
 ## Zone libre autour du Town Center : aucune ressource à cette distance ou
 ## moins (en tuiles, diagonales comprises).
 const TC_FREE_RADIUS: int = 5
+## Bosquets (#136) : un arbre à moins de GROVE_TILES tuiles d'un autre prend
+## son espèce, avec cette probabilité.
+const GROVE_TILES: float = 4.0
+const GROVE_SAME_SPECIES: float = 0.7
 ## Marge autour de l'interface sans ressource dans la vue de départ (pixels).
 const START_UI_MARGIN: float = 8.0
 ## Hors de la carte : couleur unie sombre.
@@ -194,7 +198,7 @@ var _encyclopedia_button: Button = null
 var wildlife: bool = true
 ## Faux : une partie sans buissons de baies (#103) ; les tests s'en servent.
 var berries: bool = true
-## Faux pour une partie où tous les arbres ont la même taille (tests, #126).
+## Faux pour une partie où tous les arbres sont de jeunes chênes (tests, #126, #136).
 var tree_sizes: bool = true
 ## Usure des bâtiments (#55). Les tests l'éteignent par défaut, pour garder
 ## des dégâts exacts.
@@ -1540,13 +1544,31 @@ func _spawn_resource_batch(type: ResourceNode.Type, count: int) -> void:
 		var tile := Vector2i(tx, ty)
 		if _occupied_tiles.has(tile) or not _is_resource_tile_allowed(tile):
 			continue
-		# arbres de tailles variées (#126) ; une seule taille dans les tests
+		# arbres de tailles et d'espèces variées (#126, #136) ; un seul arbre
+		# (jeune chêne) dans les tests
 		var size: String = TreeSizes.pick(rng) if tree_sizes else TreeSizes.DEFAULT
+		var species: String = _pick_species(tile, rng) if tree_sizes else TreeSizes.DEFAULT_SPECIES
 		var pos: Vector2 = _tile_to_screen(tx, ty)
-		if _is_under_start_ui(type, pos, false, size) or is_behind_town_center(pos):
+		if _is_under_start_ui(type, pos, false, size, species) or is_behind_town_center(pos):
 			continue
-		_add_resource(type, tile, false, size)
+		_add_resource(type, tile, false, size, species)
 		spawned += 1
+
+## Les espèces se regroupent en bosquets (#136) : un arbre prend souvent
+## l'espèce de son plus proche voisin, s'il en a un tout près.
+func _pick_species(tile: Vector2i, rng: RandomNumberGenerator) -> String:
+	var nearest: ResourceNode = null
+	var best: float = GROVE_TILES
+	for n: ResourceNode in _resource_nodes:
+		if n.resource_type != ResourceNode.Type.WOOD:
+			continue
+		var d: float = (IsoUtils.screen_to_tile(n.position) - Vector2(tile)).length()
+		if d <= best:
+			best = d
+			nearest = n
+	if nearest != null and rng.randf() < GROVE_SAME_SPECIES:
+		return nearest.tree_species
+	return TreeSizes.pick_species(rng)
 
 ## Vrai si le dessin du Town Center cache ce point (#125) : une ressource
 ## posée là ne se verrait pas et ne se toucherait pas.
@@ -1555,12 +1577,13 @@ func is_behind_town_center(pos: Vector2) -> bool:
 		or _town_center.contains_point(pos + Vector2(0.0, -20.0)))
 
 func _add_resource(type: ResourceNode.Type, tile: Vector2i, bush: bool = false,
-		size: String = TreeSizes.DEFAULT) -> ResourceNode:
+		size: String = TreeSizes.DEFAULT, species: String = TreeSizes.DEFAULT_SPECIES) -> ResourceNode:
 	_occupied_tiles[tile] = true
 	var node := ResourceNode.new()
 	node.resource_type = type
 	if type == ResourceNode.Type.WOOD:
 		node.tree_size = size
+		node.tree_species = species
 		node.quantity = TreeSizes.wood(size)
 	if bush:
 		node.berries = true
@@ -1742,9 +1765,9 @@ static func tc_free_distance(tile: Vector2i) -> int:
 ## ressource n'apparaît sous un élément d'interface, même caché (bouton de
 ## production), avec une petite marge.
 func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2, bush: bool = false,
-		size: String = TreeSizes.DEFAULT) -> bool:
+		size: String = TreeSizes.DEFAULT, species: String = TreeSizes.DEFAULT_SPECIES) -> bool:
 	var view: Vector2 = get_viewport().get_visible_rect().size
-	var rect: Rect2 = ResourceNode.sprite_rect(type, bush, size)
+	var rect: Rect2 = ResourceNode.sprite_rect(type, bush, size, species)
 	rect.position += pos - _town_center.position + view / 2.0
 	for child: Node in $UILayer.get_children():
 		if child.is_in_group(NarratorBox.TRANSIENT_GROUP):

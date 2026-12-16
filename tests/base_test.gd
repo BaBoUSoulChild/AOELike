@@ -58,8 +58,9 @@ func wants_gauges() -> bool:
 func wants_renewal() -> bool:
 	return false
 
-## À redéfinir : vrai pour une partie aux arbres de tailles variées (#126).
-## Sans elles par défaut : chaque arbre est un jeune arbre de 50 bois.
+## À redéfinir : vrai pour une partie aux arbres de tailles et d'espèces
+## variées (#126, #136).
+## Sans elles par défaut : chaque arbre est un jeune chêne de 50 bois.
 func wants_tree_sizes() -> bool:
 	return false
 

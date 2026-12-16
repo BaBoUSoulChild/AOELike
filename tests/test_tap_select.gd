@@ -23,6 +23,7 @@ func run() -> void:
 	b = game._spawn_villager_at(base.x + 2, base.y)
 	_home = b.position
 	soldier = game._spawn_villager_at(base.x, base.y + 2, "soldat")
+	park_others([a, b, soldier])
 	cam.position = b.position
 	await frames(3)
 	_check_tap_on_own()
@@ -71,6 +72,7 @@ func _check_tap_on_own() -> void:
 # --- Tap sur un bâtiment : l'ordre s'il a un sens, sinon la sélection -------------------
 func _check_buildings() -> void:
 	var site: Building = game.place_building("maison", _house_tile())
+	clear_resources_at(site.position + Vector2(0, -10))
 	# un chantier : bâtir
 	game._handle_tap(a.position + Vector2(0, -20))
 	game._handle_tap(site.position + Vector2(0, -10))

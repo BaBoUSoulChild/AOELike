@@ -56,6 +56,8 @@ func _check_retire() -> void:
 	var pop: int = game.population_used()
 	var queue: int = game._town_center.get_queue_size()
 	var wood: int = game._wood
+	# la recrue peut sortir avant qu'il ait atteint le bord (grande carte, #125)
+	var before: Array[Human] = game._villagers.duplicate()
 	game.retire_selection()
 	check(v.retired and not game._villagers.has(v) and game._selected_units.is_empty(),
 		"à la retraite, il quitte la population et la sélection")
@@ -75,12 +77,13 @@ func _check_retire() -> void:
 	var gone: bool = await wait_until(func() -> bool: return not is_instance_id_valid(id), 60.0)
 	check(gone, "arrivé au bord, il quitte la carte")
 	# la recrue sort : jeune, sans expérience
-	var before: Array[Human] = game._villagers.duplicate()
-	var out: bool = await wait_until(func() -> bool: return game._villagers.size() > before.size(), 30.0)
-	var recruit: Human = null
-	for h: Human in game._villagers:
-		if not before.has(h):
-			recruit = h
+	var newcomer: Callable = func() -> Human:
+		for h: Human in game._villagers:
+			if not before.has(h):
+				return h
+		return null
+	var out: bool = await wait_until(func() -> bool: return newcomer.call() != null, 30.0)
+	var recruit: Human = newcomer.call()
 	check(out and recruit != null and recruit.life.age < 0.1 and recruit.life.practice.is_empty()
 		and recruit.get_display_name() != "", "la recrue arrive : jeune, sans expérience, avec son prénom")
 

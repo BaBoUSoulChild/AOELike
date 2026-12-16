@@ -30,7 +30,7 @@ const STONE_COUNT: int = 8
 const TC_TILE: Vector2i = Vector2i(5, 10)
 ## Zone libre autour du Town Center : aucune ressource à cette distance ou
 ## moins (en tuiles, diagonales comprises).
-const TC_FREE_RADIUS: int = 4
+const TC_FREE_RADIUS: int = 5
 ## Marge autour de l'interface sans ressource dans la vue de départ (pixels).
 const START_UI_MARGIN: float = 8.0
 ## Hors de la carte : couleur unie sombre.
@@ -194,6 +194,8 @@ var _encyclopedia_button: Button = null
 var wildlife: bool = true
 ## Faux : une partie sans buissons de baies (#103) ; les tests s'en servent.
 var berries: bool = true
+## Faux pour une partie où tous les arbres ont la même taille (tests, #126).
+var tree_sizes: bool = true
 ## Usure des bâtiments (#55). Les tests l'éteignent par défaut, pour garder
 ## des dégâts exacts.
 var wear: bool = true
@@ -1538,15 +1540,28 @@ func _spawn_resource_batch(type: ResourceNode.Type, count: int) -> void:
 		var tile := Vector2i(tx, ty)
 		if _occupied_tiles.has(tile) or not _is_resource_tile_allowed(tile):
 			continue
-		if _is_under_start_ui(type, _tile_to_screen(tx, ty)):
+		# arbres de tailles variées (#126) ; une seule taille dans les tests
+		var size: String = TreeSizes.pick(rng) if tree_sizes else TreeSizes.DEFAULT
+		var pos: Vector2 = _tile_to_screen(tx, ty)
+		if _is_under_start_ui(type, pos, false, size) or is_behind_town_center(pos):
 			continue
-		_add_resource(type, tile)
+		_add_resource(type, tile, false, size)
 		spawned += 1
 
-func _add_resource(type: ResourceNode.Type, tile: Vector2i, bush: bool = false) -> ResourceNode:
+## Vrai si le dessin du Town Center cache ce point (#125) : une ressource
+## posée là ne se verrait pas et ne se toucherait pas.
+func is_behind_town_center(pos: Vector2) -> bool:
+	return _town_center != null and (_town_center.contains_point(pos) \
+		or _town_center.contains_point(pos + Vector2(0.0, -20.0)))
+
+func _add_resource(type: ResourceNode.Type, tile: Vector2i, bush: bool = false,
+		size: String = TreeSizes.DEFAULT) -> ResourceNode:
 	_occupied_tiles[tile] = true
 	var node := ResourceNode.new()
 	node.resource_type = type
+	if type == ResourceNode.Type.WOOD:
+		node.tree_size = size
+		node.quantity = TreeSizes.wood(size)
 	if bush:
 		node.berries = true
 		node.quantity = ResourceNode.BERRY_FOOD
@@ -1605,8 +1620,8 @@ func _is_berry_tile_allowed(tile: Vector2i, dens: Array[ResourceNode]) -> bool:
 	var pos: Vector2 = _tile_to_screen(tile.x, tile.y)
 	if _is_under_start_ui(ResourceNode.Type.FOOD, pos, true):
 		return false
-	# pas derrière le Town Center : ses 6 tuiles de dessin le cacheraient (#125)
-	if _town_center.contains_point(pos) or _town_center.contains_point(pos + Vector2(0.0, -20.0)):
+	# pas derrière le Town Center : son dessin le cacherait (#125)
+	if is_behind_town_center(pos):
 		return false
 	# à l'écran dès le début : la caméra cadre le Town Center à l'échelle 1
 	var view: Vector2 = get_viewport().get_visible_rect().size
@@ -1712,17 +1727,24 @@ func _check_pack_sight(delta: float) -> void:
 				break
 
 ## Une ressource peut-elle apparaître sur cette tuile ? Pas dans la zone libre
-## autour du Town Center.
+## autour du Town Center : TC_FREE_RADIUS - 3 tuiles de chaque côté de son
+## emprise de 6 × 6 (#125), pour qu'on en fasse le tour sans buter sur un arbre.
 func _is_resource_tile_allowed(tile: Vector2i) -> bool:
-	var d: Vector2i = (tile - TC_TILE).abs()
-	return maxi(d.x, d.y) > TC_FREE_RADIUS
+	return tc_free_distance(tile) > TC_FREE_RADIUS
+
+## Distance d'une tuile au centre de l'emprise du Town Center, en tuiles,
+## arrondie vers le haut (la même de tous les côtés).
+static func tc_free_distance(tile: Vector2i) -> int:
+	var d: Vector2i = (tile * 2 - TC_TILE * 2 - Vector2i.ONE).abs()
+	return (maxi(d.x, d.y) + 1) / 2
 
 ## Au démarrage, la caméra cadre le Town Center à l'échelle 1 : aucune
 ## ressource n'apparaît sous un élément d'interface, même caché (bouton de
 ## production), avec une petite marge.
-func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2, bush: bool = false) -> bool:
+func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2, bush: bool = false,
+		size: String = TreeSizes.DEFAULT) -> bool:
 	var view: Vector2 = get_viewport().get_visible_rect().size
-	var rect: Rect2 = ResourceNode.sprite_rect(type, bush)
+	var rect: Rect2 = ResourceNode.sprite_rect(type, bush, size)
 	rect.position += pos - _town_center.position + view / 2.0
 	for child: Node in $UILayer.get_children():
 		if child.is_in_group(NarratorBox.TRANSIENT_GROUP):
@@ -3120,10 +3142,17 @@ func _arrival_places(base: Vector2, units: Array[Human]) -> Array[Vector2]:
 ## ressource cachée derrière le Town Center à cet endroit n'est pas visée.
 func _find_resource_at(world_pos: Vector2) -> ResourceNode:
 	var picked: ResourceNode = null
+	# d'abord les petites ressources sous le point (buisson, rocher, carcasse,
+	# champ) : depuis #126, la cime d'un grand arbre les couvre
 	for node: ResourceNode in _resource_nodes:
-		if is_instance_valid(node) and node.contains_point(world_pos) \
+		if is_instance_valid(node) and node.resource_type != ResourceNode.Type.WOOD and node.contains_point(world_pos) \
 				and (picked == null or node.position.y > picked.position.y):
 			picked = node
+	if picked == null:
+		for node: ResourceNode in _resource_nodes:
+			if is_instance_valid(node) and node.contains_point(world_pos) \
+					and (picked == null or node.position.y > picked.position.y):
+				picked = node
 	if picked != null and _cover_y(world_pos) > picked.position.y:
 		return null
 	return picked

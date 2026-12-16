@@ -849,7 +849,9 @@ func _face(dir: Vector2) -> void:
 ## Prochain point à viser pour aller à dest sans marcher sur un bâtiment :
 ## dest elle-même si la ligne droite est libre, sinon un coin du bâtiment.
 ## Un bâtiment qui contient dest (dépôt) ou le personnage (il en sort) est
-## ignoré.
+## ignoré. Un personnage qui longe le mur, un rien dans la marge d'un
+## demi-corps (arrondis du calcul), contourne quand même en serrant le mur :
+## sinon il traverserait tout le bâtiment.
 func _steer(dest: Vector2) -> Vector2:
 	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
 		var building := node as Node2D
@@ -858,8 +860,11 @@ func _steer(dest: Vector2) -> Vector2:
 		var half: Vector2 = building.get_footprint_half()
 		var core: Vector2 = half + BODY_HALF * AVOID_CORE_BODY
 		var c: Vector2 = building.position
-		if _diamond_norm(position - c, core) < 1.0 or _diamond_norm(dest - c, core) < 1.0:
+		if _diamond_norm(position - c, half) < 1.0 or _diamond_norm(dest - c, core) < 1.0:
 			continue
+		var inside: float = _diamond_norm(position - c, core)
+		if inside < 1.0:
+			core *= inside * 0.999
 		if _crosses_diamond(position, dest, c, core):
 			return _detour(dest, c, core, half + BODY_HALF + AVOID_MARGIN)
 	return dest

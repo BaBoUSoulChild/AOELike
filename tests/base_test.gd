@@ -58,6 +58,11 @@ func wants_gauges() -> bool:
 func wants_renewal() -> bool:
 	return false
 
+## À redéfinir : vrai pour une partie aux arbres de tailles variées (#126).
+## Sans elles par défaut : chaque arbre est un jeune arbre de 50 bois.
+func wants_tree_sizes() -> bool:
+	return false
+
 ## À redéfinir : la taille de la carte de la partie de test, en tuiles.
 func test_map_size() -> Vector2i:
 	return Vector2i(32, 32)
@@ -74,6 +79,7 @@ func start_game() -> void:
 	game = (load("res://scenes/game/game.tscn") as PackedScene).instantiate()
 	game.wildlife = wants_wildlife()
 	game.berries = wants_berries()
+	game.tree_sizes = wants_tree_sizes()
 	game.wear = wants_wear()
 	game.weather_changes = wants_weather()
 	game.living_world = wants_ambience()
@@ -137,6 +143,23 @@ func free_site(type_id: String, near: Vector2i, skip: Array[Vector2i] = []) -> V
 				if not skip.has(t) and game.can_place(type_id, t):
 					return t
 	return Vector2i(-1, -1)
+
+## Les villageois du départ, sauf ceux de `keep`, vont attendre au loin :
+## sur une grande carte (#125) ils circulent et passeraient devant un tap.
+func park_others(keep: Array) -> void:
+	var spot: Vector2 = game._tile_to_screen(game.MAP_W - 2, 1)
+	for v: Human in game._villagers:
+		if not keep.has(v):
+			v.position = spot
+			v.move_to(spot)
+
+## Retire les ressources dessinées sur ce point : un grand arbre devant un
+## bâtiment le cache, un tap à cet endroit viserait l'arbre (#126).
+func clear_resources_at(world_pos: Vector2) -> void:
+	for n: ResourceNode in game._resource_nodes.duplicate():
+		if n.contains_point(world_pos):
+			game._resource_nodes.erase(n)
+			n.queue_free()
 
 ## Ressource exploitable du type donné la plus proche de `from`.
 func nearest_resource(type: int, from: Vector2) -> ResourceNode:

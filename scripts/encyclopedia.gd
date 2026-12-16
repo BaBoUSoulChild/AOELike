@@ -205,6 +205,13 @@ static func values() -> Dictionary:
 		"temps.nuit_min": floori(GameClock.DAY_SECONDS * (1.0 - GameClock.NIGHT_START) / 60.0),
 		"temps.nuit_s": roundi(fmod(GameClock.DAY_SECONDS * (1.0 - GameClock.NIGHT_START), 60.0)),
 		"temps.froid": Conditions.COLD_FORCE_MALUS * 100.0,
+		# les arbres à l'échelle (#126) : resources/arbres.cfg
+		"arbres.jeune_hauteur": TreeSizes.height("jeune"),
+		"arbres.jeune_bois": TreeSizes.wood("jeune"),
+		"arbres.adulte_hauteur": TreeSizes.height("adulte"),
+		"arbres.adulte_bois": TreeSizes.wood("adulte"),
+		"arbres.chene_hauteur": TreeSizes.height("grand_chene"),
+		"arbres.chene_bois": TreeSizes.wood("grand_chene"),
 		# l'échelle du monde (#124) : resources/echelle.cfg
 		"echelle.humain": 1.65,
 		"echelle.tuile": Echelle.metres_per_tile(),

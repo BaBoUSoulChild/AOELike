@@ -36,7 +36,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 En jeu.
 
 - Clic droit (ou tap) d'un humain sur la ressource : il récolte, rapporte au Town Center et repart.
-- **Zone de clic** 🟢 (#33) : le losange de la tuile au pied du dessin, et tout le dessin (feuillage de l'arbre, rocher entier). Si deux ressources se superposent, celle de devant est choisie. Une ressource cachée derrière le Town Center n'est pas ciblée à travers lui.
+- **Zone de clic** 🟢 (#33) : le losange de la tuile au pied du dessin, et tout le dessin (feuillage de l'arbre, rocher entier). Si deux ressources se superposent, celle de devant est choisie. Une ressource cachée derrière le Town Center n'est pas ciblée à travers lui ; aucune n'est posée là en début de partie (#125).
 - Une ressource épuisée n'est plus ciblable 🟢. Un clic droit sur sa tuile ne donne aucun ordre, avec le message « Ressource épuisée » 🟢 (#34).
 - Une carcasse est plus petite : seul son corps compte pour le clic, pas toute la tuile 🟢 (#52).
 - Au dépôt, un toast par ressource : « +30 bois déposé », « +30 or déposé », « +30 nourriture déposée » 🟢.
@@ -48,7 +48,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu | Source |
 |---|---|---|---|
 | Donne | Bois | — | |
-| Quantité | 50 | — | |
+| Tailles | Trois tailles, à leur vraie hauteur (#126, `resources/arbres.cfg`) : jeune arbre 7 m (la moitié des arbres), arbre adulte 14 m (40 %), grand chêne 20 m (10 %) 🟡 parts | pins, bouleaux, châtaigniers, chênes, avec l'habillage 🔵 | #126 |
+| Quantité | Selon la taille : 50, 100, 200 bois 🟡 | — | #126 |
 | Nombre au départ | 15 | — | |
 | Coup de hache | À chaque prise de bois (toutes les 1,5 s), le villageois donne un coup de hache tourné vers l'arbre, et l'arbre tremble à l'impact | — | #44 |
 | Étapes de coupe | Entaillé dès le premier coup (sous 90 % de son bois) ; penché et dégarni sous la moitié. Un arbre de 50 bois montre chaque étape pendant deux coups | — | #44, #104 |
@@ -58,7 +59,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Dangers | — | foudre pendant l'orage 🔵 ; arraché par la tornade 🔵 ; peut prendre feu autour d'un cratère 🔵 | #58, #75, #77 |
 | Sangliers | Une meute vit autour de 3 arbres de la carte, et les défend | — | #42, #43 |
 
-**Apparence** 🟢 : `tree.png` et `tree_stump.png` (souche), 96 × 116, échelle 0,72. Les étapes de coupe (#44) sont tirées de `tree.png` par `tools/pixel-art/make_tree_stages.py`, à la même taille : `tree_notched.png` (entaillé), `tree_leaning.png` (penché) et `tree_falling.png` (le haut seul, qui tombe). Premières versions, à retoucher dans l'atelier. La zone de clic couvre les trois dessins de l'arbre.
+**Apparence** 🟢 : `tree.png` et `tree_stump.png` (souche), 96 × 116, agrandis à la hauteur de l'arbre (#126 : 2,2 fois pour un jeune arbre, 6,2 fois pour un grand chêne ; échelle 0,72 avant le sprint 14). Dessin provisoire en attendant l'habillage. Les étapes de coupe (#44) sont tirées de `tree.png` par `tools/pixel-art/make_tree_stages.py`, à la même taille : `tree_notched.png` (entaillé), `tree_leaning.png` (penché) et `tree_falling.png` (le haut seul, qui tombe). Premières versions, à retoucher dans l'atelier. La zone de clic couvre les trois dessins de l'arbre.
 
 ### Rocher d'or
 🟢 **En jeu**.

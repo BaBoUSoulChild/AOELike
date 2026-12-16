@@ -72,7 +72,7 @@ func _check_stages_by_hand() -> void:
 func _same_place(tree: ResourceNode, falling: Sprite2D) -> bool:
 	var half: Vector2 = ResourceNode.TEX_WOOD_FALLING.get_size() / 2.0
 	for px: Vector2 in [Vector2(30.0, 20.0), Vector2(60.0, 70.0), ResourceNode.FALL_HINGE]:
-		var in_tree: Vector2 = (px - half + ResourceNode.OFFSET_WOOD) * ResourceNode.SPRITE_SCALE
+		var in_tree: Vector2 = (px - half + ResourceNode.OFFSET_WOOD) * tree.wood_scale()
 		var in_fall: Vector2 = falling.position + (px - half + falling.offset) * falling.scale.x
 		if in_tree.distance_to(in_fall) > 0.01:
 			return false

@@ -109,6 +109,9 @@ static var berry_factor: float = 1.0
 var _initial: int = 0
 
 var _sprite: Sprite2D = null
+## Taille de l'arbre (#126) : jeune arbre, arbre adulte ou grand chêne
+## (resources/arbres.cfg). Sa hauteur à l'écran suit sa hauteur réelle.
+var tree_size: String = TreeSizes.DEFAULT
 ## L'aspect de l'arbre en ce moment (Look).
 var look: int = Look.GREEN
 ## Son tour au changement de saison (0 à 1) : les arbres ne changent pas
@@ -128,7 +131,9 @@ var _slot_owners: Array = []
 func _ready() -> void:
 	add_to_group(GROUP)
 	_initial = quantity
-	season_turn = float(absi(hash(position)) % 1000) / 1000.0
+	# jamais tout au début : au premier jour de la saison, tous sont encore
+	# comme avant (un arbre à 0 changeait dès la première seconde)
+	season_turn = 0.02 + 0.98 * float(absi(hash(position)) % 1000) / 1000.0
 	_build_visual()
 
 func _build_visual() -> void:
@@ -138,6 +143,7 @@ func _build_visual() -> void:
 		Type.WOOD:
 			_sprite.texture = wood_texture(0)
 			_sprite.offset = OFFSET_WOOD
+			_sprite.scale = Vector2(wood_scale(), wood_scale())
 		Type.GOLD:
 			_sprite.texture = TEX_GOLD
 			_sprite.offset = OFFSET_GOLD
@@ -157,9 +163,18 @@ func _build_visual() -> void:
 			_sprite.modulate = Unit.CORPSE_TINT  # la teinte du corps qu'elle remplace
 	add_child(_sprite)
 
+## Échelle du dessin de l'arbre : sa hauteur réelle à l'écran (#126).
+func wood_scale() -> float:
+	return TreeSizes.sprite_scale(tree_size)
+
+## Agrandissement par rapport au dessin d'avant le sprint 14 (zones de clic,
+## chute, secousse) ; 1 pour les autres ressources.
+func look_scale() -> float:
+	return wood_scale() / SPRITE_SCALE if resource_type == Type.WOOD else 1.0
+
 ## Rectangle du dessin en coordonnées locales, avant que le nœud existe :
 ## sert à placer les ressources en début de partie.
-static func sprite_rect(type: Type, bush: bool = false) -> Rect2:
+static func sprite_rect(type: Type, bush: bool = false, size: String = TreeSizes.DEFAULT) -> Rect2:
 	if type == Type.FOOD and bush:
 		var s: Vector2 = TEX_BERRY.get_size()
 		return Rect2((OFFSET_BERRY - s / 2.0) * SPRITE_SCALE, s * SPRITE_SCALE)
@@ -167,8 +182,9 @@ static func sprite_rect(type: Type, bush: bool = false) -> Rect2:
 		return Rect2(-24.0, -24.0, 48.0, 32.0)  # jamais placée en début de partie
 	var tex: Texture2D = {Type.WOOD: TEX_WOOD, Type.GOLD: TEX_GOLD, Type.STONE: TEX_STONE}[type]
 	var offset: Vector2 = {Type.WOOD: OFFSET_WOOD, Type.GOLD: OFFSET_GOLD, Type.STONE: OFFSET_STONE}[type]
-	var size: Vector2 = tex.get_size()
-	return Rect2((offset - size / 2.0) * SPRITE_SCALE, size * SPRITE_SCALE)
+	var px: Vector2 = tex.get_size()
+	var k: float = TreeSizes.sprite_scale(size) if type == Type.WOOD else SPRITE_SCALE
+	return Rect2((offset - px / 2.0) * k, px * k)
 
 func collect(amount: int) -> int:
 	if _is_depleted:
@@ -240,8 +256,8 @@ func _show_cut_stage() -> void:
 	var step: float = SHAKE_TIME / 4.0
 	_shake_tween = create_tween()
 	_shake_tween.tween_interval(SHAKE_DELAY)
-	_shake_tween.tween_property(_sprite, "position:x", SHAKE_PIXELS, step)
-	_shake_tween.tween_property(_sprite, "position:x", -SHAKE_PIXELS, step * 1.5)
+	_shake_tween.tween_property(_sprite, "position:x", SHAKE_PIXELS * look_scale(), step)
+	_shake_tween.tween_property(_sprite, "position:x", -SHAKE_PIXELS * look_scale(), step * 1.5)
 	_shake_tween.tween_property(_sprite, "position:x", 0.0, step * 1.5)
 
 ## Le dessin de l'arbre à cette étape de coupe (0 à 2, 3 pour le haut qui
@@ -280,7 +296,7 @@ func _fall() -> void:
 	_falling.texture = wood_texture(3)
 	_falling.scale = _sprite.scale
 	_falling.offset = -hinge
-	_falling.position = (OFFSET_WOOD + hinge) * SPRITE_SCALE
+	_falling.position = (OFFSET_WOOD + hinge) * wood_scale()
 	add_child(_falling)
 	var tw: Tween = create_tween()
 	tw.tween_property(_falling, "rotation", FALL_ANGLE, FALL_TIME) \
@@ -350,7 +366,11 @@ func _on_tile(local: Vector2) -> bool:
 func get_hit_shape() -> PackedVector2Array:
 	match resource_type:
 		Type.WOOD:
-			return PackedVector2Array(HIT_WOOD)
+			var k: float = look_scale()
+			var out := PackedVector2Array()
+			for p: Vector2 in HIT_WOOD:
+				out.append(p * k)
+			return out
 		Type.GOLD, Type.STONE:
 			return PackedVector2Array(HIT_GOLD)
 	if farm != null:

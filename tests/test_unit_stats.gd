@@ -105,6 +105,8 @@ func _check_carry_never_exceeds() -> void:
 func _check_panel() -> void:
 	var panel: SelectionPanel = game._selection_panel
 	var v: Villager = game._villagers[0]
+	# un potentiel tiré sous 0,005 s'afficherait « 0 » : on en fixe un
+	v.stats.potential = 0.37
 	game._deselect_all()
 	game._handle_select(v.position)
 	await frames(2)

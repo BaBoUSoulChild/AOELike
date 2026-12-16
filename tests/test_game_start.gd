@@ -88,8 +88,7 @@ func _check_free_zone() -> void:
 		under_ui += await _count_under_ui_at_start(i)
 		for res: ResourceNode in game._resource_nodes:
 			var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(res.position))
-			var d: Vector2i = (tile - game.TC_TILE).abs()
-			if maxi(d.x, d.y) <= game.TC_FREE_RADIUS:
+			if game.tc_free_distance(tile) <= game.TC_FREE_RADIUS:
 				too_close += 1
 				log_line("carte %d : ressource sur la tuile %s, trop près du Town Center" % [i, tile])
 			match res.resource_type:

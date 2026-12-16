@@ -100,6 +100,7 @@ func _process(delta: float) -> void:
 		return
 	super._process(delta)
 	mood.wounded = 0.0 if health.dead else 1.0 - health.ratio()
+	_update_mood_conditions(delta)
 	mood.update(delta)
 
 ## Un prénom de la liste, de préférence pas encore porté au village.
@@ -719,10 +720,10 @@ func _resume_task() -> void:
 ## Vrai une fois mis à la retraite : il quitte la carte et ne compte plus.
 var retired: bool = false
 
-## Rendement au travail : la fatigue et la santé (#65, #68), et l'âge : trop
-## vieux, il ne produit plus qu'un quart (#89).
+## Rendement au travail : la fatigue et la santé (#65, #68), l'âge : trop
+## vieux, il ne produit plus qu'un quart (#89), et l'humeur (#88).
 func work_efficiency() -> float:
-	return efficiency() * (life.work_factor() if life != null else 1.0)
+	return efficiency() * (life.work_factor() if life != null else 1.0) * mood.work_factor()
 
 ## Vrai dans ses derniers mois : il faudra le remplacer.
 func is_too_old() -> bool:
@@ -750,3 +751,38 @@ func _update_retired(delta: float) -> void:
 		left_map.emit(self)
 	_update_sprite(delta)
 	_update_overlays()
+
+# -------------------------------------------------------------------------------
+# Ce qui fait l'humeur (#88)
+# -------------------------------------------------------------------------------
+## Secondes de travail d'affilée, et de pause en cours (le surmenage).
+var work_streak: float = 0.0
+var _pause_streak: float = 0.0
+
+const WORK_ACTIVITIES: Array[String] = [Life.HARVEST, Life.BUILD, "entrainement", "combat"]
+
+func _update_mood_conditions(delta: float) -> void:
+	var activity: String = current_activity()
+	if WORK_ACTIVITIES.has(activity):
+		work_streak += delta
+		_pause_streak = 0.0
+	elif activity == Life.REST:
+		_pause_streak += delta
+		if _pause_streak >= LifeRules.num("humeur", "pause", 30.0):
+			work_streak = 0.0
+	var c: Dictionary = mood.conditions
+	c["surmenage"] = work_streak >= LifeRules.num("humeur", "surmenage_minutes", 15.0) * 60.0
+	c["froid"] = feels_cold()
+	c["chaleur"] = is_resting() and is_resting_inside()
+	if Life.gauges and life != null:
+		c["faim"] = life.hunger > 0
+		c["epuisement"] = life.fatigue >= 80.0
+		c["maladie"] = life.is_unhealthy()
+	else:
+		c["faim"] = false
+		c["epuisement"] = false
+		c["maladie"] = false
+
+## Mécontent (#88) : l'humeur sous 35.
+func is_unhappy() -> bool:
+	return mood.level() == Mood.Level.UNHAPPY

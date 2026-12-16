@@ -675,7 +675,7 @@ static func months_text(months: float) -> String:
 ## du mal.
 func train_selection() -> void:
 	var trainees: Array[Human] = []
-	for v: Human in _selected_units:
+	for v: Human in willing(_selected_units):
 		if v.start_training():
 			trainees.append(v)
 	if trainees.is_empty():
@@ -1207,6 +1207,9 @@ func _on_building_completed(b: Building, last: Human) -> void:
 		speak(last, "construction_finie")
 	if b is Farm:
 		_sow_field(b as Farm)
+	# la fierté du village (#88)
+	for v: Human in _villagers:
+		v.mood.feel("fierte")
 	_update_resource_label()
 
 # -------------------------------------------------------------------------------
@@ -1721,6 +1724,7 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 			narrate("pierre_epuisee", near)
 		ResourceNode.Type.FOOD when node.farm != null:
 			narrate("ferme_epuisee", {"cout": Costs.text(Farm.reseed_cost())})
+			celebrate_village("la belle récolte")
 		ResourceNode.Type.FOOD when node.berries:
 			narrate("buisson_vide", near)
 		ResourceNode.Type.FOOD:
@@ -1968,17 +1972,29 @@ func nearest_exit(pos: Vector2) -> Vector2:
 ## Mise à la retraite : il quitte la carte par le bord le plus proche, sa
 ## place de population se libère, et (replace) une jeune recrue de sa classe
 ## entre en production, au prix normal. Faux s'il ne peut pas partir.
-func retire(v: Human, replace: bool = true) -> bool:
+func retire(v: Human, replace: bool = true, unhappy: bool = false) -> bool:
 	if v == null or not is_instance_valid(v) or v.is_dead() or v.retired:
 		return false
 	var e: String = "e" if v.is_female() else ""
+	var cause: String = v.mood.main_grievance()
 	v.retire(nearest_exit(v.position))
 	_villagers.erase(v)
 	_selected_units.erase(v)
+	_strikers.erase(v)
 	v.left_map.connect(func(u: Human) -> void: u.queue_free())
-	notify(ToastStack.Category.PRODUCTION, "%s prend sa retraite" % v.get_display_name(), v.position)
-	narrate("retraite", {"age": floori(v.life.age) if v.life != null else 0}, v)
-	speak(v, "retraite")
+	if unhappy:
+		# le départ d'un mécontent (#88) : son expérience est perdue
+		notify(ToastStack.Category.ALERT, "%s quitte le village, mécontent%s" % [v.get_display_name(), e], v.position)
+		narrate("depart", {"cause": GRIEVANCE_TEXT.get(cause, "le découragement")}, v)
+		speak(v, "depart")
+	else:
+		notify(ToastStack.Category.PRODUCTION, "%s prend sa retraite" % v.get_display_name(), v.position)
+		narrate("retraite", {"age": floori(v.life.age) if v.life != null else 0}, v)
+		speak(v, "retraite")
+		# pas de deuil : un petit moment de joie pour ceux qui sont là (#89)
+		for w: Human in _villagers:
+			if w.position.distance_to(v.position) <= JOY_DISTANCE:
+				w.mood.feel("joie", 0.5)
 	_update_resource_label()
 	if replace:
 		replace_retiree(v.class_id)
@@ -2316,6 +2332,11 @@ func _build_resource_bar() -> void:
 	_food_use.visible = false
 	bar.add_child(_food_use)
 	_pop_value = _add_resource_entry(bar, ICON_POP, "Population")
+	# l'humeur du village (#88) : un visage moyen
+	_mood_face = MoodFace.new()
+	_mood_face.mouse_filter = Control.MOUSE_FILTER_PASS
+	bar.add_child(_mood_face)
+	_update_mood_face()
 	bar.reset_size()
 	_resource_label.visible = false
 
@@ -2480,6 +2501,7 @@ func _process(delta: float) -> void:
 	_update_production_status()
 	_update_help()
 	_check_pack_sight(delta)
+	_update_village_mood(delta)
 	_layout_left_panels()
 	_refresh_multi_bar()
 
@@ -2572,7 +2594,10 @@ func spawn_test_boar() -> Boar:
 
 func _watch_boar(boar: Boar) -> void:
 	boar.died.connect(func(_u: Unit) -> void:
-		narrate("sanglier_abattu", {"nourriture": boar.carcass_food()}))
+		narrate("sanglier_abattu", {"nourriture": boar.carcass_food()})
+		# toute une meute abattue : une victoire, le village fait la fête (#88)
+		if boar.pack != null and boar.pack.alive().is_empty() and boar.pack.members.size() >= 2:
+			celebrate_village("la victoire sur la meute"))
 	boar.fallen.connect(_on_boar_fallen)
 	watch_animal(boar)
 
@@ -2718,10 +2743,13 @@ func _handle_right_action(world_pos: Vector2) -> void:
 		return
 	var res: ResourceNode = _find_resource_at(world_pos)
 	if res != null:
-		for v: Human in _selected_units:
+		var workers: Array[Human] = willing(_selected_units)
+		if workers.is_empty():
+			return
+		for v: Human in workers:
 			v.go_collect(res, _town_center.get_deposit_position())
 		var reply: String = ["ordre_bois", "ordre_or", "ordre_nourriture", "ordre_pierre"][res.resource_type]
-		_order_reply("ordre_moisson" if res.farm != null else ("ordre_baies" if res.berries else reply), _selected_units)
+		_order_reply("ordre_moisson" if res.farm != null else ("ordre_baies" if res.berries else reply), workers)
 		return
 	# un champ en chaume : on le ressème, puis on le moissonne (#71)
 	var fallow := _building_at(world_pos) as Farm
@@ -2741,7 +2769,7 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	# un chantier : on le bâtit (#53) ; des fondations à reprendre (#55)
 	if b != null and b.needs_work():
 		var builders: Array[Human] = []
-		for v: Human in _selected_units:
+		for v: Human in willing(_selected_units):
 			if v.go_build(b):
 				builders.append(v)
 		if not builders.is_empty():
@@ -2751,7 +2779,7 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	# chose le déposent en arrivant au Town Center
 	if b != null and b.can_be_repaired():
 		var repairers: Array[Human] = []
-		for v: Human in _selected_units:
+		for v: Human in willing(_selected_units):
 			if v.go_repair(b):
 				repairers.append(v)
 		if not repairers.is_empty():
@@ -3110,3 +3138,173 @@ func _tile_to_screen(tx: int, ty: int) -> Vector2:
 
 func _screen_to_world(viewport_pos: Vector2) -> Vector2:
 	return get_viewport().get_canvas_transform().affine_inverse() * viewport_pos
+
+# -------------------------------------------------------------------------------
+# L'humeur change le jeu (#88)
+# -------------------------------------------------------------------------------
+const MOOD_INTERVAL: float = 5.0
+## Ce qui mécontente, en mots (le refus, la grève, le départ).
+const GRIEVANCE_TEXT: Dictionary = {
+	"faim": "la faim", "epuisement": "l'épuisement", "froid": "le froid", "maladie": "la maladie",
+	"surmenage": "le surmenage", "douleur": "les blessures", "peur": "la peur", "deuil": "le deuil",
+}
+## Le remède, pour le narrateur de la grève.
+const GRIEVANCE_CURE: Dictionary = {
+	"faim": "nourrissez le village", "epuisement": "laissez-les se reposer", "froid": "bâtissez des maisons près du travail",
+	"maladie": "laissez-les se soigner au repos", "surmenage": "accordez des pauses", "douleur": "laissez-les guérir",
+	"peur": "éloignez le danger", "deuil": "laissez passer le chagrin",
+}
+var _mood_timer: float = 0.0
+var _strikers: Array[Human] = []
+var _mood_rng := RandomNumberGenerator.new()
+
+## Vrai pendant une grève.
+func is_on_strike() -> bool:
+	return not _strikers.is_empty()
+
+func strikers() -> Array[Human]:
+	return _strikers
+
+## L'humeur moyenne du village (0 à 100), 70 s'il n'y a personne.
+func village_mood() -> float:
+	var total: float = 0.0
+	var n: int = 0
+	for v: Human in _villagers:
+		if is_instance_valid(v) and not v.is_dead():
+			total += v.mood.value()
+			n += 1
+	return total / float(n) if n > 0 else Mood.BASE
+
+## Le refus (#88, scénario 3) et la grève (scénario 4) : ceux qui
+## acceptent un ordre pénible. Les autres le disent.
+func willing(units: Array[Human]) -> Array[Human]:
+	var out: Array[Human] = []
+	for v: Human in units:
+		if refuses(v):
+			_say_refusal(v)
+		else:
+			out.append(v)
+	return out
+
+## Refuse-t-il un ordre pénible ? En grève : toujours ; très mécontent : une
+## fois sur deux.
+func refuses(v: Human) -> bool:
+	if _strikers.has(v):
+		return true
+	if v.mood.value() < LifeRules.num("humeur", "refus_sous", 20.0):
+		return _mood_rng.randf() < LifeRules.num("humeur", "refus_chance", 0.5)
+	return false
+
+func _say_refusal(v: Human) -> void:
+	var cause: String = "greve" if _strikers.has(v) else v.mood.main_grievance()
+	var vars: Dictionary = v.name_vars()
+	vars["camarade"] = v.mood.about("deuil")
+	var text: String = str(Recits.value("bulles.refus", cause, ""))
+	if text == "":
+		text = str(Recits.value("bulles.refus", "autre", "Pas question !"))
+	speak(v, "refus", vars, text.format(vars))
+	narrate("refus", {"cause": GRIEVANCE_TEXT.get(cause, "la grève" if cause == "greve" else "le découragement")}, v)
+
+## Toutes les 5 secondes : la contagion, la grève, les départs.
+func _update_village_mood(delta: float) -> void:
+	_mood_timer -= delta
+	if _mood_timer > 0.0:
+		return
+	_mood_timer = MOOD_INTERVAL
+	spread_moods()
+	check_strike()
+	check_departures()
+	_update_mood_face()
+
+## La contagion (#88, scénario 8) : l'humeur de chacun se rapproche de celle
+## de ses voisins.
+func spread_moods() -> void:
+	var reach: float = LifeRules.num("humeur", "contagion_tuiles", 3.0)
+	var part: float = LifeRules.num("humeur", "contagion_part", 0.2)
+	var cap: float = LifeRules.num("humeur", "contagion_max", 15.0)
+	var own: Dictionary = {}
+	for v: Human in _villagers:
+		own[v] = v.mood.own_value()
+	for v: Human in _villagers:
+		var total: float = 0.0
+		var n: int = 0
+		for w: Human in _villagers:
+			if w != v and Boar.tile_distance(v.position, w.position) <= reach:
+				total += float(own[w])
+				n += 1
+		v.mood.contagion = clampf((total / float(n) - float(own[v])) * part, -cap, cap) if n > 0 else 0.0
+
+## La grève (#88, scénario 4).
+func check_strike() -> void:
+	var alive: Array[Human] = []
+	var unhappy: Array[Human] = []
+	for v: Human in _villagers:
+		if is_instance_valid(v) and not v.is_dead():
+			alive.append(v)
+			if v.is_unhappy():
+				unhappy.append(v)
+	if alive.is_empty():
+		return
+	var share: float = float(unhappy.size()) / float(alive.size())
+	if _strikers.is_empty():
+		if share >= LifeRules.num("humeur", "greve_part", 0.5) and unhappy.size() >= int(LifeRules.num("humeur", "greve_min", 3.0)):
+			_start_strike(unhappy)
+	elif share < LifeRules.num("humeur", "greve_fin", 0.3):
+		_end_strike()
+
+func _start_strike(unhappy: Array[Human]) -> void:
+	_strikers = unhappy.duplicate()
+	var causes: Dictionary = {}
+	for v: Human in _strikers:
+		var c: String = v.mood.main_grievance()
+		causes[c] = int(causes.get(c, 0)) + 1
+		if v.current_activity() != Life.REST:
+			v.stop()
+	var cause: String = ""
+	for c: String in causes:
+		if cause == "" or int(causes[c]) > int(causes[cause]):
+			cause = c
+	notify(ToastStack.Category.ALERT, "Grève : %d personnages arrêtent le travail (%s)" % [_strikers.size(),
+		GRIEVANCE_TEXT.get(cause, "mécontentement")])
+	narrate("greve", {"nombre": _strikers.size(), "cause": GRIEVANCE_TEXT.get(cause, "le mécontentement"),
+		"remede": GRIEVANCE_CURE.get(cause, "réglez ce qui les mécontente")})
+	for v: Human in _strikers:
+		if speak(v, "greve") != null:
+			break
+
+func _end_strike() -> void:
+	_strikers.clear()
+	notify(ToastStack.Category.PRODUCTION, "Fin de la grève : le village reprend le travail")
+	narrate("greve_fin")
+
+## Le départ (#88, scénario 5) : mécontent depuis un mois, il s'en va.
+func check_departures() -> void:
+	var limit: float = LifeRules.num("humeur", "depart_mois", 1.0) * Life.month_seconds()
+	for v: Human in _villagers.duplicate():
+		if is_instance_valid(v) and not v.is_dead() and v.mood.unhappy_time >= limit:
+			retire(v, false, true)
+
+## La fête (#88, scénario 6) : après une grande réussite, l'humeur est au
+## plus haut pendant un temps.
+func celebrate_village(reason: String) -> void:
+	if _villagers.is_empty():
+		return
+	for v: Human in _villagers:
+		v.mood.feel("fete")
+	notify(ToastStack.Category.PRODUCTION, "Le village fait la fête : %s" % reason)
+	narrate("fete", {"raison": reason, "duree": roundi(Mood.duration("fete"))})
+	var voices: Array[Human] = _villagers.duplicate()
+	voices.shuffle()
+	for v: Human in voices:
+		if speak(v, "fete") != null:
+			break
+
+## Le visage du village dans le bandeau du haut (#88).
+var _mood_face: MoodFace = null
+
+func _update_mood_face() -> void:
+	if _mood_face == null:
+		return
+	var m: float = village_mood()
+	_mood_face.level = Mood.Level.CONTENT if m >= Mood.CONTENT_MIN else (Mood.Level.NEUTRAL if m >= Mood.UNHAPPY_BELOW else Mood.Level.UNHAPPY)
+	_mood_face.tooltip_text = "Humeur du village : %d / 100%s" % [roundi(m), " · grève !" if is_on_strike() else ""]

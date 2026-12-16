@@ -249,6 +249,23 @@ static func values() -> Dictionary:
 		"humeur.deuil_duree": feelings["deuil"]["duree"],
 		"humeur.joie": feelings["joie"]["effet"],
 		"humeur.joie_duree": feelings["joie"]["duree"],
+		"humeur.faim": roundi(LifeRules.num("humeur", "faim")),
+		"humeur.epuisement": roundi(LifeRules.num("humeur", "epuisement")),
+		"humeur.froid": roundi(LifeRules.num("humeur", "froid")),
+		"humeur.maladie": roundi(LifeRules.num("humeur", "maladie")),
+		"humeur.surmenage": roundi(LifeRules.num("humeur", "surmenage")),
+		"humeur.surmenage_minutes": roundi(LifeRules.num("humeur", "surmenage_minutes")),
+		"humeur.chaleur": "+%d" % roundi(LifeRules.num("humeur", "chaleur")),
+		"humeur.fierte": roundi(Mood.effect("fierte")),
+		"humeur.fete": roundi(Mood.effect("fete")),
+		"humeur.fete_duree": roundi(Mood.duration("fete")),
+		"humeur.contagion_max": roundi(LifeRules.num("humeur", "contagion_max")),
+		"humeur.tres_content": roundi(LifeRules.num("humeur", "tres_content")),
+		"humeur.bonus": roundi(LifeRules.num("humeur", "bonus_content") * 100.0),
+		"humeur.malus_min": roundi(LifeRules.num("humeur", "malus_min") * 100.0),
+		"humeur.malus_max": roundi(LifeRules.num("humeur", "malus_max") * 100.0),
+		"humeur.refus": roundi(LifeRules.num("humeur", "refus_sous")),
+		"humeur.depart": LifeRules.num("humeur", "depart_mois"),
 	}
 	human.free()
 	res.free()

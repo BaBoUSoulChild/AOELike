@@ -65,7 +65,7 @@ Exceptions au courage : les soldats et les chevaliers ripostent toujours 🟢 (`
 | Points de vie | 0 → maximum | les blessures | à chaque coup | #38 |
 | Fatigue | 0 % (frais) → 100 % (épuisé) | l'effort récent | en quelques minutes | #65 |
 | Santé | 0 → 100 % | la forme physique | au fil des mois | #68 |
-| Humeur | 0 (mécontent) → 100 (content) | ce que vit le personnage | selon ses ressentis et les événements ; 🟢 affichée (voir ci-dessous) | #83, #88 |
+| Humeur | 0 (mécontent) → 100 (content) | ce que vit le personnage | selon ses ressentis et les événements ; 🟢 affichée et en jeu (voir ci-dessous) | #83, #88 |
 | Âge | en mois | le temps passé | chaque mois | #64 |
 
 🔵 La fatigue et l'entraînement se comptent en secondes de jeu ; les valeurs « par minute » sont données en vitesse normale. L'âge, la santé et l'alimentation suivent le calendrier (#57). Comme dans Age of Empires II, la vitesse de jeu accélère ou ralentit tout à la fois : en un mois, un personnage travaille et se fatigue autant, quelle que soit la vitesse.
@@ -181,29 +181,33 @@ Ce que cela change concrètement 🟢 :
 Un même ressenti qui revient relance sa durée et s'additionne, jusqu'à deux fois son effet. Les suivants viendront avec leurs tickets : fatigue (#65), faim (#68), froid (#57), vieillesse (#64).
 
 ### Humeur (#88)
-| Fait monter | Fait baisser |
-|---|---|
-| être bien nourri | la faim |
-| se reposer, être au chaud | l'épuisement, le froid |
-| être en bonne santé | les blessures, la maladie |
-| une victoire, un bâtiment terminé, une découverte | la mort d'un camarade, une défaite, une apocalypse |
-| un travail varié, avec des pauses | travailler longtemps sans pause |
-| des impôts légers | des impôts lourds |
+🟢 **En jeu** (sprint 13). Réglages dans `resources/vie.cfg`, section `[humeur]` ; règles dans `scripts/mood.gd` et `scenes/game/game.gd` (partie « L'humeur change le jeu »).
 
-Les 8 scénarios, validés par le PO 🔵 :
-
-| # | Scénario | Effet |
+| Fait monter | Fait baisser | Statut |
 |---|---|---|
-| 1 | Le cœur à l'ouvrage | Un personnage content travaille plus vite (+10 % 🔵). |
-| 2 | Les bras qui traînent | Un mécontent travaille moins bien (−10 à −30 % 🔵). |
-| 3 | Le refus | Un très mécontent refuse parfois un ordre pénible, et le dit. |
-| 4 | La grève | Si une grande partie du village est mécontente, plusieurs arrêtent le travail jusqu'à ce que la cause soit réglée. |
-| 5 | Le départ | Un mécontent de longue date quitte le village par le bord de la carte. Sa place se libère, son expérience est perdue. |
-| 6 | La fête | Après une grande réussite, l'humeur est au plus haut pendant un temps. |
-| 7 | Le deuil | À la mort d'un personnage, ceux qui travaillaient avec lui sont tristes un moment. |
-| 8 | La contagion | L'humeur se propage aux voisins 🔵. |
+| — | la faim, −20 | 🟢 (#68) |
+| le repos au chaud dans une maison, +10 | l'épuisement (fatigue au-dessus de 80 %), −20 ; le froid loin des bâtiments, −10 | 🟢 (#65, #57) |
+| — | la maladie (santé fragile ou souffrance), −15 ; les blessures, jusqu'à −40 | 🟢 (#68, #83) |
+| une victoire (+20 près de l'animal abattu), un bâtiment terminé (+10 pour tous, 60 s) ; une découverte | la mort d'un camarade, −25 ; la peur, −30 ; une défaite, une apocalypse | 🟢 · 🔵 découverte, défaite, apocalypse (#85, #60) |
+| des pauses | le surmenage : 15 minutes de travail sans pause de 30 s, −10 | 🟢 |
+| des impôts légers | des impôts lourds | 🔵 (#87) |
 
-Une retraite n'entraîne pas de deuil 🔵 (#89).
+Les 8 scénarios, validés par le PO :
+
+| # | Scénario | En jeu | Statut |
+|---|---|---|---|
+| 1 | Le cœur à l'ouvrage | À partir de 75, il travaille +10 % (récolte, chantier, réparation, entretien). | 🟢 · 🟡 seuil |
+| 2 | Les bras qui traînent | Mécontent (sous 35) : −10 % à 35, jusqu'à −30 % à 0. | 🟢 |
+| 3 | Le refus | Sous 20, il refuse une fois sur deux un ordre pénible (récolter, bâtir, réparer, s'entraîner), avec une bulle selon la cause (« Pas question, je suis épuisé ! ») et le narrateur. | 🟢 · 🟡 valeurs |
+| 4 | La grève | Au moins la moitié du village (et au moins 3 personnes) mécontente : les mécontents arrêtent le travail et refusent tout ordre pénible. Toast d'alerte, narrateur avec la cause et le remède. Fin quand moins d'un tiers est mécontent. | 🟢 · 🟡 valeurs |
+| 5 | Le départ | Mécontent un mois d'affilée : il quitte le village par le bord de la carte, sa place se libère, son expérience est perdue. Personne ne le remplace d'office. | 🟢 |
+| 6 | La fête | Une meute entière abattue, un champ entièrement moissonné : +40 pour tout le village pendant 120 s, toast, narrateur, bulles. Plus tard : une découverte (#85). | 🟢 |
+| 7 | Le deuil | À la mort d'un personnage, le village perd 25 points pendant 60 s (#83). | 🟢 |
+| 8 | La contagion | Toutes les 5 s, l'humeur de chacun se rapproche de celle de ses voisins (3 tuiles) : 20 % de l'écart, 15 points au plus. | 🟢 · 🟡 valeurs |
+
+Une retraite n'entraîne pas de deuil 🟢 (#89) : ceux qui sont près ont un petit moment de joie.
+
+Un visage dans le bandeau du haut donne l'humeur moyenne du village (au survol : « Humeur du village : 66 / 100 », et « grève ! » pendant une grève) 🟢.
 
 ### Âge et expérience (#64)
 🟢 En jeu depuis le sprint 13. Réglages dans `resources/vie.cfg` (sections `[age]` et `[experience]`), règles dans `scripts/life.gd` (`Life`), une par personnage, humains et animaux.
@@ -271,7 +275,7 @@ Exemple 🔵 : avec un potentiel de 0,10, un personnage qui passe la moitié du 
 | Fatigue > 50 % / > 80 % | −10 % / −30 % | 🔵 | #65 |
 | Santé à 100 % / sous 30 % | +10 % / −20 % | 🔵 | #68 |
 | Blessé (sous 50 % de PV) | vitesse −20 % | 🟡 | #68 |
-| Content / mécontent | +10 % / −10 à −30 % | 🔵 | #88 |
+| Content / mécontent | +10 % / −10 à −30 % | 🟢 | #88 |
 | Pluie / neige | vitesse −10 % / −20 % | 🔵 | #58 |
 | Arme / armure en métal céleste | +30 % attaque / +30 % défense | 🔵 | #86 |
 | Trop vieux (2 derniers mois) | rendement ×0,25 | 🟢 | #64, #89 |

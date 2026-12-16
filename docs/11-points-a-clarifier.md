@@ -25,6 +25,15 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 ## Journal des décisions
 
+### 16 décembre 2026, au lancement du sprint 16 (V1)
+Le PO valide telles quelles les valeurs proposées pour les vagues et le mode Village paisible (carte de décision du fil du sprint 16).
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 59 | Les vagues en Facile | 5 vagues : la première à 10 minutes, puis toutes les 5 minutes ; 1, 2, 3 soldats, puis 3 soldats et 1 chevalier, puis 4 soldats et 2 chevaliers. 10 vagues restent la référence en Normale (décision 53). | [Ennemi](10-ennemi-savoir-commerce.md#les-vagues-79), #79 |
+| 60 | Les dégâts d'un coup sur un bâtiment | Un quart de l'attaque (la défense ne compte pas) : deux soldats abattent le Town Center en 4 minutes environ. | [Ennemi](10-ennemi-savoir-commerce.md#le-combat-contre-les-bâtiments), #56 |
+| 61 | L'objectif du Village paisible | 20 habitants, 3 maisons et une ferme. | [Interface](09-interface-et-recits.md), #145 |
+
 ### 16 décembre 2026, au lancement du sprint 13
 Le PO valide les cinq propositions qui touchent le sprint, telles quelles. Elles avaient été tranchées la veille dans le formulaire du registre (PR #116) : le PO les confirme.
 

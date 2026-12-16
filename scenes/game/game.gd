@@ -361,6 +361,7 @@ func _ready() -> void:
 	_artisan_button.pressed.connect(_on_produce_artisan_pressed)
 	_build_select_rect()
 	_build_mini_map()
+	_build_goal()
 	narrate("debut")
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("""
@@ -1038,6 +1039,7 @@ static func new_class(v: Human) -> String:
 	return ("Nouvel " if label.left(1) in ["a", "e", "é", "i", "o", "u"] else "Nouveau ") + label
 
 func _on_villager_produced(from: Building = null, class_id: String = "villageois") -> void:
+	tally["recrues"] += 1
 	var near: Vector2i = TC_TILE if from == null or from.tiles.is_empty() else from.tiles[0]
 	var tile: Vector2i = _find_free_tile_near(near)
 	var v: Human = _spawn_villager_at(tile.x, tile.y, class_id)
@@ -1386,6 +1388,7 @@ func _on_build_tick(h: Human, site: Node2D, work: float) -> void:
 ## Chantier terminé : les bâtisseurs s'arrêtent, le village est prévenu.
 func _on_building_completed(b: Building, last: Human) -> void:
 	_stop_builds(b)
+	tally["batiments"] += 1
 	var places: int = b.get_places()
 	var vars: Dictionary = {"batiment": b.the_name(), "Batiment": b.the_name(true), "be": b.e(),
 		"qualite": roundi(b.foundation_quality * 100.0), "places": places, "max": pop_capacity(),
@@ -1618,13 +1621,16 @@ func _on_building_destroyed(b: Building) -> void:
 		narrate("places_perdues", vars)
 	_update_resource_label()
 
-## Détruit (#38) : il reste en ruine, sans production ni dépôt.
+## Détruit (#38) : il reste en ruine, sans production ni dépôt. Dans un
+## mode avec un but (#79, #145), la partie est perdue.
 func _on_town_center_destroyed() -> void:
 	_update_product_buttons()
 	_update_resource_label()
 	notify(ToastStack.Category.ALERT, "Le Town Center est détruit", _town_center.position)
 	if not _town_center.has_collapsed:
 		narrate("town_center_detruit")
+	if has_goal():
+		end_game(false, "Le Town Center est tombé : sans lui, le village ne peut plus vivre.")
 
 ## Places de population (#90) : celles du Town Center et des maisons
 ## terminées et debout, jamais plus de POP_LIMIT.
@@ -2510,6 +2516,7 @@ func foes() -> Array[Human]:
 
 func _on_foe_died(u: Unit) -> void:
 	_foes.erase(u)
+	tally["ennemis"] += 1
 
 ## Un bâtiment frappé par un autre camp : alerte et récit, avec le moyen
 ## de le défendre.
@@ -2561,6 +2568,8 @@ func attacked_text(v: Human) -> String:
 ## quelques secondes au sol.
 func _on_villager_died(unit: Unit) -> void:
 	var v := unit as Human
+	if _villagers.has(v) and not v.died_of_age:
+		tally["morts"] += 1
 	_villagers.erase(v)
 	_selected_units.erase(v)
 	_update_resource_label()
@@ -3223,7 +3232,8 @@ func _move_camera_keyboard(delta: float) -> void:
 ## F4 : 100 dégâts au Town Center (débogage, #45) ; F6 : moment suivant de
 ## la journée, F7 : temps suivant (débogage, #58), F8 : un mois plus tard
 ## (débogage, #57) ; F9 : images par
-## seconde (mesure de la fluidité, #51).
+## seconde (mesure de la fluidité, #51) ; F10 : la vague suivante arrive
+## tout de suite (débogage, #79).
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		_touch_mode = true
@@ -3247,6 +3257,9 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_F9:
 		toggle_fps()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F10 and raids != null:
+		raids.skip_to_next()
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_M:
 		toggle_mini_map()
@@ -4110,3 +4123,167 @@ func _update_mood_face() -> void:
 	var m: float = village_mood()
 	_mood_face.level = Mood.Level.CONTENT if m >= Mood.CONTENT_MIN else (Mood.Level.NEUTRAL if m >= Mood.UNHAPPY_BELOW else Mood.Level.UNHAPPY)
 	_mood_face.tooltip_text = "Humeur du village : %d / 100%s" % [roundi(m), " · grève !" if is_on_strike() else ""]
+
+# -------------------------------------------------------------------------------
+# Le but de la partie (#79, #145)
+# -------------------------------------------------------------------------------
+const MODE_SURVIVAL: String = "survie"
+const MODE_PEACEFUL: String = "paisible"
+## Sans but ni fin (les tests) : ni vagues, ni objectif.
+const MODE_FREE: String = "libre"
+const MODE_NAMES: Dictionary = {"survie": "Survie", "paisible": "Village paisible", "libre": "Libre"}
+## Le mode de la partie ; vide : celui choisi à l'écran titre (Settings).
+var mode: String = ""
+## La difficulté du mode Survie ; vide : celle de l'écran titre.
+var difficulty: String = ""
+## Les vagues d'attaque du mode Survie (#79).
+var raids: Raids = null
+var game_over: bool = false
+var victory: bool = false
+var _end_screen: EndScreen = null
+## L'objectif, en haut au centre de l'écran, avec sa progression.
+var _goal_label: Label = null
+const GOAL_REFRESH: float = 0.25
+## Le bilan de la partie, pour l'écran de fin : recrues produites, morts
+## (hors vieillesse), bâtiments terminés, ennemis abattus.
+var tally: Dictionary = {"recrues": 0, "morts": 0, "batiments": 0, "ennemis": 0}
+
+func has_goal() -> bool:
+	return mode == MODE_SURVIVAL or mode == MODE_PEACEFUL
+
+func _build_goal() -> void:
+	if mode == "":
+		mode = Settings.mode
+	if difficulty == "":
+		difficulty = Settings.difficulty
+	_goal_label = Label.new()
+	_goal_label.name = "Objectif"
+	_goal_label.add_theme_font_size_override("font_size", 15)
+	_goal_label.add_theme_color_override("font_color", Color(1.0, 0.93, 0.7))
+	_goal_label.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.04))
+	_goal_label.add_theme_constant_override("outline_size", 4)
+	_goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_goal_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_goal_label.anchor_left = 0.5
+	_goal_label.anchor_right = 0.5
+	_goal_label.offset_top = 48.0
+	_goal_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	$UILayer.add_child(_goal_label)
+	_end_screen = EndScreen.new()
+	$UILayer.add_child(_end_screen)
+	_end_screen.replay_requested.connect(replay_map)
+	_end_screen.title_requested.connect(_on_back_pressed)
+	if mode == MODE_SURVIVAL:
+		_build_raids()
+	_goal_label.visible = has_goal()
+	var timer := Timer.new()
+	timer.wait_time = GOAL_REFRESH
+	timer.autostart = true
+	timer.timeout.connect(_update_goal)
+	add_child(timer)
+	_update_goal()
+
+func _build_raids() -> void:
+	raids = Raids.new()
+	raids.name = "Vagues"
+	raids.setup(self, Waves.make(difficulty), map_rng("vagues"))
+	add_child(raids)
+	raids.warned.connect(_on_wave_warned)
+	raids.started.connect(_on_wave_started)
+	raids.repelled.connect(_on_wave_repelled)
+	raids.all_repelled.connect(_on_all_repelled)
+
+func _wave_vars(i: int, side: String) -> Dictionary:
+	return {"numero": i + 1, "total": raids.waves.count(), "cote": Waves.SIDE_NAMES.get(side, side),
+		"composition": Waves.describe(raids.waves.composition(i)),
+		"delai": EndScreen.duration_text(Waves.warning()), "reste": raids.waves.count() - i - 1}
+
+func _on_wave_warned(i: int, side: String) -> void:
+	var vars: Dictionary = _wave_vars(i, side)
+	notify(ToastStack.Category.ALERT, "Une vague ennemie approche par %s : dans %s" % [vars["cote"], vars["delai"]])
+	narrate("vague_annoncee", vars)
+
+func _on_wave_started(i: int, side: String) -> void:
+	var vars: Dictionary = _wave_vars(i, side)
+	var t: Vector2i = raids.spawn_tile(side)
+	notify(ToastStack.Category.ALERT, "La vague %d sur %d arrive par %s" % [i + 1, raids.waves.count(), vars["cote"]],
+		_tile_to_screen(t.x, t.y))
+	narrate("vague_arrivee", vars)
+
+func _on_wave_repelled(i: int) -> void:
+	if game_over:
+		return
+	var vars: Dictionary = _wave_vars(i, raids.sides[i])
+	notify(ToastStack.Category.PRODUCTION, "Vague %d sur %d repoussée" % [i + 1, raids.waves.count()])
+	if raids.repelled_count < raids.waves.count():
+		narrate("vague_repoussee", vars)
+		celebrate_village("la vague est repoussée")
+
+func _on_all_repelled() -> void:
+	end_game(true, "Les %d vagues sont repoussées : le village a tenu bon." % raids.waves.count())
+
+## « 9:05 » : minutes et secondes.
+static func clock_text(seconds: float) -> String:
+	var s: int = maxi(0, ceili(seconds))
+	@warning_ignore("integer_division")
+	return "%d:%02d" % [s / 60, s % 60]
+
+## Le texte de l'objectif, en haut de l'écran.
+func goal_text() -> String:
+	if mode == MODE_SURVIVAL and raids != null:
+		var total: int = raids.waves.count()
+		var parts: Array[String] = []
+		var t: float = raids.time_to_next()
+		if raids.finished:
+			parts.append("Toutes les vagues sont repoussées")
+		elif t >= 0.0:
+			parts.append("Survie : vague %d sur %d dans %s" % [raids.next + 1, total, clock_text(t)])
+		else:
+			parts.append("Survie : dernière vague")
+		var left: int = raids.foes_left()
+		if left > 0:
+			parts.append("%d ennemi%s sur la carte" % [left, "s" if left > 1 else ""])
+		return " · ".join(parts)
+	return ""
+
+func _update_goal() -> void:
+	if _goal_label != null and _goal_label.visible:
+		_goal_label.text = Encyclopedia.french_spacing(goal_text())
+
+## Fin de la partie : le jeu s'arrête derrière l'écran de fin.
+func end_game(won: bool, reason: String) -> void:
+	if game_over:
+		return
+	game_over = true
+	victory = won
+	var lines: Array[String] = summary_lines()
+	narrate("victoire" if won else "defaite", {"duree": EndScreen.duration_text(_clock)})
+	_update_goal()
+	_end_screen.show_end(won, reason, lines)
+	get_tree().paused = true
+
+## Le bilan : durée, mode, puis ce que la partie a laissé dans la chronique.
+func summary_lines() -> Array[String]:
+	var lines: Array[String] = []
+	lines.append("Durée : %s" % EndScreen.duration_text(_clock))
+	var mode_line: String = "Mode : %s" % MODE_NAMES.get(mode, mode)
+	if mode == MODE_SURVIVAL:
+		mode_line += " (%s)" % Waves.name_of(difficulty).to_lower()
+	lines.append(mode_line)
+	if raids != null:
+		lines.append("Vagues repoussées : %d sur %d" % [raids.repelled_count, raids.waves.count()])
+		lines.append("Ennemis abattus : %d" % int(tally["ennemis"]))
+	lines.append("Habitants : %d" % population_used())
+	lines.append("Recrues : %d · morts : %d" % [int(tally["recrues"]), int(tally["morts"])])
+	lines.append("Bâtiments construits : %d" % int(tally["batiments"]))
+	# le dernier grand moment de la chronique
+	for k in range(_narrator.chronicle.size() - 1, -1, -1):
+		var e: Narrator.Entry = _narrator.chronicle[k]
+		if e.first or Recits.value("narrateur." + e.event, "important", false):
+			lines.append("")
+			lines.append("Dans la chronique : « %s »" % e.text)
+			break
+	return lines
+
+func get_end_screen() -> EndScreen:
+	return _end_screen

@@ -316,6 +316,15 @@ static func values() -> Dictionary:
 		"ennemis.soldat_batiment": UnitStats.damage(float(UnitStats.class_sheet("soldat").get("attaque", 0)), 0.0) * Factions.building_damage(),
 		"ennemis.chevalier_batiment": UnitStats.damage(float(UnitStats.class_sheet("chevalier").get("attaque", 0)), 0.0) * Factions.building_damage(),
 		"ennemis.town_center_pv": TownCenter.MAX_HP,
+		# les vagues d'attaque (#79)
+		"vagues.facile_nombre": Waves.make("facile").count(),
+		"vagues.facile_premiere": Waves.make("facile").first / 60.0,
+		"vagues.facile_intervalle": Waves.make("facile").interval / 60.0,
+		"vagues.facile_premiere_compo": Waves.describe(Waves.make("facile").composition(0)),
+		"vagues.facile_derniere_compo": Waves.describe(Waves.make("facile").composition(Waves.make("facile").count() - 1)),
+		"vagues.normale_nombre": Waves.make("normale").count(),
+		"vagues.difficile_nombre": Waves.make("difficile").count(),
+		"vagues.annonce": Waves.warning(),
 	}
 	human.free()
 	res.free()

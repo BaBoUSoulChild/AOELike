@@ -76,6 +76,11 @@ func wants_sleep() -> bool:
 func wants_landscape() -> bool:
 	return false
 
+## À redéfinir : le mode de jeu (#79, #145). « libre » par défaut : ni
+## vagues, ni objectif, ni fin de partie ; rien ne vient gêner le fichier.
+func wants_mode() -> String:
+	return "libre"
+
 ## À redéfinir : la graine de la carte (#132). Fixe par défaut : une partie
 ## de test tire toujours la même carte.
 func test_seed() -> int:
@@ -107,6 +112,7 @@ func start_game() -> void:
 	game.sleep_offscreen = wants_sleep()
 	game.landscape = wants_landscape()
 	game.map_seed = test_seed()
+	game.mode = wants_mode()
 	Life.gauges = wants_gauges()
 	game.eating = wants_gauges()
 	add_child(game)

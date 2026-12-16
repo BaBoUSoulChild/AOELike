@@ -11,6 +11,7 @@ D'autres camps veulent la perte de votre village. Leurs soldats et leurs chevali
 - Vos soldats et vos chevaliers sont **vigilants** : arrêtés, ils attaquent d'eux-mêmes tout ennemi qu'ils voient, jamais la faune.
 - Un villageois attaqué réagit selon son [courage](courage) : il riposte ou court s'abriter dans le Town Center.
 - Un bâtiment attaqué vous est signalé par une alerte ; la mini-carte montre les ennemis en rouge.
+- En mode Survie, ils arrivent par [vagues](vagues). Si le Town Center tombe, la partie est perdue.
 
 ## Ce que ça change
 Le combat suit les règles de toujours : chaque coup retire l'attaque, moins la défense de celui qui le reçoit (voir [le combat](combat)). Un ennemi n'a ni faim ni fatigue : il ne vit pas au village.

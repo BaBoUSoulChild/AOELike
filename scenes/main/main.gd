@@ -2,7 +2,7 @@ extends Control
 
 ## Écran titre : « Jouer », l'encyclopédie (#84) et les réglages du
 ## joueur : narration (#82), bulles des personnages (#83), climat de la
-## carte (#72), graine de la carte (#132).
+## carte (#72), graine de la carte (#132), difficulté du mode Survie (#79).
 
 @onready var _play_button: Button = $CenterContainer/VBoxContainer/PlayButton
 
@@ -11,6 +11,7 @@ var _settings_panel: PanelContainer
 var _narration_choice: OptionButton
 var _bubbles_choice: OptionButton
 var _climate_choice: OptionButton
+var _difficulty_choice: OptionButton
 var _seed_edit: LineEdit
 var _encyclopedia_button: Button
 var _encyclopedia: EncyclopediaPanel
@@ -18,6 +19,7 @@ var _encyclopedia: EncyclopediaPanel
 const NARRATION_HELP: String = "Complète : le narrateur raconte tout.\nRéduite : seulement les premières fois et les grands événements.\nCoupée : il se tait. La chronique garde tout, quel que soit le choix."
 const CLIMATE_HELP: String = "Un seul climat par carte : il décide des saisons, de la météo et du froid.\nTempéré : printemps, été, automne et hiver, de 3 mois chacun. Les autres climats arrivent bientôt."
 const SEED_HELP: String = "Une même graine donne toujours la même carte. Vide : une carte au hasard.\nLa graine de la partie s'affiche dans son menu, avec « Rejouer cette carte »."
+const DIFFICULTY_HELP: String = "Mode Survie : le nombre et la force des vagues de pillards.\nFacile : 5 vagues, la première après 10 minutes. Normale : 10 vagues. Difficile : 10 vagues plus tôt et plus fortes."
 const BUBBLES_HELP: String = "Toutes : les personnages disent ce qu'ils ressentent et répondent aux ordres.\nImportantes : douleur, peur, deuil, et leur réponse quand on clique sur eux.\nAucune : ils se taisent."
 
 func _ready() -> void:
@@ -71,6 +73,14 @@ func _build_settings_panel() -> void:
 	_bubbles_choice = _add_choice(box, "Bulles", Settings.BUBBLES_LABELS, int(Settings.bubbles), BUBBLES_HELP)
 	_bubbles_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_bubbles(i as Settings.BubbleMode))
+	# difficulté du mode Survie (#79)
+	var diffs: Array[String] = Waves.difficulties()
+	var diff_labels: Array[String] = []
+	for d: String in diffs:
+		diff_labels.append(Waves.name_of(d))
+	_difficulty_choice = _add_choice(box, "Difficulté", diff_labels, maxi(0, diffs.find(Settings.difficulty)), DIFFICULTY_HELP)
+	_difficulty_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_difficulty(diffs[i]))
 	# climat de la carte (#72) : les climats pas encore jouables sont grisés
 	var ids: Array = Climate.ids()
 	var labels: Array[String] = []

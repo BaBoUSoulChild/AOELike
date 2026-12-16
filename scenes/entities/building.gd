@@ -193,6 +193,10 @@ func _hit_polygon() -> Array[Vector2]:
 func _bar_height() -> float:
 	return (BLOCK_HEIGHT + 20.0) * get_footprint_tiles() + get_footprint_half().y
 
+## Vrai si l'on marche à travers (un champ, #71) : il n'est pas un obstacle.
+func is_walkable() -> bool:
+	return false
+
 ## Places de population qu'il donne (#90) : terminé et debout seulement.
 func get_places() -> int:
 	return BuildingCatalog.places(type_id) if built and not _ruined else 0
@@ -289,12 +293,16 @@ func _process(delta: float) -> void:
 	if _progress_bar.visible:
 		_progress_bar.set_ratio(progress() if not built else rework_done / rework_needed)
 	_update_production(delta)
+	# la nuit (#57), l'anneau de sélection garde sa couleur du jour
+	if _ring.visible:
+		_ring.self_modulate = Conditions.compensation()
 	if wears and built and not _ruined:
 		wear(delta)
 
 func set_selected(value: bool) -> void:
 	is_selected = value
 	_ring.visible = value
+	_ring.self_modulate = Conditions.compensation()
 
 func is_ring_visible() -> bool:
 	return _ring.visible

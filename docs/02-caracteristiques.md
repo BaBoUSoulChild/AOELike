@@ -65,7 +65,7 @@ Exceptions au courage : les soldats et les chevaliers ripostent toujours 🟢 (`
 | Points de vie | 0 → maximum | les blessures | à chaque coup | #38 |
 | Fatigue | 0 % (frais) → 100 % (épuisé) | l'effort récent | en quelques minutes | #65 |
 | Santé | 0 → 100 % | la forme physique | au fil des mois | #68 |
-| Humeur | 0 (mécontent) → 100 (content) | ce que vit le personnage | selon ses ressentis et les événements ; 🟢 affichée (voir ci-dessous) | #83, #88 |
+| Humeur | 0 (mécontent) → 100 (content) | ce que vit le personnage | selon ses ressentis et les événements ; 🟢 affichée et en jeu (voir ci-dessous) | #83, #88 |
 | Âge | en mois | le temps passé | chaque mois | #64 |
 
 🔵 La fatigue et l'entraînement se comptent en secondes de jeu ; les valeurs « par minute » sont données en vitesse normale. L'âge, la santé et l'alimentation suivent le calendrier (#57). Comme dans Age of Empires II, la vitesse de jeu accélère ou ralentit tout à la fois : en un mois, un personnage travaille et se fatigue autant, quelle que soit la vitesse.
@@ -73,15 +73,15 @@ Exceptions au courage : les soldats et les chevaliers ripostent toujours 🟢 (`
 Les bâtiments ont leurs propres jauges (PV, entretien, fondations) : voir [Bâtiments](05-batiments.md#51-règles-communes-à-tous-les-bâtiments).
 
 ### Fatigue (#65)
-🔵 Validé par le PO ; les valeurs se régleront en test (#67).
+🟢 En jeu depuis le sprint 13. Réglages dans `resources/vie.cfg` (section `[fatigue]`), jauge dans `Life` ; les valeurs se régleront avec l'outil d'équilibrage (#67).
 
 Points de fatigue par minute, avant l'effet de l'endurance :
 
 | Activité | Fatigue par minute |
 |---|---|
 | Repos | −20 |
-| Marche | +2 |
-| Récolte | +5 |
+| Marche | +1 (décision du PO du 16 décembre, après l'outil d'équilibrage ; +2 avant) |
+| Récolte | +3 (décision du PO du 16 décembre ; +5 avant) |
 | Construction, réparation, entretien | +6 |
 | Fuite | +8 |
 | Combat | +10 |
@@ -93,12 +93,17 @@ Points de fatigue par minute, avant l'effet de l'endurance :
 | au-dessus de 80 % | −30 % |
 | 100 % | le personnage s'assoit et se repose de lui-même jusqu'à 50 %, puis reprend sa tâche |
 
-- L'endurance réduit la fatigue gagnée 🔵.
-- 🔵 La fatigue est gérée automatiquement ; un ordre du joueur remet le personnage en marche aussitôt, avec les malus.
+- L'endurance réduit la fatigue gagnée 🟢 : gain × 5 / endurance. Un villageois (endurance 5) suit le tableau ; un soldat (8) se fatigue 1,6 fois moins vite 🟡.
+- La nuit et la canicule fatiguent davantage (`Conditions.fatigue`, #57, #58) 🟢.
+- 🟢 La fatigue est gérée automatiquement ; un ordre du joueur remet le personnage en marche aussitôt, avec les malus.
+- 🟢 Les malus s'appliquent à la vitesse, à la récolte, à la construction, à la réparation, à l'entretien et à l'attaque. Les bonus et malus se multiplient, jamais sous un quart.
+- 🟢 Épuisé, il garde sa tâche, s'arrête (« z z z » au-dessus de lui, le corps tassé, en attendant un dessin « assis » dans l'atelier), puis la reprend à 50 %. Le narrateur (`epuise`) l'explique la première fois ; une bulle (`epuise`).
+- 🟢 Affichage : une petite barre bleue sous la barre de vie du personnage sélectionné, et la ligne « Fatigue 35 % » (« 100 % · au repos ») dans sa fiche, en orange au-dessus de 50 %.
 - Le lieu et l'heure comptent pour le repos : voir le tableau ci-dessous.
-- Rester longtemps épuisé abîme la santé.
+- Rester longtemps épuisé abîme la santé (#68).
+- 🟢 Les animaux aussi (question 17, validée le 16 décembre) : épuisé, il s'allonge et s'endort, même en pleine charge ; il ne répond plus à l'appel de sa meute ; un coup le réveille, encore épuisé (−30 %). Le narrateur (`animal_endormi`) le signale la première fois.
 
-Où se reposer : 🔵 principe et valeurs (#65, #90, décision 14).
+Où se reposer : 🟢 en jeu · 🔵 valeurs validées par le PO le 16 décembre (question 14).
 
 | Lieu | Efficacité du repos |
 |---|---|
@@ -107,10 +112,21 @@ Où se reposer : 🔵 principe et valeurs (#65, #90, décision 14).
 | Ailleurs, loin du Town Center | Réduite : ×0,5. |
 | La nuit | ×1,5 en plus, quel que soit le lieu. |
 
-Un personnage épuisé rejoint la maison libre la plus proche si elle est à moins de 5 tuiles ; sinon, il s'assoit sur place.
+Un personnage épuisé rejoint la maison libre la plus proche si elle est à moins de 5 tuiles ; sinon, il s'assoit sur place. 🟢 Dans la maison, il est invisible et hors d'atteinte, comme à l'abri ; il ressort une fois reposé, ou au premier ordre.
 
 ### Santé (#68)
-🔵 Validé par le PO ; les valeurs se régleront en test (#67).
+🟢 En jeu depuis le sprint 13. Réglages dans `resources/vie.cfg` (sections `[sante]`, `[souffrance]`, `[alimentation]`), jauge dans `Life` ; les valeurs 🟡 se régleront avec l'outil d'équilibrage (#67).
+
+En jeu, en points de santé par mois de jeu 🟢 · 🟡 valeurs :
+
+| Cause | Effet |
+|---|---|
+| Repos | +8 par mois passé au repos (un quart du mois au repos : +2) |
+| Nourri ce mois-ci | +3 par mois |
+| Faim | −5 par mois, fois le nombre de mois de faim d'affilée |
+| Âge | −2 par mois après 6 mois |
+| En souffrance (blessures, épuisement, mauvaise santé) | −2 par journée de jeu, soit −6 par mois |
+| Entraînement | voir #66 |
 
 | Fait monter | Fait baisser |
 |---|---|
@@ -121,27 +137,31 @@ Un personnage épuisé rejoint la maison libre la plus proche si elle est à moi
 | | la faim |
 | | plus tard, les maladies et les intempéries |
 
-Effets :
-- **forces** : +10 % à 100 % de santé, −20 % sous 30 % ;
-- **récupération** : en bonne santé, on récupère plus vite de la fatigue et les blessures guérissent lentement ;
+Effets 🟢 :
+- **forces** : +10 % à 100 % de santé (de ×1 à 70 % jusqu'à ×1,1 à 100 %), −20 % sous 30 % ; sur la vitesse, le rendement et l'attaque, multiplié avec la fatigue ;
+- **récupération** : à partir de 70 % de santé, le repos est 1,2 fois plus efficace ; à partir de 50 %, les blessures guérissent seules, de 1 % des PV par minute, hors combat 🟡 ;
 - **vieillissement** : au-dessus de 80 % de santé, la perte de 5 % tous les 6 mois est réduite de moitié, et l'espérance de vie gagne jusqu'à 2 mois ;
-- **maladies** : une santé basse rend plus fragile aux épidémies.
+- **maladies** : une santé basse rend plus fragile aux épidémies (#60, à venir).
+
+Affichage 🟢 : la ligne « Santé ♥ 78 % ↑ » de la fiche (la flèche suit sa pente du moment, en orange sous 30 %).
+
+Alimentation 🟢 (décision du PO : la nourriture entretient la santé) : au début de chaque mois du calendrier, chaque humain prend 10 de nourriture dans le stock 🟡. Sans stock, il a faim : toast « Le village a faim : 3 sans nourriture » et le narrateur (`faim`). Sous 2 mois de réserve, toast « Nourriture : 1 mois de réserve ». Le bandeau montre la consommation à côté du compteur : « −50/mois ».
 
 ### En souffrance (#68)
-🔵 Définition et conséquences (décision 13).
+🟢 En jeu depuis le sprint 13. Conséquences validées par le PO le 16 décembre (question 13).
 
 Un personnage est **en souffrance** s'il est blessé (moins de 50 % de PV), épuisé (plus de 80 % de fatigue) ou en mauvaise santé (moins de 30 %).
 
-Ce que cela change concrètement 🔵 :
+Ce que cela change concrètement 🟢 :
 
 | Conséquence | Détail |
 |---|---|
 | Il travaille moins bien | Les malus de sa cause s'appliquent : −30 % s'il est épuisé, −20 % en mauvaise santé ; blessé, il marche 20 % moins vite. Plusieurs causes se cumulent, comme tous les bonus et malus (voir plus bas). |
 | Sa santé baisse | −2 % par journée de jeu tant que dure la souffrance, soit −6 % par mois. |
 | Il récupère moins bien | La fatigue descend et les blessures guérissent deux fois moins vite. |
-| Il ne progresse plus à l'entraînement | Aucun gain, et il risque d'y perdre quelques PV (voir l'entraînement plus bas). |
+| Il ne progresse plus à l'entraînement (#66) | Aucun gain, et il risque d'y perdre quelques PV (voir l'entraînement plus bas). |
 | Son humeur baisse | Il devient peu à peu mécontent (#88). |
-| On le voit | Un symbole au-dessus de lui, la cause dans son panneau, un toast quand il entre en souffrance : « Ronan est épuisé ». Il le dit aussi dans une bulle (#83). |
+| On le voit | Un « ! » orange au-dessus de lui, « En souffrance : blessé » dans sa fiche, un toast quand il entre en souffrance (au plus un toutes les deux minutes pour le même) : « Un villageois est en souffrance : blessé ». Le narrateur l'explique (`souffrance`) ; il le dit dans une bulle (`souffrance`). |
 | Il en sort | Dès que la cause disparaît : repos (le mieux, dans une maison), nourriture, PV qui remontent. |
 
 ### Humeur aujourd'hui (#83)
@@ -161,43 +181,52 @@ Ce que cela change concrètement 🔵 :
 Un même ressenti qui revient relance sa durée et s'additionne, jusqu'à deux fois son effet. Les suivants viendront avec leurs tickets : fatigue (#65), faim (#68), froid (#57), vieillesse (#64).
 
 ### Humeur (#88)
-| Fait monter | Fait baisser |
-|---|---|
-| être bien nourri | la faim |
-| se reposer, être au chaud | l'épuisement, le froid |
-| être en bonne santé | les blessures, la maladie |
-| une victoire, un bâtiment terminé, une découverte | la mort d'un camarade, une défaite, une apocalypse |
-| un travail varié, avec des pauses | travailler longtemps sans pause |
-| des impôts légers | des impôts lourds |
+🟢 **En jeu** (sprint 13). Réglages dans `resources/vie.cfg`, section `[humeur]` ; règles dans `scripts/mood.gd` et `scenes/game/game.gd` (partie « L'humeur change le jeu »).
 
-Les 8 scénarios, validés par le PO 🔵 :
-
-| # | Scénario | Effet |
+| Fait monter | Fait baisser | Statut |
 |---|---|---|
-| 1 | Le cœur à l'ouvrage | Un personnage content travaille plus vite (+10 % 🔵). |
-| 2 | Les bras qui traînent | Un mécontent travaille moins bien (−10 à −30 % 🔵). |
-| 3 | Le refus | Un très mécontent refuse parfois un ordre pénible, et le dit. |
-| 4 | La grève | Si une grande partie du village est mécontente, plusieurs arrêtent le travail jusqu'à ce que la cause soit réglée. |
-| 5 | Le départ | Un mécontent de longue date quitte le village par le bord de la carte. Sa place se libère, son expérience est perdue. |
-| 6 | La fête | Après une grande réussite, l'humeur est au plus haut pendant un temps. |
-| 7 | Le deuil | À la mort d'un personnage, ceux qui travaillaient avec lui sont tristes un moment. |
-| 8 | La contagion | L'humeur se propage aux voisins 🔵. |
+| — | la faim, −20 | 🟢 (#68) |
+| le repos au chaud dans une maison, +10 | l'épuisement (fatigue au-dessus de 80 %), −20 ; le froid loin des bâtiments, −10 | 🟢 (#65, #57) |
+| — | la maladie (santé fragile ou souffrance), −15 ; les blessures, jusqu'à −40 | 🟢 (#68, #83) |
+| une victoire (+20 près de l'animal abattu), un bâtiment terminé (+10 pour tous, 60 s) ; une découverte | la mort d'un camarade, −25 ; la peur, −30 ; une défaite, une apocalypse | 🟢 · 🔵 découverte, défaite, apocalypse (#85, #60) |
+| des pauses | le surmenage : 15 minutes de travail sans pause de 30 s, −10 | 🟢 |
+| des impôts légers | des impôts lourds | 🔵 (#87) |
 
-Une retraite n'entraîne pas de deuil 🔵 (#89).
+Les 8 scénarios, validés par le PO :
+
+| # | Scénario | En jeu | Statut |
+|---|---|---|---|
+| 1 | Le cœur à l'ouvrage | À partir de 75, il travaille +10 % (récolte, chantier, réparation, entretien). | 🟢 · 🟡 seuil |
+| 2 | Les bras qui traînent | Mécontent (sous 35) : −10 % à 35, jusqu'à −30 % à 0. | 🟢 |
+| 3 | Le refus | Sous 20, il refuse une fois sur deux un ordre pénible (récolter, bâtir, réparer, s'entraîner), avec une bulle selon la cause (« Pas question, je suis épuisé ! ») et le narrateur. | 🟢 · 🟡 valeurs |
+| 4 | La grève | Au moins la moitié du village (et au moins 3 personnes) mécontente : les mécontents arrêtent le travail et refusent tout ordre pénible. Toast d'alerte, narrateur avec la cause et le remède. Fin quand moins d'un tiers est mécontent. | 🟢 · 🟡 valeurs |
+| 5 | Le départ | Mécontent un mois d'affilée : il quitte le village par le bord de la carte, sa place se libère, son expérience est perdue. Personne ne le remplace d'office. | 🟢 |
+| 6 | La fête | Une meute entière abattue, un champ entièrement moissonné : +40 pour tout le village pendant 120 s, toast, narrateur, bulles ; pas plus d'une fête par mois pour la même raison. Plus tard : une découverte (#85). | 🟢 |
+| 7 | Le deuil | À la mort d'un personnage, le village perd 25 points pendant 60 s (#83). | 🟢 |
+| 8 | La contagion | Toutes les 5 s, l'humeur de chacun se rapproche de celle de ses voisins (3 tuiles) : 20 % de l'écart, 15 points au plus. | 🟢 · 🟡 valeurs |
+
+Une retraite n'entraîne pas de deuil 🟢 (#89) : ceux qui sont près ont un petit moment de joie.
+
+Un visage dans le bandeau du haut donne l'humeur moyenne du village (au survol : « Humeur du village : 66 / 100 », et « grève ! » pendant une grève) 🟢.
 
 ### Âge et expérience (#64)
+🟢 En jeu depuis le sprint 13. Réglages dans `resources/vie.cfg` (sections `[age]` et `[experience]`), règles dans `scripts/life.gd` (`Life`), une par personnage, humains et animaux.
+
 | Règle | Valeur | Statut |
 |---|---|---|
-| Âge | En mois, avance avec le calendrier (#57), quelle que soit la vitesse de jeu. | 🔵 |
-| Espérance de vie | 8 à 12 mois, tirée à la création. Jusqu'à +2 mois en très bonne santé. | 🔵 |
-| Vieillissement | Tous les 6 mois : −5 % d'attaque et de défense. | 🔵 |
-| Plancher du vieillissement | Jamais sous la moitié de la valeur de départ. | 🔵 |
-| « Âgé » | Mention dans le panneau et toast à l'approche de la fin. | 🔵 |
-| « Trop vieux » | Les 2 derniers mois de l'espérance de vie. Il produit encore, mais au minimum : un quart de son rendement 🔵. Il faudra le remplacer (#89). | 🔵 |
-| Mort de vieillesse | Pour toutes les classes, animaux compris. Libère la place de population. | 🔵 |
-| Intelligence | Chaque mois : + potentiel × intelligence de départ. Potentiel 0 : jamais ; 0,10 : +10 % par mois. | 🔵 |
-| Apprentissage par la pratique | Chaque mois, chaque activité pratiquée fait progresser sa caractéristique : gain = potentiel × part du mois passée à cette activité × valeur de départ. | 🔵 |
+| Âge | En mois de jeu, depuis l'arrivée du personnage : chacun compte ses propres mois (30 minutes de jeu en vitesse normale, 15 en rapide, une heure en lente). F8 (débogage) fait vieillir tout le monde d'un mois. | 🟢 |
+| Espérance de vie | 8 à 12 mois, tirée à la création. Jusqu'à +2 mois en très bonne santé (#68). | 🟢 · 🔵 santé |
+| Vieillissement | Tous les 6 mois : −5 % d'attaque et de défense (5 % de la valeur de départ). | 🟢 |
+| Plancher du vieillissement | Jamais sous la moitié de la valeur de départ. | 🟢 |
+| « Âgé » | Les 2 derniers mois de l'espérance de vie : depuis #89, « 9 mois · trop vieux » en orange dans la fiche, le toast « Un villageois est trop vieux : pensez à le remplacer », le narrateur (`age_avance`) et une bulle (`vieux`). | 🟢 |
+| « Trop vieux » | Les 2 derniers mois de l'espérance de vie : « 9 mois · trop vieux » en orange dans la fiche (remplace « âgé »). Il produit encore, mais au minimum : un quart de son rendement (question 16, validée le 16 décembre). Voir la [retraite](03-humains.md#38-recrues-et-retraités--sprint-13-89). | 🟢 |
+| Mort de vieillesse | Pour toutes les classes, animaux compris : il s'allonge, sans coup ni cri. Libère la place de population. Toast « Un soldat est mort de vieillesse » (sans alerte rouge), narrateur `mort_vieillesse`. Le deuil des camarades reste. | 🟢 |
+| Intelligence | À la fin de chacun de ses mois : + potentiel × intelligence de départ. Potentiel 0 : jamais ; 0,10 : +10 % par mois. | 🟢 |
+| Apprentissage par la pratique | À la fin de chacun de ses mois, chaque activité pratiquée fait progresser sa caractéristique : gain = potentiel × part du mois passée à cette activité × valeur de départ. Le premier progrès du village est expliqué par le narrateur (`progres`). | 🟢 |
+| Affichage | Dans la fiche : l'âge en mois, le potentiel en étoiles (une par 0,02, sur 5) et de petites flèches ↑ ↓ sur les caractéristiques qui ont monté ou baissé depuis l'arrivée. | 🟢 |
 | L'expérience reste acquise | Annuler un chantier ne retire pas l'expérience du travail fourni. | 🔵 (#53) |
+
+Activités comptées 🟢 : récolte (à la hache, à la pioche, à la cueillette), construction (bâtir, réparer, entretenir), combat, fuite, marche (aller et venir), repos (attendre).
 
 | Activité pratiquée | Caractéristique qui progresse |
 |---|---|
@@ -209,15 +238,23 @@ Une retraite n'entraîne pas de deuil 🔵 (#89).
 Exemple 🔵 : avec un potentiel de 0,10, un personnage qui passe la moitié du mois à construire gagne +5 % de force de construction.
 
 ### Entraînement (#66)
+🟢 En jeu depuis le sprint 13. Réglages dans `resources/vie.cfg` (section `[entrainement]`).
+
 | Règle | Valeur | Statut |
 |---|---|---|
-| Gain en forme | Toutes les 30 s d'entraînement sans interruption : +1 % d'attaque et de défense. | 🔵 |
-| Santé | Monte un peu en forme ; baisse en souffrance. | 🔵 |
-| En souffrance | Aucun gain, la santé baisse, risque de perdre quelques PV, toast d'avertissement. | 🔵 |
-| Plafond | +25 % au-dessus de la valeur de départ. | 🔵 |
-| Fatigue | +12 par minute : trop s'entraîner fait basculer en souffrance. | 🔵 |
-| Interruption | Une attaque ou un autre ordre arrête l'entraînement. | 🔵 |
-| Qui | Tous les humains, pas les animaux. | 🔵 |
+| L'ordre | Bouton « S'entraîner » dans la fiche, pour un personnage ou tout un groupe. Il s'entraîne sur place ; réplique (`ordre_entrainement`) et narrateur la première fois (`entrainement`). | 🟢 |
+| Gain en forme | Toutes les 30 s d'entraînement sans interruption : +1 % (de la valeur de départ) d'attaque et de défense. | 🟢 |
+| Santé | +20 par mois d'entraînement en forme ; −20 en souffrance 🟡. | 🟢 |
+| En souffrance | L'ordre est obéi, mais aucun gain ; la santé baisse ; à chaque demi-minute, 3 chances sur 10 de perdre 5 % de ses PV 🟡 ; toast « Ce villageois est blessé : l'entraînement lui fait du mal ». | 🟢 |
+| Plafond | +25 % au-dessus de la valeur de départ. | 🟢 |
+| Fatigue | +12 par minute : trop s'entraîner fait basculer en souffrance, puis épuisé, il s'arrête. | 🟢 |
+| Interruption | Une attaque ou un autre ordre arrête l'entraînement ; il ne reprend pas de lui-même. | 🟢 |
+| Pendant ce temps | Il ne récolte pas et ne bâtit pas. | 🟢 |
+| Qui | Tous les humains, pas les animaux. | 🟢 |
+| Dessins | En attendant les pompes, abdos et sauts de l'atelier, il saute sur place, plus lentement s'il souffre. | 🟡 |
+
+### L'outil d'équilibrage (#67)
+🟢 En place depuis le sprint 13. `python3 -B tools/balance/simulate.py` simule, minute par minute de jeu, un personnage sur toute sa vie : âge, potentiel, apprentissage par la pratique, vieillissement, mort de vieillesse, entraînement, fatigue et santé. Il lit les mêmes fichiers que le jeu (`resources/vie.cfg`, `resources/classes.cfg`) : une seule source pour tous les réglages. Il écrit dans `tools/balance/resultats/` un tableau (`resultats.md`, avec les trois repères du PO et leur verdict) et une image de courbes par scénario : un villageois qui ne s'entraîne jamais, un peu, un soldat qui s'entraîne souvent, les potentiels 0, 0,05 et 0,10, un soldat qui construit beaucoup, un blessé qui s'entraîne, une armée du début de partie, et la durée d'une vie aux trois vitesses. Les courbes sont jointes à la PR de chaque changement de réglage.
 
 ## 2.5 Formules
 | Formule | Règle | Statut | Source |
@@ -237,10 +274,10 @@ Exemple 🔵 : avec un potentiel de 0,10, un personnage qui passe la moitié du 
 | Froid (nuit ou hiver, loin d'un abri) | −10 % sur les forces, fatigue ×1,5 | 🔵 | #57 |
 | Fatigue > 50 % / > 80 % | −10 % / −30 % | 🔵 | #65 |
 | Santé à 100 % / sous 30 % | +10 % / −20 % | 🔵 | #68 |
-| Blessé (sous 50 % de PV) | vitesse −20 % | 🔵 | #68 |
-| Content / mécontent | +10 % / −10 à −30 % | 🔵 | #88 |
+| Blessé (sous 50 % de PV) | vitesse −20 % | 🔵 (décision 34) | #68 |
+| Content / mécontent | +10 % / −10 à −30 % | 🟢 | #88 |
 | Pluie / neige | vitesse −10 % / −20 % | 🔵 | #58 |
 | Arme / armure en métal céleste | +30 % attaque / +30 % défense | 🔵 | #86 |
-| Trop vieux (2 derniers mois) | rendement ×0,25 | 🔵 | #64, #89 |
+| Trop vieux (2 derniers mois) | rendement ×0,25 | 🟢 | #64, #89 |
 
 **Cumul** 🔵 (#62) : les bonus et malus s'appliquent l'un après l'autre, en multipliant. Exemple : la nuit (−10 %) et 80 % de fatigue (−30 %) donnent 0,9 × 0,7 = 0,63, soit −37 %. Plancher : jamais moins d'un quart de la valeur normale.

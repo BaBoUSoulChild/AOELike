@@ -1,7 +1,8 @@
 extends Control
 
 ## Écran titre : « Jouer », l'encyclopédie (#84) et les réglages du
-## joueur : narration (#82), bulles des personnages (#83).
+## joueur : narration (#82), bulles des personnages (#83), climat de la
+## carte (#72).
 
 @onready var _play_button: Button = $CenterContainer/VBoxContainer/PlayButton
 
@@ -9,10 +10,12 @@ var _settings_button: Button
 var _settings_panel: PanelContainer
 var _narration_choice: OptionButton
 var _bubbles_choice: OptionButton
+var _climate_choice: OptionButton
 var _encyclopedia_button: Button
 var _encyclopedia: EncyclopediaPanel
 
 const NARRATION_HELP: String = "Complète : le narrateur raconte tout.\nRéduite : seulement les premières fois et les grands événements.\nCoupée : il se tait. La chronique garde tout, quel que soit le choix."
+const CLIMATE_HELP: String = "Un seul climat par carte : il décide des saisons, de la météo et du froid.\nTempéré : printemps, été, automne et hiver, de 3 mois chacun. Les autres climats arrivent bientôt."
 const BUBBLES_HELP: String = "Toutes : les personnages disent ce qu'ils ressentent et répondent aux ordres.\nImportantes : douleur, peur, deuil, et leur réponse quand on clique sur eux.\nAucune : ils se taisent."
 
 func _ready() -> void:
@@ -66,6 +69,17 @@ func _build_settings_panel() -> void:
 	_bubbles_choice = _add_choice(box, "Bulles", Settings.BUBBLES_LABELS, int(Settings.bubbles), BUBBLES_HELP)
 	_bubbles_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_bubbles(i as Settings.BubbleMode))
+	# climat de la carte (#72) : les climats pas encore jouables sont grisés
+	var ids: Array = Climate.ids()
+	var labels: Array[String] = []
+	for cid: Variant in ids:
+		labels.append(Climate.name_of(str(cid)) if Climate.is_available(str(cid)) else "%s (bientôt)" % Climate.name_of(str(cid)))
+	var current: int = maxi(0, ids.find(Climate.make(Settings.climate).id))
+	_climate_choice = _add_choice(box, "Climat", labels, current, CLIMATE_HELP)
+	for i in ids.size():
+		_climate_choice.set_item_disabled(i, not Climate.is_available(str(ids[i])))
+	_climate_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_climate(str(ids[i])))
 	var close := Button.new()
 	close.text = "Fermer"
 	close.pressed.connect(func() -> void: _settings_panel.visible = false)

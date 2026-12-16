@@ -9,7 +9,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|---|---|
 | **Bois** | 🟢 | arbres ; plus tard bois dispersé par la tornade, bois flotté | villageois, bâtiments, entretien, ressemer les fermes | #53, #55 |
 | **Or** | 🟢 | rochers d'or ; plus tard filons ouverts par un séisme | artisan, soldat, chevalier, caserne, écurie, armes célestes | #46, #47, #54 |
-| **Nourriture** | 🟢 (#52, #103) | buissons de baies, carcasses de sanglier ; puis lapins, cerfs, fermes | pas encore dépensée ; plus tard soldat, chevalier, alimentation de chacun | #52, #68 |
+| **Nourriture** | 🟢 (#52, #103, #71) | buissons de baies, carcasses de sanglier, fermes (#71) ; puis lapins, cerfs | pas encore dépensée ; plus tard soldat, chevalier, alimentation de chacun | #52, #68 |
 | **Pierre** | 🟢 (#70) | carrières ; plus tard filons ouverts par un séisme | bâtiments en pierre (et leur réparation) ; plus tard entretien, fondations renforcées | #70 |
 | **Métal céleste** | Sprint 14 | cratères de météorites | armes et armures (#86), monnaie (#87) | #77 |
 | **Pièces (trésor)** | Backlog | impôts sur les échanges | acheter aux marchands et aux autres villages, financer de grands projets | #87 |
@@ -54,7 +54,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Étapes de coupe | Entaillé dès le premier coup (sous 90 % de son bois) ; penché et dégarni sous la moitié. Un arbre de 50 bois montre chaque étape pendant deux coups | — | #44, #104 |
 | Épuisé | Au dernier coup, le haut de l'arbre bascule depuis l'entaille et s'efface (0,8 s) ; le bûcheron crie « Attention, ça tombe ! ». Il reste une souche, qui reste sur la carte et n'est plus ciblable | — | #44 |
 | Vie | immobile | feuillage dans le vent, oiseaux posés, feuilles qui tombent, copeaux à chaque coup 🔵 | #51 |
-| Selon le climat | — | feuillus, palmiers, sapins ; feuilles d'automne, arbres nus en hiver 🔵 | #72 |
+| Selon le climat | Feuilles rousses en automne, arbres nus en hiver, à chaque étape de coupe (#72) | palmiers, sapins des autres climats 🔵 | #72 |
 | Dangers | — | foudre pendant l'orage 🔵 ; arraché par la tornade 🔵 ; peut prendre feu autour d'un cratère 🔵 | #58, #75, #77 |
 | Sangliers | Une meute vit autour de 3 arbres de la carte, et les défend | — | #42, #43 |
 
@@ -96,10 +96,10 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Quantité | 125 par buisson, comme dans Age of Empires II 🟢 🔵 (décision 24) |
 | Épuisé | Reste sur place, sans baies, non ciblable 🟢 ; le narrateur l'explique la première fois |
 | Apparence | Buisson plein, puis cueilli ; villageois qui porte un panier 🟢, ébauches de `tools/pixel-art/make_berry_bush.py` à retoucher dans l'atelier |
-| Saisons | Plus abondant en été 🔵 (#71, #72) |
+| Saisons | Plus abondant en été : chaque cueillette donne 25 % de plus (`baies = 1.25` dans `resources/climats.cfg`) 🟢 (#71) |
 
 ### Champ de ferme
-**Sprint 13** (#71). Voir la [ferme](05-batiments.md#ferme).
+🟢 **En jeu** (#71). Une ressource de nourriture posée sur la ferme terminée : voir la [ferme](05-batiments.md#ferme).
 
 ### Carrière de pierre
 🟢 **En jeu** (#70).

@@ -115,15 +115,16 @@ func _check_panel() -> void:
 	check(panel.get_value_text("pv") == "%d / %d" % [max_hp, max_hp]
 		and panel.get_value_text("vitesse") == "%d px/s" % roundi(v.move_speed),
 		"ses PV (%s) et sa vitesse (%s) sont affichés" % [panel.get_value_text("pv"), panel.get_value_text("vitesse")])
-	check(panel.get_value_text("potentiel") == SelectionPanel._decimal(v.stats.potential, 2)
+	check(panel.get_value_text("potentiel").begins_with(SelectionPanel._decimal(v.stats.potential, 2) + " ")
 		and panel.get_value_text("potentiel").begins_with("0,") and SelectionPanel._decimal(0.04, 2) == "0,04",
 		"son potentiel s'affiche avec deux décimales (%s)" % panel.get_value_text("potentiel"))
 	await shot("fiche_villageois", v.position + Vector2(-200, 80), 1.0)
 	game._select_all_visible_from(v.position)
 	await frames(2)
-	var several: bool = not panel.visible
+	# un groupe (#121) : pas de fiche, le résumé par classe
+	var several: bool = panel.visible and not panel._grid.visible and panel._group_label.text.contains("villageois")
 	game._deselect_all()
 	game._handle_select(game._town_center.position + Vector2(0, -40))
 	await frames(2)
-	check(several and not panel.visible, "plusieurs villageois ou le Town Center : pas de fiche")
+	check(several and not panel.visible, "plusieurs villageois : le résumé du groupe, sans fiche ; le Town Center : pas de fiche")
 	game._set_tc_selected(false)

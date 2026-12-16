@@ -266,22 +266,24 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 | Fin du chantier | Toast « La maison est terminée : +5 places », le narrateur, et un bâtisseur : « Enfin un toit ! » | — |
 | Détruite | Une ruine, qui ne se répare pas. Ses places disparaissent : toast « La maison est détruite : −5 places ». Personne ne meurt ni ne part, mais la production attend tant que la population dépasse les places : un villageois déjà prêt reste dans la file, et sort dès qu'une place se libère. Le narrateur l'explique | effondrement par l'usure (#55) 🔵 |
 | États de dégâts | intacte, endommagée (chaume arraché, torchis fissuré), en feu (flammes sur le chaume), ruine ; réparation comme le Town Center (#45) | — |
-| Repos | — | le meilleur lieu pour se reposer : repos parfait (×2), 5 places par maison 🔵 (#65, décision 14) |
+| Repos (#65) | Le meilleur lieu pour se reposer : repos parfait (×2), autant de places de repos que de places de population (5). Un personnage épuisé à moins de 5 tuiles d'une maison libre la rejoint et s'y repose, invisible et hors d'atteinte, puis ressort 🟡 valeurs | — |
 
 **Apparence** 🟡 : une maison bretonne en bois, soubassement de granit, murs à colombages, toit de chaume, cheminée de pierre. `assets/shared/buildings/house.png` (220 × 220, à l'échelle 0,6, même ancrage que le chantier), et ses états `house_damaged.png`, `house_burning.png`, `house_ruin.png`, tirés par `tools/pixel-art/make_house.py`. En pierre (#70) : murs de granit appareillés, toit d'ardoise, `house_stone.png` et ses états (`house_stone_damaged.png`, `house_stone_burning.png`, `house_stone_ruin.png`, une ruine qui garde le bas des murs), tirés par le même script. Premières versions, à retoucher dans l'atelier.
 
 ### Ferme
-**Sprint 13** (#71). Source de nourriture durable.
+🟢 **En jeu** (#71). Source de nourriture durable. Réglages dans `resources/batiments.cfg` (section `[ferme]`).
 
-| Caractéristique | Prévu |
+| Caractéristique | En jeu |
 |---|---|
-| Fonction | Un champ qu'un personnage cultive ; il produit en continu, puis s'épuise et doit être ressemé, ce qui coûte du bois 🔵 |
-| Saisons | Rien ne pousse en hiver en climat tempéré 🔵 |
+| Fonction | Terminée, elle porte un champ de 300 nourriture que les villageois moissonnent comme un buisson de baies (« Aux champs ! »). Moissonné, il reste en chaume ; un ordre sur le champ en chaume le ressème pour 30 bois, et les villageois s'y remettent 🟢 (quantités 🟡) |
+| Passage | On marche à travers champs : la ferme ne bloque pas les personnages 🟢 |
+| Saisons | Rien ne pousse en hiver en climat tempéré (`cultures = false` dans `resources/climats.cfg`) ; le narrateur le dit au premier hiver avec une ferme 🟢 |
 | Stockage | La récolte va au Town Center. Si son stock atteint une limite, des zones de stockage par ressource prendront le relais 🟡 (#94) |
 | Bonus | Technique « Agriculture » (#85) ; limon fertile après un tsunami (#76) 🔵 |
-| Coût, PV | 60 bois, 100 PV (version bois) 🔵 |
-| Rendement | ⚪ |
-| Apparence | Ferme, champ à plusieurs stades de pousse 🔵 |
+| Coût, PV | 60 bois, 100 PV, bois seulement 🟢 |
+| Rendement | Un quart de la cueillette des baies (`rendement = 0.25`) : à la recette du 16/12, un champ de 300 se vidait en 40 secondes avec deux villageois 🟡 |
+| Apparence | Champ de blé bordé d'une haie, avec un épouvantail : semé, en pousse, mûr, en chaume. `farm_*.png` (264 × 160), tirés par `tools/pixel-art/make_farm.py`, ébauches à retoucher dans l'atelier 🟢 |
+| Récits | Narrateur à la fin du chantier, au champ moissonné, au champ ressemé, au premier hiver ; article « La ferme » 🟢 |
 
 ### Autres idées, moins prioritaires
 🔵 Le PO les garde pour plus tard.

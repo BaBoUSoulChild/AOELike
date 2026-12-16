@@ -16,6 +16,8 @@ const ICON_GOLD: Texture2D = preload("res://assets/shared/ui/icon_gold.png")
 const ICON_STONE: Texture2D = preload("res://assets/shared/ui/icon_stone.png")
 const ICON_FOOD: Texture2D = preload("res://assets/shared/ui/icon_food.png")
 const ICON_POP: Texture2D = preload("res://assets/shared/ui/icon_population.png")
+const ICON_MOON: Texture2D = preload("res://assets/shared/ui/sky_moon.png")
+const ICON_SUN: Texture2D = preload("res://assets/shared/ui/sky_sun.png")
 const PORTRAIT_VILLAGER: Texture2D = preload("res://assets/shared/ui/portrait_villager.png")
 const HUD_ICON_SIZE: float = 32.0
 
@@ -135,6 +137,15 @@ const DRAG_SELECT_THRESHOLD: float = 12.0
 const CYCLE_RADIUS: float = 8.0
 ## Appui long au doigt (millisecondes) : sélectionne toute la pile.
 const LONG_PRESS_MS: int = 500
+## Tolérance du tap au doigt (#120), en pixels de l'écran : un tap qui ne
+## touche personne prend le personnage du joueur le plus proche dans ce rayon.
+const TAP_RADIUS: float = 24.0
+## Le mode « Multi-sélection » au doigt (#121) : ouvert par un appui long sur
+## un personnage, chaque tap ajoute ou retire un personnage.
+var _multi_select: bool = false
+var _multi_bar: MultiSelectBar = null
+## Vibration courte à l'ouverture du mode (millisecondes).
+const MULTI_VIBRATE_MS: int = 40
 var _last_select_pos: Vector2 = Vector2.INF
 var _skip_next_release: bool = false
 var _touch_start_ms: int = 0
@@ -184,29 +195,96 @@ var berries: bool = true
 ## Usure des bâtiments (#55). Les tests l'éteignent par défaut, pour garder
 ## des dégâts exacts.
 var wear: bool = true
+## Faux : personne ne mange (#68). Les tests le coupent par défaut, avec
+## les jauges de la vie.
+var eating: bool = true
+## Souffrance (#68) : dernier toast pour chaque personnage (temps de jeu).
+var _suffer_told: Dictionary = {}
+const SUFFER_TOAST_PAUSE: float = 120.0
+## Nourriture mangée par mois (#68), affichée à côté du compteur.
+var _food_use: Label = null
+## Le décor vivant (#51) et le petit gibier (lapins, cerfs). Les tests les
+## coupent par défaut.
+var living_world: bool = true
+var small_game: bool = true
+## Naissances et arrivées des animaux (#69). Les tests les coupent.
+var renewal: bool = true
+var wildlife_renewal: Wildlife = null
+var _ambience: Ambience = null
+var _fps_label: Label = null
+## Petit gibier au départ (#51) : lapins loin du village, cerfs à l'orée
+## des arbres.
+const RABBIT_COUNT: int = 4
+const DEER_COUNT: int = 3
+const GAME_MIN_TC_DISTANCE: int = 5
+var _small_game: Array[SmallGame] = []
 var _packs: Array[BoarPack] = []
 var _packs_seen: Dictionary = {}
 var _pack_sight_timer: float = 0.0
 ## Deuil (#83) : un camarade à cette distance ou moins pleure le mort.
+## Le temps qui passe (#57) : l'horloge, la lumière du soleil (qui teinte
+## tout le monde, pas l'interface), l'horloge du bandeau, le menu de la
+## partie (vitesse de jeu, ambiance) et les lucioles.
+var clock: GameClock = null
+var _daylight: CanvasModulate = null
+var _clock_display: ClockDisplay = null
+var _clock_refresh: float = 0.0
+var _game_menu: GameMenu = null
+var _fireflies: Fireflies = null
+var _shelter_refresh: float = 0.0
+## La météo (#58) : le temps qu'il fait, ce qu'il montre à l'écran (sous
+## l'interface) et sur le sol. Les tests la gardent au grand soleil.
+var weather: Weather = null
+## Le climat de la carte (#72), choisi à l'écran titre : il décide des
+## saisons, de leur météo, de leur froid et du décor.
+var climate: Climate = null
+## Les sentiers (#97) : l'herbe s'use là où l'on passe souvent.
+var trails: Trails = null
+var _season_refresh: float = 0.0
+const SEASON_REFRESH: float = 1.0
+var weather_changes: bool = true
+var _weather_fx: WeatherFX = null
+var _ground: GroundOverlay = null
+var _weather_rng := RandomNumberGenerator.new()
+const CLOCK_REFRESH: float = 0.5
+const CLOCK_HEIGHT: float = 32.0
+const SHELTER_REFRESH: float = 1.0
+const MSG_NIGHT: String = "La nuit tombe"
+
 const MOURN_DISTANCE: float = 400.0
 ## Victoire (#83) : les villageois à cette distance se réjouissent.
 const JOY_DISTANCE: float = 400.0
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
+	Settings.ensure_loaded()
+	Conditions.reset()
+	_build_clock()
+	_build_weather()
+	_build_climate()
 	_generate_tilemap()
+	_build_ground()
+	_build_trails()
 	_spawn_town_center()
 	# l'interface avant les ressources : sa place est réservée
 	_setup_produce_button()
 	_build_resource_bar()
+	_build_clock_display()
 	_build_help_and_toasts()
 	_build_narration()
 	_spawn_resources()
 	_spawn_starting_villagers()
+	if small_game:
+		_spawn_small_game()
+	_build_fireflies()
+	_build_ambience()
+	_build_wildlife()
+	apply_season()
 	_setup_camera_limits()
 	_update_help()
 	_update_resource_label()
-	_back_button.pressed.connect(_on_back_pressed)
+	_build_game_menu()
+	_back_button.pressed.connect(_game_menu.toggle)
 	_fullscreen_button.pressed.connect(_on_fullscreen_pressed)
 	_produce_button.pressed.connect(_on_produce_pressed)
 	_artisan_button.pressed.connect(_on_produce_artisan_pressed)
@@ -226,13 +304,421 @@ func _ready() -> void:
 
 func _on_back_pressed() -> void:
 	get_tree().paused = false
+	Engine.time_scale = 1.0
 	get_tree().change_scene_to_file("res://scenes/main/main.tscn")
+
+func _exit_tree() -> void:
+	Engine.time_scale = 1.0
+
+# -------------------------------------------------------------------------------
+# Le temps qui passe (#57)
+# -------------------------------------------------------------------------------
+func _build_clock() -> void:
+	clock = GameClock.new()
+	clock.name = "Horloge"
+	add_child(clock)
+	_daylight = CanvasModulate.new()
+	_daylight.name = "Lumiere"
+	add_child(_daylight)
+	apply_game_speed()
+	clock.night.connect(_on_night)
+	clock.dawn.connect(_on_dawn)
+	clock.new_month.connect(_on_new_month)
+
+# -------------------------------------------------------------------------------
+# La météo (#58)
+# -------------------------------------------------------------------------------
+func _build_weather() -> void:
+	weather = Weather.new()
+	weather.name = "Meteo"
+	weather.running = weather_changes
+	add_child(weather)
+	weather.changed.connect(_on_weather_changed)
+	weather.lightning.connect(_on_lightning)
+	_weather_fx = WeatherFX.new()
+	_weather_fx.name = "EffetsMeteo"
+	add_child(_weather_fx)
+	_weather_rng.randomize()
+
+# -------------------------------------------------------------------------------
+# Le climat et les saisons (#72)
+# -------------------------------------------------------------------------------
+func _build_climate() -> void:
+	climate = Climate.make(Settings.climate)
+	clock.new_season.connect(_on_new_season)
+	weather.season_weights = climate.weather_weights(clock.season_index())
+
+## Le nom de la saison en cours (« Printemps »).
+func season_name() -> String:
+	return climate.season_name(clock.season_index())
+
+## Où en est le passage à la saison en cours (0 à 1, Climate.change_progress).
+func season_progress() -> float:
+	return Climate.change_progress(clock.months_into_season(), clock.seasons_elapsed() == 0)
+
+## Le décor de la saison : la teinte de l'herbe, l'aspect des arbres (un par
+## un pendant le premier mois), les feuilles qui tombent, les insectes.
+func apply_season() -> void:
+	var season: int = clock.season_index()
+	var progress: float = season_progress()
+	ResourceNode.crops_grow = climate.crops_grow(season)
+	ResourceNode.berry_factor = climate.berry_factor(season)
+	if _ground != null:
+		_ground.set_season(climate.grass_tint_at(season, progress))
+	for n: ResourceNode in _resource_nodes:
+		if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD:
+			n.set_look(climate.tree_look_at(season, progress, n.season_turn))
+	var insects: bool = climate.insects(season)
+	if _ambience != null:
+		_ambience.autumn = climate.falling_leaves(season)
+		_ambience.insects = insects
+	if _fireflies != null:
+		_fireflies.season_ok = insects
+
+## Nouvelle saison : sa météo, un toast, et le narrateur explique ce qu'elle
+## change, la première fois.
+func _on_new_season(season: int) -> void:
+	weather.season_weights = climate.weather_weights(season)
+	notify(ToastStack.Category.WORLD, climate.announce(season), Vector2.INF)
+	narrate("saison_" + climate.season_id(season))
+	apply_season()
+	if not climate.crops_grow(season) and not farms().is_empty():
+		narrate("hiver_fermes")
+	_clock_display.refresh(season_name(), weather.display_name(), weather.icon())
+
+## Les sentiers (#97) : le compte des passages, et le sol qui s'use.
+func _build_trails() -> void:
+	trails = Trails.new()
+	trails.name = "Sentiers"
+	add_child(trails)
+	trails.setup(MAP_W, MAP_H)
+	_ground.set_wear(trails.texture, false)
+	trails.changed.connect(_on_trail_changed)
+	clock.new_month.connect(func(_m: int, _y: int) -> void: trails.regrow())
+
+func _on_trail_changed(_tile: Vector2i, state: int) -> void:
+	_ground.set_wear(trails.texture, trails.any_wear())
+	if state == Trails.State.PATH:
+		narrate("sentier")
+
+## Le sol par-dessus l'herbe : neige, flaques, herbe jaunie.
+func _build_ground() -> void:
+	_ground = GroundOverlay.new()
+	_ground.name = "Sol"
+	_map_container.add_child(_ground)
+	_ground.setup(MAP_W, MAP_H)
+
+## Ce que la météo change en ce moment, ajouté à la nuit (#57).
+func _apply_weather() -> void:
+	var w: Weather = weather
+	var heat: float = w.amount(Weather.Kind.HEAT)
+	Conditions.light = clock.light_color() * w.tint()
+	Conditions.move = w.effect("deplacement")
+	# la canicule ralentit la récolte en plein soleil seulement
+	Conditions.harvest = lerpf(w.effect("recolte"), 1.0, Conditions.darkness * heat)
+	var fog: float = w.amount(Weather.Kind.FOG) * Weather.fog_density(clock.time_of_day())
+	Conditions.sight = lerpf(1.0, Weather._fx(Weather.Kind.FOG, "vue", 1.0), fog)
+	Conditions.wear = w.effect("usure")
+	Conditions.cold = maxf(Conditions.cold, w.effect("froid"))
+	Conditions.fatigue = lerpf(1.0, Conditions.COLD_FATIGUE, Conditions.cold) * w.effect("fatigue")
+	var rain: float = w.amount(Weather.Kind.RAIN) + 2.0 * w.amount(Weather.Kind.STORM)
+	var snow: float = w.amount(Weather.Kind.SNOW)
+	if _ambience != null:
+		_ambience.cloudiness = w.cloudiness()
+		_ambience.wind = w.wind()
+		_ambience.wet = rain + snow > 0.3
+		_ambience.snow_cover = w.snow_cover
+	_ground.set_weather(w.snow_cover, w.wetness, w.dryness)
+	_weather_fx.show_weather(rain, snow, fog, heat * (1.0 - Conditions.darkness), w.wind(), Conditions.light)
+
+## Nouveau temps : un toast avec son icône, et le narrateur explique ce
+## qu'il change, la première fois.
+func _on_weather_changed(kind: Weather.Kind) -> void:
+	notify(ToastStack.Category.WORLD, Weather.ANNOUNCES[kind], Vector2.INF, Weather.ICONS[kind])
+	narrate("meteo_" + Weather.id_of(kind))
+	_clock_refresh = 0.0
+	if _ambience != null:
+		_ambience.refresh_sky()
+
+## Un éclair (#58) : l'écran blanchit. Parfois, la foudre frappe un bâtiment
+## mal entretenu (dégâts) ou un arbre (il perd la moitié de son bois).
+func _on_lightning(strike: bool) -> void:
+	_weather_fx.lightning()
+	if strike:
+		lightning_strike()
+
+func lightning_strike() -> Node2D:
+	var weak: Array[Building] = []
+	for b: Building in _buildings:
+		if is_instance_valid(b) and b.built and not b.is_ruined() and b.is_neglected():
+			weak.append(b)
+	var trees: Array[ResourceNode] = []
+	for n: ResourceNode in _resource_nodes:
+		if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD and not n.is_depleted() and n.quantity >= 2:
+			trees.append(n)
+	if not weak.is_empty() and (trees.is_empty() or _weather_rng.randf() < 0.5):
+		var b: Building = weak[_weather_rng.randi() % weak.size()]
+		b.take_damage(float(Weather.cfg().get_value("foudre", "degats", 40)))
+		notify(ToastStack.Category.ALERT, "La foudre frappe %s" % b.the_name(), b.position)
+		narrate("foudre", {"cible": b.the_name()})
+		return b
+	if trees.is_empty():
+		return null
+	var t: ResourceNode = trees[_weather_rng.randi() % trees.size()]
+	t.collect(t.quantity / 2)
+	notify(ToastStack.Category.WORLD, "La foudre frappe un arbre", t.position, Weather.ICONS[Weather.Kind.STORM])
+	narrate("foudre", {"cible": "un arbre"})
+	return t
+
+## Vitesse de jeu (#57) : elle accélère tout le jeu à la fois (le temps du
+## moteur), horloge comprise.
+func apply_game_speed() -> void:
+	Engine.time_scale = Settings.speed_scale()
+
+func _build_clock_display() -> void:
+	_clock_display = ClockDisplay.new()
+	_clock_display.setup(clock)
+	# en haut à droite, sous les boutons ; les toasts passent dessous
+	_clock_display.anchor_left = 1.0
+	_clock_display.anchor_right = 1.0
+	_clock_display.offset_right = -8.0
+	_clock_display.offset_left = -8.0
+	_clock_display.offset_top = _fullscreen_button.offset_bottom + 4.0
+	_clock_display.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	$UILayer.add_child(_clock_display)
+
+func _build_game_menu() -> void:
+	_game_menu = GameMenu.new()
+	$UILayer.add_child(_game_menu)
+	_game_menu.speed_changed.connect(apply_game_speed)
+	_game_menu.ambience_changed.connect(apply_ambience)
+	_game_menu.quit_requested.connect(_on_back_pressed)
+
+## Le décor vivant (#51) : sous les personnages pour ce qui est au sol
+## (touffes, poussière, ombres des oiseaux), au-dessus pour le reste.
+func _build_ambience() -> void:
+	_ambience = Ambience.new()
+	_ambience.name = "Ambiance"
+	add_child(_ambience)
+	_ambience.setup(self, _map_container)
+	apply_ambience()
+
+## Interrupteur « Ambiance » et intensité, choisis dans le menu (#51).
+func apply_ambience() -> void:
+	_ambience.set_level(Settings.ambience_scale() if living_world else 0.0)
+
+func _build_fireflies() -> void:
+	_fireflies = Fireflies.new()
+	_fireflies.name = "Lucioles"
+	_fireflies.z_index = 5
+	var trees: Array[Vector2] = []
+	for n: ResourceNode in _resource_nodes:
+		if n.resource_type == ResourceNode.Type.WOOD:
+			trees.append(n.position)
+	_fireflies.setup(trees)
+	add_child(_fireflies)
+
+## Ce que le ciel fait au jeu en ce moment (Conditions) : la nuit, sa
+## lumière, son froid, les animaux plus actifs. Les bâtiments debout
+## abritent du froid.
+func _update_world(delta: float) -> void:
+	Conditions.darkness = clock.darkness()
+	Conditions.light = clock.light_color()
+	Conditions.cold = climate.cold(clock.season_index(), Conditions.darkness)
+	Conditions.fatigue = lerpf(1.0, Conditions.COLD_FATIGUE, Conditions.cold)
+	Conditions.animal_activity = lerpf(1.0, Conditions.NIGHT_ACTIVITY, Conditions.darkness)
+	_apply_weather()
+	_daylight.color = Conditions.light
+	_shelter_refresh -= delta
+	if _shelter_refresh <= 0.0:
+		_shelter_refresh = SHELTER_REFRESH
+		var spots: Array[Vector2] = []
+		for b: Building in _buildings:
+			if is_instance_valid(b) and b.built and not b.is_ruined():
+				spots.append(b.position)
+		Conditions.shelters = spots
+	if _fps_label != null and _fps_label.visible:
+		_fps_label.text = "%d images/s" % Engine.get_frames_per_second()
+	_clock_refresh -= delta
+	if _clock_refresh <= 0.0:
+		_clock_refresh = CLOCK_REFRESH
+		_clock_display.refresh(season_name(), weather.display_name(), weather.icon())
+	_season_refresh -= delta
+	if _season_refresh <= 0.0:
+		_season_refresh = SEASON_REFRESH
+		apply_season()
+
+## Date d'un récit de la chronique : « Mois 1, jour 2, 14 h 05 ».
+func chronicle_date() -> String:
+	return "Mois %d, jour %d, %s" % [clock.month(), clock.day_of_month(), ClockDisplay.hour_text(clock.time_of_day())]
+
+## Débogage (#51) : le nombre d'images par seconde, en bas à droite, pour
+## mesurer la fluidité avant et après le décor vivant.
+func toggle_fps() -> void:
+	if _fps_label == null:
+		_fps_label = Label.new()
+		_fps_label.add_theme_font_size_override("font_size", 14)
+		_fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_fps_label.add_theme_constant_override("outline_size", 4)
+		_fps_label.anchor_left = 1.0
+		_fps_label.anchor_right = 1.0
+		_fps_label.offset_left = -110.0
+		_fps_label.offset_top = 300.0
+		_fps_label.visible = false
+		$UILayer.add_child(_fps_label)
+	_fps_label.visible = not _fps_label.visible
+
+func _on_night() -> void:
+	notify(ToastStack.Category.WORLD, MSG_NIGHT, Vector2.INF, ICON_MOON)
+	narrate("nuit")
+	# un humain loin des bâtiments le dit : il a froid
+	for h: Human in _villagers:
+		if not h.is_dead() and h.feels_cold() and speak(h, "froid") != null:
+			break
+
+func _on_dawn() -> void:
+	narrate("aube", {"jour": clock.day_of_month()})
+
+func _on_new_month(month: int, year: int) -> void:
+	narrate("nouveau_mois", {"mois": month, "an": year})
+	if eating:
+		feed_village()
+	if renewal and wildlife_renewal != null:
+		wildlife_renewal.monthly_births()
+
+# -------------------------------------------------------------------------------
+# La faune se renouvelle (#69)
+# -------------------------------------------------------------------------------
+func _build_wildlife() -> void:
+	wildlife_renewal = Wildlife.new(self)
+	wildlife_renewal.name = "Faune"
+	add_child(wildlife_renewal)
+	wildlife_renewal.start_count = wildlife_renewal.count()
+	wildlife_renewal.born.connect(_on_animal_born)
+	wildlife_renewal.arrived.connect(_on_animals_arrived)
+	clock.night.connect(func() -> void:
+		if renewal:
+			wildlife_renewal.on_night())
+
+func _on_animal_born(young: Animal) -> void:
+	young.grew_up.connect(func(a: Animal) -> void:
+		narrate("petit_adulte", {"petit": young.get_class_label().to_lower(), "animal": a.get_class_label().to_lower()}))
+	narrate("naissance", {"petit": young.get_class_label().to_lower(),
+		"croissance": SelectionPanel._decimal(LifeRules.num("faune", "croissance", 2.0), 1)})
+
+const ARRIVAL_NAMES: Dictionary = {"lapin": "lapins", "cerf": "cerfs", "sanglier": "sangliers"}
+
+func _on_animals_arrived(kind: String, animals: Array[Animal]) -> void:
+	var what: String = "%d %s" % [animals.size(), ARRIVAL_NAMES.get(kind, kind)]
+	notify(ToastStack.Category.WORLD, "Des %s arrivent par le bord de la carte" % ARRIVAL_NAMES.get(kind, kind),
+		animals[0].position if not animals.is_empty() else Vector2.INF)
+	narrate("arrivee_sangliers" if kind == "sanglier" else "arrivee_animaux", {"animaux": what})
+	# le villageois le plus proche les a vus (#83)
+	if not animals.is_empty():
+		var best: Human = null
+		for v: Human in _villagers:
+			if is_instance_valid(v) and not v.is_dead() and (best == null
+					or v.position.distance_squared_to(animals[0].position) < best.position.distance_squared_to(animals[0].position)):
+				best = v
+		if best != null:
+			speak(best, "animaux_arrivent", {"animaux": ARRIVAL_NAMES.get(kind, kind)})
+
+## Le repas du mois (#68) : chaque humain prend sa part de nourriture dans
+## le stock. Ceux qui n'en ont pas ont faim. Un toast prévient quand la
+## réserve baisse, avec le nombre de mois qui restent.
+func feed_village() -> void:
+	var share: int = food_per_month()
+	var hungry: int = 0
+	for v: Human in _villagers:
+		if v.is_dead():
+			continue
+		var enough: bool = _food >= share
+		if enough:
+			_food -= share
+		else:
+			hungry += 1
+		v.life.eat(enough)
+	_update_resource_label()
+	if hungry > 0:
+		notify(ToastStack.Category.ALERT, "Le village a faim : %d sans nourriture" % hungry)
+		narrate("faim", {"affames": hungry})
+		return
+	var months: float = food_months_left()
+	if months < LifeRules.num("alimentation", "alerte_mois", 2.0):
+		notify(ToastStack.Category.REFUSAL, "Nourriture : %s de réserve" % months_text(months))
+
+## Ce qu'un humain mange par mois (#68).
+static func food_per_month() -> int:
+	return int(LifeRules.value("alimentation", "par_mois", 10))
+
+## Ce que le village mange par mois.
+func food_use() -> int:
+	var n: int = 0
+	for v: Human in _villagers:
+		if not v.is_dead():
+			n += 1
+	return n * food_per_month()
+
+## Mois de réserve au rythme actuel.
+func food_months_left() -> float:
+	var use: int = food_use()
+	return INF if use <= 0 else float(_food) / float(use)
+
+## « moins d'un mois », « 1 mois », « 3 mois ».
+static func months_text(months: float) -> String:
+	if months < 1.0:
+		return "moins d'un mois"
+	return "%d mois" % floori(months)
+
+## « S'entraîner » (#66) : les humains sélectionnés font de la gym sur
+## place. Celui qui souffre obéit, mais un toast prévient que cela lui fait
+## du mal.
+func train_selection() -> void:
+	var trainees: Array[Human] = []
+	for v: Human in willing(_selected_units):
+		if v.start_training():
+			trainees.append(v)
+	if trainees.is_empty():
+		return
+	_order_reply("ordre_entrainement", trainees)
+	narrate("entrainement", {}, trainees[0])
+	for v: Human in trainees:
+		if v.life.is_suffering():
+			_warn_training(v)
+
+## « Ce villageois est blessé : l'entraînement lui fait du mal » (#66).
+func _warn_training(v: Human) -> void:
+	var causes: Array[String] = v.life.suffering_causes(v.is_female())
+	var who: String = ("Cette " if v.is_female() else "Ce ") + v.get_class_label().to_lower()
+	notify(ToastStack.Category.REFUSAL, "%s est %s : l'entraînement lui fait du mal" % [who, causes[0] if not causes.is_empty() else "en souffrance"],
+		v.position)
+
+## Une période d'entraînement : en souffrance, le toast le rappelle.
+func _on_trained(v: Human, hurt: bool) -> void:
+	if hurt and not v.is_dead():
+		_warn_training(v)
+
+## Il entre en souffrance (#68) : un toast (pas plus d'un toutes les deux
+## minutes pour le même), le narrateur la première fois, une bulle.
+func _on_suffering(u: Unit) -> void:
+	var v := u as Human
+	if v == null or v.is_dead():
+		return
+	var last: float = float(_suffer_told.get(v.get_instance_id(), -INF))
+	if _clock - last < SUFFER_TOAST_PAUSE:
+		return
+	_suffer_told[v.get_instance_id()] = _clock
+	var causes: String = " et ".join(PackedStringArray(v.life.suffering_causes(v.is_female())))
+	var who: String = a_class(v).left(1).to_upper() + a_class(v).substr(1)
+	notify(ToastStack.Category.ALERT, "%s est en souffrance : %s" % [who, causes], v.position)
+	narrate("souffrance", {"causes": causes}, v)
+	speak(v, "souffrance")
 
 func _on_fullscreen_pressed() -> void:
 	var mode := DisplayServer.window_get_mode()
 	if mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-		_fullscreen_button.text = "⛶ Plein écran"
+		_fullscreen_button.text = "⊡ Plein écran"
 	else:
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
 		_fullscreen_button.text = "✕ Fenêtré"
@@ -600,6 +1086,8 @@ func can_place(type_id: String, tile: Vector2i) -> bool:
 
 ## Bouton du menu : le fantôme du bâtiment suit la souris (ou attend un tap).
 func start_placement(type_id: String, material: String = "bois") -> void:
+	if _multi_select:
+		end_multi_select(true)
 	var cost: Dictionary = BuildingCatalog.cost(type_id, material)
 	if not can_afford(cost):
 		notify(ToastStack.Category.REFUSAL, _missing_text(cost))
@@ -717,7 +1205,58 @@ func _on_building_completed(b: Building, last: Human) -> void:
 		var own: String = b.type_id + "_finie"
 		narrate(own if Recits.has_section("narrateur." + own) else "construction_finie", vars, last)
 		speak(last, "construction_finie")
+	if b is Farm:
+		_sow_field(b as Farm)
+	# la fierté du village (#88)
+	for v: Human in _villagers:
+		v.mood.feel("fierte")
 	_update_resource_label()
+
+# -------------------------------------------------------------------------------
+# Fermes (#71)
+# -------------------------------------------------------------------------------
+## Une ferme terminée porte son champ : une ressource de nourriture que les
+## villageois récoltent et rapportent au Town Center.
+func _sow_field(farm: Farm) -> ResourceNode:
+	var node := ResourceNode.new()
+	node.resource_type = ResourceNode.Type.FOOD
+	node.quantity = Farm.field_food()
+	node.farm = farm
+	node.position = farm.position
+	node.depleted.connect(_on_resource_depleted)
+	_units_container.add_child(node)
+	_resource_nodes.append(node)
+	farm.field = node
+	return node
+
+## Ressemer un champ en chaume : il coûte du bois, puis il redonne sa
+## nourriture. Faux (et un toast) si le village n'a pas de quoi.
+func reseed_farm(farm: Farm) -> bool:
+	if farm == null or not farm.is_fallow():
+		return false
+	var cost: Dictionary = Farm.reseed_cost()
+	if not can_afford(cost):
+		notify(ToastStack.Category.REFUSAL, "Pas assez de ressources pour ressemer : %s" % Costs.text(cost), farm.position)
+		return false
+	pay(cost)
+	if farm.field == null or not is_instance_valid(farm.field):
+		_sow_field(farm)
+	else:
+		farm.field.refill(Farm.field_food())
+		if not _resource_nodes.has(farm.field):
+			_resource_nodes.append(farm.field)
+	notify(ToastStack.Category.PRODUCTION, "Champ ressemé : %s" % Costs.text(cost), farm.position)
+	narrate("ferme_ressemee", {"cout": Costs.text(cost), "nourriture": Farm.field_food()})
+	_update_resource_label()
+	return true
+
+## Les fermes du village (terminées, debout).
+func farms() -> Array[Farm]:
+	var out: Array[Farm] = []
+	for b: Building in _buildings:
+		if is_instance_valid(b) and b is Farm and b.built and not b.is_ruined():
+			out.append(b as Farm)
+	return out
 
 func _stop_builds(b: Building) -> void:
 	for v: Human in _villagers:
@@ -765,6 +1304,11 @@ func _build_construction_ui() -> void:
 	$UILayer.add_child(_building_panel)
 	_building_panel.cancel_requested.connect(func() -> void: cancel_site(_selected_building))
 	_building_panel.rework_requested.connect(func() -> void: rework_foundations(_selected_building))
+	_building_panel.renew_requested.connect(func() -> void: renew_elders())
+	_building_panel.auto_renew_toggled.connect(func(on: bool) -> void:
+		auto_renew = on
+		if on:
+			renew_elders())
 	# leur vraie taille tout de suite : les ressources s'écartent de leur place
 	_build_menu.reset_size()
 	_building_panel.reset_size()
@@ -792,21 +1336,34 @@ func _make_place_button(text: String, pos: Vector2) -> Button:
 
 ## Fiche du personnage ou du bâtiment sélectionné, menu de construction et
 ## bouton de production, en colonne à gauche sous le bandeau des ressources.
+## Place gardée en bas de l'écran pour la barre d'aide, sous le menu
+## « Construire ».
+const BUILD_MENU_BOTTOM_MARGIN: float = 56.0
+
 func _layout_left_panels() -> void:
 	var left: float = _left_column.x
 	var y: float = _left_column.y
-	_selection_panel.show_unit(_selected_units[0] if _selected_units.size() == 1 else null)
+	_selection_panel.show_selection(_selected_units)
 	if _selection_panel.visible:
 		y = _selection_panel.position.y + _selection_panel.size.y + 6.0
 	_build_menu.visible = not _selected_units.is_empty() and _placing == ""
 	if _build_menu.visible:
-		_build_menu.position = Vector2(left, y)
 		_build_menu.refresh(can_afford)
+		_build_menu.position = Vector2(left, y)
+		# trop haut sous la fiche (elle a grandi au sprint 13) : en deux
+		# colonnes, bois et pierre côte à côte, pour que la dernière ligne
+		# (la ferme) reste visible
+		var bottom: float = get_viewport().get_visible_rect().size.y - BUILD_MENU_BOTTOM_MARGIN
+		if _build_menu.get_columns() == 1 and y + _build_menu.size.y > bottom:
+			_build_menu.set_columns(2)
+		elif _build_menu.get_columns() == 2 and y + _build_menu.size.y * 2.0 < bottom:
+			_build_menu.set_columns(1)
 	# des villageois sélectionnés passent avant : leur fiche et leur menu
 	var b: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) \
 		and _selected_units.is_empty() else null
 	_building_panel.show_building(b, builders_of(b).size() if b != null else 0,
 		best_rework_quality() if b != null else -1.0)
+	_building_panel.show_renewal(b != null and b == _town_center and not b.is_ruined(), elders().size(), auto_renew)
 	if _building_panel.visible:
 		_building_panel.position = _left_column
 		# les boutons de production visibles, en colonne sous la fiche
@@ -1089,14 +1646,23 @@ func _spawn_packs(dens: Array[ResourceNode]) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
 	for den: ResourceNode in dens:
-		var pack := BoarPack.new()
-		pack.name = "Meute%d" % (_packs.size() + 1)
-		_map_container.add_child(pack)
-		pack.setup(den, rng.randi_range(BoarPack.MIN_SIZE, BoarPack.MAX_SIZE), _units_container, rng)
-		for boar: Boar in pack.members:
-			_watch_boar(boar)
-		pack.charged.connect(_on_pack_charged)
-		_packs.append(pack)
+		add_pack(den, rng.randi_range(BoarPack.MIN_SIZE, BoarPack.MAX_SIZE), rng)
+
+## Une meute autour de cet arbre, avec count sangliers (0 : ils arriveront
+## par le bord de la carte, #69).
+func add_pack(den: ResourceNode, count: int, rng: RandomNumberGenerator = null) -> BoarPack:
+	if rng == null:
+		rng = RandomNumberGenerator.new()
+		rng.randomize()
+	var pack := BoarPack.new()
+	pack.name = "Meute%d" % (_packs.size() + 1)
+	_map_container.add_child(pack)
+	pack.setup(den, count, _units_container, rng)
+	for boar: Boar in pack.members:
+		_watch_boar(boar)
+	pack.charged.connect(_on_pack_charged)
+	_packs.append(pack)
+	return pack
 
 ## Les meutes de la carte (#42).
 func get_packs() -> Array[BoarPack]:
@@ -1168,6 +1734,9 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 			narrate("or_epuise", near)
 		ResourceNode.Type.STONE:
 			narrate("pierre_epuisee", near)
+		ResourceNode.Type.FOOD when node.farm != null:
+			narrate("ferme_epuisee", {"cout": Costs.text(Farm.reseed_cost())})
+			celebrate_village("la belle récolte")
 		ResourceNode.Type.FOOD when node.berries:
 			narrate("buisson_vide", near)
 		ResourceNode.Type.FOOD:
@@ -1192,24 +1761,91 @@ func _feller(tree: ResourceNode) -> Human:
 ## Une carcasse de nourriture, couchée dans une des 5 directions dessinées du
 ## sanglier (flip : retournée). Le jeu en pose une à la mort d'un sanglier ;
 ## les tests peuvent en poser une à la main.
-func spawn_carcass(pos: Vector2, food: int, dir_index: int = 0, flip: bool = false) -> ResourceNode:
+func spawn_carcass(pos: Vector2, food: int, dir_index: int = 0, flip: bool = false,
+		textures: Array[Texture2D] = [], offset: Vector2 = Boar.SPRITE_OFFSET, scale: float = Boar.SPRITE_SCALE) -> ResourceNode:
 	var node := ResourceNode.new()
 	node.resource_type = ResourceNode.Type.FOOD
 	node.quantity = food
-	node.food_textures = [Boar.textures("carcass")[dir_index], Boar.textures("carcass_eaten")[dir_index]]
+	if textures.is_empty():
+		node.food_textures = [Boar.textures("carcass")[dir_index], Boar.textures("carcass_eaten")[dir_index]]
+	else:
+		node.food_textures = textures
 	node.food_flip = flip
-	node.food_offset = Boar.SPRITE_OFFSET
-	node.food_scale = Boar.SPRITE_SCALE
+	node.food_offset = offset
+	node.food_scale = scale
 	node.position = pos
 	node.depleted.connect(_on_resource_depleted)
 	_units_container.add_child(node)
 	_resource_nodes.append(node)
 	return node
 
+# -------------------------------------------------------------------------------
+# Petit gibier (#51)
+# -------------------------------------------------------------------------------
+## Des lapins dans les prés, loin du village ; des cerfs à l'orée des arbres.
+func _spawn_small_game() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.randomize()
+	var trees: Array[Vector2i] = []
+	for n: ResourceNode in _resource_nodes:
+		if n.resource_type == ResourceNode.Type.WOOD:
+			trees.append(IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position)))
+	for i in RABBIT_COUNT:
+		var tile: Vector2i = _free_game_tile(rng, [])
+		if tile.x >= 0:
+			spawn_small_game("lapin", _tile_to_screen(tile.x, tile.y))
+	for i in DEER_COUNT:
+		var tile: Vector2i = _free_game_tile(rng, trees)
+		if tile.x >= 0:
+			spawn_small_game("cerf", _tile_to_screen(tile.x, tile.y))
+
+## Une tuile libre, loin du Town Center ; à côté d'un arbre si near n'est
+## pas vide. (-1, -1) si aucune ne convient.
+func _free_game_tile(rng: RandomNumberGenerator, near: Array[Vector2i]) -> Vector2i:
+	for attempt in 80:
+		var tile: Vector2i
+		if not near.is_empty():
+			tile = near[rng.randi() % near.size()] + Vector2i(rng.randi_range(-1, 1), rng.randi_range(-1, 1))
+		else:
+			tile = Vector2i(rng.randi_range(0, MAP_W - 1), rng.randi_range(0, MAP_H - 1))
+		var d: Vector2i = (tile - TC_TILE).abs()
+		if IsoUtils.in_bounds(tile, Vector2i(MAP_W, MAP_H)) and not _occupied_tiles.has(tile) \
+				and maxi(d.x, d.y) >= GAME_MIN_TC_DISTANCE:
+			return tile
+	return Vector2i(-1, -1)
+
+## Pose un lapin (« lapin ») ou un cerf (« cerf ») à cet endroit ; young :
+## un lapereau ou un faon (#69).
+func spawn_small_game(kind: String, pos: Vector2, young: bool = false) -> SmallGame:
+	var a: SmallGame = Rabbit.new() if kind == "lapin" else Deer.new()
+	if young:
+		a.growth = 0.0
+	a.position = pos
+	_units_container.add_child(a)
+	_small_game.append(a)
+	watch_animal(a)
+	a.fallen.connect(_on_small_game_fallen)
+	a.died.connect(func(_u: Unit) -> void:
+		narrate("gibier_abattu", {"animal": a.get_class_label().to_lower(), "nourriture": a.carcass_food()}))
+	return a
+
+func get_small_game() -> Array[SmallGame]:
+	var out: Array[SmallGame] = []
+	for a: SmallGame in _small_game:
+		if is_instance_valid(a):
+			out.append(a)
+	return out
+
+## Sa chute finie, le gibier laisse sa carcasse, tournée comme lui.
+func _on_small_game_fallen(a: SmallGame) -> void:
+	spawn_carcass(a.position, a.carcass_food(), 0, a._facing_left, a.carcass_textures(), a.sprite_offset, a.sprite_scale)
+	_small_game.erase(a)
+	a.queue_free()
+
 ## Sa chute finie, le sanglier laisse place à sa carcasse, couchée comme lui.
 func _on_boar_fallen(boar: Boar) -> void:
 	var look: Array = boar.carcass_look()
-	spawn_carcass(boar.position, boar.carcass_food(), look[0], look[1])
+	spawn_carcass(boar.position, boar.carcass_food(), look[0], look[1], [], Boar.SPRITE_OFFSET, boar.sprite_scale)
 	boar.queue_free()
 
 # -------------------------------------------------------------------------------
@@ -1222,6 +1858,7 @@ func _spawn_starting_villagers() -> void:
 
 func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Human:
 	var v: Human = _make_human(class_id)
+	v.struck.connect(_on_struck)
 	v.position = _tile_to_screen(tx, ty)
 	_units_container.add_child(v)
 	v.selected.connect(_on_villager_selected)
@@ -1231,6 +1868,15 @@ func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Hu
 	v.died.connect(_on_villager_died)
 	v.attacked.connect(_on_villager_attacked)
 	v.sheltered.connect(func(u: Unit) -> void: narrate("abri", {}, u))
+	# l'âge et l'expérience (#64)
+	v.life.became_old.connect(_on_became_old.bind(v))
+	v.life.month_passed.connect(_on_month_passed.bind(v))
+	# la fatigue (#65) : épuisé, il s'arrête et le dit
+	v.suffering_started.connect(_on_suffering)
+	v.trained.connect(_on_trained)
+	v.exhausted.connect(func(u: Unit) -> void:
+		narrate("epuise", {}, u)
+		speak(u, "epuise"))
 	# douleur (#83) : un coup qui ne le tue pas
 	v.health.hurt.connect(func(_amount: float, _source: Node) -> void:
 		if v.health.hp > 0.0:
@@ -1249,6 +1895,11 @@ func _make_human(class_id: String) -> Human:
 		"chevalier":
 			return Knight.new()
 	return VILLAGER_SCENE.instantiate() as Human
+
+## Un coup de hache ou de pioche : copeaux, éclats (#51).
+func _on_struck(_h: Human, resource: ResourceNode) -> void:
+	if _ambience != null:
+		_ambience.on_strike(resource)
 
 ## Attaqué (#39) : un toast d'alerte, qui mène à lui ; pas plus d'un toutes
 ## les 10 secondes, pour ne pas noyer le joueur pendant un combat.
@@ -1277,10 +1928,145 @@ func _on_villager_died(unit: Unit) -> void:
 	_villagers.erase(v)
 	_selected_units.erase(v)
 	_update_resource_label()
-	notify(ToastStack.Category.ALERT, "%s est mort%s" % [a_class(v).left(1).to_upper() + a_class(v).substr(1),
-		"e" if v.is_female() else ""], v.position)
-	narrate("villageois_mort", {}, v)
+	var who: String = a_class(v).left(1).to_upper() + a_class(v).substr(1)
+	var e: String = "e" if v.is_female() else ""
+	if v.died_of_age:
+		# de vieillesse (#64) : un toast plus doux, et le narrateur l'explique
+		notify(ToastStack.Category.PRODUCTION, "%s est mort%s de vieillesse" % [who, e], v.position)
+		narrate("mort_vieillesse", {}, v)
+	else:
+		notify(ToastStack.Category.ALERT, "%s est mort%s" % [who, e], v.position)
+		narrate("villageois_mort", {}, v)
 	_mourn(v)
+
+## Un personnage entre dans ses derniers mois (#64) : le panneau dit
+## « âgé », un toast prévient, le narrateur explique, il le dit lui-même.
+func _on_became_old(v: Human) -> void:
+	if v.is_dead():
+		return
+	var who: String = a_class(v).left(1).to_upper() + a_class(v).substr(1)
+	var e: String = "e" if v.is_female() else ""
+	if auto_renew:
+		retire(v)
+		return
+	notify(ToastStack.Category.PRODUCTION, "%s est trop %s : pensez à %s remplacer" % [who, "vieille" if e != "" else "vieux",
+		"la" if e != "" else "le"], v.position)
+	narrate("age_avance", {"rendement": roundi(LifeRules.num("age", "rendement_vieux", 0.25) * 100.0)}, v)
+	speak(v, "vieux")
+
+# -------------------------------------------------------------------------------
+# Retraite et renouvellement (#89)
+# -------------------------------------------------------------------------------
+## Le renouvellement automatique : chaque trop vieux part à la retraite et
+## se fait remplacer, au fil de l'eau.
+var auto_renew: bool = false
+
+## Les personnages trop vieux du village.
+func elders() -> Array[Human]:
+	var out: Array[Human] = []
+	for v: Human in _villagers:
+		if is_instance_valid(v) and not v.is_dead() and v.is_too_old():
+			out.append(v)
+	return out
+
+## Le point du bord de la carte le plus proche de lui.
+func nearest_exit(pos: Vector2) -> Vector2:
+	var t: Vector2 = IsoUtils.screen_to_tile(pos)
+	var w: float = float(MAP_W - 1)
+	var h: float = float(MAP_H - 1)
+	var options: Array[Vector2] = [Vector2(0.0, t.y), Vector2(w, t.y), Vector2(t.x, 0.0), Vector2(t.x, h)]
+	var best: Vector2 = options[0]
+	for o: Vector2 in options:
+		if o.distance_to(t) < best.distance_to(t):
+			best = o
+	return IsoUtils.tile_to_screen(clampf(best.x, 0.0, w), clampf(best.y, 0.0, h))
+
+## Mise à la retraite : il quitte la carte par le bord le plus proche, sa
+## place de population se libère, et (replace) une jeune recrue de sa classe
+## entre en production, au prix normal. Faux s'il ne peut pas partir.
+func retire(v: Human, replace: bool = true, unhappy: bool = false) -> bool:
+	if v == null or not is_instance_valid(v) or v.is_dead() or v.retired:
+		return false
+	var e: String = "e" if v.is_female() else ""
+	var cause: String = v.mood.main_grievance()
+	v.retire(nearest_exit(v.position))
+	_villagers.erase(v)
+	_selected_units.erase(v)
+	_strikers.erase(v)
+	v.left_map.connect(func(u: Human) -> void: u.queue_free())
+	if unhappy:
+		# le départ d'un mécontent (#88) : son expérience est perdue
+		notify(ToastStack.Category.ALERT, "%s quitte le village, mécontent%s" % [v.get_display_name(), e], v.position)
+		narrate("depart", {"cause": GRIEVANCE_TEXT.get(cause, "le découragement")}, v)
+		speak(v, "depart")
+	else:
+		notify(ToastStack.Category.PRODUCTION, "%s prend sa retraite" % v.get_display_name(), v.position)
+		narrate("retraite", {"age": floori(v.life.age) if v.life != null else 0}, v)
+		speak(v, "retraite")
+		# pas de deuil : un petit moment de joie pour ceux qui sont là (#89)
+		for w: Human in _villagers:
+			if w.position.distance_to(v.position) <= JOY_DISTANCE:
+				w.mood.feel("joie", 0.5)
+	_update_resource_label()
+	if replace:
+		replace_retiree(v.class_id)
+	return true
+
+## Le remplaçant : la classe produite par son bâtiment (Town Center,
+## caserne, écurie…), s'il en reste un debout et que le village peut payer.
+func replace_retiree(class_id: String) -> bool:
+	var type: String = BuildingCatalog.producer_of(class_id)
+	for b: Building in _buildings:
+		if is_instance_valid(b) and b.can_produce() and (b.type_id == type or (type == "" and b == _town_center)) \
+				and b.get_products().has(class_id):
+			return produce(class_id, b)
+	notify(ToastStack.Category.REFUSAL, "Pas de bâtiment pour remplacer ce personnage")
+	return false
+
+## « Mettre à la retraite », sur la sélection.
+func retire_selection() -> void:
+	for v: Human in _selected_units.duplicate():
+		retire(v)
+
+## « Renouveler les anciens » : tous les trop vieux partent, leurs
+## remplaçants entrent en production dans la limite des ressources.
+## Renvoie [partis, remplaçants en production].
+func renew_elders() -> Array[int]:
+	var gone: int = 0
+	var replaced: int = 0
+	for v: Human in elders():
+		var queued: int = _queued_total()
+		if retire(v):
+			gone += 1
+			if _queued_total() > queued:
+				replaced += 1
+	if gone > 0:
+		notify(ToastStack.Category.PRODUCTION, "Renouvellement : %d retraite%s, %d remplaçant%s en production"
+			% [gone, "s" if gone > 1 else "", replaced, "s" if replaced > 1 else ""])
+		narrate("renouvellement", {"partis": gone, "remplacants": replaced})
+	return [gone, replaced]
+
+func _queued_total() -> int:
+	var n: int = 0
+	for b: Building in _buildings:
+		if is_instance_valid(b):
+			n += b.get_queue_size()
+	return n
+
+## Fin d'un mois de sa vie (#64) : la première fois que quelqu'un progresse,
+## le narrateur explique l'expérience.
+func _on_month_passed(gains: Dictionary, v: Human) -> void:
+	if not gains.is_empty() and not v.is_dead():
+		narrate("progres", {}, v)
+
+## F8 (débogage) : un mois plus tard, pour l'horloge et pour la vie de
+## chaque personnage (#57, #64).
+func skip_month() -> void:
+	clock.advance(GameClock.MONTH_SECONDS)
+	for node: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
+		var u := node as Unit
+		if u != null and u.life != null and not u.is_dead():
+			u.life.advance(GameClock.MONTH_SECONDS)
 
 ## Deuil (#83) : tout le village est triste ; le plus proche, s'il est assez
 ## près, pleure son camarade (s'il ne peut pas parler, le suivant).
@@ -1370,6 +2156,7 @@ func _order_reply(kind: String, units: Array[Human]) -> void:
 ## instructions ; le bouton « Chronique » en haut à droite.
 func _build_narration() -> void:
 	_narrator = Narrator.new()
+	_narrator.date_source = chronicle_date
 	add_child(_narrator)
 	_narrator_box = NarratorBox.new()
 	$UILayer.add_child(_narrator_box)
@@ -1437,7 +2224,7 @@ func _build_help_and_toasts() -> void:
 	_toasts.anchor_right = 1.0
 	_toasts.offset_left = -8.0
 	_toasts.offset_right = -8.0
-	_toasts.offset_top = _fullscreen_button.offset_bottom + 8.0
+	_toasts.offset_top = _fullscreen_button.offset_bottom + 4.0 + CLOCK_HEIGHT + 4.0
 	_toasts.offset_bottom = _toasts.offset_top
 	$UILayer.add_child(_toasts)
 	_toasts.focus_requested.connect(_focus_camera)
@@ -1447,6 +2234,10 @@ func _build_help_and_toasts() -> void:
 	_selection_panel.position = Vector2(_produce_button.offset_left, _produce_button.offset_top)
 	$UILayer.add_child(_selection_panel)
 	_selection_panel.reset_size()
+	_selection_panel.deselect_requested.connect(func() -> void: end_multi_select(false))
+	_selection_panel.train_requested.connect(train_selection)
+	_selection_panel.retire_requested.connect(retire_selection)
+	_build_multi_bar()
 	_build_construction_ui()
 
 ## Qui est sélectionné (#54) : « Artisane », « 3 villageois », « 2 artisans »,
@@ -1482,12 +2273,14 @@ func help_text() -> String:
 			return "%s · Tap : choisir l'emplacement · ✓ Poser · ✕ Annuler" % what
 		return "%s · Clic : poser le chantier · Clic droit ou Échap : annuler" % what
 	var n: int = _selected_units.size()
+	if _multi_select:
+		return "%s · Tap sur un personnage : l'ajouter ou le retirer · OK : donner un ordre au groupe · ✕ : tout désélectionner" \
+			% MultiSelectBar.label_text(n)
 	if n > 0:
 		var who: String = _selection_name()
 		if _touch_mode:
-			return "%s · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur %s : désélectionner" \
-				% [who, "lui" if n == 1 else "l'un d'eux"]
-		return "%s · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Clic dans le vide : désélectionner" % who
+			return "%s · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur un autre : le sélectionner · ✕ : désélectionner" % who
+		return "%s · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Ctrl+clic : ajouter ou retirer · Clic dans le vide : désélectionner" % who
 	var b: Building = _selected_building
 	if b != null and is_instance_valid(b):
 		if b.is_ruined():
@@ -1507,8 +2300,8 @@ func help_text() -> String:
 			return "%s · Produire : %s · %s ailleurs : désélectionner" % [b.display_name(), ", ".join(parts), tap]
 		return "%s · %s ailleurs : désélectionner" % [b.display_name(), tap]
 	if _touch_mode:
-		return "Tap : sélectionner · Appui long : toute la pile · Glisser : caméra · Pincer : zoom"
-	return "Clic : sélectionner · Glisser : rectangle · Double-clic : tous · ZQSD : caméra · Molette : zoom"
+		return "Tap : sélectionner · Appui long : multi-sélection · Glisser : caméra · Pincer : zoom"
+	return "Clic : sélectionner · Glisser : rectangle (Maj : ajouter) · Double-clic : tous · ZQSD : caméra · Molette : zoom"
 
 ## Centre la caméra sur un point du monde (clic sur un toast).
 func _focus_camera(world_pos: Vector2) -> void:
@@ -1524,6 +2317,9 @@ func _update_resource_label() -> void:
 		_stone_value.text = str(_stone)
 		_gold_value.text = str(_gold)
 		_food_value.text = str(_food)
+		if _food_use != null:
+			_food_use.visible = eating and food_use() > 0
+			_food_use.text = "−%d/mois" % food_use()
 		_pop_value.text = "%d/%d" % [_population_total(), pop_capacity()]
 
 ## Barre de ressources en haut à gauche : icône pixel art + valeur.
@@ -1538,7 +2334,21 @@ func _build_resource_bar() -> void:
 	_stone_value = _add_resource_entry(bar, ICON_STONE, "Pierre")
 	_gold_value = _add_resource_entry(bar, ICON_GOLD, "Or")
 	_food_value = _add_resource_entry(bar, ICON_FOOD, "Nourriture")
+	# ce que le village mange par mois (#68), en petit à côté
+	_food_use = Label.new()
+	_food_use.add_theme_font_size_override("font_size", 11)
+	_food_use.add_theme_color_override("font_color", Color(0.95, 0.75, 0.55))
+	_food_use.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04, 1))
+	_food_use.add_theme_constant_override("outline_size", 3)
+	_food_use.tooltip_text = "Nourriture mangée par mois"
+	_food_use.visible = false
+	bar.add_child(_food_use)
 	_pop_value = _add_resource_entry(bar, ICON_POP, "Population")
+	# l'humeur du village (#88) : un visage moyen
+	_mood_face = MoodFace.new()
+	_mood_face.mouse_filter = Control.MOUSE_FILTER_PASS
+	bar.add_child(_mood_face)
+	_update_mood_face()
 	bar.reset_size()
 	_resource_label.visible = false
 
@@ -1696,12 +2506,16 @@ func _setup_camera_limits() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
-	_move_camera_keyboard(delta)
+	_update_world(delta)
+	# la caméra garde sa vitesse, quelle que soit la vitesse de jeu (#57)
+	_move_camera_keyboard(delta / maxf(0.01, Engine.time_scale))
 	_update_product_buttons()
 	_update_production_status()
 	_update_help()
 	_check_pack_sight(delta)
+	_update_village_mood(delta)
 	_layout_left_panels()
+	_refresh_multi_bar()
 
 ## Barre de production sur le bouton de la classe en cours, et nombre de
 ## personnages de chaque classe en file.
@@ -1745,7 +2559,10 @@ func _move_camera_keyboard(delta: float) -> void:
 # -------------------------------------------------------------------------------
 ## Souris ou doigt : les instructions suivent le dernier utilisé (la souris
 ## émulée par un doigt ne compte pas). F3 : zones des meutes (débogage, #43) ;
-## F4 : 100 dégâts au Town Center (débogage, #45).
+## F4 : 100 dégâts au Town Center (débogage, #45) ; F6 : moment suivant de
+## la journée, F7 : temps suivant (débogage, #58), F8 : un mois plus tard
+## (débogage, #57) ; F9 : images par
+## seconde (mesure de la fluidité, #51).
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
 		_touch_mode = true
@@ -1757,6 +2574,18 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_F4:
 		debug_damage_town_center()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F6:
+		clock.skip_to_next_phase()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F7:
+		weather.cycle()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F8:
+		skip_month()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F9:
+		toggle_fps()
 	elif event is InputEventKey and (event as InputEventKey).pressed and _placing != "" \
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		cancel_placement()
@@ -1777,7 +2606,10 @@ func spawn_test_boar() -> Boar:
 
 func _watch_boar(boar: Boar) -> void:
 	boar.died.connect(func(_u: Unit) -> void:
-		narrate("sanglier_abattu", {"nourriture": boar.carcass_food()}))
+		narrate("sanglier_abattu", {"nourriture": boar.carcass_food()})
+		# toute une meute abattue : une victoire, le village fait la fête (#88)
+		if boar.pack != null and boar.pack.alive().is_empty() and boar.pack.members.size() >= 2:
+			celebrate_village("la victoire sur la meute"))
 	boar.fallen.connect(_on_boar_fallen)
 	watch_animal(boar)
 
@@ -1787,6 +2619,8 @@ func watch_animal(animal: Animal) -> void:
 	animal.alerted.connect(func(a: Animal, charging: bool) -> void:
 		speak(a, "animal_charge" if charging else "animal_fuite"))
 	animal.health.died.connect(func(source: Node) -> void: _celebrate(animal, source))
+	# épuisé, il s'endort (#65) : le moment de l'attaquer
+	animal.exhausted.connect(func(_a: Unit) -> void: narrate("animal_endormi", {"animal": animal.get_class_label().to_lower()}))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _placing != "":
@@ -1807,7 +2641,9 @@ func _unhandled_input(event: InputEvent) -> void:
 				_drag_select_active = false
 				_select_rect.visible = false
 				if mbe.position.distance_to(_drag_select_start) > DRAG_SELECT_THRESHOLD:
-					_select_in_rect(_drag_select_start, mbe.position)
+					_select_in_rect(_drag_select_start, mbe.position, mbe.shift_pressed)
+				elif mbe.is_command_or_control_pressed():
+					toggle_unit_at(_screen_to_world(mbe.position))
 				else:
 					_handle_select(_screen_to_world(mbe.position))
 		elif mbe.button_index == MOUSE_BUTTON_RIGHT and mbe.pressed:
@@ -1832,7 +2668,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif not _touch_moved:
 			var world: Vector2 = _screen_to_world(ste.position)
 			var long_press: bool = Time.get_ticks_msec() - _touch_start_ms >= LONG_PRESS_MS
-			if not (long_press and _select_stack_at(world)):
+			if not (long_press and not _multi_select and start_multi_select(world)):
 				_handle_tap(world)
 
 	elif event is InputEventScreenDrag:
@@ -1883,10 +2719,13 @@ func _update_select_rect(a: Vector2, b: Vector2) -> void:
 	_select_rect.position = Vector2(minf(a.x, b.x), minf(a.y, b.y))
 	_select_rect.size = (b - a).abs()
 
-func _select_in_rect(a: Vector2, b: Vector2) -> void:
+## Maj+rectangle (#121) : les personnages du rectangle s'ajoutent à la
+## sélection au lieu de la remplacer.
+func _select_in_rect(a: Vector2, b: Vector2, add: bool = false) -> void:
 	var rect := Rect2(Vector2(minf(a.x, b.x), minf(a.y, b.y)), (b - a).abs())
 	var canvas: Transform2D = get_viewport().get_canvas_transform()
-	_deselect_all()
+	if not add:
+		_deselect_all()
 	_select_building(null)
 	for v: Human in _villagers:
 		if rect.has_point(canvas * v.position):
@@ -1916,10 +2755,21 @@ func _handle_right_action(world_pos: Vector2) -> void:
 		return
 	var res: ResourceNode = _find_resource_at(world_pos)
 	if res != null:
-		for v: Human in _selected_units:
+		var workers: Array[Human] = willing(_selected_units)
+		if workers.is_empty():
+			return
+		for v: Human in workers:
 			v.go_collect(res, _town_center.get_deposit_position())
 		var reply: String = ["ordre_bois", "ordre_or", "ordre_nourriture", "ordre_pierre"][res.resource_type]
-		_order_reply("ordre_baies" if res.berries else reply, _selected_units)
+		_order_reply("ordre_moisson" if res.farm != null else ("ordre_baies" if res.berries else reply), workers)
+		return
+	# un champ en chaume : on le ressème, puis on le moissonne (#71)
+	var fallow := _building_at(world_pos) as Farm
+	if fallow != null and fallow.is_fallow():
+		if reseed_farm(fallow):
+			for v: Human in _selected_units:
+				v.go_collect(fallow.field, _town_center.get_deposit_position())
+			_order_reply("ordre_moisson", _selected_units)
 		return
 	if _depleted_resource_at(world_pos) != null:
 		notify(ToastStack.Category.REFUSAL, MSG_DEPLETED)
@@ -1931,7 +2781,7 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	# un chantier : on le bâtit (#53) ; des fondations à reprendre (#55)
 	if b != null and b.needs_work():
 		var builders: Array[Human] = []
-		for v: Human in _selected_units:
+		for v: Human in willing(_selected_units):
 			if v.go_build(b):
 				builders.append(v)
 		if not builders.is_empty():
@@ -1941,7 +2791,7 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	# chose le déposent en arrivant au Town Center
 	if b != null and b.can_be_repaired():
 		var repairers: Array[Human] = []
-		for v: Human in _selected_units:
+		for v: Human in willing(_selected_units):
 			if v.go_repair(b):
 				repairers.append(v)
 		if not repairers.is_empty():
@@ -1963,9 +2813,19 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	if _handle_move(world_pos):
 		_order_reply("ordre_deplacement", _selected_units)
 
+## Tap au doigt (#120), la règle des RTS mobiles : taper un des siens le
+## sélectionne, taper le reste donne l'ordre. Sur le personnage déjà
+## sélectionné : désélection. Sur un bâtiment : l'ordre s'il a un sens
+## (bâtir un chantier, réparer un bâtiment abîmé, déposer une charge au
+## Town Center), sinon il est sélectionné (décision du PO, 15/12). Un tap
+## qui ne touche rien prend le personnage du joueur le plus proche, à
+## TAP_RADIUS pixels de l'écran près.
 func _handle_tap(world_pos: Vector2) -> void:
+	if _multi_select:
+		_multi_tap(world_pos)
+		return
 	if _selected_units.is_empty():
-		_handle_select(world_pos)
+		_handle_select(world_pos, true)
 		return
 	# Tap sur un villageois sélectionné, s'il est l'objet de devant : désélection.
 	var touched: Human = null
@@ -1975,7 +2835,157 @@ func _handle_tap(world_pos: Vector2) -> void:
 	if touched != null and not _is_hidden_at(touched, world_pos):
 		_deselect_all()
 		return
+	# un autre des siens, devant ce qu'on touche : il remplace la sélection
+	var own: Human = _own_unit_at(world_pos)
+	var foe: Unit = _hostile_unit_at(world_pos)
+	if own != null and (foe == null or own.position.y >= foe.position.y):
+		_select_unit(own)
+		return
+	if foe == null and _find_resource_at(world_pos) == null and _depleted_resource_at(world_pos) == null:
+		var b: Building = _building_at(world_pos)
+		if b != null:
+			if not tap_order_makes_sense(b):
+				_deselect_all()
+				_select_building(b)
+				return
+		else:
+			var near: Human = _nearest_own_unit(world_pos)
+			if near != null:
+				_select_unit(near)
+				return
 	_handle_right_action(world_pos)
+
+# -------------------------------------------------------------------------------
+# Multi-sélection (#121)
+# -------------------------------------------------------------------------------
+## Appui long sur un personnage : ouvre le mode « Multi-sélection », avec ce
+## personnage (ou toute la pile sous le doigt) déjà choisi. Faux s'il n'y a
+## personne : l'appui long compte alors comme un tap.
+func start_multi_select(world_pos: Vector2) -> bool:
+	var stack: Array[Human] = _villagers_at(world_pos)
+	if stack.is_empty() and _building_at(world_pos) == null:
+		var near: Human = _nearest_own_unit(world_pos)
+		if near != null:
+			stack.append(near)
+	if stack.is_empty():
+		return false
+	_deselect_all()
+	_select_building(null)
+	for v: Human in stack:
+		v.set_selected(true)
+	_multi_select = true
+	_multi_bar.visible = true
+	_refresh_multi_bar()
+	Input.vibrate_handheld(MULTI_VIBRATE_MS)
+	return true
+
+func is_multi_selecting() -> bool:
+	return _multi_select
+
+## Dans le mode : un tap sur un personnage l'ajoute ou le retire ; ailleurs,
+## rien (glisser déplace toujours la caméra, pincer zoome).
+func _multi_tap(world_pos: Vector2) -> void:
+	var v: Human = _own_unit_at(world_pos)
+	if v == null and _building_at(world_pos) == null:
+		v = _nearest_own_unit(world_pos)
+	if v != null:
+		_toggle_unit(v)
+
+## Ctrl+clic sur un personnage (#121) : il entre dans la sélection, ou en
+## sort s'il y était. Faux si le clic ne touche personne.
+func toggle_unit_at(world_pos: Vector2) -> bool:
+	var stack: Array[Human] = _villagers_at(world_pos)
+	if stack.is_empty():
+		return false
+	_toggle_unit(stack[0])
+	return true
+
+func _toggle_unit(v: Human) -> void:
+	if _selected_units.has(v):
+		v.set_selected(false)
+		_selected_units.erase(v)
+	else:
+		_select_building(null)
+		v.set_selected(true)
+	_refresh_multi_bar()
+
+## Tous à l'écran : les personnages visibles s'ajoutent au groupe.
+func multi_select_all_visible() -> void:
+	var view: Rect2 = get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
+	for v: Human in _villagers:
+		if not v.is_dead() and view.has_point(v.position) and not _selected_units.has(v):
+			v.set_selected(true)
+	_refresh_multi_bar()
+
+## OK : le mode se ferme, la sélection reste ; le tap suivant donne l'ordre
+## à tout le groupe. ✕ (cancel) : le mode se ferme et tout est désélectionné.
+func end_multi_select(keep: bool = true) -> void:
+	_multi_select = false
+	_multi_bar.visible = false
+	if not keep:
+		_deselect_all()
+
+func _refresh_multi_bar() -> void:
+	if _multi_bar != null and _multi_select:
+		_multi_bar.set_count(_selected_units.size())
+		var view: Vector2 = get_viewport().get_visible_rect().size
+		_multi_bar.position = Vector2((view.x - _multi_bar.size.x) / 2.0, 52.0)
+
+func _build_multi_bar() -> void:
+	_multi_bar = MultiSelectBar.new()
+	$UILayer.add_child(_multi_bar)
+	_multi_bar.all_requested.connect(multi_select_all_visible)
+	_multi_bar.ok_requested.connect(end_multi_select.bind(true))
+	_multi_bar.cancel_requested.connect(end_multi_select.bind(false))
+
+## Vrai si un tap sur ce bâtiment donne un ordre à la sélection (#120) :
+## un chantier ou des fondations à reprendre, un bâtiment blessé ou
+## négligé, le Town Center quand l'un d'eux porte une charge.
+func tap_order_makes_sense(b: Building) -> bool:
+	if b.is_ruined():
+		return false
+	if b.needs_work() or (b.built and (b.health.is_wounded() or b.is_neglected())):
+		return true
+	if b is Farm and (b as Farm).is_fallow():
+		return true
+	if b == _town_center:
+		for v: Human in _selected_units:
+			if v.get_carry_amount() > 0:
+				return true
+	return false
+
+## Le personnage du joueur touché, le plus en avant, s'il n'est pas caché par
+## une ressource ou un bâtiment à cet endroit.
+func _own_unit_at(world_pos: Vector2) -> Human:
+	for v: Human in _villagers_at(world_pos):
+		if not _is_hidden_at(v, world_pos):
+			return v
+	return null
+
+## Le personnage du joueur le plus proche du point, à TAP_RADIUS pixels de
+## l'écran au plus de son dessin (#120), ou null.
+func _nearest_own_unit(world_pos: Vector2) -> Human:
+	var radius: float = TAP_RADIUS / maxf(0.01, get_viewport().get_canvas_transform().get_scale().x)
+	var picked: Human = null
+	var best: float = radius
+	for v: Human in _villagers:
+		if v.is_dead():
+			continue
+		var rect: Rect2 = Rect2(v.position + v.hit_rect.position, v.hit_rect.size)
+		var closest := Vector2(clampf(world_pos.x, rect.position.x, rect.end.x),
+			clampf(world_pos.y, rect.position.y, rect.end.y))
+		var d: float = closest.distance_to(world_pos)
+		if d <= best and not _is_hidden_at(v, closest):
+			best = d
+			picked = v
+	return picked
+
+## Ce personnage seul devient la sélection ; il dit comment il va (#83).
+func _select_unit(v: Human) -> void:
+	_deselect_all()
+	_select_building(null)
+	v.set_selected(true)
+	speak(v, "etat", {}, v.how_i_feel())
 
 ## Vrai si une ressource ou le Town Center est dessiné devant le villageois à
 ## cet endroit : le tap vise alors cet objet, pas le villageois.
@@ -1988,8 +2998,14 @@ func _is_hidden_at(v: Human, world_pos: Vector2) -> bool:
 ## Sélection au clic : l'objet le plus en avant à l'écran sous le point
 ## (villageois ou Town Center) ; un clic dans le vide désélectionne tout.
 ## Un nouveau clic au même endroit passe au villageois suivant de la pile.
-func _handle_select(world_pos: Vector2) -> void:
+## Au doigt (tolerant), un tap qui ne touche personne prend le personnage le
+## plus proche, à TAP_RADIUS pixels près (#120).
+func _handle_select(world_pos: Vector2, tolerant: bool = false) -> void:
 	var stack: Array[Human] = _villagers_at(world_pos)
+	if stack.is_empty() and tolerant and _building_at(world_pos) == null:
+		var near: Human = _nearest_own_unit(world_pos)
+		if near != null:
+			stack.append(near)
 	var picked: Human = null
 	if not stack.is_empty():
 		picked = stack[0]
@@ -2030,16 +3046,6 @@ func _villagers_at(world_pos: Vector2) -> Array[Human]:
 			stack.append(v)
 	stack.sort_custom(func(a: Human, b: Human) -> bool: return a.position.y > b.position.y)
 	return stack
-
-## Appui long sur une pile : la sélectionne toute. Faux s'il n'y a personne.
-func _select_stack_at(world_pos: Vector2) -> bool:
-	var stack: Array[Human] = _villagers_at(world_pos)
-	if stack.is_empty():
-		return false
-	_deselect_all()
-	for v: Human in stack:
-		v.set_selected(true)
-	return true
 
 ## Double-clic sur un villageois : sélectionne tous les villageois visibles à
 ## l'écran. Faux si le double-clic ne touche aucun villageois.
@@ -2144,3 +3150,179 @@ func _tile_to_screen(tx: int, ty: int) -> Vector2:
 
 func _screen_to_world(viewport_pos: Vector2) -> Vector2:
 	return get_viewport().get_canvas_transform().affine_inverse() * viewport_pos
+
+# -------------------------------------------------------------------------------
+# L'humeur change le jeu (#88)
+# -------------------------------------------------------------------------------
+const MOOD_INTERVAL: float = 5.0
+## Ce qui mécontente, en mots (le refus, la grève, le départ).
+const GRIEVANCE_TEXT: Dictionary = {
+	"faim": "la faim", "epuisement": "l'épuisement", "froid": "le froid", "maladie": "la maladie",
+	"surmenage": "le surmenage", "douleur": "les blessures", "peur": "la peur", "deuil": "le deuil",
+}
+## Le remède, pour le narrateur de la grève.
+const GRIEVANCE_CURE: Dictionary = {
+	"faim": "nourrissez le village", "epuisement": "laissez-les se reposer", "froid": "bâtissez des maisons près du travail",
+	"maladie": "laissez-les se soigner au repos", "surmenage": "accordez des pauses", "douleur": "laissez-les guérir",
+	"peur": "éloignez le danger", "deuil": "laissez passer le chagrin",
+}
+var _mood_timer: float = 0.0
+var _strikers: Array[Human] = []
+var _last_party: Dictionary = {}
+var _mood_rng := RandomNumberGenerator.new()
+
+## Vrai pendant une grève.
+func is_on_strike() -> bool:
+	return not _strikers.is_empty()
+
+func strikers() -> Array[Human]:
+	return _strikers
+
+## L'humeur moyenne du village (0 à 100), 70 s'il n'y a personne.
+func village_mood() -> float:
+	var total: float = 0.0
+	var n: int = 0
+	for v: Human in _villagers:
+		if is_instance_valid(v) and not v.is_dead():
+			total += v.mood.value()
+			n += 1
+	return total / float(n) if n > 0 else Mood.BASE
+
+## Le refus (#88, scénario 3) et la grève (scénario 4) : ceux qui
+## acceptent un ordre pénible. Les autres le disent.
+func willing(units: Array[Human]) -> Array[Human]:
+	var out: Array[Human] = []
+	for v: Human in units:
+		if refuses(v):
+			_say_refusal(v)
+		else:
+			out.append(v)
+	return out
+
+## Refuse-t-il un ordre pénible ? En grève : toujours ; très mécontent : une
+## fois sur deux.
+func refuses(v: Human) -> bool:
+	if _strikers.has(v):
+		return true
+	if v.mood.value() < LifeRules.num("humeur", "refus_sous", 20.0):
+		return _mood_rng.randf() < LifeRules.num("humeur", "refus_chance", 0.5)
+	return false
+
+func _say_refusal(v: Human) -> void:
+	var cause: String = "greve" if _strikers.has(v) else v.mood.main_grievance()
+	var vars: Dictionary = v.name_vars()
+	vars["camarade"] = v.mood.about("deuil")
+	var text: String = str(Recits.value("bulles.refus", cause, ""))
+	if text == "":
+		text = str(Recits.value("bulles.refus", "autre", "Pas question !"))
+	speak(v, "refus", vars, text.format(vars))
+	narrate("refus", {"cause": GRIEVANCE_TEXT.get(cause, "la grève" if cause == "greve" else "le découragement")}, v)
+
+## Toutes les 5 secondes : la contagion, la grève, les départs.
+func _update_village_mood(delta: float) -> void:
+	_mood_timer -= delta
+	if _mood_timer > 0.0:
+		return
+	_mood_timer = MOOD_INTERVAL
+	spread_moods()
+	check_strike()
+	check_departures()
+	_update_mood_face()
+
+## La contagion (#88, scénario 8) : l'humeur de chacun se rapproche de celle
+## de ses voisins.
+func spread_moods() -> void:
+	var reach: float = LifeRules.num("humeur", "contagion_tuiles", 3.0)
+	var part: float = LifeRules.num("humeur", "contagion_part", 0.2)
+	var cap: float = LifeRules.num("humeur", "contagion_max", 15.0)
+	var own: Dictionary = {}
+	for v: Human in _villagers:
+		own[v] = v.mood.own_value()
+	for v: Human in _villagers:
+		var total: float = 0.0
+		var n: int = 0
+		for w: Human in _villagers:
+			if w != v and Boar.tile_distance(v.position, w.position) <= reach:
+				total += float(own[w])
+				n += 1
+		v.mood.contagion = clampf((total / float(n) - float(own[v])) * part, -cap, cap) if n > 0 else 0.0
+
+## La grève (#88, scénario 4).
+func check_strike() -> void:
+	var alive: Array[Human] = []
+	var unhappy: Array[Human] = []
+	for v: Human in _villagers:
+		if is_instance_valid(v) and not v.is_dead():
+			alive.append(v)
+			if v.is_unhappy():
+				unhappy.append(v)
+	if alive.is_empty():
+		return
+	var share: float = float(unhappy.size()) / float(alive.size())
+	if _strikers.is_empty():
+		if share >= LifeRules.num("humeur", "greve_part", 0.5) and unhappy.size() >= int(LifeRules.num("humeur", "greve_min", 3.0)):
+			_start_strike(unhappy)
+	elif share < LifeRules.num("humeur", "greve_fin", 0.3):
+		_end_strike()
+
+func _start_strike(unhappy: Array[Human]) -> void:
+	_strikers = unhappy.duplicate()
+	var causes: Dictionary = {}
+	for v: Human in _strikers:
+		var c: String = v.mood.main_grievance()
+		causes[c] = int(causes.get(c, 0)) + 1
+		if v.current_activity() != Life.REST:
+			v.stop()
+	var cause: String = ""
+	for c: String in causes:
+		if cause == "" or int(causes[c]) > int(causes[cause]):
+			cause = c
+	notify(ToastStack.Category.ALERT, "Grève : %d personnages arrêtent le travail (%s)" % [_strikers.size(),
+		GRIEVANCE_TEXT.get(cause, "mécontentement")])
+	narrate("greve", {"nombre": _strikers.size(), "cause": GRIEVANCE_TEXT.get(cause, "le mécontentement"),
+		"remede": GRIEVANCE_CURE.get(cause, "réglez ce qui les mécontente")})
+	for v: Human in _strikers:
+		if speak(v, "greve") != null:
+			break
+
+func _end_strike() -> void:
+	_strikers.clear()
+	notify(ToastStack.Category.PRODUCTION, "Fin de la grève : le village reprend le travail")
+	narrate("greve_fin")
+
+## Le départ (#88, scénario 5) : mécontent depuis un mois, il s'en va.
+func check_departures() -> void:
+	var limit: float = LifeRules.num("humeur", "depart_mois", 1.0) * Life.month_seconds()
+	for v: Human in _villagers.duplicate():
+		if is_instance_valid(v) and not v.is_dead() and v.mood.unhappy_time >= limit:
+			retire(v, false, true)
+
+## La fête (#88, scénario 6) : après une grande réussite, l'humeur est au
+## plus haut pendant un temps.
+func celebrate_village(reason: String) -> void:
+	if _villagers.is_empty():
+		return
+	# pas plus d'une fête par mois pour la même raison (une ferme moissonnée
+	# toutes les quelques minutes ne fait pas une fête permanente)
+	if _clock - float(_last_party.get(reason, -INF)) < Life.month_seconds():
+		return
+	_last_party[reason] = _clock
+	for v: Human in _villagers:
+		v.mood.feel("fete")
+	notify(ToastStack.Category.PRODUCTION, "Le village fait la fête : %s" % reason)
+	narrate("fete", {"raison": reason, "duree": roundi(Mood.duration("fete"))})
+	var voices: Array[Human] = _villagers.duplicate()
+	voices.shuffle()
+	for v: Human in voices:
+		if speak(v, "fete") != null:
+			break
+
+## Le visage du village dans le bandeau du haut (#88).
+var _mood_face: MoodFace = null
+
+func _update_mood_face() -> void:
+	if _mood_face == null:
+		return
+	var m: float = village_mood()
+	_mood_face.level = Mood.Level.CONTENT if m >= Mood.CONTENT_MIN else (Mood.Level.NEUTRAL if m >= Mood.UNHAPPY_BELOW else Mood.Level.UNHAPPY)
+	_mood_face.tooltip_text = "Humeur du village : %d / 100%s" % [roundi(m), " · grève !" if is_on_strike() else ""]

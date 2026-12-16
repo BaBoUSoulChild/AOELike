@@ -31,6 +31,14 @@ func take_damage(amount: float, source: Node = null) -> float:
 		died.emit(source)
 	return dealt
 
+## Mort sans coup (vieillesse, #64) : ni douleur, ni recul.
+func kill(source: Node = null) -> void:
+	if dead:
+		return
+	hp = 0.0
+	dead = true
+	died.emit(source)
+
 func heal(amount: float) -> void:
 	if not dead:
 		hp = minf(max_hp, hp + maxf(0.0, amount))

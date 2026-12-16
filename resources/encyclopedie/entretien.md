@@ -8,13 +8,13 @@ Tout bâtiment s'use avec le temps, même sans attaque. Deux jauges sont à suiv
 ## Comment ça marche
 - L'usure suit le calendrier : le bois perd {usure.bois_mois} % par mois, la pierre {usure.pierre_mois} %. Un bâtiment fait des deux s'use selon sa composition. Un mois dure {usure.mois} minutes de jeu en vitesse normale : {usure.bois_minute} % et {usure.pierre_minute} % par minute.
 - De mauvaises fondations l'usent plus vite : jusqu'à {usure.fondations_max} fois plus pour les pires ([construction](construction)).
-- **Coefficient de destruction** : plus l'entretien est bas, plus le bâtiment subit de dégâts. ×1 à 100 %, jusqu'à ×{usure.destruction_max} à 0 %. À 50 %, un coup de 10 en fait 20. La fiche du bâtiment l'affiche (« Dégâts subis »).
+- **Coefficient de destruction** : plus l'entretien est bas, plus le bâtiment subit de dégâts. ×1 à 100 %, jusqu'à ×{usure.destruction_max} à 0 %. À 50 %, un coup de 10 en fait 20. La fiche du bâtiment l'affiche (« Dégâts subis »).
 - Sous {usure.neglige} %, le bâtiment a l'air négligé : couleurs passées, mousse, planches disjointes.
-- Sous {usure.menace} %, il perd {usure.perte_pv} % de ses points de vie par minute, et une alerte prévient : « La maison menace de s'effondrer ».
+- Sous {usure.menace} %, il perd {usure.perte_pv} % de ses points de vie par minute, et une alerte prévient : « La maison menace de s'effondrer ».
 - À 0 %, une alerte laisse {usure.alerte} secondes pour s'écarter, puis il **s'effondre** : il tombe en ruine, et ceux qui sont à moins d'une tuile prennent de {usure.degats_min} à {usure.degats_max} points de dégâts selon sa taille. Sa file de production est remboursée.
 - **Entretenir** : sélectionnez des humains, puis clic droit sur le bâtiment. Ils réparent d'abord les points de vie, puis remontent l'entretien. Un villageois le remonte de {usure.villageois} % par minute, un [artisan](artisan) de {usure.artisan} %.
 - L'entretien coûte les matériaux du bâtiment (pas l'or) : remettre de 0 à 100 % coûte {usure.cout} % de son prix, payé au fur et à mesure. Sans matériaux, l'entretien s'arrête et un message prévient.
-- **Reprendre les fondations** : un artisan peut refaire les fondations d'un bâtiment, pour {usure.reprise} % de son prix. Sélectionnez le bâtiment, puis « Reprendre les fondations ». Une fois fini, les fondations ont la qualité de l'artisan. Si vos artisans ne feraient pas mieux, le bouton est grisé et rien n'est payé.
+- **Reprendre les fondations** : un artisan peut refaire les fondations d'un bâtiment, pour {usure.reprise} % de son prix. Sélectionnez le bâtiment, puis « Reprendre les fondations ». Une fois fini, les fondations ont la qualité de l'artisan. Si vos artisans ne feraient pas mieux, le bouton est grisé et rien n'est payé.
 
 ## Ce que ça change
 Un village qui grandit demande du soin. Un bâtiment négligé tombe vite sous les coups, et finit par s'effondrer sur ses habitants.

@@ -9,6 +9,8 @@ class_name Human
 
 signal collected(resource_type: int, amount: int)
 signal collecting_started
+## Chaque coup de hache ou de pioche (#51) : copeaux de bois, éclats de roche.
+signal struck(human: Human, resource: ResourceNode)
 ## Réparation (#45) : un coup de marteau sur le bâtiment, qui vaut hp points
 ## de vie. Le jeu fait payer le bois et remonte les PV (ou l'arrête).
 signal repair_tick(human: Human, building: Node2D, hp: float)
@@ -72,6 +74,19 @@ var first_name: String = ""
 var female: bool = false
 ## Humeur (#83) : résume ses ressentis.
 var mood: Mood = Mood.new()
+## Repos dans une maison (#65) : celle qu'il rejoint, épuisé, ou où il est.
+var _rest_house: Node2D = null
+var _resting_inside: bool = false
+## Groupe des humains qui se reposent dans une maison (places comptées).
+const HOUSE_REST_GROUP: StringName = &"repos_maison"
+## Entraînement (#66) : secondes depuis la dernière période complète, et
+## l'animation (pompes, abdos, sauts).
+var _train_timer: float = 0.0
+var _train_time: float = 0.0
+## Une période se termine : gain (en forme) ou blessure (en souffrance).
+signal trained(unit: Human, hurt: bool)
+## Retraité (#89), il a quitté la carte par le bord : le jeu le retire.
+signal left_map(unit: Human)
 
 func _ready() -> void:
 	if first_name == "":
@@ -80,8 +95,12 @@ func _ready() -> void:
 	super._ready()
 
 func _process(delta: float) -> void:
+	if retired:
+		_update_retired(delta)
+		return
 	super._process(delta)
 	mood.wounded = 0.0 if health.dead else 1.0 - health.ratio()
+	_update_mood_conditions(delta)
 	mood.update(delta)
 
 ## Un prénom de la liste, de préférence pas encore porté au village.
@@ -138,6 +157,165 @@ func _apply_stats() -> void:
 	super._apply_stats()
 	collect_per_tick = maxi(1, roundi(stats.get_stat("recolte")))
 
+# -------------------------------------------------------------------------------
+# Le repos selon le lieu (#65)
+# -------------------------------------------------------------------------------
+## Efficacité du repos : ×2 dans une maison, ×1 près du Town Center (à
+## moins de 3 tuiles de son centre), ×0,5 ailleurs ; ×1,5 la nuit.
+func rest_factor() -> float:
+	var place: float
+	if _resting_inside:
+		place = LifeRules.num("fatigue", "repos_maison", 2.0)
+	elif _near_town_center():
+		place = LifeRules.num("fatigue", "repos_pres_tc", 1.0)
+	else:
+		place = LifeRules.num("fatigue", "repos_ailleurs", 0.5)
+	return place * super.rest_factor()
+
+func _near_town_center() -> bool:
+	var tc: Node2D = _town_center()
+	if tc == null:
+		return false
+	var d: Vector2 = (position - tc.position) / TILE_DIAMOND
+	return absf(d.x) + absf(d.y) <= LifeRules.num("fatigue", "pres_tc", 3.0)
+
+func _town_center() -> Node2D:
+	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
+		if node is TownCenter and not (node as Building).is_ruined():
+			return node as Node2D
+	return null
+
+## Épuisé : il rejoint la maison libre la plus proche (à moins de 5 tuiles)
+## pour s'y reposer, sinon il s'assoit sur place.
+func start_rest() -> void:
+	super.start_rest()
+	_rest_house = _free_house_near()
+	if _rest_house != null:
+		add_to_group(HOUSE_REST_GROUP)
+
+## Maison terminée et debout, à moins de 5 tuiles, où il reste une place
+## de repos (autant que ses places de population), ou null.
+func _free_house_near() -> Node2D:
+	var best: Node2D = null
+	var limit: float = LifeRules.num("fatigue", "maison_distance", 5.0)
+	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
+		var house := node as House
+		if house == null or not house.built or house.is_ruined():
+			continue
+		var d: Vector2 = (house.position - position) / TILE_DIAMOND
+		if absf(d.x) + absf(d.y) > limit or resters_in(house) >= house.get_places():
+			continue
+		if best == null or position.distance_squared_to(house.position) < position.distance_squared_to(best.position):
+			best = house
+	return best
+
+## Personnages qui se reposent dans cette maison ou qui s'y rendent.
+func resters_in(house: Node2D) -> int:
+	var n: int = 0
+	for node: Node in get_tree().get_nodes_in_group(HOUSE_REST_GROUP):
+		if node != self and (node as Human)._rest_house == house:
+			n += 1
+	return n
+
+func is_resting_inside() -> bool:
+	return _resting_inside
+
+func get_rest_house() -> Node2D:
+	return _rest_house
+
+func _update_rest(delta: float) -> void:
+	if _rest_house != null and not _resting_inside:
+		if not is_instance_valid(_rest_house) or (_rest_house as Building).is_ruined():
+			_rest_house = null
+			remove_from_group(HOUSE_REST_GROUP)
+		elif _move_towards(_rest_house.position, delta, reach_of(_rest_house)):
+			# entré : invisible et hors d'atteinte, comme à l'abri
+			_resting_inside = true
+			_sheltered = true
+			visible = false
+			velocity = Vector2.ZERO
+			remove_from_group(UNIT_GROUP)
+			return
+		else:
+			return
+	super._update_rest(delta)
+
+## Il sort de la maison (tout ordre, ou repos terminé).
+func _leave_shelter() -> void:
+	if _rest_house != null:
+		_rest_house = null
+		remove_from_group(HOUSE_REST_GROUP)
+	if _resting_inside:
+		_resting_inside = false
+		# il ressort au bord de la maison, pas au milieu
+		_sheltered = true
+	super._leave_shelter()
+
+# -------------------------------------------------------------------------------
+# Entraînement (#66)
+# -------------------------------------------------------------------------------
+## Ordre « S'entraîner » : il fait de la gym sur place (pompes, abdos,
+## sauts). Il ne récolte ni ne bâtit pendant ce temps. Tout autre ordre, ou
+## une attaque, l'arrête. Renvoie faux s'il ne peut pas (mort).
+func start_training() -> bool:
+	if is_dead():
+		return false
+	_leave_shelter()
+	_attack_target = null
+	_has_task_saved = false
+	_target_resource = null
+	_repair_target = null
+	_build_target = null
+	_moving = false
+	velocity = Vector2.ZERO
+	_train_timer = 0.0
+	_train_time = 0.0
+	_state = State.TRAINING
+	return true
+
+func is_training() -> bool:
+	return _state == State.TRAINING
+
+## Toutes les 30 secondes sans interruption : en forme, +1 % d'attaque et
+## de défense ; en souffrance, aucun gain et un risque de se blesser.
+func _update_training(delta: float) -> void:
+	_train_time += delta
+	_train_timer += delta
+	var period: float = LifeRules.num("entrainement", "periode", 30.0)
+	if _train_timer < period:
+		return
+	_train_timer -= period
+	if life == null:
+		return
+	if life.is_suffering():
+		var hurt: bool = randf() < LifeRules.num("entrainement", "risque", 0.3)
+		if hurt:
+			health.take_damage(health.max_hp * LifeRules.num("entrainement", "blessure", 0.05))
+		trained.emit(self, true)
+	else:
+		life.train()
+		trained.emit(self, false)
+
+## La gym en attendant ses dessins dans l'atelier : il saute sur place,
+## plus lentement s'il souffre.
+func training_bounce() -> float:
+	var pace: float = 4.0 if life != null and life.is_suffering() else 7.0
+	return absf(sin(_train_time * pace)) * 7.0
+
+## Ses métiers, pour l'expérience (#64) : récolter, bâtir, réparer et
+## entretenir ; aller et venir compte comme de la marche.
+func current_activity() -> String:
+	match _state:
+		State.COLLECTING:
+			return Life.HARVEST
+		State.BUILDING, State.REPAIRING:
+			return Life.BUILD
+		State.TRAINING:
+			return Life.TRAIN
+		State.GOING_TO_RES, State.GOING_TO_DEPOT, State.GOING_TO_BUILD, State.GOING_TO_REPAIR:
+			return Life.WALK
+	return super.current_activity()
+
 ## Arrêté (libre, sans ordre en cours) ou en train de récolter.
 func is_settled() -> bool:
 	return super.is_settled() or _state == State.COLLECTING or _state == State.REPAIRING \
@@ -162,12 +340,14 @@ func _update_state(delta: float) -> void:
 			if not _has_resource():
 				_find_next_resource()
 				return
-			_collect_timer += delta
+			# la pluie et la canicule ralentissent la récolte (#58)
+			_collect_timer += delta * Conditions.harvest
 			if _collect_timer >= collect_interval:
 				_collect_timer = 0.0
 				# jamais plus que ce qu'il peut porter
 				var room: int = carry_capacity - _carry_amount
-				_carry_amount += _target_resource.collect(mini(collect_per_tick, room))
+				struck.emit(self, _target_resource)
+				_carry_amount += _target_resource.collect(mini(harvest_per_tick(), room))
 				_carry_type = _gather_type
 				_carry_look = _target_resource.carry_look()
 				if _gather_type == ResourceNode.Type.WOOD:
@@ -239,13 +419,28 @@ func _update_state(delta: float) -> void:
 				var work: float = build_rate() * BUILD_TICK
 				build_work += work
 				build_tick.emit(self, _build_target, work)
+		State.TRAINING:
+			_update_training(delta)
 		_:
 			super._update_state(delta)
+
+## Quantité prise à chaque coup : sa force de récolte, moins 10 % dans le
+## froid de la nuit, loin des bâtiments (#57).
+func harvest_per_tick() -> int:
+	return maxi(1, roundi(float(collect_per_tick) * Conditions.force_factor_at(position) * work_efficiency()))
+
+## Force d'attaque : moins 10 % dans le froid, loin des bâtiments (#57).
+func get_attack() -> float:
+	return super.get_attack() * Conditions.force_factor_at(position)
+
+## Vrai s'il a froid : la nuit (ou l'hiver), loin de tout bâtiment (#57).
+func feels_cold() -> bool:
+	return Conditions.force_factor_at(position) < 1.0
 
 ## Points de vie rendus par seconde de réparation.
 func repair_rate() -> float:
 	var force: float = stats.get_stat("construction") if stats != null else 1.0
-	return force * REPAIR_PER_POINT
+	return force * REPAIR_PER_POINT * work_efficiency()
 
 ## Arrivé au bâtiment : son pied touche l'emprise (agrandie d'un demi-corps).
 func reach_of(building: Node2D) -> Vector2:
@@ -256,7 +451,7 @@ func reach_of(building: Node2D) -> Vector2:
 ## Travail de construction fourni par seconde (#53).
 func build_rate() -> float:
 	var force: float = stats.get_stat("construction") if stats != null else 1.0
-	return force * BUILD_PER_POINT
+	return force * BUILD_PER_POINT * work_efficiency()
 
 ## Ordre de construction (#53) : il va au chantier et le bâtit. Renvoie faux
 ## s'il n'y a rien à bâtir (terminé, détruit).
@@ -303,7 +498,7 @@ func can_rework() -> bool:
 ## Entretien remonté par seconde (#55) : 0,1 % par point de force de construction.
 func maintain_rate() -> float:
 	var force: float = stats.get_stat("construction") if stats != null else 1.0
-	return force * Upkeep.PER_POINT
+	return force * Upkeep.PER_POINT * work_efficiency()
 
 ## La règle (#108) : la vitesse de réparation de sa classe, sans l'écart
 ## propre à chacun (±10 %). C'est elle que le narrateur annonce.
@@ -518,3 +713,76 @@ func _resume_task() -> void:
 		_target_resource = resource
 		_resume_after_depot = _saved_resume_after_depot
 		_state = State.GOING_TO_DEPOT
+
+# -------------------------------------------------------------------------------
+# Retraite (#89)
+# -------------------------------------------------------------------------------
+## Vrai une fois mis à la retraite : il quitte la carte et ne compte plus.
+var retired: bool = false
+
+## Rendement au travail : la fatigue et la santé (#65, #68), l'âge : trop
+## vieux, il ne produit plus qu'un quart (#89), et l'humeur (#88).
+func work_efficiency() -> float:
+	return efficiency() * (life.work_factor() if life != null else 1.0) * mood.work_factor()
+
+## Vrai dans ses derniers mois : il faudra le remplacer.
+func is_too_old() -> bool:
+	return life != null and life.is_old()
+
+## À la retraite : il lâche tout et part vers ce point du bord de la carte.
+func retire(exit: Vector2) -> void:
+	if retired or is_dead():
+		return
+	stop()
+	_leave_shelter()
+	_carry_amount = 0
+	set_selected(false)
+	retired = true
+	_target = exit
+	_moving = true
+	speed_factor = 1.0
+
+func is_targetable() -> bool:
+	return not retired and super.is_targetable()
+
+func _update_retired(delta: float) -> void:
+	if _moving and _move_towards(_target, delta, Vector2.ZERO):
+		_moving = false
+		left_map.emit(self)
+	_update_sprite(delta)
+	_update_overlays()
+
+# -------------------------------------------------------------------------------
+# Ce qui fait l'humeur (#88)
+# -------------------------------------------------------------------------------
+## Secondes de travail d'affilée, et de pause en cours (le surmenage).
+var work_streak: float = 0.0
+var _pause_streak: float = 0.0
+
+const WORK_ACTIVITIES: Array[String] = [Life.HARVEST, Life.BUILD, "entrainement", "combat"]
+
+func _update_mood_conditions(delta: float) -> void:
+	var activity: String = current_activity()
+	if WORK_ACTIVITIES.has(activity):
+		work_streak += delta
+		_pause_streak = 0.0
+	elif activity == Life.REST:
+		_pause_streak += delta
+		if _pause_streak >= LifeRules.num("humeur", "pause", 30.0):
+			work_streak = 0.0
+	var c: Dictionary = mood.conditions
+	c["surmenage"] = work_streak >= LifeRules.num("humeur", "surmenage_minutes", 15.0) * 60.0
+	c["froid"] = feels_cold()
+	c["chaleur"] = is_resting() and is_resting_inside()
+	if Life.gauges and life != null:
+		c["faim"] = life.hunger > 0
+		c["epuisement"] = life.fatigue >= 80.0
+		c["maladie"] = life.is_unhealthy()
+	else:
+		c["faim"] = false
+		c["epuisement"] = false
+		c["maladie"] = false
+
+## Mécontent (#88) : l'humeur sous 35.
+func is_unhappy() -> bool:
+	return mood.level() == Mood.Level.UNHAPPY

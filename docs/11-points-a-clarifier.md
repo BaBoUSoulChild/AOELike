@@ -19,10 +19,22 @@ Toutes les questions posées jusqu'au 15 décembre sont tranchées. Restent à s
 | Son | Ambiance, actions, voix, musique | [Carte et temps](07-carte-temps-monde.md#77-le-son-59-backlog), #59 |
 | Premières techniques, marchands de passage, ordre des échanges | Voir le chapitre | [Savoir et commerce](10-ennemi-savoir-commerce.md), #85, #87 |
 | Encyclopédie | Thèmes à venir ; page web lisible sans jouer | [Interface](09-interface-et-recits.md#lencyclopédie-84), #84 |
+| Valeurs réglées en jeu aux sprints 12 et 13 | Heure du lever et du coucher, froid et météo des saisons, plafond de la faune, santé, souffrance à l'entraînement, seuils de l'humeur, rendement de la moisson | [Caractéristiques](02-caracteristiques.md), [Animaux](04-animaux.md), [Bâtiments](05-batiments.md#ferme), [Carte](07-carte-temps-monde.md) |
 
 Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouches du PO dans l'atelier (décision 32) : ce ne sont pas des questions.
 
 ## Journal des décisions
+
+### 16 décembre 2026, au lancement du sprint 13
+Le PO valide les cinq propositions qui touchent le sprint, telles quelles. Elles avaient été tranchées la veille dans le formulaire du registre (PR #116) : le PO les confirme.
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 13 | Les conséquences d'être en souffrance | Les malus de la cause ; −2 % de santé par journée de jeu ; une récupération deux fois plus lente ; aucun gain à l'entraînement ; une humeur en baisse ; un symbole, la cause dans la fiche, un toast et une bulle. | [Caractéristiques](02-caracteristiques.md#en-souffrance-68), #68 |
+| 14 | Le repos selon le lieu | Dans une maison ×2, autant de places que sa population (5) ; près du Town Center ×1 ; ailleurs ×0,5 ; la nuit ×1,5. Un personnage épuisé rejoint une maison libre à moins de 5 tuiles. | [Caractéristiques](02-caracteristiques.md#fatigue-65), #65, #90 |
+| 16 | Le rendement du « trop vieux » | Un quart de son rendement normal. | [Caractéristiques](02-caracteristiques.md#âge-et-expérience-64), #89 |
+| 17 | L'animal endormi | Il dort jusqu'à ce que sa fatigue retombe à 50 %. Un coup le réveille, mais il reste épuisé (−30 %). | [Animaux](04-animaux.md#41-ce-que-tous-les-animaux-ont-en-commun), #65 |
+| 18 | La couleur des petits | Marcassin roux clair rayé de beige ; faon tacheté de blanc. | [Animaux](04-animaux.md#marcassin-69), #69 |
 
 ### 15 décembre 2026, registre des décisions et formulaire (PR #116)
 Les questions 13 à 58 ont été tranchées une à une, puis par un [formulaire](https://claude.ai/artifact/9i2c1KD18eVtsqrHA7npy4). Toutes les recommandations ont été suivies, sauf pour les sentiers (45).

@@ -13,21 +13,24 @@ Trois meutes de sangliers vivent sur la carte (#42), avec leurs dessins (#41). L
 - **Fiche commune** : mêmes caractéristiques que les humains ([Caractéristiques](02-caracteristiques.md)), avec ±10 % par individu.
 - **Pas de collision** avec les humains : ils ne gênent ni la récolte ni les déplacements. L'écartement doux ne joue qu'entre animaux, ou entre humains : un sanglier ne bouscule pas un villageois au travail 🟢 (#42).
 - **Ne s'attaquent pas aux bâtiments** 🟢 (#45).
-- **Fatigue** 🔵 (#43, #65) : un animal qui charge longtemps s'essouffle, puis s'allonge et s'endort aussitôt. C'est l'occasion pour les humains de l'attaquer. Il dort jusqu'à ce que sa fatigue retombe à 50 % ; un coup le réveille, mais il reste épuisé (−30 %) 🟡.
-- **Âge** : ils vieillissent et meurent de vieillesse, avec une espérance de vie de 8 à 12 mois, comme les humains 🔵 (#64, #69).
+- **Fatigue** 🟢 (#43, #65) : un animal qui charge longtemps s'essouffle, puis s'allonge et s'endort aussitôt. C'est l'occasion pour les humains de l'attaquer. Il dort jusqu'à ce que sa fatigue retombe à 50 % ; un coup le réveille, mais il reste épuisé (−30 %) 🔵 (question 17, validée le 16 décembre).
+- **Âge** : ils vieillissent et meurent de vieillesse, avec une espérance de vie de 8 à 12 mois, comme les humains 🟢 (#64). Un sanglier mort de vieillesse laisse sa carcasse. Des petits naissent et des animaux arrivent pour les remplacer 🟢 (#69).
 - **Nuit** : plus nombreux et plus actifs ; les sangliers s'éloignent davantage de leur arbre 🔵 (#57).
 - **Expression** 🟢 (#83) : des symboles plutôt que des mots, dans une bulle au-dessus de lui : « !! » en rouge quand il charge, « ! » quand il fuit. Pas plus d'une fois toutes les 6 secondes.
 - **Mort** 🟢 (#52) : le sanglier laisse une carcasse qui se récolte comme nourriture ([Ressources](06-ressources.md#carcasse)). Les autres animaux en laisseront aussi (#51).
 
 ### Renouvellement de la faune (#69)
-| Règle | Prévu | Statut |
+🟢 **En jeu**. Réglages dans `resources/vie.cfg`, section `[faune]` ; code dans `scripts/wildlife.gd`.
+
+| Règle | En jeu | Statut |
 |---|---|---|
-| Naissances | Un petit par mois et par groupe, si le groupe compte au moins deux adultes et n'a pas atteint sa taille maximale. | 🔵 |
-| Le petit | Plus petit et d'une couleur adaptée, suit les adultes, n'attaque pas et fuit. Adulte en 2 mois : ses valeurs montent jusqu'à celles d'un adulte. | 🔵 |
-| Tirages du petit | Potentiel et espérance de vie, comme tout personnage. | 🔵 |
-| Arrivées | De petits groupes entrent par le bord de la carte et s'installent près d'un arbre libre. | 🔵 |
-| Quand | Surtout la nuit, et plus souvent quand la faune a beaucoup diminué. Plus de naissances au printemps (#72). | 🔵 |
-| Plafond | Un nombre maximal d'animaux sur la carte. | 🔵 principe · ⚪ valeur |
+| Naissances | À chaque nouveau mois : un marcassin par meute qui compte au moins deux adultes et moins de 6 sangliers ; un lapereau ou un faon par couple d'adultes, jusqu'à 10 lapins et 8 cerfs sur la carte. Lapins et cerfs vivent seuls sur la carte : le « groupe » est l'espèce entière, d'où un petit par couple. | 🟢 · 🟡 valeurs |
+| Le petit | Il naît à 60 % de la taille, 40 % des PV et 30 % de la nourriture d'un adulte ; tout monte avec lui, et il est adulte en 2 mois. Il suit sa mère, n'attaque pas et fuit. Son nom : marcassin, lapereau, faon. | 🟢 |
+| Couleurs | Marcassin roux clair rayé de beige, faon tacheté de blanc et sans bois, lapereau au pelage plus clair (question 18). Dessins tirés des adultes par `tools/pixel-art/make_young.py`, ébauches à retoucher dans l'atelier. | 🟢 |
+| Tirages du petit | Potentiel et espérance de vie, comme tout personnage. | 🟢 |
+| Arrivées | À chaque tombée de la nuit : 15 % de chance qu'un groupe de 2 ou 3 lapins, cerfs ou sangliers entre par le bord de la carte ; 50 % quand la faune a fondu de moitié. Lapins et cerfs vont s'installer loin du village ; une meute nouvelle s'installe autour d'un arbre libre, loin du Town Center et des autres meutes. Un toast, le narrateur et une bulle du villageois le plus proche l'annoncent. | 🟢 · 🟡 valeurs |
+| Plafond | 40 animaux sur la carte : au-delà, ni naissance ni arrivée. | 🟢 · 🟡 valeur |
+| Printemps | Plus de naissances au printemps (#72). | 🔵 plus tard |
 
 ## 4.2 Sanglier — Sprint 8 (#41, #42, #43)
 **Rôle** : le danger sauvage, et la première source de nourriture.
@@ -55,7 +58,7 @@ Validé par le PO ; les valeurs se régleront en test.
 | Vitesse | Un sanglier (100) est moins rapide qu'un villageois (120) : celui qui s'enfuit lui échappe. | 🟢 |
 | Sans meute | Un sanglier isolé (posé par les tests) n'attaque jamais le premier. | 🟢 |
 | Réglages | Regroupés en constantes en tête de `scenes/entities/boar_pack.gd`. **F3** montre les zones de chaque meute : l'alerte en orange, la laisse en rouge. | 🟢 (#43) |
-| Sommeil | Épuisé par une longue charge, il s'allonge et s'endort : reporté à la fatigue. | 🔵 (#65) |
+| Sommeil | Épuisé par une longue charge, il s'allonge et s'endort ; endormi, il ne suit plus sa meute. | 🟢 (#65) |
 
 ### Apparence (#41)
 🟢 En jeu, en ébauches à retoucher dans l'atelier de dessin.
@@ -77,26 +80,30 @@ Validé par le PO ; les valeurs se régleront en test.
 - Les ébauches viennent d'un petit modèle en volume (`tools/pixel-art/make_boar.py`) : les 5 directions se ressemblent forcément. Elles sont dans l'atelier de dessin pour retouche 🟡.
 
 ### Marcassin (#69)
-Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en version réduite de l'adulte, avec une couleur adaptée 🔵 : pelage roux clair rayé de beige, comme les vrais marcassins 🔵. Même idée pour le faon, tacheté de blanc 🔵.
+Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en version réduite de l'adulte, avec une couleur adaptée : pelage roux clair rayé de beige, comme les vrais marcassins ; faon tacheté de blanc 🟢 (question 18, `boarlet_*.png`, `fawn_*.png`, `kit_*.png`).
 
 ## 4.3 Lapin — Sprint 12 (#51, lot 3)
+🟢 En jeu depuis le sprint 12 : `Rabbit` (`scenes/entities/rabbit.gd`), sur le socle commun du petit gibier `SmallGame`. Dessins de profil (repos en broutant, bonds, chute, carcasse entière puis entamée) tirés par `tools/pixel-art/make_small_game.py`, à retoucher dans l'atelier. 4 lapins au départ, à 5 tuiles au moins du Town Center 🟡.
+
 | Caractéristique | Prévu | Source |
 |---|---|---|
 | Valeurs de départ | 5 PV · attaque 0 · défense 0 · intelligence 1 · endurance 3 🔵 | #62 |
 | Vitesse | 130 px/s 🔵 | #51 |
 | Vision | ⚪ | |
-| Comportement | Sautille ; s'enfuit quand un humain s'approche, sur environ 3 tuiles, puis s'arrête 🔵 : un chasseur finit par le rattraper | #51 |
-| Chasse | Chassable 🔵 ; carcasse de 25 de nourriture 🔵 | #51 |
+| Comportement | Sautille ; s'enfuit quand un humain s'approche, sur environ 3 tuiles, puis s'arrête 🔵 : un chasseur finit par le rattraper. En jeu : un humain à moins de 2 tuiles le fait fuir ; après une fuite, il broute 6 secondes sans se soucier de qui approche ; chaque coup le fait fuir de nouveau 🟡 🟢 | #51 |
+| Chasse | Chassable 🔵 ; carcasse de 25 de nourriture 🔵 🟢. Un chasseur envoyé sur un lapin ou un cerf ne lâche pas sa proie, même si elle l'entraîne près d'une meute de sangliers 🔵 (décision du PO, 15/12) 🟢 | #51 |
 | Petit | Lapereau (#69) | #69 |
 
 ## 4.4 Cerf — Sprint 12 (#51, lot 3)
+🟢 En jeu depuis le sprint 12 : `Deer` (`scenes/entities/deer.gd`), mêmes règles que le lapin. 3 cerfs au départ, à côté d'un arbre, à 5 tuiles au moins du Town Center 🟡.
+
 | Caractéristique | Prévu | Source |
 |---|---|---|
 | Valeurs de départ | 20 PV · attaque 0 · défense 0 · intelligence 1 · endurance 7 🔵 | #62 |
 | Vitesse | 140 px/s 🔵 | #51 |
 | Vision | ⚪ | |
-| Comportement | Broute à l'orée des groupes d'arbres ; s'enfuit quand un humain s'approche, sur environ 3 tuiles, puis se remet à brouter 🔵 | #51 |
-| Chasse | Chassable 🔵 ; carcasse de 80 de nourriture 🔵 | #51 |
+| Comportement | Broute à l'orée des groupes d'arbres ; s'enfuit quand un humain s'approche, sur environ 3 tuiles, puis se remet à brouter 🔵 🟢 | #51 |
+| Chasse | Chassable 🔵 ; carcasse de 80 de nourriture 🔵 🟢. Un chasseur envoyé sur un lapin ou un cerf ne lâche pas sa proie, même si elle l'entraîne près d'une meute de sangliers 🔵 (décision du PO, 15/12) 🟢 | #51 |
 | Petit | Faon (#69) | #69 |
 
 ## 4.5 Faune de décor (non cliquable) — Sprint 12 (#51)
@@ -104,9 +111,9 @@ Ces animaux font vivre le monde. Ils ne se sélectionnent pas, ne bloquent rien 
 
 | Objet | Comportement | Apparence | Statut |
 |---|---|---|---|
-| Oiseaux en vol | De temps en temps, un petit groupe traverse la carte, avec battements d'ailes et ombre au sol. | Oiseau en 3 ou 4 images, et son ombre. | 🔵 |
-| Oiseaux posés | Sur les arbres ; ils s'envolent quand un humain approche ou qu'on coupe leur arbre. Ils s'envolent aussi avant un séisme (#74). | Mêmes sprites. | 🔵 |
-| Papillons | Volettent près des fleurs de l'herbe. | ⚪ | 🔵 |
-| Lucioles | La nuit, près des arbres (#57). | ⚪ | 🔵 |
+| Oiseaux en vol | De temps en temps (toutes les 25 à 45 secondes, pas la nuit), un groupe de 3 à 5 oiseaux traverse la carte, avec battements d'ailes et ombre au sol. | Oiseau en 4 images, et son ombre (`bird_fly.png`, `bird_shadow.png`). | 🔵 🟢 |
+| Oiseaux posés | Jusqu'à 4, sur les arbres ; ils arrivent en volant. Ils s'envolent quand un humain approche à moins de 2 tuiles ou qu'on coupe leur arbre 🟢. Ils s'envoleront aussi avant un séisme (#74). | 2 images : tête droite, il picore (`bird_perched.png`). | 🔵 🟢 |
+| Papillons | Volettent près des fleurs de l'herbe, de préférence près du village ; le jour seulement. | 2 images, en jaune, blanc ou bleu (`butterfly.png`). | 🔵 🟢 |
+| Lucioles | La nuit, près des arbres (#57). | De petites lumières qui clignotent. | 🔵 🟢 |
 
-Un interrupteur « Ambiance » dans le menu coupe ces effets, et un réglage dose leur nombre 🔵 (#51).
+Un interrupteur « Ambiance » dans le menu coupe ces effets, et un réglage dose leur nombre 🔵 (#51) 🟢. Les dessins sont tirés par `tools/pixel-art/make_living_world.py` (dossier `assets/shared/ambience/`), à retoucher dans l'atelier.

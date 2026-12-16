@@ -42,7 +42,7 @@ offset_left = -110.0
 offset_top = 8.0
 offset_right = -8.0
 offset_bottom = 40.0
-text = "⛶ Plein écran"
+text = "⊡ Plein écran"
 theme_override_font_sizes/font_size = 14
 
 [node name="ProduceButton" type="Button" parent="UILayer"]

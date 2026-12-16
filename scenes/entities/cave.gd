@@ -22,7 +22,7 @@ const MOUTH_X: Vector2 = Vector2(4.0, 6.0)
 ## Le point de l'image qui tombe au centre de l'emprise
 ## (tools/pixel-art/make_cave.py).
 const ANCHOR: Vector2 = Vector2(580, 552)
-## Humains à l'abri, au plus (🟡 proposé au PO).
+## Humains à l'abri, au plus (validé par le PO, 16/12).
 const CAPACITY: int = 20
 
 signal sheltered_changed(cave: Cave)

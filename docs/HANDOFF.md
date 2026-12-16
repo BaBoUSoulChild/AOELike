@@ -160,7 +160,7 @@ Ordre suivi : #130, #131, #132, #133, #135, #134, puis la recette.
 - **Recette dans Chrome** (`tests/acceptation/RESULTATS-2026-12-16-sprint15.md`) : 4 défauts corrigés (meute de grotte présentée comme une meute d'arbre, « Le chantier de le camp », menu « Construire » qui débordait sous la barre d'aide, mini-carte sous la barre d'aide sur deux lignes).
 - Tests : `test_big_map`, `test_pathfinding`, `test_map_gen`, `test_caves`, `test_camps`, `test_mini_map` ; aide `move_resource()` (l'index spatial suit tout de suite).
 
-### Valeurs proposées dans le sprint 15 (🟡, à valider par le PO)
+### Valeurs du sprint 15 (🔵, validées par le PO le 16/12)
 - Carte : 192 × 192 tuiles ; forêts 27 % (82 % d'arbres dans un massif), collines 12 %, 3 groupes d'or et 3 de pierre de 4 à 7 rochers pour 100 × 100 tuiles ; départ équitable (rien à moins de 21 m, un bois entre 27 et 45 m, or et pierre entre 36 et 60 m) ; faune 6 meutes, 8 lapins, 6 cerfs.
 - Grottes : une pour 100 × 100 tuiles, à 30 tuiles au moins du Town Center et 40 l'une de l'autre, 6 à 10 rochers autour, 20 places.
 - Camps : 100 bois, 200 PV, emprise de 3 tuiles, 50 de travail ; conseil après 45 m de trajet.

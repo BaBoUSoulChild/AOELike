@@ -25,7 +25,7 @@ const TEXTURES: Dictionary = {
 	],
 }
 ## Au-delà de ce trajet (en mètres) entre la ressource et le dépôt, sans
-## camp pour cette ressource, le narrateur conseille d'en bâtir un (🟡).
+## camp pour cette ressource, le narrateur conseille d'en bâtir un (validé par le PO, 16/12).
 const HINT_METRES: float = 45.0
 const CANVAS: Vector2 = Vector2(420, 340)
 const ANCHOR: Vector2 = Vector2(210, 230)

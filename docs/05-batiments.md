@@ -67,7 +67,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Panneau du chantier | En haut à gauche, quand aucun villageois n'est sélectionné : « Chantier : la maison », PV, étape, avancement, bâtisseurs et qualité des fondations en cours. | 🟢 |
 | Chantier détruit | Il disparaît, sans ruine. | 🟢 |
 | Échelle des coûts | Town Center < caserne < écurie. | 🟢 |
-| File de production | Chaque bâtiment déclare ce qu'il produit : coût, durée, places de population (`resources/classes.cfg`). | 🟢 |
+| File de production | Chaque bâtiment déclare ce qu'il produit : coût, durée, places de population (`resources/classes.cfg`).  Le personnage produit sort devant le bâtiment, sur une tuile libre, à l'écart des autres (#156). | 🟢 |
 
 ### Coûts et points de vie
 🔵 Validés par le PO (#53). Version bois ; la version pierre suit la règle de #70, en jeu 🟢 (`BuildingCatalog.stone_cost`) : environ 1/3 de bois et 2/3 de pierre, pour 25 % de plus, et des PV ×1,5. L'or ne change pas.

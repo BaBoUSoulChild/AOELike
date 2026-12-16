@@ -1040,8 +1040,8 @@ static func new_class(v: Human) -> String:
 
 func _on_villager_produced(from: Building = null, class_id: String = "villageois") -> void:
 	tally["recrues"] += 1
-	var near: Vector2i = TC_TILE if from == null or from.tiles.is_empty() else from.tiles[0]
-	var tile: Vector2i = _find_free_tile_near(near)
+	var b: Building = from if from != null and not from.tiles.is_empty() else _town_center
+	var tile: Vector2i = spawn_tile(b) if b != null else _find_free_tile_near(TC_TILE)
 	var v: Human = _spawn_villager_at(tile.x, tile.y, class_id)
 	_update_resource_label()
 	if class_id == "villageois":
@@ -1713,6 +1713,46 @@ func _resource_icon(res: String) -> Texture2D:
 ## Prix d'un villageois en bois (resources/classes.cfg).
 func villager_cost_wood() -> int:
 	return int(UnitStats.production_cost("villageois").get("bois", 0))
+
+## Où sort un personnage produit (#156) : devant le bâtiment (plus bas à
+## l'écran, jamais derrière son toit), sur une tuile libre et praticable, à
+## l'écart des autres personnages pour qu'ils ne s'empilent pas ; la plus
+## proche du coin de devant.
+const SPAWN_SPACING: float = 48.0
+func spawn_tile(b: Building) -> Vector2i:
+	var lo: Vector2i = b.tiles[0]
+	var hi: Vector2i = b.tiles[0]
+	for t: Vector2i in b.tiles:
+		lo = Vector2i(mini(lo.x, t.x), mini(lo.y, t.y))
+		hi = Vector2i(maxi(hi.x, t.x), maxi(hi.y, t.y))
+	var front: Vector2 = b.position + Vector2(0.0, b.get_footprint_half().y)
+	var best: Vector2i = Vector2i(-1, -1)
+	var best_d: float = INF
+	for x: int in range(lo.x - 4, hi.x + 5):
+		for y: int in range(lo.y - 4, hi.y + 5):
+			var t := Vector2i(x, y)
+			# devant : la tuile touche ou dépasse le bord avant du bâtiment
+			if x <= hi.x and y <= hi.y:
+				continue
+			if not IsoUtils.in_bounds(t, Vector2i(MAP_W, MAP_H)) or _occupied_tiles.has(t):
+				continue
+			var p: Vector2 = _tile_to_screen(x, y)
+			if path_grid != null and path_grid.is_blocked_at(p):
+				continue
+			var d: float = p.distance_to(front)
+			if d >= best_d:
+				continue
+			var crowded: bool = false
+			for v: Human in _villagers:
+				if is_instance_valid(v) and not v.is_dead() and v.position.distance_to(p) < SPAWN_SPACING:
+					crowded = true
+					break
+			if not crowded:
+				best = t
+				best_d = d
+	if best.x < 0:
+		return _find_free_tile_near(hi)
+	return best
 
 func _find_free_tile_near(center: Vector2i) -> Vector2i:
 	for offset: Vector2i in [
@@ -3579,6 +3619,13 @@ func _handle_tap(world_pos: Vector2) -> void:
 		if v.hit_test(world_pos) and (touched == null or v.position.y > touched.position.y):
 			touched = v
 	if touched != null and not _is_hidden_at(touched, world_pos):
+		# d'autres des siens sous le doigt (une pile) : on passe au suivant,
+		# sinon ceux de derrière ne seraient jamais touchables (#156)
+		var stack: Array[Human] = _villagers_at(world_pos).filter(
+			func(u: Human) -> bool: return not _is_hidden_at(u, world_pos))
+		if _selected_units.size() == 1 and stack.size() > 1 and stack.has(touched):
+			_select_unit(stack[(stack.find(touched) + 1) % stack.size()])
+			return
 		_deselect_all()
 		return
 	# un autre des siens, devant ce qu'on touche : il remplace la sélection

@@ -189,6 +189,7 @@ Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les
 ### Tests
 - `tests/run_tests.tscn` lance tous les `tests/test_*.gd` (une partie neuve par fichier). Aides : `check`, `frames`, `wait_until`, `shot`, `nearest_resource`.
 - Lancer : `godot --headless res://tests/run_tests.tscn [-- --only=NOM]` ; passe lente avec `--max-fps 20` ; captures avec `xvfb-run … -- --shots=DOSSIER`.
+- En parallèle (comme la CI) : `tests/run_parallel.sh [--max-fps 20]` (variables `GODOT`, `JOBS`) : un Godot par fichier, six à la fois, moins de 3 minutes par passe au lieu de 9.
 - Les deux passes (normale et lente) doivent être à 100 % avant un commit de ticket.
 - Dans un message de test formaté avec `%`, écrire `%%` pour un pourcentage.
 - Vérifier aussi : liens de la doc, présence des nouveaux fichiers dans l'export Web.

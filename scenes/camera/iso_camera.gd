@@ -94,6 +94,10 @@ func _handle_mouse_motion(event: InputEventMouseMotion) -> void:
 ## (la mini-carte, #134) : chacun a covers_screen_point(position).
 var ui_blockers: Array[Control] = []
 
+## Vrai tant que le joueur tient la caméra (souris ou doigts posés).
+func is_held() -> bool:
+	return _is_dragging or not _touch_points.is_empty()
+
 func _blocked(screen_pos: Vector2) -> bool:
 	for c: Control in ui_blockers:
 		if is_instance_valid(c) and c.call("covers_screen_point", screen_pos):

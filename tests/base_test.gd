@@ -76,6 +76,12 @@ func wants_sleep() -> bool:
 func wants_landscape() -> bool:
 	return false
 
+## À redéfinir : vrai pour une partie où la caméra glisse pour montrer une
+## sélection cachée par les panneaux de gauche (#144). Immobile par défaut :
+## un test place souvent la caméra lui-même.
+func wants_reveal() -> bool:
+	return false
+
 ## À redéfinir : la graine de la carte (#132). Fixe par défaut : une partie
 ## de test tire toujours la même carte.
 func test_seed() -> int:
@@ -107,6 +113,7 @@ func start_game() -> void:
 	game.sleep_offscreen = wants_sleep()
 	game.landscape = wants_landscape()
 	game.map_seed = test_seed()
+	game.reveal_selection = wants_reveal()
 	Life.gauges = wants_gauges()
 	game.eating = wants_gauges()
 	add_child(game)

@@ -3130,7 +3130,68 @@ func _process(delta: float) -> void:
 	_check_exploration()
 	_update_village_mood(delta)
 	_layout_left_panels()
+	_reveal_selection(delta / maxf(0.01, Engine.time_scale))
 	_refresh_multi_bar()
+
+# -------------------------------------------------------------------------------
+# La sélection reste visible (#144)
+# -------------------------------------------------------------------------------
+## Une nouvelle sélection cachée par sa fiche ou le menu « Construire » (à
+## gauche) : la caméra glisse pour la montrer dans le tiers droit de l'écran,
+## à REVEAL_X de sa largeur (décision du PO, 16/12). Rien ne bouge si elle
+## est déjà visible, en mode multi-sélection, ou dès que le joueur reprend
+## la caméra.
+const REVEAL_X: float = 5.0 / 6.0
+## Marge autour des panneaux, en pixels d'écran.
+const REVEAL_MARGIN: float = 16.0
+## Vitesse du glissement : la moitié du chemin en 0,07 s environ.
+const REVEAL_RATE: float = 10.0
+var reveal_selection: bool = true
+var _revealed_for: Array[Human] = []
+var _reveal_target: Variant = null  # position visée par la caméra, ou null
+
+func _reveal_selection(delta: float) -> void:
+	if _selected_units != _revealed_for:
+		_revealed_for = _selected_units.duplicate()
+		_reveal_target = null
+		if reveal_selection and not _multi_select and not _selected_units.is_empty():
+			_reveal_target = reveal_target()
+	if _reveal_target == null:
+		return
+	if _camera.call("is_held"):
+		_reveal_target = null
+		return
+	var goal: Vector2 = _reveal_target
+	_camera.position = _camera.position.lerp(goal, 1.0 - exp(-REVEAL_RATE * delta))
+	if _camera.position.distance_to(goal) * _camera.zoom.x < 1.0:
+		_camera.position = goal
+		_reveal_target = null
+
+## Où mettre la caméra pour que la sélection sorte de sous les panneaux de
+## gauche, ou null si on la voit déjà.
+func reveal_target() -> Variant:
+	var covers: Array[Rect2] = []
+	for panel: Control in [_selection_panel, _build_menu]:
+		if panel != null and panel.visible:
+			covers.append(panel.get_global_rect().grow(REVEAL_MARGIN))
+	if covers.is_empty():
+		return null
+	var canvas: Transform2D = get_viewport().get_canvas_transform()
+	var middle: Vector2 = Vector2.ZERO
+	for v: Human in _selected_units:
+		middle += v.position + v.hit_rect.get_center()
+	middle /= _selected_units.size()
+	var screen: Vector2 = canvas * middle
+	var hidden: bool = false
+	for r: Rect2 in covers:
+		hidden = hidden or r.has_point(screen)
+	if not hidden:
+		return null
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var shift: float = (view.x * REVEAL_X - screen.x) / _camera.zoom.x
+	return Vector2(
+		clampf(_camera.position.x - shift, _camera.get("cam_limit_left"), _camera.get("cam_limit_right")),
+		_camera.position.y)
 
 ## Barre de production sur le bouton de la classe en cours, et nombre de
 ## personnages de chaque classe en file.
@@ -3162,6 +3223,7 @@ func _move_camera_keyboard(delta: float) -> void:
 		dir.y += 1.0
 	if dir == Vector2.ZERO:
 		return
+	_reveal_target = null  # le joueur reprend la caméra
 	var speed: float = 400.0 / _camera.zoom.x
 	_camera.position += dir.normalized() * speed * delta
 	_camera.position.x = clampf(_camera.position.x,

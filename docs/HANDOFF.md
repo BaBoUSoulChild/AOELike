@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 15 décembre 2026 (mis à jour à la fin du sprint 12).
+État au 16 décembre 2026 (mis à jour à la fin du sprint 13).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -22,8 +22,8 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 9 — Dégâts visibles | #44, #45 | ✅ fusionné (PR #101) |
 | 10 — Construction et artisan | #53, #90, #70, #54, #55 | ✅ fusionné (PR #113) |
 | 11 — Armée | #46, #47, #114, #115 | ✅ fusionné (PR #118) |
-| **12 — Monde vivant** | #57, #51, #58, #72, #97 | 🚧 PR du sprint ouverte (branche `claude/project-thread-fyyh8x`), recette Chrome faite |
-| 13 — La vie des personnages | #64, #65, #66, #67, #68, #69, #71, #88, #89 | à faire |
+| 12 — Monde vivant | #57, #51, #58, #72, #97 | ✅ fusionné (PR #122) |
+| **13 — La vie des personnages** | #120, #121, #64, #65, #68, #66, #67, #71, #69, #89, #88 | 🚧 PR du sprint ouverte (branche `claude/project-thread-70tz43`) |
 | 14 — Apocalypses | #60, #74, #75, #76, #77, #78 | à faire |
 | 15 — L'ennemi | #56, #79, #80 | à faire |
 | 16 — Recherche et développement | #85, #86 | à faire |
@@ -107,6 +107,25 @@ La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la dema
 - Saisons du tempéré : fréquences, froid (été sans froid, hiver froid le jour), teintes de l'herbe dans `climats.cfg` ; décor qui change pendant le premier mois.
 - Sentiers : humains et animaux comptés. Seuils 10 / 33 / 83, repousse d'un état par mois et marche +10 % sur un sentier : décidés par le PO (question 45).
 
+## Sprint 13 : La vie des personnages (un commit par ticket)
+- **#120 / #121 Sélection au doigt** : taper un des siens le sélectionne, taper ailleurs donne l'ordre ; bouton ✕ ; appui long = mode « Multi-sélection » (`MultiSelectBar`), Ctrl+clic et Maj+rectangle à la souris.
+- **#64 Âge et expérience** : `Life` (une par personnage, humains et animaux) et `LifeRules` qui lit `resources/vie.cfg`. Espérance 8 à 12 mois, vieillissement, apprentissage par la pratique, étoiles du potentiel. F8 fait vieillir d'un mois.
+- **#65 Fatigue** : jauge 0 à 100 par activité, repos selon le lieu (maison ×2), malus au-delà de 50 et 80 %, état `RESTING`. Décision du 16/12 après l'outil d'équilibrage : récolte 3, marche 1 par minute.
+- **#68 Santé et alimentation** : forme physique, repas mensuel (`game.eating`), souffrance « ! », guérison au repos.
+- **#66 Entraînement** : bouton « S'entraîner », +1 % d'attaque et de défense par période, plafond +25 %.
+- **#67 Outil d'équilibrage** : `tools/balance/simulate.py` (lit `vie.cfg` et `classes.cfg`), résultats dans `tools/balance/resultats/`. Reste signalé : l'entraînement donne +25 % en 9 mois avec seulement 5 min par mois.
+- **#71 Fermes** : `Farm extends Building` (on marche à travers), champ de 300 nourriture (`ResourceNode.farm`), chaume à ressemer pour 30 bois, rien en hiver tempéré, baies ×1,25 l'été (`climats.cfg` : `cultures`, `baies`).
+- **#69 Naissances et arrivées** : `Wildlife` (`scripts/wildlife.gd`) ; petits (`Animal.growth`, dessins `boarlet_*`, `fawn_*`, `kit_*` de `make_young.py`), arrivées par le bord la nuit, plafond 40. Drapeau de test `wants_renewal()`.
+- **#89 Retraite** : trop vieux = rendement ×0,25 (`Human.work_efficiency`), bouton « Mettre à la retraite », remplaçant au prix normal, « Renouveler les anciens » et case automatique au Town Center.
+- **#88 Humeur** : états (faim, épuisement, froid, maladie, surmenage, chaleur), fierté et fête, les 8 scénarios (rendement, refus, grève, départ, fête, deuil, contagion), visage du village dans le bandeau.
+- Encyclopédie : espaces insécables dans les guillemets (le « » » seul en début de ligne, recette du sprint 12).
+- Tests : `test_tap_select`, `test_multi_select`, `test_age`, `test_fatigue`, `test_fitness`, `test_training`, `test_farm`, `test_births`, `test_retirement`, `test_mood_effects` ; drapeaux `wants_gauges()` et `wants_renewal()` (faux par défaut).
+
+### Valeurs proposées dans le sprint 13 (🟡, à valider par le PO)
+- Ferme : 300 nourriture par champ, 30 bois pour ressemer, travail 40.
+- Faune : meute de 6 au plus, 10 lapins, 8 cerfs, plafond 40, 15 % de chance d'arrivée par nuit (50 % si la faune a fondu de moitié). Lapins et cerfs : un petit par couple et par mois.
+- Humeur : seuils (très content 75, refus sous 20, grève à 50 % du village, fin sous 30 %, départ après un mois), poids des états, contagion 20 % plafonnée à 15 points.
+
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :
 - Tous les humains savent tout faire ; les classes ne diffèrent que par leurs valeurs (`resources/classes.cfg`, ±10 % par individu).
@@ -128,7 +147,7 @@ Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les
 ## 5. Conventions du projet
 
 ### Git et GitHub
-- Branche de travail : `claude/edge-empire-godot-design-RcH7R`. Ne pousser nulle part ailleurs sans accord.
+- Branche de travail : celle que donne la session (sprint 13 : `claude/project-thread-70tz43`). Ne pousser nulle part ailleurs sans accord.
 - **Un commit par ticket**, message en français commençant par le numéro (`#53 Construction de bâtiments`).
 - Fin de sprint : Claude ouvre **la PR du sprint** vers `main` ; **le PO fusionne** (déploiement), puis Claude repart de `main` pour le sprint suivant (la branche est remise sur `origin/main`).
 - Pas de PR, de fusion ni d'approbation sans demande du PO. Commentaires GitHub rares.

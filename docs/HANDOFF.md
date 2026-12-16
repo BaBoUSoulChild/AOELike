@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 16 décembre 2026 (mis à jour à la fin du sprint 14).
+État au 16 décembre 2026 (mis à jour à la fin du sprint 15).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -24,8 +24,8 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 11 — Armée | #46, #47, #114, #115 | ✅ fusionné (PR #118) |
 | 12 — Monde vivant | #57, #51, #58, #72, #97 | ✅ fusionné (PR #122) |
 | 13 — La vie des personnages | #120, #121, #64, #65, #68, #66, #67, #71, #69, #89, #88 | ✅ fusionné (PR #123) |
-| **14 — À l'échelle** | #124, #125, #126, #136, #127, #128, #129 | 🚧 PR du sprint ouverte (branche `claude/project-thread-84f7zb`) |
-| 15 — La grande carte | #130, #131, #132, #133, #134, #135 | à faire |
+| 14 — À l'échelle | #124, #125, #126, #136, #127, #128, #129 | ✅ fusionné (PR #138) |
+| **15 — La grande carte** | #130, #131, #132, #133, #135, #134 | 🚧 PR du sprint ouverte (branche `claude/project-thread-p2yi9f`) |
 | 16 — Apocalypses | #60, #74, #75, #76, #77, #78 | à faire |
 | 17 — L'ennemi | #56, #79, #80 | à faire |
 | 18 — Recherche et développement | #85, #86 | à faire |
@@ -145,6 +145,25 @@ Décision du PO du 16/12 : vraies proportions maintenant (sprints 14 et 15), « 
 - Distances de `distances.cfg` (reprises des valeurs en tuiles d'avant, converties).
 - Le jeu démarre au zoom 0,5 (recette : au zoom 1, le Town Center remplissait l'écran) ; les tests gardent le zoom 1 (`game.start_zoom`).
 
+## Sprint 15 : La grande carte (un commit par ticket)
+Ordre suivi : #130, #131, #132, #133, #135, #134, puis la recette.
+- **#130 Sol et performances** : herbe en un seul bloc (`GrassGround`, `scenes/world/grass.gdshader`) ; index spatial (`SpatialGrid`, cases de 8 tuiles) pour les ressources (`ResourceNode.index`) et les personnages (`Unit.crowd`) ; personnages hors de l'écran endormis (`sleep_offscreen`, animation seulement à l'écran) ; vent et touffes seulement à l'écran, pas de vent sous le zoom 0,35 ; F9 : images par seconde et objectif (60 sur ordinateur, 30 sur mobile) ; narrateur « fluidité » après 15 s sous 60 % de l'objectif.
+- **#131 Recherche de chemin** : `PathGrid` (AStarGrid2D, cases de 1,5 m, pas de diagonale entre deux obstacles), chemins lissés et gardés en cache ; arbres, rochers et bâtiments bouchent leurs cases (une ferme se traverse) ; un chemin partagé par un groupe ; refus « Impossible d'y aller » ; grand détour et ordre lointain dits par une bulle. Repli `direct_walk` pour les animaux coincés.
+- **#132 Génération** : `MapGen` (`scripts/map_gen.gd`, réglages `resources/carte.cfg` lus par `Carte`) : 192 × 192 tuiles, forêts en massifs, clairières, bosquets, collines, gisements groupés, départ équitable, tout relié au village ; graine affichée dans le menu (« Rejouer cette carte ») et réglable sur l'écran titre ; chaque étape a son tirage (`map_rng`). Les tests gardent l'ancienne carte semée au hasard (`wants_landscape()` faux) et une graine fixe.
+- **#133 Grottes** : `Cave` (`scenes/entities/cave.gd`, dessin `make_cave.py`), 10 × 8 tuiles, entrée de 2 tuiles ; une pour 100 × 100 tuiles, loin du village, anneau de pierre, entrée toujours reliée (`MapGen._place_caves`, `_link_caves`, tirage à part) ; les premières meutes y vivent (`BoarPack.setup_in_cave`) ; abri de 20 humains refusé tant qu'une meute y vit ; fiche (`CavePanel`) avec « Faire sortir ».
+- **#135 Camps de récolte** : `Camp` (`scenes/entities/camp.gd`, dessins `make_camps.py` à la bonne taille) ; clé `depot` dans `batiments.cfg` ; `Building.accepts()` et `Building.nearest_depot()` ; les récolteurs vont au dépôt le plus proche qui accepte leur charge ; conseil du narrateur après un trajet de plus de 45 m sans camp.
+- **#134 Mini-carte** : `MiniMap` (`scenes/ui/mini_map.gd`) en bas à droite ; fond tiré du plan, mis à jour quand une ressource disparaît ; bâtiments, personnages et cadre de la vue 5 fois par seconde ; clic ou toucher pour y aller, clic droit pour envoyer la sélection ; plus grande au doigt ; bouton « Carte » ou touche M. La caméra ignore un doigt posé dessus (`IsoCamera.ui_blockers`).
+- **Recette dans Chrome** (`tests/acceptation/RESULTATS-2026-12-16-sprint15.md`) : 4 défauts corrigés (meute de grotte présentée comme une meute d'arbre, « Le chantier de le camp », menu « Construire » qui débordait sous la barre d'aide, mini-carte sous la barre d'aide sur deux lignes).
+- Tests : `test_big_map`, `test_pathfinding`, `test_map_gen`, `test_caves`, `test_camps`, `test_mini_map` ; aide `move_resource()` (l'index spatial suit tout de suite).
+
+### Valeurs proposées dans le sprint 15 (🟡, à valider par le PO)
+- Carte : 192 × 192 tuiles ; forêts 27 % (82 % d'arbres dans un massif), collines 12 %, 3 groupes d'or et 3 de pierre de 4 à 7 rochers pour 100 × 100 tuiles ; départ équitable (rien à moins de 21 m, un bois entre 27 et 45 m, or et pierre entre 36 et 60 m) ; faune 6 meutes, 8 lapins, 6 cerfs.
+- Grottes : une pour 100 × 100 tuiles, à 30 tuiles au moins du Town Center et 40 l'une de l'autre, 6 à 10 rochers autour, 20 places.
+- Camps : 100 bois, 200 PV, emprise de 3 tuiles, 50 de travail ; conseil après 45 m de trajet.
+- Déplacements : grand détour au-delà de 1,5 fois la ligne droite (et 12 m de plus), ordre lointain à 60 m.
+- Fluidité : objectif 60 images/s sur ordinateur, 30 sur mobile ; avertissement après 15 s sous 60 % de l'objectif.
+- Mini-carte : 240 pixels de large à la souris, 300 au doigt.
+
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :
 - Tous les humains savent tout faire ; les classes ne diffèrent que par leurs valeurs (`resources/classes.cfg`, ±10 % par individu).
@@ -153,7 +172,7 @@ Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les
 - Chaque ticket de jeu apporte : textes du narrateur, répliques, article d'encyclopédie, docs passées en 🟢 (règle de fin de ticket).
 - Réparation payante (moitié des matériaux, hors or), villageois très lent (0,5 PV/s), artisan 5 PV/s.
 - Annuler un chantier rend la part restante ; les bâtisseurs gardent l'expérience.
-- Le Town Center reste le seul dépôt ; maison +5 places, plafond 50.
+- Dépôts : le Town Center prend tout ; depuis le sprint 15, les camps de bûcheron (bois) et de mineur (or et pierre) prennent ce qu'ils acceptent quand ils sont plus près. Maison +5 places, plafond 50.
 - Usure selon le calendrier : bois −30 %/mois, pierre −12 %/mois.
 
 ### Questions ouvertes posées au PO (sans réponse à ce jour)
@@ -166,7 +185,7 @@ Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les
 ## 5. Conventions du projet
 
 ### Git et GitHub
-- Branche de travail : celle que donne la session (sprint 14 : `claude/project-thread-84f7zb`). Ne pousser nulle part ailleurs sans accord.
+- Branche de travail : celle que donne la session (sprint 15 : `claude/project-thread-p2yi9f`). Ne pousser nulle part ailleurs sans accord.
 - **Un commit par ticket**, message en français commençant par le numéro (`#53 Construction de bâtiments`).
 - Fin de sprint : Claude ouvre **la PR du sprint** vers `main` ; **le PO fusionne** (déploiement), puis Claude repart de `main` pour le sprint suivant (la branche est remise sur `origin/main`).
 - Pas de PR, de fusion ni d'approbation sans demande du PO. Commentaires GitHub rares.

@@ -1,0 +1,21 @@
+# Les modes de jeu
+
+## Ce que c'est
+Avant de jouer, l'écran titre propose deux modes, chacun avec un but et une fin :
+- **Survie** : des [vagues](vagues) de pillards attaquent le village. Repoussez-les toutes pour gagner.
+- **Village paisible** : pas d'ennemis. Faites grandir le village jusqu'à son objectif : {modes.objectif}.
+
+## Comment ça marche
+- Le mode se choisit sur l'écran titre, au-dessus de « Jouer » ; il est gardé pour les parties suivantes. La difficulté de la Survie se règle dans les réglages.
+- En haut de l'écran, l'objectif montre où vous en êtes : la prochaine vague en Survie, les habitants, les maisons et les fermes en Village paisible.
+- Village paisible : une maison ou une ferme compte une fois terminée, et tant qu'elle tient debout ; les habitants sont la population du village.
+- Dans les deux modes, la partie est perdue si le [Town Center](town-center) tombe : sous les coups des ennemis, des meutes, ou faute d'[entretien](entretien).
+- À la fin, un écran donne la victoire ou la défaite, la durée et le bilan de la partie, puis propose « Rejouer cette carte » ou de revenir à l'écran titre.
+
+## Ce que ça change
+Le village a un but : chaque choix vous en rapproche ou vous en éloigne. En Survie, il faut aussi se défendre ; en Village paisible, on prend le temps de bâtir.
+
+## Comment en tirer parti
+- Pour une première partie, essayez le Village paisible, ou la Survie en Facile.
+- Village paisible : il faut des [maisons](maison) pour loger {modes.habitants} habitants, et une [ferme](ferme) pour les nourrir.
+- « Rejouer cette carte » relance la même carte : idéal pour faire mieux.

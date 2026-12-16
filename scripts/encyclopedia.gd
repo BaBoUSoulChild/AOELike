@@ -325,6 +325,9 @@ static func values() -> Dictionary:
 		"vagues.normale_nombre": Waves.make("normale").count(),
 		"vagues.difficile_nombre": Waves.make("difficile").count(),
 		"vagues.annonce": Waves.warning(),
+		# les modes de jeu (#145)
+		"modes.objectif": GameModes.goal_text(),
+		"modes.habitants": GameModes.target("habitants"),
 	}
 	human.free()
 	res.free()

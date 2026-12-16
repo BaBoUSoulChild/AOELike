@@ -4176,6 +4176,9 @@ func _build_goal() -> void:
 	if mode == MODE_SURVIVAL:
 		_build_raids()
 	_goal_label.visible = has_goal()
+	if mode == MODE_PEACEFUL:
+		_parts_told.clear()
+		narrate("objectif_paisible", {"objectif": GameModes.goal_text()})
 	var timer := Timer.new()
 	timer.wait_time = GOAL_REFRESH
 	timer.autostart = true
@@ -4244,9 +4247,51 @@ func goal_text() -> String:
 		if left > 0:
 			parts.append("%d ennemi%s sur la carte" % [left, "s" if left > 1 else ""])
 		return " · ".join(parts)
+	if mode == MODE_PEACEFUL:
+		var parts: Array[String] = []
+		for p: Array in GameModes.PARTS:
+			var target: int = GameModes.target(p[0])
+			parts.append("%d/%d %s" % [mini(peaceful_count(p[0]), target), target, p[2] if target <= 1 else p[3]])
+		return "Objectif : " + " · ".join(parts)
 	return ""
 
+## Village paisible (#145) : où en est une partie de l'objectif. La
+## population, ou les bâtiments de ce type terminés et debout.
+func peaceful_count(key: String) -> int:
+	for p: Array in GameModes.PARTS:
+		if p[0] != key:
+			continue
+		if str(p[1]) == "":
+			return population_used()
+		var n: int = 0
+		for b: Building in _buildings:
+			if b.type_id == str(p[1]) and b.built and not b.is_ruined():
+				n += 1
+		return n
+	return 0
+
+## Les parties de l'objectif déjà saluées par le narrateur.
+var _parts_told: Dictionary = {}
+
+## Village paisible : chaque partie atteinte est saluée une fois ; tout
+## l'objectif atteint, la partie est gagnée.
+func _check_peaceful() -> void:
+	var all_done: bool = true
+	for p: Array in GameModes.PARTS:
+		var target: int = GameModes.target(p[0])
+		var done: bool = peaceful_count(p[0]) >= target
+		all_done = all_done and done
+		if done and not _parts_told.has(p[0]):
+			_parts_told[p[0]] = true
+			var part: String = GameModes.part_text(p, target)
+			notify(ToastStack.Category.PRODUCTION, "Objectif : %s, c'est fait" % part)
+			narrate("objectif_partie", {"partie": part})
+	if all_done:
+		end_game(true, "Le village compte %s : l'objectif est atteint." % GameModes.goal_text())
+
 func _update_goal() -> void:
+	if mode == MODE_PEACEFUL and not game_over:
+		_check_peaceful()
 	if _goal_label != null and _goal_label.visible:
 		_goal_label.text = Encyclopedia.french_spacing(goal_text())
 

@@ -83,7 +83,7 @@ Validé par le PO ; les valeurs se régleront en test.
 Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en version réduite de l'adulte, avec une couleur adaptée : pelage roux clair rayé de beige, comme les vrais marcassins ; faon tacheté de blanc 🟢 (question 18, `boarlet_*.png`, `fawn_*.png`, `kit_*.png`).
 
 ## 4.3 Lapin — Sprint 12 (#51, lot 3)
-🟢 En jeu depuis le sprint 12 : `Rabbit` (`scenes/entities/rabbit.gd`), sur le socle commun du petit gibier `SmallGame`. Dessins de profil (repos en broutant, bonds, chute, carcasse entière puis entamée) tirés par `tools/pixel-art/make_small_game.py`, à retoucher dans l'atelier. 4 lapins au départ, à 5 tuiles au moins du Town Center 🟡.
+🟢 En jeu depuis le sprint 12 : `Rabbit` (`scenes/entities/rabbit.gd`), sur le socle commun du petit gibier `SmallGame`. Dessins de profil (repos en broutant, bonds, chute, carcasse entière puis entamée) tirés par `tools/pixel-art/make_small_game.py`, à retoucher dans l'atelier. À l'échelle (#127) : 30 cm, oreilles comprises (dessin réduit de moitié) 🟢. Au doigt, un animal se touche dans un carré d'au moins 44 pixels d'écran, quel que soit le zoom ; à la souris, seulement sur son dessin 🟢. 4 lapins au départ, à 5 tuiles au moins du Town Center 🟡.
 
 | Caractéristique | Prévu | Source |
 |---|---|---|
@@ -95,7 +95,7 @@ Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en v
 | Petit | Lapereau (#69) | #69 |
 
 ## 4.4 Cerf — Sprint 12 (#51, lot 3)
-🟢 En jeu depuis le sprint 12 : `Deer` (`scenes/entities/deer.gd`), mêmes règles que le lapin. 3 cerfs au départ, à côté d'un arbre, à 5 tuiles au moins du Town Center 🟡.
+🟢 En jeu depuis le sprint 12 : `Deer` (`scenes/entities/deer.gd`), mêmes règles que le lapin. À l'échelle (#127) : 1,75 m, bois compris (échelle 1,1) 🟢. 3 cerfs au départ, à côté d'un arbre, à 5 tuiles au moins du Town Center 🟡.
 
 | Caractéristique | Prévu | Source |
 |---|---|---|

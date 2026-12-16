@@ -146,6 +146,9 @@ const LONG_PRESS_MS: int = 500
 ## Tolérance du tap au doigt (#120), en pixels de l'écran : un tap qui ne
 ## touche personne prend le personnage du joueur le plus proche dans ce rayon.
 const TAP_RADIUS: float = 24.0
+## Au doigt, un animal se touche dans un carré d'au moins TOUCH_MIN_PX pixels
+## d'écran, même tout petit (#127 : le lapin fait 30 cm).
+const TOUCH_MIN_PX: float = 44.0
 ## Le mode « Multi-sélection » au doigt (#121) : ouvert par un appui long sur
 ## un personnage, chaque tap ajoute ou retire un personnage.
 var _multi_select: bool = false
@@ -3086,11 +3089,13 @@ func _handle_select(world_pos: Vector2, tolerant: bool = false) -> void:
 func _hostile_unit_at(world_pos: Vector2) -> Unit:
 	var hidden_below: float = _cover_y(world_pos)
 	var picked: Unit = null
+	var touch: float = TOUCH_MIN_PX / maxf(0.01, get_viewport().get_canvas_transform().get_scale().x)
 	for node: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
 		var u := node as Unit
 		if u == null or u.faction == Unit.Faction.PLAYER or not u.is_targetable():
 			continue
-		if u.hit_test(world_pos) and u.position.y > hidden_below \
+		var hit: bool = u.touch_test(world_pos, touch) if _touch_mode else u.hit_test(world_pos)
+		if hit and u.position.y > hidden_below \
 				and (picked == null or u.position.y > picked.position.y):
 			picked = u
 	return picked

@@ -1039,6 +1039,17 @@ func set_selected(value: bool) -> void:
 
 ## Vrai si le point (coordonnées monde) touche le personnage : son losange
 ## au sol ou son corps. Un corps au sol ne se sélectionne pas.
+## Au doigt (#127) : la zone de toucher fait au moins `size` pixels du monde
+## de côté (TOUCH_MIN_PX d'écran), centrée sur le dessin, même pour un
+## lapin de 30 cm.
+func touch_test(world_pos: Vector2, size: float) -> bool:
+	if hit_test(world_pos):
+		return true
+	if is_dead():
+		return false
+	var d: Vector2 = (world_pos - position - hit_rect.get_center()).abs()
+	return d.x <= size * 0.5 and d.y <= size * 0.5
+
 func hit_test(world_pos: Vector2) -> bool:
 	if is_dead():
 		return false

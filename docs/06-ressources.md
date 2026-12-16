@@ -75,7 +75,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Épuisé | Devient un rocher vide, non ciblable | — | |
 | Vie | immobile | scintillement discret, éclats à chaque coup 🔵 | #51 |
 
-**Apparence** 🟢 : `gold_rock.png` et `gold_rock_empty.png`, 96 × 92, échelle 0,72.
+**Apparence** 🟢 : `gold_rock.png` et `gold_rock_empty.png`, 96 × 92, échelle 0,72 agrandie 1,9 fois (#127) : le rocher fait 2,5 m de haut et presque toute sa tuile. Il grandit autour de son centre ; sa zone de clic et ses places de récolte grandissent avec lui. Même taille pour la carrière de pierre.
 
 ### Carcasse
 **Sprint 8** (#52), puis Sprint 12 pour le lapin et le cerf (#51).
@@ -99,7 +99,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Placement | Un bosquet de 6 buissons serrés, à 3 à 5 tuiles du Town Center, à plus de 7 tuiles de l'arbre d'une meute, jamais sous l'interface : visible dès le début 🟢 (provisoire) |
 | Quantité | 125 par buisson, comme dans Age of Empires II 🟢 (provisoire) |
 | Épuisé | Reste sur place, sans baies, non ciblable 🟢 ; le narrateur l'explique la première fois |
-| Apparence | Buisson plein, puis cueilli ; villageois qui porte un panier 🟢, ébauches de `tools/pixel-art/make_berry_bush.py` à retoucher dans l'atelier |
+| Apparence | Buisson plein, puis cueilli, 1,2 m de haut (dessin agrandi 1,4 fois, #127) ; villageois qui porte un panier 🟢, ébauches de `tools/pixel-art/make_berry_bush.py` à retoucher dans l'atelier |
 | Saisons | Plus abondant en été : chaque cueillette donne 25 % de plus (`baies = 1.25` dans `resources/climats.cfg`) 🟢 (#71) |
 
 ### Champ de ferme

@@ -16,7 +16,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 - **Bâtiments** 🟢 (#35) : ils ne marchent jamais sur un bâtiment. Si la ligne droite traverse le Town Center, ils le contournent par ses coins. Un ordre de déplacement sur le bâtiment les arrête à son bord, de leur côté. Derrière le bâtiment, ils sont cachés par lui ; devant, ils sont dessinés par-dessus.
 - **Répartition** 🟢 (#63) :
   - **écartement doux** : arrêtés ou au travail, deux personnages à moins d'un corps l'un de l'autre (losange de 44 × 22 pixels) s'écartent à 40 pixels par seconde, sans jamais monter sur un bâtiment. En marche, ils se croisent librement : personne n'est jamais bloqué ;
-  - **places de récolte** : 8 places autour de chaque arbre ou rocher, sur une ellipse de 56 × 28 pixels. Chaque récolteur prend la place libre la plus proche de lui et la garde pendant ses allers-retours. Au-delà de 8, ils partagent une place et l'écartement doux les sépare ;
+  - **places de récolte** : 8 places autour de chaque arbre ou rocher, sur une ellipse de 56 × 28 pixels (90 × 45 autour d'un rocher, plus gros depuis #127). Chaque récolteur prend la place libre la plus proche de lui et la garde pendant ses allers-retours. Au-delà de 8, ils partagent une place et l'écartement doux les sépare ;
   - **au Town Center** : le dépôt est instantané, ils repartent aussitôt. Ceux qui y restent (dépôt demandé, plus de ressource) s'écartent le long du bâtiment ;
   - **arrivée en groupe** : les places d'arrivée évitent les personnages déjà arrêtés à cet endroit et l'emprise du Town Center.
 - **Prénom breton** 🟢 (#83), affiché dans le panneau, les bulles et la chronique. La liste est dans `resources/recits.cfg` (section `[prenoms]`) ; un prénom déjà porté au village n'est repris que si tous le sont.
@@ -192,7 +192,7 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 ### Apparence 🟢 (brouillon 🟡)
 | Image | Fichier | Format |
 |---|---|---|
-| Repos | `assets/shared/units/knight_idle_<direction>.png` (et `knight.png`, vu de profil) | 96 × 100 |
+| Repos | `assets/shared/units/knight_idle_<direction>.png` (et `knight.png`, vu de profil) | 96 × 100, échelle 0,97 : 2,4 m du sabot au casque (#127) ; anneau de sélection 2 fois plus large |
 | Marche | `knight_walk_<direction>.png` | bandes de 4 images |
 | Coup d'épée | `knight_attack_<direction>.png` | bandes de 4 images |
 | Mort | `knight_death.png` : le cheval bascule sur le flanc | bande de 4 images |

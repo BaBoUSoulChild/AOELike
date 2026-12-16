@@ -41,13 +41,14 @@ const FRAMES: int = 4
 const WALK_FPS: float = 10.0
 ## Portrait : bouton de production et toast d'arrivée.
 const PORTRAIT: Texture2D = preload("res://assets/shared/ui/portrait_knight.png")
-## Cadrage : pieds du cheval à la ligne 93 de l'image de 100.
-const SPRITE_SCALE: float = 0.7
+## Cadrage : pieds du cheval à la ligne 93 de l'image de 100. À l'échelle
+## (#127) : 2,5 m du sabot au casque du cavalier.
+const SPRITE_SCALE: float = 0.97
 const SPRITE_OFFSET: Vector2 = Vector2(0.0, -43.0)
 ## Zone de clic sur le cheval et son cavalier (en plus du losange au sol).
-const HIT_RECT: Rect2 = Rect2(-26.0, -54.0, 52.0, 58.0)
+const HIT_RECT: Rect2 = Rect2(-36.0, -75.0, 72.0, 80.0)
 ## L'anneau de sélection est plus large : un cheval tient plus de place.
-const RING_SCALE: float = 1.5
+const RING_SCALE: float = 2.0
 
 static var _shared_anims: UnitAnimations = null
 

@@ -17,6 +17,14 @@ var quantity: int = 50
 var _is_depleted: bool = false
 
 const SPRITE_SCALE: float = 0.72
+## À l'échelle (#127) : les rochers d'or et de pierre font 2,5 m de haut, les
+## buissons de baies 1,2 m. Leurs dessins (et leurs zones de clic, calculées à
+## SPRITE_SCALE) sont agrandis d'autant.
+const ROCK_SCALE: float = 1.9
+## Le rocher grandit autour de son centre (celui de sa zone de clic) : il
+## reste posé au milieu de sa tuile.
+const ROCK_CENTER: Vector2 = Vector2(-4.0, 10.0)
+const BUSH_SCALE: float = 1.4
 
 const TEX_WOOD: Texture2D = preload("res://assets/shared/resources/tree.png")
 const TEX_GOLD: Texture2D = preload("res://assets/shared/resources/gold_rock.png")
@@ -132,6 +140,8 @@ var _falling: Sprite2D = null
 ## l'une de l'autre (voir Unit.PERSONAL_SPACE).
 const SLOT_COUNT: int = 8
 const SLOT_RADIUS: Vector2 = Vector2(56.0, 28.0)
+## Autour d'un rocher : SLOT_RADIUS × ROCK_SCALE × ROCK_SLOT_FACTOR.
+const ROCK_SLOT_FACTOR: float = 0.85
 var _slot_owners: Array = []
 
 func _ready() -> void:
@@ -153,14 +163,19 @@ func _build_visual() -> void:
 		Type.GOLD:
 			_sprite.texture = TEX_GOLD
 			_sprite.offset = OFFSET_GOLD
+			_sprite.scale = Vector2.ONE * SPRITE_SCALE * ROCK_SCALE
+			_sprite.position = ROCK_CENTER * (1.0 - ROCK_SCALE)
 		Type.STONE:
 			_sprite.texture = TEX_STONE
 			_sprite.offset = OFFSET_STONE
+			_sprite.scale = Vector2.ONE * SPRITE_SCALE * ROCK_SCALE
+			_sprite.position = ROCK_CENTER * (1.0 - ROCK_SCALE)
 		Type.FOOD when farm != null:
 			_sprite.visible = false
 		Type.FOOD when berries:
 			_sprite.texture = TEX_BERRY
 			_sprite.offset = OFFSET_BERRY
+			_sprite.scale = Vector2.ONE * SPRITE_SCALE * BUSH_SCALE
 		Type.FOOD:
 			_sprite.texture = food_textures[0] if not food_textures.is_empty() else null
 			_sprite.offset = food_offset
@@ -177,12 +192,16 @@ func wood_scale() -> float:
 static func wood_offset(species: String) -> Vector2:
 	return OFFSET_WOOD if TreeSizes.has_drawn_stages(species) else TreeSizes.sprite_offset(species)
 
-## Agrandissement par rapport à l'arbre d'avant le sprint 14 (zones de clic,
-## chute, secousse, l'oiseau posé) ; 1 pour les autres ressources.
+## Agrandissement par rapport au dessin d'avant le sprint 14 (zones de clic,
+## chute, secousse, l'oiseau posé) : la hauteur de l'arbre, ROCK_SCALE pour
+## un rocher, BUSH_SCALE pour un buisson ; 1 pour une carcasse ou un champ.
 func look_scale() -> float:
-	if resource_type != Type.WOOD:
-		return 1.0
-	return Echelle.height_px(TreeSizes.height(tree_size)) / (TreeSizes.DRAWN_HEIGHT * SPRITE_SCALE)
+	match resource_type:
+		Type.WOOD:
+			return Echelle.height_px(TreeSizes.height(tree_size)) / (TreeSizes.DRAWN_HEIGHT * SPRITE_SCALE)
+		Type.GOLD, Type.STONE:
+			return ROCK_SCALE
+	return BUSH_SCALE if berries and farm == null else 1.0
 
 ## Nom de l'arbre (« Jeune sapin », « Grand chêne »).
 func tree_name() -> String:
@@ -194,7 +213,8 @@ static func sprite_rect(type: Type, bush: bool = false, size: String = TreeSizes
 		species: String = TreeSizes.DEFAULT_SPECIES) -> Rect2:
 	if type == Type.FOOD and bush:
 		var s: Vector2 = TEX_BERRY.get_size()
-		return Rect2((OFFSET_BERRY - s / 2.0) * SPRITE_SCALE, s * SPRITE_SCALE)
+		var kb: float = SPRITE_SCALE * BUSH_SCALE
+		return Rect2((OFFSET_BERRY - s / 2.0) * kb, s * kb)
 	if type == Type.FOOD:
 		return Rect2(-24.0, -24.0, 48.0, 32.0)  # jamais placée en début de partie
 	var tex: Texture2D = {Type.WOOD: TEX_WOOD, Type.GOLD: TEX_GOLD, Type.STONE: TEX_STONE}[type]
@@ -203,7 +223,10 @@ static func sprite_rect(type: Type, bush: bool = false, size: String = TreeSizes
 		tex = TreeSizes.texture(species, Look.GREEN)
 		offset = wood_offset(species)
 	var px: Vector2 = tex.get_size()
-	var k: float = TreeSizes.sprite_scale(size, species) if type == Type.WOOD else SPRITE_SCALE
+	if type != Type.WOOD:
+		var kr: float = SPRITE_SCALE * ROCK_SCALE
+		return Rect2((offset - px / 2.0) * kr + ROCK_CENTER * (1.0 - ROCK_SCALE), px * kr)
+	var k: float = TreeSizes.sprite_scale(size, species)
 	return Rect2((offset - px / 2.0) * k, px * k)
 
 func collect(amount: int) -> int:
@@ -361,21 +384,28 @@ func claim_slot(who: Node2D) -> Vector2:
 		_slot_owners.resize(SLOT_COUNT)
 	var mine: int = _slot_owners.find(who)
 	if mine >= 0:
-		return slot_offset(mine)
+		return _slot(mine)
 	var best: int = -1
 	var best_free: bool = false
 	var best_d: float = INF
 	for i in SLOT_COUNT:
 		var owner: Object = _slot_owners[i]
 		var free: bool = owner == null or not is_instance_valid(owner) or owner.get("_target_resource") != self
-		var d: float = who.position.distance_squared_to(position + slot_offset(i))
+		var d: float = who.position.distance_squared_to(position + _slot(i))
 		if (free and not best_free) or (free == best_free and d < best_d):
 			best = i
 			best_free = free
 			best_d = d
 	if best_free:
 		_slot_owners[best] = who
-	return slot_offset(best)
+	return _slot(best)
+
+## Place i autour de cette ressource : plus loin autour d'un gros rocher
+## (#127), autour de son centre, pour rester hors du dessin.
+func _slot(i: int) -> Vector2:
+	if resource_type in [Type.GOLD, Type.STONE]:
+		return ROCK_CENTER + slot_offset(i) * ROCK_SCALE * ROCK_SLOT_FACTOR
+	return slot_offset(i)
 
 static func slot_offset(i: int) -> Vector2:
 	var angle: float = TAU * float(i) / float(SLOT_COUNT)
@@ -417,11 +447,20 @@ func get_hit_shape() -> PackedVector2Array:
 				out.append(p * k)
 			return out
 		Type.GOLD, Type.STONE:
-			return PackedVector2Array(HIT_GOLD)
+			var rock := PackedVector2Array()
+			for p: Vector2 in HIT_GOLD:
+				rock.append(ROCK_CENTER + (p - ROCK_CENTER) * ROCK_SCALE)
+			return rock
 	if farm != null:
 		var h: Vector2 = farm.get_footprint_half() * 0.95
 		return PackedVector2Array([Vector2(0.0, -h.y), Vector2(h.x, 0.0), Vector2(0.0, h.y), Vector2(-h.x, 0.0)])
-	return PackedVector2Array(HIT_BERRY if berries else HIT_FOOD)
+	return _scaled(HIT_BERRY, BUSH_SCALE) if berries else PackedVector2Array(HIT_FOOD)
+
+static func _scaled(points: Array[Vector2], k: float) -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for p: Vector2 in points:
+		out.append(p * k)
+	return out
 
 ## Ressemer un champ (#71) : il redonne sa nourriture.
 func refill(amount: int) -> void:

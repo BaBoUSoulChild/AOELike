@@ -40,20 +40,20 @@ func _check_rates() -> void:
 	v.stats.values["endurance"] = 5.0
 	# santé neutre (#68) : ni bonus de récupération, ni malus
 	v.fitness = 50.0
-	var table: Dictionary = {"marche": 2.0, "recolte": 5.0, "construction": 6.0, "fuite": 8.0, "combat": 10.0, "entrainement": 12.0}
+	var table: Dictionary = {"marche": 1.0, "recolte": 3.0, "construction": 6.0, "fuite": 8.0, "combat": 10.0, "entrainement": 12.0}
 	var ok: bool = true
 	for activity: String in table:
 		ok = ok and is_equal_approx(v.fatigue_rate(activity), table[activity])
-	check(ok, "endurance 5 (villageois) : le tableau du PO, marche +2 … entraînement +12 par minute")
+	check(ok, "endurance 5 (villageois) : le tableau du PO, marche +1 … entraînement +12 par minute")
 	check(is_equal_approx(v.fatigue_rate("repos"), -20.0), "le repos fait descendre de 20 par minute")
 	v.tick(600.0, Life.HARVEST)
-	check(is_equal_approx(v.fatigue, 50.0), "10 minutes de récolte : 50 %% de fatigue (%.1f)" % v.fatigue)
+	check(is_equal_approx(v.fatigue, 30.0), "10 minutes de récolte : 30 %% de fatigue (%.1f)" % v.fatigue)
 	v.tick(60.0, Life.REST)
-	check(is_equal_approx(v.fatigue, 30.0), "une minute de repos : 30 %")
+	check(is_equal_approx(v.fatigue, 10.0), "une minute de repos : 10 %")
 	var s := Life.new(UnitStats.roll("soldat"))
 	s.stats.values["endurance"] = 8.0
 	s.tick(600.0, Life.HARVEST)
-	check(is_equal_approx(s.fatigue, 31.25), "endurance 8 (soldat) : 1,6 fois moins vite (31 % au lieu de 50)")
+	check(is_equal_approx(s.fatigue, 18.75), "endurance 8 (soldat) : 1,6 fois moins vite (19 % au lieu de 30)")
 	var night := Life.new(UnitStats.roll("villageois"))
 	night.stats.values["endurance"] = 5.0
 	Conditions.fatigue = 1.5

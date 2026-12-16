@@ -80,8 +80,8 @@ Points de fatigue par minute, avant l'effet de l'endurance :
 | Activité | Fatigue par minute |
 |---|---|
 | Repos | −20 |
-| Marche | +2 |
-| Récolte | +5 |
+| Marche | +1 (décision du PO du 16 décembre, après l'outil d'équilibrage ; +2 avant) |
+| Récolte | +3 (décision du PO du 16 décembre ; +5 avant) |
 | Construction, réparation, entretien | +6 |
 | Fuite | +8 |
 | Combat | +10 |

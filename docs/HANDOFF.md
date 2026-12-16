@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 16 décembre 2026 (mis à jour à la fin du sprint 13).
+État au 16 décembre 2026 (mis à jour à la fin du sprint 14).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -23,10 +23,12 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 10 — Construction et artisan | #53, #90, #70, #54, #55 | ✅ fusionné (PR #113) |
 | 11 — Armée | #46, #47, #114, #115 | ✅ fusionné (PR #118) |
 | 12 — Monde vivant | #57, #51, #58, #72, #97 | ✅ fusionné (PR #122) |
-| **13 — La vie des personnages** | #120, #121, #64, #65, #68, #66, #67, #71, #69, #89, #88 | 🚧 PR du sprint ouverte (branche `claude/project-thread-70tz43`) |
-| 14 — Apocalypses | #60, #74, #75, #76, #77, #78 | à faire |
-| 15 — L'ennemi | #56, #79, #80 | à faire |
-| 16 — Recherche et développement | #85, #86 | à faire |
+| 13 — La vie des personnages | #120, #121, #64, #65, #68, #66, #67, #71, #69, #89, #88 | ✅ fusionné (PR #123) |
+| **14 — À l'échelle** | #124, #125, #126, #136, #127, #128, #129 | 🚧 PR du sprint ouverte (branche `claude/project-thread-84f7zb`) |
+| 15 — La grande carte | #130, #131, #132, #133, #134, #135 | à faire |
+| 16 — Apocalypses | #60, #74, #75, #76, #77, #78 | à faire |
+| 17 — L'ennemi | #56, #79, #80 | à faire |
+| 18 — Recherche et développement | #85, #86 | à faire |
 | Backlog | #48, #49, #59, #73, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
@@ -126,6 +128,22 @@ La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la dema
 - Faune : meute de 6 au plus, 10 lapins, 8 cerfs, plafond 40, 15 % de chance d'arrivée par nuit (50 % si la faune a fondu de moitié). Lapins et cerfs : un petit par couple et par mois.
 - Humeur : seuils (très content 75, refus sous 20, grève à 50 % du village, fin sous 30 %, départ après un mois), poids des états, contagion 20 % plafonnée à 15 points.
 
+## Sprint 14 : À l'échelle (un commit par ticket)
+Décision du PO du 16/12 : vraies proportions maintenant (sprints 14 et 15), « réalisme lisible » ; tuile de 3 m, 30 pixels par mètre au zoom 1 (un humain de 1,65 m garde ses 50 pixels). Proposition : Claude Doc « Proposition : vraies proportions et grande carte » ; images dans `/mnt/project-files/echelle-reelle/`.
+- **#124 Échelle** : `Echelle` (`scripts/echelle.gd`, `resources/echelle.cfg`) ; vitesses en m/s et vues en mètres dans `classes.cfg` ; marche isotrope (aussi vite vers le bas que vers la droite) ; carte des tests fixe (`test_map_size()`, 32 × 32).
+- **#125 Bâtiments** : emprises réelles (Town Center 6 × 6, maison 3, caserne et écurie 5, ferme 8) ; `Building.look_scale()` agrandit les dessins d'avant en attendant l'habillage.
+- **#126 Arbres** : `TreeSizes` (`resources/arbres.cfg`) : jeune 7 m, adulte 14 m, grand 20 m. Tap : une petite ressource passe avant un feuillage. Zone libre de 2 tuiles autour du Town Center. Contournement des bâtiments corrigé (un personnage qui longe un mur ne le traverse plus).
+- **#136 Espèces d'arbres** (demande du PO) : sapin, pin parasol, bouleau, saule pleureur en trois saisons (`tools/pixel-art/make_tree_species.py`), en bosquets ; le chêne garde ses étapes de coupe ; zone de clic calculée sur les dessins. Le chêne agrandi paraît grossier : à redessiner avec l'habillage.
+- **#127 Animaux et ressources** : lapin 30 cm, cerf 1,75 m, chevalier 2,4 m, rochers 2,5 m (`ROCK_SCALE`), buissons 1,2 m (`BUSH_SCALE`) ; au doigt, un animal se touche dans un carré de 44 pixels d'écran.
+- **#128 Caméra et lisibilité** : zoom 0,2 à 2,5 multiplicatif ; vue de loin (`LodLayer`) sous 0,45 ; arbres et bâtiments transparents devant les siens (le clic reste au premier plan).
+- **#129 Distances** : toutes en mètres dans `resources/distances.cfg` (`Distances`) ; trajets de récolte dans `tools/balance/simulate.py`.
+- Tests : `test_scale`, `test_trees`, `test_far_view` ; aides `free_site()`, `park_others()`, `clear_resources_at()`, drapeau `wants_tree_sizes()` (faux : jeunes chênes). Plusieurs tests rendus robustes aux grands arbres et à la carte de 32 × 32.
+
+### Valeurs proposées dans le sprint 14 (🟡, à valider par le PO)
+- Arbres : parts des tailles (50 / 40 / 10 %) et des espèces (chêne 30, sapin 25, bouleau 20, pin 15, saule 10 %), bosquets (4 tuiles, 7 fois sur 10).
+- Distances de `distances.cfg` (reprises des valeurs en tuiles d'avant, converties).
+- Le jeu démarre toujours au zoom 1 (on ne voit que le Town Center et ses abords) : à revoir avec la grande carte.
+
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :
 - Tous les humains savent tout faire ; les classes ne diffèrent que par leurs valeurs (`resources/classes.cfg`, ±10 % par individu).
@@ -147,7 +165,7 @@ Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les
 ## 5. Conventions du projet
 
 ### Git et GitHub
-- Branche de travail : celle que donne la session (sprint 13 : `claude/project-thread-70tz43`). Ne pousser nulle part ailleurs sans accord.
+- Branche de travail : celle que donne la session (sprint 14 : `claude/project-thread-84f7zb`). Ne pousser nulle part ailleurs sans accord.
 - **Un commit par ticket**, message en français commençant par le numéro (`#53 Construction de bâtiments`).
 - Fin de sprint : Claude ouvre **la PR du sprint** vers `main` ; **le PO fusionne** (déploiement), puis Claude repart de `main` pour le sprint suivant (la branche est remise sur `origin/main`).
 - Pas de PR, de fusion ni d'approbation sans demande du PO. Commentaires GitHub rares.
@@ -163,6 +181,7 @@ Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les
 - GDScript typé, commentaires `##` en français qui expliquent la règle du jeu.
 - Données modifiables par le PO dans `resources/*.cfg` (classes, bâtiments, récits).
 - Iso : tuiles 128 × 64, `IsoUtils.tile_to_screen` / `screen_to_tile` ; fenêtre 960 × 540.
+- Échelle (#124) : une tuile = 3 m, 30 pixels par mètre de haut ; distances et vitesses en mètres (`Echelle`, `Distances`), jamais en pixels dans les réglages.
 - Dessins générés par des scripts Python dans `tools/pixel-art/` (lancer avec `python3 -B`, supprimer `__pycache__`). Zones de clic : `python3 tools/hit_shapes.py`, recopier les constantes.
 - Atelier pixel art : `python3 tools/pixel-editor/build.py`, puis republier l'artefact « Atelier pixel art — AOELike » depuis `tools/pixel-editor/index.html` (jamais d'édition directe de l'artefact).
 

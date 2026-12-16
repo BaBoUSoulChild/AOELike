@@ -135,14 +135,15 @@ Décision du PO du 16/12 : vraies proportions maintenant (sprints 14 et 15), « 
 - **#126 Arbres** : `TreeSizes` (`resources/arbres.cfg`) : jeune 7 m, adulte 14 m, grand 20 m. Tap : une petite ressource passe avant un feuillage. Zone libre de 2 tuiles autour du Town Center. Contournement des bâtiments corrigé (un personnage qui longe un mur ne le traverse plus).
 - **#136 Espèces d'arbres** (demande du PO) : sapin, pin parasol, bouleau, saule pleureur en trois saisons (`tools/pixel-art/make_tree_species.py`), en bosquets ; le chêne garde ses étapes de coupe ; zone de clic calculée sur les dessins. Le chêne agrandi paraît grossier : à redessiner avec l'habillage.
 - **#127 Animaux et ressources** : lapin 30 cm, cerf 1,75 m, chevalier 2,4 m, rochers 2,5 m (`ROCK_SCALE`), buissons 1,2 m (`BUSH_SCALE`) ; au doigt, un animal se touche dans un carré de 44 pixels d'écran.
-- **#128 Caméra et lisibilité** : zoom 0,2 à 2,5 multiplicatif ; vue de loin (`LodLayer`) sous 0,45 ; arbres et bâtiments transparents devant les siens (le clic reste au premier plan).
+- **#128 Caméra et lisibilité** : zoom 0,2 à 2,5 multiplicatif ; vue de loin (`LodLayer`) sous 0,3 (0,45 avant la recette) ; arbres et bâtiments transparents devant les siens (le clic reste au premier plan).
 - **#129 Distances** : toutes en mètres dans `resources/distances.cfg` (`Distances`) ; trajets de récolte dans `tools/balance/simulate.py`.
+- **Recette dans Chrome** (`tests/acceptation/RESULTATS-2026-12-16-sprint14.md`) : 5 défauts corrigés (zoom de départ 0,5, narrateur et chronique avec les espaces insécables, nombre et unité insécables, vue de loin sous 0,3, ligne d'aide qui passe à la ligne).
 - Tests : `test_scale`, `test_trees`, `test_far_view` ; aides `free_site()`, `park_others()`, `clear_resources_at()`, drapeau `wants_tree_sizes()` (faux : jeunes chênes). Plusieurs tests rendus robustes aux grands arbres et à la carte de 32 × 32.
 
 ### Valeurs proposées dans le sprint 14 (🟡, à valider par le PO)
 - Arbres : parts des tailles (50 / 40 / 10 %) et des espèces (chêne 30, sapin 25, bouleau 20, pin 15, saule 10 %), bosquets (4 tuiles, 7 fois sur 10).
 - Distances de `distances.cfg` (reprises des valeurs en tuiles d'avant, converties).
-- Le jeu démarre toujours au zoom 1 (on ne voit que le Town Center et ses abords) : à revoir avec la grande carte.
+- Le jeu démarre au zoom 0,5 (recette : au zoom 1, le Town Center remplissait l'écran) ; les tests gardent le zoom 1 (`game.start_zoom`).
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

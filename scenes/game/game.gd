@@ -56,6 +56,12 @@ const MSG_NO_REPAIR_WOOD: String = "Plus de bois : la réparation s'arrête"
 const MSG_RUIN_NO_REPAIR: String = "Une ruine ne se répare pas"
 ## Construction (#53) : le fantôme est rouge, la pose est refusée.
 const MSG_NO_ROOM: String = "Emplacement occupé"
+## Recherche de chemin (#131) : destination enfermée, ou grand détour (un
+## chemin une fois et demie plus long que la ligne droite, au-delà de 12 m).
+const MSG_NO_PATH: String = "Impossible d'y aller : le passage est bouché"
+const DETOUR_RATIO: float = 1.5
+const DETOUR_MIN_METRES: float = 12.0
+var last_move_detour: bool = false
 ## Débogage (#45) : F4 inflige ces dégâts au Town Center, tant que la faction
 ## ennemie (#56) n'existe pas.
 const DEBUG_TC_DAMAGE: float = 100.0
@@ -302,6 +308,8 @@ func _ready() -> void:
 	# l'index spatial des ressources (#130), avant qu'elles soient posées
 	ResourceNode.index = SpatialGrid.new()
 	Unit.crowd = SpatialGrid.new()
+	# la grille de la recherche de chemin (#131), avant les obstacles
+	_build_path_grid()
 	_build_clock()
 	_build_weather()
 	_build_climate()
@@ -354,6 +362,8 @@ func _on_back_pressed() -> void:
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 	Unit.awake_rect = Rect2()
+	if PathGrid.current == path_grid:
+		PathGrid.current = null
 
 # -------------------------------------------------------------------------------
 # Le temps qui passe (#57)
@@ -838,12 +848,56 @@ static func tc_origin() -> Vector2i:
 	@warning_ignore("integer_division")
 	return TC_TILE - Vector2i.ONE * ((TownCenter.FOOTPRINT_TILES - 1) / 2)
 
+# -------------------------------------------------------------------------------
+# Recherche de chemin (#131)
+# -------------------------------------------------------------------------------
+var path_grid: PathGrid = null
+## Les cases que bouche chaque obstacle (ressource ou bâtiment).
+var _blocking: Dictionary = {}
+
+func _build_path_grid() -> void:
+	path_grid = PathGrid.new()
+	path_grid.setup(MAP_W, MAP_H)
+	PathGrid.current = path_grid
+	ResourceNode.on_enter = _on_resource_entered
+	ResourceNode.on_exit = _unblock
+
+## Les arbres, les rochers d'or et de pierre bouchent leur tuile ; un
+## buisson, une carcasse ou un champ se traversent.
+static func blocks_path(n: ResourceNode) -> bool:
+	if n.is_depleted():
+		return false
+	return n.resource_type == ResourceNode.Type.WOOD or n.resource_type == ResourceNode.Type.GOLD \
+		or n.resource_type == ResourceNode.Type.STONE
+
+func _on_resource_entered(n: ResourceNode) -> void:
+	if blocks_path(n):
+		_block(n, [IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position))])
+
+func _block(obj: Object, tiles: Array[Vector2i]) -> void:
+	if path_grid == null or _blocking.has(obj):
+		return
+	var cells: Array[Vector2i] = []
+	for t: Vector2i in tiles:
+		cells.append_array(PathGrid.tile_cells(t))
+	_blocking[obj] = cells
+	path_grid.block_cells(cells, 1)
+
+func _unblock(obj: Object) -> void:
+	if path_grid == null or not _blocking.has(obj):
+		return
+	path_grid.block_cells(_blocking[obj], -1)
+	_blocking.erase(obj)
+
 ## Un bâtiment entre dans le village : ses tuiles sont prises, le jeu suit
 ## sa production, ses dégâts et sa destruction.
 func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 	b.tiles = tiles
 	for t: Vector2i in tiles:
 		_occupied_tiles[t] = true
+	# on contourne le bâtiment, sauf un champ que l'on traverse (#131)
+	if not b.is_walkable():
+		_block(b, tiles)
 	_buildings.append(b)
 	b.unit_produced.connect(_on_unit_produced)
 	b.room_check = _has_room
@@ -859,6 +913,7 @@ func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 func _unregister_building(b: Building) -> void:
 	for t: Vector2i in b.tiles:
 		_occupied_tiles.erase(t)
+	_unblock(b)
 	_buildings.erase(b)
 	if _selected_building == b:
 		_select_building(null)
@@ -1867,6 +1922,8 @@ func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2, bush: bool = fals
 	return false
 
 func _on_resource_depleted(node: ResourceNode) -> void:
+	# une souche ou une mine vide se traverse (#131)
+	_unblock(node)
 	var idx: int = _resource_nodes.find(node)
 	if idx >= 0:
 		_resource_nodes.remove_at(idx)
@@ -2960,7 +3017,8 @@ func _handle_right_action(world_pos: Vector2) -> void:
 			_order_reply("ordre_depot", carriers)
 			return
 	if _handle_move(world_pos):
-		_order_reply("ordre_deplacement", _selected_units)
+		# un grand détour (#131) : ils le disent
+		_order_reply("ordre_detour" if last_move_detour else "ordre_deplacement", _selected_units)
 
 ## Tap au doigt (#120), la règle des RTS mobiles : taper un des siens le
 ## sélectionne, taper le reste donne l'ordre. Sur le personnage déjà
@@ -3219,9 +3277,28 @@ func _handle_move(world_pos: Vector2, units: Array[Human] = _selected_units) -> 
 	if not IsoUtils.in_bounds(tile, Vector2i(MAP_W, MAP_H)):
 		return false
 	var base: Vector2 = _tile_to_screen(tile.x, tile.y)
+	# un seul chemin pour le groupe (#131), du milieu du groupe à la tuile
+	# visée ; chacun rejoint ensuite sa place dans la formation
+	var middle: Vector2 = Vector2.ZERO
+	for u: Human in units:
+		middle += u.position
+	middle /= units.size()
+	var shared: PackedVector2Array = path_grid.find_path(middle, base) if path_grid != null else PackedVector2Array()
+	last_move_detour = false
+	if path_grid != null and path_grid.last_failed:
+		# passage bouché (une clairière fermée par la forêt) : on n'y va pas
+		notify(ToastStack.Category.REFUSAL, MSG_NO_PATH, base)
+		narrate("chemin_bloque")
+		return false
+	if not shared.is_empty():
+		var straight: float = Echelle.ground_distance(middle, base)
+		last_move_detour = straight > DETOUR_MIN_METRES \
+			and PathGrid.length_metres(middle, shared) > straight * DETOUR_RATIO
 	var places: Array[Vector2] = _arrival_places(base, units)
 	for i in range(units.size()):
 		units[i].order_move(places[i])
+		if not shared.is_empty():
+			units[i].follow_path(shared, places[i])
 	return true
 
 ## Places d'arrivée d'un ordre de groupe : celles de GROUP_OFFSETS, puis un
@@ -3241,7 +3318,8 @@ func _arrival_places(base: Vector2, units: Array[Human]) -> Array[Vector2]:
 	var taken: Array[Vector2] = []
 	for o: Vector2 in offsets:
 		var p: Vector2 = base + o
-		var ok: bool = true
+		# jamais sur un arbre ou un rocher (#131)
+		var ok: bool = path_grid == null or not path_grid.is_blocked_at(p)
 		for b: Building in _buildings:
 			if Villager._diamond_norm(p - b.position, b.get_footprint_half() + Villager.BODY_HALF) < 1.0:
 				ok = false

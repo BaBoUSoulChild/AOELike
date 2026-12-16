@@ -212,6 +212,8 @@ static func values() -> Dictionary:
 		"arbres.adulte_bois": TreeSizes.wood("adulte"),
 		"arbres.grand_hauteur": TreeSizes.height("grand"),
 		"arbres.grand_bois": TreeSizes.wood("grand"),
+		# la recherche de chemin (#131)
+		"chemin.case": Echelle.metres(1.0 / PathGrid.CELLS_PER_TILE),
 		# le budget de fluidité (#130), comme FPS_TARGET_PC et FPS_TARGET_MOBILE (game.gd)
 		"fluidite.pc": 60,
 		"fluidite.mobile": 30,

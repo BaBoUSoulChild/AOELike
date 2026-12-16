@@ -232,7 +232,7 @@ Ce qu'ils disent aujourd'hui :
 
 | Réplique | Quand | Exemples | Importante | Pause |
 |---|---|---|---|---|
-| Réponse à un ordre | déplacement, récolte du bois, de l'or, de la pierre (« À la carrière ! », #70) ou de la nourriture, dépôt, réparation (#45), construction (« Au chantier ! », #53), attaque | « J'y vais ! », « Encore du bois ? », « À l'attaque ! » (courageux), « S'il le faut… » (peureux) | | 8 s ; 3 s pour tout le village |
+| Réponse à un ordre | déplacement, récolte du bois, de l'or, de la pierre (« À la carrière ! », #70) ou de la nourriture, dépôt, réparation (#45), construction (« Au chantier ! », #53), attaque ; grand détour (« Il va falloir faire le tour. », #131) | « J'y vais ! », « Encore du bois ? », « À l'attaque ! » (courageux), « S'il le faut… » (peureux) | | 8 s ; 3 s pour tout le village |
 | Attaque | il est attaqué | « Tu vas me le payer ! » (courageux), « Au secours ! » (peureux) | oui | 15 s |
 | Douleur | un coup qui ne le tue pas | « Même pas mal ! » (courageux), « Aïe, ma jambe ! » (peureux) | oui | 8 s |
 | Deuil | un camarade meurt à moins de 400 pixels : le plus proche le pleure | « Non ! Erwan ! », « Adieu, Erwan… » | oui | 20 s |

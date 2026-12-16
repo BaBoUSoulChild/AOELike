@@ -168,6 +168,19 @@ var _has_task_saved: bool = false
 var _saved_state: State = State.FREE
 var _saved_target: Vector2 = Vector2.ZERO
 var _saved_moving: bool = false
+## Le chemin en cours (#131) : ses virages, le prochain à atteindre, la
+## destination pour laquelle il a été calculé et l'état de la grille alors.
+var _path := PackedVector2Array()
+var _path_i: int = 0
+var _path_goal: Vector2 = Vector2.INF
+var _path_version: int = -1
+## Une destination qui bouge de plus de tant de pixels (une cible qui fuit)
+## fait recalculer le chemin ; un virage est atteint à tant de pixels.
+const REPLAN_PX: float = 32.0
+## Ce déplacement-ci va tout droit, sans chemin (un sanglier qui flâne entre
+## les troncs de son bosquet) ; tout nouvel ordre l'efface.
+var direct_walk: bool = false
+const WAYPOINT_PX: float = 3.0
 
 ## Index spatial des personnages de la partie en cours (#130) : chacun s'y
 ## range en entrant dans la scène et change de case en marchant. L'écartement
@@ -530,6 +543,7 @@ func move_to(world_pos: Vector2) -> void:
 	_target = _outside_buildings(world_pos)
 	_moving = true
 	_move_ordered = false
+	_forget_path()
 
 ## Ordre de déplacement donné par le joueur (#46, décision du PO, comme dans
 ## Age of Empires II) : il passe avant la riposte. Un courageux attaqué en
@@ -553,6 +567,7 @@ func stop() -> void:
 	_state = State.FREE
 	_moving = false
 	velocity = Vector2.ZERO
+	_forget_path()
 
 # -------------------------------------------------------------------------------
 # Combat (#39) : attaque, poursuite, riposte, fuite
@@ -638,6 +653,7 @@ func attack(target: Unit, ordered: bool = true) -> bool:
 	_state = State.ATTACKING
 	_moving = false
 	_threat = null
+	_forget_path()
 	speed_factor = 1.0
 	# la poursuite s'arrête si la cible s'éloigne au-delà de sa vue (ou de
 	# la distance de départ, si on l'a envoyé plus loin)
@@ -876,13 +892,60 @@ func _face(dir: Vector2) -> void:
 	if absf(dir.normalized().x) > 0.01:
 		_facing_left = dir.x < 0.0
 
-## Prochain point à viser pour aller à dest sans marcher sur un bâtiment :
+## Prochain point à viser pour aller à dest (#131) : le prochain virage du
+## chemin donné par la grille (PathGrid), ou dest elle-même quand la ligne
+## droite est libre. Le chemin est recalculé quand la destination bouge de
+## plus de REPLAN_PX pixels, ou quand un obstacle apparaît sur la carte.
+func _steer(dest: Vector2) -> Vector2:
+	var grid: PathGrid = PathGrid.current
+	if direct_walk:
+		return dest
+	if grid == null:
+		return _steer_buildings(dest)
+	if _path_goal == Vector2.INF or _path_goal.distance_squared_to(dest) > REPLAN_PX * REPLAN_PX \
+			or _path_version != grid.blocked_version:
+		_path = grid.find_path(position, dest)
+		_path_i = 0
+		_path_goal = dest
+		_path_version = grid.blocked_version
+	while _path_i < _path.size() - 1 and position.distance_squared_to(_path[_path_i]) < WAYPOINT_PX * WAYPOINT_PX:
+		_path_i += 1
+	if _path_i < _path.size() - 1:
+		return _path[_path_i]
+	return dest
+
+## Suit un chemin déjà calculé (ordre de groupe, #131) jusqu'à dest : on part
+## du virage le plus lointain que l'on voit d'ici.
+func follow_path(path: PackedVector2Array, dest: Vector2) -> void:
+	var grid: PathGrid = PathGrid.current
+	if grid == null or path.size() < 2:
+		return
+	_path = path.duplicate()
+	_path[_path.size() - 1] = dest
+	_path_i = 0
+	var here: Vector2 = PathGrid.cell_space(position)
+	while _path_i < _path.size() - 2 and grid.line_clear(here, PathGrid.cell_space(_path[_path_i + 1])):
+		_path_i += 1
+	_path_goal = dest
+	_path_version = grid.blocked_version
+
+## Le chemin suivi en ce moment (virages et arrivée), vide en ligne droite.
+func current_path() -> PackedVector2Array:
+	return _path.slice(_path_i) if _path_goal != Vector2.INF else PackedVector2Array()
+
+func _forget_path() -> void:
+	direct_walk = false
+	_path = PackedVector2Array()
+	_path_i = 0
+	_path_goal = Vector2.INF
+
+## Sans grille (avant #131) : un point à viser pour aller à dest sans marcher sur un bâtiment :
 ## dest elle-même si la ligne droite est libre, sinon un coin du bâtiment.
 ## Un bâtiment qui contient dest (dépôt) ou le personnage (il en sort) est
 ## ignoré. Un personnage qui longe le mur, un rien dans la marge d'un
 ## demi-corps (arrondis du calcul), contourne quand même en serrant le mur :
 ## sinon il traverserait tout le bâtiment.
-func _steer(dest: Vector2) -> Vector2:
+func _steer_buildings(dest: Vector2) -> Vector2:
 	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
 		var building := node as Node2D
 		if (building as Building).is_walkable():

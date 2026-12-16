@@ -90,6 +90,8 @@ func _check_speed(t: Trails, tile: Vector2i) -> void:
 	for start: Vector2 in [on_grass, on_path]:
 		v.position = start
 		v.move_to(start + Vector2(0, 300))
+		# tout droit, quels que soient les arbres tirés au hasard (#131)
+		v.direct_walk = true
 		v._move_towards(start + Vector2(0, 300), 0.1, Vector2.ZERO)
 		dist.append(v.velocity.length())
 		v.stop()

@@ -6,7 +6,7 @@
 zoom = Vector2(1, 1)
 script = ExtResource("1")
 move_speed = 400.0
-zoom_min = 0.5
+zoom_min = 0.2
 zoom_max = 2.5
 zoom_step = 0.15
 drag_sensitivity = 1.0

@@ -149,6 +149,15 @@ const TAP_RADIUS: float = 24.0
 ## Au doigt, un animal se touche dans un carré d'au moins TOUCH_MIN_PX pixels
 ## d'écran, même tout petit (#127 : le lapin fait 30 cm).
 const TOUCH_MIN_PX: float = 44.0
+## Transparence (#128) : un arbre ou un bâtiment dessiné devant un des
+## personnages du joueur s'efface en partie, pour qu'on le voie derrière.
+## Le clic, lui, reste au premier plan.
+const SEE_THROUGH_ALPHA: float = 0.45
+const SEE_THROUGH_EVERY: float = 0.1
+## Vitesse du fondu, en opacité par seconde.
+const SEE_THROUGH_FADE: float = 4.0
+## Points du corps testés : le ventre et la tête, au-dessus des pieds.
+const SEE_THROUGH_PROBES: Array[Vector2] = [Vector2(0.0, -22.0), Vector2(0.0, -44.0)]
 ## Le mode « Multi-sélection » au doigt (#121) : ouvert par un appui long sur
 ## un personnage, chaque tap ajoute ou retire un personnage.
 var _multi_select: bool = false
@@ -171,6 +180,12 @@ var _help: HelpBar = null
 var _toasts: ToastStack = null
 ## Vrai si le joueur utilise le doigt : les instructions parlent de taps.
 var _touch_mode: bool = false
+var _lod: LodLayer = null
+var _see_through_timer: float = 0.0
+## Les dessins qui couvrent un des siens en ce moment (Sprite2D → vrai).
+var _covers: Dictionary = {}
+## Les dessins en cours de fondu (Sprite2D → vrai).
+var _fading: Dictionary = {}
 var _production_bar: ProgressBar = null
 ## Fiche du personnage sélectionné (#62).
 var _selection_panel: SelectionPanel = null
@@ -292,6 +307,7 @@ func _ready() -> void:
 	_build_fireflies()
 	_build_ambience()
 	_build_wildlife()
+	_build_lod()
 	apply_season()
 	_setup_camera_limits()
 	_update_help()
@@ -509,6 +525,13 @@ func _build_game_menu() -> void:
 
 ## Le décor vivant (#51) : sous les personnages pour ce qui est au sol
 ## (touffes, poussière, ombres des oiseaux), au-dessus pour le reste.
+## La vue de loin (#128) : pastilles et icônes sous LodLayer.LOD_ZOOM.
+func _build_lod() -> void:
+	_lod = LodLayer.new()
+	_lod.name = "VueDeLoin"
+	_lod.game = self
+	add_child(_lod)
+
 func _build_ambience() -> void:
 	_ambience = Ambience.new()
 	_ambience.name = "Ambiance"
@@ -2569,6 +2592,7 @@ func _setup_camera_limits() -> void:
 func _process(delta: float) -> void:
 	_clock += delta
 	_update_world(delta)
+	_update_see_through(delta)
 	# la caméra garde sa vitesse, quelle que soit la vitesse de jeu (#57)
 	_move_camera_keyboard(delta / maxf(0.01, Engine.time_scale))
 	_update_product_buttons()
@@ -3209,6 +3233,56 @@ func _building_at(world_pos: Vector2) -> Building:
 
 ## Profondeur du bâtiment le plus en avant sous le point (-INF s'il n'y en a
 ## pas) : ce qui est dessiné derrière lui, à cet endroit, est caché.
+## Transparence (#128) : toutes les SEE_THROUGH_EVERY secondes, cherche les
+## arbres et les bâtiments dessinés devant un des siens ; chaque image, leur
+## opacité glisse vers SEE_THROUGH_ALPHA, ou revient à 1.
+func _update_see_through(delta: float) -> void:
+	_see_through_timer -= delta
+	if _see_through_timer <= 0.0:
+		_see_through_timer = SEE_THROUGH_EVERY
+		_covers = find_covers()
+		for sprite: Variant in _covers:
+			_fading[sprite] = true
+	for sprite: Variant in _fading.keys():
+		if not is_instance_valid(sprite):
+			_fading.erase(sprite)
+			continue
+		var s2d := sprite as Sprite2D
+		var target: float = SEE_THROUGH_ALPHA if _covers.has(sprite) else 1.0
+		s2d.modulate.a = move_toward(s2d.modulate.a, target, SEE_THROUGH_FADE * delta)
+		if is_equal_approx(s2d.modulate.a, 1.0) and not _covers.has(sprite):
+			_fading.erase(sprite)
+
+## Les dessins (arbres, bâtiments) qui cachent en ce moment un des
+## personnages du joueur.
+func find_covers() -> Dictionary:
+	var out: Dictionary = {}
+	for h: Human in _villagers:
+		if h.is_dead() or not h.visible:
+			continue
+		for n: ResourceNode in _resource_nodes:
+			if n.resource_type != ResourceNode.Type.WOOD or n.is_depleted() or n._sprite == null \
+					or n.position.y <= h.position.y or out.has(n._sprite):
+				continue
+			for probe: Vector2 in SEE_THROUGH_PROBES:
+				if Geometry2D.is_point_in_polygon(h.position + probe - n.position, n.get_hit_shape()):
+					out[n._sprite] = true
+					break
+		for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
+			var b := node as Building
+			if b == null or not b.built or b.is_walkable() or b._sprite == null \
+					or b.position.y <= h.position.y or out.has(b._sprite):
+				continue
+			for probe: Vector2 in SEE_THROUGH_PROBES:
+				if b.contains_point(h.position + probe):
+					out[b._sprite] = true
+					break
+	return out
+
+## Vrai si ce dessin s'efface en ce moment pour montrer un des siens.
+func is_see_through(sprite: Sprite2D) -> bool:
+	return _covers.has(sprite)
+
 func _cover_y(world_pos: Vector2) -> float:
 	var b: Building = _building_at(world_pos)
 	return b.position.y if b != null else -INF

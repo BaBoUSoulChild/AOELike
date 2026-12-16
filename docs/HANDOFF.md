@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 16 décembre 2026 (mis à jour à la fin du sprint 15).
+État au 16 décembre 2026 (mis à jour à la fin du sprint 16, « Une vraie partie »).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -25,15 +25,19 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 12 — Monde vivant | #57, #51, #58, #72, #97 | ✅ fusionné (PR #122) |
 | 13 — La vie des personnages | #120, #121, #64, #65, #68, #66, #67, #71, #69, #89, #88 | ✅ fusionné (PR #123) |
 | 14 — À l'échelle | #124, #125, #126, #136, #127, #128, #129 | ✅ fusionné (PR #138) |
-| **15 — La grande carte** | #130, #131, #132, #133, #135, #134 | 🚧 PR du sprint ouverte (branche `claude/project-thread-p2yi9f`) |
-| 16 — Apocalypses | #60, #74, #75, #76, #77, #78 | à faire |
-| 17 — L'ennemi | #56, #79, #80 | à faire |
-| 18 — Recherche et développement | #85, #86 | à faire |
-| Backlog | #48, #49, #59, #73, #81, #87, #91, #93, #94 | — |
+| 15 — La grande carte | #130, #131, #132, #133, #135, #134 | ✅ fusionné (PR #139) |
+| **16 — Une vraie partie (V1)** | #56, #79, #145 | 🚧 PR du sprint ouverte (branche `claude/project-thread-t1h4xw`) |
+| 17 — Première partie (V1) | #146, #147, #148, #149 | à faire |
+| 18 — Finitions V1 | #150, #151, #152, #153, #141, #142, #144 | à faire (#141, #142, #144 : PR 143) |
+| Session de test V1 | une partie de chaque mode par la partenaire du PO | après le sprint 18 |
+| 19 — Apocalypses | #60, #74, #78 | à faire |
+| 20 — Le camp ennemi | #80 | à faire |
+| 21 — Recherche et développement | #85, #77, #86 | à faire |
+| Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94, #117, #119 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
 
-## 3. Sprint 10 : où on en est
+## 3. Sprint 10 : construction et artisan (terminé)
 
 ### Ordre retenu (pour que le jeu reste jouable après chaque ticket)
 1. **#53 Construction** — la maison sert de premier bâtiment constructible, affichée en bloc de couleur tant qu'elle n'est pas dessinée.
@@ -164,6 +168,37 @@ Ordre suivi : #130, #131, #132, #133, #135, #134, puis la recette.
 - Fluidité : objectif 60 images/s sur ordinateur, 30 sur mobile ; avertissement après 15 s sous 60 % de l'objectif.
 - Mini-carte : 240 pixels de large à la souris, 300 au doigt.
 
+## Sprint 16 : Une vraie partie (V1)
+Décision du PO du 16/12 (bilan avant la V1, Claude Doc « Bilan checkpoint : Edge of Empire avant une V1 ») : une première partie de 30 à 45 minutes qu'une joueuse débutante comprend seule, gagne et termine, sur ordinateur (téléphone en bêta). Les sprints 16 à 18 y mènent ; les apocalypses passent après (sprint 19).
+
+### Ordre retenu (un commit par ticket)
+1. **#56 Faction ennemie : socle** — camps génériques (aucune règle écrite pour « l'ennemi » seul), couleur de camp, attaque des bâtiments par les personnages, vigilance des soldats et chevaliers, alerte « attaqué ».
+2. **#79 Vagues d'attaque** — mode Survie : calendrier dans `resources/vagues.cfg`, apparition au bord de la carte, toast d'alerte, marche sur le village, 5 vagues en Facile (10 en Normale), victoire et défaite.
+3. **#145 Village paisible** — choix du mode à l'écran titre, objectif affiché avec sa progression, écran de fin commun aux deux modes (durée, bilan, « Rejouer cette carte », « Écran titre »).
+4. Recette dans Chrome, rapport, puis la PR du sprint.
+
+### Ce qui est livré
+- **#56 Faction ennemie : socle** : `Factions` (`resources/factions.cfg` : nom, couleur, `degats_batiments` 0,25, `vigilance` 0,5 s) ; couleur de camp par shader (`scenes/entities/team_color.gdshader`), portée par les classes `couleur_de_camp` (soldat, chevalier) : joueur bleu (décision 55), pillards rouges. `Building.faction` et signal `attacked` ; `Unit` : état `SIEGING`, `attack_building`, `can_siege` (jamais la faune), `vigilant` (classes.cfg), `raid(goal)` (assaut), `enemy_in_sight`, `nearest_enemy_building`, `has_life` (faux pour les pillards : ni âge, ni faim, ni fatigue) ; refuge seulement chez les siens. `game.spawn_foe`, `foes()`, alerte « … est attaqué » (20 s par bâtiment), mini-carte à la couleur du camp, bâtiments transparents devant un ennemi caché. Récit `batiment_attaque`, article `ennemis.md` (thème « L'ennemi »).
+- **#79 Vagues** : `Waves` (`resources/vagues.cfg` : difficultés, première vague, intervalle, compositions), `Raids` (`scripts/raids.gd` : annonce 60 s avant, côté tiré par `map_rng("vagues")`, apparition à 3 tuiles d'une pointe, assaut sur le Town Center, vague repoussée, `all_repelled`). `game` : `mode`, `difficulty`, `raids`, objectif en haut au centre (`goal_text`, Timer 0,25 s), `end_game`, `summary_lines`, `tally` ; défaite quand le Town Center tombe (modes avec but). `EndScreen` (`scenes/ui/end_screen.gd`). Difficulté dans les réglages de l'écran titre (`Settings.difficulty`). F10 : vague suivante. Récits `vague_annoncee`, `vague_arrivee`, `vague_repoussee`, `victoire`, `defaite` ; article `vagues.md`.
+- **#145 Village paisible** : `GameModes` (`resources/modes.cfg` : noms, phrases, objectif 20 / 3 / 1), boutons de mode sur l'écran titre (`main.gd` : `mode_buttons`, `mode_help`, `Settings.mode`), `peaceful_count`, `_check_peaceful` ; récits `objectif_paisible` (20 s après le départ), `objectif_partie` ; article `modes-de-jeu.md`.
+- Tests : `test_enemy` (36), `test_waves` (40), `test_peaceful` (23) ; `base_test.wants_mode()` vaut « libre » par défaut (ni vagues, ni objectif, ni fin).
+- Recette dans Chrome : `tests/acceptation/RESULTATS-2026-12-16-sprint16.md`, 6 défauts corrigés ; captures dans `/mnt/project-files/recette-sprint16/`.
+
+### Valeurs du sprint 16
+- 🔵 Validées par le PO le 16/12 (décisions 59 à 61) : Facile 5 vagues (10 min, puis toutes les 5 min ; 1, 2, 3 soldats, 3 + 1 chevalier, 4 + 2 chevaliers) ; dégâts sur un bâtiment ×0,25 ; objectif paisible 20 habitants, 3 maisons, 1 ferme.
+- 🟡 Proposées : Normale et Difficile (`vagues.cfg`), annonce 60 s, alerte de bâtiment toutes les 20 s, vigilance 0,5 s.
+- Point à surveiller (recette) : un soldat seul bat trois villageois ; à revoir avec #148 et #149 après la session de test.
+
+### Décisions du PO pour la V1 (16/12)
+- V1 avant les apocalypses ; deux modes : Survie (5 vagues en Facile) et Village paisible.
+- Villageois payé 50 nourriture, départ à 200 nourriture et 200 bois : ticket #148, au sprint 17 (pas dans ce sprint).
+- Pas de mode Découverte : âge, fatigue, humeur et usure restent inchangés en V1.
+- V1 sur ordinateur d'abord, téléphone en bêta.
+
+### À ne pas toucher pendant ce sprint (travail ouvert ailleurs)
+- PR 140 (docs : valeurs du sprint 15 validées) et PR 143 (sélection au travers des bâtiments, caméra qui montre la sélection : #141, #142, #144) : éviter `_handle_select`, `_is_hidden_at`, `_focus_camera` et la sélection dans `game.gd`.
+- Deux décisions ouvertes sur le clic droit et l'entretien, dans un autre fil : ne pas changer `_handle_right_action` ni `upkeep.gd` sans nécessité.
+
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :
 - Tous les humains savent tout faire ; les classes ne diffèrent que par leurs valeurs (`resources/classes.cfg`, ±10 % par individu).
@@ -185,7 +220,7 @@ Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les
 ## 5. Conventions du projet
 
 ### Git et GitHub
-- Branche de travail : celle que donne la session (sprint 15 : `claude/project-thread-p2yi9f`). Ne pousser nulle part ailleurs sans accord.
+- Branche de travail : celle que donne la session (sprint 16 : `claude/project-thread-t1h4xw`). Ne pousser nulle part ailleurs sans accord.
 - **Un commit par ticket**, message en français commençant par le numéro (`#53 Construction de bâtiments`).
 - Fin de sprint : Claude ouvre **la PR du sprint** vers `main` ; **le PO fusionne** (déploiement), puis Claude repart de `main` pour le sprint suivant (la branche est remise sur `origin/main`).
 - Pas de PR, de fusion ni d'approbation sans demande du PO. Commentaires GitHub rares.

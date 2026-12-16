@@ -244,10 +244,11 @@ Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec p
 | Narration | « Après une vie de labeur, Erwan prend sa retraite. » ; bulle d'au revoir ; article « Retraite et renouvellement ». | 🟢 |
 | Ennemi | La faction ennemie renouvellera aussi ses anciens, quand elle existera (#81). | 🔵 plus tard |
 
-## 3.9 Unités ennemies — Sprint 15 (#56, #79)
-- **Pour le MVP** 🔵 : des ennemis préconfigurés, soldats et chevaliers aux mêmes caractéristiques que ceux du joueur (#79, #80).
+## 3.9 Unités ennemies — Sprint 16 (#56, #79)
+- **Pour le MVP** 🟢 : des ennemis préconfigurés, soldats et chevaliers aux mêmes caractéristiques que ceux du joueur (`classes.cfg`), dans le camp « ennemi » (#56).
 - **À terme** 🔵 : la symétrie d'Age of Empires II. Chaque camp, joueur, ennemi ou allié, a les mêmes unités, les mêmes bâtiments et les mêmes règles. Un adversaire ou un allié est tenu par une IA qui fait la même chose que le joueur, et plus tard peut-être par un autre joueur (#81, #93).
-- Ils sont recolorés automatiquement à la couleur de leur camp, pour ne pas tout redessiner 🔵.
-- Ils attaquent les personnages et les bâtiments du joueur, en visant en priorité la bibliothèque 🔵.
-- Ils subissent les mêmes règles : âge, fatigue, santé, renouvellement des anciens (#81, #89).
+- 🟢 Recolorés automatiquement à la couleur de leur camp (rouge), pour ne pas tout redessiner ; les soldats et chevaliers du joueur portent son bleu (décision 55).
+- 🟢 Ils attaquent les personnages et les bâtiments du joueur, chantiers compris ; un coup sur un mur ne retire que 25 % des dégâts 🔵. Viser la bibliothèque en priorité 🔵 viendra avec elle (#85).
+- 🟢 Pour le MVP, ils n'ont pas de vie au village : ni âge, ni faim, ni fatigue. Les mêmes règles que le joueur (âge, fatigue, santé, renouvellement) viendront avec la vraie IA 🔵 (#81, #89).
+- 🟢 Vigilance (#56) : les soldats et chevaliers, du joueur comme de l'ennemi, attaquent d'eux-mêmes l'ennemi qu'ils voient quand ils sont arrêtés, jamais la faune.
 - Voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md).

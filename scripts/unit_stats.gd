@@ -44,6 +44,8 @@ var values: Dictionary = {}
 var brave: bool = true
 ## Vitesse de progression de l'intelligence, tirée une seule fois (#64).
 var potential: float = 0.0
+## Vigilant (#56) : arrêté, il attaque de lui-même un ennemi qu'il voit.
+var vigilant: bool = false
 
 ## Toutes les fiches de classe, lues une fois dans le fichier de données.
 static func sheets() -> Dictionary:
@@ -94,6 +96,7 @@ static func roll(id: String, rng: RandomNumberGenerator = null) -> UnitStats:
 		var step: float = 1.0 if key in INTEGER_KEYS else 0.1
 		s.values[key] = snappedf(base * rng.randf_range(1.0 - VARIATION, 1.0 + VARIATION), step)
 	s.brave = bool(sheet.get("toujours_courageux", false)) or rng.randf() < 0.5
+	s.vigilant = bool(sheet.get("vigilant", false))
 	s.potential = clampf(rng.randfn(POTENTIAL_MEAN, POTENTIAL_SPREAD), 0.0, POTENTIAL_MAX)
 	return s
 

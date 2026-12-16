@@ -7,6 +7,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 ## 9.1 Écran titre
 🟢 En jeu.
 
+- 🟢 Au-dessus de « Jouer », le choix du mode (#145) : deux boutons, **Survie** et **Village paisible**, et une phrase qui explique le mode choisi (`resources/modes.cfg`). Le choix est gardé d'une partie à l'autre.
 - Un bouton « Jouer ».
 - Un bouton « Encyclopédie », juste dessous : l'encyclopédie du jeu, lisible en entier sans jouer (#84, voir [L'encyclopédie](#lencyclopédie-84)).
 - Un bouton « Réglages », juste dessous : il ouvre une petite fenêtre avec le choix de la narration (voir [Réglages du menu](#réglages-du-menu)). Le choix est gardé dans le navigateur, d'une partie à l'autre (#82).
@@ -135,10 +136,15 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - Humeur moyenne du village (#88).
 - Boutons « Sonner l'alarme » (#60) et « Renouveler les anciens » (#89).
 
-### Écrans de fin
-🔵 Décidé par le PO.
+### Objectif et écran de fin
+🟢 En jeu (#79, #145).
 
-Un écran de victoire et un écran de défaite (#56).
+- **Objectif**, en haut au centre de l'écran, rafraîchi 4 fois par seconde :
+  - Survie : « Survie : vague 2 sur 5 dans 4:12 · 3 ennemis sur la carte » ;
+  - Village paisible : « Objectif : 12/20 habitants · 1/3 maisons · 0/1 ferme ».
+- **Village paisible** : objectif 20 habitants, 3 maisons et 1 ferme 🔵 (décision 61). Une maison ou une ferme compte terminée et debout ; les habitants sont la population. Chaque partie atteinte est saluée une fois (toast, récit `objectif_partie`) ; tout atteint, c'est la victoire. Pas de vagues ; défaite si le Town Center tombe (meutes, usure).
+- **Écran de fin**, commun aux deux modes (`EndScreen`) : « Victoire ! » ou « Défaite », la raison, puis le bilan : durée, mode (et difficulté), vagues repoussées et ennemis abattus en Survie, habitants, recrues et morts, bâtiments construits, et le dernier grand moment de la chronique. Boutons « Rejouer cette carte » (même graine) et « Écran titre ». Le jeu est en pause derrière.
+- Récits `victoire`, `defaite`, `objectif_paisible` ; article d'encyclopédie « Les modes de jeu ».
 
 ### Réglages du menu
 🔵 Proposé, à régler.

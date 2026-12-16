@@ -3,7 +3,7 @@
 ![Le coup de hache, en quatre temps](res://assets/shared/units/villager_attack_e.png)
 
 ## Ce que c'est
-Les personnages peuvent s'attaquer : vos villageois contre les animaux, et plus tard contre l'ennemi.
+Les personnages peuvent s'attaquer : vos villageois contre les animaux, vos soldats contre [les ennemis](ennemis).
 
 ## Comment ça marche
 - Sélectionnez des villageois, puis clic droit sur la cible : son anneau clignote en rouge, et ils la poursuivent jusqu'à la frapper.

@@ -25,6 +25,15 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 ## Journal des décisions
 
+### 16 décembre 2026, au lancement du sprint 16 (V1)
+Le PO valide telles quelles les valeurs proposées pour les vagues et le mode Village paisible (carte de décision du fil du sprint 16).
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 59 | Les vagues en Facile | 5 vagues : la première à 10 minutes, puis toutes les 5 minutes ; 1, 2, 3 soldats, puis 3 soldats et 1 chevalier, puis 4 soldats et 2 chevaliers. 10 vagues restent la référence en Normale (décision 53). | [Ennemi](10-ennemi-savoir-commerce.md#les-vagues-79), #79 |
+| 60 | Les dégâts d'un coup sur un bâtiment | Un quart de l'attaque (la défense ne compte pas) : deux soldats abattent le Town Center en 4 minutes environ. | [Ennemi](10-ennemi-savoir-commerce.md#le-combat-contre-les-bâtiments), #56 |
+| 61 | L'objectif du Village paisible | 20 habitants, 3 maisons et une ferme. | [Interface](09-interface-et-recits.md#objectif-et-écran-de-fin), #145 |
+
 ### 16 décembre 2026, au lancement du sprint 13
 Le PO valide les cinq propositions qui touchent le sprint, telles quelles. Elles avaient été tranchées la veille dans le formulaire du registre (PR #116) : le PO les confirme.
 
@@ -116,7 +125,7 @@ Le PO a relu les chapitres 2 à 7. Il valide presque tous les points 🟡, qui p
 | Stockage | Si le stock du Town Center atteint une limite, envisager des zones de stockage par ressource. Nouveau ticket au Backlog. | [Ressources](06-ressources.md#61-les-stocks-du-village), [Ferme](05-batiments.md#ferme), #94 |
 | Autres idées | Gardées, mais moins prioritaires. | [Bâtiments](05-batiments.md#autres-idées-moins-prioritaires) |
 | Vitesse de jeu | Comme dans Age of Empires II : elle accélère tout le jeu, personnages et calendrier ensemble. Cela remplace la décision 4 du 13 décembre sur ce point. | [Cadre](01-cadre-et-principes.md#unités-et-repères), [Temps](07-carte-temps-monde.md#72-le-calendrier-et-les-vitesses-de-jeu-57), #57 |
-| Ennemis et alliés | Pour le MVP, des ennemis préconfigurés : les vagues, puis le camp. À terme, la symétrie d'Age of Empires II entre le joueur, ses ennemis et ses alliés, tenus par une IA, et plus tard peut-être par un autre joueur. Nouveau ticket au Backlog. | [Humains](03-humains.md#39-unités-ennemies--sprint-15-56-79), [Ennemi](10-ennemi-savoir-commerce.md#101-lennemi-sprint-15-56), #56, #81, #93 |
+| Ennemis et alliés | Pour le MVP, des ennemis préconfigurés : les vagues, puis le camp. À terme, la symétrie d'Age of Empires II entre le joueur, ses ennemis et ses alliés, tenus par une IA, et plus tard peut-être par un autre joueur. Nouveau ticket au Backlog. | [Humains](03-humains.md#39-unités-ennemies--sprint-16-56-79), [Ennemi](10-ennemi-savoir-commerce.md#101-lennemi-sprint-16-56-79), #56, #81, #93 |
 | Alimentation | Validée. Déjà couverte par #52, #68 et #71 : pas de nouveau ticket. | [Humains](03-humains.md#31-ce-que-tous-les-humains-ont-en-commun), [Ressources](06-ressources.md#61-les-stocks-du-village) |
 | Obstacles et eau | Le PO a demandé une explication, donnée dans la PR. Le point reste 🟡. | [Carte](07-carte-temps-monde.md#71-la-carte), #73 |
 

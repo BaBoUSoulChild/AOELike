@@ -4,40 +4,72 @@
 
 Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler · ⚪ à définir.
 
-## 10.1 L'ennemi (Sprint 15, #56)
+## 10.1 L'ennemi (Sprint 16, #56, #79)
 
 ### Les factions
+🟢 En jeu (#56). Réglages dans `resources/factions.cfg`, classe `Factions`.
+
 | Faction | Qui | Couleur |
 |---|---|---|
-| Joueur | le village | bleu 🔵 (décision 55) |
+| Joueur | le village | bleu `3a6fd8` 🟢 (décision 55) |
 | Sauvage | sangliers, lapins, cerfs | — |
-| Ennemi | soldats et chevaliers adverses | une couleur d'équipe, par recoloration automatique 🔵 |
-| Allié | à terme, un village qui joue avec le joueur (#93) | une couleur d'équipe |
+| Ennemi (« les pillards ») | soldats et chevaliers adverses | rouge `c8322a` 🟢, par recoloration automatique |
+| Allié | à terme, un village qui joue avec le joueur (#93) | une couleur d'équipe ⚪ |
 
-On n'attaque pas sa propre faction 🔵 (#39).
+- 🟢 La couleur de camp recolore les tissus clairs et peu colorés du dessin (tunique, cotte) par un shader (`scenes/entities/team_color.gdshader`). Seuls les combattants la portent (`couleur_de_camp` dans `classes.cfg`) : villageois et artisans gardent leurs habits.
+- 🟢 On n'attaque pas sa propre faction (#39) ; on ne s'abrite que dans ses propres bâtiments.
+- 🟢 Chaque bâtiment a un camp (`Building.faction`) ; tous sont au joueur pour l'instant.
+- 🟢 Un personnage d'un autre camp n'a pas de vie au village (`Unit.has_life` faux) : ni âge, ni faim, ni fatigue. Il ne compte pas dans la population et ne se sélectionne pas.
+
+### Le combat contre les bâtiments
+🟢 En jeu (#56).
+
+| Règle | Valeur | Statut |
+|---|---|---|
+| Qui attaque les bâtiments | tout personnage d'un autre camp ; jamais la faune (décision du PO, #45) | 🟢 🔵 |
+| Dégâts d'un coup sur un mur | attaque × 0,25 (la défense ne compte pas) : soldat 1,5, chevalier 2,25 | 🟢 🔵 (décision 60) |
+| Exemple | deux soldats abattent le Town Center (600 PV) en 4 minutes environ | 🟢 🔵 |
+| Chantiers | ils s'attaquent aussi | 🟢 |
+| Alerte | toast « La maison est attaquée », une fois par bâtiment toutes les 20 s ; récit `batiment_attaque` | 🟢 |
+
+### Vigilance et assaut
+🟢 En jeu (#56).
+
+- **Vigilance** : un soldat ou un chevalier arrêté (`vigilant` dans `classes.cfg`) attaque de lui-même l'ennemi le plus proche qu'il voit, jamais la faune. Il regarde autour de lui toutes les 0,5 s (`vigilance`). Une fois l'ennemi tombé, il reste où il est.
+- **Assaut** (`Unit.raid`) : le personnage marche sur un point ; en chemin, il attaque l'ennemi qu'il voit, sinon le bâtiment ennemi qu'il voit ; arrivé, il s'en prend au bâtiment ennemi le plus proche, puis au suivant. Attaqué pendant qu'il frappe un mur, il riposte, puis retourne au mur.
+- La mini-carte montre chaque personnage à la couleur de son camp.
 
 ### Trois étapes
 🔵 Décidé par le PO.
 
 | Étape | Ce que c'est | Victoire | Défaite | Ticket |
 |---|---|---|---|---|
-| 1. Vagues d'attaque | Pas de village ennemi : des groupes apparaissent au bord de la carte et marchent sur le village. Mode « survie ». | Survivre à un nombre de vagues (10 🔵) | Perdre le Town Center | #79 |
+| 1. Vagues d'attaque 🟢 | Pas de village ennemi : des groupes apparaissent au bord de la carte et marchent sur le village. Mode « Survie ». | Survivre à un nombre de vagues (5 en Facile, 10 en Normale 🔵) | Perdre le Town Center | #79 |
 | 2. Camp ennemi | Un camp à l'opposé de la carte produit les vagues, sans économie, gardé par quelques gardes. | Détruire tous ses bâtiments de production | Perdre le Town Center | #80 |
 | 3. Vraie IA | Un village ennemi qui joue avec les mêmes règles que le joueur. | Détruire le Town Center adverse | Perdre le Town Center | #81 (Backlog) |
 
 🔵 Les étapes 1 et 2 forment le MVP : des ennemis préconfigurés. Le but reste la symétrie d'Age of Empires II : chaque camp, joueur, ennemi ou allié, joue avec les mêmes unités, les mêmes bâtiments et les mêmes règles. Un camp est tenu par une IA, et plus tard peut-être par un autre joueur (#81, #93). Le socle des factions (#56) doit donc rester générique : pas de règle écrite pour « l'ennemi » seulement.
 
 ### Les vagues (#79)
-🔵 Proposé, à régler.
+🟢 En jeu : le mode **Survie**. Calendrier dans `resources/vagues.cfg` (classe `Waves`), déroulement par `Raids` (`scripts/raids.gd`).
 
-| Règle | Valeur |
-|---|---|
-| Première vague | après 10 minutes |
-| Rythme | une vague toutes les 5 minutes, de plus en plus forte : 2 soldats, puis 4, puis des chevaliers… |
-| Annonce | un toast donne le côté et le temps restant : « Une vague ennemie approche par l'est » |
-| Comportement | les ennemis attaquent les personnages et les bâtiments qu'ils rencontrent |
-| Cible stratégique | la bibliothèque, dont la destruction arrête la recherche 🔵 |
-| Difficulté | facile, normale, difficile |
+| Règle | Valeur | Statut |
+|---|---|---|
+| Facile | 5 vagues ; la première après 10 minutes, puis une toutes les 5 minutes : 1 soldat, 2, 3, puis 3 soldats et 1 chevalier, puis 4 soldats et 2 chevaliers (une partie de 30 minutes) | 🟢 🔵 (décision 59) |
+| Normale | 10 vagues ; 10 minutes, puis toutes les 5 minutes ; de 2 soldats à 8 soldats et 5 chevaliers | 🟢 🟡 |
+| Difficile | 10 vagues ; 8 minutes, puis toutes les 4 minutes ; de 3 soldats à 10 soldats et 7 chevaliers | 🟢 🟡 |
+| Choix | dans les réglages de l'écran titre (« Difficulté »), gardé d'une partie à l'autre | 🟢 |
+| Annonce | 60 s avant l'arrivée : toast « Une vague ennemie approche par l'est : dans 1 min » et récit `vague_annoncee` | 🟢 |
+| Côté | une des quatre pointes de la carte, telles qu'on les voit à l'écran (nord, est, sud, ouest) ; tiré avec la carte (`map_rng("vagues")`) : une même graine donne les mêmes côtés | 🟢 |
+| Apparition | à 3 tuiles de la pointe, en rangs serrés ; toast « La vague 2 sur 5 arrive par l'est » (un clic y mène) | 🟢 |
+| Comportement | assaut sur le Town Center (voir plus haut) : ils attaquent les personnages et les bâtiments qu'ils voient en chemin | 🟢 |
+| Vague repoussée | quand son dernier pillard tombe : toast, récit, et le village fait la fête (#88) | 🟢 |
+| Victoire | toutes les vagues repoussées | 🟢 🔵 |
+| Défaite | le Town Center tombe (dans les deux modes) | 🟢 🔵 |
+| Objectif à l'écran | en haut au centre : « Survie : vague 2 sur 5 dans 4:12 · 3 ennemis sur la carte » | 🟢 |
+| Écran de fin | « Victoire ! » ou « Défaite », la raison, la durée, le bilan (vagues, ennemis abattus, habitants, recrues et morts, bâtiments) et le dernier grand moment de la chronique ; « Rejouer cette carte » et « Écran titre » ; le jeu est en pause derrière | 🟢 |
+| Cible stratégique | la bibliothèque, dont la destruction arrête la recherche | 🔵 (avec #85) |
+| Mise au point | F10 : la vague suivante arrive tout de suite | 🟢 |
 
 ### La vraie IA (#81)
 🔵 Proposé, à régler.
@@ -48,7 +80,7 @@ On n'attaque pas sa propre faction 🔵 (#39).
 - Pas de triche au niveau normal.
 
 ## 10.2 Recherche et développement
-**Sprint 16** (#85). Le lieu du savoir est la [bibliothèque](05-batiments.md#bibliothèque) 🔵.
+**Sprint 21** (#85). Le lieu du savoir est la [bibliothèque](05-batiments.md#bibliothèque) 🔵.
 
 | Règle | Valeur | Statut |
 |---|---|---|

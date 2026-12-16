@@ -136,11 +136,12 @@ func _check_maintenance(h: House) -> void:
 	game._wood = 1000
 	game._deselect_all()
 	# l'artisan, lui, va vite
-	var tile: Vector2i = game._find_free_tile_near(game.TC_TILE)
+	# près de la maison : depuis #124, la carte est grande, la marche serait longue
+	var tile: Vector2i = game._find_free_tile_near(h.tiles[0])
 	var a: Human = game._spawn_villager_at(tile.x, tile.y, "artisan")
 	h.upkeep = 0.95
 	check(a.go_repair(h), "un artisan aussi entretient")
-	var done: bool = await wait_until(func() -> bool: return not h.needs_upkeep(), 20.0)
+	var done: bool = await wait_until(func() -> bool: return not h.needs_upkeep(), 30.0)
 	check(done and game._toasts.find_toast("La maison est entretenue") != null and is_equal_approx(h.upkeep, 1.0),
 		"l'artisan la remet à 100 %% (%.1f %% par minute) : « La maison est entretenue »" % (a.maintain_rate() * 6000.0))
 

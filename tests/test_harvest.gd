@@ -20,6 +20,7 @@ func run() -> void:
 	var v0: Villager = vs[0]
 	var v1: Villager = vs[1]
 	var v2: Villager = vs[2]
+	clear_resources_over([v0, v1, v2])
 	game._deselect_all()
 	game._handle_select(v0.position + Vector2(0, -35))
 	check(v0.is_selected and game._selected_units.size() == 1, "clic sur le torse sélectionne le villageois")

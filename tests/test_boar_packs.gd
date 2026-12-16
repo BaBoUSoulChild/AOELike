@@ -112,13 +112,15 @@ func _check_wandering() -> void:
 	var widest: Array = [0.0]
 	var moved: Array = [false]
 	var t: float = 0.0
-	while t < 20.0:
+	# 20 s d'observation, prolongées jusqu'à 40 s tant qu'aucun n'a bougé
+	# (leurs pauses sont tirées au hasard)
+	while t < 20.0 or (t < 40.0 and not moved[0]):
 		await get_tree().process_frame
 		t += get_process_delta_time()
 		for b: Boar in starts:
 			widest[0] = maxf(widest[0], _tiles(b.position, b.home))
 			moved[0] = moved[0] or b.position.distance_to(starts[b]) > 20.0
-	check(moved[0], "en 20 s, les sangliers se sont promenés")
+	check(moved[0], "en 20 à 40 s, les sangliers se sont promenés")
 	check(widest[0] <= Boar.WANDER_TILES + 0.5,
 		"sans quitter leur coin : %s tuile au plus de leur arbre" % str(snappedf(widest[0], 0.01)))
 

@@ -163,6 +163,14 @@ func clear_resources_at(world_pos: Vector2) -> void:
 			game._resource_nodes.erase(n)
 			n.queue_free()
 
+## Enlève les ressources dessinées sur ces personnages : depuis #126, la cime
+## d'un grand arbre voisin peut les couvrir, et un tap viserait l'arbre.
+func clear_resources_over(units: Array) -> void:
+	for u: Human in units:
+		var r: Rect2 = Rect2(u.position + u.hit_rect.position, u.hit_rect.size)
+		for p: Vector2 in [r.position, r.end, Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.position.y), r.get_center()]:
+			clear_resources_at(p)
+
 ## Ressource exploitable du type donné la plus proche de `from`.
 func nearest_resource(type: int, from: Vector2) -> ResourceNode:
 	var best: ResourceNode = null

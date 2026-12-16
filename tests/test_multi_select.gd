@@ -18,12 +18,7 @@ func run() -> void:
 	b = game._spawn_villager_at(base.x + 2, base.y)
 	soldier = game._spawn_villager_at(base.x, base.y + 2, "soldat")
 	park_others([a, b, soldier])
-	# depuis #126, la cime d'un grand arbre voisin peut couvrir un des trois :
-	# le tap viserait l'arbre, de devant
-	for u: Human in [a, b, soldier]:
-		var r: Rect2 = Rect2(u.position + u.hit_rect.position, u.hit_rect.size)
-		for p: Vector2 in [r.position, r.end, Vector2(r.position.x, r.end.y), Vector2(r.end.x, r.position.y), r.get_center()]:
-			clear_resources_at(p)
+	clear_resources_over([a, b, soldier])
 	cam.position = b.position
 	cam.force_update_scroll()
 	await frames(3)

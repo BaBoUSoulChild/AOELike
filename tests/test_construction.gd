@@ -174,6 +174,7 @@ func _check_right_click_and_exit() -> void:
 	var w: Villager = game._villagers[1]
 	w.stop()
 	_select([w])
+	clear_resources_at(site.position)  # la cime d'un arbre voisin (#126) prendrait le clic
 	game._handle_right_action(site.position)
 	check(w.get_build_target() == site, "clic droit sur un chantier : on le bâtit")
 	check(site.contains_point(site.position + Vector2(0.0, -30.0)), "un clic sur le chantier le touche")

@@ -32,6 +32,10 @@ func _check_same_tree() -> void:
 	var all_working: bool = await wait_until(func() -> bool:
 		return six.all(func(v: Villager) -> bool: return v._state == Villager.State.COLLECTING), 60.0)
 	await _wait_game(1.0)
+	if not all_working:
+		log_line("DBG tree %s tile %s" % [tree.position, IsoUtils.screen_to_tile(tree.position)])
+		for v: Villager in six:
+			log_line("DBG v %s state %s target %s moving %s dest %s" % [v.position, v._state, v._target_resource == tree, v._moving, v._move_target if "_move_target" in v else "?"])
 	check(all_working, "6 villageois sur le même arbre : tous récoltent")
 	check(_spread_ok(six), "ils se répartissent autour de l'arbre (aucun à moins d'un corps d'un autre)")
 	check(_each_clickable(six), "chacun se sélectionne d'un seul clic")
@@ -208,5 +212,11 @@ func _wait_game(seconds: float) -> void:
 func _free_tree() -> ResourceNode:
 	for n: ResourceNode in game._resource_nodes:
 		if n.resource_type == ResourceNode.Type.WOOD and n.position.distance_to(tc.position) > 300.0:
+			# ses voisins (rocher, autre arbre) prendraient la place des
+			# villageois tout autour : on les enlève
+			for o: ResourceNode in game._resource_nodes.duplicate():
+				if o != n and o.position.distance_to(n.position) < 200.0:
+					game._resource_nodes.erase(o)
+					o.queue_free()
 			return n
 	return null

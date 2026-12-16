@@ -89,7 +89,9 @@ func _check_map() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var t0: ResourceNode = _trees()[0]
-	var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(t0.position)) + Vector2i(1, 0)
+	# sur sa propre tuile : un autre arbre, d'une autre espèce, pourrait être
+	# aussi près d'une tuile voisine
+	var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(t0.position))
 	var same: int = 0
 	for i in 200:
 		if game._pick_species(tile, rng) == t0.tree_species:

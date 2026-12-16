@@ -24,6 +24,7 @@ func run() -> void:
 	_home = b.position
 	soldier = game._spawn_villager_at(base.x, base.y + 2, "soldat")
 	park_others([a, b, soldier])
+	clear_resources_over([a, b, soldier])
 	cam.position = b.position
 	await frames(3)
 	_check_tap_on_own()

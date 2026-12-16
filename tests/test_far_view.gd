@@ -61,11 +61,16 @@ func _check_far_view() -> void:
 	await shot("vue_de_loin", game._town_center.position + Vector2(300, 200), 0.25)
 	cam.zoom = Vector2.ONE
 
-## Un jeune chêne isolé, loin de tout.
+## Un jeune chêne isolé, loin de tout : on enlève d'abord ce que la carte
+## aléatoire a posé autour (un rocher ou un buisson passerait avant lui au clic).
 func _lone_tree() -> ResourceNode:
 	var t := ResourceNode.new()
 	t.resource_type = ResourceNode.Type.WOOD
 	t.position = game._tile_to_screen(26, 26)
+	for n: ResourceNode in game._resource_nodes.duplicate():
+		if n.position.distance_to(t.position) < 200.0:
+			game._resource_nodes.erase(n)
+			n.queue_free()
 	game._units_container.add_child(t)
 	game._resource_nodes.append(t)
 	return t

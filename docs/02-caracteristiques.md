@@ -73,7 +73,7 @@ Exceptions au courage : les soldats et les chevaliers ripostent toujours 🟢 (`
 Les bâtiments ont leurs propres jauges (PV, entretien, fondations) : voir [Bâtiments](05-batiments.md#51-règles-communes-à-tous-les-bâtiments).
 
 ### Fatigue (#65)
-🔵 Validé par le PO ; les valeurs se régleront en test (#67).
+🟢 En jeu depuis le sprint 13. Réglages dans `resources/vie.cfg` (section `[fatigue]`), jauge dans `Life` ; les valeurs se régleront avec l'outil d'équilibrage (#67).
 
 Points de fatigue par minute, avant l'effet de l'endurance :
 
@@ -93,12 +93,17 @@ Points de fatigue par minute, avant l'effet de l'endurance :
 | au-dessus de 80 % | −30 % |
 | 100 % | le personnage s'assoit et se repose de lui-même jusqu'à 50 %, puis reprend sa tâche |
 
-- L'endurance réduit la fatigue gagnée 🔵.
-- 🔵 La fatigue est gérée automatiquement ; un ordre du joueur remet le personnage en marche aussitôt, avec les malus.
+- L'endurance réduit la fatigue gagnée 🟢 : gain × 5 / endurance. Un villageois (endurance 5) suit le tableau ; un soldat (8) se fatigue 1,6 fois moins vite 🟡.
+- La nuit et la canicule fatiguent davantage (`Conditions.fatigue`, #57, #58) 🟢.
+- 🟢 La fatigue est gérée automatiquement ; un ordre du joueur remet le personnage en marche aussitôt, avec les malus.
+- 🟢 Les malus s'appliquent à la vitesse, à la récolte, à la construction, à la réparation, à l'entretien et à l'attaque. Les bonus et malus se multiplient, jamais sous un quart.
+- 🟢 Épuisé, il garde sa tâche, s'arrête (« z z z » au-dessus de lui, le corps tassé, en attendant un dessin « assis » dans l'atelier), puis la reprend à 50 %. Le narrateur (`epuise`) l'explique la première fois ; une bulle (`epuise`).
+- 🟢 Affichage : une petite barre bleue sous la barre de vie du personnage sélectionné, et la ligne « Fatigue 35 % » (« 100 % · au repos ») dans sa fiche, en orange au-dessus de 50 %.
 - Le lieu et l'heure comptent pour le repos : voir le tableau ci-dessous.
-- Rester longtemps épuisé abîme la santé.
+- Rester longtemps épuisé abîme la santé (#68).
+- 🟢 Les animaux aussi (question 17, proposée) : épuisé, il s'allonge et s'endort, même en pleine charge ; il ne répond plus à l'appel de sa meute ; un coup le réveille, encore épuisé (−30 %). Le narrateur (`animal_endormi`) le signale la première fois.
 
-Où se reposer : 🔵 principe (#65, #90) · 🟡 valeurs.
+Où se reposer : 🔵 principe (#65, #90) · 🟢 en jeu · 🟡 valeurs (question 14).
 
 | Lieu | Efficacité du repos |
 |---|---|
@@ -107,7 +112,7 @@ Où se reposer : 🔵 principe (#65, #90) · 🟡 valeurs.
 | Ailleurs, loin du Town Center | Réduite : ×0,5. |
 | La nuit | ×1,5 en plus, quel que soit le lieu. |
 
-Un personnage épuisé rejoint la maison libre la plus proche si elle est à moins de 5 tuiles ; sinon, il s'assoit sur place.
+Un personnage épuisé rejoint la maison libre la plus proche si elle est à moins de 5 tuiles ; sinon, il s'assoit sur place. 🟢 Dans la maison, il est invisible et hors d'atteinte, comme à l'abri ; il ressort une fois reposé, ou au premier ordre.
 
 ### Santé (#68)
 🔵 Validé par le PO ; les valeurs se régleront en test (#67).

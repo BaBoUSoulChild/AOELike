@@ -266,7 +266,7 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 | Fin du chantier | Toast « La maison est terminée : +5 places », le narrateur, et un bâtisseur : « Enfin un toit ! » | — |
 | Détruite | Une ruine, qui ne se répare pas. Ses places disparaissent : toast « La maison est détruite : −5 places ». Personne ne meurt ni ne part, mais la production attend tant que la population dépasse les places : un villageois déjà prêt reste dans la file, et sort dès qu'une place se libère. Le narrateur l'explique | effondrement par l'usure (#55) 🔵 |
 | États de dégâts | intacte, endommagée (chaume arraché, torchis fissuré), en feu (flammes sur le chaume), ruine ; réparation comme le Town Center (#45) | — |
-| Repos | — | le meilleur lieu pour se reposer : repos parfait (×2), 5 places par maison 🔵 principe · 🟡 valeurs (#65) |
+| Repos (#65) | Le meilleur lieu pour se reposer : repos parfait (×2), autant de places de repos que de places de population (5). Un personnage épuisé à moins de 5 tuiles d'une maison libre la rejoint et s'y repose, invisible et hors d'atteinte, puis ressort 🟡 valeurs | — |
 
 **Apparence** 🟡 : une maison bretonne en bois, soubassement de granit, murs à colombages, toit de chaume, cheminée de pierre. `assets/shared/buildings/house.png` (220 × 220, à l'échelle 0,6, même ancrage que le chantier), et ses états `house_damaged.png`, `house_burning.png`, `house_ruin.png`, tirés par `tools/pixel-art/make_house.py`. En pierre (#70) : murs de granit appareillés, toit d'ardoise, `house_stone.png` et ses états (`house_stone_damaged.png`, `house_stone_burning.png`, `house_stone_ruin.png`, une ruine qui garde le bas des murs), tirés par le même script. Premières versions, à retoucher dans l'atelier.
 

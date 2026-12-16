@@ -19,6 +19,11 @@ class_name Life
 ##   fait progresser sa caractéristique : gain = potentiel × part du mois
 ##   passée à l'activité × valeur de départ.
 ##
+## - Fatigue (#65) : de 0 (frais) à 100 (épuisé). Elle monte avec l'effort,
+##   moins vite avec une bonne endurance, et redescend au repos, plus ou
+##   moins bien selon le lieu et l'heure. Au-dessus de 50, puis de 80, elle
+##   freine la vitesse, le rendement et l'attaque.
+##
 ## Les réglages sont dans resources/vie.cfg (LifeRules).
 
 ## Il entre dans ses derniers mois : il faudra le remplacer (#89).
@@ -35,6 +40,7 @@ const HARVEST: String = "recolte"
 const BUILD: String = "construction"
 const FIGHT: String = "combat"
 const FLEE: String = "fuite"
+const TRAIN: String = "entrainement"
 ## Tout sauf le repos : les efforts en général (endurance).
 const EFFORT: String = "effort"
 ## Caractéristiques qui vieillissent.
@@ -43,7 +49,13 @@ const AGING_KEYS: Array[String] = ["attaque", "defense"]
 ## qu'une caractéristique a monté ou baissé.
 const TREND_MIN: float = 0.005
 
+## Faux : les jauges (fatigue, et plus tard santé et faim) ne bougent pas.
+## Les tests les coupent par défaut, pour garder des rendements exacts.
+static var gauges: bool = true
+
 var stats: UnitStats = null
+## Fatigue (#65), de 0 à 100.
+var fatigue: float = 0.0
 ## Âge en mois de jeu.
 var age: float = 0.0
 ## Espérance de vie en mois, tirée à la création.
@@ -76,9 +88,12 @@ func potential() -> float:
 	return stats.potential if stats != null else 0.0
 
 ## Le temps passe : delta secondes de jeu, passées à cette activité.
-func tick(delta: float, activity: String = REST) -> void:
+## rest : l'efficacité du repos là où il se trouve (#65).
+func tick(delta: float, activity: String = REST, rest: float = 1.0) -> void:
 	if delta <= 0.0 or _end_told:
 		return
+	if gauges:
+		_tire(delta, activity, rest)
 	var month: float = month_seconds()
 	while delta > 0.0 and not _end_told:
 		# on s'arrête à chaque fin de mois, pour compter le mois écoulé
@@ -91,6 +106,42 @@ func tick(delta: float, activity: String = REST) -> void:
 			_month_time = 0.0
 			_end_month()
 		_check_age()
+
+## La fatigue de l'activité (#65) : l'effort la fait monter (moins vite
+## avec une bonne endurance, plus vite la nuit et par canicule), le repos la
+## fait descendre, selon l'efficacité du lieu.
+func _tire(delta: float, activity: String, rest: float) -> void:
+	fatigue = clampf(fatigue + fatigue_rate(activity, rest) * delta / 60.0, 0.0, 100.0)
+
+## Fatigue gagnée par minute à cette activité (négative au repos).
+func fatigue_rate(activity: String, rest: float = 1.0) -> float:
+	var rate: float = LifeRules.num("fatigue", activity, 0.0)
+	if rate > 0.0:
+		var endurance: float = maxf(0.5, stats.get_stat("endurance")) if stats != null else 5.0
+		return rate * LifeRules.num("fatigue", "endurance_reference", 5.0) / endurance * Conditions.fatigue
+	return rate * rest
+
+## Le malus de la fatigue (#65) : ×1 jusqu'à 50, ×0,9 au-dessus, ×0,7
+## au-dessus de 80. Sur la vitesse, le rendement et l'attaque.
+func fatigue_factor() -> float:
+	if fatigue > LifeRules.num("fatigue", "seuil_2", 80.0):
+		return 1.0 - LifeRules.num("fatigue", "malus_2", 0.3)
+	if fatigue > LifeRules.num("fatigue", "seuil_1", 50.0):
+		return 1.0 - LifeRules.num("fatigue", "malus_1", 0.1)
+	return 1.0
+
+## Épuisé : il doit s'arrêter et se reposer (#65).
+func is_exhausted() -> bool:
+	return fatigue >= 100.0
+
+## Assez reposé pour reprendre sa tâche (50 par défaut).
+func is_rested() -> bool:
+	return fatigue <= LifeRules.num("fatigue", "reprise", 50.0)
+
+## Ce qui freine ou aide ses forces en ce moment : vitesse, rendement,
+## attaque. Les bonus et malus se multiplient, jamais sous un quart (#62).
+func efficiency() -> float:
+	return maxf(0.25, fatigue_factor())
 
 ## Fait passer le temps d'un coup (débogage F8, tests), au repos.
 func advance(seconds: float, activity: String = REST) -> void:

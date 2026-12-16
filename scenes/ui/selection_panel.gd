@@ -80,8 +80,9 @@ func _ready() -> void:
 	grid.add_theme_constant_override("v_separation", 1)
 	box.add_child(grid)
 	var keys: Array[String] = UnitStats.KEYS.duplicate()
-	keys.append_array(["potentiel", "courage", "humeur", "age"])
-	var extra: Dictionary = {"potentiel": "Potentiel", "courage": "Courage", "humeur": "Humeur", "age": "Âge"}
+	keys.append_array(["potentiel", "courage", "humeur", "age", "fatigue"])
+	var extra: Dictionary = {"potentiel": "Potentiel", "courage": "Courage", "humeur": "Humeur", "age": "Âge",
+		"fatigue": "Fatigue"}
 	for key: String in keys:
 		grid.add_child(_make_label(UnitStats.LABELS.get(key, extra.get(key, key)), LABEL_COLOR))
 		_values[key] = _make_label("—", VALUE_COLOR)
@@ -191,6 +192,10 @@ func show_unit(u: Unit) -> void:
 		_set_value("potentiel", "%s %s" % [_decimal(u.stats.potential, 2), stars_text(u.life.stars())])
 		_set_value("age", age_text(u.life, u.is_female()))
 		(_values["age"] as Label).add_theme_color_override("font_color", OLD_COLOR if u.life.is_old() else VALUE_COLOR)
+		# la fatigue (#65) : en orange au-dessus de 50, « au repos » s'il souffle
+		_set_value("fatigue", fatigue_text(u))
+		(_values["fatigue"] as Label).add_theme_color_override("font_color",
+			OLD_COLOR if u.life.fatigue_factor() < 1.0 else VALUE_COLOR)
 	# tempérament (#39) : il riposte ou il fuit
 	_set_value("courage", gendered("courageux" if u.stats.brave else "peureux", u.is_female()))
 	(_values["courage"] as Label).add_theme_color_override("font_color", BRAVE_COLOR if u.stats.brave else FEARFUL_COLOR)
@@ -201,6 +206,13 @@ static func age_text(life: Life, female: bool) -> String:
 	var text: String = "%d mois" % months
 	if life.is_old():
 		text += " · " + ("âgée" if female else "âgé")
+	return text
+
+## « 35 % », « 100 % · au repos » (#65).
+static func fatigue_text(u: Unit) -> String:
+	var text: String = "%d %%" % roundi(u.life.fatigue)
+	if u.is_resting():
+		text += " · au repos"
 	return text
 
 ## Le potentiel en étoiles pleines et vides, sur 5 (#64).

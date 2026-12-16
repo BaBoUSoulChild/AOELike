@@ -13,7 +13,7 @@ Trois meutes de sangliers vivent sur la carte (#42), avec leurs dessins (#41). L
 - **Fiche commune** : mêmes caractéristiques que les humains ([Caractéristiques](02-caracteristiques.md)), avec ±10 % par individu.
 - **Pas de collision** avec les humains : ils ne gênent ni la récolte ni les déplacements. L'écartement doux ne joue qu'entre animaux, ou entre humains : un sanglier ne bouscule pas un villageois au travail 🟢 (#42).
 - **Ne s'attaquent pas aux bâtiments** 🟢 (#45).
-- **Fatigue** 🔵 (#43, #65) : un animal qui charge longtemps s'essouffle, puis s'allonge et s'endort aussitôt. C'est l'occasion pour les humains de l'attaquer. Il dort jusqu'à ce que sa fatigue retombe à 50 % ; un coup le réveille, mais il reste épuisé (−30 %) 🟡.
+- **Fatigue** 🟢 (#43, #65) : un animal qui charge longtemps s'essouffle, puis s'allonge et s'endort aussitôt. C'est l'occasion pour les humains de l'attaquer. Il dort jusqu'à ce que sa fatigue retombe à 50 % ; un coup le réveille, mais il reste épuisé (−30 %) 🟡.
 - **Âge** : ils vieillissent et meurent de vieillesse, avec une espérance de vie de 8 à 12 mois, comme les humains 🟢 (#64). Un sanglier mort de vieillesse laisse sa carcasse. Les naissances viennent avec #69.
 - **Nuit** : plus nombreux et plus actifs ; les sangliers s'éloignent davantage de leur arbre 🔵 (#57).
 - **Expression** 🟢 (#83) : des symboles plutôt que des mots, dans une bulle au-dessus de lui : « !! » en rouge quand il charge, « ! » quand il fuit. Pas plus d'une fois toutes les 6 secondes.
@@ -55,7 +55,7 @@ Validé par le PO ; les valeurs se régleront en test.
 | Vitesse | Un sanglier (100) est moins rapide qu'un villageois (120) : celui qui s'enfuit lui échappe. | 🟢 |
 | Sans meute | Un sanglier isolé (posé par les tests) n'attaque jamais le premier. | 🟢 |
 | Réglages | Regroupés en constantes en tête de `scenes/entities/boar_pack.gd`. **F3** montre les zones de chaque meute : l'alerte en orange, la laisse en rouge. | 🟢 (#43) |
-| Sommeil | Épuisé par une longue charge, il s'allonge et s'endort : reporté à la fatigue. | 🔵 (#65) |
+| Sommeil | Épuisé par une longue charge, il s'allonge et s'endort ; endormi, il ne suit plus sa meute. | 🟢 (#65) |
 
 ### Apparence (#41)
 🟢 En jeu, en ébauches à retoucher dans l'atelier de dessin.

@@ -52,6 +52,17 @@ func _update_state(delta: float) -> void:
 		_pause = randf_range(wander_pause_min, wander_pause_max)
 		_wander()
 
+## Épuisé (#65) : il s'allonge et s'endort, même en pleine charge.
+func can_collapse_from_fatigue() -> bool:
+	return _state != State.RESTING and _state != State.DEAD and _state != State.FLEEING
+
+## Endormi, il ne répond pas à l'appel de sa meute : seul un coup le
+## réveille (#65, proposition du 14 décembre).
+func attack(target: Unit, ordered: bool = true) -> bool:
+	if _state == State.RESTING:
+		return false
+	return super.attack(target, ordered)
+
 ## Fait quelques pas au hasard autour de son coin.
 func _wander() -> void:
 	var a: float = randf() * TAU

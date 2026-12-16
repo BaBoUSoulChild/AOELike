@@ -1639,6 +1639,10 @@ func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Hu
 	# l'âge et l'expérience (#64)
 	v.life.became_old.connect(_on_became_old.bind(v))
 	v.life.month_passed.connect(_on_month_passed.bind(v))
+	# la fatigue (#65) : épuisé, il s'arrête et le dit
+	v.exhausted.connect(func(u: Unit) -> void:
+		narrate("epuise", {}, u)
+		speak(u, "epuise"))
 	# douleur (#83) : un coup qui ne le tue pas
 	v.health.hurt.connect(func(_amount: float, _source: Node) -> void:
 		if v.health.hp > 0.0:
@@ -2255,6 +2259,8 @@ func watch_animal(animal: Animal) -> void:
 	animal.alerted.connect(func(a: Animal, charging: bool) -> void:
 		speak(a, "animal_charge" if charging else "animal_fuite"))
 	animal.health.died.connect(func(source: Node) -> void: _celebrate(animal, source))
+	# épuisé, il s'endort (#65) : le moment de l'attaquer
+	animal.exhausted.connect(func(_a: Unit) -> void: narrate("animal_endormi", {"animal": animal.get_class_label().to_lower()}))
 
 func _unhandled_input(event: InputEvent) -> void:
 	if _placing != "":

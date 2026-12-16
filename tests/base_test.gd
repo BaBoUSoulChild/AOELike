@@ -47,6 +47,12 @@ func wants_small_game() -> bool:
 func wants_wear() -> bool:
 	return false
 
+## À redéfinir : vrai pour une partie où les jauges de la vie bougent :
+## fatigue (#65), santé et faim (#68). Sans elles par défaut : les
+## rendements restent exacts.
+func wants_gauges() -> bool:
+	return false
+
 func start_game() -> void:
 	# vitesse normale (#57), quel que soit le réglage gardé du joueur
 	Settings.ensure_loaded()
@@ -60,6 +66,7 @@ func start_game() -> void:
 	game.weather_changes = wants_weather()
 	game.living_world = wants_ambience()
 	game.small_game = wants_small_game()
+	Life.gauges = wants_gauges()
 	add_child(game)
 	cam = game.get_node("IsoCamera")
 	await frames(10)

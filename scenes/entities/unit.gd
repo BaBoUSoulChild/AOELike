@@ -15,10 +15,13 @@ signal died(unit: Unit)
 signal attacked(unit: Unit, attacker: Unit)
 ## Peureux entré dans un abri (#39) : le narrateur l'explique (#82).
 signal sheltered(unit: Unit)
+## Épuisé, il s'arrête pour se reposer (#65) ; puis il se relève.
+signal exhausted(unit: Unit)
+signal rested(unit: Unit)
 
 ## États. GDScript ne permet pas d'étendre une énumération dans une classe
 ## fille : les états propres aux familles (récolte, dépôt) sont déclarés ici.
-enum State { FREE, GOING_TO_RES, COLLECTING, GOING_TO_DEPOT, ATTACKING, FLEEING, DEAD, GOING_TO_REPAIR, REPAIRING, GOING_TO_BUILD, BUILDING }
+enum State { FREE, GOING_TO_RES, COLLECTING, GOING_TO_DEPOT, ATTACKING, FLEEING, DEAD, GOING_TO_REPAIR, REPAIRING, GOING_TO_BUILD, BUILDING, RESTING }
 
 ## Camps (#39, #56, #93) : deux camps différents sont ennemis. Les règles ne
 ## sont jamais écrites pour un camp en particulier.
@@ -126,6 +129,13 @@ var _facing_left: bool = false
 ## Dernière direction de marche (secteur de 45°, 0 = est, sens horaire).
 var _sector: int = 2
 var _hp_bar: HealthBar
+## Fatigue (#65) : une petite barre sous la barre de vie quand il est
+## sélectionné, et des « z » au-dessus de lui quand il se repose, épuisé.
+var _fatigue_bar: HealthBar
+var _zzz: Label
+## Au repos, épuisé : assis (humains) ou allongé (animaux), le corps tassé.
+const REST_SQUASH: float = 0.78
+const FATIGUE_COLOR: Color = Color(0.45, 0.65, 1.0)
 var _flash: float = 0.0
 var _recoil_dir: Vector2 = Vector2.ZERO
 var _death_time: float = 0.0
@@ -228,6 +238,21 @@ func _build_visuals() -> void:
 	_hp_bar.position = Vector2(0.0, hit_rect.position.y - 8.0)
 	_hp_bar.visible = false
 	add_child(_hp_bar)
+	_fatigue_bar = HealthBar.new(32.0)
+	_fatigue_bar.fixed_color = FATIGUE_COLOR
+	_fatigue_bar.position = _hp_bar.position + Vector2(0.0, HealthBar.HEIGHT + 2.0)
+	_fatigue_bar.visible = false
+	add_child(_fatigue_bar)
+	_zzz = Label.new()
+	_zzz.text = "z z z"
+	_zzz.add_theme_font_size_override("font_size", 13)
+	_zzz.add_theme_color_override("font_color", Color(0.85, 0.9, 1.0))
+	_zzz.add_theme_color_override("font_outline_color", Color(0.1, 0.1, 0.2))
+	_zzz.add_theme_constant_override("outline_size", 3)
+	_zzz.position = Vector2(-4.0, hit_rect.position.y - 26.0)
+	_zzz.z_index = 10
+	_zzz.visible = false
+	add_child(_zzz)
 
 func _make_diamond(half_w: float, half_h: float) -> PackedVector2Array:
 	return PackedVector2Array([
@@ -240,7 +265,10 @@ func _process(delta: float) -> void:
 		_update_death(delta)
 		return
 	if life != null:
-		life.tick(delta, current_activity())
+		# à bout de forces (#65) : il s'arrête avant de faire un pas de plus
+		if Life.gauges and life.is_exhausted() and can_collapse_from_fatigue():
+			start_rest()
+		life.tick(delta, current_activity(), rest_factor())
 		if _state == State.DEAD:
 			return
 	_flash = maxf(0.0, _flash - delta)
@@ -255,11 +283,60 @@ func _process(delta: float) -> void:
 ## combat, fuite, marche ou repos. Les humains y ajoutent leurs métiers.
 func current_activity() -> String:
 	match _state:
+		State.RESTING:
+			return Life.REST
 		State.ATTACKING:
 			return Life.FIGHT
 		State.FLEEING:
 			return Life.FLEE
 	return Life.WALK if _moving else Life.REST
+
+# -------------------------------------------------------------------------------
+# Fatigue et repos (#65)
+# -------------------------------------------------------------------------------
+## Efficacité du repos là où il est : ×1,5 la nuit. Les humains y ajoutent
+## le lieu (maison, Town Center, ailleurs).
+func rest_factor() -> float:
+	return LifeRules.num("fatigue", "repos_nuit", 1.5) if Conditions.darkness >= 0.5 else 1.0
+
+## Peut-il s'effondrer de fatigue maintenant ? Pas en pleine fuite ni au
+## combat (les humains), ni s'il se repose déjà.
+func can_collapse_from_fatigue() -> bool:
+	return _state != State.RESTING and _state != State.DEAD and _state != State.ATTACKING \
+		and _state != State.FLEEING
+
+## Épuisé (#65) : il garde sa tâche et s'arrête pour se reposer, jusqu'à
+## redescendre à 50 ; puis il la reprend. Un ordre du joueur l'interrompt.
+func start_rest() -> void:
+	if is_dead():
+		return
+	if not _has_task_saved:
+		_save_task()
+	_attack_target = null
+	_threat = null
+	_state = State.RESTING
+	_moving = false
+	velocity = Vector2.ZERO
+	exhausted.emit(self)
+
+func is_resting() -> bool:
+	return _state == State.RESTING
+
+## Assez reposé : il se relève et reprend sa tâche (ou attend).
+func end_rest() -> void:
+	if _state != State.RESTING:
+		return
+	_leave_shelter()
+	_state = State.FREE
+	if _has_task_saved:
+		_resume_task()
+	else:
+		stop()
+	rested.emit(self)
+
+func _update_rest(_delta: float) -> void:
+	if life == null or life.is_rested():
+		end_rest()
 
 ## Mort de vieillesse (#64) : il s'allonge paisiblement, sans coup ni cri.
 func die_of_old_age() -> void:
@@ -289,6 +366,10 @@ func is_dead() -> bool:
 
 func _on_hurt(_amount: float, source: Node) -> void:
 	_flash = FLASH_TIME
+	# un coup réveille celui qui se repose (#65), encore épuisé
+	if _state == State.RESTING:
+		_leave_shelter()
+		_state = State.FREE
 	var from := source as Node2D
 	_recoil_dir = Vector2.ZERO
 	if from != null and from.position != position:
@@ -311,6 +392,8 @@ func _on_died(_source: Node) -> void:
 	set_selected(false)
 	_hp_bar.visible = false
 	_clip_name = &""
+	_zzz.visible = false
+	_fatigue_bar.visible = false
 	died.emit(self)
 
 ## Barre de vie (quand il est sélectionné ou blessé) et anneau : blanc
@@ -319,6 +402,12 @@ func _update_overlays() -> void:
 	_hp_bar.visible = is_selected or health.is_wounded()
 	if _hp_bar.visible:
 		_hp_bar.set_ratio(health.ratio())
+	_fatigue_bar.visible = is_selected and Life.gauges and life != null and life.fatigue >= 1.0
+	if _fatigue_bar.visible:
+		_fatigue_bar.set_ratio(life.fatigue / 100.0)
+	_zzz.visible = _state == State.RESTING
+	if _zzz.visible:
+		_zzz.modulate.a = 0.55 + 0.45 * sin(Time.get_ticks_msec() / 400.0)
 	_ring.visible = is_selected or _mark > 0.0
 	_ring.modulate = MARK_COLOR if _mark > 0.0 and not is_selected else Color.WHITE
 	# la nuit (#57), l'anneau garde sa couleur du jour : bien visible
@@ -359,6 +448,8 @@ func _update_state(delta: float) -> void:
 			_update_attack(delta)
 		State.FLEEING:
 			_update_flee(delta)
+		State.RESTING:
+			_update_rest(delta)
 
 ## Ordre de déplacement : toute tâche en cours s'arrête.
 func move_to(world_pos: Vector2) -> void:
@@ -399,7 +490,11 @@ func stop() -> void:
 # Combat (#39) : attaque, poursuite, riposte, fuite
 # -------------------------------------------------------------------------------
 func get_attack() -> float:
-	return stats.get_stat("attaque") if stats != null else default_attack
+	return (stats.get_stat("attaque") if stats != null else default_attack) * efficiency()
+
+## Ce qui freine ou aide ses forces en ce moment (#65 : la fatigue).
+func efficiency() -> float:
+	return life.efficiency() if life != null and Life.gauges else 1.0
 
 func get_defense() -> float:
 	return stats.get_stat("defense") if stats != null else 0.0
@@ -587,7 +682,7 @@ func _leave_shelter() -> void:
 ## Garde la tâche en cours, pour la reprendre après une riposte ou une fuite.
 func _save_task() -> void:
 	_has_task_saved = true
-	_saved_state = _state if _state != State.ATTACKING and _state != State.FLEEING else State.FREE
+	_saved_state = _state if _state != State.ATTACKING and _state != State.FLEEING and _state != State.RESTING else State.FREE
 	_saved_target = _target
 	_saved_moving = _moving
 
@@ -643,7 +738,8 @@ func _separate(delta: float) -> void:
 func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vector2 = Vector2.ZERO) -> bool:
 	# la pluie et la neige ralentissent tout le monde (#58)
 	# et l'on marche plus vite sur un sentier (#97)
-	var speed: float = move_speed * speed_factor * Conditions.move * Trails.speed_at(position)
+	# la fatigue freine (#65)
+	var speed: float = move_speed * speed_factor * Conditions.move * Trails.speed_at(position) * efficiency()
 	var to: Vector2 = dest - position
 	var arrived: bool
 	if reach == Vector2.ZERO:
@@ -825,13 +921,15 @@ func _update_sprite(delta: float) -> void:
 	# recul quand il est touché, sans dessin de coup reçu
 	if _flash > 0.0 and (_placeholder != null or not anims.has_clip(UnitAnimations.HURT)):
 		lunge += _recoil_dir * RECOIL * (_flash / FLASH_TIME)
+	var squash: float = REST_SQUASH if _state == State.RESTING else 1.0
 	if _placeholder != null:
-		_placeholder.scale.x = -1.0 if _facing_left else 1.0
+		_placeholder.scale = Vector2(-1.0 if _facing_left else 1.0, squash)
 		_placeholder.modulate = tint
 		_placeholder.position = lunge
 		return
 	_sprite.modulate = tint
 	_sprite.position = lunge
+	_sprite.scale = Vector2(sprite_scale, sprite_scale * squash)
 	var override: Texture2D = _static_override()
 	if override != null:
 		_clip_name = &""

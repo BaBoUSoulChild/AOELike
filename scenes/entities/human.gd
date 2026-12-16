@@ -74,6 +74,11 @@ var first_name: String = ""
 var female: bool = false
 ## Humeur (#83) : résume ses ressentis.
 var mood: Mood = Mood.new()
+## Repos dans une maison (#65) : celle qu'il rejoint, épuisé, ou où il est.
+var _rest_house: Node2D = null
+var _resting_inside: bool = false
+## Groupe des humains qui se reposent dans une maison (places comptées).
+const HOUSE_REST_GROUP: StringName = &"repos_maison"
 
 func _ready() -> void:
 	if first_name == "":
@@ -139,6 +144,100 @@ func how_i_feel(rng: RandomNumberGenerator = null) -> String:
 func _apply_stats() -> void:
 	super._apply_stats()
 	collect_per_tick = maxi(1, roundi(stats.get_stat("recolte")))
+
+# -------------------------------------------------------------------------------
+# Le repos selon le lieu (#65)
+# -------------------------------------------------------------------------------
+## Efficacité du repos : ×2 dans une maison, ×1 près du Town Center (à
+## moins de 3 tuiles de son centre), ×0,5 ailleurs ; ×1,5 la nuit.
+func rest_factor() -> float:
+	var place: float
+	if _resting_inside:
+		place = LifeRules.num("fatigue", "repos_maison", 2.0)
+	elif _near_town_center():
+		place = LifeRules.num("fatigue", "repos_pres_tc", 1.0)
+	else:
+		place = LifeRules.num("fatigue", "repos_ailleurs", 0.5)
+	return place * super.rest_factor()
+
+func _near_town_center() -> bool:
+	var tc: Node2D = _town_center()
+	if tc == null:
+		return false
+	var d: Vector2 = (position - tc.position) / TILE_DIAMOND
+	return absf(d.x) + absf(d.y) <= LifeRules.num("fatigue", "pres_tc", 3.0)
+
+func _town_center() -> Node2D:
+	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
+		if node is TownCenter and not (node as Building).is_ruined():
+			return node as Node2D
+	return null
+
+## Épuisé : il rejoint la maison libre la plus proche (à moins de 5 tuiles)
+## pour s'y reposer, sinon il s'assoit sur place.
+func start_rest() -> void:
+	super.start_rest()
+	_rest_house = _free_house_near()
+	if _rest_house != null:
+		add_to_group(HOUSE_REST_GROUP)
+
+## Maison terminée et debout, à moins de 5 tuiles, où il reste une place
+## de repos (autant que ses places de population), ou null.
+func _free_house_near() -> Node2D:
+	var best: Node2D = null
+	var limit: float = LifeRules.num("fatigue", "maison_distance", 5.0)
+	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
+		var house := node as House
+		if house == null or not house.built or house.is_ruined():
+			continue
+		var d: Vector2 = (house.position - position) / TILE_DIAMOND
+		if absf(d.x) + absf(d.y) > limit or resters_in(house) >= house.get_places():
+			continue
+		if best == null or position.distance_squared_to(house.position) < position.distance_squared_to(best.position):
+			best = house
+	return best
+
+## Personnages qui se reposent dans cette maison ou qui s'y rendent.
+func resters_in(house: Node2D) -> int:
+	var n: int = 0
+	for node: Node in get_tree().get_nodes_in_group(HOUSE_REST_GROUP):
+		if node != self and (node as Human)._rest_house == house:
+			n += 1
+	return n
+
+func is_resting_inside() -> bool:
+	return _resting_inside
+
+func get_rest_house() -> Node2D:
+	return _rest_house
+
+func _update_rest(delta: float) -> void:
+	if _rest_house != null and not _resting_inside:
+		if not is_instance_valid(_rest_house) or (_rest_house as Building).is_ruined():
+			_rest_house = null
+			remove_from_group(HOUSE_REST_GROUP)
+		elif _move_towards(_rest_house.position, delta, reach_of(_rest_house)):
+			# entré : invisible et hors d'atteinte, comme à l'abri
+			_resting_inside = true
+			_sheltered = true
+			visible = false
+			velocity = Vector2.ZERO
+			remove_from_group(UNIT_GROUP)
+			return
+		else:
+			return
+	super._update_rest(delta)
+
+## Il sort de la maison (tout ordre, ou repos terminé).
+func _leave_shelter() -> void:
+	if _rest_house != null:
+		_rest_house = null
+		remove_from_group(HOUSE_REST_GROUP)
+	if _resting_inside:
+		_resting_inside = false
+		# il ressort au bord de la maison, pas au milieu
+		_sheltered = true
+	super._leave_shelter()
 
 ## Ses métiers, pour l'expérience (#64) : récolter, bâtir, réparer et
 ## entretenir ; aller et venir compte comme de la marche.
@@ -261,7 +360,7 @@ func _update_state(delta: float) -> void:
 ## Quantité prise à chaque coup : sa force de récolte, moins 10 % dans le
 ## froid de la nuit, loin des bâtiments (#57).
 func harvest_per_tick() -> int:
-	return maxi(1, roundi(float(collect_per_tick) * Conditions.force_factor_at(position)))
+	return maxi(1, roundi(float(collect_per_tick) * Conditions.force_factor_at(position) * efficiency()))
 
 ## Force d'attaque : moins 10 % dans le froid, loin des bâtiments (#57).
 func get_attack() -> float:
@@ -274,7 +373,7 @@ func feels_cold() -> bool:
 ## Points de vie rendus par seconde de réparation.
 func repair_rate() -> float:
 	var force: float = stats.get_stat("construction") if stats != null else 1.0
-	return force * REPAIR_PER_POINT
+	return force * REPAIR_PER_POINT * efficiency()
 
 ## Arrivé au bâtiment : son pied touche l'emprise (agrandie d'un demi-corps).
 func reach_of(building: Node2D) -> Vector2:
@@ -285,7 +384,7 @@ func reach_of(building: Node2D) -> Vector2:
 ## Travail de construction fourni par seconde (#53).
 func build_rate() -> float:
 	var force: float = stats.get_stat("construction") if stats != null else 1.0
-	return force * BUILD_PER_POINT
+	return force * BUILD_PER_POINT * efficiency()
 
 ## Ordre de construction (#53) : il va au chantier et le bâtit. Renvoie faux
 ## s'il n'y a rien à bâtir (terminé, détruit).
@@ -332,7 +431,7 @@ func can_rework() -> bool:
 ## Entretien remonté par seconde (#55) : 0,1 % par point de force de construction.
 func maintain_rate() -> float:
 	var force: float = stats.get_stat("construction") if stats != null else 1.0
-	return force * Upkeep.PER_POINT
+	return force * Upkeep.PER_POINT * efficiency()
 
 ## La règle (#108) : la vitesse de réparation de sa classe, sans l'écart
 ## propre à chacun (±10 %). C'est elle que le narrateur annonce.

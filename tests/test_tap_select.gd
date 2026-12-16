@@ -9,6 +9,7 @@ var tc: TownCenter
 var a: Human
 var b: Human
 var soldier: Human
+var _home: Vector2  # où b est apparu
 
 func run() -> void:
 	tc = game._town_center
@@ -20,6 +21,7 @@ func run() -> void:
 	var base: Vector2i = _free_spot()
 	a = game._spawn_villager_at(base.x, base.y)
 	b = game._spawn_villager_at(base.x + 2, base.y)
+	_home = b.position
 	soldier = game._spawn_villager_at(base.x, base.y + 2, "soldat")
 	cam.position = b.position
 	await frames(3)
@@ -145,6 +147,12 @@ func _check_close_button() -> void:
 
 # --- Tolérance au doigt -----------------------------------------------------------------
 func _check_tolerance() -> void:
+	# le villageois est peut-être encore en route vers le Town Center à réparer :
+	# selon l'image où on le prend, le point d'essai tombait près d'un autre
+	# personnage ou du bâtiment (échec rare de la passe lente). On le ramène.
+	game._deselect_all()
+	b.stop()
+	b.position = _home
 	# 20 pixels de l'écran à droite de son dessin : assez près
 	var edge: float = b.position.x + b.hit_rect.end.x
 	var near := Vector2(edge + 20.0, b.position.y - 20.0)

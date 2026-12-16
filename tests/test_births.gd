@@ -151,7 +151,11 @@ func _check_arrivals() -> void:
 	else:
 		check(true, "pas d'arbre libre : pas de nouvelle meute")
 		check(true, "le narrateur n'a rien à dire")
-	# plus d'arrivées quand la faune a fondu de moitié
+	# plus d'arrivées quand la faune a fondu de moitié (sous le plafond : les
+	# arrivées et naissances aléatoires d'avant ont pu l'atteindre)
+	var spare: Array[Animal] = w.animals()
+	while w.is_full() and not spare.is_empty():
+		spare.pop_back().queue_free()
 	w.start_count = w.count() * 3
 	check(is_equal_approx(w.arrival_chance(), 0.5), "la faune a fondu de moitié : 50 % de chance d'arrivée par nuit")
 	w.start_count = w.count()

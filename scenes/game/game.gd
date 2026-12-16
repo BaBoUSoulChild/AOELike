@@ -1137,7 +1137,7 @@ func _maintain_tick(h: Human, b: Building) -> void:
 			if stock(res) < 1:
 				_stop_repairs(b)
 				notify(ToastStack.Category.REFUSAL, "Plus %s : l'entretien s'arrête" % Costs.of_word(res), b.position, _resource_icon(res))
-				narrate("entretien_sans_materiaux", {"ressource": res, "batiment": b.the_name()})
+				narrate("entretien_sans_materiaux", {"ressource": res, "batiment": b.the_name(), "du_batiment": b.of_the_name()})
 				return
 			_add_stock(res, -1)
 			b.upkeep_credit[res] = float(b.upkeep_credit.get(res, 0.0)) + 1.0
@@ -1228,7 +1228,7 @@ func rework_foundations(b: Building) -> bool:
 		return x.position.distance_to(b.position) < y.position.distance_to(b.position))
 	artisans[0].go_build(b)
 	notify(ToastStack.Category.PRODUCTION, "Reprise des fondations : %s" % Costs.text(cost), b.position)
-	narrate("reprise_fondations", {"batiment": b.the_name(), "cout": Costs.text(cost)}, artisans[0])
+	narrate("reprise_fondations", {"batiment": b.the_name(), "du_batiment": b.of_the_name(), "cout": Costs.text(cost)}, artisans[0])
 	return true
 
 ## La meilleure maîtrise des artisans du village (#114) : la qualité que
@@ -1360,7 +1360,7 @@ func place_building(type_id: String, tile: Vector2i, builders: Array[Human] = []
 			workers.append(v)
 	if not workers.is_empty():
 		_order_reply("ordre_construction", workers)
-	narrate("chantier_pose", {"batiment": b.the_name(), "be": b.e(), "cout": Costs.text(cost),
+	narrate("chantier_pose", {"batiment": b.the_name(), "du_batiment": b.of_the_name(), "be": b.e(), "cout": Costs.text(cost),
 		"travail": roundi(b.work_needed)})
 	return b
 
@@ -1538,6 +1538,8 @@ func _make_place_button(text: String, pos: Vector2) -> Button:
 ## Place gardée en bas de l'écran pour la barre d'aide, sous le menu
 ## « Construire ».
 const BUILD_MENU_BOTTOM_MARGIN: float = 56.0
+var _menu_fit_key := Vector2(-1.0, -1.0)
+var _menu_beside: bool = false
 
 func _layout_left_panels() -> void:
 	var left: float = _left_column.x
@@ -1553,10 +1555,21 @@ func _layout_left_panels() -> void:
 		# colonnes, bois et pierre côte à côte, pour que la dernière ligne
 		# (la ferme) reste visible
 		var bottom: float = get_viewport().get_visible_rect().size.y - BUILD_MENU_BOTTOM_MARGIN
-		if _build_menu.get_columns() == 1 and y + _build_menu.size.y > bottom:
-			_build_menu.set_columns(2)
-		elif _build_menu.get_columns() == 2 and y + _build_menu.size.y * 2.0 < bottom:
+		# la place a changé (fiche, écran) : on cherche à nouveau la disposition
+		var key := Vector2(y, bottom)
+		if key != _menu_fit_key:
+			_menu_fit_key = key
 			_build_menu.set_columns(1)
+			_menu_beside = false
+			if y + _build_menu.size.y > bottom:
+				_build_menu.set_columns(2)
+			# toujours trop haut (la fiche d'un seul personnage, deux camps de
+			# plus au sprint 15) : le menu se met à droite de la fiche, sur une colonne
+			if y + _build_menu.size.y > bottom and _selection_panel.visible:
+				_build_menu.set_columns(1)
+				_menu_beside = true
+		if _menu_beside:
+			_build_menu.position = Vector2(_selection_panel.position.x + _selection_panel.size.x + 6.0, _left_column.y)
 	# des villageois sélectionnés passent avant : leur fiche et leur menu
 	var b: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) \
 		and _selected_units.is_empty() else null
@@ -1759,6 +1772,7 @@ func _build_mini_map() -> void:
 	$UILayer.move_child(_mini_map, _narrator_box.get_index())
 	_camera.ui_blockers.append(_mini_map)
 	get_viewport().size_changed.connect(_layout_mini_map)
+	_help.resized.connect(_layout_mini_map)
 	_layout_mini_map()
 
 ## Taille et place : plus grande au doigt, jamais plus de 42 % de l'écran ;
@@ -1770,7 +1784,8 @@ func _layout_mini_map() -> void:
 	var w: float = MiniMap.WIDTH_TOUCH if _touch_mode else MiniMap.WIDTH_MOUSE
 	w = minf(w, view.x * MiniMap.MAX_SCREEN_SHARE)
 	_mini_map.set_width(w)
-	var bottom: float = view.y + _help.offset_top - 6.0
+	# au-dessus de la barre d'aide, même quand elle passe sur deux lignes
+	var bottom: float = minf(view.y + _help.offset_top, _help.get_global_rect().position.y) - 6.0
 	_mini_map.position = Vector2(view.x - w - 10.0, bottom - _mini_map.size.y)
 	# l'encadré du narrateur, au centre, glisse à gauche s'il touchait la mini-carte
 	_narrator_box.place(-_help.offset_top + 8.0, view.x)
@@ -2256,7 +2271,9 @@ func _check_pack_sight(delta: float) -> void:
 		for boar: Boar in alive:
 			if view.has_point(boar.position):
 				_packs_seen[pack] = true
-				narrate("sangliers_vus", {"nombre": alive.size()})
+				# une meute de grotte (#133) : c'est la grotte que le narrateur présente
+				if pack.cave == null:
+					narrate("sangliers_vus", {"nombre": alive.size()})
 				break
 
 ## Une ressource peut-elle apparaître sur cette tuile ? Pas dans la zone libre

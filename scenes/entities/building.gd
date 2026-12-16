@@ -271,6 +271,13 @@ func the_name(capital: bool = false) -> String:
 	var text: String = article + noun
 	return text.left(1).to_upper() + text.substr(1) if capital else text
 
+## « du camp », « de la maison », « de l'écurie » (de + article contracté).
+func of_the_name() -> String:
+	var the: String = the_name()
+	if the.begins_with("le "):
+		return "du " + the.substr(3)
+	return "de " + the
+
 ## Accord : « e » au féminin (« terminée », « détruite »).
 func e() -> String:
 	return "e" if is_feminine() else ""

@@ -65,6 +65,7 @@ func generate(map_w: int, map_h: int, map_seed: int, tc_footprint: int = 6) -> v
 	_place_deposits()
 	_place_caves()
 	_fair_start()
+	_narrow_start_trees()
 	_connect()
 	_link_caves()
 
@@ -227,6 +228,24 @@ func _fair_start() -> void:
 			if count_near(kind, dep_lo, dep_hi) >= dep_min:
 				break
 			_grow_cluster(_ring_spot(dep_lo + 1.0, dep_hi - 1.0), dep_min + 1, kind)
+
+## Près du Town Center, pas de grande cime qui le recouvre (audit de la V1,
+## #167) : à moins de « zone_sans_grand_arbre » tuiles, un saule devient un
+## bouleau et un grand arbre un arbre adulte. Le bois reste à sa place.
+const NARROW_SPECIES: String = "bouleau"
+const WIDE_SPECIES: Array[String] = ["saule"]
+const WIDE_SIZE: String = "grand"
+const NARROW_SIZE: String = "adulte"
+
+func _narrow_start_trees() -> void:
+	var r: float = Carte.num("depart", "zone_sans_grand_arbre", 11.0)
+	for t: Vector2i in tree_size.keys():
+		if tc_distance(t) > r:
+			continue
+		if WIDE_SPECIES.has(String(tree_species.get(t, ""))):
+			tree_species[t] = NARROW_SPECIES
+		if String(tree_size[t]) == WIDE_SIZE:
+			tree_size[t] = NARROW_SIZE
 
 ## Combien de tuiles de ce genre entre lo et hi tuiles du Town Center.
 func count_near(kind: int, lo: float, hi: float) -> int:

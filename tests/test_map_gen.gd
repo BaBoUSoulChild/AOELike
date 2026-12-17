@@ -66,6 +66,17 @@ func _check_plan_rules() -> void:
 			if g.tc_distance(t) <= free_r and g.thing_at(t) != MapGen.Thing.NONE and g.thing_at(t) != MapGen.Thing.RESERVED:
 				clear = false
 	check(clear, "rien ne pousse à moins de %d m du Town Center" % roundi(Echelle.metres(free_r)))
+	# pas de grande cime sur le Town Center (#167)
+	var narrow_r: float = Carte.num("depart", "zone_sans_grand_arbre", 11.0)
+	var wide: int = 0
+	var near: int = 0
+	for t: Vector2i in g.tree_size.keys():
+		if g.tc_distance(t) <= narrow_r:
+			near += 1
+			if g.tree_size[t] == "grand" or g.tree_species.get(t, "") == "saule":
+				wide += 1
+	check(narrow_r == 11.0 and near > 0 and wide == 0,
+		"ni saule ni grand arbre à moins de 11 tuiles du Town Center (%d arbres proches)" % near)
 	var wood: int = g.count_near(MapGen.Thing.TREE, Carte.num("depart", "bois_min", 9.0), Carte.num("depart", "bois_max", 15.0))
 	var lo: float = Carte.num("depart", "gisement_min", 12.0)
 	var hi: float = Carte.num("depart", "gisement_max", 20.0)

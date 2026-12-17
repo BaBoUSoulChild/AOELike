@@ -170,6 +170,10 @@ const TAP_RADIUS: float = 24.0
 ## Au doigt, un animal se touche dans un carré d'au moins TOUCH_MIN_PX pixels
 ## d'écran, même tout petit (#127 : le lapin fait 30 cm).
 const TOUCH_MIN_PX: float = 44.0
+## À la souris, un personnage se clique dans un carré d'au moins
+## MOUSE_MIN_PX pixels d'écran : vu de loin, il n'en fait qu'une douzaine
+## (audit de la V1, #166).
+const MOUSE_MIN_PX: float = 24.0
 ## Transparence (#128) : un arbre ou un bâtiment dessiné devant un des
 ## personnages du joueur s'efface en partie, pour qu'on le voie derrière.
 ## Le clic, lui, reste au premier plan.
@@ -250,7 +254,7 @@ var sleep_offscreen: bool = true
 const AWAKE_MARGIN: float = 160.0
 ## Zoom de départ : 0,7 depuis le sprint 18 (#151, bilan avant la V1 : à 0,5
 ## un villageois ne faisait qu'une vingtaine de pixels).
-const START_ZOOM: float = 0.7
+const START_ZOOM: float = 0.45
 var start_zoom: float = START_ZOOM
 ## Usure des bâtiments (#55). Les tests l'éteignent par défaut, pour garder
 ## des dégâts exacts.
@@ -4465,19 +4469,25 @@ func _hostile_unit_at(world_pos: Vector2) -> Unit:
 		var u := node as Unit
 		if u == null or u.faction == Unit.Faction.PLAYER or not u.is_targetable():
 			continue
-		var hit: bool = u.touch_test(world_pos, touch) if _touch_mode else u.hit_test(world_pos)
+		var hit: bool = u.touch_test(world_pos, touch) if _touch_mode else u.touch_test(world_pos, _mouse_min())
 		if hit and u.position.y > hidden_below \
 				and (picked == null or u.position.y > picked.position.y):
 			picked = u
 	return picked
+
+## Le carré de clic minimal à la souris (#166), en pixels du monde.
+func _mouse_min() -> float:
+	return MOUSE_MIN_PX / maxf(0.01, get_viewport().get_canvas_transform().get_scale().x)
 
 ## Villageois visibles sous le point, du plus en avant au plus en arrière.
 ## Ceux que le Town Center cache à cet endroit sont exclus.
 func _villagers_at(world_pos: Vector2) -> Array[Human]:
 	var hidden_below: float = _cover_y(world_pos)
 	var stack: Array[Human] = []
+	var mouse: float = 0.0 if _touch_mode else _mouse_min()
 	for v: Human in _villagers:
-		if v.hit_test(world_pos) and v.position.y > hidden_below:
+		var hit: bool = v.touch_test(world_pos, mouse) if mouse > 0.0 else v.hit_test(world_pos)
+		if hit and v.position.y > hidden_below:
 			stack.append(v)
 	stack.sort_custom(func(a: Human, b: Human) -> bool: return a.position.y > b.position.y)
 	return stack

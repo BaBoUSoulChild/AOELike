@@ -30,7 +30,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Boutons « Produire soldat (40 nourriture et 20 or) » et « Produire chevalier (60 nourriture et 75 or) » | Sous la fiche de la caserne (#46) ou de l'écurie (#47) sélectionnée, terminée et debout, avec le portrait du soldat (#46). Chaque bâtiment affiche les boutons des classes qu'il produit (clé `produit` de `resources/batiments.cfg`), en colonne sous sa fiche. |
 | Menu « Construire » (#53) | À gauche, sous le bandeau, quand des villageois sont sélectionnés : un bouton par bâtiment et par matériau, avec son coût (« Maison en bois · 30 bois », « Maison en pierre · 15 bois et 25 pierre », #70), grisé si le village ne peut pas payer. |
 | Fantôme de placement (#53) | Pendant la pose : un losange vert ou rouge à la taille de l'emprise, avec les fondations en transparence. Au doigt, deux boutons en haut au centre : « ✓ Poser » et « ✕ Annuler ». |
-| Panneau du bâtiment (#53) | En haut à gauche, quand un bâtiment ou un chantier est sélectionné et aucun villageois : son nom (« Chantier : la maison »), PV, état, avancement, bâtisseurs, fondations, file de production. Pour un chantier, le bouton « Annuler le chantier ». |
+| Panneau du bâtiment (#53) | En haut à gauche, quand un bâtiment ou un chantier est sélectionné et aucun villageois : son nom (« Chantier : la maison »), PV, état, avancement, bâtisseurs, fondations, file de production. Pour un chantier, le bouton « Annuler le chantier ». Pour un bâtiment usé, le bouton « Entretenir (3 bois) » (#155). |
 | Fiche du personnage | Un bouton ✕ en haut à droite désélectionne (#120). Pour un groupe : son nombre et le nombre par classe, « 3 personnages · 2 villageois · 1 soldat » (#121). Sous le bandeau, quand un seul personnage est sélectionné : son humeur en petit visage, son prénom et sa classe (« Tanguy Villageois », #83), puis ses caractéristiques (PV, attaque, défense, construction, intelligence, récolte, endurance, vitesse, portée, cadence, vision, potentiel, courage, humeur) (#62). |
 | Zone d'instructions | En bas, à droite du bouton Menu (voir ci-dessous). |
 | Toasts | En haut à droite, sous l'horloge (voir ci-dessous). |
@@ -94,7 +94,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | S'abriter dans une grotte (#133) | Clic droit sur une grotte libre, avec des villageois sélectionnés ; clic gauche sur la grotte : sa fiche (habitants, « 2 / 20 personnes » à l'abri, « Faire sortir ») | Tap sur la grotte, avec des villageois sélectionnés ; sans sélection, le tap ouvre sa fiche |
 | Construire (#53) | Bouton « Construire », choix du bâtiment, clic sur un emplacement vert ; clic droit ou Échap pour annuler | Bouton, puis tap sur l'emplacement et « ✓ Poser » |
 | Bâtir un chantier (#53) | Clic droit sur le chantier | Tap sur le chantier, avec des villageois sélectionnés |
-| Tap sur un bâtiment, avec des personnages sélectionnés (#120) | — | L'ordre s'il a un sens, sinon la sélection (décision du PO, 15/12) : un chantier ou des fondations à reprendre → bâtir ; un bâtiment blessé ou négligé (entretien sous le seuil) → réparer ; le Town Center, si l'un d'eux porte une charge → déposer ; sinon (intact, en ruine) → le bâtiment est sélectionné |
+| Tap sur un bâtiment, avec des personnages sélectionnés (#120) | — | L'ordre s'il a un sens, sinon la sélection (décision du PO, 15/12) : un chantier ou des fondations à reprendre → bâtir ; un bâtiment blessé → réparer (l'entretien d'un bâtiment intact se lance depuis sa fiche, décision du PO, 16/12, #155) ; le Town Center, si l'un d'eux porte une charge → déposer ; sinon (intact, en ruine) → le bâtiment est sélectionné |
 | Attaquer | Clic droit sur un animal ou un ennemi : son anneau clignote en rouge (#39) | Tap sur la cible, avec des villageois sélectionnés |
 | Se déplacer | Clic droit sur le sol (hors de la carte : ignoré) | Tap sur le sol |
 | Déposer la charge | Clic droit sur le Town Center | Tap sur le Town Center |
@@ -190,7 +190,7 @@ Ce que le narrateur raconte aujourd'hui :
 | Début de partie | Le village, les trois villageois, ce qu'il faut faire | — | oui |
 | Nouveau villageois | Son prix, la population et son maximum | rien | |
 | Entretien (#55) | Tout bâtiment s'use ; plus l'entretien est bas, plus il subit de dégâts ; la vitesse et le coût | rien | |
-| Plus de matériaux pour l'entretien (#55) | Rapporter des matériaux, relancer d'un clic droit | « Plus de bois : l'entretien s'arrête. », dans la chronique seulement | |
+| Plus de matériaux pour l'entretien (#55) | Rapporter des matériaux, relancer avec le bouton « Entretenir » de la fiche (#155) | « Plus de bois : l'entretien s'arrête. », dans la chronique seulement | |
 | Menace d'effondrement (#55) | Il perd ses PV ; à 0 % il s'effondrera et blessera les voisins | « La maison menace de s'effondrer. » | oui |
 | Effondrement (#55) | Les dégâts autour, la file remboursée, la ruine | « La maison s'effondre. » | oui |
 | Reprise des fondations (#55) | Le prix, la qualité de l'artisan | dans la chronique seulement | |

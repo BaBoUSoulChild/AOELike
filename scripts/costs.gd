@@ -25,6 +25,13 @@ static func text(cost: Dictionary) -> String:
 static func of_word(res: String) -> String:
 	return ("d'" if res.left(1) in ["a", "e", "i", "o", "u"] else "de ") + res
 
+## La ressource avec son article partitif : « du bois », « de la pierre »,
+## « de l'or » (#155).
+static func partitive(res: String) -> String:
+	if res.left(1) in ["a", "e", "i", "o", "u"]:
+		return "de l'" + res
+	return ("de la " if res in ["pierre", "nourriture"] else "du ") + res
+
 ## Le prix multiplié par f, arrondi à l'unité inférieure (ce qu'on rend à
 ## l'annulation d'un chantier).
 static func scaled_down(cost: Dictionary, f: float) -> Dictionary:

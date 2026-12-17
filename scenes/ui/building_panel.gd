@@ -10,6 +10,8 @@ class_name BuildingPanel
 signal cancel_requested
 ## Reprise des fondations par un artisan (#55).
 signal rework_requested
+## Bouton « Entretenir » (#155) : l'entretien se lance depuis la fiche.
+signal maintain_requested
 ## Town Center (#89) : « Renouveler les anciens », et la case du
 ## renouvellement automatique.
 signal renew_requested
@@ -33,6 +35,7 @@ var _labels: Dictionary = {}
 var _values: Dictionary = {}
 var _cancel: Button
 var _rework: Button
+var _maintain: Button
 var _renew: Button
 var _auto: CheckBox
 
@@ -69,6 +72,12 @@ func _ready() -> void:
 	_cancel.add_theme_font_size_override("font_size", 13)
 	_cancel.pressed.connect(func() -> void: cancel_requested.emit())
 	box.add_child(_cancel)
+	_maintain = Button.new()
+	_maintain.focus_mode = Control.FOCUS_NONE
+	_maintain.add_theme_font_size_override("font_size", 13)
+	_maintain.pressed.connect(func() -> void: maintain_requested.emit())
+	_maintain.visible = false
+	box.add_child(_maintain)
 	_rework = Button.new()
 	_rework.focus_mode = Control.FOCUS_NONE
 	_rework.add_theme_font_size_override("font_size", 13)
@@ -117,7 +126,8 @@ func _make_label(text: String, color: Color) -> Label:
 ## nombre d'humains qui bâtissent ce chantier. rework_best : la qualité de
 ## fondations que donneraient les meilleurs artisans du village (-1 : aucun
 ## artisan) ; le bouton de reprise est grisé s'ils ne feraient pas mieux (#114).
-func show_building(b: Building, builders: int = 0, rework_best: float = 2.0) -> void:
+## carers : nombre d'humains qui l'entretiennent ou le réparent en ce moment.
+func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, carers: int = 0) -> void:
 	building = b
 	visible = b != null and is_instance_valid(b)
 	if not visible:
@@ -148,6 +158,21 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0) -> 
 	_set_value("entretien", "%d %%" % ceili(b.upkeep * 100.0 - 0.0001))
 	_show_row("coefficient", standing)
 	_set_value("coefficient", "×%s" % SelectionPanel._decimal(b.destruction_coefficient(), 1))
+	# l'entretien (#155) : proposé dès qu'il manque 1 %, avec son prix
+	var maintain_on: bool = standing and b.needs_upkeep()
+	if maintain_on:
+		var busy: bool = carers > 0
+		var text: String = "Entretien en cours" if busy \
+			else "Entretenir (%s)" % Costs.text(_rounded_up(b.upkeep_cost_per_unit(), 1.0 - b.upkeep))
+		if _maintain.text != text:
+			_maintain.text = text
+			reset_size()
+		_maintain.tooltip_text = "Le plus proche des humains libres y va, un artisan d'abord ; les matériaux sont payés au fur et à mesure"
+		if _maintain.disabled != busy:
+			_maintain.disabled = busy
+	if _maintain.visible != maintain_on:
+		_maintain.visible = maintain_on
+		reset_size()
 	var rework_on: bool = standing and b.foundation_quality < 0.999 and not b.is_reworking()
 	if rework_on:
 		var text: String = "Reprendre les fondations (%s)" % Costs.text(Upkeep.rework_cost(b.get_cost()))
@@ -201,6 +226,17 @@ func get_title() -> String:
 
 func get_cancel_button() -> Button:
 	return _cancel
+
+func get_maintain_button() -> Button:
+	return _maintain
+
+## Le prix de ce qui manque (part de 0 à 1 du prix complet), arrondi à
+## l'unité supérieure pour l'afficher.
+static func _rounded_up(cost: Dictionary, part: float) -> Dictionary:
+	var out: Dictionary = {}
+	for res: String in cost:
+		out[res] = maxi(1, ceili(float(cost[res]) * part - 0.0001))
+	return out
 
 func get_rework_button() -> Button:
 	return _rework

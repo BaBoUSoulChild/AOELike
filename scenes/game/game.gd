@@ -56,6 +56,10 @@ const MSG_ATTACKED: String = "Un villageois est attaqué"
 const PRODUCE_BUTTON_WIDTH: float = 300.0
 const PRODUCE_ICON_ROOM: float = 72.0
 const MSG_NO_REPAIR_WOOD: String = "Plus de bois : la réparation s'arrête"
+## Ordre de soin refusé faute de matériaux (#155) : « Il faut du bois pour
+## entretenir la maison ».
+const MSG_CARE_MISSING: String = "Il faut %s pour %s %s"
+const MSG_NOBODY_FOR_UPKEEP: String = "Personne n'est disponible pour l'entretien"
 const MSG_RUIN_NO_REPAIR: String = "Une ruine ne se répare pas"
 ## Construction (#53) : le fantôme est rouge, la pose est refusée.
 const MSG_NO_ROOM: String = "Emplacement occupé"
@@ -1234,6 +1238,72 @@ func rework_foundations(b: Building) -> bool:
 	narrate("reprise_fondations", {"batiment": b.the_name(), "du_batiment": b.of_the_name(), "cout": Costs.text(cost)}, artisans[0])
 	return true
 
+## La ressource qui manque pour soigner ce bâtiment (réparer ses PV s'il est
+## blessé, sinon l'entretenir), ou "" : sans elle, l'ordre est refusé tout
+## de suite plutôt que d'envoyer des humains pour rien (décision du PO,
+## 16/12, #155).
+func missing_care_material(b: Building) -> String:
+	var wounded: bool = b.health.is_wounded()
+	var per: Dictionary = b.repair_cost_per_hp() if wounded else b.upkeep_cost_per_unit()
+	var credit: Dictionary = b.repair_credit if wounded else b.upkeep_credit
+	for res: String in per:
+		if float(per[res]) > 0.0 and stock(res) < 1 and float(credit.get(res, 0.0)) <= 0.0:
+			return res
+	return ""
+
+## Refuse l'ordre s'il manque un matériau : toast « Il faut du bois pour
+## réparer la maison ». Vrai si l'ordre est refusé.
+func refuse_care_without_materials(b: Building) -> bool:
+	var res: String = missing_care_material(b)
+	if res == "":
+		return false
+	var verb: String = "réparer" if b.health.is_wounded() else "entretenir"
+	notify(ToastStack.Category.REFUSAL, MSG_CARE_MISSING % [Costs.partitive(res), verb, b.the_name()],
+		b.position, _resource_icon(res))
+	return true
+
+## Bouton « Entretenir » de la fiche (décision du PO, 16/12, #155) : le
+## plus proche des humains libres y va, un artisan d'abord (il entretient
+## dix fois plus vite) ; s'il n'y a personne de libre, le plus proche qui
+## n'est ni au combat ni à l'abri. Faux si l'ordre est refusé.
+func maintain_building(b: Building) -> bool:
+	if b == null or not b.built or b.is_ruined() or not b.needs_upkeep():
+		return false
+	if refuse_care_without_materials(b):
+		return false
+	var best: Human = null
+	var best_rank: float = INF
+	for v: Human in _villagers:
+		if not is_instance_valid(v) or not v.can_be_picked() or refuses(v):
+			continue
+		if v._state == Unit.State.ATTACKING or v._state == Unit.State.FLEEING:
+			continue
+		if v.get_repair_target() == b:
+			continue
+		# libres d'abord, puis les artisans, puis les plus proches
+		var rank: float = v.position.distance_to(b.position)
+		if v._state != Unit.State.FREE:
+			rank += 1.0e7
+		if not v.can_rework():
+			rank += 1.0e6
+		if rank < best_rank and v._can_repair(b):
+			best = v
+			best_rank = rank
+	if best == null or not best.go_repair(b):
+		notify(ToastStack.Category.REFUSAL, MSG_NOBODY_FOR_UPKEEP, b.position)
+		return false
+	var crew: Array[Human] = [best]
+	_order_reply("ordre_entretien", crew)
+	return true
+
+## Nombre d'humains qui réparent ou entretiennent ce bâtiment.
+func carers_of(b: Building) -> int:
+	var n: int = 0
+	for v: Human in _villagers:
+		if is_instance_valid(v) and v.get_repair_target() == b:
+			n += 1
+	return n
+
 ## La meilleure maîtrise des artisans du village (#114) : la qualité que
 ## prendraient des fondations reprises. -1 s'il n'y a pas d'artisan.
 func best_rework_quality() -> float:
@@ -1503,6 +1573,7 @@ func _build_construction_ui() -> void:
 	$UILayer.add_child(_building_panel)
 	_building_panel.cancel_requested.connect(func() -> void: cancel_site(_selected_building))
 	_building_panel.rework_requested.connect(func() -> void: rework_foundations(_selected_building))
+	_building_panel.maintain_requested.connect(func() -> void: maintain_building(_selected_building))
 	_building_panel.renew_requested.connect(func() -> void: renew_elders())
 	_building_panel.auto_renew_toggled.connect(func(on: bool) -> void:
 		auto_renew = on
@@ -1578,7 +1649,7 @@ func _layout_left_panels() -> void:
 	var b: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) \
 		and _selected_units.is_empty() else null
 	_building_panel.show_building(b, builders_of(b).size() if b != null else 0,
-		best_rework_quality() if b != null else -1.0)
+		best_rework_quality() if b != null else -1.0, carers_of(b) if b != null else 0)
 	_building_panel.show_renewal(b != null and b == _town_center and not b.is_ruined(), elders().size(), auto_renew)
 	var cave: Cave = _selected_cave if _selected_cave != null and is_instance_valid(_selected_cave) \
 		and _selected_units.is_empty() else null
@@ -3567,8 +3638,12 @@ func _handle_right_action(world_pos: Vector2) -> void:
 			_order_reply("ordre_construction", builders)
 			return
 	# un bâtiment abîmé : on le répare (#45) ; ceux qui portent quelque
-	# chose le déposent en arrivant au Town Center
-	if b != null and b.can_be_repaired():
+	# chose le déposent en arrivant au Town Center. Un bâtiment intact mais
+	# usé ne s'entretient plus au clic droit : bouton « Entretenir » de sa
+	# fiche (décision du PO, 16/12, #155).
+	if b != null and b.can_be_repaired() and b.health.is_wounded():
+		if refuse_care_without_materials(b):
+			return
 		var repairers: Array[Human] = []
 		for v: Human in willing(_selected_units):
 			if v.go_repair(b):
@@ -3732,12 +3807,13 @@ func _build_multi_bar() -> void:
 	_multi_bar.cancel_requested.connect(end_multi_select.bind(false))
 
 ## Vrai si un tap sur ce bâtiment donne un ordre à la sélection (#120) :
-## un chantier ou des fondations à reprendre, un bâtiment blessé ou
-## négligé, le Town Center quand l'un d'eux porte une charge.
+## un chantier ou des fondations à reprendre, un bâtiment blessé, un dépôt
+## quand l'un d'eux porte ce qu'il accepte. L'entretien se lance depuis la
+## fiche du bâtiment (#155).
 func tap_order_makes_sense(b: Building) -> bool:
 	if b.is_ruined():
 		return false
-	if b.needs_work() or (b.built and (b.health.is_wounded() or b.is_neglected())):
+	if b.needs_work() or (b.built and b.health.is_wounded()):
 		return true
 	if b is Farm and (b as Farm).is_fallow():
 		return true

@@ -14,6 +14,7 @@ var _narration_choice: OptionButton
 var _bubbles_choice: OptionButton
 var _icons_choice: OptionButton
 var _edge_choice: OptionButton
+var _ui_choice: OptionButton
 var _climate_choice: OptionButton
 var _difficulty_choice: OptionButton
 ## Le choix du mode (#145), avant « Jouer » : un bouton par mode, et une
@@ -25,6 +26,7 @@ var _encyclopedia_button: Button
 var _encyclopedia: EncyclopediaPanel
 
 const NARRATION_HELP: String = "Complète : le narrateur raconte tout.\nRéduite : seulement les premières fois et les grands événements.\nCoupée : il se tait. La chronique garde tout, quel que soit le choix."
+const UI_HELP: String = "La taille des textes et des panneaux sur un grand écran. « Moyenne » garde l'écran de 1280 × 720 tel quel et montre plus de carte sur un écran Full HD ou 2K ; « Grande » agrandit tout comme l'écran."
 const EDGE_HELP: String = "Sur ordinateur, la souris posée contre un bord de l'écran fait glisser la caméra de ce côté. Les flèches, ZQSD et le bouton du milieu marchent toujours."
 const ICONS_HELP: String = "Une petite icône au-dessus de chaque villageois dit ce qu'il fait : hache, panier, pioche, marteau, repos, épée."
 const CLIMATE_HELP: String = "Un seul climat par carte : il décide des saisons, de la météo et du froid.\nTempéré : printemps, été, automne et hiver, de 3 mois chacun. Les autres climats arrivent bientôt."
@@ -35,6 +37,8 @@ const BUBBLES_HELP: String = "Toutes : les personnages disent ce qu'ils ressente
 func _ready() -> void:
 	set_process_input(true)
 	Settings.ensure_loaded()
+	# la taille de l'interface suit la taille de l'écran (écrans 2K)
+	UiScale.apply(get_tree())
 	_play_button.pressed.connect(_on_play_pressed)
 	_build_mode_choice()
 	_settings_button = Button.new()
@@ -258,6 +262,11 @@ func _build_settings_panel() -> void:
 	_icons_choice = _add_choice(box, "Icônes", ["Affichées", "Cachées"] as Array[String], 0 if Settings.action_icons else 1, ICONS_HELP)
 	_icons_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_action_icons(i == 0))
+	# la taille de l'interface (écrans 2K et plus)
+	_ui_choice = _add_choice(box, "Interface", UiScale.LABELS, Settings.ui_size, UI_HELP)
+	_ui_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_ui_size(i)
+		UiScale.apply(get_tree()))
 	# la souris contre un bord de l'écran fait glisser la caméra
 	_edge_choice = _add_choice(box, "Bords de l'écran", ["Font défiler", "Inactifs"] as Array[String], 0 if Settings.edge_scroll else 1, EDGE_HELP)
 	_edge_choice.item_selected.connect(func(i: int) -> void:

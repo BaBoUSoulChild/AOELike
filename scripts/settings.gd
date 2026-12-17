@@ -62,6 +62,8 @@ static var action_icons: bool = true
 ## Défilement de la caméra quand la souris touche un bord de l'écran,
 ## comme dans Age of Empires (ordinateur) : actif par défaut.
 static var edge_scroll: bool = true
+## Taille de l'interface (UiScale.Size) : moyenne par défaut.
+static var ui_size: int = 1
 static var tutorial_requested: bool = false
 static var tutorial_offered: bool = false
 
@@ -95,6 +97,7 @@ static func ensure_loaded() -> void:
 	tutorial_offered = bool(cfg.get_value("jeu", "tutoriel_propose", false))
 	action_icons = bool(cfg.get_value("affichage", "icones_action", true))
 	edge_scroll = bool(cfg.get_value("commandes", "defilement_bords", true))
+	ui_size = clampi(int(cfg.get_value("affichage", "taille_interface", 1)), 0, 2)
 
 static func save() -> void:
 	var cfg := ConfigFile.new()
@@ -109,6 +112,7 @@ static func save() -> void:
 	cfg.set_value("jeu", "tutoriel_propose", tutorial_offered)
 	cfg.set_value("affichage", "icones_action", action_icons)
 	cfg.set_value("commandes", "defilement_bords", edge_scroll)
+	cfg.set_value("affichage", "taille_interface", ui_size)
 	cfg.save(PATH)
 
 static func set_narration(value: Narration) -> void:
@@ -124,6 +128,11 @@ static func set_action_icons(on: bool) -> void:
 static func set_edge_scroll(on: bool) -> void:
 	ensure_loaded()
 	edge_scroll = on
+	save()
+
+static func set_ui_size(value: int) -> void:
+	ensure_loaded()
+	ui_size = clampi(value, 0, 2)
 	save()
 
 static func set_bubbles(value: BubbleMode) -> void:

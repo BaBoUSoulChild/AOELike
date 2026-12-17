@@ -4747,6 +4747,7 @@ func _update_see_through(delta: float) -> void:
 		_covers = find_covers()
 		for sprite: Variant in _covers:
 			_fading[sprite] = true
+		_update_silhouettes()
 	for sprite: Variant in _fading.keys():
 		if not is_instance_valid(sprite):
 			_fading.erase(sprite)
@@ -4756,6 +4757,23 @@ func _update_see_through(delta: float) -> void:
 		s2d.modulate.a = move_toward(s2d.modulate.a, target, SEE_THROUGH_FADE * delta)
 		if is_equal_approx(s2d.modulate.a, 1.0) and not _covers.has(sprite):
 			_fading.erase(sprite)
+
+## Les personnages cachés en ce moment par un arbre ou un bâtiment
+## (#168) : ils ont leur silhouette, bleue pour les siens, rouge pour
+## l'ennemi.
+var _hidden_humans: Dictionary = {}
+
+func _update_silhouettes() -> void:
+	for h: Variant in _hidden_humans.keys():
+		if is_instance_valid(h) and not _covered_now.has(h):
+			(h as Human).set_silhouette(false)
+	for h: Human in _covered_now:
+		if is_instance_valid(h):
+			h.set_silhouette(true, LodLayer.COLOR_OWN if h.faction == Unit.Faction.PLAYER else LodLayer.COLOR_HOSTILE)
+	_hidden_humans = _covered_now.duplicate()
+
+## Rempli par find_covers() : les personnages qu'un dessin cache.
+var _covered_now: Dictionary = {}
 
 ## Les dessins (arbres, bâtiments) qui cachent en ce moment un des
 ## personnages du joueur.
@@ -4787,29 +4805,35 @@ func view_rect(margin: float = 0.0) -> Rect2:
 
 func find_covers() -> Dictionary:
 	var out: Dictionary = {}
+	_covered_now.clear()
 	# les siens, et les ennemis : un pillard derrière un bâtiment reste visible (recette du sprint 16)
 	var watched: Array[Human] = _villagers + _foes
 	for h: Human in watched:
 		if not is_instance_valid(h) or h.is_dead() or not h.visible:
 			continue
+		var covered: bool = false
 		# seuls les arbres plantés juste devant lui peuvent le cacher (#130)
 		for n: ResourceNode in resources_in(Rect2(h.position + COVER_ZONE.position, COVER_ZONE.size)):
 			if n.resource_type != ResourceNode.Type.WOOD or n.is_depleted() or n._sprite == null \
-					or n.position.y <= h.position.y or out.has(n._sprite):
+					or n.position.y <= h.position.y or (covered and out.has(n._sprite)):
 				continue
 			for probe: Vector2 in SEE_THROUGH_PROBES:
 				if Geometry2D.is_point_in_polygon(h.position + probe - n.position, n.get_hit_shape()):
 					out[n._sprite] = true
+					covered = true
 					break
 		for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
 			var b := node as Building
 			if b == null or not b.built or b.is_walkable() or b._sprite == null \
-					or b.position.y <= h.position.y or out.has(b._sprite):
+					or b.position.y <= h.position.y or (covered and out.has(b._sprite)):
 				continue
 			for probe: Vector2 in SEE_THROUGH_PROBES:
 				if b.contains_point(h.position + probe):
 					out[b._sprite] = true
+					covered = true
 					break
+		if covered:
+			_covered_now[h] = true
 	return out
 
 ## Vrai si ce dessin s'efface en ce moment pour montrer un des siens.

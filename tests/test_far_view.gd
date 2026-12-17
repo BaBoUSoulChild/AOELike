@@ -85,11 +85,17 @@ func _check_see_through_tree() -> void:
 	check(t._sprite.modulate.a < game.SEE_THROUGH_ALPHA + 0.01,
 		"un villageois derrière un arbre : l'arbre s'efface en partie (opacité %s)" % SelectionPanel._decimal(t._sprite.modulate.a, 2))
 	check(game._find_resource_at(v.position + Vector2(0, -22)) == t, "le clic, lui, vise toujours l'arbre de devant")
+	check(v.has_silhouette() and v._ghost.z_index > 0 and v._ghost.texture == v._sprite.texture
+		and v._ghost.frame == v._sprite.frame, "caché, il a sa silhouette par-dessus l'arbre, de la forme de son dessin (#168)")
+	var tint: Color = (v._ghost.material as ShaderMaterial).get_shader_parameter("tint")
+	check(tint.is_equal_approx(Color(LodLayer.COLOR_OWN, Unit.SILHOUETTE_ALPHA)), "bleue, à 60 %% d'opacité")
+	game._deselect_all()
 	await shot("transparence_arbre", t.position + Vector2(0, -100), 1.0)
 	v.position = t.position + Vector2(0, 60)
 	v.move_to(v.position)
 	await wait_until(func() -> bool: return is_equal_approx(t._sprite.modulate.a, 1.0), 2.0)
 	check(is_equal_approx(t._sprite.modulate.a, 1.0), "devant l'arbre : il redevient opaque")
+	check(not v.has_silhouette(), "devant l'arbre : plus de silhouette")
 	game._resource_nodes.erase(t)
 	t.queue_free()
 

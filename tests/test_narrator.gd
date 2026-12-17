@@ -37,7 +37,7 @@ func _check_texts_file() -> void:
 		"alerte": 3, "laisse": 6, "vitesse": "0,5",
 		"batiment": "la maison", "Batiment": "La maison", "du_batiment": "de la maison", "be": "e", "qualite": 25, "rendu": "18 bois",
 		"part": 60, "travail": 60, "voisinage": 4, "places": 5, "plafond": 50, "artisan": "artisane",
-		"il_batiment": "elle", "ressource": "bois", "degats": 20}
+		"il_batiment": "elle", "ressource": "bois", "degats": 20, "baies": ""}
 	for e: String in EVENTS:
 		var section: String = Narrator.PREFIX + e
 		if Recits.all(section, "premiere").is_empty():

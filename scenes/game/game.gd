@@ -393,7 +393,7 @@ func _ready() -> void:
 	_build_goal()
 	_set_narrator_blockers()
 	if resume.is_empty():
-		narrate("debut")
+		narrate("debut", {"baies": _announce_berries() if mode != MODE_TUTORIAL else ""})
 	else:
 		SaveGame.apply(self, resume)
 		notify(ToastStack.Category.PRODUCTION, "Partie reprise : %s" % clock.date_text())
@@ -2502,6 +2502,46 @@ func _spawn_berries(dens: Array[ResourceNode]) -> Array[ResourceNode]:
 	for tile: Vector2i in best:
 		out.append(_add_resource(ResourceNode.Type.FOOD, tile, true))
 	return out
+
+## Au départ, les baies sont hors de l'écran (#172) : un toast dit dans quelle
+## direction (le cliquer y mène), un signal clignote 5 s sur la mini-carte.
+## Renvoie la phrase que le narrateur ajoute à son accueil, ou "".
+const BERRY_PING_SECONDS: float = 5.0
+
+func _announce_berries() -> String:
+	var at: Vector2 = berries_center()
+	if at == Vector2.INF:
+		return ""
+	var where: String = direction_text(at - _town_center.position)
+	notify(ToastStack.Category.HARVEST, "Des baies %s" % where, at)
+	if _mini_map != null:
+		_mini_map.ping(at, BERRY_PING_SECONDS)
+	return " Des baies poussent %s du village : suivez le signal sur la mini-carte." % where
+
+## Le milieu du bosquet de baies le plus proche du Town Center, ou INF.
+func berries_center() -> Vector2:
+	var bushes: Array[ResourceNode] = []
+	for n: ResourceNode in _resource_nodes:
+		if is_instance_valid(n) and n.berries and n.farm == null and not n.is_depleted():
+			bushes.append(n)
+	if bushes.is_empty():
+		return Vector2.INF
+	bushes.sort_custom(func(a: ResourceNode, b: ResourceNode) -> bool:
+		return a.position.distance_squared_to(_town_center.position) < b.position.distance_squared_to(_town_center.position))
+	var sum: Vector2 = Vector2.ZERO
+	var n: int = 0
+	for b: ResourceNode in bushes:
+		if b.position.distance_to(bushes[0].position) < 600.0:
+			sum += b.position
+			n += 1
+	return sum / float(n)
+
+## « au nord », « à l'est », « au sud-ouest »… : la direction à l'écran (le
+## nord en haut).
+static func direction_text(v: Vector2) -> String:
+	const NAMES: Array[String] = ["à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest", "au nord", "au nord-est"]
+	var i: int = posmod(roundi(v.angle() / (PI / 4.0)), 8)
+	return NAMES[i]
 
 func _shuffled(tiles: Array[Vector2i], rng: RandomNumberGenerator) -> Array[Vector2i]:
 	var out: Array[Vector2i] = tiles.duplicate()

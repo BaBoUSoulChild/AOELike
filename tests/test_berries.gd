@@ -18,7 +18,22 @@ func run() -> void:
 	game._food = 0
 	game._update_resource_label()
 	_check_grove()
+	_check_announce()
 	await _check_picking()
+
+## Au départ, un toast et un signal sur la mini-carte disent où sont les baies (#172).
+func _check_announce() -> void:
+	var at: Vector2 = game.berries_center()
+	var where: String = game.direction_text(at - tc.position)
+	var toast: ToastStack.Toast = game._toasts.find_toast("Des baies " + where)
+	check(at != Vector2.INF and toast != null and toast.world_pos == at,
+		"un toast « Des baies %s » : le cliquer mène au bosquet" % where)
+	check(game._mini_map.is_pinging() and game._mini_map.ping_world == at, "un signal clignote sur la mini-carte")
+	var told: Narrator.Entry = game._narrator.chronicle[0] if not game._narrator.chronicle.is_empty() else null
+	check(told != null and told.event == "debut" and told.text.contains("Des baies poussent " + where),
+		"le narrateur le dit dans son accueil")
+	check(game.direction_text(Vector2(0, -10)) == "au nord" and game.direction_text(Vector2(10, 0)) == "à l'est"
+		and game.direction_text(Vector2(-10, 10)) == "au sud-ouest", "nord en haut de l'écran, est à droite")
 
 func _bushes() -> Array[ResourceNode]:
 	var out: Array[ResourceNode] = []

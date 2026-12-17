@@ -42,9 +42,6 @@ func _setup_state() -> Dictionary:
 	var tree: ResourceNode = nearest_resource(ResourceNode.Type.WOOD, tc.position)
 	tree.collect(20)
 	(vs[0] as Human).go_collect(tree, tc.get_deposit_position())
-	# un rocher d'or vidé
-	var gold: ResourceNode = nearest_resource(ResourceNode.Type.GOLD, tc.position)
-	gold.collect(gold.quantity)
 	# un chantier de maison à moitié, une maison terminée
 	var site: Building = game.place_building("maison", free_site("maison", game.TC_TILE + Vector2i(5, 5)))
 	site.add_work(vs[1], site.work_needed * 0.5, 0.5)
@@ -53,6 +50,9 @@ func _setup_state() -> Dictionary:
 	house.add_work(null, house.work_needed, 0.8)
 	house.health.hp = house.health.max_hp * 0.6
 	house._update_damage_state()
+	# un rocher d'or vidé (après les maisons : on bâtit sur un gisement vide)
+	var gold: ResourceNode = nearest_resource(ResourceNode.Type.GOLD, tc.position)
+	gold.collect(gold.quantity)
 	# le Town Center blessé, un villageois dans sa file
 	tc.health.hp = tc.health.max_hp * 0.7
 	tc.enqueue("villageois")

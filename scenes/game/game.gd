@@ -1098,10 +1098,24 @@ func _unblock(obj: Object) -> void:
 	path_grid.block_cells(_blocking[obj], -1)
 	_blocking.erase(obj)
 
+## Les souches et les gisements vides sous un nouveau bâtiment s'en vont
+## (session de test de la V1 : on bâtit là où la forêt a été coupée).
+func _clear_stumps(tiles: Array[Vector2i]) -> void:
+	var inside: Dictionary = {}
+	for t: Vector2i in tiles:
+		inside[t] = true
+	for child: Node in _units_container.get_children():
+		var n := child as ResourceNode
+		if n != null and n.farm == null and n.is_depleted() and not n.is_queued_for_deletion() \
+				and inside.has(IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position))):
+			_resource_nodes.erase(n)
+			n.queue_free()
+
 ## Un bâtiment entre dans le village : ses tuiles sont prises, le jeu suit
 ## sa production, ses dégâts et sa destruction.
 func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 	b.tiles = tiles
+	_clear_stumps(tiles)
 	for t: Vector2i in tiles:
 		_occupied_tiles[t] = true
 	# on contourne le bâtiment, sauf un champ que l'on traverse (#131)
@@ -2640,8 +2654,11 @@ func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2, bush: bool = fals
 	return false
 
 func _on_resource_depleted(node: ResourceNode) -> void:
-	# une souche ou une mine vide se traverse (#131)
+	# une souche ou une mine vide se traverse (#131), et l'on y bâtit
+	# (session de test de la V1) ; un champ moissonné reste à sa ferme
 	_unblock(node)
+	if node.farm == null and not (node.resource_type == ResourceNode.Type.FOOD and not node.berries):
+		_occupied_tiles.erase(IsoUtils.round_tile(IsoUtils.screen_to_tile(node.position)))
 	if _mini_map != null:
 		_mini_map.clear(IsoUtils.round_tile(IsoUtils.screen_to_tile(node.position)))
 	var idx: int = _resource_nodes.find(node)

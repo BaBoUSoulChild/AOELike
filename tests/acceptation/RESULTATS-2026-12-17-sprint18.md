@@ -8,10 +8,10 @@ narrateur, une minute de jeu, rechargement, « Continuer », vagues avec F10), u
 paisible (départ, deux mois avec F8). Captures dans le dossier `recette-sprint18` des fichiers du
 projet. Chaque défaut trouvé a été corrigé, le point rejoué et revu.
 
-## Niveau A — tests automatiques : NOMBRE ✅
+## Niveau A — tests automatiques : 1 770 / 1 770 ✅
 
-Passe complète sur la version finale : **FICHIERS fichiers, NOMBRE vérifications, 0 échec**, en
-passe normale comme en passe lente (`--max-fps 20`). Fichiers du sprint :
+Passe complète sur la version finale : **77 fichiers, 1 770 vérifications, 0 échec**, en
+passe normale comme en passe lente (`--max-fps 20` : 1 769, une vérification n'y a pas lieu). Fichiers du sprint :
 
 | Fichier | Ce qu'il vérifie |
 |---|---|

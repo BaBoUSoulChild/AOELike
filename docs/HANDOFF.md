@@ -252,6 +252,8 @@ Lancé le 17/12 (« go » du PO). Un commit par ticket, plus l'entraide (décisi
 - **Bâtir sur les souches** (décision 77) : un arbre abattu, un gisement vide ou un buisson vidé libère sa tuile ; un chantier posé dessus efface la souche (`_clear_stumps`). Tests : `test_build_on_stumps` (5).
 - Recette dans Chrome : `tests/acceptation/RESULTATS-2026-12-17-sprint18.md`, 5 défauts corrigés (écran titre trop haut avec « Continuer », fenêtre « Nouvelle partie » sans retour à la ligne, réglages de l'écran titre qui débordaient, affichage F9 sur le bouton « Carte », test de sauvegarde instable en parallèle) ; captures dans `/mnt/project-files/recette-sprint18/`. Le pilote a les commandes `reload` et `viewport`.
 
+- Tests : 77 fichiers, 1 770 vérifications, vertes en passe normale et en passe lente (`--max-fps 20`). Chaque processus de test écrit sa sauvegarde dans son propre fichier (`SaveGame.path`).
+
 ### Valeurs du sprint 18
 - 🔵 Validées par le PO : entraide à 10 m (décision 70, 17/12) ; défilement par les bords (décision 71) et double-clic sur la même classe à l'écran (décision 72), demandés après les premiers essais.
 - 🟡 Proposées : zoom de départ 0,7 ; encadré du narrateur 440 px, trois lignes, 150 caractères ; enregistrement toutes les 60 s ; zone des bords 8 px, vitesse du clavier ; interface « Moyenne » (810 pixels de jeu en hauteur au plus) ; couleurs saturation ×1,25 et contraste ×1,08.

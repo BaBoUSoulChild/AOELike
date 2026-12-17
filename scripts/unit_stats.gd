@@ -66,6 +66,33 @@ static func sheets() -> Dictionary:
 static func class_sheet(id: String) -> Dictionary:
 	return sheets().get(id, {})
 
+## Les tâches d'un humain qui ont un bouton dans sa fiche (#162).
+const TASKS: Array[String] = ["construire", "entrainement"]
+
+## Tâches principales d'une classe (#162, clé `taches`) : mises en avant
+## dans la fiche ; les autres passent sous « Autres tâches ». Sans la clé,
+## toutes.
+static func primary_tasks(id: String) -> Array[String]:
+	var out: Array[String] = []
+	var listed: Variant = class_sheet(id).get("taches", null)
+	if not listed is Array:
+		out.assign(TASKS)
+		return out
+	for t: Variant in listed:
+		if TASKS.has(str(t)):
+			out.append(str(t))
+	return out
+
+## Les tâches principales d'une sélection : celles d'au moins une de ses
+## classes (un artisan et un soldat ensemble : construire et s'entraîner).
+static func primary_tasks_of(class_ids: Array) -> Array[String]:
+	var out: Array[String] = []
+	for id: Variant in class_ids:
+		for t: String in primary_tasks(str(id)):
+			if not out.has(t):
+				out.append(t)
+	return out
+
 ## Production (#53) : prix, durée en secondes et places de population d'une
 ## classe, produite dans son bâtiment.
 static func production_cost(id: String) -> Dictionary:

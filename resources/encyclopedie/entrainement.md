@@ -4,7 +4,7 @@
 Vos humains peuvent faire de la gym : pompes, abdos et sauts, sur place. Comme dans la vraie vie, cela rend plus fort et entretient la [santé](sante), mais ce n'est pas conseillé quand on souffre.
 
 ## Comment ça marche
-- Sélectionnez un ou plusieurs personnages, puis touchez « S'entraîner » dans leur fiche.
+- Sélectionnez un ou plusieurs personnages, puis touchez « S'entraîner » dans leur fiche. C'est le métier des soldats et des chevaliers : chez eux, le bouton est en avant. Pour un villageois ou un artisan, il est rangé sous « Autres tâches ▸ ».
 - En forme, chaque demi-minute d'effort sans interruption donne +1 % d'attaque et de défense, jusqu'à +25 % au-dessus de leur valeur de départ. La santé monte un peu.
 - En souffrance (blessé, épuisé ou en mauvaise santé), l'ordre est obéi, mais l'entraînement fait du mal : aucun gain, la santé baisse, et l'on risque de se blesser. Un toast vous prévient.
 - Tout autre ordre, ou une attaque, arrête l'entraînement.

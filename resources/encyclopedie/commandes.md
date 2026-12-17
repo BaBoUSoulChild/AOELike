@@ -23,6 +23,11 @@ Tout se joue à la souris ou au doigt. Le jeu passe aux commandes au doigt dès 
 - De très loin, chaque personnage devient une pastille de couleur : bleue pour les vôtres, brune pour le gibier, rouge pour les sangliers. L'or, la pierre et les baies ont leur icône.
 - Un arbre ou un bâtiment devant un de vos personnages devient transparent : vous le voyez derrière.
 
+**La fiche et ses tâches**
+- La fiche d'un personnage met en avant les tâches de son métier : « Construire » pour les villageois et les artisans, « S'entraîner » pour les soldats et les chevaliers.
+- Les tâches des autres métiers sont rangées sous « Autres tâches ▸ ». Il les fait, mais moins bien : un soldat bâtit lentement. Utile quand on n'a que lui sous la main.
+- Un groupe mêlé, un artisan et un soldat par exemple, a les tâches de chacun en avant.
+
 ## Ce que ça change
 Un doigt est moins précis qu'une souris. Si vous touchez juste à côté d'un personnage, à un demi-doigt près, c'est lui qui est pris. Vous n'avez donc pas à viser un personnage qui marche.
 

@@ -6,7 +6,7 @@
 Tous les humains savent bâtir. Un bâtiment se pose en chantier, puis les bâtisseurs le montent à coups de marteau. La qualité de leur travail décide de la solidité de ses fondations.
 
 ## Comment ça marche
-- Sélectionnez un ou plusieurs villageois : le menu **Construire** s'affiche à gauche, avec le prix de chaque bâtiment. Un bâtiment trop cher est grisé.
+- Sélectionnez un ou plusieurs villageois ou [artisans](artisan) : le menu **Construire** s'affiche à gauche, avec le prix de chaque bâtiment. Un bâtiment trop cher est grisé. Un soldat ou un chevalier peut bâtir aussi, mais ce n'est pas son métier : le menu est rangé sous « Autres tâches ▸ » dans sa fiche.
 - Chaque bâtiment existe **en bois** ou **en pierre** : deux boutons, deux prix. La [pierre](pierre) coûte plus cher et bâtit plus lentement, mais le bâtiment est plus solide.
 - Choisissez un bâtiment : son fantôme suit la souris. Il est vert si l'emplacement est libre, rouge sinon (ressource, autre bâtiment, bord de la carte). Clic pour poser, clic droit ou Échap pour renoncer. Au doigt : un tap pour placer, puis « ✓ Poser ».
 - Le prix est payé à la pose. Les villageois sélectionnés se mettent aussitôt au travail.

@@ -6,6 +6,8 @@ class_name BuildMenu
 ## sélectionnés, à gauche sous leur fiche. Un bouton par bâtiment du
 ## catalogue (resources/batiments.cfg) et par matériau (#70 : bois ou
 ## pierre), avec son prix ; grisé si les ressources manquent.
+## Ouvert sous « Autres tâches » (#162), quand construire n'est pas le
+## métier de la sélection : « Construire (autre métier) ».
 
 signal build_requested(type_id: String, material: String)
 
@@ -13,6 +15,9 @@ const FONT_SIZE: int = 13
 const TITLE_COLOR: Color = Color(0.8, 0.78, 0.7)
 
 var _buttons: Dictionary = {}
+var _title: Label
+## Construire, hors du métier de la sélection (#162).
+var secondary: bool = false
 ## Les boutons, en une colonne, ou en deux (bois et pierre côte à côte)
 ## quand la place manque sous la fiche (recette du sprint 13).
 var _grid: GridContainer
@@ -30,11 +35,11 @@ func _ready() -> void:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 3)
 	add_child(box)
-	var title := Label.new()
-	title.text = "Construire"
-	title.add_theme_font_size_override("font_size", 12)
-	title.add_theme_color_override("font_color", TITLE_COLOR)
-	box.add_child(title)
+	_title = Label.new()
+	_title.text = "Construire"
+	_title.add_theme_font_size_override("font_size", 12)
+	_title.add_theme_color_override("font_color", TITLE_COLOR)
+	box.add_child(_title)
 	_grid = GridContainer.new()
 	_grid.columns = 1
 	_grid.add_theme_constant_override("h_separation", 4)
@@ -53,6 +58,17 @@ func _ready() -> void:
 		# en deux colonnes, les bâtiments sans version pierre (en fin de
 		# liste) se rangent deux par ligne : le menu reste à l'écran (#135)
 	visible = false
+
+## Construire, hors du métier de la sélection (#162) : le titre le dit.
+func set_secondary(on: bool) -> void:
+	if secondary == on:
+		return
+	secondary = on
+	_title.text = "Construire (autre métier)" if on else "Construire"
+	reset_size()
+
+func get_title() -> String:
+	return _title.text
 
 ## Une ou deux colonnes.
 func set_columns(n: int) -> void:

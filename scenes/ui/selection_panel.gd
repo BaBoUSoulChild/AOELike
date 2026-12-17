@@ -38,6 +38,21 @@ var _grid: GridContainer
 ## Le groupe sélectionné (#121) : « 2 villageois · 1 artisan ».
 var _group_label: Label
 var _close: Button
+var _fold: Button
+## Tout sauf la ligne du titre : caché quand la fiche est réduite (#159).
+var _body: VBoxContainer
+## Fiche réduite à sa ligne de titre (#159) : après un ordre donné sur la
+## carte au doigt, pour dégager l'écran. Le bouton ▸ la déroule.
+var collapsed: bool = false:
+	set(value):
+		if collapsed == value:
+			return
+		collapsed = value
+		if _body != null:
+			_body.visible = not value
+			_fold.text = "▸" if value else "▾"
+			_fold.tooltip_text = "Afficher le détail" if value else "Réduire la fiche"
+			reset_size.call_deferred()
 var _suffer_label: Label
 var _train: Button
 var _retire: Button
@@ -76,7 +91,20 @@ func _ready() -> void:
 	_close.custom_minimum_size = Vector2(32.0, 28.0)
 	_close.add_theme_font_size_override("font_size", 14)
 	_close.pressed.connect(func() -> void: deselect_requested.emit())
+	_fold = Button.new()
+	_fold.text = "▾"
+	_fold.tooltip_text = "Réduire la fiche"
+	_fold.focus_mode = Control.FOCUS_NONE
+	_fold.custom_minimum_size = Vector2(32.0, 28.0)
+	_fold.add_theme_font_size_override("font_size", 14)
+	_fold.pressed.connect(func() -> void: collapsed = not collapsed)
+	head.add_child(_fold)
 	head.add_child(_close)
+	var outer: VBoxContainer = box
+	box = VBoxContainer.new()
+	box.add_theme_constant_override("separation", 4)
+	outer.add_child(box)
+	_body = box
 	_group_label = _make_label("", VALUE_COLOR)
 	_group_label.visible = false
 	box.add_child(_group_label)
@@ -116,6 +144,9 @@ func _ready() -> void:
 	_retire.pressed.connect(func() -> void: retire_requested.emit())
 	box.add_child(_retire)
 	visible = false
+
+func get_fold_button() -> Button:
+	return _fold
 
 func _make_label(text: String, color: Color) -> Label:
 	var label := Label.new()

@@ -14,17 +14,25 @@ Toutes les questions posées jusqu'au 15 décembre sont tranchées. Restent à s
 | Emprise de la caserne et de l'écurie | 2 × 2 tuiles | [Bâtiments](05-batiments.md#caserne), #46, #47 |
 | Travail du chantier de l'écurie | 450 (un artisan seul en 45 s) | [Bâtiments](05-batiments.md#écurie), #47 |
 | Taille du sanglier | Affiché à 80 %, à mi-hauteur d'un villageois | [Animaux](04-animaux.md), #41 |
-| Zones de stockage | Une zone par ressource quand le Town Center atteint une limite | [Ressources](06-ressources.md#61-les-stocks-du-village), #94 |
+| Zones de stockage | Une zone par ressource quand la Maison commune atteint une limite | [Ressources](06-ressources.md#61-les-stocks-du-village), #94 |
 | Panneau de sélection à venir | Âge, potentiel, santé, boutons s'entraîner et retraite | [Interface](09-interface-et-recits.md#panneau-de-sélection), #64, #68, #89 |
 | Son | Ambiance, actions, voix, musique | [Carte et temps](07-carte-temps-monde.md#77-le-son-59-backlog), #59 |
 | Premières techniques, marchands de passage, ordre des échanges | Voir le chapitre | [Savoir et commerce](10-ennemi-savoir-commerce.md), #85, #87 |
 | Encyclopédie | Thèmes à venir ; page web lisible sans jouer | [Interface](09-interface-et-recits.md#lencyclopédie-84), #84 |
-| Tutoriel : la caserne coûte plus que le bois restant | Le tutoriel dit « Il manque encore 55 bois » et montre un arbre (`resources/tutoriel.cfg`, clé `manque`) ; 70 or offerts au départ, pas de bois en plus | [Interface](09-interface-et-recits.md#le-tutoriel-149), #149 |
+| Tutoriel : la caserne coûte plus que le bois restant | Réglé par l'audit de la V1 (#169) : 100 bois offerts au départ du tutoriel, en plus des 70 or ; la phrase « Il manque encore … bois » reste pour qui dépense ailleurs (`resources/tutoriel.cfg`, clés `bois` et `manque`) | [Interface](09-interface-et-recits.md#le-tutoriel-149), #169 |
+| Vitesse du calendrier | Pendant l'audit, l'horloge a semblé avancer moins vite que le temps réel (point 17). Le PO chronomètre le tutoriel avant tout ticket. | [Monde](07-carte-temps-monde.md), audit de la V1 |
 | Valeurs réglées en jeu aux sprints 12 et 13 | Heure du lever et du coucher, froid et météo des saisons, plafond de la faune, santé, souffrance à l'entraînement, seuils de l'humeur, rendement de la moisson | [Caractéristiques](02-caracteristiques.md), [Animaux](04-animaux.md), [Bâtiments](05-batiments.md#ferme), [Carte](07-carte-temps-monde.md) |
 
 Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouches du PO dans l'atelier (décision 32) : ce ne sont pas des questions.
 
 ## Journal des décisions
+
+### 17 décembre 2026, audit de la V1 en ligne
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 79 | Les solutions de l'audit de la V1 (18 constats, une solution par constat) | Toutes validées par le PO, sauf les boutons + et − de zoom : on zoome à la molette ou en pinçant. Zoom de départ 0,45, silhouettes, départ sans grand arbre, tutoriel plus court, toasts du tutoriel, glissement de caméra, baies signalées, fiche courte, fondations en mots, date avec le jour, écran de chargement, bouton principal, bandeau sombre (#166 à #179, milestone « Audit de la V1 — lisibilité »). Le point 17 (horloge plus lente que le temps réel) attend une mesure au chronomètre du PO. | [Interface](09-interface-et-recits.md#lisibilité-après-laudit-de-la-v1), [Passation](HANDOFF.md) |
+| 78 | Le nom anglais « Town Center » détonne dans un jeu en français | « Maison commune » (proposé, accepté avec le reste de l'audit) : textes du jeu, encyclopédie, documentation. Le code garde `TownCenter` et l'article garde l'identifiant `town-center`. | [Bâtiments](05-batiments.md#maison-commune), #176 |
 
 ### 17 décembre 2026, sprint 18 (finitions V1)
 

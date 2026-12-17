@@ -28,7 +28,7 @@ Trois meutes de sangliers vivent sur la carte (#42), avec leurs dessins (#41). L
 | Le petit | Il naît à 60 % de la taille, 40 % des PV et 30 % de la nourriture d'un adulte ; tout monte avec lui, et il est adulte en 2 mois. Il suit sa mère, n'attaque pas et fuit. Son nom : marcassin, lapereau, faon. | 🟢 |
 | Couleurs | Marcassin roux clair rayé de beige, faon tacheté de blanc et sans bois, lapereau au pelage plus clair (question 18). Dessins tirés des adultes par `tools/pixel-art/make_young.py`, ébauches à retoucher dans l'atelier. | 🟢 |
 | Tirages du petit | Potentiel et espérance de vie, comme tout personnage. | 🟢 |
-| Arrivées | À chaque tombée de la nuit : 15 % de chance qu'un groupe de 2 ou 3 lapins, cerfs ou sangliers entre par le bord de la carte ; 50 % quand la faune a fondu de moitié. Lapins et cerfs vont s'installer loin du village ; une meute nouvelle s'installe autour d'un arbre libre, loin du Town Center et des autres meutes. Un toast, le narrateur et une bulle du villageois le plus proche l'annoncent. | 🟢 · 🟡 valeurs |
+| Arrivées | À chaque tombée de la nuit : 15 % de chance qu'un groupe de 2 ou 3 lapins, cerfs ou sangliers entre par le bord de la carte ; 50 % quand la faune a fondu de moitié. Lapins et cerfs vont s'installer loin du village ; une meute nouvelle s'installe autour d'un arbre libre, loin de la Maison commune et des autres meutes. Un toast, le narrateur et une bulle du villageois le plus proche l'annoncent. | 🟢 · 🟡 valeurs |
 | Plafond | 40 animaux sur la carte : au-delà, ni naissance ni arrivée. | 🟢 · 🟡 valeur |
 | Printemps | Plus de naissances au printemps (#72). | 🔵 plus tard |
 
@@ -48,7 +48,7 @@ Validé par le PO ; les valeurs se régleront en test.
 
 | Règle | Valeur | Statut |
 |---|---|---|
-| Meutes au début de la partie | 3 meutes de 2 à 4 sangliers, chacune autour d'un arbre, à plus de 6 tuiles du Town Center (en carré). Deux arbres de meute sont à 5 tuiles au moins l'un de l'autre et à une tuile au moins du bord. Ils comptent parmi les 15 arbres de la carte. Aucune meute n'est visible au début : on les découvre en explorant. | 🟢 (#42) |
+| Meutes au début de la partie | 3 meutes de 2 à 4 sangliers, chacune autour d'un arbre, à plus de 6 tuiles de la Maison commune (en carré). Deux arbres de meute sont à 5 tuiles au moins l'un de l'autre et à une tuile au moins du bord. Ils comptent parmi les 15 arbres de la carte. Aucune meute n'est visible au début : on les découvre en explorant. | 🟢 (#42) |
 | Errance | Promenade lente (40 % de sa vitesse) autour de leur arbre, entre 0,6 et 1,5 tuile du tronc, avec une pause de 2 à 5 secondes. Sans sortir de la carte. Ils restent autour de leur arbre, même s'il est abattu. | 🟢 (#42) |
 | Meutes des grottes | Sur la grande carte (#133), les premières meutes vivent chacune dans une grotte et tournent devant son entrée ; les suivantes autour d'un arbre. Une meute anéantie laisse sa grotte libre : le narrateur l'annonce, elle devient un abri. | 🟢 (#133) · 🔵 valeurs |
 | Découverte | La première fois qu'une meute apparaît à l'écran, le narrateur la présente, avec un lien vers l'article du sanglier. Les suivantes vont dans la chronique. | 🟢 (#42) |
@@ -84,7 +84,7 @@ Validé par le PO ; les valeurs se régleront en test.
 Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en version réduite de l'adulte, avec une couleur adaptée : pelage roux clair rayé de beige, comme les vrais marcassins ; faon tacheté de blanc 🟢 (question 18, `boarlet_*.png`, `fawn_*.png`, `kit_*.png`).
 
 ## 4.3 Lapin — Sprint 12 (#51, lot 3)
-🟢 En jeu depuis le sprint 12 : `Rabbit` (`scenes/entities/rabbit.gd`), sur le socle commun du petit gibier `SmallGame`. Dessins de profil (repos en broutant, bonds, chute, carcasse entière puis entamée) tirés par `tools/pixel-art/make_small_game.py`, à retoucher dans l'atelier. À l'échelle (#127) : 30 cm, oreilles comprises (dessin réduit de moitié) 🟢. Au doigt, un animal se touche dans un carré d'au moins 44 pixels d'écran, quel que soit le zoom ; à la souris, seulement sur son dessin 🟢. 4 lapins au départ, à 5 tuiles au moins du Town Center 🟡.
+🟢 En jeu depuis le sprint 12 : `Rabbit` (`scenes/entities/rabbit.gd`), sur le socle commun du petit gibier `SmallGame`. Dessins de profil (repos en broutant, bonds, chute, carcasse entière puis entamée) tirés par `tools/pixel-art/make_small_game.py`, à retoucher dans l'atelier. À l'échelle (#127) : 30 cm, oreilles comprises (dessin réduit de moitié) 🟢. Au doigt, un animal se touche dans un carré d'au moins 44 pixels d'écran, quel que soit le zoom ; à la souris, seulement sur son dessin 🟢. 4 lapins au départ, à 5 tuiles au moins de la Maison commune 🟡.
 
 | Caractéristique | Prévu | Source |
 |---|---|---|
@@ -96,7 +96,7 @@ Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en v
 | Petit | Lapereau (#69) | #69 |
 
 ## 4.4 Cerf — Sprint 12 (#51, lot 3)
-🟢 En jeu depuis le sprint 12 : `Deer` (`scenes/entities/deer.gd`), mêmes règles que le lapin. À l'échelle (#127) : 1,75 m, bois compris (échelle 1,1) 🟢. 3 cerfs au départ, à côté d'un arbre, à 5 tuiles au moins du Town Center 🟡.
+🟢 En jeu depuis le sprint 12 : `Deer` (`scenes/entities/deer.gd`), mêmes règles que le lapin. À l'échelle (#127) : 1,75 m, bois compris (échelle 1,1) 🟢. 3 cerfs au départ, à côté d'un arbre, à 5 tuiles au moins de la Maison commune 🟡.
 
 | Caractéristique | Prévu | Source |
 |---|---|---|

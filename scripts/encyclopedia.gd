@@ -95,6 +95,8 @@ static func values() -> Dictionary:
 		"jeu.bois_depart": Carte.starting_stock("bois"),
 		"jeu.nourriture_depart": Carte.starting_stock("nourriture"),
 		"tutoriel.or": Tutorial.bonus_gold(),
+		"tutoriel.bois": Tutorial.bonus_wood(),
+		"tutoriel.chantier": Tutorial.build_factor(),
 		"jeu.villageois_depart": game["STARTING_VILLAGERS"],
 		"jeu.arbres": game["WOOD_COUNT"],
 		"jeu.rochers": game["GOLD_COUNT"],

@@ -2,7 +2,7 @@
 
 Ce dossier décrit **chaque objet du jeu et toutes ses caractéristiques**, pour la civilisation bretonne, la première (#91) : ce qui est déjà en jeu, ce que le PO a décidé, et ce qui reste proposé ou à définir. C'est la référence commune du PO et du développement : en cas de doute sur une règle ou un chiffre, c'est ici qu'on vérifie.
 
-État : à jour au 17 décembre 2026, avec le sprint 17 (« Première partie » : pause, villageois inactifs, départ, pillard, tutoriel), en ligne à la fusion de sa PR, après le sprint 16 (« Une vraie partie ») et les corrections fusionnées ensuite (PR 143 et 157 : #141, #142, #144, #155, #156). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
+État : à jour au 17 décembre 2026, avec l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
 
 ## Comment lire ces pages
 Chaque valeur porte un statut :
@@ -44,7 +44,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Lapin, lapereau | Animal | 🟢 en jeu (#51, #69) | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#43-lapin--sprint-12-51-lot-3) |
 | Cerf, faon | Animal | 🟢 en jeu (#51, #69) | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#44-cerf--sprint-12-51-lot-3) |
 | Oiseaux, papillons, lucioles | Décor | 🟢 en jeu (#51, #57) | Sprint 12 | [Animaux](04-animaux.md#45-faune-de-décor-non-cliquable--sprint-12-51) |
-| Town Center | Bâtiment | 🟢 en jeu | — | [Bâtiments](05-batiments.md#town-center) |
+| Maison commune | Bâtiment | 🟢 en jeu | — | [Bâtiments](05-batiments.md#maison-commune) |
 | Maison | Bâtiment | 🟢 en jeu (#90) | Sprint 10 | [Bâtiments](05-batiments.md#maison) |
 | Caserne | Bâtiment | 🟢 en jeu (#46) | Sprint 11 | [Bâtiments](05-batiments.md#caserne) |
 | Écurie | Bâtiment | 🟢 en jeu (#47) | Sprint 11 | [Bâtiments](05-batiments.md#écurie) |
@@ -85,6 +85,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Départ : 200 bois, 200 nourriture, villageois à 50 nourriture | Partie | 🟢 en jeu (#148) | Sprint 17 | [Ressources](06-ressources.md) |
 | Pillard des vagues | Ennemi | 🟢 en jeu (décision 69) | Sprint 17 | [Ennemi](10-ennemi-savoir-commerce.md) |
 | Sauvegarde, narrateur discret, icônes d'action, entraide, défilement par les bords, double-clic, taille de l'interface, couleurs, ferme qui se met au travail, ordre hors du métier, bâtir sur les souches | Partie | 🟢 en jeu (#150 à #153, décisions 70 à 77) | Sprint 18 | [Interface](09-interface-et-recits.md) |
+| Lisibilité : zoom 0,45, silhouette derrière les arbres, baies signalées, fiche courte, date avec le jour, Maison commune, écran de chargement | Interface | 🟢 en jeu (#166 à #179, décision 79) | Audit de la V1 | [Interface](09-interface-et-recits.md#lisibilité-après-laudit-de-la-v1) |
 | Bandeau, boutons, caméra, mini-carte | Interface | 🟢 en jeu (mini-carte #134) | — | [Interface](09-interface-et-recits.md#92-écran-de-jeu-aujourdhui) |
 | Zone d'instructions, toasts | Interface | 🟢 en jeu | Sprint 6 | [Interface](09-interface-et-recits.md#toasts-61) |
 | Narrateur, chronique | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#le-narrateur-82) |

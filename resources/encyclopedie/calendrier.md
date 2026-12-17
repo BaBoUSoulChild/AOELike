@@ -3,7 +3,7 @@
 ![L'horloge du bandeau : le soleil avance](res://assets/shared/ui/sky_sun.png)
 
 ## Ce que c'est
-Le temps passe dans le village. L'horloge, en haut de l'écran, donne la date (« Mois 3 · An 1 ») ; sur son petit cadran, le soleil avance pendant le jour, puis la lune pendant la nuit. Passez la souris dessus pour voir l'heure et le jour du mois.
+Le temps passe dans le village. L'horloge, en haut de l'écran, donne la date, jour compris (« Jour 2 · Mois 3 · An 1 ») ; sur son petit cadran, le soleil avance pendant le jour, puis la lune pendant la nuit. Passez la souris dessus pour voir l'heure.
 
 ## Comment ça marche
 - Un mois compte {temps.jours_mois} journées. Une [saison](saisons) dure {temps.mois_saison} mois, une année 12 mois.

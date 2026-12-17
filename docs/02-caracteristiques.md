@@ -108,8 +108,8 @@ Où se reposer : 🟢 en jeu · 🔵 valeurs validées par le PO le 16 décembre
 | Lieu | Efficacité du repos |
 |---|---|
 | Dans une maison | Parfaite : ×2. Les places sont limitées : 5 par maison, comme ses places de population. |
-| Près du Town Center, à moins de 3 tuiles | Normale : la valeur du tableau plus haut. |
-| Ailleurs, loin du Town Center | Réduite : ×0,5. |
+| Près de la Maison commune, à moins de 3 tuiles | Normale : la valeur du tableau plus haut. |
+| Ailleurs, loin de la Maison commune | Réduite : ×0,5. |
 | La nuit | ×1,5 en plus, quel que soit le lieu. |
 
 Un personnage épuisé rejoint la maison libre la plus proche si elle est à moins de 5 tuiles ; sinon, il s'assoit sur place. 🟢 Dans la maison, il est invisible et hors d'atteinte, comme à l'abri ; il ressort une fois reposé, ou au premier ordre.
@@ -254,7 +254,7 @@ Exemple 🔵 : avec un potentiel de 0,10, un personnage qui passe la moitié du 
 | Dessins | En attendant les pompes, abdos et sauts de l'atelier, il saute sur place, plus lentement s'il souffre. | 🟡 |
 
 ### L'outil d'équilibrage (#67)
-🟢 En place depuis le sprint 13. `python3 -B tools/balance/simulate.py` simule, minute par minute de jeu, un personnage sur toute sa vie : âge, potentiel, apprentissage par la pratique, vieillissement, mort de vieillesse, entraînement, fatigue et santé. Il lit les mêmes fichiers que le jeu (`resources/vie.cfg`, `resources/classes.cfg`) : une seule source pour tous les réglages. Il écrit dans `tools/balance/resultats/` un tableau (`resultats.md`, avec les trois repères du PO et leur verdict) et une image de courbes par scénario : un villageois qui ne s'entraîne jamais, un peu, un soldat qui s'entraîne souvent, les potentiels 0, 0,05 et 0,10, un soldat qui construit beaucoup, un blessé qui s'entraîne, une armée du début de partie, et la durée d'une vie aux trois vitesses. Les courbes sont jointes à la PR de chaque changement de réglage. Depuis #129, il calcule aussi les **trajets de récolte** : ce qu'un villageois rapporte par minute selon la distance au Town Center (de 300 à 3 m de son bord à 36 à 90 m), avec `resources/distances.cfg`.
+🟢 En place depuis le sprint 13. `python3 -B tools/balance/simulate.py` simule, minute par minute de jeu, un personnage sur toute sa vie : âge, potentiel, apprentissage par la pratique, vieillissement, mort de vieillesse, entraînement, fatigue et santé. Il lit les mêmes fichiers que le jeu (`resources/vie.cfg`, `resources/classes.cfg`) : une seule source pour tous les réglages. Il écrit dans `tools/balance/resultats/` un tableau (`resultats.md`, avec les trois repères du PO et leur verdict) et une image de courbes par scénario : un villageois qui ne s'entraîne jamais, un peu, un soldat qui s'entraîne souvent, les potentiels 0, 0,05 et 0,10, un soldat qui construit beaucoup, un blessé qui s'entraîne, une armée du début de partie, et la durée d'une vie aux trois vitesses. Les courbes sont jointes à la PR de chaque changement de réglage. Depuis #129, il calcule aussi les **trajets de récolte** : ce qu'un villageois rapporte par minute selon la distance à la Maison commune (de 300 à 3 m de son bord à 36 à 90 m), avec `resources/distances.cfg`.
 
 ## 2.5 Formules
 | Formule | Règle | Statut | Source |
@@ -262,7 +262,7 @@ Exemple 🔵 : avec un potentiel de 0,10, un personnage qui passe la moitié du 
 | Dégâts sur un personnage | attaque − défense, au moins 1. | 🔵 | #62 |
 | Dégâts sur un bâtiment | dégâts × coefficient de destruction (×1 à 100 % d'entretien, jusqu'à ×3 à 0 %). Un bon entretien n'empêche pas la destruction ; mais un bâtiment mal entretenu est plus fragile. | 🟢 | #55 |
 | Réparation | 0,5 PV par seconde et par point de force de construction : villageois 0,5 PV/s 🟢, artisan 5 PV/s 🟢. | 🟢 | #45, #54 |
-| Coût de la réparation | Remettre un bâtiment de 0 à 100 % de ses PV coûte la moitié de ses matériaux, payés au fur et à mesure (Town Center : 1 bois pour 6 PV). En jeu, à valider par le PO. | 🟢 | #45 |
+| Coût de la réparation | Remettre un bâtiment de 0 à 100 % de ses PV coûte la moitié de ses matériaux, payés au fur et à mesure (Maison commune : 1 bois pour 6 PV). En jeu, à valider par le PO. | 🟢 | #45 |
 | Construction | 1 de travail par seconde et par point de force de construction. Maison : 60 de travail 🔵. | 🟢 | #53 |
 | Maîtrise d'un bâtisseur | (force de construction + intelligence) × 5 %, au plus 100 % : villageois 25 %, artisan 80 %. Valeur 🔵. | 🟢 | #53 |
 | Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail fourni par chacun. | 🟢 | #53, #55 |

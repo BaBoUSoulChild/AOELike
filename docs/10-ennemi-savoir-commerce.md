@@ -29,7 +29,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|
 | Qui attaque les bâtiments | tout personnage d'un autre camp ; jamais la faune (décision du PO, #45) | 🟢 🔵 |
 | Dégâts d'un coup sur un mur | attaque × 0,25 (la défense ne compte pas) : pillard 1, soldat 1,5, chevalier 2,25 | 🟢 🔵 (décision 60) |
-| Exemple | deux soldats abattent le Town Center (600 PV) en 4 minutes environ | 🟢 🔵 |
+| Exemple | deux soldats abattent la Maison commune (600 PV) en 4 minutes environ | 🟢 🔵 |
 | Chantiers | ils s'attaquent aussi | 🟢 |
 | Alerte | toast « La maison est attaquée », une fois par bâtiment toutes les 20 s ; récit `batiment_attaque` | 🟢 |
 
@@ -45,9 +45,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 | Étape | Ce que c'est | Victoire | Défaite | Ticket |
 |---|---|---|---|---|
-| 1. Vagues d'attaque 🟢 | Pas de village ennemi : des groupes apparaissent au bord de la carte et marchent sur le village. Mode « Survie ». | Survivre à un nombre de vagues (5 en Facile, 10 en Normale 🔵) | Perdre le Town Center | #79 |
-| 2. Camp ennemi | Un camp à l'opposé de la carte produit les vagues, sans économie, gardé par quelques gardes. | Détruire tous ses bâtiments de production | Perdre le Town Center | #80 |
-| 3. Vraie IA | Un village ennemi qui joue avec les mêmes règles que le joueur. | Détruire le Town Center adverse | Perdre le Town Center | #81 (Backlog) |
+| 1. Vagues d'attaque 🟢 | Pas de village ennemi : des groupes apparaissent au bord de la carte et marchent sur le village. Mode « Survie ». | Survivre à un nombre de vagues (5 en Facile, 10 en Normale 🔵) | Perdre la Maison commune | #79 |
+| 2. Camp ennemi | Un camp à l'opposé de la carte produit les vagues, sans économie, gardé par quelques gardes. | Détruire tous ses bâtiments de production | Perdre la Maison commune | #80 |
+| 3. Vraie IA | Un village ennemi qui joue avec les mêmes règles que le joueur. | Détruire la Maison commune adverse | Perdre la Maison commune | #81 (Backlog) |
 
 🔵 Les étapes 1 et 2 forment le MVP : des ennemis préconfigurés. Le but reste la symétrie d'Age of Empires II : chaque camp, joueur, ennemi ou allié, joue avec les mêmes unités, les mêmes bâtiments et les mêmes règles. Un camp est tenu par une IA, et plus tard peut-être par un autre joueur (#81, #93). Le socle des factions (#56) doit donc rester générique : pas de règle écrite pour « l'ennemi » seulement.
 
@@ -63,10 +63,10 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Annonce | 60 s avant l'arrivée : toast « Une vague ennemie approche par l'est : dans 1 min » et récit `vague_annoncee` | 🟢 |
 | Côté | une des quatre pointes de la carte, telles qu'on les voit à l'écran (nord, est, sud, ouest) ; tiré avec la carte (`map_rng("vagues")`) : une même graine donne les mêmes côtés | 🟢 |
 | Apparition | à 3 tuiles de la pointe, en rangs serrés ; toast « La vague 2 sur 5 arrive par l'est » (un clic y mène) | 🟢 |
-| Comportement | assaut sur le Town Center (voir plus haut) : ils attaquent les personnages et les bâtiments qu'ils voient en chemin | 🟢 |
+| Comportement | assaut sur la Maison commune (voir plus haut) : ils attaquent les personnages et les bâtiments qu'ils voient en chemin | 🟢 |
 | Vague repoussée | quand son dernier pillard tombe : toast, récit, et le village fait la fête (#88) | 🟢 |
 | Victoire | toutes les vagues repoussées | 🟢 🔵 |
-| Défaite | le Town Center tombe (dans les deux modes) | 🟢 🔵 |
+| Défaite | la Maison commune tombe (dans les deux modes) | 🟢 🔵 |
 | Objectif à l'écran | en haut au centre : « Survie : vague 2 sur 5 dans 4:12 · 3 ennemis sur la carte » | 🟢 |
 | Écran de fin | « Victoire ! » ou « Défaite », la raison, la durée, le bilan (vagues, ennemis abattus, habitants, recrues et morts, bâtiments) et le dernier grand moment de la chronique ; « Rejouer cette carte » et « Écran titre » ; le jeu est en pause derrière | 🟢 |
 | Cible stratégique | la bibliothèque, dont la destruction arrête la recherche | 🔵 (avec #85) |

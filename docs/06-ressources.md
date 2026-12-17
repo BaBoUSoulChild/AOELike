@@ -17,10 +17,10 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Règle | Valeur | Statut |
 |---|---|---|
 | Stock de départ | **200 nourriture et 200 bois**, ni or ni pierre ; réglable dans `resources/carte.cfg`, section `[reserves]` (#148, sprint 17 ; 100 bois avant) | 🔵 (décision 67) 🟢 |
-| Point de dépôt | Le dépôt le plus proche qui accepte la charge : le Town Center (toutes les ressources), le camp de bûcheron (bois) ou le camp de mineur (or et pierre), #135. La nourriture va au Town Center. | 🟢 |
+| Point de dépôt | Le dépôt le plus proche qui accepte la charge : la Maison commune (toutes les ressources), le camp de bûcheron (bois) ou le camp de mineur (or et pierre), #135. La nourriture va à la Maison commune. | 🟢 |
 | Bandeau | Un compteur avec icône par ressource. En jeu : bois, pierre, or, nourriture (un jambon), population. | 🟢 |
 | Alimentation | 10 de nourriture par humain et par mois, avec le nombre de mois de réserve affiché. La consommation du bandeau (« −30/mois ») reste discrète tant que les réserves couvrent plus d'un mois, et passe en rouge sinon (#148). | 🔵 (#68) 🟢 |
-| Limite de stockage | Aucune pour l'instant. Si le Town Center reçoit une limite, des zones de stockage par ressource prendront le relais. | 🟡 idée du PO (#94) |
+| Limite de stockage | Aucune pour l'instant. Si la Maison commune reçoit une limite, des zones de stockage par ressource prendront le relais. | 🟡 idée du PO (#94) |
 
 ## 6.2 Les points de ressource sur la carte
 
@@ -28,15 +28,15 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 En jeu.
 
 - 15 arbres et 8 rochers d'or, placés au hasard, un par tuile.
-- **Zone libre autour du Town Center** (#36) : aucune ressource à 2 tuiles ou moins de lui, diagonales comprises. Les 2 rangées de tuiles qui l'entourent restent libres pour les villageois de départ, ceux qui sortent du Town Center et les dépôts.
+- **Zone libre autour de la Maison commune** (#36) : aucune ressource à 2 tuiles ou moins d'elle, diagonales comprises. Les 2 rangées de tuiles qui l'entourent restent libres pour les villageois de départ, ceux qui sortent de la Maison commune et les dépôts.
 - **Vue de départ dégagée** (#36) : au démarrage, aucune ressource n'apparaît sous un élément d'interface (barre de ressources, bouton de production, texte d'aide, boutons Menu et Plein écran), avec une marge de 8 pixels.
 - **Jamais coincée sous l'interface** (#36) : la caméra peut centrer n'importe quelle tuile de la carte, donc toute ressource peut être dégagée. Les tests automatisés le vérifient pour chaque ressource.
 
 ### Règles communes de récolte
 🟢 En jeu.
 
-- Clic droit (ou tap) d'un humain sur la ressource : il récolte, rapporte au Town Center et repart.
-- **Zone de clic** 🟢 (#33) : le losange de la tuile au pied du dessin, et tout le dessin (feuillage de l'arbre, rocher entier). Si deux ressources se superposent, celle de devant est choisie. Une ressource cachée derrière le Town Center n'est pas ciblée à travers lui ; aucune n'est posée là en début de partie (#125).
+- Clic droit (ou tap) d'un humain sur la ressource : il récolte, rapporte à la Maison commune et repart.
+- **Zone de clic** 🟢 (#33) : le losange de la tuile au pied du dessin, et tout le dessin (feuillage de l'arbre, rocher entier). Si deux ressources se superposent, celle de devant est choisie. Une ressource cachée derrière la Maison commune n'est pas ciblée à travers elle ; aucune n'est posée là en début de partie (#125).
 - Une ressource épuisée n'est plus ciblable 🟢. Un clic droit sur sa tuile ne donne aucun ordre, avec le message « Ressource épuisée » 🟢 (#34).
 - Une carcasse est plus petite : seul son corps compte pour le clic, pas toute la tuile 🟢 (#52).
 - Au dépôt, un toast par ressource : « +30 bois déposé », « +30 or déposé », « +30 nourriture déposée » 🟢.
@@ -96,7 +96,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Caractéristique | Prévu |
 |---|---|
 | Donne | Nourriture, récoltée comme les arbres 🟢 |
-| Placement | Un bosquet de 6 buissons serrés, à 3 à 5 tuiles du Town Center, à plus de 7 tuiles de l'arbre d'une meute, jamais sous l'interface : visible dès le début 🟢 🔵 (décision 24) |
+| Placement | Un bosquet de 6 buissons serrés, à 3 à 5 tuiles de la Maison commune, à plus de 7 tuiles de l'arbre d'une meute, jamais sous l'interface : visible dès le début 🟢 🔵 (décision 24) |
 | Quantité | 125 par buisson, comme dans Age of Empires II 🟢 🔵 (décision 24) |
 | Épuisé | Reste sur place, sans baies, non ciblable 🟢 ; le narrateur l'explique la première fois |
 | Apparence | Buisson plein, puis cueilli, 1,2 m de haut (dessin agrandi 1,4 fois, #127) ; villageois qui porte un panier 🟢, ébauches de `tools/pixel-art/make_berry_bush.py` à retoucher dans l'atelier |
@@ -110,8 +110,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 | Caractéristique | En jeu |
 |---|---|
-| Donne | Pierre, récoltée comme l'or : clic droit sur une carrière (« À la carrière ! »), dépôt au Town Center, toast « +30 pierre déposée » 🟢 |
-| Placement | 8 carrières de granit sur la carte, placées comme les rochers d'or (hors de la zone libre du Town Center, jamais sous l'interface) 🟢 ; nombre 🔵 |
+| Donne | Pierre, récoltée comme l'or : clic droit sur une carrière (« À la carrière ! »), dépôt à la Maison commune, toast « +30 pierre déposée » 🟢 |
+| Placement | 8 carrières de granit sur la carte, placées comme les rochers d'or (hors de la zone libre de la Maison commune, jamais sous l'interface) 🟢 ; nombre 🔵 |
 | Quantité | 50 par carrière, comme un rocher d'or 🔵 |
 | Épuisée | Reste sur place, vide, non ciblable ; les tailleurs passent à une carrière voisine (#102) ; le narrateur l'explique la première fois 🟢 |
 | Compteur | Dans le bandeau, entre le bois et l'or, avec son icône ; 0 au départ 🟢 |

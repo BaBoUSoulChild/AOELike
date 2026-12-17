@@ -7,7 +7,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 Le système de construction est en jeu (#53) 🟢 : les villageois bâtissent la maison, qui augmente la population (#90). Les autres bâtiments arrivent un par un dans les sprints suivants.
 
 ## 5.1 Règles communes à tous les bâtiments
-Une base commune `Building` 🟢 (#53), dont le Town Center hérite, regroupe tout ce qui suit. Les bâtiments constructibles sont décrits dans `resources/batiments.cfg` (nom, coût, PV, travail, emprise, couleur) : on peut changer une valeur sans toucher au code 🟢.
+Une base commune `Building` 🟢 (#53), dont la Maison commune hérite, regroupe tout ce qui suit. Les bâtiments constructibles sont décrits dans `resources/batiments.cfg` (nom, coût, PV, travail, emprise, couleur) : on peut changer une valeur sans toucher au code 🟢.
 
 ### Jauges d'un bâtiment
 | Jauge | Échelle | Ce qu'elle mesure | Source |
@@ -18,7 +18,7 @@ Une base commune `Building` 🟢 (#53), dont le Town Center hérite, regroupe to
 | Coefficient de destruction | ×1 → ×3 | Le multiplicateur des dégâts subis, qui monte quand l'entretien baisse. | #55 |
 
 ### États de dégâts (#45)
-🟢 En jeu sur le Town Center. Seuils validés par le PO, à régler en test. La règle est commune (`scripts/damage_states.gd`) : la caserne et l'écurie la reprendront (#53).
+🟢 En jeu sur la Maison commune. Seuils validés par le PO, à régler en test. La règle est commune (`scripts/damage_states.gd`) : la caserne et l'écurie la reprendront (#53).
 
 | État | Points de vie | Apparence |
 |---|---|---|
@@ -28,9 +28,9 @@ Une base commune `Building` 🟢 (#53), dont le Town Center hérite, regroupe to
 | Ruine | 0 | il ne reste que le soubassement et le bas des murs, noircis, des gravats et des poutres calcinées ; ne se répare pas |
 
 - Le dessin suit les points de vie dans les deux sens : un bâtiment réparé redevient endommagé, puis intact 🟢.
-- La première fois qu'il est endommagé, le narrateur explique les dégâts et la réparation. Quand il prend feu : un toast d'alerte « Le Town Center est en feu » et le narrateur 🟢.
+- La première fois qu'il est endommagé, le narrateur explique les dégâts et la réparation. Quand il prend feu : un toast d'alerte « La Maison commune est en feu » et le narrateur 🟢.
 - Les dessins sont tirés de `town_center.png` par `tools/pixel-art/make_town_center_damage.py` : premières versions, à retoucher dans l'atelier 🟡.
-- Débogage 🟢 : **F4** inflige 100 dégâts au Town Center, en attendant l'ennemi (#56).
+- Débogage 🟢 : **F4** inflige 100 dégâts à la Maison commune, en attendant l'ennemi (#56).
 
 Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 
@@ -66,7 +66,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Annulation | Bouton « Annuler le chantier » dans son panneau. On récupère le pourcentage restant : un chantier fait à 40 % rend 60 % des matériaux, arrondis vers le bas. Les bâtisseurs gardent l'expérience du travail fourni. | 🟢 |
 | Panneau du chantier | En haut à gauche, quand aucun villageois n'est sélectionné : « Chantier : la maison », PV, étape, avancement, bâtisseurs et qualité des fondations en cours. | 🟢 |
 | Chantier détruit | Il disparaît, sans ruine. | 🟢 |
-| Échelle des coûts | Town Center < caserne < écurie. | 🟢 |
+| Échelle des coûts | Maison commune < caserne < écurie. | 🟢 |
 | File de production | Chaque bâtiment déclare ce qu'il produit : coût, durée, places de population (`resources/classes.cfg`).  Le personnage produit sort devant le bâtiment, sur une tuile libre, à l'écart des autres (#156). | 🟢 |
 
 ### Coûts et points de vie
@@ -74,7 +74,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 
 | Bâtiment | Coût (bois) | PV (bois) | Coût (pierre) | PV (pierre) |
 |---|---|---|---|---|
-| Town Center | 200 bois (référence, non constructible) | 600 | — | — |
+| Maison commune | 200 bois (référence, non constructible) | 600 | — | — |
 | Maison | 30 bois | 100 | environ 15 bois et 25 pierre | 150 |
 | Ferme | 60 bois | 100 | environ 25 bois et 50 pierre | 150 |
 | Camp de bûcheron, camp de mineur (#135) | 100 bois 🔵 | 200 🔵 | — (bois seulement) | — |
@@ -96,13 +96,13 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Règle | Valeur | Statut |
 |---|---|---|
 | Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail de chacun, fixée à la fin du chantier et affichée dans le panneau. Maîtrise = (force de construction + intelligence) × 5 % 🔵, au plus 100 %. | 🟢 |
-| Repères | Bâti par des artisans : environ 80 %. Par des villageois : environ 25 %. Le Town Center de départ : 100 %. | 🟢 |
-| Vitesse d'usure | Elle suit le calendrier : bois −30 % par mois, pierre −12 % par mois, en moyenne selon la composition (l'or ne s'use pas). Tant que le calendrier (#57) n'existe pas, un mois dure 30 minutes de jeu 🔵 (décision 28, comme la vitesse normale du calendrier) : −1 % et −0,4 % par minute. Sans entretien, une maison de villageois s'effondre en 40 minutes, le Town Center en 1 h 40. Multipliée par 1 pour des fondations parfaites, jusqu'à 3 pour les pires. | 🟢 |
+| Repères | Bâti par des artisans : environ 80 %. Par des villageois : environ 25 %. La Maison commune de départ : 100 %. | 🟢 |
+| Vitesse d'usure | Elle suit le calendrier : bois −30 % par mois, pierre −12 % par mois, en moyenne selon la composition (l'or ne s'use pas). Tant que le calendrier (#57) n'existe pas, un mois dure 30 minutes de jeu 🔵 (décision 28, comme la vitesse normale du calendrier) : −1 % et −0,4 % par minute. Sans entretien, une maison de villageois s'effondre en 40 minutes, la Maison commune en 1 h 40. Multipliée par 1 pour des fondations parfaites, jusqu'à 3 pour les pires. | 🟢 |
 | Coefficient de destruction | ×1 à 100 % d'entretien, montée régulière jusqu'à ×3 à 0 %. À 50 %, un coup de 10 en fait 20. Il s'applique à tous les coups reçus. | 🟢 |
 | Sous 50 % d'entretien | Le bâtiment a l'air négligé : couleurs passées, mousse, planches disjointes (dessins `*_neglected.png`, brouillons 🟡 tirés par `tools/pixel-art/make_neglected.py`). Endommagé ou en feu, ce sont les dessins de dégâts qui l'emportent. | 🟢 |
 | Sous 25 % | Il perd 5 % de ses PV par minute 🔵. Toast d'alerte « La maison menace de s'effondrer » et narrateur, une fois par passage sous le seuil. | 🟢 |
 | À 0 % | Toast d'alerte « La maison va s'effondrer : écartez-vous ! », puis 5 secondes 🔵 plus tard il s'effondre et devient une ruine. La file de production est remboursée. | 🟢 |
-| Effondrement | Blesse les unités à moins de 3 m (une tuile) de l'emprise : 20 dégâts pour une maison (3 tuiles de côté), +5 par tuile de côté en plus (caserne 30, Town Center 35), 40 au plus (#125). | 🟢 |
+| Effondrement | Blesse les unités à moins de 3 m (une tuile) de l'emprise : 20 dégâts pour une maison (3 tuiles de côté), +5 par tuile de côté en plus (caserne 30, Maison commune 35), 40 au plus (#125). | 🟢 |
 | Entretenir | Bouton « Entretenir (3 bois) » de la fiche du bâtiment, dès qu'il manque 1 % (décision du PO, 16/12, #155) : le plus proche des humains libres y va, un artisan d'abord ; grisé « Entretien en cours » pendant ce temps. Le clic droit n'entretient plus un bâtiment intact ; sur un bâtiment blessé, il répare les PV, puis remonte l'entretien. Sans les matériaux en réserve, l'ordre est refusé tout de suite : « Il faut du bois pour entretenir la maison » (ou « pour réparer »). Vitesse : 0,1 % par seconde et par point de force de construction 🔵 (villageois 6 % par minute, artisan 60 %). Bulles « Un coup d'entretien, et ça repart. », « Bien entretenu, il tiendra. ». | 🟢 |
 | Coût de l'entretien | Les matériaux du bâtiment, hors or : remettre de 0 à 100 % coûte 20 % de ses matériaux, payés au fur et à mesure, une unité à la fois. Exemple : caserne en bois, 4,5 bois par tranche de 10 %. Sans stock, l'entretien s'arrête : toast « Plus de bois : l'entretien s'arrête » et narrateur. | 🟢 |
 | Reprise des fondations | Bouton « Reprendre les fondations (8 bois) » dans la fiche du bâtiment. Il coûte un quart du prix (arrondi au-dessus) et demande la moitié du travail du chantier 🔵 (décision 30). L'artisan le plus proche s'y met, et d'autres artisans peuvent l'aider d'un clic droit ; un villageois ne le peut pas. À la fin, les fondations prennent la qualité des artisans, si elle est meilleure. Sans artisan, le bouton est grisé : « Reprendre les fondations : il faut un artisan ». Quand aucun artisan ne ferait mieux (d'au moins 1 point), il est grisé aussi : « Fondations au niveau de vos artisans », et rien n'est payé (#114, recette du sprint 10). | 🟢 |
@@ -111,26 +111,26 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 
 ### Réparation (#45)
 - Clic droit de villageois sélectionnés sur un bâtiment abîmé 🟢 : ils y vont (« Je prends mon marteau. »), déposent leur charge s'ils en portent, puis réparent à coups de marteau, un par seconde.
-- La vitesse dépend de la force de construction 🟢 : 0,5 PV par seconde et par point. Villageois : 0,5 PV/s (de 0,45 à 0,55 selon le villageois), très, très, très lent : 20 minutes pour un Town Center de 600 PV. Plusieurs villageois s'additionnent 🟢. Artisan : 5 PV/s 🟢 (#54).
-- Payante, comme dans Age of Empires II 🟢 🔵 (décision 15) : remettre un bâtiment de 0 à 100 % de ses PV coûte la moitié de ses matériaux (bois, pierre ; pas l'or), payés au fur et à mesure. Le Town Center vaut 200 bois : 100 bois pour 600 PV, soit 1 bois pour 6 PV, payé d'avance une unité à la fois. Exemple, plus tard : une caserne en bois à moitié détruite coûtera environ 56 bois à réparer.
+- La vitesse dépend de la force de construction 🟢 : 0,5 PV par seconde et par point. Villageois : 0,5 PV/s (de 0,45 à 0,55 selon le villageois), très, très, très lent : 20 minutes pour une Maison commune de 600 PV. Plusieurs villageois s'additionnent 🟢. Artisan : 5 PV/s 🟢 (#54).
+- Payante, comme dans Age of Empires II 🟢 🔵 (décision 15) : remettre un bâtiment de 0 à 100 % de ses PV coûte la moitié de ses matériaux (bois, pierre ; pas l'or), payés au fur et à mesure. La Maison commune vaut 200 bois : 100 bois pour 600 PV, soit 1 bois pour 6 PV, payé d'avance une unité à la fois. Exemple, plus tard : une caserne en bois à moitié détruite coûtera environ 56 bois à réparer.
 - Sans bois, la réparation s'arrête : toast « Plus de bois : la réparation s'arrête » et narrateur 🟢. Il faut relancer d'un clic droit.
-- Réparé : toast « Le Town Center est réparé », et le villageois s'en réjouit (« Comme neuf ! ») 🟢.
+- Réparé : toast « La Maison commune est réparée », et le villageois s'en réjouit (« Comme neuf ! ») 🟢.
 - Attaqué pendant la réparation : il riposte ou s'abrite, puis reprend son marteau 🟢.
 - Une ruine ne se répare pas : clic droit refusé, « Une ruine ne se répare pas » 🟢.
 - La réparation remonte les PV ; l'entretien est une autre jauge (#55). Le clic droit sur un bâtiment blessé fait les deux : les PV d'abord, puis l'entretien 🟢 ; un bâtiment intact s'entretient depuis sa fiche (#155).
 
 ## 5.2 Les bâtiments
 
-### Town Center
-🟢 **En jeu**. Le cœur du village : dépôt des ressources et production des villageois.
+### Maison commune
+🟢 **En jeu**. Appelée « Town Center » jusqu'à l'audit de la V1 (#176, décision 78) ; le code garde `TownCenter`. Le cœur du village : dépôt des ressources et production des villageois.
 
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu | Source |
 |---|---|---|---|
 | Position | Tuile (5, 10) | — | |
 | Emprise | 6 × 6 tuiles, 18 m de côté, un manoir (#125) ; avant, 1 tuile. Le dessin d'origine est agrandi six fois en attendant d'être redessiné à la bonne taille 🟡. Le dessin est trié en profondeur par le centre de l'emprise. Les villageois contournent l'emprise. | — | #35, #125 |
-| Points de vie | **600**, barre de vie au-dessus du toit quand il est sélectionné ou abîmé ; remontent par la réparation | — | #38, #45 |
+| Points de vie | **600**, barre de vie au-dessus du toit quand elle est sélectionnée ou abîmée ; remontent par la réparation | — | #38, #45 |
 | États de dégâts | intact, endommagé, en feu (flammes animées), ruine, selon ses PV | — | #45 |
-| Ruine | à 0 PV : la ruine dessinée, plus basse (sa zone de clic aussi) ; plus de production (file vidée) ni de dépôt (les villageois gardent leur charge) ; il reste un obstacle et ne se répare pas. Toast d'alerte « Le Town Center est détruit » | — | #38, #45 |
+| Ruine | à 0 PV : la ruine dessinée, plus basse (sa zone de clic aussi) ; plus de production (file vidée) ni de dépôt (les villageois gardent leur charge) ; elle reste un obstacle et ne se répare pas. Toast d'alerte « La Maison commune est détruite » | — | #38, #45 |
 | Coût de référence | non constructible | 200 bois 🔵, toujours non constructible | #53 |
 | Fondations | parfaites | — | #53, #55 |
 | Produit | Villageois : 50 bois, 5 s, 1 place ; artisan : 50 bois et 25 or, 8 s, 1 place 🟢 (lus dans `resources/classes.cfg`) | — | #53, #54 |
@@ -139,14 +139,14 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Dépôt | Toutes les ressources récoltées, au bord de l'emprise. Depuis #135, les camps de bûcheron et de mineur prennent le bois, l'or et la pierre quand ils sont plus près 🟢 | — | #53, #135 |
 | Sélection | Clic sur tout le bâtiment, toit compris ; anneau doré au sol, à la taille de l'emprise | — | #33 |
 | Refuge | — | les peureux s'y abritent 🔵 ; pas de froid à proximité 🔵 ; on s'y repose bien, moins bien au loin 🔵 (le repos parfait est dans les maisons) | #39, #57, #65 |
-| Défaite | — | perdre le Town Center fait perdre la partie 🔵 | #56 |
+| Défaite | — | perdre la Maison commune fait perdre la partie 🔵 | #56 |
 | Ambiance | — | fumée de cheminée, fenêtres éclairées la nuit 🔵 | #51, #57 |
 
 **Apparence** 🟢 : `assets/shared/buildings/town_center.png`, 220 × 250, dessiné à l'échelle 0,6. La caméra démarre centrée sur lui. États de dégâts (#45), à la même taille : `town_center_damaged.png`, `town_center_burning.png`, `town_center_ruin.png` ; flammes : `fire.png`, une bande de 4 images de 20 × 28.
 
 **Anneau de sélection** 🟢 : `assets/shared/ui/selection_ring_building.png`, 156 × 78, posé au sol sous le bâtiment. Il remplace la teinte jaune (#33).
 
-**Zone de clic** 🟢 (#33) : l'emprise au sol et tout le dessin. Un villageois ou une ressource dessiné derrière le bâtiment est caché : un clic à cet endroit va au Town Center. Devant lui, c'est l'objet de devant qui est choisi.
+**Zone de clic** 🟢 (#33) : l'emprise au sol et tout le dessin. Un villageois ou une ressource dessiné derrière le bâtiment est caché : un clic à cet endroit va à la Maison commune. Devant elle, c'est l'objet de devant qui est choisi.
 
 ### Caserne
 🟢 **En jeu** (#46, #53). Produit le soldat. Classe `Barracks` (`scenes/entities/barracks.gd`), fiche `[caserne]` de `resources/batiments.cfg`.
@@ -262,12 +262,12 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 |---|---|---|
 | Construction | Par le menu Construire (#53). En bois : 30 bois, 100 PV, 60 de travail 🔵 (une minute pour un villageois seul). En pierre (#70) : 15 bois et 25 pierre, 150 PV, 90 de travail | — |
 | Emprise | 3 × 3 tuiles, 9 m de côté (#125) ; avant, 1 tuile. Dessin d'origine agrandi trois fois, à redessiner 🟡 | longère rectangulaire 4 × 2 🟡 |
-| Places | **+5 places** de population, une fois terminée (un chantier n'en donne pas). Le Town Center donne les 10 de départ ; jamais plus de **50** au total, quel que soit le nombre de maisons. Valeurs dans `resources/batiments.cfg` (`places`) | — |
+| Places | **+5 places** de population, une fois terminée (un chantier n'en donne pas). La Maison commune donne les 10 de départ ; jamais plus de **50** au total, quel que soit le nombre de maisons. Valeurs dans `resources/batiments.cfg` (`places`) | — |
 | Bandeau | La population et les places, par exemple « 12/15 » | — |
 | Refus | Toast « Population maximum : construisez une maison » ; à 50 : « Population maximum atteinte (50) ». Le narrateur conseille de bâtir une maison | — |
 | Fin du chantier | Toast « La maison est terminée : +5 places », le narrateur, et un bâtisseur : « Enfin un toit ! » | — |
 | Détruite | Une ruine, qui ne se répare pas. Ses places disparaissent : toast « La maison est détruite : −5 places ». Personne ne meurt ni ne part, mais la production attend tant que la population dépasse les places : un villageois déjà prêt reste dans la file, et sort dès qu'une place se libère. Le narrateur l'explique | effondrement par l'usure (#55) 🔵 |
-| États de dégâts | intacte, endommagée (chaume arraché, torchis fissuré), en feu (flammes sur le chaume), ruine ; réparation comme le Town Center (#45) | — |
+| États de dégâts | intacte, endommagée (chaume arraché, torchis fissuré), en feu (flammes sur le chaume), ruine ; réparation comme la Maison commune (#45) | — |
 | Repos (#65) | Le meilleur lieu pour se reposer : repos parfait (×2), autant de places de repos que de places de population (5). Un personnage épuisé à moins de 5 tuiles d'une maison libre la rejoint et s'y repose, invisible et hors d'atteinte, puis ressort 🟡 valeurs | — |
 
 **Apparence** 🟡 : une maison bretonne en bois, soubassement de granit, murs à colombages, toit de chaume, cheminée de pierre. `assets/shared/buildings/house.png` (220 × 220, à l'échelle 0,6, même ancrage que le chantier), et ses états `house_damaged.png`, `house_burning.png`, `house_ruin.png`, tirés par `tools/pixel-art/make_house.py`. En pierre (#70) : murs de granit appareillés, toit d'ardoise, `house_stone.png` et ses états (`house_stone_damaged.png`, `house_stone_burning.png`, `house_stone_ruin.png`, une ruine qui garde le bas des murs), tirés par le même script. Premières versions, à retoucher dans l'atelier.
@@ -282,7 +282,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Mise en route | Ceux qui ont bâti la ferme se mettent à moissonner dès qu'elle est terminée (sprint 18, décision 75) 🟢 |
 | Passage | On marche à travers champs : la ferme ne bloque pas les personnages 🟢 |
 | Saisons | Rien ne pousse en hiver en climat tempéré (`cultures = false` dans `resources/climats.cfg`) ; le narrateur le dit au premier hiver avec une ferme 🟢 |
-| Stockage | La récolte va au Town Center. Si son stock atteint une limite, des zones de stockage par ressource prendront le relais 🟡 (#94) |
+| Stockage | La récolte va à la Maison commune. Si son stock atteint une limite, des zones de stockage par ressource prendront le relais 🟡 (#94) |
 | Bonus | Technique « Agriculture » (#85) ; limon fertile après un tsunami (#76) 🔵 |
 | Coût, PV | 60 bois, 100 PV, bois seulement 🟢 |
 | Rendement | Un quart de la cueillette des baies (`rendement = 0.25`) : à la recette du 16/12, un champ de 300 se vidait en 40 secondes avec deux villageois 🟡 |
@@ -290,12 +290,12 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Récits | Narrateur à la fin du chantier, au champ moissonné, au champ ressemé, au premier hiver ; article « La ferme » 🟢 |
 
 ### Camps de récolte (#135)
-🟢 **En jeu**. Deux dépôts à bâtir près des ressources, sur la grande carte où le Town Center est loin des forêts et des gisements. Réglages dans `resources/batiments.cfg` (sections `[camp_bucheron]` et `[camp_mineur]`). Une partie de #94.
+🟢 **En jeu**. Deux dépôts à bâtir près des ressources, sur la grande carte où la Maison commune est loin des forêts et des gisements. Réglages dans `resources/batiments.cfg` (sections `[camp_bucheron]` et `[camp_mineur]`). Une partie de #94.
 
 | Caractéristique | En jeu |
 |---|---|
-| Fonction | **Camp de bûcheron** : dépôt de bois. **Camp de mineur** : dépôt d'or et de pierre. La nourriture va toujours au Town Center 🟢 |
-| Dépôt le plus proche | Un récolteur chargé va au dépôt le plus proche, en ligne droite, qui accepte sa charge : le Town Center (tout) ou un camp terminé et debout. Un camp en ruine ne prend plus rien : il repart vers le suivant 🟢 |
+| Fonction | **Camp de bûcheron** : dépôt de bois. **Camp de mineur** : dépôt d'or et de pierre. La nourriture va toujours à la Maison commune 🟢 |
+| Dépôt le plus proche | Un récolteur chargé va au dépôt le plus proche, en ligne droite, qui accepte sa charge : la Maison commune (tout) ou un camp terminé et debout. Un camp en ruine ne prend plus rien : il repart vers le suivant 🟢 |
 | Ordre | Clic droit (ou tap) sur un camp avec des villageois chargés : ceux qui portent ce qu'il accepte y déposent (« ordre_depot ») 🟢 |
 | Emprise | 3 × 3 tuiles, 9 m de côté 🔵 |
 | Coût, PV, chantier | 100 bois chacun, 200 PV, 50 de travail (un villageois seul en 50 s), bois seulement 🔵 |
@@ -308,7 +308,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 
 | Objet | Idée | Source |
 |---|---|---|
-| Zones de stockage | Une zone par ressource (bois, or, pierre, nourriture), quand le Town Center atteint sa limite de stockage 🟡 | #94 |
+| Zones de stockage | Une zone par ressource (bois, or, pierre, nourriture), quand la Maison commune atteint sa limite de stockage 🟡 | #94 |
 | Haie brise-vent | À planter ; affaiblit la tornade qui la traverse 🔵 | #75 |
 | Terrain d'entraînement | Pour progresser plus vite à l'entraînement (idée pour plus tard) | #66 |
 | Pont, gué | Pour franchir l'eau (plus tard) | #73 |

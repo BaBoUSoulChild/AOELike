@@ -15,6 +15,7 @@ var _bubbles_choice: OptionButton
 var _icons_choice: OptionButton
 var _edge_choice: OptionButton
 var _ui_choice: OptionButton
+var _colors_choice: OptionButton
 var _climate_choice: OptionButton
 var _difficulty_choice: OptionButton
 ## Le choix du mode (#145), avant « Jouer » : un bouton par mode, et une
@@ -26,6 +27,8 @@ var _encyclopedia_button: Button
 var _encyclopedia: EncyclopediaPanel
 
 const NARRATION_HELP: String = "Complète : le narrateur raconte tout.\nRéduite : seulement les premières fois et les grands événements.\nCoupée : il se tait. La chronique garde tout, quel que soit le choix."
+const SETTINGS_WIDTH: float = 680.0
+const COLORS_HELP: String = "« Vives » relève un peu la saturation et le contraste du monde ; « D'origine » montre les dessins tels quels, et soulage un ordinateur qui peine."
 const UI_HELP: String = "La taille des textes et des panneaux sur un grand écran. « Moyenne » garde l'écran de 1280 × 720 tel quel et montre plus de carte sur un écran Full HD ou 2K ; « Grande » agrandit tout comme l'écran."
 const EDGE_HELP: String = "Sur ordinateur, la souris posée contre un bord de l'écran fait glisser la caméra de ce côté. Les flèches, ZQSD et le bouton du milieu marchent toujours."
 const ICONS_HELP: String = "Une petite icône au-dessus de chaque villageois dit ce qu'il fait : hache, panier, pioche, marteau, repos, épée."
@@ -245,9 +248,14 @@ func _build_settings_panel() -> void:
 	style.set_corner_radius_all(8)
 	style.set_content_margin_all(16.0)
 	_settings_panel.add_theme_stylebox_override("panel", style)
+	# la liste défile si l'écran est trop bas ; les aides passent à la ligne
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_settings_panel.add_child(scroll)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
-	_settings_panel.add_child(box)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
 	var title := Label.new()
 	title.text = "Réglages"
 	title.add_theme_font_size_override("font_size", 22)
@@ -267,6 +275,10 @@ func _build_settings_panel() -> void:
 	_ui_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_ui_size(i)
 		UiScale.apply(get_tree()))
+	# les couleurs du monde : vives (par défaut) ou d'origine
+	_colors_choice = _add_choice(box, "Couleurs", ["Vives", "D'origine"] as Array[String], 0 if Settings.vivid_colors else 1, COLORS_HELP)
+	_colors_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_vivid_colors(i == 0))
 	# la souris contre un bord de l'écran fait glisser la caméra
 	_edge_choice = _add_choice(box, "Bords de l'écran", ["Font défiler", "Inactifs"] as Array[String], 0 if Settings.edge_scroll else 1, EDGE_HELP)
 	_edge_choice.item_selected.connect(func(i: int) -> void:
@@ -307,6 +319,7 @@ func _build_settings_panel() -> void:
 	row.add_child(_seed_edit)
 	var help := Label.new()
 	help.text = SEED_HELP
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.add_theme_font_size_override("font_size", 13)
 	help.modulate = Color(0.8, 0.8, 0.8)
 	box.add_child(help)
@@ -314,9 +327,15 @@ func _build_settings_panel() -> void:
 	close.text = "Fermer"
 	close.pressed.connect(func() -> void: _settings_panel.visible = false)
 	box.add_child(close)
-	_settings_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_settings_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_settings_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	# au centre, 680 pixels de large, toute la hauteur moins une marge
+	_settings_panel.anchor_left = 0.5
+	_settings_panel.anchor_right = 0.5
+	_settings_panel.anchor_top = 0.0
+	_settings_panel.anchor_bottom = 1.0
+	_settings_panel.offset_left = -SETTINGS_WIDTH * 0.5
+	_settings_panel.offset_right = SETTINGS_WIDTH * 0.5
+	_settings_panel.offset_top = 16.0
+	_settings_panel.offset_bottom = -16.0
 	add_child(_settings_panel)
 
 ## Une ligne de réglage : son nom, la liste des choix, puis une aide.
@@ -335,6 +354,7 @@ func _add_choice(box: VBoxContainer, title: String, labels: Array[String], curre
 	row.add_child(choice)
 	var help := Label.new()
 	help.text = help_text
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.add_theme_font_size_override("font_size", 13)
 	help.modulate = Color(0.8, 0.8, 0.8)
 	box.add_child(help)

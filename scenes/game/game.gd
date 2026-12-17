@@ -421,6 +421,32 @@ func _exit_tree() -> void:
 # -------------------------------------------------------------------------------
 # Le temps qui passe (#57)
 # -------------------------------------------------------------------------------
+## Couleurs vives (retour du test de la V1) : une passe sur l'image du monde,
+## entre le monde et l'interface ; « D'origine » dans les réglages la coupe.
+const COLOR_SATURATION: float = 1.25
+const COLOR_CONTRAST: float = 1.08
+var color_grade: ColorRect = null
+
+func _build_color_grade() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "Couleurs"
+	layer.layer = 5  # sous l'interface (UILayer : 10)
+	add_child(layer)
+	color_grade = ColorRect.new()
+	color_grade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	color_grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://scenes/world/color_grade.gdshader")
+	mat.set_shader_parameter("saturation", COLOR_SATURATION)
+	mat.set_shader_parameter("contrast", COLOR_CONTRAST)
+	color_grade.material = mat
+	layer.add_child(color_grade)
+	apply_colors()
+
+func apply_colors() -> void:
+	if color_grade != null:
+		color_grade.visible = Settings.vivid_colors
+
 func _build_clock() -> void:
 	clock = GameClock.new()
 	clock.name = "Horloge"
@@ -428,6 +454,7 @@ func _build_clock() -> void:
 	_daylight = CanvasModulate.new()
 	_daylight.name = "Lumiere"
 	add_child(_daylight)
+	_build_color_grade()
 	apply_game_speed()
 	clock.night.connect(_on_night)
 	clock.dawn.connect(_on_dawn)

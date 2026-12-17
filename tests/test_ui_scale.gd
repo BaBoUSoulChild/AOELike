@@ -23,3 +23,16 @@ func run() -> void:
 		"petite fenêtre : jamais plus grand que ce qui remplit l'écran")
 	check(is_equal_approx(UiScale.factor_for(Vector2(2560, 1440), M) * 2560.0 / 960.0, qhd),
 		"le facteur donné à Godot redonne bien cette échelle")
+	# couleurs vives (retour du test de la V1) : une passe sous l'interface
+	var keep: bool = Settings.vivid_colors
+	Settings.vivid_colors = true
+	game.apply_colors()
+	var layer: CanvasLayer = game.color_grade.get_parent() as CanvasLayer
+	check(game.color_grade.visible and layer.layer < game.get_node("UILayer").layer
+		and game.color_grade.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+		"couleurs vives : une passe entre le monde et l'interface, qui ne prend pas les clics")
+	Settings.vivid_colors = false
+	game.apply_colors()
+	check(not game.color_grade.visible, "« D'origine » : la passe est coupée")
+	Settings.vivid_colors = keep
+	game.apply_colors()

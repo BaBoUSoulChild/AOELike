@@ -54,6 +54,9 @@ func _check_step(id: String, is_target: Callable, what: String, needs_room: bool
 		var room: bool = _room()
 		var cam: Vector2 = game._camera.position
 		await frames(4)
+		if game.is_gliding():
+			cam = game.camera_goal()
+		await wait_until(func() -> bool: return not game.is_gliding(), 1.5)  # la vue glisse (#171)
 		if needs_room:
 			check(room, "villageois %d sélectionné : il reste de la place à l'écran" % (i + 1))
 		if room:

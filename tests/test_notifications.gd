@@ -168,6 +168,7 @@ func _check_click_focus() -> void:
 	release.pressed = false
 	get_viewport().push_input(release, true)
 	await frames(2)
+	await wait_until(func() -> bool: return not game.is_gliding(), 1.5)  # la vue glisse (#171)
 	check(cam.position.distance_to(target) < 1.0, "clic sur une alerte : la caméra se centre sur l'événement")
 	check(toasts.find_toast("Alerte de test") == null, "et le toast se ferme")
 	check(game._selected_units.is_empty() and not game._town_center.is_selected, "le clic ne sélectionne rien sur la carte")

@@ -390,7 +390,7 @@ func _aim(refresh: bool) -> void:
 				_framed.append(t as Node2D)
 				_reframes = 0
 			_bring_into_view(t as Node2D)
-			_framed_cam = game._camera.position
+			_framed_cam = game.camera_goal()
 			pointer.point_world(game, t as Node2D)
 	else:
 		pointer.clear()
@@ -473,7 +473,7 @@ func _resource_target(selected: Array, kind: Callable) -> Variant:
 func _bring_into_view(t: Node2D) -> void:
 	var cam: Variant = _view_for(t)
 	if cam != null:
-		game._focus_camera(cam)
+		game.glide_camera(cam)
 
 ## Les points de l'écran, tous les 24 pixels, du centre vers les bords :
 ## gardés tant que l'écran garde sa taille.

@@ -3306,7 +3306,7 @@ func _build_help_and_toasts() -> void:
 	_toasts.offset_top = _fullscreen_button.offset_bottom + 4.0 + CLOCK_HEIGHT + 4.0
 	_toasts.offset_bottom = _toasts.offset_top
 	$UILayer.add_child(_toasts)
-	_toasts.focus_requested.connect(_focus_camera)
+	_toasts.focus_requested.connect(glide_camera)
 	_touch_mode = DisplayServer.is_touchscreen_available()
 	# fiche du personnage sélectionné : à la place du bouton de production
 	_selection_panel = SelectionPanel.new()
@@ -3385,7 +3385,50 @@ func help_text() -> String:
 
 ## Centre la caméra sur un point du monde (clic sur un toast).
 func _focus_camera(world_pos: Vector2) -> void:
+	_glide_to = Vector2.INF
 	_camera.position = clamp_camera(world_pos)
+
+## Les recentrages automatiques (tutoriel, touche virgule, toast) glissent en
+## GLIDE_TIME secondes au lieu de sauter (#171) : on voit d'où l'on part et
+## où l'on arrive. Si la joueuse bouge la vue pendant ce temps, elle reprend
+## la main.
+const GLIDE_TIME: float = 0.6
+var _glide_from: Vector2 = Vector2.ZERO
+var _glide_to: Vector2 = Vector2.INF
+var _glide_t: float = 0.0
+## Là où le glissement a posé la caméra : si elle n'y est plus, quelqu'un
+## d'autre l'a bougée.
+var _glide_last: Vector2 = Vector2.INF
+
+func glide_camera(world_pos: Vector2) -> void:
+	var to: Vector2 = clamp_camera(world_pos)
+	if to.is_equal_approx(_camera.position):
+		_glide_to = Vector2.INF
+		return
+	_glide_from = _camera.position
+	_glide_to = to
+	_glide_t = 0.0
+	_glide_last = _camera.position
+
+## Vrai pendant un glissement de la caméra.
+func is_gliding() -> bool:
+	return _glide_to != Vector2.INF
+
+## Où la caméra va se poser : la fin du glissement en cours, ou sa place.
+func camera_goal() -> Vector2:
+	return _glide_to if is_gliding() else _camera.position
+
+func _update_glide(delta: float) -> void:
+	if not is_gliding():
+		return
+	if not _camera.position.is_equal_approx(_glide_last) or _camera.call("is_held"):
+		_glide_to = Vector2.INF  # la joueuse a repris la vue
+		return
+	_glide_t = minf(1.0, _glide_t + delta / GLIDE_TIME)
+	_camera.position = _glide_from.lerp(_glide_to, smoothstep(0.0, 1.0, _glide_t))
+	_glide_last = _camera.position
+	if _glide_t >= 1.0:
+		_glide_to = Vector2.INF
 
 ## Où la caméra peut se poser au plus près de ce point (les bords du pays).
 func clamp_camera(world_pos: Vector2) -> Vector2:
@@ -3535,7 +3578,7 @@ func select_next_idle() -> Human:
 		end_multi_select(false)
 	_select_unit(v)
 	_on_villager_selected(v)
-	_focus_camera(v.position)
+	glide_camera(v.position)
 	return v
 
 func get_idle_button() -> Button:
@@ -3693,6 +3736,7 @@ func _setup_camera_limits() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_update_glide(delta)
 	_tick_autosave(delta)
 	# hors de l'écran, les dessins des personnages dorment (#130)
 	Unit.awake_rect = view_rect(AWAKE_MARGIN) if sleep_offscreen else Rect2()

@@ -162,11 +162,13 @@ func _check_wood() -> void:
 	# l'arbre le plus proche est hors de l'écran : la vue se centre dessus,
 	# une fois
 	await frames(3)
+	await wait_until(func() -> bool: return not game.is_gliding(), 1.5)  # la vue glisse (#171)
 	check(tuto._arrow_free(), "la vue centrée sur l'arbre : sa flèche se voit en entier")
 	check(tuto.target() == tree and tuto._can_point_at(tree), "le même arbre, désormais à l'écran")
 	# et rapprochée du centre, dans un coin libre, sans perdre l'arbre
 	tuto._bring_into_view(tree)
 	await frames(2)
+	await wait_until(func() -> bool: return not game.is_gliding(), 1.5)  # la vue glisse (#171)
 	check(tuto._can_point_at(tree), "replacée par le tutoriel, la vue garde l'arbre et sa flèche hors de l'interface")
 	var cam: Vector2 = game._camera.position
 	game._focus_camera(cam + Vector2(0.0, 600.0))

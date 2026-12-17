@@ -582,6 +582,87 @@ func _build_game_menu() -> void:
 	_game_menu.quit_requested.connect(_on_back_pressed)
 	_game_menu.map_seed = map_seed
 	_game_menu.replay_requested.connect(replay_map)
+	# la pause (#146) : le menu ouvert arrête le jeu, « Reprendre » le relance
+	_game_menu.opened.connect(func() -> void: set_paused(true))
+	_game_menu.closed.connect(func() -> void: set_paused(false))
+	_pause_banner = PauseBanner.new()
+	_pause_banner.name = "Pause"
+	$UILayer.add_child(_pause_banner)
+	_pause_banner.escape_free = func() -> bool:
+		return not (_encyclopedia.visible or _chronicle.visible)
+	_pause_banner.toggle_requested.connect(toggle_pause)
+	# sous les panneaux (encyclopédie, chronique, menu), juste au-dessus de l'objectif
+	$UILayer.move_child(_pause_banner, 1)
+	# l'encyclopédie et la chronique arrêtent le jeu pendant la lecture (#84) :
+	# refermées, la pause de la joueuse reste en place
+	_encyclopedia.closed.connect(_apply_pause)
+	_chronicle.closed.connect(_apply_pause)
+	# ces boutons restent utilisables pendant la pause
+	for b: Control in [_back_button, _pause_button, _fullscreen_button, _encyclopedia_button, _chronicle_button]:
+		b.process_mode = Node.PROCESS_MODE_ALWAYS
+
+# -------------------------------------------------------------------------------
+# La pause (#146)
+# -------------------------------------------------------------------------------
+## Pendant la pause, rien ne bouge : personnages, production, calendrier,
+## météo, vagues. On lit l'encyclopédie et la chronique, on ne donne pas
+## d'ordre (le jeu ne reçoit plus les clics). Le menu de la partie met aussi
+## le jeu en pause. La vitesse de jeu (#57) n'y est pour rien : elle reste
+## réglée à son niveau.
+var _pause_banner: PauseBanner = null
+var _pause_button: Button = null
+## La pause demandée par la joueuse (touche, bouton ou menu ouvert).
+var _player_paused: bool = false
+const PAUSE_TEXT: String = "⏸ Pause"
+const RESUME_TEXT: String = "▶ Reprendre"
+
+## Vrai pendant la pause demandée par la joueuse (pas l'écran de fin, ni la
+## seule lecture de l'encyclopédie).
+func is_paused() -> bool:
+	return _player_paused and not game_over
+
+## Arrête ou relance le jeu. Sans effet une fois la partie finie : l'écran
+## de fin garde le jeu arrêté.
+func set_paused(on: bool) -> void:
+	if game_over or _player_paused == on:
+		return
+	if on:
+		# un rectangle de sélection en cours s'arrête là
+		_drag_select_active = false
+		_select_rect.visible = false
+	_player_paused = on
+	_apply_pause()
+	if not on and _game_menu.visible:
+		_game_menu.close()
+
+## Le jeu est arrêté pendant la pause, et pendant la lecture de
+## l'encyclopédie ou de la chronique.
+func _apply_pause() -> void:
+	if game_over:
+		return
+	get_tree().paused = _player_paused or _encyclopedia.visible or _chronicle.visible
+	_refresh_pause()
+
+## P, Échap ou le bouton : la pause, ou la reprise. Menu ouvert, on le ferme
+## (ce qui relance le jeu).
+func toggle_pause() -> void:
+	if _game_menu.visible:
+		_game_menu.close()
+		return
+	set_paused(not _player_paused)
+
+func _refresh_pause() -> void:
+	var on: bool = is_paused()
+	_pause_button.text = RESUME_TEXT if on else PAUSE_TEXT
+	_pause_banner.set_touch(_touch_mode)
+	# le menu ouvert dit déjà que le jeu est arrêté
+	_pause_banner.show_banner(on and not _game_menu.visible)
+
+func get_pause_banner() -> PauseBanner:
+	return _pause_banner
+
+func get_pause_button() -> Button:
+	return _pause_button
 
 ## « Rejouer cette carte » (#132) : une nouvelle partie sur la même graine.
 func replay_map() -> void:
@@ -3020,12 +3101,28 @@ func _build_narration() -> void:
 	$UILayer.move_child(_bubbles, 0)
 
 func _build_help_and_toasts() -> void:
+	# le bouton de la pause (#146), à droite du bouton Menu : à la souris
+	# comme au doigt
+	_pause_button = Button.new()
+	_pause_button.name = "BoutonPause"
+	_pause_button.text = PAUSE_TEXT
+	_pause_button.tooltip_text = "Mettre le jeu en pause (P ou Échap)"
+	_pause_button.focus_mode = Control.FOCUS_NONE
+	_pause_button.anchor_top = 1.0
+	_pause_button.anchor_bottom = 1.0
+	_pause_button.offset_left = _back_button.offset_right + 8.0
+	_pause_button.offset_right = _pause_button.offset_left + 120.0
+	_pause_button.offset_top = _back_button.offset_top
+	_pause_button.offset_bottom = _back_button.offset_bottom
+	_pause_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_pause_button.pressed.connect(toggle_pause)
+	$UILayer.add_child(_pause_button)
 	_help = HelpBar.new()
-	# toute la bande du bas, à droite du bouton Menu (la ligne s'y étend)
+	# toute la bande du bas, à droite des boutons Menu et Pause (la ligne s'y étend)
 	_help.anchor_top = 1.0
 	_help.anchor_bottom = 1.0
 	_help.anchor_right = 1.0
-	_help.offset_left = _back_button.offset_right + 8.0
+	_help.offset_left = _pause_button.offset_right + 8.0
 	_help.offset_right = -8.0
 	_help.offset_bottom = -8.0
 	_help.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -3480,6 +3577,8 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and (event as InputEventKey).pressed and _placing != "" \
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		cancel_placement()
+		# Échap annule la pose, sans mettre en pause (#146)
+		get_viewport().set_input_as_handled()
 
 ## Sanglier isolé, pour les tests (#39) : sans meute, à droite du centre de
 ## l'écran. Attaqué, il charge ; il n'attaque jamais de lui-même.

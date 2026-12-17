@@ -28,6 +28,12 @@ Tout se joue à la souris ou au doigt. Le jeu passe aux commandes au doigt dès 
 - Si votre sélection est cachée par sa fiche ou par le menu « Construire », la vue glisse pour la montrer.
 - Les personnages produits sortent devant le bâtiment, chacun à sa place.
 
+**La pause**
+- La touche P, la touche Échap ou le bouton « ⏸ Pause », en bas à gauche : le jeu s'arrête, et un bandeau « Pause » le rappelle en haut de l'écran. La même touche, ou le bouton « ▶ Reprendre », relance le jeu.
+- Ouvrir le menu de la partie met aussi le jeu en pause ; « Reprendre » le relance.
+- Pendant la pause, rien ne bouge : les personnages, la production, le calendrier et les [vagues](vagues) attendent. Vous pouvez lire l'encyclopédie et la chronique, mais pas donner d'ordre.
+- Échap ferme d'abord l'encyclopédie ou la chronique si elle est ouverte, et annule la pose d'un chantier.
+
 **La fiche et ses tâches**
 - La fiche d'un personnage met en avant les tâches de son métier : « Construire » pour les villageois et les artisans, « S'entraîner » pour les soldats et les chevaliers.
 - Les tâches des autres métiers sont rangées sous « Autres tâches ▸ ». Il les fait, mais moins bien : un soldat bâtit lentement. Utile quand on n'a que lui sous la main.
@@ -39,4 +45,5 @@ Un doigt est moins précis qu'une souris. Si vous touchez juste à côté d'un p
 ## Comment en tirer parti
 - Pour passer d'un personnage à l'autre, touchez simplement le suivant : inutile de désélectionner d'abord.
 - Pour envoyer quelques chasseurs choisis sur un sanglier, ouvrez la multi-sélection, touchez-les un par un, OK, puis touchez la bête.
+- Prenez le temps de réfléchir : mettez le jeu en pause pour lire un article, ou à l'annonce d'une vague pour préparer la défense.
 - Avec des villageois sélectionnés, touchez un chantier pour qu'ils le bâtissent, puis touchez la [maison](maison) terminée pour lire sa fiche.

@@ -19,7 +19,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Élément | Contenu |
 |---|---|
 | Bandeau des ressources | En haut à gauche : bois, pierre (#70), or, nourriture (#52), population et places (« 3/10 », puis « 12/15 » avec des maisons, #90). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
-| Bouton Menu | En bas à gauche : ouvre le menu de la partie, au centre de l'écran : la vitesse de jeu (#57), l'interrupteur « Ambiance » et son intensité (#51), puis « Reprendre » ou « Quitter la partie » (retour à l'écran titre). |
+| Bouton Menu | En bas à gauche : ouvre le menu de la partie, au centre de l'écran : la vitesse de jeu (#57), l'interrupteur « Ambiance » et son intensité (#51), puis « Reprendre » ou « Quitter la partie » (retour à l'écran titre). Le menu ouvert met le jeu en pause ; « Reprendre » le relance (#146) 🟢. |
+| Bouton « ⏸ Pause » (#146) | En bas à gauche, à droite du bouton Menu, à la souris comme au doigt : met le jeu en pause et devient « ▶ Reprendre ». Voir [La pause](#la-pause-146). 🟢 |
 | Horloge (#57) | En haut à droite, sous les boutons : un petit cadran où le soleil, puis la lune, avancent d'un bord à l'autre, et la saison avec la date (« Printemps · Mois 3 · An 1 », #72). Au survol, le jour du mois et l'heure (« Jour 2 du mois · 14 h 05 » ; midi au tiers de la journée, la nuit tombe à 20 h). À droite de la date, l'icône du temps qu'il fait (#58), avec son nom au survol. Les toasts passent dessous. |
 | Bouton plein écran | En haut à droite : « ⛶ Plein écran » / « ✕ Fenêtré ». |
 | Bouton « Chronique » | En haut à droite, à gauche du bouton plein écran : ouvre la chronique (#82, voir [Le narrateur](#le-narrateur-82)). |
@@ -32,10 +33,21 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Fantôme de placement (#53) | Pendant la pose : un losange vert ou rouge à la taille de l'emprise, avec les fondations en transparence. Au doigt, deux boutons en haut au centre : « ✓ Poser » et « ✕ Annuler ». |
 | Panneau du bâtiment (#53) | En haut à gauche, quand un bâtiment ou un chantier est sélectionné et aucun villageois : son nom (« Chantier : la maison »), PV, état, avancement, bâtisseurs, fondations, file de production. Pour un chantier, le bouton « Annuler le chantier ». Pour un bâtiment usé, le bouton « Entretenir (3 bois) » (#155). |
 | Fiche du personnage | Un bouton ✕ en haut à droite désélectionne (#120). Au doigt, un ordre donné sur la carte (sol, ressource, cible, bâtiment) réduit la fiche à sa ligne de titre et cache le menu « Construire » ; le bouton ▸ les déroule, ▾ les réduit ; une nouvelle sélection s'affiche en entier ; rien ne change à la souris (demande du PO, 17/12, #158). Pour un groupe : son nombre et le nombre par classe, « 3 personnages · 2 villageois · 1 soldat » (#121). Sous le bandeau, quand un seul personnage est sélectionné : son humeur en petit visage, son prénom et sa classe (« Tanguy Villageois », #83), puis ses caractéristiques (PV, attaque, défense, construction, intelligence, récolte, endurance, vitesse, portée, cadence, vision, potentiel, courage, humeur) (#62). Tâches selon la classe (demande du PO, 17/12, #162) 🟢 : la fiche met en avant les tâches principales de la sélection (clé `taches` de `resources/classes.cfg` : villageois et artisan construisent, soldat et chevalier s'entraînent) ; les autres passent sous « Autres tâches ▸ » (« ▴ » les range), qui se referme à une nouvelle sélection. Un groupe mêlé a les tâches principales de chacune de ses classes. « Mettre à la retraite » reste toujours visible. Les ordres sur la carte ne changent pas : tous les humains savent tout faire. |
-| Zone d'instructions | En bas, à droite du bouton Menu (voir ci-dessous). |
+| Zone d'instructions | En bas, à droite des boutons Menu et Pause (voir ci-dessous). |
 | Toasts | En haut à droite, sous l'horloge (voir ci-dessous). |
 | Rectangle de sélection | Cadre bleu clair quand on glisse avec le bouton gauche. |
 | Bulles | Au-dessus de la tête des personnages qui parlent (#83, voir [Les bulles](#les-bulles-des-personnages-83)). |
+
+### La pause (#146)
+🟢 En jeu (sprint 17).
+
+- La touche **P**, la touche **Échap** ou le bouton « ⏸ Pause » arrêtent le jeu ; la même touche, ou « ▶ Reprendre », le relance. Ouvrir le menu de la partie met aussi le jeu en pause ; le refermer (« Reprendre », P ou Échap) le relance.
+- Un bandeau « ⏸ Pause » bien visible en haut au centre, sous l'objectif, rappelle comment reprendre (« P ou Échap : reprendre », ou au doigt « Touchez « Reprendre » pour relancer le jeu »). Il passe sous les panneaux ; il n'apparaît pas quand le menu est ouvert (le menu le dit déjà), ni sur l'écran de fin.
+- Pendant la pause, rien ne bouge : personnages, production, calendrier, météo, vagues (`get_tree().paused`). La vitesse de jeu (#57) garde son réglage.
+- On peut lire l'encyclopédie et la chronique (leurs boutons restent actifs), pas donner d'ordre : la carte ne reçoit plus ni clic ni tap, la caméra attend.
+- Échap ferme d'abord l'encyclopédie ou la chronique ouverte, et annule la pose d'un chantier, sans mettre en pause.
+- L'encyclopédie et la chronique arrêtaient déjà le jeu pendant la lecture (#82, #84) ; refermées, la pause de la joueuse reste en place.
+- Code : `PauseBanner` (`scenes/ui/pause_banner.gd`), `game.set_paused`, `toggle_pause`, `is_paused` ; tests : `test_pause`.
 
 ### Zone d'instructions (#61)
 🟢 En jeu.

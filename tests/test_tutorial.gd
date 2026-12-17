@@ -69,6 +69,8 @@ func _check_start() -> void:
 	check(game._wood == Carte.starting_stock("bois") + Tutorial.bonus_wood() and Tutorial.bonus_wood() == 100,
 		"100 bois en plus : la maison et la caserne sans attendre (#169)")
 	check(is_equal_approx(Tutorial.build_factor(), 3.0), "les chantiers vont trois fois plus vite (#169)")
+	check(game._toasts.max_visible == ToastStack.MAX_VISIBLE_TUTORIAL and ToastStack.MAX_VISIBLE_TUTORIAL == 3,
+		"au plus 3 toasts pendant le tutoriel (#170)")
 	check(_told("debut") == null and _told("tutoriel_baies") != null, "le narrateur présente l'étape, pas le mot d'accueil habituel")
 	check(tuto.skip_button.visible and tuto.quit_button.visible, "« Passer l'étape » et « Quitter le tutoriel » toujours là")
 	var r: Rect2 = tuto._panel.get_global_rect()
@@ -94,6 +96,10 @@ func _check_berries() -> void:
 	game._deselect_all()
 	await frames(2)
 	check(tuto.target() is Human, "rien de sélectionné : la flèche montre un villageois")
+	await frames(3)
+	var r: Rect2 = game._toasts.yield_rect
+	check(r.has_area() and r.has_point(tuto.pointer.tip - Vector2(0.0, 4.0)),
+		"la flèche sur la carte : les toasts qu'elle traverse s'effacent (#170, %s)" % r)
 	var v: Human = _villager(0)
 	_select(v)
 	var bush: Variant = tuto.target()

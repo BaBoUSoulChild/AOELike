@@ -127,6 +127,16 @@ func _check_grouping_and_cap() -> void:
 	check(shown.size() == ToastStack.MAX_VISIBLE, "7 messages différents : 5 toasts au plus")
 	check(shown[0].text == "message 7" and toasts.find_toast("message 1") == null and toasts.find_toast("message 2") == null,
 		"les plus anciens partent en premier")
+	# sous la flèche du tutoriel, un toast s'efface et laisse passer le clic (#170)
+	await wait_until(func() -> bool: return false, 0.6)
+	var under: ToastStack.Toast = shown[0]
+	toasts.yield_rect = under.get_global_rect().grow(-2.0)
+	await frames(2)
+	check(under.modulate.a <= ToastStack.YIELD_ALPHA + 0.001 and under.mouse_filter == Control.MOUSE_FILTER_IGNORE
+			and shown[2].modulate.a > 0.9, "un toast sous la flèche du tutoriel s'efface, les autres restent")
+	toasts.yield_rect = Rect2()
+	await frames(3)
+	check(under.modulate.a > 0.9 and under.mouse_filter == Control.MOUSE_FILTER_STOP, "la flèche partie, il revient")
 
 # --- 30 secondes -----------------------------------------------------------
 func _check_lifetime() -> void:

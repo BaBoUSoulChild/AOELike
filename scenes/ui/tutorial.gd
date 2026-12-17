@@ -194,6 +194,7 @@ func next() -> void:
 		visible = false
 		pointer.clear()
 		game.push_toasts_below(-1.0)
+		_release_toasts()
 		# encore actif pendant la fin : le narrateur ne parle que du tutoriel
 		finished.emit()
 		active = false
@@ -266,6 +267,26 @@ func _process(delta: float) -> void:
 		_aim(true)
 	else:
 		_aim(false)
+	_toasts_yield()
+
+## Les toasts que traverse la flèche s'effacent pour la laisser voir (#170).
+func _toasts_yield() -> void:
+	var toasts: ToastStack = game.get("_toasts") as ToastStack
+	if toasts == null:
+		return
+	if pointer.kind != TutorialPointer.Kind.WORLD or not visible:
+		toasts.yield_rect = Rect2()
+		return
+	var half: float = 18.0
+	toasts.yield_rect = Rect2(pointer.tip.x - half, pointer.tip.y - TutorialPointer.LENGTH, half * 2.0,
+		TutorialPointer.LENGTH + 8.0)
+
+## Fin du tutoriel : les toasts reprennent leur place et leur nombre.
+func _release_toasts() -> void:
+	var toasts: ToastStack = game.get("_toasts") as ToastStack
+	if toasts != null:
+		toasts.yield_rect = Rect2()
+		toasts.max_visible = ToastStack.MAX_VISIBLE
 
 # -------------------------------------------------------------------------------
 # Les étapes : faites ?

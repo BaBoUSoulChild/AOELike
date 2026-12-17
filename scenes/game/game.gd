@@ -4978,6 +4978,8 @@ func _build_tutorial() -> void:
 	_gold += Tutorial.bonus_gold()
 	_wood += Tutorial.bonus_wood()
 	_update_resource_label()
+	# au plus 3 toasts pendant le tutoriel : la flèche garde de la place (#170)
+	_toasts.max_visible = ToastStack.MAX_VISIBLE_TUTORIAL
 	tutorial = Tutorial.new()
 	tutorial.name = "Tutoriel"
 	# au-dessus de la fiche et du menu « Construire » (la flèche montre leurs

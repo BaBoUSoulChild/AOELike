@@ -3261,8 +3261,110 @@ func _build_resource_bar() -> void:
 	_mood_face.mouse_filter = Control.MOUSE_FILTER_PASS
 	bar.add_child(_mood_face)
 	_update_mood_face()
+	_build_idle_button(bar)
 	bar.reset_size()
 	_resource_label.visible = false
+
+# -------------------------------------------------------------------------------
+# Les villageois inactifs (#147)
+# -------------------------------------------------------------------------------
+## Un villageois (ou un artisan) est inactif s'il n'a aucun ordre (ni
+## récolte, ni chantier, ni déplacement), ne se repose pas et n'est pas à
+## l'abri, depuis IDLE_DELAY secondes : un villageois qui passe d'un arbre au
+## suivant ne clignote pas dans le compte. Le bouton, au bout du bandeau des
+## ressources, donne leur nombre ; un clic (ou la touche ,) sélectionne le
+## suivant et centre la vue sur lui.
+const IDLE_CLASSES: Array[String] = ["villageois", "artisan"]
+const IDLE_DELAY: float = 2.0
+const IDLE_REFRESH: float = 0.25
+## Le narrateur l'explique la première fois qu'un villageois se retrouve sans
+## rien à faire, pas pendant les premières secondes (ils attendent tous).
+const IDLE_TELL_AFTER: float = 30.0
+var _idle_button: Button = null
+var _idle_since: Dictionary = {}
+var _idle_refresh: float = 0.0
+var _idle_last: Human = null
+var _idle_told: bool = false
+
+func _build_idle_button(bar: HBoxContainer) -> void:
+	_idle_button = Button.new()
+	_idle_button.name = "BoutonInactifs"
+	_idle_button.icon = PORTRAIT_VILLAGER
+	_idle_button.expand_icon = true
+	_idle_button.custom_minimum_size = Vector2(64.0, HUD_ICON_SIZE + 6.0)
+	_idle_button.add_theme_constant_override("icon_max_width", int(HUD_ICON_SIZE))
+	_idle_button.add_theme_font_size_override("font_size", 16)
+	_idle_button.focus_mode = Control.FOCUS_NONE
+	_idle_button.tooltip_text = "Villageois inactifs : sélectionner le suivant (touche ,)"
+	_idle_button.pressed.connect(select_next_idle)
+	bar.add_child(_idle_button)
+	_refresh_idle_button()
+
+## Vrai si ce personnage du village n'a rien à faire en ce moment.
+func is_idle_now(v: Human) -> bool:
+	return is_instance_valid(v) and not v.is_dead() and IDLE_CLASSES.has(v.class_id) \
+		and v.faction == Unit.Faction.PLAYER and v.is_idle() and not v.is_sheltered()
+
+## Les villageois inactifs depuis IDLE_DELAY secondes, dans l'ordre du village.
+func idle_villagers() -> Array[Human]:
+	var out: Array[Human] = []
+	for v: Human in _villagers:
+		if _idle_since.has(v) and _clock - float(_idle_since[v]) >= IDLE_DELAY - 0.001 and is_idle_now(v):
+			out.append(v)
+	return out
+
+func idle_count() -> int:
+	return idle_villagers().size()
+
+func _update_idle(delta: float) -> void:
+	_idle_refresh -= delta
+	if _idle_refresh > 0.0:
+		return
+	_idle_refresh = IDLE_REFRESH
+	var fresh: bool = false
+	for v: Human in _villagers:
+		if is_idle_now(v):
+			if not _idle_since.has(v):
+				_idle_since[v] = _clock
+		else:
+			_idle_since.erase(v)
+	for v: Variant in _idle_since.keys():
+		if not is_instance_valid(v) or not _villagers.has(v):
+			_idle_since.erase(v)
+		elif _clock - float(_idle_since[v]) >= IDLE_DELAY - 0.001 and _clock >= IDLE_TELL_AFTER:
+			fresh = true
+	if fresh and not _idle_told:
+		_idle_told = true
+		narrate("villageois_inactif", {"n": idle_count()})
+	_refresh_idle_button()
+
+func _refresh_idle_button() -> void:
+	if _idle_button == null:
+		return
+	var n: int = idle_count()
+	_idle_button.text = str(n)
+	# grisé à 0 : on le voit toujours, on sait qu'il existe
+	_idle_button.disabled = n == 0
+	_idle_button.modulate = Color(1, 1, 1, 0.55) if n == 0 else Color.WHITE
+
+## Sélectionne le villageois inactif suivant et centre la vue sur lui. Les
+## clics suivants passent au suivant, puis reviennent au premier.
+func select_next_idle() -> Human:
+	var idle: Array[Human] = idle_villagers()
+	if idle.is_empty():
+		return null
+	var i: int = idle.find(_idle_last)
+	var v: Human = idle[(i + 1) % idle.size()]
+	_idle_last = v
+	if _multi_select:
+		end_multi_select(false)
+	_select_unit(v)
+	_on_villager_selected(v)
+	_focus_camera(v.position)
+	return v
+
+func get_idle_button() -> Button:
+	return _idle_button
 
 func _add_resource_entry(bar: HBoxContainer, icon: Texture2D, hint: String) -> Label:
 	var tex := TextureRect.new()
@@ -3432,6 +3534,7 @@ func _process(delta: float) -> void:
 		_mini_touch = _touch_mode
 		_layout_mini_map()
 	_check_exploration()
+	_update_idle(delta)
 	_update_village_mood(delta)
 	_layout_left_panels()
 	_reveal_selection(delta / maxf(0.01, Engine.time_scale))
@@ -3574,6 +3677,9 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_M:
 		toggle_mini_map()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_COMMA:
+		select_next_idle()
 	elif event is InputEventKey and (event as InputEventKey).pressed and _placing != "" \
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		cancel_placement()

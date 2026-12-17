@@ -20,6 +20,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|
 | Bandeau des ressources | En haut à gauche : bois, pierre (#70), or, nourriture (#52), population et places (« 3/10 », puis « 12/15 » avec des maisons, #90). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
 | Bouton Menu | En bas à gauche : ouvre le menu de la partie, au centre de l'écran : la vitesse de jeu (#57), l'interrupteur « Ambiance » et son intensité (#51), puis « Reprendre » ou « Quitter la partie » (retour à l'écran titre). Le menu ouvert met le jeu en pause ; « Reprendre » le relance (#146) 🟢. |
+| Bouton des villageois inactifs (#147) | Au bout du bandeau des ressources : le portrait du villageois et le nombre de villageois et d'artisans inactifs, grisé à 0. Voir [Les villageois inactifs](#les-villageois-inactifs-147). 🟢 |
 | Bouton « ⏸ Pause » (#146) | En bas à gauche, à droite du bouton Menu, à la souris comme au doigt : met le jeu en pause et devient « ▶ Reprendre ». Voir [La pause](#la-pause-146). 🟢 |
 | Horloge (#57) | En haut à droite, sous les boutons : un petit cadran où le soleil, puis la lune, avancent d'un bord à l'autre, et la saison avec la date (« Printemps · Mois 3 · An 1 », #72). Au survol, le jour du mois et l'heure (« Jour 2 du mois · 14 h 05 » ; midi au tiers de la journée, la nuit tombe à 20 h). À droite de la date, l'icône du temps qu'il fait (#58), avec son nom au survol. Les toasts passent dessous. |
 | Bouton plein écran | En haut à droite : « ⛶ Plein écran » / « ✕ Fenêtré ». |
@@ -48,6 +49,15 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - Échap ferme d'abord l'encyclopédie ou la chronique ouverte, et annule la pose d'un chantier, sans mettre en pause.
 - L'encyclopédie et la chronique arrêtaient déjà le jeu pendant la lecture (#82, #84) ; refermées, la pause de la joueuse reste en place.
 - Code : `PauseBanner` (`scenes/ui/pause_banner.gd`), `game.set_paused`, `toggle_pause`, `is_paused` ; tests : `test_pause`.
+
+### Les villageois inactifs (#147)
+🟢 En jeu (sprint 17).
+
+- Un villageois ou un artisan est **inactif** quand il n'a aucun ordre (ni récolte, ni chantier, ni réparation, ni déplacement), ne se repose pas, ne se bat pas, n'est pas à l'abri, depuis 2 secondes (un récolteur qui passe d'un arbre au suivant ne fait pas clignoter le compte). Les soldats et les chevaliers ne comptent pas.
+- Le bouton, au bout du bandeau des ressources, montre le portrait du villageois et leur nombre ; grisé à 0, pour qu'on sache qu'il existe. Le compte est revu 4 fois par seconde.
+- Un clic, un tap ou la touche **virgule** : le prochain inactif est sélectionné, seul, et la vue se centre sur lui. Les clics suivants passent au suivant, puis reviennent au premier.
+- Narrateur `villageois_inactif` : la première fois qu'un villageois reste sans rien faire, passé les 30 premières secondes (au départ, tous attendent).
+- Code : `game.idle_villagers`, `idle_count`, `select_next_idle`, `Unit.is_idle` ; tests : `test_idle`.
 
 ### Zone d'instructions (#61)
 🟢 En jeu.

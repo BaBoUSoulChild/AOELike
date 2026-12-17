@@ -471,6 +471,11 @@ func die_of_old_age() -> void:
 func is_settled() -> bool:
 	return _state == State.FREE and not _moving
 
+## Inactif (#147) : libre et arrêté, sans aucune tâche (ni récolte, ni
+## chantier, ni déplacement, ni repos, ni combat).
+func is_idle() -> bool:
+	return _state == State.FREE and not _moving
+
 ## Vrai si l'autre personnage est d'un camp ennemi.
 func is_hostile_to(other: Unit) -> bool:
 	return other != null and other.faction != faction

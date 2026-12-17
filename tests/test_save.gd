@@ -1,7 +1,7 @@
 extends "res://tests/base_test.gd"
 
 ## La sauvegarde (#152) : une partie de Survie en cours (réserves, récolte,
-## chantier, maison, file de production, Town Center blessé, calendrier,
+## chantier, maison, file de production, Maison commune blessé, calendrier,
 ## vague de pillards en marche, meute entamée, gibier) s'enregistre, se
 ## recharge et se retrouve dans le même état. Une sauvegarde d'une ancienne
 ## version est ignorée ; l'écran titre propose « Continuer » et demande
@@ -53,7 +53,7 @@ func _setup_state() -> Dictionary:
 	# un rocher d'or vidé (après les maisons : on bâtit sur un gisement vide)
 	var gold: ResourceNode = nearest_resource(ResourceNode.Type.GOLD, tc.position)
 	gold.collect(gold.quantity)
-	# le Town Center blessé, un villageois dans sa file
+	# la Maison commune blessé, un villageois dans sa file
 	tc.health.hp = tc.health.max_hp * 0.7
 	tc.enqueue("villageois")
 	# un humain âgé et fatigué
@@ -156,10 +156,10 @@ func _check_roundtrip() -> void:
 	check(gold != null and gold.is_depleted() and not game._resource_nodes.has(gold), "le rocher vidé reste vide")
 	check(after["ressources"].size() == before["ressources"].size(), "autant de ressources : %d" % after["ressources"].size())
 	# les bâtiments
-	check(after["batiments"].size() == 3, "trois bâtiments : le Town Center, la maison, le chantier")
+	check(after["batiments"].size() == 3, "trois bâtiments : la Maison commune, la maison, le chantier")
 	var tc_after: Dictionary = after["batiments"].filter(func(b: Dictionary) -> bool: return b["tc"])[0]
 	check(absf(float(tc_after["pv"]) - game._town_center.health.max_hp * 0.7) < 1.0 and tc_after["file"] == ["villageois"],
-		"le Town Center garde ses PV (%d) et sa file" % int(tc_after["pv"]))
+		"la Maison commune garde ses PV (%d) et sa file" % int(tc_after["pv"]))
 	var site_ok: bool = false
 	var house_ok: bool = false
 	for b: Building in game._buildings:

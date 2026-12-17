@@ -405,7 +405,7 @@ func current_activity() -> String:
 # Fatigue et repos (#65)
 # -------------------------------------------------------------------------------
 ## Efficacité du repos là où il est : ×1,5 la nuit. Les humains y ajoutent
-## le lieu (maison, Town Center, ailleurs).
+## le lieu (maison, Maison commune, ailleurs).
 func rest_factor() -> float:
 	return LifeRules.num("fatigue", "repos_nuit", 1.5) if Conditions.darkness >= 0.5 else 1.0
 
@@ -794,7 +794,7 @@ func _flee(attacker: Unit) -> void:
 		_refuge = position + away.normalized() * FLEE_DISTANCE
 		_refuge_reach = Vector2.ZERO
 
-## Refuge debout le plus proche (le Town Center, pas une ruine), ou null.
+## Refuge debout le plus proche (la Maison commune, pas une ruine), ou null.
 func _find_refuge() -> Node2D:
 	var best: Node2D = null
 	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
@@ -1071,7 +1071,7 @@ func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vect
 	_face(velocity)
 	# Un grand pas (appareil lent, peu d'images par seconde) ne traverse pas
 	# la zone d'arrivée : il s'arrête à son bord, comme avec des petits pas.
-	# Sinon, au dépôt, il entrerait dans le Town Center.
+	# Sinon, au dépôt, il entrerait dans la Maison commune.
 	if reach != Vector2.ZERO:
 		var step: Vector2 = velocity * delta
 		if _diamond_norm(position + step - dest, reach) <= 1.0:
@@ -1389,7 +1389,7 @@ func touch_test(world_pos: Vector2, size: float) -> bool:
 	return d.x <= size * 0.5 and d.y <= size * 0.5
 
 ## Vrai si on peut le sélectionner : vivant et visible. À l'abri (repos
-## dans une maison, Town Center, grotte), il est invisible : ni clic, ni
+## dans une maison, Maison commune, grotte), il est invisible : ni clic, ni
 ## tap, ni rectangle, ni « tous à l'écran » ne le prennent (#142).
 func can_be_picked() -> bool:
 	return not is_dead() and not _sheltered and visible

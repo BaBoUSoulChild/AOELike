@@ -7,7 +7,7 @@ Chaque personnage a une jauge de fatigue, de 0 % (frais) à 100 % (épuisé). El
 - Ce qui fatigue, par minute de jeu : marcher un peu, récolter davantage, bâtir encore plus, fuir et se battre beaucoup. Attendre repose.
 - L'endurance de la fiche ralentit la fatigue : un soldat se fatigue moins vite qu'un villageois.
 - La nuit et la canicule fatiguent davantage.
-- Le repos dépend du lieu : parfait dans une [maison](maison) (deux fois plus efficace, autant de places que ses habitants), normal près du [Town Center](town-center), moitié moins bon ailleurs. La nuit, on récupère une fois et demie plus vite.
+- Le repos dépend du lieu : parfait dans une [maison](maison) (deux fois plus efficace, autant de places que ses habitants), normal près de la [Maison commune](town-center), moitié moins bon ailleurs. La nuit, on récupère une fois et demie plus vite.
 
 ## Ce que ça change
 - Au-dessus de 50 %, le personnage marche, travaille et frappe 10 % moins bien ; au-dessus de 80 %, 30 % moins bien.

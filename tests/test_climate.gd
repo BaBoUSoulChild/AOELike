@@ -145,7 +145,7 @@ func _check_winter(clock: GameClock) -> void:
 	check(Conditions.cold > 0.99 and _far_villager().feels_cold(), "hiver : il fait froid même en plein jour, loin des bâtiments")
 	var v: Human = game._villagers[0]
 	v.position = game._town_center.position + Vector2(0, 100)
-	check(not v.feels_cold(), "près du Town Center, on n'a pas froid, même en hiver")
+	check(not v.feels_cold(), "près de la Maison commune, on n'a pas froid, même en hiver")
 	await shot("hiver", game._town_center.position, 0.8)
 
 ## Un arbre nu se coupe comme un autre : ses étapes de coupe restent nues.

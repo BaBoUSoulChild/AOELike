@@ -5,14 +5,14 @@ class_name BuildingPanel
 ## Fiche du bâtiment sélectionné (#53), en haut à gauche sous le bandeau des
 ## ressources : son nom, ses points de vie, son état, et pour un chantier
 ## son avancement et le bouton d'annulation. Les boutons de production du
-## Town Center s'affichent juste dessous.
+## Maison commune s'affichent juste dessous.
 
 signal cancel_requested
 ## Reprise des fondations par un artisan (#55).
 signal rework_requested
 ## Bouton « Entretenir » (#155) : l'entretien se lance depuis la fiche.
 signal maintain_requested
-## Town Center (#89) : « Renouveler les anciens », et la case du
+## Maison commune (#89) : « Renouveler les anciens », et la case du
 ## renouvellement automatique.
 signal renew_requested
 signal auto_renew_toggled(on: bool)
@@ -102,7 +102,7 @@ func _ready() -> void:
 	box.add_child(_auto)
 	visible = false
 
-## Le Town Center (#89) : combien de personnages trop vieux, et la case du
+## La Maison commune (#89) : combien de personnages trop vieux, et la case du
 ## renouvellement automatique.
 func show_renewal(on: bool, elders: int = 0, auto: bool = false) -> void:
 	var text: String = "Renouveler les anciens (%d)" % elders
@@ -136,7 +136,7 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 	var site: bool = not b.built and not b.is_ruined()
 	_set_title(("Chantier : " + b.the_name()) if site else b.display_name())
 	_set_value("pv", "%d / %d" % [ceili(b.health.hp), roundi(b.health.max_hp)])
-	# le matériau (#70) : pas pour le Town Center, qui n'est pas construit
+	# le matériau (#70) : pas pour la Maison commune, qui n'est pas construit
 	_show_row("materiau", b.type_id != "town_center")
 	_set_value("materiau", b.build_material)
 	var state: String = DamageStates.label(b.damage_state)

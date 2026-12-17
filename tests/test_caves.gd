@@ -51,7 +51,7 @@ func _check_plan() -> void:
 				if g.thing_at(top + Vector2i(dx, dy)) == MapGen.Thing.STONE:
 					stones += 1
 		stone_ok = stone_ok and stones >= Carte.whole("grottes", "pierre_min", 6)
-	check(far_ok, "loin du Town Center (plus de %d tuiles)" % Carte.whole("grottes", "distance_min", 30))
+	check(far_ok, "loin de la Maison commune (plus de %d tuiles)" % Carte.whole("grottes", "distance_min", 30))
 	check(spaced_ok, "éloignées les unes des autres")
 	check(body_ok, "chaque grotte occupe toute son emprise de 10 × 8 tuiles")
 	check(stone_ok, "des rochers de pierre autour de chaque grotte")

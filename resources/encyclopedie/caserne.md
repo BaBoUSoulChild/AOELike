@@ -15,7 +15,7 @@ Une longue salle bretonne où s'entraînent les hommes d'armes, avec le Gwenn ha
 ![La caserne en pierre](res://assets/shared/buildings/barracks_stone.png)
 
 ## Ce que ça change
-Elle coûte plus cher que le Town Center : bâtissez-la quand votre économie tourne.
+Elle coûte plus cher que la Maison commune : bâtissez-la quand votre économie tourne.
 
 ## Comment en tirer parti
 - Faites-la bâtir par un artisan : quarante secondes au lieu de plusieurs minutes, et des fondations solides.

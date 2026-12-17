@@ -27,7 +27,7 @@ func run() -> void:
 	await _check_tree()
 	await _check_sheltered()
 
-## Un camp de bûcheron terminé, à l'écart du Town Center et des arbres.
+## Un camp de bûcheron terminé, à l'écart de la Maison commune et des arbres.
 func _build_camp() -> void:
 	var spot: Vector2i = free_site("camp_bucheron", game.TC_TILE + Vector2i(14, 0))
 	camp = game.place_building("camp_bucheron", spot) as Camp
@@ -85,11 +85,11 @@ func _check_town_center() -> void:
 	var tap: Vector2 = _put_behind(tc)
 	clear_resources_over([v])
 	var faded: bool = await wait_until(func() -> bool: return game.is_see_through(tc._sprite), 2.0)
-	check(faded, "derrière le Town Center : il devient transparent")
+	check(faded, "derrière la Maison commune : il devient transparent")
 	game._deselect_all()
 	game._select_building(null)
 	game._handle_tap(tap)
-	check(game._selected_units == [v], "un tap sur le villageois vu au travers du Town Center le sélectionne")
+	check(game._selected_units == [v], "un tap sur le villageois vu au travers de la Maison commune le sélectionne")
 	game._deselect_all()
 
 func _check_tree() -> void:

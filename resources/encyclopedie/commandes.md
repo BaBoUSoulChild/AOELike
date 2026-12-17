@@ -11,13 +11,13 @@ Tout se joue à la souris ou au doigt. Le jeu passe aux commandes au doigt dès 
 - Ctrl+clic sur un personnage : il s'ajoute à la sélection, ou en sort s'il y était.
 - Double-clic sur un personnage : tous ceux de sa classe visibles à l'écran (les soldats sur un soldat, les villageois sur un villageois) ; ceux qui sont hors de la vue ne sont pas pris.
 - La souris posée contre un bord de l'écran fait glisser la vue de ce côté (réglage « Défilement par les bords », dans le menu de la partie).
-- Clic droit : l'ordre. Récolter une ressource, bâtir un chantier, réparer un bâtiment abîmé, attaquer un animal, déposer une charge au [Town Center](town-center), ou se déplacer. L'[entretien](entretien) d'un bâtiment intact se lance depuis sa fiche, avec le bouton « Entretenir ».
+- Clic droit : l'ordre. Récolter une ressource, bâtir un chantier, réparer un bâtiment abîmé, attaquer un animal, déposer une charge à la [Maison commune](town-center), ou se déplacer. L'[entretien](entretien) d'un bâtiment intact se lance depuis sa fiche, avec le bouton « Entretenir ».
 - Clic dans le vide, ou le bouton ✕ de la fiche : plus rien n'est sélectionné.
 
 **Au doigt**
 - Touchez un de vos personnages : il est sélectionné, même si un autre l'était déjà. Il vous dit comment il va.
 - Touchez autre chose : c'est l'ordre, pour toute la sélection. Une ressource, un animal, le sol.
-- Sur un bâtiment, l'ordre s'il a un sens : un chantier se bâtit, un bâtiment abîmé se répare, le Town Center reçoit les charges. Sinon, le bâtiment est sélectionné.
+- Sur un bâtiment, l'ordre s'il a un sens : un chantier se bâtit, un bâtiment abîmé se répare, la Maison commune reçoit les charges. Sinon, le bâtiment est sélectionné.
 - Touchez de nouveau le personnage sélectionné, ou le bouton ✕ de sa fiche : il n'est plus sélectionné. Si d'autres des vôtres sont sous votre doigt, c'est le suivant qui est pris.
 - Appui long sur un personnage : le mode **Multi-sélection** s'ouvre. Chaque personnage touché s'ajoute au groupe, ou en sort s'il y était. « Tous à l'écran » prend tous ceux que vous voyez. **OK** garde le groupe : touchez alors un sanglier, une mine ou le sol, et tout le groupe obéit. **✕** abandonne.
 - Glisser un doigt déplace la vue, pincer zoome.
@@ -25,7 +25,7 @@ Tout se joue à la souris ou au doigt. Le jeu passe aux commandes au doigt dès 
 - Un arbre ou un bâtiment devant un de vos personnages devient transparent : vous le voyez derrière, et vous pouvez le sélectionner au travers.
 
 **Dans les deux cas**
-- Un personnage à l'abri (au repos dans une [maison](maison), au Town Center ou dans une [grotte](grotte)) est invisible et ne se sélectionne pas. Pour faire sortir ceux d'une grotte, ouvrez sa fiche.
+- Un personnage à l'abri (au repos dans une [maison](maison), à la Maison commune ou dans une [grotte](grotte)) est invisible et ne se sélectionne pas. Pour faire sortir ceux d'une grotte, ouvrez sa fiche.
 - Si votre sélection est cachée par sa fiche ou par le menu « Construire », la vue glisse pour la montrer.
 - Les personnages produits sortent devant le bâtiment, chacun à sa place.
 

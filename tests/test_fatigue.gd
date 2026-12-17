@@ -135,7 +135,7 @@ func _check_rest_places() -> void:
 	near.position = tc.position + Vector2(0, 90)
 	var far: Human = game._villagers[1]
 	far.position = tc.position + Vector2(800, 400)
-	check(is_equal_approx(near.rest_factor(), 1.0), "près du Town Center : repos normal (×1)")
+	check(is_equal_approx(near.rest_factor(), 1.0), "près de la Maison commune : repos normal (×1)")
 	check(is_equal_approx(far.rest_factor(), 0.5), "loin : repos réduit (×0,5)")
 	Conditions.darkness = 1.0
 	check(is_equal_approx(near.rest_factor(), 1.5) and is_equal_approx(far.rest_factor(), 0.75), "la nuit : ×1,5 en plus")

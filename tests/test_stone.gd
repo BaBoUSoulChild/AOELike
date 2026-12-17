@@ -33,7 +33,7 @@ func _quarries() -> Array[ResourceNode]:
 			out.append(r)
 	return out
 
-## Une tuile libre où poser une maison, la plus proche du Town Center.
+## Une tuile libre où poser une maison, la plus proche de la Maison commune.
 func _free_tile() -> Vector2i:
 	for r: int in range(2, 12):
 		for dx: int in range(-r, r + 1):
@@ -75,7 +75,7 @@ func _check_harvest() -> void:
 	var carrying: bool = await wait_until(func() -> bool:
 		return v.get_carry_amount() > 0 and v._state == Villager.State.GOING_TO_DEPOT, 40.0)
 	check(carrying and v._carry_type == ResourceNode.Type.STONE and v._sprite.texture == Villager.TEX_CARRY_STONE,
-		"il taille, puis rapporte des pierres au Town Center")
+		"il taille, puis rapporte des pierres à la Maison commune")
 	await shot("porte_pierre", v.position, 1.6)
 	var stone0: int = game._stone
 	var deposited: bool = await wait_until(func() -> bool: return game._stone > stone0, 40.0)

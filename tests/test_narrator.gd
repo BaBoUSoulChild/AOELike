@@ -75,7 +75,7 @@ func _check_start_and_box() -> void:
 		NarratorBox.reading_time(e.text) + 0.5)
 	check(closed, "il se ferme seul après %d s de lecture" % int(NarratorBox.reading_time(e.text)))
 
-## #106 : un texte devenu faux n'est plus affiché. Le Town Center détruit, le
+## #106 : un texte devenu faux n'est plus affiché. La Maison commune détruite, le
 ## narrateur ne dit plus qu'il est endommagé (ni en feu), affiché ou en
 ## attente ; la chronique, elle, garde tout.
 func _check_outdated_texts() -> void:
@@ -94,7 +94,7 @@ func _check_outdated_texts() -> void:
 	check(box.current_text() == burning.text, "puis « en feu » s'affiche")
 	var destroyed: Narrator.Entry = n.tell("town_center_detruit")
 	check(box.current_text() == destroyed.text and box.waiting_count() == 0,
-		"le Town Center détruit : « détruit » prend aussitôt la place de « en feu »")
+		"la Maison commune détruite : « détruit » prend aussitôt la place de « en feu »")
 	check(n.chronicle.has(damaged) and n.chronicle.has(burning), "la chronique garde tout")
 	while box.visible:
 		box.close()

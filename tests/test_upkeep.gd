@@ -66,7 +66,7 @@ func _check_rules() -> void:
 		"entretien : 20 % des matériaux, hors or (caserne en bois : 4,5 bois par tranche de 10 %)")
 	check(Upkeep.collapse_damage(3) == 20.0 and Upkeep.collapse_damage(5) == 30.0 and Upkeep.collapse_damage(6) == 35.0
 		and Upkeep.collapse_damage(8) == 40.0,
-		"effondrement : 20 à 40 dégâts selon la taille (maison 20, caserne 30, Town Center 35)")
+		"effondrement : 20 à 40 dégâts selon la taille (maison 20, caserne 30, Maison commune 35)")
 	check(Upkeep.rework_cost({"bois": 30}) == {"bois": 8}, "reprise des fondations : un quart du prix (30 bois → 8)")
 
 # --- L'usure avec le temps ------------------------------------------------------------
@@ -76,7 +76,7 @@ func _check_wear() -> void:
 	var lost: float = u0 - tc.upkeep
 	var expected: float = tc.wear_per_second() * 3.0
 	check(tc.wears and lost > expected * 0.6 and lost < expected * 1.6,
-		"le Town Center s'use avec le temps (−%.3f %% en 3 s, fondations parfaites)" % (lost * 100.0))
+		"la Maison commune s'use avec le temps (−%.3f %% en 3 s, fondations parfaites)" % (lost * 100.0))
 	var h: House = _house()
 	check(h.foundation_quality < 0.35 and is_equal_approx(h.wear_per_second() / tc.wear_per_second(), Upkeep.foundation_factor(h.foundation_quality)),
 		"une maison bâtie par un villageois (fondations %d %%) s'use %.1f fois plus vite"
@@ -300,4 +300,4 @@ func _check_refund() -> void:
 	check(game._food == 400 and tc.get_queue_size() == 2, "deux villageois en file (100 nourriture payés)")
 	tc.collapse()
 	await frames(1)
-	check(tc.is_ruined() and game._food == 500, "le Town Center s'effondre : sa file est remboursée (500 nourriture)")
+	check(tc.is_ruined() and game._food == 500, "la Maison commune s'effondre : sa file est remboursée (500 nourriture)")

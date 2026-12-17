@@ -1,7 +1,7 @@
 extends "res://tests/base_test.gd"
 
 ## Recette du sprint 4 (#30) : caméra de départ, sélection par le corps,
-## dépôt au Town Center, boucle de récolte, déplacement de groupe.
+## dépôt à la Maison commune, boucle de récolte, déplacement de groupe.
 
 var deposits: Dictionary = {}  # villageois -> nombre de dépôts
 
@@ -13,7 +13,7 @@ func run() -> void:
 		v.collected.connect(func(_t: int, _a: int) -> void: deposits[v] += 1)
 
 	# --- Caméra de départ -------------------------------------------------
-	check(cam.position.distance_to(tc.position) < 1.0, "caméra de départ centrée sur le Town Center")
+	check(cam.position.distance_to(tc.position) < 1.0, "caméra de départ centrée sur la Maison commune")
 	await shot("depart", cam.position, cam.zoom.x)
 
 	# --- Sélection par le corps -------------------------------------------
@@ -38,7 +38,7 @@ func run() -> void:
 	game._handle_tap(v2.position + Vector2(0, -30))
 	check(game._selected_units.is_empty(), "tap sur le corps d'un villageois sélectionné le désélectionne")
 
-	# --- Or : dépôt au Town Center, personne ne reste bloqué --------------
+	# --- Or : dépôt à la Maison commune, personne ne reste bloqué --------------
 	Engine.time_scale = 4.0
 	var gold_rock: ResourceNode = nearest_resource(ResourceNode.Type.GOLD, tc.position)
 	_neighbour_of(gold_rock)  # depuis #102, ils ne passent qu'à une voisine

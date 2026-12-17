@@ -92,7 +92,7 @@ func _check_night(clock: GameClock) -> void:
 		toast_ok = toast_ok or t.text == game.MSG_NIGHT
 	check(toast_ok and game._toasts._toasts.size() > toasts_before, "un toast annonce « La nuit tombe »")
 	check(said, "le narrateur explique la nuit et son froid")
-	check(tc.are_lights_on(), "les fenêtres du Town Center s'éclairent")
+	check(tc.are_lights_on(), "les fenêtres de la Maison commune s'éclairent")
 	check(game._fireflies.is_shining() and game._fireflies.count() > 0, "des lucioles dansent près des arbres")
 	var v: Human = game._villagers[0]
 	game._on_villager_selected(v)
@@ -113,7 +113,7 @@ func _check_cold(clock: GameClock) -> void:
 		"la nuit, loin des bâtiments : −10 %% de récolte (%d au lieu de %d)" % [v.harvest_per_tick(), v.collect_per_tick])
 	check(is_equal_approx(v.get_attack(), v.stats.get_stat("attaque") * 0.9), "et −10 % d'attaque")
 	v.position = game._town_center.position + Vector2(100, 50)
-	check(not v.feels_cold() and v.harvest_per_tick() == v.collect_per_tick, "près du Town Center, à l'abri : pas de froid")
+	check(not v.feels_cold() and v.harvest_per_tick() == v.collect_per_tick, "près de la Maison commune, à l'abri : pas de froid")
 	clock.skip_to(0.3)
 	await frames(2)
 	v.position = far

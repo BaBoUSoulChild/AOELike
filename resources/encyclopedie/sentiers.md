@@ -3,7 +3,7 @@
 ![Un sentier, de la terre battue à l'herbe foulée](res://assets/shared/ui/encyclo_sentier.png)
 
 ## Ce que c'est
-L'herbe s'use là où l'on passe souvent. Peu à peu, les allées et venues de vos humains dessinent des sentiers entre le Town Center, les arbres et les mines : la carte raconte où vit le village.
+L'herbe s'use là où l'on passe souvent. Peu à peu, les allées et venues de vos humains dessinent des sentiers entre la Maison commune, les arbres et les mines : la carte raconte où vit le village.
 
 ## Comment ça marche
 - Chaque fois qu'un personnage (humain ou animal) entre sur une tuile, elle compte un passage.
@@ -18,4 +18,4 @@ Sur un sentier ou de la terre battue, on marche {sentiers.vitesse} % plus vite. 
 
 ## Comment en tirer parti
 - Plus vos humains font le même trajet, plus il devient rapide.
-- Un long sentier entre le Town Center et une ressource lointaine dit que vos villageois marchent beaucoup : des ressources plus proches leur feraient gagner du temps.
+- Un long sentier entre la Maison commune et une ressource lointaine dit que vos villageois marchent beaucoup : des ressources plus proches leur feraient gagner du temps.

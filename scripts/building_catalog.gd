@@ -137,7 +137,7 @@ static func depot_text(id: String) -> String:
 	return ", ".join(names.slice(0, names.size() - 1)) + " et " + names[names.size() - 1]
 
 ## Le bâtiment qui produit cette classe (« caserne » pour « soldat »), ou ""
-## (le Town Center produit les villageois et les artisans).
+## (la Maison commune produit les villageois et les artisans).
 static func producer_of(class_id: String) -> String:
 	for id: String in buildable():
 		if products(id).has(class_id):

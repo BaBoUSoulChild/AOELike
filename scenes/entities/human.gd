@@ -2,7 +2,7 @@ extends Unit
 
 class_name Human
 
-## Famille des humains (#37) : récolte et dépôt au Town Center. Décision du
+## Famille des humains (#37) : récolte et dépôt à la Maison commune. Décision du
 ## PO : tous les humains savent tout faire ; villageois, artisan, soldat et
 ## chevalier ne diffèrent que par leurs valeurs de départ (#62) et leurs
 ## dessins.
@@ -22,7 +22,7 @@ signal build_tick(human: Human, site: Node2D, work: float)
 @export var collect_per_tick: int = 10
 @export var carry_capacity: int = 30
 
-## Dépôt : dès que son pied touche l'emprise du Town Center.
+## Dépôt : dès que son pied touche l'emprise de la Maison commune.
 const DEPOT_REACH: Vector2 = TownCenter.FOOTPRINT_HALF + BODY_HALF
 ## Réparation (#45) : 0,5 PV par seconde et par point de force de
 ## construction (#62), un coup par seconde. Villageois : 0,5 PV/s.
@@ -55,7 +55,7 @@ var _carry_type: int = 0
 ## Le dessin de sa charge : le type, ou ResourceNode.CARRY_BERRIES (#103).
 var _carry_look: Variant = 0
 ## Après un dépôt : vrai = reprendre la récolte, faux = attendre (dépôt
-## demandé par un clic droit sur le Town Center).
+## demandé par un clic droit sur la Maison commune).
 var _resume_after_depot: bool = true
 var _collect_timer: float = 0.0
 ## Récolte interrompue par une riposte ou une fuite (#39).
@@ -165,7 +165,7 @@ func _apply_stats() -> void:
 # -------------------------------------------------------------------------------
 # Le repos selon le lieu (#65)
 # -------------------------------------------------------------------------------
-## Efficacité du repos : ×2 dans une maison, ×1 près du Town Center (à
+## Efficacité du repos : ×2 dans une maison, ×1 près de la Maison commune (à
 ## moins de 3 tuiles de son centre), ×0,5 ailleurs ; ×1,5 la nuit.
 func rest_factor() -> float:
 	var place: float
@@ -376,7 +376,7 @@ func _update_state(delta: float) -> void:
 					# un autre dépôt debout (#135) : il y va
 					if _choose_depot():
 						return
-					# Town Center en ruine (#38) : il garde sa charge et attend
+					# Maison commune en ruine (#38) : il garde sa charge et attend
 					_target_resource = null
 					_state = State.FREE
 					return
@@ -397,7 +397,7 @@ func _update_state(delta: float) -> void:
 				_end_repair()
 				return
 			if _move_towards(_repair_target.position, delta, reach_of(_repair_target), _spread):
-				# au passage, il dépose ce qu'il porte (le Town Center est un dépôt)
+				# au passage, il dépose ce qu'il porte (la Maison commune est un dépôt)
 				if _carry_amount > 0 and _repair_target is TownCenter:
 					emit_signal("collected", _carry_type, _carry_amount)
 					_carry_amount = 0
@@ -571,7 +571,7 @@ func _head_to_depot() -> void:
 	_choose_depot()
 	_state = State.GOING_TO_DEPOT
 
-## Choisit le dépôt le plus proche qui accepte sa charge (Town Center ou
+## Choisit le dépôt le plus proche qui accepte sa charge (Maison commune ou
 ## camp). Vrai s'il en a changé. Rien ne change si le joueur a visé un dépôt.
 func _choose_depot() -> bool:
 	if not _auto_depot or not is_inside_tree():
@@ -676,7 +676,7 @@ func _static_override() -> Texture2D:
 	return null
 
 ## Ordre de déplacement : la récolte s'arrête, mais il garde sa charge ; il
-## la déposera à son prochain passage au Town Center.
+## la déposera à son prochain passage à la Maison commune.
 func move_to(world_pos: Vector2) -> void:
 	_target_resource = null
 	_repair_target = null
@@ -772,7 +772,7 @@ func go_collect(resource: ResourceNode, depot_pos: Vector2) -> void:
 	else:
 		_state = State.GOING_TO_RES
 
-## Clic droit sur le Town Center : il va y déposer ce qu'il porte, puis
+## Clic droit sur la Maison commune : il va y déposer ce qu'il porte, puis
 ## attend. Renvoie faux s'il ne porte rien.
 func deposit_at(depot_pos: Vector2, depot: Node2D = null) -> bool:
 	if _carry_amount <= 0 or is_dead():

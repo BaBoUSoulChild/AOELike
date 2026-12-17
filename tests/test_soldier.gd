@@ -95,7 +95,7 @@ func _check_button(b: Barracks) -> void:
 	check(button != null and button.visible and button.text == "Produire soldat (40 nourriture et 20 or)"
 		and button.icon == Soldier.PORTRAIT, "caserne sélectionnée : « %s », avec son portrait" % (button.text if button else ""))
 	check(not game._produce_button.visible and not game._artisan_button.visible,
-		"les boutons du Town Center ne s'affichent pas")
+		"les boutons de la Maison commune ne s'affichent pas")
 	check(button.position.y >= game._building_panel.position.y + game._building_panel.size.y,
 		"le bouton est sous la fiche de la caserne")
 	check(game.help_text().contains("un soldat pour 40 nourriture et 20 or"), "l'aide donne son prix : « %s »" % game.help_text())
@@ -105,7 +105,7 @@ func _check_button(b: Barracks) -> void:
 		"sans nourriture : refusé, « Pas assez de nourriture (40 nécessaires) »")
 	game._select_building(tc)
 	await frames(2)
-	check(not button.visible and game._produce_button.visible, "Town Center sélectionné : pas de bouton du soldat")
+	check(not button.visible and game._produce_button.visible, "Maison commune sélectionnée : pas de bouton du soldat")
 	game._select_building(b)
 	await frames(2)
 
@@ -117,7 +117,7 @@ func _check_production(b: Barracks) -> Soldier:
 	await frames(2)
 	check(game._food == 60 and game._gold == 80 and Array(b.get_queue()) == ["soldat"],
 		"produire un soldat : 40 nourriture et 20 or payés, il entre dans la file de la caserne")
-	check(Array(tc.get_queue()).is_empty(), "le Town Center ne le produit pas")
+	check(Array(tc.get_queue()).is_empty(), "la Maison commune ne le produit pas")
 	var bar: ProgressBar = game._product_buttons["soldat"][1]
 	check(bar.visible and game._product_buttons["soldat"][2].text == "×1", "la barre avance sur son bouton")
 	var n: int = game._villagers.size()

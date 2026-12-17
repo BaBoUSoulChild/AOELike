@@ -1,7 +1,7 @@
 # Les grottes
 
 ## Ce que c'est
-Une grotte est une colline de roche de {grotte.largeur} × {grotte.profondeur} m, percée d'une entrée sur sa face avant. On en trouve quelques-unes sur la carte, à plus de {grotte.distance} m du [Town Center](town-center).
+Une grotte est une colline de roche de {grotte.largeur} × {grotte.profondeur} m, percée d'une entrée sur sa face avant. On en trouve quelques-unes sur la carte, à plus de {grotte.distance} m de la [Maison commune](town-center).
 
 ## Comment ça marche
 - Repaire : une meute de [sangliers](sanglier) vit souvent dans une grotte. Elle tourne devant l'entrée et charge qui s'approche.

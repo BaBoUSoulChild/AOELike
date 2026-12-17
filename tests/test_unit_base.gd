@@ -34,7 +34,7 @@ func _check_minimal_human() -> void:
 	Engine.time_scale = 4.0
 	var ok: bool = await wait_until(func() -> bool: return deposited[0] > 0, 120.0)
 	Engine.time_scale = 1.0
-	check(ok, "il récolte et dépose au Town Center sans une ligne de code en plus")
+	check(ok, "il récolte et dépose à la Maison commune sans une ligne de code en plus")
 	await shot("humain_rectangle", h.position, 2.0)
 	h.queue_free()
 	await frames(1)

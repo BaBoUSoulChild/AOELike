@@ -1,6 +1,6 @@
 extends "res://tests/base_test.gd"
 
-## Buissons de baies (#103) : une nourriture sûre, près du Town Center. Un
+## Buissons de baies (#103) : une nourriture sûre, près de la Maison commune. Un
 ## bosquet visible dès le début, loin des meutes ; on cueille comme on coupe
 ## du bois ; un buisson cueilli reste là, sans baies.
 
@@ -56,7 +56,7 @@ func _check_grove() -> void:
 		for pack: BoarPack in game.get_packs():
 			far_from_packs = far_from_packs and pack.tiles_from_den(b.position) >= game.BERRY_DEN_DISTANCE
 		on_screen = on_screen and view.has_point(b.position)
-	check(near_tc, "près du Town Center")
+	check(near_tc, "près de la Maison commune")
 	check(far_from_packs, "loin des meutes (plus de %.0f tuiles de leur arbre)" % game.BERRY_DEN_DISTANCE)
 	check(on_screen, "visibles dès le début, sans bouger la caméra")
 	var grouped: bool = bushes.all(func(b: ResourceNode) -> bool:
@@ -92,7 +92,7 @@ func _check_picking() -> void:
 	var carrying: bool = await wait_until(func() -> bool:
 		return v.get_carry_amount() > 0 and v._state == Villager.State.GOING_TO_DEPOT, 30.0)
 	check(carrying and v._sprite.texture == Villager.TEX_CARRY_BERRIES,
-		"il cueille, puis rapporte un panier de baies au Town Center")
+		"il cueille, puis rapporte un panier de baies à la Maison commune")
 	var done: bool = await wait_until(func() -> bool:
 		return bush.is_depleted() and v._state == Villager.State.FREE and not v._moving and v.get_carry_amount() == 0, 60.0)
 	Engine.time_scale = 1.0

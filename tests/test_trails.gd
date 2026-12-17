@@ -125,7 +125,7 @@ func _check_regrow(t: Trails) -> void:
 		"puis l'herbe revient partout")
 	game.clock.skip_to(0.3)
 
-## Un chemin du Town Center vers l'est, de la terre battue à l'herbe
+## Un chemin de la Maison commune vers l'est, de la terre battue à l'herbe
 ## foulée, pour la capture.
 func _check_look(t: Trails) -> void:
 	var tc: Vector2i = game.TC_TILE

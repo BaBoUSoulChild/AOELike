@@ -213,7 +213,7 @@ func _check_hunt() -> void:
 func _check_details() -> void:
 	var a: Ambience = _amb()
 	await wait_until(func() -> bool: return a.air_puffs().count() > 0, 3.0)
-	check(a.air_puffs().count() > 0, "de la fumée monte du Town Center")
+	check(a.air_puffs().count() > 0, "de la fumée monte de la Maison commune")
 	var v: Human = game._villagers[1]
 	v.move_to(v.position + Vector2(400, 0))
 	var dust: bool = await wait_until(func() -> bool: return a.ground_puffs().count() > 0, 3.0)

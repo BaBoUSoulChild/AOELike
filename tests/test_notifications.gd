@@ -68,7 +68,7 @@ func _check_help_follows_selection() -> void:
 	game._deselect_all()
 	game._handle_select(game._town_center.position + Vector2(0, -40))
 	await frames(1)
-	check(help.get_text().begins_with("Town Center · Produire"), "Town Center sélectionné : comment produire")
+	check(help.get_text().begins_with("Maison commune · Produire"), "Maison commune sélectionnée : comment produire")
 	var menu: Button = game._back_button
 	check(not help.get_global_rect().intersects(menu.get_global_rect()), "la zone d'instructions ne chevauche pas le bouton Menu")
 	help.toggle()

@@ -128,18 +128,18 @@ func _check_berries() -> void:
 func _check_villager() -> void:
 	game._deselect_all()
 	await frames(2)
-	check(tuto.target() == tc, "la flèche montre le Town Center")
+	check(tuto.target() == tc, "la flèche montre la Maison commune")
 	var toast: Control = game._toasts.find_toast("Étape réussie : cueillir des baies")
 	check(toast != null and not tuto._free_on_screen(toast.get_global_rect().get_center()),
 		"jamais de pointe de flèche sur un toast (« Étape réussie… »)")
-	# recette : le Town Center à moitié sous le menu Construire et sous le
+	# recette : la Maison commune à moitié sous le menu Construire et sous le
 	# cadre du tutoriel, la flèche se pose sur un morceau de mur visible
 	_select(_villager(0))
 	for dx: float in [-260.0, -60.0, 140.0]:
 		game._focus_camera(tc.position + Vector2(dx, 40.0))
 		await frames(3)
 		check(tuto.pointer.kind == TutorialPointer.Kind.WORLD and tuto._arrow_free(),
-			"Town Center décalé de %d : la pointe de la flèche hors de l'interface" % int(dx))
+			"Maison commune décalé de %d : la pointe de la flèche hors de l'interface" % int(dx))
 	game._deselect_all()
 	game._select_building(tc)
 	await frames(2)

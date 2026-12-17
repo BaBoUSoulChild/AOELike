@@ -8,7 +8,7 @@ Chaque partie se joue sur un pays de {echelle.carte_largeur} × {echelle.carte_h
 - Les collines se voient plus claires ; la pierre y affleure souvent.
 - L'or et la pierre se trouvent en groupes de rochers, dispersés sur la carte.
 - Des [grottes](grotte) s'ouvrent loin du village, entourées de rochers de pierre.
-- Le départ est équitable : rien ne pousse à moins de {carte.zone_libre} m du centre du [Town Center](town-center), un bois attend entre {carte.bois_min} et {carte.bois_max} m, un groupe d'or et un groupe de pierre entre {carte.gisement_min} et {carte.gisement_max} m, et des baies tout près.
+- Le départ est équitable : rien ne pousse à moins de {carte.zone_libre} m du centre de la [Maison commune](town-center), un bois attend entre {carte.bois_min} et {carte.bois_max} m, un groupe d'or et un groupe de pierre entre {carte.gisement_min} et {carte.gisement_max} m, et des baies tout près.
 - Tous les prés et toutes les clairières sont reliés au village : une poche fermée par la forêt est soit comblée d'arbres, soit ouverte par un passage.
 
 ## Ce que ça change

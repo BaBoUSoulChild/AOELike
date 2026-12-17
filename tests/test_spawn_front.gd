@@ -24,7 +24,7 @@ func run() -> void:
 		front = front and v.position.y > tc.position.y and not tc.contains_point(v.position + Vector2(0, -22))
 		for j in range(i + 1, made.size()):
 			apart = apart and v.position.distance_to(made[j].position) >= game.SPAWN_SPACING - 1.0
-	check(front, "les nouveaux sortent devant le Town Center, pas derrière son toit")
+	check(front, "les nouveaux sortent devant la Maison commune, pas derrière son toit")
 	check(apart, "chacun à sa place, sans s'empiler")
 	for v: Human in made:
 		game._deselect_all()

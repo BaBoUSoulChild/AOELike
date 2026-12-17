@@ -81,7 +81,7 @@ func _check_death() -> void:
 
 func _check_town_center_ruin() -> void:
 	var tc: TownCenter = game._town_center
-	check(tc.health.max_hp == 600.0, "le Town Center a 600 PV")
+	check(tc.health.max_hp == 600.0, "la Maison commune a 600 PV")
 	var v: Villager = game._villagers[0]
 	v._carry_amount = 20
 	v._carry_type = ResourceNode.Type.WOOD
@@ -89,12 +89,12 @@ func _check_town_center_ruin() -> void:
 	v.deposit_at(tc.get_deposit_position())
 	tc.take_damage(600.0)
 	await frames(2)
-	check(tc.is_ruined() and game._toasts.find_toast("Le Town Center est détruit") != null,
+	check(tc.is_ruined() and game._toasts.find_toast("La Maison commune est détruite") != null,
 		"à 0 PV, il devient une ruine ; un toast d'alerte l'annonce")
 	game._handle_select(tc.position + Vector2(0, -20))
 	game._on_produce_pressed()
 	await frames(1)
-	check(not game._produce_button.visible and game._toasts.find_toast("Le Town Center est en ruine") != null
+	check(not game._produce_button.visible and game._toasts.find_toast("La Maison commune est en ruine") != null
 		and tc.get_queue_size() == 0, "une ruine ne produit plus de villageois")
 	var wood: int = game._wood
 	var stopped: bool = await wait_until(func() -> bool: return v._state == Villager.State.FREE, 10.0)

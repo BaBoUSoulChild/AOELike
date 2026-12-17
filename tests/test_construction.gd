@@ -55,16 +55,16 @@ func _check_menu() -> void:
 	await shot("menu", tc.position, 1.0)
 
 # --- Où peut-on poser ? --------------------------------------------------------------
-## Un emplacement libre pour une maison, près du Town Center (#125 : la
-## maison couvre 3 × 3 tuiles, le Town Center 6 × 6).
+## Un emplacement libre pour une maison, près de la Maison commune (#125 : la
+## maison couvre 3 × 3 tuiles, la Maison commune 6 × 6).
 func _free_tile(skip: Array[Vector2i] = []) -> Vector2i:
 	return free_site("maison", game.TC_TILE + Vector2i(4, -1), skip)
 
 func _check_can_place() -> void:
 	var res: ResourceNode = game._resource_nodes[0]
 	var res_tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(res.position))
-	check(game.can_place("maison", _free_tile()), "une tuile libre près du Town Center : on peut bâtir")
-	check(not game.can_place("maison", game.TC_TILE), "pas sur le Town Center")
+	check(game.can_place("maison", _free_tile()), "une tuile libre près de la Maison commune : on peut bâtir")
+	check(not game.can_place("maison", game.TC_TILE), "pas sur la Maison commune")
 	check(not game.can_place("maison", res_tile), "pas sur une ressource")
 	check(not game.can_place("maison", Vector2i(-1, 3)) and not game.can_place("maison", Vector2i(game.MAP_W, 3)),
 		"pas hors de la carte")
@@ -78,7 +78,7 @@ func _check_ghost() -> void:
 	check(game.is_placing() and ghost.visible and ghost.valid, "le fantôme suit la souris : vert sur une tuile libre")
 	await shot("fantome_vert", ghost.position, 1.0)
 	game.move_ghost(tc.position)
-	check(not ghost.valid, "rouge sur le Town Center")
+	check(not ghost.valid, "rouge sur la Maison commune")
 	await shot("fantome_rouge", ghost.position, 1.0)
 	var wood: int = game._wood
 	game.confirm_placement()

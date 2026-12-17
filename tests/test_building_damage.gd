@@ -59,7 +59,7 @@ func _check_debug_key() -> void:
 	game._input(key)
 	check(is_equal_approx(tc.health.hp, 500.0) and tc.damage_state == DamageStates.State.INTACT
 		and tc.get_texture() == TownCenter.TEXTURE,
-		"F4 (débogage) : 100 dégâts au Town Center ; à 500 PV, il paraît intact")
+		"F4 (débogage) : 100 dégâts à la Maison commune ; à 500 PV, il paraît intact")
 
 # --- Endommagé ----------------------------------------------------------------------
 func _check_damaged() -> void:
@@ -80,7 +80,7 @@ func _check_burning() -> void:
 		and tc.are_flames_visible() and flames.spot_count() == TownCenter.FIRE_SPOTS.size()
 		and flames.frames_shown() != first,
 		"sous 33 % : en feu, des flammes animées sortent des trous du toit")
-	check(game._toasts.find_toast("Le Town Center est en feu") != null and _told("town_center_en_feu") != null,
+	check(game._toasts.find_toast("La Maison commune est en feu") != null and _told("town_center_en_feu") != null,
 		"un toast d'alerte et le narrateur préviennent")
 	await shot("en_feu", tc.position, 1.2)
 
@@ -95,7 +95,7 @@ func _check_repair_order() -> void:
 	game._handle_right_action(tc.position + Vector2(0, -60))
 	await frames(1)
 	check(v._state == Unit.State.GOING_TO_REPAIR and v.get_repair_target() == tc,
-		"clic droit d'un villageois sur le Town Center abîmé : il va le réparer")
+		"clic droit d'un villageois sur la Maison commune abîmée : il va le réparer")
 	var bubble: SpeechBubble = game._bubbles.bubble_of(v)
 	check(bubble != null and bubble.kind == "ordre_reparation",
 		"il répond à l'ordre (« %s »)" % (bubble.text() if bubble != null else ""))
@@ -174,7 +174,7 @@ func _check_finished() -> void:
 	check(tc.health.hp == tc.health.max_hp and tc.damage_state == DamageStates.State.INTACT
 		and tc.get_texture() == TownCenter.TEXTURE and v._state == Unit.State.FREE,
 		"remis à neuf : il paraît intact, et le villageois s'arrête")
-	check(game._toasts.find_toast("Le Town Center est réparé") != null and bubble != null
+	check(game._toasts.find_toast("La Maison commune est réparée") != null and bubble != null
 		and bubble.kind == "reparation_finie",
 		"un toast l'annonce, et le villageois s'en réjouit (« %s »)" % (bubble.text() if bubble != null else ""))
 	_select_only(v)

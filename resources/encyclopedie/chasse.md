@@ -11,7 +11,7 @@ Le petit gibier : des lapins dans les prés et des cerfs à l'orée des arbres. 
 - Un humain qui approche à moins de {chasse.alerte} m les fait fuir : le lapin à {lapin.vitesse} m/s, le cerf à {cerf.vitesse} m/s, plus vite qu'un villageois.
 - Ils ne fuient que sur {chasse.fuite} m environ, puis s'arrêtent pour brouter : pendant {chasse.calme} secondes, ils ne se soucient plus de qui approche. Un chasseur finit donc par les rattraper.
 - **Chasser** : sélectionnez des humains, puis clic droit sur l'animal. Chaque coup le fait fuir de nouveau. Le chasseur ne lâche pas sa proie, même si elle l'entraîne près d'une meute de sangliers : surveillez-le.
-- Tué, un lapin laisse {lapin.nourriture} de [nourriture](nourriture), un cerf {cerf.nourriture}. Un villageois découpe la carcasse et rapporte la viande au Town Center.
+- Tué, un lapin laisse {lapin.nourriture} de [nourriture](nourriture), un cerf {cerf.nourriture}. Un villageois découpe la carcasse et rapporte la viande à la Maison commune.
 - Ils ne bloquent personne : vos humains passent à travers.
 - La nuit, ils bougent davantage ([le jour et la nuit](jour-et-nuit)).
 

@@ -1,4 +1,4 @@
-# Le Town Center
+# La Maison commune
 
 ![](res://assets/shared/buildings/town_center.png)
 
@@ -13,7 +13,7 @@ Le cœur du village, un manoir de {town_center.emprise} m de côté. Il produit 
 - Détruit, il reste en ruine : plus de production, plus de dépôt, plus d'abri. Les récolteurs gardent alors leur charge. Une ruine ne se répare pas.
 
 ## Ce que ça change
-Sans Town Center debout, le village ne peut plus grandir ni engranger.
+Sans Maison commune debout, le village ne peut plus grandir ni engranger.
 
 ## Comment en tirer parti
 - Récoltez près de lui : les allers-retours sont plus courts.

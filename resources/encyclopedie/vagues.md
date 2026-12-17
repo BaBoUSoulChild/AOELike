@@ -3,13 +3,13 @@
 ![Un pillard](res://assets/shared/units/soldier.png)
 
 ## Ce que c'est
-Le mode **Survie** : il n'y a pas de village ennemi, mais des vagues de pillards viennent l'une après l'autre du bord de la carte et marchent sur votre village. Repoussez-les toutes pour gagner. Si le Town Center tombe, la partie est perdue.
+Le mode **Survie** : il n'y a pas de village ennemi, mais des vagues de pillards viennent l'une après l'autre du bord de la carte et marchent sur votre village. Repoussez-les toutes pour gagner. Si la Maison commune tombe, la partie est perdue.
 
 ## Comment ça marche
 - En Facile, il y a {vagues.facile_nombre} vagues. La première arrive après {vagues.facile_premiere} minutes, puis une toutes les {vagues.facile_intervalle} minutes, de plus en plus fortes : {vagues.facile_premiere_compo} d'abord, {vagues.facile_derniere_compo} pour la dernière.
 - En Normale, {vagues.normale_nombre} vagues ; en Difficile, {vagues.difficile_nombre}, qui arrivent plus tôt et plus souvent.
 - Chaque vague est annoncée {vagues.annonce} secondes avant son arrivée, avec le côté d'où elle vient : nord, est, sud ou ouest, tels qu'on les voit à l'écran.
-- Les pillards marchent sur le Town Center. En chemin, ils attaquent les personnages et les bâtiments qu'ils voient ; arrivés, ils s'en prennent au bâtiment le plus proche.
+- Les pillards marchent sur la Maison commune. En chemin, ils attaquent les personnages et les bâtiments qu'ils voient ; arrivés, ils s'en prennent au bâtiment le plus proche.
 - Une vague est repoussée quand son dernier pillard tombe : le village fait la fête.
 - En haut de l'écran, l'objectif montre la vague suivante, le temps qui reste avant elle et les ennemis encore sur la carte.
 
@@ -18,5 +18,5 @@ Le village doit se défendre en plus de grandir : il faut des [soldats](soldat),
 
 ## Comment en tirer parti
 - Bâtissez la caserne avant la troisième vague : les premières sont petites, et trois villageois envoyés ensemble sur un [pillard](ennemis) le battent.
-- Postez vos soldats entre le Town Center et le côté annoncé.
+- Postez vos soldats entre la Maison commune et le côté annoncé.
 - Entre deux vagues, réparez les bâtiments et remplacez les morts.

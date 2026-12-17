@@ -4,7 +4,7 @@ extends "res://tests/base_test.gd"
 ## (5 vagues en Facile, la première après 10 minutes, puis une toutes les
 ## 5 minutes), l'annonce, l'arrivée au bord de la carte, la marche sur le
 ## village, la vague repoussée, la victoire après la dernière, la défaite
-## quand le Town Center tombe, et l'écran de fin.
+## quand la Maison commune tombe, et l'écran de fin.
 
 func wants_mode() -> String:
 	return "survie"
@@ -103,7 +103,7 @@ func _check_first_wave() -> void:
 	check(_plain(game._goal_label.text).contains("vague 2 sur 5") and _plain(game._goal_label.text).contains("· 1 ennemi"),
 		"l'objectif compte l'ennemi sur la carte (%s)" % _plain(game._goal_label.text))
 	var walked: bool = await wait_until(func() -> bool: return foes[0].position.distance_to(tc.position) < 500.0, 30.0)
-	check(walked, "il s'approche du Town Center")
+	check(walked, "il s'approche de la Maison commune")
 	await _kill_all()
 	check(raids.repelled_count == 1 and game._toasts.find_toast("Vague 1 sur 5 repoussée") != null,
 		"son dernier pillard tombé, la vague est repoussée")
@@ -147,7 +147,7 @@ func _check_victory() -> void:
 
 # --- La défaite ---------------------------------------------------------------------------
 func _check_defeat() -> void:
-	# on rejoue la fin : le Town Center tombe
+	# on rejoue la fin : la Maison commune tombe
 	game.game_over = false
 	game.victory = false
 	game.get_end_screen().visible = false
@@ -155,8 +155,8 @@ func _check_defeat() -> void:
 	await frames(2)
 	var end: EndScreen = game.get_end_screen()
 	check(game.game_over and not game.victory and end.visible and _plain(end.title_label.text) == "Défaite",
-		"le Town Center tombé : défaite")
-	check(_plain(end.reason_label.text).contains("Town Center"), "l'écran dit pourquoi")
+		"la Maison commune tombée : défaite")
+	check(_plain(end.reason_label.text).contains("Maison commune"), "l'écran dit pourquoi")
 	check(_told("defaite") != null, "le narrateur dit la défaite")
 	get_tree().paused = false
 

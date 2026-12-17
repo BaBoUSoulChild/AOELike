@@ -41,7 +41,7 @@ func _check_production() -> void:
 	for i in 4:
 		check(game.produce("villageois", tc), "villageois %d commandé" % (i + 1))
 	check(game._food == 0 and game._wood == wood, "quatre villageois paient 200 nourriture, pas de bois")
-	check(not game.produce("villageois", tc), "sans nourriture, le Town Center refuse")
+	check(not game.produce("villageois", tc), "sans nourriture, la Maison commune refuse")
 	check(game._toasts.find_toast("Pas assez de nourriture (50 nécessaires)") != null, "et le dit")
 	game._food = 500
 	await wait_until(func() -> bool: return game._villagers.size() >= 4, 15.0)

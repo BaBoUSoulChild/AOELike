@@ -146,5 +146,5 @@ func _check_panel() -> void:
 	game._deselect_all()
 	game._handle_select(game._town_center.position + Vector2(0, -40))
 	await frames(2)
-	check(several and not panel.visible, "plusieurs villageois : le résumé du groupe, sans fiche ; le Town Center : pas de fiche")
+	check(several and not panel.visible, "plusieurs villageois : le résumé du groupe, sans fiche ; la Maison commune : pas de fiche")
 	game._set_tc_selected(false)

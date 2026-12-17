@@ -84,7 +84,7 @@ func _check_map() -> void:
 	var hidden: bool = false
 	for n: ResourceNode in game._resource_nodes:
 		hidden = hidden or game.is_behind_town_center(n.position)
-	check(not hidden, "aucune ressource n'est cachée derrière le Town Center")
+	check(not hidden, "aucune ressource n'est cachée derrière la Maison commune")
 	# bosquets : un arbre posé tout près d'un sapin est le plus souvent un sapin
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7

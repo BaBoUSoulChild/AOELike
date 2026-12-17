@@ -521,7 +521,7 @@ func _arrow_free() -> bool:
 func _point_ok(tip: Vector2) -> bool:
 	return _free_on_screen(tip) and tip.y - TutorialPointer.LENGTH > 0.0
 
-## Un bâtiment à moitié caché par l'interface (le Town Center sous le menu
+## Un bâtiment à moitié caché par l'interface (la Maison commune sous le menu
 ## Construire ou sous ce cadre) : la flèche sur un morceau de mur visible, le
 ## plus près possible du pied (recette du sprint 17). Rien de visible : la
 ## flèche reste où elle est, la consigne suffit.

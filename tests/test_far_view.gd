@@ -105,7 +105,7 @@ func _check_see_through_building() -> void:
 	v.position = tc.position + Vector2(0, -TownCenter.FOOTPRINT_HALF.y - 20.0)
 	v.move_to(v.position)
 	await wait_until(func() -> bool: return tc._sprite.modulate.a < 0.6, 2.0)
-	check(tc._sprite.modulate.a < 0.6, "derrière le Town Center : il s'efface en partie")
+	check(tc._sprite.modulate.a < 0.6, "derrière la Maison commune : il s'efface en partie")
 	v.position = tc.position + Vector2(0, TownCenter.FOOTPRINT_HALF.y + 40.0)
 	v.move_to(v.position)
 	await wait_until(func() -> bool: return is_equal_approx(tc._sprite.modulate.a, 1.0), 2.0)

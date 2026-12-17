@@ -13,7 +13,7 @@ class_name PathGrid
 ## l'écran.
 ##
 ## - Une destination dans une case pleine (l'arbre que l'on coupe, le
-##   Town Center où l'on dépose) est ramenée à la case libre la plus proche ;
+##   Maison commune où l'on dépose) est ramenée à la case libre la plus proche ;
 ##   le dernier bout se fait en ligne droite.
 ## - Les chemins sont gardés en cache tant qu'aucune case ne se remplit :
 ##   les allers et retours des récolteurs ne coûtent presque rien.

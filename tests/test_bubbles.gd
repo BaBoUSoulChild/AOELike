@@ -211,7 +211,7 @@ func _check_anti_chatter() -> void:
 	check(game.speak(far, "douleur") == null, "un personnage hors de l'écran ne parle pas")
 	far.visible = false
 	far.position = game._town_center.position + Vector2(300, 150)
-	check(game.speak(far, "douleur") == null, "ni à l'abri dans le Town Center")
+	check(game.speak(far, "douleur") == null, "ni à l'abri dans la Maison commune")
 	far.visible = true
 
 # --- Réglage --------------------------------------------------------------------

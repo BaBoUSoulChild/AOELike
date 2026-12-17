@@ -5,7 +5,7 @@ class_name Farm
 ## La ferme (#71) : un champ qu'un personnage cultive. Terminée, elle porte
 ## un champ (une ResourceNode de nourriture, field) que les villageois
 ## récoltent comme un buisson de baies, et dont ils rapportent la récolte au
-## Town Center. Épuisé, le champ reste en chaume : il faut le ressemer, ce
+## Maison commune. Épuisé, le champ reste en chaume : il faut le ressemer, ce
 ## qui coûte du bois. En hiver, en climat tempéré, rien ne pousse.
 ##
 ## On marche à travers champs : la ferme n'est pas un obstacle.

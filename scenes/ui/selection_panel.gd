@@ -8,6 +8,10 @@ class_name SelectionPanel
 ## en petit visage, son prénom et sa classe (#83). Pour un groupe, le
 ## nombre de personnages par classe (#121). Le bouton ✕ désélectionne,
 ## sans viser un personnage qui bouge (#120).
+##
+## Tâches selon la classe (#162) : les tâches principales de la sélection
+## (classes.cfg, clé `taches`) sont en avant ; les autres passent sous le
+## bouton « Autres tâches ▸ », où le personnage est moins doué.
 
 ## Le joueur a touché ✕ : la sélection se vide.
 signal deselect_requested
@@ -15,6 +19,8 @@ signal deselect_requested
 signal train_requested
 ## « Mettre à la retraite » (#89).
 signal retire_requested
+## Le joueur a touché « Autres tâches » : elles se montrent ou se cachent (#162).
+signal others_toggled
 
 const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
@@ -55,6 +61,14 @@ var collapsed: bool = false:
 			reset_size.call_deferred()
 var _suffer_label: Label
 var _train: Button
+## « Autres tâches ▸ / ▴ » (#162).
+var _others: Button
+## « S'entraîner » est une tâche principale de la sélection (#162).
+var train_primary: bool = true
+## La sélection a des tâches hors de ses tâches principales (#162).
+var has_others: bool = false
+## « Autres tâches » ouvert (#162).
+var others_open: bool = false
 var _retire: Button
 
 func _ready() -> void:
@@ -127,6 +141,13 @@ func _ready() -> void:
 		_values[key] = _make_label("—", VALUE_COLOR)
 		_values[key].custom_minimum_size = Vector2(58.0, 0.0)
 		grid.add_child(_values[key])
+	# les tâches des autres métiers (#162), où il est moins doué
+	_others = Button.new()
+	_others.focus_mode = Control.FOCUS_NONE
+	_others.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_others.add_theme_font_size_override("font_size", 13)
+	_others.pressed.connect(func() -> void: others_toggled.emit())
+	box.add_child(_others)
 	# l'ordre « S'entraîner » (#66), pour lui seul ou tout le groupe
 	_train = Button.new()
 	_train.text = "S'entraîner"
@@ -143,7 +164,31 @@ func _ready() -> void:
 	_retire.add_theme_font_size_override("font_size", 13)
 	_retire.pressed.connect(func() -> void: retire_requested.emit())
 	box.add_child(_retire)
+	_apply_tasks()
 	visible = false
+
+## Tâches de la sélection (#162) : « S'entraîner » principale ou non, des
+## tâches hors des principales, « Autres tâches » ouvert ou non.
+func set_tasks(train_is_primary: bool, others: bool, open: bool) -> void:
+	if train_primary == train_is_primary and has_others == others and others_open == open:
+		return
+	train_primary = train_is_primary
+	has_others = others
+	others_open = open
+	_apply_tasks()
+
+func _apply_tasks() -> void:
+	_train.visible = train_primary or others_open
+	# une tâche principale avant « Autres tâches », une autre après
+	_train.get_parent().move_child(_train, _others.get_index() + (0 if train_primary else 1))
+	_others.visible = has_others
+	_others.text = "Autres tâches ▴" if others_open else "Autres tâches ▸"
+	_others.tooltip_text = "Cacher les tâches des autres métiers" if others_open \
+		else "Les tâches des autres métiers : il les fait, mais moins bien"
+	reset_size.call_deferred()
+
+func get_others_button() -> Button:
+	return _others
 
 func get_fold_button() -> Button:
 	return _fold

@@ -1616,17 +1616,54 @@ const BUILD_MENU_BOTTOM_MARGIN: float = 56.0
 var _menu_fit_key := Vector2(-1.0, -1.0)
 var _menu_beside: bool = false
 
+## Tâches selon la classe (#162) : « Autres tâches » ouvert. Il se referme
+## quand quelqu'un de nouveau est sélectionné (un mort, un départ, non).
+var others_open: bool = false
+var _others_selection: Array[Human] = []
+
+func set_others_open(on: bool) -> void:
+	others_open = on
+	_others_selection = _selected_units.duplicate() if on else ([] as Array[Human])
+	# la place a changé : on cherche à nouveau la disposition du menu
+	_menu_fit_key = Vector2(-1.0, -1.0)
+
+## Les tâches principales de la sélection (#162) : celles d'au moins une
+## de ses classes.
+func selection_tasks() -> Array[String]:
+	var ids: Array = []
+	for v: Human in _selected_units:
+		if is_instance_valid(v) and not ids.has(v.class_id):
+			ids.append(v.class_id)
+	return UnitStats.primary_tasks_of(ids)
+
+func _check_others() -> void:
+	if not others_open:
+		return
+	if _selected_units.is_empty():
+		set_others_open(false)
+		return
+	for v: Human in _selected_units:
+		if not _others_selection.has(v):
+			set_others_open(false)
+			return
+
 func _layout_left_panels() -> void:
 	var left: float = _left_column.x
 	var y: float = _left_column.y
+	_check_others()
+	var tasks: Array[String] = selection_tasks()
+	_selection_panel.set_tasks(tasks.has("entrainement"), tasks.size() < UnitStats.TASKS.size(), others_open)
 	# une autre sélection : sa fiche s'affiche en entier (#159)
 	if _selection_panel.collapsed and _selected_units != _collapsed_for:
 		_selection_panel.collapsed = false
 	_selection_panel.show_selection(_selected_units)
 	if _selection_panel.visible:
 		y = _selection_panel.position.y + _selection_panel.size.y + 6.0
-	_build_menu.visible = not _selected_units.is_empty() and _placing == "" and not _selection_panel.collapsed
+	# « Construire » : une tâche principale, ou ouvert sous « Autres tâches » (#162)
+	_build_menu.visible = not _selected_units.is_empty() and _placing == "" and not _selection_panel.collapsed \
+		and (tasks.has("construire") or others_open)
 	if _build_menu.visible:
+		_build_menu.set_secondary(not tasks.has("construire"))
 		_build_menu.refresh(can_afford)
 		_build_menu.position = Vector2(left, y)
 		# trop haut sous la fiche (elle a grandi au sprint 13) : en deux
@@ -3014,6 +3051,7 @@ func _build_help_and_toasts() -> void:
 	_selection_panel.deselect_requested.connect(func() -> void: end_multi_select(false))
 	_selection_panel.train_requested.connect(train_selection)
 	_selection_panel.retire_requested.connect(retire_selection)
+	_selection_panel.others_toggled.connect(func() -> void: set_others_open(not others_open))
 	_build_multi_bar()
 	_build_construction_ui()
 

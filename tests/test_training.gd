@@ -39,8 +39,11 @@ func _check_order() -> void:
 	w.set_selected(true)
 	game._layout_left_panels()
 	var panel: SelectionPanel = game._selection_panel
+	# des villageois : s'entraîner n'est pas leur métier, il est sous « Autres tâches » (#162)
+	panel.get_others_button().pressed.emit()
+	game._layout_left_panels()
 	check(panel.visible and panel._train.visible and panel._train.text == "S'entraîner",
-		"la fiche d'un groupe porte le bouton « S'entraîner »")
+		"la fiche d'un groupe porte le bouton « S'entraîner » (sous « Autres tâches »)")
 	panel._train.pressed.emit()
 	await frames(1)
 	check(v.is_training() and w.is_training() and v.current_activity() == Life.TRAIN,

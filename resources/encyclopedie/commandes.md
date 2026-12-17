@@ -28,6 +28,11 @@ Tout se joue à la souris ou au doigt. Le jeu passe aux commandes au doigt dès 
 - Si votre sélection est cachée par sa fiche ou par le menu « Construire », la vue glisse pour la montrer.
 - Les personnages produits sortent devant le bâtiment, chacun à sa place.
 
+**La fiche et ses tâches**
+- La fiche d'un personnage met en avant les tâches de son métier : « Construire » pour les villageois et les artisans, « S'entraîner » pour les soldats et les chevaliers.
+- Les tâches des autres métiers sont rangées sous « Autres tâches ▸ ». Il les fait, mais moins bien : un soldat bâtit lentement. Utile quand on n'a que lui sous la main.
+- Un groupe mêlé, un artisan et un soldat par exemple, a les tâches de chacun en avant.
+
 ## Ce que ça change
 Un doigt est moins précis qu'une souris. Si vous touchez juste à côté d'un personnage, à un demi-doigt près, c'est lui qui est pris. Vous n'avez donc pas à viser un personnage qui marche.
 

@@ -242,7 +242,7 @@ Exemple 🔵 : avec un potentiel de 0,10, un personnage qui passe la moitié du 
 
 | Règle | Valeur | Statut |
 |---|---|---|
-| L'ordre | Bouton « S'entraîner » dans la fiche, pour un personnage ou tout un groupe. Il s'entraîne sur place ; réplique (`ordre_entrainement`) et narrateur la première fois (`entrainement`). | 🟢 |
+| L'ordre | Bouton « S'entraîner » dans la fiche, pour un personnage ou tout un groupe : en avant pour un soldat ou un chevalier, sous « Autres tâches ▸ » pour un villageois ou un artisan (#162). Il s'entraîne sur place ; réplique (`ordre_entrainement`) et narrateur la première fois (`entrainement`). | 🟢 |
 | Gain en forme | Toutes les 30 s d'entraînement sans interruption : +1 % (de la valeur de départ) d'attaque et de défense. | 🟢 |
 | Santé | +20 par mois d'entraînement en forme ; −20 en souffrance 🟡. | 🟢 |
 | En souffrance | L'ordre est obéi, mais aucun gain ; la santé baisse ; à chaque demi-minute, 3 chances sur 10 de perdre 5 % de ses PV 🟡 ; toast « Ce villageois est blessé : l'entraînement lui fait du mal ». | 🟢 |

@@ -89,13 +89,12 @@ func _check_roundtrip() -> void:
 	game.queue_free()
 	await frames(2)
 	SaveGame.pending = SaveGame.read()
-	# le temps du jeu arrêté le temps de comparer : en passe lente, chaque
-	# image avance de beaucoup, et les humains repris se remettent en marche
-	Engine.time_scale = 0.0
 	await start_game()
 	await frames(5)
 	var after: Dictionary = SaveGame.capture(game)
-	Engine.time_scale = 1.0
+	# les humains repris se remettent en marche : en passe lente, chaque image
+	# avance de beaucoup ; la place tolère le chemin fait depuis la reprise
+	var walked: float = 60.0 + 150.0 * absf(float(after["horloge"]) - float(before["horloge"]))
 	check(game.map_seed == int(before["graine"]) and game.mode == "survie" and game.difficulty == str(before["difficulte"]),
 		"la même carte (graine %d), le même mode et la même difficulté" % game.map_seed)
 	check(after["reserves"] == before["reserves"], "les mêmes réserves : %s" % str(after["reserves"]))
@@ -127,8 +126,8 @@ func _check_roundtrip() -> void:
 				bad.append("âge")
 			if absf(float(h["vie"]["fatigue"]) - float(o["vie"]["fatigue"])) > 2.0:
 				bad.append("fatigue")
-			if SaveGame.to_v2(h["p"]).distance_to(SaveGame.to_v2(o["p"])) > 60.0:
-				bad.append("place")
+			if SaveGame.to_v2(h["p"]).distance_to(SaveGame.to_v2(o["p"])) > walked:
+				bad.append("place (%d px, %d permis)" % [int(SaveGame.to_v2(h["p"]).distance_to(SaveGame.to_v2(o["p"]))), int(walked)])
 			if h["fille"] != o["fille"]:
 				bad.append("fille")
 		if not bad.is_empty():

@@ -7,7 +7,7 @@ Une ressource précieuse, extraite des rochers d'or. Elle servira plus tard au c
 
 ## Comment ça marche
 - Chaque rocher contient {ressource.quantite} or.
-- Clic droit sur un rocher avec des villageois sélectionnés : ils le minent, puis rapportent l'or au [Town Center](town-center).
+- Clic droit sur un rocher avec des villageois sélectionnés : ils le minent, puis rapportent l'or à la [Maison commune](town-center).
 - Un rocher épuisé laisse une mine vide. Les mineurs passent d'eux-mêmes à un rocher voisin, à {villageois.voisinage} m au plus ; sinon, ils rapportent leur or et attendent vos ordres.
 
 ![Une mine vide](res://assets/shared/resources/gold_rock_empty.png)
@@ -16,4 +16,4 @@ Une ressource précieuse, extraite des rochers d'or. Elle servira plus tard au c
 Les rochers sont plus rares que les arbres : {jeu.rochers} au départ, contre {jeu.arbres} arbres.
 
 ## Comment en tirer parti
-Quand les rochers proches sont épuisés, vos mineurs s'arrêtent au Town Center : envoyez-les vous-même vers un rocher plus lointain, en vérifiant qu'aucune meute ne rôde autour.
+Quand les rochers proches sont épuisés, vos mineurs s'arrêtent à la Maison commune : envoyez-les vous-même vers un rocher plus lointain, en vérifiant qu'aucune meute ne rôde autour.

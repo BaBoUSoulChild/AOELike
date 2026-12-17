@@ -198,7 +198,7 @@ func _settle_point(kind: String) -> Vector2:
 		return IsoUtils.tile_to_screen(rng.randf_range(2.0, game.MAP_W - 3.0), rng.randf_range(2.0, game.MAP_H - 3.0))
 	return IsoUtils.tile_to_screen(float(tile.x), float(tile.y))
 
-## Un arbre debout, loin du Town Center et des autres meutes, ou null.
+## Un arbre debout, loin de la Maison commune et des autres meutes, ou null.
 func _free_den() -> ResourceNode:
 	var dens: Array[Vector2i] = []
 	for pack: BoarPack in game.get_packs():

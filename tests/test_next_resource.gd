@@ -44,11 +44,11 @@ func _check_rule() -> void:
 	check(Human.next_resource(tree, ResourceNode.Type.WOOD, outside.position) == inside,
 		"la meute abattue, son coin redevient une forêt comme une autre")
 
-# --- En partie : la voisine, puis l'arrêt au Town Center ---------------------
+# --- En partie : la voisine, puis l'arrêt à la Maison commune ---------------------
 func _check_neighbour_then_stop() -> void:
 	var v: Villager = game._villagers[0]
 	var first: ResourceNode = _nearest_gold()
-	# vers l'extérieur, loin du Town Center
+	# vers l'extérieur, loin de la Maison commune
 	var out: Vector2 = (IsoUtils.screen_to_tile(first.position) - IsoUtils.screen_to_tile(tc.position)).normalized()
 	var neighbour: ResourceNode = _gold_at(first.position, out * 2.0)
 	var far: ResourceNode = _gold_at(first.position, out * 7.0)
@@ -70,7 +70,7 @@ func _check_neighbour_then_stop() -> void:
 		return neighbour.is_depleted() and v._state == Villager.State.FREE and not v._moving, 90.0)
 	check(stopped and not went_far[0] and v.get_carry_amount() == 0,
 		"le voisin épuisé, il ne part pas au rocher lointain (%.1f tuiles) : il rapporte son or et attend" % far_tiles)
-	check(Echelle.ground_distance(v.position, tc.position) < Echelle.metres(TownCenter.FOOTPRINT_TILES), "il attend au Town Center, pas au milieu de la carte")
+	check(Echelle.ground_distance(v.position, tc.position) < Echelle.metres(TownCenter.FOOTPRINT_TILES), "il attend à la Maison commune, pas au milieu de la carte")
 	Engine.time_scale = 1.0
 	check(game._narrator.chronicle.any(func(e: Narrator.Entry) -> bool:
 		return e.event == "or_epuise" and e.text.contains("12 m")),

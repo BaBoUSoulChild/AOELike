@@ -87,7 +87,7 @@ func _check_spring(clock: GameClock) -> void:
 	check(clock.season_index() == 0 and game.season_name() == "Printemps", "la partie commence au printemps")
 	game._clock_refresh = 0.0
 	await frames(2)
-	check(game._clock_display.date_label.text == "Printemps · Mois 1 · An 1",
+	check(game._clock_display.date_label.text == "Printemps · Jour 1 · Mois 1 · An 1",
 		"la saison s'affiche avec la date : « %s »" % game._clock_display.date_label.text)
 	check(_count_look(ResourceNode.Look.GREEN) == _trees().size() and not _trees().is_empty(),
 		"au printemps, tous les arbres sont verts")
@@ -145,7 +145,7 @@ func _check_winter(clock: GameClock) -> void:
 	check(Conditions.cold > 0.99 and _far_villager().feels_cold(), "hiver : il fait froid même en plein jour, loin des bâtiments")
 	var v: Human = game._villagers[0]
 	v.position = game._town_center.position + Vector2(0, 100)
-	check(not v.feels_cold(), "près du Town Center, on n'a pas froid, même en hiver")
+	check(not v.feels_cold(), "près de la Maison commune, on n'a pas froid, même en hiver")
 	await shot("hiver", game._town_center.position, 0.8)
 
 ## Un arbre nu se coupe comme un autre : ses étapes de coupe restent nues.

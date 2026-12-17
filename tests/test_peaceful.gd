@@ -2,7 +2,7 @@ extends "res://tests/base_test.gd"
 
 ## Le mode Village paisible (#145) : pas de vagues ; un objectif affiché en
 ## haut de l'écran avec sa progression (20 habitants, 3 maisons et une
-## ferme) ; la victoire quand il est atteint ; la défaite si le Town Center
+## ferme) ; la victoire quand il est atteint ; la défaite si la Maison commune
 ## tombe. Et le choix du mode à l'écran titre.
 
 func wants_mode() -> String:
@@ -99,7 +99,7 @@ func _check_defeat() -> void:
 	tc.health.kill()
 	await frames(2)
 	check(game.game_over and not game.victory and _plain(game.get_end_screen().title_label.text) == "Défaite",
-		"le Town Center tombé (meutes, usure) : défaite")
+		"la Maison commune tombée (meutes, usure) : défaite")
 	get_tree().paused = false
 
 # --- L'écran titre ---------------------------------------------------------------------

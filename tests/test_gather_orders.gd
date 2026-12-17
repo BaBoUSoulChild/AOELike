@@ -90,7 +90,7 @@ func _check_load_kept() -> void:
 
 	var wood_before: int = game._wood
 	game._handle_right_action(tc.position + Vector2(0, -60))
-	check(v1._state == Villager.State.GOING_TO_DEPOT, "clic droit sur le Town Center : il va déposer sa charge")
+	check(v1._state == Villager.State.GOING_TO_DEPOT, "clic droit sur la Maison commune : il va déposer sa charge")
 	var deposited: bool = await wait_until(func() -> bool: return v1.get_carry_amount() == 0, 60.0)
 	await frames(2)
 	check(deposited and game._wood == wood_before + load, "la charge est comptée au dépôt (+%d bois)" % (game._wood - wood_before))

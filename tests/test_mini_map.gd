@@ -77,7 +77,7 @@ func _check_background() -> void:
 func _check_layers() -> void:
 	var buildings: Array = game._mini_map_buildings()
 	check(buildings.any(func(b: Array) -> bool: return b[1] == TownCenter.FOOTPRINT_TILES and b[2] == MiniMap.COLOR_BUILDING),
-		"le Town Center en bleu")
+		"la Maison commune en bleu")
 	var units: Array = game._mini_map_units()
 	var own: int = units.filter(func(u: Array) -> bool: return u[1] == MiniMap.COLOR_VILLAGER).size()
 	var wild: int = units.filter(func(u: Array) -> bool: return u[1] == MiniMap.COLOR_WILD).size()

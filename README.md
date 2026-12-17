@@ -15,12 +15,14 @@ Le projet est pensé en civilisations : chaque civilisation est un pack (sprites
 ## Ce qu'on peut jouer aujourd'hui
 
 Une partie se lance depuis l'écran titre, dans l'un de deux modes ; « Apprendre à jouer » propose d'abord un tutoriel guidé en six étapes (une dizaine de minutes) :
-- **Survie** : repousser des vagues de pillards (plus faibles que les soldats du village) qui marchent sur le village (5 vagues en Facile, 10 en Normale) ; la partie est perdue si le Town Center tombe.
+- **Survie** : repousser des vagues de pillards (plus faibles que les soldats du village) qui marchent sur le village (5 vagues en Facile, 10 en Normale) ; la partie est perdue si la Maison commune tombe.
 - **Village paisible** : atteindre un objectif (20 habitants, 3 maisons et une ferme), sans ennemi.
 
 Le village part avec 200 bois et 200 nourriture ; un villageois coûte 50 nourriture. On y récolte le bois, la pierre, l'or et la nourriture, on construit (maisons, fermes, camps de récolte, caserne, écurie), on produit villageois, artisans, soldats et chevaliers, sur une grande carte générée (forêts, collines, grottes) qui vit avec le jour, la nuit, les saisons et la météo. Un narrateur raconte la partie et une encyclopédie explique chaque règle. La touche P (ou Échap, ou le bouton « Pause ») arrête le jeu ; un bouton au bout du bandeau, ou la touche virgule, retrouve les villageois qui n'ont rien à faire.
 
 La partie s'enregistre toute seule dans le navigateur (toutes les minutes, et en quittant) : « Continuer », à l'écran titre, la reprend. Une petite icône au-dessus de chaque villageois dit ce qu'il fait ; le narrateur parle dans un encadré discret, qui ne cache jamais un menu ; la souris contre un bord de l'écran fait glisser la caméra, et un double-clic prend les personnages de la même classe à l'écran ; l'interface garde une taille raisonnable sur un grand écran, et les couleurs du monde sont plus vives (réglables) ; un ordre hors du métier (un chevalier sur un arbre) demande confirmation, et l'on bâtit sur les souches ; les villageois courageux viennent en aide à celui qu'un pillard attaque.
+
+Depuis l'audit de la V1, la partie s'ouvre sur une vue plus large du village, le narrateur dit où sont les baies, un personnage caché par un arbre se voit en silhouette, la fiche d'un personnage s'ouvre courte (« Détails ▸ » pour le reste), la date donne le jour, le tutoriel est plus court et la caméra glisse au lieu de sauter.
 
 **V1** (fin du sprint 18) : pensée pour l'ordinateur, téléphone et tablette en bêta. Les apocalypses suivront. Feuille de route : [ticket #50](https://github.com/BaBoUSoulChild/AOELike/issues/50).
 

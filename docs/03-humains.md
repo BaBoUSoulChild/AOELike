@@ -18,8 +18,8 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 - **Répartition** 🟢 (#63) :
   - **écartement doux** : arrêtés ou au travail, deux personnages à moins d'un corps l'un de l'autre (losange de 44 × 22 pixels) s'écartent à 40 pixels par seconde, sans jamais monter sur un bâtiment. En marche, ils se croisent librement : personne n'est jamais bloqué ;
   - **places de récolte** : 8 places autour de chaque arbre ou rocher, sur une ellipse de 56 × 28 pixels (90 × 45 autour d'un rocher, plus gros depuis #127). Chaque récolteur prend la place libre la plus proche de lui et la garde pendant ses allers-retours. Au-delà de 8, ils partagent une place et l'écartement doux les sépare ;
-  - **au Town Center** : le dépôt est instantané, ils repartent aussitôt. Ceux qui y restent (dépôt demandé, plus de ressource) s'écartent le long du bâtiment ;
-  - **arrivée en groupe** : les places d'arrivée évitent les personnages déjà arrêtés à cet endroit et l'emprise du Town Center.
+  - **à la Maison commune** : le dépôt est instantané, ils repartent aussitôt. Ceux qui y restent (dépôt demandé, plus de ressource) s'écartent le long du bâtiment ;
+  - **arrivée en groupe** : les places d'arrivée évitent les personnages déjà arrêtés à cet endroit et l'emprise de la Maison commune.
 - **Prénom breton** 🟢 (#83), affiché dans le panneau, les bulles et la chronique. La liste est dans `resources/recits.cfg` (section `[prenoms]`) ; un prénom déjà porté au village n'est repris que si tous le sont.
   - Garçons : Erwan, Ewen, Yann, Ronan, Gwenaël, Tanguy, Loïc, Malo, Brieuc, Corentin, Tugdual, Gurvan, Maël, Goulven, Riwal, Youenn, Elouan, Gwendal, Jakez, Morvan, Konan.
   - Filles : Nolwenn, Maïwenn, Soazig, Katell, Annaig, Klervi, Bleuenn, Gwenola, Enora, Tifenn, Sterenn, Aziliz, Morgane, Gwenaëlle, Gwendoline, Gaïd, Awen.
@@ -39,13 +39,13 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
   - **courageux attaqué** : il riposte, puis reprend sa tâche (récolte, dépôt, déplacement) quand l'attaquant est mort ou parti ;
   - **entraide** 🟢 (décision 70, 17/12) : quand un pillard (un autre camp, pas la faune) frappe un humain du joueur, les courageux à 10 m ou moins (`resources/distances.cfg`, `[village] entraide`) qui ne se battent pas déjà, ne sont pas à l'abri et n'ont pas d'ordre de déplacement viennent l'attaquer, puis reprennent leur tâche (`Game.call_for_help`). Récit `entraide` la première fois, bulle « Tiens bon, j'arrive ! ». Sans aucun ordre, trois villageois battent un pillard (`test_entraide`) ;
   - **ordre de déplacement pendant un combat** 🟢 (décision 20, #46) : comme dans Age of Empires II, il obéit d'abord. Il part sans se retourner ; une fois arrivé, s'il est encore attaqué, il riposte. Un déplacement décidé par le jeu (s'écarter d'un chantier) ne change rien ;
-  - **peureux attaqué** : il court s'abriter dans le Town Center (il disparaît et ne peut plus être visé). Il en ressort et reprend sa tâche quand personne ne l'attaque plus depuis 2 secondes. Sans Town Center debout, il fuit à l'opposé de l'attaquant ;
+  - **peureux attaqué** : il court s'abriter dans la Maison commune (il disparaît et ne peut plus être visé). Il en ressort et reprend sa tâche quand personne ne l'attaque plus depuis 2 secondes. Sans Maison commune debout, il fuit à l'opposé de l'attaquant ;
   - **un ordre d'attaque du joueur est obéi, même par un peureux** : frappé en retour, il continue de se battre ;
   - **alerte** : un toast « Un villageois est attaqué », qui mène à lui ; pas plus d'un toutes les 10 secondes.
 - **Affichage prévu** : barre de fatigue sous la barre de vie (#65), « zzz » au repos (#65), symbole quand il souffre (#68).
 
 ## 3.2 Villageois — en jeu
-**Rôle** : la main-d'œuvre du village. Il récolte, rapporte au Town Center, construit, répare et se défend.
+**Rôle** : la main-d'œuvre du village. Il récolte, rapporte à la Maison commune, construit, répare et se défend.
 
 ### Caractéristiques
 Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 % par villageois 🟢. Son panneau les affiche quand on le sélectionne 🟢.
@@ -63,35 +63,35 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Vitesse | **4 m/s** au sol (3,6 à 4,4 selon le villageois), dans toutes les directions (#124) | — | #62 |
 | Courage | tiré à la naissance, une chance sur deux, définitif : **courageux** (riposte) ou **peureux** (s'abrite). Affiché dans son panneau, en vert ou en orange | — | #39, #62 |
 | Potentiel | tiré à la naissance (0 à 0,10), sans effet encore | fait progresser l'intelligence 🔵 | #64 |
-| Réparation | **0,5 PV/s** (0,45 à 0,55 selon le villageois), un coup de marteau par seconde : un Town Center de 600 PV en 20 minutes. Payée en bois au fur et à mesure. Lenteur confirmée par le PO après la recette du 15/12 : l'artisan (#54) répare 10 fois plus vite. Le narrateur annonce la vitesse de la classe (0,5) | — | #45, #108 |
+| Réparation | **0,5 PV/s** (0,45 à 0,55 selon le villageois), un coup de marteau par seconde : une Maison commune de 600 PV en 20 minutes. Payée en bois au fur et à mesure. Lenteur confirmée par le PO après la recette du 15/12 : l'artisan (#54) répare 10 fois plus vite. Le narrateur annonce la vitesse de la classe (0,5) | — | #45, #108 |
 | Fondations qu'il bâtit | autour de 25 % 🟢 | — | #53, #55 |
 | Entretien | **6 % par minute** (0,1 % par seconde), payé avec les matériaux du bâtiment, après la réparation, avec le même clic droit 🟢 | — | #55 |
 
 ### Production
 | | En jeu aujourd'hui 🟢 |
 |---|---|
-| Où | Town Center |
+| Où | Maison commune |
 | Coût | **50 nourriture** 🔵 (décision 67, #148, sprint 17 ; 50 bois avant), comme dans Age of Empires II |
 | Durée | 5 secondes |
 | Population | 1 place, sur 10 au maximum. Prévu : +5 places par maison, jusqu'à 50 🔵 (#90). |
 | File | Le coût est retiré à la commande. Les villageois en file comptent déjà dans la population. |
-| Sortie | Sur la première tuile libre autour du Town Center. |
-| Au départ | 3 villageois autour du Town Center, devant lui : tuiles (6, 11), (6, 10) et (5, 11) (#36). |
+| Sortie | Sur la première tuile libre autour de la Maison commune. |
+| Au départ | 3 villageois autour de la Maison commune, devant elle : tuiles (6, 11), (6, 10) et (5, 11) (#36). |
 
 ### Comportement en jeu
 1. **Libre** : il attend un ordre.
 2. **Vers la ressource** : sur un clic droit (ou un tap) sur un arbre ou un rocher d'or, il y va. Il va à sa place de récolte, autour de la ressource (#63). Un ordre de récolte valide est toujours suivi, d'où qu'il parte 🟢 (#34).
 3. **Récolte** : 10 unités toutes les 1,5 s, jusqu'à porter 30.
-4. **Vers le dépôt** : il rapporte au bord du Town Center, dépose, puis repart vers la même ressource.
+4. **Vers le dépôt** : il rapporte au bord de la Maison commune, dépose, puis repart vers la même ressource.
 5. Quand la ressource est épuisée, comme dans Age of Empires II 🟢 (#102) : il passe à **la plus proche du même type, à 4 tuiles au plus** de l'ancienne 🔵 (décision 23), et jamais dans la zone d'alerte d'une meute. Sinon, il dépose ce qu'il porte puis redevient libre. Il ne traverse jamais seul la carte.
 - **Ce que devient sa charge** 🟢 (#34) :
   - un ordre de déplacement annule la récolte, mais il garde ce qu'il porte, et on le voit avec sa charge ;
   - un nouvel ordre sur le même type de ressource : il complète sa charge ; si elle est pleine, il passe d'abord la déposer ;
-  - un ordre sur un autre type (du bois porté, ordre sur de l'or), comme dans Age of Empires II 🔵 : il va directement à la nouvelle ressource, sa charge sur le dos, et la **jette** quand il commence à récolter. D'ici là, un clic droit sur le Town Center permet encore de la sauver ;
-  - un clic droit (ou un tap) sur le Town Center : il va y déposer sa charge, puis attend un ordre. Ceux qui ne portent rien s'y déplacent, comme avant.
+  - un ordre sur un autre type (du bois porté, ordre sur de l'or), comme dans Age of Empires II 🔵 : il va directement à la nouvelle ressource, sa charge sur le dos, et la **jette** quand il commence à récolter. D'ici là, un clic droit sur la Maison commune permet encore de la sauver ;
+  - un clic droit (ou un tap) sur la Maison commune : il va y déposer sa charge, puis attend un ordre. Ceux qui ne portent rien s'y déplacent, comme avant.
 - Un clic droit sur une souche ou une mine vide ne donne aucun ordre : message « Ressource épuisée » 🟢 (#34).
 - Un ordre de groupe répartit jusqu'à 10 places autour du point visé ; au-delà, les places se répètent.
-- Chaque villageois garde un petit décalage aléatoire (±12 × ±6 pixels) dans sa façon de viser le Town Center, pour ne pas suivre exactement le même chemin qu'un autre.
+- Chaque villageois garde un petit décalage aléatoire (±12 × ±6 pixels) dans sa façon de viser la Maison commune, pour ne pas suivre exactement le même chemin qu'un autre.
 
 ### Apparence
 🟢 En jeu.
@@ -107,7 +107,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Portrait, en icône du bouton de production | `assets/shared/ui/portrait_villager.png` | 64 × 64 |
 
 - Dessiné à l'échelle 0,7.
-- **Zone de clic** : le losange au sol ou un rectangle de 32 × 54 pixels au-dessus des pieds. Si plusieurs villageois se superposent, celui qui est le plus en avant est choisi. Un villageois caché derrière le Town Center ne se sélectionne pas à travers lui : le clic va au bâtiment (#33). Au doigt, un tap sur un villageois sélectionné le désélectionne seulement s'il est dessiné devant ; s'il est caché par un arbre ou un rocher, le tap donne l'ordre de récolte (#34).
+- **Zone de clic** : le losange au sol ou un rectangle de 32 × 54 pixels au-dessus des pieds. Si plusieurs villageois se superposent, celui qui est le plus en avant est choisi. Un villageois caché derrière la Maison commune ne se sélectionne pas à travers elle : le clic va au bâtiment (#33). Au doigt, un tap sur un villageois sélectionné le désélectionne seulement s'il est dessiné devant ; s'il est caché par un arbre ou un rocher, le tap donne l'ordre de récolte (#34).
 - Une sélection affiche l'anneau au sol.
 - **Coup reçu** : pas de dessin ; le code le fait clignoter en rouge et reculer (#40).
 - Les dessins d'attaque et de mort sont des premières versions, faites par un script (`tools/pixel-art/make_villager_combat.py`) à partir des dessins de marche. Ils se retouchent dans l'atelier de dessin, comme les autres 🟡.
@@ -124,8 +124,8 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Caractéristique | En jeu | Source |
 |---|---|---|
 | Valeurs de départ | 30 PV · attaque 2 · défense 1 · construction 10 · intelligence 6 · récolte 4 · endurance 5, lues dans `resources/classes.cfg` 🟢 | #62 |
-| Production | Town Center · 50 bois et 25 or · 8 s · 1 place 🟢. Bouton « Produire artisan (50 bois et 25 or) » sous celui du villageois | #54 |
-| Réparation | 5 PV/s 🟢 (un Town Center de 600 PV en 2 minutes), payée en bois comme pour le villageois | #45, #54 |
+| Production | Maison commune · 50 bois et 25 or · 8 s · 1 place 🟢. Bouton « Produire artisan (50 bois et 25 or) » sous celui du villageois | #54 |
+| Réparation | 5 PV/s 🟢 (une Maison commune de 600 PV en 2 minutes), payée en bois comme pour le villageois | #45, #54 |
 | Construction | 10 de travail par seconde 🟢 : une maison en 6 s seul. Une caserne en 40 s 🟢 (#46) | #53 |
 | Fondations qu'il bâtit | environ 80 % 🟢 (maîtrise = (construction + intelligence) × 5 %) | #53 |
 | Reprise des fondations | Il remonte la qualité des fondations d'un bâtiment à la sienne, pour un quart de son prix (bouton de la fiche du bâtiment) 🟢 | #55 |
@@ -237,10 +237,10 @@ Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec p
 |---|---|---|
 | Trop vieux | Les 2 derniers mois de l'espérance de vie : récolte, chantier, réparation et entretien au quart (`Human.work_efficiency`). La fiche dit « 9 mois · trop vieux » en orange ; toast « Un villageois est trop vieux : pensez à le remplacer », narrateur et bulle. | 🟢 · 🟡 valeur |
 | Mise à la retraite | Bouton « Mettre à la retraite » sous la fiche (pour un personnage ou toute la sélection). Il lâche sa charge, quitte la population et la sélection, n'est plus une cible, marche jusqu'au bord de la carte le plus proche et disparaît. Toast « Erwan prend sa retraite » et narrateur. | 🟢 |
-| Remplacement | Une recrue de la même classe entre aussitôt dans la file du bâtiment qui la produit (Town Center, caserne, écurie) : jeune, sans expérience, nouveau potentiel, nouveau courage, nouveau prénom. | 🟢 |
+| Remplacement | Une recrue de la même classe entre aussitôt dans la file du bâtiment qui la produit (Maison commune, caserne, écurie) : jeune, sans expérience, nouveau potentiel, nouveau courage, nouveau prénom. | 🟢 |
 | Prix de la recrue | Le prix normal de sa classe et son temps de production ; sans les ressources, le toast habituel le dit et la recrue n'est pas lancée. | 🟢 |
-| Renouveler les anciens | Bouton du Town Center « Renouveler les anciens (N) » : tous les trop vieux partent, leurs remplaçants entrent en production tant que les ressources suffisent. Toast de bilan « Renouvellement : 3 retraites, 2 remplaçants en production ». | 🟢 |
-| Renouvellement automatique | Case du Town Center : chaque personnage qui devient trop vieux part aussitôt et se fait remplacer. | 🟢 |
+| Renouveler les anciens | Bouton de la Maison commune « Renouveler les anciens (N) » : tous les trop vieux partent, leurs remplaçants entrent en production tant que les ressources suffisent. Toast de bilan « Renouvellement : 3 retraites, 2 remplaçants en production ». | 🟢 |
+| Renouvellement automatique | Case de la Maison commune : chaque personnage qui devient trop vieux part aussitôt et se fait remplacer. | 🟢 |
 | Deuil | Une retraite n'entraîne pas de deuil ; le petit moment de fête viendra avec l'humeur (#88). | 🟢 pas de deuil · 🔵 fête |
 | Narration | « Après une vie de labeur, Erwan prend sa retraite. » ; bulle d'au revoir ; article « Retraite et renouvellement ». | 🟢 |
 | Ennemi | La faction ennemie renouvellera aussi ses anciens, quand elle existera (#81). | 🔵 plus tard |

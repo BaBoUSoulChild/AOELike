@@ -6,9 +6,9 @@ Un personnage vieillit (voir [l'âge](age-et-experience)). Dans ses derniers moi
 ## Comment ça marche
 - Trop vieux : dans ses {age.avance} derniers mois, un personnage ne produit plus que {age.rendement_vieux} % de son rendement (récolte, chantier, réparation, entretien). Sa fiche affiche « trop vieux », un toast prévient et il le dit.
 - Le bouton « Mettre à la retraite », sous sa fiche : il lâche ce qu'il porte, quitte le village par le bord de la carte le plus proche, et sa place de [population](population) se libère aussitôt. Le narrateur salue son départ.
-- Son remplaçant entre en production au bâtiment qui produit sa classe (le Town Center pour le villageois et l'artisan, la [caserne](caserne) pour le soldat, l'[écurie](ecurie) pour le chevalier), au prix normal, avec son temps de production.
+- Son remplaçant entre en production au bâtiment qui produit sa classe (la Maison commune pour le villageois et l'artisan, la [caserne](caserne) pour le soldat, l'[écurie](ecurie) pour le chevalier), au prix normal, avec son temps de production.
 - La recrue est jeune et sans expérience : nouveau prénom, nouveau potentiel, nouveau courage.
-- Au Town Center, « Renouveler les anciens » met à la retraite tous les trop vieux d'un coup, et lance leurs remplaçants tant que les réserves suffisent. La case « Renouvellement automatique » le fait au fil de l'eau.
+- À la Maison commune, « Renouveler les anciens » met à la retraite tous les trop vieux d'un coup, et lance leurs remplaçants tant que les réserves suffisent. La case « Renouvellement automatique » le fait au fil de l'eau.
 - Une retraite n'est pas un deuil : le village salue le départ.
 
 ## Ce que ça change

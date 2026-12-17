@@ -6,8 +6,8 @@
 La troisième ressource du village, après le bois et l'or. Elle vient des buissons de baies, sans danger, et des carcasses de [sanglier](sanglier).
 
 ## Comment ça marche
-- Un bosquet de {jeu.buissons} buissons de baies pousse à {baies.distance} m au plus du [Town Center](town-center), loin des meutes. Chaque buisson donne {baies.nourriture} de nourriture.
-- Clic droit sur un buisson avec des villageois sélectionnés : ils cueillent, puis rapportent leur panier au Town Center, {villageois.charge} par voyage. Cueilli, le buisson reste là, sans baies.
+- Un bosquet de {jeu.buissons} buissons de baies pousse à {baies.distance} m au plus de la [Maison commune](town-center), loin des meutes. Chaque buisson donne {baies.nourriture} de nourriture.
+- Clic droit sur un buisson avec des villageois sélectionnés : ils cueillent, puis rapportent leur panier à la Maison commune, {villageois.charge} par voyage. Cueilli, le buisson reste là, sans baies.
 - Un sanglier abattu laisse une carcasse de {sanglier.nourriture} de nourriture. Les villageois la découpent et rapportent la viande de la même façon.
 - Sous la moitié, la carcasse est entamée : on voit ses côtes. Vide, elle disparaît.
 - Une nourriture épuisée : les récolteurs passent d'eux-mêmes à une nourriture voisine, à {villageois.voisinage} m au plus ; sinon, ils rapportent ce qu'ils portent et attendent.
@@ -19,7 +19,7 @@ La troisième ressource du village, après le bois et l'or. Elle vient des buiss
 La nourriture paie les nouveaux [villageois](villageois) ({jeu.cout_villageois} chacun), les soldats et les chevaliers. Surtout, le village mange : au début de chaque mois, chaque habitant prend sa part dans les réserves. Bien nourri, il garde la [santé](sante) ; sans nourriture, il s'affaiblit. Le bandeau montre, à côté du compteur, ce que le village mange par mois : en clair tant que les réserves couvrent plus d'un mois, en rouge sinon.
 
 ## Comment en tirer parti
-- Commencez par les baies : elles sont proches du Town Center et aucune bête ne les garde.
+- Commencez par les baies : elles sont proches de la Maison commune et aucune bête ne les garde.
 - Abattez les sangliers à plusieurs, puis envoyez tout de suite des récolteurs : une carcasse proche d'une meute reste dangereuse.
 - Les lapins et les cerfs se chassent ; les [fermes](ferme) donnent une nourriture sûre, sauf en hiver.
 - L'été, les buissons donnent un quart de baies en plus à chaque cueillette.

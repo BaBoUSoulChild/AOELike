@@ -67,7 +67,7 @@ func _check_lumber_camp() -> Camp:
 	check(game._narrator.chronicle.any(func(e: Narrator.Entry) -> bool: return e.event == "camp_bucheron_finie"),
 		"le narrateur présente le camp terminé")
 	await shot("bucheron", camp.position + Vector2(0.0, -60.0), 1.0)
-	# un arbre juste à côté du camp, loin du Town Center
+	# un arbre juste à côté du camp, loin de la Maison commune
 	var tile: Vector2i = spot + Vector2i(4, 1)
 	_clear_area(tile - Vector2i(1, 1), tile + Vector2i(1, 1))
 	var tree: ResourceNode = game._add_resource(ResourceNode.Type.WOOD, tile)
@@ -77,18 +77,18 @@ func _check_lumber_camp() -> Camp:
 	v._carry_type = ResourceNode.Type.WOOD
 	var wood: int = game._wood
 	var went: bool = await wait_until(func() -> bool: return v.get_depot_position() == camp.position, 20.0)
-	check(went, "chargé, le bûcheron va au camp, plus proche que le Town Center")
+	check(went, "chargé, le bûcheron va au camp, plus proche que la Maison commune")
 	var dropped: bool = await wait_until(func() -> bool: return game._wood > wood, 30.0)
 	check(dropped and Echelle.ground_distance(v.position, camp.position) < Echelle.ground_distance(v.position, tc.position),
 		"il y dépose son bois (+%d)" % (game._wood - wood))
 	v.stop()
-	# avec de la nourriture, il va au Town Center
+	# avec de la nourriture, il va à la Maison commune
 	v.position = camp.position + Vector2(0.0, 120.0)
 	v._carry_amount = 5
 	v._carry_type = ResourceNode.Type.FOOD
 	v._auto_depot = true
 	v._head_to_depot()
-	check(v.get_depot_position() == tc.position, "la nourriture va toujours au Town Center")
+	check(v.get_depot_position() == tc.position, "la nourriture va toujours à la Maison commune")
 	v.stop()
 	v._carry_amount = 0
 	return camp
@@ -133,7 +133,7 @@ func _check_order(camp: Camp) -> void:
 	v._carry_amount = 0
 	game._deselect_all()
 
-## Un camp en ruine ne prend plus rien : on repart au Town Center.
+## Un camp en ruine ne prend plus rien : on repart à la Maison commune.
 func _check_ruined(camp: Camp) -> void:
 	camp.take_damage(100000.0)
 	await frames(2)
@@ -144,7 +144,7 @@ func _check_ruined(camp: Camp) -> void:
 	v._carry_type = ResourceNode.Type.WOOD
 	v._auto_depot = true
 	v._head_to_depot()
-	check(v.get_depot_position() == tc.position, "les bûcherons repartent vers le Town Center")
+	check(v.get_depot_position() == tc.position, "les bûcherons repartent vers la Maison commune")
 	v.stop()
 	v._carry_amount = 0
 

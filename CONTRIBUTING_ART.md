@@ -80,7 +80,7 @@ Tu peux dessiner avec Aseprite ou l'outil de ton choix, puis proposer ton PNG : 
 | Tile de terrain | 128 × 64 | Isométrique standard, losange |
 | Unité / personnage | 64 × 92 | Comme le villageois actuel |
 | Ressource | 96 × 116 (arbre), 96 × 92 (rocher) | Comme les ressources actuelles |
-| Bâtiment | 220 × 250 | Comme le Town Center actuel ; les petits bâtiments sont plus petits |
+| Bâtiment | 220 × 250 | Comme la Maison commune actuel ; les petits bâtiments sont plus petits |
 | Icône UI | 64 × 64 | Ressources, boutons, portraits |
 | Anneau de sélection | 56 × 28 | Ellipse au sol |
 
@@ -129,12 +129,12 @@ Aujourd'hui, les sprites du jeu sont rangés par type :
 ### Civilisation bretonne (en cours)
 **Unités :** Villageois (en jeu), Artisan, Soldat, Chevalier, Sorcière
 **Animaux :** Sanglier, Lapin, Cerf, et leurs petits
-**Bâtiments :** Town Center (en jeu), Maison, Ferme, Caserne, Écurie, Hutte de sorcière, Abri, Bibliothèque, Forge, Marché, Observatoire — chacun en version bois et en version pierre
+**Bâtiments :** Maison commune (en jeu), Maison, Ferme, Caserne, Écurie, Hutte de sorcière, Abri, Bibliothèque, Forge, Marché, Observatoire — chacun en version bois et en version pierre
 
 ### Civilisations suivantes (plus tard)
 Idées de départ, à revoir quand on attaquera chaque civilisation :
-- **Vikings :** Villageois, Guerrier (hache), Archer, Berserker ; Town Center, Caserne, Ferme, Tour de guet, Forge, Quai
-- **Japon féodal :** Villageois, Samouraï, Archer (Yumi), Ninja ; Town Center, Dojo, Rizière, Tour de guet, Forge, Sanctuaire
+- **Vikings :** Villageois, Guerrier (hache), Archer, Berserker ; Maison commune, Caserne, Ferme, Tour de guet, Forge, Quai
+- **Japon féodal :** Villageois, Samouraï, Archer (Yumi), Ninja ; Maison commune, Dojo, Rizière, Tour de guet, Forge, Sanctuaire
 
 ### UI de base (partagée)
 - Icônes des ressources : Bois et Or (en jeu), Nourriture, Pierre, Métal céleste

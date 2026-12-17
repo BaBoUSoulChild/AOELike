@@ -4,7 +4,7 @@ class_name Building
 
 ## Base commune des bâtiments (#53) : emprise au sol, points de vie (#38),
 ## sélection avec anneau et zone de clic (#33), états de dégâts (#45),
-## réparation, file de production, et chantier. Le Town Center en hérite ;
+## réparation, file de production, et chantier. La Maison commune en hérite ;
 ## les autres bâtiments sont décrits dans resources/batiments.cfg.
 ##
 ## Un bâtiment posé par le joueur commence en chantier : fondations, puis
@@ -38,7 +38,7 @@ const GROUP: StringName = &"buildings"
 ## Anneau de sélection au sol, à la taille d'une tuile (dessiné sous le bâtiment).
 const TEX_RING: Texture2D = preload("res://assets/shared/ui/selection_ring_building.png")
 ## Le chantier : fondations, puis échafaudage (dessins d'une tuile tirés par
-## tools/pixel-art/make_construction_site.py, à l'échelle du Town Center).
+## tools/pixel-art/make_construction_site.py, à l'échelle de la Maison commune).
 const TEX_FOUNDATION: Texture2D = preload("res://assets/shared/buildings/site_foundation.png")
 const TEX_SCAFFOLD: Texture2D = preload("res://assets/shared/buildings/site_scaffold.png")
 const SITE_SCALE: float = 0.6
@@ -141,12 +141,12 @@ func _ready() -> void:
 	_build_visual()
 
 # -------------------------------------------------------------------------------
-# Ce qui change d'un bâtiment à l'autre (le Town Center redéfinit tout cela)
+# Ce qui change d'un bâtiment à l'autre (la Maison commune redéfinit tout cela)
 # -------------------------------------------------------------------------------
 func display_name() -> String:
 	return BuildingCatalog.display_name(type_id)
 
-## Nom propre (« Town Center ») : pas de minuscule après l'article.
+## Nom propre (« Maison commune ») : pas de minuscule après l'article.
 func is_proper_noun() -> bool:
 	return false
 
@@ -242,7 +242,7 @@ func get_places() -> int:
 	return BuildingCatalog.places(type_id) if built and not _ruined else 0
 
 ## Dépôt (#135) : accepte-t-il cette ressource (ResourceNode.Type) ? Le
-## Town Center accepte tout, un camp ce que dit sa fiche.
+## Maison commune accepte tout, un camp ce que dit sa fiche.
 func accepts(_resource_type: int) -> bool:
 	return false
 
@@ -261,14 +261,14 @@ static func nearest_depot(tree: SceneTree, from: Vector2, resource_type: int) ->
 			best = b
 	return best
 
-## Les peureux s'y abritent (#39) : le Town Center seulement, pour l'instant.
+## Les peureux s'y abritent (#39) : la Maison commune seulement, pour l'instant.
 func is_refuge() -> bool:
 	return false
 
 # -------------------------------------------------------------------------------
 # Noms
 # -------------------------------------------------------------------------------
-## « la maison », « le Town Center » ; capital : « La maison ».
+## « la maison », « la Maison commune » ; capital : « La maison ».
 func the_name(capital: bool = false) -> String:
 	var noun: String = display_name() if is_proper_noun() else display_name().to_lower()
 	var article: String = "l'" if noun.left(1).to_lower() in ["a", "e", "é", "i", "o", "u"] \

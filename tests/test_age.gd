@@ -44,7 +44,7 @@ func _check_birth() -> void:
 	v.set_selected(true)
 	game._layout_left_panels()
 	var panel: SelectionPanel = game._selection_panel
-	check(panel.get_value_text("age") == "0 mois", "la fiche montre son âge : « %s »" % panel.get_value_text("age"))
+	check(panel.get_value_text("age") == "0 jour", "la fiche montre son âge, en jours avant son premier mois (#175) : « %s »" % panel.get_value_text("age"))
 	check(panel.get_value_text("potentiel").contains("★") or panel.get_value_text("potentiel").contains("☆"),
 		"et son potentiel en étoiles : « %s »" % panel.get_value_text("potentiel"))
 	game._deselect_all()

@@ -1,6 +1,6 @@
 extends "res://tests/base_test.gd"
 
-## Tri en Y au Town Center (#35) : un villageois ne marche jamais sur le
+## Tri en Y à la Maison commune (#35) : un villageois ne marche jamais sur le
 ## bâtiment. Il le contourne ; derrière, il est caché par lui ; devant, il est
 ## dessiné par-dessus.
 
@@ -24,7 +24,7 @@ func run() -> void:
 			other.position = tc.position + Vector2(0, core.y * 3.0)
 			other.move_to(other.position)
 	check(game._units_container.y_sort_enabled and tc.get_parent() == v.get_parent(),
-		"villageois et Town Center sont triés ensemble selon leur pied (tri en Y)")
+		"villageois et Maison commune sont triés ensemble selon leur pied (tri en Y)")
 	Engine.time_scale = 4.0
 	var worst_deposit: float = INF
 	var worst_cross: float = INF
@@ -45,7 +45,7 @@ func run() -> void:
 		# au dépôt : derrière le bâtiment (caché) côté nord, devant côté sud
 		if dir.y < 0.0 and v.position.y >= tc.position.y:
 			behind_ok = false
-			log_line("dépôt %s : pied à %s, devant le Town Center" % [side, v.position - tc.position])
+			log_line("dépôt %s : pied à %s, devant la Maison commune" % [side, v.position - tc.position])
 		if dir.y > 0.0 and v.position.y <= tc.position.y:
 			front_ok = false
 		if side in ["nord", "nord-est", "nord-ouest"]:
@@ -65,12 +65,12 @@ func run() -> void:
 	check(front_ok, "dépôt par le sud : le villageois est devant, dessiné par-dessus")
 	check(worst_cross >= 0.98, "aller de l'autre côté : il contourne le bâtiment et arrive (marge %.2f)" % worst_cross)
 
-	# ordre de déplacement sur le Town Center : il s'arrête au bord, de son côté
+	# ordre de déplacement sur la Maison commune : il s'arrête au bord, de son côté
 	v.position = tc.position + Vector2(0, core.y * 1.6)
 	v.move_to(tc.position)
 	var closest_tc: float = await _follow(v, func() -> bool: return not v._moving)
 	check(closest_tc >= 0.98 and v.position.y > tc.position.y,
-		"déplacement sur le Town Center : arrêt au bord, devant le bâtiment")
+		"déplacement sur la Maison commune : arrêt au bord, devant le bâtiment")
 	await shot("deplacement_sur_tc", tc.position + Vector2(0, -10), 2.0)
 
 	# un villageois posé dans le bâtiment en sort tout droit

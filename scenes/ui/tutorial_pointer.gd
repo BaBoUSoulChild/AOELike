@@ -3,7 +3,7 @@ extends Control
 class_name TutorialPointer
 
 ## Ce que le tutoriel montre (#149) : une flèche dorée qui rebondit au-dessus
-## d'un objet de la carte (un villageois, un buisson, le Town Center…), ou un
+## d'un objet de la carte (un villageois, un buisson, la Maison commune…), ou un
 ## cadre doré qui pulse autour d'un bouton de l'interface.
 
 const COLOR: Color = Color(1.0, 0.82, 0.3)
@@ -63,7 +63,7 @@ static func tip_for(game: Node2D, node: Node2D) -> Vector2:
 		return canvas * node.position - Vector2(0.0, LIFT)
 	var r: Rect2 = sprite.get_global_transform() * _drawn_rect(sprite)
 	var top: Vector2 = canvas * Vector2(r.get_center().x, r.position.y)
-	# un grand bâtiment (le Town Center) : la flèche sur son mur, au-dessus
+	# un grand bâtiment (la Maison commune) : la flèche sur son mur, au-dessus
 	# de son pied, plutôt qu'en haut du toit, souvent caché ou hors écran
 	if node is Building and (canvas * node.position).y - top.y > BIG:
 		return canvas * node.position - Vector2(0.0, BIG * 0.5)

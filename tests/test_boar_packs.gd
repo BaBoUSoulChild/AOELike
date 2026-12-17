@@ -50,7 +50,7 @@ func _check_layout() -> void:
 	check(dens_ok, "chaque meute vit autour d'un arbre de la carte")
 	check(boars_ok, "ce sont des sangliers sauvages, rattachés à leur meute et à son arbre")
 	check(near_ok, "ils apparaissent autour de leur arbre (%s tuile, à l'écartement près)" % str(Boar.WANDER_TILES))
-	check(far_ok, "les arbres des meutes sont à %d tuiles au moins du Town Center, et à %d l'un de l'autre"
+	check(far_ok, "les arbres des meutes sont à %d tuiles au moins de la Maison commune, et à %d l'un de l'autre"
 		% [game.DEN_MIN_TC_DISTANCE, int(game.DEN_SPACING)])
 	var trees: int = 0
 	for r: ResourceNode in game._resource_nodes:
@@ -75,7 +75,7 @@ func _check_den_rule() -> void:
 		and not game.is_den_tile_allowed(tc + Vector2i(n - 1, 1 - n), none)
 		and game.is_den_tile_allowed(tc + Vector2i(n, 0), none)
 		and game.is_den_tile_allowed(tc + Vector2i(2, -n), none),
-		"une meute vit à %d tuiles au moins du cœur du Town Center (en carré)" % n)
+		"une meute vit à %d tuiles au moins du cœur de la Maison commune (en carré)" % n)
 	var other: Array[Vector2i] = [tc + Vector2i(10, 0)]
 	check(not game.is_den_tile_allowed(tc + Vector2i(10, 3), other)
 		and game.is_den_tile_allowed(tc + Vector2i(10, 5), other),

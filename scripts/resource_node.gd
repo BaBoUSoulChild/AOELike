@@ -85,7 +85,7 @@ const LEAN_ANGLE: float = 0.07
 const HIT_WOOD: Array[Vector2] = [Vector2(-28.1, -31.0), Vector2(-21.6, -46.1), Vector2(-6.5, -58.3), Vector2(5.0, -59.0), Vector2(22.3, -54.7), Vector2(30.2, -46.1), Vector2(33.8, -33.1), Vector2(33.8, -27.4), Vector2(18.7, 9.4), Vector2(-12.2, 10.1), Vector2(-28.8, -23.0)]
 const HIT_GOLD: Array[Vector2] = [Vector2(-28.1, 9.7), Vector2(-22.3, 2.5), Vector2(-6.5, -9.7), Vector2(-2.2, -9.7), Vector2(13.0, -2.5), Vector2(20.2, 4.7), Vector2(22.3, 11.2), Vector2(18.7, 22.0), Vector2(13.0, 28.4), Vector2(0.0, 30.6), Vector2(-17.3, 25.6), Vector2(-29.5, 18.4), Vector2(-30.2, 16.9)]
 
-## Buisson de baies (#103) : de la nourriture sûre, près du Town Center.
+## Buisson de baies (#103) : de la nourriture sûre, près de la Maison commune.
 ## Plein, puis cueilli (il reste sur place, comme une souche). Dessins tirés
 ## par tools/pixel-art/make_berry_bush.py.
 const TEX_BERRY: Texture2D = preload("res://assets/shared/resources/berry_bush.png")

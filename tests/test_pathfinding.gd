@@ -35,7 +35,7 @@ func _check_grid() -> void:
 		for k: Vector2i in PathGrid.tile_cells(t):
 			if grid.is_solid(k):
 				tc_cells += 1
-	check(tc_cells == tc.tiles.size() * 4, "le Town Center bouche toute son emprise (%d cases)" % tc_cells)
+	check(tc_cells == tc.tiles.size() * 4, "la Maison commune bouche toute son emprise (%d cases)" % tc_cells)
 
 func _check_obstacles() -> void:
 	var tree: ResourceNode = nearest_resource(ResourceNode.Type.WOOD, tc.position)

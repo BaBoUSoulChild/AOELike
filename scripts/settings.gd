@@ -59,6 +59,9 @@ static var difficulty: String = "facile"
 ## démarre (pas gardé) ; et déjà proposé au premier lancement (gardé).
 ## Icônes d'action au-dessus des villageois (#151) : affichées par défaut.
 static var action_icons: bool = true
+## La fiche d'un personnage (#173) : courte par défaut (PV, tâche, humeur),
+## détaillée si le joueur l'a dépliée ; son choix est gardé.
+static var sheet_detailed: bool = false
 ## Défilement de la caméra quand la souris touche un bord de l'écran,
 ## comme dans Age of Empires (ordinateur) : actif par défaut.
 static var edge_scroll: bool = true
@@ -98,6 +101,7 @@ static func ensure_loaded() -> void:
 	difficulty = str(cfg.get_value("jeu", "difficulte", "facile"))
 	tutorial_offered = bool(cfg.get_value("jeu", "tutoriel_propose", false))
 	action_icons = bool(cfg.get_value("affichage", "icones_action", true))
+	sheet_detailed = bool(cfg.get_value("affichage", "fiche_detaillee", false))
 	edge_scroll = bool(cfg.get_value("commandes", "defilement_bords", true))
 	vivid_colors = bool(cfg.get_value("affichage", "couleurs_vives", true))
 	ui_size = clampi(int(cfg.get_value("affichage", "taille_interface", 1)), 0, 2)
@@ -114,6 +118,7 @@ static func save() -> void:
 	cfg.set_value("jeu", "difficulte", difficulty)
 	cfg.set_value("jeu", "tutoriel_propose", tutorial_offered)
 	cfg.set_value("affichage", "icones_action", action_icons)
+	cfg.set_value("affichage", "fiche_detaillee", sheet_detailed)
 	cfg.set_value("commandes", "defilement_bords", edge_scroll)
 	cfg.set_value("affichage", "taille_interface", ui_size)
 	cfg.set_value("affichage", "couleurs_vives", vivid_colors)
@@ -127,6 +132,11 @@ static func set_narration(value: Narration) -> void:
 static func set_action_icons(on: bool) -> void:
 	ensure_loaded()
 	action_icons = on
+	save()
+
+static func set_sheet_detailed(on: bool) -> void:
+	ensure_loaded()
+	sheet_detailed = on
 	save()
 
 static func set_edge_scroll(on: bool) -> void:

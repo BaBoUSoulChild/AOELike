@@ -5,7 +5,7 @@ class_name MapGen
 ## La génération de la grande carte (#132). À partir d'une graine, elle
 ## dessine un paysage : massifs de forêt (bruit), trouées et clairières,
 ## petits bosquets dans les prés, collines, groupes de rochers d'or et de
-## pierre, et un départ équitable autour du Town Center. Une même graine
+## pierre, et un départ équitable autour de la Maison commune. Une même graine
 ## donne toujours la même carte.
 ##
 ## Elle ne pose rien dans la scène : elle remplit un plan (sols, arbres,
@@ -23,7 +23,7 @@ var width: int = 0
 var height: int = 0
 var seed_value: int = 0
 var tc_tile: Vector2i = Vector2i.ZERO
-## Côté de l'emprise du Town Center, en tuiles (elle est réservée), et son
+## Côté de l'emprise de la Maison commune, en tuiles (elle est réservée), et son
 ## demi-côté.
 var tc_size: int = 6
 var tc_half: int = 3
@@ -65,6 +65,7 @@ func generate(map_w: int, map_h: int, map_seed: int, tc_footprint: int = 6) -> v
 	_place_deposits()
 	_place_caves()
 	_fair_start()
+	_narrow_start_trees()
 	_connect()
 	_link_caves()
 
@@ -81,17 +82,17 @@ func ground_at(t: Vector2i) -> int:
 func thing_at(t: Vector2i) -> int:
 	return things[index(t)] if in_bounds(t) else Thing.RESERVED
 
-## Distance au centre du Town Center, en tuiles (au sol).
+## Distance au centre de la Maison commune, en tuiles (au sol).
 func tc_distance(t: Vector2i) -> float:
 	return Vector2(t - tc_tile).length()
 
-## Coin du haut de l'emprise du Town Center (comme game.tc_origin()).
+## Coin du haut de l'emprise de la Maison commune (comme game.tc_origin()).
 func tc_origin() -> Vector2i:
 	@warning_ignore("integer_division")
 	return tc_tile - Vector2i.ONE * ((tc_size - 1) / 2)
 
 ## Vrai si un personnage passe par là (rien n'y pousse, sauf l'emprise du
-## Town Center, d'où l'on part).
+## Maison commune, d'où l'on part).
 func walkable(t: Vector2i) -> bool:
 	if not in_bounds(t):
 		return false
@@ -125,7 +126,7 @@ func _field(n: FastNoiseLite) -> PackedFloat32Array:
 	return out
 
 # --- Étapes --------------------------------------------------------------------
-## Le Town Center, tiré au hasard dans le milieu de la carte.
+## La Maison commune, tiré au hasard dans le milieu de la carte.
 func _place_town_center() -> void:
 	var share: float = clampf(Carte.num("carte", "centre", 0.4), 0.0, 1.0)
 	var margin := Vector2(width, height) * (1.0 - share) * 0.5
@@ -204,7 +205,7 @@ func _deposit_spot(prefer_hill: bool) -> Vector2i:
 			fallback = t
 	return fallback
 
-## Un départ équitable : rien près du Town Center ; un bois, un groupe d'or
+## Un départ équitable : rien près de la Maison commune ; un bois, un groupe d'or
 ## et un groupe de pierre à distance raisonnable, quoi qu'ait tiré le bruit.
 func _fair_start() -> void:
 	var free_r: float = Carte.num("depart", "zone_libre", 7.0)
@@ -228,7 +229,25 @@ func _fair_start() -> void:
 				break
 			_grow_cluster(_ring_spot(dep_lo + 1.0, dep_hi - 1.0), dep_min + 1, kind)
 
-## Combien de tuiles de ce genre entre lo et hi tuiles du Town Center.
+## Près de la Maison commune, pas de grande cime qui le recouvre (audit de la V1,
+## #167) : à moins de « zone_sans_grand_arbre » tuiles, un saule devient un
+## bouleau et un grand arbre un arbre adulte. Le bois reste à sa place.
+const NARROW_SPECIES: String = "bouleau"
+const WIDE_SPECIES: Array[String] = ["saule"]
+const WIDE_SIZE: String = "grand"
+const NARROW_SIZE: String = "adulte"
+
+func _narrow_start_trees() -> void:
+	var r: float = Carte.num("depart", "zone_sans_grand_arbre", 11.0)
+	for t: Vector2i in tree_size.keys():
+		if tc_distance(t) > r:
+			continue
+		if WIDE_SPECIES.has(String(tree_species.get(t, ""))):
+			tree_species[t] = NARROW_SPECIES
+		if String(tree_size[t]) == WIDE_SIZE:
+			tree_size[t] = NARROW_SIZE
+
+## Combien de tuiles de ce genre entre lo et hi tuiles de la Maison commune.
 func count_near(kind: int, lo: float, hi: float) -> int:
 	var n: int = 0
 	for y in range(tc_tile.y - ceili(hi), tc_tile.y + ceili(hi) + 1):
@@ -240,7 +259,7 @@ func count_near(kind: int, lo: float, hi: float) -> int:
 					n += 1
 	return n
 
-## Une tuile libre à une distance du Town Center comprise entre lo et hi.
+## Une tuile libre à une distance de la Maison commune comprise entre lo et hi.
 func _ring_spot(lo: float, hi: float) -> Vector2i:
 	for attempt in 200:
 		var a: float = _rng.randf() * TAU
@@ -292,7 +311,7 @@ func _clear(t: Vector2i) -> void:
 	tree_species.erase(t)
 
 # --- Tout est relié --------------------------------------------------------------
-## Chaque pré, chaque clairière doit être joignable depuis le Town Center :
+## Chaque pré, chaque clairière doit être joignable depuis la Maison commune :
 ## une petite poche fermée se remplit d'arbres, une grande s'ouvre par un
 ## passage taillé tout droit vers le village.
 const POCKET_FILL: int = 6
@@ -344,7 +363,7 @@ func _spread_reach(starts: Array[Vector2i], reached: PackedByteArray) -> void:
 				reached[index(k)] = 1
 				queue.append(k)
 
-## Les tuiles joignables depuis le Town Center (1), à quatre voisins.
+## Les tuiles joignables depuis la Maison commune (1), à quatre voisins.
 func reach_from_tc() -> PackedByteArray:
 	var seen := PackedByteArray()
 	seen.resize(width * height)
@@ -376,7 +395,7 @@ func _flood(start: Vector2i) -> Array[Vector2i]:
 				out.append(k)
 	return out
 
-## Taille un passage tout droit de `from` vers le Town Center, jusqu'à la
+## Taille un passage tout droit de `from` vers la Maison commune, jusqu'à la
 ## première tuile déjà joignable.
 func _carve_from(from: Vector2i, reached: PackedByteArray) -> Array[Vector2i]:
 	if _line_hits_cave(from, tc_tile):
@@ -445,7 +464,7 @@ func _link(from: Vector2i, reached: PackedByteArray) -> Array[Vector2i]:
 	return opened
 
 # --- Les grottes (#133) ------------------------------------------------------------
-## Grottes : loin du Town Center et les unes des autres, sur les collines de
+## Grottes : loin de la Maison commune et les unes des autres, sur les collines de
 ## préférence. L'emprise et un tour d'une tuile sont dégagés ; devant
 ## l'entrée, une avancée libre ; autour, un anneau de rochers de pierre.
 func _place_caves() -> void:

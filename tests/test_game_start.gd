@@ -1,8 +1,8 @@
 extends "res://tests/base_test.gd"
 
-## Début de partie (#36) : zone libre autour du Town Center, aucune ressource
+## Début de partie (#36) : zone libre autour de la Maison commune, aucune ressource
 ## coincée sous l'interface, extérieur de la carte sombre, villageois de
-## départ autour du Town Center.
+## départ autour de la Maison commune.
 
 const MAPS: int = 5  # parties générées pour vérifier le placement au hasard
 
@@ -34,8 +34,8 @@ func _check_start_villagers() -> void:
 		var norm: float = absf(d.x) / core.x + absf(d.y) / core.y
 		if Echelle.ground_metres(d) > Echelle.metres(TownCenter.FOOTPRINT_TILES) or norm < 1.0 or d.y <= 0.0:
 			around = false
-			log_line("villageois de départ à %s du Town Center" % d)
-	check(around, "les 3 villageois de départ sont autour du Town Center, devant lui, hors de son emprise")
+			log_line("villageois de départ à %s de la Maison commune" % d)
+	check(around, "les 3 villageois de départ sont autour de la Maison commune, devant lui, hors de son emprise")
 	var canvas: Transform2D = game.get_viewport().get_canvas_transform()
 	var view: Rect2 = game.get_viewport().get_visible_rect()
 	var visible: bool = true
@@ -90,7 +90,7 @@ func _check_free_zone() -> void:
 			var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(res.position))
 			if game.tc_free_distance(tile) <= game.TC_FREE_RADIUS:
 				too_close += 1
-				log_line("carte %d : ressource sur la tuile %s, trop près du Town Center" % [i, tile])
+				log_line("carte %d : ressource sur la tuile %s, trop près de la Maison commune" % [i, tile])
 			match res.resource_type:
 				ResourceNode.Type.WOOD:
 					wood += 1
@@ -99,7 +99,7 @@ func _check_free_zone() -> void:
 				ResourceNode.Type.STONE:
 					stone += 1
 		counts_ok = counts_ok and wood == game.WOOD_COUNT and gold == game.GOLD_COUNT and stone == game.STONE_COUNT
-	check(too_close == 0, "%d cartes : aucune ressource à %d tuiles ou moins du Town Center" % [MAPS, game.TC_FREE_RADIUS])
+	check(too_close == 0, "%d cartes : aucune ressource à %d tuiles ou moins de la Maison commune" % [MAPS, game.TC_FREE_RADIUS])
 	check(counts_ok, "toujours %d arbres, %d rochers d'or et %d carrières de pierre"
 		% [game.WOOD_COUNT, game.GOLD_COUNT, game.STONE_COUNT])
 	check(under_ui == 0, "%d cartes : au démarrage, aucune ressource sous l'interface" % MAPS)

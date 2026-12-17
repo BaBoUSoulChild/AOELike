@@ -18,6 +18,8 @@ config/name="Edge of Empire"
 config/description="Real-Time Strategy game inspired by Age of Empires"
 run/main_scene="res://scenes/main/main.tscn"
 config/features=PackedStringArray("4.6", "GL Compatibility")
+boot_splash/bg_color=Color(0.0784314, 0.0784314, 0.117647, 1)
+boot_splash/show_image=false
 
 [display]
 

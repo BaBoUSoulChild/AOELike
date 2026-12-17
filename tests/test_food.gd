@@ -1,7 +1,7 @@
 extends "res://tests/base_test.gd"
 
 ## La nourriture (#52) : la carcasse se récolte comme le bois et l'or, la
-## viande va au Town Center, le compteur monte, la carcasse vide disparaît.
+## viande va à la Maison commune, le compteur monte, la carcasse vide disparaît.
 
 var tc: TownCenter
 
@@ -63,11 +63,11 @@ func _check_harvest_cycle() -> void:
 	var carrying: bool = await wait_until(func() -> bool:
 		return v.get_carry_amount() > 0 and v._state == Villager.State.GOING_TO_DEPOT, 12.0)
 	check(carrying and v._carry_type == ResourceNode.Type.FOOD and v._sprite.texture == Villager.TEX_CARRY_MEAT,
-		"il découpe, puis rapporte la viande au Town Center (on le voit porter un jambon)")
+		"il découpe, puis rapporte la viande à la Maison commune (on le voit porter un jambon)")
 	var carried: int = v.get_carry_amount()
 	var deposited: bool = await wait_until(func() -> bool: return game._food > 0, 12.0)
 	check(deposited and game._food == carried and game._food_value.text == str(carried),
-		"au Town Center, la nourriture monte au compteur (+%d)" % carried)
+		"à la Maison commune, la nourriture monte au compteur (+%d)" % carried)
 	check(game._toasts.find_toast("+%d nourriture déposée" % carried) != null,
 		"un toast l'annonce : « +%d nourriture déposée »" % carried)
 	var moved_on: bool = await wait_until(func() -> bool:
@@ -80,7 +80,7 @@ func _check_harvest_cycle() -> void:
 	game._deselect_all()
 
 ## Un endroit près de pos, loin de toute autre ressource (un clic sur la
-## carcasse ne doit pas tomber sur un arbre) et hors du Town Center ; libre
+## carcasse ne doit pas tomber sur un arbre) et hors de la Maison commune ; libre
 ## aussi en pos + pair si on en demande un second, voisin.
 func _free_spot(pos: Vector2, pair: Vector2 = Vector2.ZERO) -> Vector2:
 	for r in range(0, 600, 40):

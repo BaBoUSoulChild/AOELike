@@ -21,6 +21,10 @@ enum Category { HARVEST, PRODUCTION, ALERT, REFUSAL, WORLD }
 
 const LIFETIME: float = 30.0
 const MAX_VISIBLE: int = 5
+## Pendant le tutoriel, au plus 3 toasts (#170) : la flèche garde de la place.
+const MAX_VISIBLE_TUTORIAL: int = 3
+## Un toast sous la flèche du tutoriel s'efface presque (#170).
+const YIELD_ALPHA: float = 0.12
 const FADE_TIME: float = 1.0
 const SLIDE_TIME: float = 0.25
 const WIDTH: float = 264.0
@@ -72,6 +76,12 @@ class Toast extends PanelContainer:
 ## Du plus récent (en haut) au plus ancien.
 var _toasts: Array[Toast] = []
 
+## Combien de toasts à la fois (3 pendant le tutoriel, #170).
+var max_visible: int = MAX_VISIBLE
+## La flèche du tutoriel, en pixels d'écran (sa pointe et son corps) : les
+## toasts qu'elle traverse s'effacent pour la laisser voir (#170).
+var yield_rect: Rect2 = Rect2()
+
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 
@@ -91,7 +101,7 @@ func notify(category: Category, text: String, world_pos: Vector2 = Vector2.INF, 
 			return t
 	var toast: Toast = _make_toast(category, text, world_pos, icon)
 	_toasts.push_front(toast)
-	while _toasts.size() > MAX_VISIBLE:
+	while _toasts.size() > max_visible:
 		var oldest: Toast = _toasts.pop_back()
 		oldest.queue_free()
 	_layout(0.0, true)
@@ -206,5 +216,9 @@ func _layout(delta: float, snap_new: bool) -> void:
 		else:
 			t.position.y = lerpf(t.position.y, y, 1.0 - exp(-14.0 * delta))
 		t.position.x = -WIDTH + (1.0 - ease(appear, 0.4)) * (WIDTH + 16.0)
-		t.modulate.a = minf(appear, clampf(t.life / FADE_TIME, 0.0, 1.0))
+		var alpha: float = minf(appear, clampf(t.life / FADE_TIME, 0.0, 1.0))
+		if yield_rect.has_area() and t.get_global_rect().intersects(yield_rect):
+			alpha = minf(alpha, YIELD_ALPHA)
+		t.modulate.a = alpha
+		t.mouse_filter = Control.MOUSE_FILTER_IGNORE if alpha <= YIELD_ALPHA else Control.MOUSE_FILTER_STOP
 		y += t.size.y + GAP

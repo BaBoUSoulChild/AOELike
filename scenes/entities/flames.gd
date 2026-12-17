@@ -13,7 +13,7 @@ const FRAMES: int = 4
 const FPS: float = 8.0
 ## Cadrage d'une image (lu aussi par l'atelier, tools/pixel-editor) : le
 ## pied de la flamme, 4 pixels au-dessus du bas de l'image (28 de haut), est
-## posé sur le foyer ; échelle de celle du Town Center.
+## posé sur le foyer ; échelle de celle de la Maison commune.
 const SPRITE_OFFSET: Vector2 = Vector2(0.0, -10.0)
 const SPRITE_SCALE: float = 0.6
 

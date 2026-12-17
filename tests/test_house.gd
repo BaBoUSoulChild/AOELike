@@ -23,7 +23,7 @@ func _told(event: String) -> Narrator.Entry:
 			return e
 	return null
 
-## Une tuile libre où poser une maison, la plus proche du Town Center.
+## Une tuile libre où poser une maison, la plus proche de la Maison commune.
 func _free_tile() -> Vector2i:
 	for r: int in range(2, 12):
 		for dx: int in range(-r, r + 1):
@@ -46,7 +46,7 @@ func _build_house() -> House:
 func _check_house_gives_places() -> void:
 	await frames(1)
 	check(game.pop_capacity() == 10 and game._pop_value.text == "3/10",
-		"au départ, le Town Center donne 10 places (« %s »)" % game._pop_value.text)
+		"au départ, la Maison commune donne 10 places (« %s »)" % game._pop_value.text)
 	var site: Building = game.place_building("maison", _free_tile())
 	check(site is House and not site.built and game.pop_capacity() == 10,
 		"un chantier de maison ne donne encore aucune place")
@@ -101,7 +101,7 @@ func _check_cap() -> void:
 		if b is House and b.built:
 			houses += 1
 	check(houses == 10 and game.pop_capacity() == 50,
-		"10 maisons et le Town Center donneraient 60 places : le plafond reste à 50 (%d)" % game.pop_capacity())
+		"10 maisons et la Maison commune donneraient 60 places : le plafond reste à 50 (%d)" % game.pop_capacity())
 	var pop: int = game._population_total()
 	for i: int in 50 - pop:
 		game.produce("villageois", tc)
@@ -139,7 +139,7 @@ func _check_destroyed() -> void:
 	await wait_until(func() -> bool: return game._villagers.size() > n, tc.current_duration() + 1.5)
 	check(game._villagers.size() == 14 and tc.get_queue_size() == 1 and tc.get_time_left() == 0.0,
 		"personne ne part ; le villageois prêt attend dans la file, faute de place")
-	check(not game.produce("villageois", tc), "et le Town Center refuse toute nouvelle commande")
+	check(not game.produce("villageois", tc), "et la Maison commune refuse toute nouvelle commande")
 	# une maison rebâtie : il sort
 	_build_house()
 	var out: bool = await wait_until(func() -> bool: return game._villagers.size() == 15, 2.0)

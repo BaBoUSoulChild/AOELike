@@ -7,7 +7,7 @@ extends "res://tests/base_test.gd"
 ## un téléphone en paysage ; sans place, il attend. Le message de fluidité
 ## n'est plus dit au joueur (voir test_big_map).
 
-const LONG_TEXT: String = "Cet arbre est entièrement coupé : il n'en reste qu'une souche. Les villageois qui y travaillaient passent d'eux-mêmes à un arbre voisin, à 12 m au plus. S'il n'y en a pas, ils rapportent leur bois au Town Center et attendent vos ordres."
+const LONG_TEXT: String = "Cet arbre est entièrement coupé : il n'en reste qu'une souche. Les villageois qui y travaillaient passent d'eux-mêmes à un arbre voisin, à 12 m au plus. S'il n'y en a pas, ils rapportent leur bois à la Maison commune et attendent vos ordres."
 
 func run() -> void:
 	_check_default_setting()
@@ -102,11 +102,11 @@ func _check_screen(screen: Vector2i) -> void:
 	check(game._build_menu.visible, "%d × %d : un villageois sélectionné, le menu « Construire » est ouvert" % [screen.x, screen.y])
 	_clear_of_ui(screen, "un villageois et le menu")
 	await shot("villageois_%dx%d" % [screen.x, screen.y], game._town_center.position, 0.5)
-	# le Town Center : sa fiche et ses boutons de production
+	# la Maison commune : sa fiche et ses boutons de production
 	game._deselect_all()
 	game._select_building(game._town_center)
 	await frames(4)
-	_clear_of_ui(screen, "le Town Center")
+	_clear_of_ui(screen, "la Maison commune")
 	await shot("town_center_%dx%d" % [screen.x, screen.y], game._town_center.position, 0.5)
 	game._select_building(null)
 	game._deselect_all()

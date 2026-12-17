@@ -56,7 +56,7 @@ func _check_same_deposit() -> void:
 		return six.all(func(v: Villager) -> bool: return v.get_carry_amount() == 0 and v._state == Villager.State.FREE), 30.0)
 	await wait_until(func() -> bool: return _spread_ok(six), 10.0)
 	check(done, "6 villageois déposent en même temps : personne ne reste bloqué")
-	check(_spread_ok(six), "après quelques secondes, chacun a sa place au bord du Town Center")
+	check(_spread_ok(six), "après quelques secondes, chacun a sa place au bord de la Maison commune")
 	check(_each_clickable(six), "chacun se sélectionne d'un seul clic")
 	var on_building: bool = false
 	for v: Villager in six:

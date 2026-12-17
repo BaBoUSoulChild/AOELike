@@ -97,7 +97,7 @@ func _check_brave_ripostes() -> void:
 	check((v._state == Villager.State.GOING_TO_RES or v._state == Villager.State.COLLECTING) and v._target_resource == tree,
 		"l'attaquant mort, il reprend sa récolte sur le même arbre")
 
-# --- Peureux : court s'abriter au Town Center, puis reprend sa tâche --------
+# --- Peureux : court s'abriter à la Maison commune, puis reprend sa tâche --------
 func _check_fearful_flees() -> void:
 	var v: Villager = game._villagers[2]
 	v.stats.brave = false
@@ -113,7 +113,7 @@ func _check_fearful_flees() -> void:
 	await _wait_game(0.4)
 	await shot("fuite", v.position, 1.0)
 	var sheltered: bool = await wait_until(func() -> bool: return v.is_sheltered(), 20.0)
-	check(sheltered and not v.visible and not v.is_targetable(), "il s'abrite dans le Town Center : on ne peut plus l'attaquer")
+	check(sheltered and not v.visible and not v.is_targetable(), "il s'abrite dans la Maison commune : on ne peut plus l'attaquer")
 	await frames(2)
 	check(boar.get_attack_target() == null, "le sanglier perd sa cible")
 	var back: bool = await wait_until(func() -> bool: return v.visible and v._target_resource == tree \

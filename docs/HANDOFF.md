@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 17 décembre 2026 : sprint 18 « Finitions V1 » livré (PR de fin de sprint ouverte, à fusionner par le PO) : c'est la **V1**, nommée « Edge of Empire ». Sprint 17 « Première partie » fusionné (PR #164). Ensuite : la session de test de la partenaire du PO (déjà commencée : le défilement par les bords vient de son premier essai), puis le sprint 19, « Apocalypses ».
+État au 17 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18 « Finitions V1 », PR #165 fusionnée). Un audit de la V1 en ligne, joué comme un nouveau joueur, a donné 18 constats ; les solutions, validées par le PO, sont livrées dans la PR « Audit de la V1 — lisibilité » (#166 à #179, à fusionner par le PO). Ensuite : la session de test de la partenaire du PO, la mesure de l'horloge (point 17), puis le sprint 19, « Apocalypses ».
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -29,7 +29,8 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 16 — Une vraie partie (V1) | #56, #79, #145 | ✅ fusionné (PR #154) |
 | Corrections après le sprint 16 | #141, #142, #144 (PR #143) ; #155, #156 (PR #157) | ✅ fusionné |
 | 17 — Première partie (V1) | #146, #147, #148, #149, pillard | ✅ fusionné (PR #164) |
-| **18 — Finitions V1** | #150, #151, #152, #153, entraide, retours du premier test (bords, double-clic, écran 2K, couleurs, ferme, métier, souches) | livré, PR à fusionner |
+| **18 — Finitions V1** | #150, #151, #152, #153, entraide, retours du premier test (bords, double-clic, écran 2K, couleurs, ferme, métier, souches) | ✅ fusionné (PR #165) |
+| **Audit de la V1 — lisibilité** | #166 à #179 (14 tickets, milestone 17) | livré, PR à fusionner |
 | Session de test V1 | une partie de chaque mode par la partenaire du PO | en cours (premier retour intégré au sprint 18) |
 | 19 — Apocalypses | #60, #74, #78 | à faire |
 | 20 — Le camp ennemi | #80 | à faire |
@@ -260,9 +261,39 @@ Lancé le 17/12 (« go » du PO). Un commit par ticket, plus l'entraide (décisi
 
 ### Points à surveiller
 - La fluidité sur l'ordinateur et le téléphone du PO (F9) : si l'ordinateur passe sous 30 images/s, la carte passera en 128 × 128 (`resources/carte.cfg`).
-- La partie reprise recentre la vue sur le Town Center (la caméra n'est pas enregistrée).
+- La partie reprise recentre la vue sur la Maison commune (la caméra n'est pas enregistrée).
 - Le bouton « Menu » touche presque le bas de l'écran : la souris qui le vise peut faire défiler la vue.
 - L'atelier pixel art (artefact) doit être republié avec les icônes d'action (`tools/pixel-editor/index.html`).
+
+## Audit de la V1 — lisibilité (après le sprint 18)
+Le 17/12, le PO a demandé un regard extérieur sur la V1 en ligne : Claude l'a jouée dans le Chrome du PO comme un nouveau joueur (écran titre, tutoriel, Survie) et a rendu 18 constats, puis une solution détaillée par constat (`/mnt/project-files/audit-v1-en-ligne/AUDIT.md` et `SOLUTIONS.md`, captures). Le PO a tout validé sauf les boutons + et − de zoom (« on zoome à la molette ou au pincement ») : décision 79. Un ticket par solution (#166 à #179, milestone « Audit de la V1 — lisibilité »), un commit par ticket, dans l'ordre ci-dessous.
+
+### Ce qui est livré
+- **#166 Zoom de départ et clic** : `START_ZOOM` 0,45 (le village et ses abords) ; à la souris, un personnage se prend à 24 pixels d'écran près (`MOUSE_MIN_PX`, `Unit.touch_test`), même dézoomé. Tests : `test_action_icons`.
+- **#167 Départ sans grand arbre** : `MapGen._narrow_start_trees` : à 11 tuiles ou moins de la Maison commune (`carte.cfg [depart] zone_sans_grand_arbre`), un saule devient bouleau et un grand arbre devient adulte. Tests : `test_map_gen`.
+- **#169 Tutoriel plus court** : 100 bois en plus (`tutoriel.cfg`, `bois`), chantiers ×3 (`chantier`), avancement dans le cadre (« Chantier : 40 % », `avancement`) ; la consigne de la maison demande « un autre villageois ». `Tutorial.bonus_wood`, `build_factor`, `site_progress`. Tests : `test_tutorial`.
+- **#170 Toasts du tutoriel** : `ToastStack.max_visible` (3 pendant le tutoriel) et `yield_rect` : un toast sur la flèche dorée passe à 12 % d'opacité et laisse passer les clics ; les textes `narrateur.tutoriel_*` se remplacent (`remplace` dans `recits.cfg`). Tests : `test_notifications`, `test_tutorial`.
+- **#171 Glissement de caméra** : `Game.glide_camera` (0,6 s, interrompu si le joueur reprend la caméra) pour la touche virgule, les clics sur un toast et le tutoriel ; `camera_goal()` donne la destination. La mini-carte reste instantanée. Tests : `test_idle` (et attentes dans les tests du tutoriel et des toasts).
+- **#172 Baies signalées** : `Game._announce_berries` : le premier texte du narrateur (`{baies}` de `debut`) et un toast disent la direction (`direction_text`, 8 directions) ; `MiniMap.ping` fait clignoter un cercle doré 5 s. Pas en tutoriel. Tests : `test_berries`.
+- **#173 Fiche courte** : PV, tâche en mots (`SelectionPanel.task_text`), humeur ; « Détails ▸ » pour le reste ; `Settings.sheet_detailed` (gardé, courte par défaut). Tests : `test_unit_stats`.
+- **#174 Fondations en mots** : « simples » sous 50 %, « solides » au-dessus, pourcentage dans la bulle ; bouton « Reprendre les fondations » caché sans artisan. Tests : `test_upkeep`.
+- **#175 Date avec le jour** : `GameClock.day_date_text` (« Jour 2 · Mois 1 · An 1 ») dans le bandeau ; l'âge en jours le premier mois. Tests : `test_clock`, `test_climate`, `test_age`.
+- **#178 Bouton principal** : « Jouer » plein et doré, « Apprendre à jouer » encadré ; l'inverse au tout premier lancement (`Main._style_main`). Tests : `test_tutorial_quit`.
+- **#179 Bandeau sombre** : fond à 75 % sous la barre des ressources et les boutons du haut et du bas (`Game.hud_box`, `_darken_button`).
+- **#177 Écran de chargement** : `web/shell.html` (d'après `full-size.html` de Godot 4.3) : fond #14141e, titre, phrase, barre dorée, en français, sans logo Godot ; `export_presets.cfg` (`html/custom_html_shell`), `boot_splash` sans image. Vérifié par un export local et une capture Playwright.
+- **#168 Silhouette** : `scenes/entities/silhouette.gdshader` ; un personnage caché par un arbre ou un bâtiment est redessiné par-dessus en couleur unie (bleu ou rouge, 60 %, `Unit.set_silhouette`) ; `Game.find_covers` enregistre tous les couverts de chaque humain. Tests : `test_far_view`.
+- **#176 Maison commune** : « Town Center » devient « Maison commune » (féminin) dans les textes du jeu, l'encyclopédie, la documentation et le README ; le code garde `TownCenter` et l'article `town-center`. Les rapports de recette passés ne changent pas.
+- Recette dans Chrome : `tests/acceptation/RESULTATS-2026-12-17-audit-v1.md`, sans défaut ; captures dans `/mnt/project-files/recette-audit-v1/`.
+- Tests : 77 fichiers, 1 795 vérifications, vertes en passe normale et en passe lente (`--max-fps 20`).
+
+### Valeurs de l'audit
+- 🔵 Validées par le PO (décision 79, 17/12) : zoom de départ 0,45 ; tout le reste de l'audit, dont le nom « Maison commune » (décision 78).
+- 🟡 Proposées, à régler en jouant : 24 px de clic, zone de 11 tuiles sans grand arbre, tutoriel +100 bois et chantiers ×3, 3 toasts et 12 % d'opacité, glissement 0,6 s, ping de 5 s, silhouette à 60 %, seuil des fondations à 50 %, fond du bandeau à 75 %.
+
+### Points à surveiller
+- **Point 17 de l'audit** : l'horloge a semblé plus lente que le temps réel. Pas de ticket : le PO chronomètre d'abord le tutoriel (un mois = 30 minutes en vitesse normale).
+- Les boutons + et − de zoom ne sont pas faits (refusés par le PO).
+- La silhouette ajoute un dessin par personnage caché : surveiller la fluidité (F9) avec beaucoup d'habitants en forêt.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :
@@ -272,7 +303,7 @@ Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les
 - Chaque ticket de jeu apporte : textes du narrateur, répliques, article d'encyclopédie, docs passées en 🟢 (règle de fin de ticket).
 - Réparation payante (moitié des matériaux, hors or), villageois très lent (0,5 PV/s), artisan 5 PV/s.
 - Annuler un chantier rend la part restante ; les bâtisseurs gardent l'expérience.
-- Dépôts : le Town Center prend tout ; depuis le sprint 15, les camps de bûcheron (bois) et de mineur (or et pierre) prennent ce qu'ils acceptent quand ils sont plus près. Maison +5 places, plafond 50.
+- Dépôts : la Maison commune (« Town Center » jusqu'à l'audit de la V1, décision 78) prend tout ; depuis le sprint 15, les camps de bûcheron (bois) et de mineur (or et pierre) prennent ce qu'ils acceptent quand ils sont plus près. Maison +5 places, plafond 50.
 - Usure selon le calendrier : bois −30 %/mois, pierre −12 %/mois.
 - Entretien lancé depuis la fiche du bâtiment (« Entretenir (3 bois) ») ; le clic droit n'entretient plus un bâtiment intact ; sans matériaux, l'ordre est refusé tout de suite (16/12, #155, décisions 62 et 63).
 

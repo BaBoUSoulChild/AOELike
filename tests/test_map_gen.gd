@@ -65,7 +65,18 @@ func _check_plan_rules() -> void:
 			var t := Vector2i(x, y)
 			if g.tc_distance(t) <= free_r and g.thing_at(t) != MapGen.Thing.NONE and g.thing_at(t) != MapGen.Thing.RESERVED:
 				clear = false
-	check(clear, "rien ne pousse à moins de %d m du Town Center" % roundi(Echelle.metres(free_r)))
+	check(clear, "rien ne pousse à moins de %d m de la Maison commune" % roundi(Echelle.metres(free_r)))
+	# pas de grande cime sur la Maison commune (#167)
+	var narrow_r: float = Carte.num("depart", "zone_sans_grand_arbre", 11.0)
+	var wide: int = 0
+	var near: int = 0
+	for t: Vector2i in g.tree_size.keys():
+		if g.tc_distance(t) <= narrow_r:
+			near += 1
+			if g.tree_size[t] == "grand" or g.tree_species.get(t, "") == "saule":
+				wide += 1
+	check(narrow_r == 11.0 and near > 0 and wide == 0,
+		"ni saule ni grand arbre à moins de 11 tuiles de la Maison commune (%d arbres proches)" % near)
 	var wood: int = g.count_near(MapGen.Thing.TREE, Carte.num("depart", "bois_min", 9.0), Carte.num("depart", "bois_max", 15.0))
 	var lo: float = Carte.num("depart", "gisement_min", 12.0)
 	var hi: float = Carte.num("depart", "gisement_max", 20.0)
@@ -73,7 +84,7 @@ func _check_plan_rules() -> void:
 	check(g.count_near(MapGen.Thing.GOLD, lo, hi) >= 4 and g.count_near(MapGen.Thing.STONE, lo, hi) >= 4,
 		"un groupe d'or et un groupe de pierre entre %d et %d m" % [roundi(Echelle.metres(lo)), roundi(Echelle.metres(hi))])
 	var c: Vector2 = Vector2(g.tc_tile) / 192.0
-	check(c.x > 0.25 and c.x < 0.75 and c.y > 0.25 and c.y < 0.75, "le Town Center est dans le milieu de la carte")
+	check(c.x > 0.25 and c.x < 0.75 and c.y > 0.25 and c.y < 0.75, "la Maison commune est dans le milieu de la carte")
 	# tout est relié
 	var reached: PackedByteArray = g.reach_from_tc()
 	var cut_off: int = 0
@@ -97,7 +108,7 @@ func _check_determinism() -> void:
 func _check_game() -> void:
 	var g: MapGen = game.plan
 	check(g != null and game.map_seed == 4242 and game.TC_TILE == g.tc_tile and game._town_center.tiles.has(g.tc_tile),
-		"la partie pose son Town Center où le plan l'a mis")
+		"la partie pose sa Maison commune où le plan l'a mis")
 	var trees: int = 0
 	var gold: int = 0
 	for n: ResourceNode in game._resource_nodes:

@@ -8,7 +8,7 @@ func wants_berries() -> bool:
 	return true
 
 func run() -> void:
-	check(is_equal_approx(game.START_ZOOM, 0.7), "zoom de départ : 0,7 (une vingtaine de pixels de plus qu'à 0,5)")
+	check(is_equal_approx(game.START_ZOOM, 0.45), "zoom de départ : 0,45 (audit de la V1, #166)")
 	var icons: ActionIcons = game._action_icons
 	check(icons != null and icons.is_inside_tree(), "la couche des icônes d'action est en place")
 	var tc: TownCenter = game._town_center

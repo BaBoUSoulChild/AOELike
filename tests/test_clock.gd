@@ -21,7 +21,9 @@ func _check_start(clock: GameClock) -> void:
 	check(clock.day_number() == 1 and clock.month() == 1 and clock.year() == 1 and clock.phase() == GameClock.Phase.DAY,
 		"la partie commence au matin du premier jour : mois 1, an 1")
 	game._clock_display.refresh("")
-	check(game._clock_display.date_label.text == "Mois 1 · An 1", "le bandeau affiche la date « Mois 1 · An 1 »")
+	check(game._clock_display.date_label.text == "Jour 1 · Mois 1 · An 1", "le bandeau affiche la date « Jour 1 · Mois 1 · An 1 » (#175)")
+	check(SelectionPanel.age_text(_life_of_age(0.0), false) == "0 jour" and SelectionPanel.age_text(_life_of_age(0.7), false) == "2 jours"
+		and SelectionPanel.age_text(_life_of_age(1.2), false) == "1 mois", "l'âge en jours avant le premier mois (#175)")
 	check(GameClock.MONTH_SECONDS == 1800.0 and GameClock.DAYS_PER_MONTH == 3,
 		"un mois = 3 journées = 30 minutes de jeu en vitesse normale")
 	check(Upkeep.MINUTES_PER_MONTH == 30.0, "l'usure des bâtiments suit le même mois que le calendrier (30 minutes)")
@@ -90,7 +92,7 @@ func _check_night(clock: GameClock) -> void:
 		toast_ok = toast_ok or t.text == game.MSG_NIGHT
 	check(toast_ok and game._toasts._toasts.size() > toasts_before, "un toast annonce « La nuit tombe »")
 	check(said, "le narrateur explique la nuit et son froid")
-	check(tc.are_lights_on(), "les fenêtres du Town Center s'éclairent")
+	check(tc.are_lights_on(), "les fenêtres de la Maison commune s'éclairent")
 	check(game._fireflies.is_shining() and game._fireflies.count() > 0, "des lucioles dansent près des arbres")
 	var v: Human = game._villagers[0]
 	game._on_villager_selected(v)
@@ -111,7 +113,7 @@ func _check_cold(clock: GameClock) -> void:
 		"la nuit, loin des bâtiments : −10 %% de récolte (%d au lieu de %d)" % [v.harvest_per_tick(), v.collect_per_tick])
 	check(is_equal_approx(v.get_attack(), v.stats.get_stat("attaque") * 0.9), "et −10 % d'attaque")
 	v.position = game._town_center.position + Vector2(100, 50)
-	check(not v.feels_cold() and v.harvest_per_tick() == v.collect_per_tick, "près du Town Center, à l'abri : pas de froid")
+	check(not v.feels_cold() and v.harvest_per_tick() == v.collect_per_tick, "près de la Maison commune, à l'abri : pas de froid")
 	clock.skip_to(0.3)
 	await frames(2)
 	v.position = far
@@ -141,3 +143,9 @@ func _check_menu() -> void:
 	await shot("menu", game._town_center.position, 1.0)
 	game._game_menu.resume_button.pressed.emit()
 	check(not game._game_menu.visible, "« Reprendre » le referme")
+
+## Une vie de cet âge, en mois (#175).
+func _life_of_age(months: float) -> Life:
+	var l := Life.new(UnitStats.roll("villageois"))
+	l.age = months
+	return l

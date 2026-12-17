@@ -17,7 +17,7 @@ func run() -> void:
 	game._wood = 5000
 	game._touch_mode = true
 	cam.zoom = Vector2.ONE
-	# trois personnages côte à côte, loin des arbres, au sud-est du Town Center
+	# trois personnages côte à côte, loin des arbres, au sud-est de la Maison commune
 	var base: Vector2i = _free_spot()
 	a = game._spawn_villager_at(base.x, base.y)
 	b = game._spawn_villager_at(base.x + 2, base.y)
@@ -106,11 +106,11 @@ func _check_buildings() -> void:
 	check(_selected().is_empty() and game._selected_building == site,
 		"maison en ruine : elle est sélectionnée, aucun ordre")
 	game._select_building(null)
-	# le Town Center sans charge : sélectionné
+	# la Maison commune sans charge : sélectionné
 	game._handle_tap(b.position + Vector2(0, -20))
 	game._handle_tap(tc.position + Vector2(0, -80))
 	check(_selected().is_empty() and game._selected_building == tc,
-		"Town Center, sans charge : il est sélectionné")
+		"Maison commune, sans charge : il est sélectionné")
 	game._select_building(null)
 	# avec une charge : déposer
 	b._carry_amount = 10
@@ -118,19 +118,19 @@ func _check_buildings() -> void:
 	game._handle_tap(b.position + Vector2(0, -20))
 	game._handle_tap(tc.position + Vector2(0, -80))
 	check(_selected() == [b] and b._state == Unit.State.GOING_TO_DEPOT,
-		"Town Center, avec une charge : le villageois va la déposer")
+		"Maison commune, avec une charge : le villageois va la déposer")
 	b.stop()
 	b._carry_amount = 0
-	# le Town Center abîmé : réparer
+	# la Maison commune abîmée : réparer
 	tc.take_damage(200.0)
 	game._handle_tap(tc.position + Vector2(0, -80))
 	check(_selected() == [b] and b._state == Unit.State.GOING_TO_REPAIR,
-		"Town Center abîmé : le villageois part le réparer")
+		"Maison commune abîmée : le villageois part le réparer")
 	b.stop()
 	tc.repair(tc.health.max_hp)
 	game._deselect_all()
 
-## Un emplacement de maison à droite du Town Center à l'écran, pas derrière
+## Un emplacement de maison à droite de la Maison commune à l'écran, pas derrière
 ## lui : ses 18 m de haut cacheraient la maison (#125).
 func _house_tile() -> Vector2i:
 	return free_site("maison", game.TC_TILE + Vector2i(6, -6))
@@ -147,7 +147,7 @@ func _check_close_button() -> void:
 
 # --- Tolérance au doigt -----------------------------------------------------------------
 func _check_tolerance() -> void:
-	# le villageois est peut-être encore en route vers le Town Center à réparer :
+	# le villageois est peut-être encore en route vers la Maison commune à réparer :
 	# selon l'image où on le prend, le point d'essai tombait près d'un autre
 	# personnage ou du bâtiment (échec rare de la passe lente). On le ramène.
 	game._deselect_all()

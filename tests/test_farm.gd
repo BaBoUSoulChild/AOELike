@@ -85,7 +85,7 @@ func _check_harvest(farm: Farm) -> void:
 	check(v._target_resource == farm.field, "clic droit sur le champ : le villageois va moissonner")
 	var food0: int = game._food
 	var back: bool = await wait_until(func() -> bool: return game._food > food0, 120.0)
-	check(back and farm.field.quantity < 300, "il moissonne et rapporte la récolte au Town Center (+%d)" % (game._food - food0))
+	check(back and farm.field.quantity < 300, "il moissonne et rapporte la récolte à la Maison commune (+%d)" % (game._food - food0))
 	check(v._sprite.texture != null, "il porte sa récolte")
 	game._deselect_all()
 	v.stop()
@@ -154,7 +154,7 @@ func _check_seasons(farm: Farm) -> void:
 
 # --- On marche à travers champs ---------------------------------------------------
 func _check_walkable(farm: Farm) -> void:
-	check(farm.is_walkable() and not tc.is_walkable(), "la ferme ne bloque pas le passage, le Town Center si")
+	check(farm.is_walkable() and not tc.is_walkable(), "la ferme ne bloque pas le passage, la Maison commune si")
 	var v: Villager = game._villagers[1]
 	var from: Vector2 = farm.position + Vector2(-farm.get_footprint_half().x - 30, 0)
 	v.position = from

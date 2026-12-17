@@ -1,6 +1,6 @@
 extends "res://tests/base_test.gd"
 
-## Zones de clic (#33) : feuillage et rocher ciblables, toit du Town Center
+## Zones de clic (#33) : feuillage et rocher ciblables, toit de la Maison commune
 ## sélectionnable avec anneau, souche et mine vide ignorées, objet de devant
 ## choisi quand deux objets se superposent.
 
@@ -8,7 +8,7 @@ extends "res://tests/base_test.gd"
 const FOLIAGE: Vector2 = Vector2(0, -45)
 ## Un point sur le rocher d'or.
 const ROCK: Vector2 = Vector2(-25, 15)
-## Un point sur le toit du Town Center, hors de son emprise au sol.
+## Un point sur le toit de la Maison commune, hors de son emprise au sol.
 const ROOF: Vector2 = Vector2(0, -80)
 
 func run() -> void:
@@ -27,10 +27,10 @@ func _check_shapes_cover_sprites() -> void:
 		["rocher d'or", ResourceNode.HIT_GOLD, "res://assets/shared/resources/gold_rock.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_GOLD],
 		["buisson de baies", ResourceNode.HIT_BERRY, "res://assets/shared/resources/berry_bush.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_BERRY],
 		["buisson cueilli", ResourceNode.HIT_BERRY, "res://assets/shared/resources/berry_bush_empty.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_BERRY],
-		["Town Center", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
-		["Town Center endommagé", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center_damaged.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
-		["Town Center en feu", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center_burning.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
-		["ruine du Town Center", TownCenter.HIT_RUIN, "res://assets/shared/buildings/town_center_ruin.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
+		["Maison commune", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
+		["Maison commune endommagée", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center_damaged.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
+		["Maison commune en feu", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center_burning.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
+		["ruine de la Maison commune", TownCenter.HIT_RUIN, "res://assets/shared/buildings/town_center_ruin.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
 		["chantier : fondations", Building.HIT_FOUNDATION, "res://assets/shared/buildings/site_foundation.png", Building.SITE_SCALE, Building.SITE_OFFSET],
 		["chantier : échafaudage", Building.HIT_SCAFFOLD, "res://assets/shared/buildings/site_scaffold.png", Building.SITE_SCALE, Building.SITE_OFFSET],
 		["maison", House.HIT_SPRITE, "res://assets/shared/buildings/house.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
@@ -90,20 +90,20 @@ func _check_foliage_and_rock() -> void:
 	v0.move_to(v0.position)
 	game._deselect_all()
 
-# --- Toit du Town Center et anneau de sélection ---------------------------
+# --- Toit de la Maison commune et anneau de sélection ---------------------------
 func _check_town_center_roof() -> void:
 	var tc: TownCenter = game._town_center
 	check(absf(ROOF.x) / 64.0 + absf(ROOF.y) / 32.0 > 1.0, "le point du toit est bien hors de l'emprise au sol")
 	game._deselect_all()
 	game._handle_select(tc.position + ROOF)
-	check(tc.is_selected, "clic sur le toit : le Town Center est sélectionné")
-	check(tc.is_ring_visible(), "le Town Center sélectionné affiche son anneau au sol")
-	check(tc._sprite.modulate == Color.WHITE, "plus de teinte jaune sur le Town Center")
+	check(tc.is_selected, "clic sur le toit : la Maison commune est sélectionnée")
+	check(tc.is_ring_visible(), "la Maison commune sélectionnée affiche son anneau au sol")
+	check(tc._sprite.modulate == Color.WHITE, "plus de teinte jaune sur la Maison commune")
 	await shot("anneau_tc", tc.position + Vector2(0, -20), 2.0)
 	game._handle_select(_empty_point())
-	check(not tc.is_selected and not tc.is_ring_visible(), "clic dans le vide : Town Center désélectionné, anneau caché")
+	check(not tc.is_selected and not tc.is_ring_visible(), "clic dans le vide : Maison commune désélectionnée, anneau caché")
 	game._handle_tap(tc.position + ROOF)
-	check(tc.is_selected, "tap sur le toit : le Town Center est sélectionné")
+	check(tc.is_selected, "tap sur le toit : la Maison commune est sélectionnée")
 	game._handle_select(_empty_point())
 
 # --- Souche et mine vide ne sont plus ciblables ---------------------------
@@ -149,19 +149,19 @@ func _check_frontmost() -> void:
 	check(game._find_resource_at(a.position + Vector2(0, -30)) == a, "deux arbres superposés, ordre inversé : toujours celui de devant")
 
 	move_resource(b, tc.position + Vector2(0, -30))
-	check(game._find_resource_at(tc.position + Vector2(0, -60)) == null, "arbre caché derrière le Town Center : pas ciblé à travers le toit")
+	check(game._find_resource_at(tc.position + Vector2(0, -60)) == null, "arbre caché derrière la Maison commune : pas ciblé à travers le toit")
 	move_resource(b, tc.position + Vector2(0, 40))
-	check(game._find_resource_at(b.position + FOLIAGE) == b, "arbre devant le Town Center : ciblé")
+	check(game._find_resource_at(b.position + FOLIAGE) == b, "arbre devant la Maison commune : ciblé")
 	move_resource(b, b_saved)
 
 	var v: Villager = game._villagers[1]
 	var v_saved: Vector2 = v.position
 	v.position = tc.position + Vector2(0, 40)
 	game._handle_select(v.position + Vector2(0, -30))
-	check(v.is_selected and not tc.is_selected, "villageois devant le Town Center : le villageois est choisi")
+	check(v.is_selected and not tc.is_selected, "villageois devant la Maison commune : le villageois est choisi")
 	v.position = tc.position + Vector2(0, -20)
 	game._handle_select(v.position + Vector2(0, -30))
-	check(tc.is_selected and not v.is_selected, "villageois caché derrière le Town Center : le Town Center est choisi")
+	check(tc.is_selected and not v.is_selected, "villageois caché derrière la Maison commune : la Maison commune est choisi")
 	v.position = v_saved
 	game._handle_select(_empty_point())
 
@@ -171,7 +171,7 @@ func _select_only(v: Villager) -> void:
 	v.set_selected(true)
 
 ## Ressource du type donné dont le point local n'est couvert par aucun autre
-## objet (autre ressource, Town Center, villageois).
+## objet (autre ressource, Maison commune, villageois).
 func _free_resource(type: int, local: Vector2) -> ResourceNode:
 	for n: ResourceNode in game._resource_nodes:
 		if int(n.resource_type) == type and not n.is_depleted() and _is_empty(n.position + local, n):
@@ -190,7 +190,7 @@ func _is_empty(p: Vector2, except: Object = null) -> bool:
 			return false
 	return true
 
-## Un point d'herbe où rien n'est cliquable, près du Town Center.
+## Un point d'herbe où rien n'est cliquable, près de la Maison commune.
 func _empty_point() -> Vector2:
 	var tc: Vector2 = game._town_center.position
 	for r in range(2, 8):

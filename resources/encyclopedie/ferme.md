@@ -7,7 +7,7 @@ Un champ de blé bordé d'une haie basse, avec un épouvantail. C'est la nourrit
 
 ## Comment ça marche
 - Elle se [construit](construction) comme tout bâtiment, sur {ferme.emprise} m de côté, pour {ferme.cout}. Un villageois seul la bâtit en {ferme.duree_villageois} secondes.
-- Terminée, son champ porte {ferme.nourriture} de [nourriture](nourriture). Ceux qui l'ont bâtie se mettent aussitôt à moissonner. Pour en envoyer d'autres : sélectionnez-les, puis clic droit sur le champ (ou touchez-le), comme sur un buisson de baies. Ils moissonnent quatre fois moins vite qu'on ne cueille des baies, et rapportent la récolte au Town Center.
+- Terminée, son champ porte {ferme.nourriture} de [nourriture](nourriture). Ceux qui l'ont bâtie se mettent aussitôt à moissonner. Pour en envoyer d'autres : sélectionnez-les, puis clic droit sur le champ (ou touchez-le), comme sur un buisson de baies. Ils moissonnent quatre fois moins vite qu'on ne cueille des baies, et rapportent la récolte à la Maison commune.
 - Le champ change d'aspect à mesure qu'on le moissonne : mûr, puis plus clair, puis en chaume.
 - Moissonné, il reste en chaume : touchez-le avec des villageois sélectionnés pour le ressemer, pour {ferme.ressemer}. Ils s'y remettent aussitôt.
 - En hiver, rien ne pousse : un champ ne donne rien jusqu'au printemps.
@@ -19,6 +19,6 @@ Un champ de blé bordé d'une haie basse, avec un épouvantail. C'est la nourrit
 Les baies et le gibier s'épuisent ; la ferme, elle, se ressème tant que le village a du bois. Elle demande des bras : un villageois aux champs ne coupe pas de bois.
 
 ## Comment en tirer parti
-- Posez vos fermes près du Town Center : les allers-retours sont courts.
+- Posez vos fermes près de la Maison commune : les allers-retours sont courts.
 - Faites des réserves avant l'hiver, quand les champs se taisent.
 - L'été, les buissons donnent {ferme.baies_ete} % de baies en plus : c'est le moment de les cueillir.

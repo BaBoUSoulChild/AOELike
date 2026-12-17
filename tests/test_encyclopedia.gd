@@ -88,7 +88,7 @@ func _check_values() -> void:
 		"les dégâts d'un villageois sur un sanglier sont calculés (attaque moins défense)")
 	# un « » » ne reste jamais seul en début de ligne (recette du sprint 12)
 	var cal: String = Encyclopedia.to_bbcode("calendrier")
-	check(not cal.contains(" »") and not cal.contains("« ") and cal.contains("«" + Encyclopedia.NBSP + "Mois 3 · An 1" + Encyclopedia.NBSP + "»"),
+	check(not cal.contains(" »") and not cal.contains("« ") and cal.contains("«" + Encyclopedia.NBSP + "Jour 2 · Mois 3 · An 1" + Encyclopedia.NBSP + "»"),
 		"guillemets et deux-points tiennent au mot par une espace insécable")
 	# sur le web, Godot coupe à toute espace, même insécable : on écrit un
 	# caractère qui n'en est pas une, que la police des symboles dessine
@@ -129,7 +129,7 @@ func _check_game_button_and_links() -> void:
 	await frames(1)
 	check(enc.is_open() and get_tree().paused, "le bouton « Encyclopédie » l'ouvre en jeu, la partie en pause")
 	enc._text.meta_clicked.emit("town-center")
-	check(enc.current_article() == "town-center" and enc._title.text == "Le Town Center",
+	check(enc.current_article() == "town-center" and enc._title.text == "La Maison commune",
 		"un lien dans un article mène à un autre article")
 	# un titre long du sommaire passe à la ligne au lieu d'être coupé (#115)
 	var long: TreeItem = enc._items["construction"]

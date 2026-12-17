@@ -34,6 +34,14 @@ const CLASS_COLOR: Color = Color(0.7, 0.68, 0.6)
 const OLD_COLOR: Color = Color(1.0, 0.62, 0.3)
 ## Humeur (#83) : content, neutre, mécontent (MoodFace.COLORS).
 const MOOD_WORDS: Array[String] = ["content", "neutre", "mécontent"]
+## La fiche courte (#173) : ce qu'un débutant regarde. « Détails ▸ » montre
+## le reste.
+const COMPACT_KEYS: Array[String] = ["pv", "tache", "humeur"]
+## Ce que fait le personnage (#173), selon son icône d'action (#151).
+const TASK_WORDS: Dictionary = {
+	"hache": "coupe du bois", "pioche": "mine", "panier": "récolte", "marteau": "bâtit",
+	"repos": "se repose", "epee": "combat", "": "attend",
+}
 
 var unit: Unit = null
 var _title: Label
@@ -70,6 +78,10 @@ var has_others: bool = false
 ## « Autres tâches » ouvert (#162).
 var others_open: bool = false
 var _retire: Button
+## « Détails ▸ / ▴ » (#173) : la fiche courte ou toutes les caractéristiques.
+var _details: Button
+## Les étiquettes de la grille, par caractéristique.
+var _labels: Dictionary = {}
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP  # un clic sur le panneau ne sélectionne rien derrière
@@ -132,15 +144,24 @@ func _ready() -> void:
 	grid.add_theme_constant_override("h_separation", 10)
 	grid.add_theme_constant_override("v_separation", 1)
 	box.add_child(grid)
-	var keys: Array[String] = UnitStats.KEYS.duplicate()
+	var keys: Array[String] = ["pv", "tache"]
+	keys.append_array(UnitStats.KEYS.filter(func(k: String) -> bool: return k != "pv"))
 	keys.append_array(["potentiel", "courage", "humeur", "age", "fatigue", "sante"])
 	var extra: Dictionary = {"potentiel": "Potentiel", "courage": "Courage", "humeur": "Humeur", "age": "Âge",
-		"fatigue": "Fatigue", "sante": "Santé"}
+		"fatigue": "Fatigue", "sante": "Santé", "tache": "Tâche"}
 	for key: String in keys:
-		grid.add_child(_make_label(UnitStats.LABELS.get(key, extra.get(key, key)), LABEL_COLOR))
+		_labels[key] = _make_label(UnitStats.LABELS.get(key, extra.get(key, key)), LABEL_COLOR)
+		grid.add_child(_labels[key])
 		_values[key] = _make_label("—", VALUE_COLOR)
 		_values[key].custom_minimum_size = Vector2(58.0, 0.0)
 		grid.add_child(_values[key])
+	# la fiche courte ou détaillée (#173)
+	_details = Button.new()
+	_details.focus_mode = Control.FOCUS_NONE
+	_details.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	_details.add_theme_font_size_override("font_size", 13)
+	_details.pressed.connect(func() -> void: set_detailed(not Settings.sheet_detailed))
+	box.add_child(_details)
 	# les tâches des autres métiers (#162), où il est moins doué
 	_others = Button.new()
 	_others.focus_mode = Control.FOCUS_NONE
@@ -165,7 +186,30 @@ func _ready() -> void:
 	_retire.pressed.connect(func() -> void: retire_requested.emit())
 	box.add_child(_retire)
 	_apply_tasks()
+	_apply_detail()
 	visible = false
+
+## La fiche détaillée ou courte (#173) ; le choix est gardé dans les réglages.
+func set_detailed(on: bool) -> void:
+	if Settings.sheet_detailed != on:
+		Settings.set_sheet_detailed(on)
+	_apply_detail()
+
+func is_detailed() -> bool:
+	return Settings.sheet_detailed
+
+func get_details_button() -> Button:
+	return _details
+
+func _apply_detail() -> void:
+	var all: bool = Settings.sheet_detailed
+	for key: String in _values:
+		var shown: bool = all or COMPACT_KEYS.has(key)
+		(_labels[key] as Control).visible = shown
+		(_values[key] as Control).visible = shown
+	_details.text = "Moins de détails ▴" if all else "Détails ▸"
+	_details.tooltip_text = "Revenir à la fiche courte" if all else "Toutes ses caractéristiques : attaque, vision, âge, santé…"
+	reset_size.call_deferred()
 
 ## Tâches de la sélection (#162) : « S'entraîner » principale ou non, des
 ## tâches hors des principales, « Autres tâches » ouvert ou non.
@@ -219,6 +263,7 @@ func show_group(units: Array[Human]) -> void:
 	_suffer_label.text = ""
 	if _grid.visible:
 		_grid.visible = false
+		_details.visible = false
 		_group_label.visible = true
 		reset_size.call_deferred()
 	var title: String = group_title(units)
@@ -269,8 +314,11 @@ func show_unit(u: Unit) -> void:
 		return
 	if not _grid.visible:
 		_grid.visible = true
+		_details.visible = true
 		_group_label.visible = false
 		reset_size.call_deferred()
+	if (_labels["attaque"] as Control).visible != Settings.sheet_detailed:
+		_apply_detail()
 	var suffer: String = suffering_text(u)
 	if _suffer_label.text != suffer:
 		_suffer_label.text = suffer
@@ -293,6 +341,8 @@ func show_unit(u: Unit) -> void:
 		if u.life != null and key != "pv":
 			arrow = [" ↓", "", " ↑"][u.life.trend(key) + 1]
 		_set_value(key, format_stat(key, u.stats.get_stat(key)) + arrow)
+	# ce qu'il fait (#173)
+	_set_value("tache", task_text(human) if human != null else "—")
 	# PV : actuels sur maximum (#38)
 	_set_value("pv", "%d / %d" % [ceili(u.health.hp), roundi(u.health.max_hp)])
 	_set_value("potentiel", _decimal(u.stats.potential, 2))
@@ -314,10 +364,20 @@ func show_unit(u: Unit) -> void:
 	_set_value("courage", gendered("courageux" if u.stats.brave else "peureux", u.is_female()))
 	(_values["courage"] as Label).add_theme_color_override("font_color", BRAVE_COLOR if u.stats.brave else FEARFUL_COLOR)
 
-## « 3 mois », « 9 mois · âgé » (#64).
+## « coupe du bois », « bâtit », « attend » (#173).
+static func task_text(h: Human) -> String:
+	if h.is_resting():
+		return TASK_WORDS["repos"]
+	return str(TASK_WORDS.get(h.activity(), TASK_WORDS[""]))
+
+## « 3 mois », « 9 mois · âgé » (#64) ; « 2 jours » avant son premier mois
+## (#175).
 static func age_text(life: Life, female: bool) -> String:
 	var months: int = floori(life.age)
 	var text: String = "%d mois" % months
+	if months < 1:
+		var days: int = floori(life.age * GameClock.DAYS_PER_MONTH)
+		text = "%d jour%s" % [days, "s" if days > 1 else ""]
 	if life.is_old():
 		text += " · " + ("trop vieille" if female else "trop vieux")
 	return text

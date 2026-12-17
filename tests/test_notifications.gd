@@ -68,7 +68,7 @@ func _check_help_follows_selection() -> void:
 	game._deselect_all()
 	game._handle_select(game._town_center.position + Vector2(0, -40))
 	await frames(1)
-	check(help.get_text().begins_with("Town Center · Produire"), "Town Center sélectionné : comment produire")
+	check(help.get_text().begins_with("Maison commune · Produire"), "Maison commune sélectionnée : comment produire")
 	var menu: Button = game._back_button
 	check(not help.get_global_rect().intersects(menu.get_global_rect()), "la zone d'instructions ne chevauche pas le bouton Menu")
 	help.toggle()
@@ -127,6 +127,16 @@ func _check_grouping_and_cap() -> void:
 	check(shown.size() == ToastStack.MAX_VISIBLE, "7 messages différents : 5 toasts au plus")
 	check(shown[0].text == "message 7" and toasts.find_toast("message 1") == null and toasts.find_toast("message 2") == null,
 		"les plus anciens partent en premier")
+	# sous la flèche du tutoriel, un toast s'efface et laisse passer le clic (#170)
+	await wait_until(func() -> bool: return false, 0.6)
+	var under: ToastStack.Toast = shown[0]
+	toasts.yield_rect = under.get_global_rect().grow(-2.0)
+	await frames(2)
+	check(under.modulate.a <= ToastStack.YIELD_ALPHA + 0.001 and under.mouse_filter == Control.MOUSE_FILTER_IGNORE
+			and shown[2].modulate.a > 0.9, "un toast sous la flèche du tutoriel s'efface, les autres restent")
+	toasts.yield_rect = Rect2()
+	await frames(3)
+	check(under.modulate.a > 0.9 and under.mouse_filter == Control.MOUSE_FILTER_STOP, "la flèche partie, il revient")
 
 # --- 30 secondes -----------------------------------------------------------
 func _check_lifetime() -> void:
@@ -158,6 +168,7 @@ func _check_click_focus() -> void:
 	release.pressed = false
 	get_viewport().push_input(release, true)
 	await frames(2)
+	await wait_until(func() -> bool: return not game.is_gliding(), 1.5)  # la vue glisse (#171)
 	check(cam.position.distance_to(target) < 1.0, "clic sur une alerte : la caméra se centre sur l'événement")
 	check(toasts.find_toast("Alerte de test") == null, "et le toast se ferme")
 	check(game._selected_units.is_empty() and not game._town_center.is_selected, "le clic ne sélectionne rien sur la carte")

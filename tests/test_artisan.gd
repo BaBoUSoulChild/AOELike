@@ -1,6 +1,6 @@
 extends "res://tests/base_test.gd"
 
-## L'artisan (#54) : produit au Town Center (50 bois et 25 or, 8 s, une
+## L'artisan (#54) : produit à la Maison commune (50 bois et 25 or, 8 s, une
 ## place), il répare dix fois plus vite qu'un villageois, bâtit vite et
 ## pose des fondations solides. Il garde les ordres de tous les humains.
 
@@ -42,7 +42,7 @@ func _check_button() -> void:
 	await frames(2)
 	var b: Button = game._artisan_button
 	check(b.visible and b.text == "Produire artisan (50 bois et 25 or)" and b.icon == Artisan.PORTRAIT,
-		"Town Center sélectionné : un bouton « %s », avec le portrait de l'artisan" % b.text)
+		"Maison commune sélectionnée : un bouton « %s », avec le portrait de l'artisan" % b.text)
 	check(b.position.y >= game._produce_button.position.y + game._produce_button.size.y,
 		"il est sous le bouton du villageois")
 	check(game.help_text().contains("un artisan pour 50 bois et 25 or"),
@@ -67,7 +67,7 @@ func _check_production() -> Artisan:
 	var n: int = game._villagers.size()
 	var out: bool = await wait_until(func() -> bool: return game._villagers.size() > n, 10.0)
 	var a: Artisan = game._villagers.back() as Artisan if out else null
-	check(a != null and a.class_id == "artisan", "il sort du Town Center")
+	check(a != null and a.class_id == "artisan", "il sort de la Maison commune")
 	if a == null:
 		return null
 	await frames(1)
@@ -107,7 +107,7 @@ func _check_repair(a: Artisan) -> void:
 	# un coup de marteau par seconde : 3 ou 4 coups en 4 secondes ; un
 	# villageois n'en rendrait que 2 PV au plus
 	check(working and gained >= 12.0, "en 4 secondes, il rend %.1f PV (5 PV/s ; un villageois : 2 au plus)" % gained)
-	check(tc.health.hp > start, "le Town Center remonte")
+	check(tc.health.hp > start, "la Maison commune remonte")
 	a.stop_repair()
 	tc.health.heal(1000.0)
 	await frames(1)

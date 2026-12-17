@@ -25,7 +25,7 @@ func _told(event: String) -> Narrator.Entry:
 			return e
 	return null
 
-## Un point libre à `tiles` tuiles du Town Center, vers le bas à droite.
+## Un point libre à `tiles` tuiles de la Maison commune, vers le bas à droite.
 func _spot(tiles: int) -> Vector2:
 	return game._tile_to_screen(game.TC_TILE.x + tiles, game.TC_TILE.y + tiles)
 
@@ -42,7 +42,7 @@ func _check_rules() -> void:
 		"le joueur est en bleu (décision 55)")
 	check(not Factions.has_color(Unit.Faction.WILD), "la faune garde ses couleurs")
 	check(is_equal_approx(Factions.building_damage(), 0.25), "un coup sur un mur ne retire que 25 % des dégâts")
-	check(tc.faction == Unit.Faction.PLAYER, "le Town Center est au joueur")
+	check(tc.faction == Unit.Faction.PLAYER, "la Maison commune est au joueur")
 	check(UnitStats.roll("soldat").vigilant and UnitStats.roll("chevalier").vigilant
 		and not UnitStats.roll("villageois").vigilant, "soldats et chevaliers sont vigilants, pas les villageois")
 
@@ -68,7 +68,7 @@ func _check_spawn() -> Human:
 		"la mini-carte le montre à la couleur de son camp")
 	var keep: Vector2 = foe.position
 	foe.position = tc.position - Vector2(0.0, 40.0)
-	check(game.find_covers().has(tc._sprite), "derrière le Town Center, il reste visible : le bâtiment s'efface")
+	check(game.find_covers().has(tc._sprite), "derrière la Maison commune, il reste visible : le bâtiment s'efface")
 	foe.position = keep
 	return foe
 
@@ -76,7 +76,7 @@ func _check_spawn() -> Human:
 func _check_siege(foe: Human) -> void:
 	park_others([])
 	foe.position = _spot(5)
-	check(foe.attack_building(tc), "on peut l'envoyer attaquer le Town Center")
+	check(foe.attack_building(tc), "on peut l'envoyer attaquer la Maison commune")
 	check(not foe.attack_building(null) and not game._villagers[0].can_siege(tc),
 		"personne n'attaque un bâtiment de son propre camp")
 	var hp0: float = tc.health.hp
@@ -86,12 +86,12 @@ func _check_siege(foe: Human) -> void:
 	check(is_equal_approx(lost, foe.building_damage()) and is_equal_approx(foe.building_damage(), UnitStats.damage(foe.get_attack(), 0.0) * 0.25),
 		"un coup retire le quart de son attaque (%.2f PV)" % lost)
 	await frames(2)
-	check(game._toasts.find_toast("Le Town Center est attaqué") != null, "toast « Le Town Center est attaqué »")
+	check(game._toasts.find_toast("La Maison commune est attaquée") != null, "toast « La Maison commune est attaquée »")
 	var told: Narrator.Entry = _told("batiment_attaque")
-	check(told != null and told.text.contains("le Town Center") and told.text.contains("soldats"),
+	check(told != null and told.text.contains("la Maison commune") and told.text.contains("soldats"),
 		"le narrateur explique l'attaque et comment défendre")
 	await wait_until(func() -> bool: return tc.health.hp < hp0 - lost * 2.5, 10.0)
-	var toasts: int = game._toasts.get_toasts().filter(func(t: Variant) -> bool: return t.text == "Le Town Center est attaqué").size()
+	var toasts: int = game._toasts.get_toasts().filter(func(t: Variant) -> bool: return t.text == "La Maison commune est attaquée").size()
 	check(toasts == 1, "une seule alerte pour les coups suivants")
 	tc.health.hp = tc.health.max_hp
 	await _clear_foes()
@@ -131,7 +131,7 @@ func _check_raid() -> void:
 	raider.raid(tc.position)
 	check(raider.is_raiding(), "un assaillant marche sur le village")
 	var at_tc: bool = await wait_until(func() -> bool: return raider.get_siege_target() == tc, 40.0)
-	check(at_tc, "il s'en prend au Town Center")
+	check(at_tc, "il s'en prend à la Maison commune")
 	# un villageois qui passe à sa portée devient sa cible
 	var v: Human = game._villagers[0]
 	v.position = raider.position + Vector2(70.0, 30.0)
@@ -152,7 +152,7 @@ func _check_raid() -> void:
 	check(on_house, "arrivé, il attaque le bâtiment le plus proche")
 	house.health.hp = 1.0
 	var next: bool = await wait_until(func() -> bool: return house.is_ruined() and r2.get_siege_target() == tc, 20.0)
-	check(next, "la maison en ruine, il passe au Town Center")
+	check(next, "la maison en ruine, il passe à la Maison commune")
 	await _clear_foes()
 	tc.health.hp = tc.health.max_hp
 

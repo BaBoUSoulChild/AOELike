@@ -66,6 +66,11 @@ func _check_start() -> void:
 	check(game.raids == null and not game._goal_label.visible, "ni vagues ni objectif pendant le tutoriel")
 	check(game._gold == Carte.starting_stock("or") + Tutorial.bonus_gold() and Tutorial.bonus_gold() == 70,
 		"70 or en plus : la caserne et le soldat sans aller miner")
+	check(game._wood == Carte.starting_stock("bois") + Tutorial.bonus_wood() and Tutorial.bonus_wood() == 100,
+		"100 bois en plus : la maison et la caserne sans attendre (#169)")
+	check(is_equal_approx(Tutorial.build_factor(), 3.0), "les chantiers vont trois fois plus vite (#169)")
+	check(game._toasts.max_visible == ToastStack.MAX_VISIBLE_TUTORIAL and ToastStack.MAX_VISIBLE_TUTORIAL == 3,
+		"au plus 3 toasts pendant le tutoriel (#170)")
 	check(_told("debut") == null and _told("tutoriel_baies") != null, "le narrateur présente l'étape, pas le mot d'accueil habituel")
 	check(tuto.skip_button.visible and tuto.quit_button.visible, "« Passer l'étape » et « Quitter le tutoriel » toujours là")
 	var r: Rect2 = tuto._panel.get_global_rect()
@@ -91,6 +96,10 @@ func _check_berries() -> void:
 	game._deselect_all()
 	await frames(2)
 	check(tuto.target() is Human, "rien de sélectionné : la flèche montre un villageois")
+	await frames(3)
+	var r: Rect2 = game._toasts.yield_rect
+	check(r.has_area() and r.has_point(tuto.pointer.tip - Vector2(0.0, 4.0)),
+		"la flèche sur la carte : les toasts qu'elle traverse s'effacent (#170, %s)" % r)
 	var v: Human = _villager(0)
 	_select(v)
 	var bush: Variant = tuto.target()
@@ -119,18 +128,18 @@ func _check_berries() -> void:
 func _check_villager() -> void:
 	game._deselect_all()
 	await frames(2)
-	check(tuto.target() == tc, "la flèche montre le Town Center")
+	check(tuto.target() == tc, "la flèche montre la Maison commune")
 	var toast: Control = game._toasts.find_toast("Étape réussie : cueillir des baies")
 	check(toast != null and not tuto._free_on_screen(toast.get_global_rect().get_center()),
 		"jamais de pointe de flèche sur un toast (« Étape réussie… »)")
-	# recette : le Town Center à moitié sous le menu Construire et sous le
+	# recette : la Maison commune à moitié sous le menu Construire et sous le
 	# cadre du tutoriel, la flèche se pose sur un morceau de mur visible
 	_select(_villager(0))
 	for dx: float in [-260.0, -60.0, 140.0]:
 		game._focus_camera(tc.position + Vector2(dx, 40.0))
 		await frames(3)
 		check(tuto.pointer.kind == TutorialPointer.Kind.WORLD and tuto._arrow_free(),
-			"Town Center décalé de %d : la pointe de la flèche hors de l'interface" % int(dx))
+			"Maison commune décalé de %d : la pointe de la flèche hors de l'interface" % int(dx))
 	game._deselect_all()
 	game._select_building(tc)
 	await frames(2)
@@ -153,11 +162,13 @@ func _check_wood() -> void:
 	# l'arbre le plus proche est hors de l'écran : la vue se centre dessus,
 	# une fois
 	await frames(3)
+	await wait_until(func() -> bool: return not game.is_gliding(), 1.5)  # la vue glisse (#171)
 	check(tuto._arrow_free(), "la vue centrée sur l'arbre : sa flèche se voit en entier")
 	check(tuto.target() == tree and tuto._can_point_at(tree), "le même arbre, désormais à l'écran")
 	# et rapprochée du centre, dans un coin libre, sans perdre l'arbre
 	tuto._bring_into_view(tree)
 	await frames(2)
+	await wait_until(func() -> bool: return not game.is_gliding(), 1.5)  # la vue glisse (#171)
 	check(tuto._can_point_at(tree), "replacée par le tutoriel, la vue garde l'arbre et sa flèche hors de l'interface")
 	var cam: Vector2 = game._camera.position
 	game._focus_camera(cam + Vector2(0.0, 600.0))
@@ -175,8 +186,20 @@ func _check_house() -> void:
 	check(tuto.target() == game._selection_panel._fold, "au doigt, fiche réduite après un ordre : le ▸ qui rouvre le menu")
 	game._selection_panel.collapsed = false
 	game._wood = maxi(game._wood, 300)
-	await _build("maison")
+	check(tuto.get_text().contains("un autre villageois"), "la consigne : « un autre villageois » (#169)")
+	# un chantier du tutoriel : trois fois plus de travail par coup de marteau, et son avancement dans la consigne
+	var tile: Vector2i = free_site("maison", game.TC_TILE + Vector2i(6, 6))
+	var site: Building = game.place_building("maison", tile)
+	game._on_build_tick(_villager(2), site, 2.0)
+	check(is_equal_approx(site.work_done, 6.0), "un coup de 2 de travail en vaut 6 (%.1f)" % site.work_done)
+	site.add_work(null, site.work_needed * 0.4 - site.work_done, 1.0)
+	await wait_until(func() -> bool: return tuto.get_text().contains("Chantier"), 2.0)
+	check(tuto.get_text().contains("Chantier") and tuto.get_text().contains("40"),
+		"« Chantier : 40 %% » dans la consigne (%s)" % tuto.get_text())
+	site.add_work(null, site.work_needed, 1.0)
+	game._on_building_completed(site, _villager(0))
 	check(await _step_is(5, "caserne"), "la maison terminée : étape 5 / 6")
+	check(not tuto.get_text().contains("Chantier"), "plus de chantier en cours : la ligne s'en va")
 
 # --- 5. La caserne ----------------------------------------------------------------------
 func _check_barracks() -> void:

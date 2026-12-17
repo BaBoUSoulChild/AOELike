@@ -37,7 +37,7 @@ func _check_texts_file() -> void:
 		"alerte": 3, "laisse": 6, "vitesse": "0,5",
 		"batiment": "la maison", "Batiment": "La maison", "du_batiment": "de la maison", "be": "e", "qualite": 25, "rendu": "18 bois",
 		"part": 60, "travail": 60, "voisinage": 4, "places": 5, "plafond": 50, "artisan": "artisane",
-		"il_batiment": "elle", "ressource": "bois", "degats": 20}
+		"il_batiment": "elle", "ressource": "bois", "degats": 20, "baies": ""}
 	for e: String in EVENTS:
 		var section: String = Narrator.PREFIX + e
 		if Recits.all(section, "premiere").is_empty():
@@ -75,7 +75,7 @@ func _check_start_and_box() -> void:
 		NarratorBox.reading_time(e.text) + 0.5)
 	check(closed, "il se ferme seul après %d s de lecture" % int(NarratorBox.reading_time(e.text)))
 
-## #106 : un texte devenu faux n'est plus affiché. Le Town Center détruit, le
+## #106 : un texte devenu faux n'est plus affiché. La Maison commune détruite, le
 ## narrateur ne dit plus qu'il est endommagé (ni en feu), affiché ou en
 ## attente ; la chronique, elle, garde tout.
 func _check_outdated_texts() -> void:
@@ -94,7 +94,7 @@ func _check_outdated_texts() -> void:
 	check(box.current_text() == burning.text, "puis « en feu » s'affiche")
 	var destroyed: Narrator.Entry = n.tell("town_center_detruit")
 	check(box.current_text() == destroyed.text and box.waiting_count() == 0,
-		"le Town Center détruit : « détruit » prend aussitôt la place de « en feu »")
+		"la Maison commune détruite : « détruit » prend aussitôt la place de « en feu »")
 	check(n.chronicle.has(damaged) and n.chronicle.has(burning), "la chronique garde tout")
 	while box.visible:
 		box.close()

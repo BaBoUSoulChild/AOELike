@@ -52,7 +52,7 @@ func _check_catalog() -> void:
 	var barracks: Dictionary = BuildingCatalog.cost("caserne")
 	var stable: Dictionary = BuildingCatalog.cost("ecurie")
 	check(tc_cost < int(barracks["bois"]) and int(barracks["bois"]) < int(stable["bois"]) and int(barracks["or"]) < int(stable["or"]),
-		"Town Center < caserne < écurie")
+		"Maison commune < caserne < écurie")
 	var soldier: Dictionary = UnitStats.production_cost("soldat")
 	var knight: Dictionary = UnitStats.production_cost("chevalier")
 	check(knight == {"nourriture": 60, "or": 75} and is_equal_approx(UnitStats.production_time("chevalier"), 14.0)

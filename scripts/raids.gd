@@ -3,7 +3,7 @@ extends Node
 class_name Raids
 
 ## Le mode Survie (#79) : il fait venir les vagues de pillards au bon moment
-## (calendrier de Waves), les annonce, les lance sur le Town Center et
+## (calendrier de Waves), les annonce, les lance sur la Maison commune et
 ## compte celles qui sont repoussées. Quand la dernière vague est tombée,
 ## la partie est gagnée (signal all_repelled).
 

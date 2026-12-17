@@ -20,7 +20,7 @@ Tous les humains savent bâtir. Un bâtiment se pose en chantier, puis les bâti
 - **Annuler** : sélectionnez le chantier, puis « Annuler le chantier ». Vous récupérez la part du prix qui n'est pas encore bâtie : un chantier fait à 40 % rend 60 % du prix. Le travail fourni compte pour l'expérience des bâtisseurs.
 
 ## Ce que ça change
-De bonnes fondations font un bâtiment qui s'use moins vite. Un bâtiment construit par des villageois est fragile ; confiez les chantiers importants à des artisans.
+La fiche du bâtiment dit si ses fondations sont « simples » ou « solides » ; la bulle d'aide donne le chiffre exact. De bonnes fondations font un bâtiment qui s'use moins vite. Un bâtiment construit par des villageois est fragile ; confiez les chantiers importants à des artisans.
 
 ## Comment en tirer parti
 - Mettez plusieurs bâtisseurs sur un chantier pressé.

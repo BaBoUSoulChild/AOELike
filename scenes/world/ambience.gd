@@ -12,7 +12,7 @@ class_name Ambience
 ##   oiseaux posés sur les arbres s'envolent quand un humain approche ou
 ##   qu'on coupe leur arbre.
 ## - Papillons près des fleurs, le jour.
-## - Détails : fumée du Town Center, poussière sous les pieds, copeaux de
+## - Détails : fumée de la Maison commune, poussière sous les pieds, copeaux de
 ##   bois et éclats de roche à chaque coup, scintillement de l'or, feuilles
 ##   qui tombent.
 ##

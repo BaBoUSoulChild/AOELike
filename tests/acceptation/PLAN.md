@@ -140,6 +140,15 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B8 (écran 2K) : `["viewport",2560,1440]` : textes et panneaux à ×1,78 (pas ×2,67), plus de carte ; réglage « Interface » : Grande, Moyenne, Petite.
 - B9 (couleurs) : « Couleurs : Vives » (par défaut) puis « D'origine » : le monde plus vif, l'interface inchangée ; les réglages de l'écran titre défilent.
 
+## Audit de la V1 — lisibilité (#166 à #179)
+- A : `action_icons`, `map_gen`, `tutorial`, `tutorial_screen`, `tutorial_quit`, `notifications`, `idle`, `berries`, `unit_stats`, `upkeep`, `clock`, `climate`, `age`, `far_view`, `encyclopedia`, `narrator`.
+- B1 (#178) : premier lancement : « Apprendre à jouer » plein et doré, « Jouer » encadré ; ensuite l'inverse.
+- B2 (#166, #179, #175, #172) : la partie commence au zoom 0,45, la Maison commune et ses abords visibles ; bandeau et boutons sur fond sombre ; date « Printemps · Jour 1 · Mois 1 · An 1 » ; toast « Des baies au … » et cercle doré sur la mini-carte pendant 5 s ; un clic tout près d'un villageois le sélectionne, même dézoomé.
+- B3 (#173) : fiche courte (PV, tâche, humeur) ; la tâche change quand on l'envoie récolter ; « Détails ▸ » montre le reste, gardé d'une partie à l'autre.
+- B4 (#169, #170, #171) : tutoriel : 300 bois et 70 or au départ ; la maison puis la caserne sans repartir couper ; « Chantier : … % » dans le cadre ; trois toasts au plus, un toast sur la flèche s'efface ; la vue glisse vers la cible.
+- B5 (#167, #168) : pas de grand arbre ni de saule près de la Maison commune ; un villageois derrière un arbre se voit en silhouette bleue.
+- B6 (#174, #176, #177) : fiche d'une maison : fondations « simples » ou « solides », pourcentage au survol, pas de « Reprendre les fondations » sans artisan ; « Maison commune » partout ; écran de chargement sombre et doré, sans logo Godot.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

@@ -6,7 +6,7 @@
 Chaque carte a un seul climat, choisi dans les réglages de l'écran titre. Il décide des saisons, de la météo et du froid. Le premier climat est le **tempéré** : printemps, été, automne et hiver, de {temps.mois_saison} mois chacun. Les autres climats (méditerranéen, tropical, désertique, nordique) arrivent bientôt.
 
 ## Comment ça marche
-- La saison s'affiche à côté de la date, en haut à droite : « Printemps · Mois 1 · An 1 ». La partie commence au printemps.
+- La saison s'affiche à côté de la date, en haut à droite : « Printemps · Jour 1 · Mois 1 · An 1 ». La partie commence au printemps.
 - Un message annonce chaque nouvelle saison. Le décor change peu à peu pendant son premier mois : l'herbe change de teinte, et les arbres changent un par un.
 - **Printemps** : les arbres reverdissent. Il fait froid la nuit seulement. Pluie fréquente.
 - **Été** : nuits douces, plus personne n'a froid. Orages et canicule plus fréquents, herbe un peu jaunie.
@@ -18,6 +18,6 @@ Chaque carte a un seul climat, choisi dans les réglages de l'écran titre. Il d
 L'hiver pèse sur le village : vos humains travaillent moins bien loin des bâtiments, et la neige ralentit tout le monde ([la météo](meteo)).
 
 ## Comment en tirer parti
-- En hiver, faites récolter près du Town Center et des bâtiments : à moins de {temps.abri} m, vos humains n'ont pas froid.
+- En hiver, faites récolter près de la Maison commune et des bâtiments : à moins de {temps.abri} m, vos humains n'ont pas froid.
 - Profitez de l'été, sans froid, pour les longues expéditions.
 - Entretenez vos bâtiments avant l'hiver ([entretien](entretien)).

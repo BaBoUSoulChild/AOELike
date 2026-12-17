@@ -59,6 +59,12 @@ const LAYER_UNITS: int = 2
 
 const TEX_RING: Texture2D = preload("res://assets/shared/ui/selection_ring.png")
 const TEAM_SHADER: Shader = preload("res://scenes/entities/team_color.gdshader")
+## Silhouette (#168) : caché par un arbre ou un bâtiment, le personnage se
+## redessine par-dessus, en couleur unie de son camp, à 60 % d'opacité.
+const SILHOUETTE_SHADER: Shader = preload("res://scenes/entities/silhouette.gdshader")
+const SILHOUETTE_ALPHA: float = 0.6
+## Au-dessus des arbres et des bâtiments (z 0), sous les barres de vie (10).
+const SILHOUETTE_Z: int = 4
 
 ## Coup reçu (#38) : bref clignotement rouge, et le corps recule un peu,
 ## à l'opposé de l'attaquant (#40).
@@ -131,6 +137,8 @@ var _moving: bool = false
 var _spread: Vector2 = Vector2.ZERO
 
 var _sprite: Sprite2D
+## La silhouette (#168), créée la première fois qu'il est caché.
+var _ghost: Sprite2D = null
 var _ring: Sprite2D
 var _placeholder: Polygon2D = null
 var _clip_name: StringName = &""
@@ -397,7 +405,7 @@ func current_activity() -> String:
 # Fatigue et repos (#65)
 # -------------------------------------------------------------------------------
 ## Efficacité du repos là où il est : ×1,5 la nuit. Les humains y ajoutent
-## le lieu (maison, Town Center, ailleurs).
+## le lieu (maison, Maison commune, ailleurs).
 func rest_factor() -> float:
 	return LifeRules.num("fatigue", "repos_nuit", 1.5) if Conditions.darkness >= 0.5 else 1.0
 
@@ -786,7 +794,7 @@ func _flee(attacker: Unit) -> void:
 		_refuge = position + away.normalized() * FLEE_DISTANCE
 		_refuge_reach = Vector2.ZERO
 
-## Refuge debout le plus proche (le Town Center, pas une ruine), ou null.
+## Refuge debout le plus proche (la Maison commune, pas une ruine), ou null.
 func _find_refuge() -> Node2D:
 	var best: Node2D = null
 	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
@@ -1063,7 +1071,7 @@ func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vect
 	_face(velocity)
 	# Un grand pas (appareil lent, peu d'images par seconde) ne traverse pas
 	# la zone d'arrivée : il s'arrête à son bord, comme avec des petits pas.
-	# Sinon, au dépôt, il entrerait dans le Town Center.
+	# Sinon, au dépôt, il entrerait dans la Maison commune.
 	if reach != Vector2.ZERO:
 		var step: Vector2 = velocity * delta
 		if _diamond_norm(position + step - dest, reach) <= 1.0:
@@ -1321,6 +1329,41 @@ func _show(tex: Texture2D, frames: int, frame: int, flip: bool) -> void:
 	_sprite.hframes = frames
 	_sprite.frame = frame
 	_sprite.flip_h = flip
+	_sync_ghost()
+
+## Montre ou cache sa silhouette (#168), de cette couleur.
+func set_silhouette(on: bool, color: Color = Color.WHITE) -> void:
+	if not on:
+		if _ghost != null:
+			_ghost.visible = false
+		return
+	if _sprite == null or not _sprite.visible:
+		return
+	if _ghost == null:
+		_ghost = Sprite2D.new()
+		_ghost.name = "Silhouette"
+		_ghost.z_index = SILHOUETTE_Z
+		var mat := ShaderMaterial.new()
+		mat.shader = SILHOUETTE_SHADER
+		_ghost.material = mat
+		add_child(_ghost)
+	(_ghost.material as ShaderMaterial).set_shader_parameter("tint", Color(color, SILHOUETTE_ALPHA))
+	_ghost.visible = true
+	_sync_ghost()
+
+func has_silhouette() -> bool:
+	return _ghost != null and _ghost.visible
+
+func _sync_ghost() -> void:
+	if _ghost == null or not _ghost.visible:
+		return
+	_ghost.texture = _sprite.texture
+	_ghost.hframes = _sprite.hframes
+	_ghost.frame = _sprite.frame
+	_ghost.flip_h = _sprite.flip_h
+	_ghost.offset = _sprite.offset
+	_ghost.position = _sprite.position
+	_ghost.scale = _sprite.scale
 
 # -------------------------------------------------------------------------------
 # Sélection
@@ -1346,7 +1389,7 @@ func touch_test(world_pos: Vector2, size: float) -> bool:
 	return d.x <= size * 0.5 and d.y <= size * 0.5
 
 ## Vrai si on peut le sélectionner : vivant et visible. À l'abri (repos
-## dans une maison, Town Center, grotte), il est invisible : ni clic, ni
+## dans une maison, Maison commune, grotte), il est invisible : ni clic, ni
 ## tap, ni rectangle, ni « tous à l'écran » ne le prennent (#142).
 func can_be_picked() -> bool:
 	return not is_dead() and not _sheltered and visible

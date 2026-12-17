@@ -25,11 +25,11 @@ const WOOD_COUNT: int = 15
 const GOLD_COUNT: int = 8
 ## Carrières de pierre (#70), placées comme les rochers d'or.
 const STONE_COUNT: int = 8
-## Le cœur du Town Center : fixe sur la carte des tests ; sur une grande
+## Le cœur de la Maison commune : fixe sur la carte des tests ; sur une grande
 ## carte (#132), tiré par la génération dans le milieu de la carte.
 const TC_TILE_SMALL: Vector2i = Vector2i(5, 10)
 var TC_TILE: Vector2i = TC_TILE_SMALL
-## Zone libre autour du Town Center : aucune ressource à cette distance ou
+## Zone libre autour de la Maison commune : aucune ressource à cette distance ou
 ## moins (en tuiles, diagonales comprises).
 const TC_FREE_RADIUS: int = 5
 ## Bosquets (#136) : un arbre à moins de GROVE_TILES tuiles d'un autre prend
@@ -40,11 +40,11 @@ const GROVE_SAME_SPECIES: float = 0.7
 const START_UI_MARGIN: float = 8.0
 ## Hors de la carte : couleur unie sombre.
 const COLOR_OUTSIDE_MAP: Color = Color(0.07, 0.07, 0.08)
-## Villageois de départ : autour du Town Center, côté écran (devant lui).
+## Villageois de départ : autour de la Maison commune, côté écran (devant lui).
 const START_OFFSETS: Array[Vector2i] = [Vector2i(4, 2), Vector2i(4, 1), Vector2i(2, 4)]
 
 const VILLAGER_SCENE: PackedScene = preload("res://scenes/entities/villager.tscn")
-## Plafond de la population (#90) : le Town Center donne 10 places, chaque
+## Plafond de la population (#90) : la Maison commune donne 10 places, chaque
 ## maison 5 de plus, jamais plus de 50 en tout.
 const POP_LIMIT: int = 50
 ## Réserves du départ (#148) : réglées dans resources/carte.cfg, section
@@ -78,7 +78,7 @@ var last_move_detour: bool = false
 ## Un ordre de déplacement lointain (#132) : 60 m ou plus.
 const FAR_ORDER_METRES: float = 60.0
 var last_move_far: bool = false
-## Débogage (#45) : F4 inflige ces dégâts au Town Center, tant que la faction
+## Débogage (#45) : F4 inflige ces dégâts à la Maison commune, tant que la faction
 ## ennemie (#56) n'existe pas.
 const DEBUG_TC_DAMAGE: float = 100.0
 ## Alerte d'attaque : au plus une toutes les 10 secondes de jeu.
@@ -87,7 +87,7 @@ const ATTACK_ALERT_COOLDOWN: float = 10.0
 ## village. Ces arbres comptent parmi les WOOD_COUNT.
 const PACK_COUNT: int = 3
 ## Buissons de baies (#103) : un bosquet, comme dans Age of Empires II,
-## à quelques tuiles du Town Center et loin des meutes (provisoire).
+## à quelques tuiles de la Maison commune et loin des meutes (provisoire).
 const BERRY_COUNT: int = 6
 ## (en tuiles, comptées en carré ; en mètres dans resources/distances.cfg, #129)
 var BERRY_MIN_TC_DISTANCE: int = Distances.whole_tiles("depart", "baies_min", 15.0)
@@ -101,7 +101,7 @@ const BERRY_OFFSETS: Array[Vector2i] = [
 	Vector2i(0, 0), Vector2i(1, 0), Vector2i(0, 1), Vector2i(1, 1), Vector2i(-1, 0), Vector2i(0, -1),
 	Vector2i(2, 0), Vector2i(0, 2), Vector2i(-1, 1), Vector2i(1, -1), Vector2i(2, 1), Vector2i(1, 2),
 ]
-## Un arbre de meute est à 27 m au moins du Town Center (9 tuiles, en carré)…
+## Un arbre de meute est à 27 m au moins de la Maison commune (9 tuiles, en carré)…
 var DEN_MIN_TC_DISTANCE: int = Distances.whole_tiles("depart", "repaire_min", 27.0)
 ## … et à 5 tuiles au moins d'un autre.
 const DEN_SPACING: float = 5.0
@@ -125,7 +125,7 @@ const GROUP_OFFSETS: Array[Vector2] = [
 var _villagers: Array[Human] = []
 var _selected_units: Array[Human] = []
 var _town_center: TownCenter = null
-## Tous les bâtiments, Town Center compris, chantiers aussi (#53).
+## Tous les bâtiments, Maison commune compris, chantiers aussi (#53).
 var _buildings: Array[Building] = []
 var _selected_building: Building = null
 ## Construction (#53) : le menu, la fiche du bâtiment sélectionné, et la
@@ -170,6 +170,10 @@ const TAP_RADIUS: float = 24.0
 ## Au doigt, un animal se touche dans un carré d'au moins TOUCH_MIN_PX pixels
 ## d'écran, même tout petit (#127 : le lapin fait 30 cm).
 const TOUCH_MIN_PX: float = 44.0
+## À la souris, un personnage se clique dans un carré d'au moins
+## MOUSE_MIN_PX pixels d'écran : vu de loin, il n'en fait qu'une douzaine
+## (audit de la V1, #166).
+const MOUSE_MIN_PX: float = 24.0
 ## Transparence (#128) : un arbre ou un bâtiment dessiné devant un des
 ## personnages du joueur s'efface en partie, pour qu'on le voie derrière.
 ## Le clic, lui, reste au premier plan.
@@ -240,7 +244,7 @@ var wildlife: bool = true
 var berries: bool = true
 ## Faux pour une partie où tous les arbres sont de jeunes chênes (tests, #126, #136).
 var tree_sizes: bool = true
-## Zoom de départ (recette du sprint 14) : au zoom 1, le Town Center de 18 m
+## Zoom de départ (recette du sprint 14) : au zoom 1, la Maison commune de 18 m
 ## remplissait l'écran ; à 0,5 on voit le village et ses abords. Les tests
 ## partent au zoom 1.
 ## Hors de l'écran, les dessins dorment (#130) : les personnages ne sont plus
@@ -250,7 +254,7 @@ var sleep_offscreen: bool = true
 const AWAKE_MARGIN: float = 160.0
 ## Zoom de départ : 0,7 depuis le sprint 18 (#151, bilan avant la V1 : à 0,5
 ## un villageois ne faisait qu'une vingtaine de pixels).
-const START_ZOOM: float = 0.7
+const START_ZOOM: float = 0.45
 var start_zoom: float = START_ZOOM
 ## Usure des bâtiments (#55). Les tests l'éteignent par défaut, pour garder
 ## des dégâts exacts.
@@ -389,7 +393,7 @@ func _ready() -> void:
 	_build_goal()
 	_set_narrator_blockers()
 	if resume.is_empty():
-		narrate("debut")
+		narrate("debut", {"baies": _announce_berries() if mode != MODE_TUTORIAL else ""})
 	else:
 		SaveGame.apply(self, resume)
 		notify(ToastStack.Category.PRODUCTION, "Partie reprise : %s" % clock.date_text())
@@ -660,6 +664,28 @@ func _build_game_menu() -> void:
 	# ces boutons restent utilisables pendant la pause
 	for b: Control in [_back_button, _pause_button, _fullscreen_button, _encyclopedia_button, _chronicle_button]:
 		b.process_mode = Node.PROCESS_MODE_ALWAYS
+		_darken_button(b as Button)
+
+## Un fond sombre à 75 % sous le bandeau des ressources et les boutons du
+## jeu (#179) : ils se lisent aussi sur la forêt.
+const HUD_BACK: Color = Color(0.07, 0.06, 0.05, 0.75)
+const HUD_BACK_HOVER: Color = Color(0.16, 0.14, 0.11, 0.85)
+
+static func hud_box(color: Color = HUD_BACK) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = color
+	box.set_corner_radius_all(4)
+	box.content_margin_left = 8.0
+	box.content_margin_right = 8.0
+	box.content_margin_top = 3.0
+	box.content_margin_bottom = 3.0
+	return box
+
+func _darken_button(b: Button) -> void:
+	if b == null:
+		return
+	b.add_theme_stylebox_override("normal", hud_box())
+	b.add_theme_stylebox_override("hover", hud_box(HUD_BACK_HOVER))
 
 # -------------------------------------------------------------------------------
 # La pause (#146)
@@ -1040,7 +1066,7 @@ func _on_fullscreen_pressed() -> void:
 		_fullscreen_button.text = "✕ Fenêtré"
 
 # -------------------------------------------------------------------------------
-# Town Center
+# Maison commune
 # -------------------------------------------------------------------------------
 func _spawn_town_center() -> void:
 	_town_center = TownCenter.new()
@@ -1049,7 +1075,7 @@ func _spawn_town_center() -> void:
 	_units_container.add_child(_town_center)
 	_register_building(_town_center, footprint_tiles(origin, TownCenter.FOOTPRINT_TILES))
 
-## Coin du haut de l'emprise du Town Center (#125) : TC_TILE est au cœur de
+## Coin du haut de l'emprise de la Maison commune (#125) : TC_TILE est au cœur de
 ## ses 6 × 6 tuiles.
 func tc_origin() -> Vector2i:
 	@warning_ignore("integer_division")
@@ -1172,7 +1198,7 @@ func _on_produce_pressed() -> void:
 func _on_produce_artisan_pressed() -> void:
 	produce("artisan", _town_center)
 
-## Bouton d'une classe produite ailleurs qu'au Town Center (#46) : dans le
+## Bouton d'une classe produite ailleurs qu'à la Maison commune (#46) : dans le
 ## bâtiment sélectionné.
 func _on_produce_class_pressed(class_id: String) -> void:
 	var b: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) else null
@@ -1241,12 +1267,12 @@ func _on_villager_produced(from: Building = null, class_id: String = "villageois
 		var label: String = v.get_class_label().to_lower()
 		narrate(class_id + "_produit", {"cout": Costs.text(UnitStats.production_cost(class_id)),
 			"artisan": label, "classe": label,
-			"batiment": from.the_name() if from != null else "le Town Center"}, v)
+			"batiment": from.the_name() if from != null else "la Maison commune"}, v)
 	# les militaires ont leurs propres mots d'arrivée (#46)
 	speak(v, "arrivee_" + class_id if Recits.has_section("bulles.arrivee_" + class_id) else "arrivee")
 
 ## Son état de dégâts change (#45) : le narrateur l'explique ; en feu, un
-## toast d'alerte. Le Town Center a ses propres récits.
+## toast d'alerte. La Maison commune a ses propres récits.
 func _on_building_damage_state(state: DamageStates.State, b: Building) -> void:
 	var prefix: String = "town_center" if b == _town_center else "batiment"
 	var vars: Dictionary = {"batiment": b.the_name(), "Batiment": b.the_name(true), "be": b.e()}
@@ -1264,7 +1290,7 @@ func _is_repairing(b: Building) -> bool:
 			return true
 	return false
 
-## Débogage : des dégâts au bâtiment sélectionné, sinon au Town Center (F4).
+## Débogage : des dégâts au bâtiment sélectionné, sinon à la Maison commune (F4).
 func debug_damage_town_center() -> void:
 	var b: Building = _selected_building if _selected_building != null else _town_center
 	b.take_damage(DEBUG_TC_DAMAGE)
@@ -1637,6 +1663,8 @@ func _on_build_tick(h: Human, site: Node2D, work: float) -> void:
 		h.stop_build()
 		return
 	var rework: bool = b.built
+	if tutorial != null and tutorial.active:
+		work *= Tutorial.build_factor()
 	if b.add_work(h, work, BuildingCatalog.mastery(h.stats)) and not rework:
 		_on_building_completed(b, h)
 
@@ -1676,7 +1704,7 @@ func _on_building_completed(b: Building, last: Human) -> void:
 # Fermes (#71)
 # -------------------------------------------------------------------------------
 ## Une ferme terminée porte son champ : une ressource de nourriture que les
-## villageois récoltent et rapportent au Town Center.
+## villageois récoltent et rapportent à la Maison commune.
 func _sow_field(farm: Farm) -> ResourceNode:
 	var node := ResourceNode.new()
 	node.resource_type = ResourceNode.Type.FOOD
@@ -1931,13 +1959,13 @@ func _on_building_destroyed(b: Building) -> void:
 func _on_town_center_destroyed() -> void:
 	_update_product_buttons()
 	_update_resource_label()
-	notify(ToastStack.Category.ALERT, "Le Town Center est détruit", _town_center.position)
+	notify(ToastStack.Category.ALERT, "La Maison commune est détruite", _town_center.position)
 	if not _town_center.has_collapsed:
 		narrate("town_center_detruit")
 	if has_goal():
-		end_game(false, "Le Town Center est tombé : sans lui, le village ne peut plus vivre.")
+		end_game(false, "La Maison commune est tombée : sans elle, le village ne peut plus vivre.")
 
-## Places de population (#90) : celles du Town Center et des maisons
+## Places de population (#90) : celles de la Maison commune et des maisons
 ## terminées et debout, jamais plus de POP_LIMIT.
 func pop_capacity() -> int:
 	var n: int = 0
@@ -2445,7 +2473,7 @@ func _pick_species(tile: Vector2i, rng: RandomNumberGenerator) -> String:
 		return nearest.tree_species
 	return TreeSizes.pick_species(rng)
 
-## Vrai si le dessin du Town Center cache ce point (#125) : une ressource
+## Vrai si le dessin de la Maison commune cache ce point (#125) : une ressource
 ## posée là ne se verrait pas et ne se toucherait pas.
 func is_behind_town_center(pos: Vector2) -> bool:
 	return _town_center != null and (_town_center.contains_point(pos) \
@@ -2470,7 +2498,7 @@ func _add_resource(type: ResourceNode.Type, tile: Vector2i, bush: bool = false,
 	return node
 
 ## Le bosquet de baies (#103) : BERRY_COUNT buissons serrés, entre
-## BERRY_MIN_TC_DISTANCE et BERRY_MAX_TC_DISTANCE tuiles du Town Center,
+## BERRY_MIN_TC_DISTANCE et BERRY_MAX_TC_DISTANCE tuiles de la Maison commune,
 ## jamais près d'une meute ni sous l'interface. Ils sont à l'écran dès le
 ## début : la première nourriture du village, sans danger.
 func _spawn_berries(dens: Array[ResourceNode]) -> Array[ResourceNode]:
@@ -2497,6 +2525,46 @@ func _spawn_berries(dens: Array[ResourceNode]) -> Array[ResourceNode]:
 		out.append(_add_resource(ResourceNode.Type.FOOD, tile, true))
 	return out
 
+## Au départ, les baies sont hors de l'écran (#172) : un toast dit dans quelle
+## direction (le cliquer y mène), un signal clignote 5 s sur la mini-carte.
+## Renvoie la phrase que le narrateur ajoute à son accueil, ou "".
+const BERRY_PING_SECONDS: float = 5.0
+
+func _announce_berries() -> String:
+	var at: Vector2 = berries_center()
+	if at == Vector2.INF:
+		return ""
+	var where: String = direction_text(at - _town_center.position)
+	notify(ToastStack.Category.HARVEST, "Des baies %s" % where, at)
+	if _mini_map != null:
+		_mini_map.ping(at, BERRY_PING_SECONDS)
+	return " Des baies poussent %s du village : suivez le signal sur la mini-carte." % where
+
+## Le milieu du bosquet de baies le plus proche de la Maison commune, ou INF.
+func berries_center() -> Vector2:
+	var bushes: Array[ResourceNode] = []
+	for n: ResourceNode in _resource_nodes:
+		if is_instance_valid(n) and n.berries and n.farm == null and not n.is_depleted():
+			bushes.append(n)
+	if bushes.is_empty():
+		return Vector2.INF
+	bushes.sort_custom(func(a: ResourceNode, b: ResourceNode) -> bool:
+		return a.position.distance_squared_to(_town_center.position) < b.position.distance_squared_to(_town_center.position))
+	var sum: Vector2 = Vector2.ZERO
+	var n: int = 0
+	for b: ResourceNode in bushes:
+		if b.position.distance_to(bushes[0].position) < 600.0:
+			sum += b.position
+			n += 1
+	return sum / float(n)
+
+## « au nord », « à l'est », « au sud-ouest »… : la direction à l'écran (le
+## nord en haut).
+static func direction_text(v: Vector2) -> String:
+	const NAMES: Array[String] = ["à l'est", "au sud-est", "au sud", "au sud-ouest", "à l'ouest", "au nord-ouest", "au nord", "au nord-est"]
+	var i: int = posmod(roundi(v.angle() / (PI / 4.0)), 8)
+	return NAMES[i]
+
 func _shuffled(tiles: Array[Vector2i], rng: RandomNumberGenerator) -> Array[Vector2i]:
 	var out: Array[Vector2i] = tiles.duplicate()
 	for i in range(out.size() - 1, 0, -1):
@@ -2507,7 +2575,7 @@ func _shuffled(tiles: Array[Vector2i], rng: RandomNumberGenerator) -> Array[Vect
 	return out
 
 ## Un buisson peut-il pousser là ? Dans la carte, sur une tuile libre, hors
-## de la zone libre du Town Center et de l'interface, loin des meutes.
+## de la zone libre de la Maison commune et de l'interface, loin des meutes.
 func _is_berry_tile_allowed(tile: Vector2i, dens: Array[ResourceNode]) -> bool:
 	if not IsoUtils.in_bounds(tile, Vector2i(MAP_W, MAP_H)) or _occupied_tiles.has(tile):
 		return false
@@ -2517,10 +2585,10 @@ func _is_berry_tile_allowed(tile: Vector2i, dens: Array[ResourceNode]) -> bool:
 	var pos: Vector2 = _tile_to_screen(tile.x, tile.y)
 	if _is_under_start_ui(ResourceNode.Type.FOOD, pos, true):
 		return false
-	# pas derrière le Town Center : son dessin le cacherait (#125)
+	# pas derrière la Maison commune : son dessin le cacherait (#125)
 	if is_behind_town_center(pos):
 		return false
-	# à l'écran dès le début : la caméra cadre le Town Center à l'échelle 1
+	# à l'écran dès le début : la caméra cadre la Maison commune à l'échelle 1
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	if not Rect2(_town_center.position - view / 2.0, view).grow(-BERRY_VIEW_MARGIN).has_point(pos):
 		return false
@@ -2529,7 +2597,7 @@ func _is_berry_tile_allowed(tile: Vector2i, dens: Array[ResourceNode]) -> bool:
 			return false
 	return true
 
-## Les arbres des meutes (#42) : loin du Town Center, éloignés les uns des
+## Les arbres des meutes (#42) : loin de la Maison commune, éloignés les uns des
 ## autres, à une tuile au moins du bord (les sangliers tournent autour), et
 ## hors de l'écran au début : le joueur les découvre en explorant.
 func _spawn_dens(wanted: int = -1) -> Array[ResourceNode]:
@@ -2550,7 +2618,7 @@ func _spawn_dens(wanted: int = -1) -> Array[ResourceNode]:
 		dens.append(_add_resource(ResourceNode.Type.WOOD, tile))
 	return dens
 
-## Au début, la caméra cadre le Town Center à l'échelle 1. Un sanglier
+## Au début, la caméra cadre la Maison commune à l'échelle 1. Un sanglier
 ## errant autour de pos serait-il à l'écran ?
 func _is_in_start_view(pos: Vector2) -> bool:
 	var view: Vector2 = get_viewport().get_visible_rect().size
@@ -2558,7 +2626,7 @@ func _is_in_start_view(pos: Vector2) -> bool:
 	var area := Rect2(pos - Vector2(r, r / 2.0 + 32.0), Vector2(r, r / 2.0 + 32.0) * 2.0)
 	return Rect2(_town_center.position - view / 2.0, view).intersects(area)
 
-## Une meute peut-elle vivre là ? Loin du Town Center et des autres meutes.
+## Une meute peut-elle vivre là ? Loin de la Maison commune et des autres meutes.
 func is_den_tile_allowed(tile: Vector2i, others: Array[Vector2i]) -> bool:
 	var d: Vector2i = (tile - TC_TILE).abs()
 	if maxi(d.x, d.y) < DEN_MIN_TC_DISTANCE:
@@ -2626,18 +2694,18 @@ func _check_pack_sight(delta: float) -> void:
 				break
 
 ## Une ressource peut-elle apparaître sur cette tuile ? Pas dans la zone libre
-## autour du Town Center : TC_FREE_RADIUS - 3 tuiles de chaque côté de son
+## autour de la Maison commune : TC_FREE_RADIUS - 3 tuiles de chaque côté de son
 ## emprise de 6 × 6 (#125), pour qu'on en fasse le tour sans buter sur un arbre.
 func _is_resource_tile_allowed(tile: Vector2i) -> bool:
 	return tc_free_distance(tile) > TC_FREE_RADIUS
 
-## Distance d'une tuile au centre de l'emprise du Town Center, en tuiles,
+## Distance d'une tuile au centre de l'emprise de la Maison commune, en tuiles,
 ## arrondie vers le haut (la même de tous les côtés).
 func tc_free_distance(tile: Vector2i) -> int:
 	var d: Vector2i = (tile * 2 - TC_TILE * 2 - Vector2i.ONE).abs()
 	return (maxi(d.x, d.y) + 1) / 2
 
-## Au démarrage, la caméra cadre le Town Center au zoom start_zoom : aucune
+## Au démarrage, la caméra cadre la Maison commune au zoom start_zoom : aucune
 ## ressource n'apparaît sous un élément d'interface, même caché (bouton de
 ## production), avec une petite marge.
 func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2, bush: bool = false,
@@ -2742,7 +2810,7 @@ func _spawn_small_game() -> void:
 		if tile.x >= 0:
 			spawn_small_game("cerf", _tile_to_screen(tile.x, tile.y))
 
-## Une tuile libre, loin du Town Center ; à côté d'un arbre si near n'est
+## Une tuile libre, loin de la Maison commune ; à côté d'un arbre si near n'est
 ## pas vide. (-1, -1) si aucune ne convient.
 func _free_game_tile(rng: RandomNumberGenerator, near: Array[Vector2i]) -> Vector2i:
 	for attempt in 80:
@@ -3037,7 +3105,7 @@ func retire(v: Human, replace: bool = true, unhappy: bool = false) -> bool:
 		replace_retiree(v.class_id)
 	return true
 
-## Le remplaçant : la classe produite par son bâtiment (Town Center,
+## Le remplaçant : la classe produite par son bâtiment (Maison commune,
 ## caserne, écurie…), s'il en reste un debout et que le village peut payer.
 func replace_retiree(class_id: String) -> bool:
 	var type: String = BuildingCatalog.producer_of(class_id)
@@ -3300,7 +3368,7 @@ func _build_help_and_toasts() -> void:
 	_toasts.offset_top = _fullscreen_button.offset_bottom + 4.0 + CLOCK_HEIGHT + 4.0
 	_toasts.offset_bottom = _toasts.offset_top
 	$UILayer.add_child(_toasts)
-	_toasts.focus_requested.connect(_focus_camera)
+	_toasts.focus_requested.connect(glide_camera)
 	_touch_mode = DisplayServer.is_touchscreen_available()
 	# fiche du personnage sélectionné : à la place du bouton de production
 	_selection_panel = SelectionPanel.new()
@@ -3333,7 +3401,7 @@ func _selection_name() -> String:
 static func plural(word: String) -> String:
 	return word if word.ends_with("s") or word.ends_with("x") else word + "s"
 
-## Instructions selon la sélection (rien, des villageois, le Town Center) et
+## Instructions selon la sélection (rien, des villageois, la Maison commune) et
 ## selon la souris ou le doigt. Rien d'autre n'écrit dans cette zone.
 func _update_help() -> void:
 	_help.set_text(help_text())
@@ -3363,7 +3431,7 @@ func help_text() -> String:
 			return "Chantier : %s · Villageois sélectionnés, %s : bâtir · Annuler : rend %d %% du prix" \
 				% [b.the_name(), "tap dessus" if _touch_mode else "clic droit dessus", floori((1.0 - b.progress()) * 100.0)]
 		if b == _town_center:
-			return "Town Center · Produire : un villageois pour %s, un artisan pour %s · %s ailleurs : désélectionner" \
+			return "Maison commune · Produire : un villageois pour %s, un artisan pour %s · %s ailleurs : désélectionner" \
 				% [Costs.text(villager_cost()), Costs.text(UnitStats.production_cost("artisan")), tap]
 		var products: Array[String] = b.get_products()
 		if not products.is_empty():
@@ -3379,7 +3447,50 @@ func help_text() -> String:
 
 ## Centre la caméra sur un point du monde (clic sur un toast).
 func _focus_camera(world_pos: Vector2) -> void:
+	_glide_to = Vector2.INF
 	_camera.position = clamp_camera(world_pos)
+
+## Les recentrages automatiques (tutoriel, touche virgule, toast) glissent en
+## GLIDE_TIME secondes au lieu de sauter (#171) : on voit d'où l'on part et
+## où l'on arrive. Si la joueuse bouge la vue pendant ce temps, elle reprend
+## la main.
+const GLIDE_TIME: float = 0.6
+var _glide_from: Vector2 = Vector2.ZERO
+var _glide_to: Vector2 = Vector2.INF
+var _glide_t: float = 0.0
+## Là où le glissement a posé la caméra : si elle n'y est plus, quelqu'un
+## d'autre l'a bougée.
+var _glide_last: Vector2 = Vector2.INF
+
+func glide_camera(world_pos: Vector2) -> void:
+	var to: Vector2 = clamp_camera(world_pos)
+	if to.is_equal_approx(_camera.position):
+		_glide_to = Vector2.INF
+		return
+	_glide_from = _camera.position
+	_glide_to = to
+	_glide_t = 0.0
+	_glide_last = _camera.position
+
+## Vrai pendant un glissement de la caméra.
+func is_gliding() -> bool:
+	return _glide_to != Vector2.INF
+
+## Où la caméra va se poser : la fin du glissement en cours, ou sa place.
+func camera_goal() -> Vector2:
+	return _glide_to if is_gliding() else _camera.position
+
+func _update_glide(delta: float) -> void:
+	if not is_gliding():
+		return
+	if not _camera.position.is_equal_approx(_glide_last) or _camera.call("is_held"):
+		_glide_to = Vector2.INF  # la joueuse a repris la vue
+		return
+	_glide_t = minf(1.0, _glide_t + delta / GLIDE_TIME)
+	_camera.position = _glide_from.lerp(_glide_to, smoothstep(0.0, 1.0, _glide_t))
+	_glide_last = _camera.position
+	if _glide_t >= 1.0:
+		_glide_to = Vector2.INF
 
 ## Où la caméra peut se poser au plus près de ce point (les bords du pays).
 func clamp_camera(world_pos: Vector2) -> Vector2:
@@ -3405,12 +3516,25 @@ func _update_resource_label() -> void:
 
 ## Barre de ressources en haut à gauche : icône pixel art + valeur.
 ## Elle remplace l'affichage texte de ResourceLabel, gardé caché dans la scène.
+var _resource_back: PanelContainer = null
+
 func _build_resource_bar() -> void:
+	# un fond sombre sous le bandeau (#179)
+	_resource_back = PanelContainer.new()
+	_resource_back.name = "FondRessources"
+	_resource_back.position = Vector2(4.0, 4.0)
+	_resource_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var back: StyleBoxFlat = hud_box()
+	back.content_margin_left = 4.0
+	back.content_margin_right = 4.0
+	back.content_margin_top = 4.0
+	back.content_margin_bottom = 4.0
+	_resource_back.add_theme_stylebox_override("panel", back)
+	$UILayer.add_child(_resource_back)
 	var bar := HBoxContainer.new()
-	bar.position = Vector2(8.0, 8.0)
 	bar.add_theme_constant_override("separation", 6)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	$UILayer.add_child(bar)
+	_resource_back.add_child(bar)
 	_wood_value = _add_resource_entry(bar, ICON_WOOD, "Bois")
 	_stone_value = _add_resource_entry(bar, ICON_STONE, "Pierre")
 	_gold_value = _add_resource_entry(bar, ICON_GOLD, "Or")
@@ -3432,6 +3556,7 @@ func _build_resource_bar() -> void:
 	_update_mood_face()
 	_build_idle_button(bar)
 	bar.reset_size()
+	_resource_back.reset_size()
 	_resource_label.visible = false
 
 # -------------------------------------------------------------------------------
@@ -3529,7 +3654,7 @@ func select_next_idle() -> Human:
 		end_multi_select(false)
 	_select_unit(v)
 	_on_villager_selected(v)
-	_focus_camera(v.position)
+	glide_camera(v.position)
 	return v
 
 func get_idle_button() -> Button:
@@ -3677,7 +3802,7 @@ func _setup_camera_limits() -> void:
 		min_y = minf(min_y, c.y)
 		max_y = maxf(max_y, c.y)
 	var margin := 200.0
-	# Au démarrage, la caméra cadre le Town Center (loin du HUD en haut à gauche).
+	# Au démarrage, la caméra cadre la Maison commune (loin du HUD en haut à gauche).
 	_camera.position = _town_center.position
 	_camera.zoom = Vector2(start_zoom, start_zoom)
 	_camera.set("cam_limit_left",   min_x - margin)
@@ -3687,6 +3812,7 @@ func _setup_camera_limits() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_update_glide(delta)
 	_tick_autosave(delta)
 	# hors de l'écran, les dessins des personnages dorment (#130)
 	Unit.awake_rect = view_rect(AWAKE_MARGIN) if sleep_offscreen else Rect2()
@@ -3776,7 +3902,7 @@ func _update_production_status() -> void:
 	var sel: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) else null
 	for class_id: String in _product_buttons:
 		# la file du bâtiment sélectionné s'il produit cette classe, sinon
-		# celle du Town Center
+		# celle de la Maison commune
 		var b: Building = sel if sel != null and sel.get_products().has(class_id) else _town_center
 		var queue: Array[String] = b.get_queue()
 		var current: String = queue[0] if not queue.is_empty() else ""
@@ -3836,7 +3962,7 @@ func _move_camera_keyboard(delta: float) -> void:
 # -------------------------------------------------------------------------------
 ## Souris ou doigt : les instructions suivent le dernier utilisé (la souris
 ## émulée par un doigt ne compte pas). F3 : zones des meutes (débogage, #43) ;
-## F4 : 100 dégâts au Town Center (débogage, #45) ; F6 : moment suivant de
+## F4 : 100 dégâts à la Maison commune (débogage, #45) ; F6 : moment suivant de
 ## la journée, F7 : temps suivant (débogage, #58), F8 : un mois plus tard
 ## (débogage, #57) ; F9 : images par
 ## seconde (mesure de la fluidité, #51) ; F10 : la vague suivante arrive
@@ -4028,7 +4154,7 @@ func _select_in_rect(a: Vector2, b: Vector2, add: bool = false) -> void:
 ## Ordre donné aux villageois sélectionnés (clic droit, ou tap au doigt) :
 ## récolter la ressource visée ; sur une souche ou une mine vide, aucun ordre ;
 ## sur un chantier, le bâtir (#53) ; sur un bâtiment abîmé, le réparer (#45) ;
-## sur le Town Center intact, ceux qui portent quelque chose vont le
+## sur la Maison commune intacte, ceux qui portent quelque chose vont le
 ## déposer ; sur une ruine, aucun ordre ; ailleurs, déplacement.
 func _handle_right_action(world_pos: Vector2) -> void:
 	if _selected_units.is_empty():
@@ -4182,7 +4308,7 @@ func _do_right_action(world_pos: Vector2) -> void:
 			_order_reply("ordre_construction", builders)
 			return
 	# un bâtiment abîmé : on le répare (#45) ; ceux qui portent quelque
-	# chose le déposent en arrivant au Town Center. Un bâtiment intact mais
+	# chose le déposent en arrivant à la Maison commune. Un bâtiment intact mais
 	# usé ne s'entretient plus au clic droit : bouton « Entretenir » de sa
 	# fiche (décision du PO, 16/12, #155).
 	if b != null and b.can_be_repaired() and b.health.is_wounded():
@@ -4195,7 +4321,7 @@ func _do_right_action(world_pos: Vector2) -> void:
 		if not repairers.is_empty():
 			_order_reply("ordre_reparation" if b.health.is_wounded() else "ordre_entretien", repairers)
 			return
-	# un dépôt (Town Center, camp #135) : ceux qui portent ce qu'il accepte y déposent
+	# un dépôt (Maison commune, camp #135) : ceux qui portent ce qu'il accepte y déposent
 	if b != null and (b == _town_center or b is Camp):
 		var others: Array[Human] = []
 		var carriers: Array[Human] = []
@@ -4222,7 +4348,7 @@ func _do_right_action(world_pos: Vector2) -> void:
 ## sélectionne, taper le reste donne l'ordre. Sur le personnage déjà
 ## sélectionné : désélection. Sur un bâtiment : l'ordre s'il a un sens
 ## (bâtir un chantier, réparer un bâtiment abîmé, déposer une charge au
-## Town Center), sinon il est sélectionné (décision du PO, 15/12). Un tap
+## Maison commune), sinon il est sélectionné (décision du PO, 15/12). Un tap
 ## qui ne touche rien prend le personnage du joueur le plus proche, à
 ## TAP_RADIUS pixels de l'écran près.
 func _handle_tap(world_pos: Vector2) -> void:
@@ -4425,7 +4551,7 @@ func _is_hidden_at(v: Human, world_pos: Vector2) -> bool:
 	return _cover_y(world_pos) > v.position.y
 
 ## Sélection au clic : l'objet le plus en avant à l'écran sous le point
-## (villageois ou Town Center) ; un clic dans le vide désélectionne tout.
+## (villageois ou Maison commune) ; un clic dans le vide désélectionne tout.
 ## Un nouveau clic au même endroit passe au villageois suivant de la pile.
 ## Au doigt (tolerant), un tap qui ne touche personne prend le personnage le
 ## plus proche, à TAP_RADIUS pixels près (#120).
@@ -4456,7 +4582,7 @@ func _handle_select(world_pos: Vector2, tolerant: bool = false) -> void:
 	_select_building(b)
 
 ## Personnage hostile au joueur sous le point, le plus en avant ; ceux que
-## le Town Center cache à cet endroit sont exclus.
+## la Maison commune cache à cet endroit sont exclus.
 func _hostile_unit_at(world_pos: Vector2) -> Unit:
 	var hidden_below: float = _cover_y(world_pos)
 	var picked: Unit = null
@@ -4465,19 +4591,25 @@ func _hostile_unit_at(world_pos: Vector2) -> Unit:
 		var u := node as Unit
 		if u == null or u.faction == Unit.Faction.PLAYER or not u.is_targetable():
 			continue
-		var hit: bool = u.touch_test(world_pos, touch) if _touch_mode else u.hit_test(world_pos)
+		var hit: bool = u.touch_test(world_pos, touch) if _touch_mode else u.touch_test(world_pos, _mouse_min())
 		if hit and u.position.y > hidden_below \
 				and (picked == null or u.position.y > picked.position.y):
 			picked = u
 	return picked
 
+## Le carré de clic minimal à la souris (#166), en pixels du monde.
+func _mouse_min() -> float:
+	return MOUSE_MIN_PX / maxf(0.01, get_viewport().get_canvas_transform().get_scale().x)
+
 ## Villageois visibles sous le point, du plus en avant au plus en arrière.
-## Ceux que le Town Center cache à cet endroit sont exclus.
+## Ceux que la Maison commune cache à cet endroit sont exclus.
 func _villagers_at(world_pos: Vector2) -> Array[Human]:
 	var hidden_below: float = _cover_y(world_pos)
 	var stack: Array[Human] = []
+	var mouse: float = 0.0 if _touch_mode else _mouse_min()
 	for v: Human in _villagers:
-		if v.hit_test(world_pos) and v.position.y > hidden_below:
+		var hit: bool = v.touch_test(world_pos, mouse) if mouse > 0.0 else v.hit_test(world_pos)
+		if hit and v.position.y > hidden_below:
 			stack.append(v)
 	stack.sort_custom(func(a: Human, b: Human) -> bool: return a.position.y > b.position.y)
 	return stack
@@ -4535,7 +4667,7 @@ func _handle_move(world_pos: Vector2, units: Array[Human] = _selected_units) -> 
 
 ## Places d'arrivée d'un ordre de groupe : celles de GROUP_OFFSETS, puis un
 ## quadrillage d'un corps de pas, en évitant les personnages déjà arrêtés à
-## cet endroit (hors du groupe) et l'emprise du Town Center.
+## cet endroit (hors du groupe) et l'emprise de la Maison commune.
 func _arrival_places(base: Vector2, units: Array[Human]) -> Array[Vector2]:
 	var offsets: Array[Vector2] = GROUP_OFFSETS.duplicate()
 	var grid: Array[Vector2] = []
@@ -4564,7 +4696,7 @@ func _arrival_places(base: Vector2, units: Array[Human]) -> Array[Vector2]:
 	return free.slice(0, units.size())
 
 ## Ressource exploitable sous le point, la plus en avant à l'écran. Une
-## ressource cachée derrière le Town Center à cet endroit n'est pas visée.
+## ressource cachée derrière la Maison commune à cet endroit n'est pas visée.
 func _find_resource_at(world_pos: Vector2) -> ResourceNode:
 	var picked: ResourceNode = null
 	# d'abord les petites ressources sous le point (buisson, rocher, carcasse,
@@ -4615,6 +4747,7 @@ func _update_see_through(delta: float) -> void:
 		_covers = find_covers()
 		for sprite: Variant in _covers:
 			_fading[sprite] = true
+		_update_silhouettes()
 	for sprite: Variant in _fading.keys():
 		if not is_instance_valid(sprite):
 			_fading.erase(sprite)
@@ -4624,6 +4757,23 @@ func _update_see_through(delta: float) -> void:
 		s2d.modulate.a = move_toward(s2d.modulate.a, target, SEE_THROUGH_FADE * delta)
 		if is_equal_approx(s2d.modulate.a, 1.0) and not _covers.has(sprite):
 			_fading.erase(sprite)
+
+## Les personnages cachés en ce moment par un arbre ou un bâtiment
+## (#168) : ils ont leur silhouette, bleue pour les siens, rouge pour
+## l'ennemi.
+var _hidden_humans: Dictionary = {}
+
+func _update_silhouettes() -> void:
+	for h: Variant in _hidden_humans.keys():
+		if is_instance_valid(h) and not _covered_now.has(h):
+			(h as Human).set_silhouette(false)
+	for h: Human in _covered_now:
+		if is_instance_valid(h):
+			h.set_silhouette(true, LodLayer.COLOR_OWN if h.faction == Unit.Faction.PLAYER else LodLayer.COLOR_HOSTILE)
+	_hidden_humans = _covered_now.duplicate()
+
+## Rempli par find_covers() : les personnages qu'un dessin cache.
+var _covered_now: Dictionary = {}
 
 ## Les dessins (arbres, bâtiments) qui cachent en ce moment un des
 ## personnages du joueur.
@@ -4655,29 +4805,35 @@ func view_rect(margin: float = 0.0) -> Rect2:
 
 func find_covers() -> Dictionary:
 	var out: Dictionary = {}
+	_covered_now.clear()
 	# les siens, et les ennemis : un pillard derrière un bâtiment reste visible (recette du sprint 16)
 	var watched: Array[Human] = _villagers + _foes
 	for h: Human in watched:
 		if not is_instance_valid(h) or h.is_dead() or not h.visible:
 			continue
+		var covered: bool = false
 		# seuls les arbres plantés juste devant lui peuvent le cacher (#130)
 		for n: ResourceNode in resources_in(Rect2(h.position + COVER_ZONE.position, COVER_ZONE.size)):
 			if n.resource_type != ResourceNode.Type.WOOD or n.is_depleted() or n._sprite == null \
-					or n.position.y <= h.position.y or out.has(n._sprite):
+					or n.position.y <= h.position.y or (covered and out.has(n._sprite)):
 				continue
 			for probe: Vector2 in SEE_THROUGH_PROBES:
 				if Geometry2D.is_point_in_polygon(h.position + probe - n.position, n.get_hit_shape()):
 					out[n._sprite] = true
+					covered = true
 					break
 		for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
 			var b := node as Building
 			if b == null or not b.built or b.is_walkable() or b._sprite == null \
-					or b.position.y <= h.position.y or out.has(b._sprite):
+					or b.position.y <= h.position.y or (covered and out.has(b._sprite)):
 				continue
 			for probe: Vector2 in SEE_THROUGH_PROBES:
 				if b.contains_point(h.position + probe):
 					out[b._sprite] = true
+					covered = true
 					break
+		if covered:
+			_covered_now[h] = true
 	return out
 
 ## Vrai si ce dessin s'efface en ce moment pour montrer un des siens.
@@ -4964,7 +5120,10 @@ var tutorial: Tutorial = null
 ## aller miner), le cadre des consignes, la flèche.
 func _build_tutorial() -> void:
 	_gold += Tutorial.bonus_gold()
+	_wood += Tutorial.bonus_wood()
 	_update_resource_label()
+	# au plus 3 toasts pendant le tutoriel : la flèche garde de la place (#170)
+	_toasts.max_visible = ToastStack.MAX_VISIBLE_TUTORIAL
 	tutorial = Tutorial.new()
 	tutorial.name = "Tutoriel"
 	# au-dessus de la fiche et du menu « Construire » (la flèche montre leurs

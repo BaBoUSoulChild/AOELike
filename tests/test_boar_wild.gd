@@ -18,7 +18,7 @@ func run() -> void:
 	await _check_debug_zones()
 	await _check_lone_boar()
 
-## Une meute de 3 sangliers autour d'un arbre loin du Town Center.
+## Une meute de 3 sangliers autour d'un arbre loin de la Maison commune.
 func _make_pack() -> BoarPack:
 	var tile := Vector2i(-1, -1)
 	for t: Vector2i in [Vector2i(14, 10), Vector2i(14, 12), Vector2i(13, 7), Vector2i(15, 14), Vector2i(12, 16)]:
@@ -37,7 +37,7 @@ func _make_pack() -> BoarPack:
 	return p
 
 ## Un villageois solide (les sangliers ne doivent pas le tuer pendant le test),
-## posé à tant de tuiles de l'arbre, du côté du Town Center.
+## posé à tant de tuiles de l'arbre, du côté de la Maison commune.
 func _villager_at(i: int, tiles: float, brave: bool = true) -> Villager:
 	var v: Villager = game._villagers[i]
 	v.stats.brave = brave
@@ -97,7 +97,7 @@ func _check_leash() -> void:
 	check(home, "et rentre à son arbre")
 
 ## Un point de la carte à `tiles` tuiles de l'arbre, hors des bâtiments (le
-## Town Center fait 6 × 6 tuiles depuis #125 : il ne doit pas barrer la route).
+## Maison commune fait 6 × 6 tuiles depuis #125 : il ne doit pas barrer la route).
 func _far_from_den(tiles: float) -> Vector2:
 	var den: Vector2 = IsoUtils.screen_to_tile(pack.position)
 	for k in 16:
@@ -143,7 +143,7 @@ func _check_brave_and_fearful() -> void:
 	var shy: Villager = _villager_at(1, BoarPack.ALERT_TILES - 0.8, false)
 	var fled: bool = await wait_until(func() -> bool:
 		return shy._state == Villager.State.FLEEING or shy.is_sheltered(), 6.0)
-	check(fled, "un peureux chargé s'enfuit vers le Town Center")
+	check(fled, "un peureux chargé s'enfuit vers la Maison commune")
 	var safe: bool = await wait_until(func() -> bool: return shy.is_sheltered() or pack.target == null, 20.0)
 	var gave_up: bool = await wait_until(func() -> bool: return pack.target == null, 8.0)
 	check(safe and gave_up, "à l'abri ou hors de la laisse : la meute renonce")

@@ -17,7 +17,7 @@ La première ressource du village. Il sert à produire des villageois et à bât
 
 ![Un saule pleureur](res://assets/shared/resources/tree_saule.png)
 
-- Clic droit sur un arbre avec des villageois sélectionnés : ils le coupent, puis rapportent le bois au [Town Center](town-center).
+- Clic droit sur un arbre avec des villageois sélectionnés : ils le coupent, puis rapportent le bois à la [Maison commune](town-center).
 - Jusqu'à {ressource.places} villageois travaillent autour d'un même arbre, chacun à sa place.
 - À chaque coup de hache, l'arbre tremble. Il s'abîme à mesure qu'on le coupe : entaillé dès le premier coup de hache, penché et dégarni à la moitié de son bois (les autres espèces que le chêne penchent seulement).
 
@@ -33,5 +33,5 @@ La première ressource du village. Il sert à produire des villageois et à bât
 Le bois bâtit le village : maisons, fermes, camps, caserne. Les nouveaux villageois, eux, se paient en [nourriture](nourriture).
 
 ## Comment en tirer parti
-- Choisissez des arbres proches du Town Center : les allers-retours sont plus courts.
+- Choisissez des arbres proches de la Maison commune : les allers-retours sont plus courts.
 - Envoyez plusieurs villageois sur des arbres voisins : quand l'un est épuisé, ils passent au suivant sans détour.

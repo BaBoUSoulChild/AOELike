@@ -2,7 +2,7 @@ extends Building
 
 class_name TownCenter
 
-## Le Town Center : dépôt de toutes les ressources, refuge des peureux, et
+## La Maison commune : dépôt de toutes les ressources, refuge des peureux, et
 ## production des villageois. Tout le reste (points de vie, dégâts,
 ## réparation, file de production) vient de la base commune Building (#53).
 ## Il n'est pas constructible : il est là dès le début, avec des fondations
@@ -52,13 +52,14 @@ func _init() -> void:
 	foundation_quality = 1.0
 
 func display_name() -> String:
-	return "Town Center"
+	return "Maison commune"
 
 func is_proper_noun() -> bool:
 	return true
 
+## « la Maison commune » (#176) : les textes s'accordent au féminin.
 func is_feminine() -> bool:
-	return false
+	return true
 
 func get_cost() -> Dictionary:
 	return {"bois": REFERENCE_COST_WOOD}
@@ -136,6 +137,6 @@ func are_lights_on() -> bool:
 func get_deposit_position() -> Vector2:
 	return global_position
 
-## Le Town Center accepte toutes les ressources (#135), s'il est debout.
+## La Maison commune accepte toutes les ressources (#135), s'il est debout.
 func accepts(_resource_type: int) -> bool:
 	return not is_ruined()

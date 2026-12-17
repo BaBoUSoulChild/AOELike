@@ -176,8 +176,26 @@ func on_map(p: Vector2) -> bool:
 func _has_point(p: Vector2) -> bool:
 	return Rect2(_toggle.position, _toggle.size).has_point(p) or on_map(p)
 
+# --- Signal ---------------------------------------------------------------------------
+## Un signal doré qui clignote sur la carte (#172) : les baies au départ.
+const PING_COLOR: Color = Color(1.0, 0.82, 0.3)
+const PING_BLINK: float = 0.5
+var ping_world: Vector2 = Vector2.INF
+var ping_left: float = 0.0
+
+func ping(world_pos: Vector2, seconds: float = 5.0) -> void:
+	ping_world = world_pos
+	ping_left = seconds
+	queue_redraw()
+
+func is_pinging() -> bool:
+	return ping_left > 0.0
+
 # --- Dessin --------------------------------------------------------------------------
 func _process(delta: float) -> void:
+	if ping_left > 0.0:
+		ping_left = maxf(0.0, ping_left - delta)
+		queue_redraw()
 	if not visible or not is_shown():
 		return
 	_timer -= delta
@@ -219,6 +237,11 @@ func _draw() -> void:
 		for i in pts.size():
 			pts[i] = _clamp_to_map(pts[i])
 		draw_polyline(pts, COLOR_VIEW, 1.5)
+	if ping_left > 0.0 and fmod(ping_left, PING_BLINK) > PING_BLINK * 0.35:
+		var at: Vector2 = _clamp_to_map(world_to_local(ping_world))
+		var grow: float = 1.0 - fmod(ping_left, PING_BLINK) / PING_BLINK
+		draw_circle(at, 3.0, PING_COLOR)
+		draw_arc(at, 6.0 + 6.0 * grow, 0.0, TAU, 24, PING_COLOR, 2.0)
 
 ## Une emprise de bâtiment : coin du haut, côté en tuiles, couleur.
 func _draw_footprint(top: Vector2i, side: int, color: Color) -> void:

@@ -25,6 +25,25 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 ## Journal des décisions
 
+### 16 décembre 2026, après la recette du sprint 16
+Décisions prises dans les fils de correction (PR 143 et 157), reportées le 17/12 au rattrapage de la documentation.
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 62 | Lancer l'entretien | Depuis la fiche du bâtiment : bouton « Entretenir (3 bois) », dès qu'il manque 1 % ; le plus proche des humains libres y va, un artisan d'abord. Le clic droit et le tap n'entretiennent plus un bâtiment intact ; un bâtiment blessé se répare toujours d'un clic droit (les PV, puis l'entretien). | [Bâtiments](05-batiments.md#fondations-usure-et-entretien-55), #155 |
+| 63 | Entretenir ou réparer sans matériaux | L'ordre est refusé tout de suite : « Il faut du bois pour entretenir la maison » (ou « pour réparer »). | [Bâtiments](05-batiments.md#fondations-usure-et-entretien-55), [Interface](09-interface-et-recits.md), #155 |
+| 64 | Une sélection cachée par la fiche | La caméra glisse à l'horizontale pour la montrer dans le tiers droit de l'écran. | [Interface](09-interface-et-recits.md#93-commandes), #144 |
+
+### 16 décembre 2026, bilan avant la V1
+Bilan : Claude Doc « Bilan checkpoint : Edge of Empire avant une V1 ». Feuille de route mise à jour dans #50.
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 65 | La V1 | Une première partie de 30 à 45 minutes qu'une joueuse débutante comprend seule, gagne et termine. Sprints 16 à 18 ; les apocalypses passent après (sprint 19). | [Passation](HANDOFF.md), #50 |
+| 66 | Les modes de la V1 | Deux modes : Survie (5 vagues en Facile) et Village paisible. Pas de mode Découverte : âge, fatigue, humeur et usure restent inchangés en V1. | [Interface](09-interface-et-recits.md#objectif-et-écran-de-fin), #79, #145 |
+| 67 | Le départ | Villageois payé 50 nourriture ; départ à 200 nourriture et 200 bois. | #148 (sprint 17) |
+| 68 | Les appareils | Ordinateur d'abord ; téléphone en bêta. | #50 |
+
 ### 16 décembre 2026, au lancement du sprint 16 (V1)
 Le PO valide telles quelles les valeurs proposées pour les vagues et le mode Village paisible (carte de décision du fil du sprint 16).
 
@@ -115,7 +134,7 @@ Le PO a relu les chapitres 2 à 7. Il valide presque tous les points 🟡, qui p
 | Santé de départ | Entre 70 et 90 %, au lieu de 60 à 90 %. | [Caractéristiques](02-caracteristiques.md#23-ce-qui-est-tiré-au-hasard-à-la-création), #68 |
 | Repos | Près du Town Center, on se repose bien ; loin, moins bien. Des maisons offrent un repos parfait, avec des places limitées. Valeurs : question 14. | [Caractéristiques](02-caracteristiques.md#fatigue-65), [Maison](05-batiments.md#maison), #65, #90 |
 | En souffrance | Ajouter les conséquences réelles : elles sont proposées (question 13). | [Caractéristiques](02-caracteristiques.md#en-souffrance-68), #68 |
-| Trop vieux | Il produit encore un minimum, mais il faudra le remplacer. Valeur : question 16. | [Caractéristiques](02-caracteristiques.md#âge-et-expérience-64), [Humains](03-humains.md#38-recrues-et-retraités--sprint-13-89), #89 |
+| Trop vieux | Il produit encore un minimum, mais il faudra le remplacer. Valeur : question 16. | [Caractéristiques](02-caracteristiques.md#âge-et-expérience-64), [Humains](03-humains.md#38-recrues-et-retraités---en-jeu-89), #89 |
 | Apprentissage par la pratique | Le calcul de l'exemple est retenu : gain = potentiel × part du mois passée à l'activité × valeur de départ. | [Caractéristiques](02-caracteristiques.md#âge-et-expérience-64), #64 |
 | Destruction et entretien | La destruction l'emporte sur l'entretien, mais un bâtiment mal entretenu est plus fragile. | [Formules](02-caracteristiques.md#25-formules), #55 |
 | Animal épuisé | Il s'essouffle, s'allonge et s'endort aussitôt : les humains peuvent en profiter pour l'attaquer. Détail : question 17. | [Animaux](04-animaux.md#41-ce-que-tous-les-animaux-ont-en-commun), #43, #65 |

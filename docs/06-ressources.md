@@ -11,14 +11,14 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | **Or** | 🟢 | rochers d'or ; plus tard filons ouverts par un séisme | artisan, soldat, chevalier, caserne, écurie, armes célestes | #46, #47, #54 |
 | **Nourriture** | 🟢 (#52, #103, #71) | buissons de baies, carcasses de sanglier, fermes (#71) ; puis lapins, cerfs | pas encore dépensée ; plus tard soldat, chevalier, alimentation de chacun | #52, #68 |
 | **Pierre** | 🟢 (#70) | carrières ; plus tard filons ouverts par un séisme | bâtiments en pierre (et leur réparation) ; plus tard entretien, fondations renforcées | #70 |
-| **Métal céleste** | Sprint 14 | cratères de météorites | armes et armures (#86), monnaie (#87) | #77 |
+| **Métal céleste** | Sprint 21 | cratères de météorites | armes et armures (#86), monnaie (#87) | #77 |
 | **Pièces (trésor)** | Backlog | impôts sur les échanges | acheter aux marchands et aux autres villages, financer de grands projets | #87 |
 
 | Règle | Valeur | Statut |
 |---|---|---|
 | Stock de départ | 100 bois, 0 or, 0 nourriture | 🟢 |
 | Point de dépôt | Le dépôt le plus proche qui accepte la charge : le Town Center (toutes les ressources), le camp de bûcheron (bois) ou le camp de mineur (or et pierre), #135. La nourriture va au Town Center. | 🟢 |
-| Bandeau | Un compteur avec icône par ressource. En jeu : bois, or, nourriture (un jambon), population. | 🟢 |
+| Bandeau | Un compteur avec icône par ressource. En jeu : bois, pierre, or, nourriture (un jambon), population. | 🟢 |
 | Alimentation | 10 de nourriture par humain et par mois, avec le nombre de mois de réserve affiché | 🔵 (#68) |
 | Limite de stockage | Aucune pour l'instant. Si le Town Center reçoit une limite, des zones de stockage par ressource prendront le relais. | 🟡 idée du PO (#94) |
 
@@ -118,16 +118,16 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Apparence | Rocher de granit gris aux blocs clairs, puis carrière vide ; villageois qui porte des pierres ; icône 🟢. Tirés des dessins de l'or par `tools/pixel-art/make_stone.py` (en changeant les couleurs), à retoucher dans l'atelier 🟡 |
 
 ### Filons d'or et de pierre
-**Sprint 14** (#74). Le séisme ouvre des brèches dans le sol, et de nouveaux filons apparaissent le long des fissures 🔵. Quantité ⚪.
+**Sprint 19** (#74). Le séisme ouvre des brèches dans le sol, et de nouveaux filons apparaissent le long des fissures 🔵. Quantité ⚪.
 
 ### Bois dispersé
-**Sprint 14** (#75). La tornade disperse du bois déjà coupé le long de son passage : il n'y a plus qu'à le ramasser, sans abattre d'arbre 🔵. Quantité ⚪.
+**Backlog** (#75). La tornade disperse du bois déjà coupé le long de son passage : il n'y a plus qu'à le ramasser, sans abattre d'arbre 🔵. Quantité ⚪.
 
 ### Cratère de métal céleste
-**Sprint 14** (#77). Les météorites laissent du métal céleste dans les cratères 🔵. Il se récolte comme l'or, mais il est rare 🔵. Quantité ⚪. Apparence : cratère avec du métal, icône 🔵.
+**Sprint 21** (#77). Les météorites laissent du métal céleste dans les cratères 🔵. Il se récolte comme l'or, mais il est rare 🔵. Quantité ⚪. Apparence : cratère avec du métal, icône 🔵.
 
 ### Opportunités du tsunami (propositions)
-**Sprint 14** (#76), si la carte a une côte (#73) : bois flotté échoué, poissons et coquillages (nourriture), limon fertile qui rend les fermes plus productives un temps 🔵.
+**Backlog** (#76), si la carte a une côte (#73) : bois flotté échoué, poissons et coquillages (nourriture), limon fertile qui rend les fermes plus productives un temps 🔵.
 
 ### Pêche
 Idée pour plus tard, quand il y aura de l'eau (#71, #73).

@@ -12,6 +12,16 @@ AOELike est un RTS médiéval où l'on fait vivre un village. Les personnages vi
 
 Le projet est pensé en civilisations : chaque civilisation est un pack (sprites, prénoms, textes) qui suit les mêmes règles de jeu. On commence avec les Bretons ; les Vikings, puis le Japon féodal, viendront ensuite.
 
+## Ce qu'on peut jouer aujourd'hui
+
+Une partie se lance depuis l'écran titre, dans l'un de deux modes :
+- **Survie** : repousser des vagues de pillards qui marchent sur le village (5 vagues en Facile, 10 en Normale) ; la partie est perdue si le Town Center tombe.
+- **Village paisible** : atteindre un objectif (20 habitants, 3 maisons et une ferme), sans ennemi.
+
+On y récolte le bois, la pierre, l'or et la nourriture, on construit (maisons, fermes, camps de récolte, caserne, écurie), on produit villageois, artisans, soldats et chevaliers, sur une grande carte générée (forêts, collines, grottes) qui vit avec le jour, la nuit, les saisons et la météo. Un narrateur raconte la partie et une encyclopédie explique chaque règle.
+
+La V1 est visée à la fin du sprint 18 : tutoriel, pause, sauvegarde et finitions. Les apocalypses suivront. Feuille de route : [ticket #50](https://github.com/BaBoUSoulChild/AOELike/issues/50).
+
 ## Civilisations actuelles
 
 | Civilisation | Statut |
@@ -24,10 +34,15 @@ Le projet est pensé en civilisations : chaque civilisation est un pack (sprites
 
 La documentation de référence décrit chaque objet du jeu et toutes ses caractéristiques : [docs/README.md](docs/README.md).
 
+- La passation pour le développement (état des sprints, décisions, conventions) : [docs/HANDOFF.md](docs/HANDOFF.md).
+- Le plan des tests d'acceptation joués dans Chrome, et les résultats de chaque sprint : [tests/acceptation/](tests/acceptation/PLAN.md).
+- Cette documentation est mise à jour à la fin de chaque sprint, dans un commit dédié de la PR du sprint.
+
 Les textes du jeu se relisent et se corrigent sans toucher au code :
 - ce que disent le narrateur et les personnages, et leurs prénoms : [resources/recits.cfg](resources/recits.cfg) ;
 - l'encyclopédie du jeu, un fichier par article : [resources/encyclopedie/](resources/encyclopedie/) ;
-- les caractéristiques des classes : [resources/classes.cfg](resources/classes.cfg).
+- les caractéristiques des classes : [resources/classes.cfg](resources/classes.cfg) ;
+- les autres réglages (bâtiments, carte, vagues, modes, météo…) : les fichiers `.cfg` de [resources/](resources/).
 
 ## Stack technique
 
@@ -57,7 +72,7 @@ godot --headless --import
 godot --headless res://tests/run_tests.tscn
 ```
 
-Le bilan s'affiche à la fin (`TESTS OK` ou `TESTS EN ÉCHEC`). Sur GitHub, la batterie tourne deux fois : à pleine vitesse, puis en imitant un appareil lent (`--max-fps 20`), car un jeu peut se comporter autrement avec peu d'images par seconde. Pour obtenir des captures d'écran, lancer sans `--headless` et ajouter `-- --shots=/un/dossier`. Le dossier `tests/` n'est pas inclus dans le jeu publié.
+Le bilan s'affiche à la fin (`TESTS OK` ou `TESTS EN ÉCHEC`). Sur GitHub, la batterie tourne deux fois : à pleine vitesse, puis en imitant un appareil lent (`--max-fps 20`), car un jeu peut se comporter autrement avec peu d'images par seconde. Pour un seul fichier : `-- --only=NOM` (par exemple `--only=upkeep`). Pour aller plus vite, `tests/run_parallel.sh` lance un Godot par fichier, six à la fois, comme la CI. Pour obtenir des captures d'écran, lancer sans `--headless` et ajouter `-- --shots=/un/dossier`. Le dossier `tests/` n'est pas inclus dans le jeu publié.
 
 ## Déploiement
 

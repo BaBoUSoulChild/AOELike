@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 16 décembre 2026 (mis à jour à la fin du sprint 16, « Une vraie partie »).
+État au 17 décembre 2026 : sprint 16 « Une vraie partie » fusionné (PR #154), corrections fusionnées ensuite (PR #143 et #157). Prochain sprint : le 17, « Première partie ».
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -26,9 +26,10 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 13 — La vie des personnages | #120, #121, #64, #65, #68, #66, #67, #71, #69, #89, #88 | ✅ fusionné (PR #123) |
 | 14 — À l'échelle | #124, #125, #126, #136, #127, #128, #129 | ✅ fusionné (PR #138) |
 | 15 — La grande carte | #130, #131, #132, #133, #135, #134 | ✅ fusionné (PR #139) |
-| **16 — Une vraie partie (V1)** | #56, #79, #145 | 🚧 PR du sprint ouverte (branche `claude/project-thread-t1h4xw`) |
-| 17 — Première partie (V1) | #146, #147, #148, #149 | à faire |
-| 18 — Finitions V1 | #150, #151, #152, #153, #141, #142, #144 | à faire (#141, #142, #144 : PR 143) |
+| 16 — Une vraie partie (V1) | #56, #79, #145 | ✅ fusionné (PR #154) |
+| Corrections après le sprint 16 | #141, #142, #144 (PR #143) ; #155, #156 (PR #157) | ✅ fusionné |
+| **17 — Première partie (V1)** | #146, #147, #148, #149 | à faire (prochain) |
+| 18 — Finitions V1 | #150, #151, #152, #153 | à faire (#141, #142, #144 déjà livrés par la PR #143) |
 | Session de test V1 | une partie de chaque mode par la partenaire du PO | après le sprint 18 |
 | 19 — Apocalypses | #60, #74, #78 | à faire |
 | 20 — Le camp ennemi | #80 | à faire |
@@ -36,6 +37,8 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94, #117, #119 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
+
+Les tickets #141, #142, #144, #145, #155, #156 (et ceux des sprints précédents restés ouverts, comme #56 et #79) sont livrés mais encore ouverts sur GitHub : les PR ne les fermaient pas. À fermer quand le PO le souhaite.
 
 ## 3. Sprint 10 : construction et artisan (terminé)
 
@@ -195,9 +198,19 @@ Décision du PO du 16/12 (bilan avant la V1, Claude Doc « Bilan checkpoint : Ed
 - Pas de mode Découverte : âge, fatigue, humeur et usure restent inchangés en V1.
 - V1 sur ordinateur d'abord, téléphone en bêta.
 
-### À ne pas toucher pendant ce sprint (travail ouvert ailleurs)
-- PR 140 (docs : valeurs du sprint 15 validées) et PR 143 (sélection au travers des bâtiments, caméra qui montre la sélection : #141, #142, #144) : éviter `_handle_select`, `_is_hidden_at`, `_focus_camera` et la sélection dans `game.gd`.
-- Deux décisions ouvertes sur le clic droit et l'entretien, dans un autre fil : ne pas changer `_handle_right_action` ni `upkeep.gd` sans nécessité.
+## Après le sprint 16 : corrections fusionnées (PR #143 et #157)
+Travail mené en dehors des sprints, dans des fils de correction ; tout est sur `main`.
+- **#141 Sélection au travers** (PR #143) : un personnage vu au travers d'un arbre ou d'un bâtiment transparent se sélectionne ; un tap sur le bâtiment à côté des personnages sélectionnés prend le bâtiment ; un dessin opaque cache toujours. Tests : `test_pick_behind`.
+- **#142 Personnage à l'abri** (PR #143) : `Unit.can_be_picked()` (vivant et visible) ; au repos dans une maison, à l'abri au Town Center ou dans une grotte, ni clic, ni tap, ni rectangle, ni double-clic, ni « Tous à l'écran » ne le prennent. Tests : `test_pick_behind`.
+- **#144 La caméra montre la sélection** (PR #143) : une sélection cachée par sa fiche ou le menu « Construire » est ramenée dans le tiers droit de l'écran par un glissement horizontal (`_focus_camera`, `IsoCamera`) ; rien si elle est visible, si le joueur reprend la caméra, ou en multi-sélection. Tests : `test_reveal_selection`.
+- **#155 Entretien depuis la fiche** (PR #157) : bouton « Entretenir (3 bois) » de `BuildingPanel` dès qu'il manque 1 % ; le plus proche des humains libres y va, un artisan d'abord ; grisé « Entretien en cours ». Le clic droit et le tap n'entretiennent plus un bâtiment intact ; un bâtiment blessé se répare toujours (les PV, puis l'entretien). Sans matériaux, refus immédiat (« Il faut du bois pour entretenir la maison », ou « pour réparer »), `Costs` met les matériaux en mots. Tests : 8 vérifications de plus dans `test_upkeep`.
+- **#156 Sortie des personnages produits** (PR #157) : `Game.spawn_tile()` cherche une tuile libre et praticable devant le bâtiment, à 48 pixels au moins des autres personnages ; au doigt, un tap sur le sélectionné passe au suivant quand d'autres des siens sont sous le doigt. Tests : `test_spawn_front` (5).
+- Décisions correspondantes : registre `docs/11`, décisions 62 à 64.
+
+## Sprint 17 : Première partie (V1), à faire
+Tickets dans l'ordre de la feuille de route : #146 Pause (menu et touche P), #147 Villageois inactif (bouton pour les retrouver), #148 Départ (villageois payé 50 nourriture, départ à 200 nourriture et 200 bois), #149 Tutoriel guidé en 6 étapes. Puis recette dans Chrome, point sur la documentation et PR du sprint. Le sprint 18 (#150 à #153) finit la V1 ; la session de test de la partenaire du PO suit.
+- Repartir de `main` (la branche de travail est celle que donne la session).
+- Point à surveiller depuis la recette du sprint 16 : un soldat seul bat trois villageois ; à revoir avec #148 et #149.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :
@@ -209,6 +222,7 @@ Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les
 - Annuler un chantier rend la part restante ; les bâtisseurs gardent l'expérience.
 - Dépôts : le Town Center prend tout ; depuis le sprint 15, les camps de bûcheron (bois) et de mineur (or et pierre) prennent ce qu'ils acceptent quand ils sont plus près. Maison +5 places, plafond 50.
 - Usure selon le calendrier : bois −30 %/mois, pierre −12 %/mois.
+- Entretien lancé depuis la fiche du bâtiment (« Entretenir (3 bois) ») ; le clic droit n'entretient plus un bâtiment intact ; sans matériaux, l'ordre est refusé tout de suite (16/12, #155, décisions 62 et 63).
 
 ### Questions ouvertes posées au PO (sans réponse à ce jour)
 1. Les nouveaux dessins (arbre, Town Center abîmé, chantier) sont des brouillons à retoucher dans l'atelier.
@@ -220,12 +234,23 @@ Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les
 ## 5. Conventions du projet
 
 ### Git et GitHub
-- Branche de travail : celle que donne la session (sprint 16 : `claude/project-thread-t1h4xw`). Ne pousser nulle part ailleurs sans accord.
+- Branche de travail : celle que donne la session (chaque fil a la sienne, `claude/project-thread-…`). Ne pousser nulle part ailleurs sans accord.
 - **Un commit par ticket**, message en français commençant par le numéro (`#53 Construction de bâtiments`).
 - Fin de sprint : Claude ouvre **la PR du sprint** vers `main` ; **le PO fusionne** (déploiement), puis Claude repart de `main` pour le sprint suivant (la branche est remise sur `origin/main`).
-- Pas de PR, de fusion ni d'approbation sans demande du PO. Commentaires GitHub rares.
+- Pas de fusion ni d'approbation sans demande du PO. Commentaires GitHub rares.
 - Pas d'identifiant de modèle dans les commits, PR ou fichiers.
 - Accès GitHub : `gh api` REST seulement (pas de GraphQL ni `gh pr`/`gh issue`).
+
+### Fin de sprint : la documentation
+Règle du PO (instructions du projet, 17/12) : à la fin de chaque sprint, **avant d'ouvrir la PR du sprint**, faire le point sur la documentation et la mettre à jour pour refléter ce que le sprint a livré, dans **un commit dédié** inclus dans la PR (par exemple « Sprint 17 : documentation à jour »). À vérifier à chaque fois :
+1. `docs/HANDOFF.md` : date et état, tableau des sprints, section du sprint (ordre, ce qui est livré, valeurs 🔵 / 🟡, points à surveiller), sprint suivant, conventions si elles ont changé.
+2. `docs/README.md` : date de l'état, index des objets (statut 🟢 et sprint d'arrivée), liens vers les sections renommées.
+3. Les pages `docs/01` à `docs/10` : chaque ticket les met déjà à jour ; vérifier qu'il ne reste ni « à venir » pour ce qui est livré, ni ancien numéro de sprint (la feuille de route #50 fait foi).
+4. `docs/11-points-a-clarifier.md` : décisions du PO du sprint dans le journal (numérotées à la suite), questions ouvertes, écarts connus.
+5. L'encyclopédie du jeu (`resources/encyclopedie/`, `sommaire.cfg`) : un article par nouveauté, et les articles touchés relus (chiffres, commandes, liens).
+6. La recette : `tests/acceptation/PLAN.md` (section du sprint : niveau A, scénarios B, hors périmètre) et le rapport `RESULTATS-<date>-sprint<N>.md`.
+7. `README.md` : ce qu'on peut jouer, liens, façon de lancer les tests.
+8. Contrôles : liens relatifs de la doc valides, tests `encyclopedia` et `narrator` verts.
 
 ### Travail avec le PO
 - Répondre en français, simplement ; expliquer chaque commande en une phrase claire.

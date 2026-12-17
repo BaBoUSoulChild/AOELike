@@ -18,11 +18,13 @@ signal opened
 signal closed
 
 const SPEED_HELP: String = "Elle accélère tout le jeu : les personnages, la production et le calendrier.\nUn mois dure 1 heure (lente), 30 minutes (normale) ou 15 minutes (rapide)."
+const EDGE_HELP: String = "La souris contre un bord de l'écran fait glisser la caméra (ordinateur)"
 const AMBIENCE_HELP: String = "Nuages, vent, oiseaux, petite faune, fumée. Coupée, le décor ne bouge plus.\nL'intensité dose le nombre d'oiseaux, la fréquence des nuages et la force du vent."
 
 var speed_choice: OptionButton
 var ambience_check: CheckButton
 var icons_check: CheckButton
+var edge_check: CheckButton
 var intensity_choice: OptionButton
 var resume_button: Button
 var quit_button: Button
@@ -77,11 +79,20 @@ func _ready() -> void:
 		Settings.set_intensity(i as Settings.Intensity)
 		ambience_changed.emit())
 	# les icônes d'action au-dessus des villageois (#151)
+	# et le défilement par les bords de l'écran, sur la même ligne
+	var checks := HBoxContainer.new()
+	checks.add_theme_constant_override("separation", 24)
+	box.add_child(checks)
 	icons_check = CheckButton.new()
 	icons_check.text = "Icônes d'action"
 	icons_check.tooltip_text = "Une petite icône au-dessus de chaque villageois dit ce qu'il fait"
-	box.add_child(icons_check)
+	checks.add_child(icons_check)
 	icons_check.toggled.connect(func(on: bool) -> void: Settings.set_action_icons(on))
+	edge_check = CheckButton.new()
+	edge_check.text = "Défilement par les bords"
+	edge_check.tooltip_text = EDGE_HELP
+	checks.add_child(edge_check)
+	edge_check.toggled.connect(func(on: bool) -> void: Settings.set_edge_scroll(on))
 	# la graine de la carte (#132) : affichée, et rejouable
 	var seed_row := HBoxContainer.new()
 	seed_row.add_theme_constant_override("separation", 12)
@@ -132,6 +143,7 @@ func open() -> void:
 	speed_choice.selected = int(Settings.game_speed)
 	ambience_check.set_pressed_no_signal(Settings.ambience)
 	icons_check.set_pressed_no_signal(Settings.action_icons)
+	edge_check.set_pressed_no_signal(Settings.edge_scroll)
 	intensity_choice.selected = int(Settings.intensity)
 	intensity_choice.disabled = not Settings.ambience
 	seed_label.text = "Graine : %d" % map_seed

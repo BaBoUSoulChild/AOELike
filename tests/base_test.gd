@@ -107,6 +107,8 @@ func start_game() -> void:
 	Settings.game_speed = Settings.Speed.NORMAL
 	# narration complète : un test voit tout ce que le narrateur raconte
 	Settings.narration = Settings.Narration.FULL
+	# pas de défilement par les bords : la souris d'un test est n'importe où
+	Settings.edge_scroll = false
 	# climat tempéré (#72), quel que soit le réglage gardé du joueur
 	Settings.climate = Settings.DEFAULT_CLIMATE
 	# carte de test fixe (#124) : les tests ne dépendent pas de la taille

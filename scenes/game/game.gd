@@ -835,10 +835,14 @@ func toggle_fps() -> void:
 		_fps_label.add_theme_font_size_override("font_size", 14)
 		_fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
 		_fps_label.add_theme_constant_override("outline_size", 4)
-		_fps_label.anchor_left = 1.0
-		_fps_label.anchor_right = 1.0
-		_fps_label.offset_left = -300.0
-		_fps_label.offset_top = 300.0
+		# au centre, sous l'objectif : loin de la mini-carte et des panneaux
+		_fps_label.anchor_left = 0.5
+		_fps_label.anchor_right = 0.5
+		_fps_label.offset_left = -220.0
+		_fps_label.offset_right = 220.0
+		_fps_label.offset_top = 74.0
+		_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_fps_label.visible = false
 		$UILayer.add_child(_fps_label)
 	_fps_label.visible = not _fps_label.visible
@@ -3731,8 +3735,31 @@ func _update_production_status() -> void:
 		badge.visible = n > 0
 		badge.text = "×%d" % n
 
-func _move_camera_keyboard(delta: float) -> void:
+## Défilement par les bords (ordinateur) : la souris à moins de
+## EDGE_SCROLL_MARGIN pixels d'un bord de l'écran fait glisser la caméra de ce
+## côté, à la vitesse du clavier. Rien au doigt, ni quand la souris a quitté
+## la fenêtre ou que la fenêtre n'a plus la main.
+const EDGE_SCROLL_MARGIN: float = 8.0
+var _mouse_inside: bool = true
+
+func edge_scroll_dir(mouse: Vector2, screen: Vector2) -> Vector2:
 	var dir := Vector2.ZERO
+	if not Settings.edge_scroll or _touch_mode or not _mouse_inside:
+		return dir
+	if mouse.x < 0.0 or mouse.y < 0.0 or mouse.x > screen.x or mouse.y > screen.y:
+		return dir
+	if mouse.x <= EDGE_SCROLL_MARGIN:
+		dir.x -= 1.0
+	elif mouse.x >= screen.x - EDGE_SCROLL_MARGIN:
+		dir.x += 1.0
+	if mouse.y <= EDGE_SCROLL_MARGIN:
+		dir.y -= 1.0
+	elif mouse.y >= screen.y - EDGE_SCROLL_MARGIN:
+		dir.y += 1.0
+	return dir
+
+func _move_camera_keyboard(delta: float) -> void:
+	var dir := edge_scroll_dir(get_viewport().get_mouse_position(), get_viewport().get_visible_rect().size)
 	if Input.is_key_pressed(KEY_Q) or Input.is_key_pressed(KEY_A) or Input.is_action_pressed("ui_left"):
 		dir.x -= 1.0
 	if Input.is_key_pressed(KEY_D) or Input.is_action_pressed("ui_right"):
@@ -3762,6 +3789,8 @@ func _move_camera_keyboard(delta: float) -> void:
 ## seconde (mesure de la fluidité, #51) ; F10 : la vague suivante arrive
 ## tout de suite (débogage, #79).
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_mouse_inside = true
 	if event is InputEventScreenTouch:
 		_touch_mode = true
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).device != -1:
@@ -4994,6 +5023,11 @@ func save_now() -> bool:
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_WM_CLOSE_REQUEST:
 		save_now()
+	# le défilement par les bords s'arrête quand la souris sort de la fenêtre
+	elif what == NOTIFICATION_WM_MOUSE_EXIT or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_mouse_inside = false
+	elif what == NOTIFICATION_WM_MOUSE_ENTER:
+		_mouse_inside = true
 
 ## Un bâtiment de la partie reprise (#152) : chantier ou terminé, sans le
 ## payer ni le raconter.

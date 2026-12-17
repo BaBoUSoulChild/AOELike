@@ -9,6 +9,7 @@ Votre village commence autour de son [Town Center](town-center), avec {jeu.villa
 - Cliquez sur un villageois pour le sélectionner, ou glissez pour en prendre plusieurs.
 - Clic droit sur un arbre, un rocher d'or ou de pierre, ou un buisson de baies : ils récoltent, puis rapportent tout seuls leur charge au Town Center. Une petite [icône](icones-d-action) au-dessus de chacun dit ce qu'il fait.
 - Cliquez sur le Town Center, puis sur « Produire » : un nouveau villageois coûte {jeu.cout_villageois}. La nourriture du départ en paie plusieurs tout de suite.
+- Pour voir plus loin : ZQSD ou les flèches, ou la souris posée contre un bord de l'écran ; la molette rapproche ou éloigne la vue.
 - Au doigt : touchez un villageois pour le sélectionner, puis touchez sa destination ou sa cible.
 
 ## Ce que ça change

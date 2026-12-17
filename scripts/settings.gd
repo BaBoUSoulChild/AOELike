@@ -59,6 +59,9 @@ static var difficulty: String = "facile"
 ## démarre (pas gardé) ; et déjà proposé au premier lancement (gardé).
 ## Icônes d'action au-dessus des villageois (#151) : affichées par défaut.
 static var action_icons: bool = true
+## Défilement de la caméra quand la souris touche un bord de l'écran,
+## comme dans Age of Empires (ordinateur) : actif par défaut.
+static var edge_scroll: bool = true
 static var tutorial_requested: bool = false
 static var tutorial_offered: bool = false
 
@@ -91,6 +94,7 @@ static func ensure_loaded() -> void:
 	difficulty = str(cfg.get_value("jeu", "difficulte", "facile"))
 	tutorial_offered = bool(cfg.get_value("jeu", "tutoriel_propose", false))
 	action_icons = bool(cfg.get_value("affichage", "icones_action", true))
+	edge_scroll = bool(cfg.get_value("commandes", "defilement_bords", true))
 
 static func save() -> void:
 	var cfg := ConfigFile.new()
@@ -104,6 +108,7 @@ static func save() -> void:
 	cfg.set_value("jeu", "difficulte", difficulty)
 	cfg.set_value("jeu", "tutoriel_propose", tutorial_offered)
 	cfg.set_value("affichage", "icones_action", action_icons)
+	cfg.set_value("commandes", "defilement_bords", edge_scroll)
 	cfg.save(PATH)
 
 static func set_narration(value: Narration) -> void:
@@ -114,6 +119,11 @@ static func set_narration(value: Narration) -> void:
 static func set_action_icons(on: bool) -> void:
 	ensure_loaded()
 	action_icons = on
+	save()
+
+static func set_edge_scroll(on: bool) -> void:
+	ensure_loaded()
+	edge_scroll = on
 	save()
 
 static func set_bubbles(value: BubbleMode) -> void:

@@ -13,6 +13,7 @@ var _settings_panel: PanelContainer
 var _narration_choice: OptionButton
 var _bubbles_choice: OptionButton
 var _icons_choice: OptionButton
+var _edge_choice: OptionButton
 var _climate_choice: OptionButton
 var _difficulty_choice: OptionButton
 ## Le choix du mode (#145), avant « Jouer » : un bouton par mode, et une
@@ -24,6 +25,7 @@ var _encyclopedia_button: Button
 var _encyclopedia: EncyclopediaPanel
 
 const NARRATION_HELP: String = "Complète : le narrateur raconte tout.\nRéduite : seulement les premières fois et les grands événements.\nCoupée : il se tait. La chronique garde tout, quel que soit le choix."
+const EDGE_HELP: String = "Sur ordinateur, la souris posée contre un bord de l'écran fait glisser la caméra de ce côté. Les flèches, ZQSD et le bouton du milieu marchent toujours."
 const ICONS_HELP: String = "Une petite icône au-dessus de chaque villageois dit ce qu'il fait : hache, panier, pioche, marteau, repos, épée."
 const CLIMATE_HELP: String = "Un seul climat par carte : il décide des saisons, de la météo et du froid.\nTempéré : printemps, été, automne et hiver, de 3 mois chacun. Les autres climats arrivent bientôt."
 const SEED_HELP: String = "Une même graine donne toujours la même carte. Vide : une carte au hasard.\nLa graine de la partie s'affiche dans son menu, avec « Rejouer cette carte »."
@@ -188,6 +190,7 @@ func _build_continue() -> void:
 	confirm_dialog.title = "Nouvelle partie"
 	confirm_dialog.ok_button_text = "Nouvelle partie"
 	confirm_dialog.cancel_button_text = "Annuler"
+	confirm_dialog.dialog_autowrap = true
 	confirm_dialog.confirmed.connect(func() -> void:
 		SaveGame.delete()
 		if _confirmed_action.is_valid():
@@ -201,6 +204,8 @@ func refresh_save() -> void:
 	var st: String = SaveGame.status()
 	continue_button.visible = st == "ok"
 	save_info.visible = st != "aucune"
+	# deux lignes de plus : on resserre pour tenir dans un écran de 720 px
+	$CenterContainer/VBoxContainer.add_theme_constant_override("separation", 10 if save_info.visible else 16)
 	if st == "ok":
 		save_info.text = Encyclopedia.french_spacing("Partie en cours : " + SaveGame.summary(SaveGame.read()))
 		save_info.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9))
@@ -224,7 +229,7 @@ func _confirm_new_game(action: Callable) -> void:
 		return
 	_confirmed_action = action
 	confirm_dialog.dialog_text = Encyclopedia.french_spacing("Une partie est en cours (%s). Une nouvelle partie la remplacera : elle ne pourra plus être reprise." % SaveGame.summary(SaveGame.read()))
-	confirm_dialog.popup_centered(Vector2i(460, 160))
+	confirm_dialog.popup_centered(Vector2i(520, 0))
 
 func _build_settings_panel() -> void:
 	_settings_panel = PanelContainer.new()
@@ -253,6 +258,10 @@ func _build_settings_panel() -> void:
 	_icons_choice = _add_choice(box, "Icônes", ["Affichées", "Cachées"] as Array[String], 0 if Settings.action_icons else 1, ICONS_HELP)
 	_icons_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_action_icons(i == 0))
+	# la souris contre un bord de l'écran fait glisser la caméra
+	_edge_choice = _add_choice(box, "Bords de l'écran", ["Font défiler", "Inactifs"] as Array[String], 0 if Settings.edge_scroll else 1, EDGE_HELP)
+	_edge_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_edge_scroll(i == 0))
 	# difficulté du mode Survie (#79)
 	var diffs: Array[String] = Waves.difficulties()
 	var diff_labels: Array[String] = []

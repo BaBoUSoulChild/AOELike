@@ -204,7 +204,7 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 - Premières versions, dessinées par `tools/pixel-art/make_knight.py` à partir d'un modèle en volumes (le même modèle donne toutes les directions et les poses). À retoucher dans l'atelier 🟡.
 - Anneau de sélection 1,5 fois plus large ; **coup reçu** : il clignote en rouge et recule, comme les autres.
 
-## 3.6 Sorcière — Sprint 14 (#78)
+## 3.6 Sorcière — Sprint 19 (#78)
 **Rôle** : prédire les apocalypses, dans « l'ancien temps », avant l'observatoire.
 
 | Caractéristique | Prévu | Source |
@@ -229,7 +229,7 @@ Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec p
 | Fermier | Ferme | Il cultive le champ. | #71 |
 | Bâtisseur 🟢 | Chantier | Force de construction et intelligence : vitesse et qualité des fondations. Il gagne déjà du travail fourni, compté pour sa future expérience. | #53, #55 |
 
-## 3.8 Recrues et retraités — Sprint 13 (#89)
+## 3.8 Recrues et retraités — 🟢 en jeu (#89)
 🟢 **En jeu**. Réglage `rendement_vieux` dans `resources/vie.cfg` (section `[age]`).
 
 | Règle | En jeu | Statut |

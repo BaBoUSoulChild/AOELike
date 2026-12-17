@@ -2,7 +2,7 @@
 
 Ce dossier décrit **chaque objet du jeu et toutes ses caractéristiques**, pour la civilisation bretonne, la première (#91) : ce qui est déjà en jeu, ce que le PO a décidé, et ce qui reste proposé ou à définir. C'est la référence commune du PO et du développement : en cas de doute sur une règle ou un chiffre, c'est ici qu'on vérifie.
 
-État : à jour au 13 décembre 2026, avec le jeu en ligne, les tickets #33 à #91 et les réponses du PO aux 12 premières questions.
+État : à jour au 17 décembre 2026, avec le jeu en ligne après le sprint 16 (« Une vraie partie ») et les corrections fusionnées ensuite (PR 143 et 157 : #141, #142, #144, #155, #156). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
 
 ## Comment lire ces pages
 Chaque valeur porte un statut :
@@ -34,46 +34,56 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 |---|---|---|---|---|
 | Civilisations : Bretons, puis Vikings et Japon féodal | Cadre | Bretons en jeu ; les autres à venir | Backlog | [Cadre](01-cadre-et-principes.md#le-cadre-décisions-du-po) |
 | Villageois | Humain | 🟢 en jeu | — (évolue dès le Sprint 5) | [Humains](03-humains.md#32-villageois--en-jeu) |
-| Artisan | Humain | 🟢 en jeu | Sprint 10 | [Humains](03-humains.md#33-artisan---en-jeu-54) |
+| Artisan | Humain | 🟢 en jeu (#54) | Sprint 10 | [Humains](03-humains.md#33-artisan---en-jeu-54) |
 | Soldat | Humain | 🟢 en jeu (#46) | Sprint 11 | [Humains](03-humains.md#34-soldat--sprint-11-46) |
 | Chevalier | Humain | 🟢 en jeu (#47) | Sprint 11 | [Humains](03-humains.md#35-chevalier--sprint-11-47) |
-| Sorcière | Humain | à venir | Sprint 14 | [Humains](03-humains.md#36-sorcière--sprint-14-78) |
-| Recrue, retraité | Humain | à venir | Sprint 13 | [Humains](03-humains.md#38-recrues-et-retraités--sprint-13-89) |
-| Soldat et chevalier ennemis | Humain | 🟢 en jeu (#56) | Sprint 16 | [Humains](03-humains.md#39-unités-ennemies--sprint-16-56-79) |
-| Sanglier, marcassin | Animal | 🟢 meutes en jeu (#42) | Sprint 8 (petits : Sprint 13) | [Animaux](04-animaux.md#42-sanglier--sprint-8-41-42-43) |
-| Lapin, lapereau | Animal | 🟢 lapin en jeu (#51) | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#43-lapin--sprint-12-51-lot-3) |
-| Cerf, faon | Animal | 🟢 cerf en jeu (#51) | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#44-cerf--sprint-12-51-lot-3) |
+| Sorcière | Humain | à venir | Sprint 19 | [Humains](03-humains.md#36-sorcière--sprint-19-78) |
+| Recrue, retraité | Humain | 🟢 en jeu (#89) | Sprint 13 | [Humains](03-humains.md#38-recrues-et-retraités---en-jeu-89) |
+| Soldat et chevalier ennemis (pillards) | Humain | 🟢 en jeu (#56, #79) | Sprint 16 | [Humains](03-humains.md#39-unités-ennemies--sprint-16-56-79) |
+| Sanglier, marcassin | Animal | 🟢 en jeu (#42, #69) | Sprint 8 (petits : Sprint 13) | [Animaux](04-animaux.md#42-sanglier--sprint-8-41-42-43) |
+| Lapin, lapereau | Animal | 🟢 en jeu (#51, #69) | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#43-lapin--sprint-12-51-lot-3) |
+| Cerf, faon | Animal | 🟢 en jeu (#51, #69) | Sprint 12 (petits : Sprint 13) | [Animaux](04-animaux.md#44-cerf--sprint-12-51-lot-3) |
 | Oiseaux, papillons, lucioles | Décor | 🟢 en jeu (#51, #57) | Sprint 12 | [Animaux](04-animaux.md#45-faune-de-décor-non-cliquable--sprint-12-51) |
 | Town Center | Bâtiment | 🟢 en jeu | — | [Bâtiments](05-batiments.md#town-center) |
 | Maison | Bâtiment | 🟢 en jeu (#90) | Sprint 10 | [Bâtiments](05-batiments.md#maison) |
 | Caserne | Bâtiment | 🟢 en jeu (#46) | Sprint 11 | [Bâtiments](05-batiments.md#caserne) |
 | Écurie | Bâtiment | 🟢 en jeu (#47) | Sprint 11 | [Bâtiments](05-batiments.md#écurie) |
-| Ferme | Bâtiment | à venir | Sprint 13 | [Bâtiments](05-batiments.md#ferme) |
-| Hutte de sorcière | Bâtiment | à venir | Sprint 14 | [Bâtiments](05-batiments.md#hutte-de-sorcière) |
-| Abri | Bâtiment | à venir | Sprint 14 | [Bâtiments](05-batiments.md#abri) |
-| Digue | Bâtiment | à venir | Sprint 14, avec l'eau (Backlog) | [Bâtiments](05-batiments.md#digue) |
+| Ferme | Bâtiment | 🟢 en jeu (#71) | Sprint 13 | [Bâtiments](05-batiments.md#ferme) |
+| Camps de bûcheron et de mineur | Bâtiment | 🟢 en jeu (#135) | Sprint 15 | [Bâtiments](05-batiments.md#camps-de-récolte-135) |
+| Hutte de sorcière | Bâtiment | à venir | Sprint 19 | [Bâtiments](05-batiments.md#hutte-de-sorcière) |
+| Abri | Bâtiment | à venir | Sprint 19 | [Bâtiments](05-batiments.md#abri) |
+| Observatoire | Bâtiment | à venir | Sprint 19 (#78), débloqué au Sprint 21 (#85) | [Bâtiments](05-batiments.md#observatoire) |
 | Camp ennemi | Bâtiment | à venir | Sprint 20 | [Bâtiments](05-batiments.md#bâtiments-ennemis) |
-| Bibliothèque | Bâtiment | à venir | Sprint 16 | [Bâtiments](05-batiments.md#bibliothèque) |
-| Forge | Bâtiment | à venir | Sprint 16 | [Bâtiments](05-batiments.md#forge) |
-| Observatoire | Bâtiment | à venir | Sprint 16 | [Bâtiments](05-batiments.md#observatoire) |
+| Bibliothèque | Bâtiment | à venir | Sprint 21 | [Bâtiments](05-batiments.md#bibliothèque) |
+| Forge | Bâtiment | à venir | Sprint 21 | [Bâtiments](05-batiments.md#forge) |
+| Digue | Bâtiment | à venir | Backlog, avec l'eau (#73) | [Bâtiments](05-batiments.md#digue) |
 | Marché | Bâtiment | à venir | Backlog | [Bâtiments](05-batiments.md#marché) |
 | Bois, or | Stock | 🟢 en jeu | — | [Ressources](06-ressources.md#61-les-stocks-du-village) |
-| Nourriture | Stock | 🟢 en jeu (#52) | Sprint 8 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
-| Pierre | Stock | à venir | Sprint 10 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
-| Métal céleste | Stock | à venir | Sprint 14 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
+| Nourriture | Stock | 🟢 en jeu (#52, #71) | Sprint 8 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
+| Pierre | Stock | 🟢 en jeu (#70) | Sprint 10 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
+| Métal céleste | Stock | à venir | Sprint 21 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
 | Pièces, trésor | Stock | à venir | Backlog | [Commerce](10-ennemi-savoir-commerce.md#103-monnaie-et-commerce) |
-| Arbre, souche | Point de ressource | 🟢 en jeu | — | [Ressources](06-ressources.md#arbre) |
+| Arbre (cinq espèces, trois tailles), souche | Point de ressource | 🟢 en jeu (#126, #136) | — | [Ressources](06-ressources.md#arbre) |
 | Rocher d'or | Point de ressource | 🟢 en jeu | — | [Ressources](06-ressources.md#rocher-dor) |
 | Carcasse | Point de ressource | 🟢 en jeu (#52) | Sprint 8 | [Ressources](06-ressources.md#carcasse) |
-| Carrière de pierre | Point de ressource | à venir | Sprint 10 | [Ressources](06-ressources.md#carrière-de-pierre) |
-| Buisson de baies, champ | Point de ressource | à venir | Sprint 13 | [Ressources](06-ressources.md#buisson-de-baies) |
-| Filons, bois dispersé, cratère | Point de ressource | à venir | Sprint 14 | [Ressources](06-ressources.md#filons-dor-et-de-pierre) |
-| Carte et terrain, sentiers | Monde | 🟢 en jeu ; sentiers (#97) | Sprint 12 | [Monde](07-carte-temps-monde.md#71-la-carte) |
+| Carrière de pierre | Point de ressource | 🟢 en jeu (#70) | Sprint 10 | [Ressources](06-ressources.md#carrière-de-pierre) |
+| Buisson de baies, champ | Point de ressource | 🟢 en jeu (#103, #71) | Sprint 10 et 13 | [Ressources](06-ressources.md#buisson-de-baies) |
+| Filons | Point de ressource | à venir | Sprint 19 (#74) | [Ressources](06-ressources.md#filons-dor-et-de-pierre) |
+| Cratère de métal céleste | Point de ressource | à venir | Sprint 21 (#77) | [Ressources](06-ressources.md#cratère-de-métal-céleste) |
+| Bois dispersé | Point de ressource | à venir | Backlog (#75) | [Ressources](06-ressources.md#bois-dispersé) |
+| Grande carte, grottes, sentiers | Monde | 🟢 en jeu (#132, #133, #97) | Sprints 12 et 15 | [Monde](07-carte-temps-monde.md#71-la-carte) |
+| Échelle (mètres, vraies proportions) | Monde | 🟢 en jeu (#124 à #129) | Sprint 14 | [Cadre](01-cadre-et-principes.md#unités-et-repères) |
 | Calendrier, jour et nuit | Monde | 🟢 en jeu (#57) | Sprint 12 | [Monde](07-carte-temps-monde.md#72-le-calendrier-et-les-vitesses-de-jeu-57) |
 | Saisons, climats, météo | Monde | 🟢 en jeu : météo (#58), climat tempéré et saisons (#72) | Sprint 12 | [Monde](07-carte-temps-monde.md#74-les-saisons-et-les-climats-72) |
 | Eau | Monde | à venir | Backlog | [Monde](07-carte-temps-monde.md#71-la-carte) |
-| Séisme, tornade, tsunami, météorites | Apocalypse | à venir | Sprint 14 | [Apocalypses](08-apocalypses.md#82-le-catalogue) |
-| Bandeau, boutons, caméra | Interface | 🟢 en jeu | — | [Interface](09-interface-et-recits.md#92-écran-de-jeu-aujourdhui) |
+| Séisme | Apocalypse | à venir | Sprint 19 | [Apocalypses](08-apocalypses.md#82-le-catalogue) |
+| Pluie de météorites | Apocalypse | à venir | Sprint 21 | [Apocalypses](08-apocalypses.md#82-le-catalogue) |
+| Tornade, tsunami | Apocalypse | à venir | Backlog | [Apocalypses](08-apocalypses.md#82-le-catalogue) |
+| Modes Survie et Village paisible, écran de fin | Partie | 🟢 en jeu (#79, #145) | Sprint 16 | [Interface](09-interface-et-recits.md#objectif-et-écran-de-fin) |
+| Vagues d'attaque | Ennemi | 🟢 en jeu (#79) | Sprint 16 | [Ennemi](10-ennemi-savoir-commerce.md#les-vagues-79) |
+| Pause, villageois inactif, tutoriel, départ | Partie | à venir | Sprint 17 (#146 à #149) | [Feuille de route](https://github.com/BaBoUSoulChild/AOELike/issues/50) |
+| Sauvegarde, narrateur discret, finitions | Partie | à venir | Sprint 18 (#150 à #153) | [Feuille de route](https://github.com/BaBoUSoulChild/AOELike/issues/50) |
+| Bandeau, boutons, caméra, mini-carte | Interface | 🟢 en jeu (mini-carte #134) | — | [Interface](09-interface-et-recits.md#92-écran-de-jeu-aujourdhui) |
 | Zone d'instructions, toasts | Interface | 🟢 en jeu | Sprint 6 | [Interface](09-interface-et-recits.md#toasts-61) |
 | Narrateur, chronique | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#le-narrateur-82) |
 | Bulles, prénoms, humeur | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#les-bulles-des-personnages-83) |
@@ -85,6 +95,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 2. **Un chiffre change d'abord ici**, ou dans le fichier des fiches de classes (`resources/classes.cfg`, #62), jamais seulement dans le code.
 3. **Une décision du PO** est reportée ici en 🔵, avec le numéro du ticket où elle a été prise.
 4. **Une question tranchée** quitte les [points à clarifier](11-points-a-clarifier.md) et rejoint la page concernée.
-5. Quand les fichiers de réglages existeront, ces pages garderont les règles et renverront à ces fichiers pour les chiffres.
+5. Les réglages vivent dans `resources/*.cfg` : ces pages gardent les règles et renvoient à ces fichiers pour les chiffres.
+6. **À la fin de chaque sprint**, avant la PR du sprint, un commit dédié fait le point sur la documentation (cette page et son index, la passation, l'encyclopédie du jeu, le plan et les résultats de recette, le README) : voir la [passation](HANDOFF.md#fin-de-sprint--la-documentation).
 
 Cette documentation s'adresse au PO et au développement. L'encyclopédie du jeu (#84) s'adresse au joueur, et s'appuie sur ces pages.

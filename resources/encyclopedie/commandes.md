@@ -10,18 +10,23 @@ Tout se joue à la souris ou au doigt. Le jeu passe aux commandes au doigt dès 
 - Avec Maj enfoncée, le rectangle ajoute ses personnages à la sélection au lieu de la remplacer.
 - Ctrl+clic sur un personnage : il s'ajoute à la sélection, ou en sort s'il y était.
 - Double-clic sur un personnage : tous vos personnages visibles à l'écran.
-- Clic droit : l'ordre. Récolter une ressource, bâtir un chantier, réparer un bâtiment abîmé, attaquer un animal, déposer une charge au [Town Center](town-center), ou se déplacer.
+- Clic droit : l'ordre. Récolter une ressource, bâtir un chantier, réparer un bâtiment abîmé, attaquer un animal, déposer une charge au [Town Center](town-center), ou se déplacer. L'[entretien](entretien) d'un bâtiment intact se lance depuis sa fiche, avec le bouton « Entretenir ».
 - Clic dans le vide, ou le bouton ✕ de la fiche : plus rien n'est sélectionné.
 
 **Au doigt**
 - Touchez un de vos personnages : il est sélectionné, même si un autre l'était déjà. Il vous dit comment il va.
 - Touchez autre chose : c'est l'ordre, pour toute la sélection. Une ressource, un animal, le sol.
 - Sur un bâtiment, l'ordre s'il a un sens : un chantier se bâtit, un bâtiment abîmé se répare, le Town Center reçoit les charges. Sinon, le bâtiment est sélectionné.
-- Touchez de nouveau le personnage sélectionné, ou le bouton ✕ de sa fiche : il n'est plus sélectionné.
+- Touchez de nouveau le personnage sélectionné, ou le bouton ✕ de sa fiche : il n'est plus sélectionné. Si d'autres des vôtres sont sous votre doigt, c'est le suivant qui est pris.
 - Appui long sur un personnage : le mode **Multi-sélection** s'ouvre. Chaque personnage touché s'ajoute au groupe, ou en sort s'il y était. « Tous à l'écran » prend tous ceux que vous voyez. **OK** garde le groupe : touchez alors un sanglier, une mine ou le sol, et tout le groupe obéit. **✕** abandonne.
 - Glisser un doigt déplace la vue, pincer zoome.
 - De très loin, chaque personnage devient une pastille de couleur : bleue pour les vôtres, brune pour le gibier, rouge pour les sangliers. L'or, la pierre et les baies ont leur icône.
-- Un arbre ou un bâtiment devant un de vos personnages devient transparent : vous le voyez derrière.
+- Un arbre ou un bâtiment devant un de vos personnages devient transparent : vous le voyez derrière, et vous pouvez le sélectionner au travers.
+
+**Dans les deux cas**
+- Un personnage à l'abri (au repos dans une [maison](maison), au Town Center ou dans une [grotte](grotte)) est invisible et ne se sélectionne pas. Pour faire sortir ceux d'une grotte, ouvrez sa fiche.
+- Si votre sélection est cachée par sa fiche ou par le menu « Construire », la vue glisse pour la montrer.
+- Les personnages produits sortent devant le bâtiment, chacun à sa place.
 
 ## Ce que ça change
 Un doigt est moins précis qu'une souris. Si vous touchez juste à côté d'un personnage, à un demi-doigt près, c'est lui qui est pris. Vous n'avez donc pas à viser un personnage qui marche.

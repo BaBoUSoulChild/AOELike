@@ -179,7 +179,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Récit | Toast « L'écurie est terminée », le narrateur explique qu'elle produit des chevaliers 🟢 |
 
 ### Bibliothèque
-**Sprint 16** (#85). Le lieu de la recherche et du développement 🔵.
+**Sprint 21** (#85). Le lieu de la recherche et du développement 🔵.
 
 | Caractéristique | Prévu |
 |---|---|
@@ -192,7 +192,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-recherche-et-développement).
 
 ### Forge
-**Sprint 16** (#86). Débloquée par la technique « Forge du métal céleste » 🔵.
+**Sprint 21** (#86). Débloquée par la technique « Forge du métal céleste » 🔵.
 
 | Caractéristique | Prévu |
 |---|---|
@@ -213,7 +213,7 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Fonction | Échanger des ressources contre des pièces, et inversement 🔵 ; prix selon l'offre et la demande 🔵 |
 
 ### Hutte de sorcière
-**Sprint 14** (#78). Petit bâtiment en bois où vit la sorcière 🔵.
+**Sprint 19** (#78). Petit bâtiment en bois où vit la sorcière 🔵.
 
 | Caractéristique | Prévu |
 |---|---|
@@ -223,7 +223,7 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Apparence | Hutte avec un chaudron fumant 🔵 |
 
 ### Observatoire
-Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » de la bibliothèque (#85, Sprint 16) 🔵.
+Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » de la bibliothèque (#85, Sprint 21) 🔵.
 
 | Caractéristique | Prévu |
 |---|---|
@@ -234,7 +234,7 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 | Apparence | Tour avec coupole et lunette 🔵 |
 
 ### Abri
-**Sprint 14** (#60). Refuge pendant les catastrophes 🔵.
+**Sprint 19** (#60). Refuge pendant les catastrophes 🔵.
 
 | Caractéristique | Prévu |
 |---|---|
@@ -246,7 +246,7 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 | Disponible | Dès le début, sans recherche 🔵 |
 
 ### Digue
-**Sprint 14** (#76). Nécessite de l'eau sur la carte (#73, Backlog).
+**Backlog** (#76). Nécessite de l'eau sur la carte (#73, Backlog).
 
 | Caractéristique | Prévu |
 |---|---|
@@ -313,6 +313,6 @@ Décrit dans #78 (Sprint 14), mais débloqué par la technique « Astronomie » 
 | Pont, gué | Pour franchir l'eau (plus tard) | #73 |
 
 ### Bâtiments ennemis
-**Sprint 15** (#80). Pour le MVP 🔵, un camp préconfiguré à l'opposé de la carte : caserne et écurie ennemies, à la couleur de l'ennemi, avec une palissade et quelques gardes. Ils utilisent la même base `Building`. Le camp produit les vagues sans économie. Le détruire fait gagner.
+**Sprint 20** (#80). Pour le MVP 🔵, un camp préconfiguré à l'opposé de la carte : caserne et écurie ennemies, à la couleur de l'ennemi, avec une palissade et quelques gardes. Ils utilisent la même base `Building`. Le camp produit les vagues sans économie. Le détruire fait gagner.
 
 🔵 À terme, la symétrie d'Age of Empires II : un ennemi ou un allié a les mêmes bâtiments que le joueur, et les construit lui-même (#81, #93).

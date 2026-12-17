@@ -4,7 +4,7 @@
 
 Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler · ⚪ à définir.
 
-Toutes les apocalypses arrivent au **Sprint 14**. On commence par le séisme 🔵 (#74).
+Les apocalypses arrivent après la V1 (décision du PO, 16/12) : le socle commun (#60), le séisme 🔵 (#74) et leur prévision (#78) au **Sprint 19** ; la pluie de météorites (#77) au **Sprint 21**, avec la forge ; la tornade (#75) et le tsunami (#76) restent au Backlog.
 
 ## 8.1 Règles communes (#60)
 | Règle | Valeur | Statut |

@@ -93,6 +93,33 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B5 (saisons) : F8 jusqu'à l'automne puis l'hiver : chênes roux puis nus, bouleaux jaunes puis nus, sapins et pins toujours verts.
 - B6 (#129, encyclopédie et aide) : « L'échelle du monde » (carrés de 3 m, carte de 96 × 96 m, 4 m/s, vue à 12 m) ; « Le bois » (trois tailles, cinq espèces avec leurs images) ; « Les commandes » (vue de loin) ; distances en mètres partout. Trois villageois sélectionnés : la ligne d'aide passe à la ligne au lieu de sortir de l'écran. Narrateur : « : » et « m » jamais seuls en début de ligne.
 
+## Sprint 15 — La grande carte (#130 #131 #132 #133 #135 #134)
+- A : `big_map`, `pathfinding`, `map_gen`, `caves`, `camps`, `mini_map`, `encyclopedia`, `narrator`.
+- Préparation : une seule partie pour B1 à B6 ; F9 affiche les images par seconde.
+- B1 (#130 #132, grande carte) : pays de 192 × 192 tuiles (576 m) ; forêts en massifs avec trouées, clairières, bosquets dans les prés, collines plus claires, groupes de rochers d'or et de pierre ; de loin, grottes et pastilles lisibles. Graine dans le menu, « Rejouer cette carte » relance la même.
+- B2 (#130, fluidité) : F9 « N images/s (objectif 60) » ; après 15 s sous 60 % de l'objectif, le narrateur le dit (« Le jeu peine… »).
+- B3 (#131, déplacements) : un villageois envoyé loin, au-delà d'une forêt, contourne les arbres ; « Impossible d'y aller » vers un point fermé ; bulle d'un grand détour.
+- B4 (#133, grottes) : colline de roche, entrée sombre, rochers de pierre autour, meute devant l'entrée ; abri refusé tant qu'une meute y vit ; fiche « N / 20 personnes », « Faire sortir ».
+- B5 (#135, camps) : menu « Construire » : « Camp de bûcheron en bois · 100 bois » et « Camp de mineur en bois · 100 bois » ; les récolteurs déposent au camp le plus proche qui accepte leur charge ; conseil du narrateur après un long trajet sans camp.
+- B6 (#134, mini-carte) : en bas à droite, en losange, tournée comme la vue ; clic : la vue s'y rend ; clic droit : la sélection y va ; bouton « Carte » ou touche M ; jamais sous la barre d'aide.
+
+## Sprint 16 — Une vraie partie (#56 #79 #145)
+- A : `enemy`, `waves`, `peaceful`, `encyclopedia`, `narrator`, `game_start`.
+- B1 (#145, écran titre) : deux boutons de mode au-dessus de « Jouer », Survie et Village paisible, avec la phrase du mode ; le mode choisi a un cadre doré et reste choisi pour la partie suivante. Difficulté dans les réglages.
+- B2 (#79, objectif) : en Survie, en haut au centre, « Survie : vague 1 sur 5 dans 9:47 », puis le nombre d'ennemis sur la carte ; l'objectif passe sous l'encyclopédie et les panneaux.
+- B3 (#79, annonce) : toast « Une vague ennemie approche par le nord : dans 1 min », puis « La vague 1 sur 5 arrive… » ; le narrateur annonce le côté, la composition et comment défendre (F10 : vague suivante).
+- B4 (#56, pillards) : soldat ennemi en rouge, bien distinct ; il marche sur le village, frappe le Town Center (toast « Le Town Center est attaqué », barre de vie, fumée) ; un bâtiment s'efface devant un pillard caché.
+- B5 (#79, fin) : F4 jusqu'à la ruine du Town Center : écran « Défaite » (raison, durée, mode, vagues, ennemis abattus, habitants, bâtiments, un moment de la chronique), jeu en pause ; « Rejouer cette carte » relance la même carte, « Écran titre » y ramène.
+- B6 (#145, Village paisible) : « Objectif : 3/20 habitants · 0/3 maisons · 0/1 ferme », pas de vague ; le narrateur explique l'objectif après son mot d'accueil. La victoire (même écran, « Victoire ! » en doré) est couverte par le niveau A.
+
+## Corrections après le sprint 16 (PR 143 et 157 : #141 #142 #144 #155 #156)
+- A : `pick_behind`, `reveal_selection`, `upkeep`, `spawn_front`.
+- B1 (#141) : un villageois derrière un arbre ou un bâtiment transparent se sélectionne d'un clic ; un arbre ou un bâtiment opaque cache toujours ce qui est derrière.
+- B2 (#142) : un villageois à l'abri dans une grotte ne se sélectionne plus au clic.
+- B3 (#144) : un villageois sélectionné caché par sa fiche ou par le menu « Construire » : la caméra glisse pour le montrer dans le tiers droit de l'écran ; rien ne bouge s'il était visible.
+- B4 (#155) : fiche d'une maison usée : bouton « Entretenir (3 bois) », le plus proche des humains libres y va (un artisan d'abord), bouton grisé « Entretien en cours » ; sans bois, refus immédiat « Il faut du bois pour entretenir la maison ». Clic droit sur une maison intacte : pas d'entretien ; sur une maison blessée : réparation.
+- B5 (#156) : trois villageois produits à la suite sortent devant le Town Center, chacun à sa place ; au doigt, un tap sur le sélectionné passe au suivant quand d'autres sont sous le doigt.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')
@@ -108,3 +135,5 @@ casernes et écuries en pierre (même code que le bois, vérifiées par le menu 
 progression des soldats par la pratique (#64, pas encore en jeu).
 Sprint 12 : les climats autres que le tempéré (« bientôt »), le son (#59).
 Sprint 13 : grève, départ et contagion (couverts par les tests automatiques : il faut des dizaines de minutes de mécontentement pour les voir en jeu), arrivées d'animaux (aléatoires, la nuit).
+Sprint 15 : la fluidité réelle (le rendu logiciel de la recette ne la mesure pas : à vérifier sur un vrai navigateur).
+Sprint 16 : une partie de Survie jouée en entier jusqu'à la victoire (30 minutes ; couverte par `test_waves`).

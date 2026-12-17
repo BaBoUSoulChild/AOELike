@@ -21,6 +21,7 @@ func run() -> void:
 	var house: House = await _check_coefficient_and_look()
 	await _check_maintenance(house)
 	await _check_rework(house)
+	await _check_orders(house)
 	await _check_threat_and_collapse()
 	await _check_refund()
 
@@ -114,11 +115,36 @@ func _check_maintenance(h: House) -> void:
 	var v: Villager = game._villagers[1]
 	h.upkeep = 0.5
 	check(h.can_be_repaired(), "intacte mais usée : elle s'entretient")
+	# décision du PO (16/12, #155) : plus d'entretien au clic droit
 	game._deselect_all()
 	v.set_selected(true)
 	game._on_villager_selected(v)
 	game._handle_right_action(h.position)
-	check(v.get_repair_target() == h, "clic droit d'un villageois : il va l'entretenir")
+	check(v.get_repair_target() == null, "clic droit sur la maison intacte mais usée : pas d'entretien (#155)")
+	v.stop()
+	game._deselect_all()
+	park_others([v])
+	v.position = h.position + Vector2(0.0, h.get_footprint_half().y + 40.0)
+	v.move_to(v.position)
+	await frames(2)
+	# sans bois : le bouton refuse tout de suite, personne ne part
+	var wood_keep: int = game._wood
+	game._wood = 0
+	h.upkeep_credit = {}
+	game._select_building(h)
+	await frames(2)
+	var button: Button = game._building_panel.get_maintain_button()
+	check(button.visible and button.text.begins_with("Entretenir (") and not button.disabled,
+		"sa fiche propose « %s »" % button.text)
+	button.pressed.emit()
+	check(v.get_repair_target() == null and game._toasts.find_toast("Il faut du bois pour entretenir la maison") != null,
+		"sans bois : « Il faut du bois pour entretenir la maison », personne ne part")
+	game._wood = wood_keep
+	button.pressed.emit()
+	check(v.get_repair_target() == h, "« Entretenir » : le villageois le plus proche y va")
+	await frames(2)
+	check(button.disabled and button.text == "Entretien en cours", "le bouton se grise : « Entretien en cours »")
+	game._select_building(null)
 	var working: bool = await wait_until(func() -> bool: return v.is_repairing(), 10.0)
 	var u0: float = h.upkeep
 	var wood0: int = game._wood
@@ -144,6 +170,56 @@ func _check_maintenance(h: House) -> void:
 	var done: bool = await wait_until(func() -> bool: return not h.needs_upkeep(), 30.0)
 	check(done and game._toasts.find_toast("La maison est entretenue") != null and is_equal_approx(h.upkeep, 1.0),
 		"l'artisan la remet à 100 %% (%.1f %% par minute) : « La maison est entretenue »" % (a.maintain_rate() * 6000.0))
+
+# --- Les ordres de soin (décisions du PO, 16/12, #155) -------------------------------------
+func _check_orders(h: House) -> void:
+	var v: Villager = game._villagers[1]
+	park_others([v])
+	v.stop()
+	v.position = h.position + Vector2(0.0, h.get_footprint_half().y + 40.0)
+	v.move_to(v.position)
+	game._deselect_all()
+	game._select_building(null)
+	await frames(2)
+	# blessée, sans bois : le clic droit est refusé tout de suite
+	h.upkeep = 1.0
+	h.health.hp = h.health.max_hp * 0.5
+	h.repair_credit = {}
+	var wood_keep: int = game._wood
+	game._wood = 0
+	v.set_selected(true)
+	game._handle_right_action(h.position)
+	check(v.get_repair_target() == null and game._toasts.find_toast("Il faut du bois pour réparer la maison") != null,
+		"blessée, sans bois : « Il faut du bois pour réparer la maison », personne ne part")
+	game._wood = wood_keep
+	game._handle_right_action(h.position)
+	check(v.get_repair_target() == h, "avec du bois, le clic droit la fait réparer")
+	v.stop_repair()
+	h.health.hp = h.health.max_hp
+	# négligée mais intacte : au doigt, le tap la sélectionne au lieu de l'entretenir
+	h.upkeep = 0.4
+	game._touch_mode = true
+	game._deselect_all()
+	v.set_selected(true)
+	check(not game.tap_order_makes_sense(h), "au doigt, une maison négligée mais intacte ne donne pas d'ordre : elle se sélectionne")
+	game._touch_mode = false
+	game._deselect_all()
+	# le bouton envoie un artisan d'abord
+	var tile: Vector2i = game._find_free_tile_near(h.tiles[0])
+	var a: Human = null
+	for u: Human in game._villagers:
+		if u.class_id == "artisan":
+			a = u
+	if a == null:
+		a = game._spawn_villager_at(tile.x, tile.y, "artisan")
+	a.stop()
+	a.position = h.position + Vector2(0.0, h.get_footprint_half().y + 200.0)
+	a.move_to(a.position)
+	await frames(2)
+	check(game.maintain_building(h) and a.get_repair_target() == h and v.get_repair_target() == null,
+		"« Entretenir » : l'artisan y va, même un peu plus loin que le villageois")
+	a.stop_repair()
+	h.upkeep = 1.0
 
 # --- La reprise des fondations ---------------------------------------------------------
 func _check_rework(h: House) -> void:

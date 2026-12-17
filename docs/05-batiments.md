@@ -67,7 +67,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Panneau du chantier | En haut à gauche, quand aucun villageois n'est sélectionné : « Chantier : la maison », PV, étape, avancement, bâtisseurs et qualité des fondations en cours. | 🟢 |
 | Chantier détruit | Il disparaît, sans ruine. | 🟢 |
 | Échelle des coûts | Town Center < caserne < écurie. | 🟢 |
-| File de production | Chaque bâtiment déclare ce qu'il produit : coût, durée, places de population (`resources/classes.cfg`). | 🟢 |
+| File de production | Chaque bâtiment déclare ce qu'il produit : coût, durée, places de population (`resources/classes.cfg`).  Le personnage produit sort devant le bâtiment, sur une tuile libre, à l'écart des autres (#156). | 🟢 |
 
 ### Coûts et points de vie
 🔵 Validés par le PO (#53). Version bois ; la version pierre suit la règle de #70, en jeu 🟢 (`BuildingCatalog.stone_cost`) : environ 1/3 de bois et 2/3 de pierre, pour 25 % de plus, et des PV ×1,5. L'or ne change pas.
@@ -103,7 +103,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Sous 25 % | Il perd 5 % de ses PV par minute 🔵. Toast d'alerte « La maison menace de s'effondrer » et narrateur, une fois par passage sous le seuil. | 🟢 |
 | À 0 % | Toast d'alerte « La maison va s'effondrer : écartez-vous ! », puis 5 secondes 🔵 plus tard il s'effondre et devient une ruine. La file de production est remboursée. | 🟢 |
 | Effondrement | Blesse les unités à moins de 3 m (une tuile) de l'emprise : 20 dégâts pour une maison (3 tuiles de côté), +5 par tuile de côté en plus (caserne 30, Town Center 35), 40 au plus (#125). | 🟢 |
-| Entretenir | Le même clic droit que la réparation : les humains réparent d'abord les PV, puis remontent l'entretien. Vitesse : 0,1 % par seconde et par point de force de construction 🔵 (villageois 6 % par minute, artisan 60 %). Bulles « Un coup d'entretien, et ça repart. », « Bien entretenu, il tiendra. ». | 🟢 |
+| Entretenir | Bouton « Entretenir (3 bois) » de la fiche du bâtiment, dès qu'il manque 1 % (décision du PO, 16/12, #155) : le plus proche des humains libres y va, un artisan d'abord ; grisé « Entretien en cours » pendant ce temps. Le clic droit n'entretient plus un bâtiment intact ; sur un bâtiment blessé, il répare les PV, puis remonte l'entretien. Sans les matériaux en réserve, l'ordre est refusé tout de suite : « Il faut du bois pour entretenir la maison » (ou « pour réparer »). Vitesse : 0,1 % par seconde et par point de force de construction 🔵 (villageois 6 % par minute, artisan 60 %). Bulles « Un coup d'entretien, et ça repart. », « Bien entretenu, il tiendra. ». | 🟢 |
 | Coût de l'entretien | Les matériaux du bâtiment, hors or : remettre de 0 à 100 % coûte 20 % de ses matériaux, payés au fur et à mesure, une unité à la fois. Exemple : caserne en bois, 4,5 bois par tranche de 10 %. Sans stock, l'entretien s'arrête : toast « Plus de bois : l'entretien s'arrête » et narrateur. | 🟢 |
 | Reprise des fondations | Bouton « Reprendre les fondations (8 bois) » dans la fiche du bâtiment. Il coûte un quart du prix (arrondi au-dessus) et demande la moitié du travail du chantier 🔵 (décision 30). L'artisan le plus proche s'y met, et d'autres artisans peuvent l'aider d'un clic droit ; un villageois ne le peut pas. À la fin, les fondations prennent la qualité des artisans, si elle est meilleure. Sans artisan, le bouton est grisé : « Reprendre les fondations : il faut un artisan ». Quand aucun artisan ne ferait mieux (d'au moins 1 point), il est grisé aussi : « Fondations au niveau de vos artisans », et rien n'est payé (#114, recette du sprint 10). | 🟢 |
 | Intempéries | L'orage et la neige accéléreront l'usure (#58) : un facteur prévu dans les réglages, à 1 tant qu'il n'y a pas de météo. | 🔵 |
@@ -117,7 +117,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 - Réparé : toast « Le Town Center est réparé », et le villageois s'en réjouit (« Comme neuf ! ») 🟢.
 - Attaqué pendant la réparation : il riposte ou s'abrite, puis reprend son marteau 🟢.
 - Une ruine ne se répare pas : clic droit refusé, « Une ruine ne se répare pas » 🟢.
-- La réparation remonte les PV ; l'entretien est une autre jauge (#55). Le même ordre fait les deux : les PV d'abord, puis l'entretien 🟢.
+- La réparation remonte les PV ; l'entretien est une autre jauge (#55). Le clic droit sur un bâtiment blessé fait les deux : les PV d'abord, puis l'entretien 🟢 ; un bâtiment intact s'entretient depuis sa fiche (#155).
 
 ## 5.2 Les bâtiments
 

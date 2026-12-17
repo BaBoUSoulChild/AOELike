@@ -16,14 +16,14 @@ Un bâtiment qui reçoit des coups s'abîme, et cela se voit. Les villageois peu
 
 ![La ruine du Town Center](res://assets/shared/buildings/town_center_ruin.png)
 
-- Pour réparer : sélectionnez des villageois, puis clic droit sur le bâtiment abîmé. Ceux qui portent une charge la déposent en arrivant.
+- Pour réparer : sélectionnez des villageois, puis clic droit sur le bâtiment abîmé. Ceux qui portent une charge la déposent en arrivant. Sans les matériaux en réserve, l'ordre est refusé tout de suite (« Il faut du bois pour réparer la maison »).
 - Un villageois répare {reparation.vitesse} point de vie par seconde : il lui faut {reparation.duree} minutes pour remettre à neuf un [Town Center](town-center) de {town_center.pv} points de vie. Plusieurs villageois réparent plus vite.
 - Un [artisan](artisan) répare {artisan.reparation} points de vie par seconde, dix fois plus vite : {artisan.duree_tc} minutes pour un Town Center.
 - La réparation coûte du [bois](bois), payé au fur et à mesure : 1 bois pour {reparation.pv_par_bois} points de vie, soit {reparation.cout} bois pour un Town Center remis à neuf depuis zéro. C'est la moitié de ce qu'il vaut.
 - Sans bois, la réparation s'arrête et un message prévient.
 
 ## Ce que ça change
-La réparation remonte les points de vie ; l'[entretien](entretien) est une autre jauge, qui baisse avec le temps. Le même clic droit fait les deux : les PV d'abord, puis l'entretien.
+La réparation remonte les points de vie ; l'[entretien](entretien) est une autre jauge, qui baisse avec le temps. Le clic droit sur un bâtiment blessé fait les deux : les PV d'abord, puis l'entretien. Un bâtiment intact mais usé s'entretient avec le bouton « Entretenir » de sa fiche.
 
 Un bâtiment réparé tient plus longtemps sous les coups. Un bâtiment en ruine est perdu.
 

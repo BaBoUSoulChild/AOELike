@@ -89,9 +89,13 @@ func _check_roundtrip() -> void:
 	game.queue_free()
 	await frames(2)
 	SaveGame.pending = SaveGame.read()
+	# le temps du jeu arrêté le temps de comparer : en passe lente, chaque
+	# image avance de beaucoup, et les humains repris se remettent en marche
+	Engine.time_scale = 0.0
 	await start_game()
 	await frames(5)
 	var after: Dictionary = SaveGame.capture(game)
+	Engine.time_scale = 1.0
 	check(game.map_seed == int(before["graine"]) and game.mode == "survie" and game.difficulty == str(before["difficulte"]),
 		"la même carte (graine %d), le même mode et la même difficulté" % game.map_seed)
 	check(after["reserves"] == before["reserves"], "les mêmes réserves : %s" % str(after["reserves"]))

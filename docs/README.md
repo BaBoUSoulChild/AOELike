@@ -84,7 +84,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Pause, villageois inactif, tutoriel | Partie | 🟢 en jeu (#146, #147, #149) | Sprint 17 | [Interface](09-interface-et-recits.md#le-tutoriel-149) |
 | Départ : 200 bois, 200 nourriture, villageois à 50 nourriture | Partie | 🟢 en jeu (#148) | Sprint 17 | [Ressources](06-ressources.md) |
 | Pillard des vagues | Ennemi | 🟢 en jeu (décision 69) | Sprint 17 | [Ennemi](10-ennemi-savoir-commerce.md) |
-| Sauvegarde, narrateur discret, finitions | Partie | à venir | Sprint 18 (#150 à #153) | [Feuille de route](https://github.com/BaBoUSoulChild/AOELike/issues/50) |
+| Sauvegarde, narrateur discret, icônes d'action, entraide, défilement par les bords, double-clic, taille de l'interface, couleurs, ferme qui se met au travail | Partie | 🟢 en jeu (#150 à #153, décisions 70 à 75) | Sprint 18 | [Interface](09-interface-et-recits.md) |
 | Bandeau, boutons, caméra, mini-carte | Interface | 🟢 en jeu (mini-carte #134) | — | [Interface](09-interface-et-recits.md#92-écran-de-jeu-aujourdhui) |
 | Zone d'instructions, toasts | Interface | 🟢 en jeu | Sprint 6 | [Interface](09-interface-et-recits.md#toasts-61) |
 | Narrateur, chronique | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#le-narrateur-82) |

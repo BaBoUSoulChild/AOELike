@@ -30,6 +30,11 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
+| 75 | « À quoi sert la ferme, comment l'utiliser ? » (question pendant le test) | Comme dans Age of Empires : ceux qui ont bâti la ferme se mettent à moissonner tout seuls ; le narrateur dit comment en envoyer d'autres. | [Bâtiments](05-batiments.md), `Game._on_building_completed` |
+| 74 | Les couleurs sont un peu ternes (quatrième retour du test, carte blanche du PO) | Une passe sur le monde : saturation ×1,25, contraste ×1,08 (🟡 à valider) ; l'interface ne change pas ; réglage « Couleurs » pour revenir à l'original. | [Interface](09-interface-et-recits.md), `scenes/world/color_grade.gdshader` |
+| 73 | Textes et panneaux trop grands sur un écran 2K (troisième retour du test) | L'interface grossit moins vite que l'écran au-delà de 1280 × 720 : au plus 810 pixels de jeu en hauteur (« Moyenne », 🟡) ; un grand écran montre plus de carte ; réglage « Interface ». | [Interface](09-interface-et-recits.md), `scripts/ui_scale.gd` |
+| 72 | Que prend le double-clic sur un personnage ? (deuxième retour du test de la V1, 17/12) | Les personnages de sa classe visibles à l'écran, au zoom du moment ; ni les autres classes, ni ceux hors de la vue. | [Interface](09-interface-et-recits.md), `Game._select_all_visible_from` |
+| 71 | Naviguer sur la carte à la souris (premier test de la V1, 17/12) | Comme dans Age of Empires : la souris contre un bord de l'écran fait glisser la caméra de ce côté, sur ordinateur ; le clavier, la molette et le glisser restent. Zone de 8 px, vitesse du clavier (🟡 à valider), réglage pour le couper. | [Interface](09-interface-et-recits.md), `Game.edge_scroll_dir` |
 | 70 | Le village se défend-il tout seul ? (recette du sprint 17) | Oui : l'entraide. Quand un pillard frappe un villageois, les courageux à 10 m ou moins lâchent leur travail et frappent le pillard, puis le reprennent ; les peureux s'abritent comme avant ; contre la faune, rien ne change. | [Humains](03-humains.md), `resources/distances.cfg`, `Game.call_for_help` |
 
 ### 17 décembre 2026, sprint 17 (première partie)

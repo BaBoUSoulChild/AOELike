@@ -104,7 +104,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 | Sélection | À la souris | Au doigt |
 |---|---|---|
-| Rien | « Clic : sélectionner · Glisser : rectangle (Maj : ajouter) · Double-clic : tous · ZQSD : caméra · Molette : zoom » | « Tap : sélectionner · Appui long : multi-sélection · Glisser : caméra · Pincer : zoom » |
+| Rien | « Clic : sélectionner · Glisser : rectangle (Maj : ajouter) · Double-clic : même classe · ZQSD : caméra · Molette : zoom » | « Tap : sélectionner · Appui long : multi-sélection · Glisser : caméra · Pincer : zoom » |
 | Un personnage | « Villageois · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Ctrl+clic : ajouter ou retirer · Clic dans le vide : désélectionner » (#121). Le nom suit la sélection (#54) : « Villageoise », « Artisan », « 3 villageois », « 2 artisans », « 3 soldats » (#46), « 4 personnages » quand les classes se mêlent | « Villageois · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur un autre : le sélectionner · ✕ : désélectionner » (#120) |
 | Plusieurs villageois | Même chose, avec leur nombre : « 4 villageois · … » | Même chose, avec leur nombre |
 | Mode Multi-sélection (#121) | — | « Multi-sélection · 3 personnages · Tap sur un personnage : l'ajouter ou le retirer · OK : donner un ordre au groupe · ✕ : tout désélectionner » |
@@ -143,7 +143,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Sélection multiple | Glisser avec le bouton gauche (au-delà de 12 pixels) ; avec Maj, les personnages du rectangle s'ajoutent à la sélection (#121) | Mode « Multi-sélection » (#121, voir plus bas) |
 | Ajouter ou retirer un personnage (#121) | Ctrl+clic sur lui (Cmd+clic sur Mac) | Dans le mode Multi-sélection : tap sur lui |
 | Villageois suivant d'une pile | Nouveau clic au même endroit (à 8 pixels près) : le suivant, du plus en avant au plus en arrière, puis on reboucle (#63) | — |
-| Tous les villageois visibles | Double-clic sur un villageois (#63) | — |
+| Les personnages de la même classe à l'écran | Double-clic sur un personnage (#63 ; même classe et visibles seulement depuis le sprint 18, décision 72) | — |
 | Mode Multi-sélection (#121) | — | Appui long (une demi-seconde) sur un personnage : le mode s'ouvre avec lui (ou toute la pile sous le doigt), une courte vibration si le navigateur le permet. Un bandeau en haut : « Multi-sélection · 3 personnages », **Tous à l'écran**, **OK**, **✕**. Chaque tap sur un personnage l'ajoute ou le retire ; un tap ailleurs ne fait rien ; glisser déplace la caméra, pincer zoome. OK ferme le mode et garde la sélection : le tap suivant donne l'ordre à tout le groupe. ✕ ferme le mode et désélectionne. Le rectangle au doigt n'est pas prévu (décision du PO, 15/12) |
 | Désélectionner | Clic gauche dans le vide, ou bouton ✕ de la fiche (#120) | Tap sur un personnage déjà sélectionné, s'il n'est pas caché par l'objet touché, ou bouton ✕ de la fiche (#120). Si d'autres des siens sont sous le doigt, le tap passe au suivant de la pile (#156) |
 | Récolter | Clic droit sur un arbre ou un rocher d'or | Tap sur la ressource, avec des villageois sélectionnés |
@@ -160,7 +160,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Dégâts à un bâtiment (débogage, #45, #53) | F4 : 100 dégâts au bâtiment sélectionné, sinon au Town Center, en attendant l'ennemi | — |
 | Le temps (débogage, #57) | F6 : moment suivant de la journée (midi, crépuscule, nuit, aube) ; F8 : un mois plus tard | — |
 | La météo (débogage, #58) | F7 : le temps suivant, tout de suite | — |
-| Fluidité (débogage, #51, #130) | F9 : affiche ou cache les images par seconde et l'objectif (60 sur ordinateur, 30 sur mobile), en vert si le budget est tenu, orange au-dessus de 30, rouge en dessous 🟢 | — |
+| Fluidité (débogage, #51, #130) | F9 : affiche ou cache les images par seconde et l'objectif (60 sur ordinateur, 30 sur mobile), en vert si le budget est tenu, orange au-dessus de 30, rouge en dessous ; au centre, sous l'objectif de la partie (sprint 18) 🟢 | — |
 | Zoomer | Molette : de 0,2 à 2,5 (#128) ; chaque cran multiplie ou divise le zoom par 1,15. La partie démarre au zoom 0,7, centrée sur le Town Center (0,5 à la recette du sprint 14, 0,7 depuis le sprint 18, #151 🟡 à valider en jeu) | Pincer |
 
 - La caméra démarre sur le Town Center. Elle ne sort pas de la carte de plus de 200 pixels.
@@ -346,3 +346,9 @@ L'humeur, ses ressentis et ses valeurs : voir [Humeur aujourd'hui](02-caracteris
 | Page web | Option, plus tard : la même encyclopédie publiée avec le jeu, lisible sans jouer. | 🟡 |
 
 L'encyclopédie s'adresse au joueur. Cette documentation s'adresse au PO et au développement ; l'encyclopédie s'en nourrit.
+
+## Taille de l'interface et couleurs (sprint 18)
+🟢 En jeu depuis le sprint 18 (retours de la session de test de la V1).
+- **Taille de l'interface** (`scripts/ui_scale.gd`) : le jeu est dessiné pour 960 × 540 et agrandi pour remplir la fenêtre. Au-delà d'un écran de 1280 × 720, l'interface grossit moins vite que l'écran : un grand écran montre plus de carte, avec des textes de taille raisonnable. Réglage « Interface » à l'écran titre : **Grande** (tout l'écran en 960 × 540, comme avant), **Moyenne** (par défaut : au moins ×1,33, au plus 810 pixels de jeu en hauteur, soit ×1,33 en Full HD et ×1,78 en 2K) 🟡, **Petite** (1080 pixels de jeu en hauteur). Le calcul se fait en pixels CSS du navigateur : un téléphone à l'écran très fin garde une interface lisible.
+- **Couleurs** (`scenes/world/color_grade.gdshader`) : une passe sur l'image du monde, sous l'interface : saturation ×1,25, contraste ×1,08 🟡. Réglage « Couleurs » : Vives (par défaut) ou D'origine.
+

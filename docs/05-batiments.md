@@ -279,6 +279,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 |---|---|
 | Fonction | Terminée, elle porte un champ de 300 nourriture que les villageois moissonnent comme un buisson de baies (« Aux champs ! »). Moissonné, il reste en chaume ; un ordre sur le champ en chaume le ressème pour 30 bois, et les villageois s'y remettent 🟢 (quantités 🟡) |
 | Emprise | 8 × 8 tuiles, 24 m de côté (#125) ; avant, 2 × 2. Dessin d'origine agrandi quatre fois, à redessiner 🟡 |
+| Mise en route | Ceux qui ont bâti la ferme se mettent à moissonner dès qu'elle est terminée (sprint 18, décision 75) 🟢 |
 | Passage | On marche à travers champs : la ferme ne bloque pas les personnages 🟢 |
 | Saisons | Rien ne pousse en hiver en climat tempéré (`cultures = false` dans `resources/climats.cfg`) ; le narrateur le dit au premier hiver avec une ferme 🟢 |
 | Stockage | La récolte va au Town Center. Si son stock atteint une limite, des zones de stockage par ressource prendront le relais 🟡 (#94) |

@@ -7,6 +7,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 ## 9.1 Écran titre
 🟢 En jeu.
 
+- 🟢 Le titre « Edge of Empire » (#153, aussi le nom de l'onglet), la phrase « Un village à faire grandir, un monde à affronter », et dessous « Pensé pour l'ordinateur · téléphone et tablette en bêta » (la mention technique « Godot 4.3 · HTML5 · GitHub Pages » a disparu).
+
 - 🟢 Tout en haut, quand une partie est enregistrée (#152) : **Continuer**, et dessous une ligne qui la résume (« Partie en cours : Survie · Mois 2 · An 1 · 7 habitants »). Une sauvegarde d'une ancienne version n'a pas de « Continuer » : une phrase orangée dit qu'elle ne peut pas être reprise. Voir [La sauvegarde](#la-sauvegarde-152).
 - 🟢 Au-dessus de « Jouer », le choix du mode (#145) : deux boutons, **Survie** et **Village paisible**, et une phrase qui explique le mode choisi (`resources/modes.cfg`). Le choix est gardé d'une partie à l'autre.
 - Un bouton « Jouer ».

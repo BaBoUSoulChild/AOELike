@@ -2840,8 +2840,9 @@ func _on_struck(_h: Human, resource: ResourceNode) -> void:
 
 ## Attaqué (#39) : un toast d'alerte, qui mène à lui ; pas plus d'un toutes
 ## les 10 secondes, pour ne pas noyer le joueur pendant un combat.
-func _on_villager_attacked(unit: Unit, _attacker: Unit) -> void:
+func _on_villager_attacked(unit: Unit, attacker: Unit) -> void:
 	narrate("attaque", {}, unit)
+	call_for_help(unit, attacker)
 	# peur (#83) : un courageux a moins peur
 	(unit as Human).mood.feel("peur", 0.5 if unit.is_brave() else 1.0)
 	speak(unit, "attaque")
@@ -2849,6 +2850,34 @@ func _on_villager_attacked(unit: Unit, _attacker: Unit) -> void:
 		return
 	_last_attack_alert = _clock
 	notify(ToastStack.Category.ALERT, attacked_text(unit as Human), unit.position)
+
+## Entraide (décision du PO du 17/12) : un pillard frappe un des vôtres ;
+## les courageux à HELP_DISTANCE mètres ou moins lâchent leur travail pour
+## l'attaquer, puis le reprennent. Ni les peureux (ils s'abritent), ni ceux
+## qui se battent déjà, ni ceux que vous envoyez ailleurs (l'ordre de
+## déplacement passe avant, décision 20), ni ceux qui sont à l'abri. Contre
+## la faune, chacun se défend seul, comme avant. Renvoie ceux qui viennent.
+var HELP_DISTANCE: float = Distances.metres("village", "entraide", 10.0)
+
+func call_for_help(victim: Unit, attacker: Unit) -> Array[Human]:
+	var helpers: Array[Human] = []
+	if victim == null or attacker == null or not is_instance_valid(attacker) or attacker.is_dead() \
+			or attacker.faction != Unit.Faction.ENEMY or victim.faction != Unit.Faction.PLAYER:
+		return helpers
+	for h: Human in _villagers:
+		if h == victim or not is_instance_valid(h) or h.is_dead() or h.retired or not h.is_brave() \
+				or not h.can_attack() or not h.can_be_picked() or h.is_move_ordered() \
+				or h._state == Unit.State.ATTACKING or h._state == Unit.State.FLEEING:
+			continue
+		if Echelle.ground_distance(h.position, victim.position) > HELP_DISTANCE:
+			continue
+		if h.attack(attacker, false):
+			helpers.append(h)
+	if not helpers.is_empty():
+		speak(helpers[0], "entraide")
+		narrate("entraide", {"victime": (victim as Human).first_name if victim is Human else "",
+			"distance": roundi(HELP_DISTANCE)}, helpers[0])
+	return helpers
 
 ## « Un villageois est attaqué », « Une soldate est attaquée » : la classe de
 ## l'humain attaqué, accordée (recette du sprint 11).

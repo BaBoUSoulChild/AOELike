@@ -276,6 +276,7 @@ static func values() -> Dictionary:
 		"villageois.voisinage": Echelle.metres(Human.NEXT_RESOURCE_TILES),
 		"fiche.variation": UnitStats.VARIATION * 100.0,
 		"combat.calme": Unit.CALM_TIME,
+		"entraide.distance": Distances.metres("village", "entraide", 10.0),
 		"combat.cadavre": Unit.CORPSE_TIME,
 		"combat.villageois_sanglier": UnitStats.damage(float(villager.get("attaque", 0)), float(boar.get("defense", 0))),
 		"combat.sanglier_villageois": UnitStats.damage(float(boar.get("attaque", 0)), float(villager.get("defense", 0))),

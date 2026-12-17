@@ -332,6 +332,13 @@ var JOY_DISTANCE: float = Distances.metres("village", "joie", 15.0)
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
 	Settings.ensure_loaded()
+	# « Continuer » (#152) : la carte, le mode et la difficulté de la partie
+	# enregistrée, avant de poser la carte
+	var resume: Dictionary = SaveGame.pending
+	SaveGame.pending = {}
+	if not resume.is_empty():
+		SaveGame.prepare(self, resume)
+		Settings.tutorial_requested = false
 	# le tutoriel (#149), demandé à l'écran titre : sans meutes ni gibier,
 	# rien ne vient gêner la joueuse qui apprend
 	if mode == "" and Settings.tutorial_requested:
@@ -381,7 +388,12 @@ func _ready() -> void:
 	_build_mini_map()
 	_build_goal()
 	_set_narrator_blockers()
-	narrate("debut")
+	if resume.is_empty():
+		narrate("debut")
+	else:
+		SaveGame.apply(self, resume)
+		notify(ToastStack.Category.PRODUCTION, "Partie reprise : %s" % clock.date_text())
+	_setup_autosave()
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("""
 			(function(){
@@ -395,6 +407,7 @@ func _ready() -> void:
 		""")
 
 func _on_back_pressed() -> void:
+	save_now()
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	get_tree().change_scene_to_file("res://scenes/main/main.tscn")
@@ -2594,6 +2607,8 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 	var idx: int = _resource_nodes.find(node)
 	if idx >= 0:
 		_resource_nodes.remove_at(idx)
+	if _loading:
+		return  # une partie reprise (#152) : rien à raconter
 	var near: Dictionary = {"voisinage": SelectionPanel._decimal(Echelle.metres(Human.NEXT_RESOURCE_TILES), 1)}
 	match node.resource_type:
 		ResourceNode.Type.WOOD:
@@ -2728,9 +2743,13 @@ func _spawn_starting_villagers() -> void:
 		_spawn_villager_at(tile.x, tile.y)
 
 func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Human:
-	var v: Human = _make_human(class_id)
+	return _adopt_human(_make_human(class_id), _tile_to_screen(tx, ty))
+
+## Un humain entre au village, ici : le jeu suit ses récoltes, ses
+## chantiers, ses blessures, sa vie.
+func _adopt_human(v: Human, pos: Vector2) -> Human:
 	v.struck.connect(_on_struck)
-	v.position = _tile_to_screen(tx, ty)
+	v.position = pos
 	_units_container.add_child(v)
 	v.selected.connect(_on_villager_selected)
 	v.collected.connect(_on_villager_collected)
@@ -3582,6 +3601,7 @@ func _setup_camera_limits() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_tick_autosave(delta)
 	# hors de l'écran, les dessins des personnages dorment (#130)
 	Unit.awake_rect = view_rect(AWAKE_MARGIN) if sleep_offscreen else Rect2()
 	_update_world(delta)
@@ -4863,6 +4883,9 @@ func end_game(won: bool, reason: String) -> void:
 		return
 	game_over = true
 	victory = won
+	# la partie est finie : plus rien à reprendre (#152)
+	if autosave:
+		SaveGame.delete()
 	var lines: Array[String] = summary_lines()
 	narrate("victoire" if won else "defaite", {"duree": EndScreen.duration_text(_clock)})
 	_update_goal()
@@ -4896,3 +4919,103 @@ func summary_lines() -> Array[String]:
 
 func get_end_screen() -> EndScreen:
 	return _end_screen
+
+# -------------------------------------------------------------------------------
+# La sauvegarde (#152)
+# -------------------------------------------------------------------------------
+## Faux : la partie ne s'enregistre pas (les tests, par défaut).
+var autosave: bool = true
+## Vrai pendant la reprise d'une partie : rien n'est raconté.
+var _loading: bool = false
+## Une sauvegarde toutes les minutes de jeu affiché (temps réel, hors pause).
+const AUTOSAVE_SECONDS: float = 60.0
+var _autosave_left: float = AUTOSAVE_SECONDS
+## Le rappel du navigateur : onglet caché ou fermé (gardé pour qu'il vive).
+var _web_hide_callback: Variant = null
+
+func _setup_autosave() -> void:
+	if not autosave or not OS.has_feature("web"):
+		return
+	_web_hide_callback = JavaScriptBridge.create_callback(func(_args: Array) -> void: save_now())
+	var window: JavaScriptObject = JavaScriptBridge.get_interface("window")
+	if window != null:
+		window.godotSaveGame = _web_hide_callback
+		JavaScriptBridge.eval("""
+			(function(){
+				function save(){ if (window.godotSaveGame) { window.godotSaveGame(); } }
+				document.addEventListener('visibilitychange', function(){ if (document.hidden) { save(); } });
+				window.addEventListener('pagehide', save);
+			})();
+		""")
+
+func _tick_autosave(delta: float) -> void:
+	if not autosave or game_over:
+		return
+	_autosave_left -= delta / maxf(0.01, Engine.time_scale)
+	if _autosave_left <= 0.0:
+		save_now()
+
+## Enregistre la partie maintenant (pas pendant le tutoriel, ni après la fin).
+func save_now() -> bool:
+	_autosave_left = AUTOSAVE_SECONDS
+	if not autosave:
+		return false
+	return SaveGame.save(self)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_now()
+
+## Un bâtiment de la partie reprise (#152) : chantier ou terminé, sans le
+## payer ni le raconter.
+func restore_building(type_id: String, top: Vector2i, material: String, done: bool) -> Building:
+	if BuildingCatalog.sheet(type_id).is_empty():
+		return null
+	var n: int = BuildingCatalog.footprint_tiles(type_id)
+	var b: Building = BuildingCatalog.instantiate(type_id, material)
+	b.setup(type_id, not done, material)
+	b.position = footprint_center(top, n)
+	_units_container.add_child(b)
+	_register_building(b, footprint_tiles(top, n))
+	if done and b is Farm:
+		_sow_field(b as Farm)
+	return b
+
+## Un humain de la partie reprise (#152) : sa fiche, son prénom, sa vie.
+func restore_human(e: Dictionary) -> Human:
+	var class_id: String = str(e.get("classe", "villageois"))
+	var v: Human = _make_human(class_id)
+	var stats: UnitStats = UnitStats.roll(class_id)
+	var sheet: Dictionary = e.get("fiche", {})
+	for k: Variant in (sheet.get("valeurs", {}) as Dictionary):
+		stats.values[str(k)] = float(sheet["valeurs"][k])
+	stats.brave = bool(sheet.get("courageux", stats.brave))
+	stats.potential = float(sheet.get("potentiel", stats.potential))
+	v.stats = stats
+	v.first_name = str(e.get("prenom", ""))
+	v.female = bool(e.get("fille", false))
+	v.build_work = float(e.get("construit", 0.0))
+	var l: Dictionary = e.get("vie", {})
+	if not l.is_empty():
+		var life := Life.new(stats)
+		life.fatigue = float(l.get("fatigue", 0.0))
+		life.fitness = float(l.get("sante", life.fitness))
+		life.fed = bool(l.get("nourri", true))
+		life.hunger = int(l.get("faim", 0))
+		life.age = float(l.get("age", 0.0))
+		life.lifespan = float(l.get("esperance", life.lifespan))
+		life.base = (l.get("base", life.base) as Dictionary).duplicate()
+		life.practice = (l.get("pratique", {}) as Dictionary).duplicate()
+		life.aging_steps = int(l.get("vieillissement", 0))
+		life._month_time = float(l.get("mois", 0.0))
+		life._old_told = bool(l.get("vieux_dit", false))
+		life._end_told = bool(l.get("fin_dite", false))
+		v.life = life
+	_adopt_human(v, SaveGame.to_v2(e.get("p")))
+	v.health.hp = clampf(float(e.get("pv", v.health.max_hp)), 1.0, v.health.max_hp)
+	var carry: Array = e.get("porte", [])
+	if carry.size() == 2 and int(carry[1]) > 0:
+		v._carry_type = int(carry[0])
+		v._carry_amount = int(carry[1])
+		v._carry_look = v._carry_type
+	return v

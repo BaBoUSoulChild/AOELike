@@ -23,6 +23,8 @@ func _ready() -> void:
 	if shots_dir != "":
 		DirAccess.make_dir_recursive_absolute(shots_dir)
 
+	# une sauvegarde propre à ce processus (voir SaveGame.path)
+	SaveGame.path = "user://partie-test-%d.json" % OS.get_process_id()
 	var passes: int = 0
 	var fails: int = 0
 	var files: PackedStringArray = _test_files(only)
@@ -44,6 +46,7 @@ func _ready() -> void:
 		await get_tree().process_frame
 		await get_tree().process_frame
 	print("")
+	SaveGame.delete()
 	print("BILAN : %d fichier(s), %d vérification(s) réussie(s), %d échec(s)" % [files.size(), passes, fails])
 	print("TESTS OK" if fails == 0 and passes > 0 else "TESTS EN ÉCHEC")
 	get_tree().quit(0 if fails == 0 and passes > 0 else 1)

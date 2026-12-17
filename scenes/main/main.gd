@@ -56,6 +56,7 @@ func _ready() -> void:
 	$CenterContainer/VBoxContainer.add_child(_encyclopedia_button)
 	$CenterContainer/VBoxContainer.move_child(_encyclopedia_button, _settings_button.get_index())
 	_build_tutorial_button()
+	_build_continue()
 
 func _build_mode_choice() -> void:
 	var vbox: VBoxContainer = $CenterContainer/VBoxContainer
@@ -145,11 +146,85 @@ func _build_tutorial_button() -> void:
 		Settings.save()
 
 func _on_tutorial_pressed() -> void:
-	Settings.tutorial_requested = true
-	get_tree().change_scene_to_file("res://scenes/game/game.tscn")
+	_confirm_new_game(func() -> void:
+		Settings.tutorial_requested = true
+		get_tree().change_scene_to_file("res://scenes/game/game.tscn"))
 
 func _on_play_pressed() -> void:
+	_confirm_new_game(func() -> void: get_tree().change_scene_to_file("res://scenes/game/game.tscn"))
+
+# -------------------------------------------------------------------------------
+# Reprendre une partie (#152)
+# -------------------------------------------------------------------------------
+## « Continuer », au-dessus du choix du mode, quand une partie est enregistrée ;
+## dessous, ce qu'elle est (« Survie · Mois 2 · An 1 · 7 habitants »).
+var continue_button: Button
+var save_info: Label
+## « Jouer » avec une partie enregistrée : on demande avant de l'écraser.
+var confirm_dialog: ConfirmationDialog
+var _confirmed_action: Callable = Callable()
+const OLD_SAVE_TEXT: String = "La partie enregistrée vient d'une ancienne version du jeu : elle ne peut pas être reprise. La prochaine partie la remplacera."
+
+func _build_continue() -> void:
+	var vbox: VBoxContainer = $CenterContainer/VBoxContainer
+	continue_button = Button.new()
+	continue_button.text = "Continuer"
+	continue_button.custom_minimum_size = Vector2(200, 56)
+	continue_button.add_theme_font_size_override("font_size", 28)
+	continue_button.pressed.connect(_on_continue_pressed)
+	vbox.add_child(continue_button)
+	save_info = Label.new()
+	save_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	save_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	save_info.custom_minimum_size.x = 520.0
+	save_info.add_theme_font_size_override("font_size", 15)
+	save_info.modulate = Color(0.85, 0.85, 0.85)
+	vbox.add_child(save_info)
+	# au-dessus du choix du mode : reprendre passe avant
+	var first: int = mode_buttons.values()[0].get_parent().get_index() if not mode_buttons.is_empty() else _play_button.get_index()
+	vbox.move_child(continue_button, first)
+	vbox.move_child(save_info, first + 1)
+	confirm_dialog = ConfirmationDialog.new()
+	confirm_dialog.title = "Nouvelle partie"
+	confirm_dialog.ok_button_text = "Nouvelle partie"
+	confirm_dialog.cancel_button_text = "Annuler"
+	confirm_dialog.confirmed.connect(func() -> void:
+		SaveGame.delete()
+		if _confirmed_action.is_valid():
+			_confirmed_action.call())
+	add_child(confirm_dialog)
+	refresh_save()
+
+## Montre « Continuer » s'il y a une partie à reprendre, ou dit pourquoi une
+## ancienne ne peut pas l'être.
+func refresh_save() -> void:
+	var st: String = SaveGame.status()
+	continue_button.visible = st == "ok"
+	save_info.visible = st != "aucune"
+	if st == "ok":
+		save_info.text = Encyclopedia.french_spacing("Partie en cours : " + SaveGame.summary(SaveGame.read()))
+		save_info.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9))
+	elif st == "ancienne":
+		save_info.text = Encyclopedia.french_spacing(OLD_SAVE_TEXT)
+		save_info.add_theme_color_override("font_color", Color(1.0, 0.75, 0.45))
+
+func _on_continue_pressed() -> void:
+	var data: Dictionary = SaveGame.read()
+	if int(data.get("version", 0)) != SaveGame.VERSION:
+		refresh_save()
+		return
+	SaveGame.pending = data
 	get_tree().change_scene_to_file("res://scenes/game/game.tscn")
+
+## Une nouvelle partie : tout de suite s'il n'y a rien à perdre, sinon
+## après confirmation (la partie enregistrée est alors effacée).
+func _confirm_new_game(action: Callable) -> void:
+	if not SaveGame.exists():
+		action.call()
+		return
+	_confirmed_action = action
+	confirm_dialog.dialog_text = Encyclopedia.french_spacing("Une partie est en cours (%s). Une nouvelle partie la remplacera : elle ne pourra plus être reprise." % SaveGame.summary(SaveGame.read()))
+	confirm_dialog.popup_centered(Vector2i(460, 160))
 
 func _build_settings_panel() -> void:
 	_settings_panel = PanelContainer.new()

@@ -7,6 +7,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 ## 9.1 Écran titre
 🟢 En jeu.
 
+- 🟢 Tout en haut, quand une partie est enregistrée (#152) : **Continuer**, et dessous une ligne qui la résume (« Partie en cours : Survie · Mois 2 · An 1 · 7 habitants »). Une sauvegarde d'une ancienne version n'a pas de « Continuer » : une phrase orangée dit qu'elle ne peut pas être reprise. Voir [La sauvegarde](#la-sauvegarde-152).
 - 🟢 Au-dessus de « Jouer », le choix du mode (#145) : deux boutons, **Survie** et **Village paisible**, et une phrase qui explique le mode choisi (`resources/modes.cfg`). Le choix est gardé d'une partie à l'autre.
 - Un bouton « Jouer ».
 - 🟢 Sous « Jouer », le bouton « Apprendre à jouer » lance le tutoriel (#149, voir [Le tutoriel](#le-tutoriel-149)). Au tout premier lancement, une phrase dorée le propose (« Première partie ? … ») et le bouton est encadré d'or ; c'est retenu (`Settings.tutorial_offered`), le bouton reste ensuite comme les autres.
@@ -79,6 +80,17 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - Même taille à l'écran à tous les zooms (pastille de 13 pixels de rayon, icône de 20 🟡) ; en vue de loin, au-dessus de la pastille de couleur du personnage.
 - Réglage « Icônes » (écran titre) ou « Icônes d'action » (menu de la partie) pour les cacher.
 - Article de l'encyclopédie : « Les icônes d'action ».
+
+### La sauvegarde (#152)
+🟢 En jeu depuis le sprint 18 (`scripts/save_game.gd`, `SaveGame`).
+- Une seule partie enregistrée, dans le navigateur (`user://partie.json`, gardé par le navigateur dans la version web), au format JSON, avec un numéro de version (`SaveGame.VERSION`).
+- Enregistrée toutes les 60 secondes (temps réel, hors pause 🟡), au retour à l'écran titre (« Quitter la partie »), quand l'onglet est caché ou fermé (`visibilitychange`, `pagehide`), et à la fermeture de la fenêtre sur ordinateur. Rien pendant le tutoriel ; effacée à la victoire ou à la défaite.
+- « Jouer » ou « Apprendre à jouer » avec une partie enregistrée : une fenêtre demande « Nouvelle partie » ou « Annuler » ; une nouvelle partie efface l'ancienne.
+- Une sauvegarde d'une autre version est ignorée proprement : pas de « Continuer », un message à l'écran titre ; la prochaine partie la remplace.
+- Gardé : graine, mode, difficulté, climat ; calendrier, météo, temps de jeu ; réserves, bilan, renouvellement automatique ; caméra ; chaque arbre, rocher et buisson (ce qu'il en reste, vidé ou non) ; bâtiments (chantier et travail fait, PV, entretien, fondations, reprise, file de production, champ d'une ferme) ; humains du joueur (classe, prénom, fille ou garçon, fiche et entraînement, âge, expérience, fatigue, santé, faim, PV, position, charge portée, récolte, chantier ou réparation en cours) ; vagues (temps, vague suivante, pillards en marche avec leurs PV) ; meutes (sangliers vivants, place, PV) et gibier ; ce que le narrateur a déjà expliqué.
+- Repart de zéro 🟡 : humeurs, chronique, bulles, toasts, carcasses, ruines, animaux nés ou arrivés en cours de partie dans une meute au-delà de sa taille de départ.
+- La carte est refaite à partir de la graine, puis chaque ressource est remise à sa tuile : une carte tirée sur un autre écran (la zone libre sous l'interface change) se recale.
+- Article de l'encyclopédie : « La sauvegarde ». Tests : `test_save`.
 
 ### Zone d'instructions (#61)
 🟢 En jeu.

@@ -174,7 +174,8 @@ func _check_title_screen() -> void:
 	await frames(1)
 	var buttons: Array[String] = []
 	for child: Node in menu.get_node("CenterContainer/VBoxContainer").get_children():
-		if child is Button:
+		# « Continuer » (#152) n'est là qu'avec une partie enregistrée
+		if child is Button and child != menu.continue_button:
 			buttons.append((child as Button).text)
 		elif child is HBoxContainer and child.name == "Secondaires":
 			for b: Node in child.get_children():

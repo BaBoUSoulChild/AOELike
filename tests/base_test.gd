@@ -42,6 +42,11 @@ func wants_ambience() -> bool:
 func wants_small_game() -> bool:
 	return false
 
+## À redéfinir : vrai pour une partie qui s'enregistre (#152). Sans
+## sauvegarde par défaut : les tests n'écrasent pas la partie du joueur.
+func wants_autosave() -> bool:
+	return false
+
 ## À redéfinir : vrai pour une partie où les bâtiments s'usent (#55).
 ## Sans usure par défaut : les dégâts restent exacts (coefficient ×1).
 func wants_wear() -> bool:
@@ -122,6 +127,7 @@ func start_game() -> void:
 	game.map_seed = test_seed()
 	game.reveal_selection = wants_reveal()
 	game.mode = wants_mode()
+	game.autosave = wants_autosave()
 	Life.gauges = wants_gauges()
 	game.eating = wants_gauges()
 	add_child(game)

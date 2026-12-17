@@ -100,6 +100,8 @@ func start_game() -> void:
 	# vitesse normale (#57), quel que soit le réglage gardé du joueur
 	Settings.ensure_loaded()
 	Settings.game_speed = Settings.Speed.NORMAL
+	# narration complète : un test voit tout ce que le narrateur raconte
+	Settings.narration = Settings.Narration.FULL
 	# climat tempéré (#72), quel que soit le réglage gardé du joueur
 	Settings.climate = Settings.DEFAULT_CLIMATE
 	# carte de test fixe (#124) : les tests ne dépendent pas de la taille

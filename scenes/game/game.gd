@@ -377,6 +377,7 @@ func _ready() -> void:
 	_build_select_rect()
 	_build_mini_map()
 	_build_goal()
+	_set_narrator_blockers()
 	narrate("debut")
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("""
@@ -746,7 +747,7 @@ func _update_world(delta: float) -> void:
 	if DisplayServer.get_name() != "headless":
 		watch_fluidity(Engine.get_frames_per_second(), delta / maxf(0.01, Engine.time_scale))
 	if _fps_label != null and _fps_label.visible:
-		_fps_label.text = fps_text(Engine.get_frames_per_second())
+		_fps_label.text = fps_text(Engine.get_frames_per_second()) + ("\n" + SLOW_HINT if is_struggling() else "")
 		_fps_label.modulate = fps_color(Engine.get_frames_per_second())
 	_clock_refresh -= delta
 	if _clock_refresh <= 0.0:
@@ -788,7 +789,8 @@ static func fps_color(fps: float) -> Color:
 	return Color(1.0, 0.45, 0.4)
 
 ## Le jeu peine (#130) : sous 60 % du budget pendant SLOW_WARN_SECONDS, le
-## narrateur explique une fois comment l'alléger. Pas sans écran (tests).
+## compteur F9 explique comment l'alléger. Le narrateur n'en parle plus au
+## joueur (#150, bilan avant la V1 : un message pour développeur).
 const SLOW_WARN_RATIO: float = 0.6
 const SLOW_WARN_SECONDS: float = 15.0
 var _slow_time: float = 0.0
@@ -798,9 +800,13 @@ func watch_fluidity(fps: float, delta: float) -> void:
 		_slow_time = 0.0
 		return
 	_slow_time += delta
-	if _slow_time >= SLOW_WARN_SECONDS:
-		_slow_time = -INF  # une seule fois par partie
-		narrate("fluidite", {"images": roundi(fps), "objectif": fps_target()})
+
+## Vrai quand le jeu peine depuis SLOW_WARN_SECONDS (#130, #150).
+func is_struggling() -> bool:
+	return _slow_time >= SLOW_WARN_SECONDS
+
+## Le conseil du compteur F9 quand le jeu peine.
+const SLOW_HINT: String = "Le jeu peine : baissez l'ambiance (Menu)\nou éloignez la caméra des forêts"
 
 func toggle_fps() -> void:
 	if _fps_label == null:
@@ -810,7 +816,7 @@ func toggle_fps() -> void:
 		_fps_label.add_theme_constant_override("outline_size", 4)
 		_fps_label.anchor_left = 1.0
 		_fps_label.anchor_right = 1.0
-		_fps_label.offset_left = -190.0
+		_fps_label.offset_left = -300.0
 		_fps_label.offset_top = 300.0
 		_fps_label.visible = false
 		$UILayer.add_child(_fps_label)
@@ -2058,14 +2064,9 @@ func _layout_mini_map() -> void:
 	# au-dessus de la barre d'aide, même quand elle passe sur deux lignes
 	var bottom: float = minf(view.y + _help.offset_top, _help.get_global_rect().position.y) - 6.0
 	_mini_map.position = Vector2(view.x - w - 10.0, bottom - _mini_map.size.y)
-	# l'encadré du narrateur, au centre, glisse à gauche s'il touchait la mini-carte
-	_narrator_box.place(-_help.offset_top + 8.0, view.x)
-	if _mini_map.is_shown():
-		var overlap: float = view.x / 2.0 + _narrator_box.offset_right - (_mini_map.position.x - 8.0)
-		var room: float = view.x / 2.0 + _narrator_box.offset_left - 16.0
-		var dx: float = clampf(overlap, 0.0, maxf(0.0, room))
-		_narrator_box.offset_left -= dx
-		_narrator_box.offset_right -= dx
+	# l'encadré du narrateur se pose entre la mini-carte et les fiches (#150)
+	_narrator_box.bottom_margin = -_help.offset_top + 8.0
+	_narrator_box.fit()
 
 func _mini_map_buildings() -> Array:
 	var out: Array = []
@@ -3083,6 +3084,17 @@ func _order_reply(kind: String, units: Array[Human]) -> void:
 	for v: Human in units:
 		if speak(v, kind) != null:
 			return
+
+## L'encadré du narrateur ne couvre jamais une fiche, un menu ou la
+## mini-carte (#150) : il se pose entre eux, ou attend.
+func _set_narrator_blockers() -> void:
+	for c: Control in [_selection_panel, _build_menu, _building_panel, _cave_panel, _multi_bar, _mini_map,
+			_produce_button, _artisan_button]:
+		if c != null:
+			_narrator_box.blockers.append(c)
+	# en haut, sous l'objectif de la partie
+	if _goal_label != null and _goal_label.visible:
+		_narrator_box.top_margin = _goal_label.offset_top + 34.0
 
 ## Récits (#82) : l'encadré du narrateur en bas au centre, au-dessus des
 ## instructions ; le bouton « Chronique » en haut à droite.
@@ -4712,6 +4724,7 @@ func _build_tutorial() -> void:
 	# au-dessus de la fiche et du menu « Construire » (la flèche montre leurs
 	# boutons) ; il s'efface quand l'encyclopédie, la chronique ou le menu s'ouvre
 	$UILayer.add_child(tutorial)
+	_narrator_box.blockers.append(tutorial._panel)
 	tutorial.step_done.connect(func(i: int) -> void:
 		notify(ToastStack.Category.PRODUCTION, "Étape réussie : %s" % Tutorial.title_of(tutorial.steps[i]).to_lower()))
 	tutorial.finished.connect(func() -> void:

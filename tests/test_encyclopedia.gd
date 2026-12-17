@@ -103,6 +103,11 @@ func _check_narrator_link() -> void:
 	var enc: EncyclopediaPanel = game._encyclopedia
 	check(box.visible and box.current_article() == "bien-commencer" and box._more.visible,
 		"le premier texte du narrateur propose « En savoir plus »")
+	# le narrateur discret (#150) : le premier clic déplie la suite, le second
+	# ouvre l'article
+	box._more.pressed.emit()
+	await frames(1)
+	check(box.visible and box.is_expanded() and not enc.is_open(), "« En savoir plus » déplie d'abord tout le texte")
 	box._more.pressed.emit()
 	await frames(1)
 	check(enc.is_open() and enc.current_article() == "bien-commencer" and get_tree().paused and not box.visible,

@@ -10,6 +10,9 @@ class_name Settings
 ## événements) ou coupée. La chronique garde tout, quel que soit le choix.
 enum Narration { FULL, REDUCED, OFF }
 const NARRATION_LABELS: Array[String] = ["Complète", "Réduite", "Coupée"]
+## Une nouvelle installation commence en narration réduite (#150, bilan avant
+## la V1 : le narrateur revenait trop souvent).
+const DEFAULT_NARRATION: Narration = Narration.REDUCED
 
 ## Bulles des personnages (#83) : toutes, seulement les importantes
 ## (douleur, peur, deuil, réponse à un clic), ou aucune.
@@ -36,7 +39,7 @@ const DEFAULT_CLIMATE: String = "tempere"
 
 const PATH: String = "user://reglages.cfg"
 
-static var narration: Narration = Narration.FULL
+static var narration: Narration = DEFAULT_NARRATION
 static var bubbles: BubbleMode = BubbleMode.ALL
 static var game_speed: Speed = Speed.NORMAL
 static var ambience: bool = true
@@ -74,7 +77,7 @@ static func ensure_loaded() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) != OK:
 		return
-	narration = clampi(int(cfg.get_value("recits", "narration", Narration.FULL)), 0, Narration.OFF) as Narration
+	narration = clampi(int(cfg.get_value("recits", "narration", DEFAULT_NARRATION)), 0, Narration.OFF) as Narration
 	bubbles = clampi(int(cfg.get_value("recits", "bulles", BubbleMode.ALL)), 0, BubbleMode.NONE) as BubbleMode
 	game_speed = clampi(int(cfg.get_value("jeu", "vitesse", Speed.NORMAL)), 0, Speed.FAST) as Speed
 	ambience = bool(cfg.get_value("ambiance", "active", true))

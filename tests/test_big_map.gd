@@ -156,10 +156,9 @@ func _check_fps_budget() -> void:
 
 func _check_fluidity_warning() -> void:
 	game.watch_fluidity(20.0, 10.0)
-	check(not game._narrator.chronicle.any(func(e: Narrator.Entry) -> bool: return e.event == "fluidite"),
-		"10 s sous le budget : le narrateur attend")
+	check(not game.is_struggling(), "10 s sous le budget : rien encore")
 	game.watch_fluidity(20.0, 6.0)
-	game.watch_fluidity(20.0, 60.0)
-	var told: Array = game._narrator.chronicle.filter(func(e: Narrator.Entry) -> bool: return e.event == "fluidite")
-	check(told.size() == 1 and (told[0] as Narrator.Entry).text.contains("20 images par seconde"),
-		"15 s sous 60 %% du budget : le narrateur explique, une seule fois, comment alléger le jeu")
+	check(game.is_struggling() and not game._narrator.chronicle.any(func(e: Narrator.Entry) -> bool: return e.event == "fluidite"),
+		"15 s sous 60 %% du budget : le compteur F9 le signale, le narrateur se tait (#150)")
+	game.watch_fluidity(60.0, 1.0)
+	check(not game.is_struggling(), "le budget retrouvé, le conseil disparaît")

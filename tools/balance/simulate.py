@@ -449,6 +449,58 @@ def opening_section():
     return lines
 
 
+# --- Le pillard (sprint 17) ---------------------------------------------------------
+def fighter(class_id, rng):
+    """Un combattant tiré comme en jeu : chaque valeur à ±10 % de sa fiche."""
+    c = CLASSES[class_id]
+    vary = lambda x: float(x) * rng.uniform(0.9, 1.1)
+    cad = float(c["cadence"])
+    return {"pv": vary(c["pv"]), "atk": vary(c["attaque"]), "def": vary(c["defense"]), "cad": cad,
+            "t": rng.uniform(0.0, cad)}
+
+
+def duel(side_a, side_b, seed, step=0.05):
+    """Deux groupes au corps à corps, chacun frappe le premier debout d'en
+    face (dégâts = attaque − défense, au moins 1). Rend les survivants de A."""
+    rng = random.Random(seed)
+    a = [fighter(k, rng) for k in side_a]
+    b = [fighter(k, rng) for k in side_b]
+    t = 0.0
+    while a and b and t < 300.0:
+        t += step
+        for us, them in ((a, b), (b, a)):
+            for u in us:
+                u["t"] -= step
+                if u["t"] <= 0.0 and them:
+                    them[0]["pv"] -= max(1.0, u["atk"] - them[0]["def"])
+                    u["t"] += u["cad"]
+        a = [u for u in a if u["pv"] > 0.0]
+        b = [u for u in b if u["pv"] > 0.0]
+    return len(a)
+
+
+def raider_section(n=400):
+    lines = ["", "## Le pillard (sprint 17)", "",
+             "Combats simulés %d fois, chaque combattant tiré à ±10 %% de sa fiche (`resources/classes.cfg`), "
+             "tous à l'attaque dès le début (sur ordre : un villageois peureux fuirait). Le pillard des vagues "
+             "(choix du PO du 17/12) : %s PV, attaque %s, défense %s, un coup toutes les %s s." % (
+                 n, CLASSES["pillard"]["pv"], CLASSES["pillard"]["attaque"], CLASSES["pillard"]["defense"],
+                 CLASSES["pillard"]["cadence"]), "",
+             "| Combat | Le village gagne | Survivants du village (moyenne) |", "|---|---|---|"]
+    cases = [("1 villageois contre 1 pillard", ["villageois"], ["pillard"]),
+             ("2 villageois contre 1 pillard", ["villageois"] * 2, ["pillard"]),
+             ("3 villageois contre 1 pillard", ["villageois"] * 3, ["pillard"]),
+             ("3 villageois contre 1 soldat (les vagues d'avant)", ["villageois"] * 3, ["soldat"]),
+             ("1 soldat contre 1 pillard", ["soldat"], ["pillard"]),
+             ("1 soldat contre 2 pillards", ["soldat"], ["pillard"] * 2),
+             ("2 soldats contre 3 pillards", ["soldat"] * 2, ["pillard"] * 3)]
+    for label, a, b in cases:
+        res = [duel(a, b, seed) for seed in range(n)]
+        wins = sum(1 for r in res if r > 0)
+        lines.append("| %s | %.0f %% | %.1f |" % (label, 100.0 * wins / n, sum(res) / n))
+    return lines
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     results = {}
@@ -496,6 +548,7 @@ def main():
               "", "Les courbes sont dans ce dossier, une image par scénario (100 % = valeur de départ)."]
     lines += trips_section()
     lines += opening_section()
+    lines += raider_section()
     with open(os.path.join(OUT, "resultats.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))

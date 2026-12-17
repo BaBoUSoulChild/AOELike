@@ -13,10 +13,11 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|
 | Joueur | le village | bleu `3a6fd8` 🟢 (décision 55) |
 | Sauvage | sangliers, lapins, cerfs | — |
-| Ennemi (« les pillards ») | soldats et chevaliers adverses | rouge `c8322a` 🟢, par recoloration automatique |
+| Ennemi (« les pillards ») | pillards (sprint 17) et chevaliers adverses | rouge `c8322a` 🟢, par recoloration automatique |
 | Allié | à terme, un village qui joue avec le joueur (#93) | une couleur d'équipe ⚪ |
 
 - 🟢 La couleur de camp recolore les tissus clairs et peu colorés du dessin (tunique, cotte) par un shader (`scenes/entities/team_color.gdshader`). Seuls les combattants la portent (`couleur_de_camp` dans `classes.cfg`) : villageois et artisans gardent leurs habits.
+- 🟢 🔵 **Le pillard** (sprint 17, décision 69) : l'homme d'armes des vagues, classe `pillard` de `classes.cfg` (`Raider`, dessins du soldat aux couleurs du camp) : 40 PV, attaque 4, défense 1, un coup toutes les 1,5 s, comme la milice d'Age of Empires II. Plus faible que le soldat du village (45 / 6 / 2) : trois villageois le battent toujours, deux une fois sur 2,5, un soldat seul le bat (`tools/balance/simulate.py`, section « Le pillard » ; `tests/test_raider.gd`). Avant, les vagues envoyaient des soldats, et un soldat seul battait trois villageois (recette du sprint 16).
 - 🟢 On n'attaque pas sa propre faction (#39) ; on ne s'abrite que dans ses propres bâtiments.
 - 🟢 Chaque bâtiment a un camp (`Building.faction`) ; tous sont au joueur pour l'instant.
 - 🟢 Un personnage d'un autre camp n'a pas de vie au village (`Unit.has_life` faux) : ni âge, ni faim, ni fatigue. Il ne compte pas dans la population et ne se sélectionne pas.
@@ -27,7 +28,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Règle | Valeur | Statut |
 |---|---|---|
 | Qui attaque les bâtiments | tout personnage d'un autre camp ; jamais la faune (décision du PO, #45) | 🟢 🔵 |
-| Dégâts d'un coup sur un mur | attaque × 0,25 (la défense ne compte pas) : soldat 1,5, chevalier 2,25 | 🟢 🔵 (décision 60) |
+| Dégâts d'un coup sur un mur | attaque × 0,25 (la défense ne compte pas) : pillard 1, soldat 1,5, chevalier 2,25 | 🟢 🔵 (décision 60) |
 | Exemple | deux soldats abattent le Town Center (600 PV) en 4 minutes environ | 🟢 🔵 |
 | Chantiers | ils s'attaquent aussi | 🟢 |
 | Alerte | toast « La maison est attaquée », une fois par bâtiment toutes les 20 s ; récit `batiment_attaque` | 🟢 |
@@ -55,9 +56,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 | Règle | Valeur | Statut |
 |---|---|---|
-| Facile | 5 vagues ; la première après 10 minutes, puis une toutes les 5 minutes : 1 soldat, 2, 3, puis 3 soldats et 1 chevalier, puis 4 soldats et 2 chevaliers (une partie de 30 minutes) | 🟢 🔵 (décision 59) |
-| Normale | 10 vagues ; 10 minutes, puis toutes les 5 minutes ; de 2 soldats à 8 soldats et 5 chevaliers | 🟢 🟡 |
-| Difficile | 10 vagues ; 8 minutes, puis toutes les 4 minutes ; de 3 soldats à 10 soldats et 7 chevaliers | 🟢 🟡 |
+| Facile | 5 vagues ; la première après 10 minutes, puis une toutes les 5 minutes : 1 pillard, 2, 3, puis 3 pillards et 1 chevalier, puis 4 pillards et 2 chevaliers (une partie de 30 minutes). Des soldats avant le sprint 17. | 🟢 🔵 (décisions 59 et 69) |
+| Normale | 10 vagues ; 10 minutes, puis toutes les 5 minutes ; de 2 pillards à 8 pillards et 5 chevaliers | 🟢 🟡 |
+| Difficile | 10 vagues ; 8 minutes, puis toutes les 4 minutes ; de 3 pillards à 10 pillards et 7 chevaliers | 🟢 🟡 |
 | Choix | dans les réglages de l'écran titre (« Difficulté »), gardé d'une partie à l'autre | 🟢 |
 | Annonce | 60 s avant l'arrivée : toast « Une vague ennemie approche par l'est : dans 1 min » et récit `vague_annoncee` | 🟢 |
 | Côté | une des quatre pointes de la carte, telles qu'on les voit à l'écran (nord, est, sud, ouest) ; tiré avec la carte (`map_rng("vagues")`) : une même graine donne les mêmes côtés | 🟢 |

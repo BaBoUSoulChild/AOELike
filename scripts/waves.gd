@@ -61,7 +61,10 @@ func count() -> int:
 func time_of(i: int) -> float:
 	return first + interval * float(i)
 
-## Qui compose la vague i : {"soldat": 3, "chevalier": 1}.
+## Les classes d'une vague, dans l'ordre où on les écrit.
+const CLASSES: Array[String] = ["pillard", "soldat", "chevalier"]
+
+## Qui compose la vague i : {"pillard": 3, "chevalier": 1}.
 func composition(i: int) -> Dictionary:
 	return compositions[i] if i >= 0 and i < compositions.size() else {}
 
@@ -72,16 +75,16 @@ func size_of(i: int) -> int:
 		n += int(composition(i)[k])
 	return n
 
-## La composition écrite : « 3 soldats et 1 chevalier ».
+## La composition écrite : « 3 pillards et 1 chevalier ».
 static func describe(comp: Dictionary) -> String:
 	var parts: Array[String] = []
-	for k: String in ["soldat", "chevalier"]:
+	for k: String in CLASSES:
 		var n: int = int(comp.get(k, 0))
 		if n > 0:
 			var label: String = str(UnitStats.class_sheet(k).get("nom", k)).to_lower()
 			parts.append("%d %s%s" % [n, label, "s" if n > 1 else ""])
 	for k: String in comp:
-		if not k in ["soldat", "chevalier"] and int(comp[k]) > 0:
+		if not k in CLASSES and int(comp[k]) > 0:
 			parts.append("%d %s" % [int(comp[k]), k])
 	if parts.size() <= 1:
 		return "".join(parts)

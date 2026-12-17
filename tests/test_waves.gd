@@ -48,9 +48,9 @@ func _check_schedule() -> void:
 	check(easy.count() == 5, "Facile : 5 vagues (décision du PO)")
 	check(is_equal_approx(easy.time_of(0), 600.0) and is_equal_approx(easy.time_of(4), 1800.0),
 		"la première après 10 minutes, la dernière à 30 minutes")
-	check(easy.composition(0) == {"soldat": 1} and easy.composition(3) == {"soldat": 3, "chevalier": 1}
-		and easy.composition(4) == {"soldat": 4, "chevalier": 2}, "1, 2, 3 soldats, puis 3 + 1 et 4 + 2 chevaliers")
-	check(Waves.describe(easy.composition(4)) == "4 soldats et 2 chevaliers" and Waves.describe(easy.composition(0)) == "1 soldat",
+	check(easy.composition(0) == {"pillard": 1} and easy.composition(3) == {"pillard": 3, "chevalier": 1}
+		and easy.composition(4) == {"pillard": 4, "chevalier": 2}, "1, 2, 3 pillards, puis 3 + 1 et 4 + 2 chevaliers")
+	check(Waves.describe(easy.composition(4)) == "4 pillards et 2 chevaliers" and Waves.describe(easy.composition(0)) == "1 pillard",
 		"la composition s'écrit en mots")
 	check(Waves.make("normale").count() == 10 and Waves.make("difficile").count() == 10,
 		"Normale et Difficile : 10 vagues")
@@ -81,7 +81,7 @@ func _check_warning() -> void:
 	check(game._toasts.find_toast("Une vague ennemie approche par %s : dans 1 min" % side) != null,
 		"toast « Une vague ennemie approche par %s : dans 1 min »" % side)
 	var told: Narrator.Entry = _told("vague_annoncee")
-	check(told != null and told.text.contains("1 soldat") and told.text.contains(side), "le narrateur annonce la vague, son côté et sa composition")
+	check(told != null and told.text.contains("1 pillard") and told.text.contains(side), "le narrateur annonce la vague, son côté et sa composition")
 	check(game.foes().is_empty(), "la vague n'est pas encore là")
 
 # --- La première vague ----------------------------------------------------------------
@@ -89,8 +89,8 @@ func _check_first_wave() -> void:
 	raids.skip_to_next()
 	await frames(2)
 	var foes: Array[Human] = game.foes()
-	check(foes.size() == 1 and foes[0] is Soldier and foes[0].faction == Unit.Faction.ENEMY,
-		"la vague 1 : un soldat ennemi")
+	check(foes.size() == 1 and foes[0] is Raider and foes[0].faction == Unit.Faction.ENEMY,
+		"la vague 1 : un pillard")
 	if foes.is_empty():
 		return
 	var corner: Vector2 = game._tile_to_screen(raids.spawn_tile(raids.sides[0]).x, raids.spawn_tile(raids.sides[0]).y)

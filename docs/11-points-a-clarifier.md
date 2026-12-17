@@ -25,6 +25,12 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 ## Journal des décisions
 
+### 17 décembre 2026, sprint 17 (première partie)
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 69 | Un soldat ennemi seul bat trois villageois (recette du sprint 16) | Une classe « pillard » pour les vagues : 40 PV, attaque 4, défense 1, un coup toutes les 1,5 s (comme la milice d'Age of Empires II). Le soldat du village ne change pas. Trois villageois battent un pillard. | [Ennemi](10-ennemi-savoir-commerce.md), `resources/classes.cfg`, `resources/vagues.cfg` |
+
 ### 16 décembre 2026, après la recette du sprint 16
 Décisions prises dans les fils de correction (PR 143 et 157), reportées le 17/12 au rattrapage de la documentation.
 

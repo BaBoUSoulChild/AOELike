@@ -2779,6 +2779,8 @@ func _make_human(class_id: String) -> Human:
 			return Artisan.new()
 		"soldat":
 			return Soldier.new()
+		"pillard":
+			return Raider.new()
 		"chevalier":
 			return Knight.new()
 	return VILLAGER_SCENE.instantiate() as Human

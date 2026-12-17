@@ -72,3 +72,17 @@ Une joueuse appliquée : le Town Center produit sans arrêt quand il le peut, ch
 À la première seconde : avant, 2 villageois commandés vident le bois (reste 0 bois, 0 nourriture sans usage) ; depuis, 4 villageois commandés, et il reste 200 bois, de quoi poser 6 maisons.
 
 Pour une joueuse appliquée, le modèle de récolte de cet outil (trajets ci-dessus, sans fatigue ni détour) est si rapide que les deux règles se rejoignent dès la première minute : c'est la population (les maisons) qui limite ensuite, pas les ressources. L'effet de #148 porte donc sur le tout début, et sur une joueuse débutante : la nourriture a un usage dès le départ, le bois reste pour les bâtiments, et le Town Center ne reste plus bloqué faute de bois. La recette du sprint 17 le vérifie en jeu.
+
+## Le pillard (sprint 17)
+
+Combats simulés 400 fois, chaque combattant tiré à ±10 % de sa fiche (`resources/classes.cfg`), tous à l'attaque dès le début (sur ordre : un villageois peureux fuirait). Le pillard des vagues (choix du PO du 17/12) : 40 PV, attaque 4, défense 1, un coup toutes les 1.5 s.
+
+| Combat | Le village gagne | Survivants du village (moyenne) |
+|---|---|---|
+| 1 villageois contre 1 pillard | 0 % | 0.0 |
+| 2 villageois contre 1 pillard | 40 % | 0.4 |
+| 3 villageois contre 1 pillard | 100 % | 2.3 |
+| 3 villageois contre 1 soldat (les vagues d'avant) | 0 % | 0.0 |
+| 1 soldat contre 1 pillard | 100 % | 1.0 |
+| 1 soldat contre 2 pillards | 79 % | 0.8 |
+| 2 soldats contre 3 pillards | 100 % | 1.8 |

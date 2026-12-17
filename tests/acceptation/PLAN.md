@@ -120,6 +120,14 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B4 (#155) : fiche d'une maison usée : bouton « Entretenir (3 bois) », le plus proche des humains libres y va (un artisan d'abord), bouton grisé « Entretien en cours » ; sans bois, refus immédiat « Il faut du bois pour entretenir la maison ». Clic droit sur une maison intacte : pas d'entretien ; sur une maison blessée : réparation.
 - B5 (#156) : trois villageois produits à la suite sortent devant le Town Center, chacun à sa place ; au doigt, un tap sur le sélectionné passe au suivant quand d'autres sont sous le doigt.
 
+## Sprint 17 — Première partie (#146 #147 #148 #149, pillard)
+- A : `pause`, `idle`, `start_stock`, `raider`, `tutorial`, `tutorial_quit`, `tutorial_screen`, `waves`, `encyclopedia`, `narrator`.
+- B1 (#146, pause) : P, Échap ou le bouton « Pause » (en bas à gauche) : bandeau « Pause » en haut, plus rien ne bouge (personnages, file du Town Center, horloge) ; l'encyclopédie et la chronique s'ouvrent ; un clic droit ne donne pas d'ordre. La même touche, ou « ▶ Reprendre », relance. Le menu ouvert met aussi en pause ; « Reprendre » relance.
+- B2 (#147, inactifs) : au bout du bandeau des ressources, le portrait du villageois et le nombre d'inactifs (3 au départ) ; clic ou touche virgule : le suivant est sélectionné et la vue se centre sur lui ; grisé à 0 quand tout le monde travaille ; le narrateur le présente la première fois.
+- B3 (#148, départ) : 200 nourriture et 200 bois au départ ; « Produire villageois (50 nourriture) » ; quatre villageois commandés vident la nourriture, pas le bois ; « −30/mois » discret, pas en rouge.
+- B4 (pillard) : en Survie, F10 : la vague 1 envoie « 1 pillard » (annonce du narrateur), en rouge ; trois villageois envoyés dessus dès le premier coup le battent ; laissés sans ordre, ils ne s'entraident pas (à noter, pas un défaut du sprint).
+- B5 (#149, tutoriel) : écran titre : « Apprendre à jouer » sous « Jouer », avec la phrase dorée au premier lancement ; en jeu, le cadre « 1 / 6 · Cueillir des baies », la flèche sur un villageois puis sur un buisson ; chaque étape se valide toute seule ; le cadre doré sur « Produire villageois », « Maison », « Caserne », « Produire soldat » ; « Passer l'étape », « Quitter le tutoriel » ; la pointe de la flèche jamais sous un panneau, un clic droit sous elle vise bien la ressource ; caserne trop chère : « Il manque encore … bois » ; le narrateur ne dit que les étapes ; écran de fin « Victoire ! » après le soldat ; « Rejouer cette carte » relance le tutoriel.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')
@@ -137,3 +145,4 @@ Sprint 12 : les climats autres que le tempéré (« bientôt »), le son (#59).
 Sprint 13 : grève, départ et contagion (couverts par les tests automatiques : il faut des dizaines de minutes de mécontentement pour les voir en jeu), arrivées d'animaux (aléatoires, la nuit).
 Sprint 15 : la fluidité réelle (le rendu logiciel de la recette ne la mesure pas : à vérifier sur un vrai navigateur).
 Sprint 16 : une partie de Survie jouée en entier jusqu'à la victoire (30 minutes ; couverte par `test_waves`).
+Sprint 17 : le tutoriel au doigt (consignes et flèches vérifiées par `test_tutorial`, V1 sur ordinateur, téléphone en bêta).

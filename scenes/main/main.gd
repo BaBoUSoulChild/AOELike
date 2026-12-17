@@ -33,7 +33,6 @@ func _ready() -> void:
 	Settings.ensure_loaded()
 	_play_button.pressed.connect(_on_play_pressed)
 	_build_mode_choice()
-	_build_tutorial_button()
 	_settings_button = Button.new()
 	_settings_button.text = "Réglages"
 	_settings_button.custom_minimum_size = Vector2(200, 44)
@@ -54,6 +53,7 @@ func _ready() -> void:
 		_encyclopedia.open("", false))
 	$CenterContainer/VBoxContainer.add_child(_encyclopedia_button)
 	$CenterContainer/VBoxContainer.move_child(_encyclopedia_button, _settings_button.get_index())
+	_build_tutorial_button()
 
 func _build_mode_choice() -> void:
 	var vbox: VBoxContainer = $CenterContainer/VBoxContainer
@@ -107,18 +107,29 @@ func _build_tutorial_button() -> void:
 	var vbox: VBoxContainer = $CenterContainer/VBoxContainer
 	tutorial_button = Button.new()
 	tutorial_button.text = "Apprendre à jouer"
-	tutorial_button.custom_minimum_size = Vector2(200, 44)
+	tutorial_button.custom_minimum_size = Vector2(220, 44)
 	tutorial_button.add_theme_font_size_override("font_size", 20)
 	tutorial_button.pressed.connect(_on_tutorial_pressed)
-	vbox.add_child(tutorial_button)
-	vbox.move_child(tutorial_button, _play_button.get_index() + 1)
+	# sous « Jouer », une seule rangée : Apprendre à jouer, Encyclopédie,
+	# Réglages (l'écran titre tient dans 720 pixels de haut, recette du sprint 17)
+	var row := HBoxContainer.new()
+	row.name = "Secondaires"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	vbox.add_child(row)
+	vbox.move_child(row, _play_button.get_index() + 1)
+	row.add_child(tutorial_button)
+	for b: Button in [_encyclopedia_button, _settings_button]:
+		b.reparent(row)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tutorial_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tutorial_offer = Label.new()
 	tutorial_offer.text = Encyclopedia.french_spacing(TUTORIAL_OFFER)
 	tutorial_offer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	tutorial_offer.add_theme_font_size_override("font_size", 16)
 	tutorial_offer.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
 	vbox.add_child(tutorial_offer)
-	vbox.move_child(tutorial_offer, tutorial_button.get_index())
+	vbox.move_child(tutorial_offer, row.get_index())
 	tutorial_offer.visible = not Settings.tutorial_offered
 	if not Settings.tutorial_offered:
 		var gold := StyleBoxFlat.new()

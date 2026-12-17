@@ -121,9 +121,17 @@ func _check_panels() -> void:
 	game.set_paused(true)
 	for b: Control in [game._encyclopedia_button, game._chronicle_button, game._back_button, game.get_pause_button()]:
 		check(b.can_process(), "« %s » répond pendant la pause" % (b as Button).text)
+	# recette : le bandeau passait sous la fiche et le menu Construire
+	var banner: PauseBanner = game.get_pause_banner()
+	var later: Array[String] = []
+	for c: Node in banner.get_parent().get_children():
+		if c.get_index() > banner.get_index() and c is CanvasItem and (c as CanvasItem).visible:
+			later.append(c.name)
+	check(banner.visible and later.is_empty(), "le bandeau par-dessus les fiches et les menus (%s)" % ", ".join(later))
 	game._encyclopedia_button.pressed.emit()
 	await frames(2)
 	check(game._encyclopedia.visible and game._encyclopedia.can_process(), "l'encyclopédie s'ouvre pendant la pause")
+	check(not banner.visible, "l'encyclopédie ouverte : le bandeau s'efface derrière elle")
 	_key(KEY_ESCAPE)
 	await frames(3)
 	check(not game._encyclopedia.visible and game.is_paused(), "Échap ferme l'encyclopédie, la pause reste")

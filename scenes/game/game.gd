@@ -602,8 +602,13 @@ func _build_game_menu() -> void:
 	_pause_banner.escape_free = func() -> bool:
 		return not (_encyclopedia.visible or _chronicle.visible)
 	_pause_banner.toggle_requested.connect(toggle_pause)
-	# sous les panneaux (encyclopédie, chronique, menu), juste au-dessus de l'objectif
-	$UILayer.move_child(_pause_banner, 1)
+	# au-dessus des fiches, du menu Construire et du tutoriel, pour qu'on le
+	# voie (recette du sprint 17 : il passait dessous) ; il s'efface derrière
+	# l'encyclopédie et la chronique, et n'est pas montré avec le menu ni
+	# sur l'écran de fin
+	_pause_banner.covered = func() -> bool:
+		return _encyclopedia.visible or _chronicle.visible
+	$UILayer.move_child.call_deferred(_pause_banner, -1)
 	# l'encyclopédie et la chronique arrêtent le jeu pendant la lecture (#84) :
 	# refermées, la pause de la joueuse reste en place
 	_encyclopedia.closed.connect(_apply_pause)
@@ -624,7 +629,7 @@ var _pause_banner: PauseBanner = null
 var _pause_button: Button = null
 ## La pause demandée par la joueuse (touche, bouton ou menu ouvert).
 var _player_paused: bool = false
-const PAUSE_TEXT: String = "⏸ Pause"
+const PAUSE_TEXT: String = "Pause"  # sans ⏸ : la police du web ne l'a pas (recette du sprint 17)
 const RESUME_TEXT: String = "▶ Reprendre"
 
 ## Vrai pendant la pause demandée par la joueuse (pas l'écran de fin, ni la
@@ -677,10 +682,16 @@ func get_pause_button() -> Button:
 
 ## « Rejouer cette carte » (#132) : une nouvelle partie sur la même graine.
 func replay_map() -> void:
-	Settings.map_seed = map_seed
+	prepare_replay()
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	get_tree().reload_current_scene()
+
+## La même carte, et le tutoriel rejoué s'il était en cours : sans cela,
+## « Rejouer cette carte » lançait une partie de Survie (recette du sprint 17).
+func prepare_replay() -> void:
+	Settings.map_seed = map_seed
+	Settings.tutorial_requested = mode == MODE_TUTORIAL
 
 ## Le décor vivant (#51) : sous les personnages pour ce qui est au sol
 ## (touffes, poussière, ombres des oiseaux), au-dessus pour le reste.
@@ -833,8 +844,9 @@ func _build_wildlife() -> void:
 	wildlife_renewal.start_count = wildlife_renewal.count()
 	wildlife_renewal.born.connect(_on_animal_born)
 	wildlife_renewal.arrived.connect(_on_animals_arrived)
+	# pas d'arrivées pendant le tutoriel : rien ne vient gêner (recette 17)
 	clock.night.connect(func() -> void:
-		if renewal:
+		if renewal and mode != MODE_TUTORIAL:
 			wildlife_renewal.on_night())
 
 func _on_animal_born(young: Animal) -> void:
@@ -3242,7 +3254,11 @@ func help_text() -> String:
 
 ## Centre la caméra sur un point du monde (clic sur un toast).
 func _focus_camera(world_pos: Vector2) -> void:
-	_camera.position = Vector2(
+	_camera.position = clamp_camera(world_pos)
+
+## Où la caméra peut se poser au plus près de ce point (les bords du pays).
+func clamp_camera(world_pos: Vector2) -> Vector2:
+	return Vector2(
 		clampf(world_pos.x, _camera.get("cam_limit_left"), _camera.get("cam_limit_right")),
 		clampf(world_pos.y, _camera.get("cam_limit_top"), _camera.get("cam_limit_bottom")))
 
@@ -4693,9 +4709,9 @@ func _build_tutorial() -> void:
 	_update_resource_label()
 	tutorial = Tutorial.new()
 	tutorial.name = "Tutoriel"
+	# au-dessus de la fiche et du menu « Construire » (la flèche montre leurs
+	# boutons) ; il s'efface quand l'encyclopédie, la chronique ou le menu s'ouvre
 	$UILayer.add_child(tutorial)
-	# sous les panneaux (encyclopédie, chronique, menus), au-dessus de l'objectif
-	$UILayer.move_child(tutorial, 1)
 	tutorial.step_done.connect(func(i: int) -> void:
 		notify(ToastStack.Category.PRODUCTION, "Étape réussie : %s" % Tutorial.title_of(tutorial.steps[i]).to_lower()))
 	tutorial.finished.connect(func() -> void:
@@ -4703,6 +4719,13 @@ func _build_tutorial() -> void:
 	tutorial.quit.connect(func() -> void:
 		notify(ToastStack.Category.PRODUCTION, "Tutoriel quitté : la partie continue"))
 	tutorial.start(self)
+
+## Les toasts commencent sous ce point (le cadre du tutoriel, #149) ; -1 : à
+## leur place habituelle, sous l'horloge.
+func push_toasts_below(y: float) -> void:
+	var usual: float = _fullscreen_button.offset_bottom + 4.0 + CLOCK_HEIGHT + 4.0
+	_toasts.offset_top = maxf(usual, y)
+	_toasts.offset_bottom = _toasts.offset_top
 
 func _build_raids() -> void:
 	raids = Raids.new()

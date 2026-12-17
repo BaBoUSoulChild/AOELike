@@ -22,6 +22,11 @@ var hint_label: Label
 ## Faux tant qu'un panneau qui se ferme avec Échap est ouvert (encyclopédie,
 ## chronique) : Échap le ferme, sans toucher à la pause. Le jeu le fixe.
 var escape_free: Callable = func() -> bool: return true
+## Vrai tant qu'un panneau de lecture (encyclopédie, chronique) couvre le
+## jeu : le bandeau, posé au-dessus des fiches et du tutoriel pour qu'on le
+## voie, s'efface alors derrière lui. Le jeu le fixe.
+var covered: Callable = func() -> bool: return false
+var _wanted: bool = false
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -49,7 +54,7 @@ func _ready() -> void:
 	box.add_theme_constant_override("separation", 2)
 	panel.add_child(box)
 	title_label = Label.new()
-	title_label.text = "⏸ " + TITLE
+	title_label.text = TITLE
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title_label.add_theme_font_size_override("font_size", 30)
 	title_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
@@ -67,8 +72,14 @@ func set_touch(touch: bool) -> void:
 	_center()
 
 func show_banner(on: bool) -> void:
-	visible = on
+	_wanted = on
+	visible = on and not covered.call()
 	_center()
+
+func _process(_delta: float) -> void:
+	var show: bool = _wanted and not covered.call()
+	if visible != show:
+		visible = show
 
 func _center() -> void:
 	var panel: Control = get_child(0) as Control

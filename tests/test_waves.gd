@@ -137,6 +137,10 @@ func _check_victory() -> void:
 		"le bilan donne la durée et les vagues repoussées")
 	check(end.replay_button.text == "Rejouer cette carte" and end.title_button.text == "Écran titre",
 		"boutons « Rejouer cette carte » et « Écran titre »")
+	var seed_before: int = Settings.map_seed
+	game.prepare_replay()
+	check(not Settings.tutorial_requested and Settings.map_seed == game.map_seed, "rejouer une partie de Survie : pas de tutoriel")
+	Settings.map_seed = seed_before
 	check(get_tree().paused, "le jeu s'arrête derrière l'écran de fin")
 	check(_told("victoire") != null, "le narrateur dit la victoire")
 	get_tree().paused = false

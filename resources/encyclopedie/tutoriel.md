@@ -9,9 +9,10 @@ Un tutoriel guidé, en six étapes, pour une première partie. Il se lance depui
 - Six étapes, dans l'ordre : cueillir des baies, produire un villageois, couper du bois, bâtir une [maison](maison), bâtir une [caserne](caserne), former un [soldat](soldat).
 - En haut de l'écran, un cadre donne l'étape en cours, sa progression (« 3 / 6 ») et une phrase courte qui dit quoi faire, à la souris ou au doigt.
 - Une flèche dorée montre ce qu'il faut toucher sur la carte ; un cadre doré entoure le bouton à cliquer.
+- Pas assez de bois pour la caserne ? La consigne dit ce qui manque, et la flèche montre un arbre : vos villageois en rapportent.
 - Chaque étape se valide toute seule dès que l'action est faite : un villageois part cueillir, un villageois est commandé, une maison est terminée…
 - « Passer l'étape » saute une étape ; « Quitter le tutoriel » rend la main : la partie continue, sans guide.
-- Pendant le tutoriel, le narrateur ne parle que de l'étape en cours. Ni meutes ni gibier, ni vagues : rien ne vient vous déranger.
+- Pendant le tutoriel, le narrateur ne parle que de l'étape en cours. Ni meutes, ni gibier, ni vagues : rien ne vient vous déranger.
 - Le village reçoit {tutoriel.or} or en plus au départ : de quoi payer la caserne et le soldat sans aller miner.
 - Les six étapes faites, l'écran de fin vous félicite. « Écran titre » mène au choix d'une vraie partie.
 

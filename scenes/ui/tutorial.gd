@@ -50,6 +50,11 @@ var _shortfall: Dictionary = {}
 ## Les objets sur lesquels le tutoriel a déjà centré la vue pendant cette
 ## étape : une fois chacun, pas plus.
 var _framed: Array[Node2D] = []
+## Où la vue a été posée la dernière fois, et combien de fois elle a été
+## reposée pour le même objet.
+var _framed_cam: Vector2 = Vector2.INF
+var _reframes: int = 0
+const MAX_REFRAMES: int = 2
 
 static func cfg() -> ConfigFile:
 	if _cfg == null:
@@ -327,9 +332,19 @@ func _aim(refresh: bool) -> void:
 			_aim_at_visible_wall(t as Building)
 		# hors de l'écran ou sous l'interface : la vue se centre dessus, une
 		# seule fois, puis la joueuse reste libre de la bouger (recette)
-		if not _arrow_free() and not _framed.has(t):
-			_framed.append(t as Node2D)
+		# un panneau qui se pose après coup (le menu Construire à côté de la
+		# fiche, #150) : la vue se recentre, tant que la joueuse ne l'a pas bougée
+		var again: bool = _framed.has(t) and _framed_cam == game._camera.position and _reframes < MAX_REFRAMES
+		# hors de l'écran, la flèche se pose au bord : ce n'est pas l'objet
+		var hidden: bool = not _arrow_free() or (not t is Building and not _point_ok(TutorialPointer.tip_for(game, t as Node2D)))
+		if hidden and (not _framed.has(t) or again):
+			if again:
+				_reframes += 1
+			else:
+				_framed.append(t as Node2D)
+				_reframes = 0
 			_bring_into_view(t as Node2D)
+			_framed_cam = game._camera.position
 			pointer.point_world(game, t as Node2D)
 	else:
 		pointer.clear()

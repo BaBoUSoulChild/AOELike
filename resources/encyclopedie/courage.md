@@ -8,6 +8,7 @@ Chaque villageois naît courageux ou peureux, une chance sur deux, pour toute sa
 - Attaqué, un **peureux** court s'abriter dans le [Town Center](town-center). À l'abri, il ne risque rien, mais il ne travaille plus.
 - Le peureux ressort quand le danger est passé : l'agresseur est mort, ou ne le poursuit plus depuis {combat.calme} secondes. Il reprend alors son travail.
 - Un ordre d'attaque est toujours obéi, même par un peureux.
+- **Entraide** : quand un pillard frappe un de vos villageois, les courageux à {entraide.distance} m ou moins lâchent leur travail pour venir l'aider, puis le reprennent. Ceux que vous envoyez ailleurs continuent leur route ; les peureux s'abritent. Contre un sanglier, chacun se défend seul.
 
 ## Ce que ça change
 Un village de peureux perd du temps à chaque alerte ; un village de courageux prend plus de coups.

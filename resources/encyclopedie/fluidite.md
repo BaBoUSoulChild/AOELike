@@ -13,6 +13,6 @@ Le jeu vise {fluidite.pc} images par seconde sur un ordinateur, et {fluidite.mob
 Rien dans les règles : un personnage hors de l'écran récolte et se bat comme sous vos yeux.
 
 ## Comment en tirer parti
-- Si le jeu peine, le narrateur vous prévient. Baissez l'intensité de l'ambiance dans le menu de la partie, ou coupez-la.
+- Si le jeu peine, le compteur F9 le signale sous les images par seconde. Baissez l'intensité de l'ambiance dans le menu de la partie, ou coupez-la.
 - Une vue de très loin montre beaucoup d'arbres à la fois : rapprochez la caméra pour gagner en fluidité.
 - Voir aussi : [le monde vivant](monde-vivant), [l'échelle du monde](echelle).

@@ -128,12 +128,26 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B4 (pillard) : en Survie, F10 : la vague 1 envoie « 1 pillard » (annonce du narrateur), en rouge ; trois villageois envoyés dessus dès le premier coup le battent ; laissés sans ordre, ils ne s'entraident pas (à noter, pas un défaut du sprint).
 - B5 (#149, tutoriel) : écran titre : « Apprendre à jouer » sous « Jouer », avec la phrase dorée au premier lancement ; en jeu, le cadre « 1 / 6 · Cueillir des baies », la flèche sur un villageois puis sur un buisson ; chaque étape se valide toute seule ; le cadre doré sur « Produire villageois », « Maison », « Caserne », « Produire soldat » ; « Passer l'étape », « Quitter le tutoriel » ; la pointe de la flèche jamais sous un panneau, un clic droit sous elle vise bien la ressource ; caserne trop chère : « Il manque encore … bois » ; le narrateur ne dit que les étapes ; écran de fin « Victoire ! » après le soldat ; « Rejouer cette carte » relance le tutoriel.
 
+## Sprint 18 — Finitions V1 (#150 #151 #152 #153, entraide, bords de l'écran)
+- A : `narrator_place`, `narrator`, `encyclopedia`, `action_icons`, `save`, `entraide`, `edge_scroll`, `crowd`, `ui_scale`, `farm`, `off_class`, `build_on_stumps`, `big_map`, `tutorial`, `tutorial_screen`.
+- B1 (#150, narrateur) : réglage par défaut « Réduite » ; un encadré compact (trois lignes au plus) en bas au centre, jamais sur une fiche, le menu Construire, la mini-carte ou le cadre du tutoriel ; en haut sous l'objectif si le bas est pris ; « En savoir plus → » déplie le texte, puis « Ouvrir l'article → » ; ✕ le ferme. Le jeu qui peine ne passe plus par le narrateur : la phrase s'ajoute à l'affichage F9 (au centre, sous l'objectif).
+- B2 (#151, lisibilité) : la partie commence au zoom 0,7 ; au-dessus de chaque villageois occupé, une icône (hache, panier, pioche, marteau, repos, épée), de la même taille à tous les zooms ; « Icônes d'action » dans le menu, « Icônes » dans les réglages.
+- B3 (#152, sauvegarde) : après une minute de jeu, recharger la page : « Continuer » au-dessus des modes, avec « Partie en cours : Survie · Mois 1 · An 1 · 3 habitants » ; l'écran titre tient en 720 px ; « Continuer » reprend la partie (toast « Partie reprise »), mêmes réserves et habitants ; « Jouer » demande « Nouvelle partie » avant d'écraser la partie en cours, le texte passe à la ligne.
+- B4 (entraide) : un pillard frappe un villageois : les courageux à moins de 10 m viennent l'aider sans ordre (bulle et narrateur) ; les peureux et ceux qui ont un ordre de déplacement continuent.
+- B5 (#153, finitions) : écran titre « Edge of Empire », « Pensé pour l'ordinateur · téléphone et tablette en bêta » ; pas d'erreur dans la console du navigateur ; Village paisible : objectif « 3/20 habitants · 0/3 maisons · 0/1 ferme ».
+- B6 (bords de l'écran) : souris contre un bord : la caméra glisse de ce côté, à la vitesse du clavier ; rien quand la souris quitte la fenêtre ; « Défilement par les bords » dans le menu, « Bords de l'écran » dans les réglages.
+- B7 (double-clic) : double-clic sur un soldat : les soldats à l'écran seulement ; sur un villageois : les villageois à l'écran seulement ; rien hors de la vue.
+- B8 (écran 2K) : `["viewport",2560,1440]` : textes et panneaux à ×1,78 (pas ×2,67), plus de carte ; réglage « Interface » : Grande, Moyenne, Petite.
+- B9 (couleurs) : « Couleurs : Vives » (par défaut) puis « D'origine » : le monde plus vif, l'interface inchangée ; les réglages de l'écran titre défilent.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')
 python3 tests/acceptation/serveur.py build/web &                 # http://127.0.0.1:8060
 node tests/acceptation/pilote_chrome.js &                        # Chromium 1280×720, pilotable sur :9300
 curl -s localhost:9300 -d '[["click",640,422],["wait",3000],["shot","/tmp/a.png"]]'
+# ["reload"] recharge la page en gardant la sauvegarde du navigateur (#152)
+# ["viewport",2560,1440] change la taille de la fenêtre (écran 2K)
 ```
 Niveau A : `godot --headless res://tests/run_tests.tscn -- --only=NOM`.
 

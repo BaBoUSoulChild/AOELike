@@ -19,4 +19,4 @@ En bas à droite de l'écran, tout le pays tient dans un petit losange, tourné 
 ## Comment en tirer parti
 - Repérez les forêts et les gisements proches du village pour y poser vos [camps de récolte](camps).
 - Surveillez les points rouges : une meute qui rôde près de vos récolteurs.
-- Voir aussi : [la grande carte](carte), [les commandes](commandes).
+- Voir aussi : [la grande carte](carte), [les commandes](commandes), [les icônes d'action](icones-d-action).

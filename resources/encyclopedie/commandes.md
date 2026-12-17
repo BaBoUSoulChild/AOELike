@@ -9,7 +9,8 @@ Tout se joue à la souris ou au doigt. Le jeu passe aux commandes au doigt dès 
 - Glisser avec le bouton gauche : un rectangle sélectionne tous vos personnages qu'il contient.
 - Avec Maj enfoncée, le rectangle ajoute ses personnages à la sélection au lieu de la remplacer.
 - Ctrl+clic sur un personnage : il s'ajoute à la sélection, ou en sort s'il y était.
-- Double-clic sur un personnage : tous vos personnages visibles à l'écran.
+- Double-clic sur un personnage : tous ceux de sa classe visibles à l'écran (les soldats sur un soldat, les villageois sur un villageois) ; ceux qui sont hors de la vue ne sont pas pris.
+- La souris posée contre un bord de l'écran fait glisser la vue de ce côté (réglage « Défilement par les bords », dans le menu de la partie).
 - Clic droit : l'ordre. Récolter une ressource, bâtir un chantier, réparer un bâtiment abîmé, attaquer un animal, déposer une charge au [Town Center](town-center), ou se déplacer. L'[entretien](entretien) d'un bâtiment intact se lance depuis sa fiche, avec le bouton « Entretenir ».
 - Clic dans le vide, ou le bouton ✕ de la fiche : plus rien n'est sélectionné.
 
@@ -40,6 +41,7 @@ Tout se joue à la souris ou au doigt. Le jeu passe aux commandes au doigt dès 
 **La fiche et ses tâches**
 - La fiche d'un personnage met en avant les tâches de son métier : « Construire » pour les villageois et les artisans, « S'entraîner » pour les soldats et les chevaliers.
 - Les tâches des autres métiers sont rangées sous « Autres tâches ▸ ». Il les fait, mais moins bien : un soldat bâtit lentement. Utile quand on n'a que lui sous la main.
+- Un clic droit qui donne à quelqu'un une tâche hors de son métier (un chevalier sur un arbre, un soldat sur un chantier, un artisan aux champs) pose d'abord la question : « Oui, quand même » l'envoie, « Non » le laisse où il est. Dans un groupe, ceux dont c'est le métier partent tout de suite.
 - Un groupe mêlé, un artisan et un soldat par exemple, a les tâches de chacun en avant.
 
 ## Ce que ça change

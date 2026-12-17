@@ -3,12 +3,13 @@
 ![](res://assets/shared/buildings/town_center.png)
 
 ## Ce que c'est
-Votre village commence autour de son [Town Center](town-center), avec {jeu.villageois_depart} villageois, {jeu.nourriture_depart} nourriture et {jeu.bois_depart} bois. Autour de lui : {jeu.arbres} arbres, {jeu.rochers} rochers d'or et un bosquet de {jeu.buissons} buissons de [baies](nourriture).
+Votre village commence autour de son [Town Center](town-center), avec {jeu.villageois_depart} villageois, {jeu.nourriture_depart} nourriture et {jeu.bois_depart} bois. Tout près, un bosquet de {jeu.buissons} buissons de [baies](nourriture) ; entre {carte.bois_min} et {carte.bois_max} m, un bois ; entre {carte.gisement_min} et {carte.gisement_max} m, un groupe de rochers d'[or](or) et un de [pierre](pierre). Toutes les parties commencent ainsi : la [carte](carte) change, le départ reste équitable.
 
 ## Comment ça marche
 - Cliquez sur un villageois pour le sélectionner, ou glissez pour en prendre plusieurs.
-- Clic droit sur un arbre, un rocher d'or ou un buisson de baies : ils récoltent, puis rapportent tout seuls leur charge au Town Center.
+- Clic droit sur un arbre, un rocher d'or ou de pierre, ou un buisson de baies : ils récoltent, puis rapportent tout seuls leur charge au Town Center. Une petite [icône](icones-d-action) au-dessus de chacun dit ce qu'il fait.
 - Cliquez sur le Town Center, puis sur « Produire » : un nouveau villageois coûte {jeu.cout_villageois}. La nourriture du départ en paie plusieurs tout de suite.
+- Pour voir plus loin : ZQSD ou les flèches, ou la souris posée contre un bord de l'écran ; la molette rapproche ou éloigne la vue.
 - Au doigt : touchez un villageois pour le sélectionner, puis touchez sa destination ou sa cible.
 
 ## Ce que ça change
@@ -18,4 +19,5 @@ Tout ce qui est rapporté au Town Center s'ajoute à vos réserves, en haut à g
 - Mettez tout de suite vos villageois au travail : un villageois qui attend ne rapporte rien.
 - La [nourriture](nourriture) paie les nouveaux villageois, jusqu'à la [population](population) maximale : envoyez tôt deux ou trois villageois cueillir les baies.
 - Le bois paie les bâtiments : une [maison](maison) dès que la population approche de ses places.
-- Le narrateur explique chaque règle la première fois qu'elle entre en jeu. Le bouton « Chronique » vous permet de relire ce qu'il a raconté.
+- Le narrateur explique chaque règle la première fois qu'elle entre en jeu, en quelques mots ; « En savoir plus » montre la suite. Le bouton « Chronique » vous permet de relire ce qu'il a raconté.
+- Le bouton « Pause » (ou la touche P) arrête le jeu quand vous voulez réfléchir. La partie s'enregistre toute seule : « Continuer », à l'écran titre, la reprend ([la sauvegarde](sauvegarde)).

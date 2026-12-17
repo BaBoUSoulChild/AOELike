@@ -9,7 +9,7 @@ Les personnages peuvent s'attaquer : vos villageois contre les animaux, vos sold
 - Sélectionnez des villageois, puis clic droit sur la cible : son anneau clignote en rouge, et ils la poursuivent jusqu'à la frapper.
 - Chaque coup retire l'attaque de celui qui frappe, moins la défense de celui qui reçoit, et au moins 1 point de vie.
 - Un villageois frappe toutes les {villageois.cadence} secondes.
-- Attaqué, un personnage réagit selon son [courage](courage) : il riposte ou il fuit.
+- Attaqué, un personnage réagit selon son [courage](courage) : il riposte ou il fuit. Contre un pillard, les courageux tout proches viennent l'aider (l'entraide).
 - Un mort lâche ce qu'il porte ; sa place dans la [population](population) se libère.
 
 ## Ce que ça change

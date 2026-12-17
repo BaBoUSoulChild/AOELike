@@ -7,6 +7,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 ## 9.1 Écran titre
 🟢 En jeu.
 
+- 🟢 Le titre « Edge of Empire » (#153, aussi le nom de l'onglet), la phrase « Un village à faire grandir, un monde à affronter », et dessous « Pensé pour l'ordinateur · téléphone et tablette en bêta » (la mention technique « Godot 4.3 · HTML5 · GitHub Pages » a disparu).
+
+- 🟢 Tout en haut, quand une partie est enregistrée (#152) : **Continuer**, et dessous une ligne qui la résume (« Partie en cours : Survie · Mois 2 · An 1 · 7 habitants »). Une sauvegarde d'une ancienne version n'a pas de « Continuer » : une phrase orangée dit qu'elle ne peut pas être reprise. Voir [La sauvegarde](#la-sauvegarde-152).
 - 🟢 Au-dessus de « Jouer », le choix du mode (#145) : deux boutons, **Survie** et **Village paisible**, et une phrase qui explique le mode choisi (`resources/modes.cfg`). Le choix est gardé d'une partie à l'autre.
 - Un bouton « Jouer ».
 - 🟢 Sous « Jouer », le bouton « Apprendre à jouer » lance le tutoriel (#149, voir [Le tutoriel](#le-tutoriel-149)). Au tout premier lancement, une phrase dorée le propose (« Première partie ? … ») et le bouton est encadré d'or ; c'est retenu (`Settings.tutorial_offered`), le bouton reste ensuite comme les autres.
@@ -27,14 +30,14 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Bouton plein écran | En haut à droite : « ⛶ Plein écran » / « ✕ Fenêtré ». |
 | Bouton « Chronique » | En haut à droite, à gauche du bouton plein écran : ouvre la chronique (#82, voir [Le narrateur](#le-narrateur-82)). |
 | Bouton « Encyclopédie » | En haut à droite, à gauche du bouton « Chronique » : ouvre l'encyclopédie, la partie en pause (#84, voir [L'encyclopédie](#lencyclopédie-84)). |
-| Encadré du narrateur | En bas au centre, juste au-dessus de la zone d'instructions (#82, voir [Le narrateur](#le-narrateur-82)). |
+| Encadré du narrateur | En bas au centre, juste au-dessus de la zone d'instructions, entre les fiches de gauche et la mini-carte ; en haut s'il n'y a pas de place (#82, #150, voir [Le narrateur](#le-narrateur-82)). |
 | Bouton « Produire villageois (50 nourriture) » (#148) | Sous le bandeau, visible quand le Town Center est sélectionné, avec le portrait du villageois (64 × 64) en icône. Pendant la production, une barre jaune se remplit en bas du bouton et une pastille donne la file (« ×2 ») (#61). |
 | Bouton « Produire artisan (50 bois et 25 or) » | Juste sous le précédent, avec le portrait de l'artisan (#54). Chaque bouton a sa pastille (le nombre de sa classe dans la file) ; la barre avance sur le bouton de la classe en cours de production. |
 | Boutons « Produire soldat (40 nourriture et 20 or) » et « Produire chevalier (60 nourriture et 75 or) » | Sous la fiche de la caserne (#46) ou de l'écurie (#47) sélectionnée, terminée et debout, avec le portrait du soldat (#46). Chaque bâtiment affiche les boutons des classes qu'il produit (clé `produit` de `resources/batiments.cfg`), en colonne sous sa fiche. |
 | Menu « Construire » (#53) | À gauche, sous le bandeau, quand des humains dont c'est le métier sont sélectionnés (villageois, artisans, #162) ; pour un soldat ou un chevalier, sous « Autres tâches ▸ », titré « Construire (autre métier) » 🟢 : un bouton par bâtiment et par matériau, avec son coût (« Maison en bois · 30 bois », « Maison en pierre · 15 bois et 25 pierre », #70), grisé si le village ne peut pas payer. |
 | Fantôme de placement (#53) | Pendant la pose : un losange vert ou rouge à la taille de l'emprise, avec les fondations en transparence. Au doigt, deux boutons en haut au centre : « ✓ Poser » et « ✕ Annuler ». |
 | Panneau du bâtiment (#53) | En haut à gauche, quand un bâtiment ou un chantier est sélectionné et aucun villageois : son nom (« Chantier : la maison »), PV, état, avancement, bâtisseurs, fondations, file de production. Pour un chantier, le bouton « Annuler le chantier ». Pour un bâtiment usé, le bouton « Entretenir (3 bois) » (#155). |
-| Fiche du personnage | Un bouton ✕ en haut à droite désélectionne (#120). Au doigt, un ordre donné sur la carte (sol, ressource, cible, bâtiment) réduit la fiche à sa ligne de titre et cache le menu « Construire » ; le bouton ▸ les déroule, ▾ les réduit ; une nouvelle sélection s'affiche en entier ; rien ne change à la souris (demande du PO, 17/12, #158). Pour un groupe : son nombre et le nombre par classe, « 3 personnages · 2 villageois · 1 soldat » (#121). Sous le bandeau, quand un seul personnage est sélectionné : son humeur en petit visage, son prénom et sa classe (« Tanguy Villageois », #83), puis ses caractéristiques (PV, attaque, défense, construction, intelligence, récolte, endurance, vitesse, portée, cadence, vision, potentiel, courage, humeur) (#62). Tâches selon la classe (demande du PO, 17/12, #162) 🟢 : la fiche met en avant les tâches principales de la sélection (clé `taches` de `resources/classes.cfg` : villageois et artisan construisent, soldat et chevalier s'entraînent) ; les autres passent sous « Autres tâches ▸ » (« ▴ » les range), qui se referme à une nouvelle sélection. Un groupe mêlé a les tâches principales de chacune de ses classes. « Mettre à la retraite » reste toujours visible. Les ordres sur la carte ne changent pas : tous les humains savent tout faire. |
+| Fiche du personnage | Un bouton ✕ en haut à droite désélectionne (#120). Au doigt, un ordre donné sur la carte (sol, ressource, cible, bâtiment) réduit la fiche à sa ligne de titre et cache le menu « Construire » ; le bouton ▸ les déroule, ▾ les réduit ; une nouvelle sélection s'affiche en entier ; rien ne change à la souris (demande du PO, 17/12, #158). Pour un groupe : son nombre et le nombre par classe, « 3 personnages · 2 villageois · 1 soldat » (#121). Sous le bandeau, quand un seul personnage est sélectionné : son humeur en petit visage, son prénom et sa classe (« Tanguy Villageois », #83), puis ses caractéristiques (PV, attaque, défense, construction, intelligence, récolte, endurance, vitesse, portée, cadence, vision, potentiel, courage, humeur) (#62). Tâches selon la classe (demande du PO, 17/12, #162) 🟢 : la fiche met en avant les tâches principales de la sélection (clé `taches` de `resources/classes.cfg` : villageois et artisan construisent, soldat et chevalier s'entraînent) ; les autres passent sous « Autres tâches ▸ » (« ▴ » les range), qui se referme à une nouvelle sélection. Un groupe mêlé a les tâches principales de chacune de ses classes. « Mettre à la retraite » reste toujours visible. Tous les humains savent tout faire ; depuis le sprint 18 (décision 76), un clic droit qui donne une tâche hors du métier (récolter pour un artisan, un soldat ou un chevalier, qui n'ont pas `recolter` ; bâtir ou réparer pour un soldat ou un chevalier) demande d'abord « Oui, quand même » ou « Non » ; dans un groupe mêlé, ceux dont c'est le métier partent tout de suite. |
 | Zone d'instructions | En bas, à droite des boutons Menu et Pause (voir ci-dessous). |
 | Toasts | En haut à droite, sous l'horloge (voir ci-dessous). |
 | Rectangle de sélection | Cadre bleu clair quand on glisse avec le bouton gauche. |
@@ -73,6 +76,24 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - Narrateur `villageois_inactif` : la première fois qu'un villageois reste sans rien faire, passé les 30 premières secondes (au départ, tous attendent).
 - Code : `game.idle_villagers`, `idle_count`, `select_next_idle`, `Unit.is_idle` ; tests : `test_idle`.
 
+### Les icônes d'action (#151)
+🟢 En jeu depuis le sprint 18 (`scenes/world/action_icons.gd`, dessins `tools/pixel-art/make_action_icons.py` 🟡 brouillons).
+- Au-dessus de chacun de vos humains, une pastille sombre bordée d'or porte l'icône de ce qu'il fait (`Human.activity()`) : hache (bois), panier (baies, champ, viande), pioche (or, pierre), marteau (construire, réparer, entretenir), zzz (repos), épée (combat, siège, entraînement). Rien pour un humain sans ordre ou qui marche.
+- Même taille à l'écran à tous les zooms (pastille de 13 pixels de rayon, icône de 20 🟡) ; en vue de loin, au-dessus de la pastille de couleur du personnage.
+- Réglage « Icônes » (écran titre) ou « Icônes d'action » (menu de la partie) pour les cacher.
+- Article de l'encyclopédie : « Les icônes d'action ».
+
+### La sauvegarde (#152)
+🟢 En jeu depuis le sprint 18 (`scripts/save_game.gd`, `SaveGame`).
+- Une seule partie enregistrée, dans le navigateur (`user://partie.json`, gardé par le navigateur dans la version web), au format JSON, avec un numéro de version (`SaveGame.VERSION`).
+- Enregistrée toutes les 60 secondes (temps réel, hors pause 🟡), au retour à l'écran titre (« Quitter la partie »), quand l'onglet est caché ou fermé (`visibilitychange`, `pagehide`), et à la fermeture de la fenêtre sur ordinateur. Rien pendant le tutoriel ; effacée à la victoire ou à la défaite.
+- « Jouer » ou « Apprendre à jouer » avec une partie enregistrée : une fenêtre demande « Nouvelle partie » ou « Annuler » ; une nouvelle partie efface l'ancienne.
+- Une sauvegarde d'une autre version est ignorée proprement : pas de « Continuer », un message à l'écran titre ; la prochaine partie la remplace.
+- Gardé : graine, mode, difficulté, climat ; calendrier, météo, temps de jeu ; réserves, bilan, renouvellement automatique ; caméra ; chaque arbre, rocher et buisson (ce qu'il en reste, vidé ou non) ; bâtiments (chantier et travail fait, PV, entretien, fondations, reprise, file de production, champ d'une ferme) ; humains du joueur (classe, prénom, fille ou garçon, fiche et entraînement, âge, expérience, fatigue, santé, faim, PV, position, charge portée, récolte, chantier ou réparation en cours) ; vagues (temps, vague suivante, pillards en marche avec leurs PV) ; meutes (sangliers vivants, place, PV) et gibier ; ce que le narrateur a déjà expliqué.
+- Repart de zéro 🟡 : humeurs, chronique, bulles, toasts, carcasses, ruines, animaux nés ou arrivés en cours de partie dans une meute au-delà de sa taille de départ.
+- La carte est refaite à partir de la graine, puis chaque ressource est remise à sa tuile : une carte tirée sur un autre écran (la zone libre sous l'interface change) se recale.
+- Article de l'encyclopédie : « La sauvegarde ». Tests : `test_save`.
+
 ### Zone d'instructions (#61)
 🟢 En jeu.
 
@@ -83,7 +104,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 | Sélection | À la souris | Au doigt |
 |---|---|---|
-| Rien | « Clic : sélectionner · Glisser : rectangle (Maj : ajouter) · Double-clic : tous · ZQSD : caméra · Molette : zoom » | « Tap : sélectionner · Appui long : multi-sélection · Glisser : caméra · Pincer : zoom » |
+| Rien | « Clic : sélectionner · Glisser : rectangle (Maj : ajouter) · Double-clic : même classe · ZQSD : caméra · Molette : zoom » | « Tap : sélectionner · Appui long : multi-sélection · Glisser : caméra · Pincer : zoom » |
 | Un personnage | « Villageois · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Ctrl+clic : ajouter ou retirer · Clic dans le vide : désélectionner » (#121). Le nom suit la sélection (#54) : « Villageoise », « Artisan », « 3 villageois », « 2 artisans », « 3 soldats » (#46), « 4 personnages » quand les classes se mêlent | « Villageois · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur un autre : le sélectionner · ✕ : désélectionner » (#120) |
 | Plusieurs villageois | Même chose, avec leur nombre : « 4 villageois · … » | Même chose, avec leur nombre |
 | Mode Multi-sélection (#121) | — | « Multi-sélection · 3 personnages · Tap sur un personnage : l'ajouter ou le retirer · OK : donner un ordre au groupe · ✕ : tout désélectionner » |
@@ -122,11 +143,11 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Sélection multiple | Glisser avec le bouton gauche (au-delà de 12 pixels) ; avec Maj, les personnages du rectangle s'ajoutent à la sélection (#121) | Mode « Multi-sélection » (#121, voir plus bas) |
 | Ajouter ou retirer un personnage (#121) | Ctrl+clic sur lui (Cmd+clic sur Mac) | Dans le mode Multi-sélection : tap sur lui |
 | Villageois suivant d'une pile | Nouveau clic au même endroit (à 8 pixels près) : le suivant, du plus en avant au plus en arrière, puis on reboucle (#63) | — |
-| Tous les villageois visibles | Double-clic sur un villageois (#63) | — |
+| Les personnages de la même classe à l'écran | Double-clic sur un personnage (#63 ; même classe et visibles seulement depuis le sprint 18, décision 72) | — |
 | Mode Multi-sélection (#121) | — | Appui long (une demi-seconde) sur un personnage : le mode s'ouvre avec lui (ou toute la pile sous le doigt), une courte vibration si le navigateur le permet. Un bandeau en haut : « Multi-sélection · 3 personnages », **Tous à l'écran**, **OK**, **✕**. Chaque tap sur un personnage l'ajoute ou le retire ; un tap ailleurs ne fait rien ; glisser déplace la caméra, pincer zoome. OK ferme le mode et garde la sélection : le tap suivant donne l'ordre à tout le groupe. ✕ ferme le mode et désélectionne. Le rectangle au doigt n'est pas prévu (décision du PO, 15/12) |
 | Désélectionner | Clic gauche dans le vide, ou bouton ✕ de la fiche (#120) | Tap sur un personnage déjà sélectionné, s'il n'est pas caché par l'objet touché, ou bouton ✕ de la fiche (#120). Si d'autres des siens sont sous le doigt, le tap passe au suivant de la pile (#156) |
 | Récolter | Clic droit sur un arbre ou un rocher d'or | Tap sur la ressource, avec des villageois sélectionnés |
-| Mini-carte (#134) | En bas à droite, au-dessus de la barre d'aide : tout le pays en losange de 240 × 120 pixels, tourné comme la vue. Fond : prés, forêts plus sombres, collines plus claires, arbres, rochers d'or (jaunes) et de pierre (gris), baies, grottes. Par-dessus, redessinés 5 fois par seconde : bâtiments en bleu (gris en ruine), personnages du joueur en blanc, sangliers en rouge, autres animaux en brun, cadre blanc de la vue. Clic (et glissé) : la vue s'y rend ; clic droit avec des villageois sélectionnés : ils y vont. Bouton « Carte » ou touche M : la cacher ou la remontrer (le narrateur rappelle comment). L'encadré du narrateur glisse à gauche pour ne pas la couvrir 🟢 · tailles 🔵 | 300 pixels de large au doigt (jamais plus de 42 % de l'écran) ; toucher et glisser déplace la vue, le doigt posé dessus ne fait pas glisser la carte 🟢 |
+| Mini-carte (#134) | En bas à droite, au-dessus de la barre d'aide : tout le pays en losange de 240 × 120 pixels, tourné comme la vue. Fond : prés, forêts plus sombres, collines plus claires, arbres, rochers d'or (jaunes) et de pierre (gris), baies, grottes. Par-dessus, redessinés 5 fois par seconde : bâtiments en bleu (gris en ruine), personnages du joueur en blanc, sangliers en rouge, autres animaux en brun, cadre blanc de la vue. Clic (et glissé) : la vue s'y rend ; clic droit avec des villageois sélectionnés : ils y vont. Bouton « Carte » ou touche M : la cacher ou la remontrer (le narrateur rappelle comment). L'encadré du narrateur se pose à côté pour ne pas la couvrir (#150) 🟢 · tailles 🔵 | 300 pixels de large au doigt (jamais plus de 42 % de l'écran) ; toucher et glisser déplace la vue, le doigt posé dessus ne fait pas glisser la carte 🟢 |
 | S'abriter dans une grotte (#133) | Clic droit sur une grotte libre, avec des villageois sélectionnés ; clic gauche sur la grotte : sa fiche (habitants, « 2 / 20 personnes » à l'abri, « Faire sortir ») | Tap sur la grotte, avec des villageois sélectionnés ; sans sélection, le tap ouvre sa fiche |
 | Construire (#53) | Bouton « Construire », choix du bâtiment, clic sur un emplacement vert ; clic droit ou Échap pour annuler | Bouton, puis tap sur l'emplacement et « ✓ Poser » |
 | Bâtir un chantier (#53) | Clic droit sur le chantier | Tap sur le chantier, avec des villageois sélectionnés |
@@ -134,16 +155,16 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Attaquer | Clic droit sur un animal ou un ennemi : son anneau clignote en rouge (#39) | Tap sur la cible, avec des villageois sélectionnés |
 | Se déplacer | Clic droit sur le sol (hors de la carte : ignoré) | Tap sur le sol |
 | Déposer la charge | Clic droit sur le Town Center | Tap sur le Town Center |
-| Déplacer la caméra | ZQSD, WASD ou flèches, 400 px/s (plus vite quand on dézoome) | Glisser un doigt (au-delà de 20 pixels) |
+| Déplacer la caméra | ZQSD, WASD ou flèches, 400 px/s (plus vite quand on dézoome) ; ou la souris contre un bord de l'écran (à 8 px près, même vitesse, réglage « Défilement par les bords », actif par défaut, sprint 18) | Glisser un doigt (au-delà de 20 pixels) |
 | Zones des meutes (débogage, #43) | F3 : la zone d'alerte (orange) et la laisse (rouge) de chaque meute | — |
 | Dégâts à un bâtiment (débogage, #45, #53) | F4 : 100 dégâts au bâtiment sélectionné, sinon au Town Center, en attendant l'ennemi | — |
 | Le temps (débogage, #57) | F6 : moment suivant de la journée (midi, crépuscule, nuit, aube) ; F8 : un mois plus tard | — |
 | La météo (débogage, #58) | F7 : le temps suivant, tout de suite | — |
-| Fluidité (débogage, #51, #130) | F9 : affiche ou cache les images par seconde et l'objectif (60 sur ordinateur, 30 sur mobile), en vert si le budget est tenu, orange au-dessus de 30, rouge en dessous 🟢 | — |
-| Zoomer | Molette : de 0,2 à 2,5 (#128) ; chaque cran multiplie ou divise le zoom par 1,15. La partie démarre au zoom 0,5, centrée sur le Town Center (recette du sprint 14) | Pincer |
+| Fluidité (débogage, #51, #130) | F9 : affiche ou cache les images par seconde et l'objectif (60 sur ordinateur, 30 sur mobile), en vert si le budget est tenu, orange au-dessus de 30, rouge en dessous ; au centre, sous l'objectif de la partie (sprint 18) 🟢 | — |
+| Zoomer | Molette : de 0,2 à 2,5 (#128) ; chaque cran multiplie ou divise le zoom par 1,15. La partie démarre au zoom 0,7, centrée sur le Town Center (0,5 à la recette du sprint 14, 0,7 depuis le sprint 18, #151 🟡 à valider en jeu) | Pincer |
 
 - La caméra démarre sur le Town Center. Elle ne sort pas de la carte de plus de 200 pixels.
-- **Vue de loin** 🟢 (#128) : au plus loin (0,2), on voit environ 210 × 120 m sur un écran de 1280 × 720. Sous le zoom 0,3 (recette du sprint 14 ; le jeu démarre à 0,5), chaque personnage reçoit une pastille de couleur de taille fixe à l'écran : bleue pour les siens (plus claire s'il est sélectionné), brune pour le gibier, rouge pour les sangliers et l'ennemi. Les rochers d'or, les carrières et les buissons de baies ont leur icône ; les arbres et les bâtiments, assez grands, restent dessinés 🟢. Bâtiments simplifiés au loin : pas nécessaires à 0,2, à revoir avec la grande carte 🟡.
+- **Vue de loin** 🟢 (#128) : au plus loin (0,2), on voit environ 210 × 120 m sur un écran de 1280 × 720. Sous le zoom 0,3 (recette du sprint 14 ; le jeu démarre à 0,7), chaque personnage reçoit une pastille de couleur de taille fixe à l'écran : bleue pour les siens (plus claire s'il est sélectionné), brune pour le gibier, rouge pour les sangliers et l'ennemi. Les rochers d'or, les carrières et les buissons de baies ont leur icône ; les arbres et les bâtiments, assez grands, restent dessinés 🟢. Bâtiments simplifiés au loin : pas nécessaires à 0,2, à revoir avec la grande carte 🟡.
 - **Transparence** 🟢 (#128) : un arbre ou un bâtiment dessiné devant un des personnages du joueur s'efface en partie (opacité 0,45), en fondu, et redevient opaque quand plus personne n'est derrière. Au clic et au doigt, un dessin transparent ne cache plus rien : un personnage vu au travers se sélectionne, et un tap sur le bâtiment à côté des personnages sélectionne le bâtiment (#141). Un arbre ou un bâtiment opaque cache toujours ce qui est derrière lui.
 - **La sélection reste visible** 🟢 (#144) : quand une nouvelle sélection est cachée par sa fiche ou le menu « Construire », la caméra glisse à l'horizontale pour la montrer dans le tiers droit de l'écran (décision du PO, 16/12). Déjà visible, rien ne bouge ; le glissement s'arrête dès que le joueur reprend la caméra ; rien en mode multi-sélection.
 - **Un personnage à l'abri ne se sélectionne pas** 🟢 (#142) : au repos dans une maison, à l'abri au Town Center ou dans une grotte, il est invisible : ni le clic, ni le tap, ni le rectangle, ni le double-clic, ni « Tous à l'écran » ne le prennent. Un tap devant la maison sélectionne la maison.
@@ -193,6 +214,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 | Vitesse de jeu | rapide, normale, lente ; modifiable en cours de partie 🔵 — 🟢 en jeu, dans le menu de la partie (bouton « Menu ») ; gardée d'une partie à l'autre | #57 |
 | Narration | complète, réduite, coupée — 🟢 en jeu, sur l'écran titre (voir [Le narrateur](#le-narrateur-82)) | #82 |
 | Bulles | toutes, seulement les importantes, aucune — 🟢 en jeu, sur l'écran titre (voir [Les bulles](#les-bulles-des-personnages-83)) | #83 |
+| Icônes d'action | affichées (par défaut), cachées — 🟢 en jeu, sur l'écran titre (« Icônes ») et dans le menu de la partie (« Icônes d'action ») ; gardé d'une partie à l'autre (voir [Les icônes d'action](#les-icônes-daction-151)) | #151 |
 | Apocalypses | jamais, rare, normale, fréquente | #60 |
 | Son | volume de l'ambiance, volume des effets, muet | #59 |
 | Difficulté | facile, normale, difficile | #79 |
@@ -209,14 +231,15 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 |---|---|---|
 | Ton | Sobre : des phrases simples et claires, toujours explicites sur les conséquences. | 🔵 |
 | Contenu | Ce qui arrive, puis ce que cela change. | 🔵 |
-| Forme | Un encadré en bas au centre de l'écran, 560 pixels de large, texte crème sur fond sombre, bordure dorée. Il ne met pas le jeu en pause. | 🟢 |
+| Forme | Un encadré compact (#150), 440 pixels de large au plus, texte crème sur fond sombre, bordure dorée, une croix ✕ pour le fermer. Il ne montre que le début du texte : les premières phrases tant qu'elles tiennent en 150 caractères, 3 lignes au plus. « En savoir plus → » déplie la suite (et laisse le temps de la lire), puis devient « Ouvrir l'article → » quand une règle de l'encyclopédie l'explique. Il ne met pas le jeu en pause. | 🟢 · 🟡 tailles proposées |
+| Place | En bas au centre, au-dessus de la barre d'aide, entre les fiches et menus de gauche (fiche de sélection, menu « Construire », fiche du bâtiment, boutons de production, fiche de la grotte) et la mini-carte (#150). Moins de 300 pixels libres : il se pose en haut, sous l'objectif ; aucune place : il attend, caché, et son temps de lecture ne passe pas. Il ne recouvre jamais une fiche ni un menu. Vérifié en 1280 × 720, 1920 × 1080 et en téléphone paysage (`test_narrator_place`). | 🟢 |
 | Fermeture | Seul, après le temps de lire : 2 secondes plus une seconde par 15 caractères, entre 5 et 18 secondes de jeu. Ou d'un clic, d'un tap. | 🔵 |
 | File d'attente | Un texte qui arrive pendant un autre attend son tour. Au-delà de 3 en attente, le plus ancien n'est pas affiché (il reste dans la chronique). | 🔵 |
 | Textes périmés | Un texte qui en rend d'autres faux les retire de la file, et remplace aussitôt celui affiché s'il en fait partie : « détruit » efface « endommagé » et « en feu » ; « en feu » efface « endommagé » (clé `remplace` de `recits.cfg`). Ils restent dans la chronique. | 🟢 (#106) |
 | La première fois | Quand un événement arrive pour la première fois de la partie, le texte est plus long et explique ce qu'il change. Ensuite, le narrateur se fait bref, ou se tait si l'événement n'a pas de version brève. Sous le texte de la première fois, un lien « En savoir plus → » ouvre l'article de l'encyclopédie qui explique la règle (#84). | 🟢 |
 | Pas de répétition | Un événement peut avoir une pause : il n'est pas redit avant (30 secondes pour un villageois qui s'abrite). | 🔵 (décision 41) |
 | La chronique | Tous les textes sont gardés, même ceux qui ne sont pas affichés. Le bouton « Chronique » les liste, du plus ancien au plus récent, datés par le calendrier (« Mois 1, jour 2, 14 h 05 », #57). Le jeu est en pause pendant la lecture. | 🟢 |
-| Réglage | **Complète** : tout s'affiche. **Réduite** : seulement les premières fois et les grands événements. **Coupée** : rien ne s'affiche. Dans tous les cas, la chronique garde tout. Sur l'écran titre seulement, pour l'instant. | 🟢 |
+| Réglage | **Complète** : tout s'affiche. **Réduite** : seulement les premières fois et les grands événements. **Coupée** : rien ne s'affiche. Dans tous les cas, la chronique garde tout. Sur l'écran titre seulement, pour l'instant. Une nouvelle installation commence en **Réduite** (#150). | 🟢 |
 | Rangement | `resources/recits.cfg` : un fichier texte séparé du code, que le PO peut relire et corriger. Chaque événement y a son texte de première fois, ses phrases brèves, et s'il est important ou s'il a une pause. | 🟢 |
 | Voix | Plus tard (#59). | 🔵 |
 
@@ -323,3 +346,9 @@ L'humeur, ses ressentis et ses valeurs : voir [Humeur aujourd'hui](02-caracteris
 | Page web | Option, plus tard : la même encyclopédie publiée avec le jeu, lisible sans jouer. | 🟡 |
 
 L'encyclopédie s'adresse au joueur. Cette documentation s'adresse au PO et au développement ; l'encyclopédie s'en nourrit.
+
+## Taille de l'interface et couleurs (sprint 18)
+🟢 En jeu depuis le sprint 18 (retours de la session de test de la V1).
+- **Taille de l'interface** (`scripts/ui_scale.gd`) : le jeu est dessiné pour 960 × 540 et agrandi pour remplir la fenêtre. Au-delà d'un écran de 1280 × 720, l'interface grossit moins vite que l'écran : un grand écran montre plus de carte, avec des textes de taille raisonnable. Réglage « Interface » à l'écran titre : **Grande** (tout l'écran en 960 × 540, comme avant), **Moyenne** (par défaut : au moins ×1,33, au plus 810 pixels de jeu en hauteur, soit ×1,33 en Full HD et ×1,78 en 2K) 🟡, **Petite** (1080 pixels de jeu en hauteur). Le calcul se fait en pixels CSS du navigateur : un téléphone à l'écran très fin garde une interface lisible.
+- **Couleurs** (`scenes/world/color_grade.gdshader`) : une passe sur l'image du monde, sous l'interface : saturation ×1,25, contraste ×1,08 🟡. Réglage « Couleurs » : Vives (par défaut) ou D'origine.
+

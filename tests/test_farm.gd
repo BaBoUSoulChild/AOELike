@@ -18,6 +18,7 @@ func run() -> void:
 	_check_seasons(farm)
 	_check_walkable(farm)
 	_check_encyclopedia()
+	await _check_builders_harvest()
 	ResourceNode.crops_grow = true
 	ResourceNode.berry_factor = 1.0
 
@@ -68,7 +69,7 @@ func _check_build() -> Farm:
 	check(farm.get_texture() == Farm.TEX_RIPE and not farm.field._sprite.visible,
 		"le champ est mûr ; c'est la ferme qui le dessine")
 	var told: Narrator.Entry = _told("ferme_finie")
-	check(told != null and told.text.contains("moissonnent"), "le narrateur explique comment s'en servir")
+	check(told != null and told.text.contains("moissonner"), "le narrateur explique comment s'en servir")
 	game._narrator_box.close()
 	return farm
 
@@ -167,3 +168,23 @@ func _check_encyclopedia() -> void:
 		and int(values.get("ferme.baies_ete")) == 25, "l'article « La ferme » lit ses chiffres dans les réglages")
 	check(Encyclopedia.has_article("ferme") and Encyclopedia.unknown_values("ferme").is_empty(),
 		"l'article « La ferme » est au sommaire, sans valeur inconnue")
+
+# --- Les bâtisseurs s'y mettent (question de la session de test V1) -------------
+func _check_builders_harvest() -> void:
+	game._wood = 1000
+	var tile: Vector2i = _free_tile("ferme")
+	var farm := game.place_building("ferme", tile) as Farm
+	if farm == null:
+		check(false, "une deuxième ferme se pose")
+		return
+	var builder: Human = game._villagers[1]
+	var idle: Human = game._villagers[2]
+	builder.go_build(farm)
+	await frames(2)
+	farm.add_work(null, farm.work_needed, 0.8)
+	game._on_building_completed(farm, builder)
+	await frames(2)
+	check(builder._target_resource == farm.field and builder._target_resource != null,
+		"ferme terminée : son bâtisseur se met à moissonner, sans ordre")
+	check(idle._target_resource != farm.field, "les autres ne sont pas dérangés")
+

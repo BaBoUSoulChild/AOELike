@@ -19,13 +19,25 @@ Toutes les questions posées jusqu'au 15 décembre sont tranchées. Restent à s
 | Son | Ambiance, actions, voix, musique | [Carte et temps](07-carte-temps-monde.md#77-le-son-59-backlog), #59 |
 | Premières techniques, marchands de passage, ordre des échanges | Voir le chapitre | [Savoir et commerce](10-ennemi-savoir-commerce.md), #85, #87 |
 | Encyclopédie | Thèmes à venir ; page web lisible sans jouer | [Interface](09-interface-et-recits.md#lencyclopédie-84), #84 |
-| Le village se défend-il tout seul ? (recette du sprint 17) | Aujourd'hui, un pillard qui frappe un villageois n'attire pas les autres : sans ordre, il les tue un par un. Proposition : les villageois courageux tout proches viennent en aide à celui qu'on attaque. Avec un ordre d'attaque au premier coup, trois villageois battent un pillard 8 fois sur 8. | [Humains](03-humains.md), [Ennemi](10-ennemi-savoir-commerce.md) |
 | Tutoriel : la caserne coûte plus que le bois restant | Le tutoriel dit « Il manque encore 55 bois » et montre un arbre (`resources/tutoriel.cfg`, clé `manque`) ; 70 or offerts au départ, pas de bois en plus | [Interface](09-interface-et-recits.md#le-tutoriel-149), #149 |
 | Valeurs réglées en jeu aux sprints 12 et 13 | Heure du lever et du coucher, froid et météo des saisons, plafond de la faune, santé, souffrance à l'entraînement, seuils de l'humeur, rendement de la moisson | [Caractéristiques](02-caracteristiques.md), [Animaux](04-animaux.md), [Bâtiments](05-batiments.md#ferme), [Carte](07-carte-temps-monde.md) |
 
 Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouches du PO dans l'atelier (décision 32) : ce ne sont pas des questions.
 
 ## Journal des décisions
+
+### 17 décembre 2026, sprint 18 (finitions V1)
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 77 | Les souches empêchent de bâtir (retour du test) | Un arbre abattu, un gisement vide ou un buisson vidé libère sa tuile ; un chantier posé dessus efface la souche. | [Bâtiments](05-batiments.md), `Game._clear_stumps` |
+| 76 | Une tâche hors du métier (un chevalier qui coupe du bois), retour du test validé par le PO | Le jeu prévient et demande confirmation (« Oui, quand même » / « Non ») ; ceux dont c'est le métier obéissent sans question. Métiers : villageois récolte et construit, artisan construit, soldat et chevalier s'entraînent (`taches` de `classes.cfg`). | [Humains](03-humains.md), `resources/classes.cfg`, `Game.off_class` |
+| 75 | « À quoi sert la ferme, comment l'utiliser ? » (question pendant le test) | Comme dans Age of Empires : ceux qui ont bâti la ferme se mettent à moissonner tout seuls ; le narrateur dit comment en envoyer d'autres. | [Bâtiments](05-batiments.md), `Game._on_building_completed` |
+| 74 | Les couleurs sont un peu ternes (quatrième retour du test, carte blanche du PO) | Une passe sur le monde : saturation ×1,25, contraste ×1,08 (🟡 à valider) ; l'interface ne change pas ; réglage « Couleurs » pour revenir à l'original. | [Interface](09-interface-et-recits.md), `scenes/world/color_grade.gdshader` |
+| 73 | Textes et panneaux trop grands sur un écran 2K (troisième retour du test) | L'interface grossit moins vite que l'écran au-delà de 1280 × 720 : au plus 810 pixels de jeu en hauteur (« Moyenne », 🟡) ; un grand écran montre plus de carte ; réglage « Interface ». | [Interface](09-interface-et-recits.md), `scripts/ui_scale.gd` |
+| 72 | Que prend le double-clic sur un personnage ? (deuxième retour du test de la V1, 17/12) | Les personnages de sa classe visibles à l'écran, au zoom du moment ; ni les autres classes, ni ceux hors de la vue. | [Interface](09-interface-et-recits.md), `Game._select_all_visible_from` |
+| 71 | Naviguer sur la carte à la souris (premier test de la V1, 17/12) | Comme dans Age of Empires : la souris contre un bord de l'écran fait glisser la caméra de ce côté, sur ordinateur ; le clavier, la molette et le glisser restent. Zone de 8 px, vitesse du clavier (🟡 à valider), réglage pour le couper. | [Interface](09-interface-et-recits.md), `Game.edge_scroll_dir` |
+| 70 | Le village se défend-il tout seul ? (recette du sprint 17) | Oui : l'entraide. Quand un pillard frappe un villageois, les courageux à 10 m ou moins lâchent leur travail et frappent le pillard, puis le reprennent ; les peureux s'abritent comme avant ; contre la faune, rien ne change. | [Humains](03-humains.md), `resources/distances.cfg`, `Game.call_for_help` |
 
 ### 17 décembre 2026, sprint 17 (première partie)
 

@@ -1,0 +1,410 @@
+extends RefCounted
+
+class_name SaveGame
+
+## La sauvegarde de la partie (#152, bilan avant la V1) : une seule, dans le
+## navigateur (user://partie.json, gardé par le navigateur pour la version
+## web). Le jeu l'écrit toutes les minutes, quand on quitte la partie et
+## quand l'onglet est caché ou fermé. À l'écran titre, « Continuer » la
+## reprend ; « Jouer » demande avant de l'écraser.
+##
+## Ce qui est gardé : la carte (sa graine, le mode, la difficulté, le
+## climat), le calendrier, la météo, les réserves, les ressources (ce qu'il
+## en reste), les bâtiments (chantiers, points de vie, entretien, file de
+## production), vos humains (fiche, prénom, âge, expérience, fatigue, santé,
+## points de vie, ce qu'ils portent et leur travail), les pillards en marche
+## et le calendrier des vagues, les meutes et le gibier, le bilan, et ce que
+## le narrateur a déjà expliqué.
+## Ce qui repart de zéro : les humeurs, les bulles et les toasts, la
+## chronique, les carcasses de gibier, les ruines, la viande des bêtes
+## abattues.
+##
+## Une sauvegarde d'une autre version (clé « version ») est ignorée : l'écran
+## titre le dit, et la prochaine partie la remplace.
+
+const PATH: String = "user://partie.json"
+## À augmenter quand le format change : les anciennes sont ignorées.
+const VERSION: int = 1
+
+## Le fichier réellement utilisé : PATH en jeu ; les tests en prennent un
+## par processus, pour que deux tests lancés en parallèle ne se marchent pas
+## dessus (ni sur la partie du joueur).
+static var path: String = PATH
+
+## La partie à reprendre, posée par « Continuer » avant de lancer la scène
+## du jeu ; vide pour une nouvelle partie.
+static var pending: Dictionary = {}
+
+## Ce qu'il y a dans le navigateur : « aucune », « ok » ou « ancienne ».
+static func status() -> String:
+	var data: Dictionary = read()
+	if data.is_empty():
+		return "aucune"
+	return "ok" if int(data.get("version", 0)) == VERSION else "ancienne"
+
+static func exists() -> bool:
+	return status() == "ok"
+
+static func read() -> Dictionary:
+	if not FileAccess.file_exists(path):
+		return {}
+	var text: String = FileAccess.get_file_as_string(path)
+	var parsed: Variant = JSON.parse_string(text)
+	return parsed if parsed is Dictionary else {}
+
+static func delete() -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+static func write_data(data: Dictionary) -> bool:
+	var f := FileAccess.open(path, FileAccess.WRITE)
+	if f == null:
+		return false
+	f.store_string(JSON.stringify(data, "", true, true))
+	f.close()
+	return true
+
+## Une phrase pour l'écran titre : « Survie, Mois 2 · An 1, 12 habitants ».
+static func summary(data: Dictionary) -> String:
+	var m: String = str(data.get("mode", ""))
+	var name: String = str(GameModes.name_of(m)) if m in GameModes.ids() else m
+	return "%s · %s · %d habitant%s" % [name, str(data.get("date", "")), int(data.get("habitants", 0)),
+		"s" if int(data.get("habitants", 0)) > 1 else ""]
+
+# -------------------------------------------------------------------------------
+# Écrire
+# -------------------------------------------------------------------------------
+static func v2(v: Vector2) -> Array:
+	return [snappedf(v.x, 0.01), snappedf(v.y, 0.01)]
+
+static func to_v2(a: Variant) -> Vector2:
+	return Vector2(float(a[0]), float(a[1])) if a is Array and (a as Array).size() >= 2 else Vector2.ZERO
+
+static func vi(t: Vector2i) -> Array:
+	return [t.x, t.y]
+
+static func to_vi(a: Variant) -> Vector2i:
+	return Vector2i(int(a[0]), int(a[1])) if a is Array and (a as Array).size() >= 2 else Vector2i(-1, -1)
+
+static func tile_of(n: Node2D) -> Vector2i:
+	return IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position))
+
+## Tout ce qu'il faut pour reprendre la partie.
+static func capture(game: Node) -> Dictionary:
+	var d: Dictionary = {}
+	d["version"] = VERSION
+	d["graine"] = game.map_seed
+	d["mode"] = game.mode
+	d["difficulte"] = game.difficulty
+	d["climat"] = game.climate.id if game.climate != null else Settings.climate
+	d["date"] = game.clock.date_text() if game.clock != null else ""
+	d["habitants"] = game.population_used()
+	d["temps"] = game._clock
+	d["horloge"] = game.clock.elapsed if game.clock != null else 0.0
+	d["narrateur_temps"] = game._narrator.game_time()
+	d["deja_dit"] = game._narrator._seen.keys()
+	d["meteo"] = [int(game.weather.current), game.weather.time_left] if game.weather != null else []
+	d["reserves"] = {"bois": game._wood, "pierre": game._stone, "or": game._gold, "nourriture": game._food}
+	d["bilan"] = game.tally.duplicate()
+	d["renouvellement"] = game.auto_renew
+	d["camera"] = [v2(game._camera.position), game._camera.zoom.x]
+	# ressources : arbres, rochers, baies (pas les champs, gardés avec leur
+	# ferme, ni les carcasses)
+	var res: Array = []
+	for child: Node in game._units_container.get_children():
+		var n := child as ResourceNode
+		if n == null or n.is_queued_for_deletion() or n.farm != null or (n.resource_type == ResourceNode.Type.FOOD and not n.berries):
+			continue
+		res.append({"t": vi(tile_of(n)), "type": int(n.resource_type), "q": n.quantity, "vide": n.is_depleted(),
+			"taille": n.tree_size, "espece": n.tree_species, "baies": n.berries})
+	d["ressources"] = res
+	# bâtiments
+	var bs: Array = []
+	for b: Building in game._buildings:
+		if not is_instance_valid(b) or b.is_ruined() or b.tiles.is_empty():
+			continue
+		var top: Vector2i = b.tiles[0]
+		for t: Vector2i in b.tiles:
+			top = Vector2i(mini(top.x, t.x), mini(top.y, t.y))
+		var e: Dictionary = {"id": b.type_id, "mat": b.build_material, "t": vi(top), "fini": b.built,
+			"travail": b.work_done, "pv": b.health.hp, "entretien": b.upkeep, "fondations": b.foundation_quality,
+			"qualite": b.compute_quality(), "file": Array(b.get_queue()), "reste": b._time_left,
+			"reprise": [b.rework_needed, b.rework_done], "tc": b == game._town_center}
+		if b is Farm and (b as Farm).field != null and is_instance_valid((b as Farm).field):
+			e["champ"] = (b as Farm).field.quantity if not (b as Farm).field.is_depleted() else 0
+		bs.append(e)
+	d["batiments"] = bs
+	# humains du joueur
+	var hs: Array = []
+	for h: Human in game._villagers:
+		if is_instance_valid(h) and not h.is_dead() and not h.retired:
+			hs.append(_human(game, h))
+	d["humains"] = hs
+	# pillards en marche, par vague
+	var foes: Array = []
+	if game.raids != null:
+		for i: int in game.raids._alive:
+			for u: Variant in game.raids._alive[i]:
+				if is_instance_valid(u) and not (u as Human).is_dead():
+					foes.append({"vague": i, "classe": (u as Human).class_id, "p": v2((u as Human).position),
+						"pv": (u as Human).health.hp})
+		d["vagues"] = {"temps": game.raids.elapsed, "suivante": game.raids.next, "annoncee": game.raids._warned,
+			"repoussees": game.raids.repelled_count, "fini": game.raids.finished, "pillards": foes}
+	# la faune
+	var packs: Array = []
+	for p: BoarPack in game._packs:
+		var members: Array = []
+		if is_instance_valid(p):
+			for boar: Boar in p.alive():
+				members.append([v2(boar.position), boar.health.hp])
+		packs.append(members)
+	d["meutes"] = packs
+	var game_list: Array = []
+	for a: Variant in game._small_game:
+		if is_instance_valid(a) and not (a as Unit).is_dead():
+			var s := a as SmallGame
+			game_list.append({"genre": "lapin" if s is Rabbit else "cerf", "p": v2(s.position), "pv": s.health.hp,
+				"croissance": s.growth})
+	d["gibier"] = game_list
+	return d
+
+static func _human(game: Node, h: Human) -> Dictionary:
+	var e: Dictionary = {"classe": h.class_id, "prenom": h.first_name, "fille": h.female, "p": v2(h.position),
+		"pv": h.health.hp, "fiche": {"valeurs": h.stats.values.duplicate(), "courageux": h.stats.brave,
+			"potentiel": h.stats.potential}, "construit": h.build_work,
+		"porte": [h._carry_type, h._carry_amount]}
+	if h.life != null:
+		var l: Life = h.life
+		e["vie"] = {"fatigue": l.fatigue, "sante": l.fitness, "nourri": l.fed, "faim": l.hunger, "age": l.age,
+			"esperance": l.lifespan, "base": l.base.duplicate(), "pratique": l.practice.duplicate(),
+			"vieillissement": l.aging_steps, "mois": l._month_time, "vieux_dit": l._old_told, "fin_dite": l._end_told}
+	# son travail : récolter, bâtir, réparer
+	match h._state:
+		Unit.State.GOING_TO_RES, Unit.State.COLLECTING, Unit.State.GOING_TO_DEPOT:
+			var r: ResourceNode = h._target_resource
+			if r != null and is_instance_valid(r) and not r.is_depleted():
+				e["travail"] = {"genre": "recolte", "t": vi(tile_of(r)), "champ": r.farm != null}
+		Unit.State.GOING_TO_BUILD, Unit.State.BUILDING:
+			var b := h._build_target as Building
+			if b != null and is_instance_valid(b) and not b.tiles.is_empty():
+				e["travail"] = {"genre": "batir", "t": vi(b.tiles[0])}
+		Unit.State.GOING_TO_REPAIR, Unit.State.REPAIRING:
+			var b := h._repair_target as Building
+			if b != null and is_instance_valid(b) and not b.tiles.is_empty():
+				e["travail"] = {"genre": "reparer", "t": vi(b.tiles[0])}
+	return e
+
+## Écrit la partie en cours. Rien pendant le tutoriel ni après la fin.
+static func save(game: Node) -> bool:
+	if game == null or game.game_over or game.mode == "tutoriel" or game._town_center == null:
+		return false
+	return write_data(capture(game))
+
+# -------------------------------------------------------------------------------
+# Reprendre
+# -------------------------------------------------------------------------------
+## Avant la carte : sa graine, son mode, sa difficulté et son climat.
+static func prepare(game: Node, d: Dictionary) -> void:
+	game.map_seed = int(d.get("graine", 0))
+	game.mode = str(d.get("mode", Settings.mode))
+	game.difficulty = str(d.get("difficulte", Settings.difficulty))
+	Settings.climate = str(d.get("climat", Settings.climate))
+
+## Une fois la carte posée : tout le reste.
+static func apply(game: Node, d: Dictionary) -> void:
+	game._loading = true
+	game._clock = float(d.get("temps", 0.0))
+	if game.clock != null:
+		game.clock.elapsed = float(d.get("horloge", game.clock.elapsed))
+	game._narrator._time = float(d.get("narrateur_temps", 0.0))
+	for ev: Variant in d.get("deja_dit", []):
+		game._narrator._seen[str(ev)] = true
+	var w: Array = d.get("meteo", [])
+	if game.weather != null and w.size() == 2:
+		game.weather.set_now(int(w[0]) as Weather.Kind)
+		game.weather.time_left = float(w[1])
+	var st: Dictionary = d.get("reserves", {})
+	game._wood = int(st.get("bois", game._wood))
+	game._stone = int(st.get("pierre", game._stone))
+	game._gold = int(st.get("or", game._gold))
+	game._food = int(st.get("nourriture", game._food))
+	for k: Variant in (d.get("bilan", {}) as Dictionary):
+		game.tally[str(k)] = int(d["bilan"][k])
+	game.auto_renew = bool(d.get("renouvellement", false))
+	_apply_resources(game, d.get("ressources", []))
+	_apply_buildings(game, d.get("batiments", []))
+	_apply_humans(game, d.get("humains", []))
+	_apply_wildlife(game, d.get("meutes", []), d.get("gibier", []))
+	_apply_raids(game, d.get("vagues", {}))
+	var cam: Array = d.get("camera", [])
+	if cam.size() == 2:
+		game._camera.zoom = Vector2.ONE * float(cam[1])
+		game._focus_camera(to_v2(cam[0]))
+	game.apply_season(false)
+	game._update_resource_label()
+	game._loading = false
+
+static func _apply_resources(game: Node, saved: Array) -> void:
+	var by_tile: Dictionary = {}
+	for child: Node in game._units_container.get_children():
+		var n := child as ResourceNode
+		if n != null and n.farm == null and not (n.resource_type == ResourceNode.Type.FOOD and not n.berries):
+			by_tile[tile_of(n)] = n
+	var kept: Dictionary = {}
+	for e: Dictionary in saved:
+		var t: Vector2i = to_vi(e.get("t"))
+		var n: ResourceNode = by_tile.get(t, null)
+		if n == null or int(n.resource_type) != int(e.get("type", -1)) or n.berries != bool(e.get("baies", false)):
+			if n != null:
+				_remove_resource(game, n)
+			n = game._add_resource(int(e.get("type", 0)) as ResourceNode.Type, t, bool(e.get("baies", false)),
+				str(e.get("taille", TreeSizes.DEFAULT)), str(e.get("espece", TreeSizes.DEFAULT_SPECIES)))
+		kept[n] = true
+		var q: int = int(e.get("q", n.quantity))
+		if bool(e.get("vide", false)) or q <= 0:
+			_deplete(n)
+		else:
+			n.quantity = q
+			if n.resource_type == ResourceNode.Type.WOOD and n.is_inside_tree():
+				n._show_cut_stage()
+	# ce qui n'est plus là (un arbre disparu, une ressource posée ailleurs
+	# avec un autre écran) s'en va
+	for n: ResourceNode in by_tile.values():
+		if not kept.has(n) and is_instance_valid(n):
+			_remove_resource(game, n)
+
+static func _deplete(n: ResourceNode) -> void:
+	if n.is_depleted():
+		return
+	n.farm = null
+	n.quantity = 1
+	var guard: int = 0
+	while not n.is_depleted() and guard < 5:
+		n.collect(n.quantity)
+		guard += 1
+
+static func _remove_resource(game: Node, n: ResourceNode) -> void:
+	game._resource_nodes.erase(n)
+	game._occupied_tiles.erase(tile_of(n))
+	game._unblock(n)
+	if game._mini_map != null:
+		game._mini_map.clear(tile_of(n))
+	n.queue_free()
+
+static func _apply_buildings(game: Node, saved: Array) -> void:
+	for e: Dictionary in saved:
+		var b: Building = null
+		if bool(e.get("tc", false)):
+			b = game._town_center
+		else:
+			b = game.restore_building(str(e.get("id", "")), to_vi(e.get("t")), str(e.get("mat", "bois")),
+				bool(e.get("fini", true)))
+		if b == null:
+			continue
+		if not b.built:
+			b.work_done = float(e.get("travail", 0.0))
+			if b.work_done > 0.0:
+				b.contributions[0] = [b.work_done, float(e.get("qualite", 0.0))]
+		b.health.hp = clampf(float(e.get("pv", b.health.max_hp)), 1.0, b.health.max_hp)
+		b._update_damage_state()
+		b.upkeep = float(e.get("entretien", 1.0))
+		b.foundation_quality = float(e.get("fondations", b.foundation_quality))
+		var rw: Array = e.get("reprise", [])
+		if rw.size() == 2:
+			b.rework_needed = float(rw[0])
+			b.rework_done = float(rw[1])
+		for c: Variant in e.get("file", []):
+			b._queue.append(str(c))
+		if not b._queue.is_empty():
+			b._time_left = float(e.get("reste", UnitStats.production_time(b._queue[0])))
+		b._refresh_look()
+		if b is Farm and e.has("champ") and (b as Farm).field != null:
+			var q: int = int(e["champ"])
+			var field: ResourceNode = (b as Farm).field
+			if q <= 0:
+				field.quantity = 1
+				field.collect(1)
+			else:
+				field.quantity = q
+
+static func _building_at(game: Node, t: Vector2i) -> Building:
+	for b: Building in game._buildings:
+		if is_instance_valid(b) and b.tiles.has(t):
+			return b
+	return null
+
+static func _apply_humans(game: Node, saved: Array) -> void:
+	# les villageois du départ s'en vont : ceux de la sauvegarde les remplacent
+	for h: Human in game._villagers.duplicate():
+		game._villagers.erase(h)
+		h.queue_free()
+	for e: Dictionary in saved:
+		var h: Human = game.restore_human(e)
+		var job: Dictionary = e.get("travail", {})
+		var t: Vector2i = to_vi(job.get("t"))
+		match str(job.get("genre", "")):
+			"recolte":
+				var r: ResourceNode = null
+				if bool(job.get("champ", false)):
+					var farm := _building_at(game, t) as Farm
+					r = farm.field if farm != null else null
+				else:
+					for n: ResourceNode in game._resource_nodes:
+						if tile_of(n) == t:
+							r = n
+							break
+				if r != null and not r.is_depleted():
+					h.go_collect(r, game._town_center.get_deposit_position())
+			"batir":
+				var b: Building = _building_at(game, t)
+				if b != null:
+					h.go_build(b)
+			"reparer":
+				var b: Building = _building_at(game, t)
+				if b != null:
+					h.go_repair(b)
+
+static func _apply_wildlife(game: Node, packs: Array, small: Array) -> void:
+	for i in game._packs.size():
+		var p: BoarPack = game._packs[i]
+		if not is_instance_valid(p):
+			continue
+		var saved: Array = packs[i] if i < packs.size() else []
+		var alive: Array[Boar] = p.alive()
+		for k in alive.size():
+			var boar: Boar = alive[k]
+			if k < saved.size():
+				boar.position = to_v2(saved[k][0])
+				boar.health.hp = clampf(float(saved[k][1]), 1.0, boar.health.max_hp)
+			else:
+				p.members.erase(boar)
+				boar.queue_free()
+	for a: Variant in game._small_game.duplicate():
+		if is_instance_valid(a):
+			(a as Node).queue_free()
+	game._small_game.clear()
+	for e: Dictionary in small:
+		var s: SmallGame = game.spawn_small_game(str(e.get("genre", "lapin")), to_v2(e.get("p")))
+		s.growth = float(e.get("croissance", 1.0))
+		s.health.hp = clampf(float(e.get("pv", s.health.max_hp)), 1.0, s.health.max_hp)
+
+static func _apply_raids(game: Node, v: Dictionary) -> void:
+	if game.raids == null or v.is_empty():
+		return
+	var r: Raids = game.raids
+	r.elapsed = float(v.get("temps", 0.0))
+	r.next = int(v.get("suivante", 0))
+	r._warned = int(v.get("annoncee", r.next - 1))
+	r.repelled_count = int(v.get("repoussees", 0))
+	r.finished = bool(v.get("fini", false))
+	r._alive.clear()
+	for e: Dictionary in v.get("pillards", []):
+		var i: int = int(e.get("vague", 0))
+		var u: Human = game.spawn_foe(str(e.get("classe", "pillard")), to_v2(e.get("p")))
+		u.health.hp = clampf(float(e.get("pv", u.health.max_hp)), 1.0, u.health.max_hp)
+		u.died.connect(r._on_foe_died.bind(i, u))
+		if game._town_center != null:
+			u.raid(game._town_center.position)
+		if not r._alive.has(i):
+			r._alive[i] = []
+		(r._alive[i] as Array).append(u)

@@ -8,7 +8,7 @@ Vos humains, comme les animaux, cherchent leur chemin : ils contournent les arbr
 - Un personnage va en ligne droite quand rien ne gêne, et ne garde que les virages utiles quand il faut contourner.
 - On ne passe pas en diagonale entre deux obstacles qui se touchent par un coin.
 - Un groupe suit un seul chemin, puis chacun rejoint sa place à l'arrivée.
-- Un arbre abattu ou un rocher vidé libère sa case : une souche se traverse.
+- Un arbre abattu ou un rocher vidé libère sa case : une souche se traverse, et l'on peut bâtir dessus.
 - Les animaux suivent les mêmes règles quand ils errent, fuient ou chargent.
 
 ## Ce que ça change

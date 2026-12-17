@@ -10,6 +10,9 @@ class_name Settings
 ## événements) ou coupée. La chronique garde tout, quel que soit le choix.
 enum Narration { FULL, REDUCED, OFF }
 const NARRATION_LABELS: Array[String] = ["Complète", "Réduite", "Coupée"]
+## Une nouvelle installation commence en narration réduite (#150, bilan avant
+## la V1 : le narrateur revenait trop souvent).
+const DEFAULT_NARRATION: Narration = Narration.REDUCED
 
 ## Bulles des personnages (#83) : toutes, seulement les importantes
 ## (douleur, peur, deuil, réponse à un clic), ou aucune.
@@ -36,7 +39,7 @@ const DEFAULT_CLIMATE: String = "tempere"
 
 const PATH: String = "user://reglages.cfg"
 
-static var narration: Narration = Narration.FULL
+static var narration: Narration = DEFAULT_NARRATION
 static var bubbles: BubbleMode = BubbleMode.ALL
 static var game_speed: Speed = Speed.NORMAL
 static var ambience: bool = true
@@ -54,6 +57,15 @@ static var mode: String = "survie"
 static var difficulty: String = "facile"
 ## Le tutoriel (#149) : demandé par « Apprendre à jouer » pour la partie qui
 ## démarre (pas gardé) ; et déjà proposé au premier lancement (gardé).
+## Icônes d'action au-dessus des villageois (#151) : affichées par défaut.
+static var action_icons: bool = true
+## Défilement de la caméra quand la souris touche un bord de l'écran,
+## comme dans Age of Empires (ordinateur) : actif par défaut.
+static var edge_scroll: bool = true
+## Taille de l'interface (UiScale.Size) : moyenne par défaut.
+static var ui_size: int = 1
+## Couleurs vives (saturation et contraste un peu relevés) : par défaut.
+static var vivid_colors: bool = true
 static var tutorial_requested: bool = false
 static var tutorial_offered: bool = false
 
@@ -74,7 +86,7 @@ static func ensure_loaded() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(PATH) != OK:
 		return
-	narration = clampi(int(cfg.get_value("recits", "narration", Narration.FULL)), 0, Narration.OFF) as Narration
+	narration = clampi(int(cfg.get_value("recits", "narration", DEFAULT_NARRATION)), 0, Narration.OFF) as Narration
 	bubbles = clampi(int(cfg.get_value("recits", "bulles", BubbleMode.ALL)), 0, BubbleMode.NONE) as BubbleMode
 	game_speed = clampi(int(cfg.get_value("jeu", "vitesse", Speed.NORMAL)), 0, Speed.FAST) as Speed
 	ambience = bool(cfg.get_value("ambiance", "active", true))
@@ -85,6 +97,10 @@ static func ensure_loaded() -> void:
 		mode = "survie"
 	difficulty = str(cfg.get_value("jeu", "difficulte", "facile"))
 	tutorial_offered = bool(cfg.get_value("jeu", "tutoriel_propose", false))
+	action_icons = bool(cfg.get_value("affichage", "icones_action", true))
+	edge_scroll = bool(cfg.get_value("commandes", "defilement_bords", true))
+	vivid_colors = bool(cfg.get_value("affichage", "couleurs_vives", true))
+	ui_size = clampi(int(cfg.get_value("affichage", "taille_interface", 1)), 0, 2)
 
 static func save() -> void:
 	var cfg := ConfigFile.new()
@@ -97,11 +113,35 @@ static func save() -> void:
 	cfg.set_value("jeu", "mode", mode)
 	cfg.set_value("jeu", "difficulte", difficulty)
 	cfg.set_value("jeu", "tutoriel_propose", tutorial_offered)
+	cfg.set_value("affichage", "icones_action", action_icons)
+	cfg.set_value("commandes", "defilement_bords", edge_scroll)
+	cfg.set_value("affichage", "taille_interface", ui_size)
+	cfg.set_value("affichage", "couleurs_vives", vivid_colors)
 	cfg.save(PATH)
 
 static func set_narration(value: Narration) -> void:
 	ensure_loaded()
 	narration = value
+	save()
+
+static func set_action_icons(on: bool) -> void:
+	ensure_loaded()
+	action_icons = on
+	save()
+
+static func set_edge_scroll(on: bool) -> void:
+	ensure_loaded()
+	edge_scroll = on
+	save()
+
+static func set_vivid_colors(on: bool) -> void:
+	ensure_loaded()
+	vivid_colors = on
+	save()
+
+static func set_ui_size(value: int) -> void:
+	ensure_loaded()
+	ui_size = clampi(value, 0, 2)
 	save()
 
 static func set_bubbles(value: BubbleMode) -> void:

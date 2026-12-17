@@ -12,6 +12,10 @@ var _settings_button: Button
 var _settings_panel: PanelContainer
 var _narration_choice: OptionButton
 var _bubbles_choice: OptionButton
+var _icons_choice: OptionButton
+var _edge_choice: OptionButton
+var _ui_choice: OptionButton
+var _colors_choice: OptionButton
 var _climate_choice: OptionButton
 var _difficulty_choice: OptionButton
 ## Le choix du mode (#145), avant « Jouer » : un bouton par mode, et une
@@ -23,6 +27,11 @@ var _encyclopedia_button: Button
 var _encyclopedia: EncyclopediaPanel
 
 const NARRATION_HELP: String = "Complète : le narrateur raconte tout.\nRéduite : seulement les premières fois et les grands événements.\nCoupée : il se tait. La chronique garde tout, quel que soit le choix."
+const SETTINGS_WIDTH: float = 680.0
+const COLORS_HELP: String = "« Vives » relève un peu la saturation et le contraste du monde ; « D'origine » montre les dessins tels quels, et soulage un ordinateur qui peine."
+const UI_HELP: String = "La taille des textes et des panneaux sur un grand écran. « Moyenne » garde l'écran de 1280 × 720 tel quel et montre plus de carte sur un écran Full HD ou 2K ; « Grande » agrandit tout comme l'écran."
+const EDGE_HELP: String = "Sur ordinateur, la souris posée contre un bord de l'écran fait glisser la caméra de ce côté. Les flèches, ZQSD et le bouton du milieu marchent toujours."
+const ICONS_HELP: String = "Une petite icône au-dessus de chaque villageois dit ce qu'il fait : hache, panier, pioche, marteau, repos, épée."
 const CLIMATE_HELP: String = "Un seul climat par carte : il décide des saisons, de la météo et du froid.\nTempéré : printemps, été, automne et hiver, de 3 mois chacun. Les autres climats arrivent bientôt."
 const SEED_HELP: String = "Une même graine donne toujours la même carte. Vide : une carte au hasard.\nLa graine de la partie s'affiche dans son menu, avec « Rejouer cette carte »."
 const DIFFICULTY_HELP: String = "Mode Survie : le nombre et la force des vagues de pillards.\nFacile : 5 vagues, la première après 10 minutes. Normale : 10 vagues. Difficile : 10 vagues plus tôt et plus fortes."
@@ -31,6 +40,8 @@ const BUBBLES_HELP: String = "Toutes : les personnages disent ce qu'ils ressente
 func _ready() -> void:
 	set_process_input(true)
 	Settings.ensure_loaded()
+	# la taille de l'interface suit la taille de l'écran (écrans 2K)
+	UiScale.apply(get_tree())
 	_play_button.pressed.connect(_on_play_pressed)
 	_build_mode_choice()
 	_settings_button = Button.new()
@@ -54,6 +65,7 @@ func _ready() -> void:
 	$CenterContainer/VBoxContainer.add_child(_encyclopedia_button)
 	$CenterContainer/VBoxContainer.move_child(_encyclopedia_button, _settings_button.get_index())
 	_build_tutorial_button()
+	_build_continue()
 
 func _build_mode_choice() -> void:
 	var vbox: VBoxContainer = $CenterContainer/VBoxContainer
@@ -143,11 +155,88 @@ func _build_tutorial_button() -> void:
 		Settings.save()
 
 func _on_tutorial_pressed() -> void:
-	Settings.tutorial_requested = true
-	get_tree().change_scene_to_file("res://scenes/game/game.tscn")
+	_confirm_new_game(func() -> void:
+		Settings.tutorial_requested = true
+		get_tree().change_scene_to_file("res://scenes/game/game.tscn"))
 
 func _on_play_pressed() -> void:
+	_confirm_new_game(func() -> void: get_tree().change_scene_to_file("res://scenes/game/game.tscn"))
+
+# -------------------------------------------------------------------------------
+# Reprendre une partie (#152)
+# -------------------------------------------------------------------------------
+## « Continuer », au-dessus du choix du mode, quand une partie est enregistrée ;
+## dessous, ce qu'elle est (« Survie · Mois 2 · An 1 · 7 habitants »).
+var continue_button: Button
+var save_info: Label
+## « Jouer » avec une partie enregistrée : on demande avant de l'écraser.
+var confirm_dialog: ConfirmationDialog
+var _confirmed_action: Callable = Callable()
+const OLD_SAVE_TEXT: String = "La partie enregistrée vient d'une ancienne version du jeu : elle ne peut pas être reprise. La prochaine partie la remplacera."
+
+func _build_continue() -> void:
+	var vbox: VBoxContainer = $CenterContainer/VBoxContainer
+	continue_button = Button.new()
+	continue_button.text = "Continuer"
+	continue_button.custom_minimum_size = Vector2(200, 56)
+	continue_button.add_theme_font_size_override("font_size", 28)
+	continue_button.pressed.connect(_on_continue_pressed)
+	vbox.add_child(continue_button)
+	save_info = Label.new()
+	save_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	save_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	save_info.custom_minimum_size.x = 520.0
+	save_info.add_theme_font_size_override("font_size", 15)
+	save_info.modulate = Color(0.85, 0.85, 0.85)
+	vbox.add_child(save_info)
+	# au-dessus du choix du mode : reprendre passe avant
+	var first: int = mode_buttons.values()[0].get_parent().get_index() if not mode_buttons.is_empty() else _play_button.get_index()
+	vbox.move_child(continue_button, first)
+	vbox.move_child(save_info, first + 1)
+	confirm_dialog = ConfirmationDialog.new()
+	confirm_dialog.title = "Nouvelle partie"
+	confirm_dialog.ok_button_text = "Nouvelle partie"
+	confirm_dialog.cancel_button_text = "Annuler"
+	confirm_dialog.dialog_autowrap = true
+	confirm_dialog.confirmed.connect(func() -> void:
+		SaveGame.delete()
+		if _confirmed_action.is_valid():
+			_confirmed_action.call())
+	add_child(confirm_dialog)
+	refresh_save()
+
+## Montre « Continuer » s'il y a une partie à reprendre, ou dit pourquoi une
+## ancienne ne peut pas l'être.
+func refresh_save() -> void:
+	var st: String = SaveGame.status()
+	continue_button.visible = st == "ok"
+	save_info.visible = st != "aucune"
+	# deux lignes de plus : on resserre pour tenir dans un écran de 720 px
+	$CenterContainer/VBoxContainer.add_theme_constant_override("separation", 10 if save_info.visible else 16)
+	if st == "ok":
+		save_info.text = Encyclopedia.french_spacing("Partie en cours : " + SaveGame.summary(SaveGame.read()))
+		save_info.add_theme_color_override("font_color", Color(0.9, 0.9, 0.9))
+	elif st == "ancienne":
+		save_info.text = Encyclopedia.french_spacing(OLD_SAVE_TEXT)
+		save_info.add_theme_color_override("font_color", Color(1.0, 0.75, 0.45))
+
+func _on_continue_pressed() -> void:
+	var data: Dictionary = SaveGame.read()
+	if int(data.get("version", 0)) != SaveGame.VERSION:
+		refresh_save()
+		return
+	SaveGame.pending = data
 	get_tree().change_scene_to_file("res://scenes/game/game.tscn")
+
+## Une nouvelle partie : tout de suite s'il n'y a rien à perdre, sinon
+## après confirmation (la partie enregistrée est alors effacée).
+func _confirm_new_game(action: Callable) -> void:
+	if not SaveGame.exists():
+		action.call()
+		return
+	_confirmed_action = action
+	confirm_dialog.dialog_text = Encyclopedia.french_spacing("Une partie est en cours (%s). Une nouvelle partie la remplacera : elle ne pourra plus être reprise." % SaveGame.summary(SaveGame.read()))
+	confirm_dialog.popup_centered(Vector2i(520, 0))
 
 func _build_settings_panel() -> void:
 	_settings_panel = PanelContainer.new()
@@ -159,9 +248,14 @@ func _build_settings_panel() -> void:
 	style.set_corner_radius_all(8)
 	style.set_content_margin_all(16.0)
 	_settings_panel.add_theme_stylebox_override("panel", style)
+	# la liste défile si l'écran est trop bas ; les aides passent à la ligne
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_settings_panel.add_child(scroll)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
-	_settings_panel.add_child(box)
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(box)
 	var title := Label.new()
 	title.text = "Réglages"
 	title.add_theme_font_size_override("font_size", 22)
@@ -172,6 +266,23 @@ func _build_settings_panel() -> void:
 	_bubbles_choice = _add_choice(box, "Bulles", Settings.BUBBLES_LABELS, int(Settings.bubbles), BUBBLES_HELP)
 	_bubbles_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_bubbles(i as Settings.BubbleMode))
+	# icônes d'action au-dessus des villageois (#151)
+	_icons_choice = _add_choice(box, "Icônes", ["Affichées", "Cachées"] as Array[String], 0 if Settings.action_icons else 1, ICONS_HELP)
+	_icons_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_action_icons(i == 0))
+	# la taille de l'interface (écrans 2K et plus)
+	_ui_choice = _add_choice(box, "Interface", UiScale.LABELS, Settings.ui_size, UI_HELP)
+	_ui_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_ui_size(i)
+		UiScale.apply(get_tree()))
+	# les couleurs du monde : vives (par défaut) ou d'origine
+	_colors_choice = _add_choice(box, "Couleurs", ["Vives", "D'origine"] as Array[String], 0 if Settings.vivid_colors else 1, COLORS_HELP)
+	_colors_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_vivid_colors(i == 0))
+	# la souris contre un bord de l'écran fait glisser la caméra
+	_edge_choice = _add_choice(box, "Bords de l'écran", ["Font défiler", "Inactifs"] as Array[String], 0 if Settings.edge_scroll else 1, EDGE_HELP)
+	_edge_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_edge_scroll(i == 0))
 	# difficulté du mode Survie (#79)
 	var diffs: Array[String] = Waves.difficulties()
 	var diff_labels: Array[String] = []
@@ -208,6 +319,7 @@ func _build_settings_panel() -> void:
 	row.add_child(_seed_edit)
 	var help := Label.new()
 	help.text = SEED_HELP
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.add_theme_font_size_override("font_size", 13)
 	help.modulate = Color(0.8, 0.8, 0.8)
 	box.add_child(help)
@@ -215,9 +327,15 @@ func _build_settings_panel() -> void:
 	close.text = "Fermer"
 	close.pressed.connect(func() -> void: _settings_panel.visible = false)
 	box.add_child(close)
-	_settings_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_settings_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_settings_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	# au centre, 680 pixels de large, toute la hauteur moins une marge
+	_settings_panel.anchor_left = 0.5
+	_settings_panel.anchor_right = 0.5
+	_settings_panel.anchor_top = 0.0
+	_settings_panel.anchor_bottom = 1.0
+	_settings_panel.offset_left = -SETTINGS_WIDTH * 0.5
+	_settings_panel.offset_right = SETTINGS_WIDTH * 0.5
+	_settings_panel.offset_top = 16.0
+	_settings_panel.offset_bottom = -16.0
 	add_child(_settings_panel)
 
 ## Une ligne de réglage : son nom, la liste des choix, puis une aide.
@@ -236,6 +354,7 @@ func _add_choice(box: VBoxContainer, title: String, labels: Array[String], curre
 	row.add_child(choice)
 	var help := Label.new()
 	help.text = help_text
+	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.add_theme_font_size_override("font_size", 13)
 	help.modulate = Color(0.8, 0.8, 0.8)
 	box.add_child(help)

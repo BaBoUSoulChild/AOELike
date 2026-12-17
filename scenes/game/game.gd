@@ -202,6 +202,7 @@ var _toasts: ToastStack = null
 ## Vrai si le joueur utilise le doigt : les instructions parlent de taps.
 var _touch_mode: bool = false
 var _lod: LodLayer = null
+var _action_icons: ActionIcons = null
 var _see_through_timer: float = 0.0
 ## Les dessins qui couvrent un des siens en ce moment (Sprite2D → vrai).
 var _covers: Dictionary = {}
@@ -247,7 +248,9 @@ var tree_sizes: bool = true
 ## l'éteignent par défaut (wants_sleep()).
 var sleep_offscreen: bool = true
 const AWAKE_MARGIN: float = 160.0
-const START_ZOOM: float = 0.5
+## Zoom de départ : 0,7 depuis le sprint 18 (#151, bilan avant la V1 : à 0,5
+## un villageois ne faisait qu'une vingtaine de pixels).
+const START_ZOOM: float = 0.7
 var start_zoom: float = START_ZOOM
 ## Usure des bâtiments (#55). Les tests l'éteignent par défaut, pour garder
 ## des dégâts exacts.
@@ -329,6 +332,13 @@ var JOY_DISTANCE: float = Distances.metres("village", "joie", 15.0)
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
 	Settings.ensure_loaded()
+	# « Continuer » (#152) : la carte, le mode et la difficulté de la partie
+	# enregistrée, avant de poser la carte
+	var resume: Dictionary = SaveGame.pending
+	SaveGame.pending = {}
+	if not resume.is_empty():
+		SaveGame.prepare(self, resume)
+		Settings.tutorial_requested = false
 	# le tutoriel (#149), demandé à l'écran titre : sans meutes ni gibier,
 	# rien ne vient gêner la joueuse qui apprend
 	if mode == "" and Settings.tutorial_requested:
@@ -377,7 +387,13 @@ func _ready() -> void:
 	_build_select_rect()
 	_build_mini_map()
 	_build_goal()
-	narrate("debut")
+	_set_narrator_blockers()
+	if resume.is_empty():
+		narrate("debut")
+	else:
+		SaveGame.apply(self, resume)
+		notify(ToastStack.Category.PRODUCTION, "Partie reprise : %s" % clock.date_text())
+	_setup_autosave()
 	if OS.has_feature("web"):
 		JavaScriptBridge.eval("""
 			(function(){
@@ -391,6 +407,7 @@ func _ready() -> void:
 		""")
 
 func _on_back_pressed() -> void:
+	save_now()
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	get_tree().change_scene_to_file("res://scenes/main/main.tscn")
@@ -404,6 +421,32 @@ func _exit_tree() -> void:
 # -------------------------------------------------------------------------------
 # Le temps qui passe (#57)
 # -------------------------------------------------------------------------------
+## Couleurs vives (retour du test de la V1) : une passe sur l'image du monde,
+## entre le monde et l'interface ; « D'origine » dans les réglages la coupe.
+const COLOR_SATURATION: float = 1.25
+const COLOR_CONTRAST: float = 1.08
+var color_grade: ColorRect = null
+
+func _build_color_grade() -> void:
+	var layer := CanvasLayer.new()
+	layer.name = "Couleurs"
+	layer.layer = 5  # sous l'interface (UILayer : 10)
+	add_child(layer)
+	color_grade = ColorRect.new()
+	color_grade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	color_grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var mat := ShaderMaterial.new()
+	mat.shader = load("res://scenes/world/color_grade.gdshader")
+	mat.set_shader_parameter("saturation", COLOR_SATURATION)
+	mat.set_shader_parameter("contrast", COLOR_CONTRAST)
+	color_grade.material = mat
+	layer.add_child(color_grade)
+	apply_colors()
+
+func apply_colors() -> void:
+	if color_grade != null:
+		color_grade.visible = Settings.vivid_colors
+
 func _build_clock() -> void:
 	clock = GameClock.new()
 	clock.name = "Horloge"
@@ -411,6 +454,7 @@ func _build_clock() -> void:
 	_daylight = CanvasModulate.new()
 	_daylight.name = "Lumiere"
 	add_child(_daylight)
+	_build_color_grade()
 	apply_game_speed()
 	clock.night.connect(_on_night)
 	clock.dawn.connect(_on_dawn)
@@ -701,6 +745,11 @@ func _build_lod() -> void:
 	_lod.name = "VueDeLoin"
 	_lod.game = self
 	add_child(_lod)
+	# ce que fait chacun, en icône au-dessus de sa tête (#151)
+	_action_icons = ActionIcons.new()
+	_action_icons.name = "IconesAction"
+	_action_icons.game = self
+	add_child(_action_icons)
 
 func _build_ambience() -> void:
 	_ambience = Ambience.new()
@@ -746,7 +795,7 @@ func _update_world(delta: float) -> void:
 	if DisplayServer.get_name() != "headless":
 		watch_fluidity(Engine.get_frames_per_second(), delta / maxf(0.01, Engine.time_scale))
 	if _fps_label != null and _fps_label.visible:
-		_fps_label.text = fps_text(Engine.get_frames_per_second())
+		_fps_label.text = fps_text(Engine.get_frames_per_second()) + ("\n" + SLOW_HINT if is_struggling() else "")
 		_fps_label.modulate = fps_color(Engine.get_frames_per_second())
 	_clock_refresh -= delta
 	if _clock_refresh <= 0.0:
@@ -788,7 +837,8 @@ static func fps_color(fps: float) -> Color:
 	return Color(1.0, 0.45, 0.4)
 
 ## Le jeu peine (#130) : sous 60 % du budget pendant SLOW_WARN_SECONDS, le
-## narrateur explique une fois comment l'alléger. Pas sans écran (tests).
+## compteur F9 explique comment l'alléger. Le narrateur n'en parle plus au
+## joueur (#150, bilan avant la V1 : un message pour développeur).
 const SLOW_WARN_RATIO: float = 0.6
 const SLOW_WARN_SECONDS: float = 15.0
 var _slow_time: float = 0.0
@@ -798,9 +848,13 @@ func watch_fluidity(fps: float, delta: float) -> void:
 		_slow_time = 0.0
 		return
 	_slow_time += delta
-	if _slow_time >= SLOW_WARN_SECONDS:
-		_slow_time = -INF  # une seule fois par partie
-		narrate("fluidite", {"images": roundi(fps), "objectif": fps_target()})
+
+## Vrai quand le jeu peine depuis SLOW_WARN_SECONDS (#130, #150).
+func is_struggling() -> bool:
+	return _slow_time >= SLOW_WARN_SECONDS
+
+## Le conseil du compteur F9 quand le jeu peine.
+const SLOW_HINT: String = "Le jeu peine : baissez l'ambiance (Menu)\nou éloignez la caméra des forêts"
 
 func toggle_fps() -> void:
 	if _fps_label == null:
@@ -808,10 +862,14 @@ func toggle_fps() -> void:
 		_fps_label.add_theme_font_size_override("font_size", 14)
 		_fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
 		_fps_label.add_theme_constant_override("outline_size", 4)
-		_fps_label.anchor_left = 1.0
-		_fps_label.anchor_right = 1.0
-		_fps_label.offset_left = -190.0
-		_fps_label.offset_top = 300.0
+		# au centre, sous l'objectif : loin de la mini-carte et des panneaux
+		_fps_label.anchor_left = 0.5
+		_fps_label.anchor_right = 0.5
+		_fps_label.offset_left = -220.0
+		_fps_label.offset_right = 220.0
+		_fps_label.offset_top = 74.0
+		_fps_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_fps_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_fps_label.visible = false
 		$UILayer.add_child(_fps_label)
 	_fps_label.visible = not _fps_label.visible
@@ -1040,10 +1098,24 @@ func _unblock(obj: Object) -> void:
 	path_grid.block_cells(_blocking[obj], -1)
 	_blocking.erase(obj)
 
+## Les souches et les gisements vides sous un nouveau bâtiment s'en vont
+## (session de test de la V1 : on bâtit là où la forêt a été coupée).
+func _clear_stumps(tiles: Array[Vector2i]) -> void:
+	var inside: Dictionary = {}
+	for t: Vector2i in tiles:
+		inside[t] = true
+	for child: Node in _units_container.get_children():
+		var n := child as ResourceNode
+		if n != null and n.farm == null and n.is_depleted() and not n.is_queued_for_deletion() \
+				and inside.has(IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position))):
+			_resource_nodes.erase(n)
+			n.queue_free()
+
 ## Un bâtiment entre dans le village : ses tuiles sont prises, le jeu suit
 ## sa production, ses dégâts et sa destruction.
 func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 	b.tiles = tiles
+	_clear_stumps(tiles)
 	for t: Vector2i in tiles:
 		_occupied_tiles[t] = true
 	# on contourne le bâtiment, sauf un champ que l'on traverse (#131)
@@ -1570,6 +1642,9 @@ func _on_build_tick(h: Human, site: Node2D, work: float) -> void:
 
 ## Chantier terminé : les bâtisseurs s'arrêtent, le village est prévenu.
 func _on_building_completed(b: Building, last: Human) -> void:
+	# ceux qui ont bâti une ferme s'y mettent aussitôt (question de la session
+	# de test V1 : « à quoi sert la ferme ? »)
+	var farmers: Array[Human] = builders_of(b) if b is Farm else ([] as Array[Human])
 	_stop_builds(b)
 	tally["batiments"] += 1
 	var places: int = b.get_places()
@@ -1588,7 +1663,10 @@ func _on_building_completed(b: Building, last: Human) -> void:
 		narrate(own if Recits.has_section("narrateur." + own) else "construction_finie", vars, last)
 		speak(last, "construction_finie")
 	if b is Farm:
-		_sow_field(b as Farm)
+		var field: ResourceNode = _sow_field(b as Farm)
+		for v: Human in farmers:
+			if is_instance_valid(v) and not v.is_dead():
+				v.go_collect(field, _town_center.get_deposit_position())
 	# la fierté du village (#88)
 	for v: Human in _villagers:
 		v.mood.feel("fierte")
@@ -1765,7 +1843,10 @@ func _layout_left_panels() -> void:
 	var y: float = _left_column.y
 	_check_others()
 	var tasks: Array[String] = selection_tasks()
-	_selection_panel.set_tasks(tasks.has("entrainement"), tasks.size() < UnitStats.TASKS.size(), others_open)
+	# « Autres tâches » : construire ou s'entraîner, si l'un des deux manque
+	# (la récolte se donne au clic droit, pas dans la fiche)
+	var others: bool = not (tasks.has("construire") and tasks.has("entrainement"))
+	_selection_panel.set_tasks(tasks.has("entrainement"), others, others_open)
 	# une autre sélection : sa fiche s'affiche en entier (#159)
 	if _selection_panel.collapsed and _selected_units != _collapsed_for:
 		_selection_panel.collapsed = false
@@ -2058,14 +2139,9 @@ func _layout_mini_map() -> void:
 	# au-dessus de la barre d'aide, même quand elle passe sur deux lignes
 	var bottom: float = minf(view.y + _help.offset_top, _help.get_global_rect().position.y) - 6.0
 	_mini_map.position = Vector2(view.x - w - 10.0, bottom - _mini_map.size.y)
-	# l'encadré du narrateur, au centre, glisse à gauche s'il touchait la mini-carte
-	_narrator_box.place(-_help.offset_top + 8.0, view.x)
-	if _mini_map.is_shown():
-		var overlap: float = view.x / 2.0 + _narrator_box.offset_right - (_mini_map.position.x - 8.0)
-		var room: float = view.x / 2.0 + _narrator_box.offset_left - 16.0
-		var dx: float = clampf(overlap, 0.0, maxf(0.0, room))
-		_narrator_box.offset_left -= dx
-		_narrator_box.offset_right -= dx
+	# l'encadré du narrateur se pose entre la mini-carte et les fiches (#150)
+	_narrator_box.bottom_margin = -_help.offset_top + 8.0
+	_narrator_box.fit()
 
 func _mini_map_buildings() -> Array:
 	var out: Array = []
@@ -2578,13 +2654,18 @@ func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2, bush: bool = fals
 	return false
 
 func _on_resource_depleted(node: ResourceNode) -> void:
-	# une souche ou une mine vide se traverse (#131)
+	# une souche ou une mine vide se traverse (#131), et l'on y bâtit
+	# (session de test de la V1) ; un champ moissonné reste à sa ferme
 	_unblock(node)
+	if node.farm == null and not (node.resource_type == ResourceNode.Type.FOOD and not node.berries):
+		_occupied_tiles.erase(IsoUtils.round_tile(IsoUtils.screen_to_tile(node.position)))
 	if _mini_map != null:
 		_mini_map.clear(IsoUtils.round_tile(IsoUtils.screen_to_tile(node.position)))
 	var idx: int = _resource_nodes.find(node)
 	if idx >= 0:
 		_resource_nodes.remove_at(idx)
+	if _loading:
+		return  # une partie reprise (#152) : rien à raconter
 	var near: Dictionary = {"voisinage": SelectionPanel._decimal(Echelle.metres(Human.NEXT_RESOURCE_TILES), 1)}
 	match node.resource_type:
 		ResourceNode.Type.WOOD:
@@ -2719,9 +2800,13 @@ func _spawn_starting_villagers() -> void:
 		_spawn_villager_at(tile.x, tile.y)
 
 func _spawn_villager_at(tx: int, ty: int, class_id: String = "villageois") -> Human:
-	var v: Human = _make_human(class_id)
+	return _adopt_human(_make_human(class_id), _tile_to_screen(tx, ty))
+
+## Un humain entre au village, ici : le jeu suit ses récoltes, ses
+## chantiers, ses blessures, sa vie.
+func _adopt_human(v: Human, pos: Vector2) -> Human:
 	v.struck.connect(_on_struck)
-	v.position = _tile_to_screen(tx, ty)
+	v.position = pos
 	_units_container.add_child(v)
 	v.selected.connect(_on_villager_selected)
 	v.collected.connect(_on_villager_collected)
@@ -2812,8 +2897,9 @@ func _on_struck(_h: Human, resource: ResourceNode) -> void:
 
 ## Attaqué (#39) : un toast d'alerte, qui mène à lui ; pas plus d'un toutes
 ## les 10 secondes, pour ne pas noyer le joueur pendant un combat.
-func _on_villager_attacked(unit: Unit, _attacker: Unit) -> void:
+func _on_villager_attacked(unit: Unit, attacker: Unit) -> void:
 	narrate("attaque", {}, unit)
+	call_for_help(unit, attacker)
 	# peur (#83) : un courageux a moins peur
 	(unit as Human).mood.feel("peur", 0.5 if unit.is_brave() else 1.0)
 	speak(unit, "attaque")
@@ -2821,6 +2907,34 @@ func _on_villager_attacked(unit: Unit, _attacker: Unit) -> void:
 		return
 	_last_attack_alert = _clock
 	notify(ToastStack.Category.ALERT, attacked_text(unit as Human), unit.position)
+
+## Entraide (décision du PO du 17/12) : un pillard frappe un des vôtres ;
+## les courageux à HELP_DISTANCE mètres ou moins lâchent leur travail pour
+## l'attaquer, puis le reprennent. Ni les peureux (ils s'abritent), ni ceux
+## qui se battent déjà, ni ceux que vous envoyez ailleurs (l'ordre de
+## déplacement passe avant, décision 20), ni ceux qui sont à l'abri. Contre
+## la faune, chacun se défend seul, comme avant. Renvoie ceux qui viennent.
+var HELP_DISTANCE: float = Distances.metres("village", "entraide", 10.0)
+
+func call_for_help(victim: Unit, attacker: Unit) -> Array[Human]:
+	var helpers: Array[Human] = []
+	if victim == null or attacker == null or not is_instance_valid(attacker) or attacker.is_dead() \
+			or attacker.faction != Unit.Faction.ENEMY or victim.faction != Unit.Faction.PLAYER:
+		return helpers
+	for h: Human in _villagers:
+		if h == victim or not is_instance_valid(h) or h.is_dead() or h.retired or not h.is_brave() \
+				or not h.can_attack() or not h.can_be_picked() or h.is_move_ordered() \
+				or h._state == Unit.State.ATTACKING or h._state == Unit.State.FLEEING:
+			continue
+		if Echelle.ground_distance(h.position, victim.position) > HELP_DISTANCE:
+			continue
+		if h.attack(attacker, false):
+			helpers.append(h)
+	if not helpers.is_empty():
+		speak(helpers[0], "entraide")
+		narrate("entraide", {"victime": (victim as Human).first_name if victim is Human else "",
+			"distance": roundi(HELP_DISTANCE)}, helpers[0])
+	return helpers
 
 ## « Un villageois est attaqué », « Une soldate est attaquée » : la classe de
 ## l'humain attaqué, accordée (recette du sprint 11).
@@ -3084,6 +3198,17 @@ func _order_reply(kind: String, units: Array[Human]) -> void:
 		if speak(v, kind) != null:
 			return
 
+## L'encadré du narrateur ne couvre jamais une fiche, un menu ou la
+## mini-carte (#150) : il se pose entre eux, ou attend.
+func _set_narrator_blockers() -> void:
+	for c: Control in [_selection_panel, _build_menu, _building_panel, _cave_panel, _multi_bar, _mini_map,
+			_produce_button, _artisan_button]:
+		if c != null:
+			_narrator_box.blockers.append(c)
+	# en haut, sous l'objectif de la partie
+	if _goal_label != null and _goal_label.visible:
+		_narrator_box.top_margin = _goal_label.offset_top + 34.0
+
 ## Récits (#82) : l'encadré du narrateur en bas au centre, au-dessus des
 ## instructions ; le bouton « Chronique » en haut à droite.
 func _build_narration() -> void:
@@ -3250,7 +3375,7 @@ func help_text() -> String:
 		return "%s · %s ailleurs : désélectionner" % [b.display_name(), tap]
 	if _touch_mode:
 		return "Tap : sélectionner · Appui long : multi-sélection · Glisser : caméra · Pincer : zoom"
-	return "Clic : sélectionner · Glisser : rectangle (Maj : ajouter) · Double-clic : tous · ZQSD : caméra · Molette : zoom"
+	return "Clic : sélectionner · Glisser : rectangle (Maj : ajouter) · Double-clic : même classe · ZQSD : caméra · Molette : zoom"
 
 ## Centre la caméra sur un point du monde (clic sur un toast).
 func _focus_camera(world_pos: Vector2) -> void:
@@ -3562,6 +3687,7 @@ func _setup_camera_limits() -> void:
 
 func _process(delta: float) -> void:
 	_clock += delta
+	_tick_autosave(delta)
 	# hors de l'écran, les dessins des personnages dorment (#130)
 	Unit.awake_rect = view_rect(AWAKE_MARGIN) if sleep_offscreen else Rect2()
 	_update_world(delta)
@@ -3662,8 +3788,31 @@ func _update_production_status() -> void:
 		badge.visible = n > 0
 		badge.text = "×%d" % n
 
-func _move_camera_keyboard(delta: float) -> void:
+## Défilement par les bords (ordinateur) : la souris à moins de
+## EDGE_SCROLL_MARGIN pixels d'un bord de l'écran fait glisser la caméra de ce
+## côté, à la vitesse du clavier. Rien au doigt, ni quand la souris a quitté
+## la fenêtre ou que la fenêtre n'a plus la main.
+const EDGE_SCROLL_MARGIN: float = 8.0
+var _mouse_inside: bool = true
+
+func edge_scroll_dir(mouse: Vector2, screen: Vector2) -> Vector2:
 	var dir := Vector2.ZERO
+	if not Settings.edge_scroll or _touch_mode or not _mouse_inside:
+		return dir
+	if mouse.x < 0.0 or mouse.y < 0.0 or mouse.x > screen.x or mouse.y > screen.y:
+		return dir
+	if mouse.x <= EDGE_SCROLL_MARGIN:
+		dir.x -= 1.0
+	elif mouse.x >= screen.x - EDGE_SCROLL_MARGIN:
+		dir.x += 1.0
+	if mouse.y <= EDGE_SCROLL_MARGIN:
+		dir.y -= 1.0
+	elif mouse.y >= screen.y - EDGE_SCROLL_MARGIN:
+		dir.y += 1.0
+	return dir
+
+func _move_camera_keyboard(delta: float) -> void:
+	var dir := edge_scroll_dir(get_viewport().get_mouse_position(), get_viewport().get_visible_rect().size)
 	if Input.is_key_pressed(KEY_Q) or Input.is_key_pressed(KEY_A) or Input.is_action_pressed("ui_left"):
 		dir.x -= 1.0
 	if Input.is_key_pressed(KEY_D) or Input.is_action_pressed("ui_right"):
@@ -3693,6 +3842,8 @@ func _move_camera_keyboard(delta: float) -> void:
 ## seconde (mesure de la fluidité, #51) ; F10 : la vague suivante arrive
 ## tout de suite (débogage, #79).
 func _input(event: InputEvent) -> void:
+	if event is InputEventMouseMotion:
+		_mouse_inside = true
 	if event is InputEventScreenTouch:
 		_touch_mode = true
 	elif event is InputEventMouseButton and (event as InputEventMouseButton).device != -1:
@@ -3882,6 +4033,109 @@ func _select_in_rect(a: Vector2, b: Vector2, add: bool = false) -> void:
 func _handle_right_action(world_pos: Vector2) -> void:
 	if _selected_units.is_empty():
 		return
+	# une tâche hors du métier (un chevalier sur un arbre) : ceux dont c'est
+	# le métier obéissent, les autres attendent une confirmation (session de
+	# test de la V1)
+	var task: String = order_task_at(world_pos)
+	var off: Array[Human] = off_class(_selected_units, task)
+	if off.is_empty():
+		_do_right_action(world_pos)
+		return
+	var keep: Array[Human] = _selected_units.duplicate()
+	var on: Array[Human] = keep.filter(func(v: Human) -> bool: return not off.has(v))
+	if not on.is_empty():
+		_selected_units = on
+		_do_right_action(world_pos)
+		_selected_units = keep
+	_ask_off_class(off, world_pos, task)
+
+## La tâche que donnerait un clic droit ici : « recolter », « construire »
+## (bâtir ou réparer), ou "" (se déplacer, attaquer, déposer…).
+func order_task_at(world_pos: Vector2) -> String:
+	if _hostile_unit_at(world_pos) != null:
+		return ""
+	if _find_resource_at(world_pos) != null:
+		return "recolter"
+	var b: Building = _building_at(world_pos)
+	if b is Farm and (b as Farm).is_fallow():
+		return "recolter"
+	if b == null or b.is_ruined() or _depleted_resource_at(world_pos) != null:
+		return ""
+	if b.needs_work() or (b.can_be_repaired() and b.health.is_wounded()):
+		return "construire"
+	return ""
+
+## Ceux pour qui cette tâche n'est pas le métier (classes.cfg, clé taches).
+func off_class(units: Array[Human], task: String) -> Array[Human]:
+	var out: Array[Human] = []
+	if task == "":
+		return out
+	for v: Human in units:
+		if is_instance_valid(v) and v.class_id != "" and not UnitStats.primary_tasks(v.class_id).has(task):
+			out.append(v)
+	return out
+
+## Ce que fait la tâche, en mots : « couper du bois », « bâtir »…
+func task_words(world_pos: Vector2, task: String) -> String:
+	if task == "construire":
+		var b: Building = _building_at(world_pos)
+		return "bâtir" if b != null and b.needs_work() else "réparer"
+	var res: ResourceNode = _find_resource_at(world_pos)
+	if res == null or res.farm != null:
+		return "moissonner"
+	if res.berries:
+		return "cueillir des baies"
+	return ["couper du bois", "miner de l'or", "dépecer le gibier", "tailler la pierre"][res.resource_type]
+
+var off_class_dialog: ConfirmationDialog = null
+var _off_class_units: Array[Human] = []
+var _off_class_pos: Vector2 = Vector2.ZERO
+
+## La question : « Tugdual est chevalier : couper du bois n'est pas son
+## métier… ». Oui : ils y vont ; non : rien ne change pour eux.
+func _ask_off_class(units: Array[Human], world_pos: Vector2, task: String) -> void:
+	_off_class_units = units
+	_off_class_pos = world_pos
+	if off_class_dialog == null:
+		off_class_dialog = ConfirmationDialog.new()
+		off_class_dialog.title = "Pas son métier"
+		off_class_dialog.ok_button_text = "Oui, quand même"
+		off_class_dialog.cancel_button_text = "Non"
+		off_class_dialog.dialog_autowrap = true
+		off_class_dialog.confirmed.connect(_confirm_off_class)
+		$UILayer.add_child(off_class_dialog)
+	off_class_dialog.dialog_text = Encyclopedia.french_spacing(off_class_text(units, task_words(world_pos, task)))
+	off_class_dialog.popup_centered(Vector2i(460, 0))
+
+func off_class_text(units: Array[Human], what: String) -> String:
+	if units.size() == 1:
+		var v: Human = units[0]
+		return "%s est %s : %s n'est pas son métier, %s le fera moins bien. Lui en donner l'ordre quand même ?" % [
+			v.get_display_name(), v.get_class_label().to_lower(), what, "elle" if v.is_female() else "il"]
+	var counts: Dictionary = {}
+	for v: Human in units:
+		var label: String = str(v.stats.display_name if v.stats != null else v.class_id).to_lower()
+		counts[label] = int(counts.get(label, 0)) + 1
+	var parts: Array[String] = []
+	for label: String in counts:
+		var n: int = counts[label]
+		parts.append("%d %s%s" % [n, label, "s" if n > 1 else ""])
+	var who: String = parts[0] if parts.size() == 1 else ", ".join(parts.slice(0, parts.size() - 1)) + " et " + parts[-1]
+	return "%s n'est pas le métier de %s : ils le feront moins bien. Leur en donner l'ordre quand même ?" % [
+		what.substr(0, 1).to_upper() + what.substr(1), who]
+
+func _confirm_off_class() -> void:
+	var units: Array[Human] = _off_class_units.filter(func(v: Human) -> bool:
+		return is_instance_valid(v) and not v.is_dead())
+	_off_class_units = []
+	if units.is_empty():
+		return
+	var keep: Array[Human] = _selected_units.duplicate()
+	_selected_units = units
+	_do_right_action(_off_class_pos)
+	_selected_units = keep.filter(func(v: Human) -> bool: return is_instance_valid(v))
+
+func _do_right_action(world_pos: Vector2) -> void:
 	# un ennemi visé : attaque (#39)
 	var foe: Unit = _hostile_unit_at(world_pos)
 	if foe != null:
@@ -4228,15 +4482,19 @@ func _villagers_at(world_pos: Vector2) -> Array[Human]:
 	stack.sort_custom(func(a: Human, b: Human) -> bool: return a.position.y > b.position.y)
 	return stack
 
-## Double-clic sur un villageois : sélectionne tous les villageois visibles à
-## l'écran. Faux si le double-clic ne touche aucun villageois.
+## Double-clic sur un personnage : sélectionne les personnages de la même
+## classe (villageois, soldats, artisans…) visibles à l'écran, au zoom du
+## moment ; rien hors de la vue, ni à l'abri. Faux si le double-clic ne touche
+## aucun des siens (retour de la session de test V1).
 func _select_all_visible_from(world_pos: Vector2) -> bool:
-	if _villagers_at(world_pos).is_empty():
+	var hit: Array[Human] = _villagers_at(world_pos)
+	if hit.is_empty():
 		return false
-	var view: Rect2 = get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
+	var kind: String = hit[0].class_id
+	var view: Rect2 = view_rect()
 	_deselect_all()
 	for v: Human in _villagers:
-		if v.can_be_picked() and view.has_point(v.position):
+		if v.class_id == kind and v.visible and v.can_be_picked() and view.has_point(v.position):
 			v.set_selected(true)
 	return true
 
@@ -4712,6 +4970,7 @@ func _build_tutorial() -> void:
 	# au-dessus de la fiche et du menu « Construire » (la flèche montre leurs
 	# boutons) ; il s'efface quand l'encyclopédie, la chronique ou le menu s'ouvre
 	$UILayer.add_child(tutorial)
+	_narrator_box.blockers.append(tutorial._panel)
 	tutorial.step_done.connect(func(i: int) -> void:
 		notify(ToastStack.Category.PRODUCTION, "Étape réussie : %s" % Tutorial.title_of(tutorial.steps[i]).to_lower()))
 	tutorial.finished.connect(func() -> void:
@@ -4842,6 +5101,9 @@ func end_game(won: bool, reason: String) -> void:
 		return
 	game_over = true
 	victory = won
+	# la partie est finie : plus rien à reprendre (#152)
+	if autosave:
+		SaveGame.delete()
 	var lines: Array[String] = summary_lines()
 	narrate("victoire" if won else "defaite", {"duree": EndScreen.duration_text(_clock)})
 	_update_goal()
@@ -4875,3 +5137,108 @@ func summary_lines() -> Array[String]:
 
 func get_end_screen() -> EndScreen:
 	return _end_screen
+
+# -------------------------------------------------------------------------------
+# La sauvegarde (#152)
+# -------------------------------------------------------------------------------
+## Faux : la partie ne s'enregistre pas (les tests, par défaut).
+var autosave: bool = true
+## Vrai pendant la reprise d'une partie : rien n'est raconté.
+var _loading: bool = false
+## Une sauvegarde toutes les minutes de jeu affiché (temps réel, hors pause).
+const AUTOSAVE_SECONDS: float = 60.0
+var _autosave_left: float = AUTOSAVE_SECONDS
+## Le rappel du navigateur : onglet caché ou fermé (gardé pour qu'il vive).
+var _web_hide_callback: Variant = null
+
+func _setup_autosave() -> void:
+	if not autosave or not OS.has_feature("web"):
+		return
+	_web_hide_callback = JavaScriptBridge.create_callback(func(_args: Array) -> void: save_now())
+	var window: JavaScriptObject = JavaScriptBridge.get_interface("window")
+	if window != null:
+		window.godotSaveGame = _web_hide_callback
+		JavaScriptBridge.eval("""
+			(function(){
+				function save(){ if (window.godotSaveGame) { window.godotSaveGame(); } }
+				document.addEventListener('visibilitychange', function(){ if (document.hidden) { save(); } });
+				window.addEventListener('pagehide', save);
+			})();
+		""")
+
+func _tick_autosave(delta: float) -> void:
+	if not autosave or game_over:
+		return
+	_autosave_left -= delta / maxf(0.01, Engine.time_scale)
+	if _autosave_left <= 0.0:
+		save_now()
+
+## Enregistre la partie maintenant (pas pendant le tutoriel, ni après la fin).
+func save_now() -> bool:
+	_autosave_left = AUTOSAVE_SECONDS
+	if not autosave:
+		return false
+	return SaveGame.save(self)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST:
+		save_now()
+	# le défilement par les bords s'arrête quand la souris sort de la fenêtre
+	elif what == NOTIFICATION_WM_MOUSE_EXIT or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
+		_mouse_inside = false
+	elif what == NOTIFICATION_WM_MOUSE_ENTER:
+		_mouse_inside = true
+
+## Un bâtiment de la partie reprise (#152) : chantier ou terminé, sans le
+## payer ni le raconter.
+func restore_building(type_id: String, top: Vector2i, material: String, done: bool) -> Building:
+	if BuildingCatalog.sheet(type_id).is_empty():
+		return null
+	var n: int = BuildingCatalog.footprint_tiles(type_id)
+	var b: Building = BuildingCatalog.instantiate(type_id, material)
+	b.setup(type_id, not done, material)
+	b.position = footprint_center(top, n)
+	_units_container.add_child(b)
+	_register_building(b, footprint_tiles(top, n))
+	if done and b is Farm:
+		_sow_field(b as Farm)
+	return b
+
+## Un humain de la partie reprise (#152) : sa fiche, son prénom, sa vie.
+func restore_human(e: Dictionary) -> Human:
+	var class_id: String = str(e.get("classe", "villageois"))
+	var v: Human = _make_human(class_id)
+	var stats: UnitStats = UnitStats.roll(class_id)
+	var sheet: Dictionary = e.get("fiche", {})
+	for k: Variant in (sheet.get("valeurs", {}) as Dictionary):
+		stats.values[str(k)] = float(sheet["valeurs"][k])
+	stats.brave = bool(sheet.get("courageux", stats.brave))
+	stats.potential = float(sheet.get("potentiel", stats.potential))
+	v.stats = stats
+	v.first_name = str(e.get("prenom", ""))
+	v.female = bool(e.get("fille", false))
+	v.build_work = float(e.get("construit", 0.0))
+	var l: Dictionary = e.get("vie", {})
+	if not l.is_empty():
+		var life := Life.new(stats)
+		life.fatigue = float(l.get("fatigue", 0.0))
+		life.fitness = float(l.get("sante", life.fitness))
+		life.fed = bool(l.get("nourri", true))
+		life.hunger = int(l.get("faim", 0))
+		life.age = float(l.get("age", 0.0))
+		life.lifespan = float(l.get("esperance", life.lifespan))
+		life.base = (l.get("base", life.base) as Dictionary).duplicate()
+		life.practice = (l.get("pratique", {}) as Dictionary).duplicate()
+		life.aging_steps = int(l.get("vieillissement", 0))
+		life._month_time = float(l.get("mois", 0.0))
+		life._old_told = bool(l.get("vieux_dit", false))
+		life._end_told = bool(l.get("fin_dite", false))
+		v.life = life
+	_adopt_human(v, SaveGame.to_v2(e.get("p")))
+	v.health.hp = clampf(float(e.get("pv", v.health.max_hp)), 1.0, v.health.max_hp)
+	var carry: Array = e.get("porte", [])
+	if carry.size() == 2 and int(carry[1]) > 0:
+		v._carry_type = int(carry[0])
+		v._carry_amount = int(carry[1])
+		v._carry_look = v._carry_type
+	return v

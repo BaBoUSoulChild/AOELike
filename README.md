@@ -1,6 +1,6 @@
-# AOELike
+# AOELike — Edge of Empire
 
-Un jeu de stratégie en temps réel (RTS) open source inspiré d'Age of Empires II et StarCraft, développé avec Godot 4 et jouable directement dans le navigateur.
+**Edge of Empire** (nom du jeu depuis la V1 ; le dépôt garde le nom AOELike) est un jeu de stratégie en temps réel (RTS) open source inspiré d'Age of Empires II et StarCraft, développé avec Godot 4 et jouable directement dans le navigateur.
 
 **Jouer :** [babousoulchild.github.io/AOELike](https://babousoulchild.github.io/AOELike)
 
@@ -20,7 +20,9 @@ Une partie se lance depuis l'écran titre, dans l'un de deux modes ; « Apprendr
 
 Le village part avec 200 bois et 200 nourriture ; un villageois coûte 50 nourriture. On y récolte le bois, la pierre, l'or et la nourriture, on construit (maisons, fermes, camps de récolte, caserne, écurie), on produit villageois, artisans, soldats et chevaliers, sur une grande carte générée (forêts, collines, grottes) qui vit avec le jour, la nuit, les saisons et la météo. Un narrateur raconte la partie et une encyclopédie explique chaque règle. La touche P (ou Échap, ou le bouton « Pause ») arrête le jeu ; un bouton au bout du bandeau, ou la touche virgule, retrouve les villageois qui n'ont rien à faire.
 
-La V1 est visée à la fin du sprint 18 : la pause, le tutoriel et le nouveau départ sont faits (sprint 17) ; restent la sauvegarde et les finitions. Les apocalypses suivront. Feuille de route : [ticket #50](https://github.com/BaBoUSoulChild/AOELike/issues/50).
+La partie s'enregistre toute seule dans le navigateur (toutes les minutes, et en quittant) : « Continuer », à l'écran titre, la reprend. Une petite icône au-dessus de chaque villageois dit ce qu'il fait ; le narrateur parle dans un encadré discret, qui ne cache jamais un menu ; la souris contre un bord de l'écran fait glisser la caméra, et un double-clic prend les personnages de la même classe à l'écran ; l'interface garde une taille raisonnable sur un grand écran, et les couleurs du monde sont plus vives (réglables) ; un ordre hors du métier (un chevalier sur un arbre) demande confirmation, et l'on bâtit sur les souches ; les villageois courageux viennent en aide à celui qu'un pillard attaque.
+
+**V1** (fin du sprint 18) : pensée pour l'ordinateur, téléphone et tablette en bêta. Les apocalypses suivront. Feuille de route : [ticket #50](https://github.com/BaBoUSoulChild/AOELike/issues/50).
 
 ## Civilisations actuelles
 

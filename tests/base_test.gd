@@ -42,6 +42,11 @@ func wants_ambience() -> bool:
 func wants_small_game() -> bool:
 	return false
 
+## À redéfinir : vrai pour une partie qui s'enregistre (#152). Sans
+## sauvegarde par défaut : les tests n'écrasent pas la partie du joueur.
+func wants_autosave() -> bool:
+	return false
+
 ## À redéfinir : vrai pour une partie où les bâtiments s'usent (#55).
 ## Sans usure par défaut : les dégâts restent exacts (coefficient ×1).
 func wants_wear() -> bool:
@@ -100,6 +105,10 @@ func start_game() -> void:
 	# vitesse normale (#57), quel que soit le réglage gardé du joueur
 	Settings.ensure_loaded()
 	Settings.game_speed = Settings.Speed.NORMAL
+	# narration complète : un test voit tout ce que le narrateur raconte
+	Settings.narration = Settings.Narration.FULL
+	# pas de défilement par les bords : la souris d'un test est n'importe où
+	Settings.edge_scroll = false
 	# climat tempéré (#72), quel que soit le réglage gardé du joueur
 	Settings.climate = Settings.DEFAULT_CLIMATE
 	# carte de test fixe (#124) : les tests ne dépendent pas de la taille
@@ -120,6 +129,7 @@ func start_game() -> void:
 	game.map_seed = test_seed()
 	game.reveal_selection = wants_reveal()
 	game.mode = wants_mode()
+	game.autosave = wants_autosave()
 	Life.gauges = wants_gauges()
 	game.eating = wants_gauges()
 	add_child(game)

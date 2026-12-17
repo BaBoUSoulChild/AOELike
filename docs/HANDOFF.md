@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 17 décembre 2026 : sprint 17 « Première partie » livré (PR de fin de sprint ouverte, à fusionner par le PO) ; sprint 16 « Une vraie partie » fusionné (PR #154), corrections fusionnées ensuite (PR #143 et #157). Prochain sprint : le 18, « Finitions V1 ».
+État au 17 décembre 2026 : sprint 18 « Finitions V1 » livré (PR de fin de sprint ouverte, à fusionner par le PO) : c'est la **V1**, nommée « Edge of Empire ». Sprint 17 « Première partie » fusionné (PR #164). Ensuite : la session de test de la partenaire du PO (déjà commencée : le défilement par les bords vient de son premier essai), puis le sprint 19, « Apocalypses ».
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -28,9 +28,9 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 15 — La grande carte | #130, #131, #132, #133, #135, #134 | ✅ fusionné (PR #139) |
 | 16 — Une vraie partie (V1) | #56, #79, #145 | ✅ fusionné (PR #154) |
 | Corrections après le sprint 16 | #141, #142, #144 (PR #143) ; #155, #156 (PR #157) | ✅ fusionné |
-| 17 — Première partie (V1) | #146, #147, #148, #149, pillard | livré, PR à fusionner |
-| **18 — Finitions V1** | #150, #151, #152, #153 | à faire (prochain ; #141, #142, #144 déjà livrés par la PR #143) |
-| Session de test V1 | une partie de chaque mode par la partenaire du PO | après le sprint 18 |
+| 17 — Première partie (V1) | #146, #147, #148, #149, pillard | ✅ fusionné (PR #164) |
+| **18 — Finitions V1** | #150, #151, #152, #153, entraide, retours du premier test (bords, double-clic, écran 2K, couleurs, ferme, métier, souches) | livré, PR à fusionner |
+| Session de test V1 | une partie de chaque mode par la partenaire du PO | en cours (premier retour intégré au sprint 18) |
 | 19 — Apocalypses | #60, #74, #78 | à faire |
 | 20 — Le camp ennemi | #80 | à faire |
 | 21 — Recherche et développement | #85, #77, #86 | à faire |
@@ -38,7 +38,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
 
-Les tickets #141, #142, #144, #145, #146, #147, #148, #149, #155, #156 (et ceux des sprints précédents restés ouverts, comme #56 et #79) sont livrés, ou le seront à la fusion du sprint 17, mais encore ouverts sur GitHub : les PR ne les fermaient pas. À fermer quand le PO le souhaite.
+Les tickets #146 à #149 ont été fermés au lancement du sprint 18. #150 à #153 sont livrés par la PR du sprint 18 : à fermer à sa fusion. Les tickets #141, #142, #144, #145, #155, #156 (et ceux des sprints précédents restés ouverts, comme #56 et #79) sont livrés mais encore ouverts sur GitHub : à fermer quand le PO le souhaite.
 
 ## 3. Sprint 10 : construction et artisan (terminé)
 
@@ -231,11 +231,38 @@ Lancé le 17/12 (« go » du PO). Tickets dans l'ordre de la feuille de route, u
 - 🟡 Proposées : inactif après 2 s, récit après 30 s ; 70 or offerts dans le tutoriel ; ordre et textes des six étapes.
 
 ### Points à surveiller (recette du sprint 17)
-- Le village ne se défend pas tout seul : sans ordre, un pillard tue les villageois un par un ; avec un ordre au premier coup, trois villageois gagnent 8 fois sur 8 (mesuré en jeu). Question posée dans le registre (`docs/11`, questions ouvertes).
+- ~~Le village ne se défend pas tout seul~~ : tranché au sprint 18, l'entraide (décision 70).
 - Les toasts, poussés sous le cadre du tutoriel, peuvent couvrir le haut de la mini-carte.
 
-## Sprint 18 : Finitions V1, à faire
-Tickets #150 à #153 (voir la feuille de route, #50). Repartir de `main` une fois la PR du sprint 17 fusionnée. La session de test de la partenaire du PO suit.
+## Sprint 18 : Finitions V1 (la V1)
+Lancé le 17/12 (« go » du PO). Un commit par ticket, plus l'entraide (décision 70, choisie par le PO sur proposition), les premiers retours de la session de test (défilement par les bords, double-clic, taille de l'interface sur un écran 2K, couleurs, ferme, ordre hors du métier, souches), la recette et la documentation.
+
+### Ce qui est livré
+- **#150 Narrateur discret** : `NarratorBox` réécrit (`scenes/ui/narrator_box.gd`) : encadré de 440 px au plus, police 14, résumé de 150 caractères sur trois lignes au plus (`summary_of`) ; « En savoir plus → » déplie, puis « Ouvrir l'article → » ; ✕. Placement recalculé à chaque image (`fit`) : bande du bas entre les `blockers` (fiches, menu Construire, mini-carte, barres, cadre du tutoriel), sinon en haut sous l'objectif, sinon en attente (caché, minuterie figée). Narration « Réduite » par défaut. Le jeu qui peine ne passe plus par le narrateur : la phrase s'ajoute à l'affichage F9. Le tutoriel recadre la vue (deux fois au plus) si un panneau tombe sur la flèche. Tests : `test_narrator_place` (34), mises à jour de `test_encyclopedia`, `test_big_map`.
+- **#151 Lisibilité** : zoom de départ 0,7 ; `Human.activity()` et `ActionIcons` (`scenes/world/action_icons.gd`) : hache, panier, pioche, marteau, repos, épée, taille constante à l'écran, au-dessus du point de la vue de loin ; dessins générés par `tools/pixel-art/make_action_icons.py` (`assets/shared/ui/action_*.png`, aussi dans l'atelier) ; réglage `Settings.action_icons`. Article `icones-d-action.md`. Tests : `test_action_icons` (16).
+- **#152 Sauvegarde** : `SaveGame` (`scripts/save_game.gd`, `user://partie.json`, version 1) : réserves, ressources par tuile, bâtiments et chantiers, humains (fiche, PV, âge, fatigue, tâche), animaux, vagues, calendrier. Enregistrement toutes les 60 s, en quittant la partie, en fermant ou en cachant l'onglet (navigateur) ; effacée à la fin de la partie. Écran titre : « Continuer » et le résumé de la partie ; « Jouer » demande avant d'écraser. Les tests écrivent dans un fichier par processus (`SaveGame.path`). Article `sauvegarde.md`. Tests : `test_save` (31).
+- **Entraide** (décision 70) : `Game.call_for_help` : quand un ennemi frappe un villageois, les courageux libres à 10 m ou moins (`distances.cfg`, `entraide`) le frappent ; les peureux et ceux qui ont un ordre de déplacement continuent. Bulle et narrateur. Tests : `test_entraide` (10).
+- **#153 Finitions** : titre « Edge of Empire » (écran titre et `project.godot`), « Pensé pour l'ordinateur · téléphone et tablette en bêta » ; « Bien commencer » réécrit ; export web sans threads (`thread_support=false`), plus de service worker dans `deploy.yml`.
+- **Défilement par les bords** (décision 71) : `Game.edge_scroll_dir` : la souris à 8 px d'un bord fait glisser la caméra de ce côté, à la vitesse du clavier ; rien au doigt ni hors de la fenêtre ; réglage `Settings.edge_scroll` (« Défilement par les bords » dans le menu, « Bords de l'écran » dans les réglages). Tests : `test_edge_scroll` (13).
+- **Double-clic** (décision 72) : seulement les personnages de la classe de celui qu'on touche, visibles à l'écran (`view_rect`). Tests : 3 vérifications de plus dans `test_crowd`.
+- **Taille de l'interface** (décision 73) : `UiScale` (`scripts/ui_scale.gd`) règle `content_scale_factor` : au-delà de 1280 × 720, l'interface grossit moins vite que l'écran (« Moyenne » : au plus 810 pixels de jeu en hauteur ; ×1,78 en 2K au lieu de ×2,67), calcul en pixels CSS (`devicePixelRatio`) pour les téléphones ; réglage « Interface » (Grande, Moyenne, Petite) à l'écran titre. Tests : `test_ui_scale`.
+- **Couleurs vives** (décision 74) : passe `scenes/world/color_grade.gdshader` sur le monde (calque « Couleurs », sous l'interface) : saturation ×1,25, contraste ×1,08 ; réglage « Couleurs » (Vives, D'origine). Les réglages de l'écran titre défilent dans un panneau de 680 px, aides à la ligne.
+- **Ferme** (décision 75) : ses bâtisseurs se mettent à moissonner dès qu'elle est terminée ; narrateur et article disent comment en envoyer d'autres. Tests : 2 vérifications de plus dans `test_farm`.
+- **Ordre hors du métier** (décision 76) : `Game.order_task_at`, `off_class`, `_ask_off_class` : un clic droit qui donne une tâche hors du métier (clé `taches` de `classes.cfg`, nouvelle tâche « recolter », métier du villageois) demande « Oui, quand même » ou « Non » ; dans un groupe mêlé, ceux dont c'est le métier partent tout de suite. Tests : `test_off_class` (13), mises à jour de `test_class_tasks`, `test_multi_select`.
+- **Bâtir sur les souches** (décision 77) : un arbre abattu, un gisement vide ou un buisson vidé libère sa tuile ; un chantier posé dessus efface la souche (`_clear_stumps`). Tests : `test_build_on_stumps` (5).
+- Recette dans Chrome : `tests/acceptation/RESULTATS-2026-12-17-sprint18.md`, 5 défauts corrigés (écran titre trop haut avec « Continuer », fenêtre « Nouvelle partie » sans retour à la ligne, réglages de l'écran titre qui débordaient, affichage F9 sur le bouton « Carte », test de sauvegarde instable en parallèle) ; captures dans `/mnt/project-files/recette-sprint18/`. Le pilote a les commandes `reload` et `viewport`.
+
+- Tests : 77 fichiers, 1 770 vérifications, vertes en passe normale et en passe lente (`--max-fps 20`). Chaque processus de test écrit sa sauvegarde dans son propre fichier (`SaveGame.path`).
+
+### Valeurs du sprint 18
+- 🔵 Validées par le PO : entraide à 10 m (décision 70, 17/12) ; défilement par les bords (décision 71) et double-clic sur la même classe à l'écran (décision 72), demandés après les premiers essais.
+- 🟡 Proposées : zoom de départ 0,7 ; encadré du narrateur 440 px, trois lignes, 150 caractères ; enregistrement toutes les 60 s ; zone des bords 8 px, vitesse du clavier ; interface « Moyenne » (810 pixels de jeu en hauteur au plus) ; couleurs saturation ×1,25 et contraste ×1,08.
+
+### Points à surveiller
+- La fluidité sur l'ordinateur et le téléphone du PO (F9) : si l'ordinateur passe sous 30 images/s, la carte passera en 128 × 128 (`resources/carte.cfg`).
+- La partie reprise recentre la vue sur le Town Center (la caméra n'est pas enregistrée).
+- Le bouton « Menu » touche presque le bas de l'écran : la souris qui le vise peut faire défiler la vue.
+- L'atelier pixel art (artefact) doit être republié avec les icônes d'action (`tools/pixel-editor/index.html`).
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

@@ -125,10 +125,14 @@ func _check_ok_then_order() -> void:
 	var tree: ResourceNode = nearest_resource(ResourceNode.Type.WOOD, a.position)
 	game._handle_tap(tree.position + Vector2(0, -20))
 	await frames(1)
-	var all_go: bool = true
-	for v: Human in [a, b, soldier]:
-		all_go = all_go and v._state == Unit.State.GOING_TO_RES
-	check(all_go, "le tap suivant sur un arbre envoie tout le groupe couper le bois")
+	# le soldat : couper du bois n'est pas son métier, on confirme d'abord
+	check(a._state == Unit.State.GOING_TO_RES and b._state == Unit.State.GOING_TO_RES
+		and soldier._state != Unit.State.GOING_TO_RES and game.off_class_dialog.visible,
+		"le tap suivant sur un arbre envoie les villageois couper le bois ; pour le soldat, une question")
+	game.off_class_dialog.confirmed.emit()
+	game.off_class_dialog.hide()
+	await frames(1)
+	check(soldier._state == Unit.State.GOING_TO_RES, "« Oui, quand même » : le soldat y va aussi")
 	for v: Human in [a, b, soldier]:
 		v.stop()
 

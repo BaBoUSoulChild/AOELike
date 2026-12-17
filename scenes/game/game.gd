@@ -1628,6 +1628,9 @@ func _on_build_tick(h: Human, site: Node2D, work: float) -> void:
 
 ## Chantier terminé : les bâtisseurs s'arrêtent, le village est prévenu.
 func _on_building_completed(b: Building, last: Human) -> void:
+	# ceux qui ont bâti une ferme s'y mettent aussitôt (question de la session
+	# de test V1 : « à quoi sert la ferme ? »)
+	var farmers: Array[Human] = builders_of(b) if b is Farm else ([] as Array[Human])
 	_stop_builds(b)
 	tally["batiments"] += 1
 	var places: int = b.get_places()
@@ -1646,7 +1649,10 @@ func _on_building_completed(b: Building, last: Human) -> void:
 		narrate(own if Recits.has_section("narrateur." + own) else "construction_finie", vars, last)
 		speak(last, "construction_finie")
 	if b is Farm:
-		_sow_field(b as Farm)
+		var field: ResourceNode = _sow_field(b as Farm)
+		for v: Human in farmers:
+			if is_instance_valid(v) and not v.is_dead():
+				v.go_collect(field, _town_center.get_deposit_position())
 	# la fierté du village (#88)
 	for v: Human in _villagers:
 		v.mood.feel("fierte")

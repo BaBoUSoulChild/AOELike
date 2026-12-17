@@ -139,9 +139,17 @@ En jeu, en points de santé par mois de jeu 🟢 · 🟡 valeurs :
 
 Effets 🟢 :
 - **forces** : +10 % à 100 % de santé (de ×1 à 70 % jusqu'à ×1,1 à 100 %), −20 % sous 30 % ; sur la vitesse, le rendement et l'attaque, multiplié avec la fatigue ;
-- **récupération** : à partir de 70 % de santé, le repos est 1,2 fois plus efficace ; à partir de 50 %, les blessures guérissent seules, de 1 % des PV par minute, hors combat 🟡 ;
+- **récupération** : à partir de 70 % de santé, le repos est 1,2 fois plus efficace ; à partir de 50 %, les blessures guérissent seules (voir « Guérison », #119) ;
 - **vieillissement** : au-dessus de 80 % de santé, la perte de 5 % tous les 6 mois est réduite de moitié, et l'espérance de vie gagne jusqu'à 2 mois ;
 - **maladies** : une santé basse rend plus fragile aux épidémies (#60, à venir).
+
+#### Guérison (#119) 🟢
+Réglages dans `resources/vie.cfg` (`[sante]`) et `resources/distances.cfg` (`[village] guerison`). Valeurs proposées 🟡, à régler en jouant.
+- Hors combat, un blessé regagne 6 PV par minute (un PV toutes les 10 s), à partir de 50 % de santé ; deux fois moins en souffrance (par exemple sous la moitié de ses PV).
+- ×2 au repos, inactif, ou à 18 m ou moins du centre de la Maison commune ; ×5 à l'hôpital (#119, `docs/05`), même en mauvaise santé.
+- Pas de guérison au combat : tant qu'il frappe, et 10 s après chaque coup reçu.
+- La fiche dit « PV 18 / 40 · guérit » (ou « · blessé » quand rien ne guérit) ; un grand blessé remis sur pied : narrateur `gueri` et bulle `gueri`.
+- La Médecine (#85) accélérera la guérison : pas encore faite ⚪. Les animaux gardent la guérison de #68 (hors périmètre).
 
 Affichage 🟢 : la ligne « Santé ♥ 78 % ↑ » de la fiche (la flèche suit sa pente du moment, en orange sous 30 %).
 
@@ -220,7 +228,7 @@ Un visage dans le bandeau du haut donne l'humeur moyenne du village (au survol :
 | Plancher du vieillissement | Jamais sous la moitié de la valeur de départ. | 🟢 |
 | « Âgé » | Les 2 derniers mois de l'espérance de vie : depuis #89, « 9 mois · trop vieux » en orange dans la fiche, le toast « Un villageois est trop vieux : pensez à le remplacer », le narrateur (`age_avance`) et une bulle (`vieux`). | 🟢 |
 | « Trop vieux » | Les 2 derniers mois de l'espérance de vie : « 9 mois · trop vieux » en orange dans la fiche (remplace « âgé »). Il produit encore, mais au minimum : un quart de son rendement (question 16, validée le 16 décembre). Voir la [retraite](03-humains.md#38-recrues-et-retraités---en-jeu-89). | 🟢 |
-| Mort de vieillesse | Pour toutes les classes, animaux compris : il s'allonge, sans coup ni cri. Libère la place de population. Toast « Un soldat est mort de vieillesse » (sans alerte rouge), narrateur `mort_vieillesse`. Le deuil des camarades reste. | 🟢 |
+| Mort de vieillesse | Pour toutes les classes, animaux compris : il s'allonge, sans coup ni cri. Libère la place de population. Toast « Erwan est mort de vieillesse », avec le prénom (sans alerte rouge, #117), narrateur `mort_vieillesse`. Le deuil des camarades reste. | 🟢 |
 | Intelligence | À la fin de chacun de ses mois : + potentiel × intelligence de départ. Potentiel 0 : jamais ; 0,10 : +10 % par mois. | 🟢 |
 | Apprentissage par la pratique | À la fin de chacun de ses mois, chaque activité pratiquée fait progresser sa caractéristique : gain = potentiel × part du mois passée à cette activité × valeur de départ. Le premier progrès du village est expliqué par le narrateur (`progres`). | 🟢 |
 | Affichage | Dans la fiche : l'âge en mois, le potentiel en étoiles (une par 0,02, sur 5) et de petites flèches ↑ ↓ sur les caractéristiques qui ont monté ou baissé depuis l'arrivée. | 🟢 |

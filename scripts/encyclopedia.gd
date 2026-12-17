@@ -234,6 +234,18 @@ static func values() -> Dictionary:
 		"camp.pv": BuildingCatalog.max_hp("camp_bucheron"),
 		"camp.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("camp_bucheron")),
 		"camp.conseil": roundi(Camp.HINT_METRES),
+		# la guérison et l'hôpital (#119) : vie.cfg [sante], batiments.cfg [hopital]
+		"guerison.pv_minute": LifeRules.num("sante", "guerison", 6.0),
+		"guerison.secondes_par_pv": roundi(60.0 / maxf(0.1, LifeRules.num("sante", "guerison", 6.0))),
+		"guerison.sante_min": LifeRules.num("sante", "guerison_min", 50.0),
+		"guerison.repos": LifeRules.num("sante", "guerison_repos", 2.0),
+		"guerison.calme": LifeRules.num("sante", "guerison_calme", 10.0),
+		"guerison.maison_commune": Distances.metres("village", "guerison", 18.0),
+		"hopital.cout": Costs.text(BuildingCatalog.cost("hopital")),
+		"hopital.pv": BuildingCatalog.max_hp("hopital"),
+		"hopital.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("hopital")),
+		"hopital.patients": int(BuildingCatalog.sheet("hopital").get("patients", 4)),
+		"hopital.soin": LifeRules.num("sante", "guerison_hopital", 5.0),
 				# les grottes (#133)
 		"grotte.places": Cave.CAPACITY,
 		"grotte.largeur": Echelle.metres(Cave.SIZE.x),

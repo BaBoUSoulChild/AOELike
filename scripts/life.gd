@@ -215,12 +215,14 @@ func recovery_factor() -> float:
 		f *= LifeRules.num("souffrance", "recuperation", 0.5)
 	return f
 
-## Part des PV qui guérit par seconde (#68) : en assez bonne santé, les
-## blessures guérissent seules, lentement.
-func healing_per_second() -> float:
-	if not gauges or fitness < LifeRules.num("sante", "guerison_min", 50.0):
+## PV qui guérissent par seconde (#68, #119) : en assez bonne santé, les
+## blessures guérissent seules, d'un PV toutes les 10 secondes ; deux fois
+## moins en souffrance. « boost » : le repos (×2) ou l'hôpital (×5). Soigné
+## à l'hôpital (« cared »), il guérit même en mauvaise santé.
+func healing_per_second(boost: float = 1.0, cared: bool = false) -> float:
+	if not gauges or (not cared and fitness < LifeRules.num("sante", "guerison_min", 50.0)):
 		return 0.0
-	return LifeRules.num("sante", "guerison", 1.0) / 100.0 / 60.0 * recovery_factor()
+	return LifeRules.num("sante", "guerison", 6.0) / 60.0 * recovery_factor() * boost
 
 ## L'effet de la santé sur les forces (#68) : −20 % sous 30 ; de ×1 à 70
 ## jusqu'à ×1,1 à 100.

@@ -11,11 +11,11 @@ La santé mesure la forme physique d'un personnage, de 0 à 100 %, sur la durée
 
 ## Ce que ça change
 - En pleine forme, un personnage travaille et se bat jusqu'à 10 % mieux ; en mauvaise santé, 20 % moins bien.
-- En bonne santé, on récupère plus vite de la fatigue, et les blessures guérissent seules, lentement.
+- En bonne santé, on récupère plus vite de la fatigue, et les blessures [guérissent](guerison) seules.
 - En très bonne santé (plus de 80 %), on vieillit moins vite et l'on vit jusqu'à deux mois de plus.
 - En souffrance, la santé baisse chaque jour, et l'on récupère deux fois moins vite. Un blessé marche plus lentement.
 
 ## Comment en tirer parti
 - Gardez des réserves de nourriture : un toast vous prévient quand il reste moins de deux mois de réserve.
 - Laissez souffler vos travailleurs : un repos régulier entretient la santé.
-- Retirez un blessé du combat : hors de la mêlée, ses blessures guérissent toutes seules.
+- Retirez un blessé du combat : hors de la mêlée, ses blessures guérissent toutes seules, plus vite près de la Maison commune ou à l'[hôpital](hopital).

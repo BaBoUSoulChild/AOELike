@@ -343,8 +343,9 @@ func show_unit(u: Unit) -> void:
 		_set_value(key, format_stat(key, u.stats.get_stat(key)) + arrow)
 	# ce qu'il fait (#173)
 	_set_value("tache", task_text(human) if human != null else "—")
-	# PV : actuels sur maximum (#38)
-	_set_value("pv", "%d / %d" % [ceili(u.health.hp), roundi(u.health.max_hp)])
+	# PV : actuels sur maximum (#38) ; « guérit » quand ils remontent (#119)
+	_set_value("pv", "%d / %d" % [ceili(u.health.hp), roundi(u.health.max_hp)]
+		+ (" · " + ("guérit" if u.is_healing() else "blessé" + ("e" if u.is_female() else "")) if u.health.is_wounded() else ""))
 	_set_value("potentiel", _decimal(u.stats.potential, 2))
 	# l'âge (#64), en mois, et « âgé » dans ses derniers mois ; le potentiel en étoiles
 	_set_value("age", "—")

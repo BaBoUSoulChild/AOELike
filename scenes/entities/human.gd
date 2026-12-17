@@ -248,6 +248,11 @@ func _update_rest(delta: float) -> void:
 ## Il sort de la maison ou de la grotte (tout ordre, ou repos terminé). La
 ## grotte l'oublie et il ressort devant l'entrée (#133).
 func _leave_shelter() -> void:
+	if _in_hospital != null:
+		var hospital: Hospital = _in_hospital
+		_in_hospital = null
+		position = hospital.exit_point(0)
+		hospital.forget(self)
 	if _in_cave != null:
 		var cave: Cave = _in_cave
 		_in_cave = null
@@ -334,6 +339,7 @@ func is_settled() -> bool:
 
 func _update_state(delta: float) -> void:
 	_check_cave_arrival()
+	_check_hospital()
 	match _state:
 		State.GOING_TO_RES:
 			if not _has_resource():
@@ -682,6 +688,7 @@ func move_to(world_pos: Vector2) -> void:
 	_repair_target = null
 	_build_target = null
 	_cave_target = null
+	_hospital_target = null
 	super.move_to(world_pos)
 
 # -------------------------------------------------------------------------------
@@ -719,6 +726,77 @@ func leave_cave(at: Vector2) -> void:
 	_leave_shelter()
 	stop()
 
+# -------------------------------------------------------------------------------
+# Se faire soigner à l'hôpital (#119)
+# -------------------------------------------------------------------------------
+## L'hôpital vers lequel il marche, ou celui où il est soigné.
+var _hospital_target: Hospital = null
+var _in_hospital: Hospital = null
+
+## Ordre : aller se faire soigner. Faux s'il n'est pas blessé, ou si
+## l'hôpital n'est pas ouvert.
+func go_hospital(hospital: Hospital) -> bool:
+	if is_dead() or hospital == null or not hospital.is_open() or not health.is_wounded():
+		return false
+	move_to(hospital.door())
+	_hospital_target = hospital
+	return true
+
+func get_hospital_target() -> Hospital:
+	return _hospital_target
+
+func is_in_hospital() -> bool:
+	return _in_hospital != null
+
+func get_hospital() -> Hospital:
+	return _in_hospital
+
+## Soigné à l'hôpital : il guérit même en mauvaise santé.
+func is_cared() -> bool:
+	return _in_hospital != null
+
+func healing_boost() -> float:
+	if _in_hospital != null:
+		return LifeRules.num("sante", "guerison_hopital", 5.0)
+	return super.healing_boost()
+
+## Il sort de l'hôpital, devant la porte, et attend.
+func leave_hospital(at: Vector2 = Vector2.INF) -> void:
+	if _in_hospital == null:
+		return
+	var hospital: Hospital = _in_hospital
+	_in_hospital = null
+	position = at if at != Vector2.INF else hospital.exit_point(hospital.patients.find(self))
+	hospital.forget(self)
+	_leave_shelter()
+	stop()
+
+## Entre à l'hôpital tout de suite (reprise d'une partie enregistrée).
+func enter_hospital(hospital: Hospital) -> bool:
+	if hospital == null or not hospital.admit(self):
+		return false
+	_hospital_target = null
+	_in_hospital = hospital
+	set_selected(false)
+	_enter_shelter()
+	return true
+
+func _check_hospital() -> void:
+	if _in_hospital != null:
+		# guéri, ou l'hôpital tombe : il sort de lui-même
+		if not health.is_wounded() or not is_instance_valid(_in_hospital) or not _in_hospital.is_open():
+			leave_hospital()
+		return
+	if _hospital_target == null or _state != State.FREE or _moving:
+		return
+	var hospital: Hospital = _hospital_target
+	_hospital_target = null
+	if not is_instance_valid(hospital) or Echelle.ground_distance(position, hospital.door()) > 4.5:
+		return
+	if not health.is_wounded():
+		return
+	enter_hospital(hospital)
+
 func _check_cave_arrival() -> void:
 	if _cave_target == null or _state != State.FREE or _moving:
 		return
@@ -732,6 +810,7 @@ func _check_cave_arrival() -> void:
 		_enter_shelter()
 
 func stop() -> void:
+	_hospital_target = null
 	_target_resource = null
 	_repair_target = null
 	_build_target = null

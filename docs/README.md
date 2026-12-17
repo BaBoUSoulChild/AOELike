@@ -2,7 +2,7 @@
 
 Ce dossier décrit **chaque objet du jeu et toutes ses caractéristiques**, pour la civilisation bretonne, la première (#91) : ce qui est déjà en jeu, ce que le PO a décidé, et ce qui reste proposé ou à définir. C'est la référence commune du PO et du développement : en cas de doute sur une règle ou un chiffre, c'est ici qu'on vérifie.
 
-État : à jour au 17 décembre 2026, avec l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
+État : à jour au 17 décembre 2026, avec le sprint « Confort » (prénoms dans les toasts, guérison des blessés, hôpital), l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
 
 ## Comment lire ces pages
 Chaque valeur porte un statut :
@@ -50,6 +50,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Écurie | Bâtiment | 🟢 en jeu (#47) | Sprint 11 | [Bâtiments](05-batiments.md#écurie) |
 | Ferme | Bâtiment | 🟢 en jeu (#71) | Sprint 13 | [Bâtiments](05-batiments.md#ferme) |
 | Camps de bûcheron et de mineur | Bâtiment | 🟢 en jeu (#135) | Sprint 15 | [Bâtiments](05-batiments.md#camps-de-récolte-135) |
+| Hôpital | Bâtiment | 🟢 en jeu (#119) | Confort (après la V1) | [Bâtiments](05-batiments.md#hôpital-119) |
 | Hutte de sorcière | Bâtiment | à venir | Sprint 19 | [Bâtiments](05-batiments.md#hutte-de-sorcière) |
 | Abri | Bâtiment | à venir | Sprint 19 | [Bâtiments](05-batiments.md#abri) |
 | Observatoire | Bâtiment | à venir | Sprint 19 (#78), débloqué au Sprint 21 (#85) | [Bâtiments](05-batiments.md#observatoire) |

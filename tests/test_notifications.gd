@@ -188,7 +188,7 @@ func _check_production_bar() -> void:
 	await shot("barre_de_production", game._town_center.position, 1.0)
 	var count: int = game._villagers.size()
 	var born: bool = await wait_until(func() -> bool: return game._villagers.size() > count, 5.0)
-	var toast: ToastStack.Toast = toasts.find_toast("Nouveau villageois")
+	var toast: ToastStack.Toast = toasts.find_toast(game.arrival_text(game._villagers[count])) if born else null
 	check(born and toast != null and toast.category == ToastStack.Category.PRODUCTION
 		and toast.world_pos.distance_to(game._villagers[count].position) < 8.0, "un nouveau villageois : toast de production, qui mène à lui")
 	await wait_until(func() -> bool: return game._town_center.get_queue_size() == 0, 8.0)

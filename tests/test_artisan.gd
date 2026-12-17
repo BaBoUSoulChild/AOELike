@@ -71,7 +71,7 @@ func _check_production() -> Artisan:
 	if a == null:
 		return null
 	await frames(1)
-	var toast: String = "Nouvelle artisane" if a.is_female() else "Nouvel artisan"
+	var toast: String = ("Nouvelle artisane : " if a.is_female() else "Nouvel artisan : ") + a.first_name
 	check(game._toasts.find_toast(toast) != null, "un toast l'annonce : « %s »" % toast)
 	var told: Narrator.Entry = _told("artisan_produit")
 	check(told != null and told.text.contains("dix fois plus vite") and told.text.contains("50 bois et 25 or"),

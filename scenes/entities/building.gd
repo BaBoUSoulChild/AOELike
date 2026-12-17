@@ -271,7 +271,8 @@ func is_refuge() -> bool:
 ## « la maison », « la Maison commune » ; capital : « La maison ».
 func the_name(capital: bool = false) -> String:
 	var noun: String = display_name() if is_proper_noun() else display_name().to_lower()
-	var article: String = "l'" if noun.left(1).to_lower() in ["a", "e", "é", "i", "o", "u"] \
+	# « l'hôpital » (#119) : le h muet s'élide comme une voyelle
+	var article: String = "l'" if noun.left(1).to_lower() in ["a", "e", "é", "i", "o", "u"] or noun.to_lower().begins_with("hô") \
 		else ("la " if is_feminine() else "le ")
 	var text: String = article + noun
 	return text.left(1).to_upper() + text.substr(1) if capital else text

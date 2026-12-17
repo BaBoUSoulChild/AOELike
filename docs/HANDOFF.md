@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 17 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18 « Finitions V1 », PR #165 fusionnée). Un audit de la V1 en ligne, joué comme un nouveau joueur, a donné 18 constats ; les solutions, validées par le PO, sont livrées dans la PR « Audit de la V1 — lisibilité » (#166 à #179, à fusionner par le PO). Ensuite : la session de test de la partenaire du PO, la mesure de l'horloge (point 17), puis le sprint 19, « Apocalypses ».
+État au 17 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; PR à fusionner par le PO), puis le sprint 19, « Apocalypses ».
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -30,12 +30,13 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | Corrections après le sprint 16 | #141, #142, #144 (PR #143) ; #155, #156 (PR #157) | ✅ fusionné |
 | 17 — Première partie (V1) | #146, #147, #148, #149, pillard | ✅ fusionné (PR #164) |
 | **18 — Finitions V1** | #150, #151, #152, #153, entraide, retours du premier test (bords, double-clic, écran 2K, couleurs, ferme, métier, souches) | ✅ fusionné (PR #165) |
-| **Audit de la V1 — lisibilité** | #166 à #179 (14 tickets, milestone 17) | livré, PR à fusionner |
-| Session de test V1 | une partie de chaque mode par la partenaire du PO | en cours (premier retour intégré au sprint 18) |
+| **Audit de la V1 — lisibilité** | #166 à #179 (14 tickets, milestone 17) | ✅ fusionné (PR #180) |
+| Session de test V1 | une partie de chaque mode par la partenaire du PO | ✅ retours traités au sprint 18 |
+| **Confort** (après la V1) | #117, #119 (#159 déjà livré) | livré, PR à fusionner |
 | 19 — Apocalypses | #60, #74, #78 | à faire |
 | 20 — Le camp ennemi | #80 | à faire |
 | 21 — Recherche et développement | #85, #77, #86 | à faire |
-| Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94, #117, #119 | — |
+| Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
 
@@ -294,6 +295,26 @@ Le 17/12, le PO a demandé un regard extérieur sur la V1 en ligne : Claude l'a 
 - **Point 17 de l'audit** : l'horloge a semblé plus lente que le temps réel. Pas de ticket : le PO chronomètre d'abord le tutoriel (un mois = 30 minutes en vitesse normale).
 - Les boutons + et − de zoom ne sont pas faits (refusés par le PO).
 - La silhouette ajoute un dessin par personnage caché : surveiller la fluidité (F9) avec beaucoup d'habitants en forêt.
+
+## Confort (après la V1)
+Choix du PO du 17/12 (décision 80) : d'abord un petit sprint de confort, puis le sprint 19 « Apocalypses ». Le sprint n'a pas de numéro, pour ne pas décaler la feuille de route (#50). Un commit par ticket.
+### Ce qui est livré
+- **#117 Prénoms dans les toasts** : `Game.arrival_text` (« Nouvelle artisane : Nolwenn », avec le portrait, villageois compris) et `Game.death_text` (« Erwan est mort », « … de vieillesse »). Les toasts de souffrance et d'attaque gardent la classe. Tests mis à jour (`notifications`, `health`, `age`, `artisan`, `soldier`, `knight`).
+- **#159 Fiche réduite au doigt** : déjà livrée par un fil précédent (commit « #159 », `test_fold_panels`) ; le ticket est seulement resté ouvert.
+- **#119 Guérison et hôpital** :
+  - Guérison : `Life.healing_per_second(boost, cared)` en PV par seconde (`vie.cfg [sante]` : `guerison` 6 PV/min, `guerison_repos` ×2, `guerison_hopital` ×5, `guerison_calme` 10 s, `guerison_min` 50 %) ; `Unit.healing_rate()`, `healing_boost()` (inactif, au repos, ou à `distances.cfg [village] guerison` = 18 m de `Unit.care_point`, le centre de la Maison commune), `calm_time` remis à zéro par chaque coup, `is_healing()`, signal `healed` pour un grand blessé remis sur pied (narrateur `gueri`, bulle `gueri`). La fiche affiche « PV 18 / 40 · guérit » ou « · blessé ».
+  - Hôpital : `Hospital extends Building` (`scenes/entities/hospital.gd`), `[hopital]` dans `batiments.cfg` (300 bois et 200 or, 500 PV, travail 500, emprise 4, bois seulement, `patients` 4). `Human.go_hospital`, `enter_hospital`, `leave_hospital`, `_check_hospital` (entrée à la porte, sortie une fois guéri ou si l'hôpital tombe) ; `Game.order_hospital` (clic droit : les blessés seulement, refus « plein » ou « personne n'est blessé »), `discharge_patients` (bouton « Faire sortir les patients » de `BuildingPanel`, ligne « Patients »). Sauvegarde : clé `hopital` du personnage. `Building.the_name` élide le h muet (« l'hôpital »).
+  - Dessins `hospital*.png` (560 × 460) tirés par `tools/pixel-art/make_hospital.py`, qui affiche aussi la zone de clic. Pas encore dans l'atelier (comme les camps : il faudrait des constantes d'ancrage dans `hospital.gd`).
+  - Récits `hopital_finie`, `hopital_entree`, `gueri`, `gueri_hopital`, bulles `ordre_hopital`, `gueri` ; articles `guerison.md` et `hopital.md`.
+  - Tests : `test_healing` (32 vérifications).
+- Recette : `tests/acceptation/RESULTATS-2026-12-17-confort.md`, sans défaut ; captures dans `/mnt/project-files/recette-confort/`.
+- Tests : 78 fichiers, 1 828 vérifications, vertes en passe normale et en passe lente.
+### Valeurs proposées (🟡, à régler en jouant)
+- Guérison 6 PV par minute (un PV toutes les 10 s), ×2 au repos ou à 18 m de la Maison commune, ×5 à l'hôpital, 10 s sans coup reçu.
+- Hôpital : 300 bois et 200 or, 500 PV, travail 500, 4 × 4 tuiles (le ticket proposait 2 tuiles, avant les vraies proportions), 4 patients.
+### Reste à faire
+- La Médecine (+50 % proposé, et l'hôpital avec) attend la bibliothèque (#85, sprint 21).
+- Fermer #117, #119 et #159 sur GitHub, et le rangement des tickets livrés et des jalons, quand le PO le valide.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

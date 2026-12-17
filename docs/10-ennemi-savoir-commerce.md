@@ -103,7 +103,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Fondations renforcées | renfort moins cher contre les séismes (#74) 🔵 | ⚪ |
 | Digues | digue plus solide contre les tsunamis (#76) 🔵 | ⚪ |
 | Abris | abri en pierre plus grand, contre les tornades et les météorites (#60) 🔵 | ⚪ |
-| Médecine | meilleure guérison et meilleure santé (#68) | ⚪ |
+| Médecine | meilleure guérison (+50 % proposé, et l'hôpital avec, #119) et meilleure santé (#68) | ⚪ |
 | Agriculture | fermes plus productives (#71) | ⚪ |
 | Outils | récolte plus rapide | ⚪ |
 

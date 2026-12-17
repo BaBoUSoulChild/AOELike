@@ -27,6 +27,13 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 ## Journal des décisions
 
+### 17 décembre 2026, la suite après la V1
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 80 | Quel sprint après la V1 ? | D'abord un petit sprint « Confort » (prénoms dans les toasts #117, guérison et hôpital #119 ; la fiche réduite au doigt #159 était déjà livrée), puis le sprint 19 « Apocalypses ». Valeurs de la guérison et de l'hôpital proposées 🟡, à régler en jouant. | [HANDOFF](HANDOFF.md), [Caractéristiques](02-caracteristiques.md), [Bâtiments](05-batiments.md#hôpital-119) |
+| 81 | La mesure F9 sur ordinateur | Environ 50 images par seconde : on garde la carte de 192 × 192 tuiles. Pas de mesure sur téléphone pour l'instant. L'horloge suit bien le temps réel (point 17 de l'audit, sans ticket). | [HANDOFF](HANDOFF.md) |
+
 ### 17 décembre 2026, audit de la V1 en ligne
 
 | # | Question | Décision | Où c'est reporté |
@@ -201,4 +208,3 @@ Ce que fait le jeu en ligne aujourd'hui et qui ne correspond pas encore aux déc
 
 | Le jeu aujourd'hui | Ce qui est décidé | Ticket |
 |---|---|---|
-| Les toasts de mort et de naissance ne donnent que la classe. | Ils donnent le prénom (question 22). | #117 |

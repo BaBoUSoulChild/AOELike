@@ -128,7 +128,7 @@ func _check_production(b: Barracks) -> Soldier:
 		return null
 	check(s.position.distance_to(b.position) < 260.0, "il apparaît près de la caserne")
 	await frames(1)
-	var toast: String = "Nouvelle soldate" if s.is_female() else "Nouveau soldat"
+	var toast: String = ("Nouvelle soldate : " if s.is_female() else "Nouveau soldat : ") + s.first_name
 	check(game._toasts.find_toast(toast) != null, "un toast l'annonce : « %s »" % toast)
 	var told: Narrator.Entry = _told("soldat_produit")
 	check(told != null and told.text.contains("riposte toujours") and told.text.contains("40 nourriture et 20 or"),

@@ -29,7 +29,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 16 — Une vraie partie (V1) | #56, #79, #145 | ✅ fusionné (PR #154) |
 | Corrections après le sprint 16 | #141, #142, #144 (PR #143) ; #155, #156 (PR #157) | ✅ fusionné |
 | 17 — Première partie (V1) | #146, #147, #148, #149, pillard | ✅ fusionné (PR #164) |
-| **18 — Finitions V1** | #150, #151, #152, #153, entraide, retours du premier test (bords, double-clic, écran 2K, couleurs) | livré, PR à fusionner |
+| **18 — Finitions V1** | #150, #151, #152, #153, entraide, retours du premier test (bords, double-clic, écran 2K, couleurs, ferme, métier, souches) | livré, PR à fusionner |
 | Session de test V1 | une partie de chaque mode par la partenaire du PO | en cours (premier retour intégré au sprint 18) |
 | 19 — Apocalypses | #60, #74, #78 | à faire |
 | 20 — Le camp ennemi | #80 | à faire |
@@ -235,7 +235,7 @@ Lancé le 17/12 (« go » du PO). Tickets dans l'ordre de la feuille de route, u
 - Les toasts, poussés sous le cadre du tutoriel, peuvent couvrir le haut de la mini-carte.
 
 ## Sprint 18 : Finitions V1 (la V1)
-Lancé le 17/12 (« go » du PO). Un commit par ticket, plus l'entraide (décision 70, choisie par le PO sur proposition), les premiers retours de la session de test (défilement par les bords, double-clic, taille de l'interface sur un écran 2K, couleurs, ferme), la recette et la documentation.
+Lancé le 17/12 (« go » du PO). Un commit par ticket, plus l'entraide (décision 70, choisie par le PO sur proposition), les premiers retours de la session de test (défilement par les bords, double-clic, taille de l'interface sur un écran 2K, couleurs, ferme, ordre hors du métier, souches), la recette et la documentation.
 
 ### Ce qui est livré
 - **#150 Narrateur discret** : `NarratorBox` réécrit (`scenes/ui/narrator_box.gd`) : encadré de 440 px au plus, police 14, résumé de 150 caractères sur trois lignes au plus (`summary_of`) ; « En savoir plus → » déplie, puis « Ouvrir l'article → » ; ✕. Placement recalculé à chaque image (`fit`) : bande du bas entre les `blockers` (fiches, menu Construire, mini-carte, barres, cadre du tutoriel), sinon en haut sous l'objectif, sinon en attente (caché, minuterie figée). Narration « Réduite » par défaut. Le jeu qui peine ne passe plus par le narrateur : la phrase s'ajoute à l'affichage F9. Le tutoriel recadre la vue (deux fois au plus) si un panneau tombe sur la flèche. Tests : `test_narrator_place` (34), mises à jour de `test_encyclopedia`, `test_big_map`.
@@ -248,6 +248,8 @@ Lancé le 17/12 (« go » du PO). Un commit par ticket, plus l'entraide (décisi
 - **Taille de l'interface** (décision 73) : `UiScale` (`scripts/ui_scale.gd`) règle `content_scale_factor` : au-delà de 1280 × 720, l'interface grossit moins vite que l'écran (« Moyenne » : au plus 810 pixels de jeu en hauteur ; ×1,78 en 2K au lieu de ×2,67), calcul en pixels CSS (`devicePixelRatio`) pour les téléphones ; réglage « Interface » (Grande, Moyenne, Petite) à l'écran titre. Tests : `test_ui_scale`.
 - **Couleurs vives** (décision 74) : passe `scenes/world/color_grade.gdshader` sur le monde (calque « Couleurs », sous l'interface) : saturation ×1,25, contraste ×1,08 ; réglage « Couleurs » (Vives, D'origine). Les réglages de l'écran titre défilent dans un panneau de 680 px, aides à la ligne.
 - **Ferme** (décision 75) : ses bâtisseurs se mettent à moissonner dès qu'elle est terminée ; narrateur et article disent comment en envoyer d'autres. Tests : 2 vérifications de plus dans `test_farm`.
+- **Ordre hors du métier** (décision 76) : `Game.order_task_at`, `off_class`, `_ask_off_class` : un clic droit qui donne une tâche hors du métier (clé `taches` de `classes.cfg`, nouvelle tâche « recolter », métier du villageois) demande « Oui, quand même » ou « Non » ; dans un groupe mêlé, ceux dont c'est le métier partent tout de suite. Tests : `test_off_class` (13), mises à jour de `test_class_tasks`, `test_multi_select`.
+- **Bâtir sur les souches** (décision 77) : un arbre abattu, un gisement vide ou un buisson vidé libère sa tuile ; un chantier posé dessus efface la souche (`_clear_stumps`). Tests : `test_build_on_stumps` (5).
 - Recette dans Chrome : `tests/acceptation/RESULTATS-2026-12-17-sprint18.md`, 5 défauts corrigés (écran titre trop haut avec « Continuer », fenêtre « Nouvelle partie » sans retour à la ligne, réglages de l'écran titre qui débordaient, affichage F9 sur le bouton « Carte », test de sauvegarde instable en parallèle) ; captures dans `/mnt/project-files/recette-sprint18/`. Le pilote a les commandes `reload` et `viewport`.
 
 ### Valeurs du sprint 18

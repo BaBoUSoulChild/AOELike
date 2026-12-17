@@ -30,6 +30,8 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
+| 77 | Les souches empêchent de bâtir (retour du test) | Un arbre abattu, un gisement vide ou un buisson vidé libère sa tuile ; un chantier posé dessus efface la souche. | [Bâtiments](05-batiments.md), `Game._clear_stumps` |
+| 76 | Une tâche hors du métier (un chevalier qui coupe du bois), retour du test validé par le PO | Le jeu prévient et demande confirmation (« Oui, quand même » / « Non ») ; ceux dont c'est le métier obéissent sans question. Métiers : villageois récolte et construit, artisan construit, soldat et chevalier s'entraînent (`taches` de `classes.cfg`). | [Humains](03-humains.md), `resources/classes.cfg`, `Game.off_class` |
 | 75 | « À quoi sert la ferme, comment l'utiliser ? » (question pendant le test) | Comme dans Age of Empires : ceux qui ont bâti la ferme se mettent à moissonner tout seuls ; le narrateur dit comment en envoyer d'autres. | [Bâtiments](05-batiments.md), `Game._on_building_completed` |
 | 74 | Les couleurs sont un peu ternes (quatrième retour du test, carte blanche du PO) | Une passe sur le monde : saturation ×1,25, contraste ×1,08 (🟡 à valider) ; l'interface ne change pas ; réglage « Couleurs » pour revenir à l'original. | [Interface](09-interface-et-recits.md), `scenes/world/color_grade.gdshader` |
 | 73 | Textes et panneaux trop grands sur un écran 2K (troisième retour du test) | L'interface grossit moins vite que l'écran au-delà de 1280 × 720 : au plus 810 pixels de jeu en hauteur (« Moyenne », 🟡) ; un grand écran montre plus de carte ; réglage « Interface ». | [Interface](09-interface-et-recits.md), `scripts/ui_scale.gd` |

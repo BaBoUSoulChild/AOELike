@@ -24,6 +24,8 @@ passe normale comme en passe lente (`--max-fps 20`). Fichiers du sprint :
 | edge_scroll | les quatre bords et les coins, rien au doigt, hors de la fenêtre ou réglage coupé |
 | ui_scale | la taille de l'interface (1280 × 720, Full HD, 2K, 4K à 150 %, téléphone, Grande, Petite) et la passe des couleurs |
 | farm | une ferme terminée met ses bâtisseurs à moissonner, sans déranger les autres |
+| off_class | un ordre hors du métier : la question, « Non », « Oui, quand même », le groupe mêlé, le chantier, le déplacement sans question |
+| build_on_stumps | une maison posée sur une souche ; la souche disparaît |
 | crowd | le double-clic : la même classe seulement, à l'écran seulement (un soldat à côté, un villageois au loin) |
 | tutorial, tutorial_screen | la flèche jamais sous l'encadré du narrateur (la vue se recadre au plus deux fois) |
 
@@ -40,7 +42,7 @@ passe normale comme en passe lente (`--max-fps 20`). Fichiers du sprint :
 | B8 Écran 2K | Navigateur en 2560 × 1440 : l'écran titre au centre, à une taille raisonnable (`17-2k-titre.png`) ; en partie, fiche du Town Center, boutons et bandeau à ×1,78 au lieu de ×2,67, plus de carte visible (`18-2k-jeu.png`). | ✅ |
 | B9 Couleurs | Même vue, « Couleurs : D'origine » puis « Vives » : herbe, toits et baies plus vifs, interface inchangée (`14-couleurs-avant-apres.png`, `15-couleurs-d-origine.png`, `16-couleurs-vives.png`). Réglages de l'écran titre : la liste défile, les aides passent à la ligne, « Fermer » en bas (`19-reglages.png`). | ✅ |
 
-Le double-clic et la ferme qui se met au travail (retours de la session de test, arrivés après la recette) sont couverts au niveau A (`test_crowd`, `test_farm`).
+Le double-clic, la ferme qui se met au travail, l'ordre hors du métier et les souches (retours de la session de test, arrivés après la recette) sont couverts au niveau A (`test_crowd`, `test_farm`, `test_off_class`, `test_build_on_stumps`).
 
 ## Défauts trouvés et corrigés
 

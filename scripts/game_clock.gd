@@ -192,5 +192,10 @@ func skip_to(t: float) -> void:
 	advance(wait * DAY_SECONDS)
 
 ## Date affichée : « Mois 3 · An 1 ».
+## La date du bandeau, avec le jour (#175) : un mois dure longtemps, le jour
+## montre que le temps passe. « Jour 2 · Mois 1 · An 1 ».
+func day_date_text() -> String:
+	return "Jour %d · %s" % [day_of_month(), date_text()]
+
 func date_text() -> String:
 	return "Mois %d · An %d" % [month(), year()]

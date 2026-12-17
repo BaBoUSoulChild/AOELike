@@ -11,7 +11,7 @@ const TEX_MOON: Texture2D = preload("res://assets/shared/ui/sky_moon.png")
 const DIAL_SIZE: Vector2 = Vector2(56.0, 30.0)
 const ICON_SIZE: float = 28.0
 ## La date la plus longue à prévoir (saison, mois et année à deux chiffres).
-const WIDEST_DATE: String = "Printemps · Mois 12 · An 99"
+const WIDEST_DATE: String = "Printemps · Jour 3 · Mois 12 · An 99"
 
 ## Le cadran : un arc où l'astre avance, du lever au coucher.
 class Dial extends Control:
@@ -89,7 +89,7 @@ func setup(game_clock: GameClock) -> void:
 ## Met à jour la date et les bulles d'aide. season : le nom de la saison
 ## (vide sans climat).
 func refresh(season: String, weather_name: String = "", weather_tex: Texture2D = null) -> void:
-	var date: String = clock.date_text()
+	var date: String = clock.day_date_text()
 	date_label.text = date if season == "" else "%s · %s" % [season, date]
 	var hint: String = "Jour %d du mois · %s" % [clock.day_of_month(), hour_text(clock.time_of_day())]
 	dial.tooltip_text = hint

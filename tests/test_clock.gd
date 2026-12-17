@@ -21,7 +21,9 @@ func _check_start(clock: GameClock) -> void:
 	check(clock.day_number() == 1 and clock.month() == 1 and clock.year() == 1 and clock.phase() == GameClock.Phase.DAY,
 		"la partie commence au matin du premier jour : mois 1, an 1")
 	game._clock_display.refresh("")
-	check(game._clock_display.date_label.text == "Mois 1 · An 1", "le bandeau affiche la date « Mois 1 · An 1 »")
+	check(game._clock_display.date_label.text == "Jour 1 · Mois 1 · An 1", "le bandeau affiche la date « Jour 1 · Mois 1 · An 1 » (#175)")
+	check(SelectionPanel.age_text(_life_of_age(0.0), false) == "0 jour" and SelectionPanel.age_text(_life_of_age(0.7), false) == "2 jours"
+		and SelectionPanel.age_text(_life_of_age(1.2), false) == "1 mois", "l'âge en jours avant le premier mois (#175)")
 	check(GameClock.MONTH_SECONDS == 1800.0 and GameClock.DAYS_PER_MONTH == 3,
 		"un mois = 3 journées = 30 minutes de jeu en vitesse normale")
 	check(Upkeep.MINUTES_PER_MONTH == 30.0, "l'usure des bâtiments suit le même mois que le calendrier (30 minutes)")
@@ -141,3 +143,9 @@ func _check_menu() -> void:
 	await shot("menu", game._town_center.position, 1.0)
 	game._game_menu.resume_button.pressed.emit()
 	check(not game._game_menu.visible, "« Reprendre » le referme")
+
+## Une vie de cet âge, en mois (#175).
+func _life_of_age(months: float) -> Life:
+	var l := Life.new(UnitStats.roll("villageois"))
+	l.age = months
+	return l

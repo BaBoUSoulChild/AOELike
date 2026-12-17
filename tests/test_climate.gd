@@ -87,7 +87,7 @@ func _check_spring(clock: GameClock) -> void:
 	check(clock.season_index() == 0 and game.season_name() == "Printemps", "la partie commence au printemps")
 	game._clock_refresh = 0.0
 	await frames(2)
-	check(game._clock_display.date_label.text == "Printemps · Mois 1 · An 1",
+	check(game._clock_display.date_label.text == "Printemps · Jour 1 · Mois 1 · An 1",
 		"la saison s'affiche avec la date : « %s »" % game._clock_display.date_label.text)
 	check(_count_look(ResourceNode.Look.GREEN) == _trees().size() and not _trees().is_empty(),
 		"au printemps, tous les arbres sont verts")

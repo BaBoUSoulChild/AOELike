@@ -112,17 +112,21 @@ func _check_click_cycle() -> void:
 	check(seen.size() == 3 and wrapped, "pile de 3 : chaque clic au même endroit sélectionne le suivant, puis on reboucle")
 	game._handle_select(click + Vector2(40, 0))
 
-# --- Double-clic : tous les villageois visibles ---------------------------
+# --- Double-clic : la même classe, à l'écran seulement ------------------
 func _check_double_click() -> void:
 	var v: Villager = game._villagers[0]
 	cam.position = v.position
 	cam.zoom = Vector2.ONE
+	# un soldat à côté (autre classe) et un villageois loin, hors de la vue
+	var near_tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(v.position)) + Vector2i(1, 1)
+	var soldier: Human = game._spawn_villager_at(near_tile.x, near_tile.y, "soldat")
+	var far: Human = game._spawn_villager_at(game.MAP_W - 3, game.MAP_H - 3)
 	await frames(3)  # la transformation de l'écran suit la caméra avec un temps de retard
 	var canvas: Transform2D = game.get_viewport().get_canvas_transform()
 	var visible: Rect2 = game.get_viewport().get_visible_rect()
 	var expected: int = 0
-	for o: Villager in game._villagers:
-		if visible.has_point(canvas * o.position):
+	for o: Human in game._villagers:
+		if o is Villager and visible.has_point(canvas * o.position):
 			expected += 1
 	var screen: Vector2 = canvas * (v.position + Vector2(0, -30))
 	game._deselect_all()
@@ -141,7 +145,28 @@ func _check_double_click() -> void:
 	game._unhandled_input(up)
 	check(first == 1 and expected > 1 and game._selected_units.size() == expected,
 		"double-clic sur un villageois : les %d villageois visibles sont sélectionnés" % expected)
+	check(not soldier.is_selected and visible.has_point(canvas * soldier.position),
+		"le soldat à l'écran n'est pas pris : une autre classe")
+	check(not far.is_selected and not visible.has_point(canvas * far.position),
+		"le villageois à l'autre bout de la carte n'est pas pris")
+	# double-clic sur le soldat : lui seul
 	game._deselect_all()
+	var sdown := InputEventMouseButton.new()
+	sdown.button_index = MOUSE_BUTTON_LEFT
+	sdown.position = canvas * (soldier.position + Vector2(0, -30))
+	sdown.pressed = true
+	sdown.double_click = true
+	game._unhandled_input(sdown)
+	var sup := sdown.duplicate() as InputEventMouseButton
+	sup.pressed = false
+	sup.double_click = false
+	game._unhandled_input(sup)
+	check(game._selected_units.size() == 1 and game._selected_units[0] == soldier,
+		"double-clic sur le soldat : les soldats à l'écran seulement (%d)" % game._selected_units.size())
+	game._deselect_all()
+	for h: Human in [soldier, far]:
+		game._villagers.erase(h)
+		h.queue_free()
 
 # --- Appui long au doigt : toute la pile ---------------------------------
 func _check_long_press() -> void:

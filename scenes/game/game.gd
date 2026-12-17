@@ -3322,7 +3322,7 @@ func help_text() -> String:
 		return "%s · %s ailleurs : désélectionner" % [b.display_name(), tap]
 	if _touch_mode:
 		return "Tap : sélectionner · Appui long : multi-sélection · Glisser : caméra · Pincer : zoom"
-	return "Clic : sélectionner · Glisser : rectangle (Maj : ajouter) · Double-clic : tous · ZQSD : caméra · Molette : zoom"
+	return "Clic : sélectionner · Glisser : rectangle (Maj : ajouter) · Double-clic : même classe · ZQSD : caméra · Molette : zoom"
 
 ## Centre la caméra sur un point du monde (clic sur un toast).
 func _focus_camera(world_pos: Vector2) -> void:
@@ -4326,15 +4326,19 @@ func _villagers_at(world_pos: Vector2) -> Array[Human]:
 	stack.sort_custom(func(a: Human, b: Human) -> bool: return a.position.y > b.position.y)
 	return stack
 
-## Double-clic sur un villageois : sélectionne tous les villageois visibles à
-## l'écran. Faux si le double-clic ne touche aucun villageois.
+## Double-clic sur un personnage : sélectionne les personnages de la même
+## classe (villageois, soldats, artisans…) visibles à l'écran, au zoom du
+## moment ; rien hors de la vue, ni à l'abri. Faux si le double-clic ne touche
+## aucun des siens (retour de la session de test V1).
 func _select_all_visible_from(world_pos: Vector2) -> bool:
-	if _villagers_at(world_pos).is_empty():
+	var hit: Array[Human] = _villagers_at(world_pos)
+	if hit.is_empty():
 		return false
-	var view: Rect2 = get_viewport().get_canvas_transform().affine_inverse() * get_viewport().get_visible_rect()
+	var kind: String = hit[0].class_id
+	var view: Rect2 = view_rect()
 	_deselect_all()
 	for v: Human in _villagers:
-		if v.can_be_picked() and view.has_point(v.position):
+		if v.class_id == kind and v.visible and v.can_be_picked() and view.has_point(v.position):
 			v.set_selected(true)
 	return true
 

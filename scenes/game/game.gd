@@ -1829,7 +1829,10 @@ func _layout_left_panels() -> void:
 	var y: float = _left_column.y
 	_check_others()
 	var tasks: Array[String] = selection_tasks()
-	_selection_panel.set_tasks(tasks.has("entrainement"), tasks.size() < UnitStats.TASKS.size(), others_open)
+	# « Autres tâches » : construire ou s'entraîner, si l'un des deux manque
+	# (la récolte se donne au clic droit, pas dans la fiche)
+	var others: bool = not (tasks.has("construire") and tasks.has("entrainement"))
+	_selection_panel.set_tasks(tasks.has("entrainement"), others, others_open)
 	# une autre sélection : sa fiche s'affiche en entier (#159)
 	if _selection_panel.collapsed and _selected_units != _collapsed_for:
 		_selection_panel.collapsed = false
@@ -4013,6 +4016,109 @@ func _select_in_rect(a: Vector2, b: Vector2, add: bool = false) -> void:
 func _handle_right_action(world_pos: Vector2) -> void:
 	if _selected_units.is_empty():
 		return
+	# une tâche hors du métier (un chevalier sur un arbre) : ceux dont c'est
+	# le métier obéissent, les autres attendent une confirmation (session de
+	# test de la V1)
+	var task: String = order_task_at(world_pos)
+	var off: Array[Human] = off_class(_selected_units, task)
+	if off.is_empty():
+		_do_right_action(world_pos)
+		return
+	var keep: Array[Human] = _selected_units.duplicate()
+	var on: Array[Human] = keep.filter(func(v: Human) -> bool: return not off.has(v))
+	if not on.is_empty():
+		_selected_units = on
+		_do_right_action(world_pos)
+		_selected_units = keep
+	_ask_off_class(off, world_pos, task)
+
+## La tâche que donnerait un clic droit ici : « recolter », « construire »
+## (bâtir ou réparer), ou "" (se déplacer, attaquer, déposer…).
+func order_task_at(world_pos: Vector2) -> String:
+	if _hostile_unit_at(world_pos) != null:
+		return ""
+	if _find_resource_at(world_pos) != null:
+		return "recolter"
+	var b: Building = _building_at(world_pos)
+	if b is Farm and (b as Farm).is_fallow():
+		return "recolter"
+	if b == null or b.is_ruined() or _depleted_resource_at(world_pos) != null:
+		return ""
+	if b.needs_work() or (b.can_be_repaired() and b.health.is_wounded()):
+		return "construire"
+	return ""
+
+## Ceux pour qui cette tâche n'est pas le métier (classes.cfg, clé taches).
+func off_class(units: Array[Human], task: String) -> Array[Human]:
+	var out: Array[Human] = []
+	if task == "":
+		return out
+	for v: Human in units:
+		if is_instance_valid(v) and v.class_id != "" and not UnitStats.primary_tasks(v.class_id).has(task):
+			out.append(v)
+	return out
+
+## Ce que fait la tâche, en mots : « couper du bois », « bâtir »…
+func task_words(world_pos: Vector2, task: String) -> String:
+	if task == "construire":
+		var b: Building = _building_at(world_pos)
+		return "bâtir" if b != null and b.needs_work() else "réparer"
+	var res: ResourceNode = _find_resource_at(world_pos)
+	if res == null or res.farm != null:
+		return "moissonner"
+	if res.berries:
+		return "cueillir des baies"
+	return ["couper du bois", "miner de l'or", "dépecer le gibier", "tailler la pierre"][res.resource_type]
+
+var off_class_dialog: ConfirmationDialog = null
+var _off_class_units: Array[Human] = []
+var _off_class_pos: Vector2 = Vector2.ZERO
+
+## La question : « Tugdual est chevalier : couper du bois n'est pas son
+## métier… ». Oui : ils y vont ; non : rien ne change pour eux.
+func _ask_off_class(units: Array[Human], world_pos: Vector2, task: String) -> void:
+	_off_class_units = units
+	_off_class_pos = world_pos
+	if off_class_dialog == null:
+		off_class_dialog = ConfirmationDialog.new()
+		off_class_dialog.title = "Pas son métier"
+		off_class_dialog.ok_button_text = "Oui, quand même"
+		off_class_dialog.cancel_button_text = "Non"
+		off_class_dialog.dialog_autowrap = true
+		off_class_dialog.confirmed.connect(_confirm_off_class)
+		$UILayer.add_child(off_class_dialog)
+	off_class_dialog.dialog_text = Encyclopedia.french_spacing(off_class_text(units, task_words(world_pos, task)))
+	off_class_dialog.popup_centered(Vector2i(460, 0))
+
+func off_class_text(units: Array[Human], what: String) -> String:
+	if units.size() == 1:
+		var v: Human = units[0]
+		return "%s est %s : %s n'est pas son métier, %s le fera moins bien. Lui en donner l'ordre quand même ?" % [
+			v.get_display_name(), v.get_class_label().to_lower(), what, "elle" if v.is_female() else "il"]
+	var counts: Dictionary = {}
+	for v: Human in units:
+		var label: String = str(v.stats.display_name if v.stats != null else v.class_id).to_lower()
+		counts[label] = int(counts.get(label, 0)) + 1
+	var parts: Array[String] = []
+	for label: String in counts:
+		var n: int = counts[label]
+		parts.append("%d %s%s" % [n, label, "s" if n > 1 else ""])
+	var who: String = parts[0] if parts.size() == 1 else ", ".join(parts.slice(0, parts.size() - 1)) + " et " + parts[-1]
+	return "%s n'est pas le métier de %s : ils le feront moins bien. Leur en donner l'ordre quand même ?" % [
+		what.substr(0, 1).to_upper() + what.substr(1), who]
+
+func _confirm_off_class() -> void:
+	var units: Array[Human] = _off_class_units.filter(func(v: Human) -> bool:
+		return is_instance_valid(v) and not v.is_dead())
+	_off_class_units = []
+	if units.is_empty():
+		return
+	var keep: Array[Human] = _selected_units.duplicate()
+	_selected_units = units
+	_do_right_action(_off_class_pos)
+	_selected_units = keep.filter(func(v: Human) -> bool: return is_instance_valid(v))
+
+func _do_right_action(world_pos: Vector2) -> void:
 	# un ennemi visé : attaque (#39)
 	var foe: Unit = _hostile_unit_at(world_pos)
 	if foe != null:

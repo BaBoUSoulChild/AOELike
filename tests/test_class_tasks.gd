@@ -47,7 +47,7 @@ func _toggle_others() -> void:
 	await _layout()
 
 func _check_config() -> void:
-	check(UnitStats.primary_tasks("artisan") == ["construire"] and UnitStats.primary_tasks("villageois") == ["construire"],
+	check(UnitStats.primary_tasks("artisan") == ["construire"] and UnitStats.primary_tasks("villageois") == ["construire", "recolter"],
 		"classes.cfg : villageois et artisan construisent")
 	check(UnitStats.primary_tasks("soldat") == ["entrainement"] and UnitStats.primary_tasks("chevalier") == ["entrainement"],
 		"classes.cfg : soldat et chevalier s'entraînent")

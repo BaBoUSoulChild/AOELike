@@ -67,7 +67,9 @@ static func class_sheet(id: String) -> Dictionary:
 	return sheets().get(id, {})
 
 ## Les tâches d'un humain qui ont un bouton dans sa fiche (#162).
-const TASKS: Array[String] = ["construire", "entrainement"]
+## "recolter" : couper du bois, cueillir, miner, moissonner (session de test
+## de la V1 : un ordre hors du métier demande confirmation).
+const TASKS: Array[String] = ["construire", "entrainement", "recolter"]
 
 ## Tâches principales d'une classe (#162, clé `taches`) : mises en avant
 ## dans la fiche ; les autres passent sous « Autres tâches ». Sans la clé,

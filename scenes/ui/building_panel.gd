@@ -64,6 +64,7 @@ func _ready() -> void:
 		_labels[key] = _make_label(LABELS[key], LABEL_COLOR)
 		grid.add_child(_labels[key])
 		_values[key] = _make_label("—", VALUE_COLOR)
+		_values[key].mouse_filter = Control.MOUSE_FILTER_PASS  # son infobulle (#174)
 		_values[key].custom_minimum_size = Vector2(110.0, 0.0)
 		grid.add_child(_values[key])
 	_cancel = Button.new()
@@ -149,10 +150,11 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 		_set_value("batisseurs", str(builders) if builders > 0 else "aucun")
 	var standing: bool = b.built and not b.is_ruined()
 	_show_row("fondations", standing)
-	var found: String = "%d %%" % roundi(b.foundation_quality * 100.0)
+	var found: String = foundation_word(b.foundation_quality)
 	if b.is_reworking():
 		found += " (reprise : %d %%)" % floori(b.rework_done / b.rework_needed * 100.0)
 	_set_value("fondations", found)
+	(_values["fondations"] as Label).tooltip_text = foundation_tip(b.foundation_quality)
 	# usure (#55) : l'entretien, et ce qu'il fait aux dégâts reçus
 	_show_row("entretien", standing)
 	_set_value("entretien", "%d %%" % ceili(b.upkeep * 100.0 - 0.0001))
@@ -179,9 +181,8 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 		var tip: String = "Un artisan remonte les fondations à sa propre qualité"
 		var useless: bool = false
 		if rework_best < 0.0:
-			text = "Reprendre les fondations : il faut un artisan"
-			tip = "Produisez un artisan au Town Center"
-			useless = true
+			# sans artisan, rien à proposer (#174) : un débutant croirait le bâtiment abîmé
+			rework_on = false
 		elif rework_best <= b.foundation_quality + Upkeep.REWORK_MIN_GAIN:
 			text = "Fondations au niveau de vos artisans"
 			tip = "Vos artisans ne feraient pas mieux que %d %% : rien à reprendre" % roundi(b.foundation_quality * 100.0)
@@ -205,6 +206,22 @@ func _set_title(text: String) -> void:
 	if _title.text != text:
 		_title.text = text
 		reset_size()
+
+## Les fondations en mots (#174) : « simples » (bâties par des villageois),
+## « solides » à partir de SOLID_FOUNDATION ; le pourcentage est dans
+## l'infobulle.
+const SOLID_FOUNDATION: float = 0.5
+
+static func foundation_word(quality: float) -> String:
+	return "solides" if quality >= SOLID_FOUNDATION - 0.0001 else "simples"
+
+static func foundation_tip(quality: float) -> String:
+	var tip: String = "Fondations à %d %%" % roundi(quality * 100.0)
+	if quality < SOLID_FOUNDATION - 0.0001:
+		tip += " : bâties par des villageois. Un artisan peut les reprendre pour les rendre plus solides."
+	else:
+		tip += " : le bâtiment résiste mieux aux dégâts."
+	return tip
 
 func _show_row(key: String, on: bool) -> void:
 	if (_labels[key] as Label).visible != on:

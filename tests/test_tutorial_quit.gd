@@ -43,12 +43,16 @@ func _check_title_screen() -> void:
 	check(title.tutorial_button != null and title.tutorial_button.text == "Apprendre à jouer", "l'écran titre propose « Apprendre à jouer »")
 	check(title.tutorial_offer.visible, "au premier lancement, une phrase le propose")
 	check(Settings.tutorial_offered, "proposé une fois : c'est retenu")
+	check(title.tutorial_button.get_meta("principal", false) and not title._play_button.get_meta("principal", true),
+		"au premier lancement, « Apprendre à jouer » est doré, « Jouer » cerclé d'or (#178)")
 	title.queue_free()
 	await frames(1)
 	var again: Control = (load("res://scenes/main/main.tscn") as PackedScene).instantiate()
 	add_child(again)
 	await frames(2)
 	check(not again.tutorial_offer.visible and again.tutorial_button.visible, "au lancement suivant, le bouton reste, sans la phrase")
+	check(again._play_button.get_meta("principal", false) and not again.tutorial_button.get_meta("principal", true),
+		"ensuite, « Jouer » est le bouton doré (#178)")
 	again.queue_free()
 	Settings.tutorial_offered = keep
 	await frames(1)

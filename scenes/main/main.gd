@@ -143,16 +143,32 @@ func _build_tutorial_button() -> void:
 	vbox.add_child(tutorial_offer)
 	vbox.move_child(tutorial_offer, row.get_index())
 	tutorial_offer.visible = not Settings.tutorial_offered
-	if not Settings.tutorial_offered:
-		var gold := StyleBoxFlat.new()
-		gold.bg_color = Color(0.32, 0.25, 0.1)
-		gold.border_color = Color(0.95, 0.78, 0.35)
-		gold.set_border_width_all(3)
-		gold.set_corner_radius_all(6)
-		tutorial_button.add_theme_stylebox_override("normal", gold)
-		# proposé une fois : au lancement suivant, un bouton comme les autres
+	# le bouton à presser est doré, l'autre cerclé d'or (#178) : « Jouer »
+	# d'habitude, « Apprendre à jouer » au tout premier lancement
+	var first: bool = not Settings.tutorial_offered
+	_style_main(tutorial_button if first else _play_button, true)
+	_style_main(_play_button if first else tutorial_button, false)
+	if first:
+		# proposé une fois : au lancement suivant, « Jouer » repasse devant
 		Settings.tutorial_offered = true
 		Settings.save()
+
+## Doré plein (le bouton à presser) ou cerclé d'or (#178).
+const GOLD_FILL: Color = Color(0.32, 0.25, 0.1)
+const GOLD_FILL_HOVER: Color = Color(0.42, 0.33, 0.13)
+const GOLD_BORDER: Color = Color(0.95, 0.78, 0.35)
+
+func _style_main(b: Button, filled: bool) -> void:
+	for state: String in ["normal", "hover", "pressed", "focus"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = (GOLD_FILL_HOVER if state == "hover" else GOLD_FILL) if filled else Color(0.1, 0.1, 0.12, 0.9)
+		box.border_color = GOLD_BORDER
+		box.set_border_width_all(3 if filled else 2)
+		box.set_corner_radius_all(6)
+		box.set_content_margin_all(6.0)
+		b.add_theme_stylebox_override(state, box)
+	b.add_theme_color_override("font_color", Color(1.0, 0.93, 0.7) if filled else Color(0.95, 0.9, 0.78))
+	b.set_meta("principal", filled)
 
 func _on_tutorial_pressed() -> void:
 	_confirm_new_game(func() -> void:

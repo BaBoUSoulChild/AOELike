@@ -120,7 +120,25 @@ func _check_panel() -> void:
 	check(panel.get_value_text("potentiel").begins_with(SelectionPanel._decimal(v.stats.potential, 2) + " ")
 		and panel.get_value_text("potentiel").begins_with("0,") and SelectionPanel._decimal(0.04, 2) == "0,04",
 		"son potentiel s'affiche avec deux décimales (%s)" % panel.get_value_text("potentiel"))
+	# la fiche courte par défaut (#173) : PV, tâche, humeur ; « Détails ▸ » montre le reste
+	panel.set_detailed(false)
+	await frames(2)
+	check(panel._values["pv"].visible and panel._values["tache"].visible and panel._values["humeur"].visible
+		and not panel._values["attaque"].visible and not panel._values["potentiel"].visible,
+		"fiche courte : PV, tâche et humeur seulement")
+	check(panel.get_value_text("tache") == "attend" and panel.get_details_button().text == "Détails ▸",
+		"il attend ; le bouton « Détails ▸ » (%s)" % panel.get_value_text("tache"))
+	var short_h: float = panel.get_combined_minimum_size().y
+	panel.get_details_button().pressed.emit()
+	await frames(2)
+	check(Settings.sheet_detailed and panel._values["attaque"].visible and panel._values["potentiel"].visible
+		and panel.get_combined_minimum_size().y > short_h + 60.0, "« Détails ▸ » déplie toutes les caractéristiques, et le jeu s'en souvient")
+	v.go_collect(nearest_resource(ResourceNode.Type.WOOD, v.position), game._town_center.get_deposit_position())
+	await frames(3)
+	check(panel.get_value_text("tache") == "coupe du bois", "il part couper du bois : « coupe du bois »")
+	v.move_to(v.position)
 	await shot("fiche_villageois", v.position + Vector2(-200, 80), 1.0)
+	panel.set_detailed(false)
 	game._select_all_visible_from(v.position)
 	await frames(2)
 	# un groupe (#121) : pas de fiche, le résumé par classe

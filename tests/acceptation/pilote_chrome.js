@@ -26,6 +26,7 @@ const http = require('http');
           else if (op === 'kup') await page.keyboard.up(a[0]);
           else if (op === 'hold') { await page.keyboard.down(a[0]); await page.waitForTimeout(a[1]); await page.keyboard.up(a[0]); }
           else if (op === 'reload') await page.reload();
+          else if (op === 'viewport') await page.setViewportSize({ width: a[0], height: a[1] });
           else if (op === 'wait') await page.waitForTimeout(a[0]);
           else if (op === 'shot') await page.screenshot({ path: a[0], type: 'png' });
           else if (op === 'logs') { out.push(logs.splice(0).join('\n')); }

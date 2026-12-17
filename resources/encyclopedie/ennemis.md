@@ -21,3 +21,4 @@ Le combat suit les règles de toujours : chaque coup retire l'attaque, moins la 
 - Postez vos soldats près du Town Center : vigilants, ils accueilleront l'ennemi.
 - Pendant le combat, envoyez des villageois [réparer](reparation) le bâtiment attaqué.
 - Attaquez à plusieurs : les coups s'additionnent. Sans soldat, trois villageois envoyés ensemble sur un pillard le battent ; un seul n'a aucune chance.
+- Réagissez vite : un villageois attaqué n'appelle pas les autres à l'aide. Dès le premier coup, sélectionnez ceux d'à côté et envoyez-les sur le pillard.

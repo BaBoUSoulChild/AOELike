@@ -2,7 +2,7 @@
 
 Ce dossier décrit **chaque objet du jeu et toutes ses caractéristiques**, pour la civilisation bretonne, la première (#91) : ce qui est déjà en jeu, ce que le PO a décidé, et ce qui reste proposé ou à définir. C'est la référence commune du PO et du développement : en cas de doute sur une règle ou un chiffre, c'est ici qu'on vérifie.
 
-État : à jour au 17 décembre 2026, avec le jeu en ligne après le sprint 16 (« Une vraie partie ») et les corrections fusionnées ensuite (PR 143 et 157 : #141, #142, #144, #155, #156). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
+État : à jour au 17 décembre 2026, avec le sprint 17 (« Première partie » : pause, villageois inactifs, départ, pillard, tutoriel), en ligne à la fusion de sa PR, après le sprint 16 (« Une vraie partie ») et les corrections fusionnées ensuite (PR 143 et 157 : #141, #142, #144, #155, #156). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
 
 ## Comment lire ces pages
 Chaque valeur porte un statut :
@@ -81,7 +81,9 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Tornade, tsunami | Apocalypse | à venir | Backlog | [Apocalypses](08-apocalypses.md#82-le-catalogue) |
 | Modes Survie et Village paisible, écran de fin | Partie | 🟢 en jeu (#79, #145) | Sprint 16 | [Interface](09-interface-et-recits.md#objectif-et-écran-de-fin) |
 | Vagues d'attaque | Ennemi | 🟢 en jeu (#79) | Sprint 16 | [Ennemi](10-ennemi-savoir-commerce.md#les-vagues-79) |
-| Pause, villageois inactif, tutoriel, départ | Partie | à venir | Sprint 17 (#146 à #149) | [Feuille de route](https://github.com/BaBoUSoulChild/AOELike/issues/50) |
+| Pause, villageois inactif, tutoriel | Partie | 🟢 en jeu (#146, #147, #149) | Sprint 17 | [Interface](09-interface-et-recits.md#le-tutoriel-149) |
+| Départ : 200 bois, 200 nourriture, villageois à 50 nourriture | Partie | 🟢 en jeu (#148) | Sprint 17 | [Ressources](06-ressources.md) |
+| Pillard des vagues | Ennemi | 🟢 en jeu (décision 69) | Sprint 17 | [Ennemi](10-ennemi-savoir-commerce.md) |
 | Sauvegarde, narrateur discret, finitions | Partie | à venir | Sprint 18 (#150 à #153) | [Feuille de route](https://github.com/BaBoUSoulChild/AOELike/issues/50) |
 | Bandeau, boutons, caméra, mini-carte | Interface | 🟢 en jeu (mini-carte #134) | — | [Interface](09-interface-et-recits.md#92-écran-de-jeu-aujourdhui) |
 | Zone d'instructions, toasts | Interface | 🟢 en jeu | Sprint 6 | [Interface](09-interface-et-recits.md#toasts-61) |

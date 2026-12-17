@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 17 décembre 2026 : sprint 16 « Une vraie partie » fusionné (PR #154), corrections fusionnées ensuite (PR #143 et #157). Prochain sprint : le 17, « Première partie ».
+État au 17 décembre 2026 : sprint 17 « Première partie » livré (PR de fin de sprint ouverte, à fusionner par le PO) ; sprint 16 « Une vraie partie » fusionné (PR #154), corrections fusionnées ensuite (PR #143 et #157). Prochain sprint : le 18, « Finitions V1 ».
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -28,8 +28,8 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 15 — La grande carte | #130, #131, #132, #133, #135, #134 | ✅ fusionné (PR #139) |
 | 16 — Une vraie partie (V1) | #56, #79, #145 | ✅ fusionné (PR #154) |
 | Corrections après le sprint 16 | #141, #142, #144 (PR #143) ; #155, #156 (PR #157) | ✅ fusionné |
-| **17 — Première partie (V1)** | #146, #147, #148, #149 | à faire (prochain) |
-| 18 — Finitions V1 | #150, #151, #152, #153 | à faire (#141, #142, #144 déjà livrés par la PR #143) |
+| 17 — Première partie (V1) | #146, #147, #148, #149, pillard | livré, PR à fusionner |
+| **18 — Finitions V1** | #150, #151, #152, #153 | à faire (prochain ; #141, #142, #144 déjà livrés par la PR #143) |
 | Session de test V1 | une partie de chaque mode par la partenaire du PO | après le sprint 18 |
 | 19 — Apocalypses | #60, #74, #78 | à faire |
 | 20 — Le camp ennemi | #80 | à faire |
@@ -38,7 +38,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
 
-Les tickets #141, #142, #144, #145, #155, #156 (et ceux des sprints précédents restés ouverts, comme #56 et #79) sont livrés mais encore ouverts sur GitHub : les PR ne les fermaient pas. À fermer quand le PO le souhaite.
+Les tickets #141, #142, #144, #145, #146, #147, #148, #149, #155, #156 (et ceux des sprints précédents restés ouverts, comme #56 et #79) sont livrés, ou le seront à la fusion du sprint 17, mais encore ouverts sur GitHub : les PR ne les fermaient pas. À fermer quand le PO le souhaite.
 
 ## 3. Sprint 10 : construction et artisan (terminé)
 
@@ -207,10 +207,35 @@ Travail mené en dehors des sprints, dans des fils de correction ; tout est sur 
 - **#156 Sortie des personnages produits** (PR #157) : `Game.spawn_tile()` cherche une tuile libre et praticable devant le bâtiment, à 48 pixels au moins des autres personnages ; au doigt, un tap sur le sélectionné passe au suivant quand d'autres des siens sont sous le doigt. Tests : `test_spawn_front` (5).
 - Décisions correspondantes : registre `docs/11`, décisions 62 à 64.
 
-## Sprint 17 : Première partie (V1), à faire
-Tickets dans l'ordre de la feuille de route : #146 Pause (menu et touche P), #147 Villageois inactif (bouton pour les retrouver), #148 Départ (villageois payé 50 nourriture, départ à 200 nourriture et 200 bois), #149 Tutoriel guidé en 6 étapes. Puis recette dans Chrome, point sur la documentation et PR du sprint. Le sprint 18 (#150 à #153) finit la V1 ; la session de test de la partenaire du PO suit.
-- Repartir de `main` (la branche de travail est celle que donne la session).
-- Point à surveiller depuis la recette du sprint 16 : un soldat seul bat trois villageois ; à revoir avec #148 et #149.
+## Sprint 17 : Première partie (V1)
+Lancé le 17/12 (« go » du PO). Tickets dans l'ordre de la feuille de route, un commit par ticket, plus le pillard (décision 69), la recette et la documentation.
+
+### Ordre retenu (un commit par ticket)
+1. **#146 Pause** — P, Échap, le bouton « Pause » et le menu arrêtent le jeu.
+2. **#147 Villageois inactifs** — un bouton au bout du bandeau des ressources, la touche virgule.
+3. **#148 Départ** — villageois payé 50 nourriture, départ à 200 nourriture et 200 bois.
+4. **Le pillard** — classe des vagues, plus faible que le soldat du village (choix du PO du 17/12).
+5. **#149 Tutoriel** — « Apprendre à jouer », six étapes guidées.
+6. Recette dans Chrome (corrections dans un commit à part), documentation, PR du sprint.
+
+### Ce qui est livré
+- **#146 Pause** : `PauseBanner` (`scenes/ui/pause_banner.gd`, toujours actif, écoute P et Échap), `game.set_paused`, `toggle_pause`, `is_paused`, bouton « Pause » / « ▶ Reprendre » à droite de « Menu ». Le menu ouvert met en pause ; l'encyclopédie et la chronique restent lisibles. Le bandeau passe par-dessus les fiches et le tutoriel, s'efface derrière l'encyclopédie et la chronique. Tests : `test_pause` (46).
+- **#147 Villageois inactifs** : `Unit.is_idle()`, `game.idle_villagers`, `idle_count`, `select_next_idle` ; villageois et artisans sans ordre depuis 2 s ; bouton portrait + nombre, grisé à 0 ; touche virgule ; récit `villageois_inactif` (passé 30 s). Tests : `test_idle` (24).
+- **#148 Départ** : `classes.cfg` (villageois 50 nourriture), `carte.cfg` section `[reserves]` (200 bois, 200 nourriture, 0 or, 0 pierre) lue par `Carte.starting_stock` ; `game.villager_cost()` ; textes et articles. `tools/balance/simulate.py` : section « Les premières minutes ». Tests : `test_start_stock` (27) et mises à jour de plusieurs tests.
+- **Le pillard** : `[pillard]` dans `classes.cfg` (40 PV, attaque 4, défense 1, un coup toutes les 1,5 s, vigilant, toujours courageux), `Raider extends Soldier` (`scenes/entities/raider.gd`), `vagues.cfg` envoie des pillards au lieu de soldats. `simulate.py` : section « Le pillard ». Tests : `test_raider` (12).
+- **#149 Tutoriel** : mode `tutoriel` lancé par « Apprendre à jouer » (rangée sous « Jouer », phrase dorée au premier lancement, `Settings.tutorial_requested` / `tutorial_offered`) ; `resources/tutoriel.cfg` (étapes, textes, 70 or offerts, phrase « Il manque encore … ») ; `Tutorial` (`scenes/ui/tutorial.gd`) et `TutorialPointer` (`scenes/ui/tutorial_pointer.gd`) ; sans meutes, gibier, arrivées d'animaux ni vagues ; le narrateur ne dit que les étapes ; écran de fin, « Rejouer cette carte » relance le tutoriel (`game.prepare_replay`). Article `tutoriel.md`. Tests : `test_tutorial`, `test_tutorial_quit`, `test_tutorial_screen` (écran 1280 × 720).
+- Recette dans Chrome : `tests/acceptation/RESULTATS-2026-12-17-sprint17.md`, 8 défauts corrigés (écran titre trop haut, symbole ⏸ absent de la police web, cadre et flèche du tutoriel cachés ou ambigus, caserne trop chère sans explication, lapins pendant le tutoriel, bandeau de pause sous les panneaux, « Rejouer » lançait une Survie) ; captures dans `/mnt/project-files/recette-sprint17/`.
+
+### Valeurs du sprint 17
+- 🔵 Validées par le PO : départ 200 nourriture et 200 bois, villageois 50 nourriture (décision 67) ; pillard 40 / 4 / 1, un coup toutes les 1,5 s (décision 69, 17/12).
+- 🟡 Proposées : inactif après 2 s, récit après 30 s ; 70 or offerts dans le tutoriel ; ordre et textes des six étapes.
+
+### Points à surveiller (recette du sprint 17)
+- Le village ne se défend pas tout seul : sans ordre, un pillard tue les villageois un par un ; avec un ordre au premier coup, trois villageois gagnent 8 fois sur 8 (mesuré en jeu). Question posée dans le registre (`docs/11`, questions ouvertes).
+- Les toasts, poussés sous le cadre du tutoriel, peuvent couvrir le haut de la mini-carte.
+
+## Sprint 18 : Finitions V1, à faire
+Tickets #150 à #153 (voir la feuille de route, #50). Repartir de `main` une fois la PR du sprint 17 fusionnée. La session de test de la partenaire du PO suit.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

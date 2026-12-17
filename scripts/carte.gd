@@ -24,6 +24,11 @@ static func num(section: String, key: String, fallback: float) -> float:
 static func whole(section: String, key: String, fallback: int) -> int:
 	return int(cfg().get_value(section, key, fallback))
 
+## Les réserves du départ (#148), par ressource : bois, nourriture, or, pierre.
+static func starting_stock(resource: String) -> int:
+	var fallback: int = 200 if resource in ["bois", "nourriture"] else 0
+	return whole("reserves", resource, fallback)
+
 ## La taille réglée, en tuiles.
 static func size() -> Vector2i:
 	return Vector2i(whole("carte", "largeur", 192), whole("carte", "hauteur", 192))

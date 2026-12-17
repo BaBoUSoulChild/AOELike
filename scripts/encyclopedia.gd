@@ -86,13 +86,14 @@ static func values() -> Dictionary:
 	var boar: Dictionary = UnitStats.class_sheet("sanglier")
 	var artisan: Dictionary = UnitStats.class_sheet("artisan")
 	_values = {
-		"jeu.cout_villageois": UnitStats.production_cost("villageois").get("bois", 0),
+		"jeu.cout_villageois": Costs.text(UnitStats.production_cost("villageois")),
 		"jeu.places_depart": TownCenter.PLACES,
 		"jeu.population_plafond": game["POP_LIMIT"],
 		"maison.places": BuildingCatalog.places("maison"),
 		"maison.cout": BuildingCatalog.cost("maison").get("bois", 0),
 		"maison.pv": BuildingCatalog.max_hp("maison"),
-		"jeu.bois_depart": game["STARTING_WOOD"],
+		"jeu.bois_depart": Carte.starting_stock("bois"),
+		"jeu.nourriture_depart": Carte.starting_stock("nourriture"),
 		"jeu.villageois_depart": game["STARTING_VILLAGERS"],
 		"jeu.arbres": game["WOOD_COUNT"],
 		"jeu.rochers": game["GOLD_COUNT"],

@@ -11,6 +11,7 @@ func run() -> void:
 	game._narrator_box.close()
 	cam.position = tc.position
 	game._wood = 5000
+	game._food = 5000  # le villageois se paie en nourriture (#148)
 	await _check_house_gives_places()
 	await _check_refusal()
 	await _check_cap()

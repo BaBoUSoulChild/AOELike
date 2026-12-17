@@ -52,3 +52,23 @@ Un villageois récolte 10 par coup toutes les 1.5 s, porte 30, marche à 4 m/s d
 Au départ (resources/distances.cfg) : rien ne pousse à moins de 15 m du centre du Town Center, soit 6 m de son bord (240 par minute pour l'arbre le plus proche) ; les baies sont entre 15 et 21 m du centre (171 par minute au plus loin) ; les meutes à 27 m au moins, le gibier à 21 m au moins.
 
 Sur la grande carte (sprint 15), une ressource à 90 m rapporte quatre fois moins qu'à 15 m : les camps de récolte (#135) servent à raccourcir ces trajets.
+
+## Les premières minutes (#148)
+
+Une joueuse appliquée : le Town Center produit sans arrêt quand il le peut, chaque nouveau villageois va à la ressource qui paie le suivant, une maison est posée dès qu'il ne reste qu'une place. Avant le sprint 17 : villageois à 50 bois, départ à 100 bois et 0 nourriture. Depuis (#148, décision du PO) : villageois à 50 nourriture, départ à 200 nourriture et 200 bois (`resources/classes.cfg`, `resources/carte.cfg`). Le village mange aussi, au début de chaque mois (30 min) : rien pendant ces 12 minutes.
+
+| Minute | Villageois avant | Villageois depuis | Nourriture depuis | Bois depuis | Attente du Town Center avant | depuis |
+|---|---|---|---|---|---|---|
+| 1 | 10 | 10 | 464 | 637 | 0 s | 0 s |
+| 2 | 15 | 15 | 1174 | 1251 | 0 s | 0 s |
+| 3 | 16 | 16 | 2280 | 2200 | 0 s | 0 s |
+| 4 | 20 | 20 | 3799 | 3343 | 0 s | 0 s |
+| 5 | 25 | 25 | 5469 | 4744 | 0 s | 0 s |
+| 6 | 30 | 30 | 7390 | 6383 | 0 s | 0 s |
+| 8 | 35 | 35 | 12591 | 10438 | 0 s | 0 s |
+| 10 | 44 | 44 | 18771 | 15404 | 0 s | 0 s |
+| 12 | 50 | 50 | 26487 | 21582 | 0 s | 0 s |
+
+À la première seconde : avant, 2 villageois commandés vident le bois (reste 0 bois, 0 nourriture sans usage) ; depuis, 4 villageois commandés, et il reste 200 bois, de quoi poser 6 maisons.
+
+Pour une joueuse appliquée, le modèle de récolte de cet outil (trajets ci-dessus, sans fatigue ni détour) est si rapide que les deux règles se rejoignent dès la première minute : c'est la population (les maisons) qui limite ensuite, pas les ressources. L'effet de #148 porte donc sur le tout début, et sur une joueuse débutante : la nourriture a un usage dès le départ, le bois reste pour les bâtiments, et le Town Center ne reste plus bloqué faute de bois. La recette du sprint 17 le vérifie en jeu.

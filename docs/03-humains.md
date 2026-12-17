@@ -70,7 +70,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | | En jeu aujourd'hui 🟢 |
 |---|---|
 | Où | Town Center |
-| Coût | 50 bois |
+| Coût | **50 nourriture** 🔵 (décision 67, #148, sprint 17 ; 50 bois avant), comme dans Age of Empires II |
 | Durée | 5 secondes |
 | Population | 1 place, sur 10 au maximum. Prévu : +5 places par maison, jusqu'à 50 🔵 (#90). |
 | File | Le coût est retiré à la commande. Les villageois en file comptent déjà dans la population. |

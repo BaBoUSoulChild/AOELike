@@ -47,7 +47,10 @@ const VILLAGER_SCENE: PackedScene = preload("res://scenes/entities/villager.tscn
 ## Plafond de la population (#90) : le Town Center donne 10 places, chaque
 ## maison 5 de plus, jamais plus de 50 en tout.
 const POP_LIMIT: int = 50
-const STARTING_WOOD: int = 100
+## Réserves du départ (#148) : réglées dans resources/carte.cfg, section
+## [reserves] (200 bois et 200 nourriture, décision du PO du 16/12).
+var STARTING_WOOD: int = Carte.starting_stock("bois")
+var STARTING_FOOD: int = Carte.starting_stock("nourriture")
 const STARTING_VILLAGERS: int = 3
 const MSG_DEPLETED: String = "Ressource épuisée"
 const MSG_ATTACKED: String = "Un villageois est attaqué"
@@ -143,11 +146,11 @@ var _place_cancel: Button = null
 var _left_column: Vector2 = Vector2.ZERO
 
 var _wood: int = STARTING_WOOD
-var _gold: int = 0
-var _stone: int = 0
-## Nourriture (#52) : récoltée sur les carcasses. Pas encore dépensée (elle
-## paiera le soldat et le chevalier, #46, #47).
-var _food: int = 0
+var _gold: int = Carte.starting_stock("or")
+var _stone: int = Carte.starting_stock("pierre")
+## Nourriture (#52) : baies, carcasses, gibier, fermes. Elle paie le
+## villageois (#148), le soldat et le chevalier, et le village la mange (#68).
+var _food: int = STARTING_FOOD
 var _resource_nodes: Array[ResourceNode] = []
 var _occupied_tiles: Dictionary = {}
 
@@ -884,6 +887,15 @@ func food_use() -> int:
 		if not v.is_dead():
 			n += 1
 	return n * food_per_month()
+
+## La consommation du bandeau (#148) : discrète tant que les réserves
+## couvrent plus d'un mois, en rouge sinon.
+const FOOD_USE_CALM: Color = Color(0.85, 0.85, 0.78)
+const FOOD_USE_SHORT: Color = Color(1.0, 0.42, 0.35)
+
+## Vrai si la nourriture en réserve ne couvre plus un mois.
+func food_short() -> bool:
+	return food_use() > 0 and _food < food_use()
 
 ## Mois de réserve au rythme actuel.
 func food_months_left() -> float:
@@ -1902,9 +1914,9 @@ func _missing_text(cost: Dictionary) -> String:
 func _resource_icon(res: String) -> Texture2D:
 	return {"bois": ICON_WOOD, "pierre": ICON_STONE, "or": ICON_GOLD, "nourriture": ICON_FOOD}.get(res, null)
 
-## Prix d'un villageois en bois (resources/classes.cfg).
-func villager_cost_wood() -> int:
-	return int(UnitStats.production_cost("villageois").get("bois", 0))
+## Le prix d'un villageois (#148 : 50 nourriture), lu dans classes.cfg.
+func villager_cost() -> Dictionary:
+	return UnitStats.production_cost("villageois")
 
 ## Où sort un personnage produit (#156) : devant le bâtiment (plus bas à
 ## l'écran, jamais derrière son toit), sur une tuile libre et praticable, à
@@ -3030,7 +3042,7 @@ func notify(category: ToastStack.Category, text: String, world_pos: Vector2 = Ve
 ## unit : le personnage dont il parle ({nom}, {e}, {il}, {Il}, #83).
 func narrate(event: String, vars: Dictionary = {}, unit: Unit = null) -> Narrator.Entry:
 	var all_vars: Dictionary = {
-		"population": _population_total(), "max": pop_capacity(), "cout": villager_cost_wood(),
+		"population": _population_total(), "max": pop_capacity(), "cout": Costs.text(villager_cost()),
 	}
 	if unit != null:
 		all_vars.merge(unit.name_vars(), true)
@@ -3201,8 +3213,8 @@ func help_text() -> String:
 			return "Chantier : %s · Villageois sélectionnés, %s : bâtir · Annuler : rend %d %% du prix" \
 				% [b.the_name(), "tap dessus" if _touch_mode else "clic droit dessus", floori((1.0 - b.progress()) * 100.0)]
 		if b == _town_center:
-			return "Town Center · Produire : un villageois pour %d bois, un artisan pour %s · %s ailleurs : désélectionner" \
-				% [villager_cost_wood(), Costs.text(UnitStats.production_cost("artisan")), tap]
+			return "Town Center · Produire : un villageois pour %s, un artisan pour %s · %s ailleurs : désélectionner" \
+				% [Costs.text(villager_cost()), Costs.text(UnitStats.production_cost("artisan")), tap]
 		var products: Array[String] = b.get_products()
 		if not products.is_empty():
 			var parts: Array[String] = []
@@ -3232,6 +3244,9 @@ func _update_resource_label() -> void:
 		if _food_use != null:
 			_food_use.visible = eating and food_use() > 0
 			_food_use.text = "−%d/mois" % food_use()
+			# en rouge seulement si les réserves ne couvrent plus un mois (#148)
+			_food_use.add_theme_color_override("font_color",
+				FOOD_USE_SHORT if food_short() else FOOD_USE_CALM)
 		_pop_value.text = "%d/%d" % [_population_total(), pop_capacity()]
 
 ## Barre de ressources en haut à gauche : icône pixel art + valeur.
@@ -3249,7 +3264,7 @@ func _build_resource_bar() -> void:
 	# ce que le village mange par mois (#68), en petit à côté
 	_food_use = Label.new()
 	_food_use.add_theme_font_size_override("font_size", 11)
-	_food_use.add_theme_color_override("font_color", Color(0.95, 0.75, 0.55))
+	_food_use.add_theme_color_override("font_color", FOOD_USE_CALM)
 	_food_use.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04, 1))
 	_food_use.add_theme_constant_override("outline_size", 3)
 	_food_use.tooltip_text = "Nourriture mangée par mois"

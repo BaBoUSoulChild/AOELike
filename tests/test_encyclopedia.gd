@@ -77,7 +77,7 @@ func _check_values() -> void:
 	var sheet: Dictionary = UnitStats.class_sheet("villageois")
 	check(Encyclopedia.value_text("villageois.pv") == str(sheet["pv"])
 		and Encyclopedia.value_text("villageois.cadence") == "1,5"
-		and Encyclopedia.value_text("jeu.cout_villageois") == str(game.villager_cost_wood())
+		and Encyclopedia.value_text("jeu.cout_villageois") == Costs.text(game.villager_cost())
 		and Encyclopedia.value_text("villageois.charge") == "30"
 		and Encyclopedia.value_text("ressource.quantite") == "50",
 		"les chiffres sont lus dans les réglages : PV %s, cadence %s, prix %s, charge %s"
@@ -107,7 +107,7 @@ func _check_narrator_link() -> void:
 	await frames(1)
 	check(enc.is_open() and enc.current_article() == "bien-commencer" and get_tree().paused and not box.visible,
 		"« En savoir plus » : l'article s'ouvre, le jeu est en pause, l'encadré se ferme")
-	check(enc.page_text().contains("%d villageois et %d bois" % [game.STARTING_VILLAGERS, game.STARTING_WOOD]),
+	check(enc.page_text().contains("%d villageois, %d nourriture et %d bois" % [game.STARTING_VILLAGERS, game.STARTING_FOOD, game.STARTING_WOOD]),
 		"l'article donne les vrais chiffres du jeu")
 	await shot("encyclopedie_bien_commencer", game._town_center.position, 1.0)
 	enc.close()

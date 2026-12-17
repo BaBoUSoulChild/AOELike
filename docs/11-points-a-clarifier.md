@@ -41,7 +41,7 @@ Bilan : Claude Doc « Bilan checkpoint : Edge of Empire avant une V1 ». Feuille
 |---|---|---|---|
 | 65 | La V1 | Une première partie de 30 à 45 minutes qu'une joueuse débutante comprend seule, gagne et termine. Sprints 16 à 18 ; les apocalypses passent après (sprint 19). | [Passation](HANDOFF.md), #50 |
 | 66 | Les modes de la V1 | Deux modes : Survie (5 vagues en Facile) et Village paisible. Pas de mode Découverte : âge, fatigue, humeur et usure restent inchangés en V1. | [Interface](09-interface-et-recits.md#objectif-et-écran-de-fin), #79, #145 |
-| 67 | Le départ | Villageois payé 50 nourriture ; départ à 200 nourriture et 200 bois. | #148 (sprint 17) |
+| 67 | Le départ | Villageois payé 50 nourriture ; départ à 200 nourriture et 200 bois. Livré au sprint 17 🟢. | [Humains](03-humains.md#production), [Ressources](06-ressources.md), #148 |
 | 68 | Les appareils | Ordinateur d'abord ; téléphone en bêta. | #50 |
 
 ### 16 décembre 2026, au lancement du sprint 16 (V1)

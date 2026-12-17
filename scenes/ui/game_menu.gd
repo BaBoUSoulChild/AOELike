@@ -22,6 +22,7 @@ const AMBIENCE_HELP: String = "Nuages, vent, oiseaux, petite faune, fumée. Coup
 
 var speed_choice: OptionButton
 var ambience_check: CheckButton
+var icons_check: CheckButton
 var intensity_choice: OptionButton
 var resume_button: Button
 var quit_button: Button
@@ -75,6 +76,12 @@ func _ready() -> void:
 	intensity_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_intensity(i as Settings.Intensity)
 		ambience_changed.emit())
+	# les icônes d'action au-dessus des villageois (#151)
+	icons_check = CheckButton.new()
+	icons_check.text = "Icônes d'action"
+	icons_check.tooltip_text = "Une petite icône au-dessus de chaque villageois dit ce qu'il fait"
+	box.add_child(icons_check)
+	icons_check.toggled.connect(func(on: bool) -> void: Settings.set_action_icons(on))
 	# la graine de la carte (#132) : affichée, et rejouable
 	var seed_row := HBoxContainer.new()
 	seed_row.add_theme_constant_override("separation", 12)
@@ -124,6 +131,7 @@ func open() -> void:
 	Settings.ensure_loaded()
 	speed_choice.selected = int(Settings.game_speed)
 	ambience_check.set_pressed_no_signal(Settings.ambience)
+	icons_check.set_pressed_no_signal(Settings.action_icons)
 	intensity_choice.selected = int(Settings.intensity)
 	intensity_choice.disabled = not Settings.ambience
 	seed_label.text = "Graine : %d" % map_seed

@@ -215,6 +215,11 @@ SPRITES = (
     ]
     + [{"key": f"weather_{w}", "label": f"Icône météo : {wl}", "png": UI + f"weather_{w}.png",
         "ui": ("scenes/ui/clock_display.gd", "ICON_SIZE")} for w, wl in WEATHERS]
+    # icônes d'action au-dessus des villageois (#151)
+    + [{"key": f"action_{a}", "label": f"Icône d'action : {al}", "png": UI + f"action_{a}.png",
+        "ui": ("scenes/world/action_icons.gd", "ICON_SIZE")} for a, al in [
+            ("hache", "hache"), ("panier", "panier"), ("pioche", "pioche"),
+            ("marteau", "marteau"), ("repos", "repos"), ("epee", "épée")]]
 )
 
 

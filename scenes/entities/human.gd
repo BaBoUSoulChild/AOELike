@@ -587,6 +587,28 @@ func _choose_depot() -> bool:
 func get_depot_position() -> Vector2:
 	return _depot_pos
 
+## Ce que fait ce personnage, pour l'icône au-dessus de sa tête (#151) :
+## « hache », « panier », « pioche », « marteau », « repos », « epee », ou ""
+## (sans ordre, ou en marche).
+func activity() -> String:
+	match _state:
+		State.GOING_TO_RES, State.COLLECTING, State.GOING_TO_DEPOT:
+			var kind: int = _carry_type if _state == State.GOING_TO_DEPOT and _carry_amount > 0 else _gather_type
+			match kind:
+				ResourceNode.Type.WOOD:
+					return "hache"
+				ResourceNode.Type.GOLD, ResourceNode.Type.STONE:
+					return "pioche"
+				_:
+					return "panier"
+		State.GOING_TO_BUILD, State.BUILDING, State.GOING_TO_REPAIR, State.REPAIRING:
+			return "marteau"
+		State.RESTING:
+			return "repos"
+		State.ATTACKING, State.SIEGING, State.TRAINING:
+			return "epee"
+	return ""
+
 func get_carry_type() -> int:
 	return _carry_type
 

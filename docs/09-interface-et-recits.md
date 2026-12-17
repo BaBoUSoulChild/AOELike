@@ -73,6 +73,13 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - Narrateur `villageois_inactif` : la première fois qu'un villageois reste sans rien faire, passé les 30 premières secondes (au départ, tous attendent).
 - Code : `game.idle_villagers`, `idle_count`, `select_next_idle`, `Unit.is_idle` ; tests : `test_idle`.
 
+### Les icônes d'action (#151)
+🟢 En jeu depuis le sprint 18 (`scenes/world/action_icons.gd`, dessins `tools/pixel-art/make_action_icons.py` 🟡 brouillons).
+- Au-dessus de chacun de vos humains, une pastille sombre bordée d'or porte l'icône de ce qu'il fait (`Human.activity()`) : hache (bois), panier (baies, champ, viande), pioche (or, pierre), marteau (construire, réparer, entretenir), zzz (repos), épée (combat, siège, entraînement). Rien pour un humain sans ordre ou qui marche.
+- Même taille à l'écran à tous les zooms (pastille de 13 pixels de rayon, icône de 20 🟡) ; en vue de loin, au-dessus de la pastille de couleur du personnage.
+- Réglage « Icônes » (écran titre) ou « Icônes d'action » (menu de la partie) pour les cacher.
+- Article de l'encyclopédie : « Les icônes d'action ».
+
 ### Zone d'instructions (#61)
 🟢 En jeu.
 
@@ -140,10 +147,10 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Le temps (débogage, #57) | F6 : moment suivant de la journée (midi, crépuscule, nuit, aube) ; F8 : un mois plus tard | — |
 | La météo (débogage, #58) | F7 : le temps suivant, tout de suite | — |
 | Fluidité (débogage, #51, #130) | F9 : affiche ou cache les images par seconde et l'objectif (60 sur ordinateur, 30 sur mobile), en vert si le budget est tenu, orange au-dessus de 30, rouge en dessous 🟢 | — |
-| Zoomer | Molette : de 0,2 à 2,5 (#128) ; chaque cran multiplie ou divise le zoom par 1,15. La partie démarre au zoom 0,5, centrée sur le Town Center (recette du sprint 14) | Pincer |
+| Zoomer | Molette : de 0,2 à 2,5 (#128) ; chaque cran multiplie ou divise le zoom par 1,15. La partie démarre au zoom 0,7, centrée sur le Town Center (0,5 à la recette du sprint 14, 0,7 depuis le sprint 18, #151 🟡 à valider en jeu) | Pincer |
 
 - La caméra démarre sur le Town Center. Elle ne sort pas de la carte de plus de 200 pixels.
-- **Vue de loin** 🟢 (#128) : au plus loin (0,2), on voit environ 210 × 120 m sur un écran de 1280 × 720. Sous le zoom 0,3 (recette du sprint 14 ; le jeu démarre à 0,5), chaque personnage reçoit une pastille de couleur de taille fixe à l'écran : bleue pour les siens (plus claire s'il est sélectionné), brune pour le gibier, rouge pour les sangliers et l'ennemi. Les rochers d'or, les carrières et les buissons de baies ont leur icône ; les arbres et les bâtiments, assez grands, restent dessinés 🟢. Bâtiments simplifiés au loin : pas nécessaires à 0,2, à revoir avec la grande carte 🟡.
+- **Vue de loin** 🟢 (#128) : au plus loin (0,2), on voit environ 210 × 120 m sur un écran de 1280 × 720. Sous le zoom 0,3 (recette du sprint 14 ; le jeu démarre à 0,7), chaque personnage reçoit une pastille de couleur de taille fixe à l'écran : bleue pour les siens (plus claire s'il est sélectionné), brune pour le gibier, rouge pour les sangliers et l'ennemi. Les rochers d'or, les carrières et les buissons de baies ont leur icône ; les arbres et les bâtiments, assez grands, restent dessinés 🟢. Bâtiments simplifiés au loin : pas nécessaires à 0,2, à revoir avec la grande carte 🟡.
 - **Transparence** 🟢 (#128) : un arbre ou un bâtiment dessiné devant un des personnages du joueur s'efface en partie (opacité 0,45), en fondu, et redevient opaque quand plus personne n'est derrière. Au clic et au doigt, un dessin transparent ne cache plus rien : un personnage vu au travers se sélectionne, et un tap sur le bâtiment à côté des personnages sélectionne le bâtiment (#141). Un arbre ou un bâtiment opaque cache toujours ce qui est derrière lui.
 - **La sélection reste visible** 🟢 (#144) : quand une nouvelle sélection est cachée par sa fiche ou le menu « Construire », la caméra glisse à l'horizontale pour la montrer dans le tiers droit de l'écran (décision du PO, 16/12). Déjà visible, rien ne bouge ; le glissement s'arrête dès que le joueur reprend la caméra ; rien en mode multi-sélection.
 - **Un personnage à l'abri ne se sélectionne pas** 🟢 (#142) : au repos dans une maison, à l'abri au Town Center ou dans une grotte, il est invisible : ni le clic, ni le tap, ni le rectangle, ni le double-clic, ni « Tous à l'écran » ne le prennent. Un tap devant la maison sélectionne la maison.
@@ -193,6 +200,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 | Vitesse de jeu | rapide, normale, lente ; modifiable en cours de partie 🔵 — 🟢 en jeu, dans le menu de la partie (bouton « Menu ») ; gardée d'une partie à l'autre | #57 |
 | Narration | complète, réduite, coupée — 🟢 en jeu, sur l'écran titre (voir [Le narrateur](#le-narrateur-82)) | #82 |
 | Bulles | toutes, seulement les importantes, aucune — 🟢 en jeu, sur l'écran titre (voir [Les bulles](#les-bulles-des-personnages-83)) | #83 |
+| Icônes d'action | affichées (par défaut), cachées — 🟢 en jeu, sur l'écran titre (« Icônes ») et dans le menu de la partie (« Icônes d'action ») ; gardé d'une partie à l'autre (voir [Les icônes d'action](#les-icônes-daction-151)) | #151 |
 | Apocalypses | jamais, rare, normale, fréquente | #60 |
 | Son | volume de l'ambiance, volume des effets, muet | #59 |
 | Difficulté | facile, normale, difficile | #79 |

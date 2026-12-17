@@ -12,6 +12,7 @@ var _settings_button: Button
 var _settings_panel: PanelContainer
 var _narration_choice: OptionButton
 var _bubbles_choice: OptionButton
+var _icons_choice: OptionButton
 var _climate_choice: OptionButton
 var _difficulty_choice: OptionButton
 ## Le choix du mode (#145), avant « Jouer » : un bouton par mode, et une
@@ -23,6 +24,7 @@ var _encyclopedia_button: Button
 var _encyclopedia: EncyclopediaPanel
 
 const NARRATION_HELP: String = "Complète : le narrateur raconte tout.\nRéduite : seulement les premières fois et les grands événements.\nCoupée : il se tait. La chronique garde tout, quel que soit le choix."
+const ICONS_HELP: String = "Une petite icône au-dessus de chaque villageois dit ce qu'il fait : hache, panier, pioche, marteau, repos, épée."
 const CLIMATE_HELP: String = "Un seul climat par carte : il décide des saisons, de la météo et du froid.\nTempéré : printemps, été, automne et hiver, de 3 mois chacun. Les autres climats arrivent bientôt."
 const SEED_HELP: String = "Une même graine donne toujours la même carte. Vide : une carte au hasard.\nLa graine de la partie s'affiche dans son menu, avec « Rejouer cette carte »."
 const DIFFICULTY_HELP: String = "Mode Survie : le nombre et la force des vagues de pillards.\nFacile : 5 vagues, la première après 10 minutes. Normale : 10 vagues. Difficile : 10 vagues plus tôt et plus fortes."
@@ -172,6 +174,10 @@ func _build_settings_panel() -> void:
 	_bubbles_choice = _add_choice(box, "Bulles", Settings.BUBBLES_LABELS, int(Settings.bubbles), BUBBLES_HELP)
 	_bubbles_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_bubbles(i as Settings.BubbleMode))
+	# icônes d'action au-dessus des villageois (#151)
+	_icons_choice = _add_choice(box, "Icônes", ["Affichées", "Cachées"] as Array[String], 0 if Settings.action_icons else 1, ICONS_HELP)
+	_icons_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_action_icons(i == 0))
 	# difficulté du mode Survie (#79)
 	var diffs: Array[String] = Waves.difficulties()
 	var diff_labels: Array[String] = []

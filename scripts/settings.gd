@@ -57,6 +57,8 @@ static var mode: String = "survie"
 static var difficulty: String = "facile"
 ## Le tutoriel (#149) : demandé par « Apprendre à jouer » pour la partie qui
 ## démarre (pas gardé) ; et déjà proposé au premier lancement (gardé).
+## Icônes d'action au-dessus des villageois (#151) : affichées par défaut.
+static var action_icons: bool = true
 static var tutorial_requested: bool = false
 static var tutorial_offered: bool = false
 
@@ -88,6 +90,7 @@ static func ensure_loaded() -> void:
 		mode = "survie"
 	difficulty = str(cfg.get_value("jeu", "difficulte", "facile"))
 	tutorial_offered = bool(cfg.get_value("jeu", "tutoriel_propose", false))
+	action_icons = bool(cfg.get_value("affichage", "icones_action", true))
 
 static func save() -> void:
 	var cfg := ConfigFile.new()
@@ -100,11 +103,17 @@ static func save() -> void:
 	cfg.set_value("jeu", "mode", mode)
 	cfg.set_value("jeu", "difficulte", difficulty)
 	cfg.set_value("jeu", "tutoriel_propose", tutorial_offered)
+	cfg.set_value("affichage", "icones_action", action_icons)
 	cfg.save(PATH)
 
 static func set_narration(value: Narration) -> void:
 	ensure_loaded()
 	narration = value
+	save()
+
+static func set_action_icons(on: bool) -> void:
+	ensure_loaded()
+	action_icons = on
 	save()
 
 static func set_bubbles(value: BubbleMode) -> void:

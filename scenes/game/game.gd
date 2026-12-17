@@ -202,6 +202,7 @@ var _toasts: ToastStack = null
 ## Vrai si le joueur utilise le doigt : les instructions parlent de taps.
 var _touch_mode: bool = false
 var _lod: LodLayer = null
+var _action_icons: ActionIcons = null
 var _see_through_timer: float = 0.0
 ## Les dessins qui couvrent un des siens en ce moment (Sprite2D → vrai).
 var _covers: Dictionary = {}
@@ -247,7 +248,9 @@ var tree_sizes: bool = true
 ## l'éteignent par défaut (wants_sleep()).
 var sleep_offscreen: bool = true
 const AWAKE_MARGIN: float = 160.0
-const START_ZOOM: float = 0.5
+## Zoom de départ : 0,7 depuis le sprint 18 (#151, bilan avant la V1 : à 0,5
+## un villageois ne faisait qu'une vingtaine de pixels).
+const START_ZOOM: float = 0.7
 var start_zoom: float = START_ZOOM
 ## Usure des bâtiments (#55). Les tests l'éteignent par défaut, pour garder
 ## des dégâts exacts.
@@ -702,6 +705,11 @@ func _build_lod() -> void:
 	_lod.name = "VueDeLoin"
 	_lod.game = self
 	add_child(_lod)
+	# ce que fait chacun, en icône au-dessus de sa tête (#151)
+	_action_icons = ActionIcons.new()
+	_action_icons.name = "IconesAction"
+	_action_icons.game = self
+	add_child(_action_icons)
 
 func _build_ambience() -> void:
 	_ambience = Ambience.new()

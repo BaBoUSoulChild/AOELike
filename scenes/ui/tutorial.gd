@@ -72,6 +72,16 @@ static func step_ids() -> Array[String]:
 static func bonus_gold() -> int:
 	return int(cfg().get_value("general", "or", 0))
 
+## Bois ajouté aux réserves du départ (#169) : la maison et la caserne sans
+## attendre, même si le bûcheron part bâtir.
+static func bonus_wood() -> int:
+	return int(cfg().get_value("general", "bois", 0))
+
+## Le travail des bâtisseurs est multiplié d'autant pendant le tutoriel
+## (#169) : pas de longue attente devant un chantier.
+static func build_factor() -> float:
+	return maxf(1.0, float(cfg().get_value("general", "chantier", 1.0)))
+
 static func title_of(id: String) -> String:
 	return str(cfg().get_value(id, "titre", id))
 
@@ -159,6 +169,10 @@ func _refresh_text() -> void:
 	_shortfall = missing(id)
 	if not _shortfall.is_empty():
 		text += "\n" + str(cfg().get_value("general", "manque", "")).replace("{manque}", Costs.text(_shortfall))
+	_shown_progress = site_progress(id)
+	if _shown_progress >= 0:
+		text += "\n" + str(cfg().get_value("general", "avancement", "Chantier : {pourcent} %")).replace(
+			"{pourcent}", str(_shown_progress))
 	_text.text = Encyclopedia.french_spacing(text)
 	_panel.reset_size()
 	var view: Vector2 = get_viewport_rect().size
@@ -198,6 +212,7 @@ func stop() -> void:
 	visible = false
 	pointer.clear()
 	game.push_toasts_below(-1.0)
+	_release_toasts()
 	quit.emit()
 
 func set_touch(on: bool) -> void:
@@ -242,7 +257,7 @@ func _process(delta: float) -> void:
 	_check_timer -= delta
 	if _check_timer <= 0.0:
 		_check_timer = CHECK_EVERY
-		if missing(current()) != _shortfall:
+		if missing(current()) != _shortfall or site_progress(current()) != _shown_progress:
 			_refresh_text()
 		if is_step_done(current()):
 			next()
@@ -298,6 +313,16 @@ func _has_builders(site: Building) -> bool:
 		if not h.is_dead() and h.get_build_target() == site:
 			return true
 	return false
+
+## L'avancement du chantier de l'étape, en pour cent (#169), ou -1 s'il n'y
+## en a pas : l'attente se voit dans la consigne.
+var _shown_progress: int = -1
+
+func site_progress(id: String) -> int:
+	if id != "maison" and id != "caserne":
+		return -1
+	var b: Building = _site(id)
+	return -1 if b == null else floori(b.progress() * 100.0)
 
 ## Un chantier de ce type en cours, ou null.
 func _site(type_id: String) -> Building:

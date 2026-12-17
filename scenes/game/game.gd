@@ -1641,6 +1641,8 @@ func _on_build_tick(h: Human, site: Node2D, work: float) -> void:
 		h.stop_build()
 		return
 	var rework: bool = b.built
+	if tutorial != null and tutorial.active:
+		work *= Tutorial.build_factor()
 	if b.add_work(h, work, BuildingCatalog.mastery(h.stats)) and not rework:
 		_on_building_completed(b, h)
 
@@ -4974,6 +4976,7 @@ var tutorial: Tutorial = null
 ## aller miner), le cadre des consignes, la flèche.
 func _build_tutorial() -> void:
 	_gold += Tutorial.bonus_gold()
+	_wood += Tutorial.bonus_wood()
 	_update_resource_label()
 	tutorial = Tutorial.new()
 	tutorial.name = "Tutoriel"

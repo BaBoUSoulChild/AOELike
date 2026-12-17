@@ -66,6 +66,9 @@ func _check_start() -> void:
 	check(game.raids == null and not game._goal_label.visible, "ni vagues ni objectif pendant le tutoriel")
 	check(game._gold == Carte.starting_stock("or") + Tutorial.bonus_gold() and Tutorial.bonus_gold() == 70,
 		"70 or en plus : la caserne et le soldat sans aller miner")
+	check(game._wood == Carte.starting_stock("bois") + Tutorial.bonus_wood() and Tutorial.bonus_wood() == 100,
+		"100 bois en plus : la maison et la caserne sans attendre (#169)")
+	check(is_equal_approx(Tutorial.build_factor(), 3.0), "les chantiers vont trois fois plus vite (#169)")
 	check(_told("debut") == null and _told("tutoriel_baies") != null, "le narrateur présente l'étape, pas le mot d'accueil habituel")
 	check(tuto.skip_button.visible and tuto.quit_button.visible, "« Passer l'étape » et « Quitter le tutoriel » toujours là")
 	var r: Rect2 = tuto._panel.get_global_rect()
@@ -175,8 +178,20 @@ func _check_house() -> void:
 	check(tuto.target() == game._selection_panel._fold, "au doigt, fiche réduite après un ordre : le ▸ qui rouvre le menu")
 	game._selection_panel.collapsed = false
 	game._wood = maxi(game._wood, 300)
-	await _build("maison")
+	check(tuto.get_text().contains("un autre villageois"), "la consigne : « un autre villageois » (#169)")
+	# un chantier du tutoriel : trois fois plus de travail par coup de marteau, et son avancement dans la consigne
+	var tile: Vector2i = free_site("maison", game.TC_TILE + Vector2i(6, 6))
+	var site: Building = game.place_building("maison", tile)
+	game._on_build_tick(_villager(2), site, 2.0)
+	check(is_equal_approx(site.work_done, 6.0), "un coup de 2 de travail en vaut 6 (%.1f)" % site.work_done)
+	site.add_work(null, site.work_needed * 0.4 - site.work_done, 1.0)
+	await wait_until(func() -> bool: return tuto.get_text().contains("Chantier"), 2.0)
+	check(tuto.get_text().contains("Chantier") and tuto.get_text().contains("40"),
+		"« Chantier : 40 %% » dans la consigne (%s)" % tuto.get_text())
+	site.add_work(null, site.work_needed, 1.0)
+	game._on_building_completed(site, _villager(0))
 	check(await _step_is(5, "caserne"), "la maison terminée : étape 5 / 6")
+	check(not tuto.get_text().contains("Chantier"), "plus de chantier en cours : la ligne s'en va")
 
 # --- 5. La caserne ----------------------------------------------------------------------
 func _check_barracks() -> void:

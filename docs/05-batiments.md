@@ -305,7 +305,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Récits | Narrateur à la fin du chantier et au long trajet ; bulle au dépôt dans un camp (« Moins de marche, plus de récolte. ») ; article « Les camps de récolte » 🟢 |
 
 ### Hôpital (#119)
-🟢 **En jeu** depuis le sprint 19. Un bâtiment qui soigne activement les blessés, disponible dès le départ mais cher (décision du PO). Réglages dans `resources/batiments.cfg` (`[hopital]`) et `resources/vie.cfg` (`[sante]`, `guerison_hopital`). Règles de la guérison : `docs/02-caracteristiques.md`.
+🟢 **En jeu** depuis le sprint « Confort » (après la V1). Un bâtiment qui soigne activement les blessés, disponible dès le départ mais cher (décision du PO). Réglages dans `resources/batiments.cfg` (`[hopital]`) et `resources/vie.cfg` (`[sante]`, `guerison_hopital`). Règles de la guérison : `docs/02-caracteristiques.md`.
 
 | Caractéristique | En jeu |
 |---|---|

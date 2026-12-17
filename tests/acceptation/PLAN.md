@@ -149,6 +149,13 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B5 (#167, #168) : pas de grand arbre ni de saule près de la Maison commune ; un villageois derrière un arbre se voit en silhouette bleue.
 - B6 (#174, #176, #177) : fiche d'une maison : fondations « simples » ou « solides », pourcentage au survol, pas de « Reprendre les fondations » sans artisan ; « Maison commune » partout ; écran de chargement sombre et doré, sans logo Godot.
 
+## Confort (#117 #119)
+- A : `healing` (nouveau), `notifications`, `health`, `age`, `artisan`, `soldier`, `knight`, `fitness`, `unit_stats`, `encyclopedia`, `narrator`.
+- B1 (#117) : produire un villageois à la Maison commune : toast « Nouveau villageois : Erwan » ou « Nouvelle villageoise : Sterenn », avec le portrait ; un mort : « Nolwenn est morte ».
+- B2 (#119) : villageois sélectionné : « Hôpital en bois · 300 bois et 200 or » dans le menu « Construire », grisé sans les moyens ; le menu tient sans déborder.
+- B3 (#119) : encyclopédie : « La guérison » (thème Les humains) et « L'hôpital » (thème Les bâtiments), chiffres lus dans les réglages, liens entre les deux.
+- B4 (#119, niveau A avec capture) : hôpital bâti ; clic droit avec un blessé et un valide : seul le blessé y entre ; « Patients 1 / 4 » ; il ressort guéri devant la porte ; cinq blessés pour quatre places : « L'hôpital est plein (4 patients) » ; « Faire sortir les patients ».
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

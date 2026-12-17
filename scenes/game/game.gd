@@ -1619,10 +1619,13 @@ var _menu_beside: bool = false
 func _layout_left_panels() -> void:
 	var left: float = _left_column.x
 	var y: float = _left_column.y
+	# une autre sélection : sa fiche s'affiche en entier (#159)
+	if _selection_panel.collapsed and _selected_units != _collapsed_for:
+		_selection_panel.collapsed = false
 	_selection_panel.show_selection(_selected_units)
 	if _selection_panel.visible:
 		y = _selection_panel.position.y + _selection_panel.size.y + 6.0
-	_build_menu.visible = not _selected_units.is_empty() and _placing == ""
+	_build_menu.visible = not _selected_units.is_empty() and _placing == "" and not _selection_panel.collapsed
 	if _build_menu.visible:
 		_build_menu.refresh(can_afford)
 		_build_menu.position = Vector2(left, y)
@@ -3722,6 +3725,19 @@ func _handle_tap(world_pos: Vector2) -> void:
 				_select_unit(near)
 				return
 	_handle_right_action(world_pos)
+	fold_panels()
+
+## Au doigt, un ordre donné sur la carte (sol, arbre, cible, bâtiment) :
+## la fiche se réduit à sa ligne de titre et le menu « Construire » se
+## cache, pour dégager l'écran (#159). Le bouton ▸ de la fiche les déroule ;
+## une autre sélection les montre en entier.
+var _collapsed_for: Array[Human] = []
+func fold_panels() -> void:
+	if _selected_units.is_empty() or _multi_select:
+		return
+	_collapsed_for = _selected_units.duplicate()
+	_selection_panel.collapsed = true
+	_layout_left_panels()
 
 # -------------------------------------------------------------------------------
 # Multi-sélection (#121)

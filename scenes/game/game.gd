@@ -664,6 +664,28 @@ func _build_game_menu() -> void:
 	# ces boutons restent utilisables pendant la pause
 	for b: Control in [_back_button, _pause_button, _fullscreen_button, _encyclopedia_button, _chronicle_button]:
 		b.process_mode = Node.PROCESS_MODE_ALWAYS
+		_darken_button(b as Button)
+
+## Un fond sombre à 75 % sous le bandeau des ressources et les boutons du
+## jeu (#179) : ils se lisent aussi sur la forêt.
+const HUD_BACK: Color = Color(0.07, 0.06, 0.05, 0.75)
+const HUD_BACK_HOVER: Color = Color(0.16, 0.14, 0.11, 0.85)
+
+static func hud_box(color: Color = HUD_BACK) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = color
+	box.set_corner_radius_all(4)
+	box.content_margin_left = 8.0
+	box.content_margin_right = 8.0
+	box.content_margin_top = 3.0
+	box.content_margin_bottom = 3.0
+	return box
+
+func _darken_button(b: Button) -> void:
+	if b == null:
+		return
+	b.add_theme_stylebox_override("normal", hud_box())
+	b.add_theme_stylebox_override("hover", hud_box(HUD_BACK_HOVER))
 
 # -------------------------------------------------------------------------------
 # La pause (#146)
@@ -3494,12 +3516,25 @@ func _update_resource_label() -> void:
 
 ## Barre de ressources en haut à gauche : icône pixel art + valeur.
 ## Elle remplace l'affichage texte de ResourceLabel, gardé caché dans la scène.
+var _resource_back: PanelContainer = null
+
 func _build_resource_bar() -> void:
+	# un fond sombre sous le bandeau (#179)
+	_resource_back = PanelContainer.new()
+	_resource_back.name = "FondRessources"
+	_resource_back.position = Vector2(4.0, 4.0)
+	_resource_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var back: StyleBoxFlat = hud_box()
+	back.content_margin_left = 4.0
+	back.content_margin_right = 4.0
+	back.content_margin_top = 4.0
+	back.content_margin_bottom = 4.0
+	_resource_back.add_theme_stylebox_override("panel", back)
+	$UILayer.add_child(_resource_back)
 	var bar := HBoxContainer.new()
-	bar.position = Vector2(8.0, 8.0)
 	bar.add_theme_constant_override("separation", 6)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	$UILayer.add_child(bar)
+	_resource_back.add_child(bar)
 	_wood_value = _add_resource_entry(bar, ICON_WOOD, "Bois")
 	_stone_value = _add_resource_entry(bar, ICON_STONE, "Pierre")
 	_gold_value = _add_resource_entry(bar, ICON_GOLD, "Or")
@@ -3521,6 +3556,7 @@ func _build_resource_bar() -> void:
 	_update_mood_face()
 	_build_idle_button(bar)
 	bar.reset_size()
+	_resource_back.reset_size()
 	_resource_label.visible = false
 
 # -------------------------------------------------------------------------------

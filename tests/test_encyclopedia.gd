@@ -171,7 +171,7 @@ func _check_title_screen() -> void:
 	for child: Node in menu.get_node("CenterContainer/VBoxContainer").get_children():
 		if child is Button:
 			buttons.append((child as Button).text)
-	check(buttons == ["Jouer", "Encyclopédie", "Réglages"], "écran titre : Jouer, Encyclopédie, Réglages (%s)" % [buttons])
+	check(buttons == ["Jouer", "Apprendre à jouer", "Encyclopédie", "Réglages"], "écran titre : Jouer, Apprendre à jouer (#149), Encyclopédie, Réglages (%s)" % [buttons])
 	menu._encyclopedia_button.pressed.emit()
 	await frames(1)
 	check(menu._encyclopedia.is_open() and not get_tree().paused and menu._encyclopedia.page_text().length() > 200,

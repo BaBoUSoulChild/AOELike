@@ -9,6 +9,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 - 🟢 Au-dessus de « Jouer », le choix du mode (#145) : deux boutons, **Survie** et **Village paisible**, et une phrase qui explique le mode choisi (`resources/modes.cfg`). Le choix est gardé d'une partie à l'autre.
 - Un bouton « Jouer ».
+- 🟢 Sous « Jouer », le bouton « Apprendre à jouer » lance le tutoriel (#149, voir [Le tutoriel](#le-tutoriel-149)). Au tout premier lancement, une phrase dorée le propose (« Première partie ? … ») et le bouton est encadré d'or ; c'est retenu (`Settings.tutorial_offered`), le bouton reste ensuite comme les autres.
 - Un bouton « Encyclopédie », juste dessous : l'encyclopédie du jeu, lisible en entier sans jouer (#84, voir [L'encyclopédie](#lencyclopédie-84)).
 - Un bouton « Réglages », juste dessous : il ouvre une petite fenêtre avec le choix de la narration (voir [Réglages du menu](#réglages-du-menu)). Le choix est gardé dans le navigateur, d'une partie à l'autre (#82).
 - Sur mobile, le premier toucher passe le navigateur en plein écran.
@@ -38,6 +39,17 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Toasts | En haut à droite, sous l'horloge (voir ci-dessous). |
 | Rectangle de sélection | Cadre bleu clair quand on glisse avec le bouton gauche. |
 | Bulles | Au-dessus de la tête des personnages qui parlent (#83, voir [Les bulles](#les-bulles-des-personnages-83)). |
+
+### Le tutoriel (#149)
+🟢 En jeu (sprint 17).
+
+- Mode `tutoriel` de la partie, lancé par « Apprendre à jouer » (`Settings.tutorial_requested`, pas gardé). Ni meutes, ni gibier, ni vagues, ni objectif ; 70 or en plus au départ pour la caserne et le soldat (`resources/tutoriel.cfg`, clé `or`).
+- Six étapes (`resources/tutoriel.cfg`), validées toutes seules, revues 4 fois par seconde : **cueillir des baies** (un villageois part cueillir ou cueille), **produire un villageois** (un villageois commandé ou sorti), **couper du bois** (un villageois part couper ou coupe), **bâtir une maison** (une maison terminée), **bâtir une caserne** (une caserne terminée), **former un soldat** (un soldat sorti).
+- Le cadre, en haut au centre : la progression (« 3 / 6 »), le titre de l'étape, une phrase courte (à la souris ou au doigt), « Passer l'étape » et « Quitter le tutoriel ». Toast « Étape réussie : … » à chaque étape.
+- Ce qu'il faut toucher (`TutorialPointer`) : une flèche dorée qui rebondit au-dessus de l'objet de la carte (un villageois si rien n'est sélectionné, puis le buisson ou l'arbre le plus proche, le Town Center, le chantier sans bâtisseur, la caserne), ou un cadre doré qui pulse autour du bouton (« Produire villageois », « Maison » ou « Caserne » du menu Construire, « Produire soldat »).
+- Le narrateur ne parle que de l'étape en cours (`narrateur.tutoriel_<étape>` de `recits.cfg`) : `Game.narrate` laisse passer les seuls événements `tutoriel_…` tant que le tutoriel est actif.
+- Quitté, la partie continue sans guide et le narrateur reparle. Fini, l'écran de fin le salue (« Mode : Apprendre à jouer »).
+- Code : `Tutorial` (`scenes/ui/tutorial.gd`), `TutorialPointer` (`scenes/ui/tutorial_pointer.gd`), `Game._build_tutorial` ; tests : `test_tutorial`, `test_tutorial_quit`.
 
 ### La pause (#146)
 🟢 En jeu (sprint 17).

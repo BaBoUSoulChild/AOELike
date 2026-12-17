@@ -329,6 +329,14 @@ var JOY_DISTANCE: float = Distances.metres("village", "joie", 15.0)
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
 	Settings.ensure_loaded()
+	# le tutoriel (#149), demandé à l'écran titre : sans meutes ni gibier,
+	# rien ne vient gêner la joueuse qui apprend
+	if mode == "" and Settings.tutorial_requested:
+		mode = MODE_TUTORIAL
+	Settings.tutorial_requested = false
+	if mode == MODE_TUTORIAL:
+		wildlife = false
+		small_game = false
 	Conditions.reset()
 	# l'index spatial des ressources (#130), avant qu'elles soient posées
 	ResourceNode.index = SpatialGrid.new()
@@ -3049,6 +3057,9 @@ func narrate(event: String, vars: Dictionary = {}, unit: Unit = null) -> Narrato
 	if unit != null:
 		all_vars.merge(unit.name_vars(), true)
 	all_vars.merge(vars, true)
+	# pendant le tutoriel (#149), le narrateur ne parle que de l'étape en cours
+	if tutorial != null and tutorial.active and not event.begins_with("tutoriel_"):
+		return null
 	return _narrator.tell(event, all_vars)
 
 ## Un personnage dit une réplique (#83). Renvoie la bulle, ou null s'il se tait.
@@ -4603,7 +4614,10 @@ const MODE_SURVIVAL: String = "survie"
 const MODE_PEACEFUL: String = "paisible"
 ## Sans but ni fin (les tests) : ni vagues, ni objectif.
 const MODE_FREE: String = "libre"
-const MODE_NAMES: Dictionary = {"survie": "Survie", "paisible": "Village paisible", "libre": "Libre"}
+## Le tutoriel « Apprendre à jouer » (#149), lancé depuis l'écran titre.
+const MODE_TUTORIAL: String = "tutoriel"
+const MODE_NAMES: Dictionary = {"survie": "Survie", "paisible": "Village paisible", "libre": "Libre",
+	"tutoriel": "Apprendre à jouer"}
 ## Le mode de la partie ; vide : celui choisi à l'écran titre (Settings).
 var mode: String = ""
 ## La difficulté du mode Survie ; vide : celle de l'écran titre.
@@ -4653,6 +4667,8 @@ func _build_goal() -> void:
 	if mode == MODE_SURVIVAL:
 		_build_raids()
 	_goal_label.visible = has_goal()
+	if mode == MODE_TUTORIAL:
+		_build_tutorial()
 	if mode == MODE_PEACEFUL:
 		_parts_told.clear()
 		# après le mot d'accueil du narrateur, pas à sa place (recette du sprint 16)
@@ -4664,6 +4680,29 @@ func _build_goal() -> void:
 	timer.timeout.connect(_update_goal)
 	add_child(timer)
 	_update_goal()
+
+# -------------------------------------------------------------------------------
+# Le tutoriel (#149)
+# -------------------------------------------------------------------------------
+var tutorial: Tutorial = null
+
+## Le guide pas à pas : un peu d'or en plus (la caserne et le soldat sans
+## aller miner), le cadre des consignes, la flèche.
+func _build_tutorial() -> void:
+	_gold += Tutorial.bonus_gold()
+	_update_resource_label()
+	tutorial = Tutorial.new()
+	tutorial.name = "Tutoriel"
+	$UILayer.add_child(tutorial)
+	# sous les panneaux (encyclopédie, chronique, menus), au-dessus de l'objectif
+	$UILayer.move_child(tutorial, 1)
+	tutorial.step_done.connect(func(i: int) -> void:
+		notify(ToastStack.Category.PRODUCTION, "Étape réussie : %s" % Tutorial.title_of(tutorial.steps[i]).to_lower()))
+	tutorial.finished.connect(func() -> void:
+		end_game(true, "Vous savez récolter, faire grandir le village, bâtir et former des soldats. À vous de jouer !"))
+	tutorial.quit.connect(func() -> void:
+		notify(ToastStack.Category.PRODUCTION, "Tutoriel quitté : la partie continue"))
+	tutorial.start(self)
 
 func _build_raids() -> void:
 	raids = Raids.new()

@@ -9,6 +9,7 @@ Avant de jouer, l'écran titre propose deux modes, chacun avec un but et une fin
 - Le mode se choisit sur l'écran titre, au-dessus de « Jouer » ; il est gardé pour les parties suivantes. La difficulté de la Survie se règle dans les réglages.
 - En haut de l'écran, l'objectif montre où vous en êtes : la prochaine vague en Survie, les habitants, les maisons et les fermes en Village paisible.
 - Village paisible : une maison ou une ferme compte une fois terminée, et tant qu'elle tient debout ; les habitants sont la population du village.
+- Pour une toute première partie, le bouton « Apprendre à jouer », sous « Jouer », lance le [tutoriel](tutoriel) : six étapes guidées, en moins de dix minutes.
 - Dans les deux modes, la partie est perdue si le [Town Center](town-center) tombe : sous les coups des ennemis, des meutes, ou faute d'[entretien](entretien).
 - À la fin, un écran donne la victoire ou la défaite, la durée et le bilan de la partie, puis propose « Rejouer cette carte » ou de revenir à l'écran titre.
 

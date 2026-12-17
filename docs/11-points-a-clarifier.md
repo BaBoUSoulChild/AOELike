@@ -19,11 +19,19 @@ Toutes les questions posées jusqu'au 15 décembre sont tranchées. Restent à s
 | Son | Ambiance, actions, voix, musique | [Carte et temps](07-carte-temps-monde.md#77-le-son-59-backlog), #59 |
 | Premières techniques, marchands de passage, ordre des échanges | Voir le chapitre | [Savoir et commerce](10-ennemi-savoir-commerce.md), #85, #87 |
 | Encyclopédie | Thèmes à venir ; page web lisible sans jouer | [Interface](09-interface-et-recits.md#lencyclopédie-84), #84 |
+| Le village se défend-il tout seul ? (recette du sprint 17) | Aujourd'hui, un pillard qui frappe un villageois n'attire pas les autres : sans ordre, il les tue un par un. Proposition : les villageois courageux tout proches viennent en aide à celui qu'on attaque. Avec un ordre d'attaque au premier coup, trois villageois battent un pillard 8 fois sur 8. | [Humains](03-humains.md), [Ennemi](10-ennemi-savoir-commerce.md) |
+| Tutoriel : la caserne coûte plus que le bois restant | Le tutoriel dit « Il manque encore 55 bois » et montre un arbre (`resources/tutoriel.cfg`, clé `manque`) ; 70 or offerts au départ, pas de bois en plus | [Interface](09-interface-et-recits.md#le-tutoriel-149), #149 |
 | Valeurs réglées en jeu aux sprints 12 et 13 | Heure du lever et du coucher, froid et météo des saisons, plafond de la faune, santé, souffrance à l'entraînement, seuils de l'humeur, rendement de la moisson | [Caractéristiques](02-caracteristiques.md), [Animaux](04-animaux.md), [Bâtiments](05-batiments.md#ferme), [Carte](07-carte-temps-monde.md) |
 
 Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouches du PO dans l'atelier (décision 32) : ce ne sont pas des questions.
 
 ## Journal des décisions
+
+### 17 décembre 2026, sprint 17 (première partie)
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 69 | Un soldat ennemi seul bat trois villageois (recette du sprint 16) | Une classe « pillard » pour les vagues : 40 PV, attaque 4, défense 1, un coup toutes les 1,5 s (comme la milice d'Age of Empires II). Le soldat du village ne change pas. Trois villageois battent un pillard. | [Ennemi](10-ennemi-savoir-commerce.md), `resources/classes.cfg`, `resources/vagues.cfg` |
 
 ### 16 décembre 2026, après la recette du sprint 16
 Décisions prises dans les fils de correction (PR 143 et 157), reportées le 17/12 au rattrapage de la documentation.
@@ -41,7 +49,7 @@ Bilan : Claude Doc « Bilan checkpoint : Edge of Empire avant une V1 ». Feuille
 |---|---|---|---|
 | 65 | La V1 | Une première partie de 30 à 45 minutes qu'une joueuse débutante comprend seule, gagne et termine. Sprints 16 à 18 ; les apocalypses passent après (sprint 19). | [Passation](HANDOFF.md), #50 |
 | 66 | Les modes de la V1 | Deux modes : Survie (5 vagues en Facile) et Village paisible. Pas de mode Découverte : âge, fatigue, humeur et usure restent inchangés en V1. | [Interface](09-interface-et-recits.md#objectif-et-écran-de-fin), #79, #145 |
-| 67 | Le départ | Villageois payé 50 nourriture ; départ à 200 nourriture et 200 bois. | #148 (sprint 17) |
+| 67 | Le départ | Villageois payé 50 nourriture ; départ à 200 nourriture et 200 bois. Livré au sprint 17 🟢. | [Humains](03-humains.md#production), [Ressources](06-ressources.md), #148 |
 | 68 | Les appareils | Ordinateur d'abord ; téléphone en bêta. | #50 |
 
 ### 16 décembre 2026, au lancement du sprint 16 (V1)

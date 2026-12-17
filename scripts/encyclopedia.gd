@@ -86,13 +86,15 @@ static func values() -> Dictionary:
 	var boar: Dictionary = UnitStats.class_sheet("sanglier")
 	var artisan: Dictionary = UnitStats.class_sheet("artisan")
 	_values = {
-		"jeu.cout_villageois": UnitStats.production_cost("villageois").get("bois", 0),
+		"jeu.cout_villageois": Costs.text(UnitStats.production_cost("villageois")),
 		"jeu.places_depart": TownCenter.PLACES,
 		"jeu.population_plafond": game["POP_LIMIT"],
 		"maison.places": BuildingCatalog.places("maison"),
 		"maison.cout": BuildingCatalog.cost("maison").get("bois", 0),
 		"maison.pv": BuildingCatalog.max_hp("maison"),
-		"jeu.bois_depart": game["STARTING_WOOD"],
+		"jeu.bois_depart": Carte.starting_stock("bois"),
+		"jeu.nourriture_depart": Carte.starting_stock("nourriture"),
+		"tutoriel.or": Tutorial.bonus_gold(),
 		"jeu.villageois_depart": game["STARTING_VILLAGERS"],
 		"jeu.arbres": game["WOOD_COUNT"],
 		"jeu.rochers": game["GOLD_COUNT"],
@@ -313,6 +315,7 @@ static func values() -> Dictionary:
 		"humeur.depart": LifeRules.num("humeur", "depart_mois"),
 		# les autres camps (#56)
 		"ennemis.degats_batiments": roundi(Factions.building_damage() * 100.0),
+		"ennemis.pillard_batiment": UnitStats.damage(float(UnitStats.class_sheet("pillard").get("attaque", 0)), 0.0) * Factions.building_damage(),
 		"ennemis.soldat_batiment": UnitStats.damage(float(UnitStats.class_sheet("soldat").get("attaque", 0)), 0.0) * Factions.building_damage(),
 		"ennemis.chevalier_batiment": UnitStats.damage(float(UnitStats.class_sheet("chevalier").get("attaque", 0)), 0.0) * Factions.building_damage(),
 		"ennemis.town_center_pv": TownCenter.MAX_HP,

@@ -47,7 +47,10 @@ const VILLAGER_SCENE: PackedScene = preload("res://scenes/entities/villager.tscn
 ## Plafond de la population (#90) : le Town Center donne 10 places, chaque
 ## maison 5 de plus, jamais plus de 50 en tout.
 const POP_LIMIT: int = 50
-const STARTING_WOOD: int = 100
+## Réserves du départ (#148) : réglées dans resources/carte.cfg, section
+## [reserves] (200 bois et 200 nourriture, décision du PO du 16/12).
+var STARTING_WOOD: int = Carte.starting_stock("bois")
+var STARTING_FOOD: int = Carte.starting_stock("nourriture")
 const STARTING_VILLAGERS: int = 3
 const MSG_DEPLETED: String = "Ressource épuisée"
 const MSG_ATTACKED: String = "Un villageois est attaqué"
@@ -143,11 +146,11 @@ var _place_cancel: Button = null
 var _left_column: Vector2 = Vector2.ZERO
 
 var _wood: int = STARTING_WOOD
-var _gold: int = 0
-var _stone: int = 0
-## Nourriture (#52) : récoltée sur les carcasses. Pas encore dépensée (elle
-## paiera le soldat et le chevalier, #46, #47).
-var _food: int = 0
+var _gold: int = Carte.starting_stock("or")
+var _stone: int = Carte.starting_stock("pierre")
+## Nourriture (#52) : baies, carcasses, gibier, fermes. Elle paie le
+## villageois (#148), le soldat et le chevalier, et le village la mange (#68).
+var _food: int = STARTING_FOOD
 var _resource_nodes: Array[ResourceNode] = []
 var _occupied_tiles: Dictionary = {}
 
@@ -326,6 +329,14 @@ var JOY_DISTANCE: float = Distances.metres("village", "joie", 15.0)
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
 	Settings.ensure_loaded()
+	# le tutoriel (#149), demandé à l'écran titre : sans meutes ni gibier,
+	# rien ne vient gêner la joueuse qui apprend
+	if mode == "" and Settings.tutorial_requested:
+		mode = MODE_TUTORIAL
+	Settings.tutorial_requested = false
+	if mode == MODE_TUTORIAL:
+		wildlife = false
+		small_game = false
 	Conditions.reset()
 	# l'index spatial des ressources (#130), avant qu'elles soient posées
 	ResourceNode.index = SpatialGrid.new()
@@ -582,13 +593,105 @@ func _build_game_menu() -> void:
 	_game_menu.quit_requested.connect(_on_back_pressed)
 	_game_menu.map_seed = map_seed
 	_game_menu.replay_requested.connect(replay_map)
+	# la pause (#146) : le menu ouvert arrête le jeu, « Reprendre » le relance
+	_game_menu.opened.connect(func() -> void: set_paused(true))
+	_game_menu.closed.connect(func() -> void: set_paused(false))
+	_pause_banner = PauseBanner.new()
+	_pause_banner.name = "Pause"
+	$UILayer.add_child(_pause_banner)
+	_pause_banner.escape_free = func() -> bool:
+		return not (_encyclopedia.visible or _chronicle.visible)
+	_pause_banner.toggle_requested.connect(toggle_pause)
+	# au-dessus des fiches, du menu Construire et du tutoriel, pour qu'on le
+	# voie (recette du sprint 17 : il passait dessous) ; il s'efface derrière
+	# l'encyclopédie et la chronique, et n'est pas montré avec le menu ni
+	# sur l'écran de fin
+	_pause_banner.covered = func() -> bool:
+		return _encyclopedia.visible or _chronicle.visible
+	$UILayer.move_child.call_deferred(_pause_banner, -1)
+	# l'encyclopédie et la chronique arrêtent le jeu pendant la lecture (#84) :
+	# refermées, la pause de la joueuse reste en place
+	_encyclopedia.closed.connect(_apply_pause)
+	_chronicle.closed.connect(_apply_pause)
+	# ces boutons restent utilisables pendant la pause
+	for b: Control in [_back_button, _pause_button, _fullscreen_button, _encyclopedia_button, _chronicle_button]:
+		b.process_mode = Node.PROCESS_MODE_ALWAYS
+
+# -------------------------------------------------------------------------------
+# La pause (#146)
+# -------------------------------------------------------------------------------
+## Pendant la pause, rien ne bouge : personnages, production, calendrier,
+## météo, vagues. On lit l'encyclopédie et la chronique, on ne donne pas
+## d'ordre (le jeu ne reçoit plus les clics). Le menu de la partie met aussi
+## le jeu en pause. La vitesse de jeu (#57) n'y est pour rien : elle reste
+## réglée à son niveau.
+var _pause_banner: PauseBanner = null
+var _pause_button: Button = null
+## La pause demandée par la joueuse (touche, bouton ou menu ouvert).
+var _player_paused: bool = false
+const PAUSE_TEXT: String = "Pause"  # sans ⏸ : la police du web ne l'a pas (recette du sprint 17)
+const RESUME_TEXT: String = "▶ Reprendre"
+
+## Vrai pendant la pause demandée par la joueuse (pas l'écran de fin, ni la
+## seule lecture de l'encyclopédie).
+func is_paused() -> bool:
+	return _player_paused and not game_over
+
+## Arrête ou relance le jeu. Sans effet une fois la partie finie : l'écran
+## de fin garde le jeu arrêté.
+func set_paused(on: bool) -> void:
+	if game_over or _player_paused == on:
+		return
+	if on:
+		# un rectangle de sélection en cours s'arrête là
+		_drag_select_active = false
+		_select_rect.visible = false
+	_player_paused = on
+	_apply_pause()
+	if not on and _game_menu.visible:
+		_game_menu.close()
+
+## Le jeu est arrêté pendant la pause, et pendant la lecture de
+## l'encyclopédie ou de la chronique.
+func _apply_pause() -> void:
+	if game_over:
+		return
+	get_tree().paused = _player_paused or _encyclopedia.visible or _chronicle.visible
+	_refresh_pause()
+
+## P, Échap ou le bouton : la pause, ou la reprise. Menu ouvert, on le ferme
+## (ce qui relance le jeu).
+func toggle_pause() -> void:
+	if _game_menu.visible:
+		_game_menu.close()
+		return
+	set_paused(not _player_paused)
+
+func _refresh_pause() -> void:
+	var on: bool = is_paused()
+	_pause_button.text = RESUME_TEXT if on else PAUSE_TEXT
+	_pause_banner.set_touch(_touch_mode)
+	# le menu ouvert dit déjà que le jeu est arrêté
+	_pause_banner.show_banner(on and not _game_menu.visible)
+
+func get_pause_banner() -> PauseBanner:
+	return _pause_banner
+
+func get_pause_button() -> Button:
+	return _pause_button
 
 ## « Rejouer cette carte » (#132) : une nouvelle partie sur la même graine.
 func replay_map() -> void:
-	Settings.map_seed = map_seed
+	prepare_replay()
 	get_tree().paused = false
 	Engine.time_scale = 1.0
 	get_tree().reload_current_scene()
+
+## La même carte, et le tutoriel rejoué s'il était en cours : sans cela,
+## « Rejouer cette carte » lançait une partie de Survie (recette du sprint 17).
+func prepare_replay() -> void:
+	Settings.map_seed = map_seed
+	Settings.tutorial_requested = mode == MODE_TUTORIAL
 
 ## Le décor vivant (#51) : sous les personnages pour ce qui est au sol
 ## (touffes, poussière, ombres des oiseaux), au-dessus pour le reste.
@@ -741,8 +844,9 @@ func _build_wildlife() -> void:
 	wildlife_renewal.start_count = wildlife_renewal.count()
 	wildlife_renewal.born.connect(_on_animal_born)
 	wildlife_renewal.arrived.connect(_on_animals_arrived)
+	# pas d'arrivées pendant le tutoriel : rien ne vient gêner (recette 17)
 	clock.night.connect(func() -> void:
-		if renewal:
+		if renewal and mode != MODE_TUTORIAL:
 			wildlife_renewal.on_night())
 
 func _on_animal_born(young: Animal) -> void:
@@ -803,6 +907,15 @@ func food_use() -> int:
 		if not v.is_dead():
 			n += 1
 	return n * food_per_month()
+
+## La consommation du bandeau (#148) : discrète tant que les réserves
+## couvrent plus d'un mois, en rouge sinon.
+const FOOD_USE_CALM: Color = Color(0.85, 0.85, 0.78)
+const FOOD_USE_SHORT: Color = Color(1.0, 0.42, 0.35)
+
+## Vrai si la nourriture en réserve ne couvre plus un mois.
+func food_short() -> bool:
+	return food_use() > 0 and _food < food_use()
 
 ## Mois de réserve au rythme actuel.
 func food_months_left() -> float:
@@ -1821,9 +1934,9 @@ func _missing_text(cost: Dictionary) -> String:
 func _resource_icon(res: String) -> Texture2D:
 	return {"bois": ICON_WOOD, "pierre": ICON_STONE, "or": ICON_GOLD, "nourriture": ICON_FOOD}.get(res, null)
 
-## Prix d'un villageois en bois (resources/classes.cfg).
-func villager_cost_wood() -> int:
-	return int(UnitStats.production_cost("villageois").get("bois", 0))
+## Le prix d'un villageois (#148 : 50 nourriture), lu dans classes.cfg.
+func villager_cost() -> Dictionary:
+	return UnitStats.production_cost("villageois")
 
 ## Où sort un personnage produit (#156) : devant le bâtiment (plus bas à
 ## l'écran, jamais derrière son toit), sur une tuile libre et praticable, à
@@ -2686,6 +2799,8 @@ func _make_human(class_id: String) -> Human:
 			return Artisan.new()
 		"soldat":
 			return Soldier.new()
+		"pillard":
+			return Raider.new()
 		"chevalier":
 			return Knight.new()
 	return VILLAGER_SCENE.instantiate() as Human
@@ -2949,11 +3064,14 @@ func notify(category: ToastStack.Category, text: String, world_pos: Vector2 = Ve
 ## unit : le personnage dont il parle ({nom}, {e}, {il}, {Il}, #83).
 func narrate(event: String, vars: Dictionary = {}, unit: Unit = null) -> Narrator.Entry:
 	var all_vars: Dictionary = {
-		"population": _population_total(), "max": pop_capacity(), "cout": villager_cost_wood(),
+		"population": _population_total(), "max": pop_capacity(), "cout": Costs.text(villager_cost()),
 	}
 	if unit != null:
 		all_vars.merge(unit.name_vars(), true)
 	all_vars.merge(vars, true)
+	# pendant le tutoriel (#149), le narrateur ne parle que de l'étape en cours
+	if tutorial != null and tutorial.active and not event.begins_with("tutoriel_"):
+		return null
 	return _narrator.tell(event, all_vars)
 
 ## Un personnage dit une réplique (#83). Renvoie la bulle, ou null s'il se tait.
@@ -3020,12 +3138,28 @@ func _build_narration() -> void:
 	$UILayer.move_child(_bubbles, 0)
 
 func _build_help_and_toasts() -> void:
+	# le bouton de la pause (#146), à droite du bouton Menu : à la souris
+	# comme au doigt
+	_pause_button = Button.new()
+	_pause_button.name = "BoutonPause"
+	_pause_button.text = PAUSE_TEXT
+	_pause_button.tooltip_text = "Mettre le jeu en pause (P ou Échap)"
+	_pause_button.focus_mode = Control.FOCUS_NONE
+	_pause_button.anchor_top = 1.0
+	_pause_button.anchor_bottom = 1.0
+	_pause_button.offset_left = _back_button.offset_right + 8.0
+	_pause_button.offset_right = _pause_button.offset_left + 120.0
+	_pause_button.offset_top = _back_button.offset_top
+	_pause_button.offset_bottom = _back_button.offset_bottom
+	_pause_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_pause_button.pressed.connect(toggle_pause)
+	$UILayer.add_child(_pause_button)
 	_help = HelpBar.new()
-	# toute la bande du bas, à droite du bouton Menu (la ligne s'y étend)
+	# toute la bande du bas, à droite des boutons Menu et Pause (la ligne s'y étend)
 	_help.anchor_top = 1.0
 	_help.anchor_bottom = 1.0
 	_help.anchor_right = 1.0
-	_help.offset_left = _back_button.offset_right + 8.0
+	_help.offset_left = _pause_button.offset_right + 8.0
 	_help.offset_right = -8.0
 	_help.offset_bottom = -8.0
 	_help.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -3104,8 +3238,8 @@ func help_text() -> String:
 			return "Chantier : %s · Villageois sélectionnés, %s : bâtir · Annuler : rend %d %% du prix" \
 				% [b.the_name(), "tap dessus" if _touch_mode else "clic droit dessus", floori((1.0 - b.progress()) * 100.0)]
 		if b == _town_center:
-			return "Town Center · Produire : un villageois pour %d bois, un artisan pour %s · %s ailleurs : désélectionner" \
-				% [villager_cost_wood(), Costs.text(UnitStats.production_cost("artisan")), tap]
+			return "Town Center · Produire : un villageois pour %s, un artisan pour %s · %s ailleurs : désélectionner" \
+				% [Costs.text(villager_cost()), Costs.text(UnitStats.production_cost("artisan")), tap]
 		var products: Array[String] = b.get_products()
 		if not products.is_empty():
 			var parts: Array[String] = []
@@ -3120,7 +3254,11 @@ func help_text() -> String:
 
 ## Centre la caméra sur un point du monde (clic sur un toast).
 func _focus_camera(world_pos: Vector2) -> void:
-	_camera.position = Vector2(
+	_camera.position = clamp_camera(world_pos)
+
+## Où la caméra peut se poser au plus près de ce point (les bords du pays).
+func clamp_camera(world_pos: Vector2) -> Vector2:
+	return Vector2(
 		clampf(world_pos.x, _camera.get("cam_limit_left"), _camera.get("cam_limit_right")),
 		clampf(world_pos.y, _camera.get("cam_limit_top"), _camera.get("cam_limit_bottom")))
 
@@ -3135,6 +3273,9 @@ func _update_resource_label() -> void:
 		if _food_use != null:
 			_food_use.visible = eating and food_use() > 0
 			_food_use.text = "−%d/mois" % food_use()
+			# en rouge seulement si les réserves ne couvrent plus un mois (#148)
+			_food_use.add_theme_color_override("font_color",
+				FOOD_USE_SHORT if food_short() else FOOD_USE_CALM)
 		_pop_value.text = "%d/%d" % [_population_total(), pop_capacity()]
 
 ## Barre de ressources en haut à gauche : icône pixel art + valeur.
@@ -3152,7 +3293,7 @@ func _build_resource_bar() -> void:
 	# ce que le village mange par mois (#68), en petit à côté
 	_food_use = Label.new()
 	_food_use.add_theme_font_size_override("font_size", 11)
-	_food_use.add_theme_color_override("font_color", Color(0.95, 0.75, 0.55))
+	_food_use.add_theme_color_override("font_color", FOOD_USE_CALM)
 	_food_use.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04, 1))
 	_food_use.add_theme_constant_override("outline_size", 3)
 	_food_use.tooltip_text = "Nourriture mangée par mois"
@@ -3164,8 +3305,110 @@ func _build_resource_bar() -> void:
 	_mood_face.mouse_filter = Control.MOUSE_FILTER_PASS
 	bar.add_child(_mood_face)
 	_update_mood_face()
+	_build_idle_button(bar)
 	bar.reset_size()
 	_resource_label.visible = false
+
+# -------------------------------------------------------------------------------
+# Les villageois inactifs (#147)
+# -------------------------------------------------------------------------------
+## Un villageois (ou un artisan) est inactif s'il n'a aucun ordre (ni
+## récolte, ni chantier, ni déplacement), ne se repose pas et n'est pas à
+## l'abri, depuis IDLE_DELAY secondes : un villageois qui passe d'un arbre au
+## suivant ne clignote pas dans le compte. Le bouton, au bout du bandeau des
+## ressources, donne leur nombre ; un clic (ou la touche ,) sélectionne le
+## suivant et centre la vue sur lui.
+const IDLE_CLASSES: Array[String] = ["villageois", "artisan"]
+const IDLE_DELAY: float = 2.0
+const IDLE_REFRESH: float = 0.25
+## Le narrateur l'explique la première fois qu'un villageois se retrouve sans
+## rien à faire, pas pendant les premières secondes (ils attendent tous).
+const IDLE_TELL_AFTER: float = 30.0
+var _idle_button: Button = null
+var _idle_since: Dictionary = {}
+var _idle_refresh: float = 0.0
+var _idle_last: Human = null
+var _idle_told: bool = false
+
+func _build_idle_button(bar: HBoxContainer) -> void:
+	_idle_button = Button.new()
+	_idle_button.name = "BoutonInactifs"
+	_idle_button.icon = PORTRAIT_VILLAGER
+	_idle_button.expand_icon = true
+	_idle_button.custom_minimum_size = Vector2(64.0, HUD_ICON_SIZE + 6.0)
+	_idle_button.add_theme_constant_override("icon_max_width", int(HUD_ICON_SIZE))
+	_idle_button.add_theme_font_size_override("font_size", 16)
+	_idle_button.focus_mode = Control.FOCUS_NONE
+	_idle_button.tooltip_text = "Villageois inactifs : sélectionner le suivant (touche ,)"
+	_idle_button.pressed.connect(select_next_idle)
+	bar.add_child(_idle_button)
+	_refresh_idle_button()
+
+## Vrai si ce personnage du village n'a rien à faire en ce moment.
+func is_idle_now(v: Human) -> bool:
+	return is_instance_valid(v) and not v.is_dead() and IDLE_CLASSES.has(v.class_id) \
+		and v.faction == Unit.Faction.PLAYER and v.is_idle() and not v.is_sheltered()
+
+## Les villageois inactifs depuis IDLE_DELAY secondes, dans l'ordre du village.
+func idle_villagers() -> Array[Human]:
+	var out: Array[Human] = []
+	for v: Human in _villagers:
+		if _idle_since.has(v) and _clock - float(_idle_since[v]) >= IDLE_DELAY - 0.001 and is_idle_now(v):
+			out.append(v)
+	return out
+
+func idle_count() -> int:
+	return idle_villagers().size()
+
+func _update_idle(delta: float) -> void:
+	_idle_refresh -= delta
+	if _idle_refresh > 0.0:
+		return
+	_idle_refresh = IDLE_REFRESH
+	var fresh: bool = false
+	for v: Human in _villagers:
+		if is_idle_now(v):
+			if not _idle_since.has(v):
+				_idle_since[v] = _clock
+		else:
+			_idle_since.erase(v)
+	for v: Variant in _idle_since.keys():
+		if not is_instance_valid(v) or not _villagers.has(v):
+			_idle_since.erase(v)
+		elif _clock - float(_idle_since[v]) >= IDLE_DELAY - 0.001 and _clock >= IDLE_TELL_AFTER:
+			fresh = true
+	if fresh and not _idle_told:
+		_idle_told = true
+		narrate("villageois_inactif", {"n": idle_count()})
+	_refresh_idle_button()
+
+func _refresh_idle_button() -> void:
+	if _idle_button == null:
+		return
+	var n: int = idle_count()
+	_idle_button.text = str(n)
+	# grisé à 0 : on le voit toujours, on sait qu'il existe
+	_idle_button.disabled = n == 0
+	_idle_button.modulate = Color(1, 1, 1, 0.55) if n == 0 else Color.WHITE
+
+## Sélectionne le villageois inactif suivant et centre la vue sur lui. Les
+## clics suivants passent au suivant, puis reviennent au premier.
+func select_next_idle() -> Human:
+	var idle: Array[Human] = idle_villagers()
+	if idle.is_empty():
+		return null
+	var i: int = idle.find(_idle_last)
+	var v: Human = idle[(i + 1) % idle.size()]
+	_idle_last = v
+	if _multi_select:
+		end_multi_select(false)
+	_select_unit(v)
+	_on_villager_selected(v)
+	_focus_camera(v.position)
+	return v
+
+func get_idle_button() -> Button:
+	return _idle_button
 
 func _add_resource_entry(bar: HBoxContainer, icon: Texture2D, hint: String) -> Label:
 	var tex := TextureRect.new()
@@ -3335,6 +3578,7 @@ func _process(delta: float) -> void:
 		_mini_touch = _touch_mode
 		_layout_mini_map()
 	_check_exploration()
+	_update_idle(delta)
 	_update_village_mood(delta)
 	_layout_left_panels()
 	_reveal_selection(delta / maxf(0.01, Engine.time_scale))
@@ -3477,9 +3721,14 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_M:
 		toggle_mini_map()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_COMMA:
+		select_next_idle()
 	elif event is InputEventKey and (event as InputEventKey).pressed and _placing != "" \
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		cancel_placement()
+		# Échap annule la pose, sans mettre en pause (#146)
+		get_viewport().set_input_as_handled()
 
 ## Sanglier isolé, pour les tests (#39) : sans meute, à droite du centre de
 ## l'écran. Attaqué, il charge ; il n'attaque jamais de lui-même.
@@ -4381,7 +4630,10 @@ const MODE_SURVIVAL: String = "survie"
 const MODE_PEACEFUL: String = "paisible"
 ## Sans but ni fin (les tests) : ni vagues, ni objectif.
 const MODE_FREE: String = "libre"
-const MODE_NAMES: Dictionary = {"survie": "Survie", "paisible": "Village paisible", "libre": "Libre"}
+## Le tutoriel « Apprendre à jouer » (#149), lancé depuis l'écran titre.
+const MODE_TUTORIAL: String = "tutoriel"
+const MODE_NAMES: Dictionary = {"survie": "Survie", "paisible": "Village paisible", "libre": "Libre",
+	"tutoriel": "Apprendre à jouer"}
 ## Le mode de la partie ; vide : celui choisi à l'écran titre (Settings).
 var mode: String = ""
 ## La difficulté du mode Survie ; vide : celle de l'écran titre.
@@ -4431,6 +4683,8 @@ func _build_goal() -> void:
 	if mode == MODE_SURVIVAL:
 		_build_raids()
 	_goal_label.visible = has_goal()
+	if mode == MODE_TUTORIAL:
+		_build_tutorial()
 	if mode == MODE_PEACEFUL:
 		_parts_told.clear()
 		# après le mot d'accueil du narrateur, pas à sa place (recette du sprint 16)
@@ -4442,6 +4696,36 @@ func _build_goal() -> void:
 	timer.timeout.connect(_update_goal)
 	add_child(timer)
 	_update_goal()
+
+# -------------------------------------------------------------------------------
+# Le tutoriel (#149)
+# -------------------------------------------------------------------------------
+var tutorial: Tutorial = null
+
+## Le guide pas à pas : un peu d'or en plus (la caserne et le soldat sans
+## aller miner), le cadre des consignes, la flèche.
+func _build_tutorial() -> void:
+	_gold += Tutorial.bonus_gold()
+	_update_resource_label()
+	tutorial = Tutorial.new()
+	tutorial.name = "Tutoriel"
+	# au-dessus de la fiche et du menu « Construire » (la flèche montre leurs
+	# boutons) ; il s'efface quand l'encyclopédie, la chronique ou le menu s'ouvre
+	$UILayer.add_child(tutorial)
+	tutorial.step_done.connect(func(i: int) -> void:
+		notify(ToastStack.Category.PRODUCTION, "Étape réussie : %s" % Tutorial.title_of(tutorial.steps[i]).to_lower()))
+	tutorial.finished.connect(func() -> void:
+		end_game(true, "Vous savez récolter, faire grandir le village, bâtir et former des soldats. À vous de jouer !"))
+	tutorial.quit.connect(func() -> void:
+		notify(ToastStack.Category.PRODUCTION, "Tutoriel quitté : la partie continue"))
+	tutorial.start(self)
+
+## Les toasts commencent sous ce point (le cadre du tutoriel, #149) ; -1 : à
+## leur place habituelle, sous l'horloge.
+func push_toasts_below(y: float) -> void:
+	var usual: float = _fullscreen_button.offset_bottom + 4.0 + CLOCK_HEIGHT + 4.0
+	_toasts.offset_top = maxf(usual, y)
+	_toasts.offset_bottom = _toasts.offset_top
 
 func _build_raids() -> void:
 	raids = Raids.new()

@@ -9,6 +9,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 - 🟢 Au-dessus de « Jouer », le choix du mode (#145) : deux boutons, **Survie** et **Village paisible**, et une phrase qui explique le mode choisi (`resources/modes.cfg`). Le choix est gardé d'une partie à l'autre.
 - Un bouton « Jouer ».
+- 🟢 Sous « Jouer », le bouton « Apprendre à jouer » lance le tutoriel (#149, voir [Le tutoriel](#le-tutoriel-149)). Au tout premier lancement, une phrase dorée le propose (« Première partie ? … ») et le bouton est encadré d'or ; c'est retenu (`Settings.tutorial_offered`), le bouton reste ensuite comme les autres.
 - Un bouton « Encyclopédie », juste dessous : l'encyclopédie du jeu, lisible en entier sans jouer (#84, voir [L'encyclopédie](#lencyclopédie-84)).
 - Un bouton « Réglages », juste dessous : il ouvre une petite fenêtre avec le choix de la narration (voir [Réglages du menu](#réglages-du-menu)). Le choix est gardé dans le navigateur, d'une partie à l'autre (#82).
 - Sur mobile, le premier toucher passe le navigateur en plein écran.
@@ -19,23 +20,58 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Élément | Contenu |
 |---|---|
 | Bandeau des ressources | En haut à gauche : bois, pierre (#70), or, nourriture (#52), population et places (« 3/10 », puis « 12/15 » avec des maisons, #90). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
-| Bouton Menu | En bas à gauche : ouvre le menu de la partie, au centre de l'écran : la vitesse de jeu (#57), l'interrupteur « Ambiance » et son intensité (#51), puis « Reprendre » ou « Quitter la partie » (retour à l'écran titre). |
+| Bouton Menu | En bas à gauche : ouvre le menu de la partie, au centre de l'écran : la vitesse de jeu (#57), l'interrupteur « Ambiance » et son intensité (#51), puis « Reprendre » ou « Quitter la partie » (retour à l'écran titre). Le menu ouvert met le jeu en pause ; « Reprendre » le relance (#146) 🟢. |
+| Bouton des villageois inactifs (#147) | Au bout du bandeau des ressources : le portrait du villageois et le nombre de villageois et d'artisans inactifs, grisé à 0. Voir [Les villageois inactifs](#les-villageois-inactifs-147). 🟢 |
+| Bouton « Pause » (#146) | En bas à gauche, à droite du bouton Menu, à la souris comme au doigt : met le jeu en pause et devient « ▶ Reprendre ». Voir [La pause](#la-pause-146). 🟢 |
 | Horloge (#57) | En haut à droite, sous les boutons : un petit cadran où le soleil, puis la lune, avancent d'un bord à l'autre, et la saison avec la date (« Printemps · Mois 3 · An 1 », #72). Au survol, le jour du mois et l'heure (« Jour 2 du mois · 14 h 05 » ; midi au tiers de la journée, la nuit tombe à 20 h). À droite de la date, l'icône du temps qu'il fait (#58), avec son nom au survol. Les toasts passent dessous. |
 | Bouton plein écran | En haut à droite : « ⛶ Plein écran » / « ✕ Fenêtré ». |
 | Bouton « Chronique » | En haut à droite, à gauche du bouton plein écran : ouvre la chronique (#82, voir [Le narrateur](#le-narrateur-82)). |
 | Bouton « Encyclopédie » | En haut à droite, à gauche du bouton « Chronique » : ouvre l'encyclopédie, la partie en pause (#84, voir [L'encyclopédie](#lencyclopédie-84)). |
 | Encadré du narrateur | En bas au centre, juste au-dessus de la zone d'instructions (#82, voir [Le narrateur](#le-narrateur-82)). |
-| Bouton « Produire villageois (50 bois) » | Sous le bandeau, visible quand le Town Center est sélectionné, avec le portrait du villageois (64 × 64) en icône. Pendant la production, une barre jaune se remplit en bas du bouton et une pastille donne la file (« ×2 ») (#61). |
+| Bouton « Produire villageois (50 nourriture) » (#148) | Sous le bandeau, visible quand le Town Center est sélectionné, avec le portrait du villageois (64 × 64) en icône. Pendant la production, une barre jaune se remplit en bas du bouton et une pastille donne la file (« ×2 ») (#61). |
 | Bouton « Produire artisan (50 bois et 25 or) » | Juste sous le précédent, avec le portrait de l'artisan (#54). Chaque bouton a sa pastille (le nombre de sa classe dans la file) ; la barre avance sur le bouton de la classe en cours de production. |
 | Boutons « Produire soldat (40 nourriture et 20 or) » et « Produire chevalier (60 nourriture et 75 or) » | Sous la fiche de la caserne (#46) ou de l'écurie (#47) sélectionnée, terminée et debout, avec le portrait du soldat (#46). Chaque bâtiment affiche les boutons des classes qu'il produit (clé `produit` de `resources/batiments.cfg`), en colonne sous sa fiche. |
 | Menu « Construire » (#53) | À gauche, sous le bandeau, quand des humains dont c'est le métier sont sélectionnés (villageois, artisans, #162) ; pour un soldat ou un chevalier, sous « Autres tâches ▸ », titré « Construire (autre métier) » 🟢 : un bouton par bâtiment et par matériau, avec son coût (« Maison en bois · 30 bois », « Maison en pierre · 15 bois et 25 pierre », #70), grisé si le village ne peut pas payer. |
 | Fantôme de placement (#53) | Pendant la pose : un losange vert ou rouge à la taille de l'emprise, avec les fondations en transparence. Au doigt, deux boutons en haut au centre : « ✓ Poser » et « ✕ Annuler ». |
 | Panneau du bâtiment (#53) | En haut à gauche, quand un bâtiment ou un chantier est sélectionné et aucun villageois : son nom (« Chantier : la maison »), PV, état, avancement, bâtisseurs, fondations, file de production. Pour un chantier, le bouton « Annuler le chantier ». Pour un bâtiment usé, le bouton « Entretenir (3 bois) » (#155). |
 | Fiche du personnage | Un bouton ✕ en haut à droite désélectionne (#120). Au doigt, un ordre donné sur la carte (sol, ressource, cible, bâtiment) réduit la fiche à sa ligne de titre et cache le menu « Construire » ; le bouton ▸ les déroule, ▾ les réduit ; une nouvelle sélection s'affiche en entier ; rien ne change à la souris (demande du PO, 17/12, #158). Pour un groupe : son nombre et le nombre par classe, « 3 personnages · 2 villageois · 1 soldat » (#121). Sous le bandeau, quand un seul personnage est sélectionné : son humeur en petit visage, son prénom et sa classe (« Tanguy Villageois », #83), puis ses caractéristiques (PV, attaque, défense, construction, intelligence, récolte, endurance, vitesse, portée, cadence, vision, potentiel, courage, humeur) (#62). Tâches selon la classe (demande du PO, 17/12, #162) 🟢 : la fiche met en avant les tâches principales de la sélection (clé `taches` de `resources/classes.cfg` : villageois et artisan construisent, soldat et chevalier s'entraînent) ; les autres passent sous « Autres tâches ▸ » (« ▴ » les range), qui se referme à une nouvelle sélection. Un groupe mêlé a les tâches principales de chacune de ses classes. « Mettre à la retraite » reste toujours visible. Les ordres sur la carte ne changent pas : tous les humains savent tout faire. |
-| Zone d'instructions | En bas, à droite du bouton Menu (voir ci-dessous). |
+| Zone d'instructions | En bas, à droite des boutons Menu et Pause (voir ci-dessous). |
 | Toasts | En haut à droite, sous l'horloge (voir ci-dessous). |
 | Rectangle de sélection | Cadre bleu clair quand on glisse avec le bouton gauche. |
 | Bulles | Au-dessus de la tête des personnages qui parlent (#83, voir [Les bulles](#les-bulles-des-personnages-83)). |
+
+### Le tutoriel (#149)
+🟢 En jeu (sprint 17).
+
+- Mode `tutoriel` de la partie, lancé par « Apprendre à jouer » (`Settings.tutorial_requested`, pas gardé). Ni meutes, ni gibier, ni arrivées d'animaux la nuit, ni vagues, ni objectif ; 70 or en plus au départ pour la caserne et le soldat (`resources/tutoriel.cfg`, clé `or`).
+- Six étapes (`resources/tutoriel.cfg`), validées toutes seules, revues 4 fois par seconde : **cueillir des baies** (un villageois part cueillir ou cueille), **produire un villageois** (un villageois commandé ou sorti), **couper du bois** (un villageois part couper ou coupe), **bâtir une maison** (une maison terminée), **bâtir une caserne** (une caserne terminée), **former un soldat** (un soldat sorti).
+- Le cadre, en haut à droite sous l'horloge, par-dessus les panneaux (les toasts passent dessous ; il s'efface derrière l'encyclopédie, la chronique, le menu et l'écran de fin) : la progression (« 3 / 6 »), le titre de l'étape, une phrase courte (à la souris ou au doigt), « Passer l'étape » et « Quitter le tutoriel ». Toast « Étape réussie : … » à chaque étape.
+- Ce qu'il faut toucher (`TutorialPointer`) : une flèche dorée qui rebondit au-dessus de l'objet de la carte (un villageois si rien n'est sélectionné, puis le buisson ou l'arbre le plus proche, le Town Center, le chantier sans bâtisseur, la caserne), ou un cadre doré qui pulse autour du bouton (« Produire villageois », « Maison » ou « Caserne » du menu Construire, « Produire soldat »).
+- La flèche se pose en haut du dessin de l'objet, sans ses bords transparents (dans le feuillage pour un grand arbre, sur le mur pour le Town Center). Sa pointe, là où l'on clique, n'est jamais sous l'interface (mini-carte et son bouton « Carte ▾ », fiches, menu Construire, narrateur, cadre du tutoriel, bandeau des ressources, barre d'aide) ; la flèche passe par-dessus les panneaux. On préfère un buisson, un arbre ou un villageois qu'on voit ; un buisson caché derrière le feuillage d'un arbre est écarté ; un bâtiment à moitié caché est montré sur un morceau de mur visible ; rien de visible, la vue se déplace une fois (par objet et par étape) pour poser la pointe dans le coin libre le plus proche du centre ; aucun coin libre, la vue ne bouge pas. La cible est revue 4 fois par seconde, et tout de suite quand la sélection change.
+- Trop cher pour l'instant (la caserne coûte 225 bois, il en reste 170 après la maison) : la consigne ajoute « Il manque encore 55 bois : … » (`resources/tutoriel.cfg`, clé `manque`) et la flèche montre un arbre au lieu du bouton grisé.
+- Le narrateur ne parle que de l'étape en cours (`narrateur.tutoriel_<étape>` de `recits.cfg`) : `Game.narrate` laisse passer les seuls événements `tutoriel_…` tant que le tutoriel est actif.
+- Quitté, la partie continue sans guide et le narrateur reparle. Fini, l'écran de fin le salue (« Mode : Apprendre à jouer ») ; « Rejouer cette carte » relance le tutoriel sur la même carte (`Game.prepare_replay`).
+- Code : `Tutorial` (`scenes/ui/tutorial.gd`), `TutorialPointer` (`scenes/ui/tutorial_pointer.gd`), `Game._build_tutorial` ; tests : `test_tutorial`, `test_tutorial_quit`, `test_tutorial_screen` (écran de navigateur 1280 × 720).
+
+### La pause (#146)
+🟢 En jeu (sprint 17).
+
+- La touche **P**, la touche **Échap** ou le bouton « Pause » arrêtent le jeu ; la même touche, ou « ▶ Reprendre », le relance. Ouvrir le menu de la partie met aussi le jeu en pause ; le refermer (« Reprendre », P ou Échap) le relance.
+- Un bandeau « Pause » bien visible en haut au centre, sous l'objectif, rappelle comment reprendre (« P ou Échap : reprendre », ou au doigt « Touchez « Reprendre » pour relancer le jeu »). Il passe par-dessus les fiches, le menu Construire et le cadre du tutoriel, et s'efface derrière l'encyclopédie et la chronique ; il n'apparaît pas quand le menu est ouvert (le menu le dit déjà), ni sur l'écran de fin.
+- Pendant la pause, rien ne bouge : personnages, production, calendrier, météo, vagues (`get_tree().paused`). La vitesse de jeu (#57) garde son réglage.
+- On peut lire l'encyclopédie et la chronique (leurs boutons restent actifs), pas donner d'ordre : la carte ne reçoit plus ni clic ni tap, la caméra attend.
+- Échap ferme d'abord l'encyclopédie ou la chronique ouverte, et annule la pose d'un chantier, sans mettre en pause.
+- L'encyclopédie et la chronique arrêtaient déjà le jeu pendant la lecture (#82, #84) ; refermées, la pause de la joueuse reste en place.
+- Code : `PauseBanner` (`scenes/ui/pause_banner.gd`), `game.set_paused`, `toggle_pause`, `is_paused` ; tests : `test_pause`.
+
+### Les villageois inactifs (#147)
+🟢 En jeu (sprint 17).
+
+- Un villageois ou un artisan est **inactif** quand il n'a aucun ordre (ni récolte, ni chantier, ni réparation, ni déplacement), ne se repose pas, ne se bat pas, n'est pas à l'abri, depuis 2 secondes (un récolteur qui passe d'un arbre au suivant ne fait pas clignoter le compte). Les soldats et les chevaliers ne comptent pas.
+- Le bouton, au bout du bandeau des ressources, montre le portrait du villageois et leur nombre ; grisé à 0, pour qu'on sache qu'il existe. Le compte est revu 4 fois par seconde.
+- Un clic, un tap ou la touche **virgule** : le prochain inactif est sélectionné, seul, et la vue se centre sur lui. Les clics suivants passent au suivant, puis reviennent au premier.
+- Narrateur `villageois_inactif` : la première fois qu'un villageois reste sans rien faire, passé les 30 premières secondes (au départ, tous attendent).
+- Code : `game.idle_villagers`, `idle_count`, `select_next_idle`, `Unit.is_idle` ; tests : `test_idle`.
 
 ### Zone d'instructions (#61)
 🟢 En jeu.
@@ -51,7 +87,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Un personnage | « Villageois · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Ctrl+clic : ajouter ou retirer · Clic dans le vide : désélectionner » (#121). Le nom suit la sélection (#54) : « Villageoise », « Artisan », « 3 villageois », « 2 artisans », « 3 soldats » (#46), « 4 personnages » quand les classes se mêlent | « Villageois · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur un autre : le sélectionner · ✕ : désélectionner » (#120) |
 | Plusieurs villageois | Même chose, avec leur nombre : « 4 villageois · … » | Même chose, avec leur nombre |
 | Mode Multi-sélection (#121) | — | « Multi-sélection · 3 personnages · Tap sur un personnage : l'ajouter ou le retirer · OK : donner un ordre au groupe · ✕ : tout désélectionner » |
-| Town Center | « Town Center · Produire : un villageois pour 50 bois, un artisan pour 50 bois et 25 or · Clic ailleurs : désélectionner » | Même chose, avec « Tap ailleurs » |
+| Town Center | « Town Center · Produire : un villageois pour 50 nourriture, un artisan pour 50 bois et 25 or · Clic ailleurs : désélectionner » | Même chose, avec « Tap ailleurs » |
 | Pose d'un bâtiment (#53) | « Maison en bois (30 bois) · Clic : poser le chantier · Clic droit ou Échap : annuler » | « Maison en bois (30 bois) · Tap : choisir l'emplacement · ✓ Poser · ✕ Annuler » |
 | Un chantier (#53) | « Chantier : la maison · Villageois sélectionnés, clic droit dessus : bâtir · Annuler : rend 60 % du prix » | Même chose, avec « tap dessus » |
 | Un bâtiment qui produit (#46) | « Caserne · Produire : un soldat pour 40 nourriture et 20 or · Clic ailleurs : désélectionner » | Même chose, avec « Tap ailleurs » |

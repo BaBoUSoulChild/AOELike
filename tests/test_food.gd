@@ -7,6 +7,9 @@ var tc: TownCenter
 
 func run() -> void:
 	tc = game._town_center
+	# le compte part de zéro, sans les réserves du départ (#148)
+	game._food = 0
+	game._update_resource_label()
 	_check_counter()
 	await _check_carcass()
 	await _check_harvest_cycle()

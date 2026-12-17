@@ -6,7 +6,7 @@
 Le cœur du village, un manoir de {town_center.emprise} m de côté. Il produit les villageois, reçoit les ressources et abrite les peureux.
 
 ## Comment ça marche
-- Il produit un villageois en {town_center.production} secondes, pour {jeu.cout_villageois} bois, tant que la [population](population) le permet.
+- Il produit un villageois en {town_center.production} secondes, pour {jeu.cout_villageois}, tant que la [population](population) le permet.
 - Les villageois y déposent ce qu'ils récoltent : cela s'ajoute aux réserves.
 - Les peureux attaqués s'y abritent : voir [courageux ou peureux](courage).
 - Il a {town_center.pv} points de vie. Abîmé, il se fissure, puis prend feu : des villageois peuvent le [réparer](reparation), contre du bois.

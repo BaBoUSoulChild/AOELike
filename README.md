@@ -14,13 +14,13 @@ Le projet est pensé en civilisations : chaque civilisation est un pack (sprites
 
 ## Ce qu'on peut jouer aujourd'hui
 
-Une partie se lance depuis l'écran titre, dans l'un de deux modes :
-- **Survie** : repousser des vagues de pillards qui marchent sur le village (5 vagues en Facile, 10 en Normale) ; la partie est perdue si le Town Center tombe.
+Une partie se lance depuis l'écran titre, dans l'un de deux modes ; « Apprendre à jouer » propose d'abord un tutoriel guidé en six étapes (une dizaine de minutes) :
+- **Survie** : repousser des vagues de pillards (plus faibles que les soldats du village) qui marchent sur le village (5 vagues en Facile, 10 en Normale) ; la partie est perdue si le Town Center tombe.
 - **Village paisible** : atteindre un objectif (20 habitants, 3 maisons et une ferme), sans ennemi.
 
-On y récolte le bois, la pierre, l'or et la nourriture, on construit (maisons, fermes, camps de récolte, caserne, écurie), on produit villageois, artisans, soldats et chevaliers, sur une grande carte générée (forêts, collines, grottes) qui vit avec le jour, la nuit, les saisons et la météo. Un narrateur raconte la partie et une encyclopédie explique chaque règle.
+Le village part avec 200 bois et 200 nourriture ; un villageois coûte 50 nourriture. On y récolte le bois, la pierre, l'or et la nourriture, on construit (maisons, fermes, camps de récolte, caserne, écurie), on produit villageois, artisans, soldats et chevaliers, sur une grande carte générée (forêts, collines, grottes) qui vit avec le jour, la nuit, les saisons et la météo. Un narrateur raconte la partie et une encyclopédie explique chaque règle. La touche P (ou Échap, ou le bouton « Pause ») arrête le jeu ; un bouton au bout du bandeau, ou la touche virgule, retrouve les villageois qui n'ont rien à faire.
 
-La V1 est visée à la fin du sprint 18 : tutoriel, pause, sauvegarde et finitions. Les apocalypses suivront. Feuille de route : [ticket #50](https://github.com/BaBoUSoulChild/AOELike/issues/50).
+La V1 est visée à la fin du sprint 18 : la pause, le tutoriel et le nouveau départ sont faits (sprint 17) ; restent la sauvegarde et les finitions. Les apocalypses suivront. Feuille de route : [ticket #50](https://github.com/BaBoUSoulChild/AOELike/issues/50).
 
 ## Civilisations actuelles
 

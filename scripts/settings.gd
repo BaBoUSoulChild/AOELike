@@ -52,6 +52,10 @@ const MODES: Array[String] = ["survie", "paisible"]
 static var mode: String = "survie"
 ## La difficulté du mode Survie (#79) : une section de resources/vagues.cfg.
 static var difficulty: String = "facile"
+## Le tutoriel (#149) : demandé par « Apprendre à jouer » pour la partie qui
+## démarre (pas gardé) ; et déjà proposé au premier lancement (gardé).
+static var tutorial_requested: bool = false
+static var tutorial_offered: bool = false
 
 ## Lit une graine tapée par le joueur : des chiffres, sinon 0 (au hasard).
 static func parse_seed(text: String) -> int:
@@ -80,6 +84,7 @@ static func ensure_loaded() -> void:
 	if not mode in MODES:
 		mode = "survie"
 	difficulty = str(cfg.get_value("jeu", "difficulte", "facile"))
+	tutorial_offered = bool(cfg.get_value("jeu", "tutoriel_propose", false))
 
 static func save() -> void:
 	var cfg := ConfigFile.new()
@@ -91,6 +96,7 @@ static func save() -> void:
 	cfg.set_value("jeu", "climat", climate)
 	cfg.set_value("jeu", "mode", mode)
 	cfg.set_value("jeu", "difficulte", difficulty)
+	cfg.set_value("jeu", "tutoriel_propose", tutorial_offered)
 	cfg.save(PATH)
 
 static func set_narration(value: Narration) -> void:

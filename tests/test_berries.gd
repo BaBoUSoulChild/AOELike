@@ -14,6 +14,9 @@ func wants_berries() -> bool:
 
 func run() -> void:
 	tc = game._town_center
+	# le compte part de zéro, sans les réserves du départ (#148)
+	game._food = 0
+	game._update_resource_label()
 	_check_grove()
 	await _check_picking()
 

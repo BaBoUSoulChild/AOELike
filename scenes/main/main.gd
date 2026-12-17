@@ -4,6 +4,7 @@ extends Control
 ## joueur : narration (#82), bulles des personnages (#83), climat de la
 ## carte (#72), graine de la carte (#132), difficulté du mode Survie (#79)
 ## et, avant « Jouer », le choix du mode : Survie ou Village paisible (#145).
+## Sous « Jouer », « Apprendre à jouer » : le tutoriel (#149).
 
 @onready var _play_button: Button = $CenterContainer/VBoxContainer/PlayButton
 
@@ -52,6 +53,7 @@ func _ready() -> void:
 		_encyclopedia.open("", false))
 	$CenterContainer/VBoxContainer.add_child(_encyclopedia_button)
 	$CenterContainer/VBoxContainer.move_child(_encyclopedia_button, _settings_button.get_index())
+	_build_tutorial_button()
 
 func _build_mode_choice() -> void:
 	var vbox: VBoxContainer = $CenterContainer/VBoxContainer
@@ -94,6 +96,55 @@ func _choose_mode(id: String) -> void:
 	for k: String in mode_buttons:
 		(mode_buttons[k] as Button).set_pressed_no_signal(k == Settings.mode)
 	mode_help.text = Encyclopedia.french_spacing(GameModes.phrase_of(Settings.mode))
+
+## « Apprendre à jouer » (#149), sous « Jouer ». Au premier lancement, une
+## phrase le propose et le bouton est encadré d'or.
+var tutorial_button: Button
+var tutorial_offer: Label
+const TUTORIAL_OFFER: String = "Première partie ? « Apprendre à jouer » vous guide en six étapes, en moins de dix minutes."
+
+func _build_tutorial_button() -> void:
+	var vbox: VBoxContainer = $CenterContainer/VBoxContainer
+	tutorial_button = Button.new()
+	tutorial_button.text = "Apprendre à jouer"
+	tutorial_button.custom_minimum_size = Vector2(220, 44)
+	tutorial_button.add_theme_font_size_override("font_size", 20)
+	tutorial_button.pressed.connect(_on_tutorial_pressed)
+	# sous « Jouer », une seule rangée : Apprendre à jouer, Encyclopédie,
+	# Réglages (l'écran titre tient dans 720 pixels de haut, recette du sprint 17)
+	var row := HBoxContainer.new()
+	row.name = "Secondaires"
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.add_theme_constant_override("separation", 12)
+	vbox.add_child(row)
+	vbox.move_child(row, _play_button.get_index() + 1)
+	row.add_child(tutorial_button)
+	for b: Button in [_encyclopedia_button, _settings_button]:
+		b.reparent(row)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tutorial_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tutorial_offer = Label.new()
+	tutorial_offer.text = Encyclopedia.french_spacing(TUTORIAL_OFFER)
+	tutorial_offer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tutorial_offer.add_theme_font_size_override("font_size", 16)
+	tutorial_offer.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
+	vbox.add_child(tutorial_offer)
+	vbox.move_child(tutorial_offer, row.get_index())
+	tutorial_offer.visible = not Settings.tutorial_offered
+	if not Settings.tutorial_offered:
+		var gold := StyleBoxFlat.new()
+		gold.bg_color = Color(0.32, 0.25, 0.1)
+		gold.border_color = Color(0.95, 0.78, 0.35)
+		gold.set_border_width_all(3)
+		gold.set_corner_radius_all(6)
+		tutorial_button.add_theme_stylebox_override("normal", gold)
+		# proposé une fois : au lancement suivant, un bouton comme les autres
+		Settings.tutorial_offered = true
+		Settings.save()
+
+func _on_tutorial_pressed() -> void:
+	Settings.tutorial_requested = true
+	get_tree().change_scene_to_file("res://scenes/game/game.tscn")
 
 func _on_play_pressed() -> void:
 	get_tree().change_scene_to_file("res://scenes/game/game.tscn")

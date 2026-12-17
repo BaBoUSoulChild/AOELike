@@ -30,7 +30,7 @@ La première ressource du village. Il sert à produire des villageois et à bât
 ![Une souche](res://assets/shared/resources/tree_stump.png)
 
 ## Ce que ça change
-Un nouveau villageois coûte {jeu.cout_villageois} bois : le bois fait grandir le village.
+Le bois bâtit le village : maisons, fermes, camps, caserne. Les nouveaux villageois, eux, se paient en [nourriture](nourriture).
 
 ## Comment en tirer parti
 - Choisissez des arbres proches du Town Center : les allers-retours sont plus courts.

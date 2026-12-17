@@ -7,19 +7,19 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 ## 6.1 Les stocks du village
 | Ressource | Statut | D'où elle vient | À quoi elle sert | Source |
 |---|---|---|---|---|
-| **Bois** | 🟢 | arbres ; plus tard bois dispersé par la tornade, bois flotté | villageois, bâtiments, entretien, ressemer les fermes | #53, #55 |
+| **Bois** | 🟢 | arbres ; plus tard bois dispersé par la tornade, bois flotté | bâtiments, entretien, ressemer les fermes (les villageois se paient en nourriture depuis #148) | #53, #55, #148 |
 | **Or** | 🟢 | rochers d'or ; plus tard filons ouverts par un séisme | artisan, soldat, chevalier, caserne, écurie, armes célestes | #46, #47, #54 |
-| **Nourriture** | 🟢 (#52, #103, #71) | buissons de baies, carcasses de sanglier, fermes (#71) ; puis lapins, cerfs | pas encore dépensée ; plus tard soldat, chevalier, alimentation de chacun | #52, #68 |
+| **Nourriture** | 🟢 (#52, #103, #71) | buissons de baies, carcasses de sanglier, fermes (#71) ; puis lapins, cerfs | villageois (50, #148), soldat, chevalier, alimentation de chacun | #52, #68, #148 |
 | **Pierre** | 🟢 (#70) | carrières ; plus tard filons ouverts par un séisme | bâtiments en pierre (et leur réparation) ; plus tard entretien, fondations renforcées | #70 |
 | **Métal céleste** | Sprint 21 | cratères de météorites | armes et armures (#86), monnaie (#87) | #77 |
 | **Pièces (trésor)** | Backlog | impôts sur les échanges | acheter aux marchands et aux autres villages, financer de grands projets | #87 |
 
 | Règle | Valeur | Statut |
 |---|---|---|
-| Stock de départ | 100 bois, 0 or, 0 nourriture | 🟢 |
+| Stock de départ | **200 nourriture et 200 bois**, ni or ni pierre ; réglable dans `resources/carte.cfg`, section `[reserves]` (#148, sprint 17 ; 100 bois avant) | 🔵 (décision 67) 🟢 |
 | Point de dépôt | Le dépôt le plus proche qui accepte la charge : le Town Center (toutes les ressources), le camp de bûcheron (bois) ou le camp de mineur (or et pierre), #135. La nourriture va au Town Center. | 🟢 |
 | Bandeau | Un compteur avec icône par ressource. En jeu : bois, pierre, or, nourriture (un jambon), population. | 🟢 |
-| Alimentation | 10 de nourriture par humain et par mois, avec le nombre de mois de réserve affiché | 🔵 (#68) |
+| Alimentation | 10 de nourriture par humain et par mois, avec le nombre de mois de réserve affiché. La consommation du bandeau (« −30/mois ») reste discrète tant que les réserves couvrent plus d'un mois, et passe en rouge sinon (#148). | 🔵 (#68) 🟢 |
 | Limite de stockage | Aucune pour l'instant. Si le Town Center reçoit une limite, des zones de stockage par ressource prendront le relais. | 🟡 idée du PO (#94) |
 
 ## 6.2 Les points de ressource sur la carte

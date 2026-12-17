@@ -5,13 +5,17 @@ class_name GameMenu
 ## Le menu de la partie (bouton « Menu ») : la vitesse de jeu, qui peut
 ## changer en cours de partie (#57), l'interrupteur « Ambiance » et son
 ## intensité (#51), puis reprendre ou quitter. Les choix sont gardés d'une
-## partie à l'autre (Settings).
+## partie à l'autre (Settings). Ouvert, il met le jeu en pause (#146) :
+## « Reprendre » le relance.
 
 signal speed_changed
 signal ambience_changed
 signal quit_requested
 ## « Rejouer cette carte » (#132) : une nouvelle partie, même graine.
 signal replay_requested
+## Ouvert et refermé (#146) : le jeu se met en pause, puis repart.
+signal opened
+signal closed
 
 const SPEED_HELP: String = "Elle accélère tout le jeu : les personnages, la production et le calendrier.\nUn mois dure 1 heure (lente), 30 minutes (normale) ou 15 minutes (rapide)."
 const AMBIENCE_HELP: String = "Nuages, vent, oiseaux, petite faune, fumée. Coupée, le décor ne bouge plus.\nL'intensité dose le nombre d'oiseaux, la fréquence des nuages et la force du vent."
@@ -28,6 +32,8 @@ var map_seed: int = 0
 
 func _ready() -> void:
 	visible = false
+	# il reste utilisable pendant la pause qu'il provoque (#146)
+	process_mode = Node.PROCESS_MODE_ALWAYS
 	# panneau qu'on ouvre et qu'on referme, comme l'encyclopédie : fermé, il
 	# n'est placé qu'à l'ouverture, et ne compte pas parmi l'interface que les
 	# ressources du départ doivent éviter
@@ -124,9 +130,13 @@ func open() -> void:
 	visible = true
 	reset_size()
 	position = (get_viewport_rect().size - size) * 0.5
+	opened.emit()
 
 func close() -> void:
+	if not visible:
+		return
 	visible = false
+	closed.emit()
 
 func toggle() -> void:
 	if visible:

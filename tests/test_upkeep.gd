@@ -292,10 +292,10 @@ func _check_threat_and_collapse() -> void:
 
 # --- La file remboursée --------------------------------------------------------------
 func _check_refund() -> void:
-	game._wood = 500
+	game._food = 500
 	game._on_produce_pressed()
 	game._on_produce_pressed()
-	check(game._wood == 400 and tc.get_queue_size() == 2, "deux villageois en file (100 bois payés)")
+	check(game._food == 400 and tc.get_queue_size() == 2, "deux villageois en file (100 nourriture payés)")
 	tc.collapse()
 	await frames(1)
-	check(tc.is_ruined() and game._wood == 500, "le Town Center s'effondre : sa file est remboursée (500 bois)")
+	check(tc.is_ruined() and game._food == 500, "le Town Center s'effondre : sa file est remboursée (500 nourriture)")

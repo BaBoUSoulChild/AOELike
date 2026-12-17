@@ -55,7 +55,7 @@ func _check_retire() -> void:
 	check(game._selection_panel._retire.visible, "sa fiche a un bouton « Mettre à la retraite »")
 	var pop: int = game.population_used()
 	var queue: int = game._town_center.get_queue_size()
-	var wood: int = game._wood
+	var food: int = game._food
 	# la recrue peut sortir avant qu'il ait atteint le bord (grande carte, #125)
 	var before: Array[Human] = game._villagers.duplicate()
 	game.retire_selection()
@@ -63,7 +63,7 @@ func _check_retire() -> void:
 		"à la retraite, il quitte la population et la sélection")
 	check(game.population_used() == pop - 1, "sa place se libère aussitôt (%d → %d)" % [pop, game.population_used()])
 	check(game._town_center.get_queue_size() == queue + 1 and game._town_center.get_queue()[-1] == "villageois"
-		and game._wood == wood - game.villager_cost_wood(), "un jeune villageois entre en production au Town Center, au prix normal")
+		and game._food == food - int(game.villager_cost()["nourriture"]), "un jeune villageois entre en production au Town Center, au prix normal")
 	check(game._toasts.find_toast("%s prend sa retraite" % name) != null, "un toast l'annonce")
 	var told: Narrator.Entry = _told("retraite")
 	check(told != null and told.text.contains(name), "le narrateur salue son départ : « %s »" % (told.text if told != null else ""))
@@ -103,7 +103,7 @@ func _check_renew_all() -> void:
 	check(game._building_panel._renew.visible and game._building_panel._renew.text == "Renouveler les anciens (%d)" % game.elders().size(),
 		"au Town Center : « Renouveler les anciens (%d) »" % game.elders().size())
 	# de quoi payer deux remplaçants seulement
-	game._wood = game.villager_cost_wood() * 2 + 5
+	game._food = int(game.villager_cost()["nourriture"]) * 2 + 5
 	var result: Array[int] = game.renew_elders()
 	check(result[0] == 3 and olds.all(func(h: Human) -> bool: return h.retired), "les 3 anciens partent à la retraite")
 	check(result[1] == 2, "2 remplaçants entrent en production : les ressources ne suffisent pas pour le troisième")

@@ -1,6 +1,6 @@
 # Les vagues d'attaque
 
-![Un soldat ennemi](res://assets/shared/units/soldier.png)
+![Un pillard](res://assets/shared/units/soldier.png)
 
 ## Ce que c'est
 Le mode **Survie** : il n'y a pas de village ennemi, mais des vagues de pillards viennent l'une après l'autre du bord de la carte et marchent sur votre village. Repoussez-les toutes pour gagner. Si le Town Center tombe, la partie est perdue.
@@ -17,6 +17,6 @@ Le mode **Survie** : il n'y a pas de village ennemi, mais des vagues de pillards
 Le village doit se défendre en plus de grandir : il faut des [soldats](soldat), donc une [caserne](caserne), de la nourriture et de l'or. Les [ennemis](ennemis) frappent mal les murs, mais ils finissent par les abattre.
 
 ## Comment en tirer parti
-- Bâtissez la caserne avant la troisième vague : les premières sont petites, quelques villageois courageux en viennent à bout.
+- Bâtissez la caserne avant la troisième vague : les premières sont petites, et trois villageois envoyés ensemble sur un [pillard](ennemis) le battent.
 - Postez vos soldats entre le Town Center et le côté annoncé.
 - Entre deux vagues, réparez les bâtiments et remplacez les morts.

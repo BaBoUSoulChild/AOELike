@@ -89,18 +89,18 @@ func _check_events_become_toasts() -> void:
 	var before: String = help.get_text()
 	game._on_villager_collected(ResourceNode.Type.WOOD, 30)
 	game._on_villager_collected(ResourceNode.Type.GOLD, 20)
-	var wood: int = game._wood
-	game._wood = 0
+	var food: int = game._food
+	game._food = 0
 	game._on_produce_pressed()
-	game._wood = wood
+	game._food = food
 	game.notify(ToastStack.Category.ALERT, "Un villageois est attaqué", v0.position)
 	await frames(2)
 	check(help.get_text() == before, "pendant les événements, les instructions ne changent pas")
 	var harvest: ToastStack.Toast = toasts.find_toast("+30 bois déposé")
 	check(harvest != null and harvest.category == ToastStack.Category.HARVEST and toasts.find_toast("+20 or déposé") != null,
 		"un dépôt de bois ou d'or donne un toast de récolte")
-	var refusal: ToastStack.Toast = toasts.find_toast("Pas assez de bois (%d nécessaires)" % game.villager_cost_wood())
-	check(refusal != null and refusal.category == ToastStack.Category.REFUSAL, "pas assez de bois : toast de refus")
+	var refusal: ToastStack.Toast = toasts.find_toast("Pas assez de nourriture (%d nécessaires)" % int(game.villager_cost()["nourriture"]))
+	check(refusal != null and refusal.category == ToastStack.Category.REFUSAL, "pas assez de nourriture : toast de refus")
 	check(toasts.get_toasts()[0].text == "Un villageois est attaqué", "le plus récent est en haut de la pile")
 	await wait_until(func() -> bool: return false, 0.5)
 	await shot("toasts", game._town_center.position, 1.0)

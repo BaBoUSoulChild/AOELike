@@ -7,16 +7,16 @@ Le nombre d'habitants du village, et ses places, affichés en haut à gauche : �
 
 ## Comment ça marche
 - Chaque [villageois](villageois) occupe une place, dès qu'il est commandé au Town Center.
-- Le [Town Center](town-center) produit un villageois en {town_center.production} secondes, pour {jeu.cout_villageois} bois. Les commandes suivantes attendent leur tour.
+- Le [Town Center](town-center) produit un villageois en {town_center.production} secondes, pour {jeu.cout_villageois}. Les commandes suivantes attendent leur tour.
 - Le Town Center donne {jeu.places_depart} places, chaque [maison](maison) terminée {maison.places} de plus, jusqu'à {jeu.population_plafond} en tout.
 - Sans place libre, le Town Center refuse de produire : « Population maximum : construisez une maison ».
 - Une maison détruite emporte ses places : personne ne part, mais la production attend qu'il y ait de nouveau de la place.
 - Un villageois mort libère sa place.
 
 ## Ce que ça change
-Un village plus peuplé récolte plus vite, mais chaque nouveau villageois coûte du bois.
+Un village plus peuplé récolte plus vite, mais chaque nouveau villageois coûte de la [nourriture](nourriture).
 
 ## Comment en tirer parti
-- Produisez sans attendre tant que vous avez du bois et de la place.
+- Produisez sans attendre tant que vous avez de la nourriture et de la place.
 - Bâtissez une maison avant d'être à l'étroit.
 - Envoyez le nouveau venu au travail dès sa sortie.

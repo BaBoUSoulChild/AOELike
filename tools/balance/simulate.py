@@ -68,6 +68,8 @@ VIE = read_cfg(os.path.join(ROOT, "resources", "vie.cfg"))
 CLASSES = read_cfg(os.path.join(ROOT, "resources", "classes.cfg"))
 DISTANCES = read_cfg(os.path.join(ROOT, "resources", "distances.cfg"))
 ECHELLE = read_cfg(os.path.join(ROOT, "resources", "echelle.cfg"))
+CARTE = read_cfg(os.path.join(ROOT, "resources", "carte.cfg"))
+BATIMENTS = read_cfg(os.path.join(ROOT, "resources", "batiments.cfg"))
 
 
 def v(section, key, default=0.0):
@@ -350,6 +352,155 @@ def trips_section():
     return lines
 
 
+# --- Les premières minutes (#148) ---------------------------------------------------
+def opening(cost, start, minutes=12, step=1.0):
+    """Les premières minutes d'une partie, joueuse appliquée : le Town Center
+    produit sans arrêt quand il le peut ; chaque nouveau villageois va à la
+    ressource qui paie le prochain (nourriture ou bois) ; baies au plus loin
+    du bosquet, bois au plus près du bois du départ équitable ; une
+    maison est posée dès qu'il ne reste qu'une place, bâtie par un
+    villageois en travail/construction secondes. Rend, minute par minute :
+    villageois, nourriture, bois, secondes où le Town Center attend faute de
+    ressources (alors qu'il a de la place)."""
+    tile = float(ECHELLE["echelle"]["metres_par_tuile"])
+    tc_half = gd_const("scenes/entities/town_center.gd", "FOOTPRINT_TILES") * tile / 2.0
+    # le bois du départ équitable (carte.cfg, en tuiles du centre), au plus près
+    wood_m = float(CARTE["depart"]["bois_min"]) * tile
+    food_rate = harvest_per_minute(DISTANCES["depart"]["baies_max"] - tc_half)[0] / 60.0
+    wood_rate = harvest_per_minute(wood_m - tc_half)[0] / 60.0
+    duration = float(CLASSES["villageois"]["duree_production"])
+    house = BATIMENTS["maison"]
+    house_cost = int(house["cout"].get("bois", 0)) if isinstance(house.get("cout"), dict) else 30
+    house_time = float(house.get("travail", 60)) / float(CLASSES["villageois"]["construction"])
+    stock = {"nourriture": float(start["nourriture"]), "bois": float(start["bois"])}
+    workers = {"nourriture": 0, "bois": 3}
+    places, pop, building = 10, 3, 0.0
+    queue_left, waited, t = 0.0, 0.0, 0.0
+    rows = []
+    def pay_res():
+        return next(iter(cost))
+    while t < minutes * 60.0:
+        t += step
+        for r in workers:
+            stock[r] += workers[r] * (food_rate if r == "nourriture" else wood_rate) * step
+        if building > 0.0:
+            building -= step
+            if building <= 0.0:
+                places += int(house.get("places", 5))
+                workers["bois"] += 1
+        if pop >= places - 1 and building <= 0.0 and places < 50 and stock["bois"] >= house_cost:
+            stock["bois"] -= house_cost
+            building = house_time
+            workers["bois"] -= 1
+        if queue_left > 0.0:
+            queue_left -= step
+            if queue_left <= 0.0:
+                pop += 1
+                # le nouveau va à la ressource qui paie les villageois, un sur
+                # deux (l'autre au bois, pour les maisons)
+                need = pay_res() if workers[pay_res()] <= workers["bois" if pay_res() != "bois" else "nourriture"] else "bois"
+                if pay_res() == "bois":
+                    need = "bois"
+                workers[need] += 1
+        if queue_left <= 0.0:
+            if pop < places and all(stock[r] >= v for r, v in cost.items()):
+                for r, v in cost.items():
+                    stock[r] -= v
+                queue_left = duration
+            elif pop < places:
+                waited += step  # de la place, mais pas de quoi payer
+        if abs(t % 60.0) < step / 2.0:
+            rows.append((int(t // 60), pop, stock["nourriture"], stock["bois"], waited))
+    return rows
+
+
+def opening_section():
+    new_cost = CLASSES["villageois"]["cout_production"]
+    new_start = CARTE["reserves"]
+    lines = ["", "## Les premières minutes (#148)", "",
+             "Une joueuse appliquée : le Town Center produit sans arrêt quand il le peut, chaque nouveau villageois va "
+             "à la ressource qui paie le suivant, une maison est posée dès qu'il ne reste qu'une place. "
+             "Avant le sprint 17 : villageois à 50 bois, départ à 100 bois et 0 nourriture. "
+             "Depuis (#148, décision du PO) : villageois à %s, départ à %s nourriture et %s bois "
+             "(`resources/classes.cfg`, `resources/carte.cfg`). Le village mange aussi, au début de chaque mois "
+             "(30 min) : rien pendant ces 12 minutes." % (
+                 " et ".join("%s %s" % (v, k) for k, v in new_cost.items()), new_start["nourriture"], new_start["bois"]), "",
+             "| Minute | Villageois avant | Villageois depuis | Nourriture depuis | Bois depuis | Attente du Town Center avant | depuis |",
+             "|---|---|---|---|---|---|---|"]
+    old = opening({"bois": 50}, {"nourriture": 0, "bois": 100})
+    new = opening(new_cost, new_start)
+    for (m, p0, f0, w0, a0), (_, p1, f1, w1, a1) in zip(old, new):
+        if m in (1, 2, 3, 4, 5, 6, 8, 10, 12):
+            lines.append("| %d | %d | %d | %.0f | %.0f | %.0f s | %.0f s |" % (m, p0, p1, f1, w1, a0, a1))
+    def at_start(cost, start):
+        n = min(int(start[r] // v) for r, v in cost.items())
+        left = {r: start[r] - n * cost.get(r, 0) for r in ("nourriture", "bois")}
+        return n, left
+    n0, left0 = at_start({"bois": 50}, {"nourriture": 0, "bois": 100})
+    n1, left1 = at_start(new_cost, new_start)
+    lines += ["", "À la première seconde : avant, %d villageois commandés vident le bois (reste %d bois, %d nourriture "
+              "sans usage) ; depuis, %d villageois commandés, et il reste %d bois, de quoi poser %d maisons." % (
+                  n0, left0["bois"], left0["nourriture"], n1, left1["bois"], left1["bois"] // 30),
+              "", "Pour une joueuse appliquée, le modèle de récolte de cet outil (trajets ci-dessus, sans fatigue ni "
+              "détour) est si rapide que les deux règles se rejoignent dès la première minute : c'est la population "
+              "(les maisons) qui limite ensuite, pas les ressources. L'effet de #148 porte donc sur le tout début, "
+              "et sur une joueuse débutante : la nourriture a un usage dès le départ, le bois reste pour les "
+              "bâtiments, et le Town Center ne reste plus bloqué faute de bois. La recette du sprint 17 le vérifie en jeu."]
+    return lines
+
+
+# --- Le pillard (sprint 17) ---------------------------------------------------------
+def fighter(class_id, rng):
+    """Un combattant tiré comme en jeu : chaque valeur à ±10 % de sa fiche."""
+    c = CLASSES[class_id]
+    vary = lambda x: float(x) * rng.uniform(0.9, 1.1)
+    cad = float(c["cadence"])
+    return {"pv": vary(c["pv"]), "atk": vary(c["attaque"]), "def": vary(c["defense"]), "cad": cad,
+            "t": rng.uniform(0.0, cad)}
+
+
+def duel(side_a, side_b, seed, step=0.05):
+    """Deux groupes au corps à corps, chacun frappe le premier debout d'en
+    face (dégâts = attaque − défense, au moins 1). Rend les survivants de A."""
+    rng = random.Random(seed)
+    a = [fighter(k, rng) for k in side_a]
+    b = [fighter(k, rng) for k in side_b]
+    t = 0.0
+    while a and b and t < 300.0:
+        t += step
+        for us, them in ((a, b), (b, a)):
+            for u in us:
+                u["t"] -= step
+                if u["t"] <= 0.0 and them:
+                    them[0]["pv"] -= max(1.0, u["atk"] - them[0]["def"])
+                    u["t"] += u["cad"]
+        a = [u for u in a if u["pv"] > 0.0]
+        b = [u for u in b if u["pv"] > 0.0]
+    return len(a)
+
+
+def raider_section(n=400):
+    lines = ["", "## Le pillard (sprint 17)", "",
+             "Combats simulés %d fois, chaque combattant tiré à ±10 %% de sa fiche (`resources/classes.cfg`), "
+             "tous à l'attaque dès le début (sur ordre : un villageois peureux fuirait). Le pillard des vagues "
+             "(choix du PO du 17/12) : %s PV, attaque %s, défense %s, un coup toutes les %s s." % (
+                 n, CLASSES["pillard"]["pv"], CLASSES["pillard"]["attaque"], CLASSES["pillard"]["defense"],
+                 CLASSES["pillard"]["cadence"]), "",
+             "| Combat | Le village gagne | Survivants du village (moyenne) |", "|---|---|---|"]
+    cases = [("1 villageois contre 1 pillard", ["villageois"], ["pillard"]),
+             ("2 villageois contre 1 pillard", ["villageois"] * 2, ["pillard"]),
+             ("3 villageois contre 1 pillard", ["villageois"] * 3, ["pillard"]),
+             ("3 villageois contre 1 soldat (les vagues d'avant)", ["villageois"] * 3, ["soldat"]),
+             ("1 soldat contre 1 pillard", ["soldat"], ["pillard"]),
+             ("1 soldat contre 2 pillards", ["soldat"], ["pillard"] * 2),
+             ("2 soldats contre 3 pillards", ["soldat"] * 2, ["pillard"] * 3)]
+    for label, a, b in cases:
+        res = [duel(a, b, seed) for seed in range(n)]
+        wins = sum(1 for r in res if r > 0)
+        lines.append("| %s | %.0f %% | %.1f |" % (label, 100.0 * wins / n, sum(res) / n))
+    return lines
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     results = {}
@@ -396,6 +547,8 @@ def main():
                   tired, "✅" if tired <= 10 else "⚠️ à régler"),
               "", "Les courbes sont dans ce dossier, une image par scénario (100 % = valeur de départ)."]
     lines += trips_section()
+    lines += opening_section()
+    lines += raider_section()
     with open(os.path.join(OUT, "resultats.md"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines) + "\n")
     print("\n".join(lines))

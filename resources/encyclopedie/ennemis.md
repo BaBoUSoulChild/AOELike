@@ -1,13 +1,14 @@
 # Les ennemis
 
-![Un soldat ennemi, aux couleurs de son camp](res://assets/shared/units/soldier.png)
+![Un pillard, aux couleurs de son camp](res://assets/shared/units/soldier.png)
 
 ## Ce que c'est
-D'autres camps veulent la perte de votre village. Leurs soldats et leurs chevaliers sont les mêmes que les vôtres, avec les mêmes forces et les mêmes règles, mais ils portent la couleur de leur camp : le rouge.
+D'autres camps veulent la perte de votre village. Ils suivent les mêmes règles que vous, et leurs combattants portent la couleur de leur camp : le rouge. Les vagues envoient surtout des **pillards**, et des chevaliers, les mêmes que les vôtres.
 
 ## Comment ça marche
+- Le pillard : {pillard.pv} points de vie, une attaque de {pillard.attaque}, une défense de {pillard.defense}, un coup toutes les {pillard.cadence} secondes. Plus faible que votre [soldat](soldat), qui le bat seul : trois villageois en viennent à bout, deux seulement une fois sur deux ou trois.
 - Un ennemi attaque vos personnages et vos bâtiments, chantiers compris. Les sangliers, eux, ne s'en prennent jamais aux bâtiments.
-- Contre un mur, une épée porte mal : un coup ne retire que {ennemis.degats_batiments} % de ses dégâts habituels. Un soldat retire {ennemis.soldat_batiment} points de vie au bâtiment à chaque coup, un chevalier {ennemis.chevalier_batiment}. Le Town Center en a {ennemis.town_center_pv}.
+- Contre un mur, une épée porte mal : un coup ne retire que {ennemis.degats_batiments} % de ses dégâts habituels. Un pillard retire {ennemis.pillard_batiment} point de vie au bâtiment à chaque coup, un soldat {ennemis.soldat_batiment}, un chevalier {ennemis.chevalier_batiment}. Le Town Center en a {ennemis.town_center_pv}.
 - Vos soldats et vos chevaliers sont **vigilants** : arrêtés, ils attaquent d'eux-mêmes tout ennemi qu'ils voient, jamais la faune.
 - Un villageois attaqué réagit selon son [courage](courage) : il riposte ou court s'abriter dans le Town Center.
 - Un bâtiment attaqué vous est signalé par une alerte ; la mini-carte montre les ennemis en rouge.
@@ -19,4 +20,5 @@ Le combat suit les règles de toujours : chaque coup retire l'attaque, moins la 
 ## Comment en tirer parti
 - Postez vos soldats près du Town Center : vigilants, ils accueilleront l'ennemi.
 - Pendant le combat, envoyez des villageois [réparer](reparation) le bâtiment attaqué.
-- Attaquez à plusieurs : les coups s'additionnent.
+- Attaquez à plusieurs : les coups s'additionnent. Sans soldat, trois villageois envoyés ensemble sur un pillard le battent ; un seul n'a aucune chance.
+- Réagissez vite : un villageois attaqué n'appelle pas les autres à l'aide. Dès le premier coup, sélectionnez ceux d'à côté et envoyez-les sur le pillard.

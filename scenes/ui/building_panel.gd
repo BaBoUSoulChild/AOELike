@@ -16,17 +16,19 @@ signal maintain_requested
 ## renouvellement automatique.
 signal renew_requested
 signal auto_renew_toggled(on: bool)
+## Hôpital (#119) : « Faire sortir les patients ».
+signal discharge_requested
 
 const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
 const LABEL_COLOR: Color = Color(0.8, 0.78, 0.7)
 const VALUE_COLOR: Color = Color(1.0, 0.95, 0.55)
 ## Lignes de la fiche, dans l'ordre.
-const ROWS: Array[String] = ["pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "file"]
+const ROWS: Array[String] = ["pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "file"]
 const LABELS: Dictionary = {
 	"pv": "PV", "etat": "État", "avancement": "Avancement", "batisseurs": "Bâtisseurs",
 	"fondations": "Fondations", "file": "En production", "materiau": "Matériau",
-	"entretien": "Entretien", "coefficient": "Dégâts subis",
+	"entretien": "Entretien", "coefficient": "Dégâts subis", "patients": "Patients",
 }
 
 var building: Building = null
@@ -37,6 +39,7 @@ var _cancel: Button
 var _rework: Button
 var _maintain: Button
 var _renew: Button
+var _discharge: Button
 var _auto: CheckBox
 
 func _ready() -> void:
@@ -85,6 +88,15 @@ func _ready() -> void:
 	_rework.pressed.connect(func() -> void: rework_requested.emit())
 	_rework.visible = false
 	box.add_child(_rework)
+	# l'hôpital (#119) : ses patients sortent tout de suite
+	_discharge = Button.new()
+	_discharge.text = "Faire sortir les patients"
+	_discharge.focus_mode = Control.FOCUS_NONE
+	_discharge.add_theme_font_size_override("font_size", 13)
+	_discharge.tooltip_text = "Les blessés sortent tout de suite, même s'ils ne sont pas guéris"
+	_discharge.pressed.connect(func() -> void: discharge_requested.emit())
+	_discharge.visible = false
+	box.add_child(_discharge)
 	_renew = Button.new()
 	_renew.focus_mode = Control.FOCUS_NONE
 	_renew.add_theme_font_size_override("font_size", 13)
@@ -195,6 +207,16 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 			_rework.disabled = useless
 	if _rework.visible != rework_on:
 		_rework.visible = rework_on
+		reset_size()
+	# l'hôpital (#119) : ses patients et ses places
+	var hospital := b as Hospital
+	var open: bool = hospital != null and hospital.is_open()
+	_show_row("patients", open)
+	if open:
+		_set_value("patients", "%d / %d" % [hospital.patients.size(), hospital.capacity()])
+	var discharge_on: bool = open and not hospital.patients.is_empty()
+	if _discharge.visible != discharge_on:
+		_discharge.visible = discharge_on
 		reset_size()
 	_show_row("file", b.get_queue_size() > 0)
 	_set_value("file", str(b.get_queue_size()))

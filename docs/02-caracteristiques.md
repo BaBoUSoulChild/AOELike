@@ -139,9 +139,17 @@ En jeu, en points de santé par mois de jeu 🟢 · 🟡 valeurs :
 
 Effets 🟢 :
 - **forces** : +10 % à 100 % de santé (de ×1 à 70 % jusqu'à ×1,1 à 100 %), −20 % sous 30 % ; sur la vitesse, le rendement et l'attaque, multiplié avec la fatigue ;
-- **récupération** : à partir de 70 % de santé, le repos est 1,2 fois plus efficace ; à partir de 50 %, les blessures guérissent seules, de 1 % des PV par minute, hors combat 🟡 ;
+- **récupération** : à partir de 70 % de santé, le repos est 1,2 fois plus efficace ; à partir de 50 %, les blessures guérissent seules (voir « Guérison », #119) ;
 - **vieillissement** : au-dessus de 80 % de santé, la perte de 5 % tous les 6 mois est réduite de moitié, et l'espérance de vie gagne jusqu'à 2 mois ;
 - **maladies** : une santé basse rend plus fragile aux épidémies (#60, à venir).
+
+#### Guérison (#119) 🟢
+Réglages dans `resources/vie.cfg` (`[sante]`) et `resources/distances.cfg` (`[village] guerison`). Valeurs proposées 🟡, à régler en jouant.
+- Hors combat, un blessé regagne 6 PV par minute (un PV toutes les 10 s), à partir de 50 % de santé ; deux fois moins en souffrance (par exemple sous la moitié de ses PV).
+- ×2 au repos, inactif, ou à 18 m ou moins du centre de la Maison commune ; ×5 à l'hôpital (#119, `docs/05`), même en mauvaise santé.
+- Pas de guérison au combat : tant qu'il frappe, et 10 s après chaque coup reçu.
+- La fiche dit « PV 18 / 40 · guérit » (ou « · blessé » quand rien ne guérit) ; un grand blessé remis sur pied : narrateur `gueri` et bulle `gueri`.
+- La Médecine (#85) accélérera la guérison : pas encore faite ⚪. Les animaux gardent la guérison de #68 (hors périmètre).
 
 Affichage 🟢 : la ligne « Santé ♥ 78 % ↑ » de la fiche (la flèche suit sa pente du moment, en orange sous 30 %).
 

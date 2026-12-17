@@ -419,6 +419,7 @@ func _on_back_pressed() -> void:
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
 	Unit.awake_rect = Rect2()
+	Unit.care_point = Vector2.INF
 	if PathGrid.current == path_grid:
 		PathGrid.current = null
 
@@ -1074,6 +1075,8 @@ func _spawn_town_center() -> void:
 	_town_center.position = footprint_center(origin, TownCenter.FOOTPRINT_TILES)
 	_units_container.add_child(_town_center)
 	_register_building(_town_center, footprint_tiles(origin, TownCenter.FOOTPRINT_TILES))
+	# on guérit plus vite près d'elle (#119)
+	Unit.care_point = _town_center.position
 
 ## Coin du haut de l'emprise de la Maison commune (#125) : TC_TILE est au cœur de
 ## ses 6 × 6 tuiles.
@@ -1805,6 +1808,7 @@ func _build_construction_ui() -> void:
 	_building_panel.rework_requested.connect(func() -> void: rework_foundations(_selected_building))
 	_building_panel.maintain_requested.connect(func() -> void: maintain_building(_selected_building))
 	_building_panel.renew_requested.connect(func() -> void: renew_elders())
+	_building_panel.discharge_requested.connect(func() -> void: discharge_patients(_selected_building as Hospital))
 	_building_panel.auto_renew_toggled.connect(func(on: bool) -> void:
 		auto_renew = on
 		if on:
@@ -1945,6 +1949,7 @@ func _on_building_destroyed(b: Building) -> void:
 	_stop_repairs(b)
 	_stop_builds(b)
 	if b == _town_center:
+		Unit.care_point = Vector2.INF
 		_on_town_center_destroyed()
 		return
 	if not b.built:
@@ -2317,6 +2322,72 @@ func order_shelter(cave: Cave) -> Array[Human]:
 		_order_reply("ordre_grotte", going)
 	return going
 
+# -------------------------------------------------------------------------------
+# L'hôpital (#119)
+# -------------------------------------------------------------------------------
+const MSG_HOSPITAL_FULL: String = "L'hôpital est plein (%d patients)"
+const MSG_NOT_WOUNDED: String = "Personne n'est blessé dans la sélection"
+
+func _any_wounded(units: Array[Human]) -> bool:
+	for v: Human in units:
+		if v.health.is_wounded() and not v.is_dead():
+			return true
+	return false
+
+## Clic droit sur l'hôpital : les blessés de la sélection y vont, dans la
+## limite des places ; les autres restent où ils sont. Renvoie ceux qui y vont.
+func order_hospital(hospital: Hospital, chosen: Array[Human] = []) -> Array[Human]:
+	var units: Array[Human] = chosen if not chosen.is_empty() else _selected_units
+	var going: Array[Human] = []
+	if hospital == null or not hospital.is_open():
+		return going
+	if not _any_wounded(units):
+		notify(ToastStack.Category.REFUSAL, MSG_NOT_WOUNDED, hospital.position)
+		return going
+	var room: int = hospital.capacity() - hospital.patients.size() - _walking_to_hospital(hospital)
+	var refused: bool = false
+	for v: Human in units:
+		if not v.health.is_wounded() or v.is_dead():
+			continue
+		if going.size() >= room:
+			refused = true
+			break
+		if v.go_hospital(hospital):
+			going.append(v)
+	if refused or room <= 0:
+		notify(ToastStack.Category.REFUSAL, MSG_HOSPITAL_FULL % hospital.capacity(), hospital.position)
+	if not going.is_empty():
+		_order_reply("ordre_hopital", going)
+	return going
+
+## Combien de blessés marchent déjà vers cet hôpital.
+func _walking_to_hospital(hospital: Hospital) -> int:
+	var n: int = 0
+	for v: Human in _villagers:
+		if v.get_hospital_target() == hospital:
+			n += 1
+	return n
+
+## « Faire sortir les patients » : tout le monde sort devant la porte.
+func discharge_patients(hospital: Hospital) -> int:
+	if hospital == null or not is_instance_valid(hospital):
+		return 0
+	var n: int = hospital.release_all()
+	_layout_left_panels()
+	return n
+
+## Remis sur pied (#119) : le narrateur et une bulle.
+func _on_healed(u: Unit) -> void:
+	var h := u as Human
+	if h == null or h.is_dead() or h.faction != Unit.Faction.PLAYER:
+		return
+	var vars: Dictionary = {"pv": roundi(h.health.max_hp)}
+	if h.is_in_hospital():
+		narrate("gueri_hopital", vars, h)
+	else:
+		narrate("gueri", vars, h)
+		speak(h, "gueri")
+
 ## Combien de villageois marchent déjà vers cette grotte.
 func _walking_to(cave: Cave) -> int:
 	var n: int = 0
@@ -2339,7 +2410,12 @@ func release_cave(cave: Cave) -> int:
 ## Un humain se met à l'abri : dans la grotte, il quitte la sélection.
 func _on_sheltered(u: Unit) -> void:
 	var h := u as Human
-	if h != null and h.is_in_cave():
+	if h != null and h.is_in_hospital():
+		_selected_units.erase(h)
+		narrate("hopital_entree", {"places": h.get_hospital().capacity(),
+			"soin": LifeRules.num("sante", "guerison_hopital", 5.0)}, h)
+		_layout_left_panels()
+	elif h != null and h.is_in_cave():
 		_selected_units.erase(h)
 		narrate("grotte_abri", {"places": Cave.CAPACITY}, h)
 		_layout_left_panels()
@@ -2900,6 +2976,7 @@ func _adopt_human(v: Human, pos: Vector2) -> Human:
 	v.life.month_passed.connect(_on_month_passed.bind(v))
 	# la fatigue (#65) : épuisé, il s'arrête et le dit
 	v.suffering_started.connect(_on_suffering)
+	v.healed.connect(_on_healed)
 	v.trained.connect(_on_trained)
 	v.exhausted.connect(func(u: Unit) -> void:
 		narrate("epuise", {}, u)
@@ -4316,6 +4393,11 @@ func _do_right_action(world_pos: Vector2) -> void:
 		if not builders.is_empty():
 			_order_reply("ordre_construction", builders)
 			return
+	# l'hôpital (#119) : les blessés y vont se faire soigner ; les autres
+	# le réparent s'il est abîmé, ou restent où ils sont
+	if b is Hospital and (b as Hospital).is_open() and _any_wounded(_selected_units):
+		order_hospital(b as Hospital)
+		return
 	# un bâtiment abîmé : on le répare (#45) ; ceux qui portent quelque
 	# chose le déposent en arrivant à la Maison commune. Un bâtiment intact mais
 	# usé ne s'entretient plus au clic droit : bouton « Entretenir » de sa

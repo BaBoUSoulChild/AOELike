@@ -78,6 +78,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Maison | 30 bois | 100 | environ 15 bois et 25 pierre | 150 |
 | Ferme | 60 bois | 100 | environ 25 bois et 50 pierre | 150 |
 | Camp de bûcheron, camp de mineur (#135) | 100 bois 🔵 | 200 🔵 | — (bois seulement) | — |
+| Hôpital (#119) | 300 bois et 200 or 🟡 | 500 🟡 | — (bois seulement) | — |
 | Hutte de sorcière | 75 bois | 150 | environ 30 bois et 65 pierre | 225 |
 | Abri | 100 bois | 300 | environ 40 bois et 85 pierre | 450 |
 | Marché | 175 bois | 350 | environ 75 bois et 145 pierre | 525 |
@@ -302,6 +303,23 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Conseil | Un récolteur porte sa charge sur plus de 45 m sans camp pour cette ressource : le narrateur conseille d'en bâtir un (au plus toutes les 4 minutes) 🔵 |
 | Apparence | Appentis de planches ; rondins, chevalet et billot pour le bûcheron ; caisses, brouette d'or, blocs de pierre et pics pour le mineur ; endommagé, en feu, en ruine. Dessinés à la bonne taille (`lumber_camp*.png`, `mining_camp*.png`, 420 × 340), tirés par `tools/pixel-art/make_camps.py`, ébauches à retoucher 🟢 |
 | Récits | Narrateur à la fin du chantier et au long trajet ; bulle au dépôt dans un camp (« Moins de marche, plus de récolte. ») ; article « Les camps de récolte » 🟢 |
+
+### Hôpital (#119)
+🟢 **En jeu** depuis le sprint 19. Un bâtiment qui soigne activement les blessés, disponible dès le départ mais cher (décision du PO). Réglages dans `resources/batiments.cfg` (`[hopital]`) et `resources/vie.cfg` (`[sante]`, `guerison_hopital`). Règles de la guérison : `docs/02-caracteristiques.md`.
+
+| Caractéristique | En jeu |
+|---|---|
+| Coût, PV, chantier | 300 bois et 200 or, 500 PV, 500 de travail (un artisan seul en 50 s), bois seulement 🟡 |
+| Emprise | 4 × 4 tuiles, 12 m de côté (le ticket proposait 2 tuiles, avant les vraies proportions) 🟡 |
+| Ordre | Clic droit (ou tap) sur l'hôpital ouvert : les blessés de la sélection y vont (bulle « ordre_hopital ») ; ceux qui n'ont rien restent où ils sont. Sans blessé : refus « Personne n'est blessé dans la sélection » 🟢 |
+| Patients | 4 à la fois 🟡 ; au-delà, refus « L'hôpital est plein (4 patients) ». À l'intérieur : invisibles, hors d'atteinte, hors de la sélection et des villageois inactifs 🟢 |
+| Soin | Guérison ×5, même sous 50 % de santé (la souffrance la divise toujours par deux) 🟡 |
+| Sortie | Guéri, chacun ressort devant la porte et attend ; « Faire sortir les patients » dans la fiche ; un hôpital détruit ou en ruine laisse sortir tout le monde 🟢 |
+| Fiche | Ligne « Patients 2 / 4 » et bouton « Faire sortir les patients » 🟢 |
+| Sauvegarde | Les patients reprennent leur place à l'hôpital 🟢 |
+| Médecine | La recherche Médecine (#85) l'améliorera : pas encore faite ⚪ |
+| Apparence | Longue salle à colombages, toit d'ardoise, porte en arc, enseigne à croix verte, jardin de simples, banc et linge ; endommagé, en feu, en ruine. `hospital*.png` (560 × 460), tirés par `tools/pixel-art/make_hospital.py`, ébauches à retoucher 🟢 |
+| Récits | Narrateur à la fin du chantier (`hopital_finie`), à l'entrée d'un patient (`hopital_entree`), à sa sortie guéri (`gueri_hopital`) ; article « L'hôpital » 🟢 |
 
 ### Autres idées, moins prioritaires
 🔵 Le PO les garde pour plus tard.

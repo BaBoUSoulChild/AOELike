@@ -20,6 +20,8 @@ signal exhausted(unit: Unit)
 signal rested(unit: Unit)
 ## Il entre en souffrance (#68) : blessé, épuisé ou en mauvaise santé.
 signal suffering_started(unit: Unit)
+## Remis sur pied (#119) : gravement blessé, il a retrouvé tous ses PV.
+signal healed(unit: Unit)
 
 ## États. GDScript ne permet pas d'étendre une énumération dans une classe
 ## fille : les états propres aux familles (récolte, dépôt) sont déclarés ici.
@@ -125,6 +127,14 @@ var health: Health = null
 var life: Life = null
 ## Mort de vieillesse (#64), pas sous les coups.
 var died_of_age: bool = false
+## Secondes depuis le dernier coup reçu (#119) : pas de guérison au combat.
+var calm_time: float = 999.0
+## Gravement blessé (sous la moitié de ses PV) depuis sa dernière guérison
+## complète (#119) : sa remise sur pied se raconte.
+var _badly_hurt: bool = false
+## Centre de la Maison commune (#119) : près d'elle, on guérit plus vite.
+## Réglé par la partie ; Vector2.INF sans Maison commune.
+static var care_point: Vector2 = Vector2.INF
 ## Faux : il n'a pas de vie (#64) : ni âge, ni fatigue, ni faim. Ainsi des
 ## pillards d'une vague (#79), qui ne vivent pas au village.
 var has_life: bool = true
@@ -429,13 +439,22 @@ func start_rest() -> void:
 	velocity = Vector2.ZERO
 	exhausted.emit(self)
 
-## La souffrance et la guérison (#68) : en assez bonne santé, ses blessures
-## guérissent seules, lentement, s'il ne se bat pas.
+## La souffrance et la guérison (#68, #119) : en assez bonne santé, ses
+## blessures guérissent seules, s'il ne se bat pas ; plus vite au repos ou
+## près de la Maison commune, bien plus vite à l'hôpital.
 func _update_suffering(delta: float) -> void:
+	calm_time += delta
 	if not Life.gauges:
 		return
-	if _state != State.ATTACKING and health.is_wounded():
-		health.heal(health.max_hp * life.healing_per_second() * delta)
+	if health.ratio() < LifeRules.num("souffrance", "blesse", 0.5):
+		_badly_hurt = true
+	if health.is_wounded():
+		health.heal(healing_rate() * delta)
+		if not health.is_wounded() and _badly_hurt:
+			_badly_hurt = false
+			healed.emit(self)
+	elif _badly_hurt:
+		_badly_hurt = false
 	var suffering: bool = life.is_suffering()
 	if suffering and not _was_suffering:
 		suffering_started.emit(self)
@@ -443,6 +462,31 @@ func _update_suffering(delta: float) -> void:
 
 func is_suffering() -> bool:
 	return life != null and life.is_suffering()
+
+## PV regagnés par seconde en ce moment (#119) : rien au combat (il frappe,
+## ou un coup depuis moins de « guerison_calme » secondes).
+func healing_rate() -> float:
+	if life == null or not Life.gauges or health.dead:
+		return 0.0
+	if _state == State.ATTACKING or calm_time < LifeRules.num("sante", "guerison_calme", 10.0):
+		return 0.0
+	return life.healing_per_second(healing_boost(), is_cared())
+
+## Blessé et en train de guérir (#119) : pour la fiche.
+func is_healing() -> bool:
+	return health != null and health.is_wounded() and healing_rate() > 0.0
+
+## Le repos fait guérir plus vite (#119) : inactif, au repos, ou près de la
+## Maison commune. Les humains ajoutent l'hôpital.
+func healing_boost() -> float:
+	var calm: bool = is_idle() or _state == State.RESTING
+	if not calm and care_point != Vector2.INF:
+		calm = Echelle.ground_distance(position, care_point) <= Distances.metres("village", "guerison", 18.0)
+	return LifeRules.num("sante", "guerison_repos", 2.0) if calm else 1.0
+
+## Soigné à l'hôpital (#119) : il guérit même en mauvaise santé.
+func is_cared() -> bool:
+	return false
 
 func is_resting() -> bool:
 	return _state == State.RESTING
@@ -500,6 +544,7 @@ func is_dead() -> bool:
 
 func _on_hurt(_amount: float, source: Node) -> void:
 	_flash = FLASH_TIME
+	calm_time = 0.0
 	# un coup réveille celui qui se repose (#65), encore épuisé
 	if _state == State.RESTING:
 		_leave_shelter()

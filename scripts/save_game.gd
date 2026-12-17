@@ -178,6 +178,9 @@ static func _human(game: Node, h: Human) -> Dictionary:
 		e["vie"] = {"fatigue": l.fatigue, "sante": l.fitness, "nourri": l.fed, "faim": l.hunger, "age": l.age,
 			"esperance": l.lifespan, "base": l.base.duplicate(), "pratique": l.practice.duplicate(),
 			"vieillissement": l.aging_steps, "mois": l._month_time, "vieux_dit": l._old_told, "fin_dite": l._end_told}
+	# soigné à l'hôpital (#119)
+	if h.is_in_hospital() and not h.get_hospital().tiles.is_empty():
+		e["hopital"] = vi(h.get_hospital().tiles[0])
 	# son travail : récolter, bâtir, réparer
 	match h._state:
 		Unit.State.GOING_TO_RES, Unit.State.COLLECTING, Unit.State.GOING_TO_DEPOT:
@@ -340,6 +343,10 @@ static func _apply_humans(game: Node, saved: Array) -> void:
 		h.queue_free()
 	for e: Dictionary in saved:
 		var h: Human = game.restore_human(e)
+		if e.has("hopital"):
+			var hospital := _building_at(game, to_vi(e.get("hopital"))) as Hospital
+			if hospital != null and hospital.is_open():
+				h.enter_hospital(hospital)
 		var job: Dictionary = e.get("travail", {})
 		var t: Vector2i = to_vi(job.get("t"))
 		match str(job.get("genre", "")):

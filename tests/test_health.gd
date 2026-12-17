@@ -56,8 +56,8 @@ func _check_death() -> void:
 		"il quitte la sélection ; les autres restent sélectionnés")
 	check(game._population_total() == pop_before - 1 and game._pop_value.text == "%d/%d" % [pop_before - 1, game.pop_capacity()],
 		"la population baisse d'un (%s)" % game._pop_value.text)
-	# la classe du mort, accordée (#46)
-	var toast: ToastStack.Toast = game._toasts.find_toast("Une villageoise est morte" if v.is_female() else "Un villageois est mort")
+	# le prénom du mort, accordé (#117)
+	var toast: ToastStack.Toast = game._toasts.find_toast("%s est mort%s" % [v.first_name, "e" if v.is_female() else ""])
 	check(toast != null and toast.category == ToastStack.Category.ALERT and toast.world_pos == v.position,
 		"un toast d'alerte l'annonce, et mène à lui")
 	check(not v.hit_test(v.position) and v.take_damage(5.0) == 0.0, "son corps ne se sélectionne pas et ne reçoit plus de coups")

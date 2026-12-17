@@ -12,6 +12,7 @@ Le nombre d'habitants du village, et ses places, affichés en haut à gauche : �
 - Sans place libre, la Maison commune refuse de produire : « Population maximum : construisez une maison ».
 - Une maison détruite emporte ses places : personne ne part, mais la production attend qu'il y ait de nouveau de la place.
 - Un villageois mort libère sa place.
+- Chaque habitant a un prénom : un toast l'annonce à son arrivée (« Nouvelle artisane : Nolwenn ») et à sa mort (« Erwan est mort »). Un clic sur le toast mène à lui.
 
 ## Ce que ça change
 Un village plus peuplé récolte plus vite, mais chaque nouveau villageois coûte de la [nourriture](nourriture).

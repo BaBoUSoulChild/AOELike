@@ -148,8 +148,8 @@ func _check_old_and_death() -> void:
 	await frames(1)
 	check(v.is_dead() and v.died_of_age and not game._villagers.has(v), "à 3 mois : mort de vieillesse")
 	check(game.population_used() == pop - 1, "sa place de population se libère (%d → %d)" % [pop, game.population_used()])
-	check(game._toasts.find_toast(("Une soldate est morte" if v.female else "Un soldat est mort") + " de vieillesse") != null,
-		"un toast l'annonce : « Un soldat est mort de vieillesse »")
+	check(game._toasts.find_toast("%s est mort%s de vieillesse" % [v.first_name, "e" if v.female else ""]) != null,
+		"un toast l'annonce avec son prénom : « %s est mort… de vieillesse »" % v.first_name)
 	check(_told("mort_vieillesse") != null and _told("villageois_mort") == null,
 		"le narrateur raconte une mort paisible, pas une mort au combat")
 

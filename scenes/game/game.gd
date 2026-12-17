@@ -1253,6 +1253,17 @@ static func new_class(v: Human) -> String:
 		return "Nouvelle " + label
 	return ("Nouvel " if label.left(1) in ["a", "e", "é", "i", "o", "u"] else "Nouveau ") + label
 
+## Toast d'arrivée (#117, décision 22) : la classe, puis le prénom,
+## « Nouvelle artisane : Nolwenn ».
+static func arrival_text(v: Human) -> String:
+	return "%s : %s" % [new_class(v), v.get_display_name()]
+
+## Toast de mort (#117, décision 22) : le prénom, accordé,
+## « Nolwenn est morte », « Erwan est mort de vieillesse ».
+static func death_text(v: Human) -> String:
+	var text: String = "%s est mort%s" % [v.get_display_name(), "e" if v.is_female() else ""]
+	return text + " de vieillesse" if v.died_of_age else text
+
 func _on_villager_produced(from: Building = null, class_id: String = "villageois") -> void:
 	tally["recrues"] += 1
 	var b: Building = from if from != null and not from.tiles.is_empty() else _town_center
@@ -1260,10 +1271,10 @@ func _on_villager_produced(from: Building = null, class_id: String = "villageois
 	var v: Human = _spawn_villager_at(tile.x, tile.y, class_id)
 	_update_resource_label()
 	if class_id == "villageois":
-		notify(ToastStack.Category.PRODUCTION, "Nouveau villageois", v.position, PORTRAIT_VILLAGER)
+		notify(ToastStack.Category.PRODUCTION, arrival_text(v), v.position, PORTRAIT_VILLAGER)
 		narrate("villageois_produit", {}, v)
 	else:
-		notify(ToastStack.Category.PRODUCTION, new_class(v), v.position, _portrait(class_id))
+		notify(ToastStack.Category.PRODUCTION, arrival_text(v), v.position, _portrait(class_id))
 		var label: String = v.get_class_label().to_lower()
 		narrate(class_id + "_produit", {"cout": Costs.text(UnitStats.production_cost(class_id)),
 			"artisan": label, "classe": label,
@@ -3021,14 +3032,12 @@ func _on_villager_died(unit: Unit) -> void:
 	_villagers.erase(v)
 	_selected_units.erase(v)
 	_update_resource_label()
-	var who: String = a_class(v).left(1).to_upper() + a_class(v).substr(1)
-	var e: String = "e" if v.is_female() else ""
+	# le prénom du mort (#117) ; de vieillesse (#64) : un toast plus doux
 	if v.died_of_age:
-		# de vieillesse (#64) : un toast plus doux, et le narrateur l'explique
-		notify(ToastStack.Category.PRODUCTION, "%s est mort%s de vieillesse" % [who, e], v.position)
+		notify(ToastStack.Category.PRODUCTION, death_text(v), v.position)
 		narrate("mort_vieillesse", {}, v)
 	else:
-		notify(ToastStack.Category.ALERT, "%s est mort%s" % [who, e], v.position)
+		notify(ToastStack.Category.ALERT, death_text(v), v.position)
 		narrate("villageois_mort", {}, v)
 	_mourn(v)
 

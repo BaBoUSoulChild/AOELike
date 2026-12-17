@@ -117,7 +117,7 @@ func _check_production(b: Stable) -> Knight:
 	if k == null:
 		return null
 	await frames(1)
-	var toast: String = "Nouvelle chevalière" if k.is_female() else "Nouveau chevalier"
+	var toast: String = ("Nouvelle chevalière : " if k.is_female() else "Nouveau chevalier : ") + k.first_name
 	check(game._toasts.find_toast(toast) != null, "un toast l'annonce : « %s »" % toast)
 	var told: Narrator.Entry = _told("chevalier_produit")
 	check(told != null and told.text.contains("deux places") and told.text.contains("60 nourriture et 75 or"),

@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 18 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; PR à fusionner par le PO). Ensuite : le sprint 20, « Le camp ennemi » (#80).
+État au 18 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182). Ensuite : le sprint 20, « Le camp ennemi » (#80).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -33,10 +33,10 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Audit de la V1 — lisibilité** | #166 à #179 (14 tickets, milestone 17) | ✅ fusionné (PR #180) |
 | Session de test V1 | une partie de chaque mode par la partenaire du PO | ✅ retours traités au sprint 18 |
 | **Confort** (après la V1) | #117, #119 (#159 déjà livré) | ✅ fusionné (PR #181) |
-| **19 — Apocalypses** | #60, #74, #78 (la sorcière ; l'observatoire attend la recherche, #85) | livré, PR à fusionner |
+| **19 — Apocalypses** | #60, #74, #78 (la sorcière ; l'observatoire attend la recherche, #85) | ✅ fusionné (PR #182) |
 | 20 — Le camp ennemi | #80 | à faire |
 | 21 — Recherche et développement | #85, #77, #86 | à faire |
-| Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
+| Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94, #183 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
 
@@ -358,6 +358,7 @@ Choix du PO du 17/12 (« C puis A », décision 80) : après le sprint Confort. 
 - Les personnages à l'abri pendant une sauvegarde ressortent au chargement (l'alerte n'est pas gardée).
 ### Reste à faire
 - L'observatoire (#78, deuxième partie) attend la technique « Astronomie » (#85, sprint 21) ; les autres apocalypses du catalogue (#60, docs/08) suivront.
+- **Nouveau principe de la sorcière, voulu par le PO (18/12, #183, Backlog, rien de codé)** : elle ne se produit plus ; c'est une entité indépendante qui vit dans la forêt, comme la faune. Elle amadoue les personnages qui passent près d'elle, s'approche du village à son gré pour « crier à l'apocalypse », et cherche à renverser le village en manipulant les esprits. Questions ouvertes dans #183 (ses prévisions restent-elles vraies, effets sur les personnages, sort de la hutte).
 - Fermer #60, #74 et la partie sorcière de #78 sur GitHub, et ranger les tickets livrés et les jalons, quand le PO le valide.
 
 ## 4. Décisions du PO à retenir

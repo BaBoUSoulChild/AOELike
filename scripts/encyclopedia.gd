@@ -277,6 +277,16 @@ static func values() -> Dictionary:
 		"renfort.min": int(Apocalypses.num("renfort", "min", 10.0)),
 		"renfort.travail": roundi(Apocalypses.num("renfort", "travail", 0.25) * 100.0),
 		"renfort.maison": Costs.text(Building.reinforce_cost(BuildingCatalog.cost("maison"))),
+		# la sorcière (#78) : classes.cfg [sorciere], batiments.cfg [hutte_sorciere], apocalypses.cfg [sorciere]
+		"sorciere.cout": Costs.text(UnitStats.production_cost("sorciere")),
+		"sorciere.intelligence": UnitStats.class_sheet("sorciere").get("intelligence", 0),
+		"sorciere.avance": roundi(Apocalypses.num("sorciere", "avance", 600.0) / 60.0),
+		"sorciere.fausses": roundi(Apocalypses.num("sorciere", "fausses", 0.4) * 10.0),
+		"sorciere.plancher": roundi(Apocalypses.num("sorciere", "plancher", 0.15) * 100.0),
+		"sorciere.baisse_mois": roundi(Apocalypses.num("sorciere", "baisse_mois", 0.01) * 100.0),
+		"sorciere.baisse_intelligence": roundi(Apocalypses.num("sorciere", "baisse_intelligence", 0.03) * 100.0),
+		"hutte.cout": Costs.text(BuildingCatalog.cost("hutte_sorciere")),
+		"hutte.pv": BuildingCatalog.max_hp("hutte_sorciere"),
 				# les grottes (#133)
 		"grotte.places": Cave.CAPACITY,
 		"grotte.largeur": Echelle.metres(Cave.SIZE.x),

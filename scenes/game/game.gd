@@ -1221,6 +1221,10 @@ func produce(class_id: String, b: Building) -> bool:
 			notify(ToastStack.Category.REFUSAL, "Population maximum : construisez une maison")
 		narrate("population_max", {"max": pop_capacity(), "plafond": POP_LIMIT})
 		return false
+	# une sorcière par hutte (#78, décidé)
+	if class_id == "sorciere" and witches_wanted() >= witch_huts():
+		notify(ToastStack.Category.REFUSAL, MSG_ONE_WITCH)
+		return false
 	var cost: Dictionary = UnitStats.production_cost(class_id)
 	if not can_afford(cost):
 		notify(ToastStack.Category.REFUSAL, _missing_text(cost))
@@ -1228,6 +1232,33 @@ func produce(class_id: String, b: Building) -> bool:
 	pay(cost)
 	b.enqueue(class_id)
 	return true
+
+const MSG_ONE_WITCH: String = "Chaque hutte loge une seule sorcière"
+
+## Les huttes de sorcière terminées et debout.
+func witch_huts() -> int:
+	var n: int = 0
+	for b: Building in _buildings:
+		if b is WitchHut and b.built and not b.is_ruined():
+			n += 1
+	return n
+
+## Les sorcières du village, vivantes ou dans une file de production.
+func witches_wanted() -> int:
+	var n: int = witches().size()
+	for b: Building in _buildings:
+		if is_instance_valid(b):
+			n += b.get_queue().count("sorciere")
+	return n
+
+## Les sorcières vivantes du village.
+func witches() -> Array[Witch]:
+	var out: Array[Witch] = []
+	for v: Human in _villagers:
+		if is_instance_valid(v) and v is Witch and not v.is_dead() and not v.retired \
+				and v.faction == Unit.Faction.PLAYER:
+			out.append(v as Witch)
+	return out
 
 ## Une unité sort d'un bâtiment.
 func _on_unit_produced(b: Building, class_id: String) -> void:
@@ -1243,6 +1274,8 @@ func _portrait(class_id: String) -> Texture2D:
 			return Soldier.PORTRAIT
 		"chevalier":
 			return Knight.PORTRAIT
+		"sorciere":
+			return Witch.PORTRAIT
 	return PORTRAIT_VILLAGER
 
 ## « un villageois », « une soldate », « un artisan » (#46) : pour les toasts.
@@ -3074,6 +3107,8 @@ func _make_human(class_id: String) -> Human:
 			return Raider.new()
 		"chevalier":
 			return Knight.new()
+		"sorciere":
+			return Witch.new()
 	return VILLAGER_SCENE.instantiate() as Human
 
 ## Un coup de hache ou de pioche : copeaux, éclats (#51).
@@ -3553,7 +3588,10 @@ func help_text() -> String:
 		if not products.is_empty():
 			var parts: Array[String] = []
 			for id: String in products:
-				parts.append("un %s pour %s" % [UnitStats.class_sheet(id).get("nom", id).to_lower(),
+				# « une sorcière » : la classe qui n'a qu'un nom féminin (#78)
+				var sheet: Dictionary = UnitStats.class_sheet(id)
+				var article: String = "une" if sheet.get("nom", "") == sheet.get("nom_feminin", "") else "un"
+				parts.append("%s %s pour %s" % [article, str(sheet.get("nom", id)).to_lower(),
 					Costs.text(UnitStats.production_cost(id))])
 			return "%s · Produire : %s · %s ailleurs : désélectionner" % [b.display_name(), ", ".join(parts), tap]
 		return "%s · %s ailleurs : désélectionner" % [b.display_name(), tap]
@@ -5332,7 +5370,14 @@ func get_alarm_button() -> Button:
 ## Qui voit venir les apocalypses (#78) : rien tant que le village n'a pas
 ## de sorcière.
 func seer_info() -> Dictionary:
-	return {}
+	var best: Witch = null
+	for w: Witch in witches():
+		if best == null or w.false_rate() < best.false_rate():
+			best = w
+	if best == null:
+		return {}
+	return {"nom": "La sorcière " + best.get_display_name(), "avance": Apocalypses.num("sorciere", "avance", 600.0),
+		"fausses": best.false_rate()}
 
 func toggle_alarm() -> void:
 	if alarm_on:

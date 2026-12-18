@@ -165,6 +165,18 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B5 (#78, niveau A avec captures) : hutte bâtie, « Produire sorcière (50 or) », refus de la seconde, la sorcière arrive et annonce aussitôt le séisme qui vient.
 - B6 : encyclopédie : thème « Les apocalypses » (apocalypses, séisme, abri, sorcière), chiffres lus dans les réglages.
 
+## Sprint 20 — Le camp ennemi (#80)
+- A : `enemy_camp` (nouveau), `peaceful` (trois modes), `save`, `encyclopedia`, `narrator`, `waves`.
+- B1 : écran titre : trois modes, « Conquête » et sa phrase.
+- B2 : départ en Conquête : toast « Le camp ennemi est au … », point sur la minicarte, récit de l'objectif ; un clic sur le toast mène au camp (palissade, deux portes, caserne et écurie ennemies, gardes).
+- B3 : fiche d'un bâtiment ennemi : ce qu'il forme, la prochaine attaque, aucun bouton.
+- B4 : F10 : toast une minute avant l'attaque, récit, la troupe sort et marche sur la Maison commune.
+- B5 : l'objectif en haut tient sur deux lignes : « Conquête : 2 bâtiments à abattre », puis « attaque dans M:SS · N assaillants ».
+- B6 : la palissade n'est pas dans le menu « Construire ».
+- B7 : clic droit sur un bâtiment ennemi avec un villageois : ordre d'assaut.
+- B8 : « Continuer » reprend le camp et son calendrier.
+- B9, B10 (niveau A) : victoire quand caserne et écurie tombent ; article « Le camp ennemi ».
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

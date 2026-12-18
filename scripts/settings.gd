@@ -55,6 +55,9 @@ const MODES: Array[String] = ["survie", "paisible"]
 static var mode: String = "survie"
 ## La difficulté du mode Survie (#79) : une section de resources/vagues.cfg.
 static var difficulty: String = "facile"
+## Les apocalypses (#60) : jamais, rares, normales, fréquentes
+## (resources/apocalypses.cfg) ; « rare » par défaut.
+static var apocalypses: String = "rare"
 ## Le tutoriel (#149) : demandé par « Apprendre à jouer » pour la partie qui
 ## démarre (pas gardé) ; et déjà proposé au premier lancement (gardé).
 ## Icônes d'action au-dessus des villageois (#151) : affichées par défaut.
@@ -99,6 +102,9 @@ static func ensure_loaded() -> void:
 	if not mode in MODES:
 		mode = "survie"
 	difficulty = str(cfg.get_value("jeu", "difficulte", "facile"))
+	apocalypses = str(cfg.get_value("jeu", "apocalypses", Apocalypses.default_frequency()))
+	if not apocalypses in Apocalypses.FREQUENCIES:
+		apocalypses = Apocalypses.default_frequency()
 	tutorial_offered = bool(cfg.get_value("jeu", "tutoriel_propose", false))
 	action_icons = bool(cfg.get_value("affichage", "icones_action", true))
 	sheet_detailed = bool(cfg.get_value("affichage", "fiche_detaillee", false))
@@ -116,6 +122,7 @@ static func save() -> void:
 	cfg.set_value("jeu", "climat", climate)
 	cfg.set_value("jeu", "mode", mode)
 	cfg.set_value("jeu", "difficulte", difficulty)
+	cfg.set_value("jeu", "apocalypses", apocalypses)
 	cfg.set_value("jeu", "tutoriel_propose", tutorial_offered)
 	cfg.set_value("affichage", "icones_action", action_icons)
 	cfg.set_value("affichage", "fiche_detaillee", sheet_detailed)
@@ -190,6 +197,11 @@ static func set_mode(value: String) -> void:
 static func set_difficulty(value: String) -> void:
 	ensure_loaded()
 	difficulty = value
+	save()
+
+static func set_apocalypses(value: String) -> void:
+	ensure_loaded()
+	apocalypses = value if value in Apocalypses.FREQUENCIES else Apocalypses.default_frequency()
 	save()
 
 static func set_climate(value: String) -> void:

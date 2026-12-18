@@ -1221,6 +1221,10 @@ func produce(class_id: String, b: Building) -> bool:
 			notify(ToastStack.Category.REFUSAL, "Population maximum : construisez une maison")
 		narrate("population_max", {"max": pop_capacity(), "plafond": POP_LIMIT})
 		return false
+	# une sorcière par hutte (#78, décidé)
+	if class_id == "sorciere" and witches_wanted() >= witch_huts():
+		notify(ToastStack.Category.REFUSAL, MSG_ONE_WITCH)
+		return false
 	var cost: Dictionary = UnitStats.production_cost(class_id)
 	if not can_afford(cost):
 		notify(ToastStack.Category.REFUSAL, _missing_text(cost))
@@ -1228,6 +1232,33 @@ func produce(class_id: String, b: Building) -> bool:
 	pay(cost)
 	b.enqueue(class_id)
 	return true
+
+const MSG_ONE_WITCH: String = "Chaque hutte loge une seule sorcière"
+
+## Les huttes de sorcière terminées et debout.
+func witch_huts() -> int:
+	var n: int = 0
+	for b: Building in _buildings:
+		if b is WitchHut and b.built and not b.is_ruined():
+			n += 1
+	return n
+
+## Les sorcières du village, vivantes ou dans une file de production.
+func witches_wanted() -> int:
+	var n: int = witches().size()
+	for b: Building in _buildings:
+		if is_instance_valid(b):
+			n += b.get_queue().count("sorciere")
+	return n
+
+## Les sorcières vivantes du village.
+func witches() -> Array[Witch]:
+	var out: Array[Witch] = []
+	for v: Human in _villagers:
+		if is_instance_valid(v) and v is Witch and not v.is_dead() and not v.retired \
+				and v.faction == Unit.Faction.PLAYER:
+			out.append(v as Witch)
+	return out
 
 ## Une unité sort d'un bâtiment.
 func _on_unit_produced(b: Building, class_id: String) -> void:
@@ -1243,6 +1274,8 @@ func _portrait(class_id: String) -> Texture2D:
 			return Soldier.PORTRAIT
 		"chevalier":
 			return Knight.PORTRAIT
+		"sorciere":
+			return Witch.PORTRAIT
 	return PORTRAIT_VILLAGER
 
 ## « un villageois », « une soldate », « un artisan » (#46) : pour les toasts.
@@ -1463,6 +1496,31 @@ func rework_foundations(b: Building) -> bool:
 	narrate("reprise_fondations", {"batiment": b.the_name(), "du_batiment": b.of_the_name(), "cout": Costs.text(cost)}, artisans[0])
 	return true
 
+## Renforcer les fondations contre les séismes (#74) : un artisan au moins,
+## un peu de bois et de pierre. Les artisans sélectionnés s'y mettent, sinon
+## le plus proche.
+func reinforce_foundations(b: Building) -> bool:
+	if b == null or not b.built or b.is_ruined() or b.is_reworking() or b.reinforced:
+		return false
+	var artisans: Array[Human] = []
+	for v: Human in _villagers:
+		if is_instance_valid(v) and not v.is_dead() and v.can_rework():
+			artisans.append(v)
+	if artisans.is_empty():
+		notify(ToastStack.Category.REFUSAL, "Il faut un artisan pour renforcer les fondations")
+		return false
+	var cost: Dictionary = Building.reinforce_cost(b.get_cost())
+	if not can_afford(cost):
+		notify(ToastStack.Category.REFUSAL, _missing_text(cost))
+		return false
+	pay(cost)
+	b.start_reinforce()
+	artisans.sort_custom(func(x: Human, y: Human) -> bool:
+		return x.position.distance_to(b.position) < y.position.distance_to(b.position))
+	artisans[0].go_build(b)
+	notify(ToastStack.Category.PRODUCTION, "Renfort des fondations : %s" % Costs.text(cost), b.position)
+	return true
+
 ## La ressource qui manque pour soigner ce bâtiment (réparer ses PV s'il est
 ## blessé, sinon l'entretenir), ou "" : sans elle, l'ordre est refusé tout
 ## de suite plutôt que d'envoyer des humains pour rien (décision du PO,
@@ -1545,6 +1603,10 @@ func rework_would_help(b: Building) -> bool:
 
 func _on_rework_finished(b: Building) -> void:
 	_stop_builds(b)
+	if b.finished_kind == "renfort":
+		notify(ToastStack.Category.PRODUCTION, "Fondations renforcées : %s résistera mieux aux séismes" % b.the_name(),
+			b.position)
+		return
 	notify(ToastStack.Category.PRODUCTION, "Fondations reprises : %d %%" % roundi(b.foundation_quality * 100.0), b.position)
 
 func _stop_repairs(building: Node2D) -> void:
@@ -1806,6 +1868,7 @@ func _build_construction_ui() -> void:
 	$UILayer.add_child(_building_panel)
 	_building_panel.cancel_requested.connect(func() -> void: cancel_site(_selected_building))
 	_building_panel.rework_requested.connect(func() -> void: rework_foundations(_selected_building))
+	_building_panel.reinforce_requested.connect(func() -> void: reinforce_foundations(_selected_building))
 	_building_panel.maintain_requested.connect(func() -> void: maintain_building(_selected_building))
 	_building_panel.renew_requested.connect(func() -> void: renew_elders())
 	_building_panel.discharge_requested.connect(func() -> void: discharge_patients(_selected_building as Hospital))
@@ -2419,6 +2482,9 @@ func _on_sheltered(u: Unit) -> void:
 		_selected_units.erase(h)
 		narrate("grotte_abri", {"places": Cave.CAPACITY}, h)
 		_layout_left_panels()
+	elif h != null and h.is_in_refuge():
+		# l'alarme des apocalypses (#60) : ce n'est pas la peur qui l'y mène
+		_selected_units.erase(h)
 	else:
 		narrate("abri", {}, u)
 
@@ -3044,6 +3110,8 @@ func _make_human(class_id: String) -> Human:
 			return Raider.new()
 		"chevalier":
 			return Knight.new()
+		"sorciere":
+			return Witch.new()
 	return VILLAGER_SCENE.instantiate() as Human
 
 ## Un coup de hache ou de pioche : copeaux, éclats (#51).
@@ -3523,7 +3591,10 @@ func help_text() -> String:
 		if not products.is_empty():
 			var parts: Array[String] = []
 			for id: String in products:
-				parts.append("un %s pour %s" % [UnitStats.class_sheet(id).get("nom", id).to_lower(),
+				# « une sorcière » : la classe qui n'a qu'un nom féminin (#78)
+				var sheet: Dictionary = UnitStats.class_sheet(id)
+				var article: String = "une" if sheet.get("nom", "") == sheet.get("nom_feminin", "") else "un"
+				parts.append("%s %s pour %s" % [article, str(sheet.get("nom", id)).to_lower(),
 					Costs.text(UnitStats.production_cost(id))])
 			return "%s · Produire : %s · %s ailleurs : désélectionner" % [b.display_name(), ", ".join(parts), tap]
 		return "%s · %s ailleurs : désélectionner" % [b.display_name(), tap]
@@ -4063,6 +4134,10 @@ func _input(event: InputEvent) -> void:
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_F3:
 		toggle_pack_zones()
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F2:
+		# mise au point (#60) : un séisme dans quelques secondes, avec ses signes
+		build_apocalypses("jamais").trigger("seisme", true)
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_F4:
 		debug_damage_town_center()
@@ -5187,6 +5262,9 @@ func _build_goal() -> void:
 	_end_screen.title_requested.connect(_on_back_pressed)
 	if mode == MODE_SURVIVAL:
 		_build_raids()
+	# les apocalypses (#60) : dans les modes avec un but, selon le réglage
+	if has_goal():
+		build_apocalypses(apocalypse_frequency if apocalypse_frequency != "" else Settings.apocalypses)
 	_goal_label.visible = has_goal()
 	if mode == MODE_TUTORIAL:
 		_build_tutorial()
@@ -5235,6 +5313,329 @@ func push_toasts_below(y: float) -> void:
 	var usual: float = _fullscreen_button.offset_bottom + 4.0 + CLOCK_HEIGHT + 4.0
 	_toasts.offset_top = maxf(usual, y)
 	_toasts.offset_bottom = _toasts.offset_top
+
+# -------------------------------------------------------------------------------
+# Les apocalypses (#60)
+# -------------------------------------------------------------------------------
+## Le réglage des apocalypses de cette partie ; vide : celui de l'écran titre.
+var apocalypse_frequency: String = ""
+var apocalypses: Apocalypses = null
+## « Sonner l'alarme » : tous à l'abri ; un second clic les renvoie au travail.
+var alarm_on: bool = false
+var _alarm_button: Button = null
+const ALARM_TEXT: String = "Alarme"
+const ALARM_END_TEXT: String = "Fin d'alerte"
+
+## Le planificateur des apocalypses, et le bouton de l'alarme (seulement
+## si elles peuvent arriver).
+func build_apocalypses(frequency: String) -> Apocalypses:
+	if apocalypses != null:
+		return apocalypses
+	apocalypses = Apocalypses.new()
+	apocalypses.name = "Apocalypses"
+	apocalypses.setup(self, frequency, map_rng("apocalypses"))
+	add_child(apocalypses)
+	apocalypses.seer = seer_info
+	apocalypses.forecast.connect(_on_apocalypse_forecast)
+	apocalypses.signs.connect(_on_apocalypse_signs)
+	apocalypses.struck.connect(_on_apocalypse_struck)
+	apocalypses.false_alarm.connect(_on_false_alarm)
+	if apocalypses.is_on():
+		_build_alarm_button()
+	return apocalypses
+
+func _build_alarm_button() -> void:
+	if _alarm_button != null:
+		return
+	_alarm_button = Button.new()
+	_alarm_button.name = "BoutonAlarme"
+	_alarm_button.text = ALARM_TEXT
+	_alarm_button.tooltip_text = "Sonner l'alarme : tout le village court à l'abri (un abri, sinon la Maison commune). Un second clic renvoie chacun à son travail."
+	_alarm_button.focus_mode = Control.FOCUS_NONE
+	_alarm_button.anchor_top = 1.0
+	_alarm_button.anchor_bottom = 1.0
+	_alarm_button.offset_left = _pause_button.offset_right + 8.0
+	_alarm_button.offset_right = _alarm_button.offset_left + 120.0
+	_alarm_button.offset_top = _pause_button.offset_top
+	_alarm_button.offset_bottom = _pause_button.offset_bottom
+	_alarm_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_alarm_button.pressed.connect(toggle_alarm)
+	$UILayer.add_child(_alarm_button)
+	# juste après « Pause » : sous les panneaux (encyclopédie, chronique,
+	# menus), comme lui (recette du sprint 19)
+	$UILayer.move_child(_alarm_button, _pause_button.get_index() + 1)
+	_darken_button(_alarm_button)
+	# la ligne d'aide commence après lui
+	_help.offset_left = _alarm_button.offset_right + 8.0
+	# le renfort contre les séismes (#74) n'est proposé qu'avec eux
+	_building_panel.quakes = true
+
+func get_alarm_button() -> Button:
+	return _alarm_button
+
+## Qui voit venir les apocalypses (#78) : rien tant que le village n'a pas
+## de sorcière.
+func seer_info() -> Dictionary:
+	var best: Witch = null
+	for w: Witch in witches():
+		if best == null or w.false_rate() < best.false_rate():
+			best = w
+	if best == null:
+		return {}
+	return {"nom": "La sorcière " + best.get_display_name(), "avance": Apocalypses.num("sorciere", "avance", 600.0),
+		"fausses": best.false_rate()}
+
+func toggle_alarm() -> void:
+	if alarm_on:
+		end_alarm()
+	else:
+		sound_alarm()
+
+## Tous les habitants courent au refuge le plus proche : un abri qui a de
+## la place (à « alarme distance » mètres au plus), sinon la Maison commune.
+## Renvoie le nombre d'habitants envoyés.
+func sound_alarm() -> int:
+	alarm_on = true
+	var reach: float = Apocalypses.num("alarme", "distance", 150.0)
+	var room: Dictionary = {}
+	for b: Building in _buildings:
+		if b is Shelter and (b as Shelter).is_open():
+			room[b] = Shelter.capacity() - (b as Shelter).occupants.size()
+	var sent: int = 0
+	for v: Human in _villagers:
+		if not is_instance_valid(v) or v.is_dead() or v.faction != Unit.Faction.PLAYER:
+			continue
+		if v.is_in_hospital() or v.is_in_cave():
+			continue
+		var best: Building = null
+		var best_d: float = INF
+		for s: Variant in room:
+			if int(room[s]) <= 0:
+				continue
+			var d: float = Echelle.ground_distance(v.position, (s as Shelter).door())
+			if d <= reach and d < best_d:
+				best = s
+				best_d = d
+		if best != null:
+			room[best] = int(room[best]) - 1
+		elif _town_center != null and not _town_center.is_ruined():
+			best = _town_center
+		if best != null and v.go_refuge(best):
+			sent += 1
+	_selected_units.clear()
+	_layout_left_panels()
+	if _alarm_button != null:
+		_alarm_button.text = ALARM_END_TEXT
+	notify(ToastStack.Category.ALERT, "Alarme : tous à l'abri ! (%d)" % sent)
+	narrate("alarme", {"nombre": sent, "places": Shelter.capacity()})
+	return sent
+
+## Fin de l'alerte : chacun ressort et reprend son travail.
+func end_alarm() -> void:
+	alarm_on = false
+	for v: Human in _villagers:
+		if is_instance_valid(v) and v.alarmed:
+			v.end_alarm()
+	if _alarm_button != null:
+		_alarm_button.text = ALARM_TEXT
+	notify(ToastStack.Category.PRODUCTION, "Fin de l'alerte : au travail !")
+	_layout_left_panels()
+
+## « au nord », « tout près » : où est ce point, vu du village.
+func where_text(at: Vector2) -> String:
+	if _town_center == null:
+		return ""
+	var v: Vector2 = at - _town_center.position
+	if Echelle.ground_distance(at, _town_center.position) < 30.0:
+		return "tout près du village"
+	return direction_text(v)
+
+func _apocalypse_vars(e: Apocalypses.Event) -> Dictionary:
+	return {"apocalypse": Apocalypses.kind_name(e.kind), "ou": where_text(e.center), "magnitude": e.magnitude,
+		"voyant": e.seer, "delai": EndScreen.duration_text(maxf(0.0, e.at - apocalypses.elapsed)),
+		"rayon": roundi(e.radius)}
+
+## La prévision (#78) : un toast, le narrateur, la zone sur la mini-carte.
+func _on_apocalypse_forecast(e: Apocalypses.Event) -> void:
+	var vars: Dictionary = _apocalypse_vars(e)
+	notify(ToastStack.Category.ALERT, "%s pressent un %s %s, d'ici %s" % [e.seer, vars["apocalypse"], vars["ou"],
+		vars["delai"]], e.center)
+	if _mini_map != null:
+		_mini_map.ping(e.center, 10.0)
+	narrate("prevision", vars)
+
+## Les signes naturels, juste avant le choc : les bêtes fuient, les oiseaux
+## s'envolent, le sol gronde.
+func _on_apocalypse_signs(e: Apocalypses.Event) -> void:
+	var vars: Dictionary = _apocalypse_vars(e)
+	notify(ToastStack.Category.ALERT, "Le sol gronde %s : un %s approche" % [vars["ou"], vars["apocalypse"]], e.center)
+	narrate("signes_" + e.kind if Recits.has_section("narrateur.signes_" + e.kind) else "signes", vars)
+	var reach: float = Apocalypses.num("signes", "animaux", 60.0)
+	var source := Node2D.new()
+	source.position = e.center
+	for node: Node in _units_container.get_children():
+		var a := node as SmallGame
+		if a != null and not a.is_dead() and Echelle.ground_distance(a.position, e.center) <= reach:
+			a.react_to_threat(source)
+	source.free()
+	if _ambience != null and _ambience.is_on():
+		_ambience.spawn_flock()
+	_camera_shake(e.center, 0.15 * e.magnitude, 2.0)
+
+## Le choc.
+func _on_apocalypse_struck(e: Apocalypses.Event) -> void:
+	tally["apocalypses"] = int(tally.get("apocalypses", 0)) + (0 if e.aftershock else 1)
+	match e.kind:
+		"seisme":
+			_earthquake(e)
+
+## Une fausse alerte : rien ne se passe.
+func _on_false_alarm(e: Apocalypses.Event) -> void:
+	var vars: Dictionary = _apocalypse_vars(e)
+	notify(ToastStack.Category.PRODUCTION, "Fausse alerte : pas de %s %s" % [vars["apocalypse"], vars["ou"]], e.center)
+	narrate("fausse_alerte", vars)
+
+## La secousse de l'écran, plus forte près de l'épicentre (de 0 à 1).
+func _camera_shake(at: Vector2, strength: float, seconds: float) -> void:
+	var cam := _camera as IsoCamera
+	if cam == null:
+		return
+	var d: float = Echelle.ground_distance(cam.position, at)
+	var k: float = clampf(1.0 - d / 300.0, 0.25, 1.0)
+	cam.shake(strength * k, seconds)
+
+## Les fissures des séismes en cours d'effacement (#74).
+var _cracks: Array[Cracks] = []
+
+## La part de la force qui arrive à ce point : 1 à l'épicentre, 0 au bord
+## de la zone et au-delà.
+static func quake_falloff(e: Apocalypses.Event, at: Vector2) -> float:
+	if e.radius <= 0.0:
+		return 0.0
+	return clampf(1.0 - Echelle.ground_distance(at, e.center) / e.radius, 0.0, 1.0)
+
+## Les dégâts du séisme sur ce bâtiment, en PV : une part de ses PV maximum
+## par point de magnitude, moins loin de l'épicentre, multipliée par son
+## matériau, son renfort et son entretien.
+static func quake_damage(e: Apocalypses.Event, b: Building) -> float:
+	var k: float = quake_falloff(e, b.position)
+	if k <= 0.0:
+		return 0.0
+	return b.health.max_hp * Apocalypses.num("seisme", "degats", 0.1) * e.magnitude * k * b.quake_factor()
+
+## Le séisme (#74) : la secousse, les bâtiments abîmés ou effondrés, les
+## personnages qui perdent l'équilibre, les arbres qui penchent, les
+## fissures et les filons qu'elles ouvrent, puis les répliques.
+func _earthquake(e: Apocalypses.Event) -> Dictionary:
+	var seconds: float = Apocalypses.num("seisme", "duree", 6.0) * (0.5 + 0.1 * e.magnitude)
+	_camera_shake(e.center, 0.2 * e.magnitude, seconds)
+	var rng: RandomNumberGenerator = apocalypses.rng
+	# les bâtiments
+	var damaged: int = 0
+	var fallen: Array[Building] = []
+	for b: Building in _buildings.duplicate():
+		if not is_instance_valid(b) or b.is_ruined() or not b.built:
+			continue
+		var dmg: float = quake_damage(e, b)
+		if dmg <= 0.0:
+			continue
+		if dmg >= b.health.hp:
+			fallen.append(b)
+			b.collapse()
+		else:
+			b.take_damage(dmg, null)
+			damaged += 1
+	# les personnages perdent l'équilibre (pas ceux qui sont à l'abri)
+	var stunned: int = 0
+	var per_mag: float = Apocalypses.num("seisme", "etourdi", 1.0)
+	for node: Node in _units_container.get_children():
+		var u := node as Unit
+		if u == null or u.is_dead():
+			continue
+		var k: float = quake_falloff(e, u.position)
+		if k > 0.0 and u.stun(per_mag * e.magnitude * (0.5 + 0.5 * k)):
+			stunned += 1
+	# les arbres penchent
+	var leaning: int = 0
+	var tree_odds: float = Apocalypses.num("seisme", "arbres", 0.08) * e.magnitude
+	for n: ResourceNode in _resource_nodes:
+		if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD and quake_falloff(e, n.position) > 0.0 \
+				and rng.randf() < tree_odds and n.knock():
+			leaning += 1
+	# les fissures, et les filons qui s'y ouvrent
+	var cracks := Cracks.new()
+	cracks.name = "Fissures"
+	cracks.setup(e.center, Echelle.tiles(e.radius) * 0.8, e.magnitude,
+		Apocalypses.num("seisme", "fissures", 120.0) * (0.5 if e.aftershock else 1.0), rng, Vector2i(MAP_W, MAP_H))
+	_map_container.add_child(cracks)
+	_cracks = _cracks.filter(func(c: Cracks) -> bool: return is_instance_valid(c))
+	_cracks.append(cracks)
+	var veins: Array[ResourceNode] = []
+	if not e.aftershock:
+		veins = open_veins(cracks, e.magnitude, rng)
+	# les répliques, plus faibles, dans les minutes qui suivent
+	if not e.aftershock:
+		var nr: Array = Apocalypses.cfg().get_value("seisme", "repliques", [1, 2])
+		var delays: Array = Apocalypses.cfg().get_value("seisme", "replique_delai", [60.0, 180.0])
+		var lower: int = int(Apocalypses.num("seisme", "replique_baisse", 2.0))
+		for i in rng.randi_range(int(nr[0]), int(nr[1])):
+			apocalypses.add_aftershock(e, rng.randf_range(float(delays[0]), float(delays[1])), e.magnitude - lower)
+	var vars: Dictionary = _apocalypse_vars(e)
+	vars.merge({"abimes": damaged, "effondres": fallen.size(), "etourdis": stunned, "arbres": leaning,
+		"filons": veins.size()})
+	var parts: Array[String] = []
+	if damaged > 0:
+		parts.append("%d bâtiment%s abîmé%s" % [damaged, "s" if damaged > 1 else "", "s" if damaged > 1 else ""])
+	if not fallen.is_empty():
+		parts.append("%d effondré%s" % [fallen.size(), "s" if fallen.size() > 1 else ""])
+	var text: String = "Réplique %s" % vars["ou"] if e.aftershock \
+		else "Séisme de magnitude %d %s" % [e.magnitude, vars["ou"]]
+	if not parts.is_empty():
+		text += " : " + ", ".join(PackedStringArray(parts))
+	notify(ToastStack.Category.ALERT, text, e.center)
+	if not veins.is_empty():
+		notify(ToastStack.Category.PRODUCTION, "Le séisme a ouvert %d filon%s le long des fissures" % [veins.size(),
+			"s" if veins.size() > 1 else ""], veins[0].position)
+	narrate("replique" if e.aftershock else "seisme", vars)
+	return vars
+
+## Les filons ouverts le long des fissures (décision du PO) : or et pierre,
+## sur des tuiles libres, ni sous un bâtiment ni sous un personnage.
+func open_veins(cracks: Cracks, magnitude: int, rng: RandomNumberGenerator) -> Array[ResourceNode]:
+	var out: Array[ResourceNode] = []
+	var wanted: int = roundi(Apocalypses.num("seisme", "filons", 0.5) * magnitude)
+	var spots: Array[Vector2] = cracks.points_along()
+	spots.reverse()  # du bout des fissures vers l'épicentre
+	for at: Vector2 in spots:
+		if out.size() >= wanted:
+			break
+		var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(at))
+		if not _vein_tile_ok(tile):
+			continue
+		var type: ResourceNode.Type = ResourceNode.Type.GOLD if out.size() % 2 == 0 else ResourceNode.Type.STONE
+		if rng.randf() < 0.3:
+			type = ResourceNode.Type.STONE if type == ResourceNode.Type.GOLD else ResourceNode.Type.GOLD
+		out.append(_add_resource(type, tile))
+	return out
+
+func _vein_tile_ok(tile: Vector2i) -> bool:
+	if tile.x < 1 or tile.y < 1 or tile.x >= MAP_W - 1 or tile.y >= MAP_H - 1:
+		return false
+	if _occupied_tiles.has(tile) or not _is_resource_tile_allowed(tile):
+		return false
+	var at: Vector2 = _tile_to_screen(tile.x, tile.y)
+	if path_grid != null and path_grid.is_blocked_at(at):
+		return false
+	if is_behind_town_center(at):
+		return false
+	for node: Node in _units_container.get_children():
+		var u := node as Unit
+		if u != null and not u.is_dead() and u.position.distance_to(at) < 48.0:
+			return false
+	for c: Cave in _caves:
+		if is_instance_valid(c) and c.position.distance_to(at) < 160.0:
+			return false
+	return true
 
 func _build_raids() -> void:
 	raids = Raids.new()

@@ -8,9 +8,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Ressource | Statut | D'où elle vient | À quoi elle sert | Source |
 |---|---|---|---|---|
 | **Bois** | 🟢 | arbres ; plus tard bois dispersé par la tornade, bois flotté | bâtiments, entretien, ressemer les fermes (les villageois se paient en nourriture depuis #148) | #53, #55, #148 |
-| **Or** | 🟢 | rochers d'or ; plus tard filons ouverts par un séisme | artisan, soldat, chevalier, caserne, écurie, armes célestes | #46, #47, #54 |
+| **Or** | 🟢 | rochers d'or ; filons ouverts par un séisme 🟢 | artisan, soldat, chevalier, caserne, écurie, armes célestes | #46, #47, #54 |
 | **Nourriture** | 🟢 (#52, #103, #71) | buissons de baies, carcasses de sanglier, fermes (#71) ; puis lapins, cerfs | villageois (50, #148), soldat, chevalier, alimentation de chacun | #52, #68, #148 |
-| **Pierre** | 🟢 (#70) | carrières ; plus tard filons ouverts par un séisme | bâtiments en pierre (et leur réparation) ; plus tard entretien, fondations renforcées | #70 |
+| **Pierre** | 🟢 (#70) | carrières ; filons ouverts par un séisme 🟢 | bâtiments en pierre (et leur réparation) ; fondations renforcées contre les séismes 🟢 ; plus tard entretien | #70 |
 | **Métal céleste** | Sprint 21 | cratères de météorites | armes et armures (#86), monnaie (#87) | #77 |
 | **Pièces (trésor)** | Backlog | impôts sur les échanges | acheter aux marchands et aux autres villages, financer de grands projets | #87 |
 
@@ -118,7 +118,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Apparence | Rocher de granit gris aux blocs clairs, puis carrière vide ; villageois qui porte des pierres ; icône 🟢. Tirés des dessins de l'or par `tools/pixel-art/make_stone.py` (en changeant les couleurs), à retoucher dans l'atelier 🟡 |
 
 ### Filons d'or et de pierre
-**Sprint 19** (#74). Le séisme ouvre des brèches dans le sol, et de nouveaux filons apparaissent le long des fissures 🔵. Quantité ⚪.
+🟢 **En jeu** (sprint 19, #74). Le séisme ouvre des fissures dans le sol, et de nouveaux filons apparaissent le long des fissures : environ un tous les deux points de magnitude 🟡, or et pierre en alternance, sur une tuile libre (ni sous un bâtiment, ni sous un personnage, ni près d'une grotte). Ce sont des rochers d'or et des carrières ordinaires, de la quantité habituelle 🟡. Un toast dit « Le séisme a ouvert 2 filons le long des fissures » (`Game.open_veins`).
 
 ### Bois dispersé
 **Backlog** (#75). La tornade disperse du bois déjà coupé le long de son passage : il n'y a plus qu'à le ramasser, sans abattre d'arbre 🔵. Quantité ⚪.

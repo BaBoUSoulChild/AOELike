@@ -37,7 +37,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Artisan | Humain | 🟢 en jeu (#54) | Sprint 10 | [Humains](03-humains.md#33-artisan---en-jeu-54) |
 | Soldat | Humain | 🟢 en jeu (#46) | Sprint 11 | [Humains](03-humains.md#34-soldat--sprint-11-46) |
 | Chevalier | Humain | 🟢 en jeu (#47) | Sprint 11 | [Humains](03-humains.md#35-chevalier--sprint-11-47) |
-| Sorcière | Humain | à venir | Sprint 19 | [Humains](03-humains.md#36-sorcière--sprint-19-78) |
+| Sorcière | Humain | 🟢 en jeu (#78) | Sprint 19 | [Humains](03-humains.md#36-sorcière---en-jeu-78-sprint-19) |
 | Recrue, retraité | Humain | 🟢 en jeu (#89) | Sprint 13 | [Humains](03-humains.md#38-recrues-et-retraités---en-jeu-89) |
 | Soldat et chevalier ennemis (pillards) | Humain | 🟢 en jeu (#56, #79) | Sprint 16 | [Humains](03-humains.md#39-unités-ennemies--sprint-16-56-79) |
 | Sanglier, marcassin | Animal | 🟢 en jeu (#42, #69) | Sprint 8 (petits : Sprint 13) | [Animaux](04-animaux.md#42-sanglier--sprint-8-41-42-43) |
@@ -51,9 +51,9 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Ferme | Bâtiment | 🟢 en jeu (#71) | Sprint 13 | [Bâtiments](05-batiments.md#ferme) |
 | Camps de bûcheron et de mineur | Bâtiment | 🟢 en jeu (#135) | Sprint 15 | [Bâtiments](05-batiments.md#camps-de-récolte-135) |
 | Hôpital | Bâtiment | 🟢 en jeu (#119) | Confort (après la V1) | [Bâtiments](05-batiments.md#hôpital-119) |
-| Hutte de sorcière | Bâtiment | à venir | Sprint 19 | [Bâtiments](05-batiments.md#hutte-de-sorcière) |
-| Abri | Bâtiment | à venir | Sprint 19 | [Bâtiments](05-batiments.md#abri) |
-| Observatoire | Bâtiment | à venir | Sprint 19 (#78), débloqué au Sprint 21 (#85) | [Bâtiments](05-batiments.md#observatoire) |
+| Hutte de sorcière | Bâtiment | 🟢 en jeu (#78) | Sprint 19 | [Bâtiments](05-batiments.md#hutte-de-sorcière) |
+| Abri | Bâtiment | 🟢 en jeu (#60) | Sprint 19 | [Bâtiments](05-batiments.md#abri) |
+| Observatoire | Bâtiment | à venir | Sprint 21 (#85 ; décrit dans #78) | [Bâtiments](05-batiments.md#observatoire) |
 | Camp ennemi | Bâtiment | à venir | Sprint 20 | [Bâtiments](05-batiments.md#bâtiments-ennemis) |
 | Bibliothèque | Bâtiment | à venir | Sprint 21 | [Bâtiments](05-batiments.md#bibliothèque) |
 | Forge | Bâtiment | à venir | Sprint 21 | [Bâtiments](05-batiments.md#forge) |
@@ -77,7 +77,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Calendrier, jour et nuit | Monde | 🟢 en jeu (#57) | Sprint 12 | [Monde](07-carte-temps-monde.md#72-le-calendrier-et-les-vitesses-de-jeu-57) |
 | Saisons, climats, météo | Monde | 🟢 en jeu : météo (#58), climat tempéré et saisons (#72) | Sprint 12 | [Monde](07-carte-temps-monde.md#74-les-saisons-et-les-climats-72) |
 | Eau | Monde | à venir | Backlog | [Monde](07-carte-temps-monde.md#71-la-carte) |
-| Séisme | Apocalypse | à venir | Sprint 19 | [Apocalypses](08-apocalypses.md#82-le-catalogue) |
+| Séisme | Apocalypse | 🟢 en jeu (#74) | Sprint 19 | [Apocalypses](08-apocalypses.md#84-le-séisme-dans-le-jeu-sprint-19) |
 | Pluie de météorites | Apocalypse | à venir | Sprint 21 | [Apocalypses](08-apocalypses.md#82-le-catalogue) |
 | Tornade, tsunami | Apocalypse | à venir | Backlog | [Apocalypses](08-apocalypses.md#82-le-catalogue) |
 | Modes Survie et Village paisible, écran de fin | Partie | 🟢 en jeu (#79, #145) | Sprint 16 | [Interface](09-interface-et-recits.md#objectif-et-écran-de-fin) |

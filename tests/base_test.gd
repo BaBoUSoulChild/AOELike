@@ -92,6 +92,11 @@ func wants_reveal() -> bool:
 func wants_mode() -> String:
 	return "libre"
 
+## À redéfinir : la fréquence des apocalypses (#60). « jamais » par défaut :
+## aucun séisme ne vient secouer un test qui ne les attend pas.
+func wants_apocalypses() -> String:
+	return "jamais"
+
 ## À redéfinir : la graine de la carte (#132). Fixe par défaut : une partie
 ## de test tire toujours la même carte.
 func test_seed() -> int:
@@ -130,6 +135,7 @@ func start_game() -> void:
 	game.reveal_selection = wants_reveal()
 	game.mode = wants_mode()
 	game.autosave = wants_autosave()
+	game.apocalypse_frequency = wants_apocalypses()
 	Life.gauges = wants_gauges()
 	game.eating = wants_gauges()
 	add_child(game)

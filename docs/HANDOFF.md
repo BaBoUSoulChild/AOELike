@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 17 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; PR à fusionner par le PO), puis le sprint 19, « Apocalypses ».
+État au 18 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; PR à fusionner par le PO). Ensuite : le sprint 20, « Le camp ennemi » (#80).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -32,8 +32,8 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **18 — Finitions V1** | #150, #151, #152, #153, entraide, retours du premier test (bords, double-clic, écran 2K, couleurs, ferme, métier, souches) | ✅ fusionné (PR #165) |
 | **Audit de la V1 — lisibilité** | #166 à #179 (14 tickets, milestone 17) | ✅ fusionné (PR #180) |
 | Session de test V1 | une partie de chaque mode par la partenaire du PO | ✅ retours traités au sprint 18 |
-| **Confort** (après la V1) | #117, #119 (#159 déjà livré) | livré, PR à fusionner |
-| 19 — Apocalypses | #60, #74, #78 | à faire |
+| **Confort** (après la V1) | #117, #119 (#159 déjà livré) | ✅ fusionné (PR #181) |
+| **19 — Apocalypses** | #60, #74, #78 (la sorcière ; l'observatoire attend la recherche, #85) | livré, PR à fusionner |
 | 20 — Le camp ennemi | #80 | à faire |
 | 21 — Recherche et développement | #85, #77, #86 | à faire |
 | Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
@@ -315,6 +315,50 @@ Choix du PO du 17/12 (décision 80) : d'abord un petit sprint de confort, puis l
 ### Reste à faire
 - La Médecine (+50 % proposé, et l'hôpital avec) attend la bibliothèque (#85, sprint 21).
 - Fermer #117, #119 et #159 sur GitHub, et le rangement des tickets livrés et des jalons, quand le PO le valide.
+
+## Sprint 19 : Apocalypses
+Choix du PO du 17/12 (« C puis A », décision 80) : après le sprint Confort. Un commit par ticket, dans l'ordre #60, #74, #78, plus un commit de corrections de la recette.
+### Ce qui est livré
+- **#60 Socle commun** :
+  - `resources/apocalypses.cfg` : `[frequence]` (rares 40 à 60 min, normales 25 à 40, fréquentes 12 à 20, `defaut` « rare », `premiere` 20 min), `[zone] village` 120 m, `[signes]` (`avance` 10 s, `animaux` 60 m), `[alarme] distance` 150 m, `[abri] places` 15.
+  - `Apocalypses` (`scripts/apocalypses.gd`, nœud enfant de la partie) : tire le moment, le type (`KINDS`, seulement `seisme`), l'épicentre et la magnitude ; signaux `forecast` (la prévision), `signs` (10 s avant), `struck`, `false_alarm`. La prévision passe par `seer` (une fonction qui rend `{nom, avance, fausses}` ou `{}`) : elle annonce toute vraie apocalypse, et ajoute des fausses alertes au taux p/(1−p) pour que p alertes sur 10 soient fausses. `trigger()` (touche F2 de mise au point, tests), `add_aftershock()`, `to_dict`/`load_dict` (clé `apocalypses` de la sauvegarde, avec le réglage de la partie).
+  - Réglage « Apocalypses » de l'écran titre (`Settings.apocalypses`, gardé) ; seulement en Survie et Village paisible (`Game.has_goal()`). `Game.apocalypse_frequency` le force (les tests : `wants_apocalypses()` rend « jamais » par défaut).
+  - Bouton « Alarme » / « Fin d'alerte » après « Pause » (`Game.sound_alarm`, `end_alarm`) : chacun court à l'abri le plus proche qui a de la place, sinon à la Maison commune, et reprend sa tâche à la fin, sauf s'il a reçu un autre ordre entre-temps (`Human.go_refuge`, `end_alarm`, `_check_refuge`).
+  - L'abri : `Shelter extends Building` (`scenes/entities/shelter.gd`), `[abri]` dans `batiments.cfg` (100 bois, 300 PV, travail 100, emprise 3, bois), dessins `shelter*.png` tirés par `tools/pixel-art/make_shelter.py`.
+  - Secousse de la caméra : `IsoCamera.shake(force, secondes)` (classe nommée depuis ce sprint).
+  - Récits `alarme`, `prevision`, `signes`, `signes_seisme`, `fausse_alerte`, `abri_finie` ; articles `apocalypses.md`, `abri.md` (nouveau thème « Les apocalypses »).
+  - Tests : `test_apocalypses` (37 vérifications).
+- **#74 Séisme** (`Game._earthquake`, réglages `[seisme]` et `[renfort]` d'`apocalypses.cfg`) :
+  - Dégâts : `Game.quake_damage(e, b)` = PV max × `degats` (10 %) × magnitude × (1 − distance / rayon) × `Building.quake_factor()` (bois 0,6, pierre 1, renfort 0,5, × coefficient de destruction de l'entretien). Un bâtiment qui n'y survit pas appelle `collapse()` : il blesse ceux qui sont tout près.
+  - `Unit.stun(secondes)` : immobile et vacillant (`stun_left`), sauf à l'abri ; `etourdi` 1 s par point de magnitude.
+  - `ResourceNode.knock()` : l'arbre penche (étape « penché »), il garde son bois ; sauvegardé (`penche`).
+  - Fissures : `Cracks` (`scenes/world/cracks.gd`), qui s'effacent en 2 min ; `Game.open_veins` ouvre des filons d'or et de pierre le long des fissures (0,5 par point de magnitude).
+  - Une ou deux répliques (magnitude − 2) entre 60 et 180 s après.
+  - « Renforcer contre les séismes » (fiche du bâtiment, seulement quand les apocalypses sont actives et qu'il y a un artisan) : `Game.reinforce_foundations`, `Building.start_reinforce` (même mécanique que la reprise des fondations, `rework_kind` « renfort »), prix `Building.reinforce_cost` (20 % du prix, moitié bois moitié pierre, 10 de chaque au moins), travail 25 %. Sauvegardé (`renfort`, `reprise_type`).
+  - Récits `seisme`, `replique` ; article `seisme.md`.
+  - Tests : `test_earthquake` (35 vérifications).
+- **#78 Sorcière** (l'observatoire reste pour la recherche, #85) :
+  - `WitchHut extends Building` (`[hutte_sorciere]` : 75 bois, 150 PV, travail 100, emprise 2, bois, produit `sorciere`) ; dessins `witch_hut*.png` par `tools/pixel-art/make_witch_hut.py`.
+  - Classe `sorciere` (`classes.cfg` : 50 or, 1 place, intelligence 12) ; `Witch extends Human`, toujours une femme ; dessins `witch*.png` et `portrait_witch.png` recolorés par `tools/pixel-art/make_witch.py`.
+  - Une sorcière par hutte : `Game.witch_huts()`, `witches_wanted()`, refus « Chaque hutte loge une seule sorcière ».
+  - `Game.seer_info()` : la meilleure sorcière vivante ; `avance` 600 s (une journée de jeu), `Witch.false_rate()` = 0,4 − 0,03 par point d'intelligence gagné − 0,01 par mois au village, plancher 0,15 (`[sorciere]` d'`apocalypses.cfg`). Une sorcière qui arrive annonce aussitôt ce qui vient dans la journée.
+  - Récits `hutte_sorciere_finie`, `sorciere_produit` ; article `sorciere.md` ; l'aide dit « une sorcière ».
+  - Tests : `test_witch` (25 vérifications : rappel de 100 %, délai, taux de fausses alertes).
+- Recette : `tests/acceptation/RESULTATS-2026-12-18-sprint19.md` ; deux défauts trouvés et corrigés (le bouton « Alarme » passait au-dessus de l'encyclopédie ; le narrateur racontait l'alarme comme une fuite de « peureux »). Captures dans `/mnt/project-files/recette-sprint19/`.
+- Tests : 81 fichiers, 1 924 vérifications, vertes en passe normale et en passe lente.
+### Valeurs proposées (🟡, à régler en jouant)
+- Abri : 15 places ; alarme : abri à 150 m au plus.
+- Séisme : magnitude 2 à 5, 24 m de rayon par point, 10 % des PV par point à l'épicentre ; bois ×0,6, renfort ×0,5 ; 1 s d'équilibre perdu par point ; 8 % des arbres par point ; un filon tous les deux points ; une ou deux répliques ; fissures 2 min.
+- Renfort : 20 % du prix (10 bois et 10 pierre au moins), 25 % du travail.
+- Sorcière : intelligence 12, 10 s de production ; −3 points de fausses alertes par point d'intelligence, −1 par mois, plancher 15 %.
+### Points à surveiller
+- La Maison commune est en pierre : un fort séisme tout près peut lui enlever la moitié de ses PV ; mal entretenue, elle peut s'effondrer (et en Survie, la partie est perdue).
+- Aucun son pour le grondement (le jeu n'a pas encore de sons).
+- La hutte et l'abri ne sont pas dans l'atelier de dessin (comme l'hôpital et les camps).
+- Les personnages à l'abri pendant une sauvegarde ressortent au chargement (l'alerte n'est pas gardée).
+### Reste à faire
+- L'observatoire (#78, deuxième partie) attend la technique « Astronomie » (#85, sprint 21) ; les autres apocalypses du catalogue (#60, docs/08) suivront.
+- Fermer #60, #74 et la partie sorcière de #78 sur GitHub, et ranger les tickets livrés et les jalons, quand le PO le valide.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

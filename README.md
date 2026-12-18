@@ -18,7 +18,7 @@ Une partie se lance depuis l'écran titre, dans l'un de deux modes ; « Apprendr
 - **Survie** : repousser des vagues de pillards (plus faibles que les soldats du village) qui marchent sur le village (5 vagues en Facile, 10 en Normale) ; la partie est perdue si la Maison commune tombe.
 - **Village paisible** : atteindre un objectif (20 habitants, 3 maisons et une ferme), sans ennemi.
 
-Le village part avec 200 bois et 200 nourriture ; un villageois coûte 50 nourriture. On y récolte le bois, la pierre, l'or et la nourriture, on construit (maisons, fermes, camps de récolte, caserne, écurie, hôpital), on produit villageois, artisans, soldats et chevaliers, sur une grande carte générée (forêts, collines, grottes) qui vit avec le jour, la nuit, les saisons et la météo. Un narrateur raconte la partie et une encyclopédie explique chaque règle. La touche P (ou Échap, ou le bouton « Pause ») arrête le jeu ; un bouton au bout du bandeau, ou la touche virgule, retrouve les villageois qui n'ont rien à faire.
+Le village part avec 200 bois et 200 nourriture ; un villageois coûte 50 nourriture. On y récolte le bois, la pierre, l'or et la nourriture, on construit (maisons, fermes, camps de récolte, caserne, écurie, hôpital, abri, hutte de la sorcière), on produit villageois, artisans, soldats, chevaliers et sorcières, sur une grande carte générée (forêts, collines, grottes) qui vit avec le jour, la nuit, les saisons et la météo. Un narrateur raconte la partie et une encyclopédie explique chaque règle. La touche P (ou Échap, ou le bouton « Pause ») arrête le jeu ; un bouton au bout du bandeau, ou la touche virgule, retrouve les villageois qui n'ont rien à faire.
 
 La partie s'enregistre toute seule dans le navigateur (toutes les minutes, et en quittant) : « Continuer », à l'écran titre, la reprend. Une petite icône au-dessus de chaque villageois dit ce qu'il fait ; le narrateur parle dans un encadré discret, qui ne cache jamais un menu ; la souris contre un bord de l'écran fait glisser la caméra, et un double-clic prend les personnages de la même classe à l'écran ; l'interface garde une taille raisonnable sur un grand écran, et les couleurs du monde sont plus vives (réglables) ; un ordre hors du métier (un chevalier sur un arbre) demande confirmation, et l'on bâtit sur les souches ; les villageois courageux viennent en aide à celui qu'un pillard attaque.
 
@@ -26,7 +26,9 @@ Depuis l'audit de la V1, la partie s'ouvre sur une vue plus large du village, le
 
 Depuis le sprint « Confort », les toasts nomment les habitants qui arrivent et qui meurent (« Nouvelle artisane : Nolwenn », « Erwan est mort »), les blessés guérissent hors combat (plus vite au repos ou près de la Maison commune), et un hôpital, cher mais disponible dès le départ, soigne quatre blessés à la fois bien plus vite.
 
-**V1** (fin du sprint 18) : pensée pour l'ordinateur, téléphone et tablette en bêta. Les apocalypses suivront. Feuille de route : [ticket #50](https://github.com/BaBoUSoulChild/AOELike/issues/50).
+Depuis le sprint 19, « Apocalypses », des séismes peuvent frapper le village en Survie et en Village paisible (réglage « Apocalypses » de l'écran titre : jamais, rares, normales, fréquentes) : bâtiments abîmés ou effondrés (le bois résiste mieux que la pierre, un artisan peut renforcer les fondations), habitants qui perdent l'équilibre, arbres qui penchent, fissures où s'ouvrent de nouveaux filons d'or et de pierre, répliques. Le bouton « Alarme » envoie tout le monde à l'abri ; une sorcière, produite dans sa hutte, annonce chaque séisme une journée à l'avance, avec quelques fausses alertes.
+
+**V1** (fin du sprint 18) : pensée pour l'ordinateur, téléphone et tablette en bêta. Feuille de route : [ticket #50](https://github.com/BaBoUSoulChild/AOELike/issues/50).
 
 ## Civilisations actuelles
 

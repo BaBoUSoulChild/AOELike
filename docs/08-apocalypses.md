@@ -4,25 +4,27 @@
 
 Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler · ⚪ à définir.
 
-Les apocalypses arrivent après la V1 (décision du PO, 16/12) : le socle commun (#60), le séisme 🔵 (#74) et leur prévision (#78) au **Sprint 19** ; la pluie de météorites (#77) au **Sprint 21**, avec la forge ; la tornade (#75) et le tsunami (#76) restent au Backlog.
+Les apocalypses arrivent après la V1 (décision du PO, 16/12) : le socle commun (#60), le séisme 🔵 (#74) et leur prévision (#78) au **Sprint 19** (🟢 livré le 18/12) ; la pluie de météorites (#77) au **Sprint 21**, avec la forge ; la tornade (#75) et le tsunami (#76) restent au Backlog.
 
 ## 8.1 Règles communes (#60)
 | Règle | Valeur | Statut |
 |---|---|---|
-| Déclenchement | Rare et aléatoire, ou selon la difficulté. Chaque événement a une zone, une intensité et une durée. | 🔵 |
-| Fréquence | Réglage du menu : jamais, rare, normale, fréquente. | 🔵 |
-| Prévision | Avec une sorcière ou un observatoire, toute vraie apocalypse est annoncée. Sans eux, seulement les signes naturels juste avant : animaux qui fuient, ciel qui change, sol qui tremble. | 🔵 |
-| Alerte | Un toast ; un clic amène la caméra sur la zone. | 🔵 |
-| Sonner l'alarme | Un bouton envoie tout le monde à l'abri ; un second clic renvoie au travail. | 🔵 |
-| Se protéger | Chaque apocalypse a sa parade, comme les digues contre le tsunami. Une version simple de chaque parade existe dès le début : abri en bois, digue simple, fondations renforcées par un artisan. La bibliothèque les améliore (#85). | 🔵 |
-| Matériau | Bois ou pierre change la résistance des bâtiments ([tableau](05-batiments.md#bois-ou-pierre)). | 🔵 |
-| Dégâts aux bâtiments | Multipliés par le coefficient de destruction (entretien) et selon le matériau. | 🔵 |
-| Dégâts aux personnages | Points de vie et santé. | 🔵 |
-| Dégâts aux ressources | Arbres abattus, rochers fendus. | 🔵 |
-| Effondrements | Un bâtiment détruit blesse les unités proches. | 🔵 |
-| Opportunités | Chaque apocalypse laisse des ressources à récolter. | 🔵 |
-| Traces | Cratères, débris, arbres couchés, qui s'effacent avec le temps. | 🔵 |
-| Débogage | Une commande pour déclencher chaque apocalypse. | 🔵 |
+| Déclenchement | Aléatoire : chaque apocalypse a un moment, une zone (épicentre à 120 m au plus de la Maison commune 🟡), une intensité (magnitude) et une durée. Seulement en Survie et en Village paisible. | 🟢 |
+| Fréquence | Réglage « Apocalypses » de l'écran titre : jamais, rares (une toutes les 40 à 60 min), normales (25 à 40), fréquentes (12 à 20) ; jamais avant 20 minutes de jeu 🟡. | 🟢 |
+| Prévision | Avec une sorcière, toute vraie apocalypse est annoncée (l'observatoire viendra avec la recherche). Sans elle, seulement les signes naturels, 10 s 🟡 avant : le sol gronde, les bêtes à 60 m 🟡 fuient, les oiseaux s'envolent, l'écran tremble un peu. | 🟢 |
+| Alerte | Un toast ; un clic amène la caméra sur la zone, qui clignote sur la mini-carte. | 🟢 |
+| Sonner l'alarme | Bouton « Alarme », après « Pause » : tout le monde court à l'abri le plus proche qui a de la place (à 150 m 🟡 au plus), sinon à la Maison commune ; « Fin d'alerte » renvoie chacun à sa tâche, sauf s'il a reçu un autre ordre. | 🟢 |
+| Se protéger | Chaque apocalypse a sa parade. Une version simple existe dès le début : l'**abri** (100 bois, 300 PV, 15 places 🟡) et les **fondations renforcées** par un artisan sont en jeu ; la digue viendra avec le tsunami. La bibliothèque les améliore (#85). | 🟢 abri et renfort · 🔵 le reste |
+| Matériau | Bois ou pierre change la résistance des bâtiments ([tableau](05-batiments.md#bois-ou-pierre)) ; au séisme, le bois ne subit que 60 % 🟡 des dégâts. | 🟢 |
+| Dégâts aux bâtiments | Multipliés par le coefficient de destruction (entretien) et selon le matériau. | 🟢 |
+| Dégâts aux personnages | Au séisme : l'équilibre perdu, et les blessures des effondrements. Ceux qui sont à l'abri ne risquent rien. | 🟢 |
+| Dégâts aux ressources | Au séisme, des arbres penchent (ils gardent leur bois). | 🟢 |
+| Effondrements | Un bâtiment détruit blesse les unités proches. | 🟢 |
+| Opportunités | Chaque apocalypse laisse des ressources à récolter ; au séisme, des filons d'or et de pierre. | 🟢 séisme |
+| Traces | Fissures qui s'effacent en 2 minutes 🟡. | 🟢 séisme |
+| Débogage | Touche F2 : un séisme dans 10 secondes, avec ses signes. | 🟢 |
+
+Réglages : `resources/apocalypses.cfg`. Article de l'encyclopédie : « Les apocalypses ».
 
 ## 8.2 Le catalogue
 | | Séisme (#74) | Tornade (#75) | Tsunami (#76) | Pluie de météorites (#77) |
@@ -36,7 +38,7 @@ Les apocalypses arrivent après la V1 (décision du PO, 16/12) : le socle commun
 | **Se protéger** | bon entretien ; le **bois** résiste mieux que la pierre ; fondations renforcées par un artisan ; éloigner les gens des bâtiments fragiles | **abri** ; bâtiments en **pierre** ; haies brise-vent | **digues** 🔵 ; construire loin du rivage ; pierre plutôt que bois ; évacuer | **abri** ; évacuer la zone annoncée par l'observatoire |
 | **Opportunité** | **filons** d'or et de pierre le long des brèches 🔵 | **bois déjà coupé** dispersé, à ramasser 🔵 | bois flotté, poissons et coquillages, limon fertile 🔵 | **métal céleste** dans les cratères 🔵 |
 
-Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé.
+Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en jeu 🟢 depuis le sprint 19, sans le son (voir 8.4).
 
 ## 8.3 Prévoir les apocalypses (#78)
 🔵 Ni la sorcière ni l'observatoire ne ratent une vraie apocalypse (100 % de rappel). Les deux peuvent donner de fausses alertes.
@@ -52,5 +54,28 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé.
 - Une fausse alerte se termine sans rien, suivie d'un toast « Fausse alerte » 🔵.
 - Le joueur peut alors évacuer, sonner l'alarme, se mettre à l'abri ou entretenir ses bâtiments.
 
-## 8.4 Autres idées, à ouvrir en tickets plus tard
+## 8.4 Le séisme dans le jeu (sprint 19)
+| Règle | Valeur | Statut |
+|---|---|---|
+| Magnitude, zone | 2 à 5 ; 24 m de rayon par point de magnitude | 🟢 🟡 |
+| Bâtiments | à l'épicentre, 10 % des PV max par point de magnitude, jusqu'à 0 au bord ; × matériau (bois 0,6, pierre 1) × renfort (0,5) × coefficient de destruction ; s'il n'y survit pas, il s'effondre | 🟢 🟡 |
+| Personnages | immobiles et vacillants environ 1 s par point de magnitude (moins au bord) ; pas à l'abri | 🟢 🟡 |
+| Arbres | 8 % de chances par point de magnitude de pencher | 🟢 🟡 |
+| Fissures et filons | fissures depuis l'épicentre, effacées en 2 min ; un filon d'or ou de pierre tous les deux points de magnitude, le long des fissures | 🟢 🟡 |
+| Répliques | une ou deux, magnitude − 2, entre 60 et 180 s après | 🟢 🟡 |
+| Secousse de l'écran | selon la magnitude et la distance de la caméra | 🟢 |
+| Fondations renforcées | « Renforcer contre les séismes » sur la fiche (s'il y a un artisan, quand les apocalypses sont actives) : 20 % du prix, moitié bois moitié pierre, 10 de chaque au moins ; 25 % du travail ; une fois par bâtiment | 🟢 🟡 |
+| Son | grondement | ⚪ (pas encore de son, #59) |
+
+## 8.5 La sorcière dans le jeu (sprint 19)
+| Règle | Valeur | Statut |
+|---|---|---|
+| Hutte | 75 bois, 150 PV, 2 × 2 tuiles, dès le début | 🟢 |
+| Sorcière | 50 or, 1 place, une par hutte ; toujours une femme ; intelligence 12 🟡 | 🟢 |
+| Délai | 600 s (une journée de jeu) ; une sorcière qui arrive annonce aussitôt ce qui vient dans la journée | 🟢 |
+| Ce qu'elle dit | le type et la direction depuis le village (« au nord », « tout près du village ») | 🟢 |
+| Fausses alertes | 4 sur 10 au début ; −3 points par point d'intelligence gagné, −1 par mois au village ; jamais sous 15 % 🟡 | 🟢 |
+| Observatoire | attend la technique « Astronomie » (#85) | 🔵 |
+
+## 8.6 Autres idées, à ouvrir en tickets plus tard
 Incendie de forêt qui se propage, inondation, sécheresse, blizzard, éruption volcanique, éclipse, épidémie (liée à la santé, #68), nuée de criquets (liée à la nourriture).

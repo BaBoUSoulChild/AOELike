@@ -1,0 +1,92 @@
+extends Building
+
+class_name Shelter
+
+## L'abri (#60) : une cave à demi enterrée sous un tertre, où le village se
+## protège pendant une apocalypse. Disponible dès le départ (décidé : 100
+## bois, 300 PV). « Sonner l'alarme » y envoie tout le monde ; un second
+## clic les renvoie au travail. Les personnages à l'abri sont invisibles,
+## hors d'atteinte, et ne subissent pas l'apocalypse. Places : section
+## [abri] de resources/apocalypses.cfg.
+
+signal occupants_changed(shelter: Shelter)
+
+## Dessins tirés par tools/pixel-art/make_shelter.py, à la bonne taille
+## (emprise de 3 tuiles, échelle 1) : toile 420 × 340, centre de l'emprise
+## en (210, 230).
+const TEXTURES: Array[Texture2D] = [
+	preload("res://assets/shared/buildings/shelter.png"),
+	preload("res://assets/shared/buildings/shelter_damaged.png"),
+	preload("res://assets/shared/buildings/shelter_burning.png"),
+	preload("res://assets/shared/buildings/shelter_ruin.png"),
+]
+const CANVAS: Vector2 = Vector2(420, 340)
+const ANCHOR: Vector2 = Vector2(210, 230)
+const FIRE_SPOTS: Array[Vector2] = [Vector2(190.0, 170.0), Vector2(250.0, 160.0)]
+## Zone de clic du dessin, en coordonnées locales : tirée par make_shelter.py.
+const HIT_SPRITE: Array[Vector2] = [Vector2(-186.0, 0.0), Vector2(-110.0, -47.0), Vector2(-50.0, -80.0),
+	Vector2(0.0, -93.0), Vector2(58.0, -77.0), Vector2(187.0, 0.0), Vector2(0.0, 93.0)]
+const HIT_RUIN: Array[Vector2] = [Vector2(-186.0, 0.0), Vector2(0.0, -93.0), Vector2(187.0, 0.0), Vector2(0.0, 93.0)]
+
+## Les personnages à l'abri en ce moment.
+var occupants: Array[Human] = []
+
+func _init() -> void:
+	type_id = "abri"
+
+func _state_textures() -> Array[Texture2D]:
+	return TEXTURES
+
+func _drawing_tiles() -> int:
+	return 3
+
+func _sprite_scale() -> float:
+	return 1.0
+
+func _sprite_offset() -> Vector2:
+	return CANVAS / 2.0 - ANCHOR
+
+func _fire_spots() -> Array[Vector2]:
+	return FIRE_SPOTS
+
+func _drawing_hit_polygon() -> Array[Vector2]:
+	return HIT_RUIN if _ruined else HIT_SPRITE
+
+func _drawing_bar_height() -> float:
+	return 110.0
+
+## Places de l'abri.
+static func capacity() -> int:
+	return int(Apocalypses.num("abri", "places", 15.0))
+
+func is_open() -> bool:
+	return built and not _ruined and not health.dead
+
+func has_room() -> bool:
+	_prune()
+	return occupants.size() < capacity()
+
+## Devant l'entrée, où l'on entre et d'où l'on sort.
+func door() -> Vector2:
+	return position + Vector2(-75.0, 72.0)
+
+func admit(h: Human) -> bool:
+	if not is_open() or not has_room() or occupants.has(h) or h.is_dead():
+		return false
+	occupants.append(h)
+	occupants_changed.emit(self)
+	return true
+
+func forget(h: Human) -> void:
+	if occupants.has(h):
+		occupants.erase(h)
+		occupants_changed.emit(self)
+
+## Le point où sort le n-ième, en rang devant l'entrée.
+func exit_point(i: int) -> Vector2:
+	return door() + Vector2((i % 5 - 2) * 22.0, (i / 5) * 14.0 + 6.0)
+
+func _prune() -> void:
+	for h: Human in occupants.duplicate():
+		if not is_instance_valid(h) or h.is_dead():
+			occupants.erase(h)

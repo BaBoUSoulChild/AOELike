@@ -5,6 +5,8 @@
 
 extends Camera2D
 
+class_name IsoCamera
+
 # --- Paramètres exportés -------------------------------------------------------
 @export var move_speed: float = 400.0          ## pixels/s au clavier
 ## De 0,2 (au plus loin, environ 210 × 120 m sur un écran de 1280 × 720) à
@@ -38,8 +40,36 @@ var cam_limit_bottom: float = INF
 func _ready() -> void:
 	zoom = Vector2(1.0, 1.0)
 
-func _process(_delta: float) -> void:
-	pass
+func _process(delta: float) -> void:
+	_update_shake(delta)
+
+# --- Secousse (#60, #74) ---------------------------------------------------------
+## Force (0 à 1) et temps restant de la secousse en cours.
+var _shake_strength: float = 0.0
+var _shake_left: float = 0.0
+var _shake_time: float = 0.0
+## Le décalage de l'image au plus fort d'une secousse, en pixels d'écran.
+const SHAKE_PIXELS: float = 14.0
+
+## L'écran tremble : de plus en plus doucement, jusqu'à s'arrêter.
+func shake(strength: float, seconds: float) -> void:
+	if strength <= 0.0 or seconds <= 0.0:
+		return
+	_shake_strength = maxf(_shake_strength * _shake_left / maxf(0.01, _shake_time), clampf(strength, 0.0, 1.0))
+	_shake_left = maxf(_shake_left, seconds)
+	_shake_time = _shake_left
+
+func is_shaking() -> bool:
+	return _shake_left > 0.0
+
+func _update_shake(delta: float) -> void:
+	if _shake_left <= 0.0:
+		return
+	_shake_left = maxf(0.0, _shake_left - delta)
+	var k: float = _shake_strength * _shake_left / maxf(0.01, _shake_time)
+	offset = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * SHAKE_PIXELS * k / maxf(0.2, zoom.x)
+	if _shake_left <= 0.0:
+		offset = Vector2.ZERO
 
 func _input(event: InputEvent) -> void:
 	# -- Souris ------------------------------------------------------------------

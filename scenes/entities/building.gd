@@ -98,6 +98,13 @@ var upkeep_credit: Dictionary = {}
 var rework_needed: float = 0.0
 var rework_done: float = 0.0
 var rework_contributions: Dictionary = {}
+## Ce que l'artisan fait en ce moment : "" la reprise des fondations (#55),
+## "renfort" le renfort contre les séismes (#74).
+var rework_kind: String = ""
+## Fondations renforcées contre les séismes (#74).
+var reinforced: bool = false
+## Le dernier petit chantier d'artisan terminé ("" ou "renfort").
+var finished_kind: String = ""
 var _threat_told: bool = false
 ## Compte à rebours de l'effondrement (négatif : pas commencé).
 var _collapse_left: float = -1.0
@@ -624,9 +631,39 @@ func maintain(amount: float) -> float:
 ## Reprise des fondations (#55) : commandée et payée par le jeu, faite par
 ## des artisans comme un petit chantier.
 func start_rework() -> void:
+	rework_kind = ""
 	rework_needed = maxf(1.0, work_needed * Upkeep.REWORK_WORK_SHARE)
 	rework_done = 0.0
 	rework_contributions = {}
+
+## Le renfort contre les séismes (#74) : un petit chantier d'artisan, comme
+## la reprise des fondations.
+func start_reinforce() -> void:
+	rework_kind = "renfort"
+	rework_needed = maxf(1.0, work_needed * Apocalypses.num("renfort", "travail", 0.25))
+	rework_done = 0.0
+	rework_contributions = {}
+
+func is_reinforcing() -> bool:
+	return is_reworking() and rework_kind == "renfort"
+
+## Le prix du renfort : une part du prix du bâtiment, moitié bois, moitié
+## pierre, un minimum de chacun.
+static func reinforce_cost(cost: Dictionary) -> Dictionary:
+	var total: float = 0.0
+	for res: String in cost:
+		total += float(cost[res])
+	var low: int = int(Apocalypses.num("renfort", "min", 10.0))
+	var half: int = maxi(low, ceili(total * Apocalypses.num("renfort", "part", 0.2) / 2.0 - 0.0001))
+	return {"bois": half, "pierre": half}
+
+## Ce que le séisme lui fait, en plus de la distance (#74) : son matériau,
+## ses fondations renforcées, son entretien (coefficient de destruction).
+func quake_factor() -> float:
+	var k: float = Apocalypses.num("seisme", "pierre" if build_material == "pierre" else "bois", 1.0)
+	if reinforced:
+		k *= Apocalypses.num("seisme", "renfort", 0.5)
+	return k * destruction_coefficient()
 
 func is_reworking() -> bool:
 	return rework_needed > 0.0
@@ -644,8 +681,12 @@ func _add_rework(builder: Node, amount: float, mastery: float) -> bool:
 	for k: Array in rework_contributions.values():
 		total += float(k[0])
 		weighted += float(k[0]) * float(k[1])
-	if total > 0.0:
+	if rework_kind == "renfort":
+		reinforced = true
+	elif total > 0.0:
 		foundation_quality = maxf(foundation_quality, weighted / total)
+	finished_kind = rework_kind
+	rework_kind = ""
 	rework_needed = 0.0
 	rework_done = 0.0
 	rework_contributions = {}

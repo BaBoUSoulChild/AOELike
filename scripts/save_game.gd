@@ -116,7 +116,7 @@ static func capture(game: Node) -> Dictionary:
 		if n == null or n.is_queued_for_deletion() or n.farm != null or (n.resource_type == ResourceNode.Type.FOOD and not n.berries):
 			continue
 		res.append({"t": vi(tile_of(n)), "type": int(n.resource_type), "q": n.quantity, "vide": n.is_depleted(),
-			"taille": n.tree_size, "espece": n.tree_species, "baies": n.berries})
+			"taille": n.tree_size, "espece": n.tree_species, "baies": n.berries, "penche": n.knocked})
 	d["ressources"] = res
 	# bâtiments
 	var bs: Array = []
@@ -129,7 +129,8 @@ static func capture(game: Node) -> Dictionary:
 		var e: Dictionary = {"id": b.type_id, "mat": b.build_material, "t": vi(top), "fini": b.built,
 			"travail": b.work_done, "pv": b.health.hp, "entretien": b.upkeep, "fondations": b.foundation_quality,
 			"qualite": b.compute_quality(), "file": Array(b.get_queue()), "reste": b._time_left,
-			"reprise": [b.rework_needed, b.rework_done], "tc": b == game._town_center}
+			"reprise": [b.rework_needed, b.rework_done], "tc": b == game._town_center,
+			"renfort": b.reinforced, "reprise_type": b.rework_kind}
 		if b is Farm and (b as Farm).field != null and is_instance_valid((b as Farm).field):
 			e["champ"] = (b as Farm).field.quantity if not (b as Farm).field.is_depleted() else 0
 		bs.append(e)
@@ -280,6 +281,8 @@ static func _apply_resources(game: Node, saved: Array) -> void:
 			_deplete(n)
 		else:
 			n.quantity = q
+			if bool(e.get("penche", false)):
+				n.knock()
 			if n.resource_type == ResourceNode.Type.WOOD and n.is_inside_tree():
 				n._show_cut_stage()
 	# ce qui n'est plus là (un arbre disparu, une ressource posée ailleurs
@@ -328,6 +331,8 @@ static func _apply_buildings(game: Node, saved: Array) -> void:
 		if rw.size() == 2:
 			b.rework_needed = float(rw[0])
 			b.rework_done = float(rw[1])
+		b.reinforced = bool(e.get("renfort", false))
+		b.rework_kind = str(e.get("reprise_type", ""))
 		for c: Variant in e.get("file", []):
 			b._queue.append(str(c))
 		if not b._queue.is_empty():

@@ -10,6 +10,8 @@ class_name BuildingPanel
 signal cancel_requested
 ## Reprise des fondations par un artisan (#55).
 signal rework_requested
+## Renforcer les fondations contre les séismes (#74).
+signal reinforce_requested
 ## Bouton « Entretenir » (#155) : l'entretien se lance depuis la fiche.
 signal maintain_requested
 ## Maison commune (#89) : « Renouveler les anciens », et la case du
@@ -37,6 +39,10 @@ var _labels: Dictionary = {}
 var _values: Dictionary = {}
 var _cancel: Button
 var _rework: Button
+var _reinforce: Button
+## Vrai si les séismes peuvent arriver dans cette partie (#74) : le bouton
+## du renfort n'est proposé qu'alors.
+var quakes: bool = false
 var _maintain: Button
 var _renew: Button
 var _discharge: Button
@@ -88,6 +94,13 @@ func _ready() -> void:
 	_rework.pressed.connect(func() -> void: rework_requested.emit())
 	_rework.visible = false
 	box.add_child(_rework)
+	_reinforce = Button.new()
+	_reinforce.focus_mode = Control.FOCUS_NONE
+	_reinforce.add_theme_font_size_override("font_size", 13)
+	_reinforce.tooltip_text = "Un artisan renforce les fondations : le bâtiment subit deux fois moins de dégâts d'un séisme"
+	_reinforce.pressed.connect(func() -> void: reinforce_requested.emit())
+	_reinforce.visible = false
+	box.add_child(_reinforce)
 	# l'hôpital (#119) : ses patients sortent tout de suite
 	_discharge = Button.new()
 	_discharge.text = "Faire sortir les patients"
@@ -163,8 +176,11 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 	var standing: bool = b.built and not b.is_ruined()
 	_show_row("fondations", standing)
 	var found: String = foundation_word(b.foundation_quality)
+	if b.reinforced:
+		found += ", renforcées"
 	if b.is_reworking():
-		found += " (reprise : %d %%)" % floori(b.rework_done / b.rework_needed * 100.0)
+		found += " (%s : %d %%)" % ["renfort" if b.is_reinforcing() else "reprise",
+			floori(b.rework_done / b.rework_needed * 100.0)]
 	_set_value("fondations", found)
 	(_values["fondations"] as Label).tooltip_text = foundation_tip(b.foundation_quality)
 	# usure (#55) : l'entretien, et ce qu'il fait aux dégâts reçus
@@ -207,6 +223,16 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 			_rework.disabled = useless
 	if _rework.visible != rework_on:
 		_rework.visible = rework_on
+		reset_size()
+	# le renfort contre les séismes (#74) : avec un artisan, une seule fois
+	var reinforce_on: bool = quakes and standing and not b.reinforced and not b.is_reworking() and rework_best >= 0.0
+	if reinforce_on:
+		var text: String = "Renforcer contre les séismes (%s)" % Costs.text(Building.reinforce_cost(b.get_cost()))
+		if _reinforce.text != text:
+			_reinforce.text = text
+			reset_size()
+	if _reinforce.visible != reinforce_on:
+		_reinforce.visible = reinforce_on
 		reset_size()
 	# l'hôpital (#119) : ses patients et ses places
 	var hospital := b as Hospital

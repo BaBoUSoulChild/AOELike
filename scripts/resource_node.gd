@@ -307,6 +307,8 @@ func carry_look() -> Variant:
 func cut_stage() -> int:
 	if _is_depleted:
 		return 3
+	if knocked:
+		return 2
 	var left: float = float(quantity) / float(maxi(1, _initial))
 	if left <= CUT_LEANING_BELOW:
 		return 2
@@ -398,6 +400,20 @@ func _fall() -> void:
 ## Vrai pendant la chute de l'arbre.
 func is_falling() -> bool:
 	return is_instance_valid(_falling) and not _falling.is_queued_for_deletion()
+
+## Le séisme (#74) l'a fait pencher : il garde son bois, mais il penche.
+var knocked: bool = false
+
+## Le séisme fait pencher l'arbre. Faux si ce n'est pas un arbre debout.
+func knock() -> bool:
+	if resource_type != Type.WOOD or _is_depleted or knocked or farm != null:
+		return false
+	knocked = true
+	if _sprite != null:
+		_sprite.texture = wood_texture(2)
+		if not TreeSizes.has_drawn_stages(tree_species):
+			_sprite.rotation = LEAN_ANGLE
+	return true
 
 ## Quantité de départ.
 func initial_quantity() -> int:

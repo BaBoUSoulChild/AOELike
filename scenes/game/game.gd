@@ -1463,6 +1463,31 @@ func rework_foundations(b: Building) -> bool:
 	narrate("reprise_fondations", {"batiment": b.the_name(), "du_batiment": b.of_the_name(), "cout": Costs.text(cost)}, artisans[0])
 	return true
 
+## Renforcer les fondations contre les séismes (#74) : un artisan au moins,
+## un peu de bois et de pierre. Les artisans sélectionnés s'y mettent, sinon
+## le plus proche.
+func reinforce_foundations(b: Building) -> bool:
+	if b == null or not b.built or b.is_ruined() or b.is_reworking() or b.reinforced:
+		return false
+	var artisans: Array[Human] = []
+	for v: Human in _villagers:
+		if is_instance_valid(v) and not v.is_dead() and v.can_rework():
+			artisans.append(v)
+	if artisans.is_empty():
+		notify(ToastStack.Category.REFUSAL, "Il faut un artisan pour renforcer les fondations")
+		return false
+	var cost: Dictionary = Building.reinforce_cost(b.get_cost())
+	if not can_afford(cost):
+		notify(ToastStack.Category.REFUSAL, _missing_text(cost))
+		return false
+	pay(cost)
+	b.start_reinforce()
+	artisans.sort_custom(func(x: Human, y: Human) -> bool:
+		return x.position.distance_to(b.position) < y.position.distance_to(b.position))
+	artisans[0].go_build(b)
+	notify(ToastStack.Category.PRODUCTION, "Renfort des fondations : %s" % Costs.text(cost), b.position)
+	return true
+
 ## La ressource qui manque pour soigner ce bâtiment (réparer ses PV s'il est
 ## blessé, sinon l'entretenir), ou "" : sans elle, l'ordre est refusé tout
 ## de suite plutôt que d'envoyer des humains pour rien (décision du PO,
@@ -1545,6 +1570,10 @@ func rework_would_help(b: Building) -> bool:
 
 func _on_rework_finished(b: Building) -> void:
 	_stop_builds(b)
+	if b.finished_kind == "renfort":
+		notify(ToastStack.Category.PRODUCTION, "Fondations renforcées : %s résistera mieux aux séismes" % b.the_name(),
+			b.position)
+		return
 	notify(ToastStack.Category.PRODUCTION, "Fondations reprises : %d %%" % roundi(b.foundation_quality * 100.0), b.position)
 
 func _stop_repairs(building: Node2D) -> void:
@@ -1806,6 +1835,7 @@ func _build_construction_ui() -> void:
 	$UILayer.add_child(_building_panel)
 	_building_panel.cancel_requested.connect(func() -> void: cancel_site(_selected_building))
 	_building_panel.rework_requested.connect(func() -> void: rework_foundations(_selected_building))
+	_building_panel.reinforce_requested.connect(func() -> void: reinforce_foundations(_selected_building))
 	_building_panel.maintain_requested.connect(func() -> void: maintain_building(_selected_building))
 	_building_panel.renew_requested.connect(func() -> void: renew_elders())
 	_building_panel.discharge_requested.connect(func() -> void: discharge_patients(_selected_building as Hospital))
@@ -5293,6 +5323,8 @@ func _build_alarm_button() -> void:
 	_darken_button(_alarm_button)
 	# la ligne d'aide commence après lui
 	_help.offset_left = _alarm_button.offset_right + 8.0
+	# le renfort contre les séismes (#74) n'est proposé qu'avec eux
+	_building_panel.quakes = true
 
 func get_alarm_button() -> Button:
 	return _alarm_button
@@ -5421,9 +5453,138 @@ func _camera_shake(at: Vector2, strength: float, seconds: float) -> void:
 	var k: float = clampf(1.0 - d / 300.0, 0.25, 1.0)
 	cam.shake(strength * k, seconds)
 
-## Le séisme (#74).
-func _earthquake(e: Apocalypses.Event) -> void:
-	notify(ToastStack.Category.ALERT, "Séisme %s !" % where_text(e.center), e.center)
+## Les fissures des séismes en cours d'effacement (#74).
+var _cracks: Array[Cracks] = []
+
+## La part de la force qui arrive à ce point : 1 à l'épicentre, 0 au bord
+## de la zone et au-delà.
+static func quake_falloff(e: Apocalypses.Event, at: Vector2) -> float:
+	if e.radius <= 0.0:
+		return 0.0
+	return clampf(1.0 - Echelle.ground_distance(at, e.center) / e.radius, 0.0, 1.0)
+
+## Les dégâts du séisme sur ce bâtiment, en PV : une part de ses PV maximum
+## par point de magnitude, moins loin de l'épicentre, multipliée par son
+## matériau, son renfort et son entretien.
+static func quake_damage(e: Apocalypses.Event, b: Building) -> float:
+	var k: float = quake_falloff(e, b.position)
+	if k <= 0.0:
+		return 0.0
+	return b.health.max_hp * Apocalypses.num("seisme", "degats", 0.1) * e.magnitude * k * b.quake_factor()
+
+## Le séisme (#74) : la secousse, les bâtiments abîmés ou effondrés, les
+## personnages qui perdent l'équilibre, les arbres qui penchent, les
+## fissures et les filons qu'elles ouvrent, puis les répliques.
+func _earthquake(e: Apocalypses.Event) -> Dictionary:
+	var seconds: float = Apocalypses.num("seisme", "duree", 6.0) * (0.5 + 0.1 * e.magnitude)
+	_camera_shake(e.center, 0.2 * e.magnitude, seconds)
+	var rng: RandomNumberGenerator = apocalypses.rng
+	# les bâtiments
+	var damaged: int = 0
+	var fallen: Array[Building] = []
+	for b: Building in _buildings.duplicate():
+		if not is_instance_valid(b) or b.is_ruined() or not b.built:
+			continue
+		var dmg: float = quake_damage(e, b)
+		if dmg <= 0.0:
+			continue
+		if dmg >= b.health.hp:
+			fallen.append(b)
+			b.collapse()
+		else:
+			b.take_damage(dmg, null)
+			damaged += 1
+	# les personnages perdent l'équilibre (pas ceux qui sont à l'abri)
+	var stunned: int = 0
+	var per_mag: float = Apocalypses.num("seisme", "etourdi", 1.0)
+	for node: Node in _units_container.get_children():
+		var u := node as Unit
+		if u == null or u.is_dead():
+			continue
+		var k: float = quake_falloff(e, u.position)
+		if k > 0.0 and u.stun(per_mag * e.magnitude * (0.5 + 0.5 * k)):
+			stunned += 1
+	# les arbres penchent
+	var leaning: int = 0
+	var tree_odds: float = Apocalypses.num("seisme", "arbres", 0.08) * e.magnitude
+	for n: ResourceNode in _resource_nodes:
+		if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD and quake_falloff(e, n.position) > 0.0 \
+				and rng.randf() < tree_odds and n.knock():
+			leaning += 1
+	# les fissures, et les filons qui s'y ouvrent
+	var cracks := Cracks.new()
+	cracks.name = "Fissures"
+	cracks.setup(e.center, Echelle.tiles(e.radius) * 0.8, e.magnitude,
+		Apocalypses.num("seisme", "fissures", 120.0) * (0.5 if e.aftershock else 1.0), rng, Vector2i(MAP_W, MAP_H))
+	_map_container.add_child(cracks)
+	_cracks = _cracks.filter(func(c: Cracks) -> bool: return is_instance_valid(c))
+	_cracks.append(cracks)
+	var veins: Array[ResourceNode] = []
+	if not e.aftershock:
+		veins = open_veins(cracks, e.magnitude, rng)
+	# les répliques, plus faibles, dans les minutes qui suivent
+	if not e.aftershock:
+		var nr: Array = Apocalypses.cfg().get_value("seisme", "repliques", [1, 2])
+		var delays: Array = Apocalypses.cfg().get_value("seisme", "replique_delai", [60.0, 180.0])
+		var lower: int = int(Apocalypses.num("seisme", "replique_baisse", 2.0))
+		for i in rng.randi_range(int(nr[0]), int(nr[1])):
+			apocalypses.add_aftershock(e, rng.randf_range(float(delays[0]), float(delays[1])), e.magnitude - lower)
+	var vars: Dictionary = _apocalypse_vars(e)
+	vars.merge({"abimes": damaged, "effondres": fallen.size(), "etourdis": stunned, "arbres": leaning,
+		"filons": veins.size()})
+	var parts: Array[String] = []
+	if damaged > 0:
+		parts.append("%d bâtiment%s abîmé%s" % [damaged, "s" if damaged > 1 else "", "s" if damaged > 1 else ""])
+	if not fallen.is_empty():
+		parts.append("%d effondré%s" % [fallen.size(), "s" if fallen.size() > 1 else ""])
+	var text: String = "Réplique %s" % vars["ou"] if e.aftershock \
+		else "Séisme de magnitude %d %s" % [e.magnitude, vars["ou"]]
+	if not parts.is_empty():
+		text += " : " + ", ".join(PackedStringArray(parts))
+	notify(ToastStack.Category.ALERT, text, e.center)
+	if not veins.is_empty():
+		notify(ToastStack.Category.PRODUCTION, "Le séisme a ouvert %d filon%s le long des fissures" % [veins.size(),
+			"s" if veins.size() > 1 else ""], veins[0].position)
+	narrate("replique" if e.aftershock else "seisme", vars)
+	return vars
+
+## Les filons ouverts le long des fissures (décision du PO) : or et pierre,
+## sur des tuiles libres, ni sous un bâtiment ni sous un personnage.
+func open_veins(cracks: Cracks, magnitude: int, rng: RandomNumberGenerator) -> Array[ResourceNode]:
+	var out: Array[ResourceNode] = []
+	var wanted: int = roundi(Apocalypses.num("seisme", "filons", 0.5) * magnitude)
+	var spots: Array[Vector2] = cracks.points_along()
+	spots.reverse()  # du bout des fissures vers l'épicentre
+	for at: Vector2 in spots:
+		if out.size() >= wanted:
+			break
+		var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(at))
+		if not _vein_tile_ok(tile):
+			continue
+		var type: ResourceNode.Type = ResourceNode.Type.GOLD if out.size() % 2 == 0 else ResourceNode.Type.STONE
+		if rng.randf() < 0.3:
+			type = ResourceNode.Type.STONE if type == ResourceNode.Type.GOLD else ResourceNode.Type.GOLD
+		out.append(_add_resource(type, tile))
+	return out
+
+func _vein_tile_ok(tile: Vector2i) -> bool:
+	if tile.x < 1 or tile.y < 1 or tile.x >= MAP_W - 1 or tile.y >= MAP_H - 1:
+		return false
+	if _occupied_tiles.has(tile) or not _is_resource_tile_allowed(tile):
+		return false
+	var at: Vector2 = _tile_to_screen(tile.x, tile.y)
+	if path_grid != null and path_grid.is_blocked_at(at):
+		return false
+	if is_behind_town_center(at):
+		return false
+	for node: Node in _units_container.get_children():
+		var u := node as Unit
+		if u != null and not u.is_dead() and u.position.distance_to(at) < 48.0:
+			return false
+	for c: Cave in _caves:
+		if is_instance_valid(c) and c.position.distance_to(at) < 160.0:
+			return false
+	return true
 
 func _build_raids() -> void:
 	raids = Raids.new()

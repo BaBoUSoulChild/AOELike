@@ -390,7 +390,11 @@ func _process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta)
 	_swing = maxf(0.0, _swing - delta)
 	_mark = maxf(0.0, _mark - delta)
-	_update_state(delta)
+	# le séisme (#74) : il a perdu l'équilibre, il ne bouge plus un moment
+	if stun_left > 0.0:
+		stun_left = maxf(0.0, stun_left - delta)
+	else:
+		_update_state(delta)
 	if crowd != null:
 		crowd.update(self)
 	_separate(delta)
@@ -868,6 +872,21 @@ func _update_flee(delta: float) -> void:
 		if _refuge_is_building:
 			_enter_shelter()
 
+## Le séisme (#74) : secondes pendant lesquelles il a perdu l'équilibre.
+var stun_left: float = 0.0
+const STUN_SWAY: float = 0.22
+
+## Il perd l'équilibre ce nombre de secondes ; pas à l'abri. Vrai s'il est
+## touché.
+func stun(seconds: float) -> bool:
+	if is_dead() or _sheltered or seconds <= 0.0:
+		return false
+	stun_left = maxf(stun_left, seconds)
+	return true
+
+func is_stunned() -> bool:
+	return stun_left > 0.0
+
 ## À l'abri dans le bâtiment : invisible, on ne peut plus le viser.
 func _enter_shelter() -> void:
 	_sheltered = true
@@ -1343,6 +1362,8 @@ func _update_sprite(delta: float) -> void:
 		return
 	_sprite.modulate = tint
 	_sprite.position = lunge
+	# il vacille, le temps de retrouver l'équilibre (#74)
+	_sprite.rotation = sin(stun_left * 14.0) * STUN_SWAY * minf(1.0, stun_left) if stun_left > 0.0 else 0.0
 	_sprite.scale = Vector2(sprite_scale, sprite_scale * squash)
 	if _state == State.TRAINING:
 		_sprite.position.y -= training_bounce()

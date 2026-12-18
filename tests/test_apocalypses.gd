@@ -160,6 +160,10 @@ func _check_alarm_town_center() -> void:
 	check(game._toasts.find_toast("Alarme : tous à l'abri ! (%d)" % alarmed) != null, "un toast l'annonce (%d)" % alarmed)
 	await wait_until(func() -> bool: return v.is_in_refuge(), 15.0)
 	check(v.is_in_refuge() and not v.visible and not v.is_targetable(), "il y entre : invisible, hors d'atteinte")
+	var fear: bool = false
+	for entry: Narrator.Entry in game._narrator.chronicle:
+		fear = fear or entry.event == "abri"
+	check(not fear, "le narrateur n'y voit pas de la peur (recette : « de nature peureuse »)")
 	check(button.text == "Fin d'alerte", "le bouton devient « Fin d'alerte »")
 	# la sauvegarde garde le réglage de la partie et les apocalypses à venir
 	ap.tick()

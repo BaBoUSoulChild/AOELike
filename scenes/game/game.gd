@@ -2482,6 +2482,9 @@ func _on_sheltered(u: Unit) -> void:
 		_selected_units.erase(h)
 		narrate("grotte_abri", {"places": Cave.CAPACITY}, h)
 		_layout_left_panels()
+	elif h != null and h.is_in_refuge():
+		# l'alarme des apocalypses (#60) : ce n'est pas la peur qui l'y mène
+		_selected_units.erase(h)
 	else:
 		narrate("abri", {}, u)
 
@@ -5358,6 +5361,9 @@ func _build_alarm_button() -> void:
 	_alarm_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	_alarm_button.pressed.connect(toggle_alarm)
 	$UILayer.add_child(_alarm_button)
+	# juste après « Pause » : sous les panneaux (encyclopédie, chronique,
+	# menus), comme lui (recette du sprint 19)
+	$UILayer.move_child(_alarm_button, _pause_button.get_index() + 1)
 	_darken_button(_alarm_button)
 	# la ligne d'aide commence après lui
 	_help.offset_left = _alarm_button.offset_right + 8.0

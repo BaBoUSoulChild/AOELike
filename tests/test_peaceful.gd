@@ -46,7 +46,7 @@ func _check_rules() -> void:
 	check(GameModes.target("habitants") == 20 and GameModes.target("maisons") == 3 and GameModes.target("fermes") == 1,
 		"objectif paisible : 20 habitants, 3 maisons et une ferme (décision du PO)")
 	check(GameModes.goal_text() == "20 habitants, 3 maisons et 1 ferme", "l'objectif s'écrit en mots")
-	check(GameModes.ids() == ["survie", "paisible"], "deux modes : Survie et Village paisible")
+	check(GameModes.ids() == ["survie", "conquete", "paisible"], "trois modes : Survie, Conquête (#80) et Village paisible")
 	check(GameModes.phrase_of("survie") != "" and GameModes.phrase_of("paisible") != "", "chaque mode a sa phrase")
 
 # --- Le départ ------------------------------------------------------------------------
@@ -109,7 +109,7 @@ func _check_title_screen() -> void:
 	add_child(title)
 	await frames(2)
 	var buttons: Dictionary = title.mode_buttons
-	check(buttons.has("survie") and buttons.has("paisible"), "l'écran titre propose les deux modes avant « Jouer »")
+	check(buttons.has("survie") and buttons.has("conquete") and buttons.has("paisible"), "l'écran titre propose les trois modes avant « Jouer »")
 	(buttons["paisible"] as Button).pressed.emit()
 	await frames(1)
 	check(Settings.mode == "paisible" and (buttons["paisible"] as Button).button_pressed

@@ -351,6 +351,9 @@ func _ready() -> void:
 	if mode == MODE_TUTORIAL:
 		wildlife = false
 		small_game = false
+	# le mode, avant de dessiner la carte : la Conquête (#80) y réserve le camp
+	if mode == "":
+		mode = Settings.mode
 	Conditions.reset()
 	# l'index spatial des ressources (#130), avant qu'elles soient posées
 	ResourceNode.index = SpatialGrid.new()
@@ -365,6 +368,9 @@ func _ready() -> void:
 	_build_ground()
 	_build_trails()
 	_spawn_town_center()
+	# le camp ennemi (#80), avant les arbres et les rochers
+	if mode == MODE_CONQUEST:
+		_spawn_enemy_camp()
 	# l'interface avant les ressources : sa place est réservée
 	_setup_produce_button()
 	_build_resource_bar()
@@ -763,6 +769,9 @@ func replay_map() -> void:
 func prepare_replay() -> void:
 	Settings.map_seed = map_seed
 	Settings.tutorial_requested = mode == MODE_TUTORIAL
+	# le mode de cette partie, même reprise d'une sauvegarde (#80)
+	if mode in Settings.MODES:
+		Settings.mode = mode
 
 ## Le décor vivant (#51) : sous les personnages pour ce qui est au sol
 ## (touffes, poussière, ombres des oiseaux), au-dessus pour le reste.
@@ -816,7 +825,7 @@ func _update_world(delta: float) -> void:
 		_shelter_refresh = SHELTER_REFRESH
 		var spots: Array[Vector2] = []
 		for b: Building in _buildings:
-			if is_instance_valid(b) and b.built and not b.is_ruined():
+			if is_instance_valid(b) and b.built and not b.is_ruined() and b.is_own():
 				spots.append(b.position)
 		Conditions.shelters = spots
 	if DisplayServer.get_name() != "headless":
@@ -1155,7 +1164,9 @@ func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 	b.room_check = _has_room
 	b.destroyed.connect(_on_building_destroyed.bind(b))
 	b.damage_state_changed.connect(_on_building_damage_state.bind(b))
-	b.wears = wear
+	# l'usure : les bâtiments du joueur seulement (le camp ennemi n'a pas
+	# d'économie, #80)
+	b.wears = wear and b.is_own()
 	b.upkeep_threat.connect(_on_upkeep_threat)
 	b.collapse_warning.connect(_on_collapse_warning)
 	b.collapsed.connect(_on_collapsed)
@@ -1191,7 +1202,7 @@ func _update_product_buttons() -> void:
 	var b: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) else null
 	for class_id: String in _product_buttons:
 		var button: Button = _product_buttons[class_id][0]
-		var on: bool = b != null and b.can_produce() and b.get_products().has(class_id)
+		var on: bool = b != null and b.is_own() and b.can_produce() and b.get_products().has(class_id)
 		if button.visible != on:
 			button.visible = on
 
@@ -1205,7 +1216,7 @@ func _on_produce_artisan_pressed() -> void:
 ## bâtiment sélectionné.
 func _on_produce_class_pressed(class_id: String) -> void:
 	var b: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) else null
-	if b != null and b.get_products().has(class_id):
+	if b != null and b.is_own() and b.get_products().has(class_id):
 		produce(class_id, b)
 
 ## Production (#53) : une unité de cette classe entre dans la file du
@@ -1321,6 +1332,8 @@ func _on_villager_produced(from: Building = null, class_id: String = "villageois
 ## Son état de dégâts change (#45) : le narrateur l'explique ; en feu, un
 ## toast d'alerte. La Maison commune a ses propres récits.
 func _on_building_damage_state(state: DamageStates.State, b: Building) -> void:
+	if not b.is_own():
+		return  # le camp ennemi (#80) : sa fiche le montre, sans alerte
 	var prefix: String = "town_center" if b == _town_center else "batiment"
 	var vars: Dictionary = {"batiment": b.the_name(), "Batiment": b.the_name(true), "be": b.e()}
 	match state:
@@ -1988,6 +2001,12 @@ func _layout_left_panels() -> void:
 	# des villageois sélectionnés passent avant : leur fiche et leur menu
 	var b: Building = _selected_building if _selected_building != null and is_instance_valid(_selected_building) \
 		and _selected_units.is_empty() else null
+	_building_panel.foe_forms = ""
+	_building_panel.foe_next = ""
+	if b != null and not b.is_own() and enemy_camp != null and enemy_camp.producers.has(b):
+		_building_panel.foe_forms = enemy_camp.forms_text(b)
+		if not enemy_camp.finished:
+			_building_panel.foe_next = clock_text(enemy_camp.time_to_next())
 	_building_panel.show_building(b, builders_of(b).size() if b != null else 0,
 		best_rework_quality() if b != null else -1.0, carers_of(b) if b != null else 0)
 	_building_panel.show_renewal(b != null and b == _town_center and not b.is_ruined(), elders().size(), auto_renew)
@@ -2011,6 +2030,9 @@ func _layout_left_panels() -> void:
 func _on_building_destroyed(b: Building) -> void:
 	_stop_repairs(b)
 	_stop_builds(b)
+	if not b.is_own():
+		_on_foe_building_destroyed(b)
+		return
 	if b == _town_center:
 		Unit.care_point = Vector2.INF
 		_on_town_center_destroyed()
@@ -2258,7 +2280,8 @@ func _mini_map_buildings() -> Array:
 		var top: Vector2i = b.tiles[0]
 		for t: Vector2i in b.tiles:
 			top = Vector2i(mini(top.x, t.x), mini(top.y, t.y))
-		out.append([top, b.get_footprint_tiles(), MiniMap.COLOR_RUIN if b.is_ruined() else MiniMap.COLOR_BUILDING])
+		var color: Color = MiniMap.COLOR_BUILDING if b.is_own() else Factions.color_of(b.faction)  # #80
+		out.append([top, b.get_footprint_tiles(), MiniMap.COLOR_RUIN if b.is_ruined() else color])
 	return out
 
 func _mini_map_units() -> Array:
@@ -2542,7 +2565,8 @@ func _plan_map() -> void:
 	if not landscape:
 		return
 	plan = MapGen.new()
-	plan.generate(MAP_W, MAP_H, map_seed, TownCenter.FOOTPRINT_TILES)
+	plan.generate(MAP_W, MAP_H, map_seed, TownCenter.FOOTPRINT_TILES,
+		EnemyCamp.SIZE if mode == MODE_CONQUEST else Vector2i.ZERO)
 	TC_TILE = plan.tc_tile
 
 ## La première fois que la caméra s'éloigne de EXPLORE_TILES tuiles du Town
@@ -3092,6 +3116,8 @@ func _on_foe_died(u: Unit) -> void:
 ## Un bâtiment frappé par un autre camp : alerte et récit, avec le moyen
 ## de le défendre.
 func _on_building_attacked(b: Building, _attacker: Node) -> void:
+	if not b.is_own():
+		return
 	if _clock - float(_building_alerts.get(b, -INF)) < BUILDING_ALERT_COOLDOWN:
 		return
 	_building_alerts[b] = _clock
@@ -3264,7 +3290,7 @@ func retire(v: Human, replace: bool = true, unhappy: bool = false) -> bool:
 func replace_retiree(class_id: String) -> bool:
 	var type: String = BuildingCatalog.producer_of(class_id)
 	for b: Building in _buildings:
-		if is_instance_valid(b) and b.can_produce() and (b.type_id == type or (type == "" and b == _town_center)) \
+		if is_instance_valid(b) and b.is_own() and b.can_produce() and (b.type_id == type or (type == "" and b == _town_center)) \
 				and b.get_products().has(class_id):
 			return produce(class_id, b)
 	notify(ToastStack.Category.REFUSAL, "Pas de bâtiment pour remplacer ce personnage")
@@ -3581,6 +3607,10 @@ func help_text() -> String:
 	if b != null and is_instance_valid(b):
 		if b.is_ruined():
 			return "%s en ruine · %s ailleurs : désélectionner" % [b.display_name(), tap]
+		if not b.is_own():
+			# un bâtiment ennemi (#80) : comment l'attaquer
+			return "%s · Sélectionnez vos soldats, puis %s : l'attaquer · %s ailleurs : désélectionner" \
+				% [b.display_name(), "tap dessus" if _touch_mode else "clic droit dessus", tap]
 		if not b.built:
 			return "Chantier : %s · Villageois sélectionnés, %s : bâtir · Annuler : rend %d %% du prix" \
 				% [b.the_name(), "tap dessus" if _touch_mode else "clic droit dessus", floori((1.0 - b.progress()) * 100.0)]
@@ -4154,8 +4184,11 @@ func _input(event: InputEvent) -> void:
 			and (event as InputEventKey).keycode == KEY_F9:
 		toggle_fps()
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
-			and (event as InputEventKey).keycode == KEY_F10 and raids != null:
-		raids.skip_to_next()
+			and (event as InputEventKey).keycode == KEY_F10 and (raids != null or enemy_camp != null):
+		if raids != null:
+			raids.skip_to_next()
+		if enemy_camp != null:
+			enemy_camp.skip_to_next()
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_M:
 		toggle_mini_map()
@@ -4456,6 +4489,10 @@ func _do_right_action(world_pos: Vector2) -> void:
 		notify(ToastStack.Category.REFUSAL, MSG_DEPLETED)
 		return
 	var b: Building = _building_at(world_pos)
+	# un bâtiment d'un autre camp (#80) : on l'attaque
+	if b != null and not b.is_own() and not b.is_ruined():
+		order_siege(b)
+		return
 	if b != null and b.is_ruined():
 		notify(ToastStack.Category.REFUSAL, MSG_RUIN_NO_REPAIR)
 		return
@@ -4662,6 +4699,9 @@ func _build_multi_bar() -> void:
 func tap_order_makes_sense(b: Building) -> bool:
 	if b.is_ruined():
 		return false
+	# un bâtiment ennemi (#80) : le tap l'attaque
+	if not b.is_own():
+		return not _selected_units.is_empty()
 	if b.needs_work() or (b.built and b.health.is_wounded()):
 		return true
 	if b is Farm and (b as Farm).is_fallow():
@@ -5212,8 +5252,10 @@ const MODE_PEACEFUL: String = "paisible"
 const MODE_FREE: String = "libre"
 ## Le tutoriel « Apprendre à jouer » (#149), lancé depuis l'écran titre.
 const MODE_TUTORIAL: String = "tutoriel"
+## Le camp ennemi à détruire (#80).
+const MODE_CONQUEST: String = "conquete"
 const MODE_NAMES: Dictionary = {"survie": "Survie", "paisible": "Village paisible", "libre": "Libre",
-	"tutoriel": "Apprendre à jouer"}
+	"tutoriel": "Apprendre à jouer", "conquete": "Conquête"}
 ## Le mode de la partie ; vide : celui choisi à l'écran titre (Settings).
 var mode: String = ""
 ## La difficulté du mode Survie ; vide : celle de l'écran titre.
@@ -5226,6 +5268,8 @@ var _end_screen: EndScreen = null
 ## L'objectif, en haut au centre de l'écran, avec sa progression.
 var _goal_label: Label = null
 const GOAL_REFRESH: float = 0.25
+## Largeur de l'objectif, en pixels : il passe à la ligne avant l'horloge.
+const GOAL_WIDTH: float = 260.0
 ## Village paisible : le narrateur dit l'objectif après ce temps, une fois
 ## lu son mot d'accueil.
 const GOAL_TELL_DELAY: float = 20.0
@@ -5234,7 +5278,7 @@ const GOAL_TELL_DELAY: float = 20.0
 var tally: Dictionary = {"recrues": 0, "morts": 0, "batiments": 0, "ennemis": 0}
 
 func has_goal() -> bool:
-	return mode == MODE_SURVIVAL or mode == MODE_PEACEFUL
+	return mode == MODE_SURVIVAL or mode == MODE_PEACEFUL or mode == MODE_CONQUEST
 
 func _build_goal() -> void:
 	if mode == "":
@@ -5252,6 +5296,10 @@ func _build_goal() -> void:
 	_goal_label.anchor_left = 0.5
 	_goal_label.anchor_right = 0.5
 	_goal_label.offset_top = 48.0
+	# à la ligne avant l'horloge, en haut à droite (recette du sprint 20)
+	_goal_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_goal_label.offset_left = -GOAL_WIDTH / 2.0
+	_goal_label.offset_right = GOAL_WIDTH / 2.0
 	_goal_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	$UILayer.add_child(_goal_label)
 	# sous les panneaux (encyclopédie, chronique, menus) : recette du sprint 16
@@ -5268,6 +5316,9 @@ func _build_goal() -> void:
 	_goal_label.visible = has_goal()
 	if mode == MODE_TUTORIAL:
 		_build_tutorial()
+	if mode == MODE_CONQUEST and enemy_camp != null:
+		# après le mot d'accueil du narrateur : où est le camp, et comment gagner
+		get_tree().create_timer(GOAL_TELL_DELAY, false).timeout.connect(_announce_camp)
 	if mode == MODE_PEACEFUL:
 		_parts_told.clear()
 		# après le mot d'accueil du narrateur, pas à sa place (recette du sprint 16)
@@ -5647,6 +5698,138 @@ func _build_raids() -> void:
 	raids.repelled.connect(_on_wave_repelled)
 	raids.all_repelled.connect(_on_all_repelled)
 
+# -------------------------------------------------------------------------------
+# Le camp ennemi (#80) : le mode Conquête
+# -------------------------------------------------------------------------------
+## Le camp ennemi de la Conquête, ou null.
+var enemy_camp: EnemyCamp = null
+const MSG_SIEGE_NOBODY: String = "Personne dans la sélection ne peut attaquer"
+
+## Pose le camp ennemi à l'autre bout de la carte (la place réservée par le
+## plan, sinon le coin le plus éloigné), avec sa palissade et ses gardes.
+func _spawn_enemy_camp(at: Vector2i = Vector2i(-1, -1)) -> EnemyCamp:
+	if difficulty == "":
+		difficulty = Settings.difficulty
+	var top: Vector2i = at
+	if top.x < 0:
+		top = plan.camp_top if plan != null and plan.camp_top.x >= 0 else EnemyCamp.site_for(TC_TILE, Vector2i(MAP_W, MAP_H))
+	enemy_camp = EnemyCamp.new()
+	enemy_camp.name = "CampEnnemi"
+	enemy_camp.setup(self, difficulty, top, TC_TILE)
+	add_child(enemy_camp)
+	enemy_camp.build()
+	enemy_camp.warned.connect(_on_camp_warned)
+	enemy_camp.launched.connect(_on_camp_launched)
+	enemy_camp.repelled.connect(_on_camp_repelled)
+	enemy_camp.producer_lost.connect(_on_camp_producer_lost)
+	enemy_camp.fallen.connect(_on_camp_fallen)
+	return enemy_camp
+
+## Retire ce qui pousse sur ce rectangle de tuiles (arbres, rochers, baies).
+func clear_area(top: Vector2i, size: Vector2i) -> void:
+	for n: ResourceNode in _resource_nodes.duplicate():
+		if not is_instance_valid(n):
+			continue
+		var t: Vector2i = SaveGame.tile_of(n)
+		if t.x >= top.x and t.y >= top.y and t.x < top.x + size.x and t.y < top.y + size.y:
+			SaveGame._remove_resource(self, n)
+
+## Un bâtiment du camp ennemi, terminé, à ce coin d'emprise. `links` : les
+## voisins d'un pieu de palissade.
+func add_camp_building(type_id: String, top: Vector2i, camp: int, links: int = 3) -> Building:
+	var n: int = BuildingCatalog.footprint_tiles(type_id)
+	var b: Building = BuildingCatalog.instantiate(type_id)
+	b.setup(type_id, false, "bois")
+	b.faction = camp
+	if b is Palisade:
+		(b as Palisade).links = links
+	b.position = footprint_center(top, n)
+	_units_container.add_child(b)
+	_register_building(b, footprint_tiles(top, n))
+	return b
+
+## Clic droit (ou tap) sur un bâtiment d'un autre camp : la sélection
+## l'attaque (#56, #80).
+func order_siege(b: Building) -> Array[Human]:
+	var attackers: Array[Human] = []
+	for v: Human in _selected_units:
+		if v.attack_building(b):
+			attackers.append(v)
+	if attackers.is_empty():
+		notify(ToastStack.Category.REFUSAL, MSG_SIEGE_NOBODY)
+	else:
+		_order_reply("ordre_assaut", attackers)
+	return attackers
+
+func _camp_vars(i: int = -1) -> Dictionary:
+	var vars: Dictionary = {"direction": direction_text(enemy_camp.centre() - _town_center.position) if _town_center != null else "",
+		"distance": roundi(Echelle.ground_distance(enemy_camp.centre(), _town_center.position)) if _town_center != null else 0,
+		"delai": EndScreen.duration_text(EnemyCamp.warning())}
+	if i >= 0:
+		vars["numero"] = i + 1
+		vars["composition"] = Waves.describe(enemy_camp.ready_composition(i))
+	return vars
+
+## Le camp ennemi présenté : sa direction (le toast y mène), le signal sur
+## la mini-carte et l'objectif.
+func _announce_camp() -> void:
+	if enemy_camp == null or game_over:
+		return
+	var vars: Dictionary = _camp_vars()
+	notify(ToastStack.Category.ALERT, "Le camp ennemi est %s" % vars["direction"], enemy_camp.centre())
+	if _mini_map != null:
+		_mini_map.ping(enemy_camp.centre(), BERRY_PING_SECONDS)
+	narrate("objectif_conquete", vars)
+
+func _on_camp_warned(i: int, comp: Dictionary) -> void:
+	if comp.is_empty() or game_over:
+		return
+	var vars: Dictionary = _camp_vars(i)
+	notify(ToastStack.Category.ALERT, "Le camp ennemi prépare une attaque : %s dans %s" % [vars["composition"], vars["delai"]],
+		enemy_camp.centre())
+	narrate("camp_prepare", vars)
+
+func _on_camp_launched(i: int, group: Array) -> void:
+	if game_over:
+		return
+	var vars: Dictionary = _camp_vars(i)
+	var at: Vector2 = (group[0] as Node2D).position if not group.is_empty() else enemy_camp.centre()
+	notify(ToastStack.Category.ALERT, "Une attaque sort du camp ennemi : %s" % vars["composition"], at)
+	narrate("camp_attaque", vars)
+
+func _on_camp_repelled(i: int) -> void:
+	if game_over:
+		return
+	notify(ToastStack.Category.PRODUCTION, "Attaque %d repoussée" % (i + 1))
+	narrate("camp_attaque_repoussee", _camp_vars(i))
+	celebrate_village("l'attaque est repoussée")
+
+## Un bâtiment ennemi tombe : la palissade s'ouvre, une caserne ne forme
+## plus personne.
+func _on_foe_building_destroyed(b: Building) -> void:
+	_building_alerts.erase(b)
+	if b is Palisade:
+		_unblock(b)  # la brèche : on passe par là
+		return
+	if _loading:
+		return  # une partie reprise (#152) : rien à raconter
+	notify(ToastStack.Category.PRODUCTION, "%s est détruit%s" % [b.the_name(true), b.e()], b.position)
+
+func _on_camp_producer_lost(b: Building) -> void:
+	if _loading:
+		return  # une partie reprise (#152) : rien à raconter
+	if game_over or enemy_camp.producers_left() == 0:
+		return
+	var classes: Array[String] = []
+	for k: String in (EnemyCamp.cfg().get_value("general", "production", {}) as Dictionary):
+		if str(EnemyCamp.cfg().get_value("general", "production", {})[k]) == b.type_id:
+			classes.append(str(UnitStats.class_sheet(k).get("nom", k)).to_lower() + "s")
+	narrate("camp_batiment_detruit", {"Batiment": b.the_name(true), "be": b.e(),
+		"classe": " ni ".join(classes), "reste": enemy_camp.producers_left()})
+
+func _on_camp_fallen() -> void:
+	end_game(true, "La caserne et l'écurie ennemies sont détruites : le camp ne lancera plus d'attaque.")
+
 func _wave_vars(i: int, side: String) -> Dictionary:
 	return {"numero": i + 1, "total": raids.waves.count(), "cote": Waves.SIDE_NAMES.get(side, side),
 		"composition": Waves.describe(raids.waves.composition(i)),
@@ -5697,6 +5880,19 @@ func goal_text() -> String:
 		var left: int = raids.foes_left()
 		if left > 0:
 			parts.append("%d ennemi%s" % [left, "s" if left > 1 else ""])
+		return " · ".join(parts)
+	if mode == MODE_CONQUEST and enemy_camp != null:
+		var parts: Array[String] = []
+		var left: int = enemy_camp.producers_left()
+		if enemy_camp.finished:
+			parts.append("Le camp ennemi est détruit")
+		else:
+			parts.append("Conquête : %d bâtiment%s à abattre" % [left, "s" if left > 1 else ""])
+			parts.append("attaque dans %s" % clock_text(enemy_camp.time_to_next()))
+		# les gardes restent au camp : seuls comptent ceux qui marchent
+		var marching: int = enemy_camp.attackers_left()
+		if marching > 0:
+			parts.append("%d ennemi%s en marche" % [marching, "s" if marching > 1 else ""])
 		return " · ".join(parts)
 	if mode == MODE_PEACEFUL:
 		var parts: Array[String] = []
@@ -5766,11 +5962,17 @@ func summary_lines() -> Array[String]:
 	var lines: Array[String] = []
 	lines.append("Durée : %s" % EndScreen.duration_text(_clock))
 	var mode_line: String = "Mode : %s" % MODE_NAMES.get(mode, mode)
-	if mode == MODE_SURVIVAL:
+	if mode == MODE_SURVIVAL or mode == MODE_CONQUEST:
 		mode_line += " (%s)" % Waves.name_of(difficulty).to_lower()
 	lines.append(mode_line)
 	if raids != null:
 		lines.append("Vagues repoussées : %d sur %d" % [raids.repelled_count, raids.waves.count()])
+		lines.append("Ennemis abattus : %d" % int(tally["ennemis"]))
+	if enemy_camp != null:
+		var total: int = enemy_camp.producers.size()
+		lines.append("Camp ennemi : %d bâtiment%s sur %d détruit%s" % [total - enemy_camp.producers_left(),
+			"s" if total - enemy_camp.producers_left() > 1 else "", total, "s" if total - enemy_camp.producers_left() > 1 else ""])
+		lines.append("Attaques du camp : %d · repoussées : %d" % [enemy_camp.launched_count, enemy_camp.repelled_count])
 		lines.append("Ennemis abattus : %d" % int(tally["ennemis"]))
 	lines.append("Habitants : %d" % population_used())
 	lines.append("Recrues : %d · morts : %d" % [int(tally["recrues"]), int(tally["morts"])])

@@ -2,12 +2,14 @@ extends RefCounted
 
 class_name GameModes
 
-## Les modes de jeu (#79, #145), lus dans resources/modes.cfg : leur nom,
+## Les modes de jeu (#79, #145, #80), lus dans resources/modes.cfg : leur nom,
 ## la phrase qui les explique, et l'objectif du Village paisible.
 
 const PATH: String = "res://resources/modes.cfg"
 const SURVIVAL: String = "survie"
 const PEACEFUL: String = "paisible"
+## Le camp ennemi à détruire (#80).
+const CONQUEST: String = "conquete"
 ## Les parties de l'objectif du Village paisible, dans l'ordre d'affichage :
 ## clé du fichier, bâtiment compté (vide : la population), nom au singulier
 ## et au pluriel.
@@ -28,7 +30,7 @@ static func cfg() -> ConfigFile:
 	return _cfg
 
 static func ids() -> Array[String]:
-	return [SURVIVAL, PEACEFUL]
+	return [SURVIVAL, CONQUEST, PEACEFUL]
 
 static func name_of(id: String) -> String:
 	return str(cfg().get_value(id, "nom", id))

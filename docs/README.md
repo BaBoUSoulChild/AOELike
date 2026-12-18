@@ -54,7 +54,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Hutte de sorcière | Bâtiment | 🟢 en jeu (#78) | Sprint 19 | [Bâtiments](05-batiments.md#hutte-de-sorcière) |
 | Abri | Bâtiment | 🟢 en jeu (#60) | Sprint 19 | [Bâtiments](05-batiments.md#abri) |
 | Observatoire | Bâtiment | à venir | Sprint 21 (#85 ; décrit dans #78) | [Bâtiments](05-batiments.md#observatoire) |
-| Camp ennemi | Bâtiment | à venir | Sprint 20 | [Bâtiments](05-batiments.md#bâtiments-ennemis) |
+| Camp ennemi (caserne, écurie, palissade) | Bâtiment | 🟢 en jeu (#80) | Sprint 20 | [Bâtiments](05-batiments.md#bâtiments-ennemis) |
 | Bibliothèque | Bâtiment | à venir | Sprint 21 | [Bâtiments](05-batiments.md#bibliothèque) |
 | Forge | Bâtiment | à venir | Sprint 21 | [Bâtiments](05-batiments.md#forge) |
 | Digue | Bâtiment | à venir | Backlog, avec l'eau (#73) | [Bâtiments](05-batiments.md#digue) |

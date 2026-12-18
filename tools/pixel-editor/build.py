@@ -108,6 +108,16 @@ SPRITES = (
         "anchor": STABLE}
        for m, ml in [("", " (bois)"), ("_stone", " en pierre")]
        for st, sl in [("", ""), ("_damaged", " endommagée"), ("_burning", " en feu (sans flammes)"), ("_ruin", " en ruine")]]
+    # le camp ennemi (#80) : caserne et écurie aux couleurs des pillards,
+    # mêmes cadrages que celles du village ; la palissade, une planche de
+    # 16 pieux (un par combinaison de voisins) par état
+    + [{"key": f"enemy_{k}{st}", "label": f"{kl} ennemie{sl}", "png": f"assets/shared/buildings/enemy_{k}{st}.png",
+        "anchor": anchor}
+       for k, kl, anchor in [("barracks", "Caserne", BARRACKS), ("stable", "Écurie", STABLE)]
+       for st, sl in [("", ""), ("_damaged", " endommagée"), ("_burning", " en feu (sans flammes)"), ("_ruin", " en ruine")]]
+    + [{"key": f"palisade{st}", "label": f"Palissade{sl} (16 pieux)", "png": f"assets/shared/buildings/palisade{st}.png",
+        "anchor": GROUND}
+       for st, sl in [("", ""), ("_damaged", " endommagée"), ("_ruin", " en ruine")]]
     # chevalier (#47) : 5 directions, le jeu retourne les 3 autres
     + [{"key": "knight", "label": "Chevalier", "png": UNITS + "knight.png", "anchor": KNIGHT}]
     + [{"key": f"knight_idle_{d}", "label": f"Chevalier repos {dl}", "png": UNITS + f"knight_idle_{d}.png", "anchor": KNIGHT}

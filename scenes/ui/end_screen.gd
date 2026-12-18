@@ -2,7 +2,7 @@ extends PanelContainer
 
 class_name EndScreen
 
-## L'écran de fin de partie (#79, #145), commun aux deux modes : victoire
+## L'écran de fin de partie (#79, #145, #80), commun à tous les modes : victoire
 ## ou défaite, sa raison, la durée, un bilan tiré de la partie et de la
 ## chronique, puis « Rejouer cette carte » ou « Écran titre ». Le jeu est en
 ## pause derrière lui.

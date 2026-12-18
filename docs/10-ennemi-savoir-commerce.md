@@ -46,10 +46,34 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Étape | Ce que c'est | Victoire | Défaite | Ticket |
 |---|---|---|---|---|
 | 1. Vagues d'attaque 🟢 | Pas de village ennemi : des groupes apparaissent au bord de la carte et marchent sur le village. Mode « Survie ». | Survivre à un nombre de vagues (5 en Facile, 10 en Normale 🔵) | Perdre la Maison commune | #79 |
-| 2. Camp ennemi | Un camp à l'opposé de la carte produit les vagues, sans économie, gardé par quelques gardes. | Détruire tous ses bâtiments de production | Perdre la Maison commune | #80 |
+| 2. Camp ennemi 🟢 | Un camp à l'opposé de la carte produit les vagues, sans économie, gardé par quelques gardes. Mode « Conquête ». | Détruire tous ses bâtiments de production (caserne et écurie) | Perdre la Maison commune | #80 |
 | 3. Vraie IA | Un village ennemi qui joue avec les mêmes règles que le joueur. | Détruire la Maison commune adverse | Perdre la Maison commune | #81 (Backlog) |
 
 🔵 Les étapes 1 et 2 forment le MVP : des ennemis préconfigurés. Le but reste la symétrie d'Age of Empires II : chaque camp, joueur, ennemi ou allié, joue avec les mêmes unités, les mêmes bâtiments et les mêmes règles. Un camp est tenu par une IA, et plus tard peut-être par un autre joueur (#81, #93). Le socle des factions (#56) doit donc rester générique : pas de règle écrite pour « l'ennemi » seulement.
+
+### Le camp ennemi (#80)
+🟢 En jeu depuis le sprint 20 : le mode **Conquête**. Réglages dans `resources/camp_ennemi.cfg` (classe `EnemyCamp`, `scripts/enemy_camp.gd`). Les bâtiments du camp : `docs/05-batiments.md`, « Bâtiments ennemis ». Toutes les valeurs sont proposées 🟡, à régler en jouant.
+
+| Règle | Valeur | Statut |
+|---|---|---|
+| Le camp | Une caserne et une écurie ennemies derrière une palissade, vers le coin le plus éloigné de la Maison commune, à 210 m de son centre si la carte le permet | 🟢 🟡 |
+| Production | Sans économie : une attaque sort à intervalles réguliers, quoi qu'il arrive au camp. La caserne forme les pillards, l'écurie les chevaliers (`production`) ; un bâtiment détruit ne forme plus sa classe | 🟢 |
+| Facile | 3 gardes ; la première attaque après 10 minutes, puis une toutes les 5 minutes : 1 pillard, 2, 3, puis 3 pillards et 1 chevalier, puis 4 pillards et 2 chevaliers (les vagues de la Survie) | 🟢 🟡 |
+| Normale | 4 gardes ; 9 minutes, puis toutes les 4 min 30 ; de 2 pillards à 6 pillards et 3 chevaliers | 🟢 🟡 |
+| Difficile | 6 gardes ; 8 minutes, puis toutes les 4 minutes ; de 3 pillards à 8 pillards et 4 chevaliers | 🟢 🟡 |
+| Après la dernière | La dernière composition revient à chaque attaque, tant que le camp tient | 🟢 🟡 |
+| Annonce | 60 s avant le départ : toast « Le camp ennemi prépare une attaque : 3 pillards dans 1 min » et récit `camp_prepare` ; au départ, toast (un clic y mène) et récit `camp_attaque` | 🟢 |
+| Les attaquants | Ils sortent devant leur bâtiment et marchent sur la Maison commune, comme une vague (assaut, `Unit.raid`) ; une attaque est repoussée quand son dernier homme tombe : toast, récit, fête | 🟢 |
+| Gardes | Des pillards vigilants, postés devant les portes, puis entre les bâtiments et dans les coins. Un garde ne poursuit pas au-delà de 24 m de son poste (`laisse`) ; arrêté loin de son poste, il y retourne | 🟢 🟡 |
+| Relève | Tant que la caserne tient, elle remplace un garde tombé au bout de 90 s (`releve`) | 🟢 🟡 |
+| Présentation | 20 s après le départ : toast « Le camp ennemi est au nord-est » (un clic y mène), signal de 5 s sur la mini-carte, récit `objectif_conquete` avec la direction et la distance | 🟢 |
+| Objectif à l'écran | « Conquête : 2 bâtiments à abattre · attaque dans 4:12 · 3 ennemis en marche » (à la ligne avant l'horloge) | 🟢 |
+| Victoire | La caserne et l'écurie détruites : « La caserne et l'écurie ennemies sont détruites : le camp ne lancera plus d'attaque. » | 🟢 🔵 |
+| Défaite | La Maison commune tombe | 🟢 🔵 |
+| Écran de fin | Le bilan ajoute les bâtiments du camp détruits, les attaques sorties et repoussées, les ennemis abattus | 🟢 |
+| Difficulté et apocalypses | Le même réglage « Difficulté » que la Survie ; les apocalypses peuvent arriver (elles frappent aussi le camp) | 🟢 |
+| Sauvegarde | Le calendrier des attaques, les PV de chaque bâtiment du camp, ses gardes et les attaquants en marche | 🟢 |
+| Mise au point | F10 : l'annonce, puis le départ, de la prochaine attaque | 🟢 |
 
 ### Les vagues (#79)
 🟢 En jeu : le mode **Survie**. Calendrier dans `resources/vagues.cfg` (classe `Waves`), déroulement par `Raids` (`scripts/raids.gd`).

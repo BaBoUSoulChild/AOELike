@@ -26,14 +26,20 @@ const TITLE_SIZE: int = 15
 const LABEL_COLOR: Color = Color(0.8, 0.78, 0.7)
 const VALUE_COLOR: Color = Color(1.0, 0.95, 0.55)
 ## Lignes de la fiche, dans l'ordre.
-const ROWS: Array[String] = ["pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "file"]
+const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "file", "forme", "sortie"]
 const LABELS: Dictionary = {
 	"pv": "PV", "etat": "État", "avancement": "Avancement", "batisseurs": "Bâtisseurs",
 	"fondations": "Fondations", "file": "En production", "materiau": "Matériau",
 	"entretien": "Entretien", "coefficient": "Dégâts subis", "patients": "Patients",
+	"camp": "Camp", "forme": "Forme", "sortie": "Prochaine attaque",
 }
 
 var building: Building = null
+## Un bâtiment d'un autre camp (#80) : ce qu'il forme (« les pillards ») et
+## quand sort la prochaine attaque (« 2:10 ») ; le jeu les règle avant
+## show_building. Vides : lignes cachées.
+var foe_forms: String = ""
+var foe_next: String = ""
 var _title: Label
 var _labels: Dictionary = {}
 var _values: Dictionary = {}
@@ -160,9 +166,18 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 		return
 	var site: bool = not b.built and not b.is_ruined()
 	_set_title(("Chantier : " + b.the_name()) if site else b.display_name())
+	# un bâtiment d'un autre camp (#80) : son camp, ce qu'il forme ; ni
+	# entretien, ni fondations, ni boutons
+	var own: bool = b.is_own()
+	_show_row("camp", not own)
+	_set_value("camp", Factions.name_of(b.faction))
+	_show_row("forme", not own and foe_forms != "" and not b.is_ruined())
+	_set_value("forme", foe_forms)
+	_show_row("sortie", not own and foe_next != "" and not b.is_ruined())
+	_set_value("sortie", foe_next)
 	_set_value("pv", "%d / %d" % [ceili(b.health.hp), roundi(b.health.max_hp)])
 	# le matériau (#70) : pas pour la Maison commune, qui n'est pas construit
-	_show_row("materiau", b.type_id != "town_center")
+	_show_row("materiau", b.type_id != "town_center" and own)
 	_set_value("materiau", b.build_material)
 	var state: String = DamageStates.label(b.damage_state)
 	if site:
@@ -173,7 +188,7 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 	if site:
 		_set_value("avancement", "%d %%" % floori(b.progress() * 100.0))
 		_set_value("batisseurs", str(builders) if builders > 0 else "aucun")
-	var standing: bool = b.built and not b.is_ruined()
+	var standing: bool = b.built and not b.is_ruined() and own
 	_show_row("fondations", standing)
 	var found: String = foundation_word(b.foundation_quality)
 	if b.reinforced:

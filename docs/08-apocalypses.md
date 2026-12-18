@@ -9,7 +9,7 @@ Les apocalypses arrivent après la V1 (décision du PO, 16/12) : le socle commun
 ## 8.1 Règles communes (#60)
 | Règle | Valeur | Statut |
 |---|---|---|
-| Déclenchement | Aléatoire : chaque apocalypse a un moment, une zone (épicentre à 120 m au plus de la Maison commune 🟡), une intensité (magnitude) et une durée. Seulement en Survie et en Village paisible. | 🟢 |
+| Déclenchement | Aléatoire : chaque apocalypse a un moment, une zone (épicentre à 120 m au plus de la Maison commune 🟡), une intensité (magnitude) et une durée. Seulement en Survie, en Conquête et en Village paisible. | 🟢 |
 | Fréquence | Réglage « Apocalypses » de l'écran titre : jamais, rares (une toutes les 40 à 60 min), normales (25 à 40), fréquentes (12 à 20) ; jamais avant 20 minutes de jeu 🟡. | 🟢 |
 | Prévision | Avec une sorcière, toute vraie apocalypse est annoncée (l'observatoire viendra avec la recherche). Sans elle, seulement les signes naturels, 10 s 🟡 avant : le sol gronde, les bêtes à 60 m 🟡 fuient, les oiseaux s'envolent, l'écran tremble un peu. | 🟢 |
 | Alerte | Un toast ; un clic amène la caméra sur la zone, qui clignote sur la mini-carte. | 🟢 |

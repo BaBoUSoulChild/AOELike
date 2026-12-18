@@ -3,7 +3,8 @@ extends Control
 ## Écran titre : « Jouer », l'encyclopédie (#84) et les réglages du
 ## joueur : narration (#82), bulles des personnages (#83), climat de la
 ## carte (#72), graine de la carte (#132), difficulté du mode Survie (#79)
-## et, avant « Jouer », le choix du mode : Survie ou Village paisible (#145).
+## et, avant « Jouer », le choix du mode : Survie, Conquête (#80) ou Village
+## paisible (#145).
 ## Sous « Jouer », « Apprendre à jouer » : le tutoriel (#149).
 
 @onready var _play_button: Button = $CenterContainer/VBoxContainer/PlayButton
@@ -35,8 +36,8 @@ const EDGE_HELP: String = "Sur ordinateur, la souris posée contre un bord de l'
 const ICONS_HELP: String = "Une petite icône au-dessus de chaque villageois dit ce qu'il fait : hache, panier, pioche, marteau, repos, épée."
 const CLIMATE_HELP: String = "Un seul climat par carte : il décide des saisons, de la météo et du froid.\nTempéré : printemps, été, automne et hiver, de 3 mois chacun. Les autres climats arrivent bientôt."
 const SEED_HELP: String = "Une même graine donne toujours la même carte. Vide : une carte au hasard.\nLa graine de la partie s'affiche dans son menu, avec « Rejouer cette carte »."
-const DIFFICULTY_HELP: String = "Mode Survie : le nombre et la force des vagues de pillards.\nFacile : 5 vagues, la première après 10 minutes. Normale : 10 vagues. Difficile : 10 vagues plus tôt et plus fortes."
-const APOCALYPSE_HELP: String = "Séismes et autres catastrophes, en Survie et en Village paisible.\nRares : une toutes les 40 à 60 minutes ; normales : 25 à 40 ; fréquentes : 12 à 20. Jamais avant 20 minutes de jeu."
+const DIFFICULTY_HELP: String = "Survie et Conquête : le nombre et la force des pillards.\nSurvie, Facile : 5 vagues, la première après 10 minutes ; Normale : 10 vagues ; Difficile : 10 vagues plus tôt et plus fortes.\nConquête : plus de gardes au camp ennemi, des attaques plus tôt et plus fortes."
+const APOCALYPSE_HELP: String = "Séismes et autres catastrophes, en Survie, en Conquête et en Village paisible.\nRares : une toutes les 40 à 60 minutes ; normales : 25 à 40 ; fréquentes : 12 à 20. Jamais avant 20 minutes de jeu."
 const BUBBLES_HELP: String = "Toutes : les personnages disent ce qu'ils ressentent et répondent aux ordres.\nImportantes : douleur, peur, deuil, et leur réponse quand on clique sur eux.\nAucune : ils se taisent."
 
 func _ready() -> void:

@@ -214,14 +214,14 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Fonction | Échanger des ressources contre des pièces, et inversement 🔵 ; prix selon l'offre et la demande 🔵 |
 
 ### Hutte de sorcière
-**Sprint 19** (#78). Petit bâtiment en bois où vit la sorcière 🔵.
+🟢 **En jeu** (sprint 19, #78). Petit bâtiment en bois où vit la sorcière. `WitchHut` (`scenes/entities/witch_hut.gd`), `[hutte_sorciere]` de `batiments.cfg`.
 
-| Caractéristique | Prévu |
+| Caractéristique | Valeur |
 |---|---|
-| Disponible | Dès le début de la partie 🔵 |
-| Coût, PV | 75 bois, 150 PV 🔵 |
-| Produit | La sorcière : 50 or, 1 place, une seule par hutte 🔵 |
-| Apparence | Hutte avec un chaudron fumant 🔵 |
+| Disponible | Dès le début de la partie 🟢 |
+| Coût, PV | 75 bois, 150 PV 🟢 ; travail 100, 2 × 2 tuiles 🟡 ; en bois seulement 🟡 (la version en pierre du tableau plus haut n'est pas proposée) |
+| Produit | La sorcière : 50 or, 1 place, une seule par hutte 🟢 |
+| Apparence | Hutte ronde de clayonnage sous un chaume pointu, chaudron fumant, bâton à crâne 🟢 (`tools/pixel-art/make_witch_hut.py`, brouillon 🟡) |
 
 ### Observatoire
 Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » de la bibliothèque (#85, Sprint 21) 🔵.
@@ -235,16 +235,17 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Apparence | Tour avec coupole et lunette 🔵 |
 
 ### Abri
-**Sprint 19** (#60). Refuge pendant les catastrophes 🔵.
+🟢 **En jeu** (sprint 19, #60). Refuge pendant les catastrophes : une cave à demi enterrée sous un tertre. `Shelter` (`scenes/entities/shelter.gd`), `[abri]` de `batiments.cfg`.
 
-| Caractéristique | Prévu |
+| Caractéristique | Valeur |
 |---|---|
-| Forme | Dès le début, un abri en bois 🔵. La technique « Abris » (#85) donne un abri en pierre plus grand 🔵. |
-| Protège contre | La tornade et les météorites 🔵 |
-| Utilisation | « Sonner l'alarme » y envoie tous les personnages ; un second clic les renvoie au travail 🔵 |
-| Coût, PV | 100 bois, 300 PV 🔵 |
-| Capacité | ⚪ |
-| Disponible | Dès le début, sans recherche 🔵 |
+| Forme | Dès le début, un abri en bois 🟢. La technique « Abris » (#85) donne un abri en pierre plus grand 🔵. |
+| Protège contre | Toutes les apocalypses : à l'abri, personne n'est touché (au séisme : ni l'équilibre perdu, ni les effondrements) 🟢 ; la tornade et les météorites viendront 🔵 |
+| Utilisation | Le bouton « Alarme » y envoie tous les personnages (l'abri le plus proche qui a de la place, à 150 m au plus 🟡, sinon la Maison commune) ; « Fin d'alerte » les renvoie au travail 🟢 |
+| Coût, PV | 100 bois, 300 PV 🟢 ; travail 100, 3 × 3 tuiles 🟡 |
+| Capacité | 15 personnes 🟡 (`[abri] places` d'`apocalypses.cfg`) |
+| Disponible | Dès le début, sans recherche 🟢 |
+| En ruine | N'accueille plus personne 🟢 |
 
 ### Digue
 **Backlog** (#76). Nécessite de l'eau sur la carte (#73, Backlog).

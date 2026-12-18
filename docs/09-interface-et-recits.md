@@ -27,6 +27,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Bouton Menu | En bas à gauche : ouvre le menu de la partie, au centre de l'écran : la vitesse de jeu (#57), l'interrupteur « Ambiance » et son intensité (#51), puis « Reprendre » ou « Quitter la partie » (retour à l'écran titre). Le menu ouvert met le jeu en pause ; « Reprendre » le relance (#146) 🟢. |
 | Bouton des villageois inactifs (#147) | Au bout du bandeau des ressources : le portrait du villageois et le nombre de villageois et d'artisans inactifs, grisé à 0. Voir [Les villageois inactifs](#les-villageois-inactifs-147). 🟢 |
 | Bouton « Pause » (#146) | En bas à gauche, à droite du bouton Menu, à la souris comme au doigt : met le jeu en pause et devient « ▶ Reprendre ». Voir [La pause](#la-pause-146). 🟢 |
+| Bouton « Alarme » (#60) | À droite de « Pause », seulement quand les apocalypses peuvent arriver (Survie et Village paisible, réglage autre que « Jamais ») : tout le village court à l'abri le plus proche, sinon à la Maison commune ; le bouton devient « Fin d'alerte », qui renvoie chacun à sa tâche. Il passe sous les panneaux (encyclopédie, chronique, menus). 🟢 |
 | Horloge (#57) | En haut à droite, sous les boutons : un petit cadran où le soleil, puis la lune, avancent d'un bord à l'autre, et la saison avec la date, jour compris (« Printemps · Jour 2 · Mois 3 · An 1 », #72, #175 : un mois dure 30 minutes en vitesse normale, le jour montre que le temps avance). Au survol, le jour du mois et l'heure (« Jour 2 du mois · 14 h 05 » ; midi au tiers de la journée, la nuit tombe à 20 h). À droite de la date, l'icône du temps qu'il fait (#58), avec son nom au survol. Les toasts passent dessous. |
 | Bouton plein écran | En haut à droite : « ⛶ Plein écran » / « ✕ Fenêtré ». |
 | Bouton « Chronique » | En haut à droite, à gauche du bouton plein écran : ouvre la chronique (#82, voir [Le narrateur](#le-narrateur-82)). |
@@ -163,6 +164,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Dégâts à un bâtiment (débogage, #45, #53) | F4 : 100 dégâts au bâtiment sélectionné, sinon à la Maison commune, en attendant l'ennemi | — |
 | Le temps (débogage, #57) | F6 : moment suivant de la journée (midi, crépuscule, nuit, aube) ; F8 : un mois plus tard | — |
 | La météo (débogage, #58) | F7 : le temps suivant, tout de suite | — |
+| Un séisme (débogage, #60, #74) | F2 : un séisme dans 10 secondes, avec ses signes, près du village 🟢 | — |
 | Fluidité (débogage, #51, #130) | F9 : affiche ou cache les images par seconde et l'objectif (60 sur ordinateur, 30 sur mobile), en vert si le budget est tenu, orange au-dessus de 30, rouge en dessous ; au centre, sous l'objectif de la partie (sprint 18) 🟢 | — |
 | Zoomer | Molette : de 0,2 à 2,5 (#128) ; chaque cran multiplie ou divise le zoom par 1,15. La partie démarre au zoom 0,45, centrée sur la Maison commune, pour voir le village et ses abords (0,5 à la recette du sprint 14, 0,7 au sprint 18, 0,45 depuis l'audit de la V1, #166 🔵 validé par le PO) | Pincer |
 
@@ -220,7 +222,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 | Narration | complète, réduite, coupée — 🟢 en jeu, sur l'écran titre (voir [Le narrateur](#le-narrateur-82)) | #82 |
 | Bulles | toutes, seulement les importantes, aucune — 🟢 en jeu, sur l'écran titre (voir [Les bulles](#les-bulles-des-personnages-83)) | #83 |
 | Icônes d'action | affichées (par défaut), cachées — 🟢 en jeu, sur l'écran titre (« Icônes ») et dans le menu de la partie (« Icônes d'action ») ; gardé d'une partie à l'autre (voir [Les icônes d'action](#les-icônes-daction-151)) | #151 |
-| Apocalypses | jamais, rare, normale, fréquente | #60 |
+| Apocalypses | jamais, rares, normales, fréquentes — 🟢 en jeu, sur l'écran titre (« Rares » par défaut), avec la fréquence de chacun ; gardé d'une partie à l'autre ; la partie sauvée garde le sien | #60 |
 | Son | volume de l'ambiance, volume des effets, muet | #59 |
 | Difficulté | facile, normale, difficile | #79 |
 | Climat | au lancement de la partie 🔵 — 🟢 en jeu, sur l'écran titre : tempéré ; méditerranéen, tropical, désertique et nordique grisés, « bientôt » ; gardé d'une partie à l'autre | #72 |

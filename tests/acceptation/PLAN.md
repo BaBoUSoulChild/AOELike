@@ -156,6 +156,15 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B3 (#119) : encyclopédie : « La guérison » (thème Les humains) et « L'hôpital » (thème Les bâtiments), chiffres lus dans les réglages, liens entre les deux.
 - B4 (#119, niveau A avec capture) : hôpital bâti ; clic droit avec un blessé et un valide : seul le blessé y entre ; « Patients 1 / 4 » ; il ressort guéri devant la porte ; cinq blessés pour quatre places : « L'hôpital est plein (4 patients) » ; « Faire sortir les patients ».
 
+## Sprint 19 — Apocalypses (#60 #74 #78)
+- A : `apocalypses` (nouveau), `earthquake` (nouveau), `witch` (nouveau), `save`, `upkeep`, `building_damage`, `encyclopedia`, `narrator`.
+- B1 (#60) : réglages de l'écran titre : « Apocalypses : Rares », avec la fréquence de chacun.
+- B2 (#60) : Village paisible : le bouton « Alarme » à droite de « Pause » ; villageois sélectionné : « Abri en bois · 100 bois » et « Hutte de la sorcière en bois · 75 bois » au menu « Construire ».
+- B3 (#60) : « Alarme » : toast « Alarme : tous à l'abri ! (3) », les villageois entrent dans la Maison commune, le bouton devient « Fin d'alerte » ; pas de récit « de nature peureuse » ; le bouton passe sous l'encyclopédie.
+- B4 (#74) : F2 : « Le sol gronde … : un séisme approche », 10 s plus tard « Séisme de magnitude N … : … bâtiment abîmé », l'écran tremble, « Le séisme a ouvert N filons » ; un clic sur le toast mène à l'épicentre : fissures et filons.
+- B5 (#78, niveau A avec captures) : hutte bâtie, « Produire sorcière (50 or) », refus de la seconde, la sorcière arrive et annonce aussitôt le séisme qui vient.
+- B6 : encyclopédie : thème « Les apocalypses » (apocalypses, séisme, abri, sorcière), chiffres lus dans les réglages.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

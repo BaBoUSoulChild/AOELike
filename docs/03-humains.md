@@ -130,7 +130,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Fondations qu'il bâtit | environ 80 % 🟢 (maîtrise = (construction + intelligence) × 5 %) | #53 |
 | Reprise des fondations | Il remonte la qualité des fondations d'un bâtiment à la sienne, pour un quart de son prix (bouton de la fiche du bâtiment) 🟢 | #55 |
 | Entretien | 60 % par minute, contre 6 % pour un villageois 🟢 | #55 |
-| Fondations renforcées | Il pourra renforcer un bâtiment contre les séismes, contre un peu de bois et de pierre 🔵 | #74 |
+| Fondations renforcées | « Renforcer contre les séismes » (fiche du bâtiment, quand les apocalypses sont actives) : 20 % du prix, moitié bois moitié pierre, 10 de chaque au moins, 25 % du travail ; le séisme fait alors deux fois moins de dégâts 🟢 🟡 | #74 |
 | Autres ordres | Comme tout humain : récolter, déposer, se battre, se mettre à l'abri 🟢. Il récolte 4 par coup et frappe à 2 : moins bien qu'un villageois | #54 |
 | Courage | Au hasard, comme le villageois 🟢 | #54 |
 | Nom | Prénom breton ; « Artisan » ou « Artisane » dans sa fiche, ses toasts et l'aide 🟢 | #83, #54 |
@@ -205,19 +205,19 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 - Premières versions, dessinées par `tools/pixel-art/make_knight.py` à partir d'un modèle en volumes (le même modèle donne toutes les directions et les poses). À retoucher dans l'atelier 🟡.
 - Anneau de sélection 1,5 fois plus large ; **coup reçu** : il clignote en rouge et recule, comme les autres.
 
-## 3.6 Sorcière — Sprint 19 (#78)
-**Rôle** : prédire les apocalypses, dans « l'ancien temps », avant l'observatoire.
+## 3.6 Sorcière — 🟢 en jeu (#78, sprint 19)
+**Rôle** : prédire les apocalypses, dans « l'ancien temps », avant l'observatoire. Classe `Witch` (`scenes/entities/witch.gd`), fiche `[sorciere]` de `resources/classes.cfg`, réglages de la prévision dans `[sorciere]` de `resources/apocalypses.cfg`.
 
 | Caractéristique | Prévu | Source |
 |---|---|---|
-| Classe | Humaine : elle peut tout faire, mais part avec une grande intelligence 🔵 | #78 |
-| Valeurs de départ | ⚪ à définir | |
+| Classe | Humaine : elle peut tout faire, mais part avec une grande intelligence 🟢. Toujours une femme : « Sorcière » 🟢 | #78 |
+| Valeurs de départ | PV 25, attaque 2, défense 0, construction 1, **intelligence 12** (la plus haute), récolte 6, endurance 4 ; production 10 s 🟡 | #78 |
 | Lieu | Vit dans la hutte de sorcière ([Bâtiments](05-batiments.md#hutte-de-sorcière)) | #78 |
 | Disponible | Dès le début de la partie 🔵 | #78 |
-| Comment l'obtenir | On construit la hutte (75 bois), puis on y produit la sorcière : 50 or, 1 place, une seule par hutte 🔵 | #78 |
-| Prédictions | Type de catastrophe et zone approximative, environ une journée de jeu avant 🔵 | #78 |
-| Fiabilité | Ne rate jamais une vraie apocalypse 🔵. Fausses alertes : 4 sur 10 au début, moins à mesure qu'elle gagne en intelligence et en expérience 🔵. | #78 |
-| Apparence | Robe, chapeau, bâton ; animation de transe 🔵 | #78 |
+| Comment l'obtenir | On construit la hutte (75 bois), puis on y produit la sorcière : 50 or, 1 place, une seule par hutte 🟢 (« Chaque hutte loge une seule sorcière ») | #78 |
+| Prédictions | Le type et la direction depuis le village (« au nord », « tout près du village »), 600 s (une journée de jeu) avant 🟢 ; toast, mini-carte, narrateur. Une sorcière qui arrive annonce aussitôt ce qui vient dans la journée 🟢 | #78 |
+| Fiabilité | Ne rate jamais une vraie apocalypse 🟢. Fausses alertes : 4 sur 10 au début, −3 points par point d'intelligence gagné, −1 par mois au village, jamais sous 15 % 🟡 (`Witch.false_rate`). Morte, plus de prévision 🟢 | #78 |
+| Apparence | Robe violette, chapeau pointu, bâton à pierre verte 🟢 (`tools/pixel-art/make_witch.py`, à retoucher dans l'atelier 🟡) ; animation de transe ⚪ (pas encore) | #78 |
 
 ## 3.7 Rôles tenus par n'importe quel humain
 Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec plus ou moins de talent selon sa fiche.

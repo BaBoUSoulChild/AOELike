@@ -150,6 +150,11 @@ static func capture(game: Node) -> Dictionary:
 						"pv": (u as Human).health.hp})
 		d["vagues"] = {"temps": game.raids.elapsed, "suivante": game.raids.next, "annoncee": game.raids._warned,
 			"repoussees": game.raids.repelled_count, "fini": game.raids.finished, "pillards": foes}
+	# les apocalypses (#60) : leur réglage et celles qui sont à venir
+	if game.apocalypses != null:
+		var ap: Dictionary = game.apocalypses.to_dict()
+		ap["frequence"] = game.apocalypses.frequency
+		d["apocalypses"] = ap
 	# la faune
 	var packs: Array = []
 	for p: BoarPack in game._packs:
@@ -239,6 +244,13 @@ static func apply(game: Node, d: Dictionary) -> void:
 	_apply_humans(game, d.get("humains", []))
 	_apply_wildlife(game, d.get("meutes", []), d.get("gibier", []))
 	_apply_raids(game, d.get("vagues", {}))
+	var ap: Dictionary = d.get("apocalypses", {})
+	if game.apocalypses != null and not ap.is_empty():
+		game.apocalypses.frequency = str(ap.get("frequence", game.apocalypses.frequency))
+		game.apocalypses.load_dict(ap)
+		# le réglage de la partie sauvée, même si l'écran titre a changé depuis
+		if game.apocalypses.is_on():
+			game._build_alarm_button()
 	var cam: Array = d.get("camera", [])
 	if cam.size() == 2:
 		game._camera.zoom = Vector2.ONE * float(cam[1])

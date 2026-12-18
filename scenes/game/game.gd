@@ -4064,6 +4064,10 @@ func _input(event: InputEvent) -> void:
 			and (event as InputEventKey).keycode == KEY_F3:
 		toggle_pack_zones()
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F2:
+		# mise au point (#60) : un séisme dans quelques secondes, avec ses signes
+		build_apocalypses("jamais").trigger("seisme", true)
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_F4:
 		debug_damage_town_center()
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
@@ -5187,6 +5191,9 @@ func _build_goal() -> void:
 	_end_screen.title_requested.connect(_on_back_pressed)
 	if mode == MODE_SURVIVAL:
 		_build_raids()
+	# les apocalypses (#60) : dans les modes avec un but, selon le réglage
+	if has_goal():
+		build_apocalypses(apocalypse_frequency if apocalypse_frequency != "" else Settings.apocalypses)
 	_goal_label.visible = has_goal()
 	if mode == MODE_TUTORIAL:
 		_build_tutorial()
@@ -5235,6 +5242,188 @@ func push_toasts_below(y: float) -> void:
 	var usual: float = _fullscreen_button.offset_bottom + 4.0 + CLOCK_HEIGHT + 4.0
 	_toasts.offset_top = maxf(usual, y)
 	_toasts.offset_bottom = _toasts.offset_top
+
+# -------------------------------------------------------------------------------
+# Les apocalypses (#60)
+# -------------------------------------------------------------------------------
+## Le réglage des apocalypses de cette partie ; vide : celui de l'écran titre.
+var apocalypse_frequency: String = ""
+var apocalypses: Apocalypses = null
+## « Sonner l'alarme » : tous à l'abri ; un second clic les renvoie au travail.
+var alarm_on: bool = false
+var _alarm_button: Button = null
+const ALARM_TEXT: String = "Alarme"
+const ALARM_END_TEXT: String = "Fin d'alerte"
+
+## Le planificateur des apocalypses, et le bouton de l'alarme (seulement
+## si elles peuvent arriver).
+func build_apocalypses(frequency: String) -> Apocalypses:
+	if apocalypses != null:
+		return apocalypses
+	apocalypses = Apocalypses.new()
+	apocalypses.name = "Apocalypses"
+	apocalypses.setup(self, frequency, map_rng("apocalypses"))
+	add_child(apocalypses)
+	apocalypses.seer = seer_info
+	apocalypses.forecast.connect(_on_apocalypse_forecast)
+	apocalypses.signs.connect(_on_apocalypse_signs)
+	apocalypses.struck.connect(_on_apocalypse_struck)
+	apocalypses.false_alarm.connect(_on_false_alarm)
+	if apocalypses.is_on():
+		_build_alarm_button()
+	return apocalypses
+
+func _build_alarm_button() -> void:
+	if _alarm_button != null:
+		return
+	_alarm_button = Button.new()
+	_alarm_button.name = "BoutonAlarme"
+	_alarm_button.text = ALARM_TEXT
+	_alarm_button.tooltip_text = "Sonner l'alarme : tout le village court à l'abri (un abri, sinon la Maison commune). Un second clic renvoie chacun à son travail."
+	_alarm_button.focus_mode = Control.FOCUS_NONE
+	_alarm_button.anchor_top = 1.0
+	_alarm_button.anchor_bottom = 1.0
+	_alarm_button.offset_left = _pause_button.offset_right + 8.0
+	_alarm_button.offset_right = _alarm_button.offset_left + 120.0
+	_alarm_button.offset_top = _pause_button.offset_top
+	_alarm_button.offset_bottom = _pause_button.offset_bottom
+	_alarm_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_alarm_button.pressed.connect(toggle_alarm)
+	$UILayer.add_child(_alarm_button)
+	_darken_button(_alarm_button)
+	# la ligne d'aide commence après lui
+	_help.offset_left = _alarm_button.offset_right + 8.0
+
+func get_alarm_button() -> Button:
+	return _alarm_button
+
+## Qui voit venir les apocalypses (#78) : rien tant que le village n'a pas
+## de sorcière.
+func seer_info() -> Dictionary:
+	return {}
+
+func toggle_alarm() -> void:
+	if alarm_on:
+		end_alarm()
+	else:
+		sound_alarm()
+
+## Tous les habitants courent au refuge le plus proche : un abri qui a de
+## la place (à « alarme distance » mètres au plus), sinon la Maison commune.
+## Renvoie le nombre d'habitants envoyés.
+func sound_alarm() -> int:
+	alarm_on = true
+	var reach: float = Apocalypses.num("alarme", "distance", 150.0)
+	var room: Dictionary = {}
+	for b: Building in _buildings:
+		if b is Shelter and (b as Shelter).is_open():
+			room[b] = Shelter.capacity() - (b as Shelter).occupants.size()
+	var sent: int = 0
+	for v: Human in _villagers:
+		if not is_instance_valid(v) or v.is_dead() or v.faction != Unit.Faction.PLAYER:
+			continue
+		if v.is_in_hospital() or v.is_in_cave():
+			continue
+		var best: Building = null
+		var best_d: float = INF
+		for s: Variant in room:
+			if int(room[s]) <= 0:
+				continue
+			var d: float = Echelle.ground_distance(v.position, (s as Shelter).door())
+			if d <= reach and d < best_d:
+				best = s
+				best_d = d
+		if best != null:
+			room[best] = int(room[best]) - 1
+		elif _town_center != null and not _town_center.is_ruined():
+			best = _town_center
+		if best != null and v.go_refuge(best):
+			sent += 1
+	_selected_units.clear()
+	_layout_left_panels()
+	if _alarm_button != null:
+		_alarm_button.text = ALARM_END_TEXT
+	notify(ToastStack.Category.ALERT, "Alarme : tous à l'abri ! (%d)" % sent)
+	narrate("alarme", {"nombre": sent, "places": Shelter.capacity()})
+	return sent
+
+## Fin de l'alerte : chacun ressort et reprend son travail.
+func end_alarm() -> void:
+	alarm_on = false
+	for v: Human in _villagers:
+		if is_instance_valid(v) and v.alarmed:
+			v.end_alarm()
+	if _alarm_button != null:
+		_alarm_button.text = ALARM_TEXT
+	notify(ToastStack.Category.PRODUCTION, "Fin de l'alerte : au travail !")
+	_layout_left_panels()
+
+## « au nord », « tout près » : où est ce point, vu du village.
+func where_text(at: Vector2) -> String:
+	if _town_center == null:
+		return ""
+	var v: Vector2 = at - _town_center.position
+	if Echelle.ground_distance(at, _town_center.position) < 30.0:
+		return "tout près du village"
+	return direction_text(v)
+
+func _apocalypse_vars(e: Apocalypses.Event) -> Dictionary:
+	return {"apocalypse": Apocalypses.kind_name(e.kind), "ou": where_text(e.center), "magnitude": e.magnitude,
+		"voyant": e.seer, "delai": EndScreen.duration_text(maxf(0.0, e.at - apocalypses.elapsed)),
+		"rayon": roundi(e.radius)}
+
+## La prévision (#78) : un toast, le narrateur, la zone sur la mini-carte.
+func _on_apocalypse_forecast(e: Apocalypses.Event) -> void:
+	var vars: Dictionary = _apocalypse_vars(e)
+	notify(ToastStack.Category.ALERT, "%s pressent un %s %s, d'ici %s" % [e.seer, vars["apocalypse"], vars["ou"],
+		vars["delai"]], e.center)
+	if _mini_map != null:
+		_mini_map.ping(e.center, 10.0)
+	narrate("prevision", vars)
+
+## Les signes naturels, juste avant le choc : les bêtes fuient, les oiseaux
+## s'envolent, le sol gronde.
+func _on_apocalypse_signs(e: Apocalypses.Event) -> void:
+	var vars: Dictionary = _apocalypse_vars(e)
+	notify(ToastStack.Category.ALERT, "Le sol gronde %s : un %s approche" % [vars["ou"], vars["apocalypse"]], e.center)
+	narrate("signes_" + e.kind if Recits.has_section("narrateur.signes_" + e.kind) else "signes", vars)
+	var reach: float = Apocalypses.num("signes", "animaux", 60.0)
+	var source := Node2D.new()
+	source.position = e.center
+	for node: Node in _units_container.get_children():
+		var a := node as SmallGame
+		if a != null and not a.is_dead() and Echelle.ground_distance(a.position, e.center) <= reach:
+			a.react_to_threat(source)
+	source.free()
+	if _ambience != null and _ambience.is_on():
+		_ambience.spawn_flock()
+	_camera_shake(e.center, 0.15 * e.magnitude, 2.0)
+
+## Le choc.
+func _on_apocalypse_struck(e: Apocalypses.Event) -> void:
+	tally["apocalypses"] = int(tally.get("apocalypses", 0)) + (0 if e.aftershock else 1)
+	match e.kind:
+		"seisme":
+			_earthquake(e)
+
+## Une fausse alerte : rien ne se passe.
+func _on_false_alarm(e: Apocalypses.Event) -> void:
+	var vars: Dictionary = _apocalypse_vars(e)
+	notify(ToastStack.Category.PRODUCTION, "Fausse alerte : pas de %s %s" % [vars["apocalypse"], vars["ou"]], e.center)
+	narrate("fausse_alerte", vars)
+
+## La secousse de l'écran, plus forte près de l'épicentre (de 0 à 1).
+func _camera_shake(at: Vector2, strength: float, seconds: float) -> void:
+	var cam := _camera as IsoCamera
+	if cam == null:
+		return
+	var d: float = Echelle.ground_distance(cam.position, at)
+	var k: float = clampf(1.0 - d / 300.0, 0.25, 1.0)
+	cam.shake(strength * k, seconds)
+
+## Le séisme (#74).
+func _earthquake(e: Apocalypses.Event) -> void:
+	notify(ToastStack.Category.ALERT, "Séisme %s !" % where_text(e.center), e.center)
 
 func _build_raids() -> void:
 	raids = Raids.new()

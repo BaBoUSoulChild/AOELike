@@ -18,6 +18,7 @@ var _ui_choice: OptionButton
 var _colors_choice: OptionButton
 var _climate_choice: OptionButton
 var _difficulty_choice: OptionButton
+var _apocalypse_choice: OptionButton
 ## Le choix du mode (#145), avant « Jouer » : un bouton par mode, et une
 ## phrase qui explique celui qui est choisi.
 var mode_buttons: Dictionary = {}
@@ -35,6 +36,7 @@ const ICONS_HELP: String = "Une petite icône au-dessus de chaque villageois dit
 const CLIMATE_HELP: String = "Un seul climat par carte : il décide des saisons, de la météo et du froid.\nTempéré : printemps, été, automne et hiver, de 3 mois chacun. Les autres climats arrivent bientôt."
 const SEED_HELP: String = "Une même graine donne toujours la même carte. Vide : une carte au hasard.\nLa graine de la partie s'affiche dans son menu, avec « Rejouer cette carte »."
 const DIFFICULTY_HELP: String = "Mode Survie : le nombre et la force des vagues de pillards.\nFacile : 5 vagues, la première après 10 minutes. Normale : 10 vagues. Difficile : 10 vagues plus tôt et plus fortes."
+const APOCALYPSE_HELP: String = "Séismes et autres catastrophes, en Survie et en Village paisible.\nRares : une toutes les 40 à 60 minutes ; normales : 25 à 40 ; fréquentes : 12 à 20. Jamais avant 20 minutes de jeu."
 const BUBBLES_HELP: String = "Toutes : les personnages disent ce qu'ils ressentent et répondent aux ordres.\nImportantes : douleur, peur, deuil, et leur réponse quand on clique sur eux.\nAucune : ils se taisent."
 
 func _ready() -> void:
@@ -307,6 +309,14 @@ func _build_settings_panel() -> void:
 	_difficulty_choice = _add_choice(box, "Difficulté", diff_labels, maxi(0, diffs.find(Settings.difficulty)), DIFFICULTY_HELP)
 	_difficulty_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_difficulty(diffs[i]))
+	# les apocalypses (#60) : jamais, rares, normales, fréquentes
+	var freqs: Array[String] = Apocalypses.FREQUENCIES
+	var freq_labels: Array[String] = []
+	for f: String in freqs:
+		freq_labels.append(str(Apocalypses.FREQUENCY_NAMES[f]))
+	_apocalypse_choice = _add_choice(box, "Apocalypses", freq_labels, maxi(0, freqs.find(Settings.apocalypses)), APOCALYPSE_HELP)
+	_apocalypse_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_apocalypses(freqs[i]))
 	# climat de la carte (#72) : les climats pas encore jouables sont grisés
 	var ids: Array = Climate.ids()
 	var labels: Array[String] = []

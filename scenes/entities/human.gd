@@ -248,6 +248,12 @@ func _update_rest(delta: float) -> void:
 ## Il sort de la maison ou de la grotte (tout ordre, ou repos terminé). La
 ## grotte l'oublie et il ressort devant l'entrée (#133).
 func _leave_shelter() -> void:
+	if _in_refuge != null:
+		var refuge: Building = _in_refuge
+		_in_refuge = null
+		position = refuge_door(refuge)
+		if refuge is Shelter:
+			(refuge as Shelter).forget(self)
 	if _in_hospital != null:
 		var hospital: Hospital = _in_hospital
 		_in_hospital = null
@@ -340,6 +346,7 @@ func is_settled() -> bool:
 func _update_state(delta: float) -> void:
 	_check_cave_arrival()
 	_check_hospital()
+	_check_refuge()
 	match _state:
 		State.GOING_TO_RES:
 			if not _has_resource():
@@ -689,6 +696,7 @@ func move_to(world_pos: Vector2) -> void:
 	_build_target = null
 	_cave_target = null
 	_hospital_target = null
+	_refuge_target = null
 	super.move_to(world_pos)
 
 # -------------------------------------------------------------------------------
@@ -725,6 +733,94 @@ func leave_cave(at: Vector2) -> void:
 	position = at
 	_leave_shelter()
 	stop()
+
+# -------------------------------------------------------------------------------
+# L'alarme des apocalypses (#60) : tous à l'abri
+# -------------------------------------------------------------------------------
+## Le refuge vers lequel il court (un abri, ou la Maison commune), ou celui
+## où il est à l'abri.
+var _refuge_target: Building = null
+var _in_refuge: Building = null
+## Envoyé par l'alarme : il reprendra sa tâche à la fin de l'alerte.
+var alarmed: bool = false
+## Arrivé à un refuge plein ou tombé : il attend dehors la fin de l'alerte.
+var _alarm_outside: bool = false
+
+## Devant l'entrée du refuge : la porte de l'abri, le pied de la Maison commune.
+static func refuge_door(b: Building) -> Vector2:
+	if b is Shelter:
+		return (b as Shelter).door()
+	return b.position + Vector2(0.0, b.get_footprint_half().y + 14.0)
+
+## Ordre de l'alarme : il garde sa tâche et court au refuge. Faux s'il ne
+## peut pas (mort, déjà soigné à l'hôpital ou à l'abri dans une grotte).
+func go_refuge(b: Building) -> bool:
+	if is_dead() or b == null or _in_hospital != null or _in_cave != null:
+		return false
+	if _in_refuge == b:
+		alarmed = true
+		return true
+	var keep: bool = not is_resting() and not is_training()
+	if keep:
+		_save_task()
+	move_to(refuge_door(b))
+	_has_task_saved = keep
+	_refuge_target = b
+	_alarm_outside = false
+	alarmed = true
+	return true
+
+func get_refuge_target() -> Building:
+	return _refuge_target
+
+func is_in_refuge() -> bool:
+	return _in_refuge != null
+
+func get_refuge() -> Building:
+	return _in_refuge
+
+## Fin de l'alerte : il sort (s'il était entré) et reprend sa tâche.
+func end_alarm() -> void:
+	if not alarmed:
+		return
+	alarmed = false
+	# un autre ordre depuis l'alarme : il garde ce nouvel ordre
+	var obeys: bool = _in_refuge != null or _refuge_target != null or _alarm_outside
+	_alarm_outside = false
+	_refuge_target = null
+	if not obeys:
+		return
+	var i: int = 0
+	if _in_refuge is Shelter:
+		i = maxi(0, (_in_refuge as Shelter).occupants.find(self))
+	if _in_refuge != null:
+		var refuge: Building = _in_refuge
+		_in_refuge = null
+		position = (refuge as Shelter).exit_point(i) if refuge is Shelter else refuge_door(refuge)
+		if refuge is Shelter:
+			(refuge as Shelter).forget(self)
+		super._leave_shelter()
+	if is_dead():
+		return
+	if _has_task_saved:
+		_resume_task()
+	else:
+		stop()
+
+func _check_refuge() -> void:
+	if _refuge_target == null or _state != State.FREE or _moving:
+		return
+	var b: Building = _refuge_target
+	_refuge_target = null
+	if not is_instance_valid(b) or b.is_ruined() or Echelle.ground_distance(position, refuge_door(b)) > 4.5:
+		_alarm_outside = alarmed
+		return
+	if b is Shelter and not (b as Shelter).admit(self):
+		_alarm_outside = alarmed
+		return
+	_in_refuge = b
+	set_selected(false)
+	_enter_shelter()
 
 # -------------------------------------------------------------------------------
 # Se faire soigner à l'hôpital (#119)

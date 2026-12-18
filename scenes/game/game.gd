@@ -5882,18 +5882,17 @@ func goal_text() -> String:
 			parts.append("%d ennemi%s" % [left, "s" if left > 1 else ""])
 		return " · ".join(parts)
 	if mode == MODE_CONQUEST and enemy_camp != null:
-		var parts: Array[String] = []
+		# deux lignes : le but, puis la menace (recette du sprint 20 : passé à
+		# la ligne n'importe où, le texte en prenait trois)
 		var left: int = enemy_camp.producers_left()
 		if enemy_camp.finished:
-			parts.append("Le camp ennemi est détruit")
-		else:
-			parts.append("Conquête : %d bâtiment%s à abattre" % [left, "s" if left > 1 else ""])
-			parts.append("attaque dans %s" % clock_text(enemy_camp.time_to_next()))
+			return "Le camp ennemi est détruit"
+		var parts: Array[String] = ["attaque dans %s" % clock_text(enemy_camp.time_to_next())]
 		# les gardes restent au camp : seuls comptent ceux qui marchent
 		var marching: int = enemy_camp.attackers_left()
 		if marching > 0:
-			parts.append("%d ennemi%s en marche" % [marching, "s" if marching > 1 else ""])
-		return " · ".join(parts)
+			parts.append("%d assaillant%s" % [marching, "s" if marching > 1 else ""])
+		return "Conquête : %d bâtiment%s à abattre\n%s" % [left, "s" if left > 1 else "", " · ".join(parts)]
 	if mode == MODE_PEACEFUL:
 		var parts: Array[String] = []
 		for p: Array in GameModes.PARTS:

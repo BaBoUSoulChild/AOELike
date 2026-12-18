@@ -14,7 +14,7 @@ Le mode **Conquête** : des pillards ont dressé leur camp à l'autre bout de la
 - Des **gardes** surveillent le camp : {camp.gardes_facile} en Facile, jusqu'à {camp.gardes_difficile} en Difficile. Ils attaquent tout ennemi qu'ils voient, mais ne s'éloignent pas à plus de {camp.laisse} m de leur poste. Tant que la caserne tient, elle remplace un garde tombé au bout de {camp.releve} secondes.
 - La caserne ennemie a {camp.caserne_pv} PV, l'écurie {camp.ecurie_pv}. Un soldat leur retire {ennemis.soldat_batiment} PV par coup : à plusieurs, ça va vite.
 - Pour attaquer un bâtiment ennemi : sélectionnez vos soldats, puis clic droit (ou tap) dessus. Sa fiche dit ce qu'il forme et quand part la prochaine attaque.
-- En haut de l'écran, l'objectif montre les bâtiments ennemis encore debout, le temps avant la prochaine attaque et les ennemis sur la carte.
+- En haut de l'écran, l'objectif montre les bâtiments ennemis encore debout, le temps avant la prochaine attaque et les assaillants en marche.
 
 ## Ce que ça change
 Il ne suffit plus de tenir : il faut aussi attaquer. Le village doit à la fois se défendre et former une troupe assez forte pour aller loin de la Maison commune.

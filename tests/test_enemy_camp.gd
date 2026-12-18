@@ -152,7 +152,7 @@ func _check_attacks() -> void:
 		check(u.faction == Unit.Faction.ENEMY and u.is_raiding(), "il marche sur la Maison commune")
 		check(Echelle.ground_distance(u.position, barracks.position) < 30.0, "il sort de la caserne")
 	check(_told("camp_attaque") != null, "le narrateur raconte la sortie")
-	check("attaque dans" in _plain(game.goal_text()) and "1 ennemi en marche" in _plain(game.goal_text()),
+	check("attaque dans" in _plain(game.goal_text()) and "\nattaque dans" in game.goal_text() and "1 assaillant" in _plain(game.goal_text()),
 		"l'objectif compte les ennemis : « %s »" % _plain(game.goal_text()))
 	for u: Human in group.duplicate():
 		u.health.kill()

@@ -67,7 +67,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Gardes | Des pillards vigilants, postés devant les portes, puis entre les bâtiments et dans les coins. Un garde ne poursuit pas au-delà de 24 m de son poste (`laisse`) ; arrêté loin de son poste, il y retourne | 🟢 🟡 |
 | Relève | Tant que la caserne tient, elle remplace un garde tombé au bout de 90 s (`releve`) | 🟢 🟡 |
 | Présentation | 20 s après le départ : toast « Le camp ennemi est au nord-est » (un clic y mène), signal de 5 s sur la mini-carte, récit `objectif_conquete` avec la direction et la distance | 🟢 |
-| Objectif à l'écran | « Conquête : 2 bâtiments à abattre · attaque dans 4:12 · 3 ennemis en marche » (à la ligne avant l'horloge) | 🟢 |
+| Objectif à l'écran | « Conquête : 2 bâtiments à abattre », puis à la ligne « attaque dans 4:12 · 3 assaillants » | 🟢 |
 | Victoire | La caserne et l'écurie détruites : « La caserne et l'écurie ennemies sont détruites : le camp ne lancera plus d'attaque. » | 🟢 🔵 |
 | Défaite | La Maison commune tombe | 🟢 🔵 |
 | Écran de fin | Le bilan ajoute les bâtiments du camp détruits, les attaques sorties et repoussées, les ennemis abattus | 🟢 |

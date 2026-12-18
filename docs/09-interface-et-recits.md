@@ -208,7 +208,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **Objectif**, en haut au centre de l'écran, rafraîchi 4 fois par seconde :
   - Survie : « Survie : vague 2 sur 5 dans 4:12 · 3 ennemis sur la carte » ;
   - Village paisible : « Objectif : 12/20 habitants · 1/3 maisons · 0/1 ferme » ;
-  - Conquête (#80) : « Conquête : 2 bâtiments à abattre · attaque dans 4:12 · 3 ennemis en marche ».
+  - Conquête (#80) : « Conquête : 2 bâtiments à abattre », puis à la ligne « attaque dans 4:12 · 3 assaillants ».
   - L'objectif tient dans 260 pixels de large et passe à la ligne avant l'horloge (recette du sprint 20).
 - **Village paisible** : objectif 20 habitants, 3 maisons et 1 ferme 🔵 (décision 61). Une maison ou une ferme compte terminée et debout ; les habitants sont la population. Chaque partie atteinte est saluée une fois (toast, récit `objectif_partie`) ; tout atteint, c'est la victoire. Pas de vagues ; défaite si la Maison commune tombe (meutes, usure).
 - **Écran de fin**, commun à tous les modes (`EndScreen`) : « Victoire ! » ou « Défaite », la raison, puis le bilan : durée, mode (et difficulté), vagues repoussées et ennemis abattus en Survie, bâtiments du camp détruits, attaques sorties et repoussées en Conquête, habitants, recrues et morts, bâtiments construits, et le dernier grand moment de la chronique. Boutons « Rejouer cette carte » (même graine) et « Écran titre ». Le jeu est en pause derrière.

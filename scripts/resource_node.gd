@@ -20,20 +20,23 @@ const SPRITE_SCALE: float = 0.72
 ## À l'échelle (#127) : les rochers d'or et de pierre font 2,5 m de haut, les
 ## buissons de baies 1,2 m. Leurs dessins (et leurs zones de clic, calculées à
 ## SPRITE_SCALE) sont agrandis d'autant.
-const ROCK_SCALE: float = 1.9
+## Nouveau style : les dessins sont faits à leur taille d'affichage
+## (tools/pixel-art/make_resources_v2.py), donc SPRITE_SCALE × ROCK_SCALE et
+## SPRITE_SCALE × BUSH_SCALE valent 1 : montrés pixel pour pixel.
+const ROCK_SCALE: float = 1.0 / SPRITE_SCALE
 ## Le rocher grandit autour de son centre (celui de sa zone de clic) : il
 ## reste posé au milieu de sa tuile.
 const ROCK_CENTER: Vector2 = Vector2(-4.0, 10.0)
-const BUSH_SCALE: float = 1.4
+const BUSH_SCALE: float = 1.0 / SPRITE_SCALE
 
 const TEX_GOLD: Texture2D = preload("res://assets/shared/resources/gold_rock.png")
 const TEX_GOLD_EMPTY: Texture2D = preload("res://assets/shared/resources/gold_rock_empty.png")
-const OFFSET_GOLD: Vector2 = Vector2(0.0, -1.5)
+const OFFSET_GOLD: Vector2 = Vector2(2.0, -7.0)
 ## La carrière de pierre (#70) : le rocher d'or retaillé dans le granit
 ## (tools/pixel-art/make_stone.py), même taille, même ancrage, même zone de clic.
 const TEX_STONE: Texture2D = preload("res://assets/shared/resources/stone_rock.png")
 const TEX_STONE_EMPTY: Texture2D = preload("res://assets/shared/resources/stone_rock_empty.png")
-const OFFSET_STONE: Vector2 = Vector2(0.0, -1.5)
+const OFFSET_STONE: Vector2 = Vector2(2.0, -7.0)
 
 ## Étapes de coupe de l'arbre (#44) : entaillé dès le premier coup de hache
 ## (sous 90 % de son bois), penché sous la moitié (#104). Au nouveau style,
@@ -60,7 +63,7 @@ const LEAN_ANGLE: float = 0.07
 ## coordonnées locales du nœud (échelle et décalage déjà appliqués).
 ## Générées par tools/hit_shapes.py ; à régénérer si le PNG, SPRITE_SCALE
 ## ou les décalages changent (le test des zones de clic le vérifie).
-const HIT_GOLD: Array[Vector2] = [Vector2(-28.1, 9.7), Vector2(-22.3, 2.5), Vector2(-6.5, -9.7), Vector2(-2.2, -9.7), Vector2(13.0, -2.5), Vector2(20.2, 4.7), Vector2(22.3, 11.2), Vector2(18.7, 22.0), Vector2(13.0, 28.4), Vector2(0.0, 30.6), Vector2(-17.3, 25.6), Vector2(-29.5, 18.4), Vector2(-30.2, 16.9)]
+const HIT_GOLD: Array[Vector2] = [Vector2(-41.0, -2.2), Vector2(-36.0, -7.2), Vector2(-28.8, -10.1), Vector2(-2.9, -13.7), Vector2(24.5, -13.7), Vector2(38.9, -6.5), Vector2(43.9, 0.0), Vector2(44.6, 6.5), Vector2(41.8, 13.0), Vector2(25.9, 25.9), Vector2(2.9, 30.2), Vector2(-31.0, 24.5), Vector2(-38.2, 17.3), Vector2(-41.8, 7.2)]
 
 ## Buisson de baies (#103) : de la nourriture sûre, près de la Maison commune.
 ## Plein, puis cueilli (il reste sur place, comme une souche). Dessins tirés
@@ -68,7 +71,7 @@ const HIT_GOLD: Array[Vector2] = [Vector2(-28.1, 9.7), Vector2(-22.3, 2.5), Vect
 const TEX_BERRY: Texture2D = preload("res://assets/shared/resources/berry_bush.png")
 const TEX_BERRY_EMPTY: Texture2D = preload("res://assets/shared/resources/berry_bush_empty.png")
 const OFFSET_BERRY: Vector2 = Vector2(0.0, -14.0)
-const HIT_BERRY: Array[Vector2] = [Vector2(-15.8, -10.1), Vector2(-3.6, -19.4), Vector2(0.7, -20.2), Vector2(5.8, -18.7), Vector2(17.3, -8.6), Vector2(18.0, -5.0), Vector2(16.6, -0.7), Vector2(13.7, 2.2), Vector2(5.0, 5.8), Vector2(-6.5, 5.0), Vector2(-13.0, 2.2), Vector2(-16.6, -2.2), Vector2(-17.3, -5.0)]
+const HIT_BERRY: Array[Vector2] = [Vector2(-14.4, -14.4), Vector2(-7.9, -22.3), Vector2(-2.2, -23.0), Vector2(11.5, -15.8), Vector2(15.1, -9.4), Vector2(14.4, -3.6), Vector2(11.5, -0.7), Vector2(2.9, 3.6), Vector2(-3.6, 3.6), Vector2(-13.0, 1.4), Vector2(-16.6, -2.2), Vector2(-17.3, -4.3)]
 ## Ce qu'il donne (comme dans Age of Empires II, provisoire).
 const BERRY_FOOD: int = 125
 ## Ce que porte un villageois qui en revient : un panier, pas un jambon.
@@ -118,7 +121,7 @@ var _falling: Sprite2D = null
 const SLOT_COUNT: int = 8
 const SLOT_RADIUS: Vector2 = Vector2(56.0, 28.0)
 ## Autour d'un rocher : SLOT_RADIUS × ROCK_SCALE × ROCK_SLOT_FACTOR.
-const ROCK_SLOT_FACTOR: float = 0.85
+const ROCK_SLOT_FACTOR: float = 1.16
 var _slot_owners: Array = []
 
 ## L'index spatial des ressources de la partie en cours (#130) : chaque

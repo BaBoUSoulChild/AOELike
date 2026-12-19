@@ -18,6 +18,10 @@ en grand. Depuis make_villager_v2.py et bake_villager_scale.py, ces dessins
 sont réduits à leur taille d'affichage : relancer ce script tel quel donnerait
 des personnages trop petits. Ne pas le relancer avant de le passer au nouveau
 style.
+
+NOUVEAU STYLE : la carrière, le rocher et le buisson sont maintenant dessinés
+par make_resources_v2.py (plus grands, montrés à l'échelle 1) ; ce script les
+écraserait par les anciens.
 """
 
 import pathlib

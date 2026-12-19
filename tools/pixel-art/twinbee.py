@@ -170,6 +170,37 @@ def vnoise(x, y, freq, seed):
     return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy
 
 
+# --- Neige ------------------------------------------------------------------
+
+# Rendu d'hiver (make_snow_v2.py) : quand SNOW est vrai, les toits sortent
+# couverts de neige. Le jeu montre la différence avec le rendu normal par-
+# dessus le bâtiment, en fondu, quand l'hiver s'installe.
+SNOW = False
+
+
+def snow_cover(out, a, b, lit, seed=3):
+    """Pose la neige sur un pan de toit déjà peint (out, (N, 4)) : a le long
+    de l'avant-toit, b en remontant la pente (m), lit le cran du pan.
+    La neige s'arrête un peu avant l'avant-toit, en festons, avec un bourrelet
+    arrondi plus sombre au bord et quelques creux. Teintes de la rampe brume
+    (blanc lilas, jamais de blanc pur ni de gris)."""
+    s = COL["brume"]
+    base = s[min(4, lit + 1)]
+    shade_ = s[max(1, lit)]
+    deep = s[max(0, lit - 1)]
+    n = vnoise(a, b, 2.4, seed)
+    edge = 0.2 + 0.1 * np.abs(np.sin(a * 4.7 + seed)) + 0.12 * (n - 0.5)
+    cover = b > edge
+    res = out.copy()
+    res[cover] = base
+    res[cover & (b < edge + 0.1)] = shade_
+    res[cover & (b >= edge + 0.1) & (b < edge + 0.16) & (n > 0.6)] = shade_
+    pock = cover & (b > edge + 0.3) & (vnoise(a, b, 4.3, seed + 9) > 0.86)
+    res[pock] = shade_
+    res[pock & (vnoise(a, b, 9.7, seed + 4) > 0.8)] = deep
+    return res
+
+
 # --- Motifs -----------------------------------------------------------------
 
 def pick(n, conds, colors, default):
@@ -203,7 +234,10 @@ def tiles_motif(ramp, lit, width=0.8, row=0.55, length=None, ridge=None):
         if ridge is not None:
             conds.insert(0, b > ridge - 0.25)
             cols.insert(0, light)
-        return pick(len(a), conds, cols, base)
+        out = pick(len(a), conds, cols, base)
+        if SNOW:
+            out = snow_cover(out, a, b, lit)
+        return out
     return motif
 
 

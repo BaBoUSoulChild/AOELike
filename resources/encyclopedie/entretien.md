@@ -6,7 +6,7 @@
 Tout bâtiment s'use avec le temps, même sans attaque. Deux jauges sont à suivre : les points de vie, qui baissent sous les coups et se [réparent](reparation), et l'**entretien**, de 100 % à 0 %, qui baisse avec le temps et remonte quand on entretient le bâtiment.
 
 ## Comment ça marche
-- L'usure suit le calendrier : le bois perd {usure.bois_mois} % par mois, la pierre {usure.pierre_mois} %. Un bâtiment fait des deux s'use selon sa composition. Un mois dure {usure.mois} minutes de jeu en vitesse normale : {usure.bois_minute} % et {usure.pierre_minute} % par minute.
+- L'usure suit le calendrier : le bois perd {usure.bois_mois} % tous les {temps.vie_mois} mois, la pierre {usure.pierre_mois} %. Un bâtiment fait des deux s'use selon sa composition. {temps.vie_mois} mois durent {usure.mois} minutes de jeu en vitesse normale : {usure.bois_minute} % et {usure.pierre_minute} % par minute.
 - De mauvaises fondations l'usent plus vite : jusqu'à {usure.fondations_max} fois plus pour les pires ([construction](construction)).
 - **Coefficient de destruction** : plus l'entretien est bas, plus le bâtiment subit de dégâts. ×1 à 100 %, jusqu'à ×{usure.destruction_max} à 0 %. À 50 %, un coup de 10 en fait 20. La fiche du bâtiment l'affiche (« Dégâts subis »).
 - Sous {usure.neglige} %, le bâtiment a l'air négligé : couleurs passées, mousse, planches disjointes.

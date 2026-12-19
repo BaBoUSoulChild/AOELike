@@ -21,18 +21,19 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Sentiers | L'herbe s'use là où les personnages (humains et animaux) passent souvent : herbe foulée, sentier avec quelques cailloux, puis terre battue, avec des bords irréguliers qui ne dessinent pas les tuiles. Elle repousse d'un état par mois sans passage (`scripts/trails.gd`, dessin par le shader du sol). Seuils 10, 33, 83 passages et repousse d'un état par mois (décision du PO, 15/12) ; un passage = un personnage qui entre sur la tuile 🟡. Sur un sentier ou de la terre battue, on marche 10 % plus vite (décision du PO) | — | #97 |
 
 ## 7.2 Le calendrier et les vitesses de jeu (#57)
-🟢 En jeu depuis le sprint 12 : l'horloge (`scripts/game_clock.gd`), la vitesse de jeu dans le menu de la partie, la date dans le bandeau. Débogage : F6 passe au moment suivant de la journée, F8 avance d'un mois.
+🟢 En jeu depuis le sprint 12 : l'horloge (`scripts/game_clock.gd`), la vitesse de jeu dans le menu de la partie, la date dans le bandeau. Débogage : F6 passe au moment suivant de la journée, F8 avance d'une période de vie (6 mois).
 
 | Règle | Valeur | Statut |
 |---|---|---|
 | Vitesse de jeu | Rapide, normale ou lente, choisie dans le menu de la partie (bouton « Menu »). Elle peut changer en cours de partie, et reste choisie pour la partie suivante. | 🔵 🟢 |
-| Un mois | 15 minutes (rapide), 30 minutes (normale), 1 heure (lente). | 🔵 🟢 |
+| Un mois | Calendrier rapide (choix du PO du 19/12) : 2 min 30 (rapide), 5 minutes (normale), 10 minutes (lente). Une saison dure 15 minutes et une année une heure en vitesse normale. | 🔵 🟢 |
 | Ce que la vitesse change | Tout le jeu, comme dans Age of Empires II : les personnages, la production et le calendrier accélèrent ou ralentissent ensemble (le temps du moteur, ×0,5, ×1 ou ×2). La caméra garde sa vitesse. | 🔵 🟢 |
-| Un mois | 3 journées. | 🔵 🟢 |
+| Un mois | 1 journée (5 minutes). | 🔵 🟢 |
+| Période de vie | 30 minutes de jeu, soit 6 mois du calendrier (`GameClock.LIFE_PERIOD_SECONDS`) : l'âge, la santé, l'expérience, l'usure des bâtiments, les repas du village, les naissances des animaux et la repousse des sentiers gardent le rythme d'avant le calendrier rapide (choix du PO). Les âges s'affichent en mois et en années du calendrier (« 1 an et demi »). | 🔵 🟢 |
 | Une journée | 2/3 de jour, 1/3 de nuit. L'aube dure les premiers 6 % de la journée, le crépuscule commence à 58 %. Pour l'heure affichée, midi tombe au tiers de la journée : le jour se lève à 4 h, la nuit tombe à 20 h 🟡. | 🔵 🟢 |
 | Une saison | 3 mois. | 🔵 (en climat tempéré) |
 | Une année | 12 mois. | 🔵 🟢 |
-| Signaux | aube, midi, crépuscule, nuit, nouveau jour, nouveau mois, nouvelle saison. | 🔵 🟢 |
+| Signaux | aube, midi, crépuscule, nuit, nouveau jour, nouveau mois, nouvelle saison, nouvelle période de vie. | 🔵 🟢 |
 | Affichage | Une icône soleil ou lune qui avance sur un petit cadran, et la date : « Mois 3 · An 1 », en haut à droite. Une icône de météo à côté (#58). La partie commence au matin du premier jour. | 🔵 🟢 |
 
 Ce que cela donne en temps réel 🔵 :
@@ -64,10 +65,10 @@ Ce que cela donne en temps réel 🔵 :
 
 | Saison (tempéré) | Froid 🟡 | Météo la plus fréquente 🟡 | Décor 🟢 |
 |---|---|---|---|
-| Printemps | la nuit | pluie, nuages | herbe verte, arbres verts, papillons et lucioles |
+| Printemps | la nuit | pluie, nuages | herbe d'un vert tendre, chênes en fleurs, bouleaux et saules vert tendre, pousses claires des résineux (nouveau style), papillons et lucioles |
 | Été | aucun (nuits douces) | soleil, canicule, orages | herbe un peu jaunie |
 | Automne | la nuit | nuages, pluie, vent, brouillard | herbe roussie, arbres roux, feuilles qui tombent ; plus d'insectes |
-| Hiver | jour et nuit, loin des bâtiments | neige, nuages | herbe terne, arbres nus ; plus d'insectes |
+| Hiver | jour et nuit, loin des bâtiments | neige, nuages | herbe terne, feuillus nus, résineux enneigés, buissons de baies nus ; neige sur les rochers, les buissons et la grotte (couches `_snow.png` de `make_snow_caps.py`, un seul réglage `ResourceNode.set_snow`) ; plus d'insectes |
 
 Le froid est celui de la nuit (#57) : −10 % de force loin des bâtiments. Les arbres d'automne et d'hiver ont leurs propres dessins, tirés avec ceux d'été par `tools/pixel-art/make_trees_v2.py` (nouveau style). Les fermes (rien ne pousse en hiver), les baies plus abondantes en été et les naissances du printemps viendront avec leurs tickets (#71, #69).
 

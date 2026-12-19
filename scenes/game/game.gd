@@ -315,6 +315,10 @@ var climate: Climate = null
 ## Les sentiers (#97) : l'herbe s'use là où l'on passe souvent.
 var trails: Trails = null
 var _season_refresh: float = 0.0
+## La neige posée sur le monde (0 à 1) : celle de la saison (climats.cfg,
+## clé « neige ») ou celle qui vient de tomber, la plus forte des deux.
+## Les toits la reprennent (Building.roof_snow), le décor aussi.
+var snow_level: float = 0.0
 const SEASON_REFRESH: float = 1.0
 var _season_key: Vector2 = Vector2(-1.0, -1.0)
 var weather_changes: bool = true
@@ -435,8 +439,12 @@ func _exit_tree() -> void:
 # -------------------------------------------------------------------------------
 ## Couleurs vives (retour du test de la V1) : une passe sur l'image du monde,
 ## entre le monde et l'interface ; « D'origine » dans les réglages la coupe.
-const COLOR_SATURATION: float = 1.25
-const COLOR_CONTRAST: float = 1.08
+## Nouveau style : elle avive surtout les couleurs passées (vibrance) et garde
+## les pastels ; l'ancienne passe (saturation × 1,25, contraste × 1,08) les
+## rendait criards.
+const COLOR_VIBRANCE: float = 0.2
+const COLOR_SATURATION: float = 1.0
+const COLOR_CONTRAST: float = 1.03
 var color_grade: ColorRect = null
 
 func _build_color_grade() -> void:
@@ -449,6 +457,7 @@ func _build_color_grade() -> void:
 	color_grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://scenes/world/color_grade.gdshader")
+	mat.set_shader_parameter("vibrance", COLOR_VIBRANCE)
 	mat.set_shader_parameter("saturation", COLOR_SATURATION)
 	mat.set_shader_parameter("contrast", COLOR_CONTRAST)
 	color_grade.material = mat
@@ -471,6 +480,7 @@ func _build_clock() -> void:
 	clock.night.connect(_on_night)
 	clock.dawn.connect(_on_dawn)
 	clock.new_month.connect(_on_new_month)
+	clock.new_life_period.connect(_on_new_life_period)
 
 # -------------------------------------------------------------------------------
 # La météo (#58)
@@ -518,7 +528,7 @@ func apply_season(force: bool = true) -> void:
 	if force or key != _season_key:
 		_season_key = key
 		for n: ResourceNode in _resource_nodes:
-			if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD:
+			if is_instance_valid(n) and (n.resource_type == ResourceNode.Type.WOOD or n.berries):
 				n.set_look(climate.tree_look_at(season, progress, n.season_turn))
 	var insects: bool = climate.insects(season)
 	if _ambience != null:
@@ -546,7 +556,7 @@ func _build_trails() -> void:
 	trails.setup(MAP_W, MAP_H)
 	_ground.set_wear(trails.texture, false)
 	trails.changed.connect(_on_trail_changed)
-	clock.new_month.connect(func(_m: int, _y: int) -> void: trails.regrow())
+	clock.new_life_period.connect(func(_p: int) -> void: trails.regrow())
 
 func _on_trail_changed(_tile: Vector2i, state: int) -> void:
 	_ground.set_wear(trails.texture, trails.any_wear())
@@ -583,6 +593,10 @@ func _apply_weather() -> void:
 		_ambience.wet = rain + snow > 0.3
 		_ambience.snow_cover = w.snow_cover
 	_ground.set_weather(w.snow_cover, w.wetness, w.dryness)
+	snow_level = maxf(climate.snow_at(clock.season_index(), season_progress()), w.snow_cover)
+	Building.roof_snow = snow_level
+	# et sur les rochers, les buissons et la grotte (ResourceNode.SNOW_MATERIAL)
+	ResourceNode.set_snow(snow_level)
 	_weather_fx.show_weather(rain, snow, fog, heat * (1.0 - Conditions.darkness), w.wind(), Conditions.light)
 
 ## Nouveau temps : un toast avec son icône, et le narrateur explique ce
@@ -843,9 +857,9 @@ func _update_world(delta: float) -> void:
 		_season_refresh = SEASON_REFRESH
 		apply_season(false)
 
-## Date d'un récit de la chronique : « Mois 1, jour 2, 14 h 05 ».
+## Date d'un récit de la chronique : « Mois 1, an 1, 14 h 05 ».
 func chronicle_date() -> String:
-	return "Mois %d, jour %d, %s" % [clock.month(), clock.day_of_month(), ClockDisplay.hour_text(clock.time_of_day())]
+	return "Mois %d, an %d, %s" % [clock.month(), clock.year(), ClockDisplay.hour_text(clock.time_of_day())]
 
 ## Débogage (#51) : le nombre d'images par seconde, en bas à droite, pour
 ## mesurer la fluidité avant et après le décor vivant.
@@ -924,6 +938,10 @@ func _on_dawn() -> void:
 
 func _on_new_month(month: int, year: int) -> void:
 	narrate("nouveau_mois", {"mois": month, "an": year})
+
+## Une période de vie (30 minutes, 6 mois du calendrier) : le village mange,
+## les animaux font leurs petits.
+func _on_new_life_period(_period: int) -> void:
 	if eating:
 		feed_village()
 	if renewal and wildlife_renewal != null:
@@ -948,7 +966,7 @@ func _on_animal_born(young: Animal) -> void:
 	young.grew_up.connect(func(a: Animal) -> void:
 		narrate("petit_adulte", {"petit": young.get_class_label().to_lower(), "animal": a.get_class_label().to_lower()}))
 	narrate("naissance", {"petit": young.get_class_label().to_lower(),
-		"croissance": SelectionPanel._decimal(LifeRules.num("faune", "croissance", 2.0), 1)})
+		"croissance": GameClock.life_text(LifeRules.num("faune", "croissance", 2.0))})
 
 const ARRIVAL_NAMES: Dictionary = {"lapin": "lapins", "cerf": "cerfs", "sanglier": "sangliers"}
 
@@ -3253,7 +3271,7 @@ func retire(v: Human, replace: bool = true, unhappy: bool = false) -> bool:
 		speak(v, "depart")
 	else:
 		notify(ToastStack.Category.PRODUCTION, "%s prend sa retraite" % v.get_display_name(), v.position)
-		narrate("retraite", {"age": floori(v.life.age) if v.life != null else 0}, v)
+		narrate("retraite", {"age": SelectionPanel.age_text(v.life, v.is_female()).split(" · ")[0] if v.life != null else "0 mois"}, v)
 		speak(v, "retraite")
 		# pas de deuil : un petit moment de joie pour ceux qui sont là (#89)
 		for w: Human in _villagers:
@@ -3314,11 +3332,11 @@ func _on_month_passed(gains: Dictionary, v: Human) -> void:
 ## F8 (débogage) : un mois plus tard, pour l'horloge et pour la vie de
 ## chaque personnage (#57, #64).
 func skip_month() -> void:
-	clock.advance(GameClock.MONTH_SECONDS)
+	clock.advance(GameClock.LIFE_PERIOD_SECONDS)
 	for node: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
 		var u := node as Unit
 		if u != null and u.life != null and not u.is_dead():
-			u.life.advance(GameClock.MONTH_SECONDS)
+			u.life.advance(GameClock.LIFE_PERIOD_SECONDS)
 
 ## Deuil (#83) : tout le village est triste ; le plus proche, s'il est assez
 ## près, pleure son camarade (s'il ne peut pas parler, le suivant).
@@ -3715,7 +3733,7 @@ func _build_resource_bar() -> void:
 	_food_use.add_theme_color_override("font_color", FOOD_USE_CALM)
 	_food_use.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04, 1))
 	_food_use.add_theme_constant_override("outline_size", 3)
-	_food_use.tooltip_text = "Nourriture mangée par mois"
+	_food_use.tooltip_text = "Nourriture mangée à chaque repas, tous les 6 mois"
 	_food_use.visible = false
 	bar.add_child(_food_use)
 	_pop_value = _add_resource_entry(bar, ICON_POP, "Population")

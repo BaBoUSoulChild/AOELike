@@ -5,7 +5,7 @@ extends "res://tests/base_test.gd"
 ## vieillissement ; l'état « en souffrance » ; l'alimentation (le repas du
 ## mois, la faim, la réserve).
 
-const MONTH: float = GameClock.MONTH_SECONDS
+const MONTH: float = GameClock.LIFE_PERIOD_SECONDS
 
 func wants_gauges() -> bool:
 	return true

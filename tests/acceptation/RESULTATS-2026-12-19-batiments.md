@@ -31,3 +31,10 @@ Planches et captures dans `/mnt/project-files/style-twinbee/batiments/`.
 |---|---|---|
 | Flammes au nouveau style, Maison commune en feu (zoom 1 et vue d'ensemble) | ✅ Langues rondes rose-orangé à crème, fumée lilas, pas de noir, à la taille des trous du toit | `14-flammes-jeu.png`, `14-flammes-jeu-vue.png`, `14-flammes-planche.png` |
 | Zones de clic à la silhouette | ✅ Le vide à côté des toits pointus n'est plus pris (vérification ajoutée à `test_click_zones`) | `14-zones-de-clic-avant-apres.png` |
+
+## Neige sur les toits en hiver
+| Scénario | Résultat | Capture |
+|---|---|---|
+| Printemps puis un mois dans l'hiver, village complet (Maison commune, maisons bois et pierre, caserne, écurie, hôpital, camp, abri) | ✅ Tous les toits blancs lilas, festons au bord, tuiles visibles en dessous ; date « Hiver » | `15-neige-jeu-avant-apres.png`, `15-neige-jeu.png` |
+| Planche de tous les bâtiments enneigés | ✅ Y compris versions en pierre et ennemies, tertre de l'abri et chaume de la hutte | `15-neige-planche.png` |
+| Retour du printemps (`test_climate`) | ✅ La neige de saison disparaît, seule reste la neige tombée qui fond | — |

@@ -21,12 +21,15 @@ func _check_start(clock: GameClock) -> void:
 	check(clock.day_number() == 1 and clock.month() == 1 and clock.year() == 1 and clock.phase() == GameClock.Phase.DAY,
 		"la partie commence au matin du premier jour : mois 1, an 1")
 	game._clock_display.refresh("")
-	check(game._clock_display.date_label.text == "Jour 1 · Mois 1 · An 1", "le bandeau affiche la date « Jour 1 · Mois 1 · An 1 » (#175)")
-	check(SelectionPanel.age_text(_life_of_age(0.0), false) == "0 jour" and SelectionPanel.age_text(_life_of_age(0.7), false) == "2 jours"
-		and SelectionPanel.age_text(_life_of_age(1.2), false) == "1 mois", "l'âge en jours avant le premier mois (#175)")
-	check(GameClock.MONTH_SECONDS == 1800.0 and GameClock.DAYS_PER_MONTH == 3,
-		"un mois = 3 journées = 30 minutes de jeu en vitesse normale")
-	check(Upkeep.MINUTES_PER_MONTH == 30.0, "l'usure des bâtiments suit le même mois que le calendrier (30 minutes)")
+	check(game._clock_display.date_label.text == "Mois 1 · An 1", "le bandeau affiche la date « Mois 1 · An 1 » (#175)")
+	# l'âge se compte en périodes de vie de 6 mois (calendrier rapide)
+	check(_age(0.1) == "moins d'un mois" and _age(0.5) == "3 mois" and _age(2.5) == "1 an et 3 mois"
+		and _age(8.0) == "4 ans" and _age(3.0) == "1 an et demi",
+		"l'âge en mois et en années du calendrier : « 3 mois », « 1 an et 3 mois », « 1 an et demi », « 4 ans »")
+	check(GameClock.DAY_SECONDS == 300.0 and GameClock.MONTH_SECONDS == 300.0 and GameClock.MONTHS_PER_SEASON * GameClock.MONTH_SECONDS == 900.0,
+		"calendrier rapide : une journée de 5 minutes fait un mois, une saison dure 15 minutes")
+	check(GameClock.LIFE_PERIOD_SECONDS == 1800.0 and Upkeep.MINUTES_PER_MONTH == 30.0 and Life.month_seconds() == 1800.0,
+		"la vie et l'usure gardent leur rythme : une période de 30 minutes (6 mois du calendrier)")
 
 func _check_day(_unused: GameClock) -> void:
 	# une horloge neuve, pour compter les signaux d'une journée entière
@@ -57,12 +60,15 @@ func _check_calendar() -> void:
 	var seasons: Array = []
 	c.new_month.connect(func(m: int, y: int) -> void: months.append([m, y]))
 	c.new_season.connect(func(s: int) -> void: seasons.append(s))
+	var periods: Array = []
+	c.new_life_period.connect(func(p: int) -> void: periods.append(p))
 	c.advance(GameClock.MONTH_SECONDS + 1.0)
-	check(months == [[2, 1]] and c.date_text() == "Mois 2 · An 1", "trois journées plus tard : « nouveau mois », mois 2")
+	check(months == [[2, 1]] and c.date_text() == "Mois 2 · An 1", "une journée plus tard : « nouveau mois », mois 2")
 	c.advance(GameClock.MONTH_SECONDS * 2.0)
 	check(seasons == [1] and c.season_index() == 1, "trois mois font une saison : « nouvelle saison »")
 	c.advance(GameClock.MONTH_SECONDS * 9.0)
 	check(c.month() == 1 and c.year() == 2 and c.date_text() == "Mois 1 · An 2", "douze mois font une année : « Mois 1 · An 2 »")
+	check(periods == [1, 2], "tous les 6 mois, une nouvelle période de vie (repas, naissances, sentiers) : %s" % str(periods))
 	c.free()
 
 func _check_light() -> void:
@@ -127,10 +133,10 @@ func _check_speed() -> void:
 	menu.speed_choice.select(Settings.Speed.FAST)
 	menu.speed_choice.item_selected.emit(Settings.Speed.FAST)
 	check(Engine.time_scale == 2.0, "vitesse rapide : tout le jeu va deux fois plus vite")
-	check(GameClock.MONTH_SECONDS / Engine.time_scale / 60.0 == 15.0, "un mois dure alors 15 minutes")
+	check(GameClock.LIFE_PERIOD_SECONDS / Engine.time_scale / 60.0 == 15.0, "une période de vie dure alors 15 minutes")
 	menu.speed_choice.item_selected.emit(Settings.Speed.SLOW)
-	check(Engine.time_scale == 0.5 and GameClock.MONTH_SECONDS / Engine.time_scale / 60.0 == 60.0,
-		"vitesse lente : un mois dure une heure")
+	check(Engine.time_scale == 0.5 and GameClock.LIFE_PERIOD_SECONDS / Engine.time_scale / 60.0 == 60.0,
+		"vitesse lente : une période de vie dure une heure")
 	menu.speed_choice.item_selected.emit(Settings.Speed.NORMAL)
 	check(Engine.time_scale == 1.0, "retour en vitesse normale")
 	menu.close()
@@ -145,6 +151,10 @@ func _check_menu() -> void:
 	check(not game._game_menu.visible, "« Reprendre » le referme")
 
 ## Une vie de cet âge, en mois (#175).
+## L'âge affiché, sans « trop vieux » (l'espérance de vie est tirée au hasard).
+func _age(periods: float) -> String:
+	return SelectionPanel.age_text(_life_of_age(periods), false).split(" · ")[0]
+
 func _life_of_age(months: float) -> Life:
 	var l := Life.new(UnitStats.roll("villageois"))
 	l.age = months

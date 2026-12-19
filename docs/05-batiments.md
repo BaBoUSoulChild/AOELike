@@ -30,6 +30,7 @@ Une base commune `Building` 🟢 (#53), dont la Maison commune hérite, regroupe
 - Le dessin suit les points de vie dans les deux sens : un bâtiment réparé redevient endommagé, puis intact 🟢.
 - La première fois qu'il est endommagé, le narrateur explique les dégâts et la réparation. Quand il prend feu : un toast d'alerte « La Maison commune est en feu » et le narrateur 🟢.
 - Nouveau style ([direction artistique](12-direction-artistique.md)) : chaque bâtiment a son script `tools/pixel-art/make_<nom>_v2.py`, qui dessine l'image intacte et ses états à la taille de l'emprise, montrés à l'échelle 1 🟢. Leur zone de clic suit la silhouette du dessin (`tools/building_hit_shapes.py`) : à côté d'un toit pointu, un clic dans le vide ne sélectionne plus le bâtiment 🟢. Les flammes aussi (`fire.png`, 6 images de 64 × 104, `tools/pixel-art/make_fire_v2.py`) 🟢.
+- Neige sur les toits 🟢 : en hiver, la neige se pose peu à peu sur les toits de tous les bâtiments, pendant le premier mois de la saison (clé `neige` de `resources/climats.cfg`), et aussi quand il neige ; elle fond au printemps. Chaque dessin a sa couche de neige (`<dessin>_snow.png`, `tools/pixel-art/make_snow_v2.py`), posée en fondu selon `Building.roof_snow`, recopiée de `Game.snow_level`. Pas de neige sur un bâtiment en feu ni sur une ruine.
 - Débogage 🟢 : **F4** inflige 100 dégâts à la Maison commune, en attendant l'ennemi (#56).
 
 Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.

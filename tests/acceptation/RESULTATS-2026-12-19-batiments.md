@@ -25,3 +25,9 @@ Planches et captures dans `/mnt/project-files/style-twinbee/batiments/`.
 - Couleurs plus saturées en jeu que sur les planches (teinte d'ambiance de jour).
 - Zones de clic en enveloppe convexe : un peu de terrain vide derrière les grands toits.
 - Barres de vie d'un chantier à la hauteur du bâtiment terminé.
+
+## Retouches du même jour : flammes et zones de clic
+| Scénario | Résultat | Capture |
+|---|---|---|
+| Flammes au nouveau style, Maison commune en feu (zoom 1 et vue d'ensemble) | ✅ Langues rondes rose-orangé à crème, fumée lilas, pas de noir, à la taille des trous du toit | `14-flammes-jeu.png`, `14-flammes-jeu-vue.png`, `14-flammes-planche.png` |
+| Zones de clic à la silhouette | ✅ Le vide à côté des toits pointus n'est plus pris (vérification ajoutée à `test_click_zones`) | `14-zones-de-clic-avant-apres.png` |

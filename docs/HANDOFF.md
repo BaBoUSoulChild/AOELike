@@ -449,9 +449,9 @@ Demande du PO du 19/12 : redessiner les bâtiments en parallèle des personnages
 - Tests : `test_click_zones` couvre tous les dessins (maison en pierre, abri, caserne, écurie, ennemis, chantier de chaque taille) ; `test_construction` compare au dessin de chantier de la bonne taille ; `test_building_damage` vise le haut du nouveau toit.
 - Planches et captures : `/mnt/project-files/style-twinbee/batiments/` ; recette : `tests/acceptation/RESULTATS-2026-12-19-batiments.md`.
 ### Points à surveiller
-- Les flammes (`fire.png`) sont encore à l'ancien style et paraissent petites à l'échelle 1.
+- Flammes redessinées après coup (`make_fire_v2.py`, 6 images de 64 × 104).
 - En jeu, les couleurs sortent plus saturées que sur les planches (teinte d'ambiance de jour).
-- Les zones de clic suivent l'enveloppe convexe du dessin : derrière un grand toit, un peu de terrain vide compte comme le bâtiment (gardes du camp ennemi « derrière » la caserne).
+- Zones de clic : elles suivent maintenant la silhouette du dessin (`tools/building_hit_shapes.py`, à relancer après un redessin) ; `Building.point_in_shape()` remplace `Geometry2D.is_point_in_polygon`, qui se trompait parfois sur ces polygones non convexes alignés sur les pixels.
 - Les barres de vie et d'avancement d'un chantier suivent encore la hauteur du bâtiment terminé.
 - Petits détails peu lisibles de loin : têtes de chevaux, emblèmes des étendards, outils du camp de mineurs.
 - L'encyclopédie montre les dessins à hauteur fixe : les grands bâtiments y sont réduits.

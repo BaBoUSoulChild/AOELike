@@ -24,8 +24,12 @@ const CANVAS: Vector2 = Vector2(408, 300)
 const ANCHOR: Vector2 = Vector2(204, 196)
 const FIRE_SPOTS: Array[Vector2] = [Vector2(183.0, 115.0), Vector2(255.0, 122.0), Vector2(186.0, 206.0)]
 ## Zone de clic du dessin, en coordonnées locales : tirée par make_shelter_v2.py.
-const HIT_SPRITE: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-9.0, -140.0), Vector2(-8.0, -140.0), Vector2(10.0, -131.0), Vector2(193.0, 0.0), Vector2(193.0, 1.0), Vector2(1.0, 97.0), Vector2(0.0, 97.0), Vector2(-192.0, 1.0)]
-const HIT_RUIN: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(0.0, -96.0), Vector2(1.0, -96.0), Vector2(193.0, 0.0), Vector2(193.0, 1.0), Vector2(1.0, 97.0), Vector2(0.0, 97.0), Vector2(-192.0, 1.0)]
+const HIT_SPRITE: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-100.0, -45.0), Vector2(-84.0, -63.0), Vector2(-57.0, -82.0), Vector2(-32.0, -92.0),
+	Vector2(-19.0, -94.0), Vector2(-19.0, -121.0), Vector2(-9.0, -140.0), Vector2(10.0, -131.0), Vector2(20.0, -122.0),
+	Vector2(21.0, -94.0), Vector2(34.0, -92.0), Vector2(59.0, -82.0), Vector2(86.0, -63.0), Vector2(101.0, -45.0),
+	Vector2(193.0, 0.0), Vector2(193.0, 1.0), Vector2(1.0, 97.0), Vector2(-192.0, 1.0)]
+const HIT_RUIN: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(0.0, -96.0), Vector2(193.0, 0.0), Vector2(193.0, 1.0), Vector2(1.0, 97.0),
+	Vector2(-192.0, 1.0)]
 
 ## Les personnages à l'abri en ce moment.
 var occupants: Array[Human] = []

@@ -24,12 +24,12 @@ Une base commune `Building` 🟢 (#53), dont la Maison commune hérite, regroupe
 |---|---|---|
 | Intact | au-dessus de 66 % | normale |
 | Endommagé | de 33 à 66 % | tuiles arrachées (trous sombres où l'on voit les chevrons), murs fissurés |
-| En feu | sous 33 % | trous plus grands, suie ; des flammes animées (4 images, 8 par seconde) sortent de 3 trous du toit |
+| En feu | sous 33 % | trous plus grands, suie ; des flammes animées (6 images, 8 par seconde, au nouveau style) sortent des trous du toit |
 | Ruine | 0 | il ne reste que le soubassement et le bas des murs, noircis, des gravats et des poutres calcinées ; ne se répare pas |
 
 - Le dessin suit les points de vie dans les deux sens : un bâtiment réparé redevient endommagé, puis intact 🟢.
 - La première fois qu'il est endommagé, le narrateur explique les dégâts et la réparation. Quand il prend feu : un toast d'alerte « La Maison commune est en feu » et le narrateur 🟢.
-- Nouveau style ([direction artistique](12-direction-artistique.md)) : chaque bâtiment a son script `tools/pixel-art/make_<nom>_v2.py`, qui dessine l'image intacte et ses états à la taille de l'emprise, montrés à l'échelle 1 🟢. Les flammes (`fire.png`, `make_town_center_damage.py`) sont encore à l'ancien style 🟡.
+- Nouveau style ([direction artistique](12-direction-artistique.md)) : chaque bâtiment a son script `tools/pixel-art/make_<nom>_v2.py`, qui dessine l'image intacte et ses états à la taille de l'emprise, montrés à l'échelle 1 🟢. Leur zone de clic suit la silhouette du dessin (`tools/building_hit_shapes.py`) : à côté d'un toit pointu, un clic dans le vide ne sélectionne plus le bâtiment 🟢. Les flammes aussi (`fire.png`, 6 images de 64 × 104, `tools/pixel-art/make_fire_v2.py`) 🟢.
 - Débogage 🟢 : **F4** inflige 100 dégâts à la Maison commune, en attendant l'ennemi (#56).
 
 Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
@@ -143,7 +143,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Défaite | — | perdre la Maison commune fait perdre la partie 🔵 | #56 |
 | Ambiance | — | fumée de cheminée, fenêtres éclairées la nuit 🔵 | #51, #57 |
 
-**Apparence** 🟢 (nouveau style) : un manoir au toit rose en écailles, murs crème à colombages, fenêtres en arc et jardinières, grande porte en arc, lanterne lilas et fanion. `assets/shared/buildings/town_center.png`, 800 × 780, dessiné à la taille de son emprise (6 tuiles) et montré à l'échelle 1, tiré par `tools/pixel-art/make_town_center_v2.py`. La caméra démarre centrée sur lui. États (#45, #55), à la même taille : `town_center_neglected.png`, `town_center_damaged.png`, `town_center_burning.png`, `town_center_ruin.png`, et les vitres allumées du soir `town_center_lights.png` ; flammes : `fire.png`, une bande de 4 images de 20 × 28 (ancien style).
+**Apparence** 🟢 (nouveau style) : un manoir au toit rose en écailles, murs crème à colombages, fenêtres en arc et jardinières, grande porte en arc, lanterne lilas et fanion. `assets/shared/buildings/town_center.png`, 800 × 780, dessiné à la taille de son emprise (6 tuiles) et montré à l'échelle 1, tiré par `tools/pixel-art/make_town_center_v2.py`. La caméra démarre centrée sur lui. États (#45, #55), à la même taille : `town_center_neglected.png`, `town_center_damaged.png`, `town_center_burning.png`, `town_center_ruin.png`, et les vitres allumées du soir `town_center_lights.png` ; flammes : `fire.png`, une bande de 6 images de 64 × 104 au nouveau style (`make_fire_v2.py`).
 
 **Anneau de sélection** 🟢 : `assets/shared/ui/selection_ring_building.png`, 156 × 78, posé au sol sous le bâtiment. Il remplace la teinte jaune (#33).
 

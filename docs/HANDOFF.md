@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191), puis l'environnement : sol, arbres, ressources, nuages, météo, ciel et minicarte (PR #194, à fusionner après la #192). Ensuite : le sprint 22, « Recherche et développement » (#85, #77, #86).
+État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191), puis l'environnement : sol, arbres, ressources, nuages, météo, ciel et minicarte (PR #194, à fusionner après la #192). Le même jour, la **musique et les bruitages en 8 bits**, fabriqués par du code (#59, décision 86, PR à fusionner). Ensuite : le sprint 22, « Recherche et développement » (#85, #77, #86).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -45,9 +45,10 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Jumelles** | le bouton des inactifs devient des jumelles : retrouver ses personnages par métier (sans ticket) | livré, PR 202 (regroupe 199) |
 | **Défense du village** | les soldats accourent quand un bâtiment est attaqué (décision 85) | livré, PR 202 (regroupe 200) |
 | **Petits défauts d'interface** | #187 Échap ferme les Réglages, #188 fenêtre « Nouvelle partie » sans vide, #189 molette (pas un défaut du jeu) | livré, PR 202 |
+| **Musique et bruitages 8 bits** | sons fabriqués par du code, musique qui suit la partie, 8 bruitages, volumes (#59, décision 86) | livré, PR à fusionner |
 | **Érable roux et plumet** | une sixième espèce d'arbre aux quatre saisons ; un plumet rouge au chevalier dans son médaillon de loin (sans ticket) | livré, PR à fusionner |
 | 22 — Recherche et développement | #85, #77, #86 | à faire |
-| Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
+| Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
 
@@ -557,6 +558,18 @@ Demande du PO du 19/12 (journée graphisme), validée avant de tester chez lui. 
 ### Points à surveiller
 - 🟡 Couleur du plumet : rouge, comme le bord des médaillons ennemis ; il est hors du cercle, sur le fond de la carte. À changer dans `PLUME_COLORS` si le PO le préfère doré ou blanc.
 - 🟡 Part de l'érable (10 %) et nouvelles parts des autres espèces.
+
+## Musique et bruitages 8 bits (#59, demande du PO du 19/12)
+Le PO veut du 8 bits médiéval, des signaux codés plutôt qu'enregistrés, une musique qui change brutalement sur les événements, et des bruitages par-dessus (décision 86). Il donnera des mélodies à une voix et des idées (gamme, accords), en notation ABC. Référence : [docs/13](13-musique-et-bruitages.md).
+- **Atelier** `tools/music/` : `chiptune.py` (moteur numpy : deux carrés, triangle en 16 marches, bruit 15 bits, enveloppes en 16 niveaux), `partitions.py` (les sections en ABC, les accords, la batterie en grilles de 16 pas, les bruitages), `build.py` (OGG 22 050 Hz mono dans `assets/shared/audio/` et `resources/musique.cfg`). Lancer `python3 -B tools/music/build.py` après chaque changement de partition, puis `godot --headless --import`.
+- **Sections** : paix (ré dorien, 96), nuit (berceuse, 76), alerte (1 mesure, puis tension), tension (ré phrygien, 120), combat (ré mineur harmonique, 150), victoire (une fois, puis le calme), défaite (une fois, puis le silence). Une boucle est rendue deux fois, on garde le second passage : raccord sans couture.
+- **Chef d'orchestre** `scripts/music.gd` (`Music`, un nœud de la partie, `game.music`, absent du showcase de l'écran titre) : `play(section, "brutal" | "mesure")`, `wave_warned`, `wave_started`, `wave_repelled`, `fight`, `set_night`, `game_over`, `sfx(nom, position)`. Temps réel (`Time.get_ticks_msec`, `fake_time` pour les tests) : la musique ignore la pause et la vitesse de jeu. Combat lancé par un coup entre humains de camps différents ou sur un bâtiment ; retour au calme 15 s après le dernier coup (🟡) s'il n'y a pas de vague.
+- **Bruitages** : hache, pioche (`_on_struck`), marteau (chantier, réparation), pièce (unité produite par un bâtiment du joueur), épée, coup (bête), foudre, écroulement. `AudioStreamPlayer2D` (8 voix, portée 1 400 px 🟡, délai par son).
+- **Bus** « Musique » et « Bruitages » déclarés dans `default_bus_layout.tres` : créés par le code, ils restaient muets dans la version web (Godot 4.3 y joue les sons en « samples » Web Audio). Vérifié dans Chromium : le signal sort, 0,5 à 0,7 crête.
+- **Réglages** : `Settings.music_level` et `sfx_level` (coupé, doux, normal, fort ; normal par défaut, section `[son]` de `reglages.cfg`), sur l'écran titre et dans le menu de la partie ; `Music.apply_volumes()`.
+- **Écran titre** : le thème du village (après le premier clic, règle du navigateur).
+- Tests : `tests/test_music.gd` (37 vérifications) ; suite complète verte dans les deux passes (2 203 vérifications). Article d'encyclopédie `musique.md` (thème « Le village »).
+- À venir (#59) : les mélodies du PO, l'ambiance (oiseaux, grillons, vent, pluie), la musique des apocalypses, la sorcière, le cri du sanglier, le dépôt, l'ordre donné, les voix.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

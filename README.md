@@ -33,6 +33,8 @@ Depuis le sprint 20, « Le camp ennemi », le mode Conquête place sur la carte 
 
 Depuis le sprint 21, « La sorcière de la forêt », une sorcière s'installe seule dans une hutte au milieu d'une forêt dans les parties avec des apocalypses. Elle vient parfois au village, de personne en personne : ceux qu'elle amadoue (moins s'ils sont intelligents) perdent leur bonne humeur et leur courage et refusent parfois un ordre, jusqu'à la grève. Elle crie aussi les apocalypses qui viennent, une journée à l'avance, mais ment quatre fois sur dix. On la chasse d'un coup, ou en cassant sa hutte : elle s'installe alors plus loin.
 
+Depuis le 19 décembre 2026, le jeu a de la **musique et des bruitages en 8 bits**, fabriqués par du code : un thème du village en ré dorien le jour, une berceuse la nuit, une sirène puis la tension quand une vague est annoncée, le combat, une fanfare de victoire ; la musique change brutalement quand les coups pleuvent. Hache, pioche, marteau, épée, foudre et écroulement s'entendent près de ce que l'on regarde. Deux volumes dans les réglages ([la musique et les bruitages](docs/13-musique-et-bruitages.md)).
+
 **V1** (fin du sprint 18) : pensée pour l'ordinateur, téléphone et tablette en bêta. Feuille de route : [ticket #50](https://github.com/BaBoUSoulChild/AOELike/issues/50).
 
 ## Civilisations actuelles
@@ -62,6 +64,7 @@ Les textes du jeu se relisent et se corrigent sans toucher au code :
 - **Moteur :** Godot 4.3
 - **Langage :** GDScript
 - **Plateforme :** HTML5 (navigateur) via GitHub Pages
+- **Son :** 8 bits, fabriqué par du code (`tools/music/` : `python3 -B tools/music/build.py`, avec numpy et ffmpeg), [détails](docs/13-musique-et-bruitages.md)
 - **Graphismes :** Pixel art isométrique, doux et arrondi : décors façon Pop'n TwinBee, personnages façon Chrono Trigger ([direction artistique](docs/12-direction-artistique.md)) ; dessiné et validé dans l'atelier du projet (`tools/pixel-editor/`)
 
 ## Contribuer

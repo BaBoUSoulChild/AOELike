@@ -3,7 +3,8 @@ extends RefCounted
 class_name TreeSizes
 
 ## Les arbres (#126, #136) : chaque arbre a une taille (jeune, adulte, grand)
-## et une espèce (chêne, sapin, pin parasol, bouleau, saule pleureur). Leurs
+## et une espèce (chêne, sapin, pin parasol, bouleau, saule pleureur, érable
+## roux). Leurs
 ## hauteurs, leur bois, leurs parts de la carte et les dessins des espèces sont
 ## dans resources/arbres.cfg.
 

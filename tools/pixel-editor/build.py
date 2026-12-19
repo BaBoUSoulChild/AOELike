@@ -150,7 +150,7 @@ SPRITES = (
     + [{"key": f"tree_{sp}_{sz}{suf}", "label": f"{lbl} {szl}{sl}", "png": RES + f"tree_{sp}_{sz}{suf}.png",
         "tree": True}
        for sp, lbl in [("chene", "Chêne"), ("sapin", "Sapin"), ("pin", "Pin parasol"), ("bouleau", "Bouleau"),
-                       ("saule", "Saule pleureur")]
+                       ("saule", "Saule pleureur"), ("erable", "Érable roux")]
        for sz, szl in [("jeune", "jeune"), ("adulte", "adulte"), ("grand", "grand")]
        for suf, sl in [("", ""), ("_autumn", " en automne"), ("_winter", " en hiver"), ("_spring", " au printemps"), ("_stump", " : souche")]]
     + [

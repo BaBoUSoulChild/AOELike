@@ -13,7 +13,8 @@ make_knight_v2.py, rejouées sans outil, puis la tête et le haut des épaules
 découpés. On reconnaît ainsi chacun à sa coiffe et à ses habits : cheveux
 roux et tunique verte du villageois, tunique bleue de l'artisan, casque du
 soldat, chapeau de la sorcière ; le chevalier garde la tête de son cheval
-sous lui. Le dessin garde son contour coloré, jamais noir.
+sous lui et porte un plumet rouge sur son casque (demande du PO du 19/12 :
+sans lui, il ressemblait trop au soldat). Le dessin garde son contour coloré, jamais noir.
 
 Sortie : assets/shared/ui/far_<qui>.png (humains et animaux)
 """
@@ -55,6 +56,42 @@ def walker(who):
     im = hm.render(hm.frame('s', 0))
     hm.tool_front, hm.HOLDING = keep, holding
     return _bust(im, TOP, NECK)
+
+
+## Le plumet du chevalier (demande du PO du 19/12) : une touffe de plumes
+## rouges plantée au sommet du casque dans une douille dorée, qui s'arque vers
+## l'arrière et dépasse au-dessus du médaillon, comme le chapeau de la
+## sorcière. Contour rouge sombre, jamais noir ; lumière en haut à gauche.
+PLUME = [
+    "........oooo......",
+    "......ooHHLLoo....",
+    ".....oHHLLLMMMoo..",
+    "....oHLLMMMMMMDDo.",
+    "....oLLMMDooDDMDDo",
+    "...oLLMMDo..oDoDo.",
+    "...oLMMDo....o.o..",
+    "....ogGgo.........",
+]
+## Coin haut-gauche du motif dans l'image du médaillon : la douille (dernière
+## ligne) se pose sur la pointe du casque.
+PLUME_AT = (9, 0)
+PLUME_COLORS = {'o': '#8a3a48', 'D': '#b8464e', 'M': '#d8606a', 'L': '#ee8f8c',
+                'H': '#f8c0b4', 'g': '#b88a48', 'G': '#e8c070'}
+
+
+def plume(im):
+    """Plante le plumet sur le casque du chevalier, dans son médaillon."""
+    px = im.load()
+    x0, y0 = PLUME_AT
+    for j, row in enumerate(PLUME):
+        for i, c in enumerate(row):
+            if c != '.':
+                px[x0 + i, y0 + j] = _rgb(PLUME_COLORS[c])
+    return im
+
+
+def _rgb(s):
+    return (int(s[1:3], 16), int(s[3:5], 16), int(s[5:7], 16), 255)
 
 
 def knight():
@@ -141,6 +178,7 @@ def heads():
     out = {who: walker(who) for who in ('villager', 'artisan', 'soldier', 'witch')}
     out['knight'] = knight()
     made = {who: medal(b) for who, b in out.items()}
+    made['knight'] = plume(made['knight'])
     for name in ANIMALS:
         made[name] = animal(name)
     return made

@@ -87,7 +87,7 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - A : `scale`, `trees`, `far_view`, `town_center_depth`, `game_start`, `living_world`, `combat`, `notifications`, `encyclopedia`, `narrator`.
 - Préparation : une seule partie pour B1 à B6.
 - B1 (#124 #125, départ) : la partie démarre au zoom 0,5, centrée sur le Town Center (6 × 6 tuiles, 18 m) : on voit le village, les trois villageois, les baies, l'or et la pierre autour ; aucune ressource sous l'interface ni collée au Town Center (2 tuiles libres tout autour).
-- B2 (#126 #136, arbres) : trois tailles (jeune, adulte, grand) et cinq espèces en bosquets : chêne, sapin, pin parasol, bouleau, saule pleureur. Envoyer les trois villageois sur un jeune arbre : copeaux, toasts « +bois », l'arbre penche puis tombe, souche à sa taille, narrateur « Cet arbre est entièrement coupé… à 12 m au plus » (« 12 m » jamais coupé en fin de ligne).
+- B2 (#126 #136, arbres) : trois tailles (jeune, adulte, grand) et six espèces en bosquets : chêne, sapin, pin parasol, bouleau, saule pleureur, érable roux. Envoyer les trois villageois sur un jeune arbre : copeaux, toasts « +bois », l'arbre penche puis tombe, souche à sa taille, narrateur « Cet arbre est entièrement coupé… à 12 m au plus » (« 12 m » jamais coupé en fin de ligne).
 - B3 (#127, proportions) : villageois de 1,6 m (environ 50 px au zoom 1), lapin petit, cerf, sanglier, chevalier plus haut qu'un villageois ; rochers d'or et carrières plus gros que des cailloux.
 - B4 (#128, caméra) : molette de 0,2 à 2,5, chaque cran ×1,15. Un cran plus loin que le départ : toujours les personnages dessinés. Sous 0,3 : pastilles bleues (les siens), brunes (gibier), rouges (sangliers), icônes sur l'or, la pierre et les baies. Un villageois derrière un arbre ou le Town Center : l'arbre ou le bâtiment s'efface en partie.
 - B5 (saisons) : F8 jusqu'à l'automne puis l'hiver : chênes roux puis nus, bouleaux jaunes puis nus, sapins et pins toujours verts.
@@ -228,6 +228,13 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 ## Défense du village (décision 85)
 - A : `defense`, `entraide`, `raider`, `encyclopedia`, `narrator`.
 - B1 : Survie, F10 : un soldat qui coupe du bois à une quarantaine de mètres de la Maison commune ; quand le pillard frappe un bâtiment, il lâche sa hache et accourt (bulle « Aux armes ! »), puis reprend son bois.
+
+## Érable roux et plumet du chevalier (demande du PO du 19/12)
+- A : `trees`, `far_view`, `map_gen`, `encyclopedia`.
+- B1 : nouvelle partie : des érables roux en bosquets (cime en œuf, tronc gris) ; « Érable roux » dans la fiche de l'arbre. Couper un érable : il penche, tombe et laisse sa souche grise.
+- B2 : laisser passer les saisons (calendrier rapide) : fleurs rouges au printemps, vert l'été, rouge vif mêlé d'orange à l'automne, nu l'hiver.
+- B3 : former un chevalier et un soldat, dézoomer au plus loin : le médaillon du chevalier porte un plumet rouge qui dépasse au-dessus du cercle, celui du soldat non.
+- B4 : encyclopédie, article « Le bois » : six espèces et l'image de l'érable à l'automne ; « Les saisons » cite l'érable.
 
 ## Relancer
 ```

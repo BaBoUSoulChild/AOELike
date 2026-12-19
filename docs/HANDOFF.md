@@ -45,6 +45,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Jumelles** | le bouton des inactifs devient des jumelles : retrouver ses personnages par métier (sans ticket) | livré, PR 202 (regroupe 199) |
 | **Défense du village** | les soldats accourent quand un bâtiment est attaqué (décision 85) | livré, PR 202 (regroupe 200) |
 | **Petits défauts d'interface** | #187 Échap ferme les Réglages, #188 fenêtre « Nouvelle partie » sans vide, #189 molette (pas un défaut du jeu) | livré, PR 202 |
+| **Érable roux et plumet** | une sixième espèce d'arbre aux quatre saisons ; un plumet rouge au chevalier dans son médaillon de loin (sans ticket) | livré, PR à fusionner |
 | 22 — Recherche et développement | #85, #77, #86 | à faire |
 | Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
@@ -504,7 +505,7 @@ Demande du PO du 19/12 (même journée graphisme) : « j'aimerais voir l'image d
 - Tests : `test_action_icons` (clés, tailles, position de loin), `test_far_view` (têtes, pillard, médaillon). Atelier régénéré (`build.py` : nouvelles icônes et têtes).
 - Planche et captures : `/mnt/project-files/icones-cibles/`.
 ### Points à surveiller
-- Le chevalier vu de loin a la même tête que le soldat (même casque) : seul son médaillon le distingue s'il est sélectionné. À revoir si le PO le souhaite (un plumet, la tête du cheval).
+- Le chevalier vu de loin avait la même tête que le soldat : il porte maintenant un plumet rouge (voir « Érable roux et plumet du chevalier »).
 - Les icônes ne sont pas tirées des dessins des ressources : retoucher la grille du script, pas l'atelier.
 
 ## Écran titre animé
@@ -544,6 +545,18 @@ Retour du PO du 19/12 (décision 85) : « les soldats ne bougeaient pas et à 10
 
 ### Valeur proposée (🟡, à régler en jouant)
 - 100 m (`resources/distances.cfg`) : un soldat (3,7 m/s) les parcourt en 27 s. Le PO proposait « 200 m au plus » : c'est un tiers de la carte (576 m), qui viderait les camps éloignés à chaque pillard.
+
+## Érable roux et plumet du chevalier
+Demande du PO du 19/12 (journée graphisme), validée avant de tester chez lui. Pas de ticket GitHub.
+### Ce qui est livré
+- **Érable roux**, sixième espèce d'arbre (`resources/arbres.cfg [erable]`, part 10 % ; les autres parts baissent un peu : chêne 27, sapin 22, bouleau 18, pin 13, saule 10). Dessins `tree_erable_<taille>{,_spring,_autumn,_winter,_stump}.png` tirés par `make_trees_v2.py` (`make_erable`) : cime en œuf plus étroite en haut, tronc gris lisse (`BARK_MAPLE`) qui se fourche ; printemps vert tendre semé de fleurs rouges (`spring_touch`), été vert un peu olive, automne rouge vif avec une touffe sur quatre orangée, hiver nu. Les dessins des cinq autres espèces sont identiques (même tirage).
+- Aucun code de jeu ne change : l'espèce est lue dans `arbres.cfg`. Pas d'érable près de la Maison commune à exclure : sa cime est moins large que celle du saule.
+- **Plumet du chevalier** : `make_far_heads.py` plante un plumet rouge dans une douille dorée sur le casque, dans le médaillon seulement (`far_knight.png`) ; il dépasse au-dessus du cercle comme le chapeau de la sorcière. Le dessin du chevalier en jeu ne change pas.
+- Encyclopédie (`bois`, `saisons`, `commandes`), docs 06, 07, 09, 12, atelier (`build.py`), plan de recette.
+- Tests : `test_trees` passe à six espèces (nom « Érable roux », dessins de chaque saison et souche).
+### Points à surveiller
+- 🟡 Couleur du plumet : rouge, comme le bord des médaillons ennemis ; il est hors du cercle, sur le fond de la carte. À changer dans `PLUME_COLORS` si le PO le préfère doré ou blanc.
+- 🟡 Part de l'érable (10 %) et nouvelles parts des autres espèces.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

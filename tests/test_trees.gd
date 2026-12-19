@@ -2,10 +2,10 @@ extends "res://tests/base_test.gd"
 
 ## Les arbres à l'échelle (#126) : jeune (7 m), adulte (14 m), grand (20 m),
 ## avec leur bois, tirés au hasard selon leur part. Leurs espèces (#136) :
-## chêne, sapin, pin parasol, bouleau, saule pleureur, en bosquets, chacune
+## chêne, sapin, pin parasol, bouleau, saule pleureur, érable roux, en bosquets, chacune
 ## avec ses dessins de saison, sa zone de clic, sa coupe et sa souche.
 
-const NEW_SPECIES: Array[String] = ["chene", "sapin", "pin", "bouleau", "saule"]
+const NEW_SPECIES: Array[String] = ["chene", "sapin", "pin", "bouleau", "saule", "erable"]
 
 func wants_tree_sizes() -> bool:
 	return true
@@ -43,8 +43,8 @@ func _check_catalog() -> void:
 		"le tirage suit les parts (%s)" % [count])
 
 func _check_species_catalog() -> void:
-	check(TreeSizes.species_ids() == ["chene", "sapin", "pin", "bouleau", "saule"],
-		"cinq espèces : chêne, sapin, pin parasol, bouleau, saule pleureur")
+	check(TreeSizes.species_ids() == ["chene", "sapin", "pin", "bouleau", "saule", "erable"],
+		"six espèces : chêne, sapin, pin parasol, bouleau, saule pleureur, érable roux")
 	var total: float = 0.0
 	for sp: String in TreeSizes.species_ids():
 		total += TreeSizes.species_share(sp)
@@ -54,10 +54,11 @@ func _check_species_catalog() -> void:
 	var seen: Dictionary = {}
 	for i in 500:
 		seen[TreeSizes.pick_species(rng)] = true
-	check(seen.size() == 5, "le tirage donne toutes les espèces")
+	check(seen.size() == 6, "le tirage donne toutes les espèces")
 	check(TreeSizes.display_name("jeune", "sapin") == "Jeune sapin" and TreeSizes.display_name("adulte", "pin") == "Pin parasol"
-		and TreeSizes.display_name("grand", "saule") == "Grand saule pleureur" and TreeSizes.display_name("grand") == "Grand chêne",
-		"leur nom dit la taille et l'espèce : « Jeune sapin », « Pin parasol », « Grand saule pleureur », « Grand chêne »")
+		and TreeSizes.display_name("grand", "saule") == "Grand saule pleureur" and TreeSizes.display_name("grand") == "Grand chêne"
+		and TreeSizes.display_name("adulte", "erable") == "Érable roux",
+		"leur nom dit la taille et l'espèce : « Jeune sapin », « Pin parasol », « Grand saule pleureur », « Grand chêne », « Érable roux »")
 	var all_drawn: bool = true
 	for sp: String in NEW_SPECIES:
 		for size: String in TreeSizes.ids():
@@ -213,7 +214,7 @@ func _check_species_cut() -> void:
 	check(start_angle < ResourceNode.FALL_ANGLE and not t.is_falling(), "puis le tronc tombé s'efface")
 	t.queue_free()
 
-## Capture pour le PO : les cinq espèces, adultes, côte à côte, en été, avec
+## Capture pour le PO : les six espèces, adultes, côte à côte, en été, avec
 ## un villageois pour l'échelle.
 func _show_species() -> void:
 	game._narrator_box.close()
@@ -222,12 +223,12 @@ func _show_species() -> void:
 		if n.position.distance_to(at) < 1400.0:
 			n.visible = false
 	var made: Array[ResourceNode] = []
-	var x: float = -800.0
+	var x: float = -950.0
 	for sp: String in TreeSizes.species_ids():
 		made.append(_make_tree(sp, "adulte", at + Vector2(x, 0)))
-		x += 400.0
+		x += 360.0
 	made.append(_make_tree("sapin", "grand", at + Vector2(x - 80.0, 80)))
-	made.append(_make_tree("bouleau", "jeune", at + Vector2(-1100, 80)))
+	made.append(_make_tree("bouleau", "jeune", at + Vector2(-1200, 80)))
 	var v: Human = game._villagers[0]
 	v.position = at + Vector2(-600, 60)
 	v.move_to(v.position)

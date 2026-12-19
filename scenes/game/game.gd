@@ -435,8 +435,12 @@ func _exit_tree() -> void:
 # -------------------------------------------------------------------------------
 ## Couleurs vives (retour du test de la V1) : une passe sur l'image du monde,
 ## entre le monde et l'interface ; « D'origine » dans les réglages la coupe.
-const COLOR_SATURATION: float = 1.25
-const COLOR_CONTRAST: float = 1.08
+## Nouveau style : elle avive surtout les couleurs passées (vibrance) et garde
+## les pastels ; l'ancienne passe (saturation × 1,25, contraste × 1,08) les
+## rendait criards.
+const COLOR_VIBRANCE: float = 0.2
+const COLOR_SATURATION: float = 1.0
+const COLOR_CONTRAST: float = 1.03
 var color_grade: ColorRect = null
 
 func _build_color_grade() -> void:
@@ -449,6 +453,7 @@ func _build_color_grade() -> void:
 	color_grade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://scenes/world/color_grade.gdshader")
+	mat.set_shader_parameter("vibrance", COLOR_VIBRANCE)
 	mat.set_shader_parameter("saturation", COLOR_SATURATION)
 	mat.set_shader_parameter("contrast", COLOR_CONTRAST)
 	color_grade.material = mat

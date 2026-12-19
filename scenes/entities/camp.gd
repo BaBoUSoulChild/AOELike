@@ -34,12 +34,14 @@ const ANCHOR: Vector2 = Vector2(210, 230)
 const FIRE_SPOTS: Array[Vector2] = [Vector2(189.0, 113.0), Vector2(265.0, 117.0)]
 ## Zone de clic du dessin (toit compris), en coordonnées locales : enveloppe
 ## des pixels opaques des deux camps, tirée par make_camps_v2.py.
-const HIT_SPRITE: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-77.0, -115.0), Vector2(-64.0, -126.0),
-	Vector2(-2.4, -177.7), Vector2(2.4, -181.3), Vector2(59.0, -153.0), Vector2(116.0, -124.0),
-	Vector2(193.5, 0.8), Vector2(0.5, 97.2), Vector2(-192.0, 1.0)]
-const HIT_RUIN: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-65.0, -85.0), Vector2(-60.0, -87.0),
-	Vector2(2.6, -102.1), Vector2(97.0, -65.0), Vector2(103.0, -62.0), Vector2(193.0, 0.0),
-	Vector2(193.0, 1.0), Vector2(0.5, 97.2), Vector2(-192.0, 1.0)]
+const HIT_SPRITE: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-132.0, -29.0), Vector2(-131.0, -33.0), Vector2(-124.0, -37.0), Vector2(-124.0, -45.0),
+	Vector2(-121.0, -48.0), Vector2(-79.0, -68.0), Vector2(-79.0, -113.0), Vector2(2.0, -181.0), Vector2(116.0, -124.0),
+	Vector2(116.0, -38.0), Vector2(193.0, 0.0), Vector2(193.0, 1.0), Vector2(1.0, 97.0), Vector2(-192.0, 1.0)]
+const HIT_RUIN: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-132.0, -29.0), Vector2(-128.0, -36.0), Vector2(-80.0, -60.0), Vector2(-72.0, -59.0),
+	Vector2(-66.0, -62.0), Vector2(-65.0, -85.0), Vector2(-60.0, -87.0), Vector2(-53.0, -85.0), Vector2(-52.0, -69.0),
+	Vector2(-4.0, -93.0), Vector2(-3.0, -99.0), Vector2(2.0, -102.0), Vector2(9.0, -99.0), Vector2(9.0, -91.0),
+	Vector2(89.0, -51.0), Vector2(90.0, -62.0), Vector2(96.0, -65.0), Vector2(103.0, -62.0), Vector2(103.0, -44.0),
+	Vector2(193.0, 0.0), Vector2(193.0, 1.0), Vector2(1.0, 97.0), Vector2(-192.0, 1.0)]
 
 func _init(id: String = "camp_bucheron") -> void:
 	type_id = id

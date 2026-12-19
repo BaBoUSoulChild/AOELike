@@ -31,10 +31,30 @@ const FIRE_SPOTS: Array[Vector2] = [Vector2(179.0, 149.0), Vector2(232.0, 140.0)
 
 ## Zones de clic du dessin (toit compris), en coordonnées locales : affichées
 ## par make_house_v2.py.
-const HIT_SPRITE: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-57.0, -249.0), Vector2(-49.0, -253.0), Vector2(-36.0, -259.0), Vector2(-35.0, -259.0), Vector2(-15.0, -249.0), Vector2(71.0, -153.0), Vector2(193.0, 0.0), Vector2(193.0, 1.0), Vector2(1.0, 97.0), Vector2(0.0, 97.0), Vector2(-192.0, 1.0)]
-const HIT_STONE: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-57.0, -249.0), Vector2(-49.0, -253.0), Vector2(-36.0, -259.0), Vector2(-35.0, -259.0), Vector2(-15.0, -249.0), Vector2(71.0, -153.0), Vector2(193.0, 0.0), Vector2(193.0, 1.0), Vector2(1.0, 97.0), Vector2(0.0, 97.0), Vector2(-192.0, 1.0)]
-const HIT_STONE_RUIN: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-106.0, -91.0), Vector2(-52.0, -147.0), Vector2(-36.0, -155.0), Vector2(-35.0, -155.0), Vector2(-19.0, -147.0), Vector2(83.0, -77.0), Vector2(193.0, 0.0), Vector2(193.0, 1.0), Vector2(95.0, 51.0), Vector2(0.5, 97.2), Vector2(-192.0, 1.0)]
-const HIT_RUIN: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-106.0, -91.0), Vector2(-52.0, -147.0), Vector2(-36.0, -155.0), Vector2(-35.0, -155.0), Vector2(-19.0, -147.0), Vector2(83.0, -77.0), Vector2(193.0, 0.0), Vector2(193.0, 1.0), Vector2(75.0, 61.0), Vector2(0.5, 97.2), Vector2(-192.0, 1.0)]
+const HIT_SPRITE: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-123.0, -34.0), Vector2(-123.0, -100.0), Vector2(-68.0, -223.0), Vector2(-57.0, -218.0),
+	Vector2(-57.0, -249.0), Vector2(-36.0, -259.0), Vector2(-15.0, -249.0), Vector2(-15.0, -196.0), Vector2(69.0, -155.0),
+	Vector2(122.0, -88.0), Vector2(124.0, -85.0), Vector2(124.0, -34.0), Vector2(193.0, 0.0), Vector2(193.0, 1.0),
+	Vector2(1.0, 97.0), Vector2(-192.0, 1.0)]
+const HIT_STONE: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-123.0, -34.0), Vector2(-123.0, -100.0), Vector2(-68.0, -223.0), Vector2(-57.0, -218.0),
+	Vector2(-57.0, -249.0), Vector2(-36.0, -259.0), Vector2(-15.0, -249.0), Vector2(-15.0, -196.0), Vector2(69.0, -155.0),
+	Vector2(122.0, -88.0), Vector2(124.0, -85.0), Vector2(124.0, -34.0), Vector2(193.0, 0.0), Vector2(193.0, 1.0),
+	Vector2(1.0, 97.0), Vector2(-192.0, 1.0)]
+const HIT_STONE_RUIN: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-106.0, -42.0), Vector2(-106.0, -91.0), Vector2(-80.0, -103.0), Vector2(-80.0, -58.0),
+	Vector2(-55.0, -71.0), Vector2(-54.0, -111.0), Vector2(-52.0, -111.0), Vector2(-52.0, -147.0), Vector2(-36.0, -155.0),
+	Vector2(-19.0, -147.0), Vector2(-17.0, -97.0), Vector2(-7.0, -92.0), Vector2(-5.0, -93.0), Vector2(-5.0, -123.0),
+	Vector2(-3.0, -123.0), Vector2(7.0, -118.0), Vector2(7.0, -113.0), Vector2(20.0, -107.0), Vector2(21.0, -85.0),
+	Vector2(33.0, -80.0), Vector2(33.0, -88.0), Vector2(35.0, -88.0), Vector2(57.0, -74.0), Vector2(59.0, -74.0),
+	Vector2(59.0, -82.0), Vector2(69.0, -77.0), Vector2(71.0, -77.0), Vector2(71.0, -82.0), Vector2(73.0, -82.0),
+	Vector2(84.0, -76.0), Vector2(85.0, -53.0), Vector2(95.0, -49.0), Vector2(95.0, -51.0), Vector2(107.0, -56.0),
+	Vector2(107.0, -42.0), Vector2(193.0, 0.0), Vector2(193.0, 1.0), Vector2(1.0, 97.0), Vector2(-192.0, 1.0)]
+const HIT_RUIN: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-106.0, -42.0), Vector2(-106.0, -91.0), Vector2(-80.0, -103.0), Vector2(-80.0, -58.0),
+	Vector2(-55.0, -71.0), Vector2(-54.0, -111.0), Vector2(-52.0, -111.0), Vector2(-52.0, -147.0), Vector2(-36.0, -155.0),
+	Vector2(-19.0, -147.0), Vector2(-17.0, -97.0), Vector2(-7.0, -92.0), Vector2(-5.0, -93.0), Vector2(-5.0, -123.0),
+	Vector2(-3.0, -123.0), Vector2(7.0, -118.0), Vector2(7.0, -113.0), Vector2(20.0, -107.0), Vector2(21.0, -85.0),
+	Vector2(33.0, -80.0), Vector2(33.0, -88.0), Vector2(35.0, -88.0), Vector2(57.0, -74.0), Vector2(59.0, -74.0),
+	Vector2(59.0, -82.0), Vector2(69.0, -77.0), Vector2(71.0, -77.0), Vector2(71.0, -82.0), Vector2(73.0, -82.0),
+	Vector2(84.0, -76.0), Vector2(85.0, -53.0), Vector2(99.0, -46.0), Vector2(107.0, -49.0), Vector2(107.0, -42.0),
+	Vector2(193.0, 0.0), Vector2(193.0, 1.0), Vector2(1.0, 97.0), Vector2(-192.0, 1.0)]
 
 func _init() -> void:
 	type_id = "maison"

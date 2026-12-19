@@ -10,7 +10,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - 🟢 Le titre « Edge of Empire » (#153, aussi le nom de l'onglet), la phrase « Un village à faire grandir, un monde à affronter », et dessous « Pensé pour l'ordinateur · téléphone et tablette en bêta » (la mention technique « Godot 4.3 · HTML5 · GitHub Pages » a disparu).
 
 - 🟢 Tout en haut, quand une partie est enregistrée (#152) : **Continuer**, et dessous une ligne qui la résume (« Partie en cours : Survie · Mois 2 · An 1 · 7 habitants »). Une sauvegarde d'une ancienne version n'a pas de « Continuer » : une phrase orangée dit qu'elle ne peut pas être reprise. Voir [La sauvegarde](#la-sauvegarde-152).
-- 🟢 Au-dessus de « Jouer », le choix du mode (#145) : deux boutons, **Survie** et **Village paisible**, et une phrase qui explique le mode choisi (`resources/modes.cfg`). Le choix est gardé d'une partie à l'autre.
+- 🟢 Au-dessus de « Jouer », le choix du mode (#145, #80) : trois boutons, **Survie**, **Conquête** et **Village paisible**, et une phrase qui explique le mode choisi (`resources/modes.cfg`). Le choix est gardé d'une partie à l'autre.
 - Un bouton « Jouer », plein et doré : c'est le bouton principal (#178). Au tout premier lancement, c'est « Apprendre à jouer » qui est plein et doré, et « Jouer » seulement encadré.
 - 🟢 Sous « Jouer », le bouton « Apprendre à jouer » lance le tutoriel (#149, voir [Le tutoriel](#le-tutoriel-149)). Au tout premier lancement, une phrase dorée le propose (« Première partie ? … ») et le bouton est encadré d'or ; c'est retenu (`Settings.tutorial_offered`), le bouton reste ensuite comme les autres.
 - Un bouton « Encyclopédie », juste dessous : l'encyclopédie du jeu, lisible en entier sans jouer (#84, voir [L'encyclopédie](#lencyclopédie-84)).
@@ -27,7 +27,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Bouton Menu | En bas à gauche : ouvre le menu de la partie, au centre de l'écran : la vitesse de jeu (#57), l'interrupteur « Ambiance » et son intensité (#51), puis « Reprendre » ou « Quitter la partie » (retour à l'écran titre). Le menu ouvert met le jeu en pause ; « Reprendre » le relance (#146) 🟢. |
 | Bouton des villageois inactifs (#147) | Au bout du bandeau des ressources : le portrait du villageois et le nombre de villageois et d'artisans inactifs, grisé à 0. Voir [Les villageois inactifs](#les-villageois-inactifs-147). 🟢 |
 | Bouton « Pause » (#146) | En bas à gauche, à droite du bouton Menu, à la souris comme au doigt : met le jeu en pause et devient « ▶ Reprendre ». Voir [La pause](#la-pause-146). 🟢 |
-| Bouton « Alarme » (#60) | À droite de « Pause », seulement quand les apocalypses peuvent arriver (Survie et Village paisible, réglage autre que « Jamais ») : tout le village court à l'abri le plus proche, sinon à la Maison commune ; le bouton devient « Fin d'alerte », qui renvoie chacun à sa tâche. Il passe sous les panneaux (encyclopédie, chronique, menus). 🟢 |
+| Bouton « Alarme » (#60) | À droite de « Pause », seulement quand les apocalypses peuvent arriver (Survie, Conquête et Village paisible, réglage autre que « Jamais ») : tout le village court à l'abri le plus proche, sinon à la Maison commune ; le bouton devient « Fin d'alerte », qui renvoie chacun à sa tâche. Il passe sous les panneaux (encyclopédie, chronique, menus). 🟢 |
 | Horloge (#57) | En haut à droite, sous les boutons : un petit cadran où le soleil, puis la lune, avancent d'un bord à l'autre, et la saison avec la date, jour compris (« Printemps · Jour 2 · Mois 3 · An 1 », #72, #175 : un mois dure 30 minutes en vitesse normale, le jour montre que le temps avance). Au survol, le jour du mois et l'heure (« Jour 2 du mois · 14 h 05 » ; midi au tiers de la journée, la nuit tombe à 20 h). À droite de la date, l'icône du temps qu'il fait (#58), avec son nom au survol. Les toasts passent dessous. |
 | Bouton plein écran | En haut à droite : « ⛶ Plein écran » / « ✕ Fenêtré ». |
 | Bouton « Chronique » | En haut à droite, à gauche du bouton plein écran : ouvre la chronique (#82, voir [Le narrateur](#le-narrateur-82)). |
@@ -207,9 +207,11 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 
 - **Objectif**, en haut au centre de l'écran, rafraîchi 4 fois par seconde :
   - Survie : « Survie : vague 2 sur 5 dans 4:12 · 3 ennemis sur la carte » ;
-  - Village paisible : « Objectif : 12/20 habitants · 1/3 maisons · 0/1 ferme ».
+  - Village paisible : « Objectif : 12/20 habitants · 1/3 maisons · 0/1 ferme » ;
+  - Conquête (#80) : « Conquête : 2 bâtiments à abattre », puis à la ligne « attaque dans 4:12 · 3 assaillants ».
+  - L'objectif tient dans 260 pixels de large et passe à la ligne avant l'horloge (recette du sprint 20).
 - **Village paisible** : objectif 20 habitants, 3 maisons et 1 ferme 🔵 (décision 61). Une maison ou une ferme compte terminée et debout ; les habitants sont la population. Chaque partie atteinte est saluée une fois (toast, récit `objectif_partie`) ; tout atteint, c'est la victoire. Pas de vagues ; défaite si la Maison commune tombe (meutes, usure).
-- **Écran de fin**, commun aux deux modes (`EndScreen`) : « Victoire ! » ou « Défaite », la raison, puis le bilan : durée, mode (et difficulté), vagues repoussées et ennemis abattus en Survie, habitants, recrues et morts, bâtiments construits, et le dernier grand moment de la chronique. Boutons « Rejouer cette carte » (même graine) et « Écran titre ». Le jeu est en pause derrière.
+- **Écran de fin**, commun à tous les modes (`EndScreen`) : « Victoire ! » ou « Défaite », la raison, puis le bilan : durée, mode (et difficulté), vagues repoussées et ennemis abattus en Survie, bâtiments du camp détruits, attaques sorties et repoussées en Conquête, habitants, recrues et morts, bâtiments construits, et le dernier grand moment de la chronique. Boutons « Rejouer cette carte » (même graine) et « Écran titre ». Le jeu est en pause derrière.
 - Récits `victoire`, `defaite`, `objectif_paisible` ; article d'encyclopédie « Les modes de jeu ».
 
 ### Réglages du menu
@@ -356,7 +358,7 @@ L'encyclopédie s'adresse au joueur. Cette documentation s'adresse au PO et au d
 
 ## Lisibilité après l'audit de la V1
 🟢 En jeu depuis l'audit de la V1 en ligne (17/12, solutions validées par le PO, décision 79).
-- **Les baies du départ** (#172) : en Survie et en Village paisible, le premier texte du narrateur dit où sont les baies (« Des baies au nord-est », huit directions, le nord en haut de l'écran) ; un toast le répète (un clic y amène la vue) et la mini-carte fait clignoter un cercle doré sur le buisson pendant 5 secondes.
+- **Les baies du départ** (#172) : en Survie, en Conquête et en Village paisible, le premier texte du narrateur dit où sont les baies (« Des baies au nord-est », huit directions, le nord en haut de l'écran) ; un toast le répète (un clic y amène la vue) et la mini-carte fait clignoter un cercle doré sur le buisson pendant 5 secondes.
 - **Bandeau plus lisible** (#179) : la barre des ressources et les boutons Menu, Pause, Plein écran, Encyclopédie et Chronique ont un fond sombre à 75 % d'opacité, lisibles sur l'herbe claire comme sur la neige.
 - **Fondations** (#174) : la fiche du bâtiment dit « simples » (moins de 50 %) ou « solides » ; le pourcentage passe dans la bulle d'aide. Sans artisan au village, le bouton « Reprendre les fondations » est caché.
 - Le zoom de départ (0,45), la silhouette, la fiche courte, la date avec le jour, les toasts du tutoriel et le glissement de la caméra sont décrits plus haut.

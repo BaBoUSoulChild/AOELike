@@ -333,6 +333,21 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Pont, gué | Pour franchir l'eau (plus tard) | #73 |
 
 ### Bâtiments ennemis
-**Sprint 20** (#80). Pour le MVP 🔵, un camp préconfiguré à l'opposé de la carte : caserne et écurie ennemies, à la couleur de l'ennemi, avec une palissade et quelques gardes. Ils utilisent la même base `Building`. Le camp produit les vagues sans économie. Le détruire fait gagner.
+🟢 **En jeu** depuis le sprint 20 (#80), dans le mode **Conquête** : un camp préconfiguré à l'autre bout de la carte, sans économie. Ses bâtiments sont ceux du catalogue (`resources/batiments.cfg`), avec la base commune `Building` ; seul leur camp (`Building.faction`) change. Réglages du camp : `resources/camp_ennemi.cfg` (classe `EnemyCamp`, `scripts/enemy_camp.gd`). Règles du mode : `docs/10-ennemi-savoir-commerce.md`.
+
+| Caractéristique | En jeu |
+|---|---|
+| Place | Vers le coin de la carte le plus éloigné de la Maison commune, à 210 m de son centre si la carte le permet, à 3 tuiles au moins du bord 🟡. Le plan de la carte (`MapGen._reserve_camp`) dégage la place et un tour de 2 tuiles (4 devant), sans grand arbre ni saule à 10 tuiles devant ; on la rejoint toujours depuis le village 🟢 |
+| Taille | 17 × 13 tuiles (51 × 39 m), palissade comprise 🟡 |
+| Caserne ennemie | La caserne du catalogue (450 PV, 5 × 5 tuiles), en bois ; elle forme les pillards du camp 🟢 |
+| Écurie ennemie | L'écurie du catalogue (500 PV, 5 × 5 tuiles), en bois ; elle forme ses chevaliers 🟢 |
+| Palissade | Un pieu par tuile tout autour du camp (`Palisade`, `[palissade]` : 120 PV 🟡, hors du menu « Construire » : `constructible = false`) ; deux portes de trois tuiles, au milieu des deux côtés qui regardent le village. Un pieu abattu ouvre une brèche : on y passe 🟢 |
+| Nom | « Caserne ennemie », « Écurie ennemie », « Palissade ennemie » : l'adjectif du camp (`adjectif` dans `factions.cfg`) 🟢 |
+| Sans économie | Ni usure, ni entretien, ni réparation ; terminés dès le départ, avec tous leurs PV 🟢 |
+| Fiche | Son camp (« Les pillards »), ses PV et son état, ce qu'il forme et le temps avant la prochaine attaque ; ni fondations, ni entretien, ni bouton de production 🟢 |
+| Ordre | Clic droit (ou tap) dessus avec des personnages sélectionnés : ils l'attaquent (bulle « ordre_assaut ») ; personne ne peut : refus « Personne dans la sélection ne peut attaquer » 🟢 |
+| Mini-carte | À la couleur du camp (rouge) 🟢 |
+| Apparence | Mêmes formes que celles du village, aux couleurs des pillards : chaume noirci, torchis brun-rouge, tentures et volets rouges, étendard rouge au crâne, pieux aiguisés devant la caserne ; `enemy_barracks*.png`, `enemy_stable*.png` (états de dégâts), palissade en planches de 16 pieux (`palisade*.png`, un dessin par combinaison de voisins), tirés par `tools/pixel-art/make_enemy_camp.py`, dans l'atelier, ébauches à retoucher 🟢 |
+| Détruits | La caserne et l'écurie détruites : victoire (voir docs/10) 🟢 |
 
 🔵 À terme, la symétrie d'Age of Empires II : un ennemi ou un allié a les mêmes bâtiments que le joueur, et les construit lui-même (#81, #93).

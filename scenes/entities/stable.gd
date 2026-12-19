@@ -19,6 +19,14 @@ const TEX_STONE: Texture2D = preload("res://assets/shared/buildings/stable_stone
 const TEX_STONE_DAMAGED: Texture2D = preload("res://assets/shared/buildings/stable_stone_damaged.png")
 const TEX_STONE_BURNING: Texture2D = preload("res://assets/shared/buildings/stable_stone_burning.png")
 const TEX_STONE_RUIN: Texture2D = preload("res://assets/shared/buildings/stable_stone_ruin.png")
+## Celle du camp ennemi (#80) : mêmes formes, aux couleurs des pillards
+## (tools/pixel-art/make_enemy_camp.py), en bois seulement.
+const TEX_ENEMY: Array[Texture2D] = [
+	preload("res://assets/shared/buildings/enemy_stable.png"),
+	preload("res://assets/shared/buildings/enemy_stable_damaged.png"),
+	preload("res://assets/shared/buildings/enemy_stable_burning.png"),
+	preload("res://assets/shared/buildings/enemy_stable_ruin.png"),
+]
 const SPRITE_SCALE: float = 0.6
 const SPRITE_OFFSET: Vector2 = Vector2(0.0, -90.0)
 ## En feu : les flammes sortent de ces trous du toit (pixels du dessin).
@@ -34,6 +42,8 @@ func _init() -> void:
 	type_id = "ecurie"
 
 func _state_textures() -> Array[Texture2D]:
+	if faction != Unit.Faction.PLAYER:
+		return TEX_ENEMY
 	if build_material == "pierre":
 		return [TEX_STONE, TEX_STONE_DAMAGED, TEX_STONE_BURNING, TEX_STONE_RUIN]
 	return [TEXTURE, TEX_DAMAGED, TEX_BURNING, TEX_RUIN]

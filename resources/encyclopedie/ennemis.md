@@ -12,7 +12,8 @@ D'autres camps veulent la perte de votre village. Ils suivent les mêmes règles
 - Vos soldats et vos chevaliers sont **vigilants** : arrêtés, ils attaquent d'eux-mêmes tout ennemi qu'ils voient, jamais la faune.
 - Un villageois attaqué réagit selon son [courage](courage) : il riposte ou court s'abriter dans la Maison commune.
 - Un bâtiment attaqué vous est signalé par une alerte ; la mini-carte montre les ennemis en rouge.
-- En mode Survie, ils arrivent par [vagues](vagues). Si la Maison commune tombe, la partie est perdue.
+- En mode Survie, ils arrivent par [vagues](vagues). En mode Conquête, ils sortent de leur [camp](camp-ennemi), qu'il faut détruire. Si la Maison commune tombe, la partie est perdue.
+- Leurs bâtiments portent aussi leur couleur. Pour en attaquer un : vos soldats sélectionnés, clic droit (ou tap) dessus.
 
 ## Ce que ça change
 Le combat suit les règles de toujours : chaque coup retire l'attaque, moins la défense de celui qui le reçoit (voir [le combat](combat)). Un ennemi n'a ni faim ni fatigue : il ne vit pas au village.
@@ -21,4 +22,4 @@ Le combat suit les règles de toujours : chaque coup retire l'attaque, moins la 
 - Postez vos soldats près de la Maison commune : vigilants, ils accueilleront l'ennemi.
 - Pendant le combat, envoyez des villageois [réparer](reparation) le bâtiment attaqué.
 - Attaquez à plusieurs : les coups s'additionnent. Sans soldat, trois villageois envoyés ensemble sur un pillard le battent ; un seul n'a aucune chance.
-- Réagissez vite : un villageois attaqué n'appelle pas les autres à l'aide. Dès le premier coup, sélectionnez ceux d'à côté et envoyez-les sur le pillard.
+- Réagissez vite : les villageois courageux tout près viennent en aide à celui qu'on attaque, mais pas les peureux ni ceux qui sont loin. Dès le premier coup, sélectionnez ceux d'à côté et envoyez-les sur le pillard.

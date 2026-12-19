@@ -34,6 +34,15 @@ var tree_size: Dictionary = {}
 var tree_species: Dictionary = {}
 ## Les grottes (#133) : le coin du haut de chaque emprise.
 var caves: Array[Vector2i] = []
+## Le camp ennemi de la Conquête (#80) : le coin du haut de sa place
+## réservée, (-1, -1) s'il n'y en a pas, et sa taille.
+var camp_top: Vector2i = Vector2i(-1, -1)
+var camp_size: Vector2i = Vector2i.ZERO
+## Tuiles dégagées autour du camp : derrière et sur les côtés, devant (vers
+## le bas de l'écran), et la bande devant lui sans grand arbre.
+const CAMP_MARGIN: int = 2
+const CAMP_FRONT: int = 4
+const CAMP_NARROW: int = 10
 ## Statistiques du dernier tirage (tests, mesure).
 var carved: int = 0
 var filled: int = 0
@@ -41,8 +50,9 @@ var filled: int = 0
 var _rng := RandomNumberGenerator.new()
 
 ## Un plan pour cette graine. `tc_footprint` : côté de l'emprise du Town
-## Center, en tuiles.
-func generate(map_w: int, map_h: int, map_seed: int, tc_footprint: int = 6) -> void:
+## Center, en tuiles. `camp` : la taille du camp ennemi à réserver (#80), ou
+## zéro.
+func generate(map_w: int, map_h: int, map_seed: int, tc_footprint: int = 6, camp: Vector2i = Vector2i.ZERO) -> void:
 	width = map_w
 	height = map_h
 	seed_value = map_seed
@@ -57,12 +67,15 @@ func generate(map_w: int, map_h: int, map_seed: int, tc_footprint: int = 6) -> v
 	tree_size.clear()
 	tree_species.clear()
 	caves.clear()
+	camp_size = camp
+	camp_top = Vector2i(-1, -1)
 	_place_town_center()
 	_paint_hills()
 	_paint_forests()
 	_scatter_groves()
 	_place_water()
 	_place_deposits()
+	_reserve_camp()
 	_place_caves()
 	_fair_start()
 	_narrow_start_trees()
@@ -462,6 +475,33 @@ func _link(from: Vector2i, reached: PackedByteArray) -> Array[Vector2i]:
 			break
 		t = parent[t]
 	return opened
+
+# --- Le camp ennemi (#80) ---------------------------------------------------------
+## La place du camp ennemi : vers le coin le plus éloigné de la Maison
+## commune (EnemyCamp.site_for), dégagée avec un tour de CAMP_MARGIN tuiles.
+## Réservée, elle reste joignable : on y passe, rien n'y pousse. Sans
+## tirage : le reste de la carte ne change pas.
+func _reserve_camp() -> void:
+	if camp_size == Vector2i.ZERO:
+		return
+	camp_top = EnemyCamp.site_for(tc_tile, Vector2i(width, height))
+	# devant le camp (vers le bas de l'écran), un peu plus large : les arbres
+	# qui y poussent montent devant lui
+	for dy in range(-CAMP_MARGIN, camp_size.y + CAMP_FRONT):
+		for dx in range(-CAMP_MARGIN, camp_size.x + CAMP_FRONT):
+			var t: Vector2i = camp_top + Vector2i(dx, dy)
+			if in_bounds(t):
+				_clear(t)
+				things[index(t)] = Thing.RESERVED
+	# plus loin devant, pas de grand arbre ni de saule (comme au départ, #167)
+	for t: Vector2i in tree_size.keys():
+		var d: Vector2i = t - camp_top
+		if d.x < -CAMP_MARGIN or d.y < -CAMP_MARGIN or d.x >= camp_size.x + CAMP_NARROW or d.y >= camp_size.y + CAMP_NARROW:
+			continue
+		if WIDE_SPECIES.has(String(tree_species.get(t, ""))):
+			tree_species[t] = NARROW_SPECIES
+		if String(tree_size[t]) == WIDE_SIZE:
+			tree_size[t] = NARROW_SIZE
 
 # --- Les grottes (#133) ------------------------------------------------------------
 ## Grottes : loin de la Maison commune et les unes des autres, sur les collines de

@@ -67,7 +67,7 @@ const PROGRESS_COLOR: Color = Color(1.0, 0.85, 0.35)
 ## Bâtiment du catalogue (resources/batiments.cfg), ou « town_center ».
 var type_id: String = ""
 ## Son camp (#56, Unit.Faction) : les personnages des autres camps
-## l'attaquent. Tous les bâtiments sont au joueur pour l'instant.
+## l'attaquent. Le camp ennemi (#80) a les siens.
 var faction: int = 0
 ## Son matériau (#70) : « bois » ou « pierre ». Il change le prix, les PV, la
 ## durée du chantier et le dessin.
@@ -151,7 +151,15 @@ func _ready() -> void:
 # Ce qui change d'un bâtiment à l'autre (la Maison commune redéfinit tout cela)
 # -------------------------------------------------------------------------------
 func display_name() -> String:
-	return BuildingCatalog.display_name(type_id)
+	var name: String = BuildingCatalog.display_name(type_id)
+	# un bâtiment d'un autre camp (#80) : « Caserne ennemie »
+	var adj: String = Factions.adjective(faction, is_feminine())
+	return name + " " + adj if adj != "" else name
+
+## Vrai s'il est au joueur (#80) : seuls ses bâtiments s'entretiennent, se
+## réparent, produisent à la demande et donnent l'alerte.
+func is_own() -> bool:
+	return faction == Unit.Faction.PLAYER
 
 ## Nom propre (« Maison commune ») : pas de minuscule après l'article.
 func is_proper_noun() -> bool:

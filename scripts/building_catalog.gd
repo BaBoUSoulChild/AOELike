@@ -40,11 +40,14 @@ static func sheets() -> Dictionary:
 static func sheet(id: String) -> Dictionary:
 	return sheets().get(id, {})
 
-## Les bâtiments du menu de construction, dans l'ordre du fichier.
+## Les bâtiments du menu de construction, dans l'ordre du fichier (sans
+## ceux marqués « constructible = false », comme la palissade du camp
+## ennemi, #80).
 static func buildable() -> Array[String]:
 	var out: Array[String] = []
 	for id: String in sheets().keys():
-		out.append(id)
+		if bool(sheet(id).get("constructible", true)):
+			out.append(id)
 	return out
 
 static func display_name(id: String) -> String:
@@ -165,6 +168,8 @@ static func instantiate(id: String, _material: String = "bois") -> Building:
 			return Shelter.new()
 		"hutte_sorciere":
 			return WitchHut.new()
+		"palissade":
+			return Palisade.new()
 	return Building.new()
 
 static func color(id: String) -> Color:

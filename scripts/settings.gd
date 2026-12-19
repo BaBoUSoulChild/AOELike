@@ -49,9 +49,10 @@ static var climate: String = DEFAULT_CLIMATE
 ## choisit dans les réglages de l'écran titre, ou par « Rejouer cette carte »
 ## dans le menu de la partie. Elle n'est pas gardée d'une session à l'autre.
 static var map_seed: int = 0
-## Le mode de jeu (#79, #145), choisi à l'écran titre : « survie » (les
-## vagues d'attaque) ou « paisible » (un village à faire grandir).
-const MODES: Array[String] = ["survie", "paisible"]
+## Le mode de jeu (#79, #145, #80), choisi à l'écran titre : « survie » (les
+## vagues d'attaque), « conquete » (le camp ennemi à détruire) ou
+## « paisible » (un village à faire grandir).
+const MODES: Array[String] = ["survie", "conquete", "paisible"]
 static var mode: String = "survie"
 ## La difficulté du mode Survie (#79) : une section de resources/vagues.cfg.
 static var difficulty: String = "facile"

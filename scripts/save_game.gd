@@ -121,7 +121,8 @@ static func capture(game: Node) -> Dictionary:
 	# bâtiments
 	var bs: Array = []
 	for b: Building in game._buildings:
-		if not is_instance_valid(b) or b.is_ruined() or b.tiles.is_empty():
+		# le camp ennemi (#80) se garde à part : il est reposé avec la carte
+		if not is_instance_valid(b) or b.is_ruined() or b.tiles.is_empty() or not b.is_own():
 			continue
 		var top: Vector2i = b.tiles[0]
 		for t: Vector2i in b.tiles:
@@ -151,6 +152,9 @@ static func capture(game: Node) -> Dictionary:
 						"pv": (u as Human).health.hp})
 		d["vagues"] = {"temps": game.raids.elapsed, "suivante": game.raids.next, "annoncee": game.raids._warned,
 			"repoussees": game.raids.repelled_count, "fini": game.raids.finished, "pillards": foes}
+	# le camp ennemi (#80)
+	if game.enemy_camp != null:
+		d["camp"] = _camp(game.enemy_camp)
 	# les apocalypses (#60) : leur réglage et celles qui sont à venir
 	if game.apocalypses != null:
 		var ap: Dictionary = game.apocalypses.to_dict()
@@ -173,6 +177,26 @@ static func capture(game: Node) -> Dictionary:
 				"croissance": s.growth})
 	d["gibier"] = game_list
 	return d
+
+## Le camp ennemi (#80) : son calendrier, les PV de chacun de ses bâtiments
+## (0 : tombé), ses gardes et les hommes de ses attaques en marche.
+static func _camp(c: EnemyCamp) -> Dictionary:
+	var hp: Array = []
+	for b: Building in c.producers + c.palisade:
+		hp.append(0.0 if not is_instance_valid(b) or b.is_ruined() else b.health.hp)
+	var guards: Array = []
+	for g: Variant in c.guards:
+		if is_instance_valid(g) and not (g as Human).is_dead():
+			guards.append({"p": v2((g as Human).position), "pv": (g as Human).health.hp, "poste": v2(c.guards[g])})
+	var attackers: Array = []
+	for i: int in c._alive:
+		for u: Variant in c._alive[i]:
+			if is_instance_valid(u) and not (u as Human).is_dead():
+				attackers.append({"attaque": i, "classe": (u as Human).class_id, "p": v2((u as Human).position),
+					"pv": (u as Human).health.hp})
+	return {"temps": c.elapsed, "suivante": c.next, "annoncee": c._warned, "repoussees": c.repelled_count,
+		"sorties": c.launched_count,
+		"releve": c.relief_left, "pv": hp, "gardes": guards, "attaquants": attackers}
 
 static func _human(game: Node, h: Human) -> Dictionary:
 	var e: Dictionary = {"classe": h.class_id, "prenom": h.first_name, "fille": h.female, "p": v2(h.position),
@@ -245,6 +269,7 @@ static func apply(game: Node, d: Dictionary) -> void:
 	_apply_humans(game, d.get("humains", []))
 	_apply_wildlife(game, d.get("meutes", []), d.get("gibier", []))
 	_apply_raids(game, d.get("vagues", {}))
+	_apply_camp(game, d.get("camp", {}))
 	var ap: Dictionary = d.get("apocalypses", {})
 	if game.apocalypses != null and not ap.is_empty():
 		game.apocalypses.frequency = str(ap.get("frequence", game.apocalypses.frequency))
@@ -411,6 +436,46 @@ static func _apply_wildlife(game: Node, packs: Array, small: Array) -> void:
 		var s: SmallGame = game.spawn_small_game(str(e.get("genre", "lapin")), to_v2(e.get("p")))
 		s.growth = float(e.get("croissance", 1.0))
 		s.health.hp = clampf(float(e.get("pv", s.health.max_hp)), 1.0, s.health.max_hp)
+
+static func _apply_camp(game: Node, v: Dictionary) -> void:
+	var c: EnemyCamp = game.enemy_camp
+	if c == null or v.is_empty():
+		return
+	c.elapsed = float(v.get("temps", 0.0))
+	c.next = int(v.get("suivante", 0))
+	c._warned = int(v.get("annoncee", c.next - 1))
+	c.repelled_count = int(v.get("repoussees", 0))
+	c.launched_count = int(v.get("sorties", c.repelled_count))
+	var all: Array[Building] = c.producers + c.palisade
+	var hp: Array = v.get("pv", [])
+	for i in mini(hp.size(), all.size()):
+		var b: Building = all[i]
+		if float(hp[i]) <= 0.0:
+			b.health.kill()
+		else:
+			b.health.hp = clampf(float(hp[i]), 1.0, b.health.max_hp)
+			b._update_damage_state()
+			b._refresh_look()
+	# les gardes de la sauvegarde remplacent ceux du départ
+	for g: Variant in c.guards.keys():
+		c.guards.erase(g)
+		game._foes.erase(g)
+		(g as Node).queue_free()
+	for e: Dictionary in v.get("gardes", []):
+		var g: Human = c._add_guard(to_v2(e.get("p")), to_v2(e.get("poste")))
+		g.health.hp = clampf(float(e.get("pv", g.health.max_hp)), 1.0, g.health.max_hp)
+	c.relief_left = float(v.get("releve", -1.0))
+	c._alive.clear()
+	for e: Dictionary in v.get("attaquants", []):
+		var i: int = int(e.get("attaque", 0))
+		var u: Human = game.spawn_foe(str(e.get("classe", "pillard")), to_v2(e.get("p")), c.faction)
+		u.health.hp = clampf(float(e.get("pv", u.health.max_hp)), 1.0, u.health.max_hp)
+		u.died.connect(c._on_attacker_died.bind(i, u))
+		if game._town_center != null:
+			u.raid(game._town_center.position)
+		if not c._alive.has(i):
+			c._alive[i] = []
+		(c._alive[i] as Array).append(u)
 
 static func _apply_raids(game: Node, v: Dictionary) -> void:
 	if game.raids == null or v.is_empty():

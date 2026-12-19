@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 18 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182). Ensuite : le sprint 20, « Le camp ennemi » (#80).
+État au 18 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; PR à fusionner par le PO). Ensuite : le sprint 21, « Recherche et développement » (#85, #77, #86).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -34,7 +34,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | Session de test V1 | une partie de chaque mode par la partenaire du PO | ✅ retours traités au sprint 18 |
 | **Confort** (après la V1) | #117, #119 (#159 déjà livré) | ✅ fusionné (PR #181) |
 | **19 — Apocalypses** | #60, #74, #78 (la sorcière ; l'observatoire attend la recherche, #85) | ✅ fusionné (PR #182) |
-| 20 — Le camp ennemi | #80 | à faire |
+| **20 — Le camp ennemi** | #80 (le mode Conquête) | livré, PR à fusionner |
 | 21 — Recherche et développement | #85, #77, #86 | à faire |
 | Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94, #183 | — |
 
@@ -360,6 +360,33 @@ Choix du PO du 17/12 (« C puis A », décision 80) : après le sprint Confort. 
 - L'observatoire (#78, deuxième partie) attend la technique « Astronomie » (#85, sprint 21) ; les autres apocalypses du catalogue (#60, docs/08) suivront.
 - **Nouveau principe de la sorcière, voulu par le PO (18/12, #183, Backlog, rien de codé)** : elle ne se produit plus ; c'est une entité indépendante qui vit dans la forêt, comme la faune. Elle amadoue les personnages qui passent près d'elle, s'approche du village à son gré pour « crier à l'apocalypse », et cherche à renverser le village en manipulant les esprits. Questions ouvertes dans #183 (ses prévisions restent-elles vraies, effets sur les personnages, sort de la hutte).
 - Fermer #60, #74 et la partie sorcière de #78 sur GitHub, et ranger les tickets livrés et les jalons, quand le PO le valide.
+
+## Sprint 20 : Le camp ennemi
+Lancé le 18/12 (« Go la suite » du PO), selon la feuille de route (#50). Un commit pour #80, un commit de corrections de la recette, puis la documentation. La refonte de la sorcière reste au backlog (consigne du PO).
+### Ce qui est livré
+- **#80 Camp ennemi** : un troisième mode de jeu, **« Conquête »** (`modes.cfg` `[conquete]`, `GameModes.CONQUEST`, bouton entre « Survie » et « Village paisible » à l'écran titre). On gagne en détruisant la caserne et l'écurie ennemies, on perd si la Maison commune tombe. Pas de vagues de Survie dans ce mode : c'est le camp qui attaque.
+  - `resources/camp_ennemi.cfg` : `[general]` (distance, annonce, relève, laisse, quel bâtiment forme quelle classe) et une section par difficulté (gardes, première attaque, intervalle, compositions des attaques ; la dernière revient jusqu'à la chute du camp).
+  - `EnemyCamp` (`scripts/enemy_camp.gd`, nœud enfant de la partie) : emplacement vers le coin le plus éloigné de la Maison commune (`site_for`), plan de 17 × 13 tuiles (caserne, écurie, palissade à deux portes de 3 tuiles tournées vers le village, postes de garde), calendrier des attaques (signaux `warned`, `launched`, `repelled`, `producer_lost`, `fallen`), sortie par la porte du bâtiment qui forme la classe, gardes qui reprennent leur poste et ne poursuivent pas au-delà de la laisse, relève par la caserne tant qu'elle est debout. `F10` (mise au point) avance aussi l'attaque suivante.
+  - `MapGen` réserve l'emplacement du camp (`camp_top`, `camp_size`) : rien n'y pousse, et les grands arbres sont éclaircis devant ses portes.
+  - Bâtiments ennemis : `Building.faction` (adjectif « ennemi(e) » dans `factions.cfg`, `Building.is_own()`), dessins aux couleurs de l'ennemi pour la caserne et l'écurie (`TEX_ENEMY`), `Palisade extends Building` (`[palissade]` dans `batiments.cfg`, 120 PV, `constructible=false` : absente du menu « Construire » ; un pan détruit laisse passer). Dessins par `tools/pixel-art/make_enemy_camp.py`, entrés dans l'atelier.
+  - Le joueur : clic droit (ou appui) sur un bâtiment ennemi = ordre d'assaut (`Game.order_siege`, bulle « ordre_assaut ») ; la fiche d'un bâtiment ennemi dit ce qu'il forme et quand part la prochaine attaque, sans bouton ; l'objectif en haut au centre tient sur deux lignes (« Conquête : 2 bâtiments à abattre », puis « attaque dans 4:12 · 3 assaillants ») ; toast et minicarte au départ (« Le camp ennemi est au nord »), toast une minute avant chaque attaque. Les bâtiments ennemis ne comptent ni dans l'entretien, ni dans les abris, ni dans les alertes « attaqué ».
+  - Sauvegarde : clé `camp` (temps, attaque suivante, annonce, PV de chaque bâtiment et pan, gardes, assaillants en route) ; les bâtiments ennemis ne sont pas dans la liste du joueur.
+  - Récits `objectif_conquete`, `camp_prepare`, `camp_attaque`, `camp_attaque_repoussee`, `camp_batiment_detruit` ; article `camp-ennemi.md` (thème « Les ennemis ») ; `modes-de-jeu.md` et `ennemis.md` relus.
+  - Tests : `test_enemy_camp` (81 vérifications), `test_peaceful` (trois modes).
+- Recette : `tests/acceptation/RESULTATS-2026-12-18-sprint20.md` ; un défaut trouvé et corrigé (l'objectif passait sur trois lignes dans le navigateur). Captures dans `/mnt/project-files/recette-sprint20/`.
+- Tests : 82 fichiers, 2 005 vérifications, vertes en passe normale et en passe lente.
+### Valeurs proposées (🟡, à régler en jouant)
+- Camp à 210 m de la Maison commune ; attaque annoncée 60 s avant ; garde remplacé en 90 s ; laisse des gardes 24 m.
+- Facile : 3 gardes, première attaque à 10 min, puis toutes les 5 min, de 1 pillard à 4 pillards et 2 chevaliers. Normale : 4 gardes, 9 min puis 4 min 30, jusqu'à 6 pillards et 3 chevaliers. Difficile : 6 gardes, 8 min puis 4 min, jusqu'à 8 pillards et 4 chevaliers.
+- Palissade : 120 PV par pan (10 bois, pour le jour où le joueur pourra en bâtir).
+### Points à surveiller
+- Le PO n'a pas encore joué une Conquête entière : la difficulté (le rythme des attaques, la solidité de la caserne et de l'écurie) est à régler en jouant.
+- Un grand arbre peut encore cacher une partie du camp vu de face (la silhouette des personnages reste visible).
+- Le camp n'a pas d'économie ni de technique : il ne s'améliore pas avec le temps, seules les compositions grossissent.
+- L'atelier de dessin a de nouveaux dessins (caserne et écurie ennemies, palissade) : l'artefact « Atelier pixel art — AOELike » est à republier depuis `tools/pixel-editor/index.html` après la fusion.
+### Reste à faire
+- Fermer #80 sur GitHub quand le PO le valide.
+- Sprint 21 : « Recherche et développement » (#85, #77, #86), puis l'observatoire (#78).
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

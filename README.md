@@ -14,8 +14,9 @@ Le projet est pensé en civilisations : chaque civilisation est un pack (sprites
 
 ## Ce qu'on peut jouer aujourd'hui
 
-Une partie se lance depuis l'écran titre, dans l'un de deux modes ; « Apprendre à jouer » propose d'abord un tutoriel guidé en six étapes (une dizaine de minutes) :
+Une partie se lance depuis l'écran titre, dans l'un de trois modes ; « Apprendre à jouer » propose d'abord un tutoriel guidé en six étapes (une dizaine de minutes) :
 - **Survie** : repousser des vagues de pillards (plus faibles que les soldats du village) qui marchent sur le village (5 vagues en Facile, 10 en Normale) ; la partie est perdue si la Maison commune tombe.
+- **Conquête** (depuis le sprint 20) : un camp ennemi, à environ 200 m du village, derrière sa palissade, envoie des troupes de plus en plus fortes (pillards de sa caserne, chevaliers de son écurie) ; on gagne en détruisant sa caserne et son écurie, on perd si la Maison commune tombe.
 - **Village paisible** : atteindre un objectif (20 habitants, 3 maisons et une ferme), sans ennemi.
 
 Le village part avec 200 bois et 200 nourriture ; un villageois coûte 50 nourriture. On y récolte le bois, la pierre, l'or et la nourriture, on construit (maisons, fermes, camps de récolte, caserne, écurie, hôpital, abri, hutte de la sorcière), on produit villageois, artisans, soldats, chevaliers et sorcières, sur une grande carte générée (forêts, collines, grottes) qui vit avec le jour, la nuit, les saisons et la météo. Un narrateur raconte la partie et une encyclopédie explique chaque règle. La touche P (ou Échap, ou le bouton « Pause ») arrête le jeu ; un bouton au bout du bandeau, ou la touche virgule, retrouve les villageois qui n'ont rien à faire.
@@ -27,6 +28,8 @@ Depuis l'audit de la V1, la partie s'ouvre sur une vue plus large du village, le
 Depuis le sprint « Confort », les toasts nomment les habitants qui arrivent et qui meurent (« Nouvelle artisane : Nolwenn », « Erwan est mort »), les blessés guérissent hors combat (plus vite au repos ou près de la Maison commune), et un hôpital, cher mais disponible dès le départ, soigne quatre blessés à la fois bien plus vite.
 
 Depuis le sprint 19, « Apocalypses », des séismes peuvent frapper le village en Survie et en Village paisible (réglage « Apocalypses » de l'écran titre : jamais, rares, normales, fréquentes) : bâtiments abîmés ou effondrés (le bois résiste mieux que la pierre, un artisan peut renforcer les fondations), habitants qui perdent l'équilibre, arbres qui penchent, fissures où s'ouvrent de nouveaux filons d'or et de pierre, répliques. Le bouton « Alarme » envoie tout le monde à l'abri ; une sorcière, produite dans sa hutte, annonce chaque séisme une journée à l'avance, avec quelques fausses alertes.
+
+Depuis le sprint 20, « Le camp ennemi », le mode Conquête place sur la carte une caserne et une écurie ennemies (dessins aux couleurs de l'ennemi : bannière rouge à tête de mort) entourées d'une palissade à deux portes, gardée par des pillards qui reprennent leur poste et sont relevés quand ils tombent. Le camp annonce chaque attaque une minute avant son départ ; l'objectif en haut de l'écran compte les bâtiments à abattre et le temps avant la prochaine attaque. Un clic droit sur un bâtiment ennemi lance l'assaut ; sans caserne, plus de pillards, sans écurie, plus de chevaliers.
 
 **V1** (fin du sprint 18) : pensée pour l'ordinateur, téléphone et tablette en bêta. Feuille de route : [ticket #50](https://github.com/BaBoUSoulChild/AOELike/issues/50).
 

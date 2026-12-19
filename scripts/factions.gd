@@ -26,6 +26,12 @@ static func _section(faction: int) -> String:
 static func name_of(faction: int) -> String:
 	return str(cfg().get_value(_section(faction), "nom", ""))
 
+## L'adjectif de ses bâtiments (#80) : « ennemi », « ennemie » au féminin ;
+## vide pour le joueur.
+static func adjective(faction: int, feminine: bool = false) -> String:
+	var word: String = str(cfg().get_value(_section(faction), "adjectif", ""))
+	return word + "e" if word != "" and feminine else word
+
 ## Vrai si ce camp a une couleur : ses personnages sont recolorés.
 static func has_color(faction: int) -> bool:
 	return str(cfg().get_value(_section(faction), "couleur", "")) != ""

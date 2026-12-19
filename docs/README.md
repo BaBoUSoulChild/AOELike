@@ -2,7 +2,7 @@
 
 Ce dossier décrit **chaque objet du jeu et toutes ses caractéristiques**, pour la civilisation bretonne, la première (#91) : ce qui est déjà en jeu, ce que le PO a décidé, et ce qui reste proposé ou à définir. C'est la référence commune du PO et du développement : en cas de doute sur une règle ou un chiffre, c'est ici qu'on vérifie.
 
-État : à jour au 17 décembre 2026, avec le sprint « Confort » (prénoms dans les toasts, guérison des blessés, hôpital), l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
+État : à jour au 18 décembre 2026, avec le sprint 20 (« Le camp ennemi » : le mode Conquête), le sprint 19 (« Apocalypses » : séisme, abri, sorcière), le sprint « Confort » (prénoms dans les toasts, guérison des blessés, hôpital), l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
 
 ## Comment lire ces pages
 Chaque valeur porte un statut :
@@ -54,7 +54,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Hutte de sorcière | Bâtiment | 🟢 en jeu (#78) | Sprint 19 | [Bâtiments](05-batiments.md#hutte-de-sorcière) |
 | Abri | Bâtiment | 🟢 en jeu (#60) | Sprint 19 | [Bâtiments](05-batiments.md#abri) |
 | Observatoire | Bâtiment | à venir | Sprint 21 (#85 ; décrit dans #78) | [Bâtiments](05-batiments.md#observatoire) |
-| Camp ennemi | Bâtiment | à venir | Sprint 20 | [Bâtiments](05-batiments.md#bâtiments-ennemis) |
+| Camp ennemi (caserne, écurie, palissade) | Bâtiment | 🟢 en jeu (#80) | Sprint 20 | [Bâtiments](05-batiments.md#bâtiments-ennemis) |
 | Bibliothèque | Bâtiment | à venir | Sprint 21 | [Bâtiments](05-batiments.md#bibliothèque) |
 | Forge | Bâtiment | à venir | Sprint 21 | [Bâtiments](05-batiments.md#forge) |
 | Digue | Bâtiment | à venir | Backlog, avec l'eau (#73) | [Bâtiments](05-batiments.md#digue) |
@@ -69,7 +69,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Carcasse | Point de ressource | 🟢 en jeu (#52) | Sprint 8 | [Ressources](06-ressources.md#carcasse) |
 | Carrière de pierre | Point de ressource | 🟢 en jeu (#70) | Sprint 10 | [Ressources](06-ressources.md#carrière-de-pierre) |
 | Buisson de baies, champ | Point de ressource | 🟢 en jeu (#103, #71) | Sprint 10 et 13 | [Ressources](06-ressources.md#buisson-de-baies) |
-| Filons | Point de ressource | à venir | Sprint 19 (#74) | [Ressources](06-ressources.md#filons-dor-et-de-pierre) |
+| Filons | Point de ressource | 🟢 en jeu (#74) | Sprint 19 | [Ressources](06-ressources.md#filons-dor-et-de-pierre) |
 | Cratère de métal céleste | Point de ressource | à venir | Sprint 21 (#77) | [Ressources](06-ressources.md#cratère-de-métal-céleste) |
 | Bois dispersé | Point de ressource | à venir | Backlog (#75) | [Ressources](06-ressources.md#bois-dispersé) |
 | Grande carte, grottes, sentiers | Monde | 🟢 en jeu (#132, #133, #97) | Sprints 12 et 15 | [Monde](07-carte-temps-monde.md#71-la-carte) |

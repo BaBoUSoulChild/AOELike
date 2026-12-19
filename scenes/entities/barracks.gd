@@ -36,9 +36,9 @@ const FIRE_SPOTS: Array[Vector2] = [Vector2(327.0, 141.0), Vector2(472.0, 178.0)
 
 ## Zones de clic du dessin, en coordonnées locales : enveloppes des pixels
 ## opaques, affichées par tools/pixel-art/make_barracks_v2.py.
-const HIT_SPRITE: Array[Vector2] = [Vector2(-320.0, 0.0), Vector2(-228.0, -247.0), Vector2(-65.0, -363.0), Vector2(-64.0, -363.0), Vector2(228.0, -217.0), Vector2(230.0, -215.0), Vector2(233.0, -211.0), Vector2(292.8, -128.3), Vector2(295.0, -125.0), Vector2(321.2, 0.9), Vector2(0.5, 161.2), Vector2(-320.0, 1.0)]
+const HIT_SPRITE: Array[Vector2] = [Vector2(-320.0, 0.0), Vector2(-130.0, -293.0), Vector2(-65.0, -363.0), Vector2(-64.0, -363.0), Vector2(228.0, -217.0), Vector2(230.0, -215.0), Vector2(233.0, -211.0), Vector2(292.8, -128.3), Vector2(295.0, -125.0), Vector2(321.2, 0.9), Vector2(0.5, 161.2), Vector2(-320.0, 1.0)]
 const HIT_RUIN: Array[Vector2] = [Vector2(-108.0, -192.0), Vector2(-98.0, -197.0), Vector2(-85.0, -203.0), Vector2(16.2, -233.4), Vector2(222.0, -137.0), Vector2(232.0, -132.0), Vector2(244.6, -122.6), Vector2(272.0, -85.0), Vector2(321.4, 0.7), Vector2(252.0, 46.0), Vector2(0.5, 161.2), Vector2(-320.7, 0.6)]
-const HIT_STONE: Array[Vector2] = [Vector2(-320.0, 0.0), Vector2(-228.0, -247.0), Vector2(-65.0, -363.0), Vector2(-64.0, -363.0), Vector2(228.0, -217.0), Vector2(230.0, -215.0), Vector2(233.0, -211.0), Vector2(292.8, -128.3), Vector2(295.0, -125.0), Vector2(321.2, 0.9), Vector2(0.5, 161.2), Vector2(-320.0, 1.0)]
+const HIT_STONE: Array[Vector2] = [Vector2(-320.0, 0.0), Vector2(-130.0, -293.0), Vector2(-65.0, -363.0), Vector2(-64.0, -363.0), Vector2(228.0, -217.0), Vector2(230.0, -215.0), Vector2(233.0, -211.0), Vector2(292.8, -128.3), Vector2(295.0, -125.0), Vector2(321.2, 0.9), Vector2(0.5, 161.2), Vector2(-320.0, 1.0)]
 const HIT_STONE_RUIN: Array[Vector2] = [Vector2(-108.0, -192.0), Vector2(-98.0, -197.0), Vector2(-85.0, -203.0), Vector2(16.2, -233.4), Vector2(222.0, -137.0), Vector2(232.0, -132.0), Vector2(244.6, -122.6), Vector2(272.0, -85.0), Vector2(321.4, 0.7), Vector2(252.0, 46.0), Vector2(0.5, 161.2), Vector2(-320.7, 0.6)]
 
 func _init() -> void:

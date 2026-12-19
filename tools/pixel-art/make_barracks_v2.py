@@ -773,7 +773,7 @@ POSTS_G = (0.2, 2.6, 5.0)     # pignon (face +x)
 BEAMS = ((PLINTH, PLINTH + 0.22), (WALL - 0.22, WALL))
 # la cour, devant le côté éclairé
 YARD = (-6.2, 6.4, -0.6, 6.4)
-BANNER = (-5.3, 5.4)
+BANNER = (-6.3, -0.2)
 HOLES = {"damaged": [(-3.2, -2.8, 0.6), (2.8, -3.4, 0.5)],
          "burning": [(-3.4, -2.8, 0.95), (2.8, -3.4, 0.9), (-0.2, -2.4, 0.7)]}
 
@@ -851,10 +851,13 @@ def yard(cv, pal, state, pad):
         (1.4 + 2.4, lambda: dummy(cv, 1.4, 2.4, pal)),
         (4.4 + 1.6, lambda: dummy(cv, 4.4, 1.6, pal, fallen=ruin)),
         (4.2 + 4.6, lambda: archery_target(cv, 4.2, 4.6, pal, broken=ruin)),
-        (BANNER[0] + BANNER[1], lambda: standard(cv, *BANNER, 8.2, pal, state, SKULL if enemy else SWORDS)),
+        (-4.6 + 5.0, lambda: archery_target(cv, -4.6, 5.0, pal, broken=ruin)),
+        (-5.6 + 2.6, lambda: barrel(cv, -5.6, 2.6, lid=not ruin)),
+        (-5.0 + 2.2, lambda: crate(cv, -5.0, 2.2, 0.38)),
+        (BANNER[0] + BANNER[1], lambda: standard(cv, *BANNER, 7.4, pal, state, SKULL if enemy else SWORDS)),
     ]
     if not ruin:
-        for x, y in ((-2.6, 3.4), (1.4, 2.4), (4.4, 1.6), (4.2, 4.6)):
+        for x, y in ((-2.6, 3.4), (1.4, 2.4), (4.4, 1.6), (4.2, 4.6), (-4.6, 5.0)):
             blob_shadow(cv, x + 0.3, y - 0.2, 0.6, 0.35, pad)
         blob_shadow(cv, BANNER[0] + 0.6, BANNER[1] - 0.4, 0.8, 0.35, pad)
     for _, draw in sorted(items, key=lambda t: t[0]):

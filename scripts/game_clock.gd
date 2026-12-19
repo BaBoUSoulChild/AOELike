@@ -6,11 +6,15 @@ class_name GameClock
 ##
 ## Elle compte en secondes de jeu : la vitesse de jeu (Settings.game_speed)
 ## accélère tout le jeu à la fois, horloge comprise, comme dans Age of
-## Empires II. En vitesse normale, un mois dure 30 minutes ; en rapide 15,
-## en lente une heure (décision du PO).
+## Empires II.
 ##
-## Un mois compte 3 journées ; une journée, 2/3 de jour et 1/3 de nuit. Une
-## saison dure 3 mois (climat tempéré, #72), une année 12 mois.
+## Calendrier rapide (choix du PO du 19/12) : une journée dure 5 minutes et
+## fait un mois ; une saison dure 3 mois (15 minutes, climat tempéré, #72),
+## une année 12 mois (une heure). Une journée : 2/3 de jour et 1/3 de nuit.
+##
+## La vie, elle, garde son rythme d'avant (choix du PO) : l'âge, l'usure, les
+## repas, les naissances et la repousse des sentiers se comptent en « périodes
+## de vie » de 30 minutes (LIFE_PERIOD_SECONDS), soit 6 mois du calendrier.
 ##
 ## Les autres systèmes écoutent ses signaux : aube, midi, crépuscule, nuit,
 ## nouveau jour, nouveau mois, nouvelle saison.
@@ -22,16 +26,22 @@ signal night
 signal new_day(day: int)
 signal new_month(month: int, year: int)
 signal new_season(season: int)
+## Une nouvelle période de vie (30 minutes, LIFE_PERIOD_SECONDS) commence.
+signal new_life_period(period: int)
 
 enum Phase { DAWN, DAY, DUSK, NIGHT }
 
-## Une journée en secondes de jeu : 10 minutes (un mois de 3 journées =
-## 30 minutes en vitesse normale).
-const DAY_SECONDS: float = 600.0
-const DAYS_PER_MONTH: int = 3
+## Une journée en secondes de jeu : 5 minutes, et un mois d'une journée.
+const DAY_SECONDS: float = 300.0
+const DAYS_PER_MONTH: int = 1
 const MONTH_SECONDS: float = DAY_SECONDS * DAYS_PER_MONTH
 const MONTHS_PER_SEASON: int = 3
 const MONTHS_PER_YEAR: int = 12
+## Une période de vie : 30 minutes de jeu, 6 mois du calendrier. L'âge, la
+## santé, l'expérience, l'usure, les repas du village, les naissances des
+## animaux et la repousse des sentiers se comptent ainsi.
+const LIFE_PERIOD_MONTHS: int = 6
+const LIFE_PERIOD_SECONDS: float = MONTH_SECONDS * LIFE_PERIOD_MONTHS
 ## Moments de la journée, en part de la journée (0 = lever du jour).
 ## L'aube dure les premiers 6 % ; le crépuscule commence à 58 % ; la nuit
 ## tombe aux 2/3 et dure jusqu'au lever suivant.
@@ -89,6 +99,8 @@ func _on_new_day(day_index: int) -> void:
 		new_month.emit(m % MONTHS_PER_YEAR + 1, m / MONTHS_PER_YEAR + 1)
 		if m % MONTHS_PER_SEASON == 0:
 			new_season.emit((m % MONTHS_PER_YEAR) / MONTHS_PER_SEASON)
+		if m % LIFE_PERIOD_MONTHS == 0:
+			new_life_period.emit(m / LIFE_PERIOD_MONTHS)
 
 ## Heure du jour : 0 au lever, 2/3 à la tombée de la nuit, 1 au lever suivant.
 func time_of_day() -> float:
@@ -192,10 +204,27 @@ func skip_to(t: float) -> void:
 	advance(wait * DAY_SECONDS)
 
 ## Date affichée : « Mois 3 · An 1 ».
-## La date du bandeau, avec le jour (#175) : un mois dure longtemps, le jour
-## montre que le temps passe. « Jour 2 · Mois 1 · An 1 ».
+## La date du bandeau (#175) : un mois ne dure plus qu'une journée, le mois
+## suffit à montrer que le temps passe. « Mois 1 · An 1 ».
 func day_date_text() -> String:
-	return "Jour %d · %s" % [day_of_month(), date_text()]
+	if DAYS_PER_MONTH > 1:
+		return "Jour %d · %s" % [day_of_month(), date_text()]
+	return date_text()
 
 func date_text() -> String:
 	return "Mois %d · An %d" % [month(), year()]
+
+## Une durée de vie, comptée en périodes de vie, dite en mois et en années du
+## calendrier : « 6 mois », « 1 an », « 1 an et demi », « 4 ans ».
+static func life_text(periods: float) -> String:
+	var months: int = roundi(periods * LIFE_PERIOD_MONTHS)
+	var years: int = months / MONTHS_PER_YEAR
+	var rest: int = months % MONTHS_PER_YEAR
+	if years == 0:
+		return "%d mois" % months
+	var y: String = "%d an%s" % [years, "s" if years > 1 else ""]
+	if rest == 0:
+		return y
+	if rest == MONTHS_PER_YEAR / 2:
+		return y + " et demi"
+	return "%s et %d mois" % [y, rest]

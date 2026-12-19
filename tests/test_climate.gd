@@ -3,6 +3,9 @@ extends "res://tests/base_test.gd"
 ## Le climat et les saisons (#72) : le climat tempéré, ses quatre saisons,
 ## leur météo, leur froid et leur décor ; le choix du climat à l'écran titre.
 
+func wants_berries() -> bool:
+	return true
+
 func run() -> void:
 	var clock: GameClock = game.clock
 	clock.running = false
@@ -87,11 +90,12 @@ func _check_spring(clock: GameClock) -> void:
 	check(clock.season_index() == 0 and game.season_name() == "Printemps", "la partie commence au printemps")
 	game._clock_refresh = 0.0
 	await frames(2)
-	check(game._clock_display.date_label.text == "Printemps · Jour 1 · Mois 1 · An 1",
+	check(game._clock_display.date_label.text == "Printemps · Mois 1 · An 1",
 		"la saison s'affiche avec la date : « %s »" % game._clock_display.date_label.text)
-	check(_count_look(ResourceNode.Look.GREEN) == _trees().size() and not _trees().is_empty(),
-		"au printemps, tous les arbres sont verts")
-	check(game._ground.get_season().a == 0.0, "l'herbe garde sa couleur au printemps")
+	check(_count_look(ResourceNode.Look.SPRING) == _trees().size() and not _trees().is_empty(),
+		"au printemps, les arbres sont en fleurs ou d'un vert tendre")
+	var spring: Color = game._ground.get_season()
+	check(spring.a > 0.05 and spring.g > spring.r and spring.g > spring.b, "l'herbe prend un vert tendre au printemps")
 	await frames(2)
 	check(Conditions.cold == 0.0 and not _far_villager().feels_cold(), "printemps : pas de froid le jour")
 	clock.skip_to(0.8)
@@ -139,6 +143,17 @@ func _check_winter(clock: GameClock) -> void:
 	await _next_season(clock, 1.1)
 	check(game.season_name() == "Hiver" and _narrated("saison_hiver"), "puis l'hiver, que le narrateur explique")
 	check(_count_look(ResourceNode.Look.BARE) == _trees().size(), "en hiver, les arbres sont nus")
+	var bushes: Array = game._resource_nodes.filter(func(n: ResourceNode) -> bool: return is_instance_valid(n) and n.berries)
+	check(not bushes.is_empty() and bushes.all(func(n: ResourceNode) -> bool:
+		return n._sprite.texture in [ResourceNode.TEX_BERRY_WINTER, ResourceNode.TEX_BERRY_WINTER_EMPTY]),
+		"les buissons de baies sont nus en hiver (%d)" % bushes.size())
+	var rock: ResourceNode = nearest_resource(ResourceNode.Type.GOLD, game._town_center.position)
+	ResourceNode.set_snow(1.0)
+	check(rock != null and rock._snow != null and rock._snow.texture == ResourceNode.SNOW_LAYERS["gold_rock"]
+		and rock._snow.material == ResourceNode.snow_material() and is_equal_approx(ResourceNode.snow_amount(), 1.0)
+		and bushes[0]._snow.texture != null,
+		"la neige se pose sur les rochers et les buissons, d'un seul réglage")
+	ResourceNode.set_snow(0.0)
 	check(game.weather.season_weights.get("neige", 0) > 0, "la neige devient possible")
 	var tint: Color = game._ground.get_season()
 	check(tint.a > 0.3 and absf(tint.r - tint.g) < 0.1, "l'herbe est terne")
@@ -191,7 +206,10 @@ func _check_bare_tree_cut() -> void:
 func _check_spring_again(clock: GameClock) -> void:
 	await _next_season(clock, 1.1)
 	check(game.season_name() == "Printemps" and clock.year() == 2, "un an plus tard, le printemps revient (an 2)")
-	check(_count_look(ResourceNode.Look.GREEN) == _trees().size(), "les arbres reverdissent")
+	check(_count_look(ResourceNode.Look.SPRING) == _trees().size(), "les arbres refleurissent")
+	check(game._resource_nodes.filter(func(n: ResourceNode) -> bool: return is_instance_valid(n) and n.berries)
+		.all(func(n: ResourceNode) -> bool: return n._sprite.texture in [ResourceNode.TEX_BERRY, ResourceNode.TEX_BERRY_EMPTY]),
+		"les buissons reprennent leurs feuilles")
 	check(game._fireflies.season_ok, "les lucioles reviennent")
 	check(game.climate.snow_at(clock.season_index(), game.season_progress()) == 0.0
 		and is_equal_approx(game.snow_level, game.weather.snow_cover),

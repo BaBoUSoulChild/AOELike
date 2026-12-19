@@ -32,6 +32,7 @@ _spec = importlib.util.spec_from_file_location("trees", Path(__file__).with_name
 trees = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(trees)
 h, Canvas, blobs, shadow, scatter = trees.h, trees.Canvas, trees.blobs, trees.shadow, trees.scatter
+branches, BARK = trees.branches, trees.BARK
 
 ROCK_SIZE = (132, 126)   # le rocher d'avant (96 × 92) à son échelle d'affichage (× 1,368)
 BUSH_SIZE = (64, 52)
@@ -118,6 +119,28 @@ def bush(empty):
     return cv.im
 
 
+def bush_winter(empty):
+    """Le buisson en hiver : des rameaux nus en touffe ; plein, il garde
+    quelques baies framboise accrochées (les baies d'hiver)."""
+    W, H = BUSH_SIZE
+    cv = Canvas(W, H)
+    rng = random.Random("buisson-hiver")
+    cx, foot = W / 2, H - 9
+    shadow(cv, cx + 3, H - 8, 26, 6)
+    ends = []
+    for a in (2.4, 2.0, 1.75, 1.57, 1.4, 1.15, 0.75):
+        branches(cv, cx + rng.uniform(-3, 3), foot, a, rng.uniform(13, 19), 1.6, 3, BARK, rng, ends)
+    if not empty:
+        for (x, y) in ends[::2]:
+            x, y = int(x), int(y)
+            if 1 <= x < W - 2 and 1 <= y < H - 2:
+                cv.put(x, y, BERRY[2])
+                cv.put(x + 1, y, BERRY[1])
+                cv.put(x, y + 1, BERRY[1])
+                cv.put(x + 1, y + 1, BERRY[0])
+    return cv.im
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--planche", type=Path)
@@ -126,6 +149,7 @@ def main():
         "gold_rock.png": rock("or", False), "gold_rock_empty.png": rock("or", True),
         "stone_rock.png": rock("pierre", False), "stone_rock_empty.png": rock("pierre", True),
         "berry_bush.png": bush(False), "berry_bush_empty.png": bush(True),
+        "berry_bush_winter.png": bush_winter(False), "berry_bush_winter_empty.png": bush_winter(True),
     }
     for name, im in out.items():
         im.save(RES / name)

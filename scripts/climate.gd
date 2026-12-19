@@ -13,7 +13,7 @@ class_name Climate
 const PATH: String = "res://resources/climats.cfg"
 const DEFAULT: String = "tempere"
 ## L'aspect des arbres, dans l'ordre de ResourceNode.Look.
-const TREE_LOOKS: Array[String] = ["vert", "roux", "nus"]
+const TREE_LOOKS: Array[String] = ["vert", "roux", "nus", "fleuri"]
 
 static var _cfg: ConfigFile = null
 
@@ -88,7 +88,7 @@ func weather_weights(season: int) -> Dictionary:
 func grass_tint(season: int) -> Color:
 	return _value(season, "herbe", Color(1, 1, 1, 0))
 
-## L'aspect des arbres : 0 vert, 1 roux, 2 nus (ResourceNode.Look).
+## L'aspect des arbres : 0 vert, 1 roux, 2 nus, 3 fleuri (ResourceNode.Look).
 func tree_look(season: int) -> int:
 	return maxi(0, TREE_LOOKS.find(str(_value(season, "arbres", "vert"))))
 

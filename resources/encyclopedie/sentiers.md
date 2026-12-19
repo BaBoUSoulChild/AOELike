@@ -11,7 +11,7 @@ L'herbe s'use là où l'on passe souvent. Peu à peu, les allées et venues de v
 - Après {sentiers.sentier} passages, c'est un **sentier** : la terre apparaît, avec quelques cailloux.
 - Après {sentiers.terre} passages, c'est de la **terre battue**.
 - Les bords suivent le terrain, sans dessiner les tuiles.
-- Une tuile où personne n'est passé de tout le mois repousse d'un état : la terre battue redevient sentier, puis herbe foulée, puis herbe.
+- Une tuile où personne n'est passé depuis {temps.vie_mois} mois repousse d'un état : la terre battue redevient sentier, puis herbe foulée, puis herbe.
 
 ## Ce que ça change
 Sur un sentier ou de la terre battue, on marche {sentiers.vitesse} % plus vite. L'herbe foulée ne change rien. Les sentiers montrent aussi les chemins que prennent vos humains.

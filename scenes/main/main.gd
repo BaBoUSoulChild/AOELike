@@ -30,7 +30,7 @@ var _encyclopedia: EncyclopediaPanel
 
 const NARRATION_HELP: String = "Complète : le narrateur raconte tout.\nRéduite : seulement les premières fois et les grands événements.\nCoupée : il se tait. La chronique garde tout, quel que soit le choix."
 const SETTINGS_WIDTH: float = 680.0
-const COLORS_HELP: String = "« Vives » relève un peu la saturation et le contraste du monde ; « D'origine » montre les dessins tels quels, et soulage un ordinateur qui peine."
+const COLORS_HELP: String = "« Vives » avive un peu les couleurs passées du monde, sans toucher aux pastels ; « D'origine » montre les dessins tels quels, et soulage un ordinateur qui peine."
 const UI_HELP: String = "La taille des textes et des panneaux sur un grand écran. « Moyenne » garde l'écran de 1280 × 720 tel quel et montre plus de carte sur un écran Full HD ou 2K ; « Grande » agrandit tout comme l'écran."
 const EDGE_HELP: String = "Sur ordinateur, la souris posée contre un bord de l'écran fait glisser la caméra de ce côté. Les flèches, ZQSD et le bouton du milieu marchent toujours."
 const ICONS_HELP: String = "Une petite icône au-dessus de chaque villageois dit ce qu'il fait : hache, panier, pioche, marteau, repos, épée."

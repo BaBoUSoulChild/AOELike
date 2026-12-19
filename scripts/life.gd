@@ -5,7 +5,9 @@ class_name Life
 ## La vie d'un personnage (sprint 13) : son âge et son expérience (#64).
 ## Tous les personnages en ont une, humains et animaux.
 ##
-## Le temps se compte en mois de jeu (GameClock.MONTH_SECONDS) : la vitesse
+## Le temps se compte en périodes de vie de 30 minutes de jeu
+## (GameClock.LIFE_PERIOD_SECONDS, 6 mois du calendrier), appelées « mois »
+## ci-dessous et dans resources/vie.cfg : la vitesse
 ## de jeu l'accélère avec tout le reste (#57). Chaque personnage compte ses
 ## propres mois, depuis son arrivée.
 ##
@@ -97,7 +99,7 @@ func _init(sheet: UnitStats = null, rng: RandomNumberGenerator = null) -> void:
 
 ## Durée d'un mois de jeu, en secondes de jeu.
 static func month_seconds() -> float:
-	return GameClock.MONTH_SECONDS
+	return GameClock.LIFE_PERIOD_SECONDS
 
 func potential() -> float:
 	return stats.potential if stats != null else 0.0
@@ -153,7 +155,9 @@ func health_rate(activity: String) -> float:
 	if age >= LifeRules.num("sante", "age_debut", 6.0):
 		rate -= LifeRules.num("sante", "age", 2.0)
 	if is_suffering():
-		rate -= LifeRules.num("sante", "souffrance_par_jour", 2.0) * GameClock.DAYS_PER_MONTH
+		# trois journées de 10 minutes par période de vie, comme avant le
+		# calendrier rapide
+		rate -= LifeRules.num("sante", "souffrance_par_jour", 2.0) * 3.0
 	return rate
 
 ## Une période d'entraînement réussie, en forme (#66) : +1 % de la valeur de

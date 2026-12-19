@@ -8,43 +8,50 @@ func wants_berries() -> bool:
 	return true
 
 func run() -> void:
+	# les dessins : ce que vise le personnage, 18 × 18, montrés à l'échelle 1
+	var sizes_ok: bool = ActionIcons.TEXTURES.size() == 12
+	for key: String in ActionIcons.TEXTURES:
+		sizes_ok = sizes_ok and (ActionIcons.TEXTURES[key] as Texture2D).get_size() == Vector2(18, 18)
+		sizes_ok = sizes_ok and SelectionPanel.TASK_WORDS.has(key)
+	check(sizes_ok, "douze icônes de 18 × 18, chacune avec sa tâche en mots dans la fiche")
 	check(is_equal_approx(game.START_ZOOM, 0.45), "zoom de départ : 0,45 (audit de la V1, #166)")
 	var icons: ActionIcons = game._action_icons
 	check(icons != null and icons.is_inside_tree(), "la couche des icônes d'action est en place")
 	var tc: TownCenter = game._town_center
 	var v: Human = game._villagers[0]
 	check(v.activity() == "" and ActionIcons.icon_for(v) == null, "un villageois sans ordre : pas d'icône")
-	await _check_gather(v, nearest_resource(ResourceNode.Type.WOOD, tc.position), "hache", "du bois")
-	await _check_gather(v, nearest_resource(ResourceNode.Type.GOLD, tc.position), "pioche", "de l'or")
-	await _check_gather(v, nearest_resource(ResourceNode.Type.STONE, tc.position), "pioche", "de la pierre")
+	await _check_gather(v, nearest_resource(ResourceNode.Type.WOOD, tc.position), "bois", "du bois")
+	await _check_gather(v, nearest_resource(ResourceNode.Type.GOLD, tc.position), "or", "de l'or")
+	await _check_gather(v, nearest_resource(ResourceNode.Type.STONE, tc.position), "pierre", "de la pierre")
 	var bush: ResourceNode = null
 	for n: ResourceNode in game._resource_nodes:
 		if n.berries and not n.is_depleted() and (bush == null or n.position.distance_to(tc.position) < bush.position.distance_to(tc.position)):
 			bush = n
-	await _check_gather(v, bush, "panier", "des baies")
-	# construire : le marteau
+	await _check_gather(v, bush, "baies", "des baies")
+	# construire : la charpente
 	var site_tile: Vector2i = free_site("maison", game.TC_TILE + Vector2i(5, 5))
 	var site: Building = game.place_building("maison", site_tile)
 	check(site != null, "un chantier de maison est posé")
 	if site != null:
 		v.go_build(site)
 		await frames(2)
-		check(v.activity() == "marteau" and ActionIcons.icon_for(v) == ActionIcons.TEXTURES["marteau"],
-			"un bâtisseur : le marteau")
-	# l'entraînement : l'épée
+		check(v.activity() == "chantier" and ActionIcons.icon_for(v) == ActionIcons.TEXTURES["chantier"],
+			"un bâtisseur : la charpente")
+	# l'entraînement : le mannequin
 	v.stop_build()
 	v.move_to(v.position)
 	await frames(2)
 	if v.start_training():
 		await frames(2)
-		check(v.activity() == "epee", "à l'entraînement : l'épée")
-	# taille à l'écran : la même à tous les zooms, au-dessus de la tête ou de
-	# la pastille de la vue de loin
+		check(v.activity() == "entrainement", "à l'entraînement : le mannequin")
+	# taille à l'écran : la même à tous les zooms, au-dessus de la tête ou, en
+	# vue de loin, en haut à droite du médaillon
 	var near: Vector2 = ActionIcons.badge_center(v, 1.0)
 	var far: Vector2 = ActionIcons.badge_center(v, 0.2)
 	check(v.position.y - near.y >= ActionIcons.HEAD, "au zoom 1, la pastille est au-dessus de la tête")
-	check((v.position.y - far.y) * 0.2 >= LodLayer.DOT_RADIUS * 2.0 + ActionIcons.BADGE_RADIUS,
-		"vue de loin (zoom 0,2) : la pastille passe au-dessus du point du personnage")
+	var medal: Vector2 = LodLayer.medal_center(v, 0.2)
+	check(far.x > medal.x and far.y < medal.y,
+		"vue de loin (zoom 0,2) : la pastille se pose en haut à droite du médaillon")
 	cam.zoom = Vector2(0.2, 0.2)
 	await frames(2)
 	check(icons.visible and game._lod.visible, "vue de loin : les icônes restent affichées")

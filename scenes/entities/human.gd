@@ -600,27 +600,50 @@ func _choose_depot() -> bool:
 func get_depot_position() -> Vector2:
 	return _depot_pos
 
-## Ce que fait ce personnage, pour l'icône au-dessus de sa tête (#151) :
-## « hache », « panier », « pioche », « marteau », « repos », « epee », ou ""
-## (sans ordre, ou en marche).
+## Ce que fait ce personnage, pour l'icône au-dessus de sa tête (#151). Elle
+## montre ce qu'il vise plutôt que son outil (choix du PO du 19/12/2026) :
+## « bois », « pierre », « or », « baies », « ble » (un champ), « viande »
+## (une bête abattue, ou chassée), « chantier », « reparation » (réparer ou
+## entretenir), « ennemi », « siege » (un bâtiment), « entrainement »,
+## « repos », ou "" (sans ordre, ou en marche).
 func activity() -> String:
 	match _state:
 		State.GOING_TO_RES, State.COLLECTING, State.GOING_TO_DEPOT:
 			var kind: int = _carry_type if _state == State.GOING_TO_DEPOT and _carry_amount > 0 else _gather_type
 			match kind:
 				ResourceNode.Type.WOOD:
-					return "hache"
-				ResourceNode.Type.GOLD, ResourceNode.Type.STONE:
-					return "pioche"
+					return "bois"
+				ResourceNode.Type.GOLD:
+					return "or"
+				ResourceNode.Type.STONE:
+					return "pierre"
 				_:
-					return "panier"
-		State.GOING_TO_BUILD, State.BUILDING, State.GOING_TO_REPAIR, State.REPAIRING:
-			return "marteau"
+					return _food_activity()
+		State.GOING_TO_BUILD, State.BUILDING:
+			return "chantier"
+		State.GOING_TO_REPAIR, State.REPAIRING:
+			return "reparation"
 		State.RESTING:
 			return "repos"
-		State.ATTACKING, State.SIEGING, State.TRAINING:
-			return "epee"
+		State.ATTACKING:
+			var prey: Unit = _attack_target
+			if is_instance_valid(prey) and (prey is Animal or prey.is_game()):
+				return "viande"
+			return "ennemi"
+		State.SIEGING:
+			return "siege"
+		State.TRAINING:
+			return "entrainement"
 	return ""
+
+## La nourriture visée : le buisson de baies, le champ, ou la viande d'une
+## bête. Sans ressource visée (elle est épuisée), d'après ce qu'il porte.
+func _food_activity() -> String:
+	if is_instance_valid(_target_resource) and _target_resource.resource_type == ResourceNode.Type.FOOD:
+		if _target_resource.farm != null:
+			return "ble"
+		return "baies" if _target_resource.berries else "viande"
+	return "baies" if _carry_look is StringName and _carry_look == ResourceNode.CARRY_BERRIES else "viande"
 
 func get_carry_type() -> int:
 	return _carry_type

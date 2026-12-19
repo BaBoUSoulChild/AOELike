@@ -3,10 +3,13 @@ extends Node2D
 class_name LodLayer
 
 ## Vue de loin (#128) : sous LOD_ZOOM, un personnage ne fait plus que
-## quelques pixels. Chacun reçoit une pastille de couleur (bleue pour les
-## siens, plus claire pour les sélectionnés ; brune pour le gibier, rouge pour
-## les sangliers et l'ennemi), et les petites ressources (or, pierre, baies)
-## une icône. Pastilles et icônes gardent la même taille à l'écran.
+## quelques pixels. Chaque humain y montre sa tête (choix du PO du
+## 19/12/2026) : son buste, sans outil, dans un médaillon bordé de la couleur
+## de son camp (bleu pour les siens, plus clair pour les sélectionnés, rouge
+## pour l'ennemi). Les animaux aussi : leur tête de profil, dans un médaillon
+## brun pour le gibier, rouge pour les sangliers ; une pastille de couleur
+## pour qui n'a pas de tête dessinée. Les petites ressources (or, pierre,
+## baies) ont une icône. Tout garde la même taille à l'écran.
 
 ## Zoom sous lequel la vue de loin s'affiche. 0,3 depuis la recette du
 ## sprint 14 : à 0,45, un seul cran de molette depuis le zoom de départ (0,5)
@@ -19,7 +22,34 @@ const COLOR_OWN: Color = Color(0.3, 0.6, 1.0)
 const COLOR_SELECTED: Color = Color(0.85, 0.95, 1.0)
 const COLOR_GAME: Color = Color(0.72, 0.55, 0.3)
 const COLOR_HOSTILE: Color = Color(0.95, 0.25, 0.2)
-const COLOR_OUTLINE: Color = Color(0.05, 0.05, 0.08, 0.9)
+## Le bord des pastilles des animaux : prune, jamais noir (nouveau style).
+const COLOR_OUTLINE: Color = Color(0.35, 0.26, 0.31, 0.9)
+## Le médaillon (tools/pixel-art/make_far_heads.py) : images de 28 × 38,
+## montrées à l'échelle 1, le centre du cercle au pixel MEDAL_PIXEL.
+const MEDAL_RADIUS: float = 11.0
+const MEDAL_PIXEL: Vector2 = Vector2(14.0, 26.0)
+## Le fond du médaillon, crème, et l'épaisseur de son bord.
+const MEDAL_FILL: Color = Color(0.98, 0.95, 0.89)
+const MEDAL_RIM: float = 1.5
+## La tête de chaque classe (class_id) ; le pillard a celle du soldat.
+const HEADS: Dictionary = {
+	"villageois": preload("res://assets/shared/ui/far_villager.png"),
+	"artisan": preload("res://assets/shared/ui/far_artisan.png"),
+	"soldat": preload("res://assets/shared/ui/far_soldier.png"),
+	"pillard": preload("res://assets/shared/ui/far_soldier.png"),
+	"chevalier": preload("res://assets/shared/ui/far_knight.png"),
+	"sorciere": preload("res://assets/shared/ui/far_witch.png"),
+	# les animaux (demande du PO du 19/12/2026) : la tête de profil
+	"sanglier": preload("res://assets/shared/ui/far_boar.png"),
+	"cerf": preload("res://assets/shared/ui/far_deer.png"),
+	"lapin": preload("res://assets/shared/ui/far_rabbit.png"),
+}
+## Les petits : marcassin, faon, lapereau.
+const YOUNG_HEADS: Dictionary = {
+	"sanglier": preload("res://assets/shared/ui/far_boarlet.png"),
+	"cerf": preload("res://assets/shared/ui/far_fawn.png"),
+	"lapin": preload("res://assets/shared/ui/far_kit.png"),
+}
 
 var game: Node = null
 
@@ -44,6 +74,17 @@ static func dot_color(u: Unit) -> Color:
 	if u.faction == Unit.Faction.ENEMY or u is Boar:
 		return COLOR_HOSTILE
 	return COLOR_GAME
+
+## La tête d'un personnage ou d'un animal vu de loin, ou null (il garde
+## alors une pastille de couleur).
+static func head_for(u: Unit) -> Texture2D:
+	if u is Animal and (u as Animal).is_young() and YOUNG_HEADS.has(u.class_id):
+		return YOUNG_HEADS[u.class_id]
+	return HEADS.get(u.class_id, null)
+
+## Le centre du médaillon : posé sur les pieds du personnage.
+static func medal_center(u: Unit, zoom: float) -> Vector2:
+	return u.position - Vector2(0.0, (MEDAL_RADIUS + MEDAL_RIM) / zoom)
 
 ## Icône d'une ressource vue de loin ; null pour un arbre (assez grand pour
 ## se voir) ou un champ.
@@ -77,9 +118,20 @@ func _draw() -> void:
 		if icon != null:
 			var size: Vector2 = Vector2(ICON_SIZE, ICON_SIZE) * k
 			draw_texture_rect(icon, Rect2(n.position - Vector2(size.x * 0.5, size.y * 1.2), size), false)
+	# du haut de l'écran vers le bas : le médaillon du plus proche passe devant
+	var units: Array[Unit] = []
 	for node: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
 		var u := node as Unit
-		if u == null or u.is_dead() or not u.visible or not view.has_point(u.position):
+		if u != null and not u.is_dead() and u.visible and view.has_point(u.position):
+			units.append(u)
+	units.sort_custom(func(a: Unit, b: Unit) -> bool: return a.position.y < b.position.y)
+	for u: Unit in units:
+		var head: Texture2D = head_for(u)
+		if head != null:
+			var c: Vector2 = medal_center(u, cam.zoom.x)
+			draw_circle(c, (MEDAL_RADIUS + MEDAL_RIM) * k, dot_color(u))
+			draw_circle(c, MEDAL_RADIUS * k, MEDAL_FILL)
+			draw_texture_rect(head, Rect2(c - MEDAL_PIXEL * k, head.get_size() * k), false)
 			continue
 		var at: Vector2 = u.position + Vector2(0.0, -DOT_RADIUS * k)
 		draw_circle(at, (DOT_RADIUS + 1.5) * k, COLOR_OUTLINE)

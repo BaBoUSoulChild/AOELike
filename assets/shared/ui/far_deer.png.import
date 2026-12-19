@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cwseo4yh3a2k4"
-path="res://.godot/imported/action_pioche.png-14b432b1b73e1fe9aa1966624399f0c5.ctex"
+uid="uid://oiq3kikxafe7"
+path="res://.godot/imported/far_deer.png-aa151a19f2ccdabeebddc412121d379a.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/shared/ui/action_pioche.png"
-dest_files=["res://.godot/imported/action_pioche.png-14b432b1b73e1fe9aa1966624399f0c5.ctex"]
+source_file="res://assets/shared/ui/far_deer.png"
+dest_files=["res://.godot/imported/far_deer.png-aa151a19f2ccdabeebddc412121d379a.ctex"]
 
 [params]
 

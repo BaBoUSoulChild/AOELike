@@ -81,6 +81,7 @@ Tu peux dessiner avec Aseprite ou l'outil de ton choix, puis proposer ton PNG : 
 |---|---|---|
 | Tile de terrain | 128 × 64 | Isométrique standard, losange |
 | Unité / personnage | 64 × 92 | Image de 64 × 92, pieds à la ligne 89 ; le personnage y fait environ 46 pixels de haut (villageois au nouveau style) |
+| Chevalier (à cheval) | 96 × 100 | Ombre des sabots à la ligne 97 ; environ 74 pixels du sabot au casque (2,4 m), à l'échelle 1 |
 | Ressource | 96 × 116 (arbre), 96 × 92 (rocher) | Comme les ressources actuelles |
 | Bâtiment | 220 × 250 | Comme la Maison commune actuel ; les petits bâtiments sont plus petits |
 | Icône UI | 64 × 64 | Ressources, boutons, portraits |

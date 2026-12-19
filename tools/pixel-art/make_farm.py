@@ -5,6 +5,9 @@
 - farm_ripe.png     : le blé mûr, doré ;
 - farm_fallow.png   : le chaume après la moisson, à ressemer.
 
+Nouveau style : la ferme vient désormais de make_farm_v2.py (8 tuiles,
+échelle 1) ; ce script n'écrit plus rien.
+
 Le champ suit l'emprise au sol (losange de 256 × 128 à l'écran), avec une
 petite clôture de piquets aux coins. Échelle 1 : le centre de l'emprise est
 au point ANCHOR du dessin, que le jeu place sur le centre de la ferme
@@ -84,9 +87,8 @@ def field(stage):
 
 
 def main():
-    for stage in ("sown", "growing", "ripe", "fallow"):
-        field(stage).save(OUT / ("farm_%s.png" % stage))
-    print("Ferme : 4 dessins dans", OUT)
+    # nouveau style : les dessins viennent de make_farm_v2.py
+    print("Ferme : rien d'écrit, voir make_farm_v2.py")
 
 
 if __name__ == "__main__":

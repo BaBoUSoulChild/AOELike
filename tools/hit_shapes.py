@@ -35,18 +35,6 @@ SHAPES = [
     # chantier d'une tuile (#53)
     ("HIT_FOUNDATION", "scenes/entities/building.gd", "assets/shared/buildings/site_foundation.png", "SITE_SCALE", "SITE_OFFSET"),
     ("HIT_SCAFFOLD", "scenes/entities/building.gd", "assets/shared/buildings/site_scaffold.png", "SITE_SCALE", "SITE_OFFSET"),
-    ("HIT_SPRITE", "scenes/entities/house.gd", [
-        "assets/shared/buildings/house.png",
-        "assets/shared/buildings/house_damaged.png",
-        "assets/shared/buildings/house_burning.png",
-    ], "SPRITE_SCALE", "SPRITE_OFFSET"),
-    ("HIT_RUIN", "scenes/entities/house.gd", "assets/shared/buildings/house_ruin.png", "SPRITE_SCALE", "SPRITE_OFFSET"),
-    ("HIT_STONE", "scenes/entities/house.gd", [
-        "assets/shared/buildings/house_stone.png",
-        "assets/shared/buildings/house_stone_damaged.png",
-        "assets/shared/buildings/house_stone_burning.png",
-    ], "SPRITE_SCALE", "SPRITE_OFFSET"),
-    ("HIT_STONE_RUIN", "scenes/entities/house.gd", "assets/shared/buildings/house_stone_ruin.png", "SPRITE_SCALE", "SPRITE_OFFSET"),
     # caserne (#46)
     ("HIT_SPRITE", "scenes/entities/barracks.gd", [
         "assets/shared/buildings/barracks.png",

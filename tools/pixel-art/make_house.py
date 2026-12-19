@@ -1,6 +1,10 @@
 """La maison bretonne (#90), en bois et en pierre (#70), avec ses états de
 dégâts (#45).
 
+Nouveau style : la maison et ses états viennent désormais de
+make_house_v2.py ; ce script n'écrit plus rien (make_barracks.py s'en
+sert encore comme bibliothèque), --sheet montre l'ancien dessin.
+
     python3 tools/pixel-art/make_house.py [--sheet APERCU.png]
 
 Écrit dans assets/shared/buildings/ :
@@ -472,8 +476,6 @@ def main() -> None:
     for stone, prefix in ((False, "house"), (True, "house_stone")):
         STONE = stone
         images = states()
-        for im, suffix in zip(images, ("", "_damaged", "_burning", "_ruin")):
-            im.save(OUT / f"{prefix}{suffix}.png")
         sheets.append(images)
     print("foyers des flammes :", fire_spots())
     if "--sheet" in sys.argv:

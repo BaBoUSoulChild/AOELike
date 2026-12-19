@@ -37,6 +37,10 @@ func _check_shapes_cover_sprites() -> void:
 		["maison endommagée", House.HIT_SPRITE, "res://assets/shared/buildings/house_damaged.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
 		["maison en feu", House.HIT_SPRITE, "res://assets/shared/buildings/house_burning.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
 		["ruine de la maison", House.HIT_RUIN, "res://assets/shared/buildings/house_ruin.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
+		["maison négligée", House.HIT_SPRITE, "res://assets/shared/buildings/house_neglected.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
+		["maison en pierre", House.HIT_STONE, "res://assets/shared/buildings/house_stone.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
+		["maison en pierre en feu", House.HIT_STONE, "res://assets/shared/buildings/house_stone_burning.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
+		["ruine de la maison en pierre", House.HIT_STONE_RUIN, "res://assets/shared/buildings/house_stone_ruin.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
 	]
 	for s: Array in shapes:
 		var poly: PackedVector2Array = PackedVector2Array(s[1])

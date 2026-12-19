@@ -213,6 +213,13 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B4 : saisons et météo : automne roux, hiver nu et enneigé, pluie (flaques bleutées), neige lilas, brouillard, canicule (fissures prune), orage ; la nuit lilas.
 - B5 : horloge (soleil, lune, icônes de météo) et minicarte aux couleurs du décor.
 
+## Écran titre animé
+- A : `test_title_screen`, puis toute la batterie, passe normale et passe lente.
+- B1 : à l'ouverture, le menu s'affiche sur le voile prune, puis la carte apparaît en fondu ; le nom du jeu en or, filet d'or, boutons à la charte.
+- B2 : pendant deux minutes : plans variés (village, survol, animal, villageois, forêt), fondus, saisons et heures qui changent ; sur ordinateur, une nouvelle carte.
+- B3 : les clics et les touches ne font rien à la carte ; « Jouer », « Continuer », « Apprendre à jouer », l'encyclopédie et les réglages marchent comme avant.
+- B4 : écran étroit (téléphone) : menu au centre ; écran large et 2K : menu à gauche, carte visible à droite. Mesure F9 en partie ensuite : rien n'a changé.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

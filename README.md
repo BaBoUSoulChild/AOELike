@@ -14,7 +14,7 @@ Le projet est pensé en civilisations : chaque civilisation est un pack (sprites
 
 ## Ce qu'on peut jouer aujourd'hui
 
-Une partie se lance depuis l'écran titre, dans l'un de trois modes ; « Apprendre à jouer » propose d'abord un tutoriel guidé en six étapes (une dizaine de minutes) :
+L'écran titre montre, derrière le menu, une carte vivante tirée au hasard, survolée par une caméra de drone (village au travail, animaux, saisons, nuit, météo). Une partie se lance depuis l'écran titre, dans l'un de trois modes ; « Apprendre à jouer » propose d'abord un tutoriel guidé en six étapes (une dizaine de minutes) :
 - **Survie** : repousser des vagues de pillards (plus faibles que les soldats du village) qui marchent sur le village (5 vagues en Facile, 10 en Normale) ; la partie est perdue si la Maison commune tombe.
 - **Conquête** (depuis le sprint 20) : un camp ennemi, à environ 200 m du village, derrière sa palissade, envoie des troupes de plus en plus fortes (pillards de sa caserne, chevaliers de son écurie) ; on gagne en détruisant sa caserne et son écurie, on perd si la Maison commune tombe.
 - **Village paisible** : atteindre un objectif (20 habitants, 3 maisons et une ferme), sans ennemi.

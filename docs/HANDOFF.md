@@ -41,6 +41,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Nouveau style (3) — l'environnement** | sol, arbres « sucettes » par taille, ressources, grotte, nuages, saisons, météo, nuit, ciel et minicarte en pastel, échelle 1 (sans ticket, PR #194) | ✅ fusionné (PR #194) |
 | **Retouches de l'environnement** | « couleurs vives » adoucies pour garder les pastels (sans ticket) | livré, PR à fusionner |
 | **Icônes d'action et têtes de loin** | icônes de la cible plutôt que de l'outil, têtes en médaillon au dézoom, humains et animaux (sans ticket) | livré, PR à fusionner |
+| **Écran titre animé** | carte vivante survolée par une caméra de drone derrière le menu, premier point de la charte graphique (sans ticket) | livré, PR à fusionner |
 | 22 — Recherche et développement | #85, #77, #86 | à faire |
 | Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
@@ -496,6 +497,20 @@ Demande du PO du 19/12 (même journée graphisme) : « j'aimerais voir l'image d
 ### Points à surveiller
 - Le chevalier vu de loin a la même tête que le soldat (même casque) : seul son médaillon le distingue s'il est sélectionné. À revoir si le PO le souhaite (un plumet, la tête du cheval).
 - Les icônes ne sont pas tirées des dessins des ressources : retoucher la grille du script, pas l'atelier.
+
+## Écran titre animé
+Demande du PO du 19/12 : « un écran titre dans le thème, avec le nom du jeu et les menus, quelque chose de classe ; en fond, un peu grisée, une carte aléatoire un peu zoomée qui défile vite, comme une caméra de drone ; des séquences aléatoires qui bouclent, avec des changements de saisons, d'animaux, de ville ». C'est aussi le premier point de la charte graphique (textes, menus, boutons). Pas de ticket GitHub.
+### Ce qui est livré
+- `scripts/charte.gd` (`Charte`) : polices, couleurs, styles des boutons (principal, normal, discret, à bascule), panneaux, nom du jeu, texte sur la carte ([direction artistique § 12.7](12-direction-artistique.md)). Polices libres ajoutées : Cinzel Decorative, Philosopher (`assets/fonts/`, licences OFL à côté).
+- `scenes/main/title_backdrop.gd` (`TitleBackdrop`) : la vitrine, une vraie partie (`game.tscn`) dans un `SubViewport`, avec `Game.showcase` : sans interface (`UILayer` caché et arrêté), sans commandes, sans sauvegarde, sans transparence des dessins, mode libre, sans apocalypses, météo et horloge menées par la vitrine. Elle ne touche ni à `SaveGame.pending`, ni à `Settings.tutorial_requested`, ni à la taille de la vraie carte (`Echelle.map_override` rendu aussitôt). `TitleBackdrop.enabled` (faux dans les tests, `base_test`).
+- Village de la vitrine : maisons, ferme, caserne, écurie, camp de bûcheron, hôpital finis (`restore_building`), un chantier de maison, 13 habitants de plus (villageois, artisans, soldats) envoyés récolter ou bâtir.
+- Plans, ambiance, nouvelle carte : voir § 12.7. `scenes/main/title_veil.gdshader` : le voile.
+- `main.gd` : le menu habillé par la charte, menu à gauche sur écran large (`_layout_menu`), dégradé prune sous le menu, filet d'or sous le titre ; tailles des boutons réduites pour tenir dans 520 pixels.
+- Maquette (vidéo filmée par le mode « movie » de Godot) : `/mnt/project-files/ecran-titre/`.
+- Tests : `test_title_screen` (27 vérifications : charte sans noir, vitrine sans interface ni commandes, village, globales intactes, plans variés, saisons, nouvelle carte, menu à gauche ou au centre).
+### Points à surveiller
+- Les images par seconde n'ont pas été mesurées sur une vraie carte graphique (machine de développement sans carte graphique) : à vérifier sur l'ordinateur et le téléphone du PO. Leviers si le téléphone peine : carte de 48 tuiles, moins d'habitants, ambiance coupée.
+- Le tirage d'une nouvelle carte gèle l'image environ une demi-seconde, caché par le fondu.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

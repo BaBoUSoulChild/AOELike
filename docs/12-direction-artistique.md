@@ -80,4 +80,24 @@ Le jeu réduisait ses grands dessins à l'affichage (× 0,7 pour les humains, ×
 - Vue de loin : chaque humain montre sa tête (`tools/pixel-art/make_far_heads.py`). Le script rejoue le dessin de face au repos sans l'outil (`make_humans_v2.py`, `make_knight_v2.py`), garde la coiffe et le haut des épaules, et les pose dans un médaillon de 11 pixels de rayon (les épaules rognées par le cercle, la coiffe peut dépasser). Les animaux aussi : la tête de profil tirée de leur repos (le lapin entier, × 2), le cou rogné par le cercle, les bois du cerf qui dépassent. Le jeu peint le médaillon crème, bordé de la couleur du camp.
 
 ## 12.6 Ce qu'il reste à redessiner
-Les humains, les animaux, les bâtiments, leurs flammes et l'environnement sont faits. Dans l'ordre proposé : l'interface ; l'eau, quand elle arrivera (#73).
+Les humains, les animaux, les bâtiments, leurs flammes et l'environnement sont faits, ainsi que l'écran titre, premier point de la charte de l'interface (§ 12.7). Dans l'ordre proposé : le reste de l'interface (barre des ressources, fiches, menus de la partie, encyclopédie) ; l'eau, quand elle arrivera (#73).
+
+## 12.7 La charte graphique de l'interface
+Demande du PO du 19/12 : l'écran titre en est le premier point (textes, menus, boutons). Tout est dans `scripts/charte.gd` (`Charte`), à réutiliser pour chaque écran redessiné.
+
+- **Polices** (libres, licence OFL, dans `assets/fonts/`) : *Cinzel Decorative* pour le nom du jeu et les grands titres ; *Philosopher* (normale et grasse) pour les menus, les boutons et les textes. Les symboles (★ ✕ ▶) viennent toujours de la police de secours `symboles.ttf`.
+- **Couleurs** : celles du décor (§ 12.3), pas de noir. Texte prune `#5a4250` sur fond clair, crème `#faf3e4` sur fond sombre ; or `#f1c874` (clair `#fbe7b0`, sombre `#c4934f`) ; bordures en bois rosé `#ad7663` / `#8c5f5c` ; survol en brume `#e8def0` et lilas `#6e6a96` ; voile prune `#3c2f45`.
+- **Le nom du jeu** : lettres d'or clair, contour prune épais, ombre portée prune douce ; sous lui, un filet d'or qui s'efface aux deux bouts, un losange au milieu.
+- **Trois boutons** (`Charte.style_button`), coins ronds de 10 pixels, ombre prune légère :
+  - *principal* (or plein, bordure bois, texte prune en gras) : le bouton à presser, un seul par écran (« Jouer », ou « Apprendre à jouer » au premier lancement) ;
+  - *normal* (crème, bordure bois, survol brume) : les choix et les boutons des panneaux clairs ;
+  - *discret* (voile prune transparent, liseré crème) : les boutons secondaires posés sur la carte (« Encyclopédie », « Réglages », les modes non choisis). Un bouton à bascule choisi passe en or (`style_toggle`).
+- **Panneaux** (`Charte.panel_theme`) : parchemin crème, bordure bois, coins ronds de 12 pixels, textes prune (les réglages de l'écran titre).
+- **Texte posé sur la carte** (`style_on_map`) : crème ou or clair, liseré prune, pour rester lisible sur n'importe quel décor.
+
+### L'écran titre
+- Derrière le menu, une vraie carte du jeu tirée au hasard (`TitleBackdrop`, `scenes/main/title_backdrop.gd`), plus petite qu'une partie (96 × 96 tuiles ; 64 × 64 sur téléphone) : un village bâti autour de la Maison commune, un chantier, des habitants au travail, les animaux.
+- Une caméra de drone enchaîne des plans de 6,5 à 9 secondes tirés au hasard (le village, un survol rapide, un animal suivi, un villageois suivi, la lisière d'une forêt), reliés par un fondu au prune. Tous les deux plans, l'ambiance change : saison, heure (le plus souvent de jour, parfois l'aube, le crépuscule ou la nuit), temps (beau temps une fois sur deux, sinon la météo de la saison).
+- Sur ordinateur, une nouvelle carte toutes les huit plans (le tirage, une demi-seconde, se fait pendant le fondu) ; sur téléphone, une seule carte, pour ménager la mémoire.
+- L'image est voilée (`title_veil.gdshader` : 40 % de gris, 28 % de prune, bords assombris) ; un dégradé prune, plus dense à gauche, porte le menu.
+- Sur un écran large (900 pixels d'interface et plus), le menu est à gauche et laisse voir la carte ; sur un écran étroit, il reste au centre.

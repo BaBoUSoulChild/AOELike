@@ -266,6 +266,7 @@ Lancé le 17/12 (« go » du PO). Un commit par ticket, plus l'entraide (décisi
 - 🟡 Proposées : zoom de départ 0,7 ; encadré du narrateur 440 px, trois lignes, 150 caractères ; enregistrement toutes les 60 s ; zone des bords 8 px, vitesse du clavier ; interface « Moyenne » (810 pixels de jeu en hauteur au plus) ; couleurs saturation ×1,25 et contraste ×1,08.
 
 ### Points à surveiller
+- Neige de l'hiver : `Game.snow_level` (0 à 1, la plus forte de la neige de saison, clé `neige` de `climats.cfg`, et de `Weather.snow_cover`) est la source unique ; les toits la lisent par `Building.roof_snow`, le décor (buissons, rochers, grotte) doit la lire aussi.
 - La fluidité sur l'ordinateur et le téléphone du PO (F9) : si l'ordinateur passe sous 30 images/s, la carte passera en 128 × 128 (`resources/carte.cfg`).
 - La partie reprise recentre la vue sur la Maison commune (la caméra n'est pas enregistrée).
 - Le bouton « Menu » touche presque le bas de l'écran : la souris qui le vise peut faire défiler la vue.

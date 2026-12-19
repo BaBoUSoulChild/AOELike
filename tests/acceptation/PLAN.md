@@ -203,6 +203,7 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B4 : chantier : fondations puis échafaudage, à la taille de l'emprise.
 - B5 : mode Conquête : caserne, écurie et palissade ennemies lisibles comme ennemies.
 - B6 : retouches : les flammes au nouveau style (orange et sable, fumée lilas, sans noir) remplissent les trous du toit ; un clic dans le vide à côté d'un grand toit sélectionne l'unité ou le bâtiment derrière, un clic sur le toit sélectionne le bâtiment.
+- B7 : hiver : un mois dans l'hiver, tous les toits sont enneigés (Maison commune, maisons, casernes, écuries, hôpital, camps, abri, hutte) ; au printemps, la neige fond ; un bâtiment en feu n'a pas de neige.
 
 ## Nouveau style (3) — l'environnement
 - A : toute la batterie (arbres, coupe, climat, météo, minicarte, zones de clic, échelle), passe normale et passe lente.

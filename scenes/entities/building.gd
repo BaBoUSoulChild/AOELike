@@ -37,6 +37,13 @@ signal attacked(building: Building, attacker: Node)
 const GROUP: StringName = &"buildings"
 ## Anneau de sélection au sol, à la taille d'une tuile (dessiné sous le bâtiment).
 const TEX_RING: Texture2D = preload("res://assets/shared/ui/selection_ring_building.png")
+## La neige sur les toits (0 à 1), la même pour tous les bâtiments : game.gd
+## la recopie de Game.snow_level (la saison et la neige tombée). Chaque
+## dessin a sa couche de neige à côté de lui (<dessin>_snow.png, tirée par
+## tools/pixel-art/make_snow_v2.py), posée par-dessus en fondu.
+static var roof_snow: float = 0.0
+## Couche de neige de chaque dessin, par chemin (null : pas de neige).
+static var _snow_layers: Dictionary = {}
 ## Le chantier : fondations, puis échafaudage. Nouveau style : un dessin par
 ## taille d'emprise de resources/batiments.cfg, chacun à sa taille d'affichage
 ## et montré à l'échelle 1 (tirés par
@@ -153,6 +160,7 @@ var _queue: Array[String] = []
 var _time_left: float = 0.0
 var _ruined: bool = false
 var _sprite: Sprite2D = null
+var _snow: Sprite2D = null
 var _block: _Block = null
 var _ring: Sprite2D = null
 var _flames: Flames = null
@@ -375,6 +383,10 @@ func _build_visual() -> void:
 	add_child(_ring)
 	_sprite = Sprite2D.new()
 	add_child(_sprite)
+	# la neige, enfant du dessin : elle suit son échelle et sa transparence
+	_snow = Sprite2D.new()
+	_snow.visible = false
+	_sprite.add_child(_snow)
 	_block = _Block.new()
 	_block.half = get_footprint_half()
 	add_child(_block)
@@ -426,8 +438,32 @@ func _refresh_look() -> void:
 		_block.tint = RUIN_TINT if _ruined else Color.WHITE
 		_block.queue_redraw()
 	_flames.visible = built and damage_state == DamageStates.State.BURNING
+	_snow.texture = snow_layer(_sprite.texture) if built and _sprite.visible else null
+	_snow.offset = _sprite.offset
+	_update_snow()
+
+## La couche de neige d'un dessin, ou null s'il n'en a pas (chantier,
+## bâtiment en feu, ruine).
+static func snow_layer(tex: Texture2D) -> Texture2D:
+	if tex == null or tex.resource_path == "":
+		return null
+	var path: String = tex.resource_path
+	if not _snow_layers.has(path):
+		var snow_path: String = path.get_basename() + "_snow.png"
+		_snow_layers[path] = load(snow_path) if ResourceLoader.exists(snow_path) else null
+	return _snow_layers[path]
+
+func _update_snow() -> void:
+	_snow.visible = _snow.texture != null and roof_snow > 0.01
+	if _snow.visible:
+		_snow.modulate.a = roof_snow
+
+## La neige du dessin à l'écran (0 à 1) : 0 sans couche de neige.
+func shown_snow() -> float:
+	return _snow.modulate.a if _snow.visible else 0.0
 
 func _process(delta: float) -> void:
+	_update_snow()
 	# barre de vie : quand il est sélectionné ou abîmé ; barre d'avancement
 	# pendant le chantier
 	_hp_bar.visible = not _ruined and (is_selected or health.is_wounded())

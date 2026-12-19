@@ -161,7 +161,34 @@ func _check_winter(clock: GameClock) -> void:
 	var v: Human = game._villagers[0]
 	v.position = game._town_center.position + Vector2(0, 100)
 	check(not v.feels_cold(), "près de la Maison commune, on n'a pas froid, même en hiver")
+	_check_roof_snow()
 	await shot("hiver", game._town_center.position, 0.8)
+
+## La neige sur les toits : posée par la saison, en fondu, sur chaque dessin
+## qui a sa couche de neige ; jamais sur un bâtiment en feu ni une ruine.
+func _check_roof_snow() -> void:
+	var c: Climate = game.climate
+	check(c.snow(0) == 0.0 and c.snow(1) == 0.0 and c.snow(2) == 0.0 and c.snow(3) == 1.0,
+		"la neige ne vient qu'en hiver (climats.cfg, clé « neige »)")
+	check(is_equal_approx(c.snow_at(3, 0.5), 0.5) and c.snow_at(3, 0.0) == 0.0,
+		"elle s'installe peu à peu pendant le premier mois de l'hiver")
+	check(game.snow_level > 0.99 and Building.roof_snow > 0.99, "un mois dans l'hiver, le monde est enneigé")
+	var tc: TownCenter = game._town_center
+	check(tc.shown_snow() > 0.99 and tc._snow.texture != null, "la Maison commune a de la neige sur son toit")
+	var missing: Array[String] = []
+	for n: String in ["town_center", "town_center_damaged", "town_center_neglected", "house", "house_stone",
+			"house_damaged", "barracks", "barracks_stone", "enemy_barracks", "stable", "stable_stone",
+			"enemy_stable", "hospital", "lumber_camp", "mining_camp", "shelter", "witch_hut"]:
+		if Building.snow_layer(load("res://assets/shared/buildings/%s.png" % n)) == null:
+			missing.append(n)
+	check(missing.is_empty(), "chaque bâtiment a sa couche de neige (manquent : %s)" % str(missing))
+	var none: bool = true
+	for n: String in ["town_center_burning", "town_center_ruin", "house_burning", "barracks_ruin"]:
+		none = none and Building.snow_layer(load("res://assets/shared/buildings/%s.png" % n)) == null
+	check(none, "pas de neige sur un bâtiment en feu ni sur une ruine")
+	var plain: Image = load("res://assets/shared/buildings/town_center.png").get_image()
+	var snow: Image = load("res://assets/shared/buildings/town_center_snow.png").get_image()
+	check(snow.get_size() == plain.get_size(), "la couche de neige a la taille du dessin, posée pile dessus")
 
 ## Un arbre nu se coupe comme un autre : ses étapes de coupe restent nues.
 func _check_bare_tree_cut() -> void:
@@ -184,6 +211,12 @@ func _check_spring_again(clock: GameClock) -> void:
 		.all(func(n: ResourceNode) -> bool: return n._sprite.texture in [ResourceNode.TEX_BERRY, ResourceNode.TEX_BERRY_EMPTY]),
 		"les buissons reprennent leurs feuilles")
 	check(game._fireflies.season_ok, "les lucioles reviennent")
+	check(game.climate.snow_at(clock.season_index(), game.season_progress()) == 0.0
+		and is_equal_approx(game.snow_level, game.weather.snow_cover),
+		"au printemps, il ne reste que la neige tombée, qui fond (%.2f)" % game.snow_level)
+	Building.roof_snow = 0.0
+	game._town_center._update_snow()
+	check(game._town_center.shown_snow() == 0.0, "sans neige, les toits retrouvent leurs tuiles")
 
 func _check_title_screen() -> void:
 	var menu: Control = (load("res://scenes/main/main.tscn") as PackedScene).instantiate()

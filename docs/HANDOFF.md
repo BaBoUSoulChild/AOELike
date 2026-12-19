@@ -416,6 +416,18 @@ Choix du PO du 19/12 (carte de décision après la fusion du sprint 20 : « Nouv
 - Fermer #183 sur GitHub quand le PO le valide.
 - Sprint 22 : « Recherche et développement » (#85, #77, #86), puis l'observatoire (#78).
 
+## Après le sprint 21 : la défense du village
+Retour du PO du 19/12 : « les soldats ne bougeaient pas et à 10 m la ville était en feu ». Un soldat arrêté n'attaquait que l'ennemi qu'il voyait (15 m) ; un bâtiment frappé ne faisait qu'une alerte.
+
+### Ce qui est livré
+- `Game.call_defenders` (branché sur `Building.attacked`) : un ennemi frappe un de vos bâtiments ; les vigilants (soldats, chevaliers) à `[village] defense` mètres ou moins de l'agresseur l'attaquent sans ordre (`attack(foe, false)`), puis reprennent leur tâche. `Game.call_for_help` (l'entraide) prend aussi les vigilants à cette distance quand un villageois est frappé ; les villageois gardent 10 m.
+- Qui ne vient pas (`Game._can_answer`) : ceux qui se battent déjà (l'ennemi tout proche passe avant), ceux qui fuient, qui sont à l'abri, qu'on envoie ailleurs (décision 20) ou qui attaquent un bâtiment ennemi sur ordre (Conquête).
+- Récit `defense` (la première fois), bulles `defense`, articles « Le combat » et « Courage » (`{defense.distance}`).
+- Tests : `test_defense` (13 vérifications : soldat qui récolte à 45 m, chevalier à 70 m, soldat à 125 m qui reste, ordre de déplacement, combat en cours, villageois à 20 m, récit, Maison commune sauvée, reprise de la récolte, villageois défendu à 60 m).
+
+### Valeur proposée (🟡, à régler en jouant)
+- 100 m (`resources/distances.cfg`) : un soldat (3,7 m/s) les parcourt en 27 s. Le PO proposait « 200 m au plus » : c'est un tiers de la carte (576 m), qui viderait les camps éloignés à chaque pillard.
+
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :
 - Tous les humains savent tout faire ; les classes ne diffèrent que par leurs valeurs (`resources/classes.cfg`, ±10 % par individu).

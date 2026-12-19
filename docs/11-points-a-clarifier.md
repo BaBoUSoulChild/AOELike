@@ -23,12 +23,19 @@ Toutes les questions posées jusqu'au 15 décembre sont tranchées. Restent à s
 | Vitesse du calendrier | Pendant l'audit, l'horloge a semblé avancer moins vite que le temps réel (point 17). Le PO chronomètre le tutoriel avant tout ticket. | [Monde](07-carte-temps-monde.md), audit de la V1 |
 | Valeurs du sprint 19 (apocalypses) | Abri 15 places ; séisme : 10 % des PV par point de magnitude, bois ×0,6, renfort ×0,5 (20 % du prix), répliques, filons ; sorcière : intelligence 12, fausses alertes −3 points par point d'intelligence, −1 par mois, plancher 15 % ; hutte et abri en bois seulement. À régler en jouant. | [Apocalypses](08-apocalypses.md#84-le-séisme-dans-le-jeu-sprint-19), [HANDOFF](HANDOFF.md) |
 | Le camp ennemi (sprint 20) | Un troisième mode, « Conquête », plutôt qu'un camp ajouté à la Survie : le camp remplace les vagues. Camp à 210 m, attaque annoncée 1 min avant, gardes relevés en 90 s ; Normale : première attaque à 9 min puis toutes les 4 min 30, jusqu'à 6 pillards et 3 chevaliers. Pour valider : jouer une Conquête. | [Ennemi](10-ennemi-savoir-commerce.md#le-camp-ennemi-80), `resources/camp_ennemi.cfg`, #80 |
+| Défense du village (décision 83) | 100 m proposés : un soldat les parcourt en 27 s, avant qu'un pillard ait entamé la Maison commune ; 200 m couvriraient un tiers de la carte et videraient les camps de bûcheron éloignés. À régler dans `resources/distances.cfg`, `[village] defense`. | [Humains](03-humains.md) |
 | La sorcière de la forêt (sprint 21) | Installation à 5 min et 60 m ; visites toutes les 4 à 8 min, 60 s ; emprise à 6 m (un villageois amadoué en 15 s), humeur −25, refus jusqu'à 50 % ; 4 alertes sur 10 fausses, −15 d'humeur après une fausse ; chassée, 4 min d'absence et 40 m plus loin. Pour valider : jouer une partie avec des apocalypses. | [Humains](03-humains.md#36-sorcière-de-la-forêt---en-jeu-78-au-sprint-19-refondue-par-183), `resources/sorciere.cfg`, #183 |
 | Valeurs réglées en jeu aux sprints 12 et 13 | Heure du lever et du coucher, froid et météo des saisons, plafond de la faune, santé, souffrance à l'entraînement, seuils de l'humeur, rendement de la moisson | [Caractéristiques](02-caracteristiques.md), [Animaux](04-animaux.md), [Bâtiments](05-batiments.md#ferme), [Carte](07-carte-temps-monde.md) |
 
 Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouches du PO dans l'atelier (décision 32) : ce ne sont pas des questions.
 
 ## Journal des décisions
+
+### 19 décembre 2026, la défense du village
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 83 | Les soldats restent plantés pendant que la ville brûle à 10 m (retour du PO) | Un ennemi tout proche reste la priorité ; sinon, quand un ennemi frappe un bâtiment ou un habitant, les soldats et les chevaliers à 100 m ou moins (🟡, le PO proposait « 200 m au plus, à évaluer ») lâchent ce qu'ils font et accourent, puis reprennent leur tâche. L'ordre de déplacement passe avant (décision 20). Les villageois gardent l'entraide à 10 m. | [Humains](03-humains.md), `resources/distances.cfg`, `Game.call_defenders` |
 
 ### 19 décembre 2026, la sorcière de la forêt (#183)
 

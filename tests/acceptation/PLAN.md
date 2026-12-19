@@ -186,6 +186,10 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B5 : habitant sélectionné, clic droit sur la sorcière : « La sorcière s'enfuit : elle ira s'installer plus loin » et récit.
 - B6 (niveau A) : prophétie au village (« La sorcière crie à l'apocalypse : … »), fausse alerte qui fâche le village, réinstallation plus loin, hutte cassée, sauvegarde.
 
+## Défense du village (décision 83)
+- A : `defense`, `entraide`, `raider`, `encyclopedia`, `narrator`.
+- B1 : Survie, F10 : un soldat qui coupe du bois à une quarantaine de mètres de la Maison commune ; quand le pillard frappe un bâtiment, il lâche sa hache et accourt (bulle « Aux armes ! »), puis reprend son bois.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

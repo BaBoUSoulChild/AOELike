@@ -40,6 +40,10 @@ K = 0.7
 FRAME_W, FRAME_H = 64, 92
 ## Ligne des pieds dans l'image (le sol), comme les anciens dessins.
 FEET_Y = 89
+## Décalage de la grille dans l'image en grand, et demi-largeur de l'ombre
+## portée (le chevalier, plus large, change ces valeurs).
+OX = 12
+SHADOW_HALF = 11
 
 PAL={'H':'#5a2f3a','h':'#8a4a36','j':'#b8703f','k':'#dc9a58',
 'S':'#b0645a','v':'#5a2f3a','s':'#dc9a7a','t':'#f6c8a0','r':'#ec9a8a','x':'#9a4a4a',
@@ -591,7 +595,7 @@ def extras(g, side, view):
 def _letters(g):
     """La grille en grand (64 × 92, une lettre par pixel, pieds en FEET_Y)."""
     big = {}
-    ox, oy = 12, FEET_Y - 63
+    ox, oy = OX, FEET_Y - 63
     for x, y, c in g.cells():
         big[(ox + x, oy + y)] = c
     return big
@@ -667,7 +671,8 @@ def render(layers):
             px[x, y] = (int(c[0] * f + 10), int(c[1] * f * 0.85), int(c[2] * f + 22), 255)
     # ombre portée douce, couleur prune et non noire
     shadow = Image.new('RGBA', (FRAME_W, FRAME_H))
-    ImageDraw.Draw(shadow).ellipse([21, FEET_Y - 3, 43, FEET_Y + 2], fill=(70, 40, 70, 70))
+    ImageDraw.Draw(shadow).ellipse([FRAME_W // 2 - SHADOW_HALF, FEET_Y - 3, FRAME_W // 2 + SHADOW_HALF, FEET_Y + 2],
+                                   fill=(70, 40, 70, 70))
     shadow.alpha_composite(im)
     return shadow
 

@@ -6,10 +6,11 @@ class_name Knight
 ## et plus solide que le soldat (100 PV, attaque 9, défense 4, vitesse 170,
 ## dans resources/classes.cfg), il riposte toujours et occupe deux places de
 ## population. Comme tous les humains, il sait aussi récolter et bâtir.
-## Ses dessins, plus grands (96 × 100), sont tirés d'un modèle en volumes
-## par tools/pixel-art/make_knight.py : caparaçon et cotte d'armes semés
-## d'hermine, heaume, écu aux bandes du Gwenn ha Du. 5 directions dessinées
-## (e, se, s, ne, n) ; le jeu retourne les 3 autres.
+## Ses dessins, au nouveau style (docs/12-direction-artistique.md), sont
+## tirés de tools/pixel-art/make_knight_v2.py : le soldat redessiné, assis
+## sur un cheval bai sous un caparaçon clair qui prend la couleur du camp.
+## Images de 96 × 100, 5 directions dessinées (e, se, s, ne, n) ; le jeu
+## retourne les 3 autres.
 
 const TEXTURE: Texture2D = preload("res://assets/shared/units/knight.png")
 const DIRS_5: Array[String] = ["e", "se", "s", "ne", "n"]
@@ -35,18 +36,19 @@ const ATTACK_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/shared/units/knight_attack_ne.png"),
 	preload("res://assets/shared/units/knight_attack_n.png"),
 ]
-## Mort : le cheval bascule sur le flanc (vu de profil, retourné à gauche).
+## Mort : le cheval s'affaisse, jambes pliées (vu de profil, retourné à gauche).
 const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/knight_death.png")
 const FRAMES: int = 4
 const WALK_FPS: float = 10.0
 ## Portrait : bouton de production et toast d'arrivée.
 const PORTRAIT: Texture2D = preload("res://assets/shared/ui/portrait_knight.png")
-## Cadrage : pieds du cheval à la ligne 93 de l'image de 100. À l'échelle
-## (#127) : 2,5 m du sabot au casque du cavalier.
-const SPRITE_SCALE: float = 0.97
-const SPRITE_OFFSET: Vector2 = Vector2(0.0, -43.0)
+## Cadrage : affiché à l'échelle 1, comme les humains à pied ; l'ombre des
+## sabots à la ligne 97 de l'image de 100, posée au même endroit que celle
+## du villageois (ligne 89 de 92, décalage -41).
+const SPRITE_SCALE: float = 1.0
+const SPRITE_OFFSET: Vector2 = Vector2(0.0, -45.0)
 ## Zone de clic sur le cheval et son cavalier (en plus du losange au sol).
-const HIT_RECT: Rect2 = Rect2(-36.0, -75.0, 72.0, 80.0)
+const HIT_RECT: Rect2 = Rect2(-32.0, -70.0, 64.0, 74.0)
 ## L'anneau de sélection est plus large : un cheval tient plus de place.
 const RING_SCALE: float = 2.0
 

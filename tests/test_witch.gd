@@ -1,29 +1,36 @@
 extends "res://tests/base_test.gd"
 
-## La sorcière (#78) : la hutte (75 bois, 150 PV) où l'on produit une
-## sorcière (50 or, une par hutte) ; elle annonce chaque vraie apocalypse une
-## journée à l'avance, sans en rater une, dès son arrivée ; 4 alertes sur 10
-## sont fausses au début, moins avec l'intelligence et l'expérience ; morte,
-## plus de prévision.
+## La sorcière de la forêt (#183) : on ne la produit plus ; elle s'installe
+## seule au milieu d'une forêt, vient au village amadouer les habitants
+## (moins les intelligents) et crier les apocalypses (vraies et fausses) ;
+## chassée, ou sa hutte cassée, elle s'installe plus loin.
 
 var ap: Apocalypses = null
+var fw: ForestWitch = null
+
+func wants_landscape() -> bool:
+	return true
+
+func test_map_size() -> Vector2i:
+	return Vector2i(96, 96)
 
 func run() -> void:
 	game._narrator_box.close()
 	cam.position = game._town_center.position
 	_check_sheets()
-	var hut: WitchHut = await _build_hut()
 	ap = game.build_apocalypses("normale")
-	ap.tick()
-	var e: Apocalypses.Event = ap.next_real()
-	ap.elapsed = e.at - 300.0
-	ap.tick()
-	check(not e.forecast_told and game.seer_info().is_empty(), "sans sorcière, aucune prévision")
-	var witch: Witch = await _produce(hut)
-	await _check_arrival_forecast(witch, e)
-	_check_rates(witch)
-	_check_recall()
-	await _check_death(witch)
+	fw = game.forest_witch
+	check(fw != null and fw.state == ForestWitch.State.ABSENT and fw.absent_left > 0.0,
+		"avec les apocalypses, la sorcière viendra (pas tout de suite)")
+	check(game.seer_info().is_empty(), "pas encore là : aucune prévision")
+	var first: Vector2 = await _check_settle()
+	await _check_prophecy()
+	await _check_charm()
+	_check_false_alarm()
+	await _check_chase(first)
+	await _check_hut_broken()
+	_check_save()
+	_check_old_save()
 
 func _toast_starts(prefix: String) -> bool:
 	for t: Variant in game._toasts._toasts:
@@ -32,96 +39,165 @@ func _toast_starts(prefix: String) -> bool:
 	return false
 
 func _check_sheets() -> void:
-	check(BuildingCatalog.buildable().has("hutte_sorciere") and BuildingCatalog.cost("hutte_sorciere") == {"bois": 75}
-		and BuildingCatalog.max_hp("hutte_sorciere") == 150, "la hutte est au menu dès le départ : 75 bois, 150 PV")
-	check(BuildingCatalog.products("hutte_sorciere") == ["sorciere"], "on y produit la sorcière")
-	check(UnitStats.production_cost("sorciere") == {"or": 50} and UnitStats.production_places("sorciere") == 1,
-		"la sorcière coûte 50 or et une place")
+	check(not BuildingCatalog.buildable().has("hutte_sorciere"), "la hutte n'est plus au menu « Construire »")
+	check(BuildingCatalog.products("hutte_sorciere").is_empty(), "on n'y produit plus rien")
+	check(UnitStats.production_cost("sorciere").is_empty(), "la sorcière ne se produit plus")
 	var smart: float = float(UnitStats.class_sheet("sorciere").get("intelligence", 0))
 	var others: bool = true
 	for id: String in ["villageois", "artisan", "soldat", "chevalier"]:
 		others = others and float(UnitStats.class_sheet(id).get("intelligence", 0)) < smart
-	check(others, "elle part avec la plus grande intelligence (%d)" % smart)
+	check(others, "son intelligence (%d) dépasse celle de tous les habitants" % smart)
 
-func _build_hut() -> WitchHut:
-	var spot: Vector2i = free_site("hutte_sorciere", game.TC_TILE + Vector2i(0, 9))
-	var hut := game.place_building("hutte_sorciere", spot) as WitchHut
-	check(hut != null and hut.the_name() == "la hutte de la sorcière", "« la hutte de la sorcière »")
-	hut.add_work(null, hut.work_needed, 0.8)
+func _trees_around(top: Vector2i) -> int:
+	var n: int = 0
+	for r: ResourceNode in game._resource_nodes:
+		if is_instance_valid(r) and r.resource_type == ResourceNode.Type.WOOD and not r.is_depleted() \
+				and Vector2(SaveGame.tile_of(r)).distance_to(Vector2(top)) <= 10.0:
+			n += 1
+	return n
+
+func _check_settle() -> Vector2:
+	fw.absent_left = 0.0
+	fw.tick(0.1)
 	await frames(2)
-	check(hut.built and game.witch_huts() == 1, "terminée")
-	await shot("hutte", hut.position + Vector2(0.0, -60.0), 0.9)
-	return hut
+	check(fw.state == ForestWitch.State.HOME and fw.hut != null and fw.witch != null, "elle s'installe : sa hutte, et elle")
+	check(fw.hut.faction == Unit.Faction.WILD and not fw.hut.is_own() and fw.hut.built, "une hutte sauvage, pas au village")
+	check(fw.witch.faction == Unit.Faction.WILD and not game._villagers.has(fw.witch), "elle n'est pas du village")
+	check(fw.distance >= 60.0, "à 60 m au moins de la Maison commune (%d m)" % roundi(fw.distance))
+	check(_trees_around(fw.hut.tiles[0]) >= 12, "au milieu d'une forêt (%d arbres autour)" % _trees_around(fw.hut.tiles[0]))
+	check(_toast_starts("Une sorcière s'est installée dans la forêt"), "un toast le dit")
+	check(game.seer_info().is_empty(), "chez elle, elle n'annonce rien")
+	return fw.hut.position
 
-func _produce(hut: WitchHut) -> Witch:
-	game._select_building(hut)
-	await frames(1)
-	var button: Button = game.get_product_button("sorciere")
-	check(button != null and button.visible and button.text == "Produire sorcière (50 or)",
-		"la hutte sélectionnée propose « %s »" % (button.text if button != null else ""))
-	game._add_stock("or", 200)
-	var gold: int = game.stock("or")
-	button.pressed.emit()
-	check(game.stock("or") == gold - 50 and hut.get_queue() == ["sorciere"], "payée, elle entre dans la file")
-	button.pressed.emit()
-	check(hut.get_queue().size() == 1 and game._toasts.find_toast(game.MSG_ONE_WITCH) != null,
-		"une seule sorcière par hutte")
-	await wait_until(func() -> bool: return not game.witches().is_empty(), 20.0)
-	check(game.witches().size() == 1, "la sorcière arrive")
-	var w: Witch = game.witches()[0]
-	check(w.is_female() and w.get_class_label() == "Sorcière", "une femme : « Sorcière »")
-	check(game._toasts.find_toast("Nouvelle sorcière : " + w.get_display_name()) != null, "un toast l'annonce")
-	check(not game.produce("sorciere", hut), "la hutte a sa sorcière : pas de seconde")
-	await shot("sorciere", w.position + Vector2(0.0, -30.0), 2.0)
-	return w
-
-func _check_arrival_forecast(w: Witch, e: Apocalypses.Event) -> void:
-	await frames(2)
-	check(e.forecast_told and e.seer == "La sorcière " + w.get_display_name(), "dès son arrivée, elle annonce le séisme qui vient")
-	check(_toast_starts("La sorcière %s pressent un séisme" % w.get_display_name()), "un toast le dit")
-	ap.events.clear()
-	ap.next_at = -1.0
-
-func _check_rates(w: Witch) -> void:
+func _check_prophecy() -> void:
+	ap.tick()
+	var e: Apocalypses.Event = ap.next_real()
+	ap.elapsed = e.at - 300.0
+	fw.tick(0.1)
+	check(fw.state == ForestWitch.State.VISIT, "un séisme approche : elle part le crier au village")
+	check(_toast_starts("La sorcière sort de la forêt"), "un toast le dit")
+	ap.tick()
+	check(not e.forecast_told, "en chemin, rien n'est encore annoncé")
+	fw.witch.position = game._town_center.position + Vector2(0.0, 60.0)
+	fw.tick(0.1)
+	check(fw.is_crying(), "arrivée au village, elle crie")
+	ap.tick()
+	check(e.forecast_told and e.seer == "La sorcière", "elle annonce le séisme qui vient")
+	check(_toast_starts("La sorcière crie à l'apocalypse : un séisme"), "un toast le dit")
 	var info: Dictionary = game.seer_info()
-	check(is_equal_approx(float(info.get("avance", 0.0)), 600.0), "une journée de jeu d'avance (600 s)")
-	check(is_equal_approx(w.false_rate(), 0.4), "au début, 4 alertes sur 10 sont fausses")
-	var int0: float = w.stats.get_stat("intelligence")
-	w.stats.values["intelligence"] = int0 + 5.0
-	check(is_equal_approx(w.false_rate(), 0.25), "5 points d'intelligence gagnés : 25 %% (%.2f)" % w.false_rate())
-	w.life.age = 5.0
-	check(is_equal_approx(w.false_rate(), 0.2), "et 5 mois au village : 20 %% (%.2f)" % w.false_rate())
-	w.life.age = 50.0
-	check(is_equal_approx(w.false_rate(), 0.15), "jamais sous 15 %")
-	w.stats.values["intelligence"] = int0
-	w.life.age = 0.0
+	check(is_equal_approx(float(info.get("avance", 0.0)), 600.0) and is_equal_approx(float(info.get("fausses", 0.0)), 0.4),
+		"une journée d'avance, 4 alertes sur 10 fausses")
+	ap.events.clear()
+	ap.next_at = INF  # plus de séisme pendant la suite du test
+	await frames(1)
 
-## Avec la vraie sorcière : aucune vraie apocalypse sans alerte, chacune
-## annoncée 600 s avant, et le bon taux de fausses alertes.
-func _check_recall() -> void:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 78
-	var sim := Apocalypses.new()
-	sim.setup(game, "frequente", rng)
-	sim.seer = game.seer_info
-	var n: Dictionary = {"vraies": 0, "fausses": 0, "ratees": 0, "tardives": 0}
-	sim.forecast.connect(func(x: Apocalypses.Event) -> void:
-		n["vraies" if x.real else "fausses"] += 1)
-	sim.struck.connect(func(x: Apocalypses.Event) -> void:
-		if not x.forecast_told:
-			n["ratees"] += 1
-		elif x.at - x.told_at < 595.0:
-			n["tardives"] += 1)
-	while sim.count < 200:
-		sim.elapsed += 5.0
-		sim.tick()
-	check(n["ratees"] == 0 and n["vraies"] == 200, "200 séismes, tous annoncés (%d)" % n["vraies"])
-	check(n["tardives"] == 0, "tous une journée à l'avance")
-	var rate: float = float(n["fausses"]) / float(n["fausses"] + n["vraies"])
-	check(absf(rate - 0.4) < 0.07, "4 alertes sur 10 sont fausses (%.2f)" % rate)
-	sim.free()
+func _check_charm() -> void:
+	var dull: Human = game._villagers[0]
+	var smart: Human = game._villagers[1]
+	dull.stats.values["intelligence"] = 4.0
+	smart.stats.values["intelligence"] = 9.0
+	dull.stats.brave = true
+	smart.stats.brave = true
+	fw.visit_left = 1000.0
+	var power: float = fw.witch.stats.get_stat("intelligence")
+	var t_dull: float = -1.0
+	var t_smart: float = -1.0
+	for s: int in 80:
+		dull.position = fw.witch.position + Vector2(10.0, 0.0)
+		smart.position = fw.witch.position + Vector2(-10.0, 0.0)
+		dull.charm = minf(dull.charm, 1.0)
+		fw.spread_charm(1.0)
+		if t_dull < 0.0 and dull.is_charmed():
+			t_dull = float(s + 1)
+		if t_smart < 0.0 and smart.is_charmed():
+			t_smart = float(s + 1)
+	var want: float = 0.5 / (0.05 * (1.0 - 4.0 / power))
+	check(t_dull > 0.0 and absf(t_dull - want) <= 2.0, "un villageois (intelligence 4) amadoué en %d s (attendu %d s)" % [t_dull, want])
+	check(t_smart > t_dull, "un esprit plus vif résiste plus longtemps (%d s)" % t_smart)
+	dull._update_mood_conditions(0.0)
+	check(bool(dull.mood.conditions.get("amadoue", false)), "amadoué : son humeur s'en ressent")
+	check(dull.mood.feelings().has("amadoue"), "et il le dit")
+	check(not dull.is_brave(), "il perd son courage")
+	var refused: int = 0
+	dull.charm = 1.0
+	for i: int in 400:
+		if game.refuses(dull):
+			refused += 1
+	check(absf(float(refused) / 400.0 - 0.5) < 0.1, "il refuse un ordre pénible une fois sur deux (%d / 400)" % refused)
+	check(narrated("sorciere_amadoue"), "le narrateur le raconte")
+	# loin d'elle, il s'en libère peu à peu
+	dull.position = game._town_center.position + Vector2(-400.0, 300.0)
+	fw.witch.position = game._town_center.position + Vector2(400.0, -300.0)
+	var before: float = dull.charm
+	fw.spread_charm(60.0)
+	check(dull.charm < before and is_equal_approx(dull.charm, before - 0.24), "loin d'elle, l'emprise retombe (%.2f)" % dull.charm)
+	dull.charm = 0.0
+	smart.charm = 0.0
+	await frames(1)
 
-func _check_death(w: Witch) -> void:
-	w.health.take_damage(10000.0)
+func narrated(event: String) -> bool:
+	return game._narrator._seen.has(event)
+
+func _check_false_alarm() -> void:
+	var v: Human = game._villagers[0]
+	var e: Apocalypses.Event = ap.make_event("seisme", ap.elapsed + 10.0)
+	e.real = false
+	var before: float = v.mood.own_value()
+	ap.false_alarm.emit(e)
+	check(v.mood.has_feeling("fausse_alerte") and v.mood.own_value() < before, "une fausse alerte fâche le village")
+
+func _check_chase(first: Vector2) -> void:
+	fw.witch.position = game._town_center.position + Vector2(0.0, 80.0)
+	var hunter: Human = game._villagers[2] if game._villagers.size() > 2 else game._villagers[0]
+	hunter.charm = 0.0
+	hunter.position = fw.witch.position + Vector2(30.0, 0.0)
+	check(hunter.attack(fw.witch), "on peut l'attaquer")
+	await wait_until(func() -> bool: return fw.state == ForestWitch.State.FLEE, 20.0)
+	check(fw.state == ForestWitch.State.FLEE and not fw.witch.is_dead(), "au premier coup, elle s'enfuit, vivante")
+	check(_toast_starts("La sorcière s'enfuit"), "un toast le dit")
+	var old_hut: WitchHut = fw.hut
+	var old_distance: float = fw.distance
+	fw.tick(ForestWitch.FLEE_TIME + 0.1)
 	await frames(2)
-	check(game.seer_info().is_empty(), "morte, plus de prévision")
+	check(fw.state == ForestWitch.State.ABSENT and fw.witch == null, "puis elle disparaît")
+	check(old_hut.is_ruined(), "sa hutte abandonnée tombe en ruine")
+	fw.absent_left = 0.0
+	fw.tick(0.1)
+	await frames(2)
+	check(fw.state == ForestWitch.State.HOME and fw.settled_count == 2, "elle se réinstalle")
+	check(fw.distance >= old_distance + 40.0, "au moins 40 m plus loin (%d m, puis %d m)" % [roundi(old_distance), roundi(fw.distance)])
+	check(fw.hut.position != first, "dans une autre forêt")
+	check(_toast_starts("La sorcière s'est réinstallée plus loin"), "un toast le dit")
+
+func _check_hut_broken() -> void:
+	fw.hut.take_damage(100000.0)
+	await frames(2)
+	check(fw.state == ForestWitch.State.FLEE, "sa hutte cassée, elle s'en va")
+	check(narrated("sorciere_hutte_cassee"), "le narrateur le raconte")
+	fw.tick(ForestWitch.FLEE_TIME + 0.1)
+	fw.absent_left = 0.0
+	fw.tick(0.1)
+	await frames(2)
+	check(fw.state == ForestWitch.State.HOME, "et revient plus loin, ou ailleurs si la carte est trop petite")
+
+func _check_save() -> void:
+	var d: Dictionary = SaveGame.capture(game)
+	var w: Dictionary = d.get("sorciere", {})
+	check(w.has("hutte") and w.has("p") and int(w.get("installee", 0)) == 3, "la sauvegarde garde sa hutte et elle")
+	var saved_villager: Dictionary = SaveGame._human(game, game._villagers[0])
+	game._villagers[0].charm = 0.7
+	saved_villager = SaveGame._human(game, game._villagers[0])
+	check(is_equal_approx(float(saved_villager.get("emprise", 0.0)), 0.7), "et l'emprise de chacun")
+	game._villagers[0].charm = 0.0
+	var fw2 := ForestWitch.new()
+	var rng := RandomNumberGenerator.new()
+	fw2.setup(game, rng)
+	add_child(fw2)
+	fw2.load_dict(w)
+	check(fw2.state == ForestWitch.State.HOME and fw2.hut != null and fw2.hut.tiles[0] == fw.hut.tiles[0]
+		and fw2.witch.first_name == fw.witch.first_name, "reprise : la même hutte, la même sorcière")
+	fw2.set_process(false)
+
+func _check_old_save() -> void:
+	var v: Human = game.restore_human({"classe": "sorciere", "prenom": "Morgane", "fille": true})
+	check(v.class_id == "villageois", "une sorcière du village d'une vieille partie redevient villageoise")

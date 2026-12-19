@@ -160,6 +160,9 @@ static func capture(game: Node) -> Dictionary:
 		var ap: Dictionary = game.apocalypses.to_dict()
 		ap["frequence"] = game.apocalypses.frequency
 		d["apocalypses"] = ap
+	# la sorcière de la forêt (#183) : sa hutte, elle, ses visites
+	if game.forest_witch != null:
+		d["sorciere"] = game.forest_witch.to_dict()
 	# la faune
 	var packs: Array = []
 	for p: BoarPack in game._packs:
@@ -203,6 +206,8 @@ static func _human(game: Node, h: Human) -> Dictionary:
 		"pv": h.health.hp, "fiche": {"valeurs": h.stats.values.duplicate(), "courageux": h.stats.brave,
 			"potentiel": h.stats.potential}, "construit": h.build_work,
 		"porte": [h._carry_type, h._carry_amount]}
+	if h.charm > 0.0:
+		e["emprise"] = h.charm  # la sorcière de la forêt (#183)
 	if h.life != null:
 		var l: Life = h.life
 		e["vie"] = {"fatigue": l.fatigue, "sante": l.fitness, "nourri": l.fed, "faim": l.hunger, "age": l.age,
@@ -277,6 +282,12 @@ static func apply(game: Node, d: Dictionary) -> void:
 		# le réglage de la partie sauvée, même si l'écran titre a changé depuis
 		if game.apocalypses.is_on():
 			game._build_alarm_button()
+			game.build_forest_witch()
+	if game.forest_witch != null and (game.apocalypses == null or not game.apocalypses.is_on()):
+		game.forest_witch.queue_free()  # une partie sauvée sans apocalypses : pas de sorcière
+		game.forest_witch = null
+	if game.forest_witch != null:
+		game.forest_witch.load_dict(d.get("sorciere", {}))
 	var cam: Array = d.get("camera", [])
 	if cam.size() == 2:
 		game._camera.zoom = Vector2.ONE * float(cam[1])
@@ -385,6 +396,7 @@ static func _apply_humans(game: Node, saved: Array) -> void:
 		h.queue_free()
 	for e: Dictionary in saved:
 		var h: Human = game.restore_human(e)
+		h.charm = float(e.get("emprise", 0.0))
 		if e.has("hopital"):
 			var hospital := _building_at(game, to_vi(e.get("hopital"))) as Hospital
 			if hospital != null and hospital.is_open():

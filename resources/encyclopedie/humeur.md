@@ -5,11 +5,11 @@ Ce que ressent un personnage, de 0 (mécontent) à 100 (content). Elle s'affiche
 
 ## Comment ça marche
 - Sans souci, l'humeur est à {humeur.base}. Content à partir de {humeur.content}, mécontent sous {humeur.mecontent}.
-- **Ce qui dure** tant que la cause dure : la faim ({humeur.faim}), l'épuisement ({humeur.epuisement}), le froid loin des bâtiments ({humeur.froid}), la maladie ({humeur.maladie}), le surmenage après {humeur.surmenage_minutes} minutes de travail sans pause ({humeur.surmenage}) ; le repos au chaud dans une maison ({humeur.chaleur}).
+- **Ce qui dure** tant que la cause dure : la faim ({humeur.faim}), l'épuisement ({humeur.epuisement}), le froid loin des bâtiments ({humeur.froid}), la maladie ({humeur.maladie}), le surmenage après {humeur.surmenage_minutes} minutes de travail sans pause ({humeur.surmenage}), l'emprise de la [sorcière](sorciere) ({humeur.amadoue}) ; le repos au chaud dans une maison ({humeur.chaleur}).
 - **Douleur** : un blessé perd jusqu'à {humeur.douleur} points, selon ses blessures.
 - **Peur** : un villageois attaqué perd {humeur.peur} points pendant {humeur.peur_duree} secondes ; un courageux deux fois moins.
 - **Deuil** : quand un villageois meurt, tout le village perd {humeur.deuil} points pendant {humeur.deuil_duree} secondes. Une [retraite](retraite) n'est pas un deuil.
-- **Joie** : un animal abattu réjouit ceux qui sont près : {humeur.joie} points pendant {humeur.joie_duree} secondes. Un bâtiment terminé rend tout le village fier : {humeur.fierte} points.
+- **Joie** : un animal abattu réjouit ceux qui sont près : {humeur.joie} points pendant {humeur.joie_duree} secondes. Un bâtiment terminé rend tout le village fier : {humeur.fierte} points. Une fausse alerte de la sorcière, au contraire, fâche tout le monde : {humeur.fausse_alerte} points pendant {sorciere.rancoeur_duree} minutes.
 - **La contagion** : l'humeur se propage. Un mécontent fait baisser celle de ses voisins, un content la fait monter, jusqu'à {humeur.contagion_max} points.
 - Cliquez sur un villageois : il dit comment il va, par exemple « J'ai faim et je suis épuisé. »
 

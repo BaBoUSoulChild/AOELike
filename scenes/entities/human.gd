@@ -1079,6 +1079,7 @@ func _update_mood_conditions(delta: float) -> void:
 	c["surmenage"] = work_streak >= LifeRules.num("humeur", "surmenage_minutes", 15.0) * 60.0
 	c["froid"] = feels_cold()
 	c["chaleur"] = is_resting() and is_resting_inside()
+	c["amadoue"] = is_charmed()
 	if Life.gauges and life != null:
 		c["faim"] = life.hunger > 0
 		c["epuisement"] = life.fatigue >= 80.0
@@ -1087,6 +1088,22 @@ func _update_mood_conditions(delta: float) -> void:
 		c["faim"] = false
 		c["epuisement"] = false
 		c["maladie"] = false
+
+# -------------------------------------------------------------------------------
+# L'emprise de la sorcière de la forêt (#183)
+# -------------------------------------------------------------------------------
+## De 0 (libre) à 1 : monte à son contact (moins vite s'il est
+## intelligent), redescend loin d'elle (ForestWitch).
+var charm: float = 0.0
+
+## Amadoué : au-dessus du seuil. Il est de mauvaise humeur, n'est plus
+## courageux et refuse parfois un ordre pénible.
+func is_charmed() -> bool:
+	return charm >= ForestWitch.num("emprise", "seuil", 0.5)
+
+## Courageux, sauf s'il est amadoué : la sorcière lui a pris son courage.
+func is_brave() -> bool:
+	return super() and not is_charmed()
 
 ## Mécontent (#88) : l'humeur sous 35.
 func is_unhappy() -> bool:

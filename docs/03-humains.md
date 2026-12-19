@@ -205,18 +205,21 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 - Premières versions, dessinées par `tools/pixel-art/make_knight.py` à partir d'un modèle en volumes (le même modèle donne toutes les directions et les poses). À retoucher dans l'atelier 🟡.
 - Anneau de sélection 1,5 fois plus large ; **coup reçu** : il clignote en rouge et recule, comme les autres.
 
-## 3.6 Sorcière — 🟢 en jeu (#78, sprint 19)
-**Rôle** : prédire les apocalypses, dans « l'ancien temps », avant l'observatoire. Classe `Witch` (`scenes/entities/witch.gd`), fiche `[sorciere]` de `resources/classes.cfg`, réglages de la prévision dans `[sorciere]` de `resources/apocalypses.cfg`.
+## 3.6 Sorcière de la forêt — 🟢 en jeu (#78 au sprint 19, refondue par #183)
+**Rôle** : une entité indépendante du village, voulue par le PO (18 et 19/12, #183) : on ne la produit pas ; elle vit dans une hutte au milieu d'une forêt, comme la faune, amadoue les habitants et « crie à l'apocalypse ». Son but : renverser le village en manipulant les esprits. Classe `Witch` (`scenes/entities/witch.gd`), comportement `ForestWitch` (`scripts/forest_witch.gd`), réglages dans `resources/sorciere.cfg`, fiche `[sorciere]` de `resources/classes.cfg`.
 
 | Caractéristique | Prévu | Source |
 |---|---|---|
-| Classe | Humaine : elle peut tout faire, mais part avec une grande intelligence 🟢. Toujours une femme : « Sorcière » 🟢 | #78 |
-| Valeurs de départ | PV 25, attaque 2, défense 0, construction 1, **intelligence 12** (la plus haute), récolte 6, endurance 4 ; production 10 s 🟡 | #78 |
-| Lieu | Vit dans la hutte de sorcière ([Bâtiments](05-batiments.md#hutte-de-sorcière)) | #78 |
-| Disponible | Dès le début de la partie 🔵 | #78 |
-| Comment l'obtenir | On construit la hutte (75 bois), puis on y produit la sorcière : 50 or, 1 place, une seule par hutte 🟢 (« Chaque hutte loge une seule sorcière ») | #78 |
-| Prédictions | Le type et la direction depuis le village (« au nord », « tout près du village »), 600 s (une journée de jeu) avant 🟢 ; toast, mini-carte, narrateur. Une sorcière qui arrive annonce aussitôt ce qui vient dans la journée 🟢 | #78 |
-| Fiabilité | Ne rate jamais une vraie apocalypse 🟢. Fausses alertes : 4 sur 10 au début, −3 points par point d'intelligence gagné, −1 par mois au village, jamais sous 15 % 🟡 (`Witch.false_rate`). Morte, plus de prévision 🟢 | #78 |
+| Camp | Sauvage (comme la faune) : ni les soldats ni les pillards ne l'attaquent d'eux-mêmes 🟢. Toujours une femme : « la sorcière » 🟢 | #183 |
+| Valeurs | PV 25, **intelligence 12** (la force de son emprise), vitesse 4 🟡 | #78, #183 |
+| Quand | Seulement dans une partie avec des apocalypses ; elle s'installe 5 min 🟡 après le début 🟢 | #183 |
+| Lieu | Une hutte ([Bâtiments](05-batiments.md#hutte-de-sorcière)) dans une clairière au milieu de la forêt la plus dense, à 60 m 🟡 au moins de la Maison commune 🟢 | #183 |
+| Visites | Toutes les 4 à 8 min 🟡, elle vient au village et y reste 60 s 🟡, de personne en personne 🟢 | #183 |
+| Emprise | À 6 m 🟡 d'elle, un habitant gagne 0,05 d'emprise par seconde 🟡 × (1 − son intelligence / 12) : un villageois (4) est amadoué en 15 s environ, un artisan (6) en 20 s 🟢. Loin d'elle, −0,004 par seconde 🟡 | #183 |
+| Amadoué (emprise ≥ 0,5 🟡) | Humeur −25 🟡 ; plus courageux (il fuit au lieu de riposter) ; refuse un ordre pénible avec une chance de 50 % × emprise 🟡 ; la grève et les départs suivent les règles de l'humeur (#88) 🟢 | #183 |
+| Prédictions | Une vraie apocalypse à moins de 600 s 🟡 (une journée de jeu) : elle vient la crier au village 🟢 (« La sorcière crie à l'apocalypse : un séisme au nord, d'ici 8 min ») ; elle n'en rate aucune tant qu'elle est là, et ment 4 fois sur 10 🟡 | #183 |
+| Fausse alerte | Passée sans rien, elle fâche le village : humeur −15 pendant 3 min 🟡 | #183 |
+| La chasser | Un coup suffit : elle ne meurt pas, elle s'enfuit 🟢. Sa hutte cassée (150 PV), elle s'en va aussi 🟢. Elle revient 4 min 🟡 plus tard dans une autre forêt, 40 m 🟡 plus loin au moins 🟢 | #183 |
 | Apparence | Robe violette, chapeau pointu, bâton à pierre verte 🟢 (`tools/pixel-art/make_witch.py`, à retoucher dans l'atelier 🟡) ; animation de transe ⚪ (pas encore) | #78 |
 
 ## 3.7 Rôles tenus par n'importe quel humain

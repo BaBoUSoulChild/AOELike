@@ -1,0 +1,51 @@
+# 12. Direction artistique : le nouveau style
+
+[← Sommaire](README.md)
+
+Le PO a choisi le 19 décembre 2026 un nouveau style, plus doux et plus arrondi, en gardant le pixel art et une bonne résolution. Les décors suivent **Pop'n TwinBee** (Konami, 1993) et les personnages suivent **Chrono Trigger** (Square, 1995). Les couleurs doivent être apaisantes : un jeu qu'on lance pendant une pause, ou le soir en rentrant. Les sprites ne passent pas à la résolution de la Super Nintendo, on garde la résolution actuelle (décisions 83 et 84).
+
+État : 🟢 le villageois (repos et marche) est au nouveau style. Tout le reste est encore à l'ancien style et sera redessiné peu à peu.
+
+## 12.1 Les décors, façon Pop'n TwinBee
+- **Pas de noir dans le décor.** Les teintes les plus sombres sont des prunes et des taupes rosés.
+- **De grands aplats clairs**, peu de contraste : le sol repose l'œil.
+- **Des ombres colorées** : une façade à l'ombre vire au taupe rosé, l'ombre portée d'un arbre est une ellipse claire, jamais une tache sombre.
+- **Les arbres en « sucettes »** : une boule de petites touffes rondes, chaque touffe éclairée en haut à gauche, sur un tronc court ; sans contour, la silhouette tient par le côté ombré.
+- **Des pastels francs** pour les toits (rose, lilas, crème) ; brume et nuages lilas pâle.
+
+## 12.2 Les personnages, façon Chrono Trigger
+- **Environ trois têtes de haut** : tête et mains un peu agrandies, des jambes et une stature lisibles.
+- **Une silhouette par métier**, reconnaissable sans les couleurs (tablier et marteau de l'artisan, robe et chapeau de la sorcière, casque et bouclier du soldat).
+- **Contour sombre mais teinté** : la teinte sombre de la partie voisine, un peu plus claire côté lumière (haut et gauche). Les personnages ressortent ainsi sur le décor pastel.
+- **Ombrage en trois ou quatre teintes**, lumière en haut à gauche comme le décor.
+- **Des poses franches** : avec 4 images par animation, une pose forte par image compte plus que la fluidité.
+
+## 12.3 La palette « Pop'n soir »
+Huit rampes de cinq teintes, des ombres vers le prune et des lumières vers le crème. Les vêtements des personnages prennent des teintes un peu plus vives.
+
+| Rampe | Ombre | Sombre | Moyen | Clair | Lumière |
+| --- | --- | --- | --- | --- | --- |
+| Sable (sol) | #b98a74 | #d9a982 | #ecc795 | #f6dcaa | #fbecc6 |
+| Automne | #9a5a5a | #c4734f | #e0945c | #f1b874 | #f9d79a |
+| Feuillage | #4f6f6a | #5f907a | #7fb08a | #a9cf9c | #d4e8b8 |
+| Toit rose | #9b6a7c | #c98d98 | #e3aeb0 | #f2cbc4 | #fae3d8 |
+| Toit lilas | #6e6a96 | #8e88bd | #aea8d8 | #cac6ea | #e6e2f6 |
+| Mur | #8f7a80 | #b8a39c | #d6c6b4 | #ece0cc | #faf3e4 |
+| Eau | #4a5f8e | #5a7fb3 | #79a2cc | #a3c4de | #cfe2ec |
+| Brume | #8a7a9c | #b2a2c4 | #d2c4dc | #e8def0 | #f8f2fa |
+
+## 12.4 Taille d'affichage et échelle
+Le jeu réduisait ses grands dessins à l'affichage (× 0,7 pour les humains, × 0,6 pour les bâtiments). Avec un filtrage au plus proche, ces échelles non entières donnent des pixels de tailles inégales, qui scintillent quand le personnage bouge. Au nouveau style, **un dessin est fait à sa taille d'affichage et montré à l'échelle 1** : sur un écran 1080p (fenêtre de 960 × 540 doublée), chaque pixel du dessin fait 2 × 2 pixels de l'écran.
+
+- Le villageois est montré à l'échelle 1 (`Villager.SPRITE_SCALE`), dans les mêmes images de 64 × 92, pieds à la ligne 89 : il occupe la même place qu'avant (environ 46 pixels de haut).
+- Les personnages pas encore redessinés (artisan, soldat, sorcière) gardent leurs anciens dessins à l'échelle 0,7 (`Villager.OLD_STYLE_SCALE`).
+- Les bâtiments et les arbres seront traités au fil du redesign. Les arbres changent d'échelle selon leur taille et leur espèce (sprint 14) : il faudra une image par taille, ou accepter là une échelle non entière.
+
+## 12.5 Comment on dessine
+- Les personnages sont écrits pixel par pixel dans un script (`tools/pixel-art/make_villager_v2.py`) : une grille de lettres, une lettre par couleur. Ils sont dessinés en grand puis ramenés à leur taille d'affichage avant le contour ; yeux, bouche et petits détails sont repris au pixel près.
+- Cinq vues dessinées (face, trois quarts face, profil, trois quarts dos, dos), les trois autres en miroir comme le jeu.
+- Un essai d'assemblage de formes géométriques réduites (première maquette) a donné un personnage raté : le visage se tasse et les formes perdent leur rondeur. À éviter.
+- On s'inspire des jeux de référence pour les proportions et les règles, sans décalquer leurs sprites (ils appartiennent à Konami et à Square Enix).
+
+## 12.6 Ce qu'il reste à redessiner
+Dans l'ordre proposé : le villageois (coup de hache, charges, mort, portrait), puis l'artisan, le soldat, la sorcière et le chevalier ; les arbres (le modèle « sucette » est validé) ; le sol ; les bâtiments ; les animaux ; l'interface.

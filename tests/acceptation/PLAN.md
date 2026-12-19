@@ -186,6 +186,13 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B5 : habitant sélectionné, clic droit sur la sorcière : « La sorcière s'enfuit : elle ira s'installer plus loin » et récit.
 - B6 (niveau A) : prophétie au village (« La sorcière crie à l'apocalypse : … »), fausse alerte qui fâche le village, réinstallation plus loin, hutte cassée, sauvegarde.
 
+## Nouveau style (1) — le villageois
+- A : toute la batterie (le villageois est partout), passe normale et passe lente.
+- B1 : début de partie : les 3 villageois au nouveau style, à la même taille qu'avant, pieds sur le sol, pixels nets au zoom 1 et 2.
+- B2 : un ordre de marche dans plusieurs directions : la marche s'anime dans chacune, sans saut du visage.
+- B3 : récolte, coup de hache et mort : encore les anciens dessins, à la bonne taille (pas plus petits ni plus grands).
+- B4 : artisan, soldat et sorcière : inchangés.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

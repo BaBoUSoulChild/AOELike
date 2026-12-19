@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (PR à fusionner par le PO), avant la recherche. Ensuite : le sprint 22, « Recherche et développement » (#85, #77, #86).
+État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (PR à fusionner par le PO), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est le premier redessiné (PR « Nouveau style », à fusionner par le PO). Ensuite : le sprint 22, « Recherche et développement » (#85, #77, #86).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -36,6 +36,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **19 — Apocalypses** | #60, #74, #78 (la sorcière ; l'observatoire attend la recherche, #85) | ✅ fusionné (PR #182) |
 | **20 — Le camp ennemi** | #80 (le mode Conquête) | ✅ fusionné (PR #185) |
 | **21 — La sorcière de la forêt** | #183 (choisi par le PO le 19/12, avant la recherche) | livré, PR à fusionner |
+| **Nouveau style (1) — le villageois** | repos et marche redessinés, échelle 1 (sans ticket) | livré, PR à fusionner |
 | 22 — Recherche et développement | #85, #77, #86 | à faire |
 | Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
@@ -416,6 +417,22 @@ Choix du PO du 19/12 (carte de décision après la fusion du sprint 20 : « Nouv
 - Fermer #183 sur GitHub quand le PO le valide.
 - Sprint 22 : « Recherche et développement » (#85, #77, #86), puis l'observatoire (#78).
 
+## Nouveau style (1) : le villageois
+Choix du PO du 19/12, après une recherche sur le style Konami des jeux Super Nintendo : un style plus doux et plus arrondi, décors façon Pop'n TwinBee, personnages façon Chrono Trigger, résolution actuelle gardée (décisions 83 et 84). Les règles, la palette et la méthode sont dans [la direction artistique](12-direction-artistique.md). Une première maquette (formes géométriques réduites) a été jugée ratée ; la deuxième, écrite pixel par pixel, est validée (« Très beau ! »), ainsi que l'arbre en « sucette ». Pas de ticket GitHub : un commit pour le villageois, puis la documentation.
+### Ce qui est livré
+- `tools/pixel-art/make_villager_v2.py` : repos et marche du villageois dans les 8 directions (5 vues dessinées, 3 en miroir), 4 images par direction, rebond du buste aux passages.
+- `Villager.SPRITE_SCALE` = 1 et `SPRITE_OFFSET` = (0, −41) : pieds au même endroit qu'avant. Artisan, soldat et sorcière gardent l'échelle 0,7 (`Villager.OLD_STYLE_SCALE`, `OLD_STYLE_OFFSET`), l'atelier aussi (ancrage `HUMAN_OLD` dans `build.py`).
+- `tools/pixel-art/bake_villager_scale.py` : coup de hache, charges et mort du villageois réduits une fois pour toutes (sans effet si on le relance).
+- Les scripts qui partaient des anciens dessins du villageois (`make_artisan.py`, `make_soldier.py`, `make_witch.py`, `make_knight.py`, `make_food.py`, `make_stone.py`, `make_berry_bush.py`, `make_villager_combat.py`, `add_axe_to_walk.py`) préviennent qu'il ne faut plus les relancer tels quels.
+- Recette : `tests/acceptation/RESULTATS-2026-12-19-nouveau-style.md`, captures dans `/mnt/project-files/recette-nouveau-style/`.
+- Tests : 82 fichiers, 2 025 vérifications (passe normale) et 2 026 (passe lente), vertes.
+### Points à surveiller
+- Coup de hache, charges et mort du villageois sont encore à l'ancien style : le contraste se voit quand il récolte ou se bat.
+- En miroir (ouest, sud-ouest, nord-ouest), la hache change de main ; de profil, il la tient tête en bas.
+- La Maison commune, les maisons et les arbres restent affichés à des échelles non entières (0,6, 0,72…) : leurs pixels restent inégaux jusqu'à leur redessin.
+### Reste à faire (suite du redesign, voir la direction artistique § 12.6)
+- Le villageois : coup de hache, charges, mort, portrait. Puis l'artisan, le soldat, la sorcière, le chevalier ; les arbres ; le sol ; les bâtiments ; les animaux ; l'interface.
+
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :
 - Tous les humains savent tout faire ; les classes ne diffèrent que par leurs valeurs (`resources/classes.cfg`, ±10 % par individu).
@@ -466,7 +483,7 @@ Règle du PO (instructions du projet, 17/12) : à la fin de chaque sprint, **ava
 - Données modifiables par le PO dans `resources/*.cfg` (classes, bâtiments, récits).
 - Iso : tuiles 128 × 64, `IsoUtils.tile_to_screen` / `screen_to_tile` ; fenêtre 960 × 540.
 - Échelle (#124) : une tuile = 3 m, 30 pixels par mètre de haut ; distances et vitesses en mètres (`Echelle`, `Distances`), jamais en pixels dans les réglages.
-- Dessins générés par des scripts Python dans `tools/pixel-art/` (lancer avec `python3 -B`, supprimer `__pycache__`). Zones de clic : `python3 tools/hit_shapes.py`, recopier les constantes.
+- Dessins générés par des scripts Python dans `tools/pixel-art/` (lancer avec `python3 -B`, supprimer `__pycache__`). Nouveau style : dessins à leur taille d'affichage, montrés à l'échelle 1 ([direction artistique](12-direction-artistique.md)). Zones de clic : `python3 tools/hit_shapes.py`, recopier les constantes.
 - Atelier pixel art : `python3 tools/pixel-editor/build.py`, puis republier l'artefact « Atelier pixel art — AOELike » depuis `tools/pixel-editor/index.html` (jamais d'édition directe de l'artefact).
 
 ### Tests

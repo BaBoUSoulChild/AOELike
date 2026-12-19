@@ -2,20 +2,19 @@ extends Node2D
 
 class_name Flames
 
-## Flammes animées d'un bâtiment en feu (#45) : une petite boucle de 4 images
-## (assets/shared/buildings/fire.png, tirée par
-## tools/pixel-art/make_town_center_damage.py), posée à quelques endroits du
-## toit. Chaque foyer est décalé d'une image pour qu'ils ne battent pas
+## Flammes animées d'un bâtiment en feu (#45) : une boucle de 6 images au
+## nouveau style (assets/shared/buildings/fire.png, tirée par
+## tools/pixel-art/make_fire_v2.py), posée dans les trous du toit. Chaque foyer est décalé d'une image pour qu'ils ne battent pas
 ## ensemble.
 
 const TEXTURE: Texture2D = preload("res://assets/shared/buildings/fire.png")
-const FRAMES: int = 4
+const FRAMES: int = 6
 const FPS: float = 8.0
-## Cadrage d'une image (lu aussi par l'atelier, tools/pixel-editor) : le
-## pied de la flamme, 4 pixels au-dessus du bas de l'image (28 de haut), est
-## posé sur le foyer ; échelle de celle de la Maison commune.
-const SPRITE_OFFSET: Vector2 = Vector2(0.0, -10.0)
-const SPRITE_SCALE: float = 0.6
+## Cadrage d'une image de 48 × 80 (lu aussi par l'atelier, tools/pixel-editor) :
+## le pied de la flamme, ligne 74, est posé sur le foyer ; échelle 1, comme
+## les bâtiments au nouveau style.
+const SPRITE_OFFSET: Vector2 = Vector2(0.0, -34.0)
+const SPRITE_SCALE: float = 1.0
 
 var _sprites: Array[Sprite2D] = []
 var _time: float = 0.0

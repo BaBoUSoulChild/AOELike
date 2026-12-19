@@ -22,7 +22,7 @@ réels du jeu. Il couvre tous les sprites dessinés à la main :
   retouches ;
 - la Maison commune au nouveau style et ses états de dégâts (négligée,
   endommagée, en feu, ruine), tirés de `tools/pixel-art/make_town_center_v2.py`,
-  ses flammes animées (#45, `tools/pixel-art/make_town_center_damage.py`), et
+  ses flammes animées (#45, `tools/pixel-art/make_fire_v2.py`), et
   les anneaux de sélection (villageois et bâtiment) : relancer ces scripts
   écrase les retouches ;
 - le chantier (#53) au nouveau style : les fondations, puis l'échafaudage,

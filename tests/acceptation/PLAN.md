@@ -186,13 +186,14 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B5 : habitant sélectionné, clic droit sur la sorcière : « La sorcière s'enfuit : elle ira s'installer plus loin » et récit.
 - B6 (niveau A) : prophétie au village (« La sorcière crie à l'apocalypse : … »), fausse alerte qui fâche le village, réinstallation plus loin, hutte cassée, sauvegarde.
 
-## Nouveau style (1) — les personnages
+## Nouveau style (1) — les personnages et les animaux
 - A : toute la batterie (les humains sont partout), passe normale et passe lente, après `godot --headless --path . --import`.
 - B1 : début de partie : les 3 villageois au nouveau style, à la même taille qu'avant, pieds sur le sol, pixels nets au zoom 1 et 2.
 - B2 : un ordre de marche dans plusieurs directions : la marche s'anime dans chacune, sans saut du visage.
 - B3 : récolte, coup de hache, charges et mort du villageois : au nouveau style, à la bonne taille.
 - B4 : artisan, soldat, pillard et sorcière côte à côte : même taille que le villageois, silhouette reconnaissable par métier.
 - B5 : chevaliers en marche dans 6 directions : cheval et cavalier au nouveau style, pas plus petits qu'avant, sabots sur le sol, caparaçon à la couleur du camp.
+- B6 : sanglier, marcassin, cerf, faon et lapins posés côte à côte : au nouveau style, aux tailles d'avant (lapin 30 cm, cerf 1,75 m), pattes au sol, sans noir.
 
 ## Relancer
 ```

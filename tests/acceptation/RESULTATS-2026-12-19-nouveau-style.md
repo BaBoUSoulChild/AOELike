@@ -1,9 +1,9 @@
-# Recette du nouveau style (1) — les personnages, 19 décembre 2026
+# Recette du nouveau style (1) — les personnages et les animaux, 19 décembre 2026
 
 ## Niveau A
 Après `godot --headless --path . --import` (les images régénérées doivent être réimportées) :
-- Passe normale : 82 fichiers, 2 025 vérifications, toutes vertes.
-- Passe lente (`--max-fps 20`) : 82 fichiers, 2 025 vérifications, toutes vertes.
+- Passe normale : 82 fichiers, 2 026 vérifications, toutes vertes.
+- Passe lente (`--max-fps 20`) : 82 fichiers, 2 026 vérifications, toutes vertes (après la correction de tolérance de `test_births`).
 
 ## Scénarios B (captures du jeu, Godot 4.3 sous xvfb)
 | Scénario | Résultat | Capture |
@@ -15,10 +15,12 @@ Après `godot --headless --path . --import` (les images régénérées doivent �
 | B3 Récolte, coup de hache, charges, mort | ✅ Au nouveau style (planche), et par les tests (`harvest`, `combat`…) | `05-planche-personnages.png` |
 | B4 Artisan, soldat, pillard, sorcière | ✅ Même taille que le villageois ; tablier et marteau, casque et épée, chapeau et bâton | `05-planche-personnages.png`, `06-personnages-en-jeu.png` |
 | B5 Chevaliers en marche, 6 directions | ✅ Cheval bai et cavalier au nouveau style, caparaçon bleu du joueur, sabots sur le sol ; 2,47 m à l'écran (`test_scale`) | `07-planche-chevalier.png`, `08-chevalier-en-jeu.png` |
+| B6 Animaux côte à côte | ✅ Sanglier, marcassin rayé, cerf qui broute, faon tacheté, lapin et lapereau ; tailles vérifiées par `test_scale` (lapin 0,33 m, cerf 1,8 m) | `09-planche-animaux.png`, `10-animaux-en-jeu.png` |
 
 Captures dans `/mnt/project-files/recette-nouveau-style/`.
 
 ## Écarts connus
 - L'objet change de main en miroir (ouest, sud-ouest, nord-ouest).
 - Le repos du chevalier est une seule image.
-- Maison commune, maisons, arbres et animaux encore à l'ancien style, à des échelles non entières.
+- Maison commune, maisons et arbres encore à l'ancien style, à des échelles non entières (confiés à d'autres fils).
+- Les petits grandissent à une échelle non entière (60 % à 100 %).

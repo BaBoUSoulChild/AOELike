@@ -4,7 +4,7 @@
 
 Le PO a choisi le 19 décembre 2026 un nouveau style, plus doux et plus arrondi, en gardant le pixel art et une bonne résolution. Les décors suivent **Pop'n TwinBee** (Konami, 1993) et les personnages suivent **Chrono Trigger** (Square, 1995). Les couleurs doivent être apaisantes : un jeu qu'on lance pendant une pause, ou le soir en rentrant. Les sprites ne passent pas à la résolution de la Super Nintendo, on garde la résolution actuelle (décisions 83 et 84).
 
-État : 🟢 tous les humains sont au nouveau style : villageois, artisan, soldat (et pillard), sorcière et chevalier, dans toutes leurs animations et leurs portraits. Les animaux, les décors, les bâtiments et l'interface sont encore à l'ancien style et seront redessinés peu à peu.
+État : 🟢 tous les humains sont au nouveau style : villageois, artisan, soldat (et pillard), sorcière et chevalier, dans toutes leurs animations et leurs portraits, et les animaux (sanglier, lapin, cerf et leurs petits). Les décors, les bâtiments et l'interface sont encore à l'ancien style et seront redessinés peu à peu.
 
 ## 12.1 Les décors, façon Pop'n TwinBee
 - **Pas de noir dans le décor.** Les teintes les plus sombres sont des prunes et des taupes rosés.
@@ -40,6 +40,7 @@ Le jeu réduisait ses grands dessins à l'affichage (× 0,7 pour les humains, ×
 - Le villageois est montré à l'échelle 1 (`Villager.SPRITE_SCALE`), dans les mêmes images de 64 × 92, pieds à la ligne 89 : il occupe la même place qu'avant (environ 46 pixels de haut).
 - L'artisan, le soldat, le pillard et la sorcière reprennent le cadrage du villageois (`Villager.SPRITE_SCALE`, `SPRITE_OFFSET`).
 - Le chevalier garde ses images de 96 × 100, à l'échelle 1, l'ombre des sabots au même endroit que celle du villageois. Son cheval est dessiné × 1,2 pour garder 2,4 m du sabot au casque (#127).
+- Les animaux sont montrés à l'échelle 1 : sanglier en 64 × 48, lapin en 16 × 14, cerf en 80 × 60, aux tailles d'avant (#127). Leurs petits grandissent de 60 % à 100 % : leur échelle n'est pas entière pendant ce temps.
 - Les bâtiments et les arbres seront traités au fil du redesign. Les arbres changent d'échelle selon leur taille et leur espèce (sprint 14) : il faudra une image par taille, ou accepter là une échelle non entière.
 
 ## 12.5 Comment on dessine
@@ -49,4 +50,4 @@ Le jeu réduisait ses grands dessins à l'affichage (× 0,7 pour les humains, ×
 - On s'inspire des jeux de référence pour les proportions et les règles, sans décalquer leurs sprites (ils appartiennent à Konami et à Square Enix).
 
 ## 12.6 Ce qu'il reste à redessiner
-Les humains sont faits. Dans l'ordre proposé : les animaux (sanglier, lapin, cerf) ; les arbres (le modèle « sucette » est validé) ; le sol ; les bâtiments ; l'interface.
+Les humains et les animaux sont faits. Dans l'ordre proposé : les arbres (le modèle « sucette » est validé) ; le sol ; les bâtiments ; l'interface.

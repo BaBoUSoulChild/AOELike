@@ -348,7 +348,7 @@ func get_sway() -> float:
 func is_shaking() -> bool:
 	return _shake_tween != null and _shake_tween.is_running()
 
-## La chute (#44) : le haut de l'arbre bascule depuis l'entaille, de plus en
+## La chute (#44) : l'arbre tombe tout entier depuis son pied, de plus en
 ## plus vite, et s'efface ; la souche est déjà là.
 func _fall() -> void:
 	if _sprite == null:

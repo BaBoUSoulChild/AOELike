@@ -123,7 +123,7 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 ## Sprint 17 — Première partie (#146 #147 #148 #149, pillard)
 - A : `pause`, `idle`, `start_stock`, `raider`, `tutorial`, `tutorial_quit`, `tutorial_screen`, `waves`, `encyclopedia`, `narrator`.
 - B1 (#146, pause) : P, Échap ou le bouton « Pause » (en bas à gauche) : bandeau « Pause » en haut, plus rien ne bouge (personnages, file du Town Center, horloge) ; l'encyclopédie et la chronique s'ouvrent ; un clic droit ne donne pas d'ordre. La même touche, ou « ▶ Reprendre », relance. Le menu ouvert met aussi en pause ; « Reprendre » relance.
-- B2 (#147, inactifs) : au bout du bandeau des ressources, le portrait du villageois et le nombre d'inactifs (3 au départ) ; clic ou touche virgule : le suivant est sélectionné et la vue se centre sur lui ; grisé à 0 quand tout le monde travaille ; le narrateur le présente la première fois.
+- B2 (#147, inactifs) : au bout du bandeau des ressources, les jumelles et le nombre d'inactifs (3 au départ) ; ligne « Inactifs » de leur liste ou touche virgule : le suivant est sélectionné et la vue se centre sur lui ; nombre pâle à 0 quand tout le monde travaille ; le narrateur le présente la première fois.
 - B3 (#148, départ) : 200 nourriture et 200 bois au départ ; « Produire villageois (50 nourriture) » ; quatre villageois commandés vident la nourriture, pas le bois ; « −30/mois » discret, pas en rouge.
 - B4 (pillard) : en Survie, F10 : la vague 1 envoie « 1 pillard » (annonce du narrateur), en rouge ; trois villageois envoyés dessus dès le premier coup le battent ; laissés sans ordre, ils ne s'entraident pas (à noter, pas un défaut du sprint).
 - B5 (#149, tutoriel) : écran titre : « Apprendre à jouer » sous « Jouer », avec la phrase dorée au premier lancement ; en jeu, le cadre « 1 / 6 · Cueillir des baies », la flèche sur un villageois puis sur un buisson ; chaque étape se valide toute seule ; le cadre doré sur « Produire villageois », « Maison », « Caserne », « Produire soldat » ; « Passer l'étape », « Quitter le tutoriel » ; la pointe de la flèche jamais sous un panneau, un clic droit sous elle vise bien la ressource ; caserne trop chère : « Il manque encore … bois » ; le narrateur ne dit que les étapes ; écran de fin « Victoire ! » après le soldat ; « Rejouer cette carte » relance le tutoriel.
@@ -212,6 +212,11 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B3 : rocher d'or, carrière, baies et grotte au nouveau style, à leur taille (2,55 m pour les rochers) ; les récolteurs se placent autour.
 - B4 : saisons et météo : automne roux, hiver nu et enneigé, pluie (flaques bleutées), neige lilas, brouillard, canicule (fissures prune), orage ; la nuit lilas.
 - B5 : horloge (soleil, lune, icônes de météo) et minicarte aux couleurs du décor.
+## Les jumelles (demande du PO du 19/12)
+- A : `binoculars`, `idle`, `encyclopedia`, `narrator`.
+- B1 : un clic sur les jumelles déroule, juste dessous, Inactifs, Villageois, Artisans, Soldats, Chevaliers avec portrait et nombre ; un métier absent est grisé.
+- B2 : produire un artisan, puis cliquer plusieurs fois sur « Artisans » (et « Villageois ») : la vue glisse d'un personnage au suivant, puis revient au premier ; la liste reste ouverte.
+- B3 : Échap replie la liste sans mettre en pause ; un clic sur les jumelles aussi.
 
 ## Écran titre animé
 - A : `test_title_screen`, puis toute la batterie, passe normale et passe lente.

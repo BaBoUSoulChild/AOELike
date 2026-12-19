@@ -29,8 +29,11 @@ Tout se joue à la souris ou au doigt. Le jeu passe aux commandes au doigt dès 
 - Si votre sélection est cachée par sa fiche ou par le menu « Construire », la vue glisse pour la montrer.
 - Les personnages produits sortent devant le bâtiment, chacun à sa place.
 
-**Les villageois inactifs**
-- Le bouton au portrait du villageois, au bout du bandeau des ressources, compte les [villageois](villageois) et les artisans qui n'ont rien à faire. Un clic, un tap ou la touche virgule : le suivant est sélectionné et la vue glisse jusqu'à lui. Encore : le suivant. Grisé, tout le monde travaille.
+**Les jumelles : retrouver ses personnages**
+- Les jumelles, au bout du bandeau des ressources, affichent le nombre de [villageois](villageois) et d'artisans qui n'ont rien à faire (le nombre pâlit quand tout le monde travaille).
+- Un clic ou un tap sur les jumelles déroule une ligne par métier, avec son portrait et son nombre : Inactifs, Villageois, Artisans, Soldats, Chevaliers. Une ligne grisée : personne de ce métier pour l'instant.
+- Un clic sur une ligne : le personnage suivant de ce métier est sélectionné et la vue glisse jusqu'à lui. Encore : le suivant, puis on revient au premier. La liste reste ouverte pour défiler.
+- La touche virgule fait comme la ligne « Inactifs ». Un nouveau clic sur les jumelles, ou Échap, replie la liste.
 
 **La pause**
 - La touche P, la touche Échap ou le bouton « Pause », en bas à gauche : le jeu s'arrête, et un bandeau « Pause » le rappelle en haut de l'écran. La même touche, ou le bouton « ▶ Reprendre », relance le jeu.

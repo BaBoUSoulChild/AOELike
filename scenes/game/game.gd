@@ -19,6 +19,7 @@ const ICON_POP: Texture2D = preload("res://assets/shared/ui/icon_population.png"
 const ICON_MOON: Texture2D = preload("res://assets/shared/ui/sky_moon.png")
 const ICON_SUN: Texture2D = preload("res://assets/shared/ui/sky_sun.png")
 const PORTRAIT_VILLAGER: Texture2D = preload("res://assets/shared/ui/portrait_villager.png")
+const ICON_BINOCULARS: Texture2D = preload("res://assets/shared/ui/icon_binoculars.png")
 const HUD_ICON_SIZE: float = 32.0
 
 const WOOD_COUNT: int = 15
@@ -3773,15 +3774,16 @@ func _build_resource_bar() -> void:
 ## Un villageois (ou un artisan) est inactif s'il n'a aucun ordre (ni
 ## récolte, ni chantier, ni déplacement), ne se repose pas et n'est pas à
 ## l'abri, depuis IDLE_DELAY secondes : un villageois qui passe d'un arbre au
-## suivant ne clignote pas dans le compte. Le bouton, au bout du bandeau des
-## ressources, donne leur nombre ; un clic (ou la touche ,) sélectionne le
-## suivant et centre la vue sur lui.
+## suivant ne clignote pas dans le compte. Les jumelles, au bout du bandeau
+## des ressources, donnent leur nombre ; la ligne « Inactifs » de leur liste
+## (ou la touche ,) sélectionne le suivant et centre la vue sur lui.
 const IDLE_CLASSES: Array[String] = ["villageois", "artisan"]
 const IDLE_DELAY: float = 2.0
 const IDLE_REFRESH: float = 0.25
 ## Le narrateur l'explique la première fois qu'un villageois se retrouve sans
 ## rien à faire, pas pendant les premières secondes (ils attendent tous).
 const IDLE_TELL_AFTER: float = 30.0
+## La ligne « Inactifs » de la liste des jumelles.
 var _idle_button: Button = null
 var _idle_since: Dictionary = {}
 var _idle_refresh: float = 0.0
@@ -3789,18 +3791,139 @@ var _idle_last: Human = null
 var _idle_told: bool = false
 
 func _build_idle_button(bar: HBoxContainer) -> void:
-	_idle_button = Button.new()
-	_idle_button.name = "BoutonInactifs"
-	_idle_button.icon = PORTRAIT_VILLAGER
-	_idle_button.expand_icon = true
-	_idle_button.custom_minimum_size = Vector2(64.0, HUD_ICON_SIZE + 6.0)
-	_idle_button.add_theme_constant_override("icon_max_width", int(HUD_ICON_SIZE))
-	_idle_button.add_theme_font_size_override("font_size", 16)
-	_idle_button.focus_mode = Control.FOCUS_NONE
-	_idle_button.tooltip_text = "Villageois inactifs : sélectionner le suivant (touche ,)"
-	_idle_button.pressed.connect(select_next_idle)
-	bar.add_child(_idle_button)
+	_scout_button = Button.new()
+	_scout_button.name = "BoutonJumelles"
+	_scout_button.icon = ICON_BINOCULARS
+	_scout_button.expand_icon = true
+	_scout_button.custom_minimum_size = Vector2(64.0, HUD_ICON_SIZE + 6.0)
+	_scout_button.add_theme_constant_override("icon_max_width", int(HUD_ICON_SIZE))
+	_scout_button.add_theme_font_size_override("font_size", 16)
+	_scout_button.focus_mode = Control.FOCUS_NONE
+	_scout_button.toggle_mode = true
+	_scout_button.toggled.connect(func(on: bool) -> void: set_scout_open(on))
+	bar.add_child(_scout_button)
+	_build_scout_list()
 	_refresh_idle_button()
+
+# -------------------------------------------------------------------------------
+# Les jumelles : retrouver ses personnages par métier (demande du PO, 19/12)
+# -------------------------------------------------------------------------------
+## Le bouton jumelles, au bout du bandeau des ressources, garde le nombre
+## d'inactifs. Un clic déroule en dessous une ligne par métier (les inactifs
+## d'abord, puis villageois, artisans, soldats, chevaliers), chacune avec
+## son portrait et son nombre, grisée à 0 (la liste ne saute pas). Un
+## clic sur une ligne sélectionne le personnage suivant de ce métier et
+## centre la vue sur lui ; les clics suivants passent au suivant, puis
+## reviennent au premier. La liste reste ouverte pour défiler ; un nouveau
+## clic sur les jumelles (ou Échap) la referme.
+const SCOUT_CLASSES: Array[String] = ["villageois", "artisan", "soldat", "chevalier"]
+## La ligne des inactifs dans la liste des jumelles.
+const SCOUT_IDLE: String = "inactifs"
+var _scout_button: Button = null
+var _scout_list: PanelContainer = null
+var _scout_rows: Dictionary = {}
+var _scout_last: Dictionary = {}
+
+func _build_scout_list() -> void:
+	_scout_list = PanelContainer.new()
+	_scout_list.name = "ListeJumelles"
+	var back: StyleBoxFlat = hud_box()
+	back.set_content_margin_all(4.0)
+	_scout_list.add_theme_stylebox_override("panel", back)
+	_scout_list.visible = false
+	$UILayer.add_child(_scout_list)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	_scout_list.add_child(col)
+	_idle_button = _make_scout_row(col, SCOUT_IDLE, PORTRAIT_VILLAGER, select_next_idle)
+	for id: String in SCOUT_CLASSES:
+		_make_scout_row(col, id, _portrait(id), func() -> Human: return select_next_of_class(id))
+
+func _make_scout_row(col: VBoxContainer, id: String, icon: Texture2D, pick: Callable) -> Button:
+	var b := Button.new()
+	b.name = "Jumelles_" + id
+	b.icon = icon
+	b.expand_icon = true
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(170.0, HUD_ICON_SIZE + 8.0)
+	b.add_theme_constant_override("icon_max_width", int(HUD_ICON_SIZE))
+	b.add_theme_font_size_override("font_size", 15)
+	b.focus_mode = Control.FOCUS_NONE
+	_darken_button(b)
+	b.pressed.connect(func() -> void: pick.call())
+	col.add_child(b)
+	_scout_rows[id] = b
+	return b
+
+## Ouvre ou ferme la liste des jumelles, juste sous le bouton.
+func set_scout_open(on: bool) -> void:
+	if _scout_list == null:
+		return
+	if _scout_button.button_pressed != on:
+		_scout_button.set_pressed_no_signal(on)
+	_scout_list.visible = on
+	if on:
+		_refresh_scout_list()
+		var r: Rect2 = _scout_button.get_global_rect()
+		_scout_list.reset_size()
+		_scout_list.position = Vector2(r.position.x + r.size.x - _scout_list.size.x, r.end.y + 6.0)
+		_scout_list.position.x = maxf(4.0, _scout_list.position.x)
+		# devant le narrateur, les toasts et les fiches
+		_scout_list.move_to_front()
+
+func is_scout_open() -> bool:
+	return _scout_list != null and _scout_list.visible
+
+## Les personnages du joueur de ce métier, vivants, dans l'ordre du village.
+func units_of_class(class_id: String) -> Array[Human]:
+	var out: Array[Human] = []
+	for v: Human in _villagers:
+		if is_instance_valid(v) and not v.is_dead() and v.class_id == class_id \
+				and v.faction == Unit.Faction.PLAYER:
+			out.append(v)
+	return out
+
+## Le nom d'un métier au pluriel, pour la liste des jumelles.
+static func class_plural(class_id: String) -> String:
+	if class_id == SCOUT_IDLE:
+		return "Inactifs"
+	var name: String = str(UnitStats.class_sheet(class_id).get("nom", class_id))
+	return name if name.ends_with("s") else name + "s"
+
+## Sélectionne le personnage suivant de ce métier et centre la vue sur lui.
+## Un personnage à l'abri (dans une maison, une grotte) ne se sélectionne
+## pas (#142) : on passe au suivant.
+func select_next_of_class(class_id: String) -> Human:
+	var all: Array[Human] = units_of_class(class_id).filter(func(h: Human) -> bool: return h.can_be_picked())
+	if all.is_empty():
+		return null
+	var i: int = all.find(_scout_last.get(class_id))
+	var v: Human = all[(i + 1) % all.size()]
+	_scout_last[class_id] = v
+	_focus_unit(v)
+	return v
+
+## Ce personnage seul devient la sélection, la vue glisse vers lui.
+func _focus_unit(v: Human) -> void:
+	if _multi_select:
+		end_multi_select(false)
+	_select_unit(v)
+	_on_villager_selected(v)
+	glide_camera(v.position)
+
+func _refresh_scout_list() -> void:
+	if _scout_list == null or not _scout_list.visible:
+		return
+	var idle: int = idle_count()
+	_set_scout_row(_scout_rows[SCOUT_IDLE], class_plural(SCOUT_IDLE), idle)
+	for id: String in SCOUT_CLASSES:
+		_set_scout_row(_scout_rows[id], class_plural(id), units_of_class(id).size())
+
+func _set_scout_row(b: Button, label: String, n: int) -> void:
+	b.text = "%s : %d" % [label, n]
+	b.disabled = n == 0
+	b.modulate = Color(1, 1, 1, 0.55) if n == 0 else Color.WHITE
+	b.tooltip_text = "Sélectionner le suivant" if n > 0 else ""
 
 ## Vrai si ce personnage du village n'a rien à faire en ce moment.
 func is_idle_now(v: Human) -> bool:
@@ -3841,13 +3964,15 @@ func _update_idle(delta: float) -> void:
 	_refresh_idle_button()
 
 func _refresh_idle_button() -> void:
-	if _idle_button == null:
+	if _scout_button == null:
 		return
 	var n: int = idle_count()
-	_idle_button.text = str(n)
-	# grisé à 0 : on le voit toujours, on sait qu'il existe
-	_idle_button.disabled = n == 0
-	_idle_button.modulate = Color(1, 1, 1, 0.55) if n == 0 else Color.WHITE
+	# les jumelles gardent le nombre d'inactifs, en clair s'il y en a
+	_scout_button.text = str(n)
+	_scout_button.add_theme_color_override("font_color", Color.WHITE if n > 0 else Color(1, 1, 1, 0.5))
+	_scout_button.tooltip_text = "Jumelles : retrouver ses personnages par métier (%d inactif%s, touche ,)" \
+		% [n, "s" if n > 1 else ""]
+	_refresh_scout_list()
 
 ## Sélectionne le villageois inactif suivant et centre la vue sur lui. Les
 ## clics suivants passent au suivant, puis reviennent au premier.
@@ -3858,11 +3983,7 @@ func select_next_idle() -> Human:
 	var i: int = idle.find(_idle_last)
 	var v: Human = idle[(i + 1) % idle.size()]
 	_idle_last = v
-	if _multi_select:
-		end_multi_select(false)
-	_select_unit(v)
-	_on_villager_selected(v)
-	glide_camera(v.position)
+	_focus_unit(v)
 	return v
 
 func get_idle_button() -> Button:
@@ -4226,6 +4347,11 @@ func _input(event: InputEvent) -> void:
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		cancel_placement()
 		# Échap annule la pose, sans mettre en pause (#146)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and (event as InputEventKey).pressed and is_scout_open() \
+			and (event as InputEventKey).keycode == KEY_ESCAPE:
+		# Échap replie la liste des jumelles, sans mettre en pause
+		set_scout_open(false)
 		get_viewport().set_input_as_handled()
 
 ## Sanglier isolé, pour les tests (#39) : sans meute, à droite du centre de

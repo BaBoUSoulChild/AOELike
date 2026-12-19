@@ -21,7 +21,7 @@ const DRAWN_HEIGHT: float = 97.0
 const FOOT_BOTTOM: int = 10
 const TOP_MARGIN: int = 2
 ## Suffixe des dessins d'une espèce, pour chaque aspect (ResourceNode.Look).
-const LOOK_SUFFIX: Array[String] = ["", "_autumn", "_winter"]
+const LOOK_SUFFIX: Array[String] = ["", "_autumn", "_winter", "_spring"]
 ## Opacité minimale d'un pixel pour la zone de clic (l'ombre au sol est
 ## translucide : elle ne compte pas).
 const HIT_ALPHA: float = 0.99

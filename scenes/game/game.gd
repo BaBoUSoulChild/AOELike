@@ -524,7 +524,7 @@ func apply_season(force: bool = true) -> void:
 	if force or key != _season_key:
 		_season_key = key
 		for n: ResourceNode in _resource_nodes:
-			if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD:
+			if is_instance_valid(n) and (n.resource_type == ResourceNode.Type.WOOD or n.berries):
 				n.set_look(climate.tree_look_at(season, progress, n.season_turn))
 	var insects: bool = climate.insects(season)
 	if _ambience != null:

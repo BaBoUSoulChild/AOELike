@@ -54,12 +54,19 @@ RAMPS = {
     "bouleau_automne": ["#a8705a", "#cf9a52", "#e8bc62", "#f4d68a", "#fbecc6"],
     "saule": ["#567f6c", "#709e7c", "#96bf8c", "#bcdaa2", "#e0eec0"],
     "saule_automne": ["#a07058", "#c8964e", "#e0b460", "#f0d088", "#f9e6b8"],
+    # printemps : des verts tendres (le chêne garde son vert et fleurit)
+    "bouleau_printemps": ["#6a9a74", "#86b886", "#b0d890", "#d2ea9e", "#eef6c4"],
+    "saule_printemps": ["#5f8f70", "#7cb080", "#a4d08c", "#c8e6a0", "#e8f4c2"],
 }
 # Écorce : brun prune (le côté ombré à droite) ; bouleau : blanc crème.
 BARK = ["#5e3c4c", "#6c4250", "#8a5a50", "#a8766a", "#c89a88"]
 BARK_BIRCH = ["#8f7a80", "#b8a39c", "#d6c6b4", "#ece0cc", "#faf3e4"]
 OUTLINE = h("#7a4a5a")          # le bord bas-droit du feuillage
 SNOW = [h("#d2c4dc"), h("#e8def0"), h("#f8f2fa")]
+# printemps : les fleurs du chêne (rose pâle et crème), les pousses claires
+# des résineux
+BLOSSOM = [h("#e3aeb0"), h("#f2cbc4"), h("#fae3d8"), h("#faf3e4")]
+SHOOT = [h("#a9cf9c"), h("#d4e8b8")]
 SHADOW = (95, 144, 122, 80)     # ombre au sol : un vert d'eau translucide
 CUT = [h("#d9a982"), h("#ecc795"), h("#f6dcaa"), h("#fbecc6")]  # la coupe de la souche
 
@@ -223,6 +230,55 @@ def size_for(H, ratio):
     return int(H * ratio) // 2 * 2 + 2
 
 
+def season_ramp(sp, season):
+    """La rampe du feuillage selon la saison : automne, printemps tendre s'il
+    y en a un, sinon le vert d'été."""
+    if season == "autumn":
+        return RAMPS[sp + "_automne"]
+    if season == "spring" and sp + "_printemps" in RAMPS:
+        return RAMPS[sp + "_printemps"]
+    return RAMPS[sp]
+
+
+def spring_touch(im, sp, rng):
+    """Le printemps sur le dessin d'été (mêmes pixels opaques, même hauteur) :
+    le chêne se couvre de petites fleurs roses et crème, le sapin et le pin
+    de pousses claires au bout des branches. Le bouleau et le saule ont déjà
+    leur vert tendre (season_ramp)."""
+    px = im.load()
+    W, Hh = im.size
+    bark = {h(c) for c in BARK + BARK_BIRCH}
+
+    def leaf(x, y):
+        return 0 <= x < W and 0 <= y < Hh and px[x, y][3] == 255 and px[x, y] not in bark
+
+    if sp == "chene":
+        # des grappes de fleurs : de petites boules roses éclairées en haut à
+        # gauche, posées seulement sur le feuillage
+        r = max(2, W // 70)
+        n = W * Hh // (90 * r)
+        for _ in range(n):
+            x, y = rng.randrange(r + 1, W - r - 1), rng.randrange(r + 1, Hh - r - 1)
+            cells = [(dx, dy) for dy in range(-r, r + 1) for dx in range(-r, r + 1) if dx * dx + dy * dy <= r * r + r // 2]
+            if not all(leaf(x + dx, y + dy) for dx, dy in cells):
+                continue
+            pale = rng.random() < 0.35
+            for dx, dy in cells:
+                lit = dx + dy < 0
+                px[x + dx, y + dy] = BLOSSOM[(3 if lit else 2) if pale else (1 if lit else 0)]
+    elif sp in ("sapin", "pin"):
+        # une pousse claire sur le haut de chaque touffe : un pixel opaque
+        # dont le voisin du dessus est vide
+        for y in range(1, Hh):
+            for x in range(W):
+                if leaf(x, y) and px[x, y - 1][3] == 0 and rng.random() < 0.7:
+                    px[x, y] = SHOOT[1]
+                    for k in (1, 2):
+                        if leaf(x, y + k):
+                            px[x, y + k] = SHOOT[0]
+    return im
+
+
 def make_chene(H, season, rng):
     W = size_for(H, 0.86)
     cv = Canvas(W, H + FOOT_BOTTOM + TOP)
@@ -237,7 +293,7 @@ def make_chene(H, season, rng):
         ends = []
         branches(cv, cx, cy + R * 0.45, math.pi / 2, R * 0.5, half * 0.9, 4, BARK, rng, ends)
         return cv.im, half
-    ramp = RAMPS["chene_automne" if season == "autumn" else "chene"]
+    ramp = season_ramp("chene", season)
     # les touffes gardent la proportion de l'arbre validé (rayon 36, touffes
     # de 6 à 10) ; un grand arbre en a un peu plus
     n = int(55 * (R / 36) ** 0.5)
@@ -264,7 +320,7 @@ def make_bouleau(H, season, rng):
             y = cy - ry * 0.1 + i * ry * 0.28
             branches(cv, cx, y, a, rx * 0.8, max(1.0, half * 0.6), 2, BARK, rng, ends)
         return cv.im, half
-    ramp = RAMPS["bouleau_automne" if season == "autumn" else "bouleau"]
+    ramp = season_ramp("bouleau", season)
     n = int(60 * (rx / 30) ** 0.5)
     cl = scatter(rng, n, lambda x, y: ((x - cx) / (rx * 0.78)) ** 2 + ((y - cy) / (ry * 0.82)) ** 2 <= 1,
                  (cx - rx, cy - ry, cx + rx, cy + ry), rx * 0.2, rx * 0.3)
@@ -293,7 +349,7 @@ def make_saule(H, season, rng):
                 for i in range(L):
                     cv.put(int(ex + dx + math.sin(i / 6) * 0.8), int(ey + i), h("#c8a070" if dx < 1 else "#a8806a"))
         return cv.im, half
-    ramp = RAMPS["saule_automne" if season == "autumn" else "saule"]
+    ramp = season_ramp("saule", season)
     n = int(60 * (rx / 40) ** 0.5)
     dome = [(cx, cy, rx * 0.8, ry * 0.8)] + scatter(rng, n, lambda x, y: ((x - cx) / (rx * 0.8)) ** 2 + ((y - cy) / (ry * 0.75)) ** 2 <= 1,
                    (cx - rx, cy - ry, cx + rx, cy + ry), ry * 0.22, ry * 0.34)
@@ -437,9 +493,11 @@ def fit_height(sp, size, target):
             break
     H = best[0]
     out = {}
-    for season in ("summer", "autumn", "winter"):
+    for season in ("summer", "autumn", "winter", "spring"):
         rng = random.Random(f"{sp}-{size}")  # même silhouette d'une saison à l'autre
-        im, half = MAKERS[sp](H, season, rng)
+        im, half = MAKERS[sp](H, "summer" if season == "spring" and sp in ("chene", "sapin", "pin") else season, rng)
+        if season == "spring":
+            im = spring_touch(im, sp, random.Random(f"{sp}-{size}-printemps"))
         crop = (H + TOP) - target - TOP_MARGIN
         out[season] = im.crop((0, crop, im.width, im.height))
     return out, half, best[1]
@@ -453,7 +511,7 @@ def generate():
             images, half, actual = fit_height(sp, size, heights[size])
             if actual != heights[size]:
                 print(f"attention : {sp} {size} mesure {actual} px au lieu de {heights[size]}")
-            for season, suffix in (("summer", ""), ("autumn", "_autumn"), ("winter", "_winter")):
+            for season, suffix in (("summer", ""), ("autumn", "_autumn"), ("winter", "_winter"), ("spring", "_spring")):
                 path = OUT / f"tree_{sp}_{size}{suffix}.png"
                 images[season].save(path)
                 written.append(path)
@@ -465,7 +523,7 @@ def generate():
 def planche(path, bg=(0xAE, 0xD3, 0x9E)):
     """Toutes les espèces, en adulte, aux trois saisons, plus les tailles du chêne."""
     rows = []
-    for season in ("", "_autumn", "_winter"):
+    for season in ("_spring", "", "_autumn", "_winter"):
         rows.append([Image.open(OUT / f"tree_{sp}_adulte{season}.png") for sp in SPECIES])
     sizes = [Image.open(OUT / f"tree_chene_{s}.png") for s in SIZES] + \
         [Image.open(OUT / f"tree_{sp}_adulte_stump.png") for sp in ("chene", "bouleau")]

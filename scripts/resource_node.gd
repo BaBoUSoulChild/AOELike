@@ -53,7 +53,9 @@ const SHAKE_PIXELS: float = 2.0
 const SHAKE_TIME: float = 0.2
 ## L'arbre selon la saison (#72) : vert, feuilles d'automne, nu en hiver.
 ## La souche ne change pas.
-enum Look { GREEN, AUTUMN, BARE }
+## L'aspect d'un arbre selon la saison (#72) : vert (été), roux, nu, et en
+## fleurs ou en vert tendre au printemps (SPRING).
+enum Look { GREEN, AUTUMN, BARE, SPRING }
 const FALL_ANGLE: float = 1.35
 const FALL_TIME: float = 0.8
 const FALL_FADE: float = 0.3
@@ -70,6 +72,44 @@ const HIT_GOLD: Array[Vector2] = [Vector2(-41.8, 5.8), Vector2(-36.0, -1.4), Vec
 ## par tools/pixel-art/make_berry_bush.py.
 const TEX_BERRY: Texture2D = preload("res://assets/shared/resources/berry_bush.png")
 const TEX_BERRY_EMPTY: Texture2D = preload("res://assets/shared/resources/berry_bush_empty.png")
+## En hiver, le buisson est nu : des rameaux, avec quelques baies s'il en
+## reste (tools/pixel-art/make_resources_v2.py).
+const TEX_BERRY_WINTER: Texture2D = preload("res://assets/shared/resources/berry_bush_winter.png")
+const TEX_BERRY_WINTER_EMPTY: Texture2D = preload("res://assets/shared/resources/berry_bush_winter_empty.png")
+## La neige de l'hiver (tools/pixel-art/make_snow_caps.py) : une couche posée
+## sur le dessin, de même taille, pour chaque dessin qui peut s'enneiger.
+const SNOW_LAYERS: Dictionary = {
+	"gold_rock": preload("res://assets/shared/resources/gold_rock_snow.png"),
+	"gold_rock_empty": preload("res://assets/shared/resources/gold_rock_empty_snow.png"),
+	"stone_rock": preload("res://assets/shared/resources/stone_rock_snow.png"),
+	"stone_rock_empty": preload("res://assets/shared/resources/stone_rock_empty_snow.png"),
+	"berry_bush_winter": preload("res://assets/shared/resources/berry_bush_winter_snow.png"),
+	"berry_bush_winter_empty": preload("res://assets/shared/resources/berry_bush_winter_empty_snow.png"),
+}
+## Un seul matériau pour toute la neige du décor (rochers, buissons, grotte) :
+## set_snow() la fait apparaître ou fondre partout d'un coup.
+static var SNOW_MATERIAL: ShaderMaterial = null
+
+static func snow_material() -> ShaderMaterial:
+	if SNOW_MATERIAL == null:
+		var shader := Shader.new()
+		shader.code = "shader_type canvas_item;\nuniform float amount = 0.0;\nvoid fragment() {\n\tvec4 c = texture(TEXTURE, UV);\n\tCOLOR = vec4(c.rgb, c.a * amount);\n}\n"
+		SNOW_MATERIAL = ShaderMaterial.new()
+		SNOW_MATERIAL.shader = shader
+	return SNOW_MATERIAL
+
+## La neige du décor, de 0 (aucune) à 1 (tout enneigé).
+static func set_snow(amount: float) -> void:
+	snow_material().set_shader_parameter("amount", clampf(amount, 0.0, 1.0))
+
+static func snow_amount() -> float:
+	return float(snow_material().get_shader_parameter("amount")) if SNOW_MATERIAL != null else 0.0
+
+## La couche de neige d'un dessin, ou null s'il n'en a pas.
+static func snow_layer(tex: Texture2D) -> Texture2D:
+	if tex == null:
+		return null
+	return SNOW_LAYERS.get(tex.resource_path.get_file().get_basename(), null)
 const OFFSET_BERRY: Vector2 = Vector2(0.0, -14.0)
 const HIT_BERRY: Array[Vector2] = [Vector2(-14.4, -14.4), Vector2(-7.9, -22.3), Vector2(-2.2, -23.0), Vector2(11.5, -15.8), Vector2(15.1, -9.4), Vector2(14.4, -3.6), Vector2(11.5, -0.7), Vector2(2.9, 3.6), Vector2(-3.6, 3.6), Vector2(-13.0, 1.4), Vector2(-16.6, -2.2), Vector2(-17.3, -4.3)]
 ## Ce qu'il donne (comme dans Age of Empires II, provisoire).
@@ -191,6 +231,28 @@ func _build_visual() -> void:
 			_sprite.flip_h = food_flip
 			_sprite.modulate = Unit.CORPSE_TINT  # la teinte du corps qu'elle remplace
 	add_child(_sprite)
+	if resource_type in [Type.GOLD, Type.STONE] or (resource_type == Type.FOOD and berries and farm == null):
+		_snow = Sprite2D.new()
+		_snow.name = "Neige"
+		_snow.material = snow_material()
+		_sprite.add_child(_snow)
+		_sync_snow()
+
+var _snow: Sprite2D = null
+
+## La couche de neige suit le dessin (plein, vide, buisson d'hiver).
+func _sync_snow() -> void:
+	if _snow == null:
+		return
+	_snow.texture = snow_layer(_sprite.texture)
+	_snow.offset = _sprite.offset
+	_snow.centered = _sprite.centered
+
+## La texture du buisson de baies selon la saison et ce qu'il lui reste.
+func berry_texture() -> Texture2D:
+	if look == Look.BARE:
+		return TEX_BERRY_WINTER_EMPTY if _is_depleted else TEX_BERRY_WINTER
+	return TEX_BERRY_EMPTY if _is_depleted else TEX_BERRY
 
 ## Échelle du dessin de l'arbre : sa hauteur réelle à l'écran (#126).
 func wood_scale() -> float:
@@ -260,7 +322,8 @@ func collect(amount: int) -> int:
 			return taken
 		if resource_type == Type.FOOD and berries:
 			# un buisson cueilli reste là, dégarni
-			_sprite.texture = TEX_BERRY_EMPTY
+			_sprite.texture = berry_texture()
+			_sync_snow()
 			emit_signal("depleted", self)
 			return taken
 		if resource_type == Type.FOOD:
@@ -274,6 +337,7 @@ func collect(amount: int) -> int:
 			_show_stump()
 		else:
 			_sprite.texture = {Type.GOLD: TEX_GOLD_EMPTY, Type.STONE: TEX_STONE_EMPTY}[resource_type]
+			_sync_snow()
 		emit_signal("depleted", self)
 	return taken
 
@@ -330,7 +394,16 @@ func _show_stump() -> void:
 
 ## Change l'aspect de l'arbre (#72). Une souche reste une souche.
 func set_look(value: int) -> void:
-	if value == look or resource_type != Type.WOOD:
+	if value == look:
+		return
+	if resource_type == Type.FOOD and berries and farm == null:
+		# le buisson de baies : nu en hiver, feuillu le reste de l'année
+		look = value
+		if _sprite != null:
+			_sprite.texture = berry_texture()
+			_sync_snow()
+		return
+	if resource_type != Type.WOOD:
 		return
 	look = value
 	if _sprite != null and not _is_depleted:

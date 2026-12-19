@@ -152,7 +152,7 @@ SPRITES = (
        for sp, lbl in [("chene", "Chêne"), ("sapin", "Sapin"), ("pin", "Pin parasol"), ("bouleau", "Bouleau"),
                        ("saule", "Saule pleureur")]
        for sz, szl in [("jeune", "jeune"), ("adulte", "adulte"), ("grand", "grand")]
-       for suf, sl in [("", ""), ("_autumn", " en automne"), ("_winter", " en hiver"), ("_stump", " : souche")]]
+       for suf, sl in [("", ""), ("_autumn", " en automne"), ("_winter", " en hiver"), ("_spring", " au printemps"), ("_stump", " : souche")]]
     + [
         {"key": "villager_wood", "label": "Villageois + bois", "png": UNITS + "villager_carry_wood.png", "anchor": VILLAGER},
         {"key": "villager_gold", "label": "Villageois + or", "png": UNITS + "villager_carry_gold.png", "anchor": VILLAGER},

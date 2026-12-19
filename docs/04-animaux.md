@@ -26,7 +26,7 @@ Trois meutes de sangliers vivent sur la carte (#42), avec leurs dessins (#41). L
 |---|---|---|
 | Naissances | À chaque nouveau mois : un marcassin par meute qui compte au moins deux adultes et moins de 6 sangliers ; un lapereau ou un faon par couple d'adultes, jusqu'à 10 lapins et 8 cerfs sur la carte. Lapins et cerfs vivent seuls sur la carte : le « groupe » est l'espèce entière, d'où un petit par couple. | 🟢 · 🟡 valeurs |
 | Le petit | Il naît à 60 % de la taille, 40 % des PV et 30 % de la nourriture d'un adulte ; tout monte avec lui, et il est adulte en 2 mois. Il suit sa mère, n'attaque pas et fuit. Son nom : marcassin, lapereau, faon. | 🟢 |
-| Couleurs | Marcassin roux clair rayé de beige, faon tacheté de blanc et sans bois, lapereau au pelage plus clair (question 18). Dessins tirés des adultes par `tools/pixel-art/make_young.py`, ébauches à retoucher dans l'atelier. | 🟢 |
+| Couleurs | Marcassin roux clair rayé de beige, faon tacheté de blanc et sans bois, lapereau au pelage plus clair (question 18). Au nouveau style, dessinés avec les adultes par `tools/pixel-art/make_animals_v2.py` (mêmes modèles, autres robes). | 🟢 |
 | Tirages du petit | Potentiel et espérance de vie, comme tout personnage. | 🟢 |
 | Arrivées | À chaque tombée de la nuit : 15 % de chance qu'un groupe de 2 ou 3 lapins, cerfs ou sangliers entre par le bord de la carte ; 50 % quand la faune a fondu de moitié. Lapins et cerfs vont s'installer loin du village ; une meute nouvelle s'installe autour d'un arbre libre, loin de la Maison commune et des autres meutes. Un toast, le narrateur et une bulle du villageois le plus proche l'annoncent. | 🟢 · 🟡 valeurs |
 | Plafond | 40 animaux sur la carte : au-delà, ni naissance ni arrivée. | 🟢 · 🟡 valeur |
@@ -78,13 +78,13 @@ Validé par le PO ; les valeurs se régleront en test.
 | Mort : il titube, bascule, tombe sur le flanc | 4 | 8 par seconde ; il reste couché |
 | Carcasse pleine, puis entamée (pour la nourriture, #52) | 1 + 1 | — |
 
-- Les ébauches viennent d'un petit modèle en volume (`tools/pixel-art/make_boar.py`) : les 5 directions se ressemblent forcément. Elles sont dans l'atelier de dessin pour retouche 🟡.
+- Au nouveau style ([direction artistique](12-direction-artistique.md)) 🟢 : un modèle en volume (`tools/pixel-art/make_animals_v2.py`, qui reprend celui de `make_boar.py`), brun prune sans noir, aplats, contour coloré. Images de 64 × 48 à l'échelle 1, point au sol en (32, 33). Les 5 directions se ressemblent forcément. Elles se retouchent dans l'atelier.
 
 ### Marcassin (#69)
 Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en version réduite de l'adulte, avec une couleur adaptée : pelage roux clair rayé de beige, comme les vrais marcassins ; faon tacheté de blanc 🟢 (question 18, `boarlet_*.png`, `fawn_*.png`, `kit_*.png`).
 
 ## 4.3 Lapin — Sprint 12 (#51, lot 3)
-🟢 En jeu depuis le sprint 12 : `Rabbit` (`scenes/entities/rabbit.gd`), sur le socle commun du petit gibier `SmallGame`. Dessins de profil (repos en broutant, bonds, chute, carcasse entière puis entamée) tirés par `tools/pixel-art/make_small_game.py`, à retoucher dans l'atelier. À l'échelle (#127) : 30 cm, oreilles comprises (dessin réduit de moitié) 🟢. Au doigt, un animal se touche dans un carré d'au moins 44 pixels d'écran, quel que soit le zoom ; à la souris, seulement sur son dessin 🟢. 4 lapins au départ, à 5 tuiles au moins de la Maison commune 🟡.
+🟢 En jeu depuis le sprint 12 : `Rabbit` (`scenes/entities/rabbit.gd`), sur le socle commun du petit gibier `SmallGame`. Dessins de profil (repos en broutant, bonds, chute, carcasse entière puis entamée) au nouveau style, tirés d'un modèle en volume par `tools/pixel-art/make_animals_v2.py` (images de 16 × 14, échelle 1). À l'échelle (#127) : 30 cm, oreilles comprises 🟢. Au doigt, un animal se touche dans un carré d'au moins 44 pixels d'écran, quel que soit le zoom ; à la souris, seulement sur son dessin 🟢. 4 lapins au départ, à 5 tuiles au moins de la Maison commune 🟡.
 
 | Caractéristique | Prévu | Source |
 |---|---|---|
@@ -96,7 +96,7 @@ Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en v
 | Petit | Lapereau (#69) | #69 |
 
 ## 4.4 Cerf — Sprint 12 (#51, lot 3)
-🟢 En jeu depuis le sprint 12 : `Deer` (`scenes/entities/deer.gd`), mêmes règles que le lapin. À l'échelle (#127) : 1,75 m, bois compris (échelle 1,1) 🟢. 3 cerfs au départ, à côté d'un arbre, à 5 tuiles au moins de la Maison commune 🟡.
+🟢 En jeu depuis le sprint 12 : `Deer` (`scenes/entities/deer.gd`), mêmes règles que le lapin. À l'échelle (#127) : 1,75 m, bois compris 🟢. Au nouveau style, tiré de `tools/pixel-art/make_animals_v2.py` (images de 80 × 60, échelle 1). 3 cerfs au départ, à côté d'un arbre, à 5 tuiles au moins de la Maison commune 🟡.
 
 | Caractéristique | Prévu | Source |
 |---|---|---|

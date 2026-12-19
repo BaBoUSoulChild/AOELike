@@ -4,7 +4,7 @@
 
 Le PO a choisi le 19 décembre 2026 un nouveau style, plus doux et plus arrondi, en gardant le pixel art et une bonne résolution. Les décors suivent **Pop'n TwinBee** (Konami, 1993) et les personnages suivent **Chrono Trigger** (Square, 1995). Les couleurs doivent être apaisantes : un jeu qu'on lance pendant une pause, ou le soir en rentrant. Les sprites ne passent pas à la résolution de la Super Nintendo, on garde la résolution actuelle (décisions 83 et 84).
 
-État : 🟢 le villageois et 🟢 tous les bâtiments (Maison commune, maison, ferme, chantier, abri, caserne, écurie, camps de récolte, hôpital, hutte de la sorcière, palissade, caserne et écurie ennemies) sont au nouveau style. Le reste (autres personnages, arbres, sol, animaux, flammes, interface) sera redessiné peu à peu.
+État : 🟢 tous les humains sont au nouveau style : villageois, artisan, soldat (et pillard), sorcière et chevalier, dans toutes leurs animations et leurs portraits, et les animaux (sanglier, lapin, cerf et leurs petits). 🟢 Tous les bâtiments aussi (Maison commune, maison, ferme, chantier, abri, caserne, écurie, camps de récolte, hôpital, hutte de la sorcière, palissade, caserne et écurie ennemies). Les arbres, le sol, les flammes et l'interface sont encore à l'ancien style et seront redessinés peu à peu.
 
 ## 12.1 Les décors, façon Pop'n TwinBee
 - **Pas de noir dans le décor.** Les teintes les plus sombres sont des prunes et des taupes rosés.
@@ -48,12 +48,14 @@ La couleur la plus sombre du décor est le prune #5a4250 : l'intérieur d'un tro
 Le jeu réduisait ses grands dessins à l'affichage (× 0,7 pour les humains, × 0,6 pour les bâtiments). Avec un filtrage au plus proche, ces échelles non entières donnent des pixels de tailles inégales, qui scintillent quand le personnage bouge. Au nouveau style, **un dessin est fait à sa taille d'affichage et montré à l'échelle 1** : sur un écran 1080p (fenêtre de 960 × 540 doublée), chaque pixel du dessin fait 2 × 2 pixels de l'écran.
 
 - Le villageois est montré à l'échelle 1 (`Villager.SPRITE_SCALE`), dans les mêmes images de 64 × 92, pieds à la ligne 89 : il occupe la même place qu'avant (environ 46 pixels de haut).
-- Les personnages pas encore redessinés (artisan, soldat, sorcière) gardent leurs anciens dessins à l'échelle 0,7 (`Villager.OLD_STYLE_SCALE`).
+- L'artisan, le soldat, le pillard et la sorcière reprennent le cadrage du villageois (`Villager.SPRITE_SCALE`, `SPRITE_OFFSET`).
+- Le chevalier garde ses images de 96 × 100, à l'échelle 1, l'ombre des sabots au même endroit que celle du villageois. Son cheval est dessiné × 1,2 pour garder 2,4 m du sabot au casque (#127).
+- Les animaux sont montrés à l'échelle 1 : sanglier en 64 × 48, lapin en 16 × 14, cerf en 80 × 60, aux tailles d'avant (#127). Leurs petits grandissent de 60 % à 100 % : leur échelle n'est pas entière pendant ce temps.
 - Les bâtiments sont dessinés à la taille de leur emprise (6 tuiles pour la Maison commune, 5 pour la caserne, 3 pour la maison…) et montrés à l'échelle 1 : fini l'ancien dessin d'une tuile agrandi × 3,6, aux pixels flous. Le chantier a un dessin par taille d'emprise (`site_foundation_N.png`, `site_scaffold_N.png`).
 - Les arbres seront traités au fil du redesign. Les arbres changent d'échelle selon leur taille et leur espèce (sprint 14) : il faudra une image par taille, ou accepter là une échelle non entière.
 
 ## 12.5 Comment on dessine
-- Les personnages sont écrits pixel par pixel dans un script (`tools/pixel-art/make_villager_v2.py`) : une grille de lettres, une lettre par couleur. Ils sont dessinés en grand puis ramenés à leur taille d'affichage avant le contour ; yeux, bouche et petits détails sont repris au pixel près.
+- Les personnages sont écrits pixel par pixel dans un script (`tools/pixel-art/make_humans_v2.py` pour les humains à pied, `tools/pixel-art/make_knight_v2.py` pour le chevalier, qui reprend ses outils) : une grille de lettres, une lettre par couleur. Chaque métier n'est qu'une tenue (`LOOKS`) et un objet en main posés sur le même corps. Ils sont dessinés en grand puis ramenés à leur taille d'affichage avant le contour ; yeux, bouche et petits détails sont repris au pixel près.
 - Cinq vues dessinées (face, trois quarts face, profil, trois quarts dos, dos), les trois autres en miroir comme le jeu.
 - Un essai d'assemblage de formes géométriques réduites (première maquette) a donné un personnage raté : le visage se tasse et les formes perdent leur rondeur. À éviter.
 - On s'inspire des jeux de référence pour les proportions et les règles, sans décalquer leurs sprites (ils appartiennent à Konami et à Square Enix).
@@ -65,4 +67,4 @@ Le jeu réduisait ses grands dessins à l'affichage (× 0,7 pour les humains, ×
 - Un script par bâtiment (`make_<nom>_v2.py`) écrit l'image intacte et ses états (négligé, endommagé, en feu, ruine), et affiche les zones de clic et les foyers des flammes à recopier dans le script du bâtiment.
 
 ## 12.6 Ce qu'il reste à redessiner
-Dans l'ordre proposé : les personnages (fil parallèle) ; les arbres (le modèle « sucette » est validé) ; le sol ; les flammes des bâtiments en feu (encore à l'ancien style, un peu petites à l'échelle 1) ; les animaux ; l'interface. Les bâtiments sont faits.
+Les humains, les animaux et les bâtiments sont faits. Dans l'ordre proposé : les arbres (le modèle « sucette » est validé) ; le sol ; les flammes des bâtiments en feu (encore à l'ancien style, un peu petites à l'échelle 1) ; l'interface.

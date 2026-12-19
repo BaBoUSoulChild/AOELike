@@ -2,17 +2,18 @@
 
 Éditeur de sprites calé sur les dimensions, l'échelle et l'ancrage au sol
 réels du jeu. Il couvre tous les sprites dessinés à la main :
-- le villageois au nouveau style ([direction artistique](../../docs/12-direction-artistique.md)) :
-  repos et marche dans les 8 directions, tirés de
-  `tools/pixel-art/make_villager_v2.py`, à l'échelle 1 : relancer ce script
-  écrase leurs retouches. Son coup de hache, ses charges et sa chute sont
-  encore les anciens dessins, réduits une fois pour toutes par
-  `tools/pixel-art/bake_villager_scale.py` ;
+- les humains au nouveau style ([direction artistique](../../docs/12-direction-artistique.md)),
+  à l'échelle 1 : villageois, artisan, soldat (et pillard) et sorcière, tirés
+  de `tools/pixel-art/make_humans_v2.py` ; le chevalier, tiré de
+  `tools/pixel-art/make_knight_v2.py`. Relancer ces scripts écrase les
+  retouches ;
 - le villageois, sa marche et son coup de hache dans les 8 directions, sa
   chute et ses trois charges (bois, or, viande) ;
 - le sanglier (#41) : repos, marche, attaque, coup reçu, mort et carcasse
-  (pleine, puis entamée), dans 5 directions (le jeu retourne les 3 autres). Ses ébauches viennent de
-  `tools/pixel-art/make_boar.py` : relancer ce script écrase les retouches ;
+  (pleine, puis entamée), dans 5 directions (le jeu retourne les 3 autres),
+  le lapin, le cerf et leurs petits : au nouveau style, tirés de
+  `tools/pixel-art/make_animals_v2.py`, à l'échelle 1 : relancer ce script
+  écrase les retouches ;
 - l'arbre, ses étapes de coupe (entaillé, penché, le haut qui tombe) et sa
   souche, le rocher d'or et la mine vide, le buisson de baies plein et
   cueilli (#103, ébauches de `tools/pixel-art/make_berry_bush.py`, qui

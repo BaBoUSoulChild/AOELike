@@ -1,6 +1,8 @@
-"""Passage du villageois à l'échelle 1 (nouveau style) : réduit une fois pour
-toutes les dessins du villageois qui ne sont pas encore redessinés (coup de
-hache, charges, mort), comme le jeu les réduisait à l'affichage (× 0,7).
+"""Passage du villageois à l'échelle 1 (nouveau style) : réduisait une fois
+pour toutes les anciens dessins du villageois (coup de hache, charges, mort),
+comme le jeu les réduisait à l'affichage (× 0,7). Depuis, make_villager_v2.py
+les redessine tous : ce script ne sert plus qu'à vérifier qu'aucun dessin du
+villageois n'est resté en grand.
 
     python3 -B tools/pixel-art/bake_villager_scale.py
 

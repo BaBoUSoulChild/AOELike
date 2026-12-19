@@ -53,16 +53,16 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Quantité | Selon la taille : 50, 100, 200 bois 🟡 | — | #126 |
 | Nombre au départ | 15 | — | |
 | Coup de hache | À chaque prise de bois (toutes les 1,5 s), le villageois donne un coup de hache tourné vers l'arbre, et l'arbre tremble à l'impact | — | #44 |
-| Étapes de coupe | Entaillé dès le premier coup (sous 90 % de son bois) ; penché et dégarni sous la moitié. Un arbre de 50 bois montre chaque étape pendant deux coups | — | #44, #104 |
-| Épuisé | Au dernier coup, le haut de l'arbre bascule depuis l'entaille et s'efface (0,8 s) ; le bûcheron crie « Attention, ça tombe ! ». Il reste une souche, qui reste sur la carte et n'est plus ciblable | — | #44 |
+| Étapes de coupe | Penché sous la moitié de son bois : l'arbre tourne un peu autour de son pied (toutes les espèces). L'entaille du chêne a disparu avec le nouveau style | — | #44, #104 |
+| Épuisé | Au dernier coup, l'arbre tombe tout entier depuis son pied et s'efface (0,8 s) ; le bûcheron crie « Attention, ça tombe ! ». Il reste une souche, qui reste sur la carte et n'est plus ciblable | — | #44 |
 | Vie | immobile | feuillage dans le vent, oiseaux posés, feuilles qui tombent, copeaux à chaque coup 🔵 | #51 |
 | Selon le climat | Feuilles rousses en automne, arbres nus en hiver, à chaque étape de coupe (#72) | palmiers, sapins des autres climats 🔵 | #72 |
 | Dangers | — | foudre pendant l'orage 🔵 ; arraché par la tornade 🔵 ; peut prendre feu autour d'un cratère 🔵 | #58, #75, #77 |
 | Sangliers | Une meute vit autour de 3 arbres de la carte, et les défend | — | #42, #43 |
 
-**Apparence** 🟢 : `tree.png` et `tree_stump.png` (souche), 96 × 116, agrandis à la hauteur de l'arbre (#126 : 2,2 fois pour un jeune arbre, 6,2 fois pour un grand chêne ; échelle 0,72 avant le sprint 14). Dessin provisoire en attendant l'habillage. Les étapes de coupe (#44) sont tirées de `tree.png` par `tools/pixel-art/make_tree_stages.py`, à la même taille : `tree_notched.png` (entaillé), `tree_leaning.png` (penché) et `tree_falling.png` (le haut seul, qui tombe). Premières versions, à retoucher dans l'atelier. La zone de clic couvre les trois dessins de l'arbre.
+**Apparence** 🟢 (nouveau style, [direction artistique](12-direction-artistique.md)) : des arbres « sucettes », une boule de touffes rondes éclairées en haut à gauche, sans contour noir. Une image par espèce, par taille et par saison, dessinée à sa hauteur d'affichage et montrée à l'échelle 1 : `tree_<espèce>_<taille>.png` (jeune 210 pixels, adulte 420, grand 600 ; `_autumn` et `_winter`), et une souche par espèce et par taille (`tree_<espèce>_<taille>_stump.png`). Pied à 10 pixels du bas de l'image. Tirés par `tools/pixel-art/make_trees_v2.py` (relancer le script écrase les retouches de l'atelier). Sapin et pin restent verts, avec de la neige en hiver ; chêne roux, bouleau doré et saule jaune à l'automne, nus en hiver. La zone de clic est calculée par le jeu sur le dessin de chaque espèce et taille (pixels opaques, sans l'ombre). L'oiseau se pose en haut du feuillage, quelle que soit la taille.
 
-**Espèces** 🟢 (#136) : `tree_sapin.png`, `tree_pin.png`, `tree_bouleau.png`, `tree_saule.png`, avec `_autumn` et `_winter`, dessinés à 30 pixels par mètre par `tools/pixel-art/make_tree_species.py` (premières versions, à retoucher dans l'atelier ; relancer le script écrase les retouches). Sapin et pin restent verts, avec de la neige en hiver ; bouleau doré et saule jaune à l'automne, nus en hiver. Ces espèces n'ont qu'un dessin par saison : penché sous la moitié de son bois, l'arbre tourne un peu autour de son pied ; au dernier coup, il tombe tout entier depuis son pied et laisse la souche du chêne, à sa mesure (`souche` dans `arbres.cfg`). Leur zone de clic est calculée par le jeu sur leurs trois dessins (pixels opaques, sans l'ombre). L'oiseau se pose en haut du feuillage, quelle que soit la taille.
+**Espèces** 🟢 (#136) : chêne, sapin, pin parasol, bouleau et saule pleureur, chacune avec son dessin (clé `dessin` dans `arbres.cfg`).
 
 ### Rocher d'or
 🟢 **En jeu**.
@@ -75,7 +75,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Épuisé | Devient un rocher vide, non ciblable | — | |
 | Vie | immobile | scintillement discret, éclats à chaque coup 🔵 | #51 |
 
-**Apparence** 🟢 : `gold_rock.png` et `gold_rock_empty.png`, 96 × 92, échelle 0,72 agrandie 1,9 fois (#127) : le rocher fait 2,5 m de haut et presque toute sa tuile. Il grandit autour de son centre ; sa zone de clic et ses places de récolte grandissent avec lui. Même taille pour la carrière de pierre.
+**Apparence** 🟢 (nouveau style) : `gold_rock.png` et `gold_rock_empty.png`, un tas de blocs taupe rosé aux pépites abricot, puis vidé (creux prune). Dessinés à leur taille d'affichage (132 × 126) par `tools/pixel-art/make_resources_v2.py` et montrés à l'échelle 1 : le rocher fait 2,55 m de haut et presque toute sa tuile (#127). Sa zone de clic suit le dessin ; les récolteurs se placent autour, hors du rocher. Même taille pour la carrière de pierre.
 
 ### Carcasse
 **Sprint 8** (#52), puis Sprint 12 pour le lapin et le cerf (#51).
@@ -99,7 +99,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Placement | Un bosquet de 6 buissons serrés, à 3 à 5 tuiles de la Maison commune, à plus de 7 tuiles de l'arbre d'une meute, jamais sous l'interface : visible dès le début 🟢 🔵 (décision 24) |
 | Quantité | 125 par buisson, comme dans Age of Empires II 🟢 🔵 (décision 24) |
 | Épuisé | Reste sur place, sans baies, non ciblable 🟢 ; le narrateur l'explique la première fois |
-| Apparence | Buisson plein, puis cueilli, 1,2 m de haut (dessin agrandi 1,4 fois, #127) ; villageois qui porte un panier 🟢, ébauches de `tools/pixel-art/make_berry_bush.py` à retoucher dans l'atelier |
+| Apparence | Buisson pastel aux baies framboise, puis cueilli, 1,2 m de haut, dessiné à sa taille d'affichage (64 × 52) et montré à l'échelle 1 par `tools/pixel-art/make_resources_v2.py` (nouveau style) ; villageois qui porte un panier 🟢 |
 | Saisons | Plus abondant en été : chaque cueillette donne 25 % de plus (`baies = 1.25` dans `resources/climats.cfg`) 🟢 (#71) |
 
 ### Champ de ferme
@@ -115,7 +115,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Quantité | 50 par carrière, comme un rocher d'or 🔵 |
 | Épuisée | Reste sur place, vide, non ciblable ; les tailleurs passent à une carrière voisine (#102) ; le narrateur l'explique la première fois 🟢 |
 | Compteur | Dans le bandeau, entre le bois et l'or, avec son icône ; 0 au départ 🟢 |
-| Apparence | Rocher de granit gris aux blocs clairs, puis carrière vide ; villageois qui porte des pierres ; icône 🟢. Tirés des dessins de l'or par `tools/pixel-art/make_stone.py` (en changeant les couleurs), à retoucher dans l'atelier 🟡 |
+| Apparence | Tas de blocs lilas aux faces taillées claires, puis carrière vide aux creux prune ; 2,55 m de haut, montré à l'échelle 1 (`tools/pixel-art/make_resources_v2.py`, nouveau style) ; villageois qui porte des pierres ; icône 🟢 |
 
 ### Filons d'or et de pierre
 🟢 **En jeu** (sprint 19, #74). Le séisme ouvre des fissures dans le sol, et de nouveaux filons apparaissent le long des fissures : environ un tous les deux points de magnitude 🟡, or et pierre en alternance, sur une tuile libre (ni sous un bâtiment, ni sous un personnage, ni près d'une grotte). Ce sont des rochers d'or et des carrières ordinaires, de la quantité habituelle 🟡. Un toast dit « Le séisme a ouvert 2 filons le long des fissures » (`Game.open_veins`).

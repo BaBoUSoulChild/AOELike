@@ -64,14 +64,14 @@ func _check_background() -> void:
 	check(tree_ok and forest_ok and hill_ok, "le fond : arbres, sol de forêt plus sombre, collines plus claires")
 	var gold: ResourceNode = nearest_resource(ResourceNode.Type.GOLD, game._town_center.position)
 	var gt: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(gold.position))
-	check(mm.base_color(gt) == MiniMap.COLOR_GOLD, "les rochers d'or en jaune")
+	check(mm.base_color(gt) == MiniMap.COLOR_GOLD, "les rochers d'or en abricot")
 	var tree: ResourceNode = nearest_resource(ResourceNode.Type.WOOD, game._town_center.position)
 	var tt: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(tree.position))
 	tree.collect(tree.quantity)
 	check(mm.base_color(tt) == mm.ground_color(tt), "un arbre abattu disparaît de la mini-carte")
 	if not game.get_caves().is_empty():
 		var cave: Cave = game.get_caves()[0]
-		check(mm.base_color(cave.origin + Vector2i(3, 3)) == MiniMap.COLOR_CAVE, "les grottes en gris sombre")
+		check(mm.base_color(cave.origin + Vector2i(3, 3)) == MiniMap.COLOR_CAVE, "les grottes en taupe rosé")
 
 ## Par-dessus : bâtiments, personnages, cadre de la vue.
 func _check_layers() -> void:

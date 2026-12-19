@@ -102,16 +102,19 @@ def build():
     cracks = value_noise(U.shape, 1.2, rng)
     moss = value_noise(U.shape, 10, rng)
 
-    granite = [np.array(c) for c in [(52, 54, 60), (78, 80, 88), (104, 106, 114), (134, 136, 142), (164, 166, 170)]]
-    moss_cols = [np.array(c) for c in [(58, 84, 40), (78, 108, 52), (100, 130, 66)]]
+    # nouveau style (docs/12-direction-artistique.md) : roche taupe rosé et
+    # lilas, mousse vert tendre, aucun noir ; de grands aplats, peu de grain
+    granite = [np.array(c) for c in [(0x8f, 0x7a, 0x80), (0xad, 0x9a, 0xa8), (0xc8, 0xb8, 0xc4),
+                                     (0xdd, 0xd0, 0xd8), (0xef, 0xe6, 0xea)]]
+    moss_cols = [np.array(c) for c in [(0x7f, 0xb0, 0x8a), (0xa9, 0xcf, 0x9c), (0xd4, 0xe8, 0xb8)]]
 
-    level = np.clip(shade * 0.9 + grain * 0.25 - 0.02, 0.0, 0.999)
+    level = np.clip(shade * 0.92 + grain * 0.08 - 0.12, 0.0, 0.999)
     idx = (level * len(granite)).astype(int)
     col = np.zeros(U.shape + (3,), dtype=np.float32)
     for i, c in enumerate(granite):
         col[idx == i] = c
     # fissures : un peu plus sombres
-    col[cracks > 0.78] *= 0.75
+    col[cracks > 0.8] = col[cracks > 0.8] * 0.82 + np.array([0x7a, 0x4a, 0x5a]) * 0.18
     # mousse sur les replats du dessus
     flat = (n[..., 2] > 0.93) & (h > HEIGHT_M * 0.35) & (moss > 0.45)
     midx = np.clip(((shade + moss * 0.3) * len(moss_cols)).astype(int), 0, len(moss_cols) - 1)
@@ -119,10 +122,10 @@ def build():
         col[flat & (midx == i)] = c
     # le pied : herbe et terre mêlées
     foot = h < 0.6
-    col[foot & (grain > 0.5)] = (92, 118, 56)
-    col[foot & (grain <= 0.5)] = (110, 96, 70)
-    # l'entrée : noire au fond, un peu moins sur les bords
-    dark = np.array([20, 16, 14])
+    col[foot & (grain > 0.5)] = (0x9c, 0xc7, 0x93)
+    col[foot & (grain <= 0.5)] = (0xd9, 0xa9, 0x82)
+    # l'entrée : un prune profond au fond (jamais noir), plus clair sur les bords
+    dark = np.array([0x5e, 0x4a, 0x6a])
     mix = np.clip(0.55 + depth * 0.6, 0.0, 1.0)[..., None]
     col = np.where(in_mouth[..., None], col * (1 - mix) + dark * mix, col)
     visible_pt = h > 0.12
@@ -142,10 +145,16 @@ def build():
             y = np.clip(py + dy, 0, IMG_H - 1)
             img[y, x, :3] = c.astype(np.uint8)
             img[y, x, 3] = 255
-    # grain de 2 pixels, comme le pixel art du jeu
+    # nouveau style : montrée à l'échelle 1, pixel pour pixel ; un filtre de
+    # mode efface les rayures de la projection et laisse des aplats
+    # (calculée à demi-taille pour ne laisser aucun trou, puis agrandie)
+    from PIL import ImageFilter
     small = Image.fromarray(img).resize((IMG_W // 2, IMG_H // 2), Image.NEAREST)
-    out = small.resize((IMG_W // 2 * 2, IMG_H // 2 * 2), Image.NEAREST)
-    # contour sombre d'un pixel autour de la silhouette
+    big = np.asarray(small.resize((IMG_W // 2 * 2, IMG_H // 2 * 2), Image.NEAREST)).copy()
+    big[big[..., 3] == 0, :3] = (0x8f, 0x7a, 0x80)
+    rgb = Image.fromarray(big[..., :3]).filter(ImageFilter.ModeFilter(5))
+    out = Image.fromarray(np.dstack([np.asarray(rgb), big[..., 3]]))
+    # contour prune d'un pixel autour de la silhouette
     a = np.asarray(out)[..., 3] > 0
     ring = np.zeros_like(a)
     ring[1:, :] |= a[:-1, :]
@@ -154,7 +163,7 @@ def build():
     ring[:, :-1] |= a[:, 1:]
     ring &= ~a
     arr = np.asarray(out).copy()
-    arr[ring] = (34, 32, 36, 255)
+    arr[ring] = (0x8f, 0x7a, 0x80, 255)
     return Image.fromarray(arr)
 
 

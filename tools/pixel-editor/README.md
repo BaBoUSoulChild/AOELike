@@ -14,12 +14,12 @@ réels du jeu. Il couvre tous les sprites dessinés à la main :
   le lapin, le cerf et leurs petits : au nouveau style, tirés de
   `tools/pixel-art/make_animals_v2.py`, à l'échelle 1 : relancer ce script
   écrase les retouches ;
-- l'arbre, ses étapes de coupe (entaillé, penché, le haut qui tombe) et sa
-  souche, le rocher d'or et la mine vide, le buisson de baies plein et
-  cueilli (#103, ébauches de `tools/pixel-art/make_berry_bush.py`, qui
-  dessine aussi le villageois qui porte un panier de baies). Les étapes de coupe (#44) sont
-  tirées de l'arbre par `tools/pixel-art/make_tree_stages.py` : relancer ce
-  script écrase leurs retouches ;
+- les arbres au nouveau style : cinq espèces, trois tailles, trois saisons
+  et leur souche, à l'échelle 1 (`tools/pixel-art/make_trees_v2.py` :
+  relancer ce script écrase les retouches) ; le rocher d'or et la mine vide,
+  le buisson de baies plein et cueilli (#103), au nouveau style, tirés de
+  `tools/pixel-art/make_resources_v2.py` : relancer ce script écrase les
+  retouches ;
 - la Maison commune au nouveau style et ses états de dégâts (négligée,
   endommagée, en feu, ruine), tirés de `tools/pixel-art/make_town_center_v2.py`,
   ses flammes animées (#45, `tools/pixel-art/make_town_center_damage.py`), et
@@ -31,10 +31,10 @@ réels du jeu. Il couvre tous les sprites dessinés à la main :
 - la maison au nouveau style, en bois (#90) et en pierre (#70), avec ses
   états de dégâts, tirés de `tools/pixel-art/make_house_v2.py` : relancer
   ce script écrase leurs retouches ;
-- la pierre (#70) : la carrière pleine et vide, le villageois qui porte
-  des pierres, l'icône. Ils viennent de `tools/pixel-art/make_stone.py`,
-  qui recolore les dessins de l'or : relancer ce script écrase leurs
-  retouches ;
+- la pierre (#70) : la carrière pleine et vide (nouveau style,
+  `tools/pixel-art/make_resources_v2.py`), le villageois qui porte des
+  pierres et l'icône (`tools/pixel-art/make_stone.py`, à ne plus relancer
+  tel quel) ;
 - l'artisan (#54) : repos, marche et coup de marteau dans les 8
   directions, mort, ses charges et son portrait. Ils viennent de
   `tools/pixel-art/make_artisan.py`, qui recolore les dessins du villageois

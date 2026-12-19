@@ -1,6 +1,6 @@
 # Le climat et les saisons
 
-![Un arbre en automne](res://assets/shared/resources/tree_autumn.png)
+![Un arbre en automne](res://assets/shared/resources/tree_chene_jeune_autumn.png)
 
 ## Ce que c'est
 Chaque carte a un seul climat, choisi dans les réglages de l'écran titre. Il décide des saisons, de la météo et du froid. Le premier climat est le **tempéré** : printemps, été, automne et hiver, de {temps.mois_saison} mois chacun. Les autres climats (méditerranéen, tropical, désertique, nordique) arrivent bientôt.

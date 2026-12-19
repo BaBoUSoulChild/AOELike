@@ -203,6 +203,14 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B4 : chantier : fondations puis échafaudage, à la taille de l'emprise.
 - B5 : mode Conquête : caserne, écurie et palissade ennemies lisibles comme ennemies.
 
+## Nouveau style (3) — l'environnement
+- A : toute la batterie (arbres, coupe, climat, météo, minicarte, zones de clic, échelle), passe normale et passe lente.
+- B1 : début de partie : prairie pastel en aplats, sans grain ni noir ; hors de la carte, brume lilas.
+- B2 : forêt : arbres « sucettes » des 5 espèces et 3 tailles, pixels nets (échelle 1), pied posé au sol ; un arbre coupé penche puis tombe entier et laisse sa souche.
+- B3 : rocher d'or, carrière, baies et grotte au nouveau style, à leur taille (2,55 m pour les rochers) ; les récolteurs se placent autour.
+- B4 : saisons et météo : automne roux, hiver nu et enneigé, pluie (flaques bleutées), neige lilas, brouillard, canicule (fissures prune), orage ; la nuit lilas.
+- B5 : horloge (soleil, lune, icônes de météo) et minicarte aux couleurs du décor.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

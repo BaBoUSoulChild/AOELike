@@ -38,8 +38,9 @@ const GROVE_TILES: float = 4.0
 const GROVE_SAME_SPECIES: float = 0.7
 ## Marge autour de l'interface sans ressource dans la vue de départ (pixels).
 const START_UI_MARGIN: float = 8.0
-## Hors de la carte : couleur unie sombre.
-const COLOR_OUTSIDE_MAP: Color = Color(0.07, 0.07, 0.08)
+## Hors de la carte : une brume lilas unie (rampe « Brume », nouveau style :
+## pas de noir dans le décor).
+const COLOR_OUTSIDE_MAP: Color = Color("b2a2c4")
 ## Villageois de départ : autour de la Maison commune, côté écran (devant lui).
 const START_OFFSETS: Array[Vector2i] = [Vector2i(4, 2), Vector2i(4, 1), Vector2i(2, 4)]
 
@@ -2867,6 +2868,13 @@ func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2, bush: bool = fals
 		var ctrl := child as Control
 		if ctrl != null and ctrl.get_global_rect().grow(START_UI_MARGIN).intersects(rect):
 			return true
+	# la mini-carte se pose après les ressources (elle les marque) : sa place
+	# est réservée ici, comme _layout_mini_map la calculera
+	var w: float = minf(MiniMap.WIDTH_TOUCH if _touch_mode else MiniMap.WIDTH_MOUSE, view.x * MiniMap.MAX_SCREEN_SHARE)
+	var h: float = w / 2.0 + MiniMap.BUTTON_HEIGHT + 4.0
+	var bottom: float = minf(view.y + _help.offset_top, _help.get_global_rect().position.y) - 6.0
+	if Rect2(view.x - w - 10.0, bottom - h, w, h).grow(START_UI_MARGIN).intersects(rect):
+		return true
 	return false
 
 func _on_resource_depleted(node: ResourceNode) -> void:

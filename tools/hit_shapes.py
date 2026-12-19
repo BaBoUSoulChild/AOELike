@@ -47,19 +47,6 @@ SHAPES = [
         "assets/shared/buildings/house_stone_burning.png",
     ], "SPRITE_SCALE", "SPRITE_OFFSET"),
     ("HIT_STONE_RUIN", "scenes/entities/house.gd", "assets/shared/buildings/house_stone_ruin.png", "SPRITE_SCALE", "SPRITE_OFFSET"),
-    # caserne (#46)
-    ("HIT_SPRITE", "scenes/entities/barracks.gd", [
-        "assets/shared/buildings/barracks.png",
-        "assets/shared/buildings/barracks_damaged.png",
-        "assets/shared/buildings/barracks_burning.png",
-    ], "SPRITE_SCALE", "SPRITE_OFFSET"),
-    ("HIT_RUIN", "scenes/entities/barracks.gd", "assets/shared/buildings/barracks_ruin.png", "SPRITE_SCALE", "SPRITE_OFFSET"),
-    ("HIT_STONE", "scenes/entities/barracks.gd", [
-        "assets/shared/buildings/barracks_stone.png",
-        "assets/shared/buildings/barracks_stone_damaged.png",
-        "assets/shared/buildings/barracks_stone_burning.png",
-    ], "SPRITE_SCALE", "SPRITE_OFFSET"),
-    ("HIT_STONE_RUIN", "scenes/entities/barracks.gd", "assets/shared/buildings/barracks_stone_ruin.png", "SPRITE_SCALE", "SPRITE_OFFSET"),
     # écurie (#47)
     ("HIT_SPRITE", "scenes/entities/stable.gd", [
         "assets/shared/buildings/stable.png",

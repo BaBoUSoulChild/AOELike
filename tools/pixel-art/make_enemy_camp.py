@@ -1,5 +1,9 @@
 """Le camp ennemi (#80) : la caserne et l'écurie des pillards, et la palissade.
 
+Nouveau style : la caserne et l'écurie ennemies viennent désormais de
+make_barracks_v2.py et make_stable_v2.py ; ce script n'écrit plus que la
+palissade.
+
     python3 -B tools/pixel-art/make_enemy_camp.py [--sheet APERCU.png]
 
 La caserne et l'écurie ennemies reprennent la géométrie de make_barracks.py
@@ -271,6 +275,8 @@ def palisade_sheets():
 def main() -> None:
     drawn = buildings()
     for kind, images in drawn.items():
+        if kind in ("barracks", "stable"):  # make_barracks_v2.py, make_stable_v2.py
+            continue
         for im, suffix in zip(images, ("", "_damaged", "_burning", "_ruin")):
             im.save(OUT / f"enemy_{kind}{suffix}.png")
     sheets = palisade_sheets()

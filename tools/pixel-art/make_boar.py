@@ -34,6 +34,10 @@ Usage (depuis la racine du repo) :
     python3 tools/pixel-art/make_boar.py --sheet f   # planche agrandie, pour relire
 
 Dépendances : Pillow, numpy.
+
+REMPLACÉ pour les dessins du jeu par make_animals_v2.py (nouveau style), qui
+reprend ce modèle ; gardé pour mémoire et pour make_food.py. Ne pas le
+relancer : il écraserait les dessins au nouveau style.
 """
 import argparse
 import math

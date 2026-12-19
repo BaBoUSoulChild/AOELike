@@ -20,18 +20,17 @@ réels du jeu. Il couvre tous les sprites dessinés à la main :
   dessine aussi le villageois qui porte un panier de baies). Les étapes de coupe (#44) sont
   tirées de l'arbre par `tools/pixel-art/make_tree_stages.py` : relancer ce
   script écrase leurs retouches ;
-- le Town Center, ses états de dégâts (endommagé, en feu, ruine) et ses
-  flammes animées (#45), et les anneaux de sélection (villageois et
-  bâtiment). Les états de dégâts viennent de
-  `tools/pixel-art/make_town_center_damage.py` : relancer ce script écrase
-  leurs retouches ;
-- le chantier (#53) : les fondations, puis l'échafaudage. Ils viennent de
-  `tools/pixel-art/make_construction_site.py` : relancer ce script écrase
-  leurs retouches ;
-- la maison bretonne en bois (#90) et en pierre (#70), avec leurs états de
-  dégâts (endommagée, en feu, ruine). Ils viennent de
-  `tools/pixel-art/make_house.py` : relancer ce script écrase leurs
-  retouches ;
+- la Maison commune au nouveau style et ses états de dégâts (négligée,
+  endommagée, en feu, ruine), tirés de `tools/pixel-art/make_town_center_v2.py`,
+  ses flammes animées (#45, `tools/pixel-art/make_town_center_damage.py`), et
+  les anneaux de sélection (villageois et bâtiment) : relancer ces scripts
+  écrase les retouches ;
+- le chantier (#53) au nouveau style : les fondations, puis l'échafaudage,
+  tirés de `tools/pixel-art/make_construction_site_v2.py` (l'atelier montre
+  la version d'une tuile) : relancer ce script écrase leurs retouches ;
+- la maison au nouveau style, en bois (#90) et en pierre (#70), avec ses
+  états de dégâts, tirés de `tools/pixel-art/make_house_v2.py` : relancer
+  ce script écrase leurs retouches ;
 - la pierre (#70) : la carrière pleine et vide, le villageois qui porte
   des pierres, l'icône. Ils viennent de `tools/pixel-art/make_stone.py`,
   qui recolore les dessins de l'or : relancer ce script écrase leurs

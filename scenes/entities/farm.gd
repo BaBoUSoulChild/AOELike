@@ -10,14 +10,17 @@ class_name Farm
 ##
 ## On marche à travers champs : la ferme n'est pas un obstacle.
 
-## Dessins tirés par tools/pixel-art/make_farm.py : le champ à ses stades.
+## Dessins au nouveau style, tirés par tools/pixel-art/make_farm_v2.py : le
+## champ à ses stades, à la bonne taille (emprise de 8 tuiles, échelle 1).
 const TEX_SOWN: Texture2D = preload("res://assets/shared/buildings/farm_sown.png")
 const TEX_GROWING: Texture2D = preload("res://assets/shared/buildings/farm_growing.png")
 const TEX_RIPE: Texture2D = preload("res://assets/shared/buildings/farm_ripe.png")
 const TEX_FALLOW: Texture2D = preload("res://assets/shared/buildings/farm_fallow.png")
 const SPRITE_SCALE: float = 1.0
-## Le centre de l'emprise est au point (132, 92) du dessin de 264 × 160.
-const SPRITE_OFFSET: Vector2 = Vector2(0.0, -12.0)
+## Le centre de l'emprise est au point ANCHOR du dessin de CANVAS.
+const CANVAS: Vector2 = Vector2(1040, 584)
+const ANCHOR: Vector2 = Vector2(520, 312)
+const SPRITE_OFFSET: Vector2 = Vector2(0.0, -20.0)  # CANVAS / 2 - ANCHOR
 
 ## Le champ (#71), une fois la ferme terminée.
 var field: ResourceNode = null
@@ -64,9 +67,9 @@ func _state_textures() -> Array[Texture2D]:
 	var t: Texture2D = field_texture() if built else TEX_SOWN
 	return [t, t, t, TEX_FALLOW]
 
-## Le dessin a été fait pour une emprise de 2 tuiles (#125).
+## Le dessin est fait à la taille de son emprise, 8 tuiles (nouveau style).
 func _drawing_tiles() -> int:
-	return 2
+	return 8
 
 func _sprite_scale() -> float:
 	return SPRITE_SCALE

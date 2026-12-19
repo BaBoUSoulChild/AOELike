@@ -3,7 +3,7 @@
 ![La caserne, en bois](res://assets/shared/buildings/barracks.png)
 
 ## Ce que c'est
-Une longue salle bretonne où s'entraînent les hommes d'armes, avec le Gwenn ha Du au mât et un râtelier de lances contre le pignon. Elle produit le [soldat](soldat).
+Une longue salle bretonne où s'entraînent les hommes d'armes, avec son étendard au mât, une cour d'entraînement, des mannequins de paille et un râtelier de lances. Elle produit le [soldat](soldat).
 
 ## Comment ça marche
 - Elle se [construit](construction) comme tout bâtiment, sur {caserne.emprise} m de côté. En bois : {caserne.cout}, {caserne.pv} points de vie. En [pierre](pierre) : {caserne.cout_pierre}, {caserne.pv_pierre} points de vie.

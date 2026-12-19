@@ -4,7 +4,7 @@
 
 Le PO a choisi le 19 décembre 2026 un nouveau style, plus doux et plus arrondi, en gardant le pixel art et une bonne résolution. Les décors suivent **Pop'n TwinBee** (Konami, 1993) et les personnages suivent **Chrono Trigger** (Square, 1995). Les couleurs doivent être apaisantes : un jeu qu'on lance pendant une pause, ou le soir en rentrant. Les sprites ne passent pas à la résolution de la Super Nintendo, on garde la résolution actuelle (décisions 83 et 84).
 
-État : 🟢 tous les humains sont au nouveau style : villageois, artisan, soldat (et pillard), sorcière et chevalier, dans toutes leurs animations et leurs portraits, et les animaux (sanglier, lapin, cerf et leurs petits). Les décors, les bâtiments et l'interface sont encore à l'ancien style et seront redessinés peu à peu.
+État : 🟢 tous les humains sont au nouveau style : villageois, artisan, soldat (et pillard), sorcière et chevalier, dans toutes leurs animations et leurs portraits, et les animaux (sanglier, lapin, cerf et leurs petits). 🟢 Tous les bâtiments aussi (Maison commune, maison, ferme, chantier, abri, caserne, écurie, camps de récolte, hôpital, hutte de la sorcière, palissade, caserne et écurie ennemies). Les arbres, le sol, les flammes et l'interface sont encore à l'ancien style et seront redessinés peu à peu.
 
 ## 12.1 Les décors, façon Pop'n TwinBee
 - **Pas de noir dans le décor.** Les teintes les plus sombres sont des prunes et des taupes rosés.
@@ -34,6 +34,16 @@ Huit rampes de cinq teintes, des ombres vers le prune et des lumières vers le c
 | Eau | #4a5f8e | #5a7fb3 | #79a2cc | #a3c4de | #cfe2ec |
 | Brume | #8a7a9c | #b2a2c4 | #d2c4dc | #e8def0 | #f8f2fa |
 
+Les bâtiments ajoutent trois rampes dans les mêmes tons (`tools/pixel-art/twinbee.py`) :
+
+| Rampe | Ombre | Sombre | Moyen | Clair | Lumière |
+| --- | --- | --- | --- | --- | --- |
+| Bois (poutres, portes) | #6b4c5a | #8c5f5c | #ad7663 | #c9946f | #e2b789 |
+| Pierre (soubassements, murs en pierre) | #7d7088 | #9d90a4 | #bdb0bc | #d8cdd2 | #efe8e6 |
+| Prune (toits du camp ennemi) | #5a4250 | #6e5068 | #86627c | #a07a92 | #bc98aa |
+
+La couleur la plus sombre du décor est le prune #5a4250 : l'intérieur d'un trou de toit ou d'une porte ouverte.
+
 ## 12.4 Taille d'affichage et échelle
 Le jeu réduisait ses grands dessins à l'affichage (× 0,7 pour les humains, × 0,6 pour les bâtiments). Avec un filtrage au plus proche, ces échelles non entières donnent des pixels de tailles inégales, qui scintillent quand le personnage bouge. Au nouveau style, **un dessin est fait à sa taille d'affichage et montré à l'échelle 1** : sur un écran 1080p (fenêtre de 960 × 540 doublée), chaque pixel du dessin fait 2 × 2 pixels de l'écran.
 
@@ -41,7 +51,8 @@ Le jeu réduisait ses grands dessins à l'affichage (× 0,7 pour les humains, ×
 - L'artisan, le soldat, le pillard et la sorcière reprennent le cadrage du villageois (`Villager.SPRITE_SCALE`, `SPRITE_OFFSET`).
 - Le chevalier garde ses images de 96 × 100, à l'échelle 1, l'ombre des sabots au même endroit que celle du villageois. Son cheval est dessiné × 1,2 pour garder 2,4 m du sabot au casque (#127).
 - Les animaux sont montrés à l'échelle 1 : sanglier en 64 × 48, lapin en 16 × 14, cerf en 80 × 60, aux tailles d'avant (#127). Leurs petits grandissent de 60 % à 100 % : leur échelle n'est pas entière pendant ce temps.
-- Les bâtiments et les arbres seront traités au fil du redesign. Les arbres changent d'échelle selon leur taille et leur espèce (sprint 14) : il faudra une image par taille, ou accepter là une échelle non entière.
+- Les bâtiments sont dessinés à la taille de leur emprise (6 tuiles pour la Maison commune, 5 pour la caserne, 3 pour la maison…) et montrés à l'échelle 1 : fini l'ancien dessin d'une tuile agrandi × 3,6, aux pixels flous. Le chantier a un dessin par taille d'emprise (`site_foundation_N.png`, `site_scaffold_N.png`).
+- Les arbres seront traités au fil du redesign. Les arbres changent d'échelle selon leur taille et leur espèce (sprint 14) : il faudra une image par taille, ou accepter là une échelle non entière.
 
 ## 12.5 Comment on dessine
 - Les personnages sont écrits pixel par pixel dans un script (`tools/pixel-art/make_humans_v2.py` pour les humains à pied, `tools/pixel-art/make_knight_v2.py` pour le chevalier, qui reprend ses outils) : une grille de lettres, une lettre par couleur. Chaque métier n'est qu'une tenue (`LOOKS`) et un objet en main posés sur le même corps. Ils sont dessinés en grand puis ramenés à leur taille d'affichage avant le contour ; yeux, bouche et petits détails sont repris au pixel près.
@@ -49,5 +60,11 @@ Le jeu réduisait ses grands dessins à l'affichage (× 0,7 pour les humains, ×
 - Un essai d'assemblage de formes géométriques réduites (première maquette) a donné un personnage raté : le visage se tasse et les formes perdent leur rondeur. À éviter.
 - On s'inspire des jeux de référence pour les proportions et les règles, sans décalquer leurs sprites (ils appartiennent à Konami et à Square Enix).
 
+### Les bâtiments
+- Ils sont calculés en 3D simple puis peints en pixel art par `tools/pixel-art/twinbee.py` : chaque face (mur, pente de toit, sol) reçoit un motif dont les lignes suivent les axes du bâtiment (pentes de 2 pour 1 ou verticales), donc restent nettes. `twinbee_rustique.py` y ajoute les volumes ronds (hutte, tonneaux, chaudron).
+- Un langage commun : soubassement de pierres rondes, murs crème à colombages roses, toits pastel en tuiles en écailles (rose pour le bois, lilas pour la pierre), fenêtres en arc bleu pâle avec jardinières, sol de terre battue clair et ombre portée claire vers la droite. La face de gauche est éclairée, celle de droite vire au taupe rosé.
+- Le camp ennemi garde les mêmes formes, avec un toit prune, un bois sombre, des tentures rouille et des pieux aiguisés.
+- Un script par bâtiment (`make_<nom>_v2.py`) écrit l'image intacte et ses états (négligé, endommagé, en feu, ruine), et affiche les zones de clic et les foyers des flammes à recopier dans le script du bâtiment.
+
 ## 12.6 Ce qu'il reste à redessiner
-Les humains et les animaux sont faits. Dans l'ordre proposé : les arbres (le modèle « sucette » est validé) ; le sol ; les bâtiments ; l'interface.
+Les humains, les animaux et les bâtiments sont faits. Dans l'ordre proposé : les arbres (le modèle « sucette » est validé) ; le sol ; les flammes des bâtiments en feu (encore à l'ancien style, un peu petites à l'échelle 1) ; l'interface.

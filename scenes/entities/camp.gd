@@ -7,9 +7,9 @@ class_name Camp
 ## dépôt le plus proche qui accepte leur charge (Building.nearest_depot).
 ## Prix, PV, chantier, emprise et ressources acceptées : resources/batiments.cfg.
 
-## Dessins tirés par tools/pixel-art/make_camps.py, à la bonne taille
-## (emprise de 3 tuiles, échelle 1) : toile 420 × 340, centre de l'emprise
-## en (210, 230).
+## Dessins au nouveau style, tirés par tools/pixel-art/make_camps_v2.py, à
+## la bonne taille (emprise de 3 tuiles, échelle 1) : toile 420 × 340,
+## centre de l'emprise en (210, 230).
 const TEXTURES: Dictionary = {
 	"camp_bucheron": [
 		preload("res://assets/shared/buildings/lumber_camp.png"),
@@ -29,12 +29,17 @@ const TEXTURES: Dictionary = {
 const HINT_METRES: float = 45.0
 const CANVAS: Vector2 = Vector2(420, 340)
 const ANCHOR: Vector2 = Vector2(210, 230)
-## En feu : le toit de l'appentis (pixels du dessin).
-const FIRE_SPOTS: Array[Vector2] = [Vector2(170.0, 120.0), Vector2(232.0, 128.0)]
-## Zone de clic du dessin (toit compris), en coordonnées locales.
-const HIT_SPRITE: Array[Vector2] = [Vector2(-182.0, 0.0), Vector2(-90.0, -175.0), Vector2(-20.0, -175.0),
-	Vector2(120.0, -100.0), Vector2(182.0, 0.0), Vector2(0.0, 91.0)]
-const HIT_RUIN: Array[Vector2] = [Vector2(-182.0, 0.0), Vector2(0.0, -91.0), Vector2(182.0, 0.0), Vector2(0.0, 91.0)]
+## En feu : les trous du toit de l'appentis (pixels du dessin), tirés par
+## make_camps_v2.py.
+const FIRE_SPOTS: Array[Vector2] = [Vector2(189.0, 113.0), Vector2(265.0, 117.0)]
+## Zone de clic du dessin (toit compris), en coordonnées locales : enveloppe
+## des pixels opaques des deux camps, tirée par make_camps_v2.py.
+const HIT_SPRITE: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-77.0, -115.0), Vector2(-64.0, -126.0),
+	Vector2(-2.4, -177.7), Vector2(2.4, -181.3), Vector2(59.0, -153.0), Vector2(116.0, -124.0),
+	Vector2(193.5, 0.8), Vector2(0.5, 97.2), Vector2(-192.0, 1.0)]
+const HIT_RUIN: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-65.0, -85.0), Vector2(-60.0, -87.0),
+	Vector2(2.6, -102.1), Vector2(97.0, -65.0), Vector2(103.0, -62.0), Vector2(193.0, 0.0),
+	Vector2(193.0, 1.0), Vector2(0.5, 97.2), Vector2(-192.0, 1.0)]
 
 func _init(id: String = "camp_bucheron") -> void:
 	type_id = id
@@ -60,7 +65,7 @@ func _drawing_hit_polygon() -> Array[Vector2]:
 	return HIT_RUIN if _ruined else HIT_SPRITE
 
 func _drawing_bar_height() -> float:
-	return 150.0
+	return 196.0
 
 ## Les ressources qu'il accepte (ResourceNode.Type).
 func depot_types() -> Array[int]:

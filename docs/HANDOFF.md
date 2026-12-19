@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (PR à fusionner par le PO), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est le premier redessiné (PR « Nouveau style », à fusionner par le PO). Ensuite : le sprint 22, « Recherche et développement » (#85, #77, #86).
+État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est le premier redessiné (PR « Nouveau style », à fusionner par le PO). Ensuite : le sprint 22, « Recherche et développement » (#85, #77, #86).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -35,7 +35,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Confort** (après la V1) | #117, #119 (#159 déjà livré) | ✅ fusionné (PR #181) |
 | **19 — Apocalypses** | #60, #74, #78 (la sorcière ; l'observatoire attend la recherche, #85) | ✅ fusionné (PR #182) |
 | **20 — Le camp ennemi** | #80 (le mode Conquête) | ✅ fusionné (PR #185) |
-| **21 — La sorcière de la forêt** | #183 (choisi par le PO le 19/12, avant la recherche) | livré, PR à fusionner |
+| **21 — La sorcière de la forêt** | #183 (choisi par le PO le 19/12, avant la recherche) | ✅ fusionné (PR #186) |
 | **Nouveau style (1) — le villageois** | repos et marche redessinés, échelle 1 (sans ticket) | livré, PR à fusionner |
 | 22 — Recherche et développement | #85, #77, #86 | à faire |
 | Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |

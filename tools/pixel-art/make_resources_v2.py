@@ -35,6 +35,8 @@ h, Canvas, blobs, shadow, scatter = trees.h, trees.Canvas, trees.blobs, trees.sh
 
 ROCK_SIZE = (132, 126)   # le rocher d'avant (96 × 92) à son échelle d'affichage (× 1,368)
 BUSH_SIZE = (64, 52)
+# hauteur du tas : le rocher plein mesure 2,55 m (77 pixels), comme avant
+ROCK_LIFT = {"or": 1.0, "pierre": 1.35}
 
 TAUPE = ["#8f7a80", "#ad9aa8", "#c8b8c4", "#ddd0d8", "#efe6ea"]
 LILAS = ["#6e6a96", "#8e88bd", "#aea8d8", "#cac6ea", "#e6e2f6"]
@@ -44,14 +46,15 @@ BERRY = [h("#9a4a62"), h("#c65a72"), h("#f2a0b0")]
 HOLE = [h("#7a5a72"), h("#9b6a7c")]
 
 
-def boulders(rng, cx, cy, spread, n, r_min, r_max):
+def boulders(rng, cx, cy, spread, n, r_min, r_max, lift=0.0):
     """Des blocs ronds serrés autour d'un centre, triés de l'arrière vers l'avant."""
     out = []
     for i in range(n):
         a = rng.uniform(0, 2 * math.pi)
         d = spread * math.sqrt(rng.random())
         r = rng.uniform(r_min, r_max)
-        out.append((cx + math.cos(a) * d * 1.3, cy + math.sin(a) * d * 0.6, r, r * 0.82))
+        # un tas : les blocs du milieu sont posés plus haut
+        out.append((cx + math.cos(a) * d * 1.3, cy + math.sin(a) * d * 0.6 - (spread - d) * lift, r, r * 0.82))
     return sorted(out, key=lambda c: c[1] + c[3])
 
 
@@ -64,7 +67,12 @@ def rock(kind, empty):
     scale = 0.75 if empty else 1.0
     many = kind == "pierre"
     cl = boulders(rng, cx, cy + (10 if empty else 0), 30, 15 if many else 11,
-                  (14 if many else 19) * scale, (22 if many else 30) * scale)
+                  (14 if many else 19) * scale, (22 if many else 30) * scale, ROCK_LIFT[kind])
+    if many:
+        # un lit de blocs au pied du tas : rien ne flotte
+        base_y = cy + (10 if empty else 0) + 4
+        cl = sorted(cl + [(cx + dx, base_y + abs(dx) * -0.12, 17 * scale, 17 * scale * 0.82)
+                          for dx in (-30, -12, 6, 24)], key=lambda c: c[1] + c[3])
     bottom = max(y + ry for (_, y, _, ry) in cl)
     shadow(cv, cx + 8, bottom - 6, 58, 12)
     blobs(cv, cl, ramp, (cx, cy), (50, 40))

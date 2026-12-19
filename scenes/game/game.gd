@@ -315,6 +315,10 @@ var climate: Climate = null
 ## Les sentiers (#97) : l'herbe s'use là où l'on passe souvent.
 var trails: Trails = null
 var _season_refresh: float = 0.0
+## La neige posée sur le monde (0 à 1) : celle de la saison (climats.cfg,
+## clé « neige ») ou celle qui vient de tomber, la plus forte des deux.
+## Les toits la reprennent (Building.roof_snow), le décor aussi.
+var snow_level: float = 0.0
 const SEASON_REFRESH: float = 1.0
 var _season_key: Vector2 = Vector2(-1.0, -1.0)
 var weather_changes: bool = true
@@ -583,6 +587,8 @@ func _apply_weather() -> void:
 		_ambience.wet = rain + snow > 0.3
 		_ambience.snow_cover = w.snow_cover
 	_ground.set_weather(w.snow_cover, w.wetness, w.dryness)
+	snow_level = maxf(climate.snow_at(clock.season_index(), season_progress()), w.snow_cover)
+	Building.roof_snow = snow_level
 	_weather_fx.show_weather(rain, snow, fog, heat * (1.0 - Conditions.darkness), w.wind(), Conditions.light)
 
 ## Nouveau temps : un toast avec son icône, et le narrateur explique ce

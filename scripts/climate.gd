@@ -92,6 +92,15 @@ func grass_tint(season: int) -> Color:
 func tree_look(season: int) -> int:
 	return maxi(0, TREE_LOOKS.find(str(_value(season, "arbres", "vert"))))
 
+## La neige de la saison sur les toits et le décor : 0 aucune, 1 tout
+## enneigé (clé « neige »).
+func snow(season: int) -> float:
+	return float(_value(season, "neige", 0.0))
+
+## La neige pendant le passage d'une saison à l'autre.
+func snow_at(season: int, progress: float) -> float:
+	return lerpf(snow(season - 1), snow(season), smoothstep(0.0, 1.0, progress))
+
 func insects(season: int) -> bool:
 	return bool(_value(season, "insectes", true))
 

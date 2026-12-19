@@ -4,14 +4,21 @@
 Au-dessus de chacun de vos humains, une petite pastille dit d'un coup d'œil ce qu'il fait, même de loin.
 
 ## Comment ça marche
-- Une hache : il coupe du bois, ou le rapporte.
-- Un panier : il cueille des baies, moissonne un champ ou ramasse la viande d'une bête abattue.
-- Une pioche : il mine de l'or ou de la pierre.
-- Un marteau : il construit, répare ou entretient un bâtiment.
-- Zzz : il se repose.
-- Une épée : il se bat, ou s'entraîne.
+L'icône montre ce que vise le personnage, pas son outil.
+- Des planches : il coupe du bois, ou le rapporte.
+- Des briques de pierre : il taille la pierre d'une carrière.
+- Des pépites : il extrait de l'or.
+- Un panier : il cueille des baies.
+- Une gerbe de blé : il moissonne un champ.
+- Une cuisse de gibier : il chasse une bête, ou ramasse sa viande.
+- Une charpente : il construit un bâtiment.
+- Une maison rapiécée : il répare ou entretient un bâtiment.
+- Un écu fendu : il se bat contre un ennemi.
+- Un mur en feu : il attaque un bâtiment.
+- Un mannequin de paille : il s'entraîne.
+- Zzz sous la lune : il se repose.
 - Pas d'icône : il attend vos ordres, ou il marche là où vous l'avez envoyé.
-- La pastille garde la même taille à tous les zooms ; en vue de loin, elle se pose au-dessus du point de couleur du personnage.
+- La pastille garde la même taille à tous les zooms. De très loin, chacun devient une tête dans un médaillon, et la pastille se pose en haut à droite du médaillon.
 
 ## Ce que ça change
 Rien dans les règles : c'est une aide pour la vue.

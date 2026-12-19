@@ -6,6 +6,8 @@ extends Control
 ## et, avant « Jouer », le choix du mode : Survie, Conquête (#80) ou Village
 ## paisible (#145).
 ## Sous « Jouer », « Apprendre à jouer » : le tutoriel (#149).
+## Derrière le menu, une carte vivante survolée par une caméra de drone
+## (`TitleBackdrop`), voilée ; le menu suit la charte graphique (`Charte`).
 
 @onready var _play_button: Button = $CenterContainer/VBoxContainer/PlayButton
 
@@ -40,17 +42,20 @@ const DIFFICULTY_HELP: String = "Survie et Conquête : le nombre et la force des
 const APOCALYPSE_HELP: String = "Séismes et autres catastrophes, en Survie, en Conquête et en Village paisible.\nRares : une toutes les 40 à 60 minutes ; normales : 25 à 40 ; fréquentes : 12 à 20. Jamais avant 20 minutes de jeu."
 const BUBBLES_HELP: String = "Toutes : les personnages disent ce qu'ils ressentent et répondent aux ordres.\nImportantes : douleur, peur, deuil, et leur réponse quand on clique sur eux.\nAucune : ils se taisent."
 
+var backdrop: TitleBackdrop = null
+
 func _ready() -> void:
 	set_process_input(true)
 	Settings.ensure_loaded()
 	# la taille de l'interface suit la taille de l'écran (écrans 2K)
 	UiScale.apply(get_tree())
+	_build_backdrop()
 	_play_button.pressed.connect(_on_play_pressed)
 	_build_mode_choice()
 	_settings_button = Button.new()
 	_settings_button.text = "Réglages"
-	_settings_button.custom_minimum_size = Vector2(200, 44)
-	_settings_button.add_theme_font_size_override("font_size", 20)
+	_settings_button.custom_minimum_size = Vector2(140, 40)
+	Charte.style_button(_settings_button, Charte.Kind.QUIET)
 	_settings_button.pressed.connect(func() -> void: _settings_panel.visible = not _settings_panel.visible)
 	$CenterContainer/VBoxContainer.add_child(_settings_button)
 	_build_settings_panel()
@@ -60,8 +65,8 @@ func _ready() -> void:
 	_encyclopedia.place(get_viewport().get_visible_rect().size)
 	_encyclopedia_button = Button.new()
 	_encyclopedia_button.text = "Encyclopédie"
-	_encyclopedia_button.custom_minimum_size = Vector2(200, 44)
-	_encyclopedia_button.add_theme_font_size_override("font_size", 20)
+	_encyclopedia_button.custom_minimum_size = Vector2(140, 40)
+	Charte.style_button(_encyclopedia_button, Charte.Kind.QUIET)
 	_encyclopedia_button.pressed.connect(func() -> void:
 		_settings_panel.visible = false
 		_encyclopedia.open("", false))
@@ -69,6 +74,100 @@ func _ready() -> void:
 	$CenterContainer/VBoxContainer.move_child(_encyclopedia_button, _settings_button.get_index())
 	_build_tutorial_button()
 	_build_continue()
+	_dress_title()
+
+## La carte vivante derrière le menu, et le voile prune avant qu'elle arrive.
+func _build_backdrop() -> void:
+	($Background as ColorRect).color = Charte.VOILE
+	backdrop = TitleBackdrop.new()
+	backdrop.name = "Vitrine"
+	add_child(backdrop)
+	move_child(backdrop, $Background.get_index() + 1)
+	# un voile plus dense à gauche, sous le menu : le texte se lit sur
+	# n'importe quel décor, la carte se voit à droite
+	scrim = TextureRect.new()
+	scrim.name = "Voile"
+	scrim.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	scrim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scrim.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	scrim.stretch_mode = TextureRect.STRETCH_SCALE
+	var grad := Gradient.new()
+	grad.set_color(0, Color(Charte.VOILE, 0.9))
+	grad.set_color(1, Color(Charte.VOILE, 0.0))
+	grad.add_point(0.66, Color(Charte.VOILE, 0.84))
+	var tex := GradientTexture2D.new()
+	tex.gradient = grad
+	tex.width = 256
+	tex.height = 4
+	scrim.texture = tex
+	add_child(scrim)
+	move_child(scrim, backdrop.get_index() + 1)
+	resized.connect(_layout_menu)
+	_layout_menu()
+
+var scrim: TextureRect = null
+## Au-delà de cette largeur, le menu passe à gauche et laisse voir la carte.
+const MENU_SIDE_MIN_WIDTH: float = 900.0
+const MENU_SIDE_WIDTH: float = 520.0
+
+## Le menu à gauche sur un écran large, au centre sinon (téléphone).
+func _layout_menu() -> void:
+	var center: Control = $CenterContainer
+	var side: bool = size.x >= MENU_SIDE_MIN_WIDTH
+	center.anchor_right = 0.0 if side else 1.0
+	center.offset_left = 32.0 if side else 0.0
+	center.offset_right = 32.0 + MENU_SIDE_WIDTH if side else 0.0
+	if scrim != null:
+		scrim.anchor_right = 0.0 if side else 1.0
+		scrim.offset_right = (MENU_SIDE_WIDTH + 240.0) if side else 0.0
+		(scrim.texture as GradientTexture2D).gradient.set_color(1, Color(Charte.VOILE, 0.0 if side else 0.6))
+
+## Le nom du jeu, le sous-titre et les textes du menu, selon la charte.
+func _dress_title() -> void:
+	var vbox: VBoxContainer = $CenterContainer/VBoxContainer
+	vbox.add_theme_constant_override("separation", 14)
+	Charte.style_game_title($CenterContainer/VBoxContainer/Title as Label)
+	Charte.style_on_map($CenterContainer/VBoxContainer/Subtitle as Label, Charte.SIZE_SUBTITLE, Charte.OR_CLAIR)
+	var info := $CenterContainer/VBoxContainer/Info as Label
+	Charte.style_on_map(info, Charte.SIZE_SMALL, Charte.CREME)
+
+	# un filet d'or sous le nom du jeu
+	var rule := TextureRect.new()
+	rule.name = "Filet"
+	rule.texture = _rule_texture()
+	rule.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	rule.custom_minimum_size = Vector2(0, 14)
+	vbox.add_child(rule)
+	vbox.move_child(rule, ($CenterContainer/VBoxContainer/Subtitle as Label).get_index())
+	# de l'air entre le titre et les boutons
+	var gap := Control.new()
+	gap.name = "Respiration"
+	gap.custom_minimum_size = Vector2(0, 10)
+	vbox.add_child(gap)
+	vbox.move_child(gap, info.get_index() + 1)
+	Charte.style_on_map(mode_help, Charte.SIZE_SMALL + 1)
+	Charte.style_on_map(save_info, Charte.SIZE_SMALL + 1)
+	Charte.style_on_map(tutorial_offer, Charte.SIZE_TEXT, Charte.OR_CLAIR)
+	_settings_panel.theme = Charte.panel_theme()
+	if confirm_dialog != null:
+		confirm_dialog.theme = Charte.panel_theme()
+
+## Le filet : un trait d'or qui s'efface aux deux bouts, un losange au milieu.
+func _rule_texture() -> Texture2D:
+	var w: int = 360
+	var h: int = 14
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var mid: int = h / 2
+	for x in w:
+		var d: float = absf(float(x) - w * 0.5) / (w * 0.5)
+		var a: float = clampf(1.0 - d, 0.0, 1.0)
+		img.set_pixel(x, mid, Color(Charte.OR, a))
+		img.set_pixel(x, mid + 1, Color(Charte.PRUNE, a * 0.6))
+	for y in h:
+		var half: int = mid - absi(y - mid)
+		for x in range(w / 2 - half, w / 2 + half + 1):
+			img.set_pixel(x, y, Charte.OR if absi(x - w / 2) + absi(y - mid) < mid - 1 else Charte.PRUNE)
+	return ImageTexture.create_from_image(img)
 
 func _build_mode_choice() -> void:
 	var vbox: VBoxContainer = $CenterContainer/VBoxContainer
@@ -81,17 +180,9 @@ func _build_mode_choice() -> void:
 		b.text = GameModes.name_of(id)
 		b.toggle_mode = true
 		b.button_group = group
-		b.custom_minimum_size = Vector2(190, 44)
-		b.add_theme_font_size_override("font_size", 20)
-		# le mode choisi : cadre doré, bien visible (recette du sprint 16)
-		var chosen := StyleBoxFlat.new()
-		chosen.bg_color = Color(0.32, 0.25, 0.1)
-		chosen.border_color = Color(0.95, 0.78, 0.35)
-		chosen.set_border_width_all(3)
-		chosen.set_corner_radius_all(6)
-		b.add_theme_stylebox_override("pressed", chosen)
-		b.add_theme_stylebox_override("hover_pressed", chosen)
-		b.add_theme_color_override("font_pressed_color", Color(1.0, 0.92, 0.65))
+		b.custom_minimum_size = Vector2(150, 40)
+		# le mode choisi : or plein, bien visible (recette du sprint 16)
+		Charte.style_toggle(b)
 		b.button_pressed = Settings.mode == id
 		b.pressed.connect(_choose_mode.bind(id))
 		row.add_child(b)
@@ -100,8 +191,10 @@ func _build_mode_choice() -> void:
 	vbox.move_child(row, _play_button.get_index())
 	mode_help = Label.new()
 	mode_help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	mode_help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	mode_help.custom_minimum_size.x = 460.0
 	mode_help.add_theme_font_size_override("font_size", 15)
-	mode_help.modulate = Color(0.85, 0.85, 0.85)
+
 	vbox.add_child(mode_help)
 	vbox.move_child(mode_help, _play_button.get_index())
 	_choose_mode(Settings.mode)
@@ -122,8 +215,7 @@ func _build_tutorial_button() -> void:
 	var vbox: VBoxContainer = $CenterContainer/VBoxContainer
 	tutorial_button = Button.new()
 	tutorial_button.text = "Apprendre à jouer"
-	tutorial_button.custom_minimum_size = Vector2(220, 44)
-	tutorial_button.add_theme_font_size_override("font_size", 20)
+	tutorial_button.custom_minimum_size = Vector2(170, 40)
 	tutorial_button.pressed.connect(_on_tutorial_pressed)
 	# sous « Jouer », une seule rangée : Apprendre à jouer, Encyclopédie,
 	# Réglages (l'écran titre tient dans 720 pixels de haut, recette du sprint 17)
@@ -157,20 +249,11 @@ func _build_tutorial_button() -> void:
 		Settings.save()
 
 ## Doré plein (le bouton à presser) ou cerclé d'or (#178).
-const GOLD_FILL: Color = Color(0.32, 0.25, 0.1)
-const GOLD_FILL_HOVER: Color = Color(0.42, 0.33, 0.13)
-const GOLD_BORDER: Color = Color(0.95, 0.78, 0.35)
 
+## Charte : or plein (MAIN) ou crème (NORMAL).
 func _style_main(b: Button, filled: bool) -> void:
-	for state: String in ["normal", "hover", "pressed", "focus"]:
-		var box := StyleBoxFlat.new()
-		box.bg_color = (GOLD_FILL_HOVER if state == "hover" else GOLD_FILL) if filled else Color(0.1, 0.1, 0.12, 0.9)
-		box.border_color = GOLD_BORDER
-		box.set_border_width_all(3 if filled else 2)
-		box.set_corner_radius_all(6)
-		box.set_content_margin_all(6.0)
-		b.add_theme_stylebox_override(state, box)
-	b.add_theme_color_override("font_color", Color(1.0, 0.93, 0.7) if filled else Color(0.95, 0.9, 0.78))
+	var size: int = Charte.SIZE_MAIN_BUTTON if b == _play_button else Charte.SIZE_BUTTON
+	Charte.style_button(b, Charte.Kind.MAIN if filled else Charte.Kind.NORMAL, size)
 	b.set_meta("principal", filled)
 
 func _on_tutorial_pressed() -> void:
@@ -191,22 +274,24 @@ var save_info: Label
 ## « Jouer » avec une partie enregistrée : on demande avant de l'écraser.
 var confirm_dialog: ConfirmationDialog
 var _confirmed_action: Callable = Callable()
+## La largeur du texte de la confirmation « Nouvelle partie », en pixels.
+const CONFIRM_TEXT_WIDTH: float = 480.0
 const OLD_SAVE_TEXT: String = "La partie enregistrée vient d'une ancienne version du jeu : elle ne peut pas être reprise. La prochaine partie la remplacera."
 
 func _build_continue() -> void:
 	var vbox: VBoxContainer = $CenterContainer/VBoxContainer
 	continue_button = Button.new()
 	continue_button.text = "Continuer"
-	continue_button.custom_minimum_size = Vector2(200, 56)
-	continue_button.add_theme_font_size_override("font_size", 28)
+	continue_button.custom_minimum_size = Vector2(240, 56)
+	Charte.style_button(continue_button, Charte.Kind.MAIN, Charte.SIZE_MAIN_BUTTON)
 	continue_button.pressed.connect(_on_continue_pressed)
 	vbox.add_child(continue_button)
 	save_info = Label.new()
 	save_info.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	save_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	save_info.custom_minimum_size.x = 520.0
+	save_info.custom_minimum_size.x = 460.0
 	save_info.add_theme_font_size_override("font_size", 15)
-	save_info.modulate = Color(0.85, 0.85, 0.85)
+
 	vbox.add_child(save_info)
 	# au-dessus du choix du mode : reprendre passe avant
 	var first: int = mode_buttons.values()[0].get_parent().get_index() if not mode_buttons.is_empty() else _play_button.get_index()
@@ -217,6 +302,9 @@ func _build_continue() -> void:
 	confirm_dialog.ok_button_text = "Nouvelle partie"
 	confirm_dialog.cancel_button_text = "Annuler"
 	confirm_dialog.dialog_autowrap = true
+	# largeur de lecture fixe : sans elle, la fenêtre prend la hauteur du
+	# texte replié sur une colonne étroite et garde un grand vide (#188)
+	confirm_dialog.get_label().custom_minimum_size.x = CONFIRM_TEXT_WIDTH
 	confirm_dialog.confirmed.connect(func() -> void:
 		SaveGame.delete()
 		if _confirmed_action.is_valid():
@@ -255,7 +343,15 @@ func _confirm_new_game(action: Callable) -> void:
 		return
 	_confirmed_action = action
 	confirm_dialog.dialog_text = Encyclopedia.french_spacing("Une partie est en cours (%s). Une nouvelle partie la remplacera : elle ne pourra plus être reprise." % SaveGame.summary(SaveGame.read()))
-	confirm_dialog.popup_centered(Vector2i(520, 0))
+	_popup_confirm()
+
+## Ouvre la confirmation au centre, à la taille de son texte.
+func _popup_confirm() -> void:
+	confirm_dialog.popup_centered()
+	# la fenêtre se mesure avant que le texte ne soit replié à sa vraie
+	# largeur : on la rajuste à son contenu, puis on la recentre (#188)
+	confirm_dialog.reset_size()
+	confirm_dialog.move_to_center()
 
 func _build_settings_panel() -> void:
 	_settings_panel = PanelContainer.new()
@@ -343,6 +439,11 @@ func _build_settings_panel() -> void:
 	_seed_edit.max_length = 9
 	_seed_edit.text = str(Settings.map_seed) if Settings.map_seed > 0 else ""
 	_seed_edit.text_changed.connect(func(t: String) -> void: Settings.map_seed = Settings.parse_seed(t))
+	# la case garde Échap pour elle (elle lâche la saisie) : on ferme quand même
+	_seed_edit.gui_input.connect(func(e: InputEvent) -> void:
+		if e.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			close_settings())
 	row.add_child(_seed_edit)
 	var help := Label.new()
 	help.text = SEED_HELP
@@ -352,7 +453,7 @@ func _build_settings_panel() -> void:
 	box.add_child(help)
 	var close := Button.new()
 	close.text = "Fermer"
-	close.pressed.connect(func() -> void: _settings_panel.visible = false)
+	close.pressed.connect(close_settings)
 	box.add_child(close)
 	# au centre, 680 pixels de large, toute la hauteur moins une marge
 	_settings_panel.anchor_left = 0.5
@@ -386,6 +487,16 @@ func _add_choice(box: VBoxContainer, title: String, labels: Array[String], curre
 	help.modulate = Color(0.8, 0.8, 0.8)
 	box.add_child(help)
 	return choice
+
+## Échap ferme les Réglages, comme les autres fenêtres du jeu (#187).
+## L'encyclopédie et la confirmation « Nouvelle partie » ferment les leurs.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and _settings_panel.visible:
+		get_viewport().set_input_as_handled()
+		close_settings()
+
+func close_settings() -> void:
+	_settings_panel.visible = false
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:

@@ -119,6 +119,8 @@ func start_game() -> void:
 	# carte de test fixe (#124) : les tests ne dépendent pas de la taille
 	# réglée pour le joueur
 	Echelle.map_override = test_map_size()
+	# pas de carte vivante derrière l'écran titre : la partie du test suffit
+	TitleBackdrop.enabled = false
 	game = (load("res://scenes/game/game.tscn") as PackedScene).instantiate()
 	game.wildlife = wants_wildlife()
 	game.berries = wants_berries()

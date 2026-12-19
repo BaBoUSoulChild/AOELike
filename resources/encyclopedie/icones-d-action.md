@@ -24,6 +24,6 @@ L'icône montre ce que vise le personnage, pas son outil.
 Rien dans les règles : c'est une aide pour la vue.
 
 ## Comment en tirer parti
-- Un villageois sans icône ne fait rien : donnez-lui du travail (le bouton des villageois inactifs, au bout du bandeau des ressources, ou la touche virgule, les retrouve).
+- Un villageois sans icône ne fait rien : donnez-lui du travail (les jumelles, au bout du bandeau des ressources, ou la touche virgule, les retrouvent).
 - Trop d'icônes à l'écran ? Le réglage « Icônes » de l'écran titre, ou « Icônes d'action » dans le menu de la partie, les cache.
 - Voir aussi : [les commandes](commandes), [le villageois](villageois).

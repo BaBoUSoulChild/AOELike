@@ -18,6 +18,11 @@ placeholders en attendant les packs pixel art dédiés à chaque civilisation
   attribution requise. À remplacer par des assets communautaires conformes
   à `CONTRIBUTING_ART.md`.
 
+## Polices — `assets/fonts/`
+
+- `CinzelDecorative-Bold.ttf` (Natanael Gama) et `Philosopher-Regular.ttf`, `Philosopher-Bold.ttf` (Jovanny Lemonad) : SIL Open Font License 1.1 (`LICENCE-Cinzel-OFL.txt`, `LICENCE-Philosopher-OFL.txt`), tirées de google/fonts. Utilisées par la charte graphique de l'interface (`scripts/charte.gd`).
+- `symboles.ttf` : tirée de DejaVu Sans (`LICENCE-DejaVu.txt`).
+
 ## Licence
 
 CC0 1.0 Universal — http://creativecommons.org/publicdomain/zero/1.0/

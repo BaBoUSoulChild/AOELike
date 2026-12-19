@@ -19,6 +19,7 @@ const ICON_POP: Texture2D = preload("res://assets/shared/ui/icon_population.png"
 const ICON_MOON: Texture2D = preload("res://assets/shared/ui/sky_moon.png")
 const ICON_SUN: Texture2D = preload("res://assets/shared/ui/sky_sun.png")
 const PORTRAIT_VILLAGER: Texture2D = preload("res://assets/shared/ui/portrait_villager.png")
+const ICON_BINOCULARS: Texture2D = preload("res://assets/shared/ui/icon_binoculars.png")
 const HUD_ICON_SIZE: float = 32.0
 
 const WOOD_COUNT: int = 15
@@ -343,16 +344,20 @@ func _ready() -> void:
 	Settings.ensure_loaded()
 	# « Continuer » (#152) : la carte, le mode et la difficulté de la partie
 	# enregistrée, avant de poser la carte
-	var resume: Dictionary = SaveGame.pending
-	SaveGame.pending = {}
+	# la vitrine de l'écran titre ne touche ni à la partie enregistrée, ni au
+	# tutoriel demandé
+	var resume: Dictionary = {} if showcase else SaveGame.pending
+	if not showcase:
+		SaveGame.pending = {}
 	if not resume.is_empty():
 		SaveGame.prepare(self, resume)
 		Settings.tutorial_requested = false
 	# le tutoriel (#149), demandé à l'écran titre : sans meutes ni gibier,
 	# rien ne vient gêner la joueuse qui apprend
-	if mode == "" and Settings.tutorial_requested:
+	if mode == "" and Settings.tutorial_requested and not showcase:
 		mode = MODE_TUTORIAL
-	Settings.tutorial_requested = false
+	if not showcase:
+		Settings.tutorial_requested = false
 	if mode == MODE_TUTORIAL:
 		wildlife = false
 		small_game = false
@@ -403,13 +408,15 @@ func _ready() -> void:
 	_build_mini_map()
 	_build_goal()
 	_set_narrator_blockers()
-	if resume.is_empty():
+	if showcase:
+		_setup_showcase()
+	elif resume.is_empty():
 		narrate("debut", {"baies": _announce_berries() if mode != MODE_TUTORIAL else ""})
 	else:
 		SaveGame.apply(self, resume)
 		notify(ToastStack.Category.PRODUCTION, "Partie reprise : %s" % clock.date_text())
 	_setup_autosave()
-	if OS.has_feature("web"):
+	if OS.has_feature("web") and not showcase:
 		JavaScriptBridge.eval("""
 			(function(){
 				var c = document.getElementById('canvas') || document.querySelector('canvas');
@@ -420,6 +427,20 @@ func _ready() -> void:
 				document.addEventListener('keydown', function(e){ e.stopPropagation(); });
 			})();
 		""")
+
+## La vitrine de l'écran titre : la carte vit derrière le menu, sans
+## interface, sans commandes ni sauvegarde ; la caméra est menée par
+## `TitleBackdrop`.
+var showcase: bool = false
+
+func _setup_showcase() -> void:
+	$UILayer.visible = false
+	# l'interface cachée ne travaille plus : du calcul en moins
+	$UILayer.process_mode = Node.PROCESS_MODE_DISABLED
+	set_process_input(false)
+	set_process_unhandled_input(false)
+	_camera.set_process_input(false)
+	_camera.set_process_unhandled_input(false)
 
 func _on_back_pressed() -> void:
 	save_now()
@@ -3112,9 +3133,10 @@ func _on_foe_died(u: Unit) -> void:
 
 ## Un bâtiment frappé par un autre camp : alerte et récit, avec le moyen
 ## de le défendre.
-func _on_building_attacked(b: Building, _attacker: Node) -> void:
+func _on_building_attacked(b: Building, attacker: Node) -> void:
 	if not b.is_own():
 		return
+	call_defenders(b, attacker as Unit)
 	if _clock - float(_building_alerts.get(b, -INF)) < BUILDING_ALERT_COOLDOWN:
 		return
 	_building_alerts[b] = _clock
@@ -3163,25 +3185,76 @@ func _on_villager_attacked(unit: Unit, attacker: Unit) -> void:
 ## la faune, chacun se défend seul, comme avant. Renvoie ceux qui viennent.
 var HELP_DISTANCE: float = Distances.metres("village", "entraide", 10.0)
 
+## Les soldats et les chevaliers (les vigilants, classes.cfg) viennent de
+## plus loin : DEFENSE_DISTANCE (demande du PO du 19/12, voir call_defenders).
 func call_for_help(victim: Unit, attacker: Unit) -> Array[Human]:
 	var helpers: Array[Human] = []
-	if victim == null or attacker == null or not is_instance_valid(attacker) or attacker.is_dead() \
-			or attacker.faction != Unit.Faction.ENEMY or victim.faction != Unit.Faction.PLAYER:
+	if victim == null or not _is_raider(attacker) or victim.faction != Unit.Faction.PLAYER:
 		return helpers
+	var helped_by_villager: bool = false
 	for h: Human in _villagers:
-		if h == victim or not is_instance_valid(h) or h.is_dead() or h.retired or not h.is_brave() \
-				or not h.can_attack() or not h.can_be_picked() or h.is_move_ordered() \
-				or h._state == Unit.State.ATTACKING or h._state == Unit.State.FLEEING:
+		if h == victim or not _can_answer(h):
 			continue
-		if Echelle.ground_distance(h.position, victim.position) > HELP_DISTANCE:
+		var reach: float = DEFENSE_DISTANCE if h.vigilant else HELP_DISTANCE
+		if Echelle.ground_distance(h.position, victim.position) > reach:
 			continue
 		if h.attack(attacker, false):
 			helpers.append(h)
-	if not helpers.is_empty():
-		speak(helpers[0], "entraide")
+			helped_by_villager = helped_by_villager or not h.vigilant
+	if helped_by_villager:
+		var first: Human = helpers.filter(func(h: Human) -> bool: return not h.vigilant)[0]
+		speak(first, "entraide")
 		narrate("entraide", {"victime": (victim as Human).first_name if victim is Human else "",
-			"distance": roundi(HELP_DISTANCE)}, helpers[0])
+			"distance": roundi(HELP_DISTANCE)}, first)
+	elif not helpers.is_empty():
+		_tell_defense(helpers)
 	return helpers
+
+## Défense des bâtiments (demande du PO du 19/12) : un ennemi frappe un de
+## vos bâtiments ; les soldats et les chevaliers (les vigilants) à
+## DEFENSE_DISTANCE mètres ou moins de lui lâchent ce qu'ils font et
+## viennent le frapper, puis reprennent leur tâche. Un ennemi tout proche
+## passe avant : celui qui se bat déjà continue. L'ordre de déplacement passe
+## avant aussi (décision 20), comme un ordre d'attaque d'un bâtiment ennemi.
+## Renvoie ceux qui viennent.
+var DEFENSE_DISTANCE: float = Distances.metres("village", "defense", 100.0)
+
+func call_defenders(b: Building, attacker: Unit) -> Array[Human]:
+	var defenders: Array[Human] = []
+	if b == null or not b.is_own() or not _is_raider(attacker):
+		return defenders
+	for h: Human in _villagers:
+		if not h.vigilant or not _can_answer(h):
+			continue
+		if Echelle.ground_distance(h.position, attacker.position) > DEFENSE_DISTANCE:
+			continue
+		if h.attack(attacker, false):
+			defenders.append(h)
+	if not defenders.is_empty():
+		_tell_defense(defenders, b)
+	return defenders
+
+## Un ennemi venu d'un autre camp que la faune, encore debout.
+func _is_raider(attacker: Unit) -> bool:
+	return attacker != null and is_instance_valid(attacker) and not attacker.is_dead() \
+		and attacker.faction == Unit.Faction.ENEMY
+
+## Libre de venir en aide : vivant, courageux, au village, pas à l'abri, ni
+## déjà au combat, ni en fuite, ni envoyé ailleurs par le joueur (marche ou
+## assaut d'un bâtiment ennemi).
+func _can_answer(h: Human) -> bool:
+	if not is_instance_valid(h) or h.is_dead() or h.retired or not h.is_brave() or not h.can_attack() \
+			or not h.can_be_picked() or h.is_move_ordered():
+		return false
+	if h._state == Unit.State.ATTACKING or h._state == Unit.State.FLEEING:
+		return false
+	return not (h._state == Unit.State.SIEGING and h._attack_ordered)
+
+## La bulle du premier qui accourt, et le récit, la première fois.
+func _tell_defense(defenders: Array[Human], b: Building = null) -> void:
+	speak(defenders[0], "defense")
+	var what: String = b.the_name() if b != null else "le village"
+	narrate("defense", {"distance": roundi(DEFENSE_DISTANCE), "batiment": what}, defenders[0])
 
 ## « Un villageois est attaqué », « Une soldate est attaquée » : la classe de
 ## l'humain attaqué, accordée (recette du sprint 11).
@@ -3753,15 +3826,16 @@ func _build_resource_bar() -> void:
 ## Un villageois (ou un artisan) est inactif s'il n'a aucun ordre (ni
 ## récolte, ni chantier, ni déplacement), ne se repose pas et n'est pas à
 ## l'abri, depuis IDLE_DELAY secondes : un villageois qui passe d'un arbre au
-## suivant ne clignote pas dans le compte. Le bouton, au bout du bandeau des
-## ressources, donne leur nombre ; un clic (ou la touche ,) sélectionne le
-## suivant et centre la vue sur lui.
+## suivant ne clignote pas dans le compte. Les jumelles, au bout du bandeau
+## des ressources, donnent leur nombre ; la ligne « Inactifs » de leur liste
+## (ou la touche ,) sélectionne le suivant et centre la vue sur lui.
 const IDLE_CLASSES: Array[String] = ["villageois", "artisan"]
 const IDLE_DELAY: float = 2.0
 const IDLE_REFRESH: float = 0.25
 ## Le narrateur l'explique la première fois qu'un villageois se retrouve sans
 ## rien à faire, pas pendant les premières secondes (ils attendent tous).
 const IDLE_TELL_AFTER: float = 30.0
+## La ligne « Inactifs » de la liste des jumelles.
 var _idle_button: Button = null
 var _idle_since: Dictionary = {}
 var _idle_refresh: float = 0.0
@@ -3769,18 +3843,139 @@ var _idle_last: Human = null
 var _idle_told: bool = false
 
 func _build_idle_button(bar: HBoxContainer) -> void:
-	_idle_button = Button.new()
-	_idle_button.name = "BoutonInactifs"
-	_idle_button.icon = PORTRAIT_VILLAGER
-	_idle_button.expand_icon = true
-	_idle_button.custom_minimum_size = Vector2(64.0, HUD_ICON_SIZE + 6.0)
-	_idle_button.add_theme_constant_override("icon_max_width", int(HUD_ICON_SIZE))
-	_idle_button.add_theme_font_size_override("font_size", 16)
-	_idle_button.focus_mode = Control.FOCUS_NONE
-	_idle_button.tooltip_text = "Villageois inactifs : sélectionner le suivant (touche ,)"
-	_idle_button.pressed.connect(select_next_idle)
-	bar.add_child(_idle_button)
+	_scout_button = Button.new()
+	_scout_button.name = "BoutonJumelles"
+	_scout_button.icon = ICON_BINOCULARS
+	_scout_button.expand_icon = true
+	_scout_button.custom_minimum_size = Vector2(64.0, HUD_ICON_SIZE + 6.0)
+	_scout_button.add_theme_constant_override("icon_max_width", int(HUD_ICON_SIZE))
+	_scout_button.add_theme_font_size_override("font_size", 16)
+	_scout_button.focus_mode = Control.FOCUS_NONE
+	_scout_button.toggle_mode = true
+	_scout_button.toggled.connect(func(on: bool) -> void: set_scout_open(on))
+	bar.add_child(_scout_button)
+	_build_scout_list()
 	_refresh_idle_button()
+
+# -------------------------------------------------------------------------------
+# Les jumelles : retrouver ses personnages par métier (demande du PO, 19/12)
+# -------------------------------------------------------------------------------
+## Le bouton jumelles, au bout du bandeau des ressources, garde le nombre
+## d'inactifs. Un clic déroule en dessous une ligne par métier (les inactifs
+## d'abord, puis villageois, artisans, soldats, chevaliers), chacune avec
+## son portrait et son nombre, grisée à 0 (la liste ne saute pas). Un
+## clic sur une ligne sélectionne le personnage suivant de ce métier et
+## centre la vue sur lui ; les clics suivants passent au suivant, puis
+## reviennent au premier. La liste reste ouverte pour défiler ; un nouveau
+## clic sur les jumelles (ou Échap) la referme.
+const SCOUT_CLASSES: Array[String] = ["villageois", "artisan", "soldat", "chevalier"]
+## La ligne des inactifs dans la liste des jumelles.
+const SCOUT_IDLE: String = "inactifs"
+var _scout_button: Button = null
+var _scout_list: PanelContainer = null
+var _scout_rows: Dictionary = {}
+var _scout_last: Dictionary = {}
+
+func _build_scout_list() -> void:
+	_scout_list = PanelContainer.new()
+	_scout_list.name = "ListeJumelles"
+	var back: StyleBoxFlat = hud_box()
+	back.set_content_margin_all(4.0)
+	_scout_list.add_theme_stylebox_override("panel", back)
+	_scout_list.visible = false
+	$UILayer.add_child(_scout_list)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 2)
+	_scout_list.add_child(col)
+	_idle_button = _make_scout_row(col, SCOUT_IDLE, PORTRAIT_VILLAGER, select_next_idle)
+	for id: String in SCOUT_CLASSES:
+		_make_scout_row(col, id, _portrait(id), func() -> Human: return select_next_of_class(id))
+
+func _make_scout_row(col: VBoxContainer, id: String, icon: Texture2D, pick: Callable) -> Button:
+	var b := Button.new()
+	b.name = "Jumelles_" + id
+	b.icon = icon
+	b.expand_icon = true
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.custom_minimum_size = Vector2(170.0, HUD_ICON_SIZE + 8.0)
+	b.add_theme_constant_override("icon_max_width", int(HUD_ICON_SIZE))
+	b.add_theme_font_size_override("font_size", 15)
+	b.focus_mode = Control.FOCUS_NONE
+	_darken_button(b)
+	b.pressed.connect(func() -> void: pick.call())
+	col.add_child(b)
+	_scout_rows[id] = b
+	return b
+
+## Ouvre ou ferme la liste des jumelles, juste sous le bouton.
+func set_scout_open(on: bool) -> void:
+	if _scout_list == null:
+		return
+	if _scout_button.button_pressed != on:
+		_scout_button.set_pressed_no_signal(on)
+	_scout_list.visible = on
+	if on:
+		_refresh_scout_list()
+		var r: Rect2 = _scout_button.get_global_rect()
+		_scout_list.reset_size()
+		_scout_list.position = Vector2(r.position.x + r.size.x - _scout_list.size.x, r.end.y + 6.0)
+		_scout_list.position.x = maxf(4.0, _scout_list.position.x)
+		# devant le narrateur, les toasts et les fiches
+		_scout_list.move_to_front()
+
+func is_scout_open() -> bool:
+	return _scout_list != null and _scout_list.visible
+
+## Les personnages du joueur de ce métier, vivants, dans l'ordre du village.
+func units_of_class(class_id: String) -> Array[Human]:
+	var out: Array[Human] = []
+	for v: Human in _villagers:
+		if is_instance_valid(v) and not v.is_dead() and v.class_id == class_id \
+				and v.faction == Unit.Faction.PLAYER:
+			out.append(v)
+	return out
+
+## Le nom d'un métier au pluriel, pour la liste des jumelles.
+static func class_plural(class_id: String) -> String:
+	if class_id == SCOUT_IDLE:
+		return "Inactifs"
+	var name: String = str(UnitStats.class_sheet(class_id).get("nom", class_id))
+	return name if name.ends_with("s") else name + "s"
+
+## Sélectionne le personnage suivant de ce métier et centre la vue sur lui.
+## Un personnage à l'abri (dans une maison, une grotte) ne se sélectionne
+## pas (#142) : on passe au suivant.
+func select_next_of_class(class_id: String) -> Human:
+	var all: Array[Human] = units_of_class(class_id).filter(func(h: Human) -> bool: return h.can_be_picked())
+	if all.is_empty():
+		return null
+	var i: int = all.find(_scout_last.get(class_id))
+	var v: Human = all[(i + 1) % all.size()]
+	_scout_last[class_id] = v
+	_focus_unit(v)
+	return v
+
+## Ce personnage seul devient la sélection, la vue glisse vers lui.
+func _focus_unit(v: Human) -> void:
+	if _multi_select:
+		end_multi_select(false)
+	_select_unit(v)
+	_on_villager_selected(v)
+	glide_camera(v.position)
+
+func _refresh_scout_list() -> void:
+	if _scout_list == null or not _scout_list.visible:
+		return
+	var idle: int = idle_count()
+	_set_scout_row(_scout_rows[SCOUT_IDLE], class_plural(SCOUT_IDLE), idle)
+	for id: String in SCOUT_CLASSES:
+		_set_scout_row(_scout_rows[id], class_plural(id), units_of_class(id).size())
+
+func _set_scout_row(b: Button, label: String, n: int) -> void:
+	b.text = "%s : %d" % [label, n]
+	b.disabled = n == 0
+	b.modulate = Color(1, 1, 1, 0.55) if n == 0 else Color.WHITE
+	b.tooltip_text = "Sélectionner le suivant" if n > 0 else ""
 
 ## Vrai si ce personnage du village n'a rien à faire en ce moment.
 func is_idle_now(v: Human) -> bool:
@@ -3821,13 +4016,15 @@ func _update_idle(delta: float) -> void:
 	_refresh_idle_button()
 
 func _refresh_idle_button() -> void:
-	if _idle_button == null:
+	if _scout_button == null:
 		return
 	var n: int = idle_count()
-	_idle_button.text = str(n)
-	# grisé à 0 : on le voit toujours, on sait qu'il existe
-	_idle_button.disabled = n == 0
-	_idle_button.modulate = Color(1, 1, 1, 0.55) if n == 0 else Color.WHITE
+	# les jumelles gardent le nombre d'inactifs, en clair s'il y en a
+	_scout_button.text = str(n)
+	_scout_button.add_theme_color_override("font_color", Color.WHITE if n > 0 else Color(1, 1, 1, 0.5))
+	_scout_button.tooltip_text = "Jumelles : retrouver ses personnages par métier (%d inactif%s, touche ,)" \
+		% [n, "s" if n > 1 else ""]
+	_refresh_scout_list()
 
 ## Sélectionne le villageois inactif suivant et centre la vue sur lui. Les
 ## clics suivants passent au suivant, puis reviennent au premier.
@@ -3838,11 +4035,7 @@ func select_next_idle() -> Human:
 	var i: int = idle.find(_idle_last)
 	var v: Human = idle[(i + 1) % idle.size()]
 	_idle_last = v
-	if _multi_select:
-		end_multi_select(false)
-	_select_unit(v)
-	_on_villager_selected(v)
-	glide_camera(v.position)
+	_focus_unit(v)
 	return v
 
 func get_idle_button() -> Button:
@@ -4126,6 +4319,8 @@ func edge_scroll_dir(mouse: Vector2, screen: Vector2) -> Vector2:
 	return dir
 
 func _move_camera_keyboard(delta: float) -> void:
+	if showcase:
+		return
 	var dir := edge_scroll_dir(get_viewport().get_mouse_position(), get_viewport().get_visible_rect().size)
 	if Input.is_key_pressed(KEY_Q) or Input.is_key_pressed(KEY_A) or Input.is_action_pressed("ui_left"):
 		dir.x -= 1.0
@@ -4204,6 +4399,11 @@ func _input(event: InputEvent) -> void:
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		cancel_placement()
 		# Échap annule la pose, sans mettre en pause (#146)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and (event as InputEventKey).pressed and is_scout_open() \
+			and (event as InputEventKey).keycode == KEY_ESCAPE:
+		# Échap replie la liste des jumelles, sans mettre en pause
+		set_scout_open(false)
 		get_viewport().set_input_as_handled()
 
 ## Sanglier isolé, pour les tests (#39) : sans meute, à droite du centre de
@@ -4952,6 +5152,9 @@ func _building_at(world_pos: Vector2) -> Building:
 ## arbres et les bâtiments dessinés devant un des siens ; chaque image, leur
 ## opacité glisse vers SEE_THROUGH_ALPHA, ou revient à 1.
 func _update_see_through(delta: float) -> void:
+	# la vitrine n'a pas de personnage à suivre : les dessins restent pleins
+	if showcase:
+		return
 	_see_through_timer -= delta
 	if _see_through_timer <= 0.0:
 		_see_through_timer = SEE_THROUGH_EVERY

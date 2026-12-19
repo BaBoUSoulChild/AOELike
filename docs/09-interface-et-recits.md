@@ -14,7 +14,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - Un bouton « Jouer », plein et doré : c'est le bouton principal (#178). Au tout premier lancement, c'est « Apprendre à jouer » qui est plein et doré, et « Jouer » seulement encadré.
 - 🟢 Sous « Jouer », le bouton « Apprendre à jouer » lance le tutoriel (#149, voir [Le tutoriel](#le-tutoriel-149)). Au tout premier lancement, une phrase dorée le propose (« Première partie ? … ») et le bouton est encadré d'or ; c'est retenu (`Settings.tutorial_offered`), le bouton reste ensuite comme les autres.
 - Un bouton « Encyclopédie », juste dessous : l'encyclopédie du jeu, lisible en entier sans jouer (#84, voir [L'encyclopédie](#lencyclopédie-84)).
-- Un bouton « Réglages », juste dessous : il ouvre une petite fenêtre avec le choix de la narration (voir [Réglages du menu](#réglages-du-menu)). Le choix est gardé dans le navigateur, d'une partie à l'autre (#82).
+- Un bouton « Réglages », juste dessous : il ouvre une petite fenêtre avec le choix de la narration (voir [Réglages du menu](#réglages-du-menu)). Le choix est gardé dans le navigateur, d'une partie à l'autre (#82). Échap ou « Fermer » la referme (#187).
 - Sur mobile, le premier toucher passe le navigateur en plein écran.
 - 🟢 Pendant le chargement (#177) : un écran aux couleurs du jeu (fond sombre, titre « Edge of Empire », la phrase du jeu, barre de chargement dorée, en français), à la place de l'écran blanc et du logo Godot (`web/shell.html`).
 
@@ -25,7 +25,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|
 | Bandeau des ressources | En haut à gauche : bois, pierre (#70), or, nourriture (#52), population et places (« 3/10 », puis « 12/15 » avec des maisons, #90). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
 | Bouton Menu | En bas à gauche : ouvre le menu de la partie, au centre de l'écran : la vitesse de jeu (#57), l'interrupteur « Ambiance » et son intensité (#51), puis « Reprendre » ou « Quitter la partie » (retour à l'écran titre). Le menu ouvert met le jeu en pause ; « Reprendre » le relance (#146) 🟢. |
-| Bouton des villageois inactifs (#147) | Au bout du bandeau des ressources : le portrait du villageois et le nombre de villageois et d'artisans inactifs, grisé à 0. Voir [Les villageois inactifs](#les-villageois-inactifs-147). 🟢 |
+| Jumelles (#147, puis demande du PO du 19/12) | Au bout du bandeau des ressources : les jumelles et le nombre de villageois et d'artisans inactifs ; un clic déroule une ligne par métier pour retrouver ses personnages. Voir [Les jumelles](#les-jumelles-retrouver-ses-personnages). 🟢 |
 | Bouton « Pause » (#146) | En bas à gauche, à droite du bouton Menu, à la souris comme au doigt : met le jeu en pause et devient « ▶ Reprendre ». Voir [La pause](#la-pause-146). 🟢 |
 | Bouton « Alarme » (#60) | À droite de « Pause », seulement quand les apocalypses peuvent arriver (Survie, Conquête et Village paisible, réglage autre que « Jamais ») : tout le village court à l'abri le plus proche, sinon à la Maison commune ; le bouton devient « Fin d'alerte », qui renvoie chacun à sa tâche. Il passe sous les panneaux (encyclopédie, chronique, menus). 🟢 |
 | Horloge (#57) | En haut à droite, sous les boutons : un petit cadran où le soleil, puis la lune, avancent d'un bord à l'autre, et la saison avec la date (« Printemps · Mois 3 · An 1 », #72, #175 ; depuis le calendrier rapide, une journée fait un mois, de 5 minutes en vitesse normale). Au survol, le jour du mois et l'heure (« Jour 2 du mois · 14 h 05 » ; midi au tiers de la journée, la nuit tombe à 20 h). À droite de la date, l'icône du temps qu'il fait (#58), avec son nom au survol. Les toasts passent dessous. |
@@ -74,10 +74,20 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 En jeu (sprint 17).
 
 - Un villageois ou un artisan est **inactif** quand il n'a aucun ordre (ni récolte, ni chantier, ni réparation, ni déplacement), ne se repose pas, ne se bat pas, n'est pas à l'abri, depuis 2 secondes (un récolteur qui passe d'un arbre au suivant ne fait pas clignoter le compte). Les soldats et les chevaliers ne comptent pas.
-- Le bouton, au bout du bandeau des ressources, montre le portrait du villageois et leur nombre ; grisé à 0, pour qu'on sache qu'il existe. Le compte est revu 4 fois par seconde.
-- Un clic, un tap ou la touche **virgule** : le prochain inactif est sélectionné, seul, et la vue se centre sur lui. Les clics suivants passent au suivant, puis reviennent au premier.
+- Les jumelles, au bout du bandeau des ressources, montrent leur nombre (pâle à 0). Le compte est revu 4 fois par seconde. Jusqu'au 19/12, c'était un bouton au portrait du villageois.
+- La ligne « Inactifs » de la liste des jumelles, ou la touche **virgule** : le prochain inactif est sélectionné, seul, et la vue se centre sur lui. Les clics suivants passent au suivant, puis reviennent au premier.
 - Narrateur `villageois_inactif` : la première fois qu'un villageois reste sans rien faire, passé les 30 premières secondes (au départ, tous attendent).
 - Code : `game.idle_villagers`, `idle_count`, `select_next_idle`, `Unit.is_idle` ; tests : `test_idle`.
+
+### Les jumelles : retrouver ses personnages
+🟢 En jeu (demande du PO du 19/12 : « dur de trouver mon artisan » quand le village a beaucoup de métiers).
+
+- Le bouton jumelles remplace le bouton au portrait du villageois, au bout du bandeau des ressources ; il garde le nombre d'inactifs.
+- Un clic ou un tap déroule juste en dessous une ligne par métier, avec son portrait et son nombre : **Inactifs**, **Villageois**, **Artisans**, **Soldats**, **Chevaliers**. Une ligne à 0 reste là, grisée, pour que la liste ne saute pas.
+- Un clic sur une ligne : le personnage suivant de ce métier (vivant, du village) est sélectionné, seul, et la vue glisse jusqu'à lui en 0,6 s. Les clics suivants passent au suivant, puis reviennent au premier. Un personnage à l'abri (maison, grotte, hôpital) ne se sélectionne pas (#142) : il est sauté.
+- La liste reste ouverte pour défiler ; un nouveau clic sur les jumelles, ou **Échap** (sans mettre en pause), la replie. La touche virgule fait comme la ligne « Inactifs ».
+- Dessin : `assets/shared/ui/icon_binoculars.png`, 32 × 32, au nouveau style (palette « Pop'n soir » de la [direction artistique](12-direction-artistique.md)), tiré par `tools/pixel-art/make_binoculars.py`. Les lignes reprennent les portraits des métiers : ils suivront leur redessin.
+- Code : `game.set_scout_open`, `is_scout_open`, `units_of_class`, `select_next_of_class`, `SCOUT_CLASSES` ; tests : `test_binoculars`, `test_idle`.
 
 ### Les icônes d'action (#151)
 🟢 En jeu depuis le sprint 18 (`scenes/world/action_icons.gd`, dessins `tools/pixel-art/make_action_icons.py` 🟡 brouillons).
@@ -90,7 +100,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 En jeu depuis le sprint 18 (`scripts/save_game.gd`, `SaveGame`).
 - Une seule partie enregistrée, dans le navigateur (`user://partie.json`, gardé par le navigateur dans la version web), au format JSON, avec un numéro de version (`SaveGame.VERSION`).
 - Enregistrée toutes les 60 secondes (temps réel, hors pause 🟡), au retour à l'écran titre (« Quitter la partie »), quand l'onglet est caché ou fermé (`visibilitychange`, `pagehide`), et à la fermeture de la fenêtre sur ordinateur. Rien pendant le tutoriel ; effacée à la victoire ou à la défaite.
-- « Jouer » ou « Apprendre à jouer » avec une partie enregistrée : une fenêtre demande « Nouvelle partie » ou « Annuler » ; une nouvelle partie efface l'ancienne.
+- « Jouer » ou « Apprendre à jouer » avec une partie enregistrée : une fenêtre demande « Nouvelle partie » ou « Annuler » ; une nouvelle partie efface l'ancienne. La fenêtre a la taille de son texte, sans vide dessous (#188), et suit la charte : parchemin, cadre de bois, titre d'or. Échap l'annule.
 - Une sauvegarde d'une autre version est ignorée proprement : pas de « Continuer », un message à l'écran titre ; la prochaine partie la remplace.
 - Gardé : graine, mode, difficulté, climat ; calendrier, météo, temps de jeu ; réserves, bilan, renouvellement automatique ; caméra ; chaque arbre, rocher et buisson (ce qu'il en reste, vidé ou non) ; bâtiments (chantier et travail fait, PV, entretien, fondations, reprise, file de production, champ d'une ferme) ; humains du joueur (classe, prénom, fille ou garçon, fiche et entraînement, âge, expérience, fatigue, santé, faim, PV, position, charge portée, récolte, chantier ou réparation en cours) ; vagues (temps, vague suivante, pillards en marche avec leurs PV) ; meutes (sangliers vivants, place, PV) et gibier ; ce que le narrateur a déjà expliqué.
 - Repart de zéro 🟡 : humeurs, chronique, bulles, toasts, carcasses, ruines, animaux nés ou arrivés en cours de partie dans une meute au-delà de sa taille de départ.

@@ -41,6 +41,10 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Nouveau style (3) — l'environnement** | sol, arbres « sucettes » par taille, ressources, grotte, nuages, saisons, météo, nuit, ciel et minicarte en pastel, échelle 1 (sans ticket, PR #194) | ✅ fusionné (PR #194) |
 | **Retouches de l'environnement** | « couleurs vives » adoucies pour garder les pastels (sans ticket) | livré, PR à fusionner |
 | **Icônes d'action et têtes de loin** | icônes de la cible plutôt que de l'outil, têtes en médaillon au dézoom, humains et animaux (sans ticket) | livré, PR à fusionner |
+| **Écran titre animé** | carte vivante survolée par une caméra de drone derrière le menu, premier point de la charte graphique (sans ticket) | livré, PR 202 (regroupe 199, 200, 201) |
+| **Jumelles** | le bouton des inactifs devient des jumelles : retrouver ses personnages par métier (sans ticket) | livré, PR 202 (regroupe 199) |
+| **Défense du village** | les soldats accourent quand un bâtiment est attaqué (décision 85) | livré, PR 202 (regroupe 200) |
+| **Petits défauts d'interface** | #187 Échap ferme les Réglages, #188 fenêtre « Nouvelle partie » sans vide, #189 molette (pas un défaut du jeu) | livré, PR 202 |
 | 22 — Recherche et développement | #85, #77, #86 | à faire |
 | Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
@@ -484,6 +488,12 @@ Journée « détente graphisme » du PO (19/12) : après la fusion du nouveau st
 - **Calendrier rapide** (choix du PO : voir les saisons défiler) : une journée de 5 minutes fait un mois, une saison dure 15 minutes, une année une heure. La vie garde son rythme (choix du PO) : `GameClock.LIFE_PERIOD_SECONDS` = 30 minutes (6 mois), signal `new_life_period` ; `Life.month_seconds()`, `Upkeep.MINUTES_PER_MONTH`, les repas (`feed_village`), les naissances et la repousse des sentiers la suivent, F8 l'avance. Âges dits en mois et en années (`GameClock.life_text`, « 1 an et demi »), date du bandeau sans le jour (« Printemps · Mois 3 · An 1 »), chronique « Mois 1, an 1, 14 h 05 ». Textes du narrateur et de l'encyclopédie revus (« tous les 6 mois »).
 - **Saisons au complet** (demande du PO) : printemps fleuri, avec un aspect d'arbre de plus (`ResourceNode.Look.SPRING`, « fleuri » dans `climats.cfg`, dessins `_spring.png` de `make_trees_v2.py` : fleurs roses du chêne, vert tendre du bouleau et du saule, pousses claires des résineux) et une herbe d'un vert tendre. En hiver, buissons de baies nus (`berry_bush_winter*.png`, `ResourceNode.berry_texture()`) et neige sur les rochers, les buissons et la grotte : couches `_snow.png` de `tools/pixel-art/make_snow_caps.py`, un seul matériau (`ResourceNode.SNOW_MATERIAL`, `set_snow`) réglé par `game.snow_level`, partagé avec la neige des toits (PR #197, fusionnée dans cette branche). Capture : `/mnt/project-files/style-twinbee/environnement/10-saisons-printemps-hiver.png`.
 - Captures avant/après : `/mnt/project-files/style-twinbee/environnement/08-couleurs-avant-apres.png`.
+## Les jumelles (demande du PO du 19/12, hors sprint)
+« Dur de trouver mon artisan » quand le village a beaucoup de métiers : le bouton des inactifs (#147) devient un bouton **jumelles**.
+- Les jumelles gardent le nombre d'inactifs ; un clic déroule dessous une ligne par métier (Inactifs, Villageois, Artisans, Soldats, Chevaliers) avec portrait et nombre ; un clic sur une ligne sélectionne le suivant de ce métier et glisse la vue vers lui ; Échap ou un clic sur les jumelles replie. Voir `docs/09` (« Les jumelles »).
+- Code : `game.set_scout_open`, `units_of_class`, `select_next_of_class`, `_focus_unit` (partagé avec `select_next_idle`) ; `get_idle_button()` rend la ligne « Inactifs ». Dessin `icon_binoculars.png` (`make_binoculars.py`), au nouveau style.
+- Tests : `test_binoculars` (nouveau), `test_idle` adapté.
+- 🟡 Proposé : liste ouverte jusqu'à un nouveau clic ou Échap ; ligne grisée plutôt que cachée à 0 ; pas de ligne pour la sorcière (elle n'est jamais du village).
 
 ## Icônes d'action et têtes de loin
 Demande du PO du 19/12 (même journée graphisme) : « j'aimerais voir l'image de la cible plus que l'outil », et la tête des personnages à la place des points quand on dézoome. Pas de ticket GitHub.
@@ -496,6 +506,44 @@ Demande du PO du 19/12 (même journée graphisme) : « j'aimerais voir l'image d
 ### Points à surveiller
 - Le chevalier vu de loin a la même tête que le soldat (même casque) : seul son médaillon le distingue s'il est sélectionné. À revoir si le PO le souhaite (un plumet, la tête du cheval).
 - Les icônes ne sont pas tirées des dessins des ressources : retoucher la grille du script, pas l'atelier.
+
+## Écran titre animé
+Demande du PO du 19/12 : « un écran titre dans le thème, avec le nom du jeu et les menus, quelque chose de classe ; en fond, un peu grisée, une carte aléatoire un peu zoomée qui défile vite, comme une caméra de drone ; des séquences aléatoires qui bouclent, avec des changements de saisons, d'animaux, de ville ». C'est aussi le premier point de la charte graphique (textes, menus, boutons). Pas de ticket GitHub.
+### Ce qui est livré
+- `scripts/charte.gd` (`Charte`) : polices, couleurs, styles des boutons (principal, normal, discret, à bascule), panneaux, nom du jeu, texte sur la carte ([direction artistique § 12.7](12-direction-artistique.md)). Polices libres ajoutées : Cinzel Decorative, Philosopher (`assets/fonts/`, licences OFL à côté).
+- `scenes/main/title_backdrop.gd` (`TitleBackdrop`) : la vitrine, une vraie partie (`game.tscn`) dans un `SubViewport`, avec `Game.showcase` : sans interface (`UILayer` caché et arrêté), sans commandes, sans sauvegarde, sans transparence des dessins, mode libre, sans apocalypses, météo et horloge menées par la vitrine. Elle ne touche ni à `SaveGame.pending`, ni à `Settings.tutorial_requested`, ni à la taille de la vraie carte (`Echelle.map_override` rendu aussitôt). `TitleBackdrop.enabled` (faux dans les tests, `base_test`).
+- Village de la vitrine : maisons, ferme, caserne, écurie, camp de bûcheron, hôpital finis (`restore_building`), un chantier de maison, 13 habitants de plus (villageois, artisans, soldats) envoyés récolter ou bâtir.
+- Plans, ambiance, nouvelle carte : voir § 12.7. `scenes/main/title_veil.gdshader` : le voile.
+- `main.gd` : le menu habillé par la charte, menu à gauche sur écran large (`_layout_menu`), dégradé prune sous le menu, filet d'or sous le titre ; tailles des boutons réduites pour tenir dans 520 pixels.
+- Maquette (vidéo filmée par le mode « movie » de Godot) : `/mnt/project-files/ecran-titre/`.
+- Tests : `test_title_screen` (27 vérifications : charte sans noir, vitrine sans interface ni commandes, village, globales intactes, plans variés, saisons, nouvelle carte, menu à gauche ou au centre).
+### Points à surveiller
+- Les images par seconde n'ont pas été mesurées sur une vraie carte graphique (machine de développement sans carte graphique) : à vérifier sur l'ordinateur et le téléphone du PO. Leviers si le téléphone peine : carte de 48 tuiles, moins d'habitants, ambiance coupée.
+- Le tirage d'une nouvelle carte gèle l'image environ une demi-seconde, caché par le fondu.
+
+## Petits défauts d'interface (#187, #188, #189)
+Retours du test en ligne du 19/12, mis en todo par le PO. Livré dans la même PR que l'écran titre animé, les jumelles et la défense du village (PR 202).
+### Ce qui est livré
+- **#187** : Échap ferme les Réglages de l'écran titre (`main.gd`, `_unhandled_input`, `close_settings`), même quand la case de la graine a la main (elle garde Échap pour elle : `gui_input` de la case).
+- **#188** : la fenêtre « Nouvelle partie » se mesurait avant que son texte soit replié à sa vraie largeur et gardait la hauteur d'un texte en colonne étroite (169 pixels au lieu de 103 dans le test). Largeur de lecture fixe (`CONFIRM_TEXT_WIDTH`, 480 pixels), puis `reset_size()` et `move_to_center()` (`_popup_confirm`).
+- Trouvé en route : avec la charte, le texte prune de cette fenêtre tombait sur le fond gris par défaut des fenêtres de Godot, presque illisible. `Charte.panel_theme()` habille désormais les fenêtres de confirmation : parchemin (`AcceptDialog`), cadre de bois sombre et titre d'or (`Window`).
+- **#189** : pas un défaut du jeu. Vérifié sur la version en ligne dans Chromium avec de vrais événements de molette (Playwright) : l'encyclopédie défile et la carte zoome. Le pilotage à distance du test du 19/12 ne produisait pas de vrais événements de molette. Un test garde le zoom à la molette.
+- Tests : `test_title_windows` (11 vérifications).
+- Recette : [`tests/acceptation/RESULTATS-2026-12-19-petits-defauts.md`](../tests/acceptation/RESULTATS-2026-12-19-petits-defauts.md), captures dans `/mnt/project-files/petits-defauts-interface/`.
+### Points à surveiller
+- Le Godot sans écran des tests ne sait pas viser un élément d'interface à la souris (aucun survol) : le défilement de l'encyclopédie à la molette n'a pas de test automatique, seulement la recette.
+
+## Après le sprint 21 : la défense du village
+Retour du PO du 19/12 (décision 85) : « les soldats ne bougeaient pas et à 10 m la ville était en feu ». Un soldat arrêté n'attaquait que l'ennemi qu'il voyait (15 m) ; un bâtiment frappé ne faisait qu'une alerte.
+
+### Ce qui est livré
+- `Game.call_defenders` (branché sur `Building.attacked`) : un ennemi frappe un de vos bâtiments ; les vigilants (soldats, chevaliers) à `[village] defense` mètres ou moins de l'agresseur l'attaquent sans ordre (`attack(foe, false)`), puis reprennent leur tâche. `Game.call_for_help` (l'entraide) prend aussi les vigilants à cette distance quand un villageois est frappé ; les villageois gardent 10 m.
+- Qui ne vient pas (`Game._can_answer`) : ceux qui se battent déjà (l'ennemi tout proche passe avant), ceux qui fuient, qui sont à l'abri, qu'on envoie ailleurs (décision 20) ou qui attaquent un bâtiment ennemi sur ordre (Conquête).
+- Récit `defense` (la première fois), bulles `defense`, articles « Le combat » et « Courage » (`{defense.distance}`).
+- Tests : `test_defense` (13 vérifications : soldat qui récolte à 45 m, chevalier à 70 m, soldat à 125 m qui reste, ordre de déplacement, combat en cours, villageois à 20 m, récit, Maison commune sauvée, reprise de la récolte, villageois défendu à 60 m).
+
+### Valeur proposée (🟡, à régler en jouant)
+- 100 m (`resources/distances.cfg`) : un soldat (3,7 m/s) les parcourt en 27 s. Le PO proposait « 200 m au plus » : c'est un tiers de la carte (576 m), qui viderait les camps éloignés à chaque pillard.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

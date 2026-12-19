@@ -1,9 +1,9 @@
 """La caserne (#46) et l'écurie (#47), en bois et en pierre (#70), avec leurs
 états de dégâts (#45).
 
-Nouveau style : la caserne vient désormais de make_barracks_v2.py ; ce
-script n'écrit plus que l'écurie (et make_enemy_camp.py reprend sa
-géométrie).
+Nouveau style : la caserne et l'écurie viennent désormais de
+make_barracks_v2.py et make_stable_v2.py ; ce script n'écrit plus rien
+(make_enemy_camp.py reprend encore sa géométrie).
 
     python3 -B tools/pixel-art/make_barracks.py [--sheet APERCU.png]
 
@@ -152,7 +152,7 @@ def decorate(kind: str, img, ruined: bool) -> None:
 
 def main() -> None:
     sheets = []
-    for kind in ("stable",):  # la caserne : make_barracks_v2.py
+    for kind in ():  # make_barracks_v2.py et make_stable_v2.py
         configure(kind)
         for stone, suffix0 in ((False, ""), (True, "_stone")):
             mh.STONE = stone

@@ -47,19 +47,6 @@ SHAPES = [
         "assets/shared/buildings/house_stone_burning.png",
     ], "SPRITE_SCALE", "SPRITE_OFFSET"),
     ("HIT_STONE_RUIN", "scenes/entities/house.gd", "assets/shared/buildings/house_stone_ruin.png", "SPRITE_SCALE", "SPRITE_OFFSET"),
-    # écurie (#47)
-    ("HIT_SPRITE", "scenes/entities/stable.gd", [
-        "assets/shared/buildings/stable.png",
-        "assets/shared/buildings/stable_damaged.png",
-        "assets/shared/buildings/stable_burning.png",
-    ], "SPRITE_SCALE", "SPRITE_OFFSET"),
-    ("HIT_RUIN", "scenes/entities/stable.gd", "assets/shared/buildings/stable_ruin.png", "SPRITE_SCALE", "SPRITE_OFFSET"),
-    ("HIT_STONE", "scenes/entities/stable.gd", [
-        "assets/shared/buildings/stable_stone.png",
-        "assets/shared/buildings/stable_stone_damaged.png",
-        "assets/shared/buildings/stable_stone_burning.png",
-    ], "SPRITE_SCALE", "SPRITE_OFFSET"),
-    ("HIT_STONE_RUIN", "scenes/entities/stable.gd", "assets/shared/buildings/stable_stone_ruin.png", "SPRITE_SCALE", "SPRITE_OFFSET"),
 ]
 ALPHA_MIN = 128  # un pixel compte comme opaque à partir de cette opacité
 EPSILON = 1.0    # tolérance de simplification, en pixels du sprite

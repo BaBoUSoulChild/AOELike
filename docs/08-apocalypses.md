@@ -11,7 +11,7 @@ Les apocalypses arrivent après la V1 (décision du PO, 16/12) : le socle commun
 |---|---|---|
 | Déclenchement | Aléatoire : chaque apocalypse a un moment, une zone (épicentre à 120 m au plus de la Maison commune 🟡), une intensité (magnitude) et une durée. Seulement en Survie, en Conquête et en Village paisible. | 🟢 |
 | Fréquence | Réglage « Apocalypses » de l'écran titre : jamais, rares (une toutes les 40 à 60 min), normales (25 à 40), fréquentes (12 à 20) ; jamais avant 20 minutes de jeu 🟡. | 🟢 |
-| Prévision | Avec une sorcière, toute vraie apocalypse est annoncée (l'observatoire viendra avec la recherche). Sans elle, seulement les signes naturels, 10 s 🟡 avant : le sol gronde, les bêtes à 60 m 🟡 fuient, les oiseaux s'envolent, l'écran tremble un peu. | 🟢 |
+| Prévision | Tant que la sorcière de la forêt est là, elle vient crier chaque vraie apocalypse au village (l'observatoire viendra avec la recherche). Sans elle, seulement les signes naturels, 10 s 🟡 avant : le sol gronde, les bêtes à 60 m 🟡 fuient, les oiseaux s'envolent, l'écran tremble un peu. | 🟢 |
 | Alerte | Un toast ; un clic amène la caméra sur la zone, qui clignote sur la mini-carte. | 🟢 |
 | Sonner l'alarme | Bouton « Alarme », après « Pause » : tout le monde court à l'abri le plus proche qui a de la place (à 150 m 🟡 au plus), sinon à la Maison commune ; « Fin d'alerte » renvoie chacun à sa tâche, sauf s'il a reçu un autre ordre. | 🟢 |
 | Se protéger | Chaque apocalypse a sa parade. Une version simple existe dès le début : l'**abri** (100 bois, 300 PV, 15 places 🟡) et les **fondations renforcées** par un artisan sont en jeu ; la digue viendra avec le tsunami. La bibliothèque les améliore (#85). | 🟢 abri et renfort · 🔵 le reste |
@@ -45,13 +45,13 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en
 
 | | Sorcière | Observatoire |
 |---|---|---|
-| Disponible | dès le début 🔵 | après la technique « Astronomie » (#85) 🔵 |
+| Disponible | elle s'installe seule dans la forêt, 5 min après le début 🟢 (#183) | après la technique « Astronomie » (#85) 🔵 |
 | Ce qu'elle annonce | le type et une zone approximative 🔵 | une zone précise 🔵 |
 | Délai | environ une journée de jeu avant 🔵 | plusieurs journées avant 🔵 |
-| Fausses alertes | 4 sur 10 au début, moins avec l'intelligence et l'expérience 🔵 | 1 sur 10 🔵 |
+| Fausses alertes | 4 sur 10 : elle ment pour semer la peur 🟢 (#183) | 1 sur 10 🔵 |
 
-- Exemple de toast 🔵 : « La sorcière pressent un séisme au nord, d'ici demain ».
-- Une fausse alerte se termine sans rien, suivie d'un toast « Fausse alerte » 🔵.
+- Toast 🟢 : « La sorcière crie à l'apocalypse : un séisme au nord, d'ici 8 min ».
+- Une fausse alerte se termine sans rien, suivie d'un toast « Fausse alerte » 🟢, et le village est de mauvaise humeur (−15 pendant 3 min 🟡, #183).
 - Le joueur peut alors évacuer, sonner l'alarme, se mettre à l'abri ou entretenir ses bâtiments.
 
 ## 8.4 Le séisme dans le jeu (sprint 19)
@@ -67,14 +67,14 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en
 | Fondations renforcées | « Renforcer contre les séismes » sur la fiche (s'il y a un artisan, quand les apocalypses sont actives) : 20 % du prix, moitié bois moitié pierre, 10 de chaque au moins ; 25 % du travail ; une fois par bâtiment | 🟢 🟡 |
 | Son | grondement | ⚪ (pas encore de son, #59) |
 
-## 8.5 La sorcière dans le jeu (sprint 19)
+## 8.5 La sorcière dans le jeu (sprint 19, refondue par #183)
 | Règle | Valeur | Statut |
 |---|---|---|
-| Hutte | 75 bois, 150 PV, 2 × 2 tuiles, dès le début | 🟢 |
-| Sorcière | 50 or, 1 place, une par hutte ; toujours une femme ; intelligence 12 🟡 | 🟢 |
-| Délai | 600 s (une journée de jeu) ; une sorcière qui arrive annonce aussitôt ce qui vient dans la journée | 🟢 |
+| Qui elle est | Une entité indépendante qui vit dans la forêt ; on ne la produit plus (voir [Humains, 3.6](03-humains.md#36-sorcière-de-la-forêt---en-jeu-78-au-sprint-19-refondue-par-183)) | 🟢 |
+| Délai | Quand une vraie apocalypse est à moins de 600 s (une journée de jeu), elle part la crier au village ; l'annonce tombe à son arrivée | 🟢 🟡 |
 | Ce qu'elle dit | le type et la direction depuis le village (« au nord », « tout près du village ») | 🟢 |
-| Fausses alertes | 4 sur 10 au début ; −3 points par point d'intelligence gagné, −1 par mois au village ; jamais sous 15 % 🟡 | 🟢 |
+| Fausses alertes | 4 sur 10 ; une fausse alerte passée fâche le village | 🟢 🟡 |
+| Sans elle | (chassée, ou pas encore là) seulement les signes naturels, 10 s avant | 🟢 |
 | Observatoire | attend la technique « Astronomie » (#85) | 🔵 |
 
 ## 8.6 Autres idées, à ouvrir en tickets plus tard

@@ -40,7 +40,7 @@ Tous les personnages ont les mêmes caractéristiques : villageois, artisan, sol
 | Lapin | 5 | 0 | 0 | 0 | 1 | 0 | 3 | 4,3 🔵 | — | — | 12 🔵 |
 | Cerf | 20 | 0 | 0 | 0 | 1 | 0 | 7 | 4,7 🔵 | — | — | 15 🔵 |
 
-- La sorcière n'a pas encore de fiche dans le fichier : elle viendra avec son ticket.
+- La sorcière a sa fiche dans `classes.cfg` depuis le sprint 19 (PV 25, intelligence 12) ; depuis #183, son intelligence est la force de son emprise : un habitant lui résiste d'autant mieux qu'il est intelligent.
 - Affichage : PV, récolte et vitesse sont arrondis à l'unité ; les autres valeurs au dixième, pour que la variation de ±10 % reste visible (une attaque de 3 vaut de 2,7 à 3,3).
 - La colonne « Récolte » a été doublée par rapport à la première proposition de #62, pour garder le rythme actuel du jeu (10 par coup pour le villageois) 🔵.
 - Lapins et cerfs courent plus vite que les humains, mais ne fuient que sur environ 3 tuiles : un chasseur finit par les rattraper 🔵 (#51).

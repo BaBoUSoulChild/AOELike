@@ -2,15 +2,12 @@ extends Human
 
 class_name Witch
 
-## La sorcière (#78) : elle vit dans sa hutte et pressent les apocalypses.
-## Tant que le village en a une, toute vraie apocalypse est annoncée à
-## l'avance (une journée de jeu), sans exception ; mais il y a de fausses
-## alertes, 4 sur 10 au début, de moins en moins à mesure qu'elle gagne en
-## intelligence et en expérience (resources/apocalypses.cfg [sorciere]).
-## Comme tous les humains, elle sait aussi récolter, bâtir et se battre.
-## Ses dessins viennent de ceux du villageois, recolorés par
-## tools/pixel-art/make_witch.py : robe violette, chapeau pointu, bâton à la
-## pierre verte.
+## La sorcière de la forêt (#183) : elle n'est pas du village. Elle vit
+## seule dans sa hutte, au milieu d'une forêt (camp « sauvage », comme la
+## faune), amadoue les habitants et crie à l'apocalypse (ForestWitch). Elle
+## ne meurt pas : frappée, elle s'enfuit. Ses dessins viennent de ceux du
+## villageois, recolorés par tools/pixel-art/make_witch.py : robe violette,
+## chapeau pointu, bâton à la pierre verte.
 
 const TEXTURE: Texture2D = preload("res://assets/shared/units/witch.png")
 const TEX_CARRY_WOOD: Texture2D = preload("res://assets/shared/units/witch_carry_wood.png")
@@ -41,7 +38,7 @@ const ATTACK_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/shared/units/witch_attack_ne.png"),
 ]
 const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/witch_death.png")
-## Portrait : bouton de production et toast d'arrivée.
+## Portrait : la fiche, et les toasts.
 const PORTRAIT: Texture2D = preload("res://assets/shared/ui/portrait_witch.png")
 
 static var _shared_anims: UnitAnimations = null
@@ -66,18 +63,11 @@ func _ready() -> void:
 		first_name = pick_name(true, _names_in_use())
 	super._ready()
 
-## Sa part de fausses alertes (0 à 1) : 0,4 au début, moins avec
-## l'intelligence gagnée et les mois passés au village.
-func false_rate() -> float:
-	var top: float = Apocalypses.num("sorciere", "fausses", 0.4)
-	var gained: float = 0.0
-	var months: float = 0.0
-	if stats != null and life != null:
-		gained = maxf(0.0, stats.get_stat("intelligence") - float(life.base.get("intelligence", stats.get_stat("intelligence"))))
-		months = life.age
-	var rate: float = top - gained * Apocalypses.num("sorciere", "baisse_intelligence", 0.03) \
-		- months * Apocalypses.num("sorciere", "baisse_mois", 0.01)
-	return clampf(rate, Apocalypses.num("sorciere", "plancher", 0.15), top)
+## On ne la tue pas : à un point de vie, elle s'enfuit (ForestWitch.chase).
+func take_damage(amount: float, source: Node = null) -> float:
+	if health != null:
+		amount = minf(amount, maxf(0.0, health.hp - 1.0))
+	return super(amount, source)
 
 func _make_animations() -> UnitAnimations:
 	if _shared_anims == null:

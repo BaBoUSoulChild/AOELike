@@ -3,21 +3,24 @@
 ![](res://assets/shared/ui/portrait_witch.png)
 
 ## Ce que c'est
-Une femme du village qui lit l'avenir dans la fumée de son chaudron. Elle vit dans sa hutte et pressent les [apocalypses](apocalypses) bien avant qu'elles n'arrivent. Comme tous les humains, elle sait aussi récolter, bâtir et se battre.
+Une femme qui n'est pas du village. Elle vit seule dans une hutte, au milieu d'une forêt, comme les bêtes sauvages, et lit l'avenir dans la fumée de son chaudron. On ne la fait pas venir : elle s'installe d'elle-même, quelques minutes après le début d'une partie avec des [apocalypses](apocalypses). Son but : retourner les esprits des habitants pour renverser le village.
 
 ## Comment ça marche
-- La hutte de la sorcière est au menu « Construire » dès le début : {hutte.cout}, {hutte.pv} PV, en bois.
-- Une fois la hutte finie, sélectionnez-la pour y produire une sorcière : {sorciere.cout}, une place de population. Une seule sorcière par hutte.
-- Elle part avec une intelligence de {sorciere.intelligence}, la plus haute du village.
-- Tant que le village a une sorcière, chaque vraie apocalypse est annoncée environ {sorciere.avance} minutes à l'avance, une journée de jeu : un toast dit quoi, où (« au nord », « tout près du village »…) et dans combien de temps, et la zone clignote sur la mini-carte. Elle n'en rate jamais une.
-- Mais elle se trompe parfois : au début, {sorciere.fausses} alertes sur 10 sont fausses. Une fausse alerte se termine sans rien, avec un toast « Fausse alerte ».
-- Elle se trompe moins avec l'expérience : {sorciere.baisse_intelligence} points de moins par point d'intelligence gagné, {sorciere.baisse_mois} de moins par mois passé au village, jamais moins de {sorciere.plancher} %.
-- Si elle meurt, plus de prévisions : produisez-en une autre dans la hutte.
+- Elle s'installe environ {sorciere.apparition} minutes après le début de la partie, au milieu d'une forêt, à {sorciere.distance} mètres au moins de la Maison commune. Un toast dit de quel côté ; un clic dessus mène à sa hutte.
+- De temps en temps, toutes les {sorciere.visite_min} à {sorciere.visite_max} minutes environ, elle sort de la forêt et vient au village. Elle y reste {sorciere.duree} secondes et va de personne en personne.
+- Elle amadoue ceux qui passent à moins de {sorciere.portee} mètres d'elle. Plus un habitant est intelligent, mieux il lui résiste : un villageois (intelligence {sorciere.villageois}) lui résiste à {sorciere.resiste_villageois} %, un artisan ({sorciere.artisan}) à {sorciere.resiste_artisan} %. Elle a {sorciere.intelligence} d'intelligence. Un villageois est amadoué après environ {sorciere.contact} secondes à son contact.
+- Un habitant amadoué perd {sorciere.humeur} points d'[humeur](humeur) et tout son courage : il fuit au lieu de se battre. Il refuse parfois un ordre pénible (jusqu'à {sorciere.refus} % des fois quand elle le tient tout entier). Loin d'elle, il se libère peu à peu, en {sorciere.liberation} minutes environ.
+- Quand trop d'habitants sont mécontents, c'est la grève, puis les départs : c'est ainsi qu'elle cherche à renverser le village.
+- Elle crie à l'apocalypse : quand une vraie apocalypse approche (environ {sorciere.avance} minutes avant, une journée de jeu), elle vient l'annoncer au village. Un toast dit quoi, où et dans combien de temps. Elle n'en rate jamais une vraie, mais elle ment aussi : environ {sorciere.fausses} alertes sur 10 sont fausses.
+- Une fausse alerte qui passe sans rien met tout le village de mauvaise humeur : {sorciere.rancoeur} points de moins pendant {sorciere.rancoeur_duree} minutes.
 
 ## Ce que ça change
-Au lieu de quelques secondes de signes naturels, le village a une journée pour se préparer : entretenir ou renforcer ses bâtiments, éloigner les habitants, construire un [abri](abri).
+La sorcière est à la fois une menace et un avertissement. Ses visites gâtent l'humeur du village, mais ses cris disent aussi ce qui vient : sans elle, plus aucune annonce, seulement les signes naturels quelques secondes avant le choc.
 
 ## Comment en tirer parti
-- Ne la laissez pas courir les dangers : sans elle, plus d'alertes.
-- Une alerte sur deux peut être fausse au début : préparez-vous sans tout arrêter ; sonnez l'alarme aux premiers grondements, quand c'est sûr.
-- Voir aussi : [les apocalypses](apocalypses), [le séisme](seisme), [l'âge et l'expérience](age-et-experience).
+- Pour la chasser, sélectionnez des habitants et faites un clic droit sur elle : au premier coup, elle s'enfuit. Elle ne meurt pas.
+- Vous pouvez aussi casser sa hutte ({hutte.pv} PV) : clic droit dessus avec des habitants sélectionnés.
+- Chassée, ou sa hutte cassée, elle disparaît et s'installe environ {sorciere.absence} minutes plus tard dans une autre forêt, au moins {sorciere.plus_loin} mètres plus loin du village. Plus elle est loin, plus ses visites sont longues à venir.
+- Envoyez de préférence vos habitants les plus intelligents (les artisans) au-devant d'elle : ils lui résistent mieux.
+- La chasser, c'est aussi perdre ses annonces pour un temps : à vous de choisir quand.
+- Voir aussi : [les apocalypses](apocalypses), [l'humeur](humeur), [le séisme](seisme).

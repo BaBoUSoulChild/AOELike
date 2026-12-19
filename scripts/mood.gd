@@ -36,9 +36,14 @@ const FEELINGS: Dictionary = {
 	"joie": {"effet": 20.0, "duree": 30.0},
 	"fierte": {"effet": 10.0, "duree": 60.0},
 	"fete": {"effet": 40.0, "duree": 120.0},
+	# une alerte de la sorcière qui ne s'est pas réalisée (#183)
+	"fausse_alerte": {"effet": -15.0, "duree": 180.0},
 }
+## Ressentis réglés dans vie.cfg [humeur] (effet, et « _duree »).
+const TUNED_FEELINGS: Array[String] = ["fierte", "fete", "fausse_alerte"]
 ## États qui durent tant que la cause dure (#88), effet dans vie.cfg.
-const CONDITIONS: Array[String] = ["faim", "epuisement", "froid", "maladie", "surmenage", "chaleur"]
+## « amadoue » : sous l'emprise de la sorcière de la forêt (#183).
+const CONDITIONS: Array[String] = ["faim", "epuisement", "froid", "maladie", "surmenage", "chaleur", "amadoue"]
 const MAX_STACK: float = 2.0
 
 ## Part des PV perdus (0 = indemne, 1 = mort).
@@ -55,12 +60,12 @@ var contagion: float = 0.0
 var unhappy_time: float = 0.0
 
 static func effect(feeling: String) -> float:
-	if feeling in ["fierte", "fete"]:
+	if TUNED_FEELINGS.has(feeling):
 		return LifeRules.num("humeur", feeling, float(FEELINGS[feeling]["effet"]))
 	return float(FEELINGS[feeling]["effet"])
 
 static func duration(feeling: String) -> float:
-	if feeling in ["fierte", "fete"]:
+	if TUNED_FEELINGS.has(feeling):
 		return LifeRules.num("humeur", feeling + "_duree", float(FEELINGS[feeling]["duree"]))
 	return float(FEELINGS[feeling]["duree"])
 

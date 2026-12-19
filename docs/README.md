@@ -2,7 +2,7 @@
 
 Ce dossier décrit **chaque objet du jeu et toutes ses caractéristiques**, pour la civilisation bretonne, la première (#91) : ce qui est déjà en jeu, ce que le PO a décidé, et ce qui reste proposé ou à définir. C'est la référence commune du PO et du développement : en cas de doute sur une règle ou un chiffre, c'est ici qu'on vérifie.
 
-État : à jour au 18 décembre 2026, avec le sprint 20 (« Le camp ennemi » : le mode Conquête), le sprint 19 (« Apocalypses » : séisme, abri, sorcière), le sprint « Confort » (prénoms dans les toasts, guérison des blessés, hôpital), l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
+État : à jour au 19 décembre 2026, avec le sprint 21 (« La sorcière de la forêt »), le sprint 20 (« Le camp ennemi » : le mode Conquête), le sprint 19 (« Apocalypses » : séisme, abri, sorcière), le sprint « Confort » (prénoms dans les toasts, guérison des blessés, hôpital), l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
 
 ## Comment lire ces pages
 Chaque valeur porte un statut :
@@ -37,7 +37,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Artisan | Humain | 🟢 en jeu (#54) | Sprint 10 | [Humains](03-humains.md#33-artisan---en-jeu-54) |
 | Soldat | Humain | 🟢 en jeu (#46) | Sprint 11 | [Humains](03-humains.md#34-soldat--sprint-11-46) |
 | Chevalier | Humain | 🟢 en jeu (#47) | Sprint 11 | [Humains](03-humains.md#35-chevalier--sprint-11-47) |
-| Sorcière | Humain | 🟢 en jeu (#78) | Sprint 19 | [Humains](03-humains.md#36-sorcière---en-jeu-78-sprint-19) |
+| Sorcière de la forêt | Humain (camp sauvage) | 🟢 en jeu (#78, #183) | Sprints 19 et 21 | [Humains](03-humains.md#36-sorcière-de-la-forêt---en-jeu-78-au-sprint-19-refondue-par-183) |
 | Recrue, retraité | Humain | 🟢 en jeu (#89) | Sprint 13 | [Humains](03-humains.md#38-recrues-et-retraités---en-jeu-89) |
 | Soldat et chevalier ennemis (pillards) | Humain | 🟢 en jeu (#56, #79) | Sprint 16 | [Humains](03-humains.md#39-unités-ennemies--sprint-16-56-79) |
 | Sanglier, marcassin | Animal | 🟢 en jeu (#42, #69) | Sprint 8 (petits : Sprint 13) | [Animaux](04-animaux.md#42-sanglier--sprint-8-41-42-43) |
@@ -51,7 +51,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Ferme | Bâtiment | 🟢 en jeu (#71) | Sprint 13 | [Bâtiments](05-batiments.md#ferme) |
 | Camps de bûcheron et de mineur | Bâtiment | 🟢 en jeu (#135) | Sprint 15 | [Bâtiments](05-batiments.md#camps-de-récolte-135) |
 | Hôpital | Bâtiment | 🟢 en jeu (#119) | Confort (après la V1) | [Bâtiments](05-batiments.md#hôpital-119) |
-| Hutte de sorcière | Bâtiment | 🟢 en jeu (#78) | Sprint 19 | [Bâtiments](05-batiments.md#hutte-de-sorcière) |
+| Hutte de sorcière | Bâtiment (de la sorcière) | 🟢 en jeu (#78, #183) | Sprints 19 et 21 | [Bâtiments](05-batiments.md#hutte-de-sorcière) |
 | Abri | Bâtiment | 🟢 en jeu (#60) | Sprint 19 | [Bâtiments](05-batiments.md#abri) |
 | Observatoire | Bâtiment | à venir | Sprint 21 (#85 ; décrit dans #78) | [Bâtiments](05-batiments.md#observatoire) |
 | Camp ennemi (caserne, écurie, palissade) | Bâtiment | 🟢 en jeu (#80) | Sprint 20 | [Bâtiments](05-batiments.md#bâtiments-ennemis) |

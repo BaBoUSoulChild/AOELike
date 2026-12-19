@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 18 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; PR à fusionner par le PO). Ensuite : le sprint 21, « Recherche et développement » (#85, #77, #86).
+État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (PR à fusionner par le PO), avant la recherche. Ensuite : le sprint 22, « Recherche et développement » (#85, #77, #86).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -34,9 +34,10 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | Session de test V1 | une partie de chaque mode par la partenaire du PO | ✅ retours traités au sprint 18 |
 | **Confort** (après la V1) | #117, #119 (#159 déjà livré) | ✅ fusionné (PR #181) |
 | **19 — Apocalypses** | #60, #74, #78 (la sorcière ; l'observatoire attend la recherche, #85) | ✅ fusionné (PR #182) |
-| **20 — Le camp ennemi** | #80 (le mode Conquête) | livré, PR à fusionner |
-| 21 — Recherche et développement | #85, #77, #86 | à faire |
-| Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94, #183 | — |
+| **20 — Le camp ennemi** | #80 (le mode Conquête) | ✅ fusionné (PR #185) |
+| **21 — La sorcière de la forêt** | #183 (choisi par le PO le 19/12, avant la recherche) | livré, PR à fusionner |
+| 22 — Recherche et développement | #85, #77, #86 | à faire |
+| Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
 
@@ -357,8 +358,8 @@ Choix du PO du 17/12 (« C puis A », décision 80) : après le sprint Confort. 
 - La hutte et l'abri ne sont pas dans l'atelier de dessin (comme l'hôpital et les camps).
 - Les personnages à l'abri pendant une sauvegarde ressortent au chargement (l'alerte n'est pas gardée).
 ### Reste à faire
-- L'observatoire (#78, deuxième partie) attend la technique « Astronomie » (#85, sprint 21) ; les autres apocalypses du catalogue (#60, docs/08) suivront.
-- **Nouveau principe de la sorcière, voulu par le PO (18/12, #183, Backlog, rien de codé)** : elle ne se produit plus ; c'est une entité indépendante qui vit dans la forêt, comme la faune. Elle amadoue les personnages qui passent près d'elle, s'approche du village à son gré pour « crier à l'apocalypse », et cherche à renverser le village en manipulant les esprits. Questions ouvertes dans #183 (ses prévisions restent-elles vraies, effets sur les personnages, sort de la hutte).
+- L'observatoire (#78, deuxième partie) attend la technique « Astronomie » (#85, sprint 22) ; les autres apocalypses du catalogue (#60, docs/08) suivront.
+- ~~Nouveau principe de la sorcière~~ : livré au sprint 21 (#183, voir plus bas). Le principe voulu par le PO (18/12) : elle ne se produit plus ; c'est une entité indépendante qui vit dans la forêt, comme la faune. Elle amadoue les personnages qui passent près d'elle, s'approche du village à son gré pour « crier à l'apocalypse », et cherche à renverser le village en manipulant les esprits. Questions ouvertes dans #183 (ses prévisions restent-elles vraies, effets sur les personnages, sort de la hutte).
 - Fermer #60, #74 et la partie sorcière de #78 sur GitHub, et ranger les tickets livrés et les jalons, quand le PO le valide.
 
 ## Sprint 20 : Le camp ennemi
@@ -386,7 +387,34 @@ Lancé le 18/12 (« Go la suite » du PO), selon la feuille de route (#50). Un c
 - L'atelier de dessin a de nouveaux dessins (caserne et écurie ennemies, palissade) : l'artefact « Atelier pixel art — AOELike » est à republier depuis `tools/pixel-editor/index.html` après la fusion.
 ### Reste à faire
 - Fermer #80 sur GitHub quand le PO le valide.
-- Sprint 21 : « Recherche et développement » (#85, #77, #86), puis l'observatoire (#78).
+- ~~Sprint 21 : recherche~~ : le PO a choisi d'abord la sorcière de la forêt (#183) ; la recherche devient le sprint 22.
+
+## Sprint 21 : La sorcière de la forêt
+Choix du PO du 19/12 (carte de décision après la fusion du sprint 20 : « Nouvelle sorcière (#183) », plutôt que la recherche ou le réglage de la Conquête). Ses réponses aux trois questions ouvertes de #183 : « Oui pour les 3 » (les propositions : prédictions vraies et fausses, effets sur les amadoués, retrait de la hutte et de la sorcière produites), avec trois précisions : l'emprise dépend de l'intelligence ; elle apparaît au milieu d'une forêt et peut venir jusqu'au centre du village au contact des gens ; on peut la chasser ou casser sa hutte, elle cherche alors une autre forêt plus loin pour recommencer (décision 82). Un commit pour #183 (avec la correction de la recette), puis la documentation.
+### Ce qui est livré
+- **#183 Sorcière de la forêt** :
+  - `ForestWitch` (`scripts/forest_witch.gd`, nœud enfant de la partie, créé avec les apocalypses quand elles sont actives) : états `ABSENT`, `HOME`, `VISIT`, `FLEE` ; `find_site` (la forêt la plus dense, par carrés de 6 × 6 tuiles, à `distance` m au moins, plus loin à chaque fois) ; `clearing` (une clairière autour de la hutte) ; `place` (la hutte, camp sauvage, et elle devant) ; visites au village (`start_visit`, de personne en personne) ; `spread_charm` (l'emprise, chaque seconde) ; `chase` (un coup, ou la hutte cassée : elle s'enfuit, disparaît, sa hutte tombe en ruine, puis elle revient plus loin) ; `seer_info` (la prévision, seulement quand elle est au village) ; `to_dict` / `load_dict` (clé `sorciere` de la sauvegarde). Touche F5 (mise au point) : elle s'installe tout de suite, ou part au village.
+  - `resources/sorciere.cfg` : `[foret]`, `[visite]`, `[emprise]`, `[prophetie]` (la section `[sorciere]` d'`apocalypses.cfg` est retirée).
+  - `Witch` : camp sauvage, ne meurt pas (un point de vie au moins). La hutte : `constructible = false`, ne produit plus rien ; la classe `sorciere` n'a plus de prix de production. Une sorcière du village d'une ancienne sauvegarde revient en villageoise.
+  - `Human.charm` (l'emprise, de 0 à 1, sauvegardée `emprise`), `is_charmed()`, `is_brave()` faux si amadoué ; condition d'humeur `amadoue` et ressenti `fausse_alerte` (`vie.cfg`, `Mood.TUNED_FEELINGS`) ; `Game.refuses` : un amadoué refuse un ordre pénible avec une chance `desobeissance` × emprise ; grief « les paroles de la sorcière » (refus, grève, départs).
+  - La partie : toasts et récits `sorciere_installee`, `sorciere_revient`, `sorciere_visite`, `sorciere_amadoue`, `sorciere_chassee`, `sorciere_hutte_cassee` ; la prévision devient « La sorcière crie à l'apocalypse : … » ; la hutte en violet sur la mini-carte ; les arbres devant la hutte s'effacent ; la sorcière se voit en silhouette derrière les arbres ; aide en bas de l'écran pour casser la hutte.
+  - Encyclopédie : `sorciere.md` réécrit (valeurs lues dans `sorciere.cfg`), `apocalypses.md` et `humeur.md` relus. Docs 02, 03, 05, 08, README mis à jour.
+  - Tests : `test_witch` réécrit (45 vérifications : fiches, installation en forêt, prophétie au village, emprise selon l'intelligence, humeur, courage, refus, fausse alerte, chasse, réinstallation plus loin, hutte cassée, sauvegarde, ancienne sauvegarde).
+- Recette : `tests/acceptation/RESULTATS-2026-12-19-sprint21.md` ; un défaut trouvé et corrigé (la hutte disparaissait sous les arbres). Captures dans `/mnt/project-files/recette-sorciere/`.
+- Tests : 82 fichiers, 2 025 vérifications, vertes en passe normale et en passe lente.
+### Valeurs proposées (🟡, à régler en jouant)
+- Installation 5 min après le début, à 60 m au moins de la Maison commune, dans une forêt d'au moins 12 arbres (carré de 6 × 6 tuiles) ; absence de 4 min après la chasse ; 40 m plus loin à chaque fois.
+- Visites toutes les 4 à 8 min, 60 s au village.
+- Emprise : à 6 m, 0,05 par seconde × (1 − intelligence / 12) ; amadoué à 0,5 (un villageois en 15 s, un artisan en 20 s) ; −0,004 par seconde loin d'elle (environ 2 min pour s'en remettre) ; humeur −25 ; refus jusqu'à 50 %.
+- Prophétie : une journée (600 s) d'avance, 4 alertes sur 10 fausses ; une fausse alerte : humeur −15 pendant 3 min.
+### Points à surveiller
+- La sorcière n'existe qu'avec les apocalypses (réglage de l'écran titre) : avec « Jamais », ni sorcière ni prévision.
+- Un habitant amadoué obéit encore aux ordres d'attaque (seuls les ordres pénibles sont refusés) : on peut donc envoyer un amadoué la chasser.
+- Le mode Village paisible dit « pas d'ennemis à l'horizon » : la sorcière n'est pas un ennemi au sens du jeu (camp sauvage), mais elle gêne le village.
+- Pas de sorcière dans le tutoriel (il n'a pas d'apocalypses).
+### Reste à faire
+- Fermer #183 sur GitHub quand le PO le valide.
+- Sprint 22 : « Recherche et développement » (#85, #77, #86), puis l'observatoire (#78).
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

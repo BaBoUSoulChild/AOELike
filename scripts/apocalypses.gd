@@ -6,14 +6,14 @@ class_name Apocalypses
 ## et la force de chaque apocalypse, selon le réglage « Apocalypses » de
 ## l'écran titre (jamais, rare, normale, fréquente : resources/apocalypses.cfg).
 ## Il les annonce : d'abord la prévision, si le village a de quoi les voir
-## venir (la sorcière, #78), puis les signes naturels juste avant le choc,
+## venir (la sorcière de la forêt, au village, #183), puis les signes naturels juste avant le choc,
 ## enfin le choc lui-même. Ce que fait chaque apocalypse (le séisme, #74)
 ## est l'affaire de la partie, qui écoute ses signaux.
 ##
 ## La prévision ne rate jamais une vraie apocalypse (décision du PO) ; elle
 ## peut donner de fausses alertes : chaque vraie annonce en entraîne une
-## fausse avec la probabilité qui donne le bon taux (4 sur 10 pour une
-## sorcière débutante, #78).
+## fausse avec la probabilité qui donne le bon taux (4 sur 10 pour la
+## sorcière, #183).
 
 ## Une apocalypse annoncée par la prévision (vraie ou fausse).
 signal forecast(event: Event)

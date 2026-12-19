@@ -1232,10 +1232,6 @@ func produce(class_id: String, b: Building) -> bool:
 			notify(ToastStack.Category.REFUSAL, "Population maximum : construisez une maison")
 		narrate("population_max", {"max": pop_capacity(), "plafond": POP_LIMIT})
 		return false
-	# une sorcière par hutte (#78, décidé)
-	if class_id == "sorciere" and witches_wanted() >= witch_huts():
-		notify(ToastStack.Category.REFUSAL, MSG_ONE_WITCH)
-		return false
 	var cost: Dictionary = UnitStats.production_cost(class_id)
 	if not can_afford(cost):
 		notify(ToastStack.Category.REFUSAL, _missing_text(cost))
@@ -1243,33 +1239,6 @@ func produce(class_id: String, b: Building) -> bool:
 	pay(cost)
 	b.enqueue(class_id)
 	return true
-
-const MSG_ONE_WITCH: String = "Chaque hutte loge une seule sorcière"
-
-## Les huttes de sorcière terminées et debout.
-func witch_huts() -> int:
-	var n: int = 0
-	for b: Building in _buildings:
-		if b is WitchHut and b.built and not b.is_ruined():
-			n += 1
-	return n
-
-## Les sorcières du village, vivantes ou dans une file de production.
-func witches_wanted() -> int:
-	var n: int = witches().size()
-	for b: Building in _buildings:
-		if is_instance_valid(b):
-			n += b.get_queue().count("sorciere")
-	return n
-
-## Les sorcières vivantes du village.
-func witches() -> Array[Witch]:
-	var out: Array[Witch] = []
-	for v: Human in _villagers:
-		if is_instance_valid(v) and v is Witch and not v.is_dead() and not v.retired \
-				and v.faction == Unit.Faction.PLAYER:
-			out.append(v as Witch)
-	return out
 
 ## Une unité sort d'un bâtiment.
 func _on_unit_produced(b: Building, class_id: String) -> void:
@@ -2281,6 +2250,8 @@ func _mini_map_buildings() -> Array:
 		for t: Vector2i in b.tiles:
 			top = Vector2i(mini(top.x, t.x), mini(top.y, t.y))
 		var color: Color = MiniMap.COLOR_BUILDING if b.is_own() else Factions.color_of(b.faction)  # #80
+		if b is WitchHut and not b.is_own():
+			color = WITCH_COLOR  # la hutte de la sorcière (#183)
 		out.append([top, b.get_footprint_tiles(), MiniMap.COLOR_RUIN if b.is_ruined() else color])
 	return out
 
@@ -3607,6 +3578,10 @@ func help_text() -> String:
 	if b != null and is_instance_valid(b):
 		if b.is_ruined():
 			return "%s en ruine · %s ailleurs : désélectionner" % [b.display_name(), tap]
+		if b is WitchHut and not b.is_own():
+			# la hutte de la sorcière (#183) : la casser la chasse
+			return "%s · Sélectionnez des habitants, puis %s : la casser (la sorcière s'en ira plus loin) · %s ailleurs : désélectionner" \
+				% [b.display_name(), "tap dessus" if _touch_mode else "clic droit dessus", tap]
 		if not b.is_own():
 			# un bâtiment ennemi (#80) : comment l'attaquer
 			return "%s · Sélectionnez vos soldats, puis %s : l'attaquer · %s ailleurs : désélectionner" \
@@ -4152,7 +4127,7 @@ func _move_camera_keyboard(delta: float) -> void:
 ## F4 : 100 dégâts à la Maison commune (débogage, #45) ; F6 : moment suivant de
 ## la journée, F7 : temps suivant (débogage, #58), F8 : un mois plus tard
 ## (débogage, #57) ; F9 : images par
-## seconde (mesure de la fluidité, #51) ; F10 : la vague suivante arrive
+## seconde (mesure de la fluidité, #51) ; F5 : la sorcière s'installe ou vient au village (#183) ; F10 : la vague suivante arrive
 ## tout de suite (débogage, #79).
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion:
@@ -4168,6 +4143,10 @@ func _input(event: InputEvent) -> void:
 			and (event as InputEventKey).keycode == KEY_F2:
 		# mise au point (#60) : un séisme dans quelques secondes, avec ses signes
 		build_apocalypses("jamais").trigger("seisme", true)
+	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
+			and (event as InputEventKey).keycode == KEY_F5 and forest_witch != null:
+		# mise au point (#183) : la sorcière s'installe tout de suite, ou vient au village
+		forest_witch.skip_to_next()
 	elif event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo \
 			and (event as InputEventKey).keycode == KEY_F4:
 		debug_damage_town_center()
@@ -5014,6 +4993,9 @@ func find_covers() -> Dictionary:
 	_covered_now.clear()
 	# les siens, et les ennemis : un pillard derrière un bâtiment reste visible (recette du sprint 16)
 	var watched: Array[Human] = _villagers + _foes
+	# la sorcière, au milieu de sa forêt (#183)
+	if forest_witch != null and forest_witch.is_present():
+		watched.append(forest_witch.witch)
 	for h: Human in watched:
 		if not is_instance_valid(h) or h.is_dead() or not h.visible:
 			continue
@@ -5040,7 +5022,24 @@ func find_covers() -> Dictionary:
 					break
 		if covered:
 			_covered_now[h] = true
+	# la hutte de la sorcière, au milieu de sa forêt (#183) : les arbres
+	# devant elle s'effacent, pour qu'on la voie et qu'on puisse la casser
+	var hut: WitchHut = forest_witch.hut if forest_witch != null else null
+	if hut != null and is_instance_valid(hut) and not hut.is_ruined():
+		for n: ResourceNode in resources_in(Rect2(hut.position + COVER_ZONE.position, COVER_ZONE.size)):
+			if n.resource_type != ResourceNode.Type.WOOD or n.is_depleted() or n._sprite == null \
+					or n.position.y <= hut.position.y:
+				continue
+			for probe: Vector2 in HUT_PROBES:
+				if Geometry2D.is_point_in_polygon(hut.position + probe - n.position, n.get_hit_shape()):
+					out[n._sprite] = true
+					break
 	return out
+
+## Points du dessin de la hutte de la sorcière, depuis le centre de son
+## emprise : un arbre devant l'un d'eux s'efface.
+const HUT_PROBES: Array[Vector2] = [Vector2(0.0, -110.0), Vector2(-70.0, -40.0), Vector2(70.0, -40.0),
+	Vector2(0.0, -20.0), Vector2(-40.0, -80.0), Vector2(40.0, -80.0)]
 
 ## Vrai si ce dessin s'efface en ce moment pour montrer un des siens.
 func is_see_through(sprite: Sprite2D) -> bool:
@@ -5075,12 +5074,14 @@ const MOOD_INTERVAL: float = 5.0
 const GRIEVANCE_TEXT: Dictionary = {
 	"faim": "la faim", "epuisement": "l'épuisement", "froid": "le froid", "maladie": "la maladie",
 	"surmenage": "le surmenage", "douleur": "les blessures", "peur": "la peur", "deuil": "le deuil",
+	"amadoue": "les paroles de la sorcière", "fausse_alerte": "les fausses alertes",
 }
 ## Le remède, pour le narrateur de la grève.
 const GRIEVANCE_CURE: Dictionary = {
 	"faim": "nourrissez le village", "epuisement": "laissez-les se reposer", "froid": "bâtissez des maisons près du travail",
 	"maladie": "laissez-les se soigner au repos", "surmenage": "accordez des pauses", "douleur": "laissez-les guérir",
 	"peur": "éloignez le danger", "deuil": "laissez passer le chagrin",
+	"amadoue": "chassez la sorcière ou cassez sa hutte", "fausse_alerte": "laissez passer la colère",
 }
 var _mood_timer: float = 0.0
 var _strikers: Array[Human] = []
@@ -5122,10 +5123,15 @@ func refuses(v: Human) -> bool:
 		return true
 	if v.mood.value() < LifeRules.num("humeur", "refus_sous", 20.0):
 		return _mood_rng.randf() < LifeRules.num("humeur", "refus_chance", 0.5)
+	# amadoué par la sorcière (#183) : d'autant plus qu'elle le tient
+	if v.is_charmed():
+		return _mood_rng.randf() < v.charm * ForestWitch.num("emprise", "desobeissance", 0.5)
 	return false
 
 func _say_refusal(v: Human) -> void:
 	var cause: String = "greve" if _strikers.has(v) else v.mood.main_grievance()
+	if cause != "greve" and v.is_charmed() and v.mood.value() >= LifeRules.num("humeur", "refus_sous", 20.0):
+		cause = "amadoue"
 	var vars: Dictionary = v.name_vars()
 	vars["camarade"] = v.mood.about("deuil")
 	var text: String = str(Recits.value("bulles.refus", cause, ""))
@@ -5393,6 +5399,7 @@ func build_apocalypses(frequency: String) -> Apocalypses:
 	apocalypses.false_alarm.connect(_on_false_alarm)
 	if apocalypses.is_on():
 		_build_alarm_button()
+		build_forest_witch()
 	return apocalypses
 
 func _build_alarm_button() -> void:
@@ -5424,17 +5431,10 @@ func _build_alarm_button() -> void:
 func get_alarm_button() -> Button:
 	return _alarm_button
 
-## Qui voit venir les apocalypses (#78) : rien tant que le village n'a pas
-## de sorcière.
+## Qui voit venir les apocalypses : la sorcière de la forêt, quand elle
+## est au village pour les crier (#183) ; personne sinon.
 func seer_info() -> Dictionary:
-	var best: Witch = null
-	for w: Witch in witches():
-		if best == null or w.false_rate() < best.false_rate():
-			best = w
-	if best == null:
-		return {}
-	return {"nom": "La sorcière " + best.get_display_name(), "avance": Apocalypses.num("sorciere", "avance", 600.0),
-		"fausses": best.false_rate()}
+	return forest_witch.seer_info() if forest_witch != null else {}
 
 func toggle_alarm() -> void:
 	if alarm_on:
@@ -5509,7 +5509,7 @@ func _apocalypse_vars(e: Apocalypses.Event) -> Dictionary:
 ## La prévision (#78) : un toast, le narrateur, la zone sur la mini-carte.
 func _on_apocalypse_forecast(e: Apocalypses.Event) -> void:
 	var vars: Dictionary = _apocalypse_vars(e)
-	notify(ToastStack.Category.ALERT, "%s pressent un %s %s, d'ici %s" % [e.seer, vars["apocalypse"], vars["ou"],
+	notify(ToastStack.Category.ALERT, "%s crie à l'apocalypse : un %s %s, d'ici %s" % [e.seer, vars["apocalypse"], vars["ou"],
 		vars["delai"]], e.center)
 	if _mini_map != null:
 		_mini_map.ping(e.center, 10.0)
@@ -5545,6 +5545,10 @@ func _on_false_alarm(e: Apocalypses.Event) -> void:
 	var vars: Dictionary = _apocalypse_vars(e)
 	notify(ToastStack.Category.PRODUCTION, "Fausse alerte : pas de %s %s" % [vars["apocalypse"], vars["ou"]], e.center)
 	narrate("fausse_alerte", vars)
+	# on a eu peur pour rien : le village en veut à la sorcière (#183)
+	for v: Human in _villagers:
+		if is_instance_valid(v) and not v.is_dead():
+			v.mood.feel("fausse_alerte")
 
 ## La secousse de l'écran, plus forte près de l'épicentre (de 0 à 1).
 func _camera_shake(at: Vector2, strength: float, seconds: float) -> void:
@@ -5702,6 +5706,65 @@ func _build_raids() -> void:
 # Le camp ennemi (#80) : le mode Conquête
 # -------------------------------------------------------------------------------
 ## Le camp ennemi de la Conquête, ou null.
+# -------------------------------------------------------------------------------
+# La sorcière de la forêt (#183)
+# -------------------------------------------------------------------------------
+## Elle vit dans sa forêt et vient au village (seulement avec les
+## apocalypses) ; null sinon.
+var forest_witch: ForestWitch = null
+## Sa couleur sur la mini-carte : le violet de sa robe.
+const WITCH_COLOR: Color = Color8(150, 80, 190)
+
+func build_forest_witch() -> ForestWitch:
+	if forest_witch != null:
+		return forest_witch
+	forest_witch = ForestWitch.new()
+	forest_witch.name = "SorciereDeLaForet"
+	forest_witch.setup(self, map_rng("sorciere"))
+	add_child(forest_witch)
+	forest_witch.settled.connect(_on_witch_settled)
+	forest_witch.visit_started.connect(_on_witch_visit)
+	forest_witch.charmed.connect(_on_witch_charmed)
+	forest_witch.chased.connect(_on_witch_chased)
+	return forest_witch
+
+func _witch_vars() -> Dictionary:
+	var at: Vector2 = forest_witch.hut.position if forest_witch.hut != null and is_instance_valid(forest_witch.hut) \
+		else (forest_witch.witch.position if forest_witch.witch != null else Vector2.ZERO)
+	return {"direction": direction_text(at - _town_center.position) if _town_center != null else "",
+		"distance": roundi(forest_witch.distance)}
+
+## Elle s'installe (la première fois, ou plus loin après avoir été chassée).
+func _on_witch_settled(hut: WitchHut) -> void:
+	if _loading or game_over:
+		return
+	var vars: Dictionary = _witch_vars()
+	var first: bool = forest_witch.settled_count <= 1
+	notify(ToastStack.Category.ALERT, ("Une sorcière s'est installée dans la forêt, %s" if first
+		else "La sorcière s'est réinstallée plus loin, %s") % vars["direction"], hut.position)
+	if _mini_map != null:
+		_mini_map.ping(hut.position, BERRY_PING_SECONDS)
+	narrate("sorciere_installee" if first else "sorciere_revient", vars)
+
+func _on_witch_visit() -> void:
+	if game_over or forest_witch.witch == null:
+		return
+	notify(ToastStack.Category.ALERT, "La sorcière sort de la forêt et vient au village", forest_witch.witch.position)
+	narrate("sorciere_visite", _witch_vars())
+
+func _on_witch_charmed(h: Human) -> void:
+	if game_over:
+		return
+	narrate("sorciere_amadoue", h.name_vars(), h)
+
+func _on_witch_chased(by_hut: bool) -> void:
+	if game_over:
+		return
+	notify(ToastStack.Category.PRODUCTION, "La sorcière s'enfuit : elle ira s'installer plus loin",
+		forest_witch.witch.position if forest_witch.witch != null and is_instance_valid(forest_witch.witch) else Vector2.INF)
+	narrate("sorciere_hutte_cassee" if by_hut else "sorciere_chassee", {"absence": EndScreen.duration_text(
+		ForestWitch.num("foret", "absence", 240.0))})
+
 var enemy_camp: EnemyCamp = null
 const MSG_SIEGE_NOBODY: String = "Personne dans la sélection ne peut attaquer"
 
@@ -5813,6 +5876,11 @@ func _on_foe_building_destroyed(b: Building) -> void:
 		return
 	if _loading:
 		return  # une partie reprise (#152) : rien à raconter
+	if b is WitchHut:
+		_unblock(b)
+		if forest_witch != null and forest_witch.hut == b:
+			forest_witch.on_hut_lost(b)
+		return
 	notify(ToastStack.Category.PRODUCTION, "%s est détruit%s" % [b.the_name(true), b.e()], b.position)
 
 func _on_camp_producer_lost(b: Building) -> void:
@@ -6059,6 +6127,9 @@ func restore_building(type_id: String, top: Vector2i, material: String, done: bo
 ## Un humain de la partie reprise (#152) : sa fiche, son prénom, sa vie.
 func restore_human(e: Dictionary) -> Human:
 	var class_id: String = str(e.get("classe", "villageois"))
+	# une sorcière du village (sprint 19) : on ne la produit plus (#183)
+	if class_id == "sorciere":
+		class_id = "villageois"
 	var v: Human = _make_human(class_id)
 	var stats: UnitStats = UnitStats.roll(class_id)
 	var sheet: Dictionary = e.get("fiche", {})

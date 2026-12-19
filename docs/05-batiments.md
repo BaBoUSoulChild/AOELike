@@ -79,7 +79,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Ferme | 60 bois | 100 | environ 25 bois et 50 pierre | 150 |
 | Camp de bûcheron, camp de mineur (#135) | 100 bois 🔵 | 200 🔵 | — (bois seulement) | — |
 | Hôpital (#119) | 300 bois et 200 or 🟡 | 500 🟡 | — (bois seulement) | — |
-| Hutte de sorcière | 75 bois | 150 | environ 30 bois et 65 pierre | 225 |
+| Hutte de sorcière (celle de la sorcière, #183) | — | 150 | — | — |
 | Abri | 100 bois | 300 | environ 40 bois et 85 pierre | 450 |
 | Marché | 175 bois | 350 | environ 75 bois et 145 pierre | 525 |
 | Forge | 150 bois et 50 or | 350 | environ 65 bois, 125 pierre et 50 or | 525 |
@@ -214,13 +214,14 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Fonction | Échanger des ressources contre des pièces, et inversement 🔵 ; prix selon l'offre et la demande 🔵 |
 
 ### Hutte de sorcière
-🟢 **En jeu** (sprint 19, #78). Petit bâtiment en bois où vit la sorcière. `WitchHut` (`scenes/entities/witch_hut.gd`), `[hutte_sorciere]` de `batiments.cfg`.
+🟢 **En jeu** (sprint 19, #78 ; depuis #183, c'est celle de la sorcière de la forêt). `WitchHut` (`scenes/entities/witch_hut.gd`), `[hutte_sorciere]` de `batiments.cfg`.
 
 | Caractéristique | Valeur |
 |---|---|
-| Disponible | Dès le début de la partie 🟢 |
-| Coût, PV | 75 bois, 150 PV 🟢 ; travail 100, 2 × 2 tuiles 🟡 ; en bois seulement 🟡 (la version en pierre du tableau plus haut n'est pas proposée) |
-| Produit | La sorcière : 50 or, 1 place, une seule par hutte 🟢 |
+| Qui la bâtit | La sorcière, au milieu d'une forêt (`ForestWitch`) ; elle n'est plus au menu « Construire » (`constructible = false`) 🟢 |
+| PV | 150 PV 🟢 ; 2 × 2 tuiles ; une clairière autour, et les arbres devant elle s'effacent pour qu'on la voie 🟢 |
+| La casser | Habitants sélectionnés, clic droit dessus : en ruine, la sorcière s'en va plus loin 🟢 |
+| Produit | Rien (on ne produit plus de sorcière, #183) 🟢 |
 | Apparence | Hutte ronde de clayonnage sous un chaume pointu, chaudron fumant, bâton à crâne 🟢 (`tools/pixel-art/make_witch_hut.py`, brouillon 🟡) |
 
 ### Observatoire

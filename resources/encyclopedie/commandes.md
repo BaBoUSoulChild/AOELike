@@ -21,7 +21,7 @@ Tout se joue à la souris ou au doigt. Le jeu passe aux commandes au doigt dès 
 - Touchez de nouveau le personnage sélectionné, ou le bouton ✕ de sa fiche : il n'est plus sélectionné. Si d'autres des vôtres sont sous votre doigt, c'est le suivant qui est pris.
 - Appui long sur un personnage : le mode **Multi-sélection** s'ouvre. Chaque personnage touché s'ajoute au groupe, ou en sort s'il y était. « Tous à l'écran » prend tous ceux que vous voyez. **OK** garde le groupe : touchez alors un sanglier, une mine ou le sol, et tout le groupe obéit. **✕** abandonne.
 - Glisser un doigt déplace la vue, pincer zoome.
-- De très loin, chaque humain devient sa tête dans un médaillon : bordé de bleu pour les vôtres (plus clair s'il est sélectionné), de rouge pour l'ennemi. Les animaux aussi montrent leur tête : médaillon brun pour le gibier, rouge pour les sangliers. L'or, la pierre et les baies ont leur icône.
+- De très loin, chaque humain devient sa tête dans un médaillon : bordé de bleu pour les vôtres (plus clair s'il est sélectionné), de rouge pour l'ennemi. Le chevalier se reconnaît au plumet rouge de son casque. Les animaux aussi montrent leur tête : médaillon brun pour le gibier, rouge pour les sangliers. L'or, la pierre et les baies ont leur icône.
 - Un arbre ou un bâtiment devant un de vos personnages devient transparent, et le personnage caché se dessine par-dessus en silhouette bleue (rouge pour un ennemi) : vous le voyez derrière, et vous pouvez le sélectionner au travers.
 
 **Dans les deux cas**

@@ -7,7 +7,7 @@ La première ressource du village. Il sert à produire des villageois et à bât
 
 ## Comment ça marche
 - Les arbres ont leur vraie taille. Un jeune arbre mesure {arbres.jeune_hauteur} m et donne {arbres.jeune_bois} bois ; un arbre adulte, {arbres.adulte_hauteur} m et {arbres.adulte_bois} bois ; un grand arbre, plus rare, {arbres.grand_hauteur} m et {arbres.grand_bois} bois.
-- Cinq espèces poussent en bosquets : le chêne, le sapin, le pin parasol, le bouleau et le saule pleureur. Le sapin et le pin restent verts toute l'année, sous un peu de neige en hiver ; le bouleau et le saule jaunissent à l'automne et perdent leurs feuilles en hiver. Toutes donnent le même bois, selon leur taille.
+- Six espèces poussent en bosquets : le chêne, le sapin, le pin parasol, le bouleau, le saule pleureur et l'érable roux. Le sapin et le pin restent verts toute l'année, sous un peu de neige en hiver ; le bouleau et le saule jaunissent à l'automne et perdent leurs feuilles en hiver. L'érable roux se couvre de petites fleurs rouges au printemps et s'embrase de rouge et d'orange à l'automne. Toutes donnent le même bois, selon leur taille.
 
 ![Un sapin](res://assets/shared/resources/tree_sapin_jeune.png)
 
@@ -16,6 +16,8 @@ La première ressource du village. Il sert à produire des villageois et à bât
 ![Un bouleau](res://assets/shared/resources/tree_bouleau_jeune.png)
 
 ![Un saule pleureur](res://assets/shared/resources/tree_saule_jeune.png)
+
+![Un érable roux à l'automne](res://assets/shared/resources/tree_erable_jeune_autumn.png)
 
 - Clic droit sur un arbre avec des villageois sélectionnés : ils le coupent, puis rapportent le bois à la [Maison commune](town-center).
 - Jusqu'à {ressource.places} villageois travaillent autour d'un même arbre, chacun à sa place.

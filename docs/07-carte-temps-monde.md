@@ -65,9 +65,9 @@ Ce que cela donne en temps réel 🔵 :
 
 | Saison (tempéré) | Froid 🟡 | Météo la plus fréquente 🟡 | Décor 🟢 |
 |---|---|---|---|
-| Printemps | la nuit | pluie, nuages | herbe d'un vert tendre, chênes en fleurs, bouleaux et saules vert tendre, pousses claires des résineux (nouveau style), papillons et lucioles |
+| Printemps | la nuit | pluie, nuages | herbe d'un vert tendre, chênes en fleurs, bouleaux et saules vert tendre, érables semés de fleurs rouges, pousses claires des résineux (nouveau style), papillons et lucioles |
 | Été | aucun (nuits douces) | soleil, canicule, orages | herbe un peu jaunie |
-| Automne | la nuit | nuages, pluie, vent, brouillard | herbe roussie, arbres roux, feuilles qui tombent ; plus d'insectes |
+| Automne | la nuit | nuages, pluie, vent, brouillard | herbe roussie, arbres roux, érables rouge vif, feuilles qui tombent ; plus d'insectes |
 | Hiver | jour et nuit, loin des bâtiments | neige, nuages | herbe terne, feuillus nus, résineux enneigés, buissons de baies nus ; neige sur les rochers, les buissons et la grotte (couches `_snow.png` de `make_snow_caps.py`, un seul réglage `ResourceNode.set_snow`) ; plus d'insectes |
 
 Le froid est celui de la nuit (#57) : −10 % de force loin des bâtiments. Les arbres d'automne et d'hiver ont leurs propres dessins, tirés avec ceux d'été par `tools/pixel-art/make_trees_v2.py` (nouveau style). Les fermes (rien ne pousse en hiver), les baies plus abondantes en été et les naissances du printemps viendront avec leurs tickets (#71, #69).

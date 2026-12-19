@@ -72,7 +72,7 @@ void fragment() {
 	// canicule : l'herbe jaunit par plaques
 	if (dry > 0.001) {
 		float m = smoothstep(1.0 - dry, 1.0 - dry + 0.2, n.r * 0.7 + fine * 0.3);
-		c = over(c, vec3(0.78, 0.7, 0.32), 0.45 * m * dry);
+		c = over(c, vec3(0.94, 0.88, 0.68), 0.4 * m * dry);
 	}
 	// sentiers : l'usure, entre les centres des tuiles, bordée de taches
 	float wear = texture(wear_map, (tile + 0.5) / map_size).r;
@@ -98,15 +98,17 @@ void fragment() {
 	}
 	// pluie : le sol s'assombrit, des flaques se forment dans les creux
 	if (wet > 0.001) {
-		c = over(c, vec3(0.08, 0.12, 0.1), 0.22 * wet);
+		// mouillé : le sol prend un reflet bleu (rampe Eau), sans noircir
+		c = over(c, vec3(0.35, 0.5, 0.7), 0.2 * wet);
 		float puddle = step(1.0 - 0.14 * wet, n.b) * step(0.25, fine);
-		c = over(c, mix(vec3(0.42, 0.52, 0.66), vec3(0.62, 0.7, 0.8), fine), 0.6 * puddle);
+		c = over(c, mix(vec3(0.475, 0.635, 0.8), vec3(0.64, 0.77, 0.87), step(0.6, fine)), 0.75 * puddle);
 	}
 	// neige : des plaques blanches qui s'étendent jusqu'à tout couvrir
 	if (snow > 0.001) {
 		float level = n.r * 0.75 + fine * 0.25;
 		float cover = step(level, snow * 1.15 - 0.05);
-		vec3 white = mix(vec3(0.86, 0.9, 0.97), vec3(0.97, 0.98, 1.0), fine);
+		// neige : blanc lilas (rampe Brume), en aplats
+		vec3 white = mix(vec3(0.91, 0.87, 0.94), vec3(0.97, 0.95, 0.98), step(0.5, fine));
 		c = over(c, white, 0.94 * cover);
 	}
 	COLOR = c.a > 0.0 ? vec4(c.rgb / c.a, c.a) : vec4(0.0);

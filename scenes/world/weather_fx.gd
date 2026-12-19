@@ -76,7 +76,7 @@ var _fog_t: float = 0.0
 func _ready() -> void:
 	layer = 5
 	fog = ColorRect.new()
-	fog.color = Color(0.86, 0.88, 0.9, 0.0)
+	fog.color = Color(0.91, 0.87, 0.94, 0.0)  # brume lilas (nouveau style)
 	fog.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	fog.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(fog)

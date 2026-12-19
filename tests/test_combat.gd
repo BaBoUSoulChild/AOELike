@@ -101,7 +101,11 @@ func _check_brave_ripostes() -> void:
 func _check_fearful_flees() -> void:
 	var v: Villager = game._villagers[2]
 	v.stats.brave = false
-	var tree: ResourceNode = nearest_resource(ResourceNode.Type.WOOD, v.position)
+	# l'arbre le plus proche de la Maison commune : la fuite reste courte. La
+	# carte change à chaque partie de test ; sur certaines, l'arbre le plus
+	# proche du villageois est à plus de 20 m de l'abri, et le sanglier le
+	# rattrapait et le tuait en route (échec de la passe lente sur main, 19/12).
+	var tree: ResourceNode = nearest_resource(ResourceNode.Type.WOOD, tc.get_deposit_position())
 	v.go_collect(tree, tc.get_deposit_position())
 	Engine.time_scale = 4.0
 	await wait_until(func() -> bool: return v._state == Villager.State.COLLECTING, 40.0)

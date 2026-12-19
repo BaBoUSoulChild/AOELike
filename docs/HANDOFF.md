@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191). Ensuite : le sprint 22, « Recherche et développement » (#85, #77, #86).
+État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191), puis l'environnement : sol, arbres, ressources, nuages, météo, ciel et minicarte (PR #193, à fusionner après la #192). Ensuite : le sprint 22, « Recherche et développement » (#85, #77, #86).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -38,6 +38,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **21 — La sorcière de la forêt** | #183 (choisi par le PO le 19/12, avant la recherche) | ✅ fusionné (PR #186) |
 | **Nouveau style (1) — personnages et animaux** | villageois (PR #190, fusionnée) ; artisan, soldat, sorcière, chevalier et animaux redessinés, échelle 1 (sans ticket, PR #191) | livré, PR #191 à fusionner |
 | **Nouveau style (2) — les bâtiments** | les 14 bâtiments et leurs états, à la taille de l'emprise, échelle 1 (sans ticket, PR #192) | livré, PR #192 à fusionner après la #191 |
+| **Nouveau style (3) — l'environnement** | sol, arbres « sucettes » par taille, ressources, grotte, nuages, saisons, météo, nuit, ciel et minicarte en pastel, échelle 1 (sans ticket, PR #193) | livré, PR #193 à fusionner après la #192 |
 | 22 — Recherche et développement | #85, #77, #86 | à faire |
 | Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
@@ -454,6 +455,23 @@ Demande du PO du 19/12 : redessiner les bâtiments en parallèle des personnages
 - Les barres de vie et d'avancement d'un chantier suivent encore la hauteur du bâtiment terminé.
 - Petits détails peu lisibles de loin : têtes de chevaux, emblèmes des étendards, outils du camp de mineurs.
 - L'encyclopédie montre les dessins à hauteur fixe : les grands bâtiments y sont réduits.
+
+## Nouveau style (3) : l'environnement
+Demande du PO du 19/12 : redessiner tout le décor en parallèle des personnages et des bâtiments, lot par lot, avec une planche et une capture en jeu pour chacun. Choix du PO en cours de route : garder la prairie pastel plutôt que le sol de sable de la maquette. Pas de ticket GitHub. Branche fusionnée avec celle des bâtiments (qui contient celle des personnages) : les trois PR se fusionnent dans l'ordre #191, #192, #193.
+### Ce qui est livré
+- **Sol** : `tools/terrain/generate_grass.py` (palettes `prairie`, par défaut, et `sable`) : grands aplats, touffes claires, fleurs et cailloux pastel, sans grain. `ground.gdshader` : collines, sous-bois, sentiers (sable, cailloux crème, terre battue claire), herbe sèche, flaques bleutées, neige lilas. Hors de la carte : brume lilas (`Game.COLOR_OUTSIDE_MAP`).
+- **Arbres** : `tools/pixel-art/make_trees_v2.py`, arbres « sucettes » pour les 5 espèces × 3 tailles × 3 saisons, plus une souche par espèce et par taille (60 images), dessinés à leur hauteur d'affichage (210, 420, 600 pixels) et montrés à l'échelle 1. `TreeSizes.texture(espèce, saison, taille)`, `stump_texture`, `foot`, `sprite_offset`, `hit_shape` par espèce et taille. Les étapes de coupe du chêne (entaille, haut qui tombe) disparaissent : toutes les espèces penchent sous la moitié de leur bois et tombent entières depuis leur pied. Anciens dessins et scripts retirés (`tree*.png`, `make_tree_stages.py`, `make_seasonal_trees.py`, `make_tree_species.py`).
+- **Ressources** : `tools/pixel-art/make_resources_v2.py` : rocher d'or (taupe rosé, pépites abricot), carrière de pierre (lilas, faces taillées), vides aux creux prune, 2,55 m, échelle 1 ; buisson de baies pastel. `make_stone.py` et `make_berry_bush.py` n'écrivent plus que les porteurs et l'icône (à ne plus relancer tels quels). La grotte (`make_cave.py`) passe au granit pastel, bouche prune.
+- **Nuages et ambiance** : `make_living_world.py` (nuages ronds en brume lilas, touffes, feuilles, reflets ; oiseaux et papillons laissés au fil des animaux, option `--tout`), ombres de nuages prune, poussière et éclats pastel.
+- **Saisons, météo, nuit** : teintes de l'herbe par saison (`climats.cfg`), brouillard lilas, fissures prune de la canicule, crépuscule pêche et nuit lilas (`game_clock.gd`).
+- **Ciel et minicarte** : soleil, lune et icônes de météo pastel (`make_sky_icons.py`), ciel de l'horloge ; minicarte aux couleurs du décor (or abricot, pierre lilas, baies framboise, grotte taupe, cadre prune).
+- `Game._is_under_start_ui` réserve aussi la place de la minicarte : plus de ressource sous la carte au départ.
+- Planches et captures : `/mnt/project-files/style-twinbee/environnement/` ; recette : `tests/acceptation/RESULTATS-2026-12-19-environnement.md`.
+- Tests : 82 fichiers, 2 063 vérifications (passe normale) et 2 064 (passe lente), vertes, sur les trois branches fusionnées. `test_living_world` pose la vue sur l'arbre dont il vérifie le balancement.
+### Points à surveiller
+- Le réglage « couleurs vives » (sprint 18 : saturation × 1,25, contraste × 1,08) avive les pastels en jeu : à revoir avec le PO.
+- L'eau n'existe pas encore en jeu (#73) : sa rampe est prête dans la palette.
+- Les dessins d'arbres ne se retouchent plus dans l'atelier sans être écrasés par `make_trees_v2.py`.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

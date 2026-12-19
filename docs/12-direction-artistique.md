@@ -4,7 +4,7 @@
 
 Le PO a choisi le 19 décembre 2026 un nouveau style, plus doux et plus arrondi, en gardant le pixel art et une bonne résolution. Les décors suivent **Pop'n TwinBee** (Konami, 1993) et les personnages suivent **Chrono Trigger** (Square, 1995). Les couleurs doivent être apaisantes : un jeu qu'on lance pendant une pause, ou le soir en rentrant. Les sprites ne passent pas à la résolution de la Super Nintendo, on garde la résolution actuelle (décisions 83 et 84).
 
-État : 🟢 tous les humains sont au nouveau style : villageois, artisan, soldat (et pillard), sorcière et chevalier, dans toutes leurs animations et leurs portraits, et les animaux (sanglier, lapin, cerf et leurs petits). 🟢 Tous les bâtiments aussi (Maison commune, maison, ferme, chantier, abri, caserne, écurie, camps de récolte, hôpital, hutte de la sorcière, palissade, caserne et écurie ennemies). Les arbres, le sol, les flammes et l'interface sont encore à l'ancien style et seront redessinés peu à peu.
+État : 🟢 tous les humains sont au nouveau style : villageois, artisan, soldat (et pillard), sorcière et chevalier, dans toutes leurs animations et leurs portraits, et les animaux (sanglier, lapin, cerf et leurs petits). 🟢 Tous les bâtiments aussi (Maison commune, maison, ferme, chantier, abri, caserne, écurie, camps de récolte, hôpital, hutte de la sorcière, palissade, caserne et écurie ennemies). 🟢 L'environnement aussi : sol, arbres, ressources, grotte, nuages, saisons, météo, nuit, ciel et minicarte. Les flammes et l'interface sont encore à l'ancien style et seront redessinées peu à peu.
 
 ## 12.1 Les décors, façon Pop'n TwinBee
 - **Pas de noir dans le décor.** Les teintes les plus sombres sont des prunes et des taupes rosés.
@@ -52,7 +52,7 @@ Le jeu réduisait ses grands dessins à l'affichage (× 0,7 pour les humains, ×
 - Le chevalier garde ses images de 96 × 100, à l'échelle 1, l'ombre des sabots au même endroit que celle du villageois. Son cheval est dessiné × 1,2 pour garder 2,4 m du sabot au casque (#127).
 - Les animaux sont montrés à l'échelle 1 : sanglier en 64 × 48, lapin en 16 × 14, cerf en 80 × 60, aux tailles d'avant (#127). Leurs petits grandissent de 60 % à 100 % : leur échelle n'est pas entière pendant ce temps.
 - Les bâtiments sont dessinés à la taille de leur emprise (6 tuiles pour la Maison commune, 5 pour la caserne, 3 pour la maison…) et montrés à l'échelle 1 : fini l'ancien dessin d'une tuile agrandi × 3,6, aux pixels flous. Le chantier a un dessin par taille d'emprise (`site_foundation_N.png`, `site_scaffold_N.png`).
-- Les arbres seront traités au fil du redesign. Les arbres changent d'échelle selon leur taille et leur espèce (sprint 14) : il faudra une image par taille, ou accepter là une échelle non entière.
+- Les arbres ont une image par espèce, par taille et par saison, dessinée à sa hauteur réelle (jeune 210 pixels, adulte 420, grand 600, à 30 pixels par mètre) et montrée à l'échelle 1 ; pied à 10 pixels du bas de l'image. Rochers (132 × 126) et buisson de baies (64 × 52) aussi.
 
 ## 12.5 Comment on dessine
 - Les personnages sont écrits pixel par pixel dans un script (`tools/pixel-art/make_humans_v2.py` pour les humains à pied, `tools/pixel-art/make_knight_v2.py` pour le chevalier, qui reprend ses outils) : une grille de lettres, une lettre par couleur. Chaque métier n'est qu'une tenue (`LOOKS`) et un objet en main posés sur le même corps. Ils sont dessinés en grand puis ramenés à leur taille d'affichage avant le contour ; yeux, bouche et petits détails sont repris au pixel près.
@@ -66,5 +66,12 @@ Le jeu réduisait ses grands dessins à l'affichage (× 0,7 pour les humains, ×
 - Le camp ennemi garde les mêmes formes, avec un toit prune, un bois sombre, des tentures rouille et des pieux aiguisés.
 - Un script par bâtiment (`make_<nom>_v2.py`) écrit l'image intacte et ses états (négligé, endommagé, en feu, ruine), et affiche les zones de clic et les foyers des flammes à recopier dans le script du bâtiment.
 
+### L'environnement
+- Le sol est une prairie pastel (choix du PO, plutôt que le sable de la maquette) : trois verts en grands aplats, touffes en petites croix claires, fleurs et cailloux pastel, aucun grain de pixel isolé. Sentiers, collines, sous-bois, neige et flaques sont des teintes posées par le shader du sol, toujours en aplats.
+- Les arbres « sucettes » sont tirés par `tools/pixel-art/make_trees_v2.py` : des boules de touffes éclairées pour 70 % par leur propre volume et 30 % par celui de l'arbre, un liseré prune en bas à droite, la neige posée sur le haut des touffes en hiver. Le script ajuste chaque arbre pour que son plus haut pixel tombe juste à sa hauteur.
+- Rochers, carrière et buisson (`make_resources_v2.py`) suivent la même méthode : des tas de blocs ronds, ombre vers le prune, creux prune quand ils sont vidés.
+- Les grandes images (la grotte) sont calculées à demi-taille puis agrandies × 2 et lissées : à l'échelle 1, un dessin calculé pixel par pixel en grand fait du moiré.
+- Ciel et météo : nuages en brume lilas, brouillard lilas, nuit lilas, crépuscule pêche ; les ombres de nuages sont prune et transparentes.
+
 ## 12.6 Ce qu'il reste à redessiner
-Les humains, les animaux et les bâtiments sont faits. Dans l'ordre proposé : les arbres (le modèle « sucette » est validé) ; le sol ; les flammes des bâtiments en feu (encore à l'ancien style, un peu petites à l'échelle 1) ; l'interface.
+Les humains, les animaux, les bâtiments et l'environnement sont faits. Dans l'ordre proposé : les flammes des bâtiments en feu (encore à l'ancien style, un peu petites à l'échelle 1) ; l'interface ; l'eau, quand elle arrivera (#73).

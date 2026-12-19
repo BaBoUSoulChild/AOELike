@@ -108,7 +108,7 @@ Aujourd'hui, les sprites du jeu sont rangés par type :
 /assets/shared
     /units        → personnages (villager.png, villager_walk_e.png…)
     /buildings    → bâtiments (town_center.png…)
-    /resources    → arbres, rochers (tree.png, gold_rock.png…)
+    /resources    → arbres, rochers (tree_chene_adulte.png, gold_rock.png…)
     /terrain      → sols (grass_atlas.png)
     /ui           → icônes, portraits, anneau de sélection
 ```

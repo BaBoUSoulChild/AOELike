@@ -12,9 +12,9 @@ class_name Hospital
 
 signal patients_changed(hospital: Hospital)
 
-## Dessins tirés par tools/pixel-art/make_hospital.py, à la bonne taille
-## (emprise de 4 tuiles, échelle 1) : toile 560 × 460, centre de l'emprise
-## en (280, 320).
+## Dessins au nouveau style, tirés par tools/pixel-art/make_hospital_v2.py,
+## à la bonne taille (emprise de 4 tuiles, échelle 1) : toile 560 × 460,
+## centre de l'emprise en (280, 320).
 const TEXTURES: Array[Texture2D] = [
 	preload("res://assets/shared/buildings/hospital.png"),
 	preload("res://assets/shared/buildings/hospital_damaged.png"),
@@ -23,15 +23,16 @@ const TEXTURES: Array[Texture2D] = [
 ]
 const CANVAS: Vector2 = Vector2(560, 460)
 const ANCHOR: Vector2 = Vector2(280, 320)
-## En feu : le toit (pixels du dessin).
-const FIRE_SPOTS: Array[Vector2] = [Vector2(240.0, 150.0), Vector2(330.0, 190.0)]
+## En feu : les trous du toit (pixels du dessin), tirés par make_hospital_v2.py.
+const FIRE_SPOTS: Array[Vector2] = [Vector2(259.0, 124.0), Vector2(348.0, 190.0), Vector2(323.0, 125.0)]
 ## Zone de clic du dessin (toit compris), en coordonnées locales : tirée
-## par make_hospital.py (enveloppe des pixels opaques).
-const HIT_SPRITE: Array[Vector2] = [Vector2(-243.0, 0.0), Vector2(-58.0, -259.0), Vector2(7.0, -268.0),
-	Vector2(21.0, -261.0), Vector2(138.0, -162.0), Vector2(191.0, -97.0), Vector2(244.0, 0.0),
-	Vector2(0.0, 122.0)]
-const HIT_RUIN: Array[Vector2] = [Vector2(-243.0, 0.0), Vector2(-190.0, -66.0), Vector2(-95.0, -126.0),
-	Vector2(1.0, -122.0), Vector2(179.0, -66.0), Vector2(244.0, 0.0), Vector2(0.0, 122.0)]
+## par make_hospital_v2.py (enveloppe des pixels opaques).
+const HIT_SPRITE: Array[Vector2] = [Vector2(-256.0, 0.0), Vector2(-50.2, -267.0), Vector2(-48.0, -267.0),
+	Vector2(118.0, -236.0), Vector2(136.0, -227.0), Vector2(208.0, -118.0), Vector2(257.0, 0.0),
+	Vector2(257.0, 1.0), Vector2(0.5, 129.2), Vector2(-256.0, 1.0)]
+const HIT_RUIN: Array[Vector2] = [Vector2(-80.0, -149.0), Vector2(-76.0, -151.0), Vector2(-67.0, -155.0),
+	Vector2(-45.0, -160.0), Vector2(7.7, -171.1), Vector2(130.0, -114.5), Vector2(172.0, -93.0),
+	Vector2(257.6, 0.7), Vector2(0.5, 129.2), Vector2(-256.7, 0.6)]
 
 ## Les blessés soignés en ce moment, à l'intérieur.
 var patients: Array[Human] = []
@@ -58,7 +59,7 @@ func _drawing_hit_polygon() -> Array[Vector2]:
 	return HIT_RUIN if _ruined else HIT_SPRITE
 
 func _drawing_bar_height() -> float:
-	return 280.0
+	return 282.0
 
 ## Places de l'hôpital (batiments.cfg, « patients »).
 func capacity() -> int:

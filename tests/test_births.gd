@@ -54,7 +54,8 @@ func _check_boar_birth() -> void:
 	check(cub.is_young() and cub.get_class_label() == "Marcassin", "c'est un marcassin")
 	check(cub.anims.get_clip(UnitAnimations.IDLE).textures[0].resource_path.contains("boarlet"),
 		"roux clair rayé de beige : il a ses propres dessins")
-	check(is_equal_approx(cub.sprite_scale, Boar.SPRITE_SCALE * 0.6) and cub.health.max_hp < 40.0 * 0.5,
+	# il a déjà grandi d'un rien pendant les deux images d'attente (passe lente)
+	check(absf(cub.sprite_scale - Boar.SPRITE_SCALE * 0.6) < 0.001 and cub.health.max_hp < 40.0 * 0.5,
 		"il est plus petit et plus fragile qu'un adulte (60 % de la taille, 40 % des PV)")
 	check(cub.parent != null and cub.parent.pack == pack and cub.home == pack.position, "il suit sa mère, autour de l'arbre de la meute")
 	var v: Villager = game._villagers[0]

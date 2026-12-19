@@ -37,15 +37,50 @@ signal attacked(building: Building, attacker: Node)
 const GROUP: StringName = &"buildings"
 ## Anneau de sélection au sol, à la taille d'une tuile (dessiné sous le bâtiment).
 const TEX_RING: Texture2D = preload("res://assets/shared/ui/selection_ring_building.png")
-## Le chantier : fondations, puis échafaudage (dessins d'une tuile tirés par
-## tools/pixel-art/make_construction_site.py, à l'échelle de la Maison commune).
-const TEX_FOUNDATION: Texture2D = preload("res://assets/shared/buildings/site_foundation.png")
-const TEX_SCAFFOLD: Texture2D = preload("res://assets/shared/buildings/site_scaffold.png")
-const SITE_SCALE: float = 0.6
-const SITE_OFFSET: Vector2 = Vector2(0.0, -50.0)
-## Zones de clic du chantier, pour une tuile (générées par tools/hit_shapes.py).
-const HIT_FOUNDATION: Array[Vector2] = [Vector2(-65.4, -9.0), Vector2(0.6, -41.4), Vector2(66.0, -8.4), Vector2(66.0, 1.2), Vector2(1.2, 33.6), Vector2(-0.6, 33.6), Vector2(-66.0, 0.6)]
-const HIT_SCAFFOLD: Array[Vector2] = [Vector2(-61.2, -58.8), Vector2(-1.2, -88.8), Vector2(1.8, -88.8), Vector2(62.4, -58.2), Vector2(64.2, 0.6), Vector2(1.2, 32.4), Vector2(-11.4, 34.8), Vector2(-32.4, 35.4), Vector2(-39.0, 32.4), Vector2(-64.2, 9.0), Vector2(-64.8, -17.4)]
+## Le chantier : fondations, puis échafaudage. Nouveau style : un dessin par
+## taille d'emprise de resources/batiments.cfg, chacun à sa taille d'affichage
+## et montré à l'échelle 1 (tirés par
+## tools/pixel-art/make_construction_site_v2.py). Une emprise sans dessin
+## prend celui d'une tuile, agrandi d'un facteur entier (site_scale).
+const SITE_FOUNDATIONS: Dictionary = {
+	1: preload("res://assets/shared/buildings/site_foundation.png"),
+	2: preload("res://assets/shared/buildings/site_foundation_2.png"),
+	3: preload("res://assets/shared/buildings/site_foundation_3.png"),
+	4: preload("res://assets/shared/buildings/site_foundation_4.png"),
+	5: preload("res://assets/shared/buildings/site_foundation_5.png"),
+	8: preload("res://assets/shared/buildings/site_foundation_8.png"),
+}
+const SITE_SCAFFOLDS: Dictionary = {
+	1: preload("res://assets/shared/buildings/site_scaffold.png"),
+	2: preload("res://assets/shared/buildings/site_scaffold_2.png"),
+	3: preload("res://assets/shared/buildings/site_scaffold_3.png"),
+	4: preload("res://assets/shared/buildings/site_scaffold_4.png"),
+	5: preload("res://assets/shared/buildings/site_scaffold_5.png"),
+	8: preload("res://assets/shared/buildings/site_scaffold_8.png"),
+}
+## Décalage de chaque dessin (moitié de la toile moins le centre de
+## l'emprise) et zones de clic, en coordonnées locales : affichés par
+## make_construction_site_v2.py.
+## Le dessin d'une tuile, pour l'atelier (tools/pixel-editor).
+const SITE_SCALE: float = 1.0
+const SITE_OFFSET: Vector2 = Vector2(0.0, -53.0)
+const SITE_OFFSETS: Dictionary = {1: SITE_OFFSET, 2: Vector2(0.0, -59.0), 3: Vector2(0.0, -65.0), 4: Vector2(0.0, -71.0), 5: Vector2(0.0, -74.0), 8: Vector2(0.0, -74.0)}
+const HIT_FOUNDATIONS: Dictionary = {
+	1: [Vector2(-51.0, -20.0), Vector2(-27.0, -32.0), Vector2(0.5, -45.2), Vector2(28.0, -32.0), Vector2(52.0, -20.0), Vector2(65.5, 0.8), Vector2(0.5, 33.2), Vector2(-64.5, 0.8)],
+	2: [Vector2(-122.0, -16.0), Vector2(-115.0, -20.0), Vector2(-59.0, -48.0), Vector2(1.0, -77.5), Vector2(124.0, -16.0), Vector2(129.3, 0.9), Vector2(0.5, 65.2), Vector2(-128.3, 0.8)],
+	3: [Vector2(-186.0, -16.0), Vector2(-179.0, -20.0), Vector2(-91.0, -64.0), Vector2(1.0, -109.5), Vector2(188.0, -16.0), Vector2(193.3, 0.9), Vector2(0.5, 97.2), Vector2(-192.3, 0.8)],
+	4: [Vector2(-250.0, -16.0), Vector2(-243.0, -20.0), Vector2(-123.0, -80.0), Vector2(1.0, -141.5), Vector2(252.0, -16.0), Vector2(257.3, 0.9), Vector2(0.5, 129.2), Vector2(-256.3, 0.8)],
+	5: [Vector2(-314.0, -16.0), Vector2(-307.0, -20.0), Vector2(-155.0, -96.0), Vector2(1.0, -173.5), Vector2(316.0, -16.0), Vector2(321.3, 0.9), Vector2(0.5, 161.2), Vector2(-320.3, 0.8)],
+	8: [Vector2(-506.0, -16.0), Vector2(-499.0, -20.0), Vector2(-251.0, -144.0), Vector2(1.0, -269.5), Vector2(508.0, -16.0), Vector2(513.3, 0.9), Vector2(0.5, 257.2), Vector2(-512.3, 0.8)],
+}
+const HIT_SCAFFOLDS: Dictionary = {
+	1: [Vector2(-50.0, -97.0), Vector2(-47.0, -99.0), Vector2(-5.0, -120.0), Vector2(0.5, -122.2), Vector2(6.0, -120.0), Vector2(48.0, -99.0), Vector2(51.0, -97.0), Vector2(65.1, 0.9), Vector2(0.5, 33.2), Vector2(-64.1, 0.9)],
+	2: [Vector2(-128.0, -48.0), Vector2(-113.9, -109.6), Vector2(0.5, -166.8), Vector2(114.9, -109.5), Vector2(129.1, 0.9), Vector2(70.0, 40.0), Vector2(0.7, 65.1), Vector2(-22.0, 62.0), Vector2(-122.6, 37.4), Vector2(-128.0, 1.0)],
+	3: [Vector2(-192.0, -55.0), Vector2(-177.9, -121.6), Vector2(0.5, -210.8), Vector2(178.9, -121.5), Vector2(193.1, 0.9), Vector2(89.3, 66.9), Vector2(0.7, 97.1), Vector2(-22.0, 94.0), Vector2(-186.8, 36.2), Vector2(-192.0, 1.0)],
+	4: [Vector2(-256.0, -58.0), Vector2(-241.9, -133.6), Vector2(0.5, -254.8), Vector2(242.9, -133.5), Vector2(257.1, 0.9), Vector2(122.0, 82.0), Vector2(0.7, 129.1), Vector2(-22.0, 126.0), Vector2(-250.9, 35.7), Vector2(-256.0, 1.0)],
+	5: [Vector2(-320.0, -58.0), Vector2(-305.9, -139.5), Vector2(0.5, -292.8), Vector2(306.9, -139.5), Vector2(321.1, 0.9), Vector2(141.0, 105.0), Vector2(0.7, 161.1), Vector2(-22.0, 158.0), Vector2(-314.9, 35.4), Vector2(-320.0, 1.0)],
+	8: [Vector2(-512.0, -58.0), Vector2(-497.9, -139.5), Vector2(0.5, -388.8), Vector2(498.9, -139.5), Vector2(513.1, 0.9), Vector2(228.0, 162.0), Vector2(0.8, 257.1), Vector2(-22.0, 254.0), Vector2(-507.0, 35.0), Vector2(-512.0, 1.0)],
+}
 ## Étapes du chantier : l'échafaudage remplace les fondations à la moitié.
 enum Stage { FOUNDATION, SCAFFOLD, DONE }
 const STAGE_LABELS: Array[String] = ["fondations", "échafaudage", "terminé"]
@@ -193,7 +228,7 @@ func _neglected_texture() -> Texture2D:
 	return null
 
 func _sprite_scale() -> float:
-	return SITE_SCALE
+	return 1.0
 
 ## Côté, en tuiles, de l'emprise pour laquelle le dessin a été fait. Le
 ## dessin est agrandi à l'emprise réelle (#125) : il reste provisoire tant
@@ -218,6 +253,31 @@ func _drawing_hit_polygon() -> Array[Vector2]:
 ## Hauteur de la barre de vie pour le dessin d'origine ; 0 : pas de dessin.
 func _drawing_bar_height() -> float:
 	return 0.0
+
+## Taille d'emprise du dessin de chantier utilisé : la même si elle est
+## dessinée, sinon une tuile.
+static func site_drawn_tiles(tiles: int) -> int:
+	return tiles if SITE_FOUNDATIONS.has(tiles) else 1
+
+## Échelle du dessin de chantier : 1, ou un agrandissement entier du dessin
+## d'une tuile pour une emprise sans dessin.
+static func site_scale(tiles: int) -> float:
+	return float(tiles) / float(site_drawn_tiles(tiles))
+
+static func site_texture(tiles: int, scaffold: bool) -> Texture2D:
+	var n: int = site_drawn_tiles(tiles)
+	return SITE_SCAFFOLDS[n] if scaffold else SITE_FOUNDATIONS[n]
+
+static func site_offset(tiles: int) -> Vector2:
+	return SITE_OFFSETS[site_drawn_tiles(tiles)]
+
+## Zone de clic du chantier, en coordonnées locales.
+static func site_hit_polygon(tiles: int, scaffold: bool) -> Array[Vector2]:
+	var n: int = site_drawn_tiles(tiles)
+	var out: Array[Vector2] = []
+	for p: Vector2 in (HIT_SCAFFOLDS[n] if scaffold else HIT_FOUNDATIONS[n]):
+		out.append(p * site_scale(tiles))
+	return out
 
 static func scaled_polygon(poly: Array[Vector2], k: float) -> Array[Vector2]:
 	var out: Array[Vector2] = []
@@ -347,9 +407,10 @@ func _refresh_look() -> void:
 	_block.visible = false
 	_sprite.visible = true
 	if not built:
-		_sprite.texture = TEX_SCAFFOLD if stage() == Stage.SCAFFOLD else TEX_FOUNDATION
-		_sprite.scale = Vector2(SITE_SCALE, SITE_SCALE) * tiles
-		_sprite.offset = SITE_OFFSET
+		var n: int = get_footprint_tiles()
+		_sprite.texture = site_texture(n, stage() == Stage.SCAFFOLD)
+		_sprite.scale = Vector2.ONE * site_scale(n)
+		_sprite.offset = site_offset(n)
 		_sprite.modulate = Color.WHITE
 	elif not textures.is_empty():
 		_sprite.texture = textures[damage_state]
@@ -419,10 +480,7 @@ func contains_point(world_pos: Vector2) -> bool:
 		return true
 	var poly: Array[Vector2] = _hit_polygon()
 	if not built:
-		var tiles: float = float(get_footprint_tiles())
-		poly = []
-		for p: Vector2 in (HIT_SCAFFOLD if stage() == Stage.SCAFFOLD else HIT_FOUNDATION):
-			poly.append(p * tiles)
+		poly = site_hit_polygon(get_footprint_tiles(), stage() == Stage.SCAFFOLD)
 	return Geometry2D.is_point_in_polygon(local, PackedVector2Array(poly))
 
 # -------------------------------------------------------------------------------

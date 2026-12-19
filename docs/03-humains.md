@@ -106,11 +106,11 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Anneau de sélection | `assets/shared/ui/selection_ring.png` | 56 × 28 |
 | Portrait, en icône du bouton de production | `assets/shared/ui/portrait_villager.png` | 64 × 64 |
 
-- Dessiné à l'échelle 0,7.
+- Au nouveau style ([direction artistique](12-direction-artistique.md)) : dessiné à sa taille d'affichage et montré à l'échelle 1.
 - **Zone de clic** : le losange au sol ou un rectangle de 32 × 54 pixels au-dessus des pieds. Si plusieurs villageois se superposent, celui qui est le plus en avant est choisi. Un villageois caché derrière la Maison commune ne se sélectionne pas à travers elle : le clic va au bâtiment (#33). Au doigt, un tap sur un villageois sélectionné le désélectionne seulement s'il est dessiné devant ; s'il est caché par un arbre ou un rocher, le tap donne l'ordre de récolte (#34).
 - Une sélection affiche l'anneau au sol.
 - **Coup reçu** : pas de dessin ; le code le fait clignoter en rouge et reculer (#40).
-- Les dessins d'attaque et de mort sont des premières versions, faites par un script (`tools/pixel-art/make_villager_combat.py`) à partir des dessins de marche. Ils se retouchent dans l'atelier de dessin, comme les autres 🟡.
+- Tous ses dessins (repos, marche, coup de hache, charges, chute, portrait) sont tirés de `tools/pixel-art/make_humans_v2.py`, au nouveau style 🟢. Ils se retouchent dans l'atelier de dessin ; relancer le script écrase les retouches.
 
 ### Prévu
 | Quoi | Ticket | Sprint |
@@ -146,7 +146,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Portrait | `assets/shared/ui/portrait_artisan.png` | 64 × 64 |
 
 - Chemise bleu-gris, tablier de cuir sur le devant, marteau à la place de la hache. Même cadrage et même zone de clic que le villageois.
-- Ce sont des premières versions, tirées des dessins du villageois par `tools/pixel-art/make_artisan.py`. Elles se retouchent dans l'atelier de dessin 🟡.
+- Au nouveau style, tirés de `tools/pixel-art/make_humans_v2.py` (le villageois habillé en artisan) 🟢. Ils se retouchent dans l'atelier de dessin.
 - **Coup reçu** : comme le villageois, il clignote en rouge et recule.
 
 ## 3.4 Soldat — Sprint 11 (#46)
@@ -174,8 +174,8 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 | Charges | `soldier_carry_<ressource>.png` (bois, or, pierre, viande, baies) | 64 × 92 |
 | Portrait | `assets/shared/ui/portrait_soldier.png` | 64 × 64 |
 
-- Cotte d'armes blanche semée de mouchetures d'hermine (les couleurs bretonnes), casque d'acier et camail, épée à la place de la hache. Même cadrage et même zone de clic que le villageois.
-- Premières versions, tirées des dessins du villageois par `tools/pixel-art/make_soldier.py`. À retoucher dans l'atelier 🟡 : sur quelques images du coup d'épée, la lame est mal placée par rapport à la main.
+- Cotte claire qui prend la couleur du camp, casque d'acier, épée à la place de la hache. Même cadrage et même zone de clic que le villageois.
+- Au nouveau style, tirés de `tools/pixel-art/make_humans_v2.py` (le villageois habillé en soldat) 🟢. Le pillard reprend ses dessins, recolorés au rouge de son camp.
 - **Coup reçu** : comme le villageois, il clignote en rouge et recule.
 
 ## 3.5 Chevalier — Sprint 11 (#47)
@@ -195,14 +195,14 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 ### Apparence 🟢 (brouillon 🟡)
 | Image | Fichier | Format |
 |---|---|---|
-| Repos | `assets/shared/units/knight_idle_<direction>.png` (et `knight.png`, vu de profil) | 96 × 100, échelle 0,97 : 2,4 m du sabot au casque (#127) ; anneau de sélection 2 fois plus large |
+| Repos | `assets/shared/units/knight_idle_<direction>.png` (et `knight.png`, vu de profil) | 96 × 100, échelle 1 : 2,4 m du sabot au casque (#127) ; anneau de sélection 2 fois plus large ; le repos est une seule image |
 | Marche | `knight_walk_<direction>.png` | bandes de 4 images |
 | Coup d'épée | `knight_attack_<direction>.png` | bandes de 4 images |
-| Mort | `knight_death.png` : le cheval bascule sur le flanc | bande de 4 images |
+| Mort | `knight_death.png` : le cheval s'affaisse, jambes pliées, le cavalier avec lui | bande de 4 images |
 | Portrait | `assets/shared/ui/portrait_knight.png` | 64 × 64 |
 
-- 5 directions dessinées (e, se, s, ne, n), les 3 autres en miroir, comme le sanglier. Caparaçon et cotte d'armes blancs semés d'hermine, heaume, écu aux bandes du Gwenn ha Du, cheval bai.
-- Premières versions, dessinées par `tools/pixel-art/make_knight.py` à partir d'un modèle en volumes (le même modèle donne toutes les directions et les poses). À retoucher dans l'atelier 🟡.
+- 5 directions dessinées (e, se, s, ne, n), les 3 autres en miroir, comme le sanglier. Le soldat redessiné, assis sur un cheval bai aux tons doux, sous un caparaçon clair qui prend la couleur du camp.
+- Au nouveau style, tirés de `tools/pixel-art/make_knight_v2.py` 🟢 (le cheval y est dessiné × 1,2 pour garder la hauteur de 2,4 m). Ils se retouchent dans l'atelier.
 - Anneau de sélection 1,5 fois plus large ; **coup reçu** : il clignote en rouge et recule, comme les autres.
 
 ## 3.6 Sorcière de la forêt — 🟢 en jeu (#78 au sprint 19, refondue par #183)
@@ -220,7 +220,7 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 | Prédictions | Une vraie apocalypse à moins de 600 s 🟡 (une journée de jeu) : elle vient la crier au village 🟢 (« La sorcière crie à l'apocalypse : un séisme au nord, d'ici 8 min ») ; elle n'en rate aucune tant qu'elle est là, et ment 4 fois sur 10 🟡 | #183 |
 | Fausse alerte | Passée sans rien, elle fâche le village : humeur −15 pendant 3 min 🟡 | #183 |
 | La chasser | Un coup suffit : elle ne meurt pas, elle s'enfuit 🟢. Sa hutte cassée (150 PV), elle s'en va aussi 🟢. Elle revient 4 min 🟡 plus tard dans une autre forêt, 40 m 🟡 plus loin au moins 🟢 | #183 |
-| Apparence | Robe violette, chapeau pointu, bâton à pierre verte 🟢 (`tools/pixel-art/make_witch.py`, à retoucher dans l'atelier 🟡) ; animation de transe ⚪ (pas encore) | #78 |
+| Apparence | Robe violette, chapeau pointu, bâton à pierre verte 🟢 (nouveau style, `tools/pixel-art/make_humans_v2.py`) ; animation de transe ⚪ (pas encore) | #78 |
 
 ## 3.7 Rôles tenus par n'importe quel humain
 Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec plus ou moins de talent selon sa fiche.

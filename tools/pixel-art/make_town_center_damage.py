@@ -1,5 +1,8 @@
 """États de dégâts du Town Center (#45), tirés de son dessin (town_center.png).
 
+Nouveau style : la Maison commune et ses états viennent désormais de
+make_town_center_v2.py ; ce script n'écrit plus que les flammes (fire.png).
+
     python3 tools/pixel-art/make_town_center_damage.py [--sheet APERCU.png]
 
 Écrit dans assets/shared/buildings/ :
@@ -254,16 +257,13 @@ def main():
     damaged = tc.copy()
     holes(damaged, rng)
     cracks(damaged, rng)
-    damaged.save(OUT / "town_center_damaged.png")
 
     burning = tc.copy()
     holes(burning, rng, grow=3)
     cracks(burning, rng)
     soot(burning)
-    burning.save(OUT / "town_center_burning.png")
 
     ruined = ruin(tc, rng)
-    ruined.save(OUT / "town_center_ruin.png")
 
     fire = flames(rng)
     fire.save(OUT / "fire.png")

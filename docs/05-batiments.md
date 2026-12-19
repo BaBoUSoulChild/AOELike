@@ -29,7 +29,7 @@ Une base commune `Building` 🟢 (#53), dont la Maison commune hérite, regroupe
 
 - Le dessin suit les points de vie dans les deux sens : un bâtiment réparé redevient endommagé, puis intact 🟢.
 - La première fois qu'il est endommagé, le narrateur explique les dégâts et la réparation. Quand il prend feu : un toast d'alerte « La Maison commune est en feu » et le narrateur 🟢.
-- Les dessins sont tirés de `town_center.png` par `tools/pixel-art/make_town_center_damage.py` : premières versions, à retoucher dans l'atelier 🟡.
+- Nouveau style ([direction artistique](12-direction-artistique.md)) : chaque bâtiment a son script `tools/pixel-art/make_<nom>_v2.py`, qui dessine l'image intacte et ses états à la taille de l'emprise, montrés à l'échelle 1 🟢. Les flammes (`fire.png`, `make_town_center_damage.py`) sont encore à l'ancien style 🟡.
 - Débogage 🟢 : **F4** inflige 100 dégâts à la Maison commune, en attendant l'ennemi (#56).
 
 Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
@@ -59,7 +59,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Menu | Bouton **Construire** à gauche, quand des villageois sont sélectionnés : la liste des bâtiments avec leur coût (« Maison · 30 bois »), grisés si les ressources manquent. | 🟢 |
 | Placement | Un fantôme suit la souris : losange vert si l'emplacement est libre, rouge sinon (ressource, bâtiment, chantier, bord de carte). Clic pour poser, clic droit ou Échap pour annuler. Au doigt : tap pour placer le fantôme, puis boutons ✓ et ✕. Un clic sur une place rouge : toast « Emplacement occupé ». | 🟢 |
 | Coût | Retiré à la pose. Les villageois sélectionnés partent aussitôt bâtir (« Au chantier ! »). | 🟢 |
-| Étapes du chantier | Fondations (des pieux et des cordeaux), puis échafaudage à partir de 50 % du travail 🔵, puis terminé. Le chantier démarre à 1 PV ; les PV montent avec le travail. | 🟢 |
+| Étapes du chantier | Fondations (des pieux et des cordeaux), puis échafaudage à partir de 50 % du travail 🔵, puis terminé. Au nouveau style, un dessin par taille d'emprise (`site_foundation_N.png`, `site_scaffold_N.png`, `make_construction_site_v2.py`), à l'échelle 1. Le chantier démarre à 1 PV ; les PV montent avec le travail. | 🟢 |
 | Vitesse | Chaque bâtiment demande une quantité de travail ; chaque bâtisseur fournit 1 de travail par seconde et par point de force de construction, un coup de marteau par seconde. Maison : 60 de travail 🔵, soit une minute pour un villageois seul. Plusieurs bâtisseurs s'additionnent. Un artisan seul bâtit une maison en 6 s 🟢, et bâtira une caserne en 40 s 🔵. | 🟢 |
 | Reprendre un chantier | Clic droit de villageois sur le chantier. | 🟢 |
 | Fin du chantier | Toast « La maison est terminée », le narrateur donne la qualité des fondations, un bâtisseur s'en réjouit. Les bâtisseurs s'arrêtent sur place. | 🟢 |
@@ -100,7 +100,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Repères | Bâti par des artisans : environ 80 %. Par des villageois : environ 25 %. La Maison commune de départ : 100 %. | 🟢 |
 | Vitesse d'usure | Elle suit le calendrier : bois −30 % par mois, pierre −12 % par mois, en moyenne selon la composition (l'or ne s'use pas). Tant que le calendrier (#57) n'existe pas, un mois dure 30 minutes de jeu 🔵 (décision 28, comme la vitesse normale du calendrier) : −1 % et −0,4 % par minute. Sans entretien, une maison de villageois s'effondre en 40 minutes, la Maison commune en 1 h 40. Multipliée par 1 pour des fondations parfaites, jusqu'à 3 pour les pires. | 🟢 |
 | Coefficient de destruction | ×1 à 100 % d'entretien, montée régulière jusqu'à ×3 à 0 %. À 50 %, un coup de 10 en fait 20. Il s'applique à tous les coups reçus. | 🟢 |
-| Sous 50 % d'entretien | Le bâtiment a l'air négligé : couleurs passées, mousse, planches disjointes (dessins `*_neglected.png`, brouillons 🟡 tirés par `tools/pixel-art/make_neglected.py`). Endommagé ou en feu, ce sont les dessins de dégâts qui l'emportent. | 🟢 |
+| Sous 50 % d'entretien | Le bâtiment a l'air négligé : couleurs passées, mousse, planches disjointes (dessins `*_neglected.png` de la Maison commune et des maisons, tirés par leurs scripts `_v2` : mousse, fleurs fanées, taches). Endommagé ou en feu, ce sont les dessins de dégâts qui l'emportent. | 🟢 |
 | Sous 25 % | Il perd 5 % de ses PV par minute 🔵. Toast d'alerte « La maison menace de s'effondrer » et narrateur, une fois par passage sous le seuil. | 🟢 |
 | À 0 % | Toast d'alerte « La maison va s'effondrer : écartez-vous ! », puis 5 secondes 🔵 plus tard il s'effondre et devient une ruine. La file de production est remboursée. | 🟢 |
 | Effondrement | Blesse les unités à moins de 3 m (une tuile) de l'emprise : 20 dégâts pour une maison (3 tuiles de côté), +5 par tuile de côté en plus (caserne 30, Maison commune 35), 40 au plus (#125). | 🟢 |
@@ -143,7 +143,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Défaite | — | perdre la Maison commune fait perdre la partie 🔵 | #56 |
 | Ambiance | — | fumée de cheminée, fenêtres éclairées la nuit 🔵 | #51, #57 |
 
-**Apparence** 🟢 : `assets/shared/buildings/town_center.png`, 220 × 250, dessiné à l'échelle 0,6. La caméra démarre centrée sur lui. États de dégâts (#45), à la même taille : `town_center_damaged.png`, `town_center_burning.png`, `town_center_ruin.png` ; flammes : `fire.png`, une bande de 4 images de 20 × 28.
+**Apparence** 🟢 (nouveau style) : un manoir au toit rose en écailles, murs crème à colombages, fenêtres en arc et jardinières, grande porte en arc, lanterne lilas et fanion. `assets/shared/buildings/town_center.png`, 800 × 780, dessiné à la taille de son emprise (6 tuiles) et montré à l'échelle 1, tiré par `tools/pixel-art/make_town_center_v2.py`. La caméra démarre centrée sur lui. États (#45, #55), à la même taille : `town_center_neglected.png`, `town_center_damaged.png`, `town_center_burning.png`, `town_center_ruin.png`, et les vitres allumées du soir `town_center_lights.png` ; flammes : `fire.png`, une bande de 4 images de 20 × 28 (ancien style).
 
 **Anneau de sélection** 🟢 : `assets/shared/ui/selection_ring_building.png`, 156 × 78, posé au sol sous le bâtiment. Il remplace la teinte jaune (#33).
 
@@ -161,7 +161,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Chantier | 400 de travail 🟢 : un artisan seul en 40 s, un villageois seul en 6 min 40 ; en pierre ×1,5 |
 | Produit | Soldat : 40 nourriture et 20 or, 10 s, 1 place 🟢. Bouton « Produire soldat » sous sa fiche ; clé `produit` de sa fiche |
 | Places de population | aucune 🟢 |
-| Apparence | Longue salle bretonne, Gwenn ha Du au mât, râtelier de lances ; en bois (colombages, chaume) et en pierre (granit, ardoise), avec les états de dégâts 🟢. Ébauches tirées de la maison par `tools/pixel-art/make_barracks.py`, à retoucher dans l'atelier 🟡 |
+| Apparence | Nouveau style 🟢 : longue salle au toit à deux pans, étendard bleu aux épées croisées, cour d'entraînement (mannequins de paille, râtelier de lances et de boucliers, cibles, tonneaux, clôture basse) ; en bois (colombages, toit rose) et en pierre (pierres rondes, toit lilas), avec les états de dégâts. Emprise de 5 tuiles, échelle 1, `tools/pixel-art/make_barracks_v2.py` |
 | Récit | Toast « La caserne est terminée », le narrateur explique qu'elle produit des soldats 🟢 |
 
 ### Écurie
@@ -176,7 +176,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Chantier | 450 de travail 🟡 : un artisan seul en 45 s, un villageois seul en 7 min 30 ; en pierre ×1,5 |
 | Produit | Chevalier : 60 nourriture et 75 or, 14 s, 2 places 🟢 |
 | Places de population | aucune 🟢 |
-| Apparence | Longue écurie basse, portes des stalles ouvertes, bottes de foin ; en bois et en pierre, avec les états de dégâts 🟢. Ébauches de `tools/pixel-art/make_barracks.py`, à retoucher dans l'atelier 🟡 |
+| Apparence | Nouveau style 🟢 : grange basse et longue, grandes portes, porte du fenil et sa poulie, quatre box (deux têtes de chevaux), lanterneau et girouette ; devant, un paddock avec abreuvoir, bottes de foin, selle et clôture ; en bois et en pierre, avec les états de dégâts. Emprise de 5 tuiles, échelle 1, `tools/pixel-art/make_stable_v2.py` |
 | Récit | Toast « L'écurie est terminée », le narrateur explique qu'elle produit des chevaliers 🟢 |
 
 ### Bibliothèque
@@ -222,7 +222,7 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | PV | 150 PV 🟢 ; 2 × 2 tuiles ; une clairière autour, et les arbres devant elle s'effacent pour qu'on la voie 🟢 |
 | La casser | Habitants sélectionnés, clic droit dessus : en ruine, la sorcière s'en va plus loin 🟢 |
 | Produit | Rien (on ne produit plus de sorcière, #183) 🟢 |
-| Apparence | Hutte ronde de clayonnage sous un chaume pointu, chaudron fumant, bâton à crâne 🟢 (`tools/pixel-art/make_witch_hut.py`, brouillon 🟡) |
+| Apparence | Nouveau style 🟢 : hutte ronde et tordue sous un chaume pointu lilas, chaudron, champignons ; avec les états de dégâts (`tools/pixel-art/make_witch_hut_v2.py`) |
 
 ### Observatoire
 Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » de la bibliothèque (#85, Sprint 21) 🔵.
@@ -273,7 +273,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | États de dégâts | intacte, endommagée (chaume arraché, torchis fissuré), en feu (flammes sur le chaume), ruine ; réparation comme la Maison commune (#45) | — |
 | Repos (#65) | Le meilleur lieu pour se reposer : repos parfait (×2), autant de places de repos que de places de population (5). Un personnage épuisé à moins de 5 tuiles d'une maison libre la rejoint et s'y repose, invisible et hors d'atteinte, puis ressort 🟡 valeurs | — |
 
-**Apparence** 🟡 : une maison bretonne en bois, soubassement de granit, murs à colombages, toit de chaume, cheminée de pierre. `assets/shared/buildings/house.png` (220 × 220, à l'échelle 0,6, même ancrage que le chantier), et ses états `house_damaged.png`, `house_burning.png`, `house_ruin.png`, tirés par `tools/pixel-art/make_house.py`. En pierre (#70) : murs de granit appareillés, toit d'ardoise, `house_stone.png` et ses états (`house_stone_damaged.png`, `house_stone_burning.png`, `house_stone_ruin.png`, une ruine qui garde le bas des murs), tirés par le même script. Premières versions, à retoucher dans l'atelier.
+**Apparence** 🟢 (nouveau style) : une petite maison au toit à deux pans et à la cheminée de pierre, soubassement de pierres rondes, murs crème à colombages, toit rose, fenêtres à jardinières. `assets/shared/buildings/house.png`, dessinée à la taille de son emprise (3 tuiles) et montrée à l'échelle 1, et ses états `house_neglected.png`, `house_damaged.png`, `house_burning.png`, `house_ruin.png`, tirés par `tools/pixel-art/make_house_v2.py`. En pierre (#70) : murs de pierres rondes et toit lilas, `house_stone.png` et ses états, tirés par le même script.
 
 ### Ferme
 🟢 **En jeu** (#71). Source de nourriture durable. Réglages dans `resources/batiments.cfg` (section `[ferme]`).
@@ -289,7 +289,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Bonus | Technique « Agriculture » (#85) ; limon fertile après un tsunami (#76) 🔵 |
 | Coût, PV | 60 bois, 100 PV, bois seulement 🟢 |
 | Rendement | Un quart de la cueillette des baies (`rendement = 0.25`) : à la recette du 16/12, un champ de 300 se vidait en 40 secondes avec deux villageois 🟡 |
-| Apparence | Champ de blé bordé d'une haie, avec un épouvantail : semé, en pousse, mûr, en chaume. `farm_*.png` (264 × 160), tirés par `tools/pixel-art/make_farm.py`, ébauches à retoucher dans l'atelier 🟢 |
+| Apparence | Champ de blé bordé d'une haie, avec un épouvantail : semé, en pousse, mûr, en chaume. `farm_*.png`, au nouveau style, à la taille de l'emprise (8 tuiles) et à l'échelle 1, tirés par `tools/pixel-art/make_farm_v2.py` 🟢 |
 | Récits | Narrateur à la fin du chantier, au champ moissonné, au champ ressemé, au premier hiver ; article « La ferme » 🟢 |
 
 ### Camps de récolte (#135)
@@ -303,7 +303,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Emprise | 3 × 3 tuiles, 9 m de côté 🔵 |
 | Coût, PV, chantier | 100 bois chacun, 200 PV, 50 de travail (un villageois seul en 50 s), bois seulement 🔵 |
 | Conseil | Un récolteur porte sa charge sur plus de 45 m sans camp pour cette ressource : le narrateur conseille d'en bâtir un (au plus toutes les 4 minutes) 🔵 |
-| Apparence | Appentis de planches ; rondins, chevalet et billot pour le bûcheron ; caisses, brouette d'or, blocs de pierre et pics pour le mineur ; endommagé, en feu, en ruine. Dessinés à la bonne taille (`lumber_camp*.png`, `mining_camp*.png`, 420 × 340), tirés par `tools/pixel-art/make_camps.py`, ébauches à retoucher 🟢 |
+| Apparence | Appentis de planches ; rondins, chevalet et billot pour le bûcheron ; caisses, brouette d'or, blocs de pierre et pics pour le mineur ; endommagé, en feu, en ruine. Au nouveau style, à la bonne taille (`lumber_camp*.png`, `mining_camp*.png`, 420 × 340), tirés par `tools/pixel-art/make_camps_v2.py` 🟢 |
 | Récits | Narrateur à la fin du chantier et au long trajet ; bulle au dépôt dans un camp (« Moins de marche, plus de récolte. ») ; article « Les camps de récolte » 🟢 |
 
 ### Hôpital (#119)
@@ -320,7 +320,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Fiche | Ligne « Patients 2 / 4 » et bouton « Faire sortir les patients » 🟢 |
 | Sauvegarde | Les patients reprennent leur place à l'hôpital 🟢 |
 | Médecine | La recherche Médecine (#85) l'améliorera : pas encore faite ⚪ |
-| Apparence | Longue salle à colombages, toit d'ardoise, porte en arc, enseigne à croix verte, jardin de simples, banc et linge ; endommagé, en feu, en ruine. `hospital*.png` (560 × 460), tirés par `tools/pixel-art/make_hospital.py`, ébauches à retoucher 🟢 |
+| Apparence | Nouveau style : longue salle à colombages, toit lilas à deux pans, porte en arc, enseigne à croix verte douce, jardin de simples, banc et linge ; endommagé, en feu, en ruine. `hospital*.png` (560 × 460), tirés par `tools/pixel-art/make_hospital_v2.py` 🟢 |
 | Récits | Narrateur à la fin du chantier (`hopital_finie`), à l'entrée d'un patient (`hopital_entree`), à sa sortie guéri (`gueri_hopital`) ; article « L'hôpital » 🟢 |
 
 ### Autres idées, moins prioritaires
@@ -348,7 +348,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Fiche | Son camp (« Les pillards »), ses PV et son état, ce qu'il forme et le temps avant la prochaine attaque ; ni fondations, ni entretien, ni bouton de production 🟢 |
 | Ordre | Clic droit (ou tap) dessus avec des personnages sélectionnés : ils l'attaquent (bulle « ordre_assaut ») ; personne ne peut : refus « Personne dans la sélection ne peut attaquer » 🟢 |
 | Mini-carte | À la couleur du camp (rouge) 🟢 |
-| Apparence | Mêmes formes que celles du village, aux couleurs des pillards : chaume noirci, torchis brun-rouge, tentures et volets rouges, étendard rouge au crâne, pieux aiguisés devant la caserne ; `enemy_barracks*.png`, `enemy_stable*.png` (états de dégâts), palissade en planches de 16 pieux (`palisade*.png`, un dessin par combinaison de voisins), tirés par `tools/pixel-art/make_enemy_camp.py`, dans l'atelier, ébauches à retoucher 🟢 |
+| Apparence | Nouveau style 🟢 : mêmes formes que celles du village, aux couleurs des pillards, sans noir : toit prune, bois sombre, enduit ocre, tentures rouille, étendard rouille à tête de mort crème, pieux aiguisés ; `enemy_barracks*.png`, `enemy_stable*.png` (états de dégâts), tirés par `make_barracks_v2.py` et `make_stable_v2.py`. Palissade de pieux arrondis en planches de 16 cases (`palisade*.png`, un dessin par combinaison de voisins), tirée par `tools/pixel-art/make_palisade_v2.py` |
 | Détruits | La caserne et l'écurie détruites : victoire (voir docs/10) 🟢 |
 
 🔵 À terme, la symétrie d'Age of Empires II : un ennemi ou un allié a les mêmes bâtiments que le joueur, et les construit lui-même (#81, #93).

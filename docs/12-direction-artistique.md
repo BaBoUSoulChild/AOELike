@@ -64,7 +64,8 @@ Le jeu réduisait ses grands dessins à l'affichage (× 0,7 pour les humains, ×
 - Ils sont calculés en 3D simple puis peints en pixel art par `tools/pixel-art/twinbee.py` : chaque face (mur, pente de toit, sol) reçoit un motif dont les lignes suivent les axes du bâtiment (pentes de 2 pour 1 ou verticales), donc restent nettes. `twinbee_rustique.py` y ajoute les volumes ronds (hutte, tonneaux, chaudron).
 - Un langage commun : soubassement de pierres rondes, murs crème à colombages roses, toits pastel en tuiles en écailles (rose pour le bois, lilas pour la pierre), fenêtres en arc bleu pâle avec jardinières, sol de terre battue clair et ombre portée claire vers la droite. La face de gauche est éclairée, celle de droite vire au taupe rosé.
 - Le camp ennemi garde les mêmes formes, avec un toit prune, un bois sombre, des tentures rouille et des pieux aiguisés.
-- Un script par bâtiment (`make_<nom>_v2.py`) écrit l'image intacte et ses états (négligé, endommagé, en feu, ruine), et affiche les zones de clic et les foyers des flammes à recopier dans le script du bâtiment.
+- Un script par bâtiment (`make_<nom>_v2.py`) écrit l'image intacte et ses états (négligé, endommagé, en feu, ruine), et affiche les foyers des flammes à recopier dans le script du bâtiment. Les zones de clic se recalculent ensuite pour tous les bâtiments avec `python3 -B tools/building_hit_shapes.py` : elles suivent la silhouette du dessin (le plus haut et le plus bas pixel de chaque colonne), pas son enveloppe convexe, et le script les réécrit en place.
+- Les flammes (`make_fire_v2.py`) : des langues rondes de dessin animé, du rose-orangé au crème, cernées de brun rosé, et une bouffée de fumée lilas ; 6 images de 64 × 104 à l'échelle 1.
 
 ### L'environnement
 - Le sol est une prairie pastel (choix du PO, plutôt que le sable de la maquette) : trois verts en grands aplats, touffes en petites croix claires, fleurs et cailloux pastel, aucun grain de pixel isolé. Sentiers, collines, sous-bois, neige et flaques sont des teintes posées par le shader du sol, toujours en aplats.
@@ -74,4 +75,4 @@ Le jeu réduisait ses grands dessins à l'affichage (× 0,7 pour les humains, ×
 - Ciel et météo : nuages en brume lilas, brouillard lilas, nuit lilas, crépuscule pêche ; les ombres de nuages sont prune et transparentes.
 
 ## 12.6 Ce qu'il reste à redessiner
-Les humains, les animaux, les bâtiments et l'environnement sont faits. Dans l'ordre proposé : les flammes des bâtiments en feu (encore à l'ancien style, un peu petites à l'échelle 1) ; l'interface ; l'eau, quand elle arrivera (#73).
+Les humains, les animaux, les bâtiments, leurs flammes et l'environnement sont faits. Dans l'ordre proposé : l'interface ; l'eau, quand elle arrivera (#73).

@@ -595,6 +595,8 @@ func _apply_weather() -> void:
 	_ground.set_weather(w.snow_cover, w.wetness, w.dryness)
 	snow_level = maxf(climate.snow_at(clock.season_index(), season_progress()), w.snow_cover)
 	Building.roof_snow = snow_level
+	# et sur les rochers, les buissons et la grotte (ResourceNode.SNOW_MATERIAL)
+	ResourceNode.set_snow(snow_level)
 	_weather_fx.show_weather(rain, snow, fog, heat * (1.0 - Conditions.darkness), w.wind(), Conditions.light)
 
 ## Nouveau temps : un toast avec son icône, et le narrateur explique ce

@@ -274,6 +274,8 @@ var save_info: Label
 ## « Jouer » avec une partie enregistrée : on demande avant de l'écraser.
 var confirm_dialog: ConfirmationDialog
 var _confirmed_action: Callable = Callable()
+## La largeur du texte de la confirmation « Nouvelle partie », en pixels.
+const CONFIRM_TEXT_WIDTH: float = 480.0
 const OLD_SAVE_TEXT: String = "La partie enregistrée vient d'une ancienne version du jeu : elle ne peut pas être reprise. La prochaine partie la remplacera."
 
 func _build_continue() -> void:
@@ -300,6 +302,9 @@ func _build_continue() -> void:
 	confirm_dialog.ok_button_text = "Nouvelle partie"
 	confirm_dialog.cancel_button_text = "Annuler"
 	confirm_dialog.dialog_autowrap = true
+	# largeur de lecture fixe : sans elle, la fenêtre prend la hauteur du
+	# texte replié sur une colonne étroite et garde un grand vide (#188)
+	confirm_dialog.get_label().custom_minimum_size.x = CONFIRM_TEXT_WIDTH
 	confirm_dialog.confirmed.connect(func() -> void:
 		SaveGame.delete()
 		if _confirmed_action.is_valid():
@@ -338,7 +343,15 @@ func _confirm_new_game(action: Callable) -> void:
 		return
 	_confirmed_action = action
 	confirm_dialog.dialog_text = Encyclopedia.french_spacing("Une partie est en cours (%s). Une nouvelle partie la remplacera : elle ne pourra plus être reprise." % SaveGame.summary(SaveGame.read()))
-	confirm_dialog.popup_centered(Vector2i(520, 0))
+	_popup_confirm()
+
+## Ouvre la confirmation au centre, à la taille de son texte.
+func _popup_confirm() -> void:
+	confirm_dialog.popup_centered()
+	# la fenêtre se mesure avant que le texte ne soit replié à sa vraie
+	# largeur : on la rajuste à son contenu, puis on la recentre (#188)
+	confirm_dialog.reset_size()
+	confirm_dialog.move_to_center()
 
 func _build_settings_panel() -> void:
 	_settings_panel = PanelContainer.new()

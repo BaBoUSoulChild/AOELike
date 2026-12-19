@@ -191,7 +191,28 @@ static func panel_theme() -> Theme:
 	hov.bg_color = BRUME
 	hov.set_corner_radius_all(4)
 	t.set_stylebox("hover", "PopupMenu", hov)
+	# les fenêtres de confirmation (« Nouvelle partie ») : cadre de bois,
+	# titre d'or, texte prune sur parchemin, comme les panneaux
+	t.set_stylebox("panel", "AcceptDialog", panel_box())
+	var frame := StyleBoxFlat.new()
+	frame.bg_color = BOIS_SOMBRE
+	frame.set_corner_radius_all(12)
+	frame.expand_margin_left = 6.0
+	frame.expand_margin_right = 6.0
+	frame.expand_margin_bottom = 6.0
+	frame.expand_margin_top = DIALOG_TITLE_HEIGHT
+	frame.shadow_color = Color(VOILE, 0.5)
+	frame.shadow_size = 10
+	frame.shadow_offset = Vector2(0, 4)
+	t.set_stylebox("embedded_border", "Window", frame)
+	t.set_stylebox("embedded_unfocused_border", "Window", frame)
+	t.set_constant("title_height", "Window", int(DIALOG_TITLE_HEIGHT))
+	t.set_color("title_color", "Window", OR_CLAIR)
+	t.set_font("title_font", "Window", text_font())
 	return t
+
+## La hauteur de la barre de titre d'une fenêtre de confirmation.
+const DIALOG_TITLE_HEIGHT: float = 32.0
 
 # --- Le nom du jeu ----------------------------------------------------------------
 ## Le nom du jeu : lettres d'or, contour prune, ombre portée douce.

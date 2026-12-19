@@ -24,21 +24,24 @@ const MAX_SCREEN_SHARE: float = 0.42
 const REFRESH: float = 0.2
 const BUTTON_HEIGHT: float = 26.0
 
-const COLOR_GRASS: Color = Color8(78, 122, 54)
-const COLOR_FOREST: Color = Color8(56, 92, 40)
-const COLOR_HILL: Color = Color8(112, 140, 82)
-const COLOR_TREE: Color = Color8(26, 58, 24)
-const COLOR_GOLD: Color = Color8(236, 196, 60)
-const COLOR_STONE: Color = Color8(176, 172, 164)
-const COLOR_BERRIES: Color = Color8(190, 70, 90)
-const COLOR_CAVE: Color = Color8(92, 86, 80)
+## Le décor au nouveau style (palette « Pop'n soir », docs/12-direction-
+## artistique.md) : prairie pastel, sous-bois vert d'eau, arbres vert sombre,
+## or abricot, pierre lilas, baies framboise ; aucun noir.
+const COLOR_GRASS: Color = Color8(0xAE, 0xD3, 0x9E)
+const COLOR_FOREST: Color = Color8(0x8F, 0xBF, 0x91)
+const COLOR_HILL: Color = Color8(0xCF, 0xE0, 0xA8)
+const COLOR_TREE: Color = Color8(0x5F, 0x90, 0x7A)
+const COLOR_GOLD: Color = Color8(0xF1, 0xB8, 0x74)
+const COLOR_STONE: Color = Color8(0xAE, 0xA8, 0xD8)
+const COLOR_BERRIES: Color = Color8(0xC6, 0x5A, 0x72)
+const COLOR_CAVE: Color = Color8(0xAD, 0x9A, 0xA8)
 const COLOR_BUILDING: Color = Color8(90, 160, 255)
-const COLOR_RUIN: Color = Color8(90, 90, 96)
+const COLOR_RUIN: Color = Color8(0x8F, 0x7A, 0x80)
 const COLOR_VILLAGER: Color = Color8(255, 255, 255)
 const COLOR_WILD: Color = Color8(230, 70, 50)
 const COLOR_GAME: Color = Color8(200, 150, 90)
 const COLOR_VIEW: Color = Color(1.0, 1.0, 1.0, 0.95)
-const COLOR_FRAME: Color = Color(0.05, 0.04, 0.03, 0.85)
+const COLOR_FRAME: Color = Color(0.37, 0.24, 0.3, 0.85)
 
 ## Cachée par le joueur : elle le reste pour la session.
 static var hidden_by_player: bool = false
@@ -251,7 +254,7 @@ func _draw_footprint(top: Vector2i, side: int, color: Color) -> void:
 		tile_to_local(t + Vector2(s, s)), tile_to_local(t + Vector2(0, s))])
 	draw_colored_polygon(pts, color)
 	pts.append(pts[0])
-	draw_polyline(pts, Color(0, 0, 0, 0.6), 1.0)
+	draw_polyline(pts, Color(0.37, 0.24, 0.3, 0.6), 1.0)
 
 func _clamp_to_map(p: Vector2) -> Vector2:
 	var t: Vector2 = local_to_tile(p)

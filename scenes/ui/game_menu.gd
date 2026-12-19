@@ -4,7 +4,7 @@ class_name GameMenu
 
 ## Le menu de la partie (bouton « Menu ») : la vitesse de jeu, qui peut
 ## changer en cours de partie (#57), l'interrupteur « Ambiance » et son
-## intensité (#51), puis reprendre ou quitter. Les choix sont gardés d'une
+## intensité (#51), le volume de la musique et des bruitages, puis reprendre ou quitter. Les choix sont gardés d'une
 ## partie à l'autre (Settings). Ouvert, il met le jeu en pause (#146) :
 ## « Reprendre » le relance.
 
@@ -26,6 +26,8 @@ var ambience_check: CheckButton
 var icons_check: CheckButton
 var edge_check: CheckButton
 var intensity_choice: OptionButton
+var music_choice: OptionButton
+var sfx_choice: OptionButton
 var resume_button: Button
 var quit_button: Button
 var seed_label: Label
@@ -78,6 +80,18 @@ func _ready() -> void:
 	intensity_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_intensity(i as Settings.Intensity)
 		ambience_changed.emit())
+	# la musique et les bruitages (8 bits), chacun son volume, sur une ligne
+	var sound := HBoxContainer.new()
+	sound.add_theme_constant_override("separation", 12)
+	box.add_child(sound)
+	music_choice = _sound_choice(sound, "Musique", Settings.SOUND_LABELS)
+	music_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_music_level(i)
+		Music.apply_volumes())
+	sfx_choice = _sound_choice(sound, "Bruitages", Settings.SFX_LABELS)
+	sfx_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_sfx_level(i)
+		Music.apply_volumes())
 	# les icônes d'action au-dessus des villageois (#151)
 	# et le défilement par les bords de l'écran, sur la même ligne
 	var checks := HBoxContainer.new()
@@ -130,6 +144,17 @@ func _row(box: VBoxContainer, label_text: String, control: Control) -> void:
 	row.add_child(label)
 	row.add_child(control)
 
+func _sound_choice(row: HBoxContainer, label_text: String, labels: Array[String]) -> OptionButton:
+	var label := Label.new()
+	label.text = label_text
+	label.custom_minimum_size.x = 120.0 if row.get_child_count() == 0 else 0.0
+	row.add_child(label)
+	var choice := OptionButton.new()
+	for i in labels.size():
+		choice.add_item(labels[i], i)
+	row.add_child(choice)
+	return choice
+
 func _help(box: VBoxContainer, text: String) -> void:
 	var help := Label.new()
 	help.text = text
@@ -146,6 +171,8 @@ func open() -> void:
 	edge_check.set_pressed_no_signal(Settings.edge_scroll)
 	intensity_choice.selected = int(Settings.intensity)
 	intensity_choice.disabled = not Settings.ambience
+	music_choice.selected = Settings.music_level
+	sfx_choice.selected = Settings.sfx_level
 	seed_label.text = "Graine : %d" % map_seed
 	visible = true
 	reset_size()

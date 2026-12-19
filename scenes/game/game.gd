@@ -310,6 +310,9 @@ var _shelter_refresh: float = 0.0
 ## La météo (#58) : le temps qu'il fait, ce qu'il montre à l'écran (sous
 ## l'interface) et sur le sol. Les tests la gardent au grand soleil.
 var weather: Weather = null
+## La musique et les bruitages (8 bits) : le chef d'orchestre. Absent de la
+## carte de l'écran titre (showcase), qui reste muette.
+var music: Music = null
 ## Le climat de la carte (#72), choisi à l'écran titre : il décide des
 ## saisons, de leur météo, de leur froid et du décor.
 var climate: Climate = null
@@ -415,6 +418,8 @@ func _ready() -> void:
 	else:
 		SaveGame.apply(self, resume)
 		notify(ToastStack.Category.PRODUCTION, "Partie reprise : %s" % clock.date_text())
+	if not showcase:
+		_build_music()
 	_setup_autosave()
 	if OS.has_feature("web") and not showcase:
 		JavaScriptBridge.eval("""
@@ -632,6 +637,7 @@ func _on_weather_changed(kind: Weather.Kind) -> void:
 ## Un éclair (#58) : l'écran blanchit. Parfois, la foudre frappe un bâtiment
 ## mal entretenu (dégâts) ou un arbre (il perd la moitié de son bois).
 func _on_lightning(strike: bool) -> void:
+	play_sfx("foudre")
 	_weather_fx.lightning()
 	if strike:
 		lightning_strike()
@@ -946,7 +952,28 @@ func toggle_fps() -> void:
 		$UILayer.add_child(_fps_label)
 	_fps_label.visible = not _fps_label.visible
 
+# -------------------------------------------------------------------------------
+# La musique et les bruitages (8 bits, demande du PO du 19/12/2026)
+# -------------------------------------------------------------------------------
+func _build_music() -> void:
+	music = Music.new()
+	music.name = "Musique"
+	add_child(music)
+	music.start(clock.is_night())
+
+## Un bruitage à cet endroit du monde (Vector2.INF : partout).
+func play_sfx(sound: String, at: Vector2 = Vector2.INF) -> void:
+	if music != null:
+		music.sfx(sound, at)
+
+## Un coup échangé avec un autre camp : la musique passe au combat.
+func _music_fight() -> void:
+	if music != null:
+		music.fight()
+
 func _on_night() -> void:
+	if music != null:
+		music.set_night(true)
 	notify(ToastStack.Category.WORLD, MSG_NIGHT, Vector2.INF, ICON_MOON)
 	narrate("nuit")
 	# un humain loin des bâtiments le dit : il a froid
@@ -955,6 +982,8 @@ func _on_night() -> void:
 			break
 
 func _on_dawn() -> void:
+	if music != null:
+		music.set_night(false)
 	narrate("aube", {"jour": clock.day_of_month()})
 
 func _on_new_month(month: int, year: int) -> void:
@@ -1282,6 +1311,8 @@ func produce(class_id: String, b: Building) -> bool:
 
 ## Une unité sort d'un bâtiment.
 func _on_unit_produced(b: Building, class_id: String) -> void:
+	if b.is_own():
+		play_sfx("piece")
 	if UnitStats.class_sheet(class_id).get("famille", "") == "humain":
 		_on_villager_produced(b, class_id)
 
@@ -1370,6 +1401,7 @@ func debug_damage_town_center() -> void:
 ## Un coup de marteau : le bois est payé au fur et à mesure (une unité à la
 ## fois, d'avance), puis les PV remontent. Sans bois, il s'arrête.
 func _on_repair_tick(h: Human, building: Node2D, hp: float) -> void:
+	play_sfx("marteau", building.global_position)
 	var b := building as Building
 	if b == null or not b.can_be_repaired():
 		h.stop_repair()
@@ -1465,6 +1497,7 @@ func _on_collapse_warning(b: Building) -> void:
 ## L'effondrement : les unités à moins d'une tuile de l'emprise sont
 ## blessées, la file de production est remboursée.
 func _on_collapsed(b: Building) -> void:
+	play_sfx("ecroulement", b.global_position)
 	var dmg: float = Upkeep.collapse_damage(b.get_footprint_tiles())
 	var hurt: int = 0
 	for node: Node in _units_container.get_children():
@@ -1756,6 +1789,7 @@ func _clear_footprint(b: Building, builders: Array[Human]) -> void:
 ## Un coup de marteau sur un chantier : son travail s'ajoute, avec la
 ## maîtrise du bâtisseur (pour la qualité des fondations).
 func _on_build_tick(h: Human, site: Node2D, work: float) -> void:
+	play_sfx("marteau", site.global_position)
 	var b := site as Building
 	if b == null or not b.needs_work():
 		h.stop_build()
@@ -2037,6 +2071,7 @@ func _layout_left_panels() -> void:
 ## Un bâtiment détruit (#38) : il reste en ruine ; un chantier, lui,
 ## disparaît.
 func _on_building_destroyed(b: Building) -> void:
+	play_sfx("ecroulement", b.global_position)
 	_stop_repairs(b)
 	_stop_builds(b)
 	if not b.is_own():
@@ -3116,6 +3151,10 @@ func spawn_foe(class_id: String, pos: Vector2, camp: int = Unit.Faction.ENEMY) -
 	u.position = pos
 	_units_container.add_child(u)
 	u.died.connect(_on_foe_died)
+	# un des vôtres le frappe : l'acier, et la musique du combat
+	u.attacked.connect(func(foe: Unit, _by: Unit) -> void:
+		_music_fight()
+		play_sfx("epee", foe.global_position))
 	_foes.append(u)
 	return u
 
@@ -3136,6 +3175,8 @@ func _on_foe_died(u: Unit) -> void:
 func _on_building_attacked(b: Building, attacker: Node) -> void:
 	if not b.is_own():
 		return
+	_music_fight()
+	play_sfx("coup", b.global_position)
 	call_defenders(b, attacker as Unit)
 	if _clock - float(_building_alerts.get(b, -INF)) < BUILDING_ALERT_COOLDOWN:
 		return
@@ -3161,12 +3202,24 @@ func _make_human(class_id: String) -> Human:
 
 ## Un coup de hache ou de pioche : copeaux, éclats (#51).
 func _on_struck(_h: Human, resource: ResourceNode) -> void:
+	match resource.resource_type:
+		ResourceNode.Type.WOOD:
+			play_sfx("hache", resource.global_position)
+		ResourceNode.Type.STONE, ResourceNode.Type.GOLD:
+			play_sfx("pioche", resource.global_position)
 	if _ambience != null:
 		_ambience.on_strike(resource)
 
 ## Attaqué (#39) : un toast d'alerte, qui mène à lui ; pas plus d'un toutes
 ## les 10 secondes, pour ne pas noyer le joueur pendant un combat.
 func _on_villager_attacked(unit: Unit, attacker: Unit) -> void:
+	# contre un humain d'un autre camp, l'acier et la musique du combat ;
+	# contre une bête, un coup sourd
+	if attacker is Human:
+		_music_fight()
+		play_sfx("epee", unit.global_position)
+	else:
+		play_sfx("coup", unit.global_position)
 	narrate("attaque", {}, unit)
 	call_for_help(unit, attacker)
 	# peur (#83) : un courageux a moins peur
@@ -6133,11 +6186,15 @@ func _wave_vars(i: int, side: String) -> Dictionary:
 		"delai": EndScreen.duration_text(Waves.warning()), "reste": raids.waves.count() - i - 1}
 
 func _on_wave_warned(i: int, side: String) -> void:
+	if music != null:
+		music.wave_warned()
 	var vars: Dictionary = _wave_vars(i, side)
 	notify(ToastStack.Category.ALERT, "Une vague ennemie approche par %s : dans %s" % [vars["cote"], vars["delai"]])
 	narrate("vague_annoncee", vars)
 
 func _on_wave_started(i: int, side: String) -> void:
+	if music != null:
+		music.wave_started()
 	var vars: Dictionary = _wave_vars(i, side)
 	var t: Vector2i = raids.spawn_tile(side)
 	notify(ToastStack.Category.ALERT, "La vague %d sur %d arrive par %s" % [i + 1, raids.waves.count(), vars["cote"]],
@@ -6149,6 +6206,8 @@ func _on_wave_repelled(i: int) -> void:
 		return
 	var vars: Dictionary = _wave_vars(i, raids.sides[i])
 	notify(ToastStack.Category.PRODUCTION, "Vague %d sur %d repoussée" % [i + 1, raids.waves.count()])
+	if music != null:
+		music.wave_repelled()
 	if raids.repelled_count < raids.waves.count():
 		narrate("vague_repoussee", vars)
 		celebrate_village("la vague est repoussée")
@@ -6244,6 +6303,8 @@ func end_game(won: bool, reason: String) -> void:
 		return
 	game_over = true
 	victory = won
+	if music != null:
+		music.game_over(won)
 	# la partie est finie : plus rien à reprendre (#152)
 	if autosave:
 		SaveGame.delete()

@@ -1,0 +1,313 @@
+"""Le villageois au nouveau style (Pop'n TwinBee pour les décors, Chrono
+Trigger pour les personnages) : repos et marche dans les 8 directions.
+
+    python3 -B tools/pixel-art/make_villager_v2.py [--sheet APERCU.png]
+
+Le dessin est écrit pixel par pixel, sous forme de grilles de lettres (une
+lettre par couleur, voir PAL) : cinq vues dessinées (s, se, e, ne, n), les
+trois autres (sw, w, nw) en miroir, comme le jeu. Chaque direction a 4 images
+de marche (pied gauche devant, passage, pied droit devant, passage), le buste
+remonte d'un pixel aux passages.
+
+Le personnage est dessiné en grand (environ 66 pixels de haut), puis ramené
+à sa taille d'affichage (× 0,7) avant de tracer le contour : le jeu l'affiche
+ensuite à l'échelle 1 (Villager.SPRITE_SCALE), si bien que chaque pixel du
+dessin tombe sur un nombre entier de pixels de l'écran. Contour coloré :
+la teinte sombre de la partie voisine, plus claire côté lumière (haut et
+gauche) ; pas de noir.
+
+Écrit dans assets/shared/units/ : villager.png (repos, de face) et
+villager_walk_<direction>.png (bandes de 4 images 64 × 92). Relancer ce
+script écrase les retouches faites dans l'atelier.
+"""
+
+import pathlib
+import sys
+
+from PIL import Image, ImageDraw
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+OUT = ROOT / "assets" / "shared" / "units"
+## Facteur entre le dessin en grand et la taille d'affichage.
+K = 0.7
+FRAME_W, FRAME_H = 64, 92
+## Ligne des pieds dans l'image (le sol), comme les anciens dessins.
+FEET_Y = 89
+
+PAL={'H':'#5a2f3a','h':'#8a4a36','j':'#b8703f','k':'#dc9a58',
+'S':'#b0645a','v':'#5a2f3a','s':'#dc9a7a','t':'#f6c8a0','r':'#ec9a8a','x':'#9a4a4a',
+'e':'#2a2240','w':'#ffffff','G':'#2f5f55','g':'#4f9a6a','f':'#7cc382',
+'B':'#4a2f30','b':'#7a4a38','y':'#e8c060','P':'#4a3f5f','p':'#7a6a8a','Q':'#3a3050','q':'#5f5275',
+'D':'#3f2a30','d':'#7a4a3f','E':'#2f2028','F':'#5f3a35','L':'#5a3a30','l':'#8a5a3f','M':'#4a5a7a','m':'#9aaac4','n':'#dce6f2'}
+hx=lambda s: tuple(int(s[i:i+2],16) for i in (1,3,5))+(255,)
+class G(dict):
+    def R(self,y,*segs):
+        line=self.setdefault(y,['.']*40)
+        for x,s in segs:
+            for i,c in enumerate(s):
+                if c!='_' and 0<=x+i<40: line[x+i]=c
+    def get(self,x,y): return self[y][x] if y in self and 0<=x<40 else '.'
+    def put(self,x,y,c):
+        if 0<=x<40: self.setdefault(y,['.']*40)[x]=c
+    def over(self,o,dy=0):
+        for y,l in o.items():
+            for x,c in enumerate(l):
+                if c!='.': self.put(x,y+dy,c)
+
+# ---------- haut du corps, vue de face (s) : reprise de la v2 ----------
+def hair_dome(g):
+    g.R(-2,(19,"hj")); g.R(-1,(17,"hjjhH"))
+    g.R(0,(14,"hjjjjhhhhhhH")); g.R(1,(12,"hjjkkjjjhhhhhhHH")); g.R(2,(11,"hjjkkkjjjhhhhhhhHH"))
+    g.R(3,(10,"hjjjkkjjjjhhhhhhhhHH")); g.R(4,(9,"hjjjjjjjjhhhhhhhhhhhHH")); g.R(5,(9,"hjjjjjjhhhhhhhhhhhhhHH"))
+    g.R(6,(8,"hjjjjjhhhhhhhhhhhhhhhhHH")); g.R(7,(8,"hjjjhhhhhhhhhhhhhhhhhhHH"))
+    g.R(8,(8,"hjjhhhjhHhhjhhhHhhhhhhHH")); g.R(9,(8,"hjhhhhjHhhhhjhHhhhhhhhHH"))
+    g.R(6,(6,"hh")); g.R(7,(5,"hjh")); g.R(8,(5,"hjh")); g.R(9,(6,"hh")); g.R(10,(7,"h"))
+    g.R(7,(32,"HH")); g.R(8,(32,"hHH")); g.R(9,(32,"hHH")); g.R(10,(32,"H"))
+def face_front(g,shift=0):
+    rows={10:(8,"hhhhhhhHttHhhhhHtHhhhhHH"),11:(8,"hhhhhhHttttHhhHtttHhhhHH"),
+    12:(8,"hhhhhHtttttttHtttttsHhHH"),13:(8,"hhhHtttttttttttttttssHHH"),
+    14:(8,"hHtttvvvttttttttvvvtssHH"),15:(8,"hHtttteetttttttteettssHH"),
+    16:(8,"hHttttwettttttttwettssHH"),17:(8,"hHtttteetttttttteettsShH"),
+    18:(8,"Hsttttee"+"tttttttt"+"eetttsSH"),19:(8,"Hs"+"trrt"+"tt"+"tttttttt"+"rrtsSS"),
+    20:(9,"H"+"ttttttttttttttttssS"+"H"),21:(10,"H"+"tttttttt"+"xx"+"ttttssS"+"H"),
+    22:(11,"H"+"ttttttttttttsSS"+"H"),23:(13,"H"+"ttttttttsSSS"+"H")}
+    for y,(x,s) in rows.items(): g.R(y,(x,s))
+    if shift:   # trois-quarts : traits du visage décalés vers la droite
+        for y in range(10,24):
+            line=g[y]; inner=[i for i in range(9,31) if line[i] in 'ewrxH' and y>=14 or (y<14 and line[i] in 'tsH' and 10<=y)]
+            feats={i:line[i] for i in range(10,30) if line[i] in 'ewrxv'}
+            for i in feats: line[i]='t' if i<22 else 's'
+            for i,c in feats.items():
+                j=i+shift
+                if j<30: line[j]=c
+        for y in range(13,21): g.R(y,(8,"hh"))   # cheveux plus présents à gauche
+        for y in range(14,20): g.R(y,(29,"S"))
+    g.R(24,(16,"HSssssSH")); g.R(25,(16,"HSSsssSH"))
+def head_back(g):
+    W={10:24,11:24,12:24,13:24,14:24,15:24,16:24,17:24,18:23,19:22,20:20,21:18}
+    for y in range(10,22):
+        w=W[y]; x0=8+(24-w)//2; row=[]
+        for i in range(w):
+            x=x0+i
+            if i>=w-2: c='H'
+            elif i<3 and y<17: c='j'
+            elif x in (16,23) and 17<=y<=20: c='H'
+            elif x in (13,19) and 11<=y<=15: c='j'
+            else: c='h'
+            row.append(c)
+        g.R(y,(x0,''.join(row)))
+    g.R(22,(14,"HhhhhhhhhhhH")); g.R(23,(15,"HSssssssSH"))
+    g.R(24,(16,"HSssssSH")); g.R(25,(16,"HSSsssSH"))
+def axe_front(g):
+    for y in range(18,58): g.R(y,(32,"lL"))
+    g.R(18,(32,"MM")); g.R(19,(32,"MM"))
+    for y,(x,s) in {20:(34,"MM"),21:(34,"mmM"),22:(34,"nmmM"),23:(34,"nnmmM"),24:(34,"nnmmM"),25:(34,"nnmmM"),
+        26:(34,"nnmmM"),27:(34,"nnmmM"),28:(34,"nmmmM"),29:(34,"mmmM"),30:(34,"MM")}.items(): g.R(y,(x,s))
+def torso_front(g,back=False,shift=0):
+    col="GffffffffSsgggggggGG" if not back else "GffffffffggggggggGGG"
+    g.R(26,(10,col)); g.R(27,(8,"GGfffffffffGGgggggggggGG" if not back else "GGfffffffffggggggggggGGG"))
+    g.R(28,(7,"Gffffg"+"fffffgggggggggG"+"ggggGG"))
+    for y in range(29,36): g.R(y,(7,"ffffg"+"G"+"fffggggggggggG"+"G"+"gggG"))
+    for y in range(36,39): g.R(y,(8,"fffg"+"G"+"fffggggggggggG"+"G"+"ggG"))
+    g.R(39,(8,"Gggg"+"G"+"fffggggggggggG"+"G"+"GGG"))
+    buck="yy" if not back else "bb"
+    g.R(40,(7,"ttttS"+"Bbbbbb"+buck+"bbbbbB"+"."),(29,"ttlLs")); g.R(41,(7,"tttsS"+"bbbbbb"+buck+"bbbbbB"+"."),(29,"tslLS"))
+    g.R(42,(7,"sssS"+"."+"BBBBBBBBBBBBBB"),(29,"sSlLS"))
+    if shift:
+        for y in (40,41):
+            l=g[y]; l[19]=l[20]='b'; l[19+shift]=l[20+shift]='y'
+        for y in (26,27):
+            l=g[y]
+            seg=l[18:22]; l[18:22]=['f','f','g','g']; l[18+shift:22+shift]=seg
+    g.R(43,(12,"fffggggggggggggG"))
+    for y in range(44,48): g.R(y,(11,"fffgggggggggggggGG"))
+    g.R(48,(11,"GGGGGGGGGGGGGGGGGG"))
+def legs_front(g,lift_l,lift_r):
+    for (x,lift,pal) in ((14,lift_l,"ppppP"),(21,lift_r,"pppPP")):
+        bot=58-lift
+        for y in range(46,bot+1): g.R(y,(x,pal))
+        b=bot+1
+        g.R(b,(x,"ddddD")); g.R(b+1,(x-1,"dddddD")); g.R(b+2,(x-2,"ddddddD")); g.R(b+3,(x-2,"dddddDD")); g.R(b+4,(x-1,"DDDDDD"))
+# ---------- profil (e) ----------
+def head_profile(g):
+    hair_dome(g)
+    for y in range(6,11): g.R(y,(32,"..."))  # pas de mèche côté visage
+    edge={10:28,11:29,12:29,13:29,14:29,15:29,16:29,17:29,18:30,19:30,20:29,21:28,22:28,23:27}
+    hairend={10:22,11:21,12:20,13:19,14:17,15:16,16:16,17:16,18:16,19:16,20:17,21:18,22:19,23:21}
+    hl={10:8,11:8,12:8,13:8,14:8,15:8,16:9,17:9,18:10,19:11,20:12,21:13,22:15,23:17}
+    for y in range(10,24):
+        for x in range(hl[y],edge[y]+1):
+            if x<hairend[y]: c='j' if (x-hl[y]<2 and y<17) else ('H' if x==hairend[y]-1 else 'h')
+            else: c='t' if x<edge[y]-1 else 's'
+            g.put(x,y,c)
+        for x in range(edge[y]+1,33): g.put(x,y,'.')
+    for y in range(15,19): g.R(y,(16,"Ss"))                          # oreille
+    g.R(14,(24,"vvv")); 
+    for y in range(15,19): g.R(y,(25,"ee"))
+    g.put(25,16,'w'); g.R(19,(23,"rr")); g.put(28,21,'x')
+    g.R(24,(18,"HSssSH")); g.R(25,(18,"HSssSH"))
+def torso_profile(g):
+    g.R(26,(14,"GffffggggGG")); g.R(27,(13,"GfffffgggggG"))
+    for y in range(28,40): g.R(y,(13,"Gfffffggggggg"))
+    g.R(40,(13,"Bbbbbbbbbbbyb")); g.R(41,(13,"Bbbbbbbbbbbyb")); g.R(42,(13,"BBBBBBBBBBBBB"))
+    g.R(43,(12,"fffggggggggggG"))
+    for y in range(44,48): g.R(y,(11,"fffgggggggggggGG"))
+    g.R(48,(11,"GGGGGGGGGGGGGGGG"))
+def arm_profile(g,swing):
+    # bras proche, tient la hache ; swing décale la main d'un pixel
+    for y in range(28,39): g.R(y,(16,"GffgG"))
+    g.R(39,(16,"GgggG"))
+    hx_=17+swing
+    g.R(40,(hx_,"ttts")); g.R(41,(hx_,"tssS")); g.R(42,(hx_,"SSS"))
+    for y in range(36,56): g.R(y,(hx_+3,"lL"))
+    for y,(x,st) in {53:(5,"MM"),54:(5,"mmM"),55:(5,"nmmM"),56:(4,"lnnmM"),57:(5,"nnmM"),58:(5,"mmM"),59:(5,"MM")}.items(): g.R(y,(hx_+x-2,st))
+def leg_side(g,hip_x,foot_x,lift,far):
+    pal="qqqQ" if far else "pppP"
+    top,bot=46,58-lift
+    for y in range(top,bot+1):
+        t=(y-top)/max(1,bot-top); x=round(hip_x+(foot_x-hip_x)*t)
+        g.R(y,(x,pal))
+    b=bot+1; d,D=('F','E') if far else ('d','D')
+    g.R(b,(foot_x,d*4+D)); g.R(b+1,(foot_x,d*5+D)); g.R(b+2,(foot_x-1,d*7+D)); g.R(b+3,(foot_x-1,d*7+D)); g.R(b+4,(foot_x,D*7))
+def legs_profile(g,frame):
+    if frame==0:   leg_side(g,16,13,0,True);  leg_side(g,18,21,0,False)
+    elif frame==2: leg_side(g,18,21,0,True);  leg_side(g,16,13,0,False)
+    elif frame==1: leg_side(g,17,18,2,True);  leg_side(g,17,16,0,False)
+    else:          leg_side(g,17,16,0,True);  leg_side(g,17,18,2,False)
+
+def frame(view,f):
+    bob=-1 if f in (1,3) else 0
+    low=G(); up=G()
+    if view in('s','se','n','ne'):
+        lifts={0:(0,2),1:(0,0),2:(2,0),3:(0,0)}[f]
+        legs_front(low,*lifts)
+        axe_front(up) if view in('s','se') else None
+        torso_front(up,back=view in('n','ne'),shift=2 if view=='se' else 0)
+        hair_dome(up)
+        if view in('s','se'): face_front(up,shift=2 if view=='se' else 0)
+        else:
+            head_back(up)
+            if view=='ne':
+                for y,(x,st) in {13:(28,"HtsH"),14:(27,"HttsH"),15:(26,"HSttsH"),16:(26,"HSttsH"),17:(26,"HSttsH"),
+                                 18:(27,"Httsh"),19:(27,"HtsS"),20:(26,"HtsSH"),21:(25,"HSSH")}.items(): up.R(y,(x,st))
+        if view in('n','ne'): axe_front(up)  # la hache reste visible derrière l'épaule
+    else:  # e
+        legs_profile(low,f)
+        torso_profile(up); head_profile(up); arm_profile(up,{0:1,1:0,2:-1,3:0}[f])
+    return low, up, bob
+
+
+def _letters(g):
+    """La grille en grand (64 × 92, une lettre par pixel, pieds en FEET_Y)."""
+    big = {}
+    ox, oy = 12, FEET_Y - 63
+    for y, line in g.items():
+        for x, c in enumerate(line):
+            if c != '.':
+                big[(ox + x, oy + y)] = c
+    return big
+
+## Lettres des détails à garder à la réduction (yeux, reflet, bouche, joues, boucle).
+DETAILS = "exryw"
+
+def _shrink(big):
+    """Ramène la grille à la taille d'affichage, pieds et axe vertical fixes."""
+    small = {}
+    cx = FRAME_W / 2
+    for y in range(FRAME_H):
+        for x in range(FRAME_W):
+            sx = round(cx + (x + 0.5 - cx) / K - 0.5)
+            sy = round(FEET_Y + (y - FEET_Y) / K)
+            c = big.get((sx, sy))
+            if c:
+                small[(x, y)] = c
+    # les petits détails (yeux, reflets, bouche, joues, boucle) ne doivent pas
+    # disparaître à la réduction : chacun de leurs pixels est reporté
+    for key in [k for k, c in small.items() if c in "ewx"]:
+        small[key] = 't'   # repris ci-dessous, au pixel près
+    def to_small(x, y):
+        return int(cx + (x + 0.5 - cx) * K), int(FEET_Y + (y + 0.5 - FEET_Y) * K)
+    mouth = [p for p, c in big.items() if c == 'x']
+    if mouth:
+        small[to_small(min(x for x, _ in mouth), mouth[0][1])] = 'x'
+    for (x, y), c in big.items():
+        if c in "ry":
+            small[to_small(x, y)] = c
+    # chaque œil : un tampon de 2 × 3 pixels, reflet en haut à gauche
+    eyes = sorted((x, y) for (x, y), c in big.items() if c in "ew")
+    groups = []
+    for p in eyes:
+        for gr in groups:
+            if abs(gr[0][0] - p[0]) <= 2:
+                gr.append(p)
+                break
+        else:
+            groups.append([p])
+    for gr in groups:
+        ex, ey = to_small(min(x for x, _ in gr), min(y for _, y in gr))
+        for dx, dy, c in ((0, 0, 'w'), (1, 0, 'e'), (0, 1, 'e'), (1, 1, 'e'), (0, 2, 'e'), (1, 2, 'e')):
+            small[(ex + dx, ey + dy)] = c
+    return small
+
+def render(layers):
+    """Une image : jambes et buste réduits séparément, puis le buste remonté
+    d'un pixel aux passages (le rebond se fait à la taille d'affichage, pour
+    que le visage reste identique d'une image à l'autre)."""
+    low, up, bob = layers
+    small = _shrink(_letters(low))
+    small.update({(x, y + bob): c for (x, y), c in _shrink(_letters(up)).items()})
+    im = Image.new('RGBA', (FRAME_W, FRAME_H))
+    px = im.load()
+    for (x, y), c in small.items():
+        px[x, y] = hx(PAL[c])
+    src = im.copy()
+    s = src.load()
+    def at(x, y):
+        return s[x, y] if 0 <= x < FRAME_W and 0 <= y < FRAME_H else (0, 0, 0, 0)
+    for y in range(FRAME_H):
+        for x in range(FRAME_W):
+            if s[x, y][3]:
+                continue
+            n = [at(x + a, y + b) for a, b in ((1, 0), (-1, 0), (0, 1), (0, -1)) if at(x + a, y + b)[3]]
+            if not n:
+                continue
+            c = min(n, key=lambda c: sum(c[:3]))
+            lit = (at(x + 1, y)[3] or at(x, y + 1)[3]) and not (at(x - 1, y)[3] or at(x, y - 1)[3])
+            f = 0.62 if lit else 0.45
+            px[x, y] = (int(c[0] * f + 10), int(c[1] * f * 0.85), int(c[2] * f + 22), 255)
+    # ombre portée douce, couleur prune et non noire
+    shadow = Image.new('RGBA', (FRAME_W, FRAME_H))
+    ImageDraw.Draw(shadow).ellipse([21, FEET_Y - 3, 43, FEET_Y + 2], fill=(70, 40, 70, 70))
+    shadow.alpha_composite(im)
+    return shadow
+
+def strip(view):
+    out = Image.new('RGBA', (FRAME_W * 4, FRAME_H))
+    for f in range(4):
+        out.alpha_composite(render(frame(view, f)), (FRAME_W * f, 0))
+    return out
+
+def mirror(st):
+    out = Image.new('RGBA', st.size)
+    for f in range(4):
+        box = (FRAME_W * f, 0, FRAME_W * (f + 1), FRAME_H)
+        out.paste(st.crop(box).transpose(Image.FLIP_LEFT_RIGHT), box[:2])
+    return out
+
+def main():
+    strips = {v: strip(v) for v in ('s', 'se', 'e', 'ne', 'n')}
+    strips['sw'] = mirror(strips['se'])
+    strips['w'] = mirror(strips['e'])
+    strips['nw'] = mirror(strips['ne'])
+    for d, st in strips.items():
+        st.save(OUT / f"villager_walk_{d}.png")
+    render(frame('s', 0)).save(OUT / "villager.png")
+    if "--sheet" in sys.argv:
+        order = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw']
+        sheet = Image.new('RGBA', (FRAME_W * 4, FRAME_H * 8), (246, 220, 170, 255))
+        for i, d in enumerate(order):
+            sheet.alpha_composite(strips[d], (0, FRAME_H * i))
+        sheet.resize((sheet.width * 3, sheet.height * 3), Image.NEAREST).save(sys.argv[sys.argv.index("--sheet") + 1])
+
+if __name__ == "__main__":
+    main()

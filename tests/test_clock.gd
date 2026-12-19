@@ -23,9 +23,8 @@ func _check_start(clock: GameClock) -> void:
 	game._clock_display.refresh("")
 	check(game._clock_display.date_label.text == "Mois 1 · An 1", "le bandeau affiche la date « Mois 1 · An 1 » (#175)")
 	# l'âge se compte en périodes de vie de 6 mois (calendrier rapide)
-	check(SelectionPanel.age_text(_life_of_age(0.1), false) == "moins d'un mois" and SelectionPanel.age_text(_life_of_age(0.5), false) == "3 mois"
-		and SelectionPanel.age_text(_life_of_age(2.5), false) == "1 an et 3 mois" and SelectionPanel.age_text(_life_of_age(8.0), false) == "4 ans"
-		and SelectionPanel.age_text(_life_of_age(3.0), false) == "1 an et demi",
+	check(_age(0.1) == "moins d'un mois" and _age(0.5) == "3 mois" and _age(2.5) == "1 an et 3 mois"
+		and _age(8.0) == "4 ans" and _age(3.0) == "1 an et demi",
 		"l'âge en mois et en années du calendrier : « 3 mois », « 1 an et 3 mois », « 1 an et demi », « 4 ans »")
 	check(GameClock.DAY_SECONDS == 300.0 and GameClock.MONTH_SECONDS == 300.0 and GameClock.MONTHS_PER_SEASON * GameClock.MONTH_SECONDS == 900.0,
 		"calendrier rapide : une journée de 5 minutes fait un mois, une saison dure 15 minutes")
@@ -152,6 +151,10 @@ func _check_menu() -> void:
 	check(not game._game_menu.visible, "« Reprendre » le referme")
 
 ## Une vie de cet âge, en mois (#175).
+## L'âge affiché, sans « trop vieux » (l'espérance de vie est tirée au hasard).
+func _age(periods: float) -> String:
+	return SelectionPanel.age_text(_life_of_age(periods), false).split(" · ")[0]
+
 func _life_of_age(months: float) -> Life:
 	var l := Life.new(UnitStats.roll("villageois"))
 	l.age = months

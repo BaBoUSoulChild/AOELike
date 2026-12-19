@@ -39,6 +39,9 @@ func _check_shapes_cover_sprites() -> void:
 		["maison en pierre", House.HIT_STONE, "res://assets/shared/buildings/house_stone.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
 		["maison en pierre en feu", House.HIT_STONE, "res://assets/shared/buildings/house_stone_burning.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
 		["ruine de la maison en pierre", House.HIT_STONE_RUIN, "res://assets/shared/buildings/house_stone_ruin.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
+		["abri", Shelter.HIT_SPRITE, "res://assets/shared/buildings/shelter.png", 1.0, Shelter.CANVAS / 2.0 - Shelter.ANCHOR],
+		["abri en feu", Shelter.HIT_SPRITE, "res://assets/shared/buildings/shelter_burning.png", 1.0, Shelter.CANVAS / 2.0 - Shelter.ANCHOR],
+		["ruine de l'abri", Shelter.HIT_RUIN, "res://assets/shared/buildings/shelter_ruin.png", 1.0, Shelter.CANVAS / 2.0 - Shelter.ANCHOR],
 	]
 	# le chantier : un dessin par taille d'emprise (nouveau style)
 	for n: int in Building.SITE_FOUNDATIONS:

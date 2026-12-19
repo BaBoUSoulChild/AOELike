@@ -2,6 +2,9 @@
 
     python3 -B tools/pixel-art/make_shelter.py [--sheet APERCU.png]
 
+Nouveau style : l'abri vient désormais de make_shelter_v2.py ; ce script
+n'écrit plus rien, --sheet montre l'ancien dessin.
+
 Écrit dans assets/shared/buildings/ :
 - shelter.png : une cave à demi enterrée, couverte d'un tertre de terre et
   d'herbe, une entrée en pierre sèche avec sa porte de planches, des
@@ -225,8 +228,7 @@ def main():
         "shelter_burning": shelter(bare=7, soot=True),
         "shelter_ruin": ruin(),
     }
-    for name, img in out.items():
-        img.save(OUT / (name + ".png"))
+    # nouveau style : les dessins viennent de make_shelter_v2.py
     print("HIT_SPRITE", [f"Vector2({x:.1f}, {y:.1f})" for (x, y) in hull([out["shelter"], out["shelter_damaged"],
                                                                             out["shelter_burning"]])])
     print("HIT_RUIN", [f"Vector2({x:.1f}, {y:.1f})" for (x, y) in hull([out["shelter_ruin"]])])

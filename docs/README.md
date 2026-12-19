@@ -2,7 +2,7 @@
 
 Ce dossier décrit **chaque objet du jeu et toutes ses caractéristiques**, pour la civilisation bretonne, la première (#91) : ce qui est déjà en jeu, ce que le PO a décidé, et ce qui reste proposé ou à définir. C'est la référence commune du PO et du développement : en cas de doute sur une règle ou un chiffre, c'est ici qu'on vérifie.
 
-État : à jour au 19 décembre 2026, avec le nouveau style (tous les humains, tous les bâtiments et tout l'environnement redessinés, [direction artistique](12-direction-artistique.md)), le sprint 21 (« La sorcière de la forêt »), le sprint 20 (« Le camp ennemi » : le mode Conquête), le sprint 19 (« Apocalypses » : séisme, abri, sorcière), le sprint « Confort » (prénoms dans les toasts, guérison des blessés, hôpital), l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
+État : à jour au 19 décembre 2026, avec la musique et les bruitages 8 bits ([13](13-musique-et-bruitages.md)), le nouveau style (tous les humains, tous les bâtiments et tout l'environnement redessinés, [direction artistique](12-direction-artistique.md)), le sprint 21 (« La sorcière de la forêt »), le sprint 20 (« Le camp ennemi » : le mode Conquête), le sprint 19 (« Apocalypses » : séisme, abri, sorcière), le sprint « Confort » (prénoms dans les toasts, guérison des blessés, hôpital), l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
 
 ## Comment lire ces pages
 Chaque valeur porte un statut :
@@ -29,6 +29,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 10. [L'ennemi, le savoir et le commerce](10-ennemi-savoir-commerce.md) : factions, vagues, recherche, techniques, monnaie.
 11. [Registre des décisions](11-points-a-clarifier.md) : les questions ouvertes, le journal des décisions, et les écarts connus entre le jeu et les décisions.
 12. [Direction artistique](12-direction-artistique.md) : le nouveau style (décors façon Pop'n TwinBee, personnages façon Chrono Trigger), la palette, la taille d'affichage et la façon de dessiner.
+13. [La musique et les bruitages](13-musique-et-bruitages.md) : le son 8 bits fabriqué par du code, les sections, ce qui change la musique, les bruitages, le format des mélodies.
 
 ## Index des objets
 | Objet | Famille | État | Arrive au | Fiche |
@@ -89,6 +90,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Défense du village : les soldats et chevaliers à 100 m accourent quand un ennemi frappe un bâtiment ou un habitant | Personnages | 🟢 en jeu (décision 85, 100 m 🟡) | Après le sprint 21 | [Humains](03-humains.md) |
 | Sauvegarde, narrateur discret, icônes d'action, entraide, défilement par les bords, double-clic, taille de l'interface, couleurs, ferme qui se met au travail, ordre hors du métier, bâtir sur les souches | Partie | 🟢 en jeu (#150 à #153, décisions 70 à 77) | Sprint 18 | [Interface](09-interface-et-recits.md) |
 | Lisibilité : zoom 0,45, silhouette derrière les arbres, baies signalées, fiche courte, date avec le jour, Maison commune, écran de chargement | Interface | 🟢 en jeu (#166 à #179, décision 79) | Audit de la V1 | [Interface](09-interface-et-recits.md#lisibilité-après-laudit-de-la-v1) |
+| Musique et bruitages 8 bits, volumes | Son | 🟢 en jeu (#59, décision 86) | Après le sprint 21 | [Musique](13-musique-et-bruitages.md) |
 | Bandeau, boutons, caméra, mini-carte | Interface | 🟢 en jeu (mini-carte #134) | — | [Interface](09-interface-et-recits.md#92-écran-de-jeu-aujourdhui) |
 | Zone d'instructions, toasts | Interface | 🟢 en jeu | Sprint 6 | [Interface](09-interface-et-recits.md#toasts-61) |
 | Narrateur, chronique | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#le-narrateur-82) |

@@ -24,7 +24,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Élément | Contenu |
 |---|---|
 | Bandeau des ressources | En haut à gauche : bois, pierre (#70), or, nourriture (#52), population et places (« 3/10 », puis « 12/15 » avec des maisons, #90). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
-| Bouton Menu | En bas à gauche : ouvre le menu de la partie, au centre de l'écran : la vitesse de jeu (#57), l'interrupteur « Ambiance » et son intensité (#51), puis « Reprendre » ou « Quitter la partie » (retour à l'écran titre). Le menu ouvert met le jeu en pause ; « Reprendre » le relance (#146) 🟢. |
+| Bouton Menu | En bas à gauche : ouvre le menu de la partie, au centre de l'écran : la vitesse de jeu (#57), l'interrupteur « Ambiance » et son intensité (#51), le volume de la musique et des bruitages (#59), puis « Reprendre » ou « Quitter la partie » (retour à l'écran titre). Le menu ouvert met le jeu en pause ; « Reprendre » le relance (#146) 🟢. |
 | Jumelles (#147, puis demande du PO du 19/12) | Au bout du bandeau des ressources : les jumelles et le nombre de villageois et d'artisans inactifs ; un clic déroule une ligne par métier pour retrouver ses personnages. Voir [Les jumelles](#les-jumelles-retrouver-ses-personnages). 🟢 |
 | Bouton « Pause » (#146) | En bas à gauche, à droite du bouton Menu, à la souris comme au doigt : met le jeu en pause et devient « ▶ Reprendre ». Voir [La pause](#la-pause-146). 🟢 |
 | Bouton « Alarme » (#60) | À droite de « Pause », seulement quand les apocalypses peuvent arriver (Survie, Conquête et Village paisible, réglage autre que « Jamais ») : tout le village court à l'abri le plus proche, sinon à la Maison commune ; le bouton devient « Fin d'alerte », qui renvoie chacun à sa tâche. Il passe sous les panneaux (encyclopédie, chronique, menus). 🟢 |
@@ -235,7 +235,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 | Bulles | toutes, seulement les importantes, aucune — 🟢 en jeu, sur l'écran titre (voir [Les bulles](#les-bulles-des-personnages-83)) | #83 |
 | Icônes d'action | affichées (par défaut), cachées — 🟢 en jeu, sur l'écran titre (« Icônes ») et dans le menu de la partie (« Icônes d'action ») ; gardé d'une partie à l'autre (voir [Les icônes d'action](#les-icônes-daction-151)) | #151 |
 | Apocalypses | jamais, rares, normales, fréquentes — 🟢 en jeu, sur l'écran titre (« Rares » par défaut), avec la fréquence de chacun ; gardé d'une partie à l'autre ; la partie sauvée garde le sien | #60 |
-| Son | volume de l'ambiance, volume des effets, muet | #59 |
+| Son | musique : coupée, douce, normale (par défaut), forte ; bruitages : coupés, doux, normaux, forts — 🟢 en jeu, sur l'écran titre et dans le menu de la partie ; gardés d'une partie à l'autre (voir [La musique et les bruitages](13-musique-et-bruitages.md)) | #59 |
 | Difficulté | facile, normale, difficile | #79 |
 | Climat | au lancement de la partie 🔵 — 🟢 en jeu, sur l'écran titre : tempéré ; méditerranéen, tropical, désertique et nordique grisés, « bientôt » ; gardé d'une partie à l'autre | #72 |
 | Graine de la carte | écran titre, réglages : un nombre (vide : au hasard) ; affichée dans le menu de la partie avec « Rejouer cette carte » ; pas gardée d'une session à l'autre 🟢 | #132 |

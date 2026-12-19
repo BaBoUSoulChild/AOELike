@@ -15,6 +15,10 @@ var _settings_button: Button
 var _settings_panel: PanelContainer
 var _narration_choice: OptionButton
 var _bubbles_choice: OptionButton
+var _music_choice: OptionButton
+var _sfx_choice: OptionButton
+## La musique de l'écran titre : le thème du village.
+var music: Music = null
 var _icons_choice: OptionButton
 var _edge_choice: OptionButton
 var _ui_choice: OptionButton
@@ -40,6 +44,7 @@ const CLIMATE_HELP: String = "Un seul climat par carte : il décide des saisons,
 const SEED_HELP: String = "Une même graine donne toujours la même carte. Vide : une carte au hasard.\nLa graine de la partie s'affiche dans son menu, avec « Rejouer cette carte »."
 const DIFFICULTY_HELP: String = "Survie et Conquête : le nombre et la force des pillards.\nSurvie, Facile : 5 vagues, la première après 10 minutes ; Normale : 10 vagues ; Difficile : 10 vagues plus tôt et plus fortes.\nConquête : plus de gardes au camp ennemi, des attaques plus tôt et plus fortes."
 const APOCALYPSE_HELP: String = "Séismes et autres catastrophes, en Survie, en Conquête et en Village paisible.\nRares : une toutes les 40 à 60 minutes ; normales : 25 à 40 ; fréquentes : 12 à 20. Jamais avant 20 minutes de jeu."
+const SOUND_HELP: String = "Musique et bruitages en 8 bits, fabriqués par le jeu. La musique suit la partie : le jour, la nuit, l'alerte, le combat, la victoire. Les bruitages s'entendent près de ce que l'on regarde."
 const BUBBLES_HELP: String = "Toutes : les personnages disent ce qu'ils ressentent et répondent aux ordres.\nImportantes : douleur, peur, deuil, et leur réponse quand on clique sur eux.\nAucune : ils se taisent."
 
 var backdrop: TitleBackdrop = null
@@ -50,6 +55,11 @@ func _ready() -> void:
 	# la taille de l'interface suit la taille de l'écran (écrans 2K)
 	UiScale.apply(get_tree())
 	_build_backdrop()
+	# le thème du village (le navigateur attend un premier clic pour jouer du son)
+	music = Music.new()
+	music.name = "Musique"
+	add_child(music)
+	music.start()
 	_play_button.pressed.connect(_on_play_pressed)
 	_build_mode_choice()
 	_settings_button = Button.new()
@@ -381,6 +391,15 @@ func _build_settings_panel() -> void:
 	_bubbles_choice = _add_choice(box, "Bulles", Settings.BUBBLES_LABELS, int(Settings.bubbles), BUBBLES_HELP)
 	_bubbles_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_bubbles(i as Settings.BubbleMode))
+	# musique et bruitages (8 bits) : un volume chacun
+	_music_choice = _add_choice(box, "Musique", Settings.SOUND_LABELS, Settings.music_level, "")
+	_music_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_music_level(i)
+		Music.apply_volumes())
+	_sfx_choice = _add_choice(box, "Bruitages", Settings.SFX_LABELS, Settings.sfx_level, SOUND_HELP)
+	_sfx_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_sfx_level(i)
+		Music.apply_volumes())
 	# icônes d'action au-dessus des villageois (#151)
 	_icons_choice = _add_choice(box, "Icônes", ["Affichées", "Cachées"] as Array[String], 0 if Settings.action_icons else 1, ICONS_HELP)
 	_icons_choice.item_selected.connect(func(i: int) -> void:
@@ -482,6 +501,7 @@ func _add_choice(box: VBoxContainer, title: String, labels: Array[String], curre
 	row.add_child(choice)
 	var help := Label.new()
 	help.text = help_text
+	help.visible = help_text != ""
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.add_theme_font_size_override("font_size", 13)
 	help.modulate = Color(0.8, 0.8, 0.8)

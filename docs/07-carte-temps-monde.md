@@ -120,13 +120,13 @@ Les probabilités sont regroupées dans un réglage (`resources/meteo.cfg`) 🟢
 
 Règles 🔵 : le décor ne bloque rien, ne passe pas au-dessus de l'interface, et le jeu reste fluide dans le navigateur.
 
-## 7.7 Le son (#59, Backlog)
-🔵 Plus tard, avec un vrai travail dédié : le PO y tient beaucoup.
+## 7.7 Le son (#59)
+🟢 En jeu depuis le 19 décembre 2026 : de la musique et des bruitages en 8 bits, fabriqués par du code (décision 86). Tout est décrit dans [La musique et les bruitages](13-musique-et-bruitages.md).
 
-| Quoi | Contenu 🟡 |
+| Quoi | Contenu |
 |---|---|
-| Ambiance | Oiseaux le jour, grillons la nuit, vent, pluie, tonnerre. |
-| Actions | Hache, pioche, dépôt, unité produite, ordre donné, combat, cri du sanglier, effondrement. |
-| Voix | Les personnages disent leurs ressentis à voix haute ; le narrateur peut être lu. |
-| Musique | Calme le jour, tendue pendant une attaque, sombre pendant une apocalypse. |
-| Règles | Pas dix fois le même son en même temps ; volumes séparés et muet, mémorisés ; démarrage au premier clic ; sons libres de droits listés dans `assets/CREDITS.md`. |
+| Ambiance | Oiseaux le jour, grillons la nuit, vent, pluie 🟡 à venir. Le tonnerre 🟢 (bruitage « foudre »). |
+| Actions | Hache, pioche, chantier et réparation, unité produite, combat, coup d'une bête, effondrement 🟢. Dépôt, ordre donné, cri du sanglier 🟡 à venir. |
+| Voix | Les personnages disent leurs ressentis à voix haute ; le narrateur peut être lu 🟡 à venir. |
+| Musique | Paix le jour, berceuse la nuit, alerte et tension avant une vague, combat, victoire, défaite 🟢. Sombre pendant une apocalypse 🟡 à venir. |
+| Règles | Pas dix fois le même son en même temps (8 voix, un délai par son) ; volumes séparés de la musique et des bruitages, avec « coupé », mémorisés ; démarrage au premier clic 🟢. Les sons sont fabriqués par le jeu (`tools/music/`) : aucun droit à citer. |

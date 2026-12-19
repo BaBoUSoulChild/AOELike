@@ -236,6 +236,15 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B3 : former un chevalier et un soldat, dézoomer au plus loin : le médaillon du chevalier porte un plumet rouge qui dépasse au-dessus du cercle, celui du soldat non.
 - B4 : encyclopédie, article « Le bois » : six espèces et l'image de l'érable à l'automne ; « Les saisons » cite l'érable.
 
+## Musique et bruitages 8 bits (#59, décision 86)
+- A : `music`, `encyclopedia`, `narrator`, `title_screen`, `pause`.
+- B1 : écran titre, un clic : le thème du village joue ; Réglages : « Musique » et « Bruitages » (normaux par défaut) ; « Coupée » coupe tout de suite, le choix revient après un rechargement.
+- B2 : Survie, un villageois sur un arbre puis sur une carrière : la hache, puis la pioche ; un chantier : le marteau ; « Produire villageois » : le « ding » à la sortie. La caméra loin du villageois : on ne l'entend plus.
+- B3 : F6 jusqu'à la nuit : la berceuse prend la suite à la fin de la mesure ; F6 jusqu'au jour : le thème revient.
+- B4 : Survie, F10 (l'annonce de la vague) : la musique coupe net sur la sirène, puis la tension ; F10 encore, la vague arrive : le combat ; la vague repoussée : la fanfare, puis le calme.
+- B5 : menu de la partie ouvert (pause) : la musique continue, les bruitages s'arrêtent ; vitesse rapide : la musique garde son tempo.
+- Vérifié au niveau machine (Chromium sans écran, 19/12) : le contexte audio du navigateur tourne et le signal de sortie atteint 0,5 à 0,7 à l'écran titre et en partie.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')
@@ -251,7 +260,8 @@ Niveau A : `godot --headless res://tests/run_tests.tscn -- --only=NOM`.
 Mobile/tactile, performances fines, usure sur 30 minutes de jeu (vérifiée par la fiche et F4),
 casernes et écuries en pierre (même code que le bois, vérifiées par le menu et l'encyclopédie),
 progression des soldats par la pratique (#64, pas encore en jeu).
-Sprint 12 : les climats autres que le tempéré (« bientôt »), le son (#59).
+Sprint 12 : les climats autres que le tempéré (« bientôt »), le son (#59, en jeu depuis le 19/12 : voir sa section).
+Musique et bruitages : la qualité du son, à juger à l'oreille par le PO (la recette ne fait que mesurer qu'il sort).
 Sprint 13 : grève, départ et contagion (couverts par les tests automatiques : il faut des dizaines de minutes de mécontentement pour les voir en jeu), arrivées d'animaux (aléatoires, la nuit).
 Sprint 15 : la fluidité réelle (le rendu logiciel de la recette ne la mesure pas : à vérifier sur un vrai navigateur).
 Sprint 16 : une partie de Survie jouée en entier jusqu'à la victoire (30 minutes ; couverte par `test_waves`).

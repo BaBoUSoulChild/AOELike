@@ -16,7 +16,7 @@ Toutes les questions posées jusqu'au 15 décembre sont tranchées. Restent à s
 | Taille du sanglier | Affiché à 80 %, à mi-hauteur d'un villageois | [Animaux](04-animaux.md), #41 |
 | Zones de stockage | Une zone par ressource quand la Maison commune atteint une limite | [Ressources](06-ressources.md#61-les-stocks-du-village), #94 |
 | Panneau de sélection à venir | Âge, potentiel, santé, boutons s'entraîner et retraite | [Interface](09-interface-et-recits.md#panneau-de-sélection), #64, #68, #89 |
-| Son | Ambiance, actions, voix, musique | [Carte et temps](07-carte-temps-monde.md#77-le-son-59-backlog), #59 |
+| Son | Ambiance, voix, musique des apocalypses (la musique et les bruitages sont en jeu, décision 86) | [Carte et temps](07-carte-temps-monde.md#77-le-son-59), [Musique](13-musique-et-bruitages.md), #59 |
 | Premières techniques, marchands de passage, ordre des échanges | Voir le chapitre | [Savoir et commerce](10-ennemi-savoir-commerce.md), #85, #87 |
 | Encyclopédie | Thèmes à venir ; page web lisible sans jouer | [Interface](09-interface-et-recits.md#lencyclopédie-84), #84 |
 | Tutoriel : la caserne coûte plus que le bois restant | Réglé par l'audit de la V1 (#169) : 100 bois offerts au départ du tutoriel, en plus des 70 or ; la phrase « Il manque encore … bois » reste pour qui dépense ailleurs (`resources/tutoriel.cfg`, clés `bois` et `manque`) | [Interface](09-interface-et-recits.md#le-tutoriel-149), #169 |
@@ -30,6 +30,12 @@ Toutes les questions posées jusqu'au 15 décembre sont tranchées. Restent à s
 Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouches du PO dans l'atelier (décision 32) : ce ne sont pas des questions.
 
 ## Journal des décisions
+
+### 19 décembre 2026, la musique et les bruitages (#59)
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 86 | Quel son pour le jeu ? | Du 8 bits médiéval, « pour vraiment marquer le coup sur un jeu de type old school, rétro ». Les signaux sont codés (rien d'enregistré) ; la musique suit la partie avec des changements brutaux sur les événements, et des bruitages glissés par-dessus. Le PO donne des mélodies à une voix et des idées (gamme, accords) ; Claude les code, en notation ABC. Le prototype est intégré tel quel (« on fera les modifications au fur et à mesure »). | [Musique](13-musique-et-bruitages.md), [Le monde](07-carte-temps-monde.md#77-le-son-59), #59 |
 
 ### 19 décembre 2026, la défense du village
 

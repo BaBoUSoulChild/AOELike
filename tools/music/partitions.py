@@ -1,0 +1,146 @@
+"""Les morceaux et les bruitages d'Edge of Empire.
+
+C'est ici qu'on compose. Une mélodie s'écrit en ABC simplifié :
+  - « C » = do du milieu, « c » = l'octave au-dessus ; ' et , montent ou
+    descendent encore d'une octave ;
+  - ^ dièse, _ bémol, z silence ;
+  - le chiffre est la durée en croches : D2 = noire, D4 = blanche, D/ = double croche ;
+  - les barres « | » ne servent qu'à la lecture.
+Les accords se donnent un par mesure de 4 temps : « Dm C Dm Am ».
+La batterie : 16 pas par mesure, k grosse caisse, s caisse claire,
+h charleston, t tambour grave, « . » rien.
+
+Après une modification : python3 -B tools/music/build.py
+"""
+from __future__ import annotations
+
+import numpy as np
+
+from chiptune import (SR, Section, envelope, hz, osc_noise, osc_pulse,
+                      osc_triangle)
+
+SECTIONS: dict[str, Section] = {
+    # Le village au travail. Ré dorien : le si naturel de la mesure 6
+    # (accord de sol majeur) donne la couleur médiévale.
+    "paix": Section(
+        "paix", tempo=96, duty=0.25,
+        melodie="D2 A2 G F E D | C2 D E F2 E2 | D2 A2 B c d B | A4 z4 |"
+                "d2 c B A2 G F | G2 A B c2 B A | G F E D C2 E2 | D6 z2",
+        accords="Dm C Dm Am Dm G C Dm",
+        batterie=["k.......k.......", "k.......k...h..."],
+    ),
+    # La nuit : plus lent, sans batterie, une berceuse dans la même gamme.
+    "nuit": Section(
+        "nuit", tempo=76, duty=0.5, volume_melodie=0.38, basse="bourdon",
+        melodie="A4 G2 F2 | E4 D4 | F2 G2 A2 c2 | B8 |"
+                "A4 G2 F2 | E2 F2 G4 | F2 E2 D2 C2 | D8",
+        accords="Dm Am F G Dm C C Dm",
+    ),
+    # Une vague est annoncée : la sirène d'une mesure, coupe la musique net.
+    "alerte": Section(
+        "alerte", tempo=150, duty=0.5, arpege=False, basse="bourdon", boucle=False,
+        melodie="a/ ^g/ a/ ^g/ a/ ^g/ a/ ^g/ a/ ^g/ a/ ^g/ a/ ^g/ a/ ^g/",
+        accords="A",
+        batterie=["k.k.k.k.k.k.k.k."],
+        suite="tension",
+    ),
+    # L'attente de la vague : ré phrygien (mi bémol), tambour grave.
+    "tension": Section(
+        "tension", tempo=120, duty=0.125, volume_melodie=0.4, basse="galop",
+        melodie="D2 z2 D2 z2 | _E2 z2 D2 z2 | D2 z2 D2 F2 | _E4 z4",
+        accords="Dm Dm Dm Eb",
+        arpege=False,
+        batterie=["t.......t.......", "t.......t...t..."],
+    ),
+    # Le combat. Ré mineur harmonique : si bémol, puis le do dièse de l'accord de la.
+    "combat": Section(
+        "combat", tempo=150, duty=0.125, basse="galop",
+        melodie="d2 d c d2 A2 | _B2 _B A _B2 F2 | G2 A _B c2 _B A | A2 ^c2 e2 ^c2",
+        accords="Dm Bb C A",
+        batterie=["k...s...k.k.s...", "k...s...k.k.s.ss"],
+    ),
+    # Fanfare de victoire, ré majeur, une seule fois, puis le calme revient.
+    "victoire": Section(
+        "victoire", tempo=150, duty=0.5, boucle=False, basse="bourdon",
+        melodie="D ^F A d2 A d2 | ^f8",
+        accords="D D",
+        batterie=["k...k...k.k.k.k.", "k..............."],
+        suite="calme",
+    ),
+    # La défaite : une phrase qui descend, puis le silence.
+    "defaite": Section(
+        "defaite", tempo=70, duty=0.5, boucle=False, basse="bourdon", arpege=False,
+        melodie="A2 G2 F2 E2 | ^C4 D4 | z8",
+        accords="Gm A Dm",
+    ),
+}
+
+
+# --------------------------------------------------------------------------
+# Bruitages, faits avec les mêmes quatre voix que la musique
+# --------------------------------------------------------------------------
+def _n(secs: float) -> int:
+    return int(secs * SR)
+
+
+def hache() -> np.ndarray:
+    """Coup sourd et éclat de bois."""
+    n = _n(0.11)
+    thump = osc_triangle(np.linspace(220, 70, n), n) * envelope(n, 1, 0) * 0.6
+    crack = osc_noise(12000, n) * envelope(n, 1, 0) * 0.35
+    return thump + crack
+
+
+def pioche() -> np.ndarray:
+    """Le fer sur la pierre : plus aigu et plus sec que la hache."""
+    n = _n(0.09)
+    tink = osc_pulse(np.linspace(1900, 1500, n), n, 0.25) * envelope(n, 1, 0) * 0.22
+    return tink + osc_noise(20000, n) * envelope(n, 1, 0) * 0.3
+
+
+def marteau() -> np.ndarray:
+    """Le tac du chantier."""
+    n = _n(0.06)
+    return osc_pulse(1250, n, 0.5) * envelope(n, 1, 0) * 0.28 + osc_noise(20000, n) * envelope(n, 0.6, 0) * 0.2
+
+
+def piece() -> np.ndarray:
+    """Le « ding » de console : quelqu'un vient au monde au village."""
+    a, b = _n(0.07), _n(0.28)
+    return np.concatenate([osc_pulse(hz(83), a, 0.5) * 0.25,
+                           osc_pulse(hz(88), b, 0.5) * envelope(b, 1, 0) * 0.25])
+
+
+def epee() -> np.ndarray:
+    """Le choc de l'acier."""
+    n = _n(0.18)
+    ring = osc_pulse(np.linspace(2400, 1700, n), n, 0.125) * envelope(n, 1, 0) * 0.22
+    return ring + osc_noise(20000, n) * envelope(n, 1, 0) * 0.3
+
+
+def coup() -> np.ndarray:
+    """Un coup qui porte : sourd, sans métal (bêtes, bâtiments)."""
+    n = _n(0.12)
+    return osc_triangle(np.linspace(140, 50, n), n) * envelope(n, 1, 0) * 0.7 + osc_noise(3000, n) * envelope(n, 0.5, 0) * 0.25
+
+
+def foudre() -> np.ndarray:
+    """Craquement puis grondement."""
+    n = _n(1.6)
+    crack = osc_noise(20000, n) * envelope(n, 1, 0) ** 6 * 0.6
+    rumble = osc_noise(1000, n, 999) * envelope(n, 0.9, 0) * 0.45
+    return crack + rumble
+
+
+def ecroulement() -> np.ndarray:
+    """Un bâtiment s'effondre : grondement qui descend."""
+    n = _n(1.2)
+    rumble = osc_noise(np.linspace(2500, 400, n).mean(), n, 4321) * envelope(n, 1, 0) * 0.5
+    fall = osc_triangle(np.linspace(90, 35, n), n) * envelope(n, 1, 0) * 0.5
+    return rumble + fall
+
+
+BRUITAGES = {
+    "hache": hache, "pioche": pioche, "marteau": marteau, "piece": piece,
+    "epee": epee, "coup": coup, "foudre": foudre, "ecroulement": ecroulement,
+}

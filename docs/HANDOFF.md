@@ -42,6 +42,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Retouches de l'environnement** | « couleurs vives » adoucies pour garder les pastels (sans ticket) | livré, PR à fusionner |
 | **Icônes d'action et têtes de loin** | icônes de la cible plutôt que de l'outil, têtes en médaillon au dézoom, humains et animaux (sans ticket) | livré, PR à fusionner |
 | **Écran titre animé** | carte vivante survolée par une caméra de drone derrière le menu, premier point de la charte graphique (sans ticket) | livré, PR à fusionner |
+| **Petits défauts d'interface** | #187 Échap ferme les Réglages, #188 fenêtre « Nouvelle partie » sans vide, #189 molette (pas un défaut du jeu) | livré, PR à fusionner après l'écran titre animé |
 | 22 — Recherche et développement | #85, #77, #86 | à faire |
 | Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
@@ -511,6 +512,18 @@ Demande du PO du 19/12 : « un écran titre dans le thème, avec le nom du jeu e
 ### Points à surveiller
 - Les images par seconde n'ont pas été mesurées sur une vraie carte graphique (machine de développement sans carte graphique) : à vérifier sur l'ordinateur et le téléphone du PO. Leviers si le téléphone peine : carte de 48 tuiles, moins d'habitants, ambiance coupée.
 - Le tirage d'une nouvelle carte gèle l'image environ une demi-seconde, caché par le fondu.
+
+## Petits défauts d'interface (#187, #188, #189)
+Retours du test en ligne du 19/12, mis en todo par le PO. Branche partie de celle de l'écran titre animé (même fichier `main.gd`) : à fusionner après elle.
+### Ce qui est livré
+- **#187** : Échap ferme les Réglages de l'écran titre (`main.gd`, `_unhandled_input`, `close_settings`), même quand la case de la graine a la main (elle garde Échap pour elle : `gui_input` de la case).
+- **#188** : la fenêtre « Nouvelle partie » se mesurait avant que son texte soit replié à sa vraie largeur et gardait la hauteur d'un texte en colonne étroite (169 pixels au lieu de 103 dans le test). Largeur de lecture fixe (`CONFIRM_TEXT_WIDTH`, 480 pixels), puis `reset_size()` et `move_to_center()` (`_popup_confirm`).
+- Trouvé en route : avec la charte, le texte prune de cette fenêtre tombait sur le fond gris par défaut des fenêtres de Godot, presque illisible. `Charte.panel_theme()` habille désormais les fenêtres de confirmation : parchemin (`AcceptDialog`), cadre de bois sombre et titre d'or (`Window`).
+- **#189** : pas un défaut du jeu. Vérifié sur la version en ligne dans Chromium avec de vrais événements de molette (Playwright) : l'encyclopédie défile et la carte zoome. Le pilotage à distance du test du 19/12 ne produisait pas de vrais événements de molette. Un test garde le zoom à la molette.
+- Tests : `test_title_windows` (11 vérifications).
+- Recette : [`tests/acceptation/RESULTATS-2026-12-19-petits-defauts.md`](../tests/acceptation/RESULTATS-2026-12-19-petits-defauts.md), captures dans `/mnt/project-files/petits-defauts-interface/`.
+### Points à surveiller
+- Le Godot sans écran des tests ne sait pas viser un élément d'interface à la souris (aucun survol) : le défilement de l'encyclopédie à la molette n'a pas de test automatique, seulement la recette.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

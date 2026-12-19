@@ -37,6 +37,7 @@ Tout se joue à la souris ou au doigt. Le jeu passe aux commandes au doigt dès 
 - Ouvrir le menu de la partie met aussi le jeu en pause ; « Reprendre » le relance.
 - Pendant la pause, rien ne bouge : les personnages, la production, le calendrier et les [vagues](vagues) attendent. Vous pouvez lire l'encyclopédie et la chronique, mais pas donner d'ordre.
 - Échap ferme d'abord l'encyclopédie ou la chronique si elle est ouverte, et annule la pose d'un chantier.
+- Sur l'écran titre, Échap ferme les Réglages, l'encyclopédie ou la fenêtre « Nouvelle partie ».
 
 **La fiche et ses tâches**
 - La fiche d'un personnage montre l'essentiel : ses points de vie, ce qu'il fait en ce moment (« coupe du bois », « récolte », « se repose »…) et son humeur. « Détails ▸ » déroule toutes ses [caractéristiques](caracteristiques) ; le jeu retient votre choix.

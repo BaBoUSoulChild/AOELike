@@ -14,7 +14,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - Un bouton « Jouer », plein et doré : c'est le bouton principal (#178). Au tout premier lancement, c'est « Apprendre à jouer » qui est plein et doré, et « Jouer » seulement encadré.
 - 🟢 Sous « Jouer », le bouton « Apprendre à jouer » lance le tutoriel (#149, voir [Le tutoriel](#le-tutoriel-149)). Au tout premier lancement, une phrase dorée le propose (« Première partie ? … ») et le bouton est encadré d'or ; c'est retenu (`Settings.tutorial_offered`), le bouton reste ensuite comme les autres.
 - Un bouton « Encyclopédie », juste dessous : l'encyclopédie du jeu, lisible en entier sans jouer (#84, voir [L'encyclopédie](#lencyclopédie-84)).
-- Un bouton « Réglages », juste dessous : il ouvre une petite fenêtre avec le choix de la narration (voir [Réglages du menu](#réglages-du-menu)). Le choix est gardé dans le navigateur, d'une partie à l'autre (#82).
+- Un bouton « Réglages », juste dessous : il ouvre une petite fenêtre avec le choix de la narration (voir [Réglages du menu](#réglages-du-menu)). Le choix est gardé dans le navigateur, d'une partie à l'autre (#82). Échap ou « Fermer » la referme (#187).
 - Sur mobile, le premier toucher passe le navigateur en plein écran.
 - 🟢 Pendant le chargement (#177) : un écran aux couleurs du jeu (fond sombre, titre « Edge of Empire », la phrase du jeu, barre de chargement dorée, en français), à la place de l'écran blanc et du logo Godot (`web/shell.html`).
 
@@ -90,7 +90,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 En jeu depuis le sprint 18 (`scripts/save_game.gd`, `SaveGame`).
 - Une seule partie enregistrée, dans le navigateur (`user://partie.json`, gardé par le navigateur dans la version web), au format JSON, avec un numéro de version (`SaveGame.VERSION`).
 - Enregistrée toutes les 60 secondes (temps réel, hors pause 🟡), au retour à l'écran titre (« Quitter la partie »), quand l'onglet est caché ou fermé (`visibilitychange`, `pagehide`), et à la fermeture de la fenêtre sur ordinateur. Rien pendant le tutoriel ; effacée à la victoire ou à la défaite.
-- « Jouer » ou « Apprendre à jouer » avec une partie enregistrée : une fenêtre demande « Nouvelle partie » ou « Annuler » ; une nouvelle partie efface l'ancienne.
+- « Jouer » ou « Apprendre à jouer » avec une partie enregistrée : une fenêtre demande « Nouvelle partie » ou « Annuler » ; une nouvelle partie efface l'ancienne. La fenêtre a la taille de son texte, sans vide dessous (#188), et suit la charte : parchemin, cadre de bois, titre d'or. Échap l'annule.
 - Une sauvegarde d'une autre version est ignorée proprement : pas de « Continuer », un message à l'écran titre ; la prochaine partie la remplace.
 - Gardé : graine, mode, difficulté, climat ; calendrier, météo, temps de jeu ; réserves, bilan, renouvellement automatique ; caméra ; chaque arbre, rocher et buisson (ce qu'il en reste, vidé ou non) ; bâtiments (chantier et travail fait, PV, entretien, fondations, reprise, file de production, champ d'une ferme) ; humains du joueur (classe, prénom, fille ou garçon, fiche et entraînement, âge, expérience, fatigue, santé, faim, PV, position, charge portée, récolte, chantier ou réparation en cours) ; vagues (temps, vague suivante, pillards en marche avec leurs PV) ; meutes (sangliers vivants, place, PV) et gibier ; ce que le narrateur a déjà expliqué.
 - Repart de zéro 🟡 : humeurs, chronique, bulles, toasts, carcasses, ruines, animaux nés ou arrivés en cours de partie dans une meute au-delà de sa taille de départ.

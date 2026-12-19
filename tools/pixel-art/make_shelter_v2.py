@@ -101,6 +101,16 @@ def mound(cv, rng, state, h=H, crater=None):
     fl = (h1 < 0.012) & (level >= 2)
     fcol = np.array([COL["rose"][3], COL["lilas"][3], COL["sable"][4]], np.uint8)
     cols[fl] = fcol[(h1[fl] * 1000).astype(int) % 3]
+    # l'hiver (twinbee.SNOW) : la neige couvre le tertre, sauf le bas des
+    # flancs où l'herbe perce en festons
+    if tb.SNOW:
+        snow = Z > 0.55 + (n1 - 0.5) * 0.35
+        scol = np.array([COL["brume"][1], COL["brume"][2], COL["brume"][3], COL["brume"][4], COL["brume"][4]],
+                        np.uint8)[level]
+        cols[snow] = scol[snow]
+        rim = snow & (Z < 0.68 + (n1 - 0.5) * 0.35)
+        cols[rim] = np.array([COL["brume"][1], COL["brume"][1], COL["brume"][2], COL["brume"][3], COL["brume"][3]],
+                             np.uint8)[level[rim]]
     # états : terre à nu, herbe roussie
     if state in ("damaged", "burning"):
         patches = [(1.6, -1.2, 0.9), (-1.8, 1.4, 0.8), (-0.2, 2.2, 0.5)]

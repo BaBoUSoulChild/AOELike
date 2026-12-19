@@ -164,6 +164,15 @@ def thatch(sc, state):
         # un lien de prune près de la pointe
         idx = np.where(np.abs(V - 0.8) < 0.02, 0, idx)
         out = tr.ramp_colors("lilas", np.clip(idx, 0, 4))
+        if tb.SNOW:
+            # l'hiver : la neige sur le chaume, sauf le bord de l'avant-toit
+            # (festonné) ; les rangs restent lisibles, un cran plus clairs
+            edge = 0.07 + 0.04 * np.abs(np.sin(ang * 6.0))
+            cover = V > edge
+            snow = tr.ramp_colors("brume", np.clip(idx + 2, 2, 4))
+            out[cover] = snow[cover]
+            lip = cover & (V < edge + 0.025)
+            out[lip] = tr.ramp_colors("brume", np.clip(idx, 1, 3))[lip]
         if holes or soot:
             # coordonnées sur le toit (m) : arc et pente
             # coordonnées sur le toit (m) : l'arc, qui se resserre vers la

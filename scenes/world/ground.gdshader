@@ -40,26 +40,28 @@ void fragment() {
 	float fine = texture(noise_tex, g / 256.0 + vec2(0.31, 0.77)).g;
 	vec4 c = vec4(0.0);
 	vec2 tile = vec2(p.x / 64.0 + p.y / 32.0, p.y / 32.0 - p.x / 64.0) * 0.5;
-	// paysage (#132) : collines plus claires, sous-bois sombre et mousseux
+	// paysage (#132) : collines plus claires, sous-bois vert d'eau
 	if (has_terrain) {
 		vec3 land = texture(terrain_map, (tile + 0.5) / map_size).rgb;
 		float edge = (n.g - 0.5) * 0.35 + (fine - 0.5) * 0.15;
 		float hill = smoothstep(0.25, 0.75, land.g + edge);
 		if (hill > 0.001) {
-			vec3 hill_col = mix(vec3(0.62, 0.66, 0.36), vec3(0.72, 0.72, 0.44), n.r);
-			c = over(c, hill_col, 0.38 * hill);
+			// collines : un vert tendre plus clair et plus doré (rampes Feuillage et Sable)
+			vec3 hill_col = mix(vec3(0.80, 0.87, 0.64), vec3(0.88, 0.89, 0.68), n.r);
+			c = over(c, hill_col, 0.55 * hill);
 			// quelques pierres affleurent sur les pentes
 			if (fine > 0.9 && n.b > 0.55) {
-				c = over(c, vec3(0.62, 0.6, 0.54), 0.7 * hill);
+				c = over(c, vec3(0.93, 0.88, 0.80), 0.8 * hill);
 			}
 		}
 		float forest = smoothstep(0.3, 0.8, land.r + edge);
 		if (forest > 0.001) {
-			vec3 floor_col = mix(vec3(0.2, 0.3, 0.14), vec3(0.3, 0.33, 0.17), n.g);
-			c = over(c, floor_col, 0.55 * forest);
+			// sous-bois : vert d'eau à l'ombre des arbres, jamais sombre (rampe Feuillage)
+			vec3 floor_col = mix(vec3(0.50, 0.66, 0.56), vec3(0.56, 0.72, 0.58), n.g);
+			c = over(c, floor_col, 0.5 * forest);
 			// feuilles mortes et aiguilles
 			if (fine > 0.8) {
-				c = over(c, vec3(0.45, 0.36, 0.2), 0.5 * forest);
+				c = over(c, vec3(0.88, 0.67, 0.48), 0.45 * forest);
 			}
 		}
 	}
@@ -75,22 +77,23 @@ void fragment() {
 	// sentiers : l'usure, entre les centres des tuiles, bordée de taches
 	float wear = texture(wear_map, (tile + 0.5) / map_size).r;
 	if (wear > 0.01) {
-		float v = wear * 1.15 + (n.g - 0.5) * 0.3 + (fine - 0.5) * 0.16;
+		float v = wear * 1.15 + (n.g - 0.5) * 0.3 + (fine - 0.5) * 0.04;
 		if (v > 0.2) {
 			// herbe foulée : couchée, plus claire
-			c = over(c, vec3(0.6, 0.64, 0.34), 0.42 * smoothstep(0.2, 0.3, v));
+			c = over(c, vec3(0.82, 0.87, 0.64), 0.6 * smoothstep(0.2, 0.3, v));
 		}
 		if (v > 0.5) {
 			// sentier : la terre apparaît, quelques cailloux
-			vec3 dirt = mix(vec3(0.5, 0.4, 0.26), vec3(0.58, 0.48, 0.32), fine);
+			// la terre : rampe Sable, en aplat
+			vec3 dirt = mix(vec3(0.925, 0.78, 0.584), vec3(0.965, 0.863, 0.667), step(0.6, n.g));
 			c = over(c, dirt, 0.82);
-			if (fine > 0.86) {
-				c = over(c, vec3(0.7, 0.66, 0.58), 0.8);
+			if (fine > 0.93) {
+				c = over(c, vec3(0.984, 0.925, 0.776), 0.9);
 			}
 		}
 		if (v > 0.82) {
 			// terre battue : tassée, plus sombre et plus lisse
-			c = over(c, vec3(0.45, 0.35, 0.23), 0.9);
+			c = over(c, vec3(0.851, 0.663, 0.51), 0.85);
 		}
 	}
 	// pluie : le sol s'assombrit, des flaques se forment dans les creux

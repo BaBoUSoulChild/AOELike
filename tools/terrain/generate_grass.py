@@ -32,40 +32,52 @@ TILE_H = 64
 PERIOD = 8  # en tuiles ; doit rester synchro avec GrassGround.PERIOD (scenes/world/grass_ground.gd)
 BLEED = 1   # pixels de recouvrement entre tuiles voisines (évite les fentes)
 
-# Palette reprise des tuiles d'herbe dessinées pour le jeu (du plus sombre au
-# plus clair) et la part de surface visée pour chacune.
-GREENS = [(0x52, 0x7E, 0x30), (0x68, 0x98, 0x3F), (0x7F, 0xAE, 0x52), (0x9C, 0xC4, 0x6A)]
-SHARES = [0.11, 0.39, 0.39, 0.11]
+# Palettes du sol, au style « Pop'n TwinBee » (docs/12-direction-artistique.md) :
+# de grands aplats clairs, peu de contraste, aucun noir. Trois teintes de fond
+# (ombre douce, fond, lumière) et la part de surface de chacune ; le fond
+# domine pour que le sol repose l'œil.
+PALETTES = {
+    # prairie pastel (rampe « Feuillage », éclaircie)
+    "prairie": {
+        "fond": [(0x9C, 0xC7, 0x93), (0xAE, 0xD3, 0x9E), (0xC2, 0xE0, 0xAD)],
+        "touffe": [(0x8C, 0xBD, 0x8B), (0x9C, 0xC7, 0x93), (0xD4, 0xE8, 0xB8)],
+    },
+    # sable (rampe « Sable », comme la première maquette)
+    "sable": {
+        "fond": [(0xEC, 0xC7, 0x95), (0xF6, 0xDC, 0xAA), (0xFB, 0xEC, 0xC6)],
+        "touffe": [(0xD9, 0xA9, 0x82), (0xEC, 0xC7, 0x95), (0xFB, 0xEC, 0xC6)],
+    },
+}
+SHARES = [0.16, 0.66, 0.18]
 
-PEBBLE_LIGHT = (0xB0, 0xA8, 0x98)
-PEBBLE_MID = (0x8A, 0x84, 0x78)
-PEBBLE_DARK = (0x6E, 0x6A, 0x62)
-PEBBLE_SHADOW = (0x5A, 0x56, 0x4E)
+# Cailloux : rampe « Mur », éclairés en haut à gauche, ombre taupe rosé.
+PEBBLE_LIGHT = (0xFA, 0xF3, 0xE4)
+PEBBLE_MID = (0xEC, 0xE0, 0xCC)
+PEBBLE_SHADOW = (0xB8, 0xA3, 0x9C)
+# Fleurs : pétales pastel (rose, crème, lilas) et cœur doré.
 FLOWERS = [
-    ((0xF0, 0xD0, 0x60), (0xD6, 0xA3, 0x3F)),  # bouton d'or
-    ((0xC8, 0xA0, 0xE0), (0xF0, 0xD0, 0x60)),  # mauve
-    ((0xF2, 0xEE, 0xDC), (0xF0, 0xD0, 0x60)),  # pâquerette
+    ((0xF2, 0xCB, 0xC4), (0xF9, 0xD7, 0x9A)),  # rose
+    ((0xFA, 0xF3, 0xE4), (0xF1, 0xB8, 0x74)),  # pâquerette
+    ((0xCA, 0xC6, 0xEA), (0xFA, 0xF3, 0xE4)),  # lilas
 ]
 
-# Motifs : '#' = couleur de la touffe, '.' = transparent. Le bas du motif
-# est la base de la touffe (posée au point d'ancrage).
+# Motifs : '#' = couleur de la touffe, '+' = reflet clair, '.' = transparent.
+# Le bas du motif est la base de la touffe (posée au point d'ancrage).
 TUFTS = [
-    [".#..",
-     ".#.#",
-     "#.##"],
-    ["..#..",
+    ["+...",
+     "#.#.",
+     ".#.."],
+    [".+.+.",
      "#.#.#",
      ".###."],
-    ["#.#",
-     "###"],
-    [".#.",
+    ["+.+",
      "#.#"],
 ]
 
 # Densités par tuile (en moyenne).
-TUFTS_PER_TILE = 4.0
-FLOWERS_PER_TILE = 0.35
-PEBBLES_PER_TILE = 0.45
+TUFTS_PER_TILE = 2.6
+FLOWERS_PER_TILE = 0.3
+PEBBLES_PER_TILE = 0.2
 
 
 def world_coords(width: int, height: int):
@@ -113,13 +125,15 @@ def periodic_pixel_noise(rng, width: int, height: int):
     return np.vstack([top, bottom])
 
 
-def stamp(canvas, x: int, y: int, pattern, colour):
+def stamp(canvas, x: int, y: int, pattern, colour, light):
     """Pose un motif ASCII dont le coin bas-gauche est en (x, y), avec répétition."""
     h, w = canvas.shape[:2]
     for row, line in enumerate(reversed(pattern)):
         for col, ch in enumerate(line):
             if ch == "#":
                 put(canvas, x + col, y - row, colour, w, h)
+            elif ch == "+":
+                put(canvas, x + col, y - row, light, w, h)
 
 
 def put(canvas, x: int, y: int, colour, w: int, h: int):
@@ -128,57 +142,57 @@ def put(canvas, x: int, y: int, colour, w: int, h: int):
     canvas[(y + h // 2) % h, (x + w // 2) % w] = colour
 
 
-def paint_world(seed: int):
+def paint_world(seed: int, palette: str = "prairie"):
     width = TILE_W * PERIOD   # répétition horizontale : (128 * PERIOD, 0)
     height = TILE_H * PERIOD  # répétition verticale : (0, 64 * PERIOD)
     rng = np.random.default_rng(seed)
     a, b = world_coords(width, height)
+    fond = PALETTES[palette]["fond"]
+    touffe = PALETTES[palette]["touffe"]
 
-    # 1. Taches de couleur : grandes nappes + détails + grain pixel.
+    # 1. Grands aplats : des nappes douces, sans grain pixel (le style
+    #    TwinBee pose des surfaces unies, pas un tramage).
     field = (
-        0.80 * band_noise(a, b, rng, 2.5, 5.0, 14)
-        + 0.60 * band_noise(a, b, rng, 5.0, 11.0, 40)
-        + 0.35 * band_noise(a, b, rng, 11.0, 24.0, 80)
-        + 0.22 * periodic_pixel_noise(rng, width, height)
+        0.85 * band_noise(a, b, rng, 2.0, 4.5, 14)
+        + 0.45 * band_noise(a, b, rng, 4.5, 9.0, 30)
+        + 0.12 * band_noise(a, b, rng, 9.0, 16.0, 40)
     )
     cuts = np.quantile(field, np.cumsum(SHARES)[:-1])
-    level = np.digitize(field, cuts)  # 0 (sombre) .. 3 (clair)
-    canvas = np.array(GREENS, dtype=np.uint8)[level]
+    level = np.digitize(field, cuts)  # 0 (ombre douce) .. 2 (lumière)
+    canvas = np.array(fond, dtype=np.uint8)[level]
 
     # Les décors sont tirés dans une demi-hauteur (domaine de base) puis
     # recopiés par put() : le pré reste exactement périodique.
     tiles = PERIOD * PERIOD
     half_h = height // 2
 
-    # 2. Touffes d'herbe : claires sur le sombre, sombres sur le clair.
+    # 2. Touffes d'herbe : un trait un peu plus foncé, un reflet clair au-dessus.
     for _ in range(int(TUFTS_PER_TILE * tiles)):
         x = int(rng.integers(0, width))
         y = int(rng.integers(0, half_h))
         lv = int(level[y, x])
-        colour = GREENS[lv + 2] if lv <= 1 else GREENS[lv - 2]
-        stamp(canvas, x, y, TUFTS[int(rng.integers(0, len(TUFTS)))], colour)
+        colour = touffe[0] if lv == 0 else touffe[1] if lv == 2 else touffe[0]
+        stamp(canvas, x, y, TUFTS[int(rng.integers(0, len(TUFTS)))], colour, touffe[2])
 
-    # 3. Cailloux : 2x2 ou 2x1, éclairés en haut à gauche, ombre en bas à droite.
+    # 3. Cailloux : 2x2 ou 2x1, éclairés en haut à gauche, ombre taupe rosé.
     for _ in range(int(PEBBLES_PER_TILE * tiles)):
         x = int(rng.integers(0, width))
         y = int(rng.integers(0, half_h))
         if rng.random() < 0.5:
             put(canvas, x, y, PEBBLE_LIGHT, width, height)
             put(canvas, x + 1, y, PEBBLE_MID, width, height)
-            put(canvas, x, y + 1, PEBBLE_DARK, width, height)
+            put(canvas, x, y + 1, PEBBLE_MID, width, height)
             put(canvas, x + 1, y + 1, PEBBLE_SHADOW, width, height)
-            put(canvas, x + 2, y + 1, GREENS[0], width, height)
         else:
-            put(canvas, x, y, PEBBLE_MID, width, height)
-            put(canvas, x + 1, y, PEBBLE_DARK, width, height)
-            put(canvas, x + 1, y + 1, GREENS[0], width, height)
+            put(canvas, x, y, PEBBLE_LIGHT, width, height)
+            put(canvas, x + 1, y, PEBBLE_SHADOW, width, height)
 
     # 4. Fleurs : petite croix de pétales autour d'un cœur.
     for _ in range(int(FLOWERS_PER_TILE * tiles)):
         x = int(rng.integers(0, width))
         y = int(rng.integers(0, half_h))
         petal, heart = FLOWERS[int(rng.integers(0, len(FLOWERS)))]
-        put(canvas, x, y + 2, GREENS[0], width, height)  # tige / ombre
+        put(canvas, x, y + 2, touffe[0], width, height)  # tige
         for dx, dy in ((0, -1), (-1, 0), (1, 0), (0, 1)):
             put(canvas, x + dx, y + dy, petal, width, height)
         put(canvas, x, y, heart, width, height)
@@ -232,14 +246,15 @@ def main():
     root = Path(__file__).resolve().parents[2]
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--seed", type=int, default=2024)
+    parser.add_argument("--palette", choices=sorted(PALETTES), default="prairie")
     parser.add_argument("--out", type=Path, default=root / "assets/shared/terrain/grass_atlas.png")
     parser.add_argument("--preview", type=Path, help="écrit aussi un aperçu de carte assemblée")
     parser.add_argument("--preview-tiles", type=int, default=12)
     args = parser.parse_args()
 
-    atlas = build_atlas(paint_world(args.seed))
+    atlas = build_atlas(paint_world(args.seed, args.palette))
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(atlas, "RGBA").save(args.out, optimize=True)
+    Image.fromarray(atlas, "RGBA").save(args.out)
     print(f"atlas écrit : {args.out} ({atlas.shape[1]}x{atlas.shape[0]}, {PERIOD}x{PERIOD} tuiles)")
     if args.preview:
         render_preview(atlas, args.preview_tiles).save(args.preview)

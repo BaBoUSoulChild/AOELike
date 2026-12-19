@@ -38,8 +38,9 @@ const GROVE_TILES: float = 4.0
 const GROVE_SAME_SPECIES: float = 0.7
 ## Marge autour de l'interface sans ressource dans la vue de départ (pixels).
 const START_UI_MARGIN: float = 8.0
-## Hors de la carte : couleur unie sombre.
-const COLOR_OUTSIDE_MAP: Color = Color(0.07, 0.07, 0.08)
+## Hors de la carte : une brume lilas unie (rampe « Brume », nouveau style :
+## pas de noir dans le décor).
+const COLOR_OUTSIDE_MAP: Color = Color("b2a2c4")
 ## Villageois de départ : autour de la Maison commune, côté écran (devant lui).
 const START_OFFSETS: Array[Vector2i] = [Vector2i(4, 2), Vector2i(4, 1), Vector2i(2, 4)]
 

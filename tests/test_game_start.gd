@@ -45,8 +45,8 @@ func _check_start_villagers() -> void:
 
 func _check_outside_color() -> void:
 	var c: Color = RenderingServer.get_default_clear_color()
-	check(c.get_luminance() < 0.15 and absf(c.r - c.g) < 0.05 and absf(c.g - c.b) < 0.05,
-		"l'extérieur de la carte est d'une couleur unie sombre (%s)" % c.to_html(false))
+	check(c.is_equal_approx(game.COLOR_OUTSIDE_MAP) and c.get_luminance() > 0.5 and c.b > c.g,
+		"l'extérieur de la carte est une brume lilas unie, sans noir (%s)" % c.to_html(false))
 
 ## Pour chaque ressource : la caméra centrée dessus (dans ses limites), son
 ## dessin est entièrement à l'écran et ne touche aucun élément d'interface.

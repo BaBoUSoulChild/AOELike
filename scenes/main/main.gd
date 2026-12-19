@@ -426,6 +426,11 @@ func _build_settings_panel() -> void:
 	_seed_edit.max_length = 9
 	_seed_edit.text = str(Settings.map_seed) if Settings.map_seed > 0 else ""
 	_seed_edit.text_changed.connect(func(t: String) -> void: Settings.map_seed = Settings.parse_seed(t))
+	# la case garde Échap pour elle (elle lâche la saisie) : on ferme quand même
+	_seed_edit.gui_input.connect(func(e: InputEvent) -> void:
+		if e.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			close_settings())
 	row.add_child(_seed_edit)
 	var help := Label.new()
 	help.text = SEED_HELP
@@ -435,7 +440,7 @@ func _build_settings_panel() -> void:
 	box.add_child(help)
 	var close := Button.new()
 	close.text = "Fermer"
-	close.pressed.connect(func() -> void: _settings_panel.visible = false)
+	close.pressed.connect(close_settings)
 	box.add_child(close)
 	# au centre, 680 pixels de large, toute la hauteur moins une marge
 	_settings_panel.anchor_left = 0.5
@@ -469,6 +474,16 @@ func _add_choice(box: VBoxContainer, title: String, labels: Array[String], curre
 	help.modulate = Color(0.8, 0.8, 0.8)
 	box.add_child(help)
 	return choice
+
+## Échap ferme les Réglages, comme les autres fenêtres du jeu (#187).
+## L'encyclopédie et la confirmation « Nouvelle partie » ferment les leurs.
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel") and _settings_panel.visible:
+		get_viewport().set_input_as_handled()
+		close_settings()
+
+func close_settings() -> void:
+	_settings_panel.visible = false
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:

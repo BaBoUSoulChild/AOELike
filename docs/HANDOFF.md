@@ -38,7 +38,8 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **21 — La sorcière de la forêt** | #183 (choisi par le PO le 19/12, avant la recherche) | ✅ fusionné (PR #186) |
 | **Nouveau style (1) — personnages et animaux** | villageois (PR #190, fusionnée) ; artisan, soldat, sorcière, chevalier et animaux redessinés, échelle 1 (sans ticket, PR #191) | livré, PR #191 à fusionner |
 | **Nouveau style (2) — les bâtiments** | les 14 bâtiments et leurs états, à la taille de l'emprise, échelle 1 (sans ticket, PR #192) | livré, PR #192 à fusionner après la #191 |
-| **Nouveau style (3) — l'environnement** | sol, arbres « sucettes » par taille, ressources, grotte, nuages, saisons, météo, nuit, ciel et minicarte en pastel, échelle 1 (sans ticket, PR #194) | livré, PR #194 à fusionner après la #192 |
+| **Nouveau style (3) — l'environnement** | sol, arbres « sucettes » par taille, ressources, grotte, nuages, saisons, météo, nuit, ciel et minicarte en pastel, échelle 1 (sans ticket, PR #194) | ✅ fusionné (PR #194) |
+| **Retouches de l'environnement** | « couleurs vives » adoucies pour garder les pastels (sans ticket) | livré, PR à fusionner |
 | 22 — Recherche et développement | #85, #77, #86 | à faire |
 | Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
@@ -252,7 +253,7 @@ Lancé le 17/12 (« go » du PO). Un commit par ticket, plus l'entraide (décisi
 - **Défilement par les bords** (décision 71) : `Game.edge_scroll_dir` : la souris à 8 px d'un bord fait glisser la caméra de ce côté, à la vitesse du clavier ; rien au doigt ni hors de la fenêtre ; réglage `Settings.edge_scroll` (« Défilement par les bords » dans le menu, « Bords de l'écran » dans les réglages). Tests : `test_edge_scroll` (13).
 - **Double-clic** (décision 72) : seulement les personnages de la classe de celui qu'on touche, visibles à l'écran (`view_rect`). Tests : 3 vérifications de plus dans `test_crowd`.
 - **Taille de l'interface** (décision 73) : `UiScale` (`scripts/ui_scale.gd`) règle `content_scale_factor` : au-delà de 1280 × 720, l'interface grossit moins vite que l'écran (« Moyenne » : au plus 810 pixels de jeu en hauteur ; ×1,78 en 2K au lieu de ×2,67), calcul en pixels CSS (`devicePixelRatio`) pour les téléphones ; réglage « Interface » (Grande, Moyenne, Petite) à l'écran titre. Tests : `test_ui_scale`.
-- **Couleurs vives** (décision 74) : passe `scenes/world/color_grade.gdshader` sur le monde (calque « Couleurs », sous l'interface) : saturation ×1,25, contraste ×1,08 ; réglage « Couleurs » (Vives, D'origine). Les réglages de l'écran titre défilent dans un panneau de 680 px, aides à la ligne.
+- **Couleurs vives** (décision 74) : passe `scenes/world/color_grade.gdshader` sur le monde (calque « Couleurs », sous l'interface) : saturation ×1,25, contraste ×1,08, adoucie au nouveau style (vibrance 0,2, contraste ×1,03, voir « Retouches de l'environnement ») ; réglage « Couleurs » (Vives, D'origine). Les réglages de l'écran titre défilent dans un panneau de 680 px, aides à la ligne.
 - **Ferme** (décision 75) : ses bâtisseurs se mettent à moissonner dès qu'elle est terminée ; narrateur et article disent comment en envoyer d'autres. Tests : 2 vérifications de plus dans `test_farm`.
 - **Ordre hors du métier** (décision 76) : `Game.order_task_at`, `off_class`, `_ask_off_class` : un clic droit qui donne une tâche hors du métier (clé `taches` de `classes.cfg`, nouvelle tâche « recolter », métier du villageois) demande « Oui, quand même » ou « Non » ; dans un groupe mêlé, ceux dont c'est le métier partent tout de suite. Tests : `test_off_class` (13), mises à jour de `test_class_tasks`, `test_multi_select`.
 - **Bâtir sur les souches** (décision 77) : un arbre abattu, un gisement vide ou un buisson vidé libère sa tuile ; un chantier posé dessus efface la souche (`_clear_stumps`). Tests : `test_build_on_stumps` (5).
@@ -469,9 +470,16 @@ Demande du PO du 19/12 : redessiner tout le décor en parallèle des personnages
 - Planches et captures : `/mnt/project-files/style-twinbee/environnement/` ; recette : `tests/acceptation/RESULTATS-2026-12-19-environnement.md`.
 - Tests : 82 fichiers, 2 063 vérifications (passe normale) et 2 064 (passe lente), vertes, sur les trois branches fusionnées. `test_living_world` pose la vue sur l'arbre dont il vérifie le balancement.
 ### Points à surveiller
-- Le réglage « couleurs vives » (sprint 18 : saturation × 1,25, contraste × 1,08) avive les pastels en jeu : à revoir avec le PO.
+- ~~Le réglage « couleurs vives » avive les pastels~~ : adouci (voir « Retouches de l'environnement »).
 - L'eau n'existe pas encore en jeu (#73) : sa rampe est prête dans la palette.
 - Les dessins d'arbres ne se retouchent plus dans l'atelier sans être écrasés par `make_trees_v2.py`.
+
+## Retouches de l'environnement
+Journée « détente graphisme » du PO (19/12) : après la fusion du nouveau style, des retouches. Ce fil adoucit le réglage « couleurs vives » ; le fil des bâtiments s'occupe des flammes et des zones de clic. Pas de ticket GitHub.
+### Ce qui est livré
+- `color_grade.gdshader` : une « vibrance » qui avive surtout les couleurs passées et laisse les teintes déjà franches. `Game.COLOR_VIBRANCE` 0,2, `COLOR_SATURATION` 1 (au lieu de 1,25), `COLOR_CONTRAST` 1,03 (au lieu de 1,08) : les pastels restent pastel et les ombres prune ne tirent plus vers le noir. Aide du réglage mise à jour.
+- `test_ui_scale` vérifie que la passe garde les pastels (vibrance positive, saturation et contraste au plus 1,05).
+- Captures avant/après : `/mnt/project-files/style-twinbee/environnement/08-couleurs-avant-apres.png`.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

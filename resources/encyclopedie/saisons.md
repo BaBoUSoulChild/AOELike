@@ -11,7 +11,7 @@ Chaque carte a un seul climat, choisi dans les réglages de l'écran titre. Il d
 - **Printemps** : les arbres reverdissent. Il fait froid la nuit seulement. Pluie fréquente.
 - **Été** : nuits douces, plus personne n'a froid. Orages et canicule plus fréquents, herbe un peu jaunie.
 - **Automne** : feuilles rousses qui tombent, plus de papillons ni de lucioles. Pluie, vent et brouillard fréquents. Froid la nuit.
-- **Hiver** : arbres nus, herbe terne, et la neige peut tomber. Il fait froid **même le jour** : loin des bâtiments, vos humains perdent {temps.froid} % de leur force, jour et nuit.
+- **Hiver** : arbres nus, herbe terne, la neige se pose sur les toits et peut tomber. Il fait froid **même le jour** : loin des bâtiments, vos humains perdent {temps.froid} % de leur force, jour et nuit.
 - Un arbre nu se coupe comme un autre : il donne autant de bois.
 
 ## Ce que ça change

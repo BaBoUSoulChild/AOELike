@@ -481,7 +481,24 @@ func contains_point(world_pos: Vector2) -> bool:
 	var poly: Array[Vector2] = _hit_polygon()
 	if not built:
 		poly = site_hit_polygon(get_footprint_tiles(), stage() == Stage.SCAFFOLD)
-	return Geometry2D.is_point_in_polygon(local, PackedVector2Array(poly))
+	return point_in_shape(local, poly)
+
+## Un point dans une zone de clic. Les zones suivent la silhouette du dessin
+## (tools/building_hit_shapes.py) : elles ne sont pas convexes et ont
+## beaucoup de sommets alignés sur les pixels, où le test du moteur
+## (Geometry2D.is_point_in_polygon, un rayon en biais) se trompe parfois.
+## Rayon horizontal, règle pair-impair, bords demi-ouverts : robuste.
+static func point_in_shape(p: Vector2, poly: Array[Vector2]) -> bool:
+	var inside: bool = false
+	var n: int = poly.size()
+	for i in n:
+		var a: Vector2 = poly[i]
+		var b: Vector2 = poly[(i + 1) % n]
+		if (a.y > p.y) != (b.y > p.y):
+			var x: float = a.x + (p.y - a.y) * (b.x - a.x) / (b.y - a.y)
+			if p.x < x:
+				inside = not inside
+	return inside
 
 # -------------------------------------------------------------------------------
 # Chantier

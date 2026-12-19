@@ -33,8 +33,24 @@ const REFERENCE_COST_WOOD: int = 200
 ## Zone de clic du sprite (toit compris) : enveloppe convexe des pixels opaques,
 ## en coordonnées locales. Générée par tools/hit_shapes.py.
 ## La ruine est plus basse : sa propre zone de clic.
-const HIT_RUIN: Array[Vector2] = [Vector2(-272.3, -134.9), Vector2(-256.0, -143.0), Vector2(-236.0, -152.0), Vector2(-0.6, -248.2), Vector2(20.0, -246.0), Vector2(38.0, -237.0), Vector2(210.0, -150.0), Vector2(250.0, -124.0), Vector2(385.7, 0.6), Vector2(170.0, 109.0), Vector2(0.5, 193.2), Vector2(-384.6, 0.7)]
-const HIT_SPRITE: Array[Vector2] = [Vector2(-384.0, 0.0), Vector2(-305.0, -176.0), Vector2(0.0, -541.0), Vector2(2.0, -541.0), Vector2(20.0, -540.0), Vector2(306.0, -176.0), Vector2(385.0, 0.0), Vector2(385.0, 1.0), Vector2(1.0, 193.0), Vector2(0.0, 193.0), Vector2(-384.0, 1.0)]
+const HIT_RUIN: Array[Vector2] = [Vector2(-384.0, 0.0), Vector2(-273.0, -55.0), Vector2(-272.0, -135.0), Vector2(-235.0, -152.0), Vector2(-234.0, -74.0),
+	Vector2(-196.0, -93.0), Vector2(-196.0, -161.0), Vector2(-178.0, -170.0), Vector2(-177.0, -161.0), Vector2(-175.0, -161.0),
+	Vector2(-159.0, -170.0), Vector2(-157.0, -164.0), Vector2(-139.0, -173.0), Vector2(-139.0, -139.0), Vector2(-137.0, -139.0),
+	Vector2(-119.0, -148.0), Vector2(-118.0, -178.0), Vector2(-83.0, -196.0), Vector2(-80.0, -194.0), Vector2(-64.0, -203.0),
+	Vector2(-62.0, -203.0), Vector2(-62.0, -163.0), Vector2(-60.0, -163.0), Vector2(-43.0, -172.0), Vector2(-43.0, -199.0),
+	Vector2(-25.0, -208.0), Vector2(-23.0, -208.0), Vector2(-22.0, -205.0), Vector2(-4.0, -214.0), Vector2(-4.0, -246.0),
+	Vector2(-1.0, -248.0), Vector2(1.0, -248.0), Vector2(1.0, -195.0), Vector2(19.0, -187.0), Vector2(19.0, -246.0),
+	Vector2(38.0, -237.0), Vector2(38.0, -229.0), Vector2(58.0, -220.0), Vector2(59.0, -176.0), Vector2(77.0, -168.0),
+	Vector2(77.0, -187.0), Vector2(79.0, -187.0), Vector2(95.0, -179.0), Vector2(96.0, -174.0), Vector2(114.0, -165.0),
+	Vector2(115.0, -182.0), Vector2(132.0, -173.0), Vector2(134.0, -173.0), Vector2(134.0, -184.0), Vector2(153.0, -175.0),
+	Vector2(154.0, -115.0), Vector2(191.0, -96.0), Vector2(192.0, -158.0), Vector2(210.0, -150.0), Vector2(211.0, -115.0),
+	Vector2(230.0, -106.0), Vector2(230.0, -133.0), Vector2(250.0, -124.0), Vector2(251.0, -66.0), Vector2(269.0, -58.0),
+	Vector2(269.0, -87.0), Vector2(271.0, -87.0), Vector2(274.0, -85.0), Vector2(275.0, -54.0), Vector2(385.0, 0.0),
+	Vector2(385.0, 1.0), Vector2(1.0, 193.0), Vector2(-384.0, 1.0)]
+const HIT_SPRITE: Array[Vector2] = [Vector2(-384.0, 0.0), Vector2(-305.0, -39.0), Vector2(-305.0, -176.0), Vector2(-96.0, -313.0), Vector2(-96.0, -380.0),
+	Vector2(0.0, -467.0), Vector2(0.0, -541.0), Vector2(4.0, -538.0), Vector2(20.0, -540.0), Vector2(20.0, -450.0),
+	Vector2(97.0, -380.0), Vector2(97.0, -313.0), Vector2(306.0, -176.0), Vector2(306.0, -39.0), Vector2(385.0, 0.0),
+	Vector2(385.0, 1.0), Vector2(1.0, 193.0), Vector2(-384.0, 1.0)]
 
 ## Places de population de départ (#90) ; les maisons en ajoutent.
 const PLACES: int = 10

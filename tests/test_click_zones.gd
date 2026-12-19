@@ -92,7 +92,9 @@ func _check_shapes_cover_sprites() -> void:
 			+ ("" if worst <= tolerance else " — relancer tools/hit_shapes.py"))
 
 func _distance_outside(p: Vector2, poly: PackedVector2Array) -> float:
-	if Geometry2D.is_point_in_polygon(p, poly):
+	var shape: Array[Vector2] = []
+	shape.assign(Array(poly))
+	if Building.point_in_shape(p, shape):
 		return 0.0
 	var best: float = INF
 	for i in poly.size():
@@ -131,6 +133,10 @@ func _check_town_center_roof() -> void:
 	check(tc.is_selected, "clic sur le toit : la Maison commune est sélectionnée")
 	check(tc.is_ring_visible(), "la Maison commune sélectionnée affiche son anneau au sol")
 	check(tc._sprite.modulate == Color.WHITE, "plus de teinte jaune sur la Maison commune")
+	# la zone suit la silhouette (tools/building_hit_shapes.py) : à côté du
+	# toit pointu, le terrain vide ne compte plus comme le bâtiment
+	check(not tc.contains_point(tc.position + Vector2(-200, -290)) and tc.contains_point(tc.position + Vector2(-200, -220)),
+		"à côté du toit, un clic dans le vide ne sélectionne pas la Maison commune ; sur le toit, si")
 	await shot("anneau_tc", tc.position + Vector2(0, -20), 2.0)
 	game._handle_select(_empty_point())
 	check(not tc.is_selected and not tc.is_ring_visible(), "clic dans le vide : Maison commune désélectionnée, anneau caché")

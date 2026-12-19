@@ -144,7 +144,8 @@ var _sprite: Sprite2D = null
 ## Taille de l'arbre (#126) : jeune, adulte ou grand (resources/arbres.cfg).
 ## Sa hauteur à l'écran suit sa hauteur réelle.
 var tree_size: String = TreeSizes.DEFAULT
-## Son espèce (#136) : chêne, sapin, pin parasol, bouleau, saule pleureur.
+## Son espèce (#136) : chêne, sapin, pin parasol, bouleau, saule pleureur,
+## érable roux.
 var tree_species: String = TreeSizes.DEFAULT_SPECIES
 ## L'aspect de l'arbre en ce moment (Look).
 var look: int = Look.GREEN

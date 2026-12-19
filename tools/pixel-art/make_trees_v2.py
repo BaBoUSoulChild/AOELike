@@ -16,7 +16,7 @@ milieu de la largeur, FOOT_BOTTOM pixels au-dessus du bas ; le plus haut pixel
 du feuillage est TOP_MARGIN pixels sous le haut.
 
 Fichiers écrits dans assets/shared/resources/ :
-    tree_<espèce>_<taille>.png, _autumn.png, _winter.png, _stump.png
+    tree_<espèce>_<taille>.png, _autumn.png, _winter.png, _spring.png, _stump.png
 
 Usage (depuis la racine du repo) :
     python3 -B tools/pixel-art/make_trees_v2.py
@@ -54,12 +54,19 @@ RAMPS = {
     "bouleau_automne": ["#a8705a", "#cf9a52", "#e8bc62", "#f4d68a", "#fbecc6"],
     "saule": ["#567f6c", "#709e7c", "#96bf8c", "#bcdaa2", "#e0eec0"],
     "saule_automne": ["#a07058", "#c8964e", "#e0b460", "#f0d088", "#f9e6b8"],
+    # l'érable roux (demande du PO du 19/12) : un vert franc l'été, un rouge
+    # vif mêlé d'orange à l'automne, un vert tendre au printemps
+    "erable": ["#566c5a", "#6c8a68", "#8eaa78", "#b6c890", "#dce4b0"],
+    "erable_automne": ["#8e4658", "#bc5452", "#dc6e54", "#ef9668", "#f8c290"],
+    "erable_automne_orange": ["#9c5a52", "#cc7448", "#e89452", "#f4b66c", "#fad69a"],
+    "erable_printemps": ["#64946e", "#80b27e", "#a8d28a", "#cce69c", "#ecf4c2"],
     # printemps : des verts tendres (le chêne garde son vert et fleurit)
     "bouleau_printemps": ["#6a9a74", "#86b886", "#b0d890", "#d2ea9e", "#eef6c4"],
     "saule_printemps": ["#5f8f70", "#7cb080", "#a4d08c", "#c8e6a0", "#e8f4c2"],
 }
 # Écorce : brun prune (le côté ombré à droite) ; bouleau : blanc crème.
 BARK = ["#5e3c4c", "#6c4250", "#8a5a50", "#a8766a", "#c89a88"]
+BARK_MAPLE = ["#5a4c5c", "#6a5a68", "#827280", "#9e9098", "#c0b4b6"]  # érable : gris lisse
 BARK_BIRCH = ["#8f7a80", "#b8a39c", "#d6c6b4", "#ece0cc", "#faf3e4"]
 OUTLINE = h("#7a4a5a")          # le bord bas-droit du feuillage
 SNOW = [h("#d2c4dc"), h("#e8def0"), h("#f8f2fa")]
@@ -67,6 +74,8 @@ SNOW = [h("#d2c4dc"), h("#e8def0"), h("#f8f2fa")]
 # des résineux
 BLOSSOM = [h("#e3aeb0"), h("#f2cbc4"), h("#fae3d8"), h("#faf3e4")]
 SHOOT = [h("#a9cf9c"), h("#d4e8b8")]
+# printemps : les petites fleurs rouges de l'érable roux, avant ses feuilles
+MAPLE_FLOWER = [h("#a8404e"), h("#d0505a"), h("#ec7a78")]
 SHADOW = (95, 144, 122, 80)     # ombre au sol : un vert d'eau translucide
 CUT = [h("#d9a982"), h("#ecc795"), h("#f6dcaa"), h("#fbecc6")]  # la coupe de la souche
 
@@ -78,7 +87,7 @@ SIZES = ["jeune", "adulte", "grand"]
 # marge de travail au-dessus du dessin, retirée ensuite (fit_height)
 HEADROOM = 80
 TOP = TOP_MARGIN + HEADROOM
-SPECIES = ["chene", "sapin", "pin", "bouleau", "saule"]
+SPECIES = ["chene", "sapin", "pin", "bouleau", "saule", "erable"]
 
 
 def heights_px():
@@ -247,7 +256,7 @@ def spring_touch(im, sp, rng):
     leur vert tendre (season_ramp)."""
     px = im.load()
     W, Hh = im.size
-    bark = {h(c) for c in BARK + BARK_BIRCH}
+    bark = {h(c) for c in BARK + BARK_BIRCH + BARK_MAPLE}
 
     def leaf(x, y):
         return 0 <= x < W and 0 <= y < Hh and px[x, y][3] == 255 and px[x, y] not in bark
@@ -266,6 +275,17 @@ def spring_touch(im, sp, rng):
             for dx, dy in cells:
                 lit = dx + dy < 0
                 px[x + dx, y + dy] = BLOSSOM[(3 if lit else 2) if pale else (1 if lit else 0)]
+    elif sp == "erable":
+        # des bouquets de fleurs rouges, trois ou quatre pixels, semés sur le
+        # vert tendre
+        n = W * Hh // 70
+        for _ in range(n):
+            x, y = rng.randrange(1, W - 2), rng.randrange(1, Hh - 2)
+            cells = [(0, 0), (1, 0), (0, 1), (1, 1)] + ([(2, 1), (1, 2)] if rng.random() < 0.4 else [])
+            if not all(leaf(x + dx, y + dy) for dx, dy in cells):
+                continue
+            for dx, dy in cells:
+                px[x + dx, y + dy] = MAPLE_FLOWER[2 if (dx, dy) == (0, 0) else 1 if dx + dy == 1 else 0]
     elif sp in ("sapin", "pin"):
         # une pousse claire sur le haut de chaque touffe : un pixel opaque
         # dont le voisin du dessus est vide
@@ -434,14 +454,56 @@ def make_pin(H, season, rng):
     return cv.im, half
 
 
+def make_erable(H, season, rng):
+    """L'érable roux : une cime ovale et dressée, un peu plus étroite que le
+    chêne, posée sur un tronc gris et lisse qui se fourche. À l'automne, ses
+    touffes sont rouges, quelques-unes orangées ; au printemps, un vert tendre
+    semé de petites fleurs rouges (spring_touch) ; nu l'hiver."""
+    W = size_for(H, 0.72)
+    cv = Canvas(W, H + FOOT_BOTTOM + TOP)
+    cx, foot = W / 2, H + TOP
+    rx, ry = H * 0.31, H * 0.38
+    cy = TOP + ry
+    half = max(3, round(H * 0.024))
+    shadow(cv, cx + 2, foot + 1, rx * 0.85, rx * 0.22)
+    trunk(cv, cx, cy + ry * 0.35, foot, half, BARK_MAPLE)
+    if season == "winter":
+        ends = []
+        # la fourche : deux maîtresses branches qui montent en V, puis leurs
+        # rameaux
+        for a in (1.25, 1.9):
+            branches(cv, cx, cy + ry * 0.5, a, ry * 0.45, half * 0.8, 3, BARK_MAPLE, rng, ends)
+        return cv.im, half
+    ramp = season_ramp("erable", season)
+    n = int(58 * (rx / 32) ** 0.5)
+    # une cime en œuf, plus étroite en haut : on la distingue de la boule du
+    # chêne
+    def inside(x, y):
+        t = min(1.0, max(0.0, (y - (cy - ry)) / (2 * ry)))
+        return ((x - cx) / (rx * 0.82 * (0.62 + 0.45 * t))) ** 2 + ((y - cy) / (ry * 0.8)) ** 2 <= 1
+    cl = scatter(rng, n, inside, (cx - rx, cy - ry, cx + rx, cy + ry), rx * 0.17, rx * 0.26)
+    core = (cx, cy + ry * 0.08, rx * 0.68, ry * 0.7)
+    if season == "autumn":
+        # touffe par touffe, une sur quatre orangée : le même tirage d'une
+        # saison à l'autre garde la silhouette
+        orange = RAMPS["erable_automne_orange"]
+        blobs(cv, [core], ramp, (cx, cy), (rx, ry))
+        for c in cl:
+            blobs(cv, [c], orange if rng.random() < 0.25 else ramp, (cx, cy), (rx, ry))
+    else:
+        blobs(cv, [core] + cl, ramp, (cx, cy), (rx, ry))
+    outline_low_right(cv, cy + ry + 2, cx, cy)
+    return cv.im, half
+
+
 MAKERS = {"chene": make_chene, "sapin": make_sapin, "pin": make_pin,
-          "bouleau": make_bouleau, "saule": make_saule}
+          "bouleau": make_bouleau, "saule": make_saule, "erable": make_erable}
 
 
 def make_stump(H, species, half):
     """La souche : un court cylindre, la coupe claire avec ses cernes."""
     birch = species == "bouleau"
-    bark = BARK_BIRCH if birch else BARK
+    bark = BARK_BIRCH if birch else BARK_MAPLE if species == "erable" else BARK
     r = half + 2
     th = max(5, r)
     W = (r + 6) * 2

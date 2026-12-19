@@ -31,8 +31,6 @@ func _check_shapes_cover_sprites() -> void:
 		["Maison commune endommagée", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center_damaged.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
 		["Maison commune en feu", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center_burning.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
 		["ruine de la Maison commune", TownCenter.HIT_RUIN, "res://assets/shared/buildings/town_center_ruin.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
-		["chantier : fondations", Building.HIT_FOUNDATION, "res://assets/shared/buildings/site_foundation.png", Building.SITE_SCALE, Building.SITE_OFFSET],
-		["chantier : échafaudage", Building.HIT_SCAFFOLD, "res://assets/shared/buildings/site_scaffold.png", Building.SITE_SCALE, Building.SITE_OFFSET],
 		["maison", House.HIT_SPRITE, "res://assets/shared/buildings/house.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
 		["maison endommagée", House.HIT_SPRITE, "res://assets/shared/buildings/house_damaged.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
 		["maison en feu", House.HIT_SPRITE, "res://assets/shared/buildings/house_burning.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
@@ -42,6 +40,12 @@ func _check_shapes_cover_sprites() -> void:
 		["maison en pierre en feu", House.HIT_STONE, "res://assets/shared/buildings/house_stone_burning.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
 		["ruine de la maison en pierre", House.HIT_STONE_RUIN, "res://assets/shared/buildings/house_stone_ruin.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
 	]
+	# le chantier : un dessin par taille d'emprise (nouveau style)
+	for n: int in Building.SITE_FOUNDATIONS:
+		for scaffold: bool in [false, true]:
+			shapes.append(["chantier de %d tuile(s) : %s" % [n, "échafaudage" if scaffold else "fondations"],
+				Building.site_hit_polygon(n, scaffold), Building.site_texture(n, scaffold).resource_path, 1.0,
+				Building.site_offset(n)])
 	for s: Array in shapes:
 		var poly: PackedVector2Array = PackedVector2Array(s[1])
 		var img: Image = Image.load_from_file(ProjectSettings.globalize_path(s[2]))

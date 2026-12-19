@@ -103,7 +103,7 @@ func _check_site_and_build() -> void:
 	var site: Building = game._buildings[-1]
 	check(game._wood == 170 and site.type_id == "maison" and not site.built and game._occupied_tiles.has(tile),
 		"posé : 30 bois payés d'avance, la tuile est prise")
-	check(site.stage() == Building.Stage.FOUNDATION and site.get_texture() == Building.TEX_FOUNDATION
+	check(site.stage() == Building.Stage.FOUNDATION and site.get_texture() == Building.site_texture(3, false)
 		and is_equal_approx(site.health.hp, Building.SITE_START_HP), "le chantier commence par les fondations, à 1 PV")
 	check(_told("chantier_pose") != null, "le narrateur explique la construction")
 	var going: bool = true
@@ -111,7 +111,7 @@ func _check_site_and_build() -> void:
 		going = going and v.get_build_target() == site
 	check(going, "les villageois sélectionnés partent bâtir")
 	await wait_until(func() -> bool: return site.stage() == Building.Stage.SCAFFOLD, 25.0)
-	check(site.get_texture() == Building.TEX_SCAFFOLD and site.health.hp > site.health.max_hp * 0.4,
+	check(site.get_texture() == Building.site_texture(3, true) and site.health.hp > site.health.max_hp * 0.4,
 		"à mi-chemin : l'échafaudage, et les PV montent avec l'avancement (%d)" % roundi(site.health.hp))
 	game._deselect_all()
 	game._select_building(site)

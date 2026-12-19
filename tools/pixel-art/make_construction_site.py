@@ -13,6 +13,10 @@ ANCHOR du dessin ; le jeu le place sur le centre de la tuile
 (Building.SITE_OFFSET). Palette tirée de town_center.png.
 
     python3 -B tools/pixel-art/make_construction_site.py [--sheet chemin.png]
+
+Nouveau style : le chantier vient désormais de make_construction_site_v2.py
+(un dessin par taille d'emprise, échelle 1) ; ce script n'écrit plus rien,
+--sheet montre l'ancien dessin.
 """
 
 import pathlib
@@ -260,8 +264,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     a = foundation(rng)
     b = scaffold(rng)
-    a.save(OUT / "site_foundation.png")
-    b.save(OUT / "site_scaffold.png")
+    # nouveau style : les dessins viennent de make_construction_site_v2.py
     print("site_foundation.png, site_scaffold.png")
     if "--sheet" in sys.argv:
         path = sys.argv[sys.argv.index("--sheet") + 1]

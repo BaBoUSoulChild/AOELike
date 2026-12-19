@@ -343,16 +343,20 @@ func _ready() -> void:
 	Settings.ensure_loaded()
 	# « Continuer » (#152) : la carte, le mode et la difficulté de la partie
 	# enregistrée, avant de poser la carte
-	var resume: Dictionary = SaveGame.pending
-	SaveGame.pending = {}
+	# la vitrine de l'écran titre ne touche ni à la partie enregistrée, ni au
+	# tutoriel demandé
+	var resume: Dictionary = {} if showcase else SaveGame.pending
+	if not showcase:
+		SaveGame.pending = {}
 	if not resume.is_empty():
 		SaveGame.prepare(self, resume)
 		Settings.tutorial_requested = false
 	# le tutoriel (#149), demandé à l'écran titre : sans meutes ni gibier,
 	# rien ne vient gêner la joueuse qui apprend
-	if mode == "" and Settings.tutorial_requested:
+	if mode == "" and Settings.tutorial_requested and not showcase:
 		mode = MODE_TUTORIAL
-	Settings.tutorial_requested = false
+	if not showcase:
+		Settings.tutorial_requested = false
 	if mode == MODE_TUTORIAL:
 		wildlife = false
 		small_game = false
@@ -403,13 +407,15 @@ func _ready() -> void:
 	_build_mini_map()
 	_build_goal()
 	_set_narrator_blockers()
-	if resume.is_empty():
+	if showcase:
+		_setup_showcase()
+	elif resume.is_empty():
 		narrate("debut", {"baies": _announce_berries() if mode != MODE_TUTORIAL else ""})
 	else:
 		SaveGame.apply(self, resume)
 		notify(ToastStack.Category.PRODUCTION, "Partie reprise : %s" % clock.date_text())
 	_setup_autosave()
-	if OS.has_feature("web"):
+	if OS.has_feature("web") and not showcase:
 		JavaScriptBridge.eval("""
 			(function(){
 				var c = document.getElementById('canvas') || document.querySelector('canvas');
@@ -420,6 +426,20 @@ func _ready() -> void:
 				document.addEventListener('keydown', function(e){ e.stopPropagation(); });
 			})();
 		""")
+
+## La vitrine de l'écran titre : la carte vit derrière le menu, sans
+## interface, sans commandes ni sauvegarde ; la caméra est menée par
+## `TitleBackdrop`.
+var showcase: bool = false
+
+func _setup_showcase() -> void:
+	$UILayer.visible = false
+	# l'interface cachée ne travaille plus : du calcul en moins
+	$UILayer.process_mode = Node.PROCESS_MODE_DISABLED
+	set_process_input(false)
+	set_process_unhandled_input(false)
+	_camera.set_process_input(false)
+	_camera.set_process_unhandled_input(false)
 
 func _on_back_pressed() -> void:
 	save_now()
@@ -4126,6 +4146,8 @@ func edge_scroll_dir(mouse: Vector2, screen: Vector2) -> Vector2:
 	return dir
 
 func _move_camera_keyboard(delta: float) -> void:
+	if showcase:
+		return
 	var dir := edge_scroll_dir(get_viewport().get_mouse_position(), get_viewport().get_visible_rect().size)
 	if Input.is_key_pressed(KEY_Q) or Input.is_key_pressed(KEY_A) or Input.is_action_pressed("ui_left"):
 		dir.x -= 1.0
@@ -4952,6 +4974,9 @@ func _building_at(world_pos: Vector2) -> Building:
 ## arbres et les bâtiments dessinés devant un des siens ; chaque image, leur
 ## opacité glisse vers SEE_THROUGH_ALPHA, ou revient à 1.
 func _update_see_through(delta: float) -> void:
+	# la vitrine n'a pas de personnage à suivre : les dessins restent pleins
+	if showcase:
+		return
 	_see_through_timer -= delta
 	if _see_through_timer <= 0.0:
 		_see_through_timer = SEE_THROUGH_EVERY

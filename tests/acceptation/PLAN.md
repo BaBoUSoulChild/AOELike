@@ -193,6 +193,14 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B3 : récolte, coup de hache et mort : encore les anciens dessins, à la bonne taille (pas plus petits ni plus grands).
 - B4 : artisan, soldat et sorcière : inchangés.
 
+## Nouveau style (2) — les bâtiments
+- A : toute la batterie (zones de clic, dégâts, chantier, camp ennemi, abri, hôpital…), passe normale.
+- B1 : début de partie : la Maison commune au nouveau style, pixels nets au zoom 1, sans noir ; le soir, ses vitres s'allument.
+- B2 : chaque bâtiment posé et terminé (maison bois et pierre, ferme, abri, caserne, écurie, camps, hôpital, hutte) : à sa taille, posé sur son emprise, cohérent avec la Maison commune.
+- B3 : dégâts : endommagé, en feu (flammes dans les trous du toit), ruine ; négligé pour la Maison commune et les maisons.
+- B4 : chantier : fondations puis échafaudage, à la taille de l'emprise.
+- B5 : mode Conquête : caserne, écurie et palissade ennemies lisibles comme ennemies.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

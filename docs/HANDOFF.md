@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est le premier redessiné (PR « Nouveau style », à fusionner par le PO). Ensuite : le sprint 22, « Recherche et développement » (#85, #77, #86).
+État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est le premier redessiné (PR #190, fusionnée), puis tous les bâtiments (PR « Nouveau style (2) », à fusionner par le PO) ; les autres personnages suivent dans un fil parallèle. Ensuite : le sprint 22, « Recherche et développement » (#85, #77, #86).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -36,7 +36,8 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **19 — Apocalypses** | #60, #74, #78 (la sorcière ; l'observatoire attend la recherche, #85) | ✅ fusionné (PR #182) |
 | **20 — Le camp ennemi** | #80 (le mode Conquête) | ✅ fusionné (PR #185) |
 | **21 — La sorcière de la forêt** | #183 (choisi par le PO le 19/12, avant la recherche) | ✅ fusionné (PR #186) |
-| **Nouveau style (1) — le villageois** | repos et marche redessinés, échelle 1 (sans ticket) | livré, PR à fusionner |
+| **Nouveau style (1) — le villageois** | repos et marche redessinés, échelle 1 (sans ticket) | ✅ fusionné (PR #190) |
+| **Nouveau style (2) — les bâtiments** | les 14 bâtiments et leurs états, à la taille de l'emprise, échelle 1 (sans ticket) | livré, PR à fusionner |
 | 22 — Recherche et développement | #85, #77, #86 | à faire |
 | Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
@@ -432,6 +433,24 @@ Choix du PO du 19/12, après une recherche sur le style Konami des jeux Super Ni
 - La Maison commune, les maisons et les arbres restent affichés à des échelles non entières (0,6, 0,72…) : leurs pixels restent inégaux jusqu'à leur redessin.
 ### Reste à faire (suite du redesign, voir la direction artistique § 12.6)
 - Le villageois : coup de hache, charges, mort, portrait. Puis l'artisan, le soldat, la sorcière, le chevalier ; les arbres ; le sol ; les bâtiments ; les animaux ; l'interface.
+
+## Nouveau style (2) : les bâtiments
+Demande du PO du 19/12 : redessiner les bâtiments en parallèle des personnages. La Maison commune a servi de modèle (validée : « Génial ! Continue »), puis les autres ont été faits en trois lots. Pas de ticket GitHub.
+### Ce qui est livré
+- `tools/pixel-art/twinbee.py` : le moteur commun (palette Pop'n soir plus les rampes bois et pierre, projection, faces peintes par motifs : tuiles en écailles, pierres rondes, colombages, planches ; fenêtres, porte, jardinières, toit à quatre pans, contour coloré, ombre portée claire, trous, suie, mousse, zones de clic). `twinbee_rustique.py` : volumes ronds (hutte, tonneaux, chaudron) avec profondeur par pixel.
+- Un script par bâtiment, `make_<nom>_v2.py` : Maison commune (`town_center`), maison (bois et pierre), ferme, chantier, abri, caserne et écurie (bois, pierre, et versions ennemies : rampe prune ajoutée par `make_barracks_v2.py`), camps, hôpital, hutte de la sorcière, palissade. Chacun écrit l'image intacte et ses états, affiche les zones de clic et les foyers des flammes, et sait faire une planche (`--sheet`).
+- Tous dessinés à la taille de leur emprise et montrés à l'échelle 1 : `_sprite_scale()` = 1 et `_drawing_tiles()` = emprise réelle. La Maison commune fait 800 × 780 (centre de l'emprise en (400, 570)) ; ses vitres du soir sont tirées par le même script.
+- Chantier : un dessin par taille d'emprise (1, 2, 3, 4, 5, 8) ; `Building.site_texture/site_scale/site_offset/site_hit_polygon(n, échafaudage)`. `SITE_SCALE`/`SITE_OFFSET` restent pour la version d'une tuile (l'atelier les lit). Une taille non dessinée reprendrait la version d'une tuile, agrandie d'un facteur entier.
+- Anciens scripts retirés (`make_barracks`, `make_house`, `make_farm`, `make_construction_site`, `make_shelter`, `make_enemy_camp`, `make_hospital`, `make_witch_hut`, `make_camps`, `make_night_lights`) ; `make_town_center_damage.py` n'écrit plus que les flammes ; `make_neglected.py` n'a plus rien à traiter. Atelier republié.
+- Tests : `test_click_zones` couvre tous les dessins (maison en pierre, abri, caserne, écurie, ennemis, chantier de chaque taille) ; `test_construction` compare au dessin de chantier de la bonne taille ; `test_building_damage` vise le haut du nouveau toit.
+- Planches et captures : `/mnt/project-files/style-twinbee/batiments/` ; recette : `tests/acceptation/RESULTATS-2026-12-19-batiments.md`.
+### Points à surveiller
+- Les flammes (`fire.png`) sont encore à l'ancien style et paraissent petites à l'échelle 1.
+- En jeu, les couleurs sortent plus saturées que sur les planches (teinte d'ambiance de jour).
+- Les zones de clic suivent l'enveloppe convexe du dessin : derrière un grand toit, un peu de terrain vide compte comme le bâtiment (gardes du camp ennemi « derrière » la caserne).
+- Les barres de vie et d'avancement d'un chantier suivent encore la hauteur du bâtiment terminé.
+- Petits détails peu lisibles de loin : têtes de chevaux, emblèmes des étendards, outils du camp de mineurs.
+- L'encyclopédie montre les dessins à hauteur fixe : les grands bâtiments y sont réduits.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

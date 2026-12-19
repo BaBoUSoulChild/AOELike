@@ -52,7 +52,7 @@ Ce que cela donne en temps réel 🔵 :
 |---|---|---|
 | Lumière | Aube rosée, jour neutre, crépuscule orangé, nuit bleutée. La nuit n'est jamais noire : au moins 62 % de la lumière du jour. L'interface n'est pas teintée. | 🔵 🟢 |
 | Ombres | Elles tournent et s'allongent selon l'heure ; ombres fixes si c'est trop coûteux. Aujourd'hui, les ombres restent fixes (elles sont dans les dessins) ; des ombres tournantes demanderaient de séparer l'ombre de chaque dessin. | 🔵 🟡 |
-| Ambiance de nuit | Fenêtres de la Maison commune éclairées (tirées du dessin par `make_night_lights.py`), lucioles près des arbres, anneau de sélection qui garde sa couleur du jour. | 🔵 🟢 |
+| Ambiance de nuit | Fenêtres de la Maison commune éclairées (tirées par `make_town_center_v2.py`), lucioles près des arbres, anneau de sélection qui garde sa couleur du jour. | 🔵 🟢 |
 | Animaux | Plus nombreux et plus actifs ; les sangliers s'éloignent davantage ; les nouveaux arrivent surtout la nuit. En jeu : ils bougent 1,5 fois plus souvent, et les sangliers errent jusqu'à 2,1 tuiles de leur arbre au lieu de 1,5 🟡. Les naissances viendront avec #69. | 🔵 🟢 |
 | Froid | −10 % sur les forces, fatigue 1,5 fois plus rapide. Pas d'effet près de la Maison commune ou d'un bâtiment. Dépend du climat et de la saison. En jeu : −10 % sur la récolte et l'attaque, à plus de 3 tuiles d'un bâtiment debout 🟡 ; la fatigue suivra avec #65. Une bulle « Brrr, il gèle… ». | 🔵 🟢 |
 | Annonce | Un toast à la tombée de la nuit (« La nuit tombe »), et le narrateur la première fois. | 🔵 🟢 |

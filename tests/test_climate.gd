@@ -153,7 +153,7 @@ func _check_winter(clock: GameClock) -> void:
 		and rock._snow.material == ResourceNode.snow_material() and is_equal_approx(ResourceNode.snow_amount(), 1.0)
 		and bushes[0]._snow.texture != null,
 		"la neige se pose sur les rochers et les buissons, d'un seul réglage")
-	ResourceNode.set_snow(0.0)
+	ResourceNode.set_snow(game.snow_level)
 	check(game.weather.season_weights.get("neige", 0) > 0, "la neige devient possible")
 	var tint: Color = game._ground.get_season()
 	check(tint.a > 0.3 and absf(tint.r - tint.g) < 0.1, "l'herbe est terne")
@@ -173,6 +173,7 @@ func _check_roof_snow() -> void:
 	check(is_equal_approx(c.snow_at(3, 0.5), 0.5) and c.snow_at(3, 0.0) == 0.0,
 		"elle s'installe peu à peu pendant le premier mois de l'hiver")
 	check(game.snow_level > 0.99 and Building.roof_snow > 0.99, "un mois dans l'hiver, le monde est enneigé")
+	check(ResourceNode.snow_amount() > 0.99, "la neige couvre aussi les rochers, les buissons et la grotte")
 	var tc: TownCenter = game._town_center
 	check(tc.shown_snow() > 0.99 and tc._snow.texture != null, "la Maison commune a de la neige sur son toit")
 	var missing: Array[String] = []

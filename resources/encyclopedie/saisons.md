@@ -11,7 +11,7 @@ Chaque carte a un seul climat, choisi dans les réglages de l'écran titre. Il d
 - **Printemps** : le chêne se couvre de fleurs roses, le bouleau et le saule prennent un vert tendre, les sapins et les pins des pousses claires, et l'herbe est plus fraîche. Il fait froid la nuit seulement. Pluie fréquente.
 - **Été** : nuits douces, plus personne n'a froid. Orages et canicule plus fréquents, herbe un peu jaunie.
 - **Automne** : feuilles rousses qui tombent, plus de papillons ni de lucioles. Pluie, vent et brouillard fréquents. Froid la nuit.
-- **Hiver** : chênes, bouleaux et saules nus, sapins et pins verts sous la neige, buissons de baies réduits à leurs rameaux (on peut encore y cueillir les dernières baies), herbe terne. La neige peut tomber : elle blanchit le sol, les rochers, les buissons et la grotte. Les toits de tous les bâtiments se couvrent de neige pendant le premier mois de l'hiver, et elle fond au printemps. Il fait froid **même le jour** : loin des bâtiments, vos humains perdent {temps.froid} % de leur force, jour et nuit.
+- **Hiver** : chênes, bouleaux et saules nus, sapins et pins verts sous la neige, buissons de baies réduits à leurs rameaux (on peut encore y cueillir les dernières baies), herbe terne. La neige se pose sur les toits, les rochers, les buissons et la grotte, et peut tomber. Il fait froid **même le jour** : loin des bâtiments, vos humains perdent {temps.froid} % de leur force, jour et nuit.
 - Un arbre nu se coupe comme un autre : il donne autant de bois.
 
 ## Ce que ça change

@@ -60,7 +60,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Dangers | — | foudre pendant l'orage 🔵 ; arraché par la tornade 🔵 ; peut prendre feu autour d'un cratère 🔵 | #58, #75, #77 |
 | Sangliers | Une meute vit autour de 3 arbres de la carte, et les défend | — | #42, #43 |
 
-**Apparence** 🟢 (nouveau style, [direction artistique](12-direction-artistique.md)) : des arbres « sucettes », une boule de touffes rondes éclairées en haut à gauche, sans contour noir. Une image par espèce, par taille et par saison, dessinée à sa hauteur d'affichage et montrée à l'échelle 1 : `tree_<espèce>_<taille>.png` (jeune 210 pixels, adulte 420, grand 600 ; `_autumn` et `_winter`), et une souche par espèce et par taille (`tree_<espèce>_<taille>_stump.png`). Pied à 10 pixels du bas de l'image. Tirés par `tools/pixel-art/make_trees_v2.py` (relancer le script écrase les retouches de l'atelier). Sapin et pin restent verts, avec de la neige en hiver ; chêne roux, bouleau doré et saule jaune à l'automne, nus en hiver. La zone de clic est calculée par le jeu sur le dessin de chaque espèce et taille (pixels opaques, sans l'ombre). L'oiseau se pose en haut du feuillage, quelle que soit la taille.
+**Apparence** 🟢 (nouveau style, [direction artistique](12-direction-artistique.md)) : des arbres « sucettes », une boule de touffes rondes éclairées en haut à gauche, sans contour noir. Une image par espèce, par taille et par saison, dessinée à sa hauteur d'affichage et montrée à l'échelle 1 : `tree_<espèce>_<taille>.png` (jeune 210 pixels, adulte 420, grand 600 ; `_autumn` et `_winter`), et une souche par espèce et par taille (`tree_<espèce>_<taille>_stump.png`). Pied à 10 pixels du bas de l'image. Tirés par `tools/pixel-art/make_trees_v2.py` (relancer le script écrase les retouches de l'atelier). Sapin et pin restent verts, avec des pousses claires au printemps et de la neige en hiver ; le chêne fleurit au printemps (fleurs roses et crème), le bouleau et le saule prennent un vert tendre ; chêne roux, bouleau doré et saule jaune à l'automne, nus en hiver (`_spring`, `_autumn`, `_winter`). La zone de clic est calculée par le jeu sur le dessin de chaque espèce et taille (pixels opaques, sans l'ombre). L'oiseau se pose en haut du feuillage, quelle que soit la taille.
 
 **Espèces** 🟢 (#136) : chêne, sapin, pin parasol, bouleau et saule pleureur, chacune avec son dessin (clé `dessin` dans `arbres.cfg`).
 
@@ -99,7 +99,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Placement | Un bosquet de 6 buissons serrés, à 3 à 5 tuiles de la Maison commune, à plus de 7 tuiles de l'arbre d'une meute, jamais sous l'interface : visible dès le début 🟢 🔵 (décision 24) |
 | Quantité | 125 par buisson, comme dans Age of Empires II 🟢 🔵 (décision 24) |
 | Épuisé | Reste sur place, sans baies, non ciblable 🟢 ; le narrateur l'explique la première fois |
-| Apparence | Buisson pastel aux baies framboise, puis cueilli, 1,2 m de haut, dessiné à sa taille d'affichage (64 × 52) et montré à l'échelle 1 par `tools/pixel-art/make_resources_v2.py` (nouveau style) ; villageois qui porte un panier 🟢 |
+| Apparence | Buisson pastel aux baies framboise, puis cueilli, 1,2 m de haut ; en hiver, des rameaux nus avec quelques baies, sous la neige, dessiné à sa taille d'affichage (64 × 52) et montré à l'échelle 1 par `tools/pixel-art/make_resources_v2.py` (nouveau style) ; villageois qui porte un panier 🟢 |
 | Saisons | Plus abondant en été : chaque cueillette donne 25 % de plus (`baies = 1.25` dans `resources/climats.cfg`) 🟢 (#71) |
 
 ### Champ de ferme

@@ -19,7 +19,9 @@ func _check_rules(t: Trails) -> void:
 		and Trails.state_for(33) == Trails.State.PATH and Trails.state_for(999) == Trails.State.DIRT,
 		"chaque seuil fait passer à l'état suivant")
 	check(t.width == game.MAP_W and t.height == game.MAP_H and not t.any_wear(), "au début, toute la carte est en herbe")
-	check(not game._ground.visible, "sans usure ni météo, le sol n'a rien à dessiner")
+	# au printemps, le sol ne dessine que la teinte d'herbe tendre de la saison
+	check(game._ground.visible == (game._ground.get_season().a > 0.0),
+		"sans usure ni météo, le sol ne dessine que la teinte de la saison")
 
 ## Un villageois qui marche compte un passage par tuile où il entre.
 func _check_walk(t: Trails) -> void:

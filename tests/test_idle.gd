@@ -34,10 +34,13 @@ func _wait_count(n: int) -> bool:
 # --- Le comptage -----------------------------------------------------------------------
 func _check_count() -> void:
 	var b: Button = game.get_idle_button()
-	check(b != null and b.visible, "le bouton des inactifs est au bout du bandeau des ressources")
+	check(b != null, "la liste des jumelles a une ligne des inactifs")
+	check(game._scout_button.visible, "les jumelles sont au bout du bandeau des ressources")
+	game.set_scout_open(true)
 	check(await _wait_count(3), "au départ, les trois villageois attendent : 3 inactifs (%d)" % game.idle_count())
 	await wait_until(func() -> bool: return false, game.IDLE_REFRESH + 0.1)
-	check(b.text == "3" and not b.disabled, "le bouton affiche 3 et répond")
+	check(game._scout_button.text == "3", "les jumelles affichent 3")
+	check(b.text == "Inactifs : 3" and not b.disabled, "la ligne des inactifs affiche 3 et répond (%s)" % b.text)
 	var v: Human = game._villagers[0]
 	v.go_collect(nearest_resource(ResourceNode.Type.WOOD, tc.position), tc.get_deposit_position())
 	check(await _wait_count(2), "un villageois envoyé couper du bois ne compte plus (%d)" % game.idle_count())
@@ -79,7 +82,7 @@ func _check_select() -> void:
 	check(game._selected_units == [second], "la touche virgule fait de même")
 	game.get_idle_button().pressed.emit()
 	await frames(2)
-	check(game._selected_units == [first], "le bouton aussi")
+	check(game._selected_units == [first], "la ligne des inactifs aussi")
 
 # --- Ce qui n'est pas inactif ----------------------------------------------------------------
 func _check_not_idle() -> void:
@@ -107,7 +110,8 @@ func _check_not_idle() -> void:
 			h.go_collect(tree, tc.get_deposit_position())
 	check(await _wait_count(0), "tout le monde au travail : 0 inactif")
 	await wait_until(func() -> bool: return false, game.IDLE_REFRESH + 0.1)
-	check(game.get_idle_button().disabled and game.get_idle_button().text == "0", "le bouton est grisé à 0")
+	check(game.get_idle_button().disabled and game.get_idle_button().text == "Inactifs : 0" \
+		and game._scout_button.text == "0", "la ligne est grisée à 0")
 	check(game.select_next_idle() == null, "un clic sur le bouton grisé ne fait rien")
 
 # --- Le narrateur ----------------------------------------------------------------------

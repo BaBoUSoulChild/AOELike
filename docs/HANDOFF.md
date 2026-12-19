@@ -41,8 +41,10 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Nouveau style (3) — l'environnement** | sol, arbres « sucettes » par taille, ressources, grotte, nuages, saisons, météo, nuit, ciel et minicarte en pastel, échelle 1 (sans ticket, PR #194) | ✅ fusionné (PR #194) |
 | **Retouches de l'environnement** | « couleurs vives » adoucies pour garder les pastels (sans ticket) | livré, PR à fusionner |
 | **Icônes d'action et têtes de loin** | icônes de la cible plutôt que de l'outil, têtes en médaillon au dézoom, humains et animaux (sans ticket) | livré, PR à fusionner |
-| **Écran titre animé** | carte vivante survolée par une caméra de drone derrière le menu, premier point de la charte graphique (sans ticket) | livré, PR à fusionner |
-| **Petits défauts d'interface** | #187 Échap ferme les Réglages, #188 fenêtre « Nouvelle partie » sans vide, #189 molette (pas un défaut du jeu) | livré, PR à fusionner après l'écran titre animé |
+| **Écran titre animé** | carte vivante survolée par une caméra de drone derrière le menu, premier point de la charte graphique (sans ticket) | livré, PR 202 (regroupe 199, 200, 201) |
+| **Jumelles** | le bouton des inactifs devient des jumelles : retrouver ses personnages par métier (sans ticket) | livré, PR 202 (regroupe 199) |
+| **Défense du village** | les soldats accourent quand un bâtiment est attaqué (décision 85) | livré, PR 202 (regroupe 200) |
+| **Petits défauts d'interface** | #187 Échap ferme les Réglages, #188 fenêtre « Nouvelle partie » sans vide, #189 molette (pas un défaut du jeu) | livré, PR 202 |
 | 22 — Recherche et développement | #85, #77, #86 | à faire |
 | Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
@@ -520,7 +522,7 @@ Demande du PO du 19/12 : « un écran titre dans le thème, avec le nom du jeu e
 - Le tirage d'une nouvelle carte gèle l'image environ une demi-seconde, caché par le fondu.
 
 ## Petits défauts d'interface (#187, #188, #189)
-Retours du test en ligne du 19/12, mis en todo par le PO. Branche partie de celle de l'écran titre animé (même fichier `main.gd`) : à fusionner après elle.
+Retours du test en ligne du 19/12, mis en todo par le PO. Livré dans la même PR que l'écran titre animé, les jumelles et la défense du village (PR 202).
 ### Ce qui est livré
 - **#187** : Échap ferme les Réglages de l'écran titre (`main.gd`, `_unhandled_input`, `close_settings`), même quand la case de la graine a la main (elle garde Échap pour elle : `gui_input` de la case).
 - **#188** : la fenêtre « Nouvelle partie » se mesurait avant que son texte soit replié à sa vraie largeur et gardait la hauteur d'un texte en colonne étroite (169 pixels au lieu de 103 dans le test). Largeur de lecture fixe (`CONFIRM_TEXT_WIDTH`, 480 pixels), puis `reset_size()` et `move_to_center()` (`_popup_confirm`).
@@ -530,6 +532,18 @@ Retours du test en ligne du 19/12, mis en todo par le PO. Branche partie de cell
 - Recette : [`tests/acceptation/RESULTATS-2026-12-19-petits-defauts.md`](../tests/acceptation/RESULTATS-2026-12-19-petits-defauts.md), captures dans `/mnt/project-files/petits-defauts-interface/`.
 ### Points à surveiller
 - Le Godot sans écran des tests ne sait pas viser un élément d'interface à la souris (aucun survol) : le défilement de l'encyclopédie à la molette n'a pas de test automatique, seulement la recette.
+
+## Après le sprint 21 : la défense du village
+Retour du PO du 19/12 (décision 85) : « les soldats ne bougeaient pas et à 10 m la ville était en feu ». Un soldat arrêté n'attaquait que l'ennemi qu'il voyait (15 m) ; un bâtiment frappé ne faisait qu'une alerte.
+
+### Ce qui est livré
+- `Game.call_defenders` (branché sur `Building.attacked`) : un ennemi frappe un de vos bâtiments ; les vigilants (soldats, chevaliers) à `[village] defense` mètres ou moins de l'agresseur l'attaquent sans ordre (`attack(foe, false)`), puis reprennent leur tâche. `Game.call_for_help` (l'entraide) prend aussi les vigilants à cette distance quand un villageois est frappé ; les villageois gardent 10 m.
+- Qui ne vient pas (`Game._can_answer`) : ceux qui se battent déjà (l'ennemi tout proche passe avant), ceux qui fuient, qui sont à l'abri, qu'on envoie ailleurs (décision 20) ou qui attaquent un bâtiment ennemi sur ordre (Conquête).
+- Récit `defense` (la première fois), bulles `defense`, articles « Le combat » et « Courage » (`{defense.distance}`).
+- Tests : `test_defense` (13 vérifications : soldat qui récolte à 45 m, chevalier à 70 m, soldat à 125 m qui reste, ordre de déplacement, combat en cours, villageois à 20 m, récit, Maison commune sauvée, reprise de la récolte, villageois défendu à 60 m).
+
+### Valeur proposée (🟡, à régler en jouant)
+- 100 m (`resources/distances.cfg`) : un soldat (3,7 m/s) les parcourt en 27 s. Le PO proposait « 200 m au plus » : c'est un tiers de la carte (576 m), qui viderait les camps éloignés à chaque pillard.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

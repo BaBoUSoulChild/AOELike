@@ -225,6 +225,10 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B3 : les clics et les touches ne font rien à la carte ; « Jouer », « Continuer », « Apprendre à jouer », l'encyclopédie et les réglages marchent comme avant.
 - B4 : écran étroit (téléphone) : menu au centre ; écran large et 2K : menu à gauche, carte visible à droite. Mesure F9 en partie ensuite : rien n'a changé.
 
+## Défense du village (décision 85)
+- A : `defense`, `entraide`, `raider`, `encyclopedia`, `narrator`.
+- B1 : Survie, F10 : un soldat qui coupe du bois à une quarantaine de mètres de la Maison commune ; quand le pillard frappe un bâtiment, il lâche sa hache et accourt (bulle « Aux armes ! »), puis reprend son bois.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

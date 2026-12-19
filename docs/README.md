@@ -86,6 +86,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Pause, villageois inactif, tutoriel | Partie | 🟢 en jeu (#146, #147, #149) | Sprint 17 | [Interface](09-interface-et-recits.md#le-tutoriel-149) |
 | Départ : 200 bois, 200 nourriture, villageois à 50 nourriture | Partie | 🟢 en jeu (#148) | Sprint 17 | [Ressources](06-ressources.md) |
 | Pillard des vagues | Ennemi | 🟢 en jeu (décision 69) | Sprint 17 | [Ennemi](10-ennemi-savoir-commerce.md) |
+| Défense du village : les soldats et chevaliers à 100 m accourent quand un ennemi frappe un bâtiment ou un habitant | Personnages | 🟢 en jeu (décision 85, 100 m 🟡) | Après le sprint 21 | [Humains](03-humains.md) |
 | Sauvegarde, narrateur discret, icônes d'action, entraide, défilement par les bords, double-clic, taille de l'interface, couleurs, ferme qui se met au travail, ordre hors du métier, bâtir sur les souches | Partie | 🟢 en jeu (#150 à #153, décisions 70 à 77) | Sprint 18 | [Interface](09-interface-et-recits.md) |
 | Lisibilité : zoom 0,45, silhouette derrière les arbres, baies signalées, fiche courte, date avec le jour, Maison commune, écran de chargement | Interface | 🟢 en jeu (#166 à #179, décision 79) | Audit de la V1 | [Interface](09-interface-et-recits.md#lisibilité-après-laudit-de-la-v1) |
 | Bandeau, boutons, caméra, mini-carte | Interface | 🟢 en jeu (mini-carte #134) | — | [Interface](09-interface-et-recits.md#92-écran-de-jeu-aujourdhui) |

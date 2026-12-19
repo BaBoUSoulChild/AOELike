@@ -27,6 +27,8 @@ UI = "assets/shared/ui/"
 
 # Échelle et ancrage : (script, constante d'échelle, constante d'offset).
 VILLAGER = ("scenes/entities/villager.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
+# Artisan et soldat : anciens dessins, encore affichés à l'échelle 0,7.
+HUMAN_OLD = ("scenes/entities/villager.gd", "OLD_STYLE_SCALE", "OLD_STYLE_OFFSET")
 BOAR = ("scenes/entities/boar.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 WOOD = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_WOOD")
 GOLD = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_GOLD")
@@ -74,29 +76,29 @@ SPRITES = (
     + [{"key": "death", "label": "Mort", "png": UNITS + "villager_death.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
     # artisan (#54) : mêmes cadrage et bandes que le villageois
-    + [{"key": "artisan", "label": "Artisan", "png": UNITS + "artisan.png", "anchor": VILLAGER}]
+    + [{"key": "artisan", "label": "Artisan", "png": UNITS + "artisan.png", "anchor": HUMAN_OLD}]
     + [{"key": f"artisan_walk_{d}", "label": f"Artisan marche {lbl}", "png": UNITS + f"artisan_walk_{d}.png",
-        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "WALK_FRAMES")}
+        "anchor": HUMAN_OLD, "frames": ("scenes/entities/villager.gd", "WALK_FRAMES")}
        for d, lbl in WALK]
     + [{"key": f"artisan_attack_{d}", "label": f"Artisan marteau {lbl}", "png": UNITS + f"artisan_attack_{d}.png",
-        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+        "anchor": HUMAN_OLD, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
        for d, lbl in WALK]
     + [{"key": "artisan_death", "label": "Artisan mort", "png": UNITS + "artisan_death.png",
-        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
-    + [{"key": f"artisan_{r}", "label": f"Artisan + {lbl}", "png": UNITS + f"artisan_carry_{f}.png", "anchor": VILLAGER}
+        "anchor": HUMAN_OLD, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
+    + [{"key": f"artisan_{r}", "label": f"Artisan + {lbl}", "png": UNITS + f"artisan_carry_{f}.png", "anchor": HUMAN_OLD}
        for r, f, lbl in [("wood", "wood", "bois"), ("gold", "gold", "or"), ("stone", "stone", "pierre"),
                          ("meat", "meat", "viande"), ("berries", "berries", "baies")]]
     # soldat (#46) : mêmes cadrage et bandes que le villageois
-    + [{"key": "soldier", "label": "Soldat", "png": UNITS + "soldier.png", "anchor": VILLAGER}]
+    + [{"key": "soldier", "label": "Soldat", "png": UNITS + "soldier.png", "anchor": HUMAN_OLD}]
     + [{"key": f"soldier_walk_{d}", "label": f"Soldat marche {lbl}", "png": UNITS + f"soldier_walk_{d}.png",
-        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "WALK_FRAMES")}
+        "anchor": HUMAN_OLD, "frames": ("scenes/entities/villager.gd", "WALK_FRAMES")}
        for d, lbl in WALK]
     + [{"key": f"soldier_attack_{d}", "label": f"Soldat épée {lbl}", "png": UNITS + f"soldier_attack_{d}.png",
-        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+        "anchor": HUMAN_OLD, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
        for d, lbl in WALK]
     + [{"key": "soldier_death", "label": "Soldat mort", "png": UNITS + "soldier_death.png",
-        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
-    + [{"key": f"soldier_{r}", "label": f"Soldat + {lbl}", "png": UNITS + f"soldier_carry_{r}.png", "anchor": VILLAGER}
+        "anchor": HUMAN_OLD, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
+    + [{"key": f"soldier_{r}", "label": f"Soldat + {lbl}", "png": UNITS + f"soldier_carry_{r}.png", "anchor": HUMAN_OLD}
        for r, lbl in [("wood", "bois"), ("gold", "or"), ("stone", "pierre"), ("meat", "viande"), ("berries", "baies")]]
     # caserne (#46)
     + [{"key": f"barracks{m}{st}", "label": f"Caserne{ml}{sl}", "png": f"assets/shared/buildings/barracks{m}{st}.png",

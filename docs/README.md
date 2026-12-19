@@ -2,7 +2,7 @@
 
 Ce dossier décrit **chaque objet du jeu et toutes ses caractéristiques**, pour la civilisation bretonne, la première (#91) : ce qui est déjà en jeu, ce que le PO a décidé, et ce qui reste proposé ou à définir. C'est la référence commune du PO et du développement : en cas de doute sur une règle ou un chiffre, c'est ici qu'on vérifie.
 
-État : à jour au 19 décembre 2026, avec le sprint 21 (« La sorcière de la forêt »), le sprint 20 (« Le camp ennemi » : le mode Conquête), le sprint 19 (« Apocalypses » : séisme, abri, sorcière), le sprint « Confort » (prénoms dans les toasts, guérison des blessés, hôpital), l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
+État : à jour au 19 décembre 2026, avec le nouveau style (le villageois redessiné, [direction artistique](12-direction-artistique.md)), le sprint 21 (« La sorcière de la forêt »), le sprint 20 (« Le camp ennemi » : le mode Conquête), le sprint 19 (« Apocalypses » : séisme, abri, sorcière), le sprint « Confort » (prénoms dans les toasts, guérison des blessés, hôpital), l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
 
 ## Comment lire ces pages
 Chaque valeur porte un statut :
@@ -28,6 +28,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 9. [L'interface et les récits](09-interface-et-recits.md) : écran, commandes, toasts, panneau, narrateur, bulles, encyclopédie.
 10. [L'ennemi, le savoir et le commerce](10-ennemi-savoir-commerce.md) : factions, vagues, recherche, techniques, monnaie.
 11. [Registre des décisions](11-points-a-clarifier.md) : les questions ouvertes, le journal des décisions, et les écarts connus entre le jeu et les décisions.
+12. [Direction artistique](12-direction-artistique.md) : le nouveau style (décors façon Pop'n TwinBee, personnages façon Chrono Trigger), la palette, la taille d'affichage et la façon de dessiner.
 
 ## Index des objets
 | Objet | Famille | État | Arrive au | Fiche |

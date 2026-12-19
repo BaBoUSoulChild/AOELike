@@ -2,6 +2,12 @@
 
 Éditeur de sprites calé sur les dimensions, l'échelle et l'ancrage au sol
 réels du jeu. Il couvre tous les sprites dessinés à la main :
+- le villageois au nouveau style ([direction artistique](../../docs/12-direction-artistique.md)) :
+  repos et marche dans les 8 directions, tirés de
+  `tools/pixel-art/make_villager_v2.py`, à l'échelle 1 : relancer ce script
+  écrase leurs retouches. Son coup de hache, ses charges et sa chute sont
+  encore les anciens dessins, réduits une fois pour toutes par
+  `tools/pixel-art/bake_villager_scale.py` ;
 - le villageois, sa marche et son coup de hache dans les 8 directions, sa
   chute et ses trois charges (bois, or, viande) ;
 - le sanglier (#41) : repos, marche, attaque, coup reçu, mort et carcasse

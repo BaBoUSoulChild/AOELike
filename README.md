@@ -62,7 +62,7 @@ Les textes du jeu se relisent et se corrigent sans toucher au code :
 - **Moteur :** Godot 4.3
 - **Langage :** GDScript
 - **Plateforme :** HTML5 (navigateur) via GitHub Pages
-- **Graphismes :** Pixel art isométrique, dessiné et validé dans l'atelier du projet (`tools/pixel-editor/`)
+- **Graphismes :** Pixel art isométrique, doux et arrondi : décors façon Pop'n TwinBee, personnages façon Chrono Trigger ([direction artistique](docs/12-direction-artistique.md)) ; dessiné et validé dans l'atelier du projet (`tools/pixel-editor/`)
 
 ## Contribuer
 

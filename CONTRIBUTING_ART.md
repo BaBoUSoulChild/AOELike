@@ -22,9 +22,11 @@ Le projet est communautaire par nature : chaque civilisation est un pack indépe
 ## 2. Direction artistique
 
 ### Style général
-- **Pixel art isométrique semi-réaliste**
-- Références directes : Age of Empires II (lisibilité, unités expressives) + StarCraft (cohérence entre civilisations radicalement différentes)
-- Tonalité : **épique, contrastée, moralement ambiguë** — l'apparence visuelle d'une civilisation ne préjuge pas de son alignement moral
+- **Pixel art isométrique, doux et arrondi** (choix du PO du 19 décembre 2026, détaillé dans la [direction artistique](docs/12-direction-artistique.md)).
+- Décors façon **Pop'n TwinBee** (Konami, 1993) : couleurs apaisantes, grands aplats clairs, ombres colorées, pas de noir, arbres en « sucettes ».
+- Personnages façon **Chrono Trigger** (Square, 1995) : environ trois têtes de haut, silhouette propre à chaque métier, contour sombre mais teinté.
+- Lisibilité d'un jeu de stratégie (Age of Empires II) : le décor reste calme, les unités ressortent.
+- Un dessin est fait **à sa taille d'affichage** et montré à l'échelle 1 (voir la direction artistique, § 12.4).
 
 ### Règle fondamentale
 Chaque civilisation possède son **propre langage visuel** (palette, matériaux, architecture, silhouettes d'unités). L'identification ami/ennemi en jeu se fait via un **overlay couleur joueur** superposé aux sprites, comme dans AOE2 — non par un code couleur imposé au design.
@@ -78,7 +80,7 @@ Tu peux dessiner avec Aseprite ou l'outil de ton choix, puis proposer ton PNG : 
 | Élément | Taille (px) | Notes |
 |---|---|---|
 | Tile de terrain | 128 × 64 | Isométrique standard, losange |
-| Unité / personnage | 64 × 92 | Comme le villageois actuel |
+| Unité / personnage | 64 × 92 | Image de 64 × 92, pieds à la ligne 89 ; le personnage y fait environ 46 pixels de haut (villageois au nouveau style) |
 | Ressource | 96 × 116 (arbre), 96 × 92 (rocher) | Comme les ressources actuelles |
 | Bâtiment | 220 × 250 | Comme la Maison commune actuel ; les petits bâtiments sont plus petits |
 | Icône UI | 64 × 64 | Ressources, boutons, portraits |

@@ -30,6 +30,12 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 ## Journal des décisions
 
+### 19 décembre 2026, le nouveau style
+| N° | Question | Décision | Où |
+|---|---|---|---|
+| 83 | Quel style graphique ? | Un style plus doux et plus arrondi, en gardant le pixel art : les décors façon Pop'n TwinBee (1993) (« J'ai grandi avec ce jeu ! »), avec des couleurs apaisantes ; les personnages façon Chrono Trigger. Le modèle d'arbre en « sucette » est validé (« design parfait »), le villageois redessiné aussi (« Très beau ! »). | [Direction artistique](12-direction-artistique.md) |
+| 84 | Quelle résolution ? | On garde une bonne résolution (« on est en 2026 ») : pas de passage à la résolution de la Super Nintendo. Les dessins sont faits à leur taille d'affichage et montrés à l'échelle 1. | [Direction artistique](12-direction-artistique.md#124-taille-daffichage-et-échelle) |
+
 ### 19 décembre 2026, la sorcière de la forêt (#183)
 
 | # | Question | Décision | Où c'est reporté |

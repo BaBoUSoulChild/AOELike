@@ -479,6 +479,7 @@ Journée « détente graphisme » du PO (19/12) : après la fusion du nouveau st
 ### Ce qui est livré
 - `color_grade.gdshader` : une « vibrance » qui avive surtout les couleurs passées et laisse les teintes déjà franches. `Game.COLOR_VIBRANCE` 0,2, `COLOR_SATURATION` 1 (au lieu de 1,25), `COLOR_CONTRAST` 1,03 (au lieu de 1,08) : les pastels restent pastel et les ombres prune ne tirent plus vers le noir. Aide du réglage mise à jour.
 - `test_ui_scale` vérifie que la passe garde les pastels (vibrance positive, saturation et contraste au plus 1,05).
+- **Calendrier rapide** (choix du PO : voir les saisons défiler) : une journée de 5 minutes fait un mois, une saison dure 15 minutes, une année une heure. La vie garde son rythme (choix du PO) : `GameClock.LIFE_PERIOD_SECONDS` = 30 minutes (6 mois), signal `new_life_period` ; `Life.month_seconds()`, `Upkeep.MINUTES_PER_MONTH`, les repas (`feed_village`), les naissances et la repousse des sentiers la suivent, F8 l'avance. Âges dits en mois et en années (`GameClock.life_text`, « 1 an et demi »), date du bandeau sans le jour (« Printemps · Mois 3 · An 1 »), chronique « Mois 1, an 1, 14 h 05 ». Textes du narrateur et de l'encyclopédie revus (« tous les 6 mois »).
 - Captures avant/après : `/mnt/project-files/style-twinbee/environnement/08-couleurs-avant-apres.png`.
 
 ## 4. Décisions du PO à retenir

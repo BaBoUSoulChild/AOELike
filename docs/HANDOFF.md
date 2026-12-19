@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est le premier redessiné (PR « Nouveau style », à fusionner par le PO). Ensuite : le sprint 22, « Recherche et développement » (#85, #77, #86).
+État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO). Ensuite : le sprint 22, « Recherche et développement » (#85, #77, #86).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -36,7 +36,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **19 — Apocalypses** | #60, #74, #78 (la sorcière ; l'observatoire attend la recherche, #85) | ✅ fusionné (PR #182) |
 | **20 — Le camp ennemi** | #80 (le mode Conquête) | ✅ fusionné (PR #185) |
 | **21 — La sorcière de la forêt** | #183 (choisi par le PO le 19/12, avant la recherche) | ✅ fusionné (PR #186) |
-| **Nouveau style (1) — le villageois** | repos et marche redessinés, échelle 1 (sans ticket) | livré, PR à fusionner |
+| **Nouveau style (1) — personnages et animaux** | villageois (PR #190, fusionnée) ; artisan, soldat, sorcière, chevalier et animaux redessinés, échelle 1 (sans ticket, PR #191) | livré, PR #191 à fusionner |
 | 22 — Recherche et développement | #85, #77, #86 | à faire |
 | Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
@@ -128,7 +128,7 @@ Les tickets #146 à #149 ont été fermés au lancement du sprint 18. #150 à #1
 - **#66 Entraînement** : bouton « S'entraîner », +1 % d'attaque et de défense par période, plafond +25 %.
 - **#67 Outil d'équilibrage** : `tools/balance/simulate.py` (lit `vie.cfg` et `classes.cfg`), résultats dans `tools/balance/resultats/`. Reste signalé : l'entraînement donne +25 % en 9 mois avec seulement 5 min par mois.
 - **#71 Fermes** : `Farm extends Building` (on marche à travers), champ de 300 nourriture (`ResourceNode.farm`), chaume à ressemer pour 30 bois, rien en hiver tempéré, baies ×1,25 l'été (`climats.cfg` : `cultures`, `baies`).
-- **#69 Naissances et arrivées** : `Wildlife` (`scripts/wildlife.gd`) ; petits (`Animal.growth`, dessins `boarlet_*`, `fawn_*`, `kit_*` de `make_young.py`), arrivées par le bord la nuit, plafond 40. Drapeau de test `wants_renewal()`.
+- **#69 Naissances et arrivées** : `Wildlife` (`scripts/wildlife.gd`) ; petits (`Animal.growth`, dessins `boarlet_*`, `fawn_*`, `kit_*`, au nouveau style par `make_animals_v2.py`), arrivées par le bord la nuit, plafond 40. Drapeau de test `wants_renewal()`.
 - **#89 Retraite** : trop vieux = rendement ×0,25 (`Human.work_efficiency`), bouton « Mettre à la retraite », remplaçant au prix normal, « Renouveler les anciens » et case automatique au Town Center.
 - **#88 Humeur** : états (faim, épuisement, froid, maladie, surmenage, chaleur), fierté et fête, les 8 scénarios (rendement, refus, grève, départ, fête, deuil, contagion), visage du village dans le bandeau.
 - Encyclopédie : espaces insécables dans les guillemets (le « » » seul en début de ligne, recette du sprint 12).
@@ -417,21 +417,24 @@ Choix du PO du 19/12 (carte de décision après la fusion du sprint 20 : « Nouv
 - Fermer #183 sur GitHub quand le PO le valide.
 - Sprint 22 : « Recherche et développement » (#85, #77, #86), puis l'observatoire (#78).
 
-## Nouveau style (1) : le villageois
-Choix du PO du 19/12, après une recherche sur le style Konami des jeux Super Nintendo : un style plus doux et plus arrondi, décors façon Pop'n TwinBee, personnages façon Chrono Trigger, résolution actuelle gardée (décisions 83 et 84). Les règles, la palette et la méthode sont dans [la direction artistique](12-direction-artistique.md). Une première maquette (formes géométriques réduites) a été jugée ratée ; la deuxième, écrite pixel par pixel, est validée (« Très beau ! »), ainsi que l'arbre en « sucette ». Pas de ticket GitHub : un commit pour le villageois, puis la documentation.
+## Nouveau style (1) : les personnages et les animaux
+Choix du PO du 19/12, après une recherche sur le style Konami des jeux Super Nintendo : un style plus doux et plus arrondi, décors façon Pop'n TwinBee, personnages façon Chrono Trigger, résolution actuelle gardée (décisions 83 et 84). Les règles, la palette et la méthode sont dans [la direction artistique](12-direction-artistique.md). Une première maquette (formes géométriques réduites) a été jugée ratée ; la deuxième, écrite pixel par pixel, est validée (« Très beau ! »), ainsi que l'arbre en « sucette ». Puis le PO a demandé d'enchaîner les personnages, avec des impressions à regarder. Pas de ticket GitHub : un commit par personnage, puis la documentation.
 ### Ce qui est livré
-- `tools/pixel-art/make_villager_v2.py` : repos et marche du villageois dans les 8 directions (5 vues dessinées, 3 en miroir), 4 images par direction, rebond du buste aux passages.
-- `Villager.SPRITE_SCALE` = 1 et `SPRITE_OFFSET` = (0, −41) : pieds au même endroit qu'avant. Artisan, soldat et sorcière gardent l'échelle 0,7 (`Villager.OLD_STYLE_SCALE`, `OLD_STYLE_OFFSET`), l'atelier aussi (ancrage `HUMAN_OLD` dans `build.py`).
-- `tools/pixel-art/bake_villager_scale.py` : coup de hache, charges et mort du villageois réduits une fois pour toutes (sans effet si on le relance).
-- Les scripts qui partaient des anciens dessins du villageois (`make_artisan.py`, `make_soldier.py`, `make_witch.py`, `make_knight.py`, `make_food.py`, `make_stone.py`, `make_berry_bush.py`, `make_villager_combat.py`, `add_axe_to_walk.py`) préviennent qu'il ne faut plus les relancer tels quels.
-- Recette : `tests/acceptation/RESULTATS-2026-12-19-nouveau-style.md`, captures dans `/mnt/project-files/recette-nouveau-style/`.
-- Tests : 82 fichiers, 2 025 vérifications (passe normale) et 2 026 (passe lente), vertes.
+- `tools/pixel-art/make_humans_v2.py` : tous les dessins des humains à pied, au nouveau style. Un même corps (5 vues dessinées, 3 en miroir), une tenue par métier (`LOOKS`) et un objet en main. Pour chacun : repos, marche (4 images, rebond du buste), geste (hache, marteau, épée, bâton), charges (bois, or, pierre, viande, baies), chute et portrait. `python3 -B tools/pixel-art/make_humans_v2.py villager artisan soldier witch [--sheet planche.png]`.
+- Villageois, artisan, soldat (le pillard reprend ses dessins, en rouge) et sorcière : échelle 1, `Villager.SPRITE_SCALE` = 1 et `SPRITE_OFFSET` = (0, −41), pieds au même endroit qu'avant. Les anciennes constantes `OLD_STYLE_*` et l'ancrage `HUMAN_OLD` de l'atelier sont retirés.
+- `tools/pixel-art/make_knight_v2.py` : le chevalier, le soldat redessiné sur un cheval bai sous un caparaçon clair (couleur du camp). Images de 96 × 100, 5 directions ; repos (une image), marche, coup d'épée, chute (le cheval s'affaisse) et portrait. Le cheval est dessiné × 1,2 pour garder 2,4 m du sabot au casque (`test_scale`). `Knight.SPRITE_SCALE` = 1, `SPRITE_OFFSET` = (0, −45), zone de clic recalculée.
+- `tools/pixel-art/make_animals_v2.py` : sanglier et marcassin (5 directions), lapin et lapereau, cerf et faon (de profil), tirés de modèles en volumes (celui du sanglier vient de `make_boar.py`). Rendu au nouveau style : teintes douces sans noir, aplats, contour coloré, ombre prune. Échelle 1 ; tailles gardées (lapin 30 cm, cerf 1,8 m). Cadrages et zones de clic recalculés dans `boar.gd`, `rabbit.gd`, `deer.gd`.
+- Les anciens scripts (`make_artisan.py`, `make_soldier.py`, `make_witch.py`, `make_knight.py`, `make_boar.py`, `make_small_game.py`, `make_young.py`) sont marqués remplacés ; ceux qui partaient des anciens dessins du villageois (`make_food.py`, `make_stone.py`, `make_berry_bush.py`, `make_villager_combat.py`, `add_axe_to_walk.py`) préviennent qu'il ne faut plus les relancer tels quels.
+- Recette : `tests/acceptation/RESULTATS-2026-12-19-nouveau-style.md`, captures et planches dans `/mnt/project-files/recette-nouveau-style/`.
+- Tests : 82 fichiers, 2 026 vérifications, vertes en passe normale et en passe lente (`test_births` compare la taille du marcassin à 0,001 près : il grandit d'un rien pendant l'attente).
 ### Points à surveiller
-- Coup de hache, charges et mort du villageois sont encore à l'ancien style : le contraste se voit quand il récolte ou se bat.
-- En miroir (ouest, sud-ouest, nord-ouest), la hache change de main ; de profil, il la tient tête en bas.
-- La Maison commune, les maisons et les arbres restent affichés à des échelles non entières (0,6, 0,72…) : leurs pixels restent inégaux jusqu'à leur redessin.
+- Les petits (marcassin, faon, lapereau) sont affichés à une échelle qui grandit avec eux (60 % à 100 %) : leurs pixels ne sont pas réguliers tant qu'ils grandissent.
+- Après avoir régénéré des dessins, lancer `godot --headless --path . --import` avant les tests et les captures : sinon le jeu garde les anciennes images importées.
+- En miroir (ouest, sud-ouest, nord-ouest), l'objet change de main.
+- Le repos du chevalier est une seule image (le jeu n'anime pas le repos).
+- La Maison commune, les maisons et les arbres restent à l'ancien style, à des échelles non entières (0,6, 0,72…) : leurs pixels restent inégaux jusqu'à leur redessin.
 ### Reste à faire (suite du redesign, voir la direction artistique § 12.6)
-- Le villageois : coup de hache, charges, mort, portrait. Puis l'artisan, le soldat, la sorcière, le chevalier ; les arbres ; le sol ; les bâtiments ; les animaux ; l'interface.
+- Les bâtiments et l'environnement (sol, arbres, ressources, eau, nuages) sont confiés à d'autres fils ; puis l'interface.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

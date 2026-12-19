@@ -45,8 +45,8 @@ static var _shared_anims: UnitAnimations = null
 
 func _init() -> void:
 	class_id = "sorciere"
-	sprite_scale = Villager.OLD_STYLE_SCALE
-	sprite_offset = Villager.OLD_STYLE_OFFSET
+	sprite_scale = Villager.SPRITE_SCALE
+	sprite_offset = Villager.SPRITE_OFFSET
 	hit_rect = Villager.HIT_RECT
 	carry_textures = {
 		ResourceNode.Type.WOOD: TEX_CARRY_WOOD,

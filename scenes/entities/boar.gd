@@ -21,8 +21,9 @@ const MAP_SIZE: Vector2i = Vector2i(20, 20)
 
 ## Dessins (#41) : pour chaque activité, une bande d'images 64 × 48 par
 ## direction dessinée (est, sud-est, sud, nord-est, nord) ; le jeu retourne
-## les autres. Ébauches de tools/pixel-art/make_boar.py, à retoucher dans
-## l'atelier (tools/pixel-editor).
+## les autres. Au nouveau style (docs/12-direction-artistique.md), tirés de
+## tools/pixel-art/make_animals_v2.py ; ils se retouchent dans l'atelier
+## (tools/pixel-editor).
 const DIR_NAMES: Array[String] = ["e", "se", "s", "ne", "n"]
 const IDLE_FRAMES: int = 2
 const IDLE_FPS: float = 2.0
@@ -35,11 +36,11 @@ const HURT_FPS: float = 12.0
 const DEATH_FRAMES: int = 4
 const DEATH_FPS: float = 8.0
 ## Cadrage du dessin (lu aussi par l'atelier) : le point au sol est en
-## (32, 35) dans l'image.
-const SPRITE_SCALE: float = 0.8
-const SPRITE_OFFSET: Vector2 = Vector2(0.0, -11.0)
+## (32, 33) dans l'image, montrée à l'échelle 1 (pixels réguliers).
+const SPRITE_SCALE: float = 1.0
+const SPRITE_OFFSET: Vector2 = Vector2(0.0, -9.0)
 ## Zone de clic sur le corps (en plus du losange au sol), calée sur le dessin.
-const HIT_RECT: Rect2 = Rect2(-20.0, -24.0, 40.0, 30.0)
+const HIT_RECT: Rect2 = Rect2(-22.0, -22.0, 44.0, 26.0)
 
 ## Nourriture de sa carcasse, si sa fiche n'en donne pas (#52).
 const DEFAULT_FOOD: int = 100

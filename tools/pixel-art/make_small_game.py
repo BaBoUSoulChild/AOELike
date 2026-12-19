@@ -14,6 +14,9 @@ Le point au sol est au milieu du bas de l'image (le jeu les pose avec
 Rabbit.SPRITE_OFFSET et Deer.SPRITE_OFFSET). Premières versions, à
 retoucher dans l'atelier (tools/pixel-editor) : relancer ce script écrase
 les retouches.
+
+REMPLACÉ par make_animals_v2.py (nouveau style), gardé pour mémoire. Ne pas
+le relancer : il écraserait les dessins au nouveau style.
 """
 
 import math

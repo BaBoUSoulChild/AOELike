@@ -3,7 +3,7 @@
 ![Un arbre en automne](res://assets/shared/resources/tree_chene_jeune_autumn.png)
 
 ## Ce que c'est
-Chaque carte a un seul climat, choisi dans les réglages de l'écran titre. Il décide des saisons, de la météo et du froid. Le premier climat est le **tempéré** : printemps, été, automne et hiver, de {temps.mois_saison} mois chacun. Les autres climats (méditerranéen, tropical, désertique, nordique) arrivent bientôt.
+Chaque carte a un seul climat, choisi dans les réglages de l'écran titre. Il décide des saisons, de la météo et du froid. Le premier climat est le **tempéré** : printemps, été, automne et hiver, de {temps.mois_saison} mois chacun ({temps.saison_minutes} minutes en vitesse normale). Les autres climats (méditerranéen, tropical, désertique, nordique) arrivent bientôt.
 
 ## Comment ça marche
 - La saison s'affiche à côté de la date, en haut à droite : « Printemps · Jour 1 · Mois 1 · An 1 ». La partie commence au printemps.

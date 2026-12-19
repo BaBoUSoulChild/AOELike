@@ -14,7 +14,7 @@ class_name Upkeep
 ## −12 % par mois. Un mois du calendrier (#57) dure 30 minutes de jeu
 ## (secondes de jeu : la vitesse de jeu l'accélère) : −1 % et −0,4 % par
 ## minute.
-const MINUTES_PER_MONTH: float = GameClock.MONTH_SECONDS / 60.0
+const MINUTES_PER_MONTH: float = GameClock.LIFE_PERIOD_SECONDS / 60.0
 const WEAR_PER_MONTH: Dictionary = {"bois": 0.30, "pierre": 0.12}
 ## Fondations : l'usure est multipliée par 1 (parfaites) jusqu'à 3 (les pires).
 const FOUNDATION_FACTOR_MAX: float = 3.0

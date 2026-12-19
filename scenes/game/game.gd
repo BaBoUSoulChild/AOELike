@@ -476,6 +476,7 @@ func _build_clock() -> void:
 	clock.night.connect(_on_night)
 	clock.dawn.connect(_on_dawn)
 	clock.new_month.connect(_on_new_month)
+	clock.new_life_period.connect(_on_new_life_period)
 
 # -------------------------------------------------------------------------------
 # La météo (#58)
@@ -551,7 +552,7 @@ func _build_trails() -> void:
 	trails.setup(MAP_W, MAP_H)
 	_ground.set_wear(trails.texture, false)
 	trails.changed.connect(_on_trail_changed)
-	clock.new_month.connect(func(_m: int, _y: int) -> void: trails.regrow())
+	clock.new_life_period.connect(func(_p: int) -> void: trails.regrow())
 
 func _on_trail_changed(_tile: Vector2i, state: int) -> void:
 	_ground.set_wear(trails.texture, trails.any_wear())
@@ -848,9 +849,9 @@ func _update_world(delta: float) -> void:
 		_season_refresh = SEASON_REFRESH
 		apply_season(false)
 
-## Date d'un récit de la chronique : « Mois 1, jour 2, 14 h 05 ».
+## Date d'un récit de la chronique : « Mois 1, an 1, 14 h 05 ».
 func chronicle_date() -> String:
-	return "Mois %d, jour %d, %s" % [clock.month(), clock.day_of_month(), ClockDisplay.hour_text(clock.time_of_day())]
+	return "Mois %d, an %d, %s" % [clock.month(), clock.year(), ClockDisplay.hour_text(clock.time_of_day())]
 
 ## Débogage (#51) : le nombre d'images par seconde, en bas à droite, pour
 ## mesurer la fluidité avant et après le décor vivant.
@@ -929,6 +930,10 @@ func _on_dawn() -> void:
 
 func _on_new_month(month: int, year: int) -> void:
 	narrate("nouveau_mois", {"mois": month, "an": year})
+
+## Une période de vie (30 minutes, 6 mois du calendrier) : le village mange,
+## les animaux font leurs petits.
+func _on_new_life_period(_period: int) -> void:
 	if eating:
 		feed_village()
 	if renewal and wildlife_renewal != null:
@@ -953,7 +958,7 @@ func _on_animal_born(young: Animal) -> void:
 	young.grew_up.connect(func(a: Animal) -> void:
 		narrate("petit_adulte", {"petit": young.get_class_label().to_lower(), "animal": a.get_class_label().to_lower()}))
 	narrate("naissance", {"petit": young.get_class_label().to_lower(),
-		"croissance": SelectionPanel._decimal(LifeRules.num("faune", "croissance", 2.0), 1)})
+		"croissance": GameClock.life_text(LifeRules.num("faune", "croissance", 2.0))})
 
 const ARRIVAL_NAMES: Dictionary = {"lapin": "lapins", "cerf": "cerfs", "sanglier": "sangliers"}
 
@@ -3258,7 +3263,7 @@ func retire(v: Human, replace: bool = true, unhappy: bool = false) -> bool:
 		speak(v, "depart")
 	else:
 		notify(ToastStack.Category.PRODUCTION, "%s prend sa retraite" % v.get_display_name(), v.position)
-		narrate("retraite", {"age": floori(v.life.age) if v.life != null else 0}, v)
+		narrate("retraite", {"age": SelectionPanel.age_text(v.life, v.is_female()).split(" · ")[0] if v.life != null else "0 mois"}, v)
 		speak(v, "retraite")
 		# pas de deuil : un petit moment de joie pour ceux qui sont là (#89)
 		for w: Human in _villagers:
@@ -3319,11 +3324,11 @@ func _on_month_passed(gains: Dictionary, v: Human) -> void:
 ## F8 (débogage) : un mois plus tard, pour l'horloge et pour la vie de
 ## chaque personnage (#57, #64).
 func skip_month() -> void:
-	clock.advance(GameClock.MONTH_SECONDS)
+	clock.advance(GameClock.LIFE_PERIOD_SECONDS)
 	for node: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
 		var u := node as Unit
 		if u != null and u.life != null and not u.is_dead():
-			u.life.advance(GameClock.MONTH_SECONDS)
+			u.life.advance(GameClock.LIFE_PERIOD_SECONDS)
 
 ## Deuil (#83) : tout le village est triste ; le plus proche, s'il est assez
 ## près, pleure son camarade (s'il ne peut pas parler, le suivant).
@@ -3720,7 +3725,7 @@ func _build_resource_bar() -> void:
 	_food_use.add_theme_color_override("font_color", FOOD_USE_CALM)
 	_food_use.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04, 1))
 	_food_use.add_theme_constant_override("outline_size", 3)
-	_food_use.tooltip_text = "Nourriture mangée par mois"
+	_food_use.tooltip_text = "Nourriture mangée à chaque repas, tous les 6 mois"
 	_food_use.visible = false
 	bar.add_child(_food_use)
 	_pop_value = _add_resource_entry(bar, ICON_POP, "Population")

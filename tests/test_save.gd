@@ -62,7 +62,7 @@ func _setup_state() -> Dictionary:
 	v2.life.fatigue = 42.0
 	v2.health.hp = v2.health.max_hp * 0.5
 	# le calendrier avance, la première vague arrive
-	game.clock.advance(GameClock.DAY_SECONDS * 1.5)
+	game.clock.advance(GameClock.DAY_SECONDS * 0.75)
 	game.raids.skip_to_next()
 	game.raids.skip_to_next()
 	await frames(3)

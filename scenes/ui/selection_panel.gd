@@ -371,14 +371,14 @@ static func task_text(h: Human) -> String:
 		return TASK_WORDS["repos"]
 	return str(TASK_WORDS.get(h.activity(), TASK_WORDS[""]))
 
-## « 3 mois », « 9 mois · âgé » (#64) ; « 2 jours » avant son premier mois
-## (#175).
+## L'âge en mois et en années du calendrier (#64) : « 3 mois », « 1 an et
+## 3 mois », « 4 ans · trop vieux » ; « moins d'un mois » au début (#175).
+## life.age se compte en périodes de vie (6 mois du calendrier).
 static func age_text(life: Life, female: bool) -> String:
-	var months: int = floori(life.age)
-	var text: String = "%d mois" % months
+	var months: int = floori(life.age * GameClock.LIFE_PERIOD_MONTHS)
+	var text: String = GameClock.life_text(float(months) / GameClock.LIFE_PERIOD_MONTHS)
 	if months < 1:
-		var days: int = floori(life.age * GameClock.DAYS_PER_MONTH)
-		text = "%d jour%s" % [days, "s" if days > 1 else ""]
+		text = "moins d'un mois"
 	if life.is_old():
 		text += " · " + ("trop vieille" if female else "trop vieux")
 	return text

@@ -18,7 +18,7 @@ Ce que ressent un personnage, de 0 (mécontent) à 100 (content). Elle s'affiche
 - **Les bras qui traînent** : mécontent, il travaille de {humeur.malus_min} à {humeur.malus_max} % moins bien.
 - **Le refus** : sous {humeur.refus}, il refuse une fois sur deux un ordre pénible (récolter, bâtir, réparer, s'entraîner), et il dit pourquoi.
 - **La grève** : quand la moitié du village est mécontente, les mécontents arrêtent le travail. Le narrateur dit pourquoi ; la grève cesse quand moins d'un tiers du village est mécontent.
-- **Le départ** : mécontent depuis {humeur.depart} mois, il quitte le village par le bord de la carte. Sa place se libère, son expérience est perdue.
+- **Le départ** : mécontent depuis {humeur.depart}, il quitte le village par le bord de la carte. Sa place se libère, son expérience est perdue.
 - **La fête** : après une grande réussite (une meute vaincue, une belle récolte), le village fait la fête : +{humeur.fete} pendant {humeur.fete_duree} secondes.
 
 ## Comment en tirer parti

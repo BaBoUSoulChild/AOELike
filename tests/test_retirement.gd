@@ -5,7 +5,7 @@ extends "res://tests/base_test.gd"
 ## sa place, et une jeune recrue de sa classe entre en production. Le Town
 ## Center renouvelle tous les anciens, dans la limite des ressources.
 
-const MONTH: float = GameClock.MONTH_SECONDS
+const MONTH: float = GameClock.LIFE_PERIOD_SECONDS
 
 func run() -> void:
 	game._wood = 1000

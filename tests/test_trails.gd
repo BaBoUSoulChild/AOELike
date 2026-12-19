@@ -105,21 +105,21 @@ func _check_regrow(t: Trails) -> void:
 	for i in 33:
 		t.step(busy)
 	# le mois se termine : busy vient d'être parcouru ; worn aussi, ce mois-ci
-	game.clock.advance(GameClock.MONTH_SECONDS)
+	game.clock.advance(GameClock.LIFE_PERIOD_SECONDS)
 	await frames(2)
 	check(t.state_at(worn) == Trails.State.DIRT and t.state_at(busy) == Trails.State.PATH,
 		"une tuile parcourue pendant le mois ne repousse pas")
 	t.step(busy)
-	game.clock.advance(GameClock.MONTH_SECONDS)
+	game.clock.advance(GameClock.LIFE_PERIOD_SECONDS)
 	await frames(2)
 	check(t.state_at(worn) == Trails.State.PATH and t.passes_at(worn) == Trails.THRESHOLDS[1],
 		"un mois sans passage : la terre battue redevient sentier")
 	check(t.state_at(busy) == Trails.State.PATH, "le sentier encore parcouru reste")
-	game.clock.advance(GameClock.MONTH_SECONDS)
+	game.clock.advance(GameClock.LIFE_PERIOD_SECONDS)
 	await frames(2)
 	check(t.state_at(worn) == Trails.State.TRODDEN and t.state_at(busy) == Trails.State.TRODDEN,
 		"un état par mois : le mois suivant, sentier et sentier délaissé redeviennent herbe foulée")
-	game.clock.advance(GameClock.MONTH_SECONDS)
+	game.clock.advance(GameClock.LIFE_PERIOD_SECONDS)
 	await frames(2)
 	check(t.state_at(worn) == Trails.State.GRASS and t.passes_at(worn) == 0 and not t.any_wear(),
 		"puis l'herbe revient partout")

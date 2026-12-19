@@ -187,7 +187,7 @@ func _check_ruin() -> void:
 	await frames(2)
 	check(tc.is_ruined() and tc.damage_state == DamageStates.State.RUIN and tc.get_texture() == TownCenter.TEX_RUIN
 		and not tc.are_flames_visible(), "à 0 PV : la ruine dessinée, sans flammes")
-	check(not tc.contains_point(tc.position + Vector2(0, -80) * tc.look_scale()) and tc.contains_point(tc.position),
+	check(not tc.contains_point(tc.position + Vector2(0, -400)) and tc.contains_point(tc.position),
 		"la ruine est basse : on ne la sélectionne plus par le haut de l'ancien toit")
 	_select_only(v)
 	var pos0: Vector2 = v.position

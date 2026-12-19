@@ -5,7 +5,6 @@ Sous 50 % d'entretien, un bâtiment a l'air négligé : couleurs passées, mouss
 sur le toit et au pied des murs, planches ou pierres disjointes. Ce script
 écrit, à la même taille et au même ancrage que le dessin d'origine :
 
-- assets/shared/buildings/town_center_neglected.png
 - assets/shared/buildings/house_neglected.png
 - assets/shared/buildings/house_stone_neglected.png
 
@@ -25,7 +24,7 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
 BUILDINGS = ROOT / "assets/shared/buildings"
-NAMES = ["town_center", "house", "house_stone"]
+NAMES = ["house", "house_stone"]  # la Maison commune : make_town_center_v2.py
 MOSS = [(74, 96, 46), (96, 122, 58), (58, 78, 38), (118, 140, 70)]
 GAP = (34, 26, 20)
 FADE = 0.25      # part de gris mêlée aux couleurs

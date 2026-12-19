@@ -32,8 +32,6 @@ SHAPES = [
         "assets/shared/resources/berry_bush.png",
         "assets/shared/resources/berry_bush_empty.png",
     ], "SPRITE_SCALE", "OFFSET_BERRY"),
-    ("HIT_SPRITE", "scenes/entities/town_center.gd", "assets/shared/buildings/town_center.png", "SPRITE_SCALE", "SPRITE_OFFSET"),
-    ("HIT_RUIN", "scenes/entities/town_center.gd", "assets/shared/buildings/town_center_ruin.png", "SPRITE_SCALE", "SPRITE_OFFSET"),
     # chantier d'une tuile (#53)
     ("HIT_FOUNDATION", "scenes/entities/building.gd", "assets/shared/buildings/site_foundation.png", "SITE_SCALE", "SITE_OFFSET"),
     ("HIT_SCAFFOLD", "scenes/entities/building.gd", "assets/shared/buildings/site_scaffold.png", "SITE_SCALE", "SITE_OFFSET"),

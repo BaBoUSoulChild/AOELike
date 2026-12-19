@@ -219,9 +219,10 @@ func is_on() -> bool:
 # -------------------------------------------------------------------------------
 func _make_shadow_texture() -> Texture2D:
 	var g := Gradient.new()
-	g.set_color(0, Color(0.0, 0.0, 0.05, 1.0))
-	g.set_color(1, Color(0.0, 0.0, 0.05, 0.0))
-	g.add_point(0.55, Color(0.0, 0.0, 0.05, 0.75))
+	# nouveau style : une ombre colorée, prune, jamais noire
+	g.set_color(0, Color(0.36, 0.24, 0.42, 1.0))
+	g.set_color(1, Color(0.36, 0.24, 0.42, 0.0))
+	g.add_point(0.55, Color(0.36, 0.24, 0.42, 0.75))
 	var t := GradientTexture2D.new()
 	t.gradient = g
 	t.fill = GradientTexture2D.FILL_RADIAL
@@ -248,7 +249,8 @@ func _build_sky() -> void:
 	while _clouds.size() < want_clouds:
 		var c := Sprite2D.new()
 		c.texture = TEX_CLOUDS[_rng.randi() % TEX_CLOUDS.size()]
-		c.scale = Vector2.ONE * _rng.randf_range(1.4, 2.0)
+		# nouveau style : dessinés à leur taille d'affichage, à l'échelle 1
+		c.scale = Vector2.ONE
 		c.flip_h = _rng.randf() < 0.5
 		c.position = _random_point()
 		_cloud_layer.add_child(c)
@@ -544,7 +546,7 @@ func _update_details(delta: float) -> void:
 				p.life = 0.7
 				p.size = 1.6
 				p.grow = 3.0
-				p.color = Color(0.66, 0.58, 0.42, 0.35)
+				p.color = Color(0.85, 0.66, 0.51, 0.4)
 				_ground_puffs.add(p)
 	_leaf_t -= delta * level * (2.0 if autumn else 1.0)
 	if _leaf_t <= 0.0:
@@ -601,7 +603,7 @@ func on_strike(resource: ResourceNode) -> void:
 		ResourceNode.Type.GOLD:
 			color = Color(1.0, 0.88, 0.35)
 		ResourceNode.Type.STONE:
-			color = Color(0.78, 0.78, 0.8)
+			color = Color(0.79, 0.78, 0.92)
 		_:
 			return
 	var base: Vector2 = resource.position + Vector2(0.0, -10.0 if resource.resource_type == ResourceNode.Type.WOOD else -4.0)

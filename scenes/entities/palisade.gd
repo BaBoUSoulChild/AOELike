@@ -9,9 +9,10 @@ class_name Palisade
 ## contourne (elle bouche ses cases de la recherche de chemin).
 ## Fiche : [palissade] dans resources/batiments.cfg.
 
-## Planches de 4 × 4 cases tirées par tools/pixel-art/make_enemy_camp.py :
-## une case de 160 × 160 par combinaison de voisins (bit 1 : x + 1,
-## 2 : x − 1, 4 : y + 1, 8 : y − 1), centre de la tuile en (80, 116).
+## Planches de 4 × 4 cases au nouveau style, tirées par
+## tools/pixel-art/make_palisade_v2.py : une case de 160 × 160 par
+## combinaison de voisins (bit 1 : x + 1, 2 : x − 1, 4 : y + 1, 8 : y − 1),
+## centre de la tuile en (80, 116), échelle 1.
 const SHEETS: Array[Texture2D] = [
 	preload("res://assets/shared/buildings/palisade.png"),
 	preload("res://assets/shared/buildings/palisade_damaged.png"),
@@ -20,11 +21,13 @@ const SHEETS: Array[Texture2D] = [
 const CELL: Vector2 = Vector2(160, 160)
 const ANCHOR: Vector2 = Vector2(80, 116)
 const LINK_BITS: Dictionary = {Vector2i(1, 0): 1, Vector2i(-1, 0): 2, Vector2i(0, 1): 4, Vector2i(0, -1): 8}
-## Zone de clic : la tuile et la hauteur des pieux.
-const HIT_SPRITE: Array[Vector2] = [Vector2(-64.0, 0.0), Vector2(-64.0, -70.0), Vector2(0.0, -110.0),
-	Vector2(64.0, -70.0), Vector2(64.0, 0.0), Vector2(0.0, 32.0)]
-const HIT_RUIN: Array[Vector2] = [Vector2(-64.0, 0.0), Vector2(0.0, -32.0), Vector2(64.0, 0.0), Vector2(0.0, 32.0)]
-const FIRE_SPOTS: Array[Vector2] = [Vector2(80.0, 70.0)]
+## Zone de clic : la tuile et les pieux de toutes les cases (enveloppe tirée
+## par make_palisade_v2.py).
+const HIT_SPRITE: Array[Vector2] = [Vector2(-64.0, 0.0), Vector2(-38.7, -89.7), Vector2(26.8, -93.6),
+	Vector2(36.4, -88.8), Vector2(64.0, 0.0), Vector2(58.8, 22.0), Vector2(9.5, 35.2), Vector2(-56.0, 13.0)]
+const HIT_RUIN: Array[Vector2] = [Vector2(-69.4, -4.6), Vector2(-34.8, -39.2), Vector2(29.5, -36.9),
+	Vector2(63.0, -19.5), Vector2(64.1, 1.4), Vector2(41.0, 19.0), Vector2(9.3, 35.5), Vector2(-47.8, 13.7)]
+const FIRE_SPOTS: Array[Vector2] = [Vector2(80.0, 71.0)]
 
 ## Ses voisins de palissade, en bits (voir LINK_BITS) : le jeu les règle à la
 ## pose de l'anneau, avant l'entrée dans la scène.
@@ -75,4 +78,4 @@ func _drawing_hit_polygon() -> Array[Vector2]:
 	return HIT_RUIN if _ruined else HIT_SPRITE
 
 func _drawing_bar_height() -> float:
-	return 90.0
+	return 100.0

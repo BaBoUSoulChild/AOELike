@@ -9,20 +9,23 @@ class_name TownCenter
 ## parfaites (#55).
 
 const TEXTURE: Texture2D = preload("res://assets/shared/buildings/town_center.png")
-const SPRITE_SCALE: float = 0.6
-const SPRITE_OFFSET: Vector2 = Vector2(0.0, -39.0)
+## Dessins au nouveau style (tools/pixel-art/make_town_center_v2.py), à la
+## bonne taille : emprise de 6 tuiles, échelle 1. Toile 800 × 780, centre
+## de l'emprise en (400, 570).
+const SPRITE_SCALE: float = 1.0
+const SPRITE_OFFSET: Vector2 = Vector2(0.0, -180.0)
 ## Points de vie (#38).
 const MAX_HP: float = 600.0
 ## États de dégâts (#45) : un dessin par état, à la même taille et au même
-## ancrage (tirés de town_center.png par
-## tools/pixel-art/make_town_center_damage.py).
+## ancrage (tirés par
+## tools/pixel-art/make_town_center_v2.py).
 const TEX_DAMAGED: Texture2D = preload("res://assets/shared/buildings/town_center_damaged.png")
 const TEX_BURNING: Texture2D = preload("res://assets/shared/buildings/town_center_burning.png")
 const TEX_RUIN: Texture2D = preload("res://assets/shared/buildings/town_center_ruin.png")
-## Négligé (#55), sous 50 % d'entretien : tiré par tools/pixel-art/make_neglected.py.
+## Négligé (#55), sous 50 % d'entretien : tiré par tools/pixel-art/make_town_center_v2.py.
 const TEX_NEGLECTED: Texture2D = preload("res://assets/shared/buildings/town_center_neglected.png")
 ## En feu : les flammes sortent de ces trous du toit (pixels du dessin).
-const FIRE_SPOTS: Array[Vector2] = [Vector2(62.0, 104.0), Vector2(152.0, 112.0), Vector2(112.0, 136.0)]
+const FIRE_SPOTS: Array[Vector2] = [Vector2(225.0, 363.0), Vector2(554.0, 374.0), Vector2(362.0, 362.0)]
 ## Coût de référence (#53) : il n'est pas constructible, mais il vaut
 ## 200 bois. La réparation en coûte la moitié (#45).
 const REFERENCE_COST_WOOD: int = 200
@@ -30,8 +33,24 @@ const REFERENCE_COST_WOOD: int = 200
 ## Zone de clic du sprite (toit compris) : enveloppe convexe des pixels opaques,
 ## en coordonnées locales. Générée par tools/hit_shapes.py.
 ## La ruine est plus basse : sa propre zone de clic.
-const HIT_RUIN: Array[Vector2] = [Vector2(-65.4, -36.6), Vector2(0.6, -57.0), Vector2(65.4, -36.6), Vector2(63.0, 0.6), Vector2(58.2, 4.8), Vector2(18.6, 25.2), Vector2(-3.0, 33.0), Vector2(-58.2, 4.8), Vector2(-63.6, 0.0)]
-const HIT_SPRITE: Array[Vector2] = [Vector2(-65.4, -36.6), Vector2(-10.2, -88.8), Vector2(0.6, -94.2), Vector2(65.4, -36.6), Vector2(63.0, 0.6), Vector2(-0.6, 31.8), Vector2(-63.6, 0.0)]
+const HIT_RUIN: Array[Vector2] = [Vector2(-384.0, 0.0), Vector2(-273.0, -55.0), Vector2(-272.0, -135.0), Vector2(-235.0, -152.0), Vector2(-234.0, -74.0),
+	Vector2(-196.0, -93.0), Vector2(-196.0, -161.0), Vector2(-178.0, -170.0), Vector2(-177.0, -161.0), Vector2(-175.0, -161.0),
+	Vector2(-159.0, -170.0), Vector2(-157.0, -164.0), Vector2(-139.0, -173.0), Vector2(-139.0, -139.0), Vector2(-137.0, -139.0),
+	Vector2(-119.0, -148.0), Vector2(-118.0, -178.0), Vector2(-83.0, -196.0), Vector2(-80.0, -194.0), Vector2(-64.0, -203.0),
+	Vector2(-62.0, -203.0), Vector2(-62.0, -163.0), Vector2(-60.0, -163.0), Vector2(-43.0, -172.0), Vector2(-43.0, -199.0),
+	Vector2(-25.0, -208.0), Vector2(-23.0, -208.0), Vector2(-22.0, -205.0), Vector2(-4.0, -214.0), Vector2(-4.0, -246.0),
+	Vector2(-1.0, -248.0), Vector2(1.0, -248.0), Vector2(1.0, -195.0), Vector2(19.0, -187.0), Vector2(19.0, -246.0),
+	Vector2(38.0, -237.0), Vector2(38.0, -229.0), Vector2(58.0, -220.0), Vector2(59.0, -176.0), Vector2(77.0, -168.0),
+	Vector2(77.0, -187.0), Vector2(79.0, -187.0), Vector2(95.0, -179.0), Vector2(96.0, -174.0), Vector2(114.0, -165.0),
+	Vector2(115.0, -182.0), Vector2(132.0, -173.0), Vector2(134.0, -173.0), Vector2(134.0, -184.0), Vector2(153.0, -175.0),
+	Vector2(154.0, -115.0), Vector2(191.0, -96.0), Vector2(192.0, -158.0), Vector2(210.0, -150.0), Vector2(211.0, -115.0),
+	Vector2(230.0, -106.0), Vector2(230.0, -133.0), Vector2(250.0, -124.0), Vector2(251.0, -66.0), Vector2(269.0, -58.0),
+	Vector2(269.0, -87.0), Vector2(271.0, -87.0), Vector2(274.0, -85.0), Vector2(275.0, -54.0), Vector2(385.0, 0.0),
+	Vector2(385.0, 1.0), Vector2(1.0, 193.0), Vector2(-384.0, 1.0)]
+const HIT_SPRITE: Array[Vector2] = [Vector2(-384.0, 0.0), Vector2(-305.0, -39.0), Vector2(-305.0, -176.0), Vector2(-96.0, -313.0), Vector2(-96.0, -380.0),
+	Vector2(0.0, -467.0), Vector2(0.0, -541.0), Vector2(4.0, -538.0), Vector2(20.0, -540.0), Vector2(20.0, -450.0),
+	Vector2(97.0, -380.0), Vector2(97.0, -313.0), Vector2(306.0, -176.0), Vector2(306.0, -39.0), Vector2(385.0, 0.0),
+	Vector2(385.0, 1.0), Vector2(1.0, 193.0), Vector2(-384.0, 1.0)]
 
 ## Places de population de départ (#90) ; les maisons en ajoutent.
 const PLACES: int = 10
@@ -42,7 +61,7 @@ const FOOTPRINT_TILES: int = 6
 const FOOTPRINT_HALF: Vector2 = Vector2(64.0, 32.0) * FOOTPRINT_TILES
 
 ## La nuit (#57), ses fenêtres s'éclairent : les vitres en jaune chaud, tirées
-## du dessin par tools/pixel-art/make_night_lights.py.
+## du dessin par tools/pixel-art/make_town_center_v2.py.
 const TEX_LIGHTS: Texture2D = preload("res://assets/shared/buildings/town_center_lights.png")
 var _lights: Sprite2D = null
 
@@ -82,9 +101,9 @@ func _state_textures() -> Array[Texture2D]:
 func _neglected_texture() -> Texture2D:
 	return TEX_NEGLECTED
 
-## Le dessin a été fait pour une emprise de 1 tuile (#125).
+## Le dessin est fait à la taille de son emprise (nouveau style).
 func _drawing_tiles() -> int:
-	return 1
+	return FOOTPRINT_TILES
 
 func _sprite_scale() -> float:
 	return SPRITE_SCALE
@@ -99,7 +118,7 @@ func _drawing_hit_polygon() -> Array[Vector2]:
 	return HIT_RUIN if _ruined else HIT_SPRITE
 
 func _drawing_bar_height() -> float:
-	return 104.0
+	return 400.0
 
 func is_refuge() -> bool:
 	return not _ruined

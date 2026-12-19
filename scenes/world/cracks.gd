@@ -6,8 +6,8 @@ class_name Cracks
 ## l'épicentre, qui s'effacent peu à peu. Le jeu y ouvre des filons d'or et
 ## de pierre (points_along).
 
-const DARK: Color = Color(0.12, 0.08, 0.05, 0.9)
-const RIM: Color = Color(0.55, 0.45, 0.32, 0.55)
+const DARK: Color = Color(0.42, 0.27, 0.38, 0.9)  # prune, jamais noir (nouveau style)
+const RIM: Color = Color(0.85, 0.66, 0.51, 0.6)
 ## Largeur du trait au cœur de la fissure, en pixels, à magnitude 5.
 const WIDTH: float = 12.0
 ## Le temps de l'apparition, en secondes : la fissure s'ouvre.

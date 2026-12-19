@@ -1,10 +1,10 @@
 # Retraite et renouvellement
 
 ## Ce que c'est
-Un personnage vieillit (voir [l'âge](age-et-experience)). Dans ses derniers mois, il est « trop vieux » : il travaille encore, mais bien moins. Le mettre à la retraite libère sa place pour une jeune recrue.
+Un personnage vieillit (voir [l'âge](age-et-experience)). À la fin de sa vie, il est « trop vieux » : il travaille encore, mais bien moins. Le mettre à la retraite libère sa place pour une jeune recrue.
 
 ## Comment ça marche
-- Trop vieux : dans ses {age.avance} derniers mois, un personnage ne produit plus que {age.rendement_vieux} % de son rendement (récolte, chantier, réparation, entretien). Sa fiche affiche « trop vieux », un toast prévient et il le dit.
+- Trop vieux : pendant la dernière partie de sa vie ({age.avance}), un personnage ne produit plus que {age.rendement_vieux} % de son rendement (récolte, chantier, réparation, entretien). Sa fiche affiche « trop vieux », un toast prévient et il le dit.
 - Le bouton « Mettre à la retraite », sous sa fiche : il lâche ce qu'il porte, quitte le village par le bord de la carte le plus proche, et sa place de [population](population) se libère aussitôt. Le narrateur salue son départ.
 - Son remplaçant entre en production au bâtiment qui produit sa classe (la Maison commune pour le villageois et l'artisan, la [caserne](caserne) pour le soldat, l'[écurie](ecurie) pour le chevalier), au prix normal, avec son temps de production.
 - La recrue est jeune et sans expérience : nouveau prénom, nouveau potentiel, nouveau courage.

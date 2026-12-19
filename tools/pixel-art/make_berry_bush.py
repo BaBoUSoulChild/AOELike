@@ -14,6 +14,16 @@ Les deux buissons ont la même taille (64 × 52) et le même ancrage (le jeu les
 avec ResourceNode.OFFSET_BERRY). Ce sont des premières versions, à retoucher
 dans l'atelier (tools/pixel-editor) : relancer ce script écrase les
 retouches.
+
+ATTENTION (nouveau style) : ce script part des anciens dessins du villageois,
+en grand. Depuis make_humans_v2.py, ces dessins
+sont réduits à leur taille d'affichage : relancer ce script tel quel donnerait
+des personnages trop petits. Ne pas le relancer avant de le passer au nouveau
+style.
+
+NOUVEAU STYLE : la carrière, le rocher et le buisson sont maintenant dessinés
+par make_resources_v2.py (plus grands, montrés à l'échelle 1) ; ce script les
+écraserait par les anciens.
 """
 
 import pathlib

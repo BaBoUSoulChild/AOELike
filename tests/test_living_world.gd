@@ -41,9 +41,15 @@ func _check_sky() -> void:
 	for n: ResourceNode in game._resource_nodes:
 		if n.resource_type == ResourceNode.Type.WOOD and n != tree:
 			tree2 = n
-	await frames(3)
-	check(absf(tree.get_sway()) > 0.0001 and not is_equal_approx(tree.get_sway(), tree2.get_sway()),
-		"le feuillage se balance, chaque arbre à son rythme")
+	# seuls les arbres à l'écran bougent (#130) : la vue se pose sur l'arbre
+	var cam_before: Vector2 = cam.position
+	cam.position = tree.position
+	# le balancement passe par zéro : on attend un instant où il se voit
+	var swaying := func() -> bool:
+		return absf(tree.get_sway()) > 0.0001 and not is_equal_approx(tree.get_sway(), tree2.get_sway())
+	await wait_until(swaying, 2.0)
+	check(swaying.call(), "le feuillage se balance, chaque arbre à son rythme")
+	cam.position = cam_before
 	check(a.tuft_count() >= 20, "des touffes d'herbe sur la carte (%d)" % a.tuft_count())
 	a.start_gust()
 	var gust: bool = await wait_until(func() -> bool: return a.is_gusting(), 1.0)

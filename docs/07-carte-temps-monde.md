@@ -11,7 +11,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Génération 🟢 | Un paysage tiré d'une graine (`scripts/map_gen.gd`, #132) : massifs de forêt par bruit (27 % de la carte), arbres serrés à 82 % avec trouées et clairières, petits bosquets dans les prés, collines (12 %, dessinées plus claires, la pierre y affleure), groupes de 4 à 7 rochers d'or et de pierre (3 de chaque pour 100 × 100 tuiles). Maison commune tirée dans le milieu de la carte. Départ équitable : rien à moins de 21 m, un bois de 14 arbres au moins entre 27 et 45 m, un groupe d'or et un de pierre entre 36 et 60 m, les baies tout près ; à 11 tuiles ou moins de la Maison commune, pas de grand arbre ni de saule pleureur (ils deviennent adultes ou bouleaux), pour que leur feuillage ne cache pas les villageois au départ (#167, `carte.cfg [depart] zone_sans_grand_arbre`). Tout pré est relié au village : une poche fermée de 6 tuiles au plus est comblée d'arbres, une plus grande ouverte par un passage. Faune du départ : 6 meutes, 8 lapins, 6 cerfs. Toutes ces valeurs 🔵 (validées par le PO, 16/12) | l'eau (#73) : son type de sol existe déjà, `carte.cfg [eau]` | #132 |
 | Graine 🟢 | Une même graine donne la même carte. Affichée dans le menu de la partie, avec « Rejouer cette carte » ; se choisit dans les réglages de l'écran titre (vide : au hasard). Le narrateur la donne la première fois que la caméra s'éloigne de 120 m du village | — | #132 |
 | Grottes 🟢 | Une colline de roche de 10 × 8 tuiles (30 × 24 m), avec une entrée de 2 tuiles sur sa face avant (`scenes/entities/cave.gd`, #133). Une grotte pour 100 × 100 tuiles (4 sur la grande carte), à 30 tuiles au moins de la Maison commune et à 40 tuiles l'une de l'autre, sur les collines de préférence ; 6 à 10 rochers de pierre autour ; l'entrée toujours dégagée et reliée au village. On la contourne et on ne bâtit pas dessus. **Repaire** : les premières meutes vivent dans les grottes (une par grotte), les autres autour d'un arbre ; la meute tourne devant l'entrée. **Abri** : 20 humains au plus, invisibles et hors d'atteinte, qui ne travaillent plus ; refusé tant qu'une meute vivante l'habite (« Une meute vit dans cette grotte ») ou quand elle est pleine. Clic sur la grotte : sa fiche (habitants, humains à l'abri, « Faire sortir »). Toutes ces valeurs 🔵 (validées par le PO, 16/12 ; `carte.cfg [grottes]`, capacité dans `cave.gd`) | servira d'abri pendant les apocalypses (#60), sauf le séisme ; loups et ours (#79) | #133 |
-| Sol | Herbe, tirée d'un atlas de 1024 × 512 qui se répète toutes les 8 tuiles, sans couture visible ; sa teinte suit la saison (#72). Depuis #130, toute la carte est dessinée d'un seul bloc par un shader (`scenes/world/grass.gdshader`), plus une image par tuile | sols des autres climats : sable, neige 🔵 | #72, #130 |
+| Sol | Herbe, tirée d'un atlas de 1024 × 512 qui se répète toutes les 8 tuiles, sans couture visible ; sa teinte suit la saison (#72). Nouveau style : une prairie pastel en grands aplats, touffes claires, fleurs et cailloux pastel, sans grain (`tools/terrain/generate_grass.py`, choix du PO : la prairie plutôt que le sable). Collines, sous-bois, sentiers (sable et terre battue claire), herbe sèche, flaques bleutées et neige lilas sont teintés par le shader du sol (`scenes/world/ground.gdshader`) ; hors de la carte, une brume lilas. Pas de noir dans le décor. Depuis #130, toute la carte est dessinée d'un seul bloc par un shader (`scenes/world/grass.gdshader`), plus une image par tuile | sols des autres climats : sable, neige 🔵 | #72, #130 |
 | Performances 🟢 | Budget (#130) : 60 images par seconde sur ordinateur, 30 sur mobile ; F9 affiche le compteur et l'objectif (vert, orange, rouge). Index spatial en cases de 8 tuiles (`scripts/spatial_grid.gd`) pour la ressource voisine, les arbres qui cachent un personnage, la ressource sous le doigt, l'écartement des personnages et la vue de loin. Hors de l'écran, le décor dort : vent dans les arbres et les touffes, nuages et oiseaux autour de la vue seulement ; les personnages lointains vivent mais ne sont plus animés. Si le jeu reste sous 60 % du budget pendant 15 s, le compteur F9 le signale avec un conseil ; le narrateur n'en parle plus au joueur (#150) 🟢 | — | #130 |
 | Extérieur de la carte | Couleur unie gris très foncé (`#121214`), sans bordure ; la caméra n'est pas bloquée au bord | — | #36 |
 | Distances | Toutes en mètres dans `resources/distances.cfg` (#129) : baies entre 15 et 21 m du centre de la Maison commune, arbres des meutes à 27 m au moins, gibier à 21 m au moins ; alerte des meutes 9 m, laisse 18 m ; le gibier s'inquiète à 6 m et fuit sur 9 m ; à l'abri du froid à 9 m d'un bâtiment ; ressource voisine à 12 m ; deuil et joie à 15 m 🟡 valeurs proposées au PO | | #129 |
@@ -21,18 +21,19 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Sentiers | L'herbe s'use là où les personnages (humains et animaux) passent souvent : herbe foulée, sentier avec quelques cailloux, puis terre battue, avec des bords irréguliers qui ne dessinent pas les tuiles. Elle repousse d'un état par mois sans passage (`scripts/trails.gd`, dessin par le shader du sol). Seuils 10, 33, 83 passages et repousse d'un état par mois (décision du PO, 15/12) ; un passage = un personnage qui entre sur la tuile 🟡. Sur un sentier ou de la terre battue, on marche 10 % plus vite (décision du PO) | — | #97 |
 
 ## 7.2 Le calendrier et les vitesses de jeu (#57)
-🟢 En jeu depuis le sprint 12 : l'horloge (`scripts/game_clock.gd`), la vitesse de jeu dans le menu de la partie, la date dans le bandeau. Débogage : F6 passe au moment suivant de la journée, F8 avance d'un mois.
+🟢 En jeu depuis le sprint 12 : l'horloge (`scripts/game_clock.gd`), la vitesse de jeu dans le menu de la partie, la date dans le bandeau. Débogage : F6 passe au moment suivant de la journée, F8 avance d'une période de vie (6 mois).
 
 | Règle | Valeur | Statut |
 |---|---|---|
 | Vitesse de jeu | Rapide, normale ou lente, choisie dans le menu de la partie (bouton « Menu »). Elle peut changer en cours de partie, et reste choisie pour la partie suivante. | 🔵 🟢 |
-| Un mois | 15 minutes (rapide), 30 minutes (normale), 1 heure (lente). | 🔵 🟢 |
+| Un mois | Calendrier rapide (choix du PO du 19/12) : 2 min 30 (rapide), 5 minutes (normale), 10 minutes (lente). Une saison dure 15 minutes et une année une heure en vitesse normale. | 🔵 🟢 |
 | Ce que la vitesse change | Tout le jeu, comme dans Age of Empires II : les personnages, la production et le calendrier accélèrent ou ralentissent ensemble (le temps du moteur, ×0,5, ×1 ou ×2). La caméra garde sa vitesse. | 🔵 🟢 |
-| Un mois | 3 journées. | 🔵 🟢 |
+| Un mois | 1 journée (5 minutes). | 🔵 🟢 |
+| Période de vie | 30 minutes de jeu, soit 6 mois du calendrier (`GameClock.LIFE_PERIOD_SECONDS`) : l'âge, la santé, l'expérience, l'usure des bâtiments, les repas du village, les naissances des animaux et la repousse des sentiers gardent le rythme d'avant le calendrier rapide (choix du PO). Les âges s'affichent en mois et en années du calendrier (« 1 an et demi »). | 🔵 🟢 |
 | Une journée | 2/3 de jour, 1/3 de nuit. L'aube dure les premiers 6 % de la journée, le crépuscule commence à 58 %. Pour l'heure affichée, midi tombe au tiers de la journée : le jour se lève à 4 h, la nuit tombe à 20 h 🟡. | 🔵 🟢 |
 | Une saison | 3 mois. | 🔵 (en climat tempéré) |
 | Une année | 12 mois. | 🔵 🟢 |
-| Signaux | aube, midi, crépuscule, nuit, nouveau jour, nouveau mois, nouvelle saison. | 🔵 🟢 |
+| Signaux | aube, midi, crépuscule, nuit, nouveau jour, nouveau mois, nouvelle saison, nouvelle période de vie. | 🔵 🟢 |
 | Affichage | Une icône soleil ou lune qui avance sur un petit cadran, et la date : « Mois 3 · An 1 », en haut à droite. Une icône de météo à côté (#58). La partie commence au matin du premier jour. | 🔵 🟢 |
 
 Ce que cela donne en temps réel 🔵 :
@@ -52,7 +53,7 @@ Ce que cela donne en temps réel 🔵 :
 |---|---|---|
 | Lumière | Aube rosée, jour neutre, crépuscule orangé, nuit bleutée. La nuit n'est jamais noire : au moins 62 % de la lumière du jour. L'interface n'est pas teintée. | 🔵 🟢 |
 | Ombres | Elles tournent et s'allongent selon l'heure ; ombres fixes si c'est trop coûteux. Aujourd'hui, les ombres restent fixes (elles sont dans les dessins) ; des ombres tournantes demanderaient de séparer l'ombre de chaque dessin. | 🔵 🟡 |
-| Ambiance de nuit | Fenêtres de la Maison commune éclairées (tirées du dessin par `make_night_lights.py`), lucioles près des arbres, anneau de sélection qui garde sa couleur du jour. | 🔵 🟢 |
+| Ambiance de nuit | Fenêtres de la Maison commune éclairées (tirées par `make_town_center_v2.py`), lucioles près des arbres, anneau de sélection qui garde sa couleur du jour. | 🔵 🟢 |
 | Animaux | Plus nombreux et plus actifs ; les sangliers s'éloignent davantage ; les nouveaux arrivent surtout la nuit. En jeu : ils bougent 1,5 fois plus souvent, et les sangliers errent jusqu'à 2,1 tuiles de leur arbre au lieu de 1,5 🟡. Les naissances viendront avec #69. | 🔵 🟢 |
 | Froid | −10 % sur les forces, fatigue 1,5 fois plus rapide. Pas d'effet près de la Maison commune ou d'un bâtiment. Dépend du climat et de la saison. En jeu : −10 % sur la récolte et l'attaque, à plus de 3 tuiles d'un bâtiment debout 🟡 ; la fatigue suivra avec #65. Une bulle « Brrr, il gèle… ». | 🔵 🟢 |
 | Annonce | Un toast à la tombée de la nuit (« La nuit tombe »), et le narrateur la première fois. | 🔵 🟢 |
@@ -64,12 +65,12 @@ Ce que cela donne en temps réel 🔵 :
 
 | Saison (tempéré) | Froid 🟡 | Météo la plus fréquente 🟡 | Décor 🟢 |
 |---|---|---|---|
-| Printemps | la nuit | pluie, nuages | herbe verte, arbres verts, papillons et lucioles |
+| Printemps | la nuit | pluie, nuages | herbe d'un vert tendre, chênes en fleurs, bouleaux et saules vert tendre, pousses claires des résineux (nouveau style), papillons et lucioles |
 | Été | aucun (nuits douces) | soleil, canicule, orages | herbe un peu jaunie |
 | Automne | la nuit | nuages, pluie, vent, brouillard | herbe roussie, arbres roux, feuilles qui tombent ; plus d'insectes |
-| Hiver | jour et nuit, loin des bâtiments | neige, nuages | herbe terne, arbres nus ; plus d'insectes |
+| Hiver | jour et nuit, loin des bâtiments | neige, nuages | herbe terne, feuillus nus, résineux enneigés, buissons de baies nus ; neige sur les rochers, les buissons et la grotte (couches `_snow.png` de `make_snow_caps.py`, un seul réglage `ResourceNode.set_snow`) ; plus d'insectes |
 
-Le froid est celui de la nuit (#57) : −10 % de force loin des bâtiments. Les arbres d'automne et d'hiver sont tirés des dessins de l'arbre par `tools/pixel-art/make_seasonal_trees.py`, à retoucher dans l'atelier. Les fermes (rien ne pousse en hiver), les baies plus abondantes en été et les naissances du printemps viendront avec leurs tickets (#71, #69).
+Le froid est celui de la nuit (#57) : −10 % de force loin des bâtiments. Les arbres d'automne et d'hiver ont leurs propres dessins, tirés avec ceux d'été par `tools/pixel-art/make_trees_v2.py` (nouveau style). Les fermes (rien ne pousse en hiver), les baies plus abondantes en été et les naissances du printemps viendront avec leurs tickets (#71, #69).
 
 | Climat | Saisons | Météo typique | Nuits |
 |---|---|---|---|
@@ -112,7 +113,7 @@ Les probabilités sont regroupées dans un réglage (`resources/meteo.cfg`) 🟢
 
 | Lot | Contenu 🔵 (décision 48) |
 |---|---|
-| 1. Ciel et vent | Ombres de nuages, petits nuages qui deviennent transparents au zoom, vent dans le feuillage (décalé d'un arbre à l'autre) et dans l'herbe. En jeu : 3 ombres de nuages par beau temps (plus par temps couvert, #58), 2 petits nuages qui s'effacent entre les zooms 0,6 et 1,1 ; 40 touffes d'herbe ; une rafale traverse la carte toutes les 6 à 14 secondes 🟡 🟢 |
+| 1. Ciel et vent | Ombres de nuages (prune transparent), petits nuages ronds en brume lilas (nouveau style, `tools/pixel-art/make_living_world.py`) qui deviennent transparents au zoom, vent dans le feuillage (décalé d'un arbre à l'autre) et dans l'herbe. En jeu : 3 ombres de nuages par beau temps (plus par temps couvert, #58), 2 petits nuages qui s'effacent entre les zooms 0,6 et 1,1 ; 40 touffes d'herbe ; une rafale traverse la carte toutes les 6 à 14 secondes 🟡 🟢 |
 | 2. Oiseaux | Vols qui traversent la carte avec leur ombre ; oiseaux posés qui s'envolent ([Animaux](04-animaux.md#45-faune-de-décor-non-cliquable--sprint-12-51)) 🟢 |
 | 3. Petite faune | Papillons, lapins, cerfs ([Animaux](04-animaux.md)) 🟢 |
 | 4. Détails vivants | Fumée de la Maison commune, poussière sous les pieds, copeaux et éclats, scintillement de l'or, feuilles qui tombent 🟢 |

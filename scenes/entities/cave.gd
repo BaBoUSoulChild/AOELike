@@ -15,6 +15,9 @@ class_name Cave
 
 const GROUP: StringName = &"grottes"
 const TEXTURE: Texture2D = preload("res://assets/shared/world/cave.png")
+## La neige de l'hiver sur la grotte (tools/pixel-art/make_snow_caps.py),
+## qui suit la neige du décor (ResourceNode.set_snow).
+const TEXTURE_SNOW: Texture2D = preload("res://assets/shared/world/cave_snow.png")
 ## Emprise, en tuiles : 10 de large (x), 8 de profondeur (y).
 const SIZE: Vector2i = Vector2i(10, 8)
 ## L'entrée : de x = 4 à x = 6 de l'emprise, sur la face y = 8.
@@ -45,6 +48,13 @@ func _ready() -> void:
 	_sprite.centered = false
 	_sprite.offset = -ANCHOR
 	add_child(_sprite)
+	var snow := Sprite2D.new()
+	snow.name = "Neige"
+	snow.texture = TEXTURE_SNOW
+	snow.centered = false
+	snow.offset = -ANCHOR
+	snow.material = ResourceNode.snow_material()
+	_sprite.add_child(snow)
 	_outline = Line2D.new()
 	_outline.width = 3.0
 	_outline.default_color = Color(1.0, 0.95, 0.55, 0.9)

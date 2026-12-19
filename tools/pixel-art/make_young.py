@@ -14,6 +14,9 @@ taille adulte (Animal.growth).
 
 Sorties dans assets/shared/units : boarlet_<activité>_<direction>.png,
 fawn_<activité>.png, kit_<activité>.png. Ébauches à retoucher dans l'atelier.
+
+REMPLACÉ par make_animals_v2.py (nouveau style), qui dessine aussi les
+petits ; gardé pour mémoire. Ne pas le relancer.
 """
 
 import pathlib

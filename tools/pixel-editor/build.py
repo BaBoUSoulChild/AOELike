@@ -28,7 +28,6 @@ UI = "assets/shared/ui/"
 # Échelle et ancrage : (script, constante d'échelle, constante d'offset).
 VILLAGER = ("scenes/entities/villager.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 BOAR = ("scenes/entities/boar.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
-WOOD = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_WOOD")
 GOLD = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_GOLD")
 STONE = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_STONE")
 BERRY = ("scripts/resource_node.gd", "SPRITE_SCALE", "OFFSET_BERRY")
@@ -47,8 +46,6 @@ GAME_ANIMS = [("idle", "repos", "IDLE_FRAMES"), ("walk", "marche", "WALK_FRAMES"
               ("death", "mort", "DEATH_FRAMES"), ("carcass", "carcasse", None),
               ("carcass_eaten", "carcasse entamée", None)]
 SEASONS = [("autumn", "en automne"), ("winter", "en hiver")]
-TREE_STAGES = [("tree", "Arbre"), ("tree_notched", "Arbre entaillé"),
-               ("tree_leaning", "Arbre penché"), ("tree_falling", "Arbre qui tombe (le haut)")]
 WEATHERS = [("clear", "soleil"), ("cloudy", "nuageux"), ("fog", "brouillard"), ("rain", "pluie"),
             ("storm", "orage"), ("snow", "neige"), ("heat", "canicule"), ("wind", "vent")]
 GROUND = None  # posé au sol à l'échelle 1, sans décalage (anneau de sélection)
@@ -148,25 +145,20 @@ SPRITES = (
     # ferme (#71) : le champ à ses quatre stades
     + [{"key": f"farm_{st}", "label": f"Ferme : {sl}", "png": f"assets/shared/buildings/farm_{st}.png", "anchor": FARM}
        for st, sl in [("sown", "semée"), ("growing", "en pousse"), ("ripe", "mûre"), ("fallow", "en chaume")]]
-    # espèces d'arbres (#136), dans les trois saisons
-    + [{"key": f"tree_{sp}{suf}", "label": f"{lbl}{sl}", "png": RES + f"tree_{sp}{suf}.png",
-        "species": sp}
-       for sp, lbl in [("sapin", "Sapin"), ("pin", "Pin parasol"), ("bouleau", "Bouleau"), ("saule", "Saule pleureur")]
-       for suf, sl in [("", ""), ("_autumn", " en automne"), ("_winter", " en hiver")]]
-    # arbres selon la saison (#72)
-    + [{"key": f"{t}_{se}", "label": f"{tl} {sl}", "png": RES + f"{t}_{se}.png", "anchor": WOOD}
-       for t, tl in TREE_STAGES for se, sl in SEASONS]
+    # arbres au nouveau style : chaque espèce, à chaque taille, dans les
+    # trois saisons, et sa souche ; dessinés à l'échelle 1 (make_trees_v2.py)
+    + [{"key": f"tree_{sp}_{sz}{suf}", "label": f"{lbl} {szl}{sl}", "png": RES + f"tree_{sp}_{sz}{suf}.png",
+        "tree": True}
+       for sp, lbl in [("chene", "Chêne"), ("sapin", "Sapin"), ("pin", "Pin parasol"), ("bouleau", "Bouleau"),
+                       ("saule", "Saule pleureur")]
+       for sz, szl in [("jeune", "jeune"), ("adulte", "adulte"), ("grand", "grand")]
+       for suf, sl in [("", ""), ("_autumn", " en automne"), ("_winter", " en hiver"), ("_spring", " au printemps"), ("_stump", " : souche")]]
     + [
         {"key": "villager_wood", "label": "Villageois + bois", "png": UNITS + "villager_carry_wood.png", "anchor": VILLAGER},
         {"key": "villager_gold", "label": "Villageois + or", "png": UNITS + "villager_carry_gold.png", "anchor": VILLAGER},
         {"key": "villager_stone", "label": "Villageois + pierre", "png": UNITS + "villager_carry_stone.png", "anchor": VILLAGER},
         {"key": "villager_meat", "label": "Villageois + viande", "png": UNITS + "villager_carry_meat.png", "anchor": VILLAGER},
         {"key": "villager_berries", "label": "Villageois + baies", "png": UNITS + "villager_carry_berries.png", "anchor": VILLAGER},
-        {"key": "tree", "label": "Arbre (bois)", "png": RES + "tree.png", "anchor": WOOD},
-        {"key": "tree_notched", "label": "Arbre entaillé", "png": RES + "tree_notched.png", "anchor": WOOD},
-        {"key": "tree_leaning", "label": "Arbre penché", "png": RES + "tree_leaning.png", "anchor": WOOD},
-        {"key": "tree_falling", "label": "Arbre qui tombe (le haut)", "png": RES + "tree_falling.png", "anchor": WOOD},
-        {"key": "stump", "label": "Souche", "png": RES + "tree_stump.png", "anchor": WOOD},
         {"key": "gold", "label": "Rocher d'or", "png": RES + "gold_rock.png", "anchor": GOLD},
         {"key": "gold_empty", "label": "Mine vide", "png": RES + "gold_rock_empty.png", "anchor": GOLD},
         {"key": "stone", "label": "Carrière de pierre", "png": RES + "stone_rock.png", "anchor": STONE},
@@ -225,11 +217,19 @@ SPRITES = (
     ]
     + [{"key": f"weather_{w}", "label": f"Icône météo : {wl}", "png": UI + f"weather_{w}.png",
         "ui": ("scenes/ui/clock_display.gd", "ICON_SIZE")} for w, wl in WEATHERS]
-    # icônes d'action au-dessus des villageois (#151)
+    # icônes d'action au-dessus des villageois (#151) : ce qu'il vise
     + [{"key": f"action_{a}", "label": f"Icône d'action : {al}", "png": UI + f"action_{a}.png",
         "ui": ("scenes/world/action_icons.gd", "ICON_SIZE")} for a, al in [
-            ("hache", "hache"), ("panier", "panier"), ("pioche", "pioche"),
-            ("marteau", "marteau"), ("repos", "repos"), ("epee", "épée")]]
+            ("bois", "bois"), ("pierre", "pierre"), ("or", "or"), ("baies", "baies"),
+            ("ble", "blé"), ("viande", "viande"), ("chantier", "chantier"),
+            ("reparation", "réparation"), ("ennemi", "ennemi"), ("siege", "assaut"),
+            ("entrainement", "entraînement"), ("repos", "repos")]]
+    # têtes de la vue de loin (#128), montrées à l'échelle 1
+    + [{"key": f"far_{w}", "label": f"Tête vue de loin : {wl}", "png": UI + f"far_{w}.png", "ui": 38}
+       for w, wl in [("villager", "villageois"), ("artisan", "artisan"), ("soldier", "soldat et pillard"),
+                     ("knight", "chevalier"), ("witch", "sorcière"), ("boar", "sanglier"),
+                     ("boarlet", "marcassin"), ("deer", "cerf"), ("fawn", "faon"), ("rabbit", "lapin"),
+                     ("kit", "lapereau")]]
 )
 
 
@@ -258,16 +258,12 @@ def data_url(data: bytes) -> str:
     return "data:image/png;base64," + base64.b64encode(data).decode("ascii")
 
 
-def species_anchor(species: str, png: str) -> dict:
-    """Espèce d'arbre (#136) : échelle d'un arbre adulte (14 m, 30 pixels par
-    mètre) et décalage qui pose le pied du tronc sur le centre de la tuile,
-    lus dans resources/arbres.cfg."""
-    cfg = (ROOT / "resources/arbres.cfg").read_text(encoding="utf-8")
-    section = cfg.split(f"[{species}]")[1].split("\n[")[0]
-    foot = parse_vector2(re.search(r"pied = (Vector2\([^)]*\))", section).group(1))
-    drawn = float(re.search(r"hauteur_dessin = ([0-9.]+)", section).group(1))
+def tree_anchor(png: str) -> dict:
+    """Arbre au nouveau style : échelle 1, pied du tronc au milieu de la
+    largeur, TreeSizes.FOOT_BOTTOM pixels au-dessus du bas de l'image."""
+    bottom = float(read_const("scripts/tree_sizes.gd", "FOOT_BOTTOM"))
     w, h = png_size((ROOT / png).read_bytes())
-    return {"scale": 14.0 * 30.0 / drawn, "offset": (w / 2 - foot[0], h / 2 - foot[1])}
+    return {"scale": 1.0, "offset": (0.0, h / 2 - (h - bottom))}
 
 
 def main() -> None:
@@ -280,8 +276,8 @@ def main() -> None:
         entry = {"label": spec["label"], "filename": png.name, "w": w, "h": h,
                  "scale": 1.0, "offsetX": 0.0, "offsetY": 0.0, "ref": data_url(data)}
         anchor = spec.get("anchor")
-        if "species" in spec:
-            tree = species_anchor(spec["species"], spec["png"])
+        if "tree" in spec:
+            tree = tree_anchor(spec["png"])
             entry["scale"] = tree["scale"]
             entry["offsetX"], entry["offsetY"] = tree["offset"]
         elif anchor:

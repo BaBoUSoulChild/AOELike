@@ -2,33 +2,39 @@
 
 Éditeur de sprites calé sur les dimensions, l'échelle et l'ancrage au sol
 réels du jeu. Il couvre tous les sprites dessinés à la main :
+- les humains au nouveau style ([direction artistique](../../docs/12-direction-artistique.md)),
+  à l'échelle 1 : villageois, artisan, soldat (et pillard) et sorcière, tirés
+  de `tools/pixel-art/make_humans_v2.py` ; le chevalier, tiré de
+  `tools/pixel-art/make_knight_v2.py`. Relancer ces scripts écrase les
+  retouches ;
 - le villageois, sa marche et son coup de hache dans les 8 directions, sa
   chute et ses trois charges (bois, or, viande) ;
 - le sanglier (#41) : repos, marche, attaque, coup reçu, mort et carcasse
-  (pleine, puis entamée), dans 5 directions (le jeu retourne les 3 autres). Ses ébauches viennent de
-  `tools/pixel-art/make_boar.py` : relancer ce script écrase les retouches ;
-- l'arbre, ses étapes de coupe (entaillé, penché, le haut qui tombe) et sa
-  souche, le rocher d'or et la mine vide, le buisson de baies plein et
-  cueilli (#103, ébauches de `tools/pixel-art/make_berry_bush.py`, qui
-  dessine aussi le villageois qui porte un panier de baies). Les étapes de coupe (#44) sont
-  tirées de l'arbre par `tools/pixel-art/make_tree_stages.py` : relancer ce
-  script écrase leurs retouches ;
-- le Town Center, ses états de dégâts (endommagé, en feu, ruine) et ses
-  flammes animées (#45), et les anneaux de sélection (villageois et
-  bâtiment). Les états de dégâts viennent de
-  `tools/pixel-art/make_town_center_damage.py` : relancer ce script écrase
-  leurs retouches ;
-- le chantier (#53) : les fondations, puis l'échafaudage. Ils viennent de
-  `tools/pixel-art/make_construction_site.py` : relancer ce script écrase
-  leurs retouches ;
-- la maison bretonne en bois (#90) et en pierre (#70), avec leurs états de
-  dégâts (endommagée, en feu, ruine). Ils viennent de
-  `tools/pixel-art/make_house.py` : relancer ce script écrase leurs
+  (pleine, puis entamée), dans 5 directions (le jeu retourne les 3 autres),
+  le lapin, le cerf et leurs petits : au nouveau style, tirés de
+  `tools/pixel-art/make_animals_v2.py`, à l'échelle 1 : relancer ce script
+  écrase les retouches ;
+- les arbres au nouveau style : cinq espèces, trois tailles, trois saisons
+  et leur souche, à l'échelle 1 (`tools/pixel-art/make_trees_v2.py` :
+  relancer ce script écrase les retouches) ; le rocher d'or et la mine vide,
+  le buisson de baies plein et cueilli (#103), au nouveau style, tirés de
+  `tools/pixel-art/make_resources_v2.py` : relancer ce script écrase les
   retouches ;
-- la pierre (#70) : la carrière pleine et vide, le villageois qui porte
-  des pierres, l'icône. Ils viennent de `tools/pixel-art/make_stone.py`,
-  qui recolore les dessins de l'or : relancer ce script écrase leurs
-  retouches ;
+- la Maison commune au nouveau style et ses états de dégâts (négligée,
+  endommagée, en feu, ruine), tirés de `tools/pixel-art/make_town_center_v2.py`,
+  ses flammes animées (#45, `tools/pixel-art/make_fire_v2.py`), et
+  les anneaux de sélection (villageois et bâtiment) : relancer ces scripts
+  écrase les retouches ;
+- le chantier (#53) au nouveau style : les fondations, puis l'échafaudage,
+  tirés de `tools/pixel-art/make_construction_site_v2.py` (l'atelier montre
+  la version d'une tuile) : relancer ce script écrase leurs retouches ;
+- la maison au nouveau style, en bois (#90) et en pierre (#70), avec ses
+  états de dégâts, tirés de `tools/pixel-art/make_house_v2.py` : relancer
+  ce script écrase leurs retouches ;
+- la pierre (#70) : la carrière pleine et vide (nouveau style,
+  `tools/pixel-art/make_resources_v2.py`), le villageois qui porte des
+  pierres et l'icône (`tools/pixel-art/make_stone.py`, à ne plus relancer
+  tel quel) ;
 - l'artisan (#54) : repos, marche et coup de marteau dans les 8
   directions, mort, ses charges et son portrait. Ils viennent de
   `tools/pixel-art/make_artisan.py`, qui recolore les dessins du villageois

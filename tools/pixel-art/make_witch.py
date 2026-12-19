@@ -17,6 +17,13 @@ Usage (depuis la racine du repo) :
     python3 -B tools/pixel-art/make_witch.py --out d  # écrit dans le dossier d
 
 Dépendance : Pillow.
+
+REMPLACÉ par make_humans_v2.py (nouveau style), gardé pour mémoire.
+ATTENTION : ce script part des anciens dessins du villageois,
+en grand. Depuis make_humans_v2.py, ces dessins
+sont réduits à leur taille d'affichage : relancer ce script tel quel donnerait
+des personnages trop petits. Ne pas le relancer avant de le passer au nouveau
+style.
 """
 import argparse
 from pathlib import Path

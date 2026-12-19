@@ -1,0 +1,83 @@
+# 12. Direction artistique : le nouveau style
+
+[← Sommaire](README.md)
+
+Le PO a choisi le 19 décembre 2026 un nouveau style, plus doux et plus arrondi, en gardant le pixel art et une bonne résolution. Les décors suivent **Pop'n TwinBee** (Konami, 1993) et les personnages suivent **Chrono Trigger** (Square, 1995). Les couleurs doivent être apaisantes : un jeu qu'on lance pendant une pause, ou le soir en rentrant. Les sprites ne passent pas à la résolution de la Super Nintendo, on garde la résolution actuelle (décisions 83 et 84).
+
+État : 🟢 tous les humains sont au nouveau style : villageois, artisan, soldat (et pillard), sorcière et chevalier, dans toutes leurs animations et leurs portraits, et les animaux (sanglier, lapin, cerf et leurs petits). 🟢 Tous les bâtiments aussi (Maison commune, maison, ferme, chantier, abri, caserne, écurie, camps de récolte, hôpital, hutte de la sorcière, palissade, caserne et écurie ennemies). 🟢 L'environnement aussi : sol, arbres, ressources, grotte, nuages, saisons, météo, nuit, ciel et minicarte. Les flammes et la neige des toits aussi. L'interface est encore à l'ancien style et sera redessinée peu à peu ; 🟢 les icônes d'action et les têtes de la vue de loin sont faites.
+
+## 12.1 Les décors, façon Pop'n TwinBee
+- **Pas de noir dans le décor.** Les teintes les plus sombres sont des prunes et des taupes rosés.
+- **De grands aplats clairs**, peu de contraste : le sol repose l'œil.
+- **Des ombres colorées** : une façade à l'ombre vire au taupe rosé, l'ombre portée d'un arbre est une ellipse claire, jamais une tache sombre.
+- **Les arbres en « sucettes »** : une boule de petites touffes rondes, chaque touffe éclairée en haut à gauche, sur un tronc court ; sans contour, la silhouette tient par le côté ombré.
+- **Des pastels francs** pour les toits (rose, lilas, crème) ; brume et nuages lilas pâle.
+
+## 12.2 Les personnages, façon Chrono Trigger
+- **Environ trois têtes de haut** : tête et mains un peu agrandies, des jambes et une stature lisibles.
+- **Une silhouette par métier**, reconnaissable sans les couleurs (tablier et marteau de l'artisan, robe et chapeau de la sorcière, casque et bouclier du soldat).
+- **Contour sombre mais teinté** : la teinte sombre de la partie voisine, un peu plus claire côté lumière (haut et gauche). Les personnages ressortent ainsi sur le décor pastel.
+- **Ombrage en trois ou quatre teintes**, lumière en haut à gauche comme le décor.
+- **Des poses franches** : avec 4 images par animation, une pose forte par image compte plus que la fluidité.
+
+## 12.3 La palette « Pop'n soir »
+Huit rampes de cinq teintes, des ombres vers le prune et des lumières vers le crème. Les vêtements des personnages prennent des teintes un peu plus vives.
+
+| Rampe | Ombre | Sombre | Moyen | Clair | Lumière |
+| --- | --- | --- | --- | --- | --- |
+| Sable (sol) | #b98a74 | #d9a982 | #ecc795 | #f6dcaa | #fbecc6 |
+| Automne | #9a5a5a | #c4734f | #e0945c | #f1b874 | #f9d79a |
+| Feuillage | #4f6f6a | #5f907a | #7fb08a | #a9cf9c | #d4e8b8 |
+| Toit rose | #9b6a7c | #c98d98 | #e3aeb0 | #f2cbc4 | #fae3d8 |
+| Toit lilas | #6e6a96 | #8e88bd | #aea8d8 | #cac6ea | #e6e2f6 |
+| Mur | #8f7a80 | #b8a39c | #d6c6b4 | #ece0cc | #faf3e4 |
+| Eau | #4a5f8e | #5a7fb3 | #79a2cc | #a3c4de | #cfe2ec |
+| Brume | #8a7a9c | #b2a2c4 | #d2c4dc | #e8def0 | #f8f2fa |
+
+Les bâtiments ajoutent trois rampes dans les mêmes tons (`tools/pixel-art/twinbee.py`) :
+
+| Rampe | Ombre | Sombre | Moyen | Clair | Lumière |
+| --- | --- | --- | --- | --- | --- |
+| Bois (poutres, portes) | #6b4c5a | #8c5f5c | #ad7663 | #c9946f | #e2b789 |
+| Pierre (soubassements, murs en pierre) | #7d7088 | #9d90a4 | #bdb0bc | #d8cdd2 | #efe8e6 |
+| Prune (toits du camp ennemi) | #5a4250 | #6e5068 | #86627c | #a07a92 | #bc98aa |
+
+La couleur la plus sombre du décor est le prune #5a4250 : l'intérieur d'un trou de toit ou d'une porte ouverte.
+
+## 12.4 Taille d'affichage et échelle
+Le jeu réduisait ses grands dessins à l'affichage (× 0,7 pour les humains, × 0,6 pour les bâtiments). Avec un filtrage au plus proche, ces échelles non entières donnent des pixels de tailles inégales, qui scintillent quand le personnage bouge. Au nouveau style, **un dessin est fait à sa taille d'affichage et montré à l'échelle 1** : sur un écran 1080p (fenêtre de 960 × 540 doublée), chaque pixel du dessin fait 2 × 2 pixels de l'écran.
+
+- Le villageois est montré à l'échelle 1 (`Villager.SPRITE_SCALE`), dans les mêmes images de 64 × 92, pieds à la ligne 89 : il occupe la même place qu'avant (environ 46 pixels de haut).
+- L'artisan, le soldat, le pillard et la sorcière reprennent le cadrage du villageois (`Villager.SPRITE_SCALE`, `SPRITE_OFFSET`).
+- Le chevalier garde ses images de 96 × 100, à l'échelle 1, l'ombre des sabots au même endroit que celle du villageois. Son cheval est dessiné × 1,2 pour garder 2,4 m du sabot au casque (#127).
+- Les animaux sont montrés à l'échelle 1 : sanglier en 64 × 48, lapin en 16 × 14, cerf en 80 × 60, aux tailles d'avant (#127). Leurs petits grandissent de 60 % à 100 % : leur échelle n'est pas entière pendant ce temps.
+- Les bâtiments sont dessinés à la taille de leur emprise (6 tuiles pour la Maison commune, 5 pour la caserne, 3 pour la maison…) et montrés à l'échelle 1 : fini l'ancien dessin d'une tuile agrandi × 3,6, aux pixels flous. Le chantier a un dessin par taille d'emprise (`site_foundation_N.png`, `site_scaffold_N.png`).
+- Les arbres ont une image par espèce, par taille et par saison, dessinée à sa hauteur réelle (jeune 210 pixels, adulte 420, grand 600, à 30 pixels par mètre) et montrée à l'échelle 1 ; pied à 10 pixels du bas de l'image. Rochers (132 × 126) et buisson de baies (64 × 52) aussi.
+
+## 12.5 Comment on dessine
+- Les personnages sont écrits pixel par pixel dans un script (`tools/pixel-art/make_humans_v2.py` pour les humains à pied, `tools/pixel-art/make_knight_v2.py` pour le chevalier, qui reprend ses outils) : une grille de lettres, une lettre par couleur. Chaque métier n'est qu'une tenue (`LOOKS`) et un objet en main posés sur le même corps. Ils sont dessinés en grand puis ramenés à leur taille d'affichage avant le contour ; yeux, bouche et petits détails sont repris au pixel près.
+- Cinq vues dessinées (face, trois quarts face, profil, trois quarts dos, dos), les trois autres en miroir comme le jeu.
+- Un essai d'assemblage de formes géométriques réduites (première maquette) a donné un personnage raté : le visage se tasse et les formes perdent leur rondeur. À éviter.
+- On s'inspire des jeux de référence pour les proportions et les règles, sans décalquer leurs sprites (ils appartiennent à Konami et à Square Enix).
+
+### Les bâtiments
+- Ils sont calculés en 3D simple puis peints en pixel art par `tools/pixel-art/twinbee.py` : chaque face (mur, pente de toit, sol) reçoit un motif dont les lignes suivent les axes du bâtiment (pentes de 2 pour 1 ou verticales), donc restent nettes. `twinbee_rustique.py` y ajoute les volumes ronds (hutte, tonneaux, chaudron).
+- Un langage commun : soubassement de pierres rondes, murs crème à colombages roses, toits pastel en tuiles en écailles (rose pour le bois, lilas pour la pierre), fenêtres en arc bleu pâle avec jardinières, sol de terre battue clair et ombre portée claire vers la droite. La face de gauche est éclairée, celle de droite vire au taupe rosé.
+- Le camp ennemi garde les mêmes formes, avec un toit prune, un bois sombre, des tentures rouille et des pieux aiguisés.
+- Un script par bâtiment (`make_<nom>_v2.py`) écrit l'image intacte et ses états (négligé, endommagé, en feu, ruine), et affiche les foyers des flammes à recopier dans le script du bâtiment. Les zones de clic se recalculent ensuite pour tous les bâtiments avec `python3 -B tools/building_hit_shapes.py` : elles suivent la silhouette du dessin (le plus haut et le plus bas pixel de chaque colonne), pas son enveloppe convexe, et le script les réécrit en place.
+- La neige sur les toits (`make_snow_v2.py`) : `twinbee.SNOW` couvre chaque pan de toit de neige blanc lilas (rampe brume), arrêtée en festons un peu avant l'avant-toit, avec un bourrelet plus sombre au bord et quelques creux ; le tertre de l'abri et le chaume de la hutte ont la leur. Le script rejoue les scripts des bâtiments et ne garde que la couche de neige (`<dessin>_snow.png`), que le jeu pose par-dessus en fondu. Pas de neige sur un bâtiment en feu ni une ruine.
+- Les flammes (`make_fire_v2.py`) : des langues rondes de dessin animé, du rose-orangé au crème, cernées de brun rosé, et une bouffée de fumée lilas ; 6 images de 64 × 104 à l'échelle 1.
+
+### L'environnement
+- Le sol est une prairie pastel (choix du PO, plutôt que le sable de la maquette) : trois verts en grands aplats, touffes en petites croix claires, fleurs et cailloux pastel, aucun grain de pixel isolé. Sentiers, collines, sous-bois, neige et flaques sont des teintes posées par le shader du sol, toujours en aplats.
+- Les arbres « sucettes » sont tirés par `tools/pixel-art/make_trees_v2.py` : des boules de touffes éclairées pour 70 % par leur propre volume et 30 % par celui de l'arbre, un liseré prune en bas à droite, la neige posée sur le haut des touffes en hiver. Le script ajuste chaque arbre pour que son plus haut pixel tombe juste à sa hauteur.
+- Rochers, carrière et buisson (`make_resources_v2.py`) suivent la même méthode : des tas de blocs ronds, ombre vers le prune, creux prune quand ils sont vidés.
+- Les grandes images (la grotte) sont calculées à demi-taille puis agrandies × 2 et lissées : à l'échelle 1, un dessin calculé pixel par pixel en grand fait du moiré.
+- Ciel et météo : nuages en brume lilas, brouillard lilas, nuit lilas, crépuscule pêche ; les ombres de nuages sont prune et transparentes.
+
+### Les icônes d'action et la vue de loin
+- Les icônes d'action (`tools/pixel-art/make_action_icons_v2.py`) montrent ce que vise le personnage, pas son outil (demande du PO du 19/12) : planches, briques de pierre, pépites, panier de baies, gerbe de blé, cuisse de gibier, charpente, maison rapiécée, écu fendu, mur en feu, mannequin de paille, zzz sous la lune. Un dessin de 16 × 16 écrit lettre par lettre dans les rampes de la palette, avec le contour coloré des personnages : 18 × 18, à l'échelle 1, sur une pastille crème bordée de bois rosé.
+- Vue de loin : chaque humain montre sa tête (`tools/pixel-art/make_far_heads.py`). Le script rejoue le dessin de face au repos sans l'outil (`make_humans_v2.py`, `make_knight_v2.py`), garde la coiffe et le haut des épaules, et les pose dans un médaillon de 11 pixels de rayon (les épaules rognées par le cercle, la coiffe peut dépasser). Les animaux aussi : la tête de profil tirée de leur repos (le lapin entier, × 2), le cou rogné par le cercle, les bois du cerf qui dépassent. Le jeu peint le médaillon crème, bordé de la couleur du camp.
+
+## 12.6 Ce qu'il reste à redessiner
+Les humains, les animaux, les bâtiments, leurs flammes et l'environnement sont faits. Dans l'ordre proposé : l'interface ; l'eau, quand elle arrivera (#73).

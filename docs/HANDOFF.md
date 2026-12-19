@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (PR à fusionner par le PO), avant la recherche. Ensuite : le sprint 22, « Recherche et développement » (#85, #77, #86).
+État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191), puis l'environnement : sol, arbres, ressources, nuages, météo, ciel et minicarte (PR #194, à fusionner après la #192). Ensuite : le sprint 22, « Recherche et développement » (#85, #77, #86).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -35,7 +35,12 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Confort** (après la V1) | #117, #119 (#159 déjà livré) | ✅ fusionné (PR #181) |
 | **19 — Apocalypses** | #60, #74, #78 (la sorcière ; l'observatoire attend la recherche, #85) | ✅ fusionné (PR #182) |
 | **20 — Le camp ennemi** | #80 (le mode Conquête) | ✅ fusionné (PR #185) |
-| **21 — La sorcière de la forêt** | #183 (choisi par le PO le 19/12, avant la recherche) | livré, PR à fusionner |
+| **21 — La sorcière de la forêt** | #183 (choisi par le PO le 19/12, avant la recherche) | ✅ fusionné (PR #186) |
+| **Nouveau style (1) — personnages et animaux** | villageois (PR #190, fusionnée) ; artisan, soldat, sorcière, chevalier et animaux redessinés, échelle 1 (sans ticket, PR #191) | livré, PR #191 à fusionner |
+| **Nouveau style (2) — les bâtiments** | les 14 bâtiments et leurs états, à la taille de l'emprise, échelle 1 (sans ticket, PR #192) | livré, PR #192 à fusionner après la #191 |
+| **Nouveau style (3) — l'environnement** | sol, arbres « sucettes » par taille, ressources, grotte, nuages, saisons, météo, nuit, ciel et minicarte en pastel, échelle 1 (sans ticket, PR #194) | ✅ fusionné (PR #194) |
+| **Retouches de l'environnement** | « couleurs vives » adoucies pour garder les pastels (sans ticket) | livré, PR à fusionner |
+| **Icônes d'action et têtes de loin** | icônes de la cible plutôt que de l'outil, têtes en médaillon au dézoom, humains et animaux (sans ticket) | livré, PR à fusionner |
 | 22 — Recherche et développement | #85, #77, #86 | à faire |
 | Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
@@ -127,7 +132,7 @@ Les tickets #146 à #149 ont été fermés au lancement du sprint 18. #150 à #1
 - **#66 Entraînement** : bouton « S'entraîner », +1 % d'attaque et de défense par période, plafond +25 %.
 - **#67 Outil d'équilibrage** : `tools/balance/simulate.py` (lit `vie.cfg` et `classes.cfg`), résultats dans `tools/balance/resultats/`. Reste signalé : l'entraînement donne +25 % en 9 mois avec seulement 5 min par mois.
 - **#71 Fermes** : `Farm extends Building` (on marche à travers), champ de 300 nourriture (`ResourceNode.farm`), chaume à ressemer pour 30 bois, rien en hiver tempéré, baies ×1,25 l'été (`climats.cfg` : `cultures`, `baies`).
-- **#69 Naissances et arrivées** : `Wildlife` (`scripts/wildlife.gd`) ; petits (`Animal.growth`, dessins `boarlet_*`, `fawn_*`, `kit_*` de `make_young.py`), arrivées par le bord la nuit, plafond 40. Drapeau de test `wants_renewal()`.
+- **#69 Naissances et arrivées** : `Wildlife` (`scripts/wildlife.gd`) ; petits (`Animal.growth`, dessins `boarlet_*`, `fawn_*`, `kit_*`, au nouveau style par `make_animals_v2.py`), arrivées par le bord la nuit, plafond 40. Drapeau de test `wants_renewal()`.
 - **#89 Retraite** : trop vieux = rendement ×0,25 (`Human.work_efficiency`), bouton « Mettre à la retraite », remplaçant au prix normal, « Renouveler les anciens » et case automatique au Town Center.
 - **#88 Humeur** : états (faim, épuisement, froid, maladie, surmenage, chaleur), fierté et fête, les 8 scénarios (rendement, refus, grève, départ, fête, deuil, contagion), visage du village dans le bandeau.
 - Encyclopédie : espaces insécables dans les guillemets (le « » » seul en début de ligne, recette du sprint 12).
@@ -249,7 +254,7 @@ Lancé le 17/12 (« go » du PO). Un commit par ticket, plus l'entraide (décisi
 - **Défilement par les bords** (décision 71) : `Game.edge_scroll_dir` : la souris à 8 px d'un bord fait glisser la caméra de ce côté, à la vitesse du clavier ; rien au doigt ni hors de la fenêtre ; réglage `Settings.edge_scroll` (« Défilement par les bords » dans le menu, « Bords de l'écran » dans les réglages). Tests : `test_edge_scroll` (13).
 - **Double-clic** (décision 72) : seulement les personnages de la classe de celui qu'on touche, visibles à l'écran (`view_rect`). Tests : 3 vérifications de plus dans `test_crowd`.
 - **Taille de l'interface** (décision 73) : `UiScale` (`scripts/ui_scale.gd`) règle `content_scale_factor` : au-delà de 1280 × 720, l'interface grossit moins vite que l'écran (« Moyenne » : au plus 810 pixels de jeu en hauteur ; ×1,78 en 2K au lieu de ×2,67), calcul en pixels CSS (`devicePixelRatio`) pour les téléphones ; réglage « Interface » (Grande, Moyenne, Petite) à l'écran titre. Tests : `test_ui_scale`.
-- **Couleurs vives** (décision 74) : passe `scenes/world/color_grade.gdshader` sur le monde (calque « Couleurs », sous l'interface) : saturation ×1,25, contraste ×1,08 ; réglage « Couleurs » (Vives, D'origine). Les réglages de l'écran titre défilent dans un panneau de 680 px, aides à la ligne.
+- **Couleurs vives** (décision 74) : passe `scenes/world/color_grade.gdshader` sur le monde (calque « Couleurs », sous l'interface) : saturation ×1,25, contraste ×1,08, adoucie au nouveau style (vibrance 0,2, contraste ×1,03, voir « Retouches de l'environnement ») ; réglage « Couleurs » (Vives, D'origine). Les réglages de l'écran titre défilent dans un panneau de 680 px, aides à la ligne.
 - **Ferme** (décision 75) : ses bâtisseurs se mettent à moissonner dès qu'elle est terminée ; narrateur et article disent comment en envoyer d'autres. Tests : 2 vérifications de plus dans `test_farm`.
 - **Ordre hors du métier** (décision 76) : `Game.order_task_at`, `off_class`, `_ask_off_class` : un clic droit qui donne une tâche hors du métier (clé `taches` de `classes.cfg`, nouvelle tâche « recolter », métier du villageois) demande « Oui, quand même » ou « Non » ; dans un groupe mêlé, ceux dont c'est le métier partent tout de suite. Tests : `test_off_class` (13), mises à jour de `test_class_tasks`, `test_multi_select`.
 - **Bâtir sur les souches** (décision 77) : un arbre abattu, un gisement vide ou un buisson vidé libère sa tuile ; un chantier posé dessus efface la souche (`_clear_stumps`). Tests : `test_build_on_stumps` (5).
@@ -262,6 +267,7 @@ Lancé le 17/12 (« go » du PO). Un commit par ticket, plus l'entraide (décisi
 - 🟡 Proposées : zoom de départ 0,7 ; encadré du narrateur 440 px, trois lignes, 150 caractères ; enregistrement toutes les 60 s ; zone des bords 8 px, vitesse du clavier ; interface « Moyenne » (810 pixels de jeu en hauteur au plus) ; couleurs saturation ×1,25 et contraste ×1,08.
 
 ### Points à surveiller
+- Neige de l'hiver : `Game.snow_level` (0 à 1, la plus forte de la neige de saison, clé `neige` de `climats.cfg`, et de `Weather.snow_cover`) est la source unique ; les toits la lisent par `Building.roof_snow`, le décor (buissons, rochers, grotte) doit la lire aussi.
 - La fluidité sur l'ordinateur et le téléphone du PO (F9) : si l'ordinateur passe sous 30 images/s, la carte passera en 128 × 128 (`resources/carte.cfg`).
 - La partie reprise recentre la vue sur la Maison commune (la caméra n'est pas enregistrée).
 - Le bouton « Menu » touche presque le bas de l'écran : la souris qui le vise peut faire défiler la vue.
@@ -416,8 +422,83 @@ Choix du PO du 19/12 (carte de décision après la fusion du sprint 20 : « Nouv
 - Fermer #183 sur GitHub quand le PO le valide.
 - Sprint 22 : « Recherche et développement » (#85, #77, #86), puis l'observatoire (#78).
 
+## Nouveau style (1) : les personnages et les animaux
+Choix du PO du 19/12, après une recherche sur le style Konami des jeux Super Nintendo : un style plus doux et plus arrondi, décors façon Pop'n TwinBee, personnages façon Chrono Trigger, résolution actuelle gardée (décisions 83 et 84). Les règles, la palette et la méthode sont dans [la direction artistique](12-direction-artistique.md). Une première maquette (formes géométriques réduites) a été jugée ratée ; la deuxième, écrite pixel par pixel, est validée (« Très beau ! »), ainsi que l'arbre en « sucette ». Puis le PO a demandé d'enchaîner les personnages, avec des impressions à regarder. Pas de ticket GitHub : un commit par personnage, puis la documentation.
+### Ce qui est livré
+- `tools/pixel-art/make_humans_v2.py` : tous les dessins des humains à pied, au nouveau style. Un même corps (5 vues dessinées, 3 en miroir), une tenue par métier (`LOOKS`) et un objet en main. Pour chacun : repos, marche (4 images, rebond du buste), geste (hache, marteau, épée, bâton), charges (bois, or, pierre, viande, baies), chute et portrait. `python3 -B tools/pixel-art/make_humans_v2.py villager artisan soldier witch [--sheet planche.png]`.
+- Villageois, artisan, soldat (le pillard reprend ses dessins, en rouge) et sorcière : échelle 1, `Villager.SPRITE_SCALE` = 1 et `SPRITE_OFFSET` = (0, −41), pieds au même endroit qu'avant. Les anciennes constantes `OLD_STYLE_*` et l'ancrage `HUMAN_OLD` de l'atelier sont retirés.
+- `tools/pixel-art/make_knight_v2.py` : le chevalier, le soldat redessiné sur un cheval bai sous un caparaçon clair (couleur du camp). Images de 96 × 100, 5 directions ; repos (une image), marche, coup d'épée, chute (le cheval s'affaisse) et portrait. Le cheval est dessiné × 1,2 pour garder 2,4 m du sabot au casque (`test_scale`). `Knight.SPRITE_SCALE` = 1, `SPRITE_OFFSET` = (0, −45), zone de clic recalculée.
+- `tools/pixel-art/make_animals_v2.py` : sanglier et marcassin (5 directions), lapin et lapereau, cerf et faon (de profil), tirés de modèles en volumes (celui du sanglier vient de `make_boar.py`). Rendu au nouveau style : teintes douces sans noir, aplats, contour coloré, ombre prune. Échelle 1 ; tailles gardées (lapin 30 cm, cerf 1,8 m). Cadrages et zones de clic recalculés dans `boar.gd`, `rabbit.gd`, `deer.gd`.
+- Les anciens scripts (`make_artisan.py`, `make_soldier.py`, `make_witch.py`, `make_knight.py`, `make_boar.py`, `make_small_game.py`, `make_young.py`) sont marqués remplacés ; ceux qui partaient des anciens dessins du villageois (`make_food.py`, `make_stone.py`, `make_berry_bush.py`, `make_villager_combat.py`, `add_axe_to_walk.py`) préviennent qu'il ne faut plus les relancer tels quels.
+- Recette : `tests/acceptation/RESULTATS-2026-12-19-nouveau-style.md`, captures et planches dans `/mnt/project-files/recette-nouveau-style/`.
+- Tests : 82 fichiers, 2 026 vérifications, vertes en passe normale et en passe lente (`test_births` compare la taille du marcassin à 0,001 près : il grandit d'un rien pendant l'attente).
+### Points à surveiller
+- Les petits (marcassin, faon, lapereau) sont affichés à une échelle qui grandit avec eux (60 % à 100 %) : leurs pixels ne sont pas réguliers tant qu'ils grandissent.
+- Après avoir régénéré des dessins, lancer `godot --headless --path . --import` avant les tests et les captures : sinon le jeu garde les anciennes images importées.
+- En miroir (ouest, sud-ouest, nord-ouest), l'objet change de main.
+- Le repos du chevalier est une seule image (le jeu n'anime pas le repos).
+- La Maison commune, les maisons et les arbres restent à l'ancien style, à des échelles non entières (0,6, 0,72…) : leurs pixels restent inégaux jusqu'à leur redessin.
+### Reste à faire (suite du redesign, voir la direction artistique § 12.6)
+- Les bâtiments et l'environnement (sol, arbres, ressources, eau, nuages) sont confiés à d'autres fils ; puis l'interface.
+
+## Nouveau style (2) : les bâtiments
+Demande du PO du 19/12 : redessiner les bâtiments en parallèle des personnages. La Maison commune a servi de modèle (validée : « Génial ! Continue »), puis les autres ont été faits en trois lots. Pas de ticket GitHub.
+### Ce qui est livré
+- `tools/pixel-art/twinbee.py` : le moteur commun (palette Pop'n soir plus les rampes bois et pierre, projection, faces peintes par motifs : tuiles en écailles, pierres rondes, colombages, planches ; fenêtres, porte, jardinières, toit à quatre pans, contour coloré, ombre portée claire, trous, suie, mousse, zones de clic). `twinbee_rustique.py` : volumes ronds (hutte, tonneaux, chaudron) avec profondeur par pixel.
+- Un script par bâtiment, `make_<nom>_v2.py` : Maison commune (`town_center`), maison (bois et pierre), ferme, chantier, abri, caserne et écurie (bois, pierre, et versions ennemies : rampe prune ajoutée par `make_barracks_v2.py`), camps, hôpital, hutte de la sorcière, palissade. Chacun écrit l'image intacte et ses états, affiche les zones de clic et les foyers des flammes, et sait faire une planche (`--sheet`).
+- Tous dessinés à la taille de leur emprise et montrés à l'échelle 1 : `_sprite_scale()` = 1 et `_drawing_tiles()` = emprise réelle. La Maison commune fait 800 × 780 (centre de l'emprise en (400, 570)) ; ses vitres du soir sont tirées par le même script.
+- Chantier : un dessin par taille d'emprise (1, 2, 3, 4, 5, 8) ; `Building.site_texture/site_scale/site_offset/site_hit_polygon(n, échafaudage)`. `SITE_SCALE`/`SITE_OFFSET` restent pour la version d'une tuile (l'atelier les lit). Une taille non dessinée reprendrait la version d'une tuile, agrandie d'un facteur entier.
+- Anciens scripts retirés (`make_barracks`, `make_house`, `make_farm`, `make_construction_site`, `make_shelter`, `make_enemy_camp`, `make_hospital`, `make_witch_hut`, `make_camps`, `make_night_lights`) ; `make_town_center_damage.py` n'écrit plus que les flammes ; `make_neglected.py` n'a plus rien à traiter. Atelier republié.
+- Tests : `test_click_zones` couvre tous les dessins (maison en pierre, abri, caserne, écurie, ennemis, chantier de chaque taille) ; `test_construction` compare au dessin de chantier de la bonne taille ; `test_building_damage` vise le haut du nouveau toit.
+- Planches et captures : `/mnt/project-files/style-twinbee/batiments/` ; recette : `tests/acceptation/RESULTATS-2026-12-19-batiments.md`.
+### Points à surveiller
+- Flammes redessinées après coup (`make_fire_v2.py`, 6 images de 64 × 104).
+- En jeu, les couleurs sortent plus saturées que sur les planches (teinte d'ambiance de jour).
+- Zones de clic : elles suivent maintenant la silhouette du dessin (`tools/building_hit_shapes.py`, à relancer après un redessin) ; `Building.point_in_shape()` remplace `Geometry2D.is_point_in_polygon`, qui se trompait parfois sur ces polygones non convexes alignés sur les pixels.
+- Les barres de vie et d'avancement d'un chantier suivent encore la hauteur du bâtiment terminé.
+- Petits détails peu lisibles de loin : têtes de chevaux, emblèmes des étendards, outils du camp de mineurs.
+- L'encyclopédie montre les dessins à hauteur fixe : les grands bâtiments y sont réduits.
+
+## Nouveau style (3) : l'environnement
+Demande du PO du 19/12 : redessiner tout le décor en parallèle des personnages et des bâtiments, lot par lot, avec une planche et une capture en jeu pour chacun. Choix du PO en cours de route : garder la prairie pastel plutôt que le sol de sable de la maquette. Pas de ticket GitHub. Branche fusionnée avec celle des bâtiments (qui contient celle des personnages) : les trois PR se fusionnent dans l'ordre #191, #192, #194.
+### Ce qui est livré
+- **Sol** : `tools/terrain/generate_grass.py` (palettes `prairie`, par défaut, et `sable`) : grands aplats, touffes claires, fleurs et cailloux pastel, sans grain. `ground.gdshader` : collines, sous-bois, sentiers (sable, cailloux crème, terre battue claire), herbe sèche, flaques bleutées, neige lilas. Hors de la carte : brume lilas (`Game.COLOR_OUTSIDE_MAP`).
+- **Arbres** : `tools/pixel-art/make_trees_v2.py`, arbres « sucettes » pour les 5 espèces × 3 tailles × 3 saisons, plus une souche par espèce et par taille (60 images), dessinés à leur hauteur d'affichage (210, 420, 600 pixels) et montrés à l'échelle 1. `TreeSizes.texture(espèce, saison, taille)`, `stump_texture`, `foot`, `sprite_offset`, `hit_shape` par espèce et taille. Les étapes de coupe du chêne (entaille, haut qui tombe) disparaissent : toutes les espèces penchent sous la moitié de leur bois et tombent entières depuis leur pied. Anciens dessins et scripts retirés (`tree*.png`, `make_tree_stages.py`, `make_seasonal_trees.py`, `make_tree_species.py`).
+- **Ressources** : `tools/pixel-art/make_resources_v2.py` : rocher d'or (taupe rosé, pépites abricot), carrière de pierre (lilas, faces taillées), vides aux creux prune, 2,55 m, échelle 1 ; buisson de baies pastel. `make_stone.py` et `make_berry_bush.py` n'écrivent plus que les porteurs et l'icône (à ne plus relancer tels quels). La grotte (`make_cave.py`) passe au granit pastel, bouche prune.
+- **Nuages et ambiance** : `make_living_world.py` (nuages ronds en brume lilas, touffes, feuilles, reflets ; oiseaux et papillons laissés au fil des animaux, option `--tout`), ombres de nuages prune, poussière et éclats pastel.
+- **Saisons, météo, nuit** : teintes de l'herbe par saison (`climats.cfg`), brouillard lilas, fissures prune de la canicule, crépuscule pêche et nuit lilas (`game_clock.gd`).
+- **Ciel et minicarte** : soleil, lune et icônes de météo pastel (`make_sky_icons.py`), ciel de l'horloge ; minicarte aux couleurs du décor (or abricot, pierre lilas, baies framboise, grotte taupe, cadre prune).
+- `Game._is_under_start_ui` réserve aussi la place de la minicarte : plus de ressource sous la carte au départ.
+- Planches et captures : `/mnt/project-files/style-twinbee/environnement/` ; recette : `tests/acceptation/RESULTATS-2026-12-19-environnement.md`.
+- Tests : 82 fichiers, 2 063 vérifications (passe normale) et 2 064 (passe lente), vertes, sur les trois branches fusionnées. `test_living_world` pose la vue sur l'arbre dont il vérifie le balancement.
+### Points à surveiller
+- ~~Le réglage « couleurs vives » avive les pastels~~ : adouci (voir « Retouches de l'environnement »).
+- L'eau n'existe pas encore en jeu (#73) : sa rampe est prête dans la palette.
+- Les dessins d'arbres ne se retouchent plus dans l'atelier sans être écrasés par `make_trees_v2.py`.
+
+## Retouches de l'environnement
+Journée « détente graphisme » du PO (19/12) : après la fusion du nouveau style, des retouches. Ce fil adoucit le réglage « couleurs vives » ; le fil des bâtiments s'occupe des flammes et des zones de clic. Pas de ticket GitHub.
+### Ce qui est livré
+- `color_grade.gdshader` : une « vibrance » qui avive surtout les couleurs passées et laisse les teintes déjà franches. `Game.COLOR_VIBRANCE` 0,2, `COLOR_SATURATION` 1 (au lieu de 1,25), `COLOR_CONTRAST` 1,03 (au lieu de 1,08) : les pastels restent pastel et les ombres prune ne tirent plus vers le noir. Aide du réglage mise à jour.
+- `test_ui_scale` vérifie que la passe garde les pastels (vibrance positive, saturation et contraste au plus 1,05).
+- **Calendrier rapide** (choix du PO : voir les saisons défiler) : une journée de 5 minutes fait un mois, une saison dure 15 minutes, une année une heure. La vie garde son rythme (choix du PO) : `GameClock.LIFE_PERIOD_SECONDS` = 30 minutes (6 mois), signal `new_life_period` ; `Life.month_seconds()`, `Upkeep.MINUTES_PER_MONTH`, les repas (`feed_village`), les naissances et la repousse des sentiers la suivent, F8 l'avance. Âges dits en mois et en années (`GameClock.life_text`, « 1 an et demi »), date du bandeau sans le jour (« Printemps · Mois 3 · An 1 »), chronique « Mois 1, an 1, 14 h 05 ». Textes du narrateur et de l'encyclopédie revus (« tous les 6 mois »).
+- **Saisons au complet** (demande du PO) : printemps fleuri, avec un aspect d'arbre de plus (`ResourceNode.Look.SPRING`, « fleuri » dans `climats.cfg`, dessins `_spring.png` de `make_trees_v2.py` : fleurs roses du chêne, vert tendre du bouleau et du saule, pousses claires des résineux) et une herbe d'un vert tendre. En hiver, buissons de baies nus (`berry_bush_winter*.png`, `ResourceNode.berry_texture()`) et neige sur les rochers, les buissons et la grotte : couches `_snow.png` de `tools/pixel-art/make_snow_caps.py`, un seul matériau (`ResourceNode.SNOW_MATERIAL`, `set_snow`) réglé par `game.snow_level`, partagé avec la neige des toits (PR #197, fusionnée dans cette branche). Capture : `/mnt/project-files/style-twinbee/environnement/10-saisons-printemps-hiver.png`.
+- Captures avant/après : `/mnt/project-files/style-twinbee/environnement/08-couleurs-avant-apres.png`.
+
+## Icônes d'action et têtes de loin
+Demande du PO du 19/12 (même journée graphisme) : « j'aimerais voir l'image de la cible plus que l'outil », et la tête des personnages à la place des points quand on dézoome. Pas de ticket GitHub.
+### Ce qui est livré
+- `tools/pixel-art/make_action_icons_v2.py` (remplace `make_action_icons.py`) : douze icônes de 18 × 18, à l'échelle 1 : planches (`bois`), briques (`pierre`), pépites (`or`), panier (`baies`, gardé à la demande du PO), gerbe (`ble`), cuisse (`viande`), charpente (`chantier`), maison rapiécée (`reparation`), écu fendu (`ennemi`), mur en feu (`siege`), mannequin (`entrainement`), zzz sous la lune (`repos`). Pastille crème bordée de bois rosé, sans noir.
+- `Human.activity()` rend ces clés : la nourriture se distingue par la ressource visée (champ, buisson, bête) ou, sans elle, par la charge ; une attaque sur un animal est une chasse (`viande`). `SelectionPanel.TASK_WORDS` suit (« taille la pierre », « moissonne », « chasse », « répare »…).
+- `tools/pixel-art/make_far_heads.py` : le buste de chaque humain, sans outil, dans un médaillon (`far_<qui>.png`, 28 × 38). `LodLayer.HEADS`, `head_for()`, `medal_center()` ; bord du médaillon à la couleur du camp (`dot_color`), dessinés du haut vers le bas. Les animaux aussi (demande du PO) : tête de profil du sanglier, du cerf et du lapin, et de leurs petits (`YOUNG_HEADS`), médaillon brun ou rouge. En vue de loin, la pastille d'action passe en haut à droite du médaillon.
+- Tests : `test_action_icons` (clés, tailles, position de loin), `test_far_view` (têtes, pillard, médaillon). Atelier régénéré (`build.py` : nouvelles icônes et têtes).
+- Planche et captures : `/mnt/project-files/icones-cibles/`.
+### Points à surveiller
+- Le chevalier vu de loin a la même tête que le soldat (même casque) : seul son médaillon le distingue s'il est sélectionné. À revoir si le PO le souhaite (un plumet, la tête du cheval).
+- Les icônes ne sont pas tirées des dessins des ressources : retoucher la grille du script, pas l'atelier.
+
 ## Après le sprint 21 : la défense du village
-Retour du PO du 19/12 : « les soldats ne bougeaient pas et à 10 m la ville était en feu ». Un soldat arrêté n'attaquait que l'ennemi qu'il voyait (15 m) ; un bâtiment frappé ne faisait qu'une alerte.
+Retour du PO du 19/12 (décision 85) : « les soldats ne bougeaient pas et à 10 m la ville était en feu ». Un soldat arrêté n'attaquait que l'ennemi qu'il voyait (15 m) ; un bâtiment frappé ne faisait qu'une alerte.
 
 ### Ce qui est livré
 - `Game.call_defenders` (branché sur `Building.attacked`) : un ennemi frappe un de vos bâtiments ; les vigilants (soldats, chevaliers) à `[village] defense` mètres ou moins de l'agresseur l'attaquent sans ordre (`attack(foe, false)`), puis reprennent leur tâche. `Game.call_for_help` (l'entraide) prend aussi les vigilants à cette distance quand un villageois est frappé ; les villageois gardent 10 m.
@@ -478,7 +559,7 @@ Règle du PO (instructions du projet, 17/12) : à la fin de chaque sprint, **ava
 - Données modifiables par le PO dans `resources/*.cfg` (classes, bâtiments, récits).
 - Iso : tuiles 128 × 64, `IsoUtils.tile_to_screen` / `screen_to_tile` ; fenêtre 960 × 540.
 - Échelle (#124) : une tuile = 3 m, 30 pixels par mètre de haut ; distances et vitesses en mètres (`Echelle`, `Distances`), jamais en pixels dans les réglages.
-- Dessins générés par des scripts Python dans `tools/pixel-art/` (lancer avec `python3 -B`, supprimer `__pycache__`). Zones de clic : `python3 tools/hit_shapes.py`, recopier les constantes.
+- Dessins générés par des scripts Python dans `tools/pixel-art/` (lancer avec `python3 -B`, supprimer `__pycache__`). Nouveau style : dessins à leur taille d'affichage, montrés à l'échelle 1 ([direction artistique](12-direction-artistique.md)). Zones de clic : `python3 tools/hit_shapes.py`, recopier les constantes.
 - Atelier pixel art : `python3 tools/pixel-editor/build.py`, puis republier l'artefact « Atelier pixel art — AOELike » depuis `tools/pixel-editor/index.html` (jamais d'édition directe de l'artefact).
 
 ### Tests

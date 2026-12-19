@@ -5,7 +5,7 @@ extends "res://tests/base_test.gd"
 ## chêne, sapin, pin parasol, bouleau, saule pleureur, en bosquets, chacune
 ## avec ses dessins de saison, sa zone de clic, sa coupe et sa souche.
 
-const NEW_SPECIES: Array[String] = ["sapin", "pin", "bouleau", "saule"]
+const NEW_SPECIES: Array[String] = ["chene", "sapin", "pin", "bouleau", "saule"]
 
 func wants_tree_sizes() -> bool:
 	return true
@@ -60,10 +60,11 @@ func _check_species_catalog() -> void:
 		"leur nom dit la taille et l'espèce : « Jeune sapin », « Pin parasol », « Grand saule pleureur », « Grand chêne »")
 	var all_drawn: bool = true
 	for sp: String in NEW_SPECIES:
-		for look: int in 3:
-			all_drawn = all_drawn and TreeSizes.texture(sp, look) != null
-	check(all_drawn and TreeSizes.has_drawn_stages("chene") and TreeSizes.texture("chene", 0) == null,
-		"chaque nouvelle espèce a ses trois dessins de saison ; le chêne garde les siens et ses étapes de coupe")
+		for size: String in TreeSizes.ids():
+			all_drawn = all_drawn and TreeSizes.stump_texture(sp, size) != null
+			for look: int in 3:
+				all_drawn = all_drawn and TreeSizes.texture(sp, look, size) != null
+	check(all_drawn, "chaque espèce a, à chaque taille, ses trois dessins de saison et sa souche (nouveau style)")
 
 func _trees() -> Array[ResourceNode]:
 	var out: Array[ResourceNode] = []
@@ -111,20 +112,20 @@ func _make_tree(species: String, size: String, at: Vector2) -> ResourceNode:
 	return t
 
 func _check_drawing() -> void:
-	var t: ResourceNode = _make_tree("chene", "jeune", Vector2(-4000, 0))
 	for id: String in TreeSizes.ids():
-		t.tree_size = id
-		t._sprite.scale = Vector2(t.wood_scale(), t.wood_scale())
-		var drawn: float = TreeSizes.DRAWN_HEIGHT * t._sprite.scale.y
-		check(absf(drawn - Echelle.height_px(TreeSizes.height(id))) < 1.0,
-			"%s : %d pixels de haut au zoom 1, soit %s m" % [t.tree_name(), roundi(drawn),
+		var t: ResourceNode = _make_tree("chene", id, Vector2(-4000, 0))
+		var drawn: float = TreeSizes.drawn_height("chene", id) * t._sprite.scale.y
+		check(absf(drawn - Echelle.height_px(TreeSizes.height(id))) < 1.0 and t._sprite.scale == Vector2.ONE,
+			"%s : %d pixels de haut au zoom 1, soit %s m, dessiné à l'échelle 1" % [t.tree_name(), roundi(drawn),
 				SelectionPanel._decimal(TreeSizes.height(id), 1)])
-	t.tree_size = "grand"
+		t.queue_free()
 	var top: Vector2 = Vector2(0.0, -Echelle.height_px(15.0))
-	check(t.contains_point(t.position + top), "on touche le grand chêne jusque dans sa cime")
-	t.tree_size = "jeune"
-	check(not t.contains_point(t.position + top), "le jeune arbre s'arrête bien plus bas")
-	t.queue_free()
+	var big: ResourceNode = _make_tree("chene", "grand", Vector2(-4000, 0))
+	check(big.contains_point(big.position + top), "on touche le grand chêne jusque dans sa cime")
+	big.queue_free()
+	var young: ResourceNode = _make_tree("chene", "jeune", Vector2(-4000, 0))
+	check(not young.contains_point(young.position + top), "le jeune arbre s'arrête bien plus bas")
+	young.queue_free()
 
 ## Plus haut pixel opaque du dessin, en pixels du dessin depuis le pied.
 func _image_top(tex: Texture2D, foot: Vector2) -> float:
@@ -141,17 +142,17 @@ func _check_species_drawing() -> void:
 	var foot_ok: bool = true
 	var details: Array[String] = []
 	for sp: String in NEW_SPECIES:
-		var tex: Texture2D = TreeSizes.texture(sp, 0)
-		cfg_ok = cfg_ok and absf(_image_top(tex, TreeSizes.foot(sp)) - TreeSizes.drawn_height(sp)) < 1.0
+		var tex: Texture2D = TreeSizes.texture(sp, 0, "adulte")
+		cfg_ok = cfg_ok and absf(_image_top(tex, TreeSizes.foot(sp, "adulte")) - TreeSizes.drawn_height(sp, "adulte")) < 1.0
 		var t: ResourceNode = _make_tree(sp, "adulte", Vector2(-4000, 0))
-		var drawn: float = TreeSizes.drawn_height(sp) * t._sprite.scale.y
+		var drawn: float = TreeSizes.drawn_height(sp, "adulte") * t._sprite.scale.y
 		heights_ok = heights_ok and absf(drawn - Echelle.height_px(14.0)) < 1.0
 		# le pied du tronc tombe sur le nœud
-		var foot_local: Vector2 = (t._sprite.offset - tex.get_size() / 2.0 + TreeSizes.foot(sp)) * t._sprite.scale
+		var foot_local: Vector2 = (t._sprite.offset - tex.get_size() / 2.0 + TreeSizes.foot(sp, "adulte")) * t._sprite.scale
 		foot_ok = foot_ok and foot_local.length() < 1.0
 		details.append("%s %d px" % [t.tree_name(), roundi(drawn)])
 		t.queue_free()
-	check(cfg_ok, "hauteur_dessin de arbres.cfg : la hauteur du dessin, du pied au plus haut pixel")
+	check(cfg_ok, "le dessin va du pied au plus haut pixel, à TOP_MARGIN pixels du haut de l'image")
 	check(heights_ok, "adultes, toutes les espèces font 14 m à l'écran (%s)" % ", ".join(details))
 	check(foot_ok, "le pied de chaque espèce est posé au centre de sa tuile")
 
@@ -159,10 +160,10 @@ func _check_species_hit_zones() -> void:
 	var covered: bool = true
 	var where: String = ""
 	for sp: String in NEW_SPECIES:
-		var shape: PackedVector2Array = TreeSizes.hit_shape(sp)
+		var shape: PackedVector2Array = TreeSizes.hit_shape(sp, "adulte")
 		for look: int in 3:
-			var img: Image = TreeSizes.texture(sp, look).get_image()
-			var f: Vector2 = TreeSizes.foot(sp)
+			var img: Image = TreeSizes.texture(sp, look, "adulte").get_image()
+			var f: Vector2 = TreeSizes.foot(sp, "adulte")
 			for y in range(0, img.get_height(), 2):
 				for x in range(0, img.get_width(), 2):
 					if img.get_pixel(x, y).a < TreeSizes.HIT_ALPHA:
@@ -186,8 +187,8 @@ func _check_seasons() -> void:
 	for look: int in 3:
 		sapin.set_look(look)
 		bouleau.set_look(look)
-		ok = ok and sapin._sprite.texture == TreeSizes.texture("sapin", look) \
-			and bouleau._sprite.texture == TreeSizes.texture("bouleau", look)
+		ok = ok and sapin._sprite.texture == TreeSizes.texture("sapin", look, "adulte") \
+			and bouleau._sprite.texture == TreeSizes.texture("bouleau", look, "adulte")
 	check(ok, "chaque saison change le dessin : sapin sous la neige, bouleau nu en hiver")
 	sapin.queue_free()
 	bouleau.queue_free()
@@ -203,10 +204,10 @@ func _check_species_cut() -> void:
 		"sous la moitié de son bois, il penche autour de son pied")
 	t.collect(20)
 	var falling: bool = t.is_falling() and t._falling.texture == tex and t._falling.position == Vector2.ZERO
-	var stump_k: float = TreeSizes.sprite_scale("jeune") * TreeSizes.stump_factor("sapin")
-	check(falling and t._sprite.texture == ResourceNode.TEX_WOOD_EMPTY and is_zero_approx(t._sprite.rotation)
-		and is_equal_approx(t._sprite.scale.x, stump_k) and t._sprite.offset == ResourceNode.OFFSET_WOOD,
-		"au dernier coup, il tombe tout entier depuis son pied et laisse une souche à sa mesure")
+	var stump: Texture2D = TreeSizes.stump_texture("sapin", "jeune")
+	check(falling and t._sprite.texture == stump and is_zero_approx(t._sprite.rotation)
+		and t._sprite.scale == Vector2.ONE and t._sprite.offset == TreeSizes.offset_of(stump),
+		"au dernier coup, il tombe tout entier depuis son pied et laisse sa souche, à l'échelle 1")
 	var start_angle: float = t._falling.rotation
 	await wait_until(func() -> bool: return not t.is_falling(), 2.0)
 	check(start_angle < ResourceNode.FALL_ANGLE and not t.is_falling(), "puis le tronc tombé s'efface")

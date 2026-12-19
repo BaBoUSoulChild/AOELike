@@ -26,9 +26,10 @@ func setup(id: String) -> void:
 	if _sprite == null:
 		_sprite = Sprite2D.new()
 		add_child(_sprite)
-	_sprite.texture = Building.TEX_FOUNDATION
-	_sprite.scale = Vector2(Building.SITE_SCALE, Building.SITE_SCALE) * tiles
-	_sprite.offset = Building.SITE_OFFSET
+	var n: int = BuildingCatalog.footprint_tiles(id)
+	_sprite.texture = Building.site_texture(n, false)
+	_sprite.scale = Vector2.ONE * Building.site_scale(n)
+	_sprite.offset = Building.site_offset(n)
 	set_valid(true)
 
 func set_valid(value: bool) -> void:

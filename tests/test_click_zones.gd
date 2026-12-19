@@ -21,9 +21,6 @@ func run() -> void:
 # --- Les polygones couvrent tout le dessin --------------------------------
 func _check_shapes_cover_sprites() -> void:
 	var shapes: Array = [
-		["arbre", ResourceNode.HIT_WOOD, "res://assets/shared/resources/tree.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_WOOD],
-		["arbre entaillé", ResourceNode.HIT_WOOD, "res://assets/shared/resources/tree_notched.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_WOOD],
-		["arbre penché", ResourceNode.HIT_WOOD, "res://assets/shared/resources/tree_leaning.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_WOOD],
 		["rocher d'or", ResourceNode.HIT_GOLD, "res://assets/shared/resources/gold_rock.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_GOLD],
 		["buisson de baies", ResourceNode.HIT_BERRY, "res://assets/shared/resources/berry_bush.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_BERRY],
 		["buisson cueilli", ResourceNode.HIT_BERRY, "res://assets/shared/resources/berry_bush_empty.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_BERRY],
@@ -31,13 +28,48 @@ func _check_shapes_cover_sprites() -> void:
 		["Maison commune endommagée", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center_damaged.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
 		["Maison commune en feu", TownCenter.HIT_SPRITE, "res://assets/shared/buildings/town_center_burning.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
 		["ruine de la Maison commune", TownCenter.HIT_RUIN, "res://assets/shared/buildings/town_center_ruin.png", TownCenter.SPRITE_SCALE, TownCenter.SPRITE_OFFSET],
-		["chantier : fondations", Building.HIT_FOUNDATION, "res://assets/shared/buildings/site_foundation.png", Building.SITE_SCALE, Building.SITE_OFFSET],
-		["chantier : échafaudage", Building.HIT_SCAFFOLD, "res://assets/shared/buildings/site_scaffold.png", Building.SITE_SCALE, Building.SITE_OFFSET],
+		["caserne", Barracks.HIT_SPRITE, "res://assets/shared/buildings/barracks.png", Barracks.SPRITE_SCALE, Barracks.SPRITE_OFFSET],
+		["caserne endommagée", Barracks.HIT_SPRITE, "res://assets/shared/buildings/barracks_damaged.png", Barracks.SPRITE_SCALE, Barracks.SPRITE_OFFSET],
+		["caserne en feu", Barracks.HIT_SPRITE, "res://assets/shared/buildings/barracks_burning.png", Barracks.SPRITE_SCALE, Barracks.SPRITE_OFFSET],
+		["ruine de la caserne", Barracks.HIT_RUIN, "res://assets/shared/buildings/barracks_ruin.png", Barracks.SPRITE_SCALE, Barracks.SPRITE_OFFSET],
+		["caserne en pierre", Barracks.HIT_STONE, "res://assets/shared/buildings/barracks_stone.png", Barracks.SPRITE_SCALE, Barracks.SPRITE_OFFSET],
+		["caserne en pierre endommagée", Barracks.HIT_STONE, "res://assets/shared/buildings/barracks_stone_damaged.png", Barracks.SPRITE_SCALE, Barracks.SPRITE_OFFSET],
+		["caserne en pierre en feu", Barracks.HIT_STONE, "res://assets/shared/buildings/barracks_stone_burning.png", Barracks.SPRITE_SCALE, Barracks.SPRITE_OFFSET],
+		["ruine de la caserne en pierre", Barracks.HIT_STONE_RUIN, "res://assets/shared/buildings/barracks_stone_ruin.png", Barracks.SPRITE_SCALE, Barracks.SPRITE_OFFSET],
+		["caserne ennemie", Barracks.HIT_SPRITE, "res://assets/shared/buildings/enemy_barracks.png", Barracks.SPRITE_SCALE, Barracks.SPRITE_OFFSET],
+		["caserne ennemie endommagée", Barracks.HIT_SPRITE, "res://assets/shared/buildings/enemy_barracks_damaged.png", Barracks.SPRITE_SCALE, Barracks.SPRITE_OFFSET],
+		["caserne ennemie en feu", Barracks.HIT_SPRITE, "res://assets/shared/buildings/enemy_barracks_burning.png", Barracks.SPRITE_SCALE, Barracks.SPRITE_OFFSET],
+		["ruine de la caserne ennemie", Barracks.HIT_RUIN, "res://assets/shared/buildings/enemy_barracks_ruin.png", Barracks.SPRITE_SCALE, Barracks.SPRITE_OFFSET],
+		["écurie", Stable.HIT_SPRITE, "res://assets/shared/buildings/stable.png", Stable.SPRITE_SCALE, Stable.SPRITE_OFFSET],
+		["écurie endommagée", Stable.HIT_SPRITE, "res://assets/shared/buildings/stable_damaged.png", Stable.SPRITE_SCALE, Stable.SPRITE_OFFSET],
+		["écurie en feu", Stable.HIT_SPRITE, "res://assets/shared/buildings/stable_burning.png", Stable.SPRITE_SCALE, Stable.SPRITE_OFFSET],
+		["ruine de l'écurie", Stable.HIT_RUIN, "res://assets/shared/buildings/stable_ruin.png", Stable.SPRITE_SCALE, Stable.SPRITE_OFFSET],
+		["écurie en pierre", Stable.HIT_STONE, "res://assets/shared/buildings/stable_stone.png", Stable.SPRITE_SCALE, Stable.SPRITE_OFFSET],
+		["écurie en pierre endommagée", Stable.HIT_STONE, "res://assets/shared/buildings/stable_stone_damaged.png", Stable.SPRITE_SCALE, Stable.SPRITE_OFFSET],
+		["écurie en pierre en feu", Stable.HIT_STONE, "res://assets/shared/buildings/stable_stone_burning.png", Stable.SPRITE_SCALE, Stable.SPRITE_OFFSET],
+		["ruine de l'écurie en pierre", Stable.HIT_STONE_RUIN, "res://assets/shared/buildings/stable_stone_ruin.png", Stable.SPRITE_SCALE, Stable.SPRITE_OFFSET],
+		["écurie ennemie", Stable.HIT_SPRITE, "res://assets/shared/buildings/enemy_stable.png", Stable.SPRITE_SCALE, Stable.SPRITE_OFFSET],
+		["écurie ennemie endommagée", Stable.HIT_SPRITE, "res://assets/shared/buildings/enemy_stable_damaged.png", Stable.SPRITE_SCALE, Stable.SPRITE_OFFSET],
+		["écurie ennemie en feu", Stable.HIT_SPRITE, "res://assets/shared/buildings/enemy_stable_burning.png", Stable.SPRITE_SCALE, Stable.SPRITE_OFFSET],
+		["ruine de l'écurie ennemie", Stable.HIT_RUIN, "res://assets/shared/buildings/enemy_stable_ruin.png", Stable.SPRITE_SCALE, Stable.SPRITE_OFFSET],
 		["maison", House.HIT_SPRITE, "res://assets/shared/buildings/house.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
 		["maison endommagée", House.HIT_SPRITE, "res://assets/shared/buildings/house_damaged.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
 		["maison en feu", House.HIT_SPRITE, "res://assets/shared/buildings/house_burning.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
 		["ruine de la maison", House.HIT_RUIN, "res://assets/shared/buildings/house_ruin.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
+		["maison négligée", House.HIT_SPRITE, "res://assets/shared/buildings/house_neglected.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
+		["maison en pierre", House.HIT_STONE, "res://assets/shared/buildings/house_stone.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
+		["maison en pierre en feu", House.HIT_STONE, "res://assets/shared/buildings/house_stone_burning.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
+		["ruine de la maison en pierre", House.HIT_STONE_RUIN, "res://assets/shared/buildings/house_stone_ruin.png", House.SPRITE_SCALE, House.SPRITE_OFFSET],
+		["abri", Shelter.HIT_SPRITE, "res://assets/shared/buildings/shelter.png", 1.0, Shelter.CANVAS / 2.0 - Shelter.ANCHOR],
+		["abri en feu", Shelter.HIT_SPRITE, "res://assets/shared/buildings/shelter_burning.png", 1.0, Shelter.CANVAS / 2.0 - Shelter.ANCHOR],
+		["ruine de l'abri", Shelter.HIT_RUIN, "res://assets/shared/buildings/shelter_ruin.png", 1.0, Shelter.CANVAS / 2.0 - Shelter.ANCHOR],
 	]
+	# le chantier : un dessin par taille d'emprise (nouveau style)
+	for n: int in Building.SITE_FOUNDATIONS:
+		for scaffold: bool in [false, true]:
+			shapes.append(["chantier de %d tuile(s) : %s" % [n, "échafaudage" if scaffold else "fondations"],
+				Building.site_hit_polygon(n, scaffold), Building.site_texture(n, scaffold).resource_path, 1.0,
+				Building.site_offset(n)])
 	for s: Array in shapes:
 		var poly: PackedVector2Array = PackedVector2Array(s[1])
 		var img: Image = Image.load_from_file(ProjectSettings.globalize_path(s[2]))
@@ -60,7 +92,9 @@ func _check_shapes_cover_sprites() -> void:
 			+ ("" if worst <= tolerance else " — relancer tools/hit_shapes.py"))
 
 func _distance_outside(p: Vector2, poly: PackedVector2Array) -> float:
-	if Geometry2D.is_point_in_polygon(p, poly):
+	var shape: Array[Vector2] = []
+	shape.assign(Array(poly))
+	if Building.point_in_shape(p, shape):
 		return 0.0
 	var best: float = INF
 	for i in poly.size():
@@ -99,6 +133,10 @@ func _check_town_center_roof() -> void:
 	check(tc.is_selected, "clic sur le toit : la Maison commune est sélectionnée")
 	check(tc.is_ring_visible(), "la Maison commune sélectionnée affiche son anneau au sol")
 	check(tc._sprite.modulate == Color.WHITE, "plus de teinte jaune sur la Maison commune")
+	# la zone suit la silhouette (tools/building_hit_shapes.py) : à côté du
+	# toit pointu, le terrain vide ne compte plus comme le bâtiment
+	check(not tc.contains_point(tc.position + Vector2(-200, -290)) and tc.contains_point(tc.position + Vector2(-200, -220)),
+		"à côté du toit, un clic dans le vide ne sélectionne pas la Maison commune ; sur le toit, si")
 	await shot("anneau_tc", tc.position + Vector2(0, -20), 2.0)
 	game._handle_select(_empty_point())
 	check(not tc.is_selected and not tc.is_ring_visible(), "clic dans le vide : Maison commune désélectionnée, anneau caché")

@@ -11,22 +11,25 @@ class_name Shelter
 
 signal occupants_changed(shelter: Shelter)
 
-## Dessins tirés par tools/pixel-art/make_shelter.py, à la bonne taille
-## (emprise de 3 tuiles, échelle 1) : toile 420 × 340, centre de l'emprise
-## en (210, 230).
+## Dessins au nouveau style, tirés par tools/pixel-art/make_shelter_v2.py, à
+## la bonne taille (emprise de 3 tuiles, échelle 1) : toile 408 × 300,
+## centre de l'emprise en (204, 196).
 const TEXTURES: Array[Texture2D] = [
 	preload("res://assets/shared/buildings/shelter.png"),
 	preload("res://assets/shared/buildings/shelter_damaged.png"),
 	preload("res://assets/shared/buildings/shelter_burning.png"),
 	preload("res://assets/shared/buildings/shelter_ruin.png"),
 ]
-const CANVAS: Vector2 = Vector2(420, 340)
-const ANCHOR: Vector2 = Vector2(210, 230)
-const FIRE_SPOTS: Array[Vector2] = [Vector2(190.0, 170.0), Vector2(250.0, 160.0)]
-## Zone de clic du dessin, en coordonnées locales : tirée par make_shelter.py.
-const HIT_SPRITE: Array[Vector2] = [Vector2(-186.0, 0.0), Vector2(-110.0, -47.0), Vector2(-50.0, -80.0),
-	Vector2(0.0, -93.0), Vector2(58.0, -77.0), Vector2(187.0, 0.0), Vector2(0.0, 93.0)]
-const HIT_RUIN: Array[Vector2] = [Vector2(-186.0, 0.0), Vector2(0.0, -93.0), Vector2(187.0, 0.0), Vector2(0.0, 93.0)]
+const CANVAS: Vector2 = Vector2(408, 300)
+const ANCHOR: Vector2 = Vector2(204, 196)
+const FIRE_SPOTS: Array[Vector2] = [Vector2(183.0, 115.0), Vector2(255.0, 122.0), Vector2(186.0, 206.0)]
+## Zone de clic du dessin, en coordonnées locales : tirée par make_shelter_v2.py.
+const HIT_SPRITE: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-100.0, -45.0), Vector2(-84.0, -63.0), Vector2(-57.0, -82.0), Vector2(-32.0, -92.0),
+	Vector2(-19.0, -94.0), Vector2(-19.0, -121.0), Vector2(-9.0, -140.0), Vector2(10.0, -131.0), Vector2(20.0, -122.0),
+	Vector2(21.0, -94.0), Vector2(34.0, -92.0), Vector2(59.0, -82.0), Vector2(86.0, -63.0), Vector2(101.0, -45.0),
+	Vector2(193.0, 0.0), Vector2(193.0, 1.0), Vector2(1.0, 97.0), Vector2(-192.0, 1.0)]
+const HIT_RUIN: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(0.0, -96.0), Vector2(193.0, 0.0), Vector2(193.0, 1.0), Vector2(1.0, 97.0),
+	Vector2(-192.0, 1.0)]
 
 ## Les personnages à l'abri en ce moment.
 var occupants: Array[Human] = []
@@ -53,7 +56,7 @@ func _drawing_hit_polygon() -> Array[Vector2]:
 	return HIT_RUIN if _ruined else HIT_SPRITE
 
 func _drawing_bar_height() -> float:
-	return 110.0
+	return 150.0
 
 ## Places de l'abri.
 static func capacity() -> int:

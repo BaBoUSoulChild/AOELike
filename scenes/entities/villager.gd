@@ -48,8 +48,14 @@ const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/villager_dea
 const DEATH_FRAMES: int = 4
 const DEATH_FPS: float = 8.0
 ## Cadrage du dessin (lu aussi par l'atelier de dessin, tools/pixel-editor).
-const SPRITE_SCALE: float = 0.7
-const SPRITE_OFFSET: Vector2 = Vector2(0.0, -40.0)
+## Nouveau style : le personnage est dessiné à sa taille d'affichage et montré
+## à l'échelle 1, pour que chaque pixel du dessin tombe sur un nombre entier
+## de pixels de l'écran. Les pieds restent au même endroit qu'avant (ligne 89
+## de l'image, environ 2 pixels sous le point de la tuile).
+const SPRITE_SCALE: float = 1.0
+const SPRITE_OFFSET: Vector2 = Vector2(0.0, -41.0)
+## L'artisan, le soldat (et le pillard) et la sorcière, redessinés de la même
+## façon, reprennent ce cadrage.
 ## Zone de clic sur le corps (en plus du losange au sol), calée sur le dessin.
 const HIT_RECT: Rect2 = Rect2(-16.0, -50.0, 32.0, 54.0)
 

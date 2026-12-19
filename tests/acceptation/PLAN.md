@@ -186,7 +186,34 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B5 : habitant sélectionné, clic droit sur la sorcière : « La sorcière s'enfuit : elle ira s'installer plus loin » et récit.
 - B6 (niveau A) : prophétie au village (« La sorcière crie à l'apocalypse : … »), fausse alerte qui fâche le village, réinstallation plus loin, hutte cassée, sauvegarde.
 
-## Défense du village (décision 83)
+## Nouveau style (1) — les personnages et les animaux
+- A : toute la batterie (les humains sont partout), passe normale et passe lente, après `godot --headless --path . --import`.
+- B1 : début de partie : les 3 villageois au nouveau style, à la même taille qu'avant, pieds sur le sol, pixels nets au zoom 1 et 2.
+- B2 : un ordre de marche dans plusieurs directions : la marche s'anime dans chacune, sans saut du visage.
+- B3 : récolte, coup de hache, charges et mort du villageois : au nouveau style, à la bonne taille.
+- B4 : artisan, soldat, pillard et sorcière côte à côte : même taille que le villageois, silhouette reconnaissable par métier.
+- B5 : chevaliers en marche dans 6 directions : cheval et cavalier au nouveau style, pas plus petits qu'avant, sabots sur le sol, caparaçon à la couleur du camp.
+- B6 : sanglier, marcassin, cerf, faon et lapins posés côte à côte : au nouveau style, aux tailles d'avant (lapin 30 cm, cerf 1,75 m), pattes au sol, sans noir.
+
+## Nouveau style (2) — les bâtiments
+- A : toute la batterie (zones de clic, dégâts, chantier, camp ennemi, abri, hôpital…), passe normale.
+- B1 : début de partie : la Maison commune au nouveau style, pixels nets au zoom 1, sans noir ; le soir, ses vitres s'allument.
+- B2 : chaque bâtiment posé et terminé (maison bois et pierre, ferme, abri, caserne, écurie, camps, hôpital, hutte) : à sa taille, posé sur son emprise, cohérent avec la Maison commune.
+- B3 : dégâts : endommagé, en feu (flammes dans les trous du toit), ruine ; négligé pour la Maison commune et les maisons.
+- B4 : chantier : fondations puis échafaudage, à la taille de l'emprise.
+- B5 : mode Conquête : caserne, écurie et palissade ennemies lisibles comme ennemies.
+- B6 : retouches : les flammes au nouveau style (orange et sable, fumée lilas, sans noir) remplissent les trous du toit ; un clic dans le vide à côté d'un grand toit sélectionne l'unité ou le bâtiment derrière, un clic sur le toit sélectionne le bâtiment.
+- B7 : hiver : un mois dans l'hiver, tous les toits sont enneigés (Maison commune, maisons, casernes, écuries, hôpital, camps, abri, hutte) ; au printemps, la neige fond ; un bâtiment en feu n'a pas de neige.
+
+## Nouveau style (3) — l'environnement
+- A : toute la batterie (arbres, coupe, climat, météo, minicarte, zones de clic, échelle), passe normale et passe lente.
+- B1 : début de partie : prairie pastel en aplats, sans grain ni noir ; hors de la carte, brume lilas.
+- B2 : forêt : arbres « sucettes » des 5 espèces et 3 tailles, pixels nets (échelle 1), pied posé au sol ; un arbre coupé penche puis tombe entier et laisse sa souche.
+- B3 : rocher d'or, carrière, baies et grotte au nouveau style, à leur taille (2,55 m pour les rochers) ; les récolteurs se placent autour.
+- B4 : saisons et météo : automne roux, hiver nu et enneigé, pluie (flaques bleutées), neige lilas, brouillard, canicule (fissures prune), orage ; la nuit lilas.
+- B5 : horloge (soleil, lune, icônes de météo) et minicarte aux couleurs du décor.
+
+## Défense du village (décision 85)
 - A : `defense`, `entraide`, `raider`, `encyclopedia`, `narrator`.
 - B1 : Survie, F10 : un soldat qui coupe du bois à une quarantaine de mètres de la Maison commune ; quand le pillard frappe un bâtiment, il lâche sa hache et accourt (bulle « Aux armes ! »), puis reprend son bois.
 

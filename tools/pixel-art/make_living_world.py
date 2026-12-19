@@ -29,20 +29,21 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 OUT = ROOT / "assets/shared/ambience"
 
 OUTLINE = (40, 30, 24, 255)
-# Verts de l'herbe (tools/terrain/generate_grass.py)
-GREENS = [(0x52, 0x7E, 0x30, 255), (0x68, 0x98, 0x3F, 255), (0x7F, 0xAE, 0x52, 255), (0x9C, 0xC4, 0x6A, 255)]
-CLOUD_LIGHT = (252, 252, 255, 255)
-CLOUD_MID = (232, 236, 246, 255)
-CLOUD_SHADE = (200, 208, 226, 255)
+# Nouveau style (docs/12-direction-artistique.md) : verts de la prairie pastel
+# (tools/terrain/generate_grass.py), nuages lilas pâle (rampe « Brume »).
+GREENS = [(0x8C, 0xBD, 0x8B, 255), (0x9C, 0xC7, 0x93, 255), (0xC2, 0xE0, 0xAD, 255), (0xD4, 0xE8, 0xB8, 255)]
+CLOUD_LIGHT = (0xF8, 0xF2, 0xFA, 255)
+CLOUD_MID = (0xE8, 0xDE, 0xF0, 255)
+CLOUD_SHADE = (0xD2, 0xC4, 0xDC, 255)
 BIRD_DARK = (46, 40, 44, 255)
 BIRD_MID = (82, 72, 70, 255)
 BIRD_BELLY = (150, 128, 110, 255)
 BEAK = (220, 170, 60, 255)
 SHADOW = (0, 0, 0, 90)
-LEAF_GREEN = ((95, 132, 70, 255), (65, 96, 47, 255))
-LEAF_AUTUMN = ((214, 132, 44, 255), (160, 82, 30, 255))
-GLINT = (255, 250, 210, 255)
-GLINT_EDGE = (255, 214, 90, 255)
+LEAF_GREEN = ((0x7F, 0xB0, 0x8A, 255), (0x5F, 0x90, 0x7A, 255))
+LEAF_AUTUMN = ((0xF1, 0xB8, 0x74, 255), (0xC4, 0x73, 0x4F, 255))
+GLINT = (0xFF, 0xFB, 0xE8, 255)
+GLINT_EDGE = (0xF9, 0xD7, 0x9A, 255)
 BUTTERFLIES = [
     ((250, 214, 70, 255), (200, 150, 30, 255)),
     ((248, 246, 236, 255), (190, 186, 176, 255)),
@@ -50,31 +51,32 @@ BUTTERFLIES = [
 ]
 
 
-def cloud(seed):
-    """Un nuage en bosses rondes : clair en haut, ombré en bas."""
-    w, h = 128, 48
+def cloud(seed, w=128, h=48):
+    """Un nuage en bosses rondes : clair en haut, ombré en bas. Nouveau
+    style : dessiné à sa taille d'affichage (le jeu le montre à l'échelle 1)."""
     im = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     px = im.load()
     rng = random.Random(seed)
     blobs = []
     x = 18
     while x < w - 18:
-        r = rng.uniform(12, 19)
-        blobs.append((x, h - 14 - rng.uniform(0, 10), r))
-        x += rng.uniform(13, 20)
+        k = h / 48
+        r = rng.uniform(12, 19) * k
+        blobs.append((x, h - 14 * k - rng.uniform(0, 10) * k, r))
+        x += rng.uniform(13, 20) * k
     for y in range(h):
         for x in range(w):
             inside = None
             for (cx, cy, r) in blobs:
                 d = math.hypot((x + 0.5 - cx), (y + 0.5 - cy) * 1.15)
-                if d <= r and y < h - 6:
+                if d <= r and y < h - 6 * h / 48:
                     inside = (cx, cy, r, d)
                     break
             if inside is None:
                 continue
             cx, cy, r, d = inside
             dy = (y + 0.5 - cy) / r
-            if y >= h - 12 or dy > 0.45:
+            if y >= h - 12 * h / 48 or dy > 0.45:
                 px[x, y] = CLOUD_SHADE
             elif dy > -0.1:
                 px[x, y] = CLOUD_MID
@@ -218,8 +220,8 @@ def bird_shadow():
 
 def make():
     return {
-        "cloud_1": cloud(3),
-        "cloud_2": cloud(11),
+        "cloud_1": cloud(3, 216, 80),
+        "cloud_2": cloud(11, 256, 92),
         "tuft_1": tuft(1),
         "tuft_2": tuft(2),
         "tuft_3": tuft(5),
@@ -232,8 +234,15 @@ def make():
     }
 
 
+# Le décor redessiné au nouveau style ; les oiseaux et les papillons (des
+# animaux) suivent leur propre redessin : passer --tout pour les réécrire.
+DECOR = ["cloud_1", "cloud_2", "tuft_1", "tuft_2", "tuft_3", "leaf", "glint"]
+
 if __name__ == "__main__":
+    import sys
     OUT.mkdir(parents=True, exist_ok=True)
     for name, im in make().items():
+        if "--tout" not in sys.argv and name not in DECOR:
+            continue
         im.save(OUT / f"{name}.png")
         print("écrit", f"assets/shared/ambience/{name}.png")

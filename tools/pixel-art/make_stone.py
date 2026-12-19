@@ -12,6 +12,16 @@
 
 Même taille et même ancrage que les dessins de l'or. Premières versions, à
 retoucher dans l'atelier ; relancer ce script écrase les retouches.
+
+ATTENTION (nouveau style) : ce script part des anciens dessins du villageois,
+en grand. Depuis make_humans_v2.py, ces dessins
+sont réduits à leur taille d'affichage : relancer ce script tel quel donnerait
+des personnages trop petits. Ne pas le relancer avant de le passer au nouveau
+style.
+
+NOUVEAU STYLE : la carrière, le rocher et le buisson sont maintenant dessinés
+par make_resources_v2.py (plus grands, montrés à l'échelle 1) ; ce script les
+écraserait par les anciens.
 """
 
 import pathlib

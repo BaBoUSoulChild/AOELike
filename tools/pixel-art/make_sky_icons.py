@@ -20,21 +20,23 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 UI = ROOT / "assets/shared/ui"
 S = 32
 
-OUTLINE = (40, 30, 24, 255)
-SUN = (250, 200, 60, 255)
-SUN_LIGHT = (255, 236, 140, 255)
-SUN_DARK = (222, 140, 40, 255)
-MOON = (226, 230, 244, 255)
-MOON_DARK = (160, 168, 196, 255)
-CLOUD = (238, 242, 248, 255)
-CLOUD_DARK = (168, 178, 196, 255)
-STORM_CLOUD = (120, 128, 150, 255)
-STORM_DARK = (78, 84, 104, 255)
-RAIN = (90, 150, 230, 255)
-BOLT = (255, 226, 80, 255)
-SNOW = (250, 252, 255, 255)
-WIND = (200, 220, 236, 255)
-HEAT = (240, 120, 50, 255)
+# Nouveau style (docs/12-direction-artistique.md) : palette « Pop'n soir »,
+# contour prune au lieu de brun noir.
+OUTLINE = (0x5E, 0x3C, 0x4C, 255)
+SUN = (0xF1, 0xB8, 0x74, 255)
+SUN_LIGHT = (0xF9, 0xD7, 0x9A, 255)
+SUN_DARK = (0xE0, 0x94, 0x5C, 255)
+MOON = (0xF8, 0xF2, 0xFA, 255)
+MOON_DARK = (0xB2, 0xA2, 0xC4, 255)
+CLOUD = (0xF8, 0xF2, 0xFA, 255)
+CLOUD_DARK = (0xD2, 0xC4, 0xDC, 255)
+STORM_CLOUD = (0xAE, 0xA8, 0xD8, 255)
+STORM_DARK = (0x8E, 0x88, 0xBD, 255)
+RAIN = (0x79, 0xA2, 0xCC, 255)
+BOLT = (0xF9, 0xD7, 0x9A, 255)
+SNOW = (0xF8, 0xF2, 0xFA, 255)
+WIND = (0xCF, 0xE2, 0xEC, 255)
+HEAT = (0xE0, 0x94, 0x5C, 255)
 
 
 def blank():
@@ -147,8 +149,8 @@ def make():
     px = im.load()
     for i, row in enumerate((8, 13, 18, 23)):
         for x in range(3 + (i % 2) * 3, 29 - (i % 2) * 2):
-            px[x, row] = (206, 212, 222, 255)
-            px[x, row + 1] = (170, 178, 192, 255)
+            px[x, row] = (0xE8, 0xDE, 0xF0, 255)
+            px[x, row + 1] = (0xD2, 0xC4, 0xDC, 255)
     out["weather_fog"] = im
     im = blank(); cloud(im, 0, -5); drops(im, RAIN, [(9, 21), (15, 23), (21, 21), (12, 27), (19, 27)]); out["weather_rain"] = im
     im = blank(); cloud(im, 0, -5, STORM_CLOUD, STORM_DARK)

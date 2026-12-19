@@ -3,11 +3,11 @@
 ![La maison bretonne, en bois](res://assets/shared/buildings/house.png)
 
 ## Ce que c'est
-Une petite maison bretonne : soubassement de granit, murs à colombages, toit de chaume. Elle loge les habitants : sans maison, le village ne grandit pas au-delà des places de la [Maison commune](town-center).
+Une petite maison bretonne : soubassement de pierres rondes, murs crème à colombages, toit de tuiles roses et cheminée de pierre. Elle loge les habitants : sans maison, le village ne grandit pas au-delà des places de la [Maison commune](town-center).
 
 ## Comment ça marche
-- Elle se [construit](construction) comme tout bâtiment, sur {maison.emprise} m de côté, en bois ou en pierre. En bois (colombages et chaume) : {maison.cout} bois, {maison.pv} points de vie ; un villageois seul la bâtit en {construction.duree_maison} secondes.
-- En [pierre](pierre) (granit et ardoise) : {maison.cout_pierre}, {maison.pv_pierre} points de vie ; un villageois seul la bâtit en {maison.duree_pierre} secondes.
+- Elle se [construit](construction) comme tout bâtiment, sur {maison.emprise} m de côté, en bois ou en pierre. En bois (colombages et tuiles roses) : {maison.cout} bois, {maison.pv} points de vie ; un villageois seul la bâtit en {construction.duree_maison} secondes.
+- En [pierre](pierre) (murs de granit et toit lilas) : {maison.cout_pierre}, {maison.pv_pierre} points de vie ; un villageois seul la bâtit en {maison.duree_pierre} secondes.
 - Terminée, elle donne **{maison.places} places** de [population](population). La Maison commune en donne {jeu.places_depart} ; le village ne dépasse jamais {jeu.population_plafond} habitants, quel que soit le nombre de maisons.
 - Un chantier ne donne aucune place : seulement la maison terminée.
 - Abîmée, elle se répare comme la Maison commune (voir [la réparation](reparation)). Elle prend feu sous un tiers de ses points de vie.

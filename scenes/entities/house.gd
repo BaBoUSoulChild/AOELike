@@ -3,12 +3,13 @@ extends Building
 class_name House
 
 ## La maison (#90) : 5 places de population, et son dessin breton, en bois
-## (colombages et chaume) ou en pierre (#70 : granit et ardoise), avec ses
+## (colombages et toit rose) ou en pierre (#70 : pierres rondes et toit lilas), avec ses
 ## états de dégâts (#45). Le reste (coût, PV, chantier) vient de sa
 ## fiche dans resources/batiments.cfg et de la base commune Building (#53).
 
-## Dessins tirés par tools/pixel-art/make_house.py : même toile et même
-## ancrage que le chantier.
+## Dessins au nouveau style, tirés par tools/pixel-art/make_house_v2.py, à
+## la bonne taille : emprise de 3 tuiles, échelle 1. Toile 400 × 372, centre
+## de l'emprise en (200, 266).
 const TEXTURE: Texture2D = preload("res://assets/shared/buildings/house.png")
 const TEX_DAMAGED: Texture2D = preload("res://assets/shared/buildings/house_damaged.png")
 const TEX_BURNING: Texture2D = preload("res://assets/shared/buildings/house_burning.png")
@@ -17,20 +18,43 @@ const TEX_STONE: Texture2D = preload("res://assets/shared/buildings/house_stone.
 const TEX_STONE_DAMAGED: Texture2D = preload("res://assets/shared/buildings/house_stone_damaged.png")
 const TEX_STONE_BURNING: Texture2D = preload("res://assets/shared/buildings/house_stone_burning.png")
 const TEX_STONE_RUIN: Texture2D = preload("res://assets/shared/buildings/house_stone_ruin.png")
-## Négligées (#55), sous 50 % d'entretien : tirées par tools/pixel-art/make_neglected.py.
+## Négligées (#55), sous 50 % d'entretien : tirées par tools/pixel-art/make_house_v2.py.
 const TEX_NEGLECTED: Texture2D = preload("res://assets/shared/buildings/house_neglected.png")
 const TEX_STONE_NEGLECTED: Texture2D = preload("res://assets/shared/buildings/house_stone_neglected.png")
-const SPRITE_SCALE: float = 0.6
-const SPRITE_OFFSET: Vector2 = Vector2(0.0, -50.0)
-## En feu : les flammes sortent de ces trous du chaume (pixels du dessin).
-const FIRE_SPOTS: Array[Vector2] = [Vector2(82.0, 110.0), Vector2(123.0, 115.0)]
+const CANVAS: Vector2 = Vector2(400, 372)
+const ANCHOR: Vector2 = Vector2(200, 266)
+const SPRITE_SCALE: float = 1.0
+const SPRITE_OFFSET: Vector2 = Vector2(0.0, -80.0)  # CANVAS / 2 - ANCHOR
+## En feu : les flammes sortent de ces trous du toit (pixels du dessin, les
+## mêmes pour les deux matériaux).
+const FIRE_SPOTS: Array[Vector2] = [Vector2(179.0, 149.0), Vector2(232.0, 140.0)]
 
-## Zone de clic du dessin (toit compris), en coordonnées locales.
-## Générée par tools/hit_shapes.py.
-const HIT_SPRITE: Array[Vector2] = [Vector2(-45.6, -20.4), Vector2(-25.2, -60.0), Vector2(-21.6, -63.6), Vector2(-14.4, -66.6), Vector2(-9.6, -64.2), Vector2(27.6, -34.2), Vector2(47.4, -15.0), Vector2(47.4, -11.4), Vector2(38.4, 4.8), Vector2(7.2, 19.8), Vector2(-36.6, -2.4), Vector2(-45.6, -16.8)]
-const HIT_STONE: Array[Vector2] = [Vector2(-45.6, -20.4), Vector2(-25.2, -60.0), Vector2(-21.6, -63.6), Vector2(-14.4, -66.6), Vector2(-9.6, -64.2), Vector2(27.6, -34.2), Vector2(47.4, -15.0), Vector2(47.4, -12.6), Vector2(38.4, 4.8), Vector2(7.2, 19.8), Vector2(-36.6, -2.4), Vector2(-45.6, -18.0)]
-const HIT_STONE_RUIN: Array[Vector2] = [Vector2(-36.0, -18.6), Vector2(-4.8, -25.8), Vector2(37.8, -14.4), Vector2(39.0, -6.0), Vector2(38.4, 4.8), Vector2(4.2, 21.0), Vector2(-39.0, -0.6)]
-const HIT_RUIN: Array[Vector2] = [Vector2(-36.0, -18.6), Vector2(-4.8, -25.8), Vector2(37.8, -14.4), Vector2(39.0, 4.2), Vector2(8.4, 19.8), Vector2(1.2, 20.4), Vector2(-39.6, -1.2)]
+## Zones de clic du dessin (toit compris), en coordonnées locales : affichées
+## par make_house_v2.py.
+const HIT_SPRITE: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-123.0, -34.0), Vector2(-123.0, -100.0), Vector2(-68.0, -223.0), Vector2(-57.0, -218.0),
+	Vector2(-57.0, -249.0), Vector2(-36.0, -259.0), Vector2(-15.0, -249.0), Vector2(-15.0, -196.0), Vector2(69.0, -155.0),
+	Vector2(122.0, -88.0), Vector2(124.0, -85.0), Vector2(124.0, -34.0), Vector2(193.0, 0.0), Vector2(193.0, 1.0),
+	Vector2(1.0, 97.0), Vector2(-192.0, 1.0)]
+const HIT_STONE: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-123.0, -34.0), Vector2(-123.0, -100.0), Vector2(-68.0, -223.0), Vector2(-57.0, -218.0),
+	Vector2(-57.0, -249.0), Vector2(-36.0, -259.0), Vector2(-15.0, -249.0), Vector2(-15.0, -196.0), Vector2(69.0, -155.0),
+	Vector2(122.0, -88.0), Vector2(124.0, -85.0), Vector2(124.0, -34.0), Vector2(193.0, 0.0), Vector2(193.0, 1.0),
+	Vector2(1.0, 97.0), Vector2(-192.0, 1.0)]
+const HIT_STONE_RUIN: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-106.0, -42.0), Vector2(-106.0, -91.0), Vector2(-80.0, -103.0), Vector2(-80.0, -58.0),
+	Vector2(-55.0, -71.0), Vector2(-54.0, -111.0), Vector2(-52.0, -111.0), Vector2(-52.0, -147.0), Vector2(-36.0, -155.0),
+	Vector2(-19.0, -147.0), Vector2(-17.0, -97.0), Vector2(-7.0, -92.0), Vector2(-5.0, -93.0), Vector2(-5.0, -123.0),
+	Vector2(-3.0, -123.0), Vector2(7.0, -118.0), Vector2(7.0, -113.0), Vector2(20.0, -107.0), Vector2(21.0, -85.0),
+	Vector2(33.0, -80.0), Vector2(33.0, -88.0), Vector2(35.0, -88.0), Vector2(57.0, -74.0), Vector2(59.0, -74.0),
+	Vector2(59.0, -82.0), Vector2(69.0, -77.0), Vector2(71.0, -77.0), Vector2(71.0, -82.0), Vector2(73.0, -82.0),
+	Vector2(84.0, -76.0), Vector2(85.0, -53.0), Vector2(95.0, -49.0), Vector2(95.0, -51.0), Vector2(107.0, -56.0),
+	Vector2(107.0, -42.0), Vector2(193.0, 0.0), Vector2(193.0, 1.0), Vector2(1.0, 97.0), Vector2(-192.0, 1.0)]
+const HIT_RUIN: Array[Vector2] = [Vector2(-192.0, 0.0), Vector2(-106.0, -42.0), Vector2(-106.0, -91.0), Vector2(-80.0, -103.0), Vector2(-80.0, -58.0),
+	Vector2(-55.0, -71.0), Vector2(-54.0, -111.0), Vector2(-52.0, -111.0), Vector2(-52.0, -147.0), Vector2(-36.0, -155.0),
+	Vector2(-19.0, -147.0), Vector2(-17.0, -97.0), Vector2(-7.0, -92.0), Vector2(-5.0, -93.0), Vector2(-5.0, -123.0),
+	Vector2(-3.0, -123.0), Vector2(7.0, -118.0), Vector2(7.0, -113.0), Vector2(20.0, -107.0), Vector2(21.0, -85.0),
+	Vector2(33.0, -80.0), Vector2(33.0, -88.0), Vector2(35.0, -88.0), Vector2(57.0, -74.0), Vector2(59.0, -74.0),
+	Vector2(59.0, -82.0), Vector2(69.0, -77.0), Vector2(71.0, -77.0), Vector2(71.0, -82.0), Vector2(73.0, -82.0),
+	Vector2(84.0, -76.0), Vector2(85.0, -53.0), Vector2(99.0, -46.0), Vector2(107.0, -49.0), Vector2(107.0, -42.0),
+	Vector2(193.0, 0.0), Vector2(193.0, 1.0), Vector2(1.0, 97.0), Vector2(-192.0, 1.0)]
 
 func _init() -> void:
 	type_id = "maison"
@@ -43,9 +67,9 @@ func _state_textures() -> Array[Texture2D]:
 		return [TEX_STONE, TEX_STONE_DAMAGED, TEX_STONE_BURNING, TEX_STONE_RUIN]
 	return [TEXTURE, TEX_DAMAGED, TEX_BURNING, TEX_RUIN]
 
-## Le dessin a été fait pour une emprise de 1 tuile (#125).
+## Le dessin est fait à la taille de son emprise, 3 tuiles (nouveau style).
 func _drawing_tiles() -> int:
-	return 1
+	return 3
 
 func _sprite_scale() -> float:
 	return SPRITE_SCALE
@@ -62,4 +86,4 @@ func _drawing_hit_polygon() -> Array[Vector2]:
 	return HIT_RUIN if _ruined else HIT_SPRITE
 
 func _drawing_bar_height() -> float:
-	return 74.0
+	return 240.0

@@ -6,11 +6,13 @@ class_name Deer
 ## un humain approche (resources/classes.cfg), puis s'arrête. Tué, il laisse
 ## 80 de nourriture.
 
-## À l'échelle (#127) : 1,6 m au garrot avec la tête et les bois.
-const SPRITE_SCALE: float = 1.1
-## Le point au sol est au milieu du bas de l'image (56 × 52, sol en y = 49).
-const SPRITE_OFFSET: Vector2 = Vector2(0.0, -23.0)
-const HIT_RECT: Rect2 = Rect2(-26.4, -50.6, 52.8, 52.8)
+## À l'échelle (#127) : 1,75 m avec la tête et les bois. Au nouveau style, le
+## dessin (80 × 60, tools/pixel-art/make_animals_v2.py) est à sa taille
+## d'affichage, montré à l'échelle 1.
+const SPRITE_SCALE: float = 1.0
+## Le point au sol est au milieu de l'image, en y = 56 (80 × 60).
+const SPRITE_OFFSET: Vector2 = Vector2(0.0, -26.0)
+const HIT_RECT: Rect2 = Rect2(-24.0, -51.0, 48.0, 52.0)
 
 func _init() -> void:
 	super()

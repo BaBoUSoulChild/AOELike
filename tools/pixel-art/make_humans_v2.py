@@ -1,8 +1,9 @@
-"""Le villageois au nouveau style (Pop'n TwinBee pour les décors, Chrono
-Trigger pour les personnages) : repos, marche et coup de hache dans les
+"""Les humains au nouveau style (Pop'n TwinBee pour les décors, Chrono
+Trigger pour les personnages) : villageois, artisan, soldat et sorcière
+(LOOKS : couleurs, outil, accessoires ; le villageois est la base) : repos, marche et coup de hache dans les
 8 directions, les cinq charges (bois, or, pierre, viande, baies) et la chute.
 
-    python3 -B tools/pixel-art/make_villager_v2.py [--sheet APERCU.png]
+    python3 -B tools/pixel-art/make_humans_v2.py [villager artisan soldier witch] [--sheet APERCU.png]
 
 Le dessin est écrit pixel par pixel, sous forme de grilles de lettres (une
 lettre par couleur, voir PAL) : cinq vues dessinées (s, se, e, ne, n), les
@@ -17,12 +18,13 @@ dessin tombe sur un nombre entier de pixels de l'écran. Contour coloré :
 la teinte sombre de la partie voisine, plus claire côté lumière (haut et
 gauche) ; pas de noir.
 
-Écrit dans assets/shared/units/ : villager.png (repos, de face),
-villager_walk_<direction>.png et villager_attack_<direction>.png (bandes de
+Écrit dans assets/shared/units/, pour chaque personnage <qui> :
+<qui>.png (repos, de face), <qui>_walk_<direction>.png et
+<qui>_attack_<direction>.png (bandes de
 4 images 64 × 92 : pour le coup, hache levée, coup, fin du geste, garde),
-villager_carry_<charge>.png (de face, la charge devant lui ou sur l'épaule)
-et villager_death.png (de profil, il tombe en arrière ; la dernière image,
-couché, reste au sol). Et dans assets/shared/ui/ : portrait_villager.png. Relancer ce
+<qui>_carry_<charge>.png (de face, la charge devant lui ou sur l'épaule)
+et <qui>_death.png (de profil, il tombe en arrière ; la dernière image,
+couché, reste au sol). Et dans assets/shared/ui/ : portrait_<qui>.png. Relancer ce
 script écrase les retouches faites dans l'atelier.
 """
 
@@ -179,8 +181,7 @@ def arm_profile(g,swing):
     g.R(39,(16,"GgggG"))
     hx_=17+swing
     g.R(40,(hx_,"ttts")); g.R(41,(hx_,"tssS")); g.R(42,(hx_,"SSS"))
-    for y in range(36,56): g.R(y,(hx_+3,"lL"))
-    for y,(x,st) in {53:(5,"MM"),54:(5,"mmM"),55:(5,"nmmM"),56:(4,"lnnmM"),57:(5,"nnmM"),58:(5,"mmM"),59:(5,"MM")}.items(): g.R(y,(hx_+x-2,st))
+    tool_profile(g, hx_)
 def leg_side(g,hip_x,foot_x,lift,far):
     pal="qqqQ" if far else "pppP"
     top,bot=46,58-lift
@@ -201,7 +202,7 @@ def frame(view,f):
     if view in('s','se','n','ne'):
         lifts={0:(0,2),1:(0,0),2:(2,0),3:(0,0)}[f]
         legs_front(low,*lifts)
-        axe_front(up) if view in('s','se') else None
+        tool_front(up) if view in('s','se') else None
         torso_front(up,back=view in('n','ne'),shift=2 if view=='se' else 0)
         hair_dome(up)
         if view in('s','se'): face_front(up,shift=2 if view=='se' else 0)
@@ -210,10 +211,11 @@ def frame(view,f):
             if view=='ne':
                 for y,(x,st) in {13:(28,"HtsH"),14:(27,"HttsH"),15:(26,"HSttsH"),16:(26,"HSttsH"),17:(26,"HSttsH"),
                                  18:(27,"Httsh"),19:(27,"HtsS"),20:(26,"HtsSH"),21:(25,"HSSH")}.items(): up.R(y,(x,st))
-        if view in('n','ne'): axe_front(up)  # la hache reste visible derrière l'épaule
+        if view in('n','ne'): tool_front(up)  # l'outil reste visible derrière l'épaule
+        extras(up, 'back' if view in ('n','ne') else 'front', view)
     else:  # e
         legs_profile(low,f)
-        torso_profile(up); head_profile(up); arm_profile(up,{0:1,1:0,2:-1,3:0}[f])
+        torso_profile(up); head_profile(up); extras(up,'profile','e'); arm_profile(up,{0:1,1:0,2:-1,3:0}[f])
     return low, up, bob
 
 
@@ -272,7 +274,7 @@ def _body(view, bob_up=0):
     if view == 'e':
         legs_profile(low, 1 if False else 0)
         low = G(); leg_side(low, 17, 16, 0, True); leg_side(low, 17, 19, 0, False)
-        torso_profile(up); head_profile(up)
+        torso_profile(up); head_profile(up); extras(up, 'profile', 'e')
         return low, up
     legs_front(low, 0, 0)
     torso_front(up, back=view in ('n', 'ne'), shift=2 if view == 'se' else 0)
@@ -289,6 +291,7 @@ def _body(view, bob_up=0):
     _clear(up, 28, 39, 28, 42)          # le bras droit et la main : redessinés par le geste
     for y in range(28, 40):
         up.put(27, y, 'G')
+    extras(up, 'back' if view in ('n', 'ne') else 'front', view)
     return low, up
 
 ## Coup de hache : (main, angle du manche, côté du fer) par image et par vue.
@@ -298,7 +301,10 @@ ATTACK = {
 }
 
 def attack_frame(view, f):
+    global HOLDING
+    HOLDING = False
     low, up = _body(view)
+    HOLDING = True
     pose = ATTACK['e' if view == 'e' else 'front'][f]
     if view == 'e':
         if pose is None:
@@ -306,24 +312,25 @@ def attack_frame(view, f):
             return low, up, 0
         hand, ang, flip = pose
         arm(up, (18, 30), hand)
-        axe(up, hand, ang, flip=flip)
+        tool_swing(up, hand, ang, flip)
         return low, up, 0
     if pose is None:
         torso_front(up, back=view in ('n', 'ne'), shift=2 if view == 'se' else 0)
-        axe_front(up)
+        tool_front(up)
         if view in ('s', 'se'):
             face_front(up, shift=2 if view == 'se' else 0)
         else:
             head_back(up)
         hair_dome(up)
+        extras(up, 'back' if view in ('n', 'ne') else 'front', view)
         return low, up, 0
     hand, ang, flip = pose
-    if view in ('n', 'ne'):                 # de dos : la hache passe derrière la tête au début
-        axe(up, hand, ang, flip=flip)
+    if view in ('n', 'ne'):                 # de dos : l'outil passe derrière la tête au début
+        tool_swing(up, hand, ang, flip)
         arm(up, (29, 30), hand)
     else:
         arm(up, (29, 30), hand)
-        axe(up, hand, ang, flip=flip)
+        tool_swing(up, hand, ang, flip)
     return low, up, (-1 if f == 0 else 0)
 
 # ---------- les charges (de face) ----------
@@ -351,7 +358,10 @@ def _pile(g, top, letters, seed):
             g.put(x, y - 1, letters[2]) if g.get(x, y - 1) != '.' else None
 
 def carry_frame(kind):
+    global HOLDING
+    HOLDING = False
     low, up = _body('s')
+    HOLDING = True
     _clear(up, 7, 11, 36, 42)
     for y in range(36, 40):
         up.R(y, (8, "fffg"))
@@ -387,7 +397,7 @@ def carry_frame(kind):
 def death_frame(f):
     low, up = G(), G()
     leg_side(low, 17, 16, 0, True); leg_side(low, 17, 19, 0, False)
-    torso_profile(up); head_profile(up); arm_profile(up, 0)
+    torso_profile(up); head_profile(up); extras(up, 'profile', 'e'); arm_profile(up, 0)
     g = G(); g.over(low); g.over(up)
     ang = [12, 40, 70, 90][f]
     lift = [0, 0, 0, 0][f]
@@ -404,6 +414,178 @@ def death_frame(f):
             if c != '.':
                 out.put(x + [0, 12, 26, 33][f], y + lift, c)
     return G(), out, 0
+
+
+# ---------- les personnages : couleurs, outil et accessoires ----------
+BASE_PAL = dict(PAL)
+## Chaque personnage : ses couleurs (lettres de PAL changées), son outil et
+## ses accessoires. Le villageois est la base.
+LOOKS = {
+    'villager': {'pal': {}, 'tool': 'axe'},
+    # chemise bleue, tablier de cuir, marteau (#54)
+    'artisan': {'pal': {'G': '#2f4a6a', 'g': '#4a72a8', 'f': '#7aa0d0'}, 'tool': 'hammer', 'apron': True},
+    # cotte claire et peu colorée (elle prend la couleur du camp), camail de
+    # mailles à la place des cheveux, épée (#46)
+    'soldier': {'pal': {'G': '#6a6a78', 'g': '#c4c4cc', 'f': '#ececf0',
+                        'H': '#3f4a5a', 'h': '#7a8494', 'j': '#a8b0bc', 'k': '#d0d6de'},
+                'tool': 'sword', 'helmet': True},
+    # robe violette, grand chapeau, cheveux longs, bâton à la pierre verte (#78)
+    'witch': {'pal': {'G': '#3a2a5a', 'g': '#5f4590', 'f': '#8a6ac0',
+                      'H': '#3a2a30', 'h': '#5a4038', 'j': '#7a5a48', 'k': '#9a7a5a'},
+              'tool': 'staff', 'hat': True, 'robe': True},
+}
+LOOK = LOOKS['villager']
+## Faux pendant un geste ou une charge : le bâton n'est pas redessiné au repos.
+HOLDING = True
+
+def use(who):
+    """Choisit le personnage dessiné ensuite."""
+    global LOOK
+    LOOK = LOOKS[who]
+    PAL.clear(); PAL.update(BASE_PAL); PAL.update(LOOK['pal'])
+
+PAL.update({'K': '#2a1f40', 'Z': '#4a3570', 'X': '#6a50a0', 'C': '#a8f0b0', 'c': '#3f9a5a', 'A': '#1f5a3a'})
+BASE_PAL.update(PAL)
+
+def tool_front(g):
+    """L'outil tenu droit, main droite (vue de face ou de dos)."""
+    t = LOOK['tool']
+    if t == 'axe':
+        axe_front(g); return
+    if t == 'hammer':
+        for y in range(24, 58): g.R(y, (32, "lL"))
+        for y, (x, st) in {18: (27, "MMMMMMMMMMM"), 19: (27, "MnnnnmmmmmM"), 20: (27, "MnnmmmmmmmM"),
+                           21: (27, "MnmmmmmmmMM"), 22: (27, "MmmmmmmmMMM"), 23: (27, "MMMMMMMMMMM")}.items():
+            g.R(y, (x, st))
+        return
+    if t == 'sword':
+        for y in range(16, 38): g.R(y, (32, "nm"))
+        g.R(14, (32, "n")); g.R(15, (32, "nm"))
+        g.R(38, (29, "yyyyyyyy")); g.R(39, (30, "YyyyyY"[:6]))
+        for y in range(40, 45): g.R(y, (32, "LW"))
+        g.R(45, (32, "yy"))
+        return
+    if t == 'staff':
+        for y in range(10, 60): g.R(y, (32, "lL"))
+        for y, (x, st) in {3: (31, "AAA"), 4: (30, "AcCcA"), 5: (29, "AcCCccA"), 6: (29, "AcCcccA"),
+                           7: (29, "AcccccA"), 8: (30, "AcccA"), 9: (31, "AAA")}.items(): g.R(y, (x, st))
+        return
+
+def tool_profile(g, hx_):
+    """L'outil dans la main du bras proche, de profil."""
+    t = LOOK['tool']
+    if t == 'axe':
+        for y in range(36, 56): g.R(y, (hx_ + 3, "lL"))
+        for y, (x, st) in {53: (5, "MM"), 54: (5, "mmM"), 55: (5, "nmmM"), 56: (4, "lnnmM"), 57: (5, "nnmM"),
+                           58: (5, "mmM"), 59: (5, "MM")}.items():
+            g.R(y, (hx_ + x - 2, st))
+    elif t == 'hammer':
+        for y in range(36, 54): g.R(y, (hx_ + 3, "lL"))
+        for y in range(53, 58): g.R(y, (hx_ + 1, "nmmmmM"))
+    elif t == 'sword':
+        g.R(38, (hx_ + 1, "yyyyyy"))
+        for y in range(39, 58): g.R(y, (hx_ + 3, "nm"))
+        g.R(58, (hx_ + 3, "n"))
+    elif t == 'staff':
+        for y in range(10, 62): g.R(y, (hx_ + 3, "lL"))
+        for y, (x, st) in {4: (2, "AAA"), 5: (1, "AcCcA"), 6: (0, "AcCCccA"), 7: (0, "AcCcccA"),
+                           8: (0, "AcccccA"), 9: (1, "AcccA"), 10: (2, "AAA")}.items():
+            g.R(y, (hx_ + x, st))
+
+def tool_swing(g, hand, ang, flip):
+    """L'outil au cours du geste : la main en `hand`, le manche selon `ang`."""
+    t = LOOK['tool']
+    if t == 'axe':
+        axe(g, hand, ang, flip=flip); return
+    ux, uy = _m.cos(_m.radians(ang)), _m.sin(_m.radians(ang))
+    if t == 'sword':
+        a = (hand[0] - ux * 4, hand[1] - uy * 4)
+        _thick(g, a, hand, 0, 'L')
+        b = (hand[0] + ux * 22, hand[1] + uy * 22)
+        _thick(g, (hand[0] + ux * 2, hand[1] + uy * 2), b, 0, 'n')
+        _thick(g, (hand[0] + ux * 2 + 0.7, hand[1] + uy * 2 + 0.7), (b[0] + 0.7, b[1] + 0.7), 0, 'm')
+        _thick(g, (hand[0] + ux * 1.5 - uy * 3, hand[1] + uy * 1.5 + ux * 3),
+               (hand[0] + ux * 1.5 + uy * 3, hand[1] + uy * 1.5 - ux * 3), 0, 'y')
+        return
+    length = 17 if t == 'hammer' else 24
+    a = (hand[0] - ux * 3, hand[1] - uy * 3)
+    b = (hand[0] + ux * length, hand[1] + uy * length)
+    _thick(g, a, b, 0, 'l')
+    _thick(g, (a[0] + 0.7, a[1] + 0.7), (b[0] + 0.7, b[1] + 0.7), 0, 'L')
+    if t == 'hammer':
+        px_, py_ = -uy, ux
+        for i in range(5):
+            for j in range(-3, 4):
+                c = 'n' if j < -1 and i < 3 else ('M' if i == 4 or abs(j) == 3 else 'm')
+                g.put(round(b[0] - ux * i + px_ * j), round(b[1] - uy * i + py_ * j), c)
+    else:   # bâton : la pierre verte au bout
+        for dy in range(-3, 4):
+            for dx in range(-3, 4):
+                d2 = dx * dx + dy * dy
+                if d2 <= 10:
+                    c = 'A' if d2 > 6 else ('C' if dx + dy < -1 else 'c')
+                    g.put(round(b[0] + dx), round(b[1] + dy), c)
+
+def extras(g, side, view):
+    """Accessoires du personnage par-dessus le corps : tablier, robe, chapeau."""
+    if LOOK.get('apron'):
+        if side == 'front':
+            sh = 2 if view == 'se' else 0
+            for y in range(31, 49):
+                w = 12 if y < 40 else 14
+                x0 = 20 - w // 2 + sh
+                g.R(y, (x0, 'W' + 'o' * (w - 3) + 'oW' if y > 31 else 'W' * w))
+                if y >= 36 and y % 4 == 0:
+                    g.put(x0 + 3, y, 'O')
+            g.R(48, (13 + sh, 'W' * 14))
+            for y in range(27, 31):                    # les cordons au cou
+                g.put(15 + sh + (30 - y) // 2, y, 'W'); g.put(24 + sh - (30 - y) // 2, y, 'W')
+        elif side == 'profile':
+            for y in range(31, 49):
+                g.R(y, (23, 'Woo' + ('W' if y < 40 else 'oW')))
+        else:
+            g.R(40, (12, 'W' * 16))
+    if LOOK.get('robe'):
+        rows = {'front': (11, 18), 'back': (11, 18), 'profile': (11, 16)}[side]
+        for y in range(48, 60):
+            w = rows[1] + (y - 48) // 3
+            x0 = rows[0] - (y - 48) // 6
+            body = ''.join('f' if i < 3 else ('G' if i >= w - 2 else 'g') for i in range(w))
+            g.R(y, (x0, body))
+        g.R(60, (rows[0] - 2, 'G' * (rows[1] + 4)))
+    if LOOK.get('hat'):
+        dx = {'front': 0, 'back': 0, 'profile': -1}[side] + (2 if view == 'se' else 0)
+        # cheveux longs, sur les épaules
+        if side in ('front', 'back'):
+            for y in range(12, 30):
+                g.R(y, (6 + dx, "hjh" if y < 26 else "hh"), (32 + dx, "hhH" if y < 26 else "hH"))
+            if side == 'back':
+                for y in range(20, 31):
+                    g.R(y, (12, "hjhhhhhjhhhhhhhH"))
+        else:
+            for y in range(12, 31):
+                g.R(y, (6, "hjhhhH" if y < 26 else "hhH"))
+        _clear(g, -10, 50, -3, 3)
+        # le bord du chapeau et le cône, la pointe penchée vers l'arrière
+        g.R(4, (3 + dx, "K" + "Z" * 32 + "K")); g.R(5, (2 + dx, "K" + "X" * 4 + "Z" * 26 + "ZZZ" + "K" * 2))
+        g.R(6, (4 + dx, "K" * 32))
+        for k, y in enumerate(range(3, -17, -1)):
+            half = max(1, 9 - k * 9 // 19)
+            cx = 20 + dx - (k * k) // 40
+            row = ''.join('X' if i < 2 else ('K' if i >= 2 * half - 1 else 'Z') for i in range(2 * half))
+            g.R(y, (cx - half, row))
+        g.R(2, (12 + dx, "y" * 16))
+    if LOOK['tool'] == 'staff' and side != 'profile' and HOLDING:
+        tool_front(g)             # le bâton passe devant le bord du chapeau
+        g.R(40, (31, "tts")); g.R(41, (31, "sSs"))
+    if LOOK.get('helmet'):
+        if side == 'profile':
+            g.R(9, (7, "M" * 19)); g.R(10, (8, "MnmmmmmmmmM"[:11]))
+        else:
+            g.R(9, (8, "MMMMMMMMMMMMMMMMMMMMMMMM")); g.R(10, (8, "MnnmmmmmmmmmmmmmmmmmmmmM"))
+            for y in range(-1, 9):
+                g.put(20 + (2 if view == 'se' else 0), y, 'n' if y < 4 else 'm')
+
 
 
 def _letters(g):
@@ -466,7 +648,8 @@ def render(layers):
     im = Image.new('RGBA', (FRAME_W, FRAME_H))
     px = im.load()
     for (x, y), c in small.items():
-        px[x, y] = hx(PAL[c])
+        if 0 <= x < FRAME_W and 0 <= y < FRAME_H:
+            px[x, y] = hx(PAL[c])
     src = im.copy()
     s = src.load()
     def at(x, y):
@@ -491,11 +674,17 @@ def render(layers):
 def portrait():
     """Le portrait de la fiche (64 × 64) : tête et épaules du dessin en grand,
     sans réduction, sur un fond sable clair dans un cadre de bois."""
+    global HOLDING
+    HOLDING = False
     low, up = _body('s')
+    HOLDING = True
     face_front(up)
     torso_front(up)
     hair_dome(up)
     face_front(up)
+    HOLDING = False
+    extras(up, 'front', 's')
+    HOLDING = True
     im = Image.new('RGBA', (64, 64))
     px = im.load()
     for y in range(64):          # fond : sable clair en dégradé doux
@@ -537,33 +726,43 @@ def mirror(st):
         out.paste(st.crop(box).transpose(Image.FLIP_LEFT_RIGHT), box[:2])
     return out
 
-def main():
+def make(who, sheet=None):
+    """Tous les dessins d'un personnage, au nom du jeu (villager_walk_e.png…)."""
+    use(who)
     strips = {v: strip(v) for v in ('s', 'se', 'e', 'ne', 'n')}
-    strips['sw'] = mirror(strips['se'])
-    strips['w'] = mirror(strips['e'])
-    strips['nw'] = mirror(strips['ne'])
-    for d, st in strips.items():
-        st.save(OUT / f"villager_walk_{d}.png")
-    render(frame('s', 0)).save(OUT / "villager.png")
     attacks = {v: strip(v, attack_frame) for v in ('s', 'se', 'e', 'ne', 'n')}
-    attacks['sw'] = mirror(attacks['se'])
-    attacks['w'] = mirror(attacks['e'])
-    attacks['nw'] = mirror(attacks['ne'])
-    for d, st in attacks.items():
-        st.save(OUT / f"villager_attack_{d}.png")
+    for st in (strips, attacks):
+        st['sw'] = mirror(st['se'])
+        st['w'] = mirror(st['e'])
+        st['nw'] = mirror(st['ne'])
+    for d in strips:
+        strips[d].save(OUT / f"{who}_walk_{d}.png")
+        attacks[d].save(OUT / f"{who}_attack_{d}.png")
+    render(frame('s', 0)).save(OUT / f"{who}.png")
     for kind in ('wood', 'gold', 'stone', 'meat', 'berries'):
-        render(carry_frame(kind)).save(OUT / f"villager_carry_{kind}.png")
+        render(carry_frame(kind)).save(OUT / f"{who}_carry_{kind}.png")
     death = Image.new('RGBA', (FRAME_W * 4, FRAME_H))
     for f in range(4):
         death.alpha_composite(render(death_frame(f)), (FRAME_W * f, 0))
-    death.save(OUT / "villager_death.png")
-    portrait().save(ROOT / "assets" / "shared" / "ui" / "portrait_villager.png")
-    if "--sheet" in sys.argv:
+    death.save(OUT / f"{who}_death.png")
+    portrait().save(ROOT / "assets" / "shared" / "ui" / f"portrait_{who}.png")
+    if sheet:
         order = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw']
-        sheet = Image.new('RGBA', (FRAME_W * 4, FRAME_H * 8), (246, 220, 170, 255))
+        out = Image.new('RGBA', (FRAME_W * 5, FRAME_H * 18), (246, 220, 170, 255))
         for i, d in enumerate(order):
-            sheet.alpha_composite(strips[d], (0, FRAME_H * i))
-        sheet.resize((sheet.width * 3, sheet.height * 3), Image.NEAREST).save(sys.argv[sys.argv.index("--sheet") + 1])
+            out.alpha_composite(strips[d], (0, FRAME_H * i))
+            out.alpha_composite(attacks[d], (0, FRAME_H * (8 + i)))
+        out.alpha_composite(death, (0, FRAME_H * 16))
+        for i, kind in enumerate(('wood', 'gold', 'stone', 'meat', 'berries')):
+            out.alpha_composite(render(carry_frame(kind)), (FRAME_W * i, FRAME_H * 17))
+        out.alpha_composite(portrait(), (FRAME_W * 4, FRAME_H * 16 + 14))
+        out.resize((out.width * 3, out.height * 3), Image.NEAREST).save(sheet)
+
+def main():
+    who = [a for a in sys.argv[1:] if a in LOOKS] or list(LOOKS)
+    sheet = sys.argv[sys.argv.index("--sheet") + 1] if "--sheet" in sys.argv else None
+    for w in who:
+        make(w, sheet.replace(".png", f"_{w}.png") if sheet else None)
 
 if __name__ == "__main__":
     main()

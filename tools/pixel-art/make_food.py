@@ -19,7 +19,7 @@ Usage (depuis la racine du repo) :
 Dépendances : Pillow, numpy.
 
 ATTENTION (nouveau style) : ce script part des anciens dessins du villageois,
-en grand. Depuis make_villager_v2.py et bake_villager_scale.py, ces dessins
+en grand. Depuis make_humans_v2.py, ces dessins
 sont réduits à leur taille d'affichage : relancer ce script tel quel donnerait
 des personnages trop petits. Ne pas le relancer avant de le passer au nouveau
 style.

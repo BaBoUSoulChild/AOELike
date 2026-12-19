@@ -3086,9 +3086,10 @@ func _on_foe_died(u: Unit) -> void:
 
 ## Un bâtiment frappé par un autre camp : alerte et récit, avec le moyen
 ## de le défendre.
-func _on_building_attacked(b: Building, _attacker: Node) -> void:
+func _on_building_attacked(b: Building, attacker: Node) -> void:
 	if not b.is_own():
 		return
+	call_defenders(b, attacker as Unit)
 	if _clock - float(_building_alerts.get(b, -INF)) < BUILDING_ALERT_COOLDOWN:
 		return
 	_building_alerts[b] = _clock
@@ -3137,25 +3138,76 @@ func _on_villager_attacked(unit: Unit, attacker: Unit) -> void:
 ## la faune, chacun se défend seul, comme avant. Renvoie ceux qui viennent.
 var HELP_DISTANCE: float = Distances.metres("village", "entraide", 10.0)
 
+## Les soldats et les chevaliers (les vigilants, classes.cfg) viennent de
+## plus loin : DEFENSE_DISTANCE (demande du PO du 19/12, voir call_defenders).
 func call_for_help(victim: Unit, attacker: Unit) -> Array[Human]:
 	var helpers: Array[Human] = []
-	if victim == null or attacker == null or not is_instance_valid(attacker) or attacker.is_dead() \
-			or attacker.faction != Unit.Faction.ENEMY or victim.faction != Unit.Faction.PLAYER:
+	if victim == null or not _is_raider(attacker) or victim.faction != Unit.Faction.PLAYER:
 		return helpers
+	var helped_by_villager: bool = false
 	for h: Human in _villagers:
-		if h == victim or not is_instance_valid(h) or h.is_dead() or h.retired or not h.is_brave() \
-				or not h.can_attack() or not h.can_be_picked() or h.is_move_ordered() \
-				or h._state == Unit.State.ATTACKING or h._state == Unit.State.FLEEING:
+		if h == victim or not _can_answer(h):
 			continue
-		if Echelle.ground_distance(h.position, victim.position) > HELP_DISTANCE:
+		var reach: float = DEFENSE_DISTANCE if h.vigilant else HELP_DISTANCE
+		if Echelle.ground_distance(h.position, victim.position) > reach:
 			continue
 		if h.attack(attacker, false):
 			helpers.append(h)
-	if not helpers.is_empty():
-		speak(helpers[0], "entraide")
+			helped_by_villager = helped_by_villager or not h.vigilant
+	if helped_by_villager:
+		var first: Human = helpers.filter(func(h: Human) -> bool: return not h.vigilant)[0]
+		speak(first, "entraide")
 		narrate("entraide", {"victime": (victim as Human).first_name if victim is Human else "",
-			"distance": roundi(HELP_DISTANCE)}, helpers[0])
+			"distance": roundi(HELP_DISTANCE)}, first)
+	elif not helpers.is_empty():
+		_tell_defense(helpers)
 	return helpers
+
+## Défense des bâtiments (demande du PO du 19/12) : un ennemi frappe un de
+## vos bâtiments ; les soldats et les chevaliers (les vigilants) à
+## DEFENSE_DISTANCE mètres ou moins de lui lâchent ce qu'ils font et
+## viennent le frapper, puis reprennent leur tâche. Un ennemi tout proche
+## passe avant : celui qui se bat déjà continue. L'ordre de déplacement passe
+## avant aussi (décision 20), comme un ordre d'attaque d'un bâtiment ennemi.
+## Renvoie ceux qui viennent.
+var DEFENSE_DISTANCE: float = Distances.metres("village", "defense", 100.0)
+
+func call_defenders(b: Building, attacker: Unit) -> Array[Human]:
+	var defenders: Array[Human] = []
+	if b == null or not b.is_own() or not _is_raider(attacker):
+		return defenders
+	for h: Human in _villagers:
+		if not h.vigilant or not _can_answer(h):
+			continue
+		if Echelle.ground_distance(h.position, attacker.position) > DEFENSE_DISTANCE:
+			continue
+		if h.attack(attacker, false):
+			defenders.append(h)
+	if not defenders.is_empty():
+		_tell_defense(defenders, b)
+	return defenders
+
+## Un ennemi venu d'un autre camp que la faune, encore debout.
+func _is_raider(attacker: Unit) -> bool:
+	return attacker != null and is_instance_valid(attacker) and not attacker.is_dead() \
+		and attacker.faction == Unit.Faction.ENEMY
+
+## Libre de venir en aide : vivant, courageux, au village, pas à l'abri, ni
+## déjà au combat, ni en fuite, ni envoyé ailleurs par le joueur (marche ou
+## assaut d'un bâtiment ennemi).
+func _can_answer(h: Human) -> bool:
+	if not is_instance_valid(h) or h.is_dead() or h.retired or not h.is_brave() or not h.can_attack() \
+			or not h.can_be_picked() or h.is_move_ordered():
+		return false
+	if h._state == Unit.State.ATTACKING or h._state == Unit.State.FLEEING:
+		return false
+	return not (h._state == Unit.State.SIEGING and h._attack_ordered)
+
+## La bulle du premier qui accourt, et le récit, la première fois.
+func _tell_defense(defenders: Array[Human], b: Building = null) -> void:
+	speak(defenders[0], "defense")
+	var what: String = b.the_name() if b != null else "le village"
+	narrate("defense", {"distance": roundi(DEFENSE_DISTANCE), "batiment": what}, defenders[0])
 
 ## « Un villageois est attaqué », « Une soldate est attaquée » : la classe de
 ## l'humain attaqué, accordée (recette du sprint 11).

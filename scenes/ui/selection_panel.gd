@@ -39,8 +39,10 @@ const MOOD_WORDS: Array[String] = ["content", "neutre", "mécontent"]
 const COMPACT_KEYS: Array[String] = ["pv", "tache", "humeur"]
 ## Ce que fait le personnage (#173), selon son icône d'action (#151).
 const TASK_WORDS: Dictionary = {
-	"hache": "coupe du bois", "pioche": "mine", "panier": "récolte", "marteau": "bâtit",
-	"repos": "se repose", "epee": "combat", "": "attend",
+	"bois": "coupe du bois", "pierre": "taille la pierre", "or": "extrait de l'or",
+	"baies": "cueille des baies", "ble": "moissonne", "viande": "chasse",
+	"chantier": "bâtit", "reparation": "répare", "ennemi": "combat", "siege": "attaque un bâtiment",
+	"entrainement": "s'entraîne", "repos": "se repose", "": "attend",
 }
 
 var unit: Unit = null

@@ -4,7 +4,7 @@
 
 Le PO a choisi le 19 décembre 2026 un nouveau style, plus doux et plus arrondi, en gardant le pixel art et une bonne résolution. Les décors suivent **Pop'n TwinBee** (Konami, 1993) et les personnages suivent **Chrono Trigger** (Square, 1995). Les couleurs doivent être apaisantes : un jeu qu'on lance pendant une pause, ou le soir en rentrant. Les sprites ne passent pas à la résolution de la Super Nintendo, on garde la résolution actuelle (décisions 83 et 84).
 
-État : 🟢 tous les humains sont au nouveau style : villageois, artisan, soldat (et pillard), sorcière et chevalier, dans toutes leurs animations et leurs portraits, et les animaux (sanglier, lapin, cerf et leurs petits). 🟢 Tous les bâtiments aussi (Maison commune, maison, ferme, chantier, abri, caserne, écurie, camps de récolte, hôpital, hutte de la sorcière, palissade, caserne et écurie ennemies). 🟢 L'environnement aussi : sol, arbres, ressources, grotte, nuages, saisons, météo, nuit, ciel et minicarte. Les flammes et la neige des toits aussi. L'interface est encore à l'ancien style et sera redessinée peu à peu.
+État : 🟢 tous les humains sont au nouveau style : villageois, artisan, soldat (et pillard), sorcière et chevalier, dans toutes leurs animations et leurs portraits, et les animaux (sanglier, lapin, cerf et leurs petits). 🟢 Tous les bâtiments aussi (Maison commune, maison, ferme, chantier, abri, caserne, écurie, camps de récolte, hôpital, hutte de la sorcière, palissade, caserne et écurie ennemies). 🟢 L'environnement aussi : sol, arbres, ressources, grotte, nuages, saisons, météo, nuit, ciel et minicarte. Les flammes et la neige des toits aussi. L'interface est encore à l'ancien style et sera redessinée peu à peu ; 🟢 les icônes d'action et les têtes de la vue de loin sont faites.
 
 ## 12.1 Les décors, façon Pop'n TwinBee
 - **Pas de noir dans le décor.** Les teintes les plus sombres sont des prunes et des taupes rosés.
@@ -74,6 +74,10 @@ Le jeu réduisait ses grands dessins à l'affichage (× 0,7 pour les humains, ×
 - Rochers, carrière et buisson (`make_resources_v2.py`) suivent la même méthode : des tas de blocs ronds, ombre vers le prune, creux prune quand ils sont vidés.
 - Les grandes images (la grotte) sont calculées à demi-taille puis agrandies × 2 et lissées : à l'échelle 1, un dessin calculé pixel par pixel en grand fait du moiré.
 - Ciel et météo : nuages en brume lilas, brouillard lilas, nuit lilas, crépuscule pêche ; les ombres de nuages sont prune et transparentes.
+
+### Les icônes d'action et la vue de loin
+- Les icônes d'action (`tools/pixel-art/make_action_icons_v2.py`) montrent ce que vise le personnage, pas son outil (demande du PO du 19/12) : planches, briques de pierre, pépites, panier de baies, gerbe de blé, cuisse de gibier, charpente, maison rapiécée, écu fendu, mur en feu, mannequin de paille, zzz sous la lune. Un dessin de 16 × 16 écrit lettre par lettre dans les rampes de la palette, avec le contour coloré des personnages : 18 × 18, à l'échelle 1, sur une pastille crème bordée de bois rosé.
+- Vue de loin : chaque humain montre sa tête (`tools/pixel-art/make_far_heads.py`). Le script rejoue le dessin de face au repos sans l'outil (`make_humans_v2.py`, `make_knight_v2.py`), garde la coiffe et le haut des épaules, et les pose dans un médaillon de 11 pixels de rayon (les épaules rognées par le cercle, la coiffe peut dépasser). Les animaux aussi : la tête de profil tirée de leur repos (le lapin entier, × 2), le cou rogné par le cercle, les bois du cerf qui dépassent. Le jeu peint le médaillon crème, bordé de la couleur du camp.
 
 ## 12.6 Ce qu'il reste à redessiner
 Les humains, les animaux, les bâtiments, leurs flammes et l'environnement sont faits. Dans l'ordre proposé : l'interface ; l'eau, quand elle arrivera (#73).

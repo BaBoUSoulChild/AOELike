@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://4vxksqsjs7sj"
-path="res://.godot/imported/action_marteau.png-ae2e26b2c5d6ac8ff099b5b6742bca16.ctex"
+uid="uid://dn8bk03nwv5cc"
+path="res://.godot/imported/far_artisan.png-4e4c8e409171898082e4f5641dd7a5a3.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/shared/ui/action_marteau.png"
-dest_files=["res://.godot/imported/action_marteau.png-ae2e26b2c5d6ac8ff099b5b6742bca16.ctex"]
+source_file="res://assets/shared/ui/far_artisan.png"
+dest_files=["res://.godot/imported/far_artisan.png-4e4c8e409171898082e4f5641dd7a5a3.ctex"]
 
 [params]
 

@@ -40,6 +40,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Nouveau style (2) — les bâtiments** | les 14 bâtiments et leurs états, à la taille de l'emprise, échelle 1 (sans ticket, PR #192) | livré, PR #192 à fusionner après la #191 |
 | **Nouveau style (3) — l'environnement** | sol, arbres « sucettes » par taille, ressources, grotte, nuages, saisons, météo, nuit, ciel et minicarte en pastel, échelle 1 (sans ticket, PR #194) | ✅ fusionné (PR #194) |
 | **Retouches de l'environnement** | « couleurs vives » adoucies pour garder les pastels (sans ticket) | livré, PR à fusionner |
+| **Icônes d'action et têtes de loin** | icônes de la cible plutôt que de l'outil, têtes en médaillon au dézoom, humains et animaux (sans ticket) | livré, PR à fusionner |
 | 22 — Recherche et développement | #85, #77, #86 | à faire |
 | Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
@@ -483,6 +484,18 @@ Journée « détente graphisme » du PO (19/12) : après la fusion du nouveau st
 - **Calendrier rapide** (choix du PO : voir les saisons défiler) : une journée de 5 minutes fait un mois, une saison dure 15 minutes, une année une heure. La vie garde son rythme (choix du PO) : `GameClock.LIFE_PERIOD_SECONDS` = 30 minutes (6 mois), signal `new_life_period` ; `Life.month_seconds()`, `Upkeep.MINUTES_PER_MONTH`, les repas (`feed_village`), les naissances et la repousse des sentiers la suivent, F8 l'avance. Âges dits en mois et en années (`GameClock.life_text`, « 1 an et demi »), date du bandeau sans le jour (« Printemps · Mois 3 · An 1 »), chronique « Mois 1, an 1, 14 h 05 ». Textes du narrateur et de l'encyclopédie revus (« tous les 6 mois »).
 - **Saisons au complet** (demande du PO) : printemps fleuri, avec un aspect d'arbre de plus (`ResourceNode.Look.SPRING`, « fleuri » dans `climats.cfg`, dessins `_spring.png` de `make_trees_v2.py` : fleurs roses du chêne, vert tendre du bouleau et du saule, pousses claires des résineux) et une herbe d'un vert tendre. En hiver, buissons de baies nus (`berry_bush_winter*.png`, `ResourceNode.berry_texture()`) et neige sur les rochers, les buissons et la grotte : couches `_snow.png` de `tools/pixel-art/make_snow_caps.py`, un seul matériau (`ResourceNode.SNOW_MATERIAL`, `set_snow`) réglé par `game.snow_level`, partagé avec la neige des toits (PR #197, fusionnée dans cette branche). Capture : `/mnt/project-files/style-twinbee/environnement/10-saisons-printemps-hiver.png`.
 - Captures avant/après : `/mnt/project-files/style-twinbee/environnement/08-couleurs-avant-apres.png`.
+
+## Icônes d'action et têtes de loin
+Demande du PO du 19/12 (même journée graphisme) : « j'aimerais voir l'image de la cible plus que l'outil », et la tête des personnages à la place des points quand on dézoome. Pas de ticket GitHub.
+### Ce qui est livré
+- `tools/pixel-art/make_action_icons_v2.py` (remplace `make_action_icons.py`) : douze icônes de 18 × 18, à l'échelle 1 : planches (`bois`), briques (`pierre`), pépites (`or`), panier (`baies`, gardé à la demande du PO), gerbe (`ble`), cuisse (`viande`), charpente (`chantier`), maison rapiécée (`reparation`), écu fendu (`ennemi`), mur en feu (`siege`), mannequin (`entrainement`), zzz sous la lune (`repos`). Pastille crème bordée de bois rosé, sans noir.
+- `Human.activity()` rend ces clés : la nourriture se distingue par la ressource visée (champ, buisson, bête) ou, sans elle, par la charge ; une attaque sur un animal est une chasse (`viande`). `SelectionPanel.TASK_WORDS` suit (« taille la pierre », « moissonne », « chasse », « répare »…).
+- `tools/pixel-art/make_far_heads.py` : le buste de chaque humain, sans outil, dans un médaillon (`far_<qui>.png`, 28 × 38). `LodLayer.HEADS`, `head_for()`, `medal_center()` ; bord du médaillon à la couleur du camp (`dot_color`), dessinés du haut vers le bas. Les animaux aussi (demande du PO) : tête de profil du sanglier, du cerf et du lapin, et de leurs petits (`YOUNG_HEADS`), médaillon brun ou rouge. En vue de loin, la pastille d'action passe en haut à droite du médaillon.
+- Tests : `test_action_icons` (clés, tailles, position de loin), `test_far_view` (têtes, pillard, médaillon). Atelier régénéré (`build.py` : nouvelles icônes et têtes).
+- Planche et captures : `/mnt/project-files/icones-cibles/`.
+### Points à surveiller
+- Le chevalier vu de loin a la même tête que le soldat (même casque) : seul son médaillon le distingue s'il est sélectionné. À revoir si le PO le souhaite (un plumet, la tête du cheval).
+- Les icônes ne sont pas tirées des dessins des ressources : retoucher la grille du script, pas l'atelier.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

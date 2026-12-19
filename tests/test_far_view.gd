@@ -57,7 +57,26 @@ func _check_far_view() -> void:
 		"un rocher d'or a son icône ; un arbre, assez grand pour se voir, n'en a pas")
 	var boar := Boar.new()
 	check(LodLayer.dot_color(boar) == LodLayer.COLOR_HOSTILE, "un sanglier : une pastille rouge")
+	check(LodLayer.head_for(boar) == LodLayer.HEADS["sanglier"], "un sanglier vu de loin : sa tête")
 	boar.free()
+	# chaque humain montre sa tête dans un médaillon (choix du PO du 19/12/2026)
+	check(LodLayer.head_for(v) == LodLayer.HEADS["villageois"], "un villageois vu de loin : sa tête")
+	var heads_ok: bool = true
+	for id: String in ["villageois", "artisan", "soldat", "pillard", "chevalier", "sorciere", "sanglier", "cerf", "lapin"]:
+		var tex: Texture2D = LodLayer.HEADS.get(id, null)
+		heads_ok = heads_ok and tex != null and tex.get_size() == Vector2(28, 38)
+	for id: String in ["sanglier", "cerf", "lapin"]:
+		var young: Texture2D = LodLayer.YOUNG_HEADS.get(id, null)
+		heads_ok = heads_ok and young != null and young.get_size() == Vector2(28, 38)
+	check(heads_ok, "une tête de 28 × 38 pour chaque humain (pillard compris), chaque animal et chaque petit")
+	var raider := Raider.new()
+	raider.faction = Unit.Faction.ENEMY
+	check(LodLayer.head_for(raider) == LodLayer.HEADS["soldat"] and LodLayer.dot_color(raider) == LodLayer.COLOR_HOSTILE,
+		"un pillard : la tête du soldat, dans un médaillon rouge")
+	raider.free()
+	var feet: float = v.position.y - LodLayer.medal_center(v, 0.25).y
+	check(is_equal_approx(feet * 0.25, LodLayer.MEDAL_RADIUS + LodLayer.MEDAL_RIM),
+		"le médaillon se pose sur les pieds, à la même taille à l'écran")
 	await shot("vue_de_loin", game._town_center.position + Vector2(300, 200), 0.25)
 	cam.zoom = Vector2.ONE
 

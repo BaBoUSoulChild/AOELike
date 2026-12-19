@@ -3,30 +3,41 @@ extends Node2D
 class_name ActionIcons
 
 ## Icône d'action (#151, bilan avant la V1) : au-dessus de chacun de vos
-## humains, une petite pastille dit ce qu'il fait : hache (bois), panier
-## (nourriture), pioche (or, pierre), marteau (construire, réparer,
-## entretenir), zzz (repos), épée (combat, entraînement). Rien pour un humain
-## sans ordre ou qui marche. Elle garde la même taille à l'écran à tous les
-## zooms, vue de loin comprise (au-dessus de la pastille du personnage).
+## humains, une petite pastille dit ce qu'il fait. Depuis le 19/12/2026 (choix
+## du PO), elle montre ce qu'il vise plutôt que son outil : planches (bois),
+## briques (pierre), pépites (or), panier (baies), gerbe (champ), cuisse
+## (chasse), charpente (chantier), maison rapiécée (réparer, entretenir), écu
+## fendu (combat), mur en feu (assaut d'un bâtiment), mannequin
+## (entraînement), zzz (repos). Rien pour un humain sans ordre ou qui marche.
+## Elle garde la même taille à l'écran à tous les zooms ; en vue de loin, elle
+## se pose en haut à droite du médaillon du personnage (LodLayer).
 ## Le réglage « Icônes d'action » (écran titre et menu de la partie) la cache.
 
-## Rayon de la pastille et taille de l'icône, en pixels d'écran.
-const BADGE_RADIUS: float = 13.0
-const ICON_SIZE: float = 20.0
+## Rayon de la pastille et taille de l'icône (18 × 18, montrée à l'échelle 1),
+## en pixels de la fenêtre de jeu.
+const BADGE_RADIUS: float = 12.0
+const ICON_SIZE: float = 18.0
 ## Écart entre le haut de la tête et la pastille, en pixels d'écran.
 const LIFT: float = 6.0
 ## Hauteur d'un humain à l'écran au zoom 1 (1,65 m, #124).
 const HEAD: float = 50.0
-const BADGE_COLOR: Color = Color(0.08, 0.07, 0.06, 0.78)
-const BADGE_BORDER: Color = Color(0.85, 0.7, 0.35, 0.9)
+## Pastille crème bordée de bois rosé, au nouveau style (pas de noir).
+const BADGE_COLOR: Color = Color(0.98, 0.95, 0.89, 0.94)
+const BADGE_BORDER: Color = Color(0.68, 0.46, 0.39, 1.0)
 
 const TEXTURES: Dictionary = {
-	"hache": preload("res://assets/shared/ui/action_hache.png"),
-	"panier": preload("res://assets/shared/ui/action_panier.png"),
-	"pioche": preload("res://assets/shared/ui/action_pioche.png"),
-	"marteau": preload("res://assets/shared/ui/action_marteau.png"),
+	"bois": preload("res://assets/shared/ui/action_bois.png"),
+	"pierre": preload("res://assets/shared/ui/action_pierre.png"),
+	"or": preload("res://assets/shared/ui/action_or.png"),
+	"baies": preload("res://assets/shared/ui/action_baies.png"),
+	"ble": preload("res://assets/shared/ui/action_ble.png"),
+	"viande": preload("res://assets/shared/ui/action_viande.png"),
+	"chantier": preload("res://assets/shared/ui/action_chantier.png"),
+	"reparation": preload("res://assets/shared/ui/action_reparation.png"),
+	"ennemi": preload("res://assets/shared/ui/action_ennemi.png"),
+	"siege": preload("res://assets/shared/ui/action_siege.png"),
+	"entrainement": preload("res://assets/shared/ui/action_entrainement.png"),
 	"repos": preload("res://assets/shared/ui/action_repos.png"),
-	"epee": preload("res://assets/shared/ui/action_epee.png"),
 }
 
 var game: Node = null
@@ -44,10 +55,12 @@ func _process(_delta: float) -> void:
 static func icon_for(h: Human) -> Texture2D:
 	return TEXTURES.get(h.activity(), null)
 
-## Où se pose le centre de la pastille, au-dessus de la tête (ou de la
-## pastille de la vue de loin), pour ce zoom.
+## Où se pose le centre de la pastille pour ce zoom : au-dessus de la tête ;
+## en vue de loin, en haut à droite du médaillon.
 static func badge_center(h: Human, zoom: float) -> Vector2:
 	var k: float = 1.0 / zoom
+	if LodLayer.is_far(zoom) and LodLayer.head_for(h) != null:
+		return LodLayer.medal_center(h, zoom) + Vector2(LodLayer.MEDAL_RADIUS + 4.0, -LodLayer.MEDAL_RADIUS) * k
 	var above_head: float = HEAD + (LIFT + BADGE_RADIUS) * k
 	var above_dot: float = (LodLayer.DOT_RADIUS * 2.0 + LIFT + BADGE_RADIUS) * k
 	return h.position - Vector2(0.0, maxf(above_head, above_dot))

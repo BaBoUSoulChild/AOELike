@@ -217,11 +217,19 @@ SPRITES = (
     ]
     + [{"key": f"weather_{w}", "label": f"Icône météo : {wl}", "png": UI + f"weather_{w}.png",
         "ui": ("scenes/ui/clock_display.gd", "ICON_SIZE")} for w, wl in WEATHERS]
-    # icônes d'action au-dessus des villageois (#151)
+    # icônes d'action au-dessus des villageois (#151) : ce qu'il vise
     + [{"key": f"action_{a}", "label": f"Icône d'action : {al}", "png": UI + f"action_{a}.png",
         "ui": ("scenes/world/action_icons.gd", "ICON_SIZE")} for a, al in [
-            ("hache", "hache"), ("panier", "panier"), ("pioche", "pioche"),
-            ("marteau", "marteau"), ("repos", "repos"), ("epee", "épée")]]
+            ("bois", "bois"), ("pierre", "pierre"), ("or", "or"), ("baies", "baies"),
+            ("ble", "blé"), ("viande", "viande"), ("chantier", "chantier"),
+            ("reparation", "réparation"), ("ennemi", "ennemi"), ("siege", "assaut"),
+            ("entrainement", "entraînement"), ("repos", "repos")]]
+    # têtes de la vue de loin (#128), montrées à l'échelle 1
+    + [{"key": f"far_{w}", "label": f"Tête vue de loin : {wl}", "png": UI + f"far_{w}.png", "ui": 38}
+       for w, wl in [("villager", "villageois"), ("artisan", "artisan"), ("soldier", "soldat et pillard"),
+                     ("knight", "chevalier"), ("witch", "sorcière"), ("boar", "sanglier"),
+                     ("boarlet", "marcassin"), ("deer", "cerf"), ("fawn", "faon"), ("rabbit", "lapin"),
+                     ("kit", "lapereau")]]
 )
 
 

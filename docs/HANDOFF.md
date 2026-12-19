@@ -36,7 +36,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **19 — Apocalypses** | #60, #74, #78 (la sorcière ; l'observatoire attend la recherche, #85) | ✅ fusionné (PR #182) |
 | **20 — Le camp ennemi** | #80 (le mode Conquête) | livré, PR à fusionner |
 | 21 — Recherche et développement | #85, #77, #86 | à faire |
-| Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94 | — |
+| Backlog | #48, #49, #59, #73, #75, #76, #81, #87, #91, #93, #94, #183 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
 
@@ -358,6 +358,7 @@ Choix du PO du 17/12 (« C puis A », décision 80) : après le sprint Confort. 
 - Les personnages à l'abri pendant une sauvegarde ressortent au chargement (l'alerte n'est pas gardée).
 ### Reste à faire
 - L'observatoire (#78, deuxième partie) attend la technique « Astronomie » (#85, sprint 21) ; les autres apocalypses du catalogue (#60, docs/08) suivront.
+- **Nouveau principe de la sorcière, voulu par le PO (18/12, #183, Backlog, rien de codé)** : elle ne se produit plus ; c'est une entité indépendante qui vit dans la forêt, comme la faune. Elle amadoue les personnages qui passent près d'elle, s'approche du village à son gré pour « crier à l'apocalypse », et cherche à renverser le village en manipulant les esprits. Questions ouvertes dans #183 (ses prévisions restent-elles vraies, effets sur les personnages, sort de la hutte).
 - Fermer #60, #74 et la partie sorcière de #78 sur GitHub, et ranger les tickets livrés et les jalons, quand le PO le valide.
 
 ## Sprint 20 : Le camp ennemi

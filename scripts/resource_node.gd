@@ -26,11 +26,8 @@ const ROCK_SCALE: float = 1.9
 const ROCK_CENTER: Vector2 = Vector2(-4.0, 10.0)
 const BUSH_SCALE: float = 1.4
 
-const TEX_WOOD: Texture2D = preload("res://assets/shared/resources/tree.png")
 const TEX_GOLD: Texture2D = preload("res://assets/shared/resources/gold_rock.png")
-const TEX_WOOD_EMPTY: Texture2D = preload("res://assets/shared/resources/tree_stump.png")
 const TEX_GOLD_EMPTY: Texture2D = preload("res://assets/shared/resources/gold_rock_empty.png")
-const OFFSET_WOOD: Vector2 = Vector2(0.0, -28.0)
 const OFFSET_GOLD: Vector2 = Vector2(0.0, -1.5)
 ## La carrière de pierre (#70) : le rocher d'or retaillé dans le granit
 ## (tools/pixel-art/make_stone.py), même taille, même ancrage, même zone de clic.
@@ -39,12 +36,11 @@ const TEX_STONE_EMPTY: Texture2D = preload("res://assets/shared/resources/stone_
 const OFFSET_STONE: Vector2 = Vector2(0.0, -1.5)
 
 ## Étapes de coupe de l'arbre (#44) : entaillé dès le premier coup de hache
-## (sous 90 % de son bois), penché et dégarni sous la moitié (#104 : sous 1/3,
-## l'étape ne durait qu'un coup, on ne la voyait pas). Un arbre de 50 bois
-## montre chaque étape pendant deux coups (dessins tirés de tree.png par
-## tools/pixel-art/make_tree_stages.py, même taille et même ancrage).
-const TEX_WOOD_NOTCHED: Texture2D = preload("res://assets/shared/resources/tree_notched.png")
-const TEX_WOOD_LEANING: Texture2D = preload("res://assets/shared/resources/tree_leaning.png")
+## (sous 90 % de son bois), penché sous la moitié (#104). Au nouveau style,
+## chaque espèce a un dessin par taille et par saison
+## (tools/pixel-art/make_trees_v2.py) : l'arbre entaillé garde son dessin,
+## penché il tourne un peu autour de son pied ; au dernier coup, il tombe
+## tout entier depuis son pied et laisse sa souche.
 const CUT_NOTCHED_BELOW: float = 0.9
 const CUT_LEANING_BELOW: float = 0.5
 ## Une petite secousse à chaque coup de hache, au moment de l'impact (le coup
@@ -52,37 +48,18 @@ const CUT_LEANING_BELOW: float = 0.5
 const SHAKE_DELAY: float = 0.15
 const SHAKE_PIXELS: float = 2.0
 const SHAKE_TIME: float = 0.2
-## Au dernier coup, le haut de l'arbre bascule depuis l'entaille et s'efface,
-## puis il ne reste que la souche. FALL_HINGE : la pointe de l'entaille, en
-## pixels du dessin (voir make_tree_stages.py).
-const TEX_WOOD_FALLING: Texture2D = preload("res://assets/shared/resources/tree_falling.png")
-
-## L'arbre selon la saison (#72) : vert, feuilles d'automne, nu en hiver
-## (tools/pixel-art/make_seasonal_trees.py, même taille et même ancrage).
+## L'arbre selon la saison (#72) : vert, feuilles d'automne, nu en hiver.
 ## La souche ne change pas.
 enum Look { GREEN, AUTUMN, BARE }
-## Pour chaque aspect : intact, entaillé, penché, puis le haut qui tombe.
-const WOOD_LOOKS: Array = [
-	[TEX_WOOD, TEX_WOOD_NOTCHED, TEX_WOOD_LEANING, TEX_WOOD_FALLING],
-	[preload("res://assets/shared/resources/tree_autumn.png"), preload("res://assets/shared/resources/tree_notched_autumn.png"),
-		preload("res://assets/shared/resources/tree_leaning_autumn.png"), preload("res://assets/shared/resources/tree_falling_autumn.png")],
-	[preload("res://assets/shared/resources/tree_winter.png"), preload("res://assets/shared/resources/tree_notched_winter.png"),
-		preload("res://assets/shared/resources/tree_leaning_winter.png"), preload("res://assets/shared/resources/tree_falling_winter.png")],
-]
-const FALL_HINGE: Vector2 = Vector2(50.0, 81.0)
 const FALL_ANGLE: float = 1.35
 const FALL_TIME: float = 0.8
 const FALL_FADE: float = 0.3
-## Les autres espèces (#136) n'ont qu'un dessin par saison : penché, l'arbre
-## tourne un peu autour de son pied ; au dernier coup, il tombe tout entier
-## depuis son pied, et laisse la souche du chêne, à sa mesure.
 const LEAN_ANGLE: float = 0.07
 
 ## Zones de clic du sprite : enveloppe convexe des pixels opaques, en
 ## coordonnées locales du nœud (échelle et décalage déjà appliqués).
 ## Générées par tools/hit_shapes.py ; à régénérer si le PNG, SPRITE_SCALE
 ## ou les décalages changent (le test des zones de clic le vérifie).
-const HIT_WOOD: Array[Vector2] = [Vector2(-28.1, -31.0), Vector2(-21.6, -46.1), Vector2(-6.5, -58.3), Vector2(5.0, -59.0), Vector2(22.3, -54.7), Vector2(30.2, -46.1), Vector2(33.8, -33.1), Vector2(33.8, -27.4), Vector2(18.7, 9.4), Vector2(-12.2, 10.1), Vector2(-28.8, -23.0)]
 const HIT_GOLD: Array[Vector2] = [Vector2(-28.1, 9.7), Vector2(-22.3, 2.5), Vector2(-6.5, -9.7), Vector2(-2.2, -9.7), Vector2(13.0, -2.5), Vector2(20.2, 4.7), Vector2(22.3, 11.2), Vector2(18.7, 22.0), Vector2(13.0, 28.4), Vector2(0.0, 30.6), Vector2(-17.3, 25.6), Vector2(-29.5, 18.4), Vector2(-30.2, 16.9)]
 
 ## Buisson de baies (#103) : de la nourriture sûre, près de la Maison commune.
@@ -186,7 +163,7 @@ func _build_visual() -> void:
 	match resource_type:
 		Type.WOOD:
 			_sprite.texture = wood_texture(0)
-			_sprite.offset = wood_offset(tree_species)
+			_sprite.offset = wood_offset(tree_species, tree_size)
 			_sprite.scale = Vector2(wood_scale(), wood_scale())
 		Type.GOLD:
 			_sprite.texture = TEX_GOLD
@@ -217,8 +194,8 @@ func wood_scale() -> float:
 	return TreeSizes.sprite_scale(tree_size, tree_species)
 
 ## Décalage du dessin de l'arbre : son pied sur le nœud.
-static func wood_offset(species: String) -> Vector2:
-	return OFFSET_WOOD if TreeSizes.has_drawn_stages(species) else TreeSizes.sprite_offset(species)
+static func wood_offset(species: String, size: String = TreeSizes.DEFAULT) -> Vector2:
+	return TreeSizes.sprite_offset(species, size)
 
 ## Agrandissement par rapport au dessin d'avant le sprint 14 (zones de clic,
 ## chute, secousse, l'oiseau posé) : la hauteur de l'arbre, ROCK_SCALE pour
@@ -245,17 +222,15 @@ static func sprite_rect(type: Type, bush: bool = false, size: String = TreeSizes
 		return Rect2((OFFSET_BERRY - s / 2.0) * kb, s * kb)
 	if type == Type.FOOD:
 		return Rect2(-24.0, -24.0, 48.0, 32.0)  # jamais placée en début de partie
-	var tex: Texture2D = {Type.WOOD: TEX_WOOD, Type.GOLD: TEX_GOLD, Type.STONE: TEX_STONE}[type]
-	var offset: Vector2 = {Type.WOOD: OFFSET_WOOD, Type.GOLD: OFFSET_GOLD, Type.STONE: OFFSET_STONE}[type]
-	if type == Type.WOOD and not TreeSizes.has_drawn_stages(species):
-		tex = TreeSizes.texture(species, Look.GREEN)
-		offset = wood_offset(species)
+	if type == Type.WOOD:
+		var wt: Texture2D = TreeSizes.texture(species, Look.GREEN, size)
+		var k: float = TreeSizes.sprite_scale(size, species)
+		return Rect2((wood_offset(species, size) - wt.get_size() / 2.0) * k, wt.get_size() * k)
+	var tex: Texture2D = {Type.GOLD: TEX_GOLD, Type.STONE: TEX_STONE}[type]
+	var offset: Vector2 = {Type.GOLD: OFFSET_GOLD, Type.STONE: OFFSET_STONE}[type]
 	var px: Vector2 = tex.get_size()
-	if type != Type.WOOD:
-		var kr: float = SPRITE_SCALE * ROCK_SCALE
-		return Rect2((offset - px / 2.0) * kr + ROCK_CENTER * (1.0 - ROCK_SCALE), px * kr)
-	var k: float = TreeSizes.sprite_scale(size, species)
-	return Rect2((offset - px / 2.0) * k, px * k)
+	var kr: float = SPRITE_SCALE * ROCK_SCALE
+	return Rect2((offset - px / 2.0) * kr + ROCK_CENTER * (1.0 - ROCK_SCALE), px * kr)
 
 func collect(amount: int) -> int:
 	if _is_depleted:
@@ -294,7 +269,8 @@ func collect(amount: int) -> int:
 		if resource_type == Type.WOOD:
 			_fall()
 			_show_stump()
-		_sprite.texture = {Type.WOOD: TEX_WOOD_EMPTY, Type.GOLD: TEX_GOLD_EMPTY, Type.STONE: TEX_STONE_EMPTY}[resource_type]
+		else:
+			_sprite.texture = {Type.GOLD: TEX_GOLD_EMPTY, Type.STONE: TEX_STONE_EMPTY}[resource_type]
 		emit_signal("depleted", self)
 	return taken
 
@@ -322,8 +298,7 @@ func _show_cut_stage() -> void:
 		return
 	if cut_stage() < 3:
 		_sprite.texture = wood_texture(cut_stage())
-		if not TreeSizes.has_drawn_stages(tree_species):
-			_sprite.rotation = LEAN_ANGLE if cut_stage() == 2 else 0.0
+		_sprite.rotation = LEAN_ANGLE if cut_stage() == 2 else 0.0
 	if _shake_tween != null:
 		_shake_tween.kill()
 	_sprite.position.x = 0.0
@@ -336,22 +311,19 @@ func _show_cut_stage() -> void:
 	_shake_tween.tween_property(_sprite, "position:x", -SHAKE_PIXELS * look_scale(), step * 1.5)
 	_shake_tween.tween_property(_sprite, "position:x", 0.0, step * 1.5)
 
-## Le dessin de l'arbre à cette étape de coupe (0 à 2, 3 pour le haut qui
-## tombe), dans l'aspect de la saison. Les espèces autres que le chêne ont
-## un seul dessin par saison (#136).
-func wood_texture(stage: int) -> Texture2D:
-	if not TreeSizes.has_drawn_stages(tree_species):
-		return TreeSizes.texture(tree_species, look)
-	return WOOD_LOOKS[clampi(look, 0, Look.BARE)][clampi(stage, 0, 3)]
+## Le dessin de l'arbre dans l'aspect de la saison. Une espèce a un seul
+## dessin par taille et par saison : l'étape de coupe (0 à 3) ne le change
+## pas, le jeu le fait pencher.
+func wood_texture(_stage: int = 0) -> Texture2D:
+	return TreeSizes.texture(tree_species, look, tree_size)
 
-## La souche (#136) : celle du chêne, posée au pied, à la mesure de l'espèce.
+## La souche de l'espèce, à sa taille, posée au pied, à l'échelle 1.
 func _show_stump() -> void:
-	if TreeSizes.has_drawn_stages(tree_species):
-		return
-	var k: float = TreeSizes.sprite_scale(tree_size) * TreeSizes.stump_factor(tree_species)
+	var tex: Texture2D = TreeSizes.stump_texture(tree_species, tree_size)
+	_sprite.texture = tex
 	_sprite.rotation = 0.0
-	_sprite.offset = OFFSET_WOOD
-	_sprite.scale = Vector2(k, k)
+	_sprite.offset = TreeSizes.offset_of(tex)
+	_sprite.scale = Vector2.ONE
 
 ## Change l'aspect de l'arbre (#72). Une souche reste une souche.
 func set_look(value: int) -> void:
@@ -381,15 +353,9 @@ func _fall() -> void:
 	_falling = Sprite2D.new()
 	_falling.texture = wood_texture(3)
 	_falling.scale = Vector2(wood_scale(), wood_scale())
-	if TreeSizes.has_drawn_stages(tree_species):
-		var half: Vector2 = wood_texture(3).get_size() / 2.0
-		var hinge: Vector2 = FALL_HINGE - half  # depuis le centre du dessin
-		_falling.offset = -hinge
-		_falling.position = (OFFSET_WOOD + hinge) * wood_scale()
-	else:
-		# tout l'arbre bascule depuis son pied, déjà penché
-		_falling.offset = wood_offset(tree_species)
-		_falling.rotation = LEAN_ANGLE
+	# tout l'arbre bascule depuis son pied, déjà penché
+	_falling.offset = wood_offset(tree_species, tree_size)
+	_falling.rotation = LEAN_ANGLE
 	add_child(_falling)
 	var tw: Tween = create_tween()
 	tw.tween_property(_falling, "rotation", FALL_ANGLE, FALL_TIME) \
@@ -411,8 +377,7 @@ func knock() -> bool:
 	knocked = true
 	if _sprite != null:
 		_sprite.texture = wood_texture(2)
-		if not TreeSizes.has_drawn_stages(tree_species):
-			_sprite.rotation = LEAN_ANGLE
+		_sprite.rotation = LEAN_ANGLE
 	return true
 
 ## Quantité de départ.
@@ -481,14 +446,9 @@ func get_hit_shape() -> PackedVector2Array:
 	match resource_type:
 		Type.WOOD:
 			var out := PackedVector2Array()
-			if not TreeSizes.has_drawn_stages(tree_species):
-				var w: float = wood_scale()
-				for p: Vector2 in TreeSizes.hit_shape(tree_species):
-					out.append(p * w)
-				return out
-			var k: float = look_scale()
-			for p: Vector2 in HIT_WOOD:
-				out.append(p * k)
+			var w: float = wood_scale()
+			for p: Vector2 in TreeSizes.hit_shape(tree_species, tree_size):
+				out.append(p * w)
 			return out
 		Type.GOLD, Type.STONE:
 			var rock := PackedVector2Array()

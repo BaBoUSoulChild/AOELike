@@ -124,6 +124,6 @@ func _count_under_ui_at_start(map_index: int) -> int:
 		for r: Rect2 in _ui_rects():
 			if r.intersects(rect):
 				n += 1
-				log_line("carte %d : ressource %s sous l'interface au démarrage" % [map_index, res.position])
+				log_line("carte %d : ressource %s sous l'interface au démarrage (%s %s %s, %s)" % [map_index, res.position, res.resource_type, res.tree_species, res.tree_size, rect])
 				break
 	return n

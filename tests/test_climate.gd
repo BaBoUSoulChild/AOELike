@@ -153,13 +153,13 @@ func _check_bare_tree_cut() -> void:
 	var tree: ResourceNode = _trees()[0]
 	var start: int = tree.quantity
 	tree.collect(int(ceil(start * 0.2)))
-	check(tree.cut_stage() == 1 and tree._sprite.texture == ResourceNode.WOOD_LOOKS[ResourceNode.Look.BARE][1],
-		"un arbre nu entaillé reste nu")
+	var bare: Texture2D = TreeSizes.texture(tree.tree_species, ResourceNode.Look.BARE, tree.tree_size)
+	check(tree.cut_stage() == 1 and tree._sprite.texture == bare, "un arbre nu entaillé reste nu")
 	tree.collect(tree.quantity)
 	await frames(1)
-	check(tree.is_depleted() and tree._sprite.texture == ResourceNode.TEX_WOOD_EMPTY, "puis il laisse la même souche")
-	check(tree._falling != null and tree._falling.texture == ResourceNode.WOOD_LOOKS[ResourceNode.Look.BARE][3],
-		"le haut qui tombe est nu lui aussi")
+	check(tree.is_depleted() and tree._sprite.texture == TreeSizes.stump_texture(tree.tree_species, tree.tree_size),
+		"puis il laisse la même souche")
+	check(tree._falling != null and tree._falling.texture == bare, "l'arbre qui tombe est nu lui aussi")
 
 func _check_spring_again(clock: GameClock) -> void:
 	await _next_season(clock, 1.1)

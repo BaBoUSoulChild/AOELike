@@ -2868,6 +2868,13 @@ func _is_under_start_ui(type: ResourceNode.Type, pos: Vector2, bush: bool = fals
 		var ctrl := child as Control
 		if ctrl != null and ctrl.get_global_rect().grow(START_UI_MARGIN).intersects(rect):
 			return true
+	# la mini-carte se pose après les ressources (elle les marque) : sa place
+	# est réservée ici, comme _layout_mini_map la calculera
+	var w: float = minf(MiniMap.WIDTH_TOUCH if _touch_mode else MiniMap.WIDTH_MOUSE, view.x * MiniMap.MAX_SCREEN_SHARE)
+	var h: float = w / 2.0 + MiniMap.BUTTON_HEIGHT + 4.0
+	var bottom: float = minf(view.y + _help.offset_top, _help.get_global_rect().position.y) - 6.0
+	if Rect2(view.x - w - 10.0, bottom - h, w, h).grow(START_UI_MARGIN).intersects(rect):
+		return true
 	return false
 
 func _on_resource_depleted(node: ResourceNode) -> void:

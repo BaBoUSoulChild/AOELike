@@ -22,11 +22,6 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 # constante de décalage). Avec plusieurs PNG, la zone les couvre tous : l'arbre
 # garde la même zone à toutes ses étapes de coupe (#44).
 SHAPES = [
-    ("HIT_WOOD", "scripts/resource_node.gd", [
-        "assets/shared/resources/tree.png",
-        "assets/shared/resources/tree_notched.png",
-        "assets/shared/resources/tree_leaning.png",
-    ], "SPRITE_SCALE", "OFFSET_WOOD"),
     ("HIT_GOLD", "scripts/resource_node.gd", "assets/shared/resources/gold_rock.png", "SPRITE_SCALE", "OFFSET_GOLD"),
     ("HIT_BERRY", "scripts/resource_node.gd", [
         "assets/shared/resources/berry_bush.png",

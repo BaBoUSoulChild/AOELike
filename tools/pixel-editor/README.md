@@ -13,12 +13,12 @@ réels du jeu. Il couvre tous les sprites dessinés à la main :
 - le sanglier (#41) : repos, marche, attaque, coup reçu, mort et carcasse
   (pleine, puis entamée), dans 5 directions (le jeu retourne les 3 autres). Ses ébauches viennent de
   `tools/pixel-art/make_boar.py` : relancer ce script écrase les retouches ;
-- l'arbre, ses étapes de coupe (entaillé, penché, le haut qui tombe) et sa
-  souche, le rocher d'or et la mine vide, le buisson de baies plein et
-  cueilli (#103, ébauches de `tools/pixel-art/make_berry_bush.py`, qui
-  dessine aussi le villageois qui porte un panier de baies). Les étapes de coupe (#44) sont
-  tirées de l'arbre par `tools/pixel-art/make_tree_stages.py` : relancer ce
-  script écrase leurs retouches ;
+- les arbres au nouveau style : cinq espèces, trois tailles, trois saisons
+  et leur souche, à l'échelle 1 (`tools/pixel-art/make_trees_v2.py` :
+  relancer ce script écrase les retouches) ; le rocher d'or et la mine vide,
+  le buisson de baies plein et cueilli (#103, ébauches de
+  `tools/pixel-art/make_berry_bush.py`, qui dessine aussi le villageois qui
+  porte un panier de baies) ;
 - le Town Center, ses états de dégâts (endommagé, en feu, ruine) et ses
   flammes animées (#45), et les anneaux de sélection (villageois et
   bâtiment). Les états de dégâts viennent de

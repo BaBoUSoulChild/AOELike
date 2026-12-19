@@ -21,9 +21,6 @@ func run() -> void:
 # --- Les polygones couvrent tout le dessin --------------------------------
 func _check_shapes_cover_sprites() -> void:
 	var shapes: Array = [
-		["arbre", ResourceNode.HIT_WOOD, "res://assets/shared/resources/tree.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_WOOD],
-		["arbre entaillé", ResourceNode.HIT_WOOD, "res://assets/shared/resources/tree_notched.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_WOOD],
-		["arbre penché", ResourceNode.HIT_WOOD, "res://assets/shared/resources/tree_leaning.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_WOOD],
 		["rocher d'or", ResourceNode.HIT_GOLD, "res://assets/shared/resources/gold_rock.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_GOLD],
 		["buisson de baies", ResourceNode.HIT_BERRY, "res://assets/shared/resources/berry_bush.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_BERRY],
 		["buisson cueilli", ResourceNode.HIT_BERRY, "res://assets/shared/resources/berry_bush_empty.png", ResourceNode.SPRITE_SCALE, ResourceNode.OFFSET_BERRY],

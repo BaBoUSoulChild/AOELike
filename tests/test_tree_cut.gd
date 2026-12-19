@@ -1,7 +1,7 @@
 extends "res://tests/base_test.gd"
 
-## Étapes de coupe de l'arbre (#44) : entaillé, penché, secousse à chaque
-## coup de hache, chute, souche ; le bûcheron donne des coups de hache et
+## Étapes de coupe de l'arbre (#44) : entaillé, penché (il tourne autour de
+## son pied), secousse à chaque coup de hache, chute, souche ; le bûcheron donne des coups de hache et
 ## prévient quand l'arbre tombe.
 
 var _saved_bubbles: Settings.BubbleMode
@@ -21,18 +21,18 @@ func _check_stages_by_hand() -> void:
 	var per_take: int = 10
 	# après 40, 30, 20, 10, 0 bois (sur 50) : chaque étape dure deux coups (#104)
 	var expected: Array[int] = [1, 1, 2, 2, 3]
-	var textures: Array[Texture2D] = [ResourceNode.TEX_WOOD_NOTCHED, ResourceNode.TEX_WOOD_NOTCHED,
-		ResourceNode.TEX_WOOD_LEANING, ResourceNode.TEX_WOOD_LEANING, ResourceNode.TEX_WOOD_EMPTY]
+	var whole: Texture2D = TreeSizes.texture(tree.tree_species, tree.look, tree.tree_size)
+	var angles: Array[float] = [0.0, 0.0, ResourceNode.LEAN_ANGLE, ResourceNode.LEAN_ANGLE]
 	var stages: Array[int] = []
 	var ok_tex: bool = true
 	cam.position = tree.position
-	check(tree.initial_quantity() == 50 and tree.cut_stage() == 0 and sprite.texture == ResourceNode.TEX_WOOD,
-		"un arbre neuf : 50 bois, intact")
+	check(tree.initial_quantity() == 50 and tree.cut_stage() == 0 and sprite.texture == whole
+		and is_zero_approx(sprite.rotation), "un arbre neuf : 50 bois, intact")
 
 	# 1re prise : il tremble, un peu après le début du coup (l'impact), puis s'arrête
 	tree.collect(per_take)
 	stages.append(tree.cut_stage())
-	ok_tex = ok_tex and sprite.texture == textures[0]
+	ok_tex = ok_tex and sprite.texture == whole and is_equal_approx(sprite.rotation, angles[0])
 	var still_at_start: bool = is_zero_approx(sprite.position.x)
 	var moved: bool = await wait_until(func() -> bool: return absf(sprite.position.x) > 0.5, 0.6)
 	var settled: bool = await wait_until(func() -> bool:
@@ -43,7 +43,7 @@ func _check_stages_by_hand() -> void:
 	for i in range(1, 4):
 		tree.collect(per_take)
 		stages.append(tree.cut_stage())
-		ok_tex = ok_tex and sprite.texture == textures[i]
+		ok_tex = ok_tex and sprite.texture == whole and is_equal_approx(sprite.rotation, angles[i])
 		if i == 1:
 			await shot("entaille", tree.position, 2.0)
 		if i == 2:
@@ -52,14 +52,16 @@ func _check_stages_by_hand() -> void:
 	check(stages.slice(0, 4) == expected.slice(0, 4) and ok_tex,
 		"entaillé dès le premier coup, penché à la moitié : deux coups chacun (étapes %s)" % [stages])
 
-	# dernier coup : la souche, et le haut qui bascule depuis l'entaille
+	# dernier coup : la souche, et l'arbre entier qui bascule depuis son pied
 	tree.collect(per_take)
 	stages.append(tree.cut_stage())
 	var falling: Sprite2D = tree._falling
-	var aligned: bool = falling != null and _same_place(tree, falling)
-	check(tree.is_depleted() and tree.cut_stage() == 3 and sprite.texture == ResourceNode.TEX_WOOD_EMPTY
-		and tree.is_falling() and falling.texture == ResourceNode.TEX_WOOD_FALLING and aligned,
-		"au dernier coup : la souche, et le haut de l'arbre exactement à sa place, prêt à tomber")
+	var aligned: bool = falling != null and falling.position == Vector2.ZERO \
+		and falling.offset == ResourceNode.wood_offset(tree.tree_species, tree.tree_size) and is_equal_approx(falling.rotation, ResourceNode.LEAN_ANGLE)
+	check(tree.is_depleted() and tree.cut_stage() == 3
+		and sprite.texture == TreeSizes.stump_texture(tree.tree_species, tree.tree_size)
+		and tree.is_falling() and falling.texture == whole and aligned,
+		"au dernier coup : la souche, et l'arbre penché qui part de son pied, prêt à tomber")
 	var tipped: bool = await wait_until(func() -> bool:
 		return is_instance_valid(falling) and falling.rotation > 0.5, ResourceNode.FALL_TIME)
 	if tipped:
@@ -67,16 +69,6 @@ func _check_stages_by_hand() -> void:
 	var gone: bool = await wait_until(func() -> bool: return not tree.is_falling(), ResourceNode.FALL_TIME + 0.5)
 	check(tipped and gone and not tree.contains_point(tree.position + Vector2(0.0, -30.0)),
 		"il bascule de plus en plus vite, s'efface, et la souche n'est plus ciblable")
-
-## Le haut qui tombe, avant de basculer, recouvre exactement l'arbre penché.
-func _same_place(tree: ResourceNode, falling: Sprite2D) -> bool:
-	var half: Vector2 = ResourceNode.TEX_WOOD_FALLING.get_size() / 2.0
-	for px: Vector2 in [Vector2(30.0, 20.0), Vector2(60.0, 70.0), ResourceNode.FALL_HINGE]:
-		var in_tree: Vector2 = (px - half + ResourceNode.OFFSET_WOOD) * tree.wood_scale()
-		var in_fall: Vector2 = falling.position + (px - half + falling.offset) * falling.scale.x
-		if in_tree.distance_to(in_fall) > 0.01:
-			return false
-	return absf(falling.rotation) < 0.05
 
 # --- Une vraie récolte ------------------------------------------------------------
 func _check_real_harvest() -> void:

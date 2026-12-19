@@ -28,8 +28,9 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets/shared/buildings"
 
 FRAMES = 6
-FW, FH = 48, 80
-FOOT = 74            # ligne du pied de la flamme
+K = 1.35            # taille des flammes (1 : 48 × 80)
+FW, FH = 64, 104
+FOOT = 97            # ligne du pied de la flamme
 
 # du bord vers le cœur
 EDGE = COL["automne"][0]
@@ -60,9 +61,9 @@ def frame(f):
     ph = 2 * math.pi * f / FRAMES
     # bouffée de fumée : monte et pâlit pendant la boucle
     k = f / FRAMES
-    sy = FOOT - 44 - 24 * k
-    sx = FW / 2 + 5 + 4 * math.sin(ph)
-    sr = 5 + 4 * k
+    sy = FOOT - K * (44 + 24 * k)
+    sx = FW / 2 + K * (5 + 4 * math.sin(ph))
+    sr = K * (5 + 4 * k)
     smoke = np.zeros((FH, FW), bool)
     shade = np.zeros((FH, FW), bool)
     for dx, dy, rr in ((-0.55, 0.25, 0.7), (0.5, 0.3, 0.65), (0.0, -0.3, 0.8)):
@@ -77,26 +78,26 @@ def frame(f):
         a[smoke & (((X.astype(int) + Y.astype(int)) % 2) == 0)] = 0
     # trois langues
     fields = [
-        tongue(X, Y, FW / 2, FOOT, 12.0, 44 + 5 * math.sin(ph), 7.0, ph),
-        tongue(X, Y, FW / 2 - 10, FOOT, 8.0, 27 + 4 * math.sin(ph + 2.1), 5.0, ph + 2.1),
-        tongue(X, Y, FW / 2 + 10, FOOT, 8.0, 31 + 4 * math.sin(ph + 4.2), 5.0, ph + 4.2),
+        tongue(X, Y, FW / 2, FOOT, K * 12.0, K * (44 + 5 * math.sin(ph)), K * 7.0, ph),
+        tongue(X, Y, FW / 2 - K * 10, FOOT, K * 8.0, K * (27 + 4 * math.sin(ph + 2.1)), K * 5.0, ph + 2.1),
+        tongue(X, Y, FW / 2 + K * 10, FOOT, K * 8.0, K * (31 + 4 * math.sin(ph + 4.2)), K * 5.0, ph + 4.2),
     ]
     field = np.maximum.reduce(fields)
     inside = field > 0
     a[inside] = LAYERS[0]
     # couches intérieures : le champ rétréci ; le cœur penche vers le bas
-    lift = np.clip((FOOT - Y) / 50.0, 0, 1)
+    lift = np.clip((FOOT - Y) / (K * 50.0), 0, 1)
     for i, c in enumerate(LAYERS[1:], 1):
-        m = field - (2.2 * i + 3.0 * lift * i) > 0
+        m = field - K * (2.2 * i + 3.0 * lift * i) > 0
         a[m] = c
     # reflet en haut à gauche de la grande langue
-    hi = inside & (fields[0] > 1.5) & (fields[0] < 3.2) & (X < FW / 2 - 1) & (Y < FOOT - 14)
+    hi = inside & (fields[0] > 1.5) & (fields[0] < 3.4) & (X < FW / 2 - 1) & (Y < FOOT - K * 14)
     a[hi] = LAYERS[3]
     # étincelles
     for i in range(3):
         t = (k + i / 3.0) % 1.0
-        ex = int(FW / 2 + 14 * math.sin(i * 2.4 + ph * 0.5))
-        ey = int(FOOT - 30 - 34 * t)
+        ex = int(FW / 2 + K * 14 * math.sin(i * 2.4 + ph * 0.5))
+        ey = int(FOOT - K * (30 + 34 * t))
         if 0 <= ex < FW and 0 <= ey < FH and a[ey, ex, 3] == 0:
             a[ey, ex] = LAYERS[3] if t < 0.6 else LAYERS[2]
     # contour : brun rosé autour du feu, la fumée garde le sien

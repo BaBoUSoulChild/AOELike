@@ -177,6 +177,15 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B8 : « Continuer » reprend le camp et son calendrier.
 - B9, B10 (niveau A) : victoire quand caserne et écurie tombent ; article « Le camp ennemi ».
 
+## Sprint 21 — La sorcière de la forêt (#183)
+- A : `witch` (réécrit), `apocalypses`, `earthquake`, `mood`, `save`, `encyclopedia`, `narrator`.
+- B1 : Village paisible, apocalypses « Rares » : le menu « Construire » n'a plus la hutte de la sorcière.
+- B2 : F5 : toast « Une sorcière s'est installée dans la forêt, … » et récit ; un clic sur le toast mène à sa hutte, dans une clairière, visible malgré les arbres.
+- B3 : F5 encore : « La sorcière sort de la forêt et vient au village » ; elle marche jusqu'à la Maison commune et va vers les habitants.
+- B4 : après une vingtaine de secondes près d'elle, l'humeur baisse ; un clic sur un habitant amadoué : « La sorcière a peut-être raison. »
+- B5 : habitant sélectionné, clic droit sur la sorcière : « La sorcière s'enfuit : elle ira s'installer plus loin » et récit.
+- B6 (niveau A) : prophétie au village (« La sorcière crie à l'apocalypse : … »), fausse alerte qui fâche le village, réinstallation plus loin, hutte cassée, sauvegarde.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

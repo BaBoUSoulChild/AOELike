@@ -11,7 +11,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | **Or** | 🟢 | rochers d'or ; filons ouverts par un séisme 🟢 | artisan, soldat, chevalier, caserne, écurie, armes célestes | #46, #47, #54 |
 | **Nourriture** | 🟢 (#52, #103, #71) | buissons de baies, carcasses de sanglier, fermes (#71) ; puis lapins, cerfs | villageois (50, #148), soldat, chevalier, alimentation de chacun | #52, #68, #148 |
 | **Pierre** | 🟢 (#70) | carrières ; filons ouverts par un séisme 🟢 | bâtiments en pierre (et leur réparation) ; fondations renforcées contre les séismes 🟢 ; plus tard entretien | #70 |
-| **Métal céleste** | Sprint 21 | cratères de météorites | armes et armures (#86), monnaie (#87) | #77 |
+| **Métal céleste** | 🟢 (#77) | cratères de météorites | armes et armures (#86), monnaie (#87) | #77 |
 | **Pièces (trésor)** | Backlog | impôts sur les échanges | acheter aux marchands et aux autres villages, financer de grands projets | #87 |
 
 | Règle | Valeur | Statut |
@@ -121,10 +121,10 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 **En jeu** (sprint 19, #74). Le séisme ouvre des fissures dans le sol, et de nouveaux filons apparaissent le long des fissures : environ un tous les deux points de magnitude 🟡, or et pierre en alternance, sur une tuile libre (ni sous un bâtiment, ni sous un personnage, ni près d'une grotte). Ce sont des rochers d'or et des carrières ordinaires, de la quantité habituelle 🟡. Un toast dit « Le séisme a ouvert 2 filons le long des fissures » (`Game.open_veins`).
 
 ### Bois dispersé
-**Backlog** (#75). La tornade disperse du bois déjà coupé le long de son passage : il n'y a plus qu'à le ramasser, sans abattre d'arbre 🔵. Quantité ⚪.
+🟢 **En jeu** (#75). La tornade disperse du bois déjà coupé le long de son passage : il n'y a plus qu'à le ramasser, sans abattre d'arbre 🔵. 60 % 🟡 du bois des arbres arrachés retombe en tas de 40 🟡 au plus.
 
 ### Cratère de métal céleste
-**Sprint 21** (#77). Les météorites laissent du métal céleste dans les cratères 🔵. Il se récolte comme l'or, mais il est rare 🔵. Quantité ⚪. Apparence : cratère avec du métal, icône 🔵.
+🟢 **En jeu** (#77). Les météorites laissent du métal céleste dans les cratères 🔵 : un gisement au fond de 15 % 🟡 des cratères, au moins un par pluie, de 60 à 120 🟡 unités. Il se récolte comme l'or, à la pioche, mais il est rare 🔵. Apparence : roche aux éclats bleu glacier, icône assortie ; il apparaît dans la barre des réserves au premier gisement. Il ne sert encore à rien : armes et armures (#86), monnaie (#87).
 
 ### Opportunités du tsunami (propositions)
 **Backlog** (#76), si la carte a une côte (#73) : bois flotté échoué, poissons et coquillages (nourriture), limon fertile qui rend les fermes plus productives un temps 🔵.

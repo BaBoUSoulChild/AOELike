@@ -38,7 +38,7 @@ Réglages : `resources/apocalypses.cfg`. Article de l'encyclopédie : « Les apo
 | **Se protéger** | bon entretien ; le **bois** résiste mieux que la pierre ; fondations renforcées par un artisan ; éloigner les gens des bâtiments fragiles | **abri** ; bâtiments en **pierre** ; haies brise-vent | **digues** 🔵 ; construire loin du rivage ; pierre plutôt que bois ; évacuer | **abri** ; évacuer la zone annoncée par l'observatoire |
 | **Opportunité** | **filons** d'or et de pierre le long des brèches 🔵 | **bois déjà coupé** dispersé, à ramasser 🔵 | bois flotté, poissons et coquillages, limon fertile 🔵 | **métal céleste** dans les cratères 🔵 |
 
-Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en jeu 🟢 depuis le sprint 19 (voir 8.4), la tornade depuis le 20/12 (voir 8.6), sans les haies brise-vent.
+Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en jeu 🟢 depuis le sprint 19 (voir 8.4), la tornade depuis le 20/12 (voir 8.6), sans les haies brise-vent, la pluie de météorites depuis le 20/12 aussi (voir 8.7), sans l'observatoire.
 
 ## 8.3 Prévoir les apocalypses (#78)
 🔵 Ni la sorcière ni l'observatoire ne ratent une vraie apocalypse (100 % de rappel). Les deux peuvent donner de fausses alertes.
@@ -100,5 +100,24 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en
 | Sauvegarde | une tornade en route reprend là où elle en était (clé `tornades`) | 🟢 |
 | Pas encore | les haies brise-vent (proposition), plus fréquente en climat tropical (#72) | ⚪ |
 
-## 8.7 Autres idées, à ouvrir en tickets plus tard
+## 8.7 La pluie de météorites dans le jeu (#77)
+| Règle | Valeur | Statut |
+|---|---|---|
+| Force, zone | 1 à 5 ; les météorites tombent dans un rayon de 7 m 🟡 par point de force autour du centre | 🟢 🟡 |
+| Signes | des traînées de feu zèbrent le ciel, les bêtes fuient ; toast « Des traînées de feu zèbrent le ciel… : une pluie de météorites approche » | 🟢 |
+| Impacts | 3 + 3 🟡 par point de force (6 à 18), à des points tirés au hasard dans la zone, étalés sur 6 s + 2 s 🟡 par point | 🟢 🟡 |
+| L'ombre | 2,5 s 🟡 avant chaque impact, une ombre cerclée de rouge grandit au sol : le temps de s'écarter | 🟢 |
+| Souffle | 3 m + 0,4 m 🟡 par point de force autour de l'impact ; tout est moins touché au bord (jusqu'à 30 % au bord) | 🟢 🟡 |
+| Bâtiments | 10 % 🟡 de leurs PV max par point de force au centre ; × matériau (bois 1, pierre 0,7 🟡) × entretien ; s'il n'y survit pas, il s'effondre | 🟢 🟡 |
+| Personnages | blessés de 6 PV 🟡 par point de force au centre, sonnés 1 s ; pas ceux qui sont à l'abri | 🟢 🟡 |
+| Arbres | arrachés tout près de l'impact ; à 6 m 🟡 autour, ils prennent feu (60 % 🟡), brûlent 12 s 🟡 puis il reste une souche, le bois est perdu | 🟢 🟡 |
+| Cratère | de la terre brûlée et des braises, qui s'efface en 5 min 🟡 ; on passe dessus | 🟢 |
+| Opportunité | 🔵 le **métal céleste** : un gisement au fond de 15 % 🟡 des cratères (au moins un par pluie), de 60 à 120 🟡 unités ; il s'extrait à la pioche comme l'or ; il apparaît dans la barre des réserves au premier gisement | 🟢 🟡 |
+| Bilan | à la fin, un toast : impacts, bâtiments touchés et détruits, habitants blessés (et tués), arbres arrachés ou en feu ; un autre : le métal à extraire ; le narrateur | 🟢 |
+| Son | chaque météorite siffle en tombant puis explose ; la musique : alerte aux signes, musique du séisme quand la pluie commence | 🟢 |
+| Mode Cataclysme | bouton « Météorites » ; le bouton attend la fin de la pluie, le panneau dit « Les météorites tombent (encore … s) » | 🟢 |
+| Sauvegarde | une pluie en cours reprend là où elle en était, les cratères restent (clés `meteores`, `crateres`) | 🟢 |
+| Pas encore | l'observatoire qui annonce la zone (#78 plus tard), l'usage du métal (forge #86, monnaie #87) | ⚪ |
+
+## 8.8 Autres idées, à ouvrir en tickets plus tard
 Incendie de forêt qui se propage, inondation, sécheresse, blizzard, éruption volcanique, éclipse, épidémie (liée à la santé, #68), nuée de criquets (liée à la nourriture).

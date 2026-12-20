@@ -65,6 +65,16 @@ SECTIONS: dict[str, Section] = {
         arpege=False,
         batterie=["t.......t.......", "t.......t...t..."],
     ),
+    # Le séisme (demande du PO du 20/12 : « une musique qui montre l'alerte
+    # de la situation ») : ré phrygien et le triton (sol dièse), le tambour
+    # grave qui roule, les arpèges qui s'affolent. Il prend la suite de la
+    # sirène et de la tension des signes, au moment du choc.
+    "seisme": Section(
+        "seisme", tempo=132, duty=0.125, basse="galop",
+        melodie="D2 z D _E2 z D | D2 z D ^G2 A2 | d2 z d _e2 z d | ^c4 d2 z2",
+        accords="Dm Eb Dm A",
+        batterie=["t.t.t...t.t.t.s.", "t.t.t...t.ttsss."],
+    ),
     # Le combat. Ré mineur harmonique : si bémol, puis le do dièse de l'accord de la.
     "combat": Section(
         "combat", tempo=150, duty=0.125, basse="galop",
@@ -153,7 +163,49 @@ def ecroulement() -> np.ndarray:
     return rumble + fall
 
 
+def _secousses(n: int, seed: int) -> np.ndarray:
+    """Le sol qui tremble : un volume qui bat irrégulièrement, de 4 à 11 fois
+    par seconde, comme des secousses."""
+    rng = np.random.default_rng(seed)
+    t = np.arange(n) / SR
+    wob = np.zeros(n)
+    for f in (4.3, 6.1, 8.7, 11.2):
+        wob += np.sin(2 * np.pi * f * t + rng.uniform(0, 6.28))
+    return (0.55 + 0.45 * np.clip(wob / 2.2, -1, 1)).astype(np.float32)
+
+
+def grondement() -> np.ndarray:
+    """Le séisme (demande du PO du 20/12) : un grondement grave qui monte,
+    secoue le sol quatre secondes, puis s'éteint. Plus ou moins fort selon la
+    magnitude, sourd pour les signes et les répliques (le jeu règle le volume)."""
+    n = _n(4.5)
+    t = np.arange(n) / SR
+    env = np.minimum(1.0, t / 0.4) * np.clip((4.5 - t) / 1.8, 0, 1)
+    env = np.round(env * 15) / 15
+    roar = osc_noise(420, n, 77) * 0.55 + osc_noise(900, n, 4242) * 0.25
+    sub = osc_triangle(42 + 6 * np.sin(2 * np.pi * 0.7 * t), n) * 0.6
+    return (roar + sub) * env * _secousses(n, 3)
+
+
+def fracas() -> np.ndarray:
+    """La faille avale ce qui est sur son chemin : un craquement, puis les
+    pierres et les poutres qui roulent dans le trou."""
+    n = _n(1.8)
+    rng = np.random.default_rng(11)
+    crack = osc_noise(20000, n) * envelope(n, 1, 0) ** 5 * 0.6
+    fall = osc_triangle(np.linspace(110, 30, n), n) * envelope(n, 1, 0) * 0.5
+    rubble = np.zeros(n, dtype=np.float32)
+    for _ in range(26):
+        at = int(rng.uniform(0.05, 1.5) * SR)
+        m = _n(rng.uniform(0.03, 0.09))
+        m = min(m, n - at)
+        rubble[at:at + m] += osc_noise(rng.choice([3000, 6000, 12000]), m, int(rng.integers(0, 9999))) \
+            * envelope(m, 1, 0) * rng.uniform(0.15, 0.4) * (1 - at / n)
+    return crack + fall + rubble
+
+
 BRUITAGES = {
     "hache": hache, "pioche": pioche, "marteau": marteau, "piece": piece,
     "epee": epee, "coup": coup, "foudre": foudre, "ecroulement": ecroulement,
+    "grondement": grondement, "fracas": fracas,
 }

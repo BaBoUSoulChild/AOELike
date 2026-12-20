@@ -962,9 +962,9 @@ func _build_music() -> void:
 	music.start(clock.is_night())
 
 ## Un bruitage à cet endroit du monde (Vector2.INF : partout).
-func play_sfx(sound: String, at: Vector2 = Vector2.INF) -> void:
+func play_sfx(sound: String, at: Vector2 = Vector2.INF, volume_db: float = 0.0) -> void:
 	if music != null:
-		music.sfx(sound, at)
+		music.sfx(sound, at, volume_db)
 
 ## Un coup échangé avec un autre camp : la musique passe au combat.
 func _music_fight() -> void:
@@ -5944,6 +5944,11 @@ func _on_apocalypse_signs(e: Apocalypses.Event) -> void:
 	if _ambience != null and _ambience.is_on():
 		_ambience.spawn_flock()
 	_camera_shake(e.center, 0.15 * e.magnitude, 2.0)
+	# le sol gronde, sourdement ; la sirène, puis la tension (demande du PO, 20/12)
+	if e.kind == "seisme":
+		play_sfx("grondement", Vector2.INF, quake_volume_db(e) - 12.0)
+	if music != null:
+		music.quake_warned()
 
 ## Le choc.
 func _on_apocalypse_struck(e: Apocalypses.Event) -> void:
@@ -5981,6 +5986,15 @@ static func quake_falloff(e: Apocalypses.Event, at: Vector2) -> float:
 		return 0.0
 	return clampf(1.0 - Echelle.ground_distance(at, e.center) / e.radius, 0.0, 1.0)
 
+## Le volume du grondement : plein à magnitude 5, 3 dB de moins par point
+## en dessous, et plus sourd quand la caméra regarde loin de l'épicentre.
+func quake_volume_db(e: Apocalypses.Event) -> float:
+	var db: float = -3.0 * (5 - clampi(e.magnitude, 1, 5))
+	if _camera != null:
+		var d: float = Echelle.ground_distance(_camera.position, e.center)
+		db += linear_to_db(clampf(1.0 - d / 600.0, 0.3, 1.0))
+	return db
+
 ## Les dégâts du séisme sur ce bâtiment, en PV : une part de ses PV maximum
 ## par point de magnitude, moins loin de l'épicentre, multipliée par son
 ## matériau, son renfort et son entretien.
@@ -5997,6 +6011,10 @@ static func quake_damage(e: Apocalypses.Event, b: Building) -> float:
 func _earthquake(e: Apocalypses.Event) -> Dictionary:
 	var seconds: float = Apocalypses.num("seisme", "duree", 6.0) * (0.5 + 0.1 * e.magnitude)
 	_camera_shake(e.center, 0.2 * e.magnitude, seconds)
+	# le grondement et la musique du séisme (demande du PO, 20/12)
+	play_sfx("grondement", Vector2.INF, quake_volume_db(e) - (6.0 if e.aftershock else 0.0))
+	if music != null:
+		music.quake_struck()
 	var rng: RandomNumberGenerator = apocalypses.rng
 	# la faille du choc principal (elle reste, et engloutit ce qui s'y trouve),
 	# les fissures fines d'une réplique (elles s'effacent)
@@ -6012,6 +6030,9 @@ func _earthquake(e: Apocalypses.Event) -> Dictionary:
 		cracks.setup_fault(fault_origin(e.center), Echelle.tiles(Apocalypses.num("seisme", "faille_longueur", 16.0)) * e.magnitude,
 			e.magnitude, fault_width(e.magnitude), rng, Vector2i(MAP_W, MAP_H), _fault_forbidden)
 		swallowed = _open_fault(cracks, rng)
+		# le fracas de ce que la faille avale
+		if int(swallowed.get("batiments", 0)) + int(swallowed.get("arbres", 0)) > 0:
+			play_sfx("fracas", Vector2.INF, quake_volume_db(e))
 	# les fissures fines effacées sont libérées : on les oublie (sans typer
 	# le paramètre, qu'un objet libéré ferait échouer)
 	_cracks.assign(_cracks.filter(func(c: Variant) -> bool: return is_instance_valid(c)))

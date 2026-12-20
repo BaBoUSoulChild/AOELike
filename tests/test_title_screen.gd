@@ -53,6 +53,8 @@ func _check_showcase() -> void:
 	check(bd.mouse_filter == Control.MOUSE_FILTER_IGNORE and bd.viewport.gui_disable_input,
 		"la vitrine ne prend ni les clics ni les touches du menu")
 	check(not g.is_processing_input() and not g.is_processing_unhandled_input(), "la vitrine n'écoute pas le clavier ni la souris")
+	check(title.music != null and title.music.current == "titre" and g.music == null,
+		"l'écran titre joue le thème sans la basse ; la vitrine reste muette")
 
 func _check_village() -> void:
 	var g: Node = bd.game

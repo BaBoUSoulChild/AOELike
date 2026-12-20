@@ -138,6 +138,46 @@ body {
 		<script>
 const GODOT_CONFIG = $GODOT_CONFIG;
 const GODOT_THREADS_ENABLED = $GODOT_THREADS_ENABLED;
+// Le son (#59) : le navigateur garde le son coupé tant qu'on n'a pas touché
+// la page (règle des navigateurs, pas du jeu). On réveille le son au tout
+// premier geste, n'importe où et même pendant le chargement : clic, touche,
+// doigt. Le jeu apprend alors que le son était bloqué (window.eoeAudioWoke)
+// et relance la musique de l'écran titre depuis son début.
+(function () {
+	const Native = window.AudioContext || window.webkitAudioContext;
+	if (!Native) {
+		return;
+	}
+	const contexts = [];
+	window.eoeAudioWoke = false;
+	function Tracked(...args) {
+		const ctx = new Native(...args);
+		contexts.push(ctx);
+		return ctx;
+	}
+	Tracked.prototype = Native.prototype;
+	window.AudioContext = Tracked;
+	if (window.webkitAudioContext) {
+		window.webkitAudioContext = Tracked;
+	}
+	function wake() {
+		for (const ctx of contexts) {
+			if (ctx.state === 'suspended') {
+				window.eoeAudioWoke = true;
+				ctx.resume();
+			}
+		}
+		if (contexts.length > 0) {
+			for (const type of ['pointerdown', 'keydown', 'touchend']) {
+				window.removeEventListener(type, wake, true);
+			}
+		}
+	}
+	for (const type of ['pointerdown', 'keydown', 'touchend']) {
+		window.addEventListener(type, wake, true);
+	}
+}());
+
 const engine = new Engine(GODOT_CONFIG);
 
 (function () {

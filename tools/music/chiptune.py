@@ -148,6 +148,16 @@ def drum(kind: str) -> np.ndarray:
     if kind == "h":  # charleston
         n = int(0.04 * SR)
         return osc_noise(30000, n) * envelope(n, 1, 0) * 0.14
+    if kind == "c":  # clap électronique : trois éclats de bruit serrés, puis la traîne
+        n = int(0.16 * SR)
+        env = np.zeros(n, dtype=np.float32)
+        for start in (0.0, 0.011, 0.022):
+            i = int(start * SR)
+            m = int(0.012 * SR)
+            env[i:i + m] = np.maximum(env[i:i + m], np.linspace(1.0, 0.3, m))
+        tail = int(0.034 * SR)
+        env[tail:] = np.maximum(env[tail:], envelope(n - tail, 0.7, 0, 30))
+        return osc_noise(14000, n, 777) * env * 0.3
     if kind == "t":  # tambour grave (tension)
         n = int(0.3 * SR)
         f = np.linspace(110, 70, n)
@@ -168,7 +178,9 @@ class Section:
     accords: str                      # un accord par mesure de 4 temps
     basse: str = "racine"             # racine | galop | bourdon | aucune
     arpege: bool = True
-    batterie: list[str] = field(default_factory=list)  # grilles de 16 pas
+    ## Grilles de 16 pas, une par mesure (elles tournent). Plusieurs couches
+    ## dans une même mesure se séparent par « + » : « k...c...+h.h.h.h. ».
+    batterie: list[str] = field(default_factory=list)
     duty: float = 0.25
     volume_melodie: float = 0.5
     boucle: bool = True
@@ -222,10 +234,10 @@ class Section:
                 elif self.basse == "bourdon":
                     evts.append((t0, "bass", ch[0] - 12, self.mesure))
                 if self.batterie:
-                    grille = self.batterie[i % len(self.batterie)]
-                    for k, c in enumerate(grille):
-                        if c != ".":
-                            evts.append((t0 + k * dc, "drum", c, 0))
+                    for grille in self.batterie[i % len(self.batterie)].split("+"):
+                        for k, c in enumerate(grille.strip()):
+                            if c != ".":
+                                evts.append((t0 + k * dc, "drum", c, 0))
         return evts
 
     def render_events(self, evts, n: int) -> np.ndarray:

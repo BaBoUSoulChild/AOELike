@@ -27,13 +27,15 @@ func _check_tap_in_front_or_behind() -> void:
 	var saved: Vector2 = v2.position
 	_select_only(v2)
 	v2.position = tree.position + Vector2(0, 24)  # devant l'arbre
+	game.fold_panels()  # fiche fermée (20/12)
 	game._handle_tap(tree.position + Vector2(0, -20))
 	check(game._selected_units.is_empty(), "tap sur un villageois sélectionné dessiné devant l'arbre : désélection")
 	_select_only(v2)
 	v2.position = tree.position + Vector2(0, -14)  # derrière l'arbre
+	game.fold_panels()
 	game._handle_tap(tree.position + Vector2(0, -30))
-	check(v2.is_selected and v2._target_resource == tree,
-		"tap sur un arbre qui cache le villageois sélectionné : ordre de récolte")
+	check(not v2.is_selected and v2._target_resource == tree,
+		"tap sur un arbre qui cache le villageois sélectionné : ordre de récolte, puis désélection")
 	v2.position = saved
 	v2.move_to(saved)
 	game._deselect_all()

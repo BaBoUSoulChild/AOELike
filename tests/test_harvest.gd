@@ -35,6 +35,7 @@ func run() -> void:
 	v1.position = saved1
 	game._deselect_all()
 	game._handle_select(v2.position + Vector2(0, -30))
+	game.fold_panels()  # fiche fermée (20/12)
 	game._handle_tap(v2.position + Vector2(0, -30))
 	check(game._selected_units.is_empty(), "tap sur le corps d'un villageois sélectionné le désélectionne")
 

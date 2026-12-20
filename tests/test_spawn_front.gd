@@ -44,6 +44,7 @@ func run() -> void:
 	game._deselect_all()
 	game._handle_tap(tap)
 	var first: Human = game._selected_units[0] if game._selected_units.size() == 1 else null
+	game.fold_panels()  # fiche fermée (20/12)
 	game._handle_tap(tap)
 	var second: Human = game._selected_units[0] if game._selected_units.size() == 1 else null
 	check(first != null and second != null and first != second and [a, b].has(first) and [a, b].has(second),
@@ -53,6 +54,7 @@ func run() -> void:
 	await frames(2)
 	game._deselect_all()
 	game._handle_tap(a.position + Vector2(0, -22))
+	game.fold_panels()
 	game._handle_tap(a.position + Vector2(0, -22))
 	check(game._selected_units.is_empty(), "seul sous le doigt : le tap sur le sélectionné le désélectionne, comme avant")
 

@@ -122,7 +122,11 @@ func _check_ok_then_order() -> void:
 	game._multi_bar._ok.pressed.emit()
 	check(not game.is_multi_selecting() and not game._multi_bar.visible and _sel().size() == 3,
 		"OK : le mode se ferme, la sélection reste")
+	check(game.sheet_open(), "la fiche du groupe s'ouvre, avec le menu « Construire »")
 	var tree: ResourceNode = nearest_resource(ResourceNode.Type.WOOD, a.position)
+	game._handle_tap(tree.position + Vector2(0, -20))
+	check(_sel().size() == 3 and not game.sheet_open() and a._state != Unit.State.GOING_TO_RES,
+		"un premier tap ferme la fiche, sans ordre")
 	game._handle_tap(tree.position + Vector2(0, -20))
 	await frames(1)
 	# le soldat : couper du bois n'est pas son métier, on confirme d'abord
@@ -132,7 +136,8 @@ func _check_ok_then_order() -> void:
 	game.off_class_dialog.confirmed.emit()
 	game.off_class_dialog.hide()
 	await frames(1)
-	check(soldier._state == Unit.State.GOING_TO_RES, "« Oui, quand même » : le soldat y va aussi")
+	check(soldier._state == Unit.State.GOING_TO_RES and _sel().is_empty(),
+		"« Oui, quand même » : le soldat y va aussi, la sélection se vide")
 	for v: Human in [a, b, soldier]:
 		v.stop()
 

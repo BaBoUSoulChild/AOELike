@@ -4,6 +4,8 @@ extends "res://tests/base_test.gd"
 ## reste donne l'ordre. Sur un bâtiment : l'ordre s'il a un sens, sinon la
 ## sélection. Tap sur le sélectionné et bouton ✕ : désélection. Un tap qui
 ## ne touche personne prend le personnage le plus proche, à 24 pixels près.
+## Fiche ouverte (20/12) : le premier tap sur la carte la ferme seulement ;
+## l'ordre donné, la sélection se vide et l'anneau s'efface.
 
 var tc: TownCenter
 var a: Human
@@ -51,21 +53,39 @@ func _free_spot() -> Vector2i:
 func _selected() -> Array[Human]:
 	return game._selected_units
 
+## Un tap, fiche fermée : la règle de l'ordre et de la sélection.
+func _tap(pos: Vector2) -> void:
+	game.fold_panels()
+	game._handle_tap(pos)
+
 # --- Tap sur un des siens ---------------------------------------------------------------
 func _check_tap_on_own() -> void:
 	game._handle_tap(a.position + Vector2(0, -20))
 	check(_selected() == [a], "sans sélection, un tap sur un villageois le sélectionne")
 	var a_pos: Vector2 = a.position
+	check(game.sheet_open() and game.help_text().contains("tapez la carte pour fermer la fiche"),
+		"sa fiche s'ouvre en entier ; l'aide dit qu'un tap sur la carte la ferme")
 	game._handle_tap(b.position + Vector2(0, -20))
+	check(_selected() == [a] and not b.is_selected and not game.sheet_open() and game._selection_panel.collapsed,
+		"fiche ouverte : un tap, même sur un autre personnage, ferme la fiche ; la sélection reste")
+	game._handle_tap(a.position + Vector2(0, 150))
+	check(_selected().is_empty() and a._moving and a.is_order_ring_fading(),
+		"fiche fermée : un tap sur le sol l'y envoie, la sélection se vide, son anneau s'efface")
+	a.stop()
+	a.position = a_pos
+	game._handle_tap(a.position + Vector2(0, -20))
+	a_pos = a.position
+	_tap(b.position + Vector2(0, -20))
 	check(_selected() == [b] and not a.is_selected,
 		"un tap sur un autre villageois le sélectionne à la place du premier")
 	check(a._state == Unit.State.FREE and a.position.distance_to(a_pos) < 1.0,
 		"le premier ne part pas marcher vers lui")
-	game._handle_tap(soldier.position + Vector2(0, -20))
+	_tap(soldier.position + Vector2(0, -20))
 	check(_selected() == [soldier], "un tap sur un soldat le sélectionne aussi")
-	game._handle_tap(soldier.position + Vector2(0, -20))
+	_tap(soldier.position + Vector2(0, -20))
 	check(_selected().is_empty(), "un tap sur le personnage sélectionné le désélectionne")
-	game._handle_tap(a.position + Vector2(0, -20))
+	_tap(a.position + Vector2(0, -20))
+	game.fold_panels()
 	check(game.help_text().contains("Tap sur un autre : le sélectionner") and game.help_text().contains("✕"),
 		"la barre d'aide au doigt explique comment changer de personnage et le bouton ✕")
 	game._deselect_all()
@@ -76,9 +96,9 @@ func _check_buildings() -> void:
 	clear_resources_at(site.position + Vector2(0, -10))
 	# un chantier : bâtir
 	game._handle_tap(a.position + Vector2(0, -20))
-	game._handle_tap(site.position + Vector2(0, -10))
-	check(_selected() == [a] and a._state == Unit.State.GOING_TO_BUILD,
-		"chantier : le villageois sélectionné part le bâtir, la sélection ne change pas")
+	_tap(site.position + Vector2(0, -10))
+	check(_selected().is_empty() and a._state == Unit.State.GOING_TO_BUILD,
+		"chantier : le villageois sélectionné part le bâtir, puis la sélection se vide")
 	game._on_build_tick(a, site, site.work_needed)
 	await frames(2)
 	check(site.built, "la maison est terminée")
@@ -86,15 +106,15 @@ func _check_buildings() -> void:
 	# intact, rien à y faire : il est sélectionné
 	game._deselect_all()
 	game._handle_tap(a.position + Vector2(0, -20))
-	game._handle_tap(site.position + Vector2(0, -30))
+	_tap(site.position + Vector2(0, -30))
 	check(_selected().is_empty() and game._selected_building == site,
 		"maison intacte : elle est sélectionnée, le villageois ne l'est plus")
 	# abîmé : réparer
 	site.take_damage(site.health.max_hp * 0.4)
 	game._select_building(null)
 	game._handle_tap(a.position + Vector2(0, -20))
-	game._handle_tap(site.position + Vector2(0, -30))
-	check(_selected() == [a] and a._state == Unit.State.GOING_TO_REPAIR,
+	_tap(site.position + Vector2(0, -30))
+	check(_selected().is_empty() and a._state == Unit.State.GOING_TO_REPAIR,
 		"maison abîmée : le villageois part la réparer")
 	a.stop_repair()
 	# en ruine : pas d'ordre, elle est sélectionnée
@@ -102,13 +122,13 @@ func _check_buildings() -> void:
 	await frames(1)
 	game._deselect_all()
 	game._handle_tap(a.position + Vector2(0, -20))
-	game._handle_tap(site.position + Vector2(0, -10))
+	_tap(site.position + Vector2(0, -10))
 	check(_selected().is_empty() and game._selected_building == site,
 		"maison en ruine : elle est sélectionnée, aucun ordre")
 	game._select_building(null)
 	# la Maison commune sans charge : sélectionné
 	game._handle_tap(b.position + Vector2(0, -20))
-	game._handle_tap(tc.position + Vector2(0, -80))
+	_tap(tc.position + Vector2(0, -80))
 	check(_selected().is_empty() and game._selected_building == tc,
 		"Maison commune, sans charge : il est sélectionné")
 	game._select_building(null)
@@ -116,15 +136,16 @@ func _check_buildings() -> void:
 	b._carry_amount = 10
 	b._carry_type = ResourceNode.Type.WOOD
 	game._handle_tap(b.position + Vector2(0, -20))
-	game._handle_tap(tc.position + Vector2(0, -80))
-	check(_selected() == [b] and b._state == Unit.State.GOING_TO_DEPOT,
+	_tap(tc.position + Vector2(0, -80))
+	check(_selected().is_empty() and b._state == Unit.State.GOING_TO_DEPOT,
 		"Maison commune, avec une charge : le villageois va la déposer")
 	b.stop()
 	b._carry_amount = 0
 	# la Maison commune abîmée : réparer
 	tc.take_damage(200.0)
-	game._handle_tap(tc.position + Vector2(0, -80))
-	check(_selected() == [b] and b._state == Unit.State.GOING_TO_REPAIR,
+	game._handle_tap(b.position + Vector2(0, -20))
+	_tap(tc.position + Vector2(0, -80))
+	check(_selected().is_empty() and b._state == Unit.State.GOING_TO_REPAIR,
 		"Maison commune abîmée : le villageois part le réparer")
 	b.stop()
 	tc.repair(tc.health.max_hp)
@@ -165,11 +186,11 @@ func _check_tolerance() -> void:
 	# avec un autre sélectionné : on prend le voisin au lieu de s'y rendre
 	game._deselect_all()
 	game._handle_tap(soldier.position + Vector2(0, -20))
-	game._handle_tap(near)
+	_tap(near)
 	check(_selected() == [b] and soldier._state == Unit.State.FREE and not soldier._moving,
 		"avec un soldat sélectionné, un tap à 20 pixels d'un villageois le sélectionne")
-	game._handle_tap(far)
-	check(_selected() == [b] and b._moving, "un tap à 40 pixels reste un déplacement")
+	_tap(far)
+	check(_selected().is_empty() and b._moving, "un tap à 40 pixels reste un déplacement")
 	b.stop()
 	# zoomé deux fois : 24 pixels de l'écran font 12 pixels du monde
 	cam.zoom = Vector2(2.0, 2.0)

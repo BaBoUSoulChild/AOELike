@@ -559,6 +559,14 @@ Demande du PO du 19/12 (journée graphisme), validée avant de tester chez lui. 
 - 🟡 Couleur du plumet : rouge, comme le bord des médaillons ennemis ; il est hors du cercle, sur le fond de la carte. À changer dans `PLUME_COLORS` si le PO le préfère doré ou blanc.
 - 🟡 Part de l'érable (10 %) et nouvelles parts des autres espèces.
 
+## Réglages lisibles (demande du PO du 20/12)
+Le PO lisait mal les Réglages de l'écran titre : texte prune de la charte sur le fond sombre d'avant la charte, aides encore assombries (`modulate` 0,8), fond légèrement transparent.
+### Ce qui est livré
+- Fond plein, parchemin crème (`Charte.panel_box()`, `bg_color = Charte.CREME`, opaque) : le titre du jeu ne transparaît plus.
+- Titre « Réglages » en bois sombre ; aides en prune adouci (`HELP_COLOR = Charte.PRUNE_MOYEN`, plus de `modulate`).
+- Test : `test_title_windows` vérifie le fond opaque et le contraste de chaque texte (au moins 4,5:1, règle WCAG ; le pire est à 4,7:1). 13 vérifications.
+- Capture avant/après : `/mnt/project-files/reglages-lisibles/avant-apres.png`.
+
 ## Musique et bruitages 8 bits (#59, demande du PO du 19/12)
 Le PO veut du 8 bits médiéval, des signaux codés plutôt qu'enregistrés, une musique qui change brutalement sur les événements, et des bruitages par-dessus (décision 86). Il donnera des mélodies à une voix et des idées (gamme, accords), en notation ABC. Référence : [docs/13](13-musique-et-bruitages.md).
 - **Atelier** `tools/music/` : `chiptune.py` (moteur numpy : deux carrés, triangle en 16 marches, bruit 15 bits, enveloppes en 16 niveaux), `partitions.py` (les sections en ABC, les accords, la batterie en grilles de 16 pas, les bruitages), `build.py` (OGG 22 050 Hz mono dans `assets/shared/audio/` et `resources/musique.cfg`). Lancer `python3 -B tools/music/build.py` après chaque changement de partition, puis `godot --headless --import`.
@@ -581,6 +589,7 @@ Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les
 - Annuler un chantier rend la part restante ; les bâtisseurs gardent l'expérience.
 - Dépôts : la Maison commune (« Town Center » jusqu'à l'audit de la V1, décision 78) prend tout ; depuis le sprint 15, les camps de bûcheron (bois) et de mineur (or et pierre) prennent ce qu'ils acceptent quand ils sont plus près. Maison +5 places, plafond 50.
 - Usure selon le calendrier : bois −30 %/mois, pierre −12 %/mois.
+- Au doigt (20/12, décisions 87 et 88) : la fiche ouverte, un tap sur la carte la ferme seulement (sélection gardée) ; l'ordre donné, la sélection se vide et l'anneau s'efface (`Game.sheet_open`, `release_after_order`, `Unit.fade_order_ring`) ; la pose d'un chantier garde la sélection jusqu'à « ✓ Poser ».
 - Entretien lancé depuis la fiche du bâtiment (« Entretenir (3 bois) ») ; le clic droit n'entretient plus un bâtiment intact ; sans matériaux, l'ordre est refusé tout de suite (16/12, #155, décisions 62 et 63).
 
 ### Questions ouvertes posées au PO (sans réponse à ce jour)

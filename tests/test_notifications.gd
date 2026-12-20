@@ -63,7 +63,9 @@ func _check_help_follows_selection() -> void:
 	help.set_text(keep_text)
 	game._touch_mode = true
 	await frames(1)
-	check(help.get_text().contains("Tap : récolter"), "au doigt, les instructions parlent de taps")
+	# fiche ouverte, elle dit d'abord comment la fermer (20/12)
+	check(help.get_text().contains("Tap : récolter") or help.get_text().contains("tapez la carte"),
+		"au doigt, les instructions parlent de taps")
 	game._touch_mode = false
 	game._deselect_all()
 	game._handle_select(game._town_center.position + Vector2(0, -40))

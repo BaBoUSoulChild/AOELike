@@ -1745,6 +1745,9 @@ func confirm_placement() -> void:
 	var builders: Array[Human] = _placing_builders
 	cancel_placement()
 	place_building(id, tile, builders, mat)
+	# au doigt, le chantier posé est l'ordre : la sélection se vide (20/12)
+	if _touch_mode and not builders.is_empty():
+		release_after_order()
 
 ## Clic droit, Échap ou bouton d'annulation : plus de fantôme.
 func cancel_placement() -> void:
@@ -3723,6 +3726,8 @@ func help_text() -> String:
 			% MultiSelectBar.label_text(n)
 	if n > 0:
 		var who: String = _selection_name()
+		if _touch_mode and sheet_open():
+			return "%s · Choisissez une action, ou tapez la carte pour fermer la fiche · ✕ : désélectionner" % who
 		if _touch_mode:
 			return "%s · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur un autre : le sélectionner · ✕ : désélectionner" % who
 		return "%s · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Ctrl+clic : ajouter ou retirer · Clic dans le vide : désélectionner" % who
@@ -4712,6 +4717,9 @@ func _confirm_off_class() -> void:
 	_selected_units = units
 	_do_right_action(_off_class_pos)
 	_selected_units = keep.filter(func(v: Human) -> bool: return is_instance_valid(v))
+	# au doigt, l'ordre est parti : la sélection se vide (20/12)
+	if _touch_mode:
+		release_after_order(true)
 
 func _do_right_action(world_pos: Vector2) -> void:
 	# un ennemi visé : attaque (#39)
@@ -4812,12 +4820,20 @@ func _do_right_action(world_pos: Vector2) -> void:
 ## Maison commune), sinon il est sélectionné (décision du PO, 15/12). Un tap
 ## qui ne touche rien prend le personnage du joueur le plus proche, à
 ## TAP_RADIUS pixels de l'écran près.
+##
+## Fiche ouverte (proposition du PO, 20/12) : tant que la fiche est en entier,
+## un tap sur la carte, même sur un personnage, la ferme (elle se réduit à sa
+## ligne de titre, le menu « Construire » se cache) sans rien faire d'autre :
+## la sélection reste. Le tap suivant donne l'ordre.
 func _handle_tap(world_pos: Vector2) -> void:
 	if _multi_select:
 		_multi_tap(world_pos)
 		return
 	if _selected_units.is_empty():
 		_handle_select(world_pos, true)
+		return
+	if sheet_open():
+		fold_panels()
 		return
 	# Tap sur un villageois sélectionné, s'il est l'objet de devant : désélection.
 	var touched: Human = null
@@ -4853,13 +4869,35 @@ func _handle_tap(world_pos: Vector2) -> void:
 				_select_unit(near)
 				return
 	_handle_right_action(world_pos)
-	fold_panels()
+	release_after_order()
 
-## Au doigt, un ordre donné sur la carte (sol, arbre, cible, bâtiment) :
-## la fiche se réduit à sa ligne de titre et le menu « Construire » se
-## cache, pour dégager l'écran (#159). Le bouton ▸ de la fiche les déroule ;
-## une autre sélection les montre en entier.
+## Au doigt, l'ordre est donné : la sélection se vide, pour avoir les mains
+## libres (parcourir la carte, toucher un bâtiment) ; l'anneau de chacun
+## s'efface doucement pour confirmer l'ordre (proposition du PO, 20/12).
+## Si une question attend sa réponse (« pas son métier »), la sélection
+## reste (answered : la réponse vient d'être donnée).
+func release_after_order(answered: bool = false) -> void:
+	if not answered and off_class_dialog != null and off_class_dialog.visible:
+		fold_panels()
+		return
+	var ordered: Array[Human] = _selected_units.duplicate()
+	_deselect_all()
+	for v: Human in ordered:
+		if is_instance_valid(v):
+			v.fade_order_ring()
+
+## Fiche réduite (#159) : la fiche se réduit à sa ligne de titre et le menu
+## « Construire » se cache, pour dégager l'écran. Au doigt, c'est le premier
+## tap sur la carte quand la fiche est ouverte (20/12). Le bouton ▸ de la fiche les déroule ; une autre
+## sélection les montre en entier.
 var _collapsed_for: Array[Human] = []
+
+## La fiche de la sélection s'affiche en entier : un tap sur la carte la
+## fermera d'abord (20/12).
+func sheet_open() -> bool:
+	# (une nouvelle sélection s'affiche en entier, même avant que la fiche se redessine)
+	return not _selected_units.is_empty() and not (_selection_panel.collapsed and _selected_units == _collapsed_for)
+
 func fold_panels() -> void:
 	if _selected_units.is_empty() or _multi_select:
 		return
@@ -4929,8 +4967,9 @@ func multi_select_all_visible() -> void:
 			v.set_selected(true)
 	_refresh_multi_bar()
 
-## OK : le mode se ferme, la sélection reste ; le tap suivant donne l'ordre
-## à tout le groupe. ✕ (cancel) : le mode se ferme et tout est désélectionné.
+## OK : le mode se ferme, la sélection reste, sa fiche et le menu
+## « Construire » ouverts ; comme pour un seul (20/12), un tap sur la carte
+## ferme la fiche, le suivant donne l'ordre à tout le groupe. ✕ (cancel) : le mode se ferme et tout est désélectionné.
 func end_multi_select(keep: bool = true) -> void:
 	_multi_select = false
 	_multi_bar.visible = false

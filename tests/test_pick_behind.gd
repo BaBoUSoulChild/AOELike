@@ -62,6 +62,7 @@ func _check_camp() -> void:
 	check(game._selected_units == [v], "au doigt, sans sélection : le tap prend le villageois vu au travers du camp")
 	# au doigt, un autre est sélectionné
 	game._select_unit(other)
+	game.fold_panels()  # fiche fermée (20/12)
 	game._handle_tap(tap)
 	check(game._selected_units == [v], "au doigt, un autre sélectionné : le tap prend le villageois derrière le camp")
 	# à la souris
@@ -113,6 +114,7 @@ func _check_tree() -> void:
 	check(faded and t.contains_point(tap), "un villageois derrière un arbre : l'arbre devient transparent")
 	game._deselect_all()
 	game._select_unit(other)
+	game.fold_panels()  # fiche fermée (20/12)
 	game._handle_tap(tap)
 	check(game._selected_units == [v], "un tap sur lui, au travers de l'arbre, le sélectionne au lieu d'y envoyer l'autre")
 	check(other._state != Unit.State.GOING_TO_RES, "l'autre ne part pas couper l'arbre")

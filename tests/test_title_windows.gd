@@ -17,6 +17,7 @@ func run() -> void:
 	add_child(title)
 	await frames(3)
 	await _check_escape_closes_settings()
+	_check_settings_contrast()
 	await _check_confirm_fits_text()
 	await _check_escape_closes_encyclopedia()
 	title.queue_free()
@@ -59,6 +60,34 @@ func _check_escape_closes_settings() -> void:
 	await _escape()
 	check(not title._settings_panel.visible, "Échap ferme les Réglages même depuis la case de la graine")
 	title._seed_edit.text = str(Settings.map_seed) if Settings.map_seed > 0 else ""
+
+## Les Réglages se lisent : fond plein (le titre du jeu ne transparaît
+## pas) et chaque texte bien contrasté sur ce fond (WCAG, 4,5:1).
+func _check_settings_contrast() -> void:
+	var box: StyleBoxFlat = title._settings_panel.get_theme_stylebox("panel") as StyleBoxFlat
+	check(box != null and is_equal_approx(box.bg_color.a, 1.0), "le fond des Réglages est opaque")
+	var bg: Color = box.bg_color
+	var worst: float = 99.0
+	var worst_text: String = ""
+	for n: Node in title._settings_panel.find_children("*", "Label", true, false):
+		var l := n as Label
+		if not l.visible or l.text == "":
+			continue
+		var ratio: float = _contrast(l.get_theme_color("font_color"), bg)
+		if ratio < worst:
+			worst = ratio
+			worst_text = l.text.left(30)
+	check(worst >= 4.5, "chaque texte des Réglages contraste assez (pire %.1f:1 « %s »)" % [worst, worst_text])
+
+func _luminance(c: Color) -> float:
+	var lin := func(v: float) -> float:
+		return v / 12.92 if v <= 0.03928 else pow((v + 0.055) / 1.055, 2.4)
+	return 0.2126 * lin.call(c.r) + 0.7152 * lin.call(c.g) + 0.0722 * lin.call(c.b)
+
+func _contrast(a: Color, b: Color) -> float:
+	var la: float = _luminance(a)
+	var lb: float = _luminance(b)
+	return (maxf(la, lb) + 0.05) / (minf(la, lb) + 0.05)
 
 func _check_confirm_fits_text() -> void:
 	var d: ConfirmationDialog = title.confirm_dialog

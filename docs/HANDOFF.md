@@ -605,6 +605,15 @@ Le PO a demandé, à côté du Village paisible, un mode « Cataclysme » où l'
 - Choix de Claude, à valider par le PO : le cataclysme frappe au centre de l'écran (pas de clic sur la carte) ; force de 1 à 5, 3 par défaut ; les signes cochés par défaut ; les répliques du séisme suivent comme en partie normale et n'empêchent pas d'en déclencher un autre.
 - La sorcière ne vient pas dans ce mode (elle n'a rien à prévoir) ; la Maison commune peut tomber, et c'est la défaite comme ailleurs.
 
+## Retours de la version en ligne (20/12, après les PR 209 à 212)
+Avis : `/mnt/project-files/impressions-seisme-en-ligne/AVIS.md`. Le PO garde la ruine posée sur la faille et la profondeur qui dépend du sens (« le cerveau interprète »). Corrigés :
+- **Séisme en forêt** : les arbres à `arbres_abattus` m (8 🟡) des bords de la faille tombent aussi (`ResourceNode.topple()`, souche, pas de récit d'abattage), leur bois part en débris : la faille se voit.
+- **Panneau Cataclysme sous le menu « Construire »** : `Game._update_cataclysm_panel()` le replie tant qu'une fiche ou un menu occupe la colonne de gauche ; le rouvrir par son bouton vide la sélection.
+- **Écran titre au premier lancement** : la phrase « Première partie ? » passe à la ligne (460 px) au lieu d'élargir le menu, qui débordait à gauche.
+- **Épicentre** (décision du PO : « c'est possible, mais la probabilité doit être faible que ça tombe sur le centre-ville ») : `Apocalypses.epicenter_offset()` tire dans l'anneau de 40 à 120 m (`zone loin_du_centre`), sauf une fois sur dix (`pres_du_centre`) dans le disque du centre. La faille épargne toujours la Maison commune ; ses vibrations peuvent encore la ruiner.
+- Correctif : `_cracks` gardait des fissures libérées, et le filtre typé échouait au séisme suivant.
+- Tests : `test_earthquake` (79), `test_cataclysm` (26), `test_title_screen` (29).
+
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :
 - Tous les humains savent tout faire ; les classes ne diffèrent que par leurs valeurs (`resources/classes.cfg`, ±10 % par individu).

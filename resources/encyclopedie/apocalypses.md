@@ -5,7 +5,7 @@ Des catastrophes qui frappent le village sans prévenir : pour l'instant, le [s�
 
 ## Comment ça marche
 - Rares : une toutes les {apocalypses.rare} minutes de jeu ; normales : {apocalypses.normale} ; fréquentes : {apocalypses.frequente}. Jamais avant {apocalypses.premiere} minutes : le village a le temps de s'installer.
-- Chacune frappe une zone tirée au sort à {apocalypses.zone} m au plus de la Maison commune, avec une force (sa magnitude) tirée elle aussi.
+- Chacune frappe une zone tirée au sort à {apocalypses.zone} m au plus de la Maison commune, avec une force (sa magnitude) tirée elle aussi. Elle tombe rarement sur la Maison commune elle-même : {apocalypses.pres} fois sur cent seulement à moins de {apocalypses.loin} m.
 - {apocalypses.signes} secondes avant le choc, la nature prévient : le sol gronde, les bêtes à moins de {apocalypses.animaux} m s'enfuient, les oiseaux s'envolent. Un toast dit où.
 - La [sorcière](sorciere) de la forêt pressent les apocalypses bien plus tôt et vient les crier au village. Elle n'en rate jamais une vraie, mais elle ment parfois : il y a des fausses alertes, où rien ne se passe.
 - Le bouton « Alarme », en bas de l'écran, envoie tout le village à l'[abri](abri) le plus proche (à {alarme.distance} m au plus), sinon dans la Maison commune. Chacun garde sa tâche en tête. « Fin d'alerte » les fait ressortir : ils reprennent leur travail, sauf ceux à qui vous avez donné un autre ordre entre-temps.

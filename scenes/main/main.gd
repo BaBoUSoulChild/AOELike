@@ -363,14 +363,16 @@ func _popup_confirm() -> void:
 	confirm_dialog.reset_size()
 	confirm_dialog.move_to_center()
 
+## Les aides des Réglages : prune adouci, bien lisible sur le crème.
+const HELP_COLOR: Color = Charte.PRUNE_MOYEN
+
 func _build_settings_panel() -> void:
 	_settings_panel = PanelContainer.new()
 	_settings_panel.visible = false
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.12, 0.12, 0.16, 0.98)
-	style.border_color = Color(0.85, 0.7, 0.35)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
+	# parchemin crème plein : le titre du jeu ne transparaît plus, et les
+	# textes prune du thème se lisent bien (contraste)
+	var style: StyleBoxFlat = Charte.panel_box()
+	style.bg_color = Charte.CREME
 	style.set_content_margin_all(16.0)
 	_settings_panel.add_theme_stylebox_override("panel", style)
 	# la liste défile si l'écran est trop bas ; les aides passent à la ligne
@@ -384,6 +386,7 @@ func _build_settings_panel() -> void:
 	var title := Label.new()
 	title.text = "Réglages"
 	title.add_theme_font_size_override("font_size", 22)
+	title.add_theme_color_override("font_color", Charte.BOIS_SOMBRE)
 	box.add_child(title)
 	_narration_choice = _add_choice(box, "Narration", Settings.NARRATION_LABELS, int(Settings.narration), NARRATION_HELP)
 	_narration_choice.item_selected.connect(func(i: int) -> void:
@@ -468,7 +471,7 @@ func _build_settings_panel() -> void:
 	help.text = SEED_HELP
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.add_theme_font_size_override("font_size", 13)
-	help.modulate = Color(0.8, 0.8, 0.8)
+	help.add_theme_color_override("font_color", HELP_COLOR)
 	box.add_child(help)
 	var close := Button.new()
 	close.text = "Fermer"
@@ -504,7 +507,7 @@ func _add_choice(box: VBoxContainer, title: String, labels: Array[String], curre
 	help.visible = help_text != ""
 	help.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	help.add_theme_font_size_override("font_size", 13)
-	help.modulate = Color(0.8, 0.8, 0.8)
+	help.add_theme_color_override("font_color", HELP_COLOR)
 	box.add_child(help)
 	return choice
 

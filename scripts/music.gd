@@ -32,8 +32,11 @@ const SFX_VOICES: int = 8
 ## qui coupent du bois ne font pas un mur de bruit.
 const SFX_COOLDOWN: Dictionary = {
 	"hache": 0.12, "pioche": 0.12, "marteau": 0.15, "epee": 0.1, "coup": 0.15,
-	"piece": 0.3, "foudre": 1.0, "ecroulement": 0.5,
+	"piece": 0.3, "foudre": 1.0, "ecroulement": 0.5, "grondement": 0.5, "fracas": 0.8,
 }
+## Après le choc d'un séisme, sa musique dure ce nombre de secondes, puis le
+## calme revient (à la mesure) ; une réplique la relance.
+const QUAKE_MUSIC: float = 20.0
 ## Distance (pixels du monde) au-delà de laquelle un bruitage ne s'entend
 ## plus : on entend ce qui se passe à l'écran.
 const SFX_RANGE: float = 1400.0
@@ -48,6 +51,9 @@ var pending: String = ""
 var history: Array[String] = []
 var night: bool = false
 var wave_active: bool = false
+## Une vague est annoncée et pas encore là : après un séisme, on revient à
+## la tension plutôt qu'au calme.
+var wave_coming: bool = false
 var over: bool = false
 ## Pour les tests : un temps imposé (secondes) ; négatif, le temps réel.
 var fake_time: float = -1.0
@@ -56,6 +62,7 @@ var _player: AudioStreamPlayer = null
 var _started: float = 0.0
 var _pending_at: float = -1.0
 var _last_fight: float = -INF
+var _quake_at: float = -INF
 var _sfx_ui: AudioStreamPlayer = null
 var _sfx_pool: Array[AudioStreamPlayer2D] = []
 var _last_sfx: Dictionary = {}
@@ -183,6 +190,11 @@ func _process(_delta: float) -> void:
 		if t - _started >= float(cfg().get_value(current, "longueur", 0.0)) and pending == "":
 			_start(str(cfg().get_value(current, "suite", "")).replace(CALM, calm_section()))
 		return
+	# le séisme est passé : le calme revient (ou la tension, si une vague
+	# est annoncée)
+	if current == "seisme" and t - _quake_at > QUAKE_MUSIC and pending == "":
+		play("tension" if wave_coming else CALM, "mesure")
+		return
 	# plus personne ne se bat : le calme revient
 	if current == "combat" and not wave_active and not over and t - _last_fight > FIGHT_CALM and pending == "":
 		play(CALM, "mesure")
@@ -205,6 +217,7 @@ func set_night(on: bool) -> void:
 func wave_warned() -> void:
 	if over:
 		return
+	wave_coming = true
 	play("alerte")
 
 ## La vague arrive : le combat, tout de suite.
@@ -212,6 +225,7 @@ func wave_started() -> void:
 	if over:
 		return
 	wave_active = true
+	wave_coming = false
 	_last_fight = now()
 	if current != "combat":
 		play("combat")
@@ -219,9 +233,28 @@ func wave_started() -> void:
 ## La vague est repoussée : la fanfare, à la mesure, puis le calme.
 func wave_repelled() -> void:
 	wave_active = false
+	wave_coming = false
 	if over:
 		return
 	play("victoire", "mesure")
+
+## Les signes d'un séisme (demande du PO du 20/12 : « une musique qui
+## montre l'alerte ») : la sirène coupe tout, puis la tension jusqu'au choc.
+## Pendant un combat, la musique du combat reste.
+func quake_warned() -> void:
+	if over or wave_active or current == "combat":
+		return
+	play("alerte")
+
+## Le choc d'un séisme (ou d'une réplique) : sa musique, tout de suite ; le
+## calme revient QUAKE_MUSIC secondes plus tard. Pendant un combat, la
+## musique du combat reste.
+func quake_struck() -> void:
+	if over or wave_active or current == "combat":
+		return
+	_quake_at = now()
+	if current != "seisme" or pending != "":
+		play("seisme")
 
 ## Un coup porté entre le village et un ennemi : le combat, tout de suite.
 func fight() -> void:
@@ -242,8 +275,9 @@ func game_over(won: bool) -> void:
 # -----------------------------------------------------------------------------
 ## Un bruitage. Avec une position du monde, il s'entend selon la distance au
 ## centre de l'écran ; sans (Vector2.INF), il s'entend partout (naissance,
-## foudre). Renvoie vrai s'il a été joué.
-func sfx(sound: String, at: Vector2 = Vector2.INF) -> bool:
+## foudre). volume_db l'adoucit (le grondement d'un petit séisme, des
+## signes). Renvoie vrai s'il a été joué.
+func sfx(sound: String, at: Vector2 = Vector2.INF, volume_db: float = 0.0) -> bool:
 	var path: String = str(cfg().get_value("bruitages", sound, ""))
 	if path == "":
 		return false
@@ -256,6 +290,7 @@ func sfx(sound: String, at: Vector2 = Vector2.INF) -> bool:
 	if at == Vector2.INF:
 		_last_sfx[sound] = t
 		_sfx_ui.stream = stream
+		_sfx_ui.volume_db = volume_db
 		_sfx_ui.play()
 		return true
 	var vp: Viewport = get_viewport()
@@ -270,6 +305,7 @@ func sfx(sound: String, at: Vector2 = Vector2.INF) -> bool:
 			_last_sfx[sound] = t
 			p.global_position = at
 			p.stream = stream
+			p.volume_db = volume_db
 			p.play()
 			return true
 	return false

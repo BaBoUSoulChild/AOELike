@@ -67,9 +67,9 @@ func _ready() -> void:
 	buttons.add_child(title_button)
 
 ## Affiche la fin : `lines`, les lignes du bilan.
-func show_end(won: bool, reason: String, lines: Array[String]) -> void:
+func show_end(won: bool, reason: String, lines: Array[String], title: String = "") -> void:
 	victory = won
-	title_label.text = "Victoire !" if won else "Défaite"
+	title_label.text = title if title != "" else ("Victoire !" if won else "Défaite")
 	title_label.add_theme_color_override("font_color", VICTORY_COLOR if won else DEFEAT_COLOR)
 	(get_theme_stylebox("panel") as StyleBoxFlat).border_color = VICTORY_COLOR if won else DEFEAT_COLOR
 	reason_label.text = Encyclopedia.french_spacing(reason)

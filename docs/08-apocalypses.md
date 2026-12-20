@@ -62,7 +62,7 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en
 | Personnages | immobiles et vacillants environ 1 s par point de magnitude (moins au bord) ; pas à l'abri | 🟢 🟡 |
 | Arbres | 8 % de chances par point de magnitude de pencher | 🟢 🟡 |
 | Faille | 🔵 demande du PO du 20/12 (« un cataclysme : il ne faut pas hésiter à faire fort ») : un chemin tiré au hasard à travers l'épicentre, qui serpente sans se replier ; deux bras de 16 m 🟡 par point de magnitude, une ou deux branches dès magnitude 4 ; large de 2 m (magnitude 1) à 3,5 m (magnitude 5) 🟡 ; elle ne se referme jamais | 🟢 |
-| Dans la faille | tout est détruit : bâtiments (en ruine), chantiers, arbres, rochers, baies ; les arbres à 8 m 🟡 de ses bords tombent aussi, laissant leur souche (🔵 recette en ligne du 20/12 : en forêt, la faille se voit) ; les personnages qui s'y trouvent y tombent (pas ceux qui sont à l'abri), leur corps reste au bord. Personne ne la traverse plus (cases bloquées pour la recherche de chemin), on ne bâtit plus dessus | 🟢 🔵 |
+| Dans la faille | tout est détruit : bâtiments (en ruine, posée sur la faille : décision du PO du 20/12) ; une ferme, qui n'a pas de ruine à montrer, disparaît avec son champ (recette en ligne du 20/12) ; chantiers, arbres, rochers, baies ; les arbres à 8 m 🟡 de ses bords tombent aussi, laissant leur souche (🔵 recette en ligne du 20/12 : en forêt, la faille se voit) ; les personnages qui s'y trouvent y tombent (pas ceux qui sont à l'abri), leur corps reste au bord. Personne ne la traverse plus (cases bloquées pour la recherche de chemin), on ne bâtit plus dessus | 🟢 🔵 |
 | Maison commune | la faille s'arrête devant elle ou la contourne (une tuile de marge) ; un épicentre sous elle fait partir la faille d'à côté. Sans cela, une partie avec objectif serait perdue d'un coup | 🟢 🟡 (choix de Claude, à valider) |
 | Débris | rejetés sur les bords, au plus près de ce qu'ils étaient, en tas de 60 🟡 au plus : 60 % 🟡 du bois d'un arbre et de la pierre ou de l'or d'un rocher, 50 % 🟡 des matériaux d'un bâtiment (son prix ; pour un chantier, la part bâtie). Ils se ramassent comme du bois, de la pierre ou de l'or, se traversent, disparaissent vides | 🟢 🟡 |
 | Vibrations | en plus des dégâts, elles fragilisent : l'entretien baisse de 5 % 🟡 par point de magnitude à l'épicentre (moins au bord), donc le coefficient de destruction monte | 🟢 🟡 |
@@ -71,7 +71,7 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en
 | Répliques | une ou deux, magnitude − 2, entre 60 et 180 s après | 🟢 🟡 |
 | Secousse de l'écran | selon la magnitude et la distance de la caméra | 🟢 |
 | Fondations renforcées | « Renforcer contre les séismes » sur la fiche (s'il y a un artisan, quand les apocalypses sont actives) : 20 % du prix, moitié bois moitié pierre, 10 de chaque au moins ; 25 % du travail ; une fois par bâtiment | 🟢 🟡 |
-| Son | grondement | ⚪ (pas encore de son, #59) |
+| Son | 🔵 demande du PO du 20/12 : un grondement grave de 4,5 s aux signes (sourd), au choc et aux répliques, plus fort avec la magnitude (3 dB de moins par point sous 5) et quand la caméra est près ; un fracas quand la faille avale un bâtiment ou des arbres ; la musique : la sirène et la tension aux signes, la musique du séisme au choc pendant 20 s 🟡, puis le calme (voir [13.4](13-musique-et-bruitages.md#134-ce-qui-change-la-musique)) | 🟢 |
 
 ## 8.5 La sorcière dans le jeu (sprint 19, refondue par #183)
 | Règle | Valeur | Statut |

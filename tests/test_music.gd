@@ -17,6 +17,7 @@ func run() -> void:
 	_check_bar_math()
 	await _check_calm()
 	await _check_wave()
+	await _check_quake()
 	await _check_fight()
 	await _check_sfx()
 	_check_volumes()
@@ -29,17 +30,17 @@ func _advance(seconds: float) -> void:
 
 func _check_files() -> void:
 	var all_ok: bool = true
-	for s: String in ["titre", "paix", "nuit", "alerte", "tension", "combat", "victoire", "defaite"]:
+	for s: String in ["titre", "paix", "nuit", "alerte", "tension", "seisme", "combat", "victoire", "defaite"]:
 		var path: String = str(Music.cfg().get_value(s, "fichier", ""))
 		all_ok = all_ok and Music.has_section(s) and ResourceLoader.exists(path) and load(path) is AudioStream
-	check(all_ok, "les huit sections existent, chacune avec son fichier son")
+	check(all_ok, "les neuf sections existent, chacune avec son fichier son")
 	check(is_equal_approx(float(Music.cfg().get_value("titre", "longueur", 0.0)), float(Music.cfg().get_value("paix", "longueur", 1.0))),
 		"l'écran titre joue le même thème que la partie, de la même longueur")
 	var sfx_ok: bool = true
-	for s: String in ["hache", "pioche", "marteau", "piece", "epee", "coup", "foudre", "ecroulement"]:
+	for s: String in ["hache", "pioche", "marteau", "piece", "epee", "coup", "foudre", "ecroulement", "grondement", "fracas"]:
 		var path: String = str(Music.cfg().get_value("bruitages", s, ""))
 		sfx_ok = sfx_ok and ResourceLoader.exists(path) and load(path) is AudioStream
-	check(sfx_ok, "les huit bruitages existent")
+	check(sfx_ok, "les dix bruitages existent (dont le grondement et le fracas du séisme)")
 	check(bool(Music.cfg().get_value("paix", "boucle", false)) and not bool(Music.cfg().get_value("alerte", "boucle", true)),
 		"la paix tourne en boucle, l'alerte se joue une fois")
 	check(str(Music.cfg().get_value("alerte", "suite", "")) == "tension" and str(Music.cfg().get_value("victoire", "suite", "")) == Music.CALM,
@@ -82,6 +83,35 @@ func _check_wave() -> void:
 	check(m.current == "victoire", "puis la fanfare joue")
 	await _advance(float(Music.cfg().get_value("victoire", "longueur", 0.0)) + 0.01)
 	check(m.current == "paix", "après la fanfare, le calme revient")
+
+## Le séisme (demande du PO du 20/12) : la sirène aux signes, la tension
+## jusqu'au choc, la musique du séisme au choc, puis le calme.
+func _check_quake() -> void:
+	m.quake_warned()
+	check(m.current == "alerte", "les signes d'un séisme : la sirène coupe la musique")
+	await _advance(float(Music.cfg().get_value("alerte", "longueur", 0.0)) + 0.01)
+	check(m.current == "tension", "puis la tension jusqu'au choc")
+	m.quake_struck()
+	check(m.current == "seisme", "le choc : la musique du séisme, tout de suite")
+	await _advance(Music.QUAKE_MUSIC * 0.6)
+	m.quake_struck()  # une réplique la relance
+	await _advance(Music.QUAKE_MUSIC * 0.6)
+	check(m.current == "seisme", "une réplique rallonge la musique du séisme")
+	await _advance(Music.QUAKE_MUSIC * 0.5)
+	check(m.current == "paix" or m.pending == "paix", "puis le calme revient, à la mesure")
+	await _advance(Music.bar_of("seisme") + 0.01)
+	check(m.current == "paix", "et la paix rejoue")
+	m.wave_started()
+	m.quake_warned()
+	m.quake_struck()
+	check(m.current == "combat", "pendant une vague, la musique du combat reste")
+	m.wave_repelled()
+	await _advance(Music.bar_of("combat") + 0.01)
+	await _advance(float(Music.cfg().get_value("victoire", "longueur", 0.0)) + 0.01)
+	m._last_sfx.clear()
+	check(m.sfx("grondement", Vector2.INF, -9.0) and is_equal_approx(m._sfx_ui.volume_db, -9.0),
+		"le grondement s'entend partout, plus doux pour un petit séisme")
+	check(m.sfx("piece") and is_equal_approx(m._sfx_ui.volume_db, 0.0), "les autres bruitages gardent leur volume")
 
 func _check_fight() -> void:
 	var v: Human = game._villagers[0]

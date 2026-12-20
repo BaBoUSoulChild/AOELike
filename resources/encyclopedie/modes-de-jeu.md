@@ -15,7 +15,8 @@ Le quatrième sert à voir les [apocalypses](apocalypses) de près :
 - Village paisible : une maison ou une ferme compte une fois terminée, et tant qu'elle tient debout ; les habitants sont la population du village.
 - Cataclysme : le panneau « Déclencher un cataclysme », en bas à gauche, propose le cataclysme (pour l'instant le [séisme](seisme)), sa force, de 1 à 5, et ses signes, dix secondes avant le choc, ou pas. Il frappe au centre de l'écran : placez la vue sur ce qui doit trembler. Tant qu'il n'est pas arrivé, le bouton attend. Le bouton « Cataclysme », en bas, ouvre et ferme le panneau ; « Alarme » met le village à l'abri.
 - Pour une toute première partie, le bouton « Apprendre à jouer », sous « Jouer », lance le [tutoriel](tutoriel) : six étapes guidées, en moins de dix minutes.
-- Dans tous les modes, la partie est perdue si la [Maison commune](town-center) tombe : sous les coups des ennemis, des meutes, ou faute d'[entretien](entretien).
+- En Survie, en Conquête et en Village paisible, la partie est perdue si la [Maison commune](town-center) tombe : sous les coups des ennemis, des meutes, ou faute d'[entretien](entretien). Elle l'est aussi quand il ne reste plus un habitant et plus de quoi en faire venir.
+- En mode Cataclysme, la partie continue sans la Maison commune tant qu'il reste du monde ; quand il n'y a plus personne, ni moyen d'en faire venir, un écran « Le village a disparu » propose de rejouer la carte.
 - À la fin, un écran donne la victoire ou la défaite, la durée et le bilan de la partie, puis propose « Rejouer cette carte » ou de revenir à l'écran titre.
 
 ## Ce que ça change

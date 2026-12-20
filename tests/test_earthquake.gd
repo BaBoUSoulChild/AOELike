@@ -24,6 +24,7 @@ func run() -> void:
 	await _check_aftershock()
 	await _check_reinforce()
 	await _check_fault()
+	await _check_farm_swallowed()
 	await _check_town_center_spared()
 	_check_epicenters()
 	await _check_forest()
@@ -249,6 +250,7 @@ func _check_fault() -> void:
 	var f := Cracks.new()
 	f.restore_fault(game._tile_to_screen(x0, ty), [[[a.x, a.y], [b.x, b.y]]], 4, 3.0)
 	var stock0: Dictionary = {"bois": game.stock("bois"), "pierre": game.stock("pierre")}
+	var house_stone: int = int(house.get_cost().get("pierre", 0))
 	var res: Dictionary = game._open_fault(f, ap.rng)
 	await frames(2)
 	check(house.is_ruined() and int(res["batiments"]) == 1, "une maison sur le chemin de la faille est détruite")
@@ -271,7 +273,6 @@ func _check_fault() -> void:
 		on_edge = on_edge and not f.contains(p.position) and f.tile_distance(IsoUtils.screen_to_tile(p.position)) < 4.0
 		check(p.quantity <= 60, "60 au plus par tas")
 	check(wood >= ceili(tree_wood * 0.6) and wood > 0, "l'arbre englouti laisse du bois à ramasser (%d)" % wood)
-	var house_stone: int = int(house.get_cost().get("pierre", 0))
 	check(stone >= ceili(house_stone * 0.5) + 1, "la maison et le rocher, de la pierre (%d)" % stone)
 	check(on_edge, "les tas sont posés au bord de la faille")
 	check(game.stock("bois") == stock0["bois"] and game.stock("pierre") == stock0["pierre"], "rien n'entre en réserve sans être ramassé")
@@ -326,6 +327,34 @@ func _free_tile_on(ty: int, from_x: int, to_x: int) -> Vector2i:
 		if not game._occupied_tiles.has(t) and not game._fault_tiles.has(t):
 			return t
 	return Vector2i(from_x, ty)
+
+## Une ferme sur le chemin de la faille (recette en ligne du 20/12 : son champ
+## restait intact par-dessus le trou, alors que les autres bâtiments
+## gardent leur ruine) : elle disparaît avec son champ.
+func _check_farm_swallowed() -> void:
+	_close_faults()
+	var t: Vector2i = free_site("ferme", game.TC_TILE + Vector2i(12, -12))
+	var farm: Farm = game.restore_building("ferme", t, "bois", true) as Farm
+	await frames(2)
+	var field: ResourceNode = farm.field
+	check(field != null and game._resource_nodes.has(field), "la ferme a son champ")
+	var mid: Vector2i = farm.tiles[farm.tiles.size() / 2]
+	var f := Cracks.new()
+	f.restore_fault(game._tile_to_screen(mid.x, mid.y), [[[mid.x - 8.0, float(mid.y)], [mid.x + 8.0, float(mid.y)]]], 4, 3.0)
+	var buildings0: int = game._buildings.size()
+	var res: Dictionary = game._open_fault(f, ap.rng)
+	var field_in_list: bool = game._resource_nodes.has(field)
+	await frames(2)
+	check(int(res["batiments"]) == 1 and game.is_gone(farm) and game._buildings.size() == buildings0 - 1,
+		"la ferme sur la faille est avalée")
+	check((not is_instance_valid(field) or field.is_queued_for_deletion()) and not field_in_list,
+		"son champ disparaît avec elle")
+	var wood: int = 0
+	for p: ResourceNode in res["piles"]:
+		if p.resource_type == ResourceNode.Type.WOOD:
+			wood += p.quantity
+	check(wood >= 30, "elle laisse la moitié de son bois en débris (%d)" % wood)
+	_close_faults()
 
 ## Un séisme sous la Maison commune : la faille s'arrête devant elle.
 func _check_town_center_spared() -> void:

@@ -962,9 +962,9 @@ func _build_music() -> void:
 	music.start(clock.is_night())
 
 ## Un bruitage à cet endroit du monde (Vector2.INF : partout).
-func play_sfx(sound: String, at: Vector2 = Vector2.INF) -> void:
+func play_sfx(sound: String, at: Vector2 = Vector2.INF, volume_db: float = 0.0) -> void:
 	if music != null:
-		music.sfx(sound, at)
+		music.sfx(sound, at, volume_db)
 
 ## Un coup échangé avec un autre camp : la musique passe au combat.
 func _music_fight() -> void:
@@ -2097,6 +2097,7 @@ func _on_building_destroyed(b: Building) -> void:
 	if b == _town_center:
 		Unit.care_point = Vector2.INF
 		_on_town_center_destroyed()
+		_check_village_gone.call_deferred()
 		return
 	if not b.built:
 		notify(ToastStack.Category.ALERT, "Le chantier de %s est détruit" % b.the_name(), b.position)
@@ -3348,6 +3349,7 @@ func _on_villager_died(unit: Unit) -> void:
 	_villagers.erase(v)
 	_selected_units.erase(v)
 	_update_resource_label()
+	_check_village_gone.call_deferred()
 	# le prénom du mort (#117) ; de vieillesse (#64) : un toast plus doux
 	if v.died_of_age:
 		notify(ToastStack.Category.PRODUCTION, death_text(v), v.position)
@@ -5944,6 +5946,11 @@ func _on_apocalypse_signs(e: Apocalypses.Event) -> void:
 	if _ambience != null and _ambience.is_on():
 		_ambience.spawn_flock()
 	_camera_shake(e.center, 0.15 * e.magnitude, 2.0)
+	# le sol gronde, sourdement ; la sirène, puis la tension (demande du PO, 20/12)
+	if e.kind == "seisme":
+		play_sfx("grondement", Vector2.INF, quake_volume_db(e) - 12.0)
+	if music != null:
+		music.quake_warned()
 
 ## Le choc.
 func _on_apocalypse_struck(e: Apocalypses.Event) -> void:
@@ -5981,6 +5988,15 @@ static func quake_falloff(e: Apocalypses.Event, at: Vector2) -> float:
 		return 0.0
 	return clampf(1.0 - Echelle.ground_distance(at, e.center) / e.radius, 0.0, 1.0)
 
+## Le volume du grondement : plein à magnitude 5, 3 dB de moins par point
+## en dessous, et plus sourd quand la caméra regarde loin de l'épicentre.
+func quake_volume_db(e: Apocalypses.Event) -> float:
+	var db: float = -3.0 * (5 - clampi(e.magnitude, 1, 5))
+	if _camera != null:
+		var d: float = Echelle.ground_distance(_camera.position, e.center)
+		db += linear_to_db(clampf(1.0 - d / 600.0, 0.3, 1.0))
+	return db
+
 ## Les dégâts du séisme sur ce bâtiment, en PV : une part de ses PV maximum
 ## par point de magnitude, moins loin de l'épicentre, multipliée par son
 ## matériau, son renfort et son entretien.
@@ -5997,6 +6013,10 @@ static func quake_damage(e: Apocalypses.Event, b: Building) -> float:
 func _earthquake(e: Apocalypses.Event) -> Dictionary:
 	var seconds: float = Apocalypses.num("seisme", "duree", 6.0) * (0.5 + 0.1 * e.magnitude)
 	_camera_shake(e.center, 0.2 * e.magnitude, seconds)
+	# le grondement et la musique du séisme (demande du PO, 20/12)
+	play_sfx("grondement", Vector2.INF, quake_volume_db(e) - (6.0 if e.aftershock else 0.0))
+	if music != null:
+		music.quake_struck()
 	var rng: RandomNumberGenerator = apocalypses.rng
 	# la faille du choc principal (elle reste, et engloutit ce qui s'y trouve),
 	# les fissures fines d'une réplique (elles s'effacent)
@@ -6012,6 +6032,9 @@ func _earthquake(e: Apocalypses.Event) -> Dictionary:
 		cracks.setup_fault(fault_origin(e.center), Echelle.tiles(Apocalypses.num("seisme", "faille_longueur", 16.0)) * e.magnitude,
 			e.magnitude, fault_width(e.magnitude), rng, Vector2i(MAP_W, MAP_H), _fault_forbidden)
 		swallowed = _open_fault(cracks, rng)
+		# le fracas de ce que la faille avale
+		if int(swallowed.get("batiments", 0)) + int(swallowed.get("arbres", 0)) > 0:
+			play_sfx("fracas", Vector2.INF, quake_volume_db(e))
 	# les fissures fines effacées sont libérées : on les oublie (sans typer
 	# le paramètre, qu'un objet libéré ferait échouer)
 	_cracks.assign(_cracks.filter(func(c: Variant) -> bool: return is_instance_valid(c)))
@@ -6162,10 +6185,7 @@ func _open_fault(f: Cracks, rng: RandomNumberGenerator) -> Dictionary:
 				"or": ResourceNode.Type.GOLD}.get(res, -1)
 			if type >= 0 and int(cost[res]) > 0:
 				loot.append([type, ceili(float(cost[res]) * share_b), b.position])
-		if b.built:
-			b.collapse()
-		else:
-			b.health.take_damage(b.health.hp + 1.0)
+		_swallow_building(b)
 	for n: ResourceNode in _resource_nodes.duplicate():
 		if not is_instance_valid(n) or n.farm != null:
 			continue
@@ -6206,6 +6226,35 @@ func _open_fault(f: Cracks, rng: RandomNumberGenerator) -> Dictionary:
 	out["tas"] = piles.size()
 	out["butin"] = butin
 	return out
+
+## La faille avale ce bâtiment. Un bâtiment terminé s'effondre et reste en
+## ruine sur la faille (décision du PO du 20/12 : « le cerveau interprète »),
+## un chantier disparaît. Une ferme, elle, n'a pas de ruine à montrer : sa
+## ruine ressemblait à un champ en chaume intact par-dessus le trou (recette
+## en ligne du 20/12) ; elle disparaît avec son champ, il ne reste que ses
+## débris au bord.
+func _swallow_building(b: Building) -> void:
+	var farm := b as Farm
+	if farm == null:
+		if b.built:
+			b.collapse()
+		else:
+			b.health.take_damage(b.health.hp + 1.0)
+		return
+	# le séisme raconte : pas de récit « détruite » pour la ferme
+	b.has_collapsed = b.built
+	b.health.take_damage(b.health.hp + 1.0)
+	if not is_instance_valid(b) or b.is_queued_for_deletion():
+		return  # un chantier détruit est déjà retiré
+	if farm.field != null and is_instance_valid(farm.field):
+		SaveGame._remove_resource(self, farm.field)
+		farm.field = null
+	_unregister_building(b)
+	b.queue_free()
+
+## Vrai si ce bâtiment a été avalé par une faille (ou n'existe plus).
+static func is_gone(b: Variant) -> bool:
+	return b == null or not is_instance_valid(b) or (b as Object as Node).is_queued_for_deletion()
 
 ## La faille entre dans la partie (ouverte, ou reprise d'une sauvegarde).
 func _register_fault(f: Cracks) -> void:
@@ -6636,7 +6685,34 @@ func _update_goal() -> void:
 		_goal_label.text = Encyclopedia.french_spacing(goal_text())
 
 ## Fin de la partie : le jeu s'arrête derrière l'écran de fin.
-func end_game(won: bool, reason: String) -> void:
+## Le village a disparu (demande du PO du 20/12) : plus un habitant, et
+## plus moyen d'en faire venir (pas de bâtiment debout qui produise et dont
+## on puisse payer le prix, personne en route dans une file).
+func village_gone() -> bool:
+	if not _villagers.is_empty():
+		return false
+	for b: Building in _buildings:
+		if not is_instance_valid(b) or not b.is_own() or not b.built or b.is_ruined():
+			continue
+		if b.get_queue_size() > 0:
+			return false
+		for class_id: String in b.get_products():
+			if can_afford(UnitStats.production_cost(class_id)):
+				return false
+	return true
+
+## Le village a disparu : la partie s'arrête. En mode Cataclysme (sans
+## objectif), un écran de fin « Le village a disparu » ; ailleurs, la défaite.
+func _check_village_gone() -> void:
+	if game_over or _loading or mode == MODE_TUTORIAL or not village_gone():
+		return
+	if mode == MODE_CATACLYSM:
+		end_game(false, "Plus un habitant, et plus personne pour en faire venir : le cataclysme a eu raison du village.",
+			"Le village a disparu")
+	else:
+		end_game(false, "Plus un habitant, et plus de quoi en faire venir : le village s'est éteint.")
+
+func end_game(won: bool, reason: String, title: String = "") -> void:
 	if game_over:
 		return
 	game_over = true
@@ -6649,7 +6725,7 @@ func end_game(won: bool, reason: String) -> void:
 	var lines: Array[String] = summary_lines()
 	narrate("victoire" if won else "defaite", {"duree": EndScreen.duration_text(_clock)})
 	_update_goal()
-	_end_screen.show_end(won, reason, lines)
+	_end_screen.show_end(won, reason, lines, title)
 	get_tree().paused = true
 
 ## Le bilan : durée, mode, puis ce que la partie a laissé dans la chronique.

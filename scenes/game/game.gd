@@ -6227,18 +6227,26 @@ func _open_fault(f: Cracks, rng: RandomNumberGenerator) -> Dictionary:
 	out["butin"] = butin
 	return out
 
-## La faille avale ce bâtiment (recette en ligne du 20/12 : sa ruine
-## restait posée sur le trou, comme un pont, et une ferme engloutie gardait
-## son champ intact). Il est détruit, puis il disparaît avec ses tuiles et,
-## pour une ferme, son champ : il ne reste que ses débris, au bord.
+## La faille avale ce bâtiment. Un bâtiment terminé s'effondre et reste en
+## ruine sur la faille (décision du PO du 20/12 : « le cerveau interprète »),
+## un chantier disparaît. Une ferme, elle, n'a pas de ruine à montrer : sa
+## ruine ressemblait à un champ en chaume intact par-dessus le trou (recette
+## en ligne du 20/12) ; elle disparaît avec son champ, il ne reste que ses
+## débris au bord.
 func _swallow_building(b: Building) -> void:
-	# le séisme raconte : pas de récit « détruit » pour chaque bâtiment
+	var farm := b as Farm
+	if farm == null:
+		if b.built:
+			b.collapse()
+		else:
+			b.health.take_damage(b.health.hp + 1.0)
+		return
+	# le séisme raconte : pas de récit « détruite » pour la ferme
 	b.has_collapsed = b.built
 	b.health.take_damage(b.health.hp + 1.0)
 	if not is_instance_valid(b) or b.is_queued_for_deletion():
 		return  # un chantier détruit est déjà retiré
-	var farm := b as Farm
-	if farm != null and farm.field != null and is_instance_valid(farm.field):
+	if farm.field != null and is_instance_valid(farm.field):
 		SaveGame._remove_resource(self, farm.field)
 		farm.field = null
 	_unregister_building(b)

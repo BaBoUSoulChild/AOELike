@@ -97,18 +97,14 @@ func _check_quake() -> void:
 	await frames(2)
 	check(ap.count == 1 and int(game.tally.get("apocalypses", 0)) == 1, "le séisme frappe, la chronique le compte")
 	check(_toast_starts("Séisme de magnitude 3 " + game.where_text(center) + " : "), "un toast dit la magnitude et les dégâts")
-	# un bâtiment que la faille a avalé n'existe plus (recette en ligne du 20/12)
-	var wood_gone: bool = game.is_gone(wood)
-	var stone_gone: bool = game.is_gone(stone)
-	check((wood_gone or wood.health.hp < hp_wood) and (stone_gone or stone.health.hp < hp_stone),
-		"les bâtiments de la zone sont abîmés")
-	if not wood_gone and not stone_gone and not wood.is_ruined() and not stone.is_ruined():
-		var lost_wood: float = (hp_wood - wood.health.hp) / wood.health.max_hp
-		var lost_stone: float = (hp_stone - stone.health.hp) / stone.health.max_hp
+	check(wood.health.hp < hp_wood and stone.health.hp < hp_stone, "les bâtiments de la zone sont abîmés")
+	var lost_wood: float = (hp_wood - wood.health.hp) / wood.health.max_hp
+	var lost_stone: float = (hp_stone - stone.health.hp) / stone.health.max_hp
+	if not wood.is_ruined() and not stone.is_ruined():  # sauf si la faille en a englouti un
 		check(lost_wood < lost_stone + 0.05, "le bois souffre moins que la pierre (%.2f contre %.2f)" % [lost_wood, lost_stone])
-	if not stone_gone and not stone.is_ruined():
+	if not stone.is_ruined():
 		check(stone.upkeep < upkeep_stone - 0.01, "les vibrations fragilisent : l'entretien baisse (%.2f)" % stone.upkeep)
-	check(game.is_gone(weak) or (weak.has_collapsed and weak.is_ruined()), "un bâtiment mal entretenu s'effondre")
+	check(weak.has_collapsed and weak.is_ruined(), "un bâtiment mal entretenu s'effondre")
 	check(victim.health.hp < hp_victim, "et blesse celui qui était tout près")
 	var at: Vector2 = walker.position
 	check(walker.is_stunned() and not hidden.is_stunned(), "les personnages perdent l'équilibre, pas ceux qui sont à l'abri")
@@ -257,8 +253,7 @@ func _check_fault() -> void:
 	var house_stone: int = int(house.get_cost().get("pierre", 0))
 	var res: Dictionary = game._open_fault(f, ap.rng)
 	await frames(2)
-	check(game.is_gone(house) and int(res["batiments"]) == 1,
-		"une maison sur le chemin de la faille est avalée : pas de ruine posée sur le trou")
+	check(house.is_ruined() and int(res["batiments"]) == 1, "une maison sur le chemin de la faille est détruite")
 	check(not is_instance_valid(tree) or tree.is_queued_for_deletion(), "l'arbre est englouti")
 	check(not is_instance_valid(rock) or rock.is_queued_for_deletion(), "le rocher aussi")
 	check(faller.is_dead() and int(res["victimes"]) == 1, "celui qui était dans la faille y tombe")
@@ -334,7 +329,8 @@ func _free_tile_on(ty: int, from_x: int, to_x: int) -> Vector2i:
 	return Vector2i(from_x, ty)
 
 ## Une ferme sur le chemin de la faille (recette en ligne du 20/12 : son champ
-## restait intact par-dessus le trou) : elle disparaît avec son champ.
+## restait intact par-dessus le trou, alors que les autres bâtiments
+## gardent leur ruine) : elle disparaît avec son champ.
 func _check_farm_swallowed() -> void:
 	_close_faults()
 	var t: Vector2i = free_site("ferme", game.TC_TILE + Vector2i(12, -12))

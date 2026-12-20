@@ -22,8 +22,10 @@ signal finished(t: Tornado)
 const SECTION: String = "tornade"
 ## Pas de calcul des dégâts (secondes) : dix fois par seconde suffit.
 const STEP: float = 0.1
-## Un personnage projeté ne l'est pas de nouveau avant ce délai (secondes).
-const REHIT: float = 2.5
+## Un personnage projeté ne l'est pas de nouveau avant ce délai (secondes) :
+## le temps qu'elle passe (recette du 20/12 : rattrapés, trois villageois
+## mouraient du second coup).
+const REHIT: float = 6.0
 ## La naissance et la fin, en secondes : le tourbillon grandit, puis se défait.
 const GROW: float = 2.0
 const FADE: float = 3.0

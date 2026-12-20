@@ -6247,8 +6247,13 @@ func _fling_unit(t: Tornado, u: Unit) -> void:
 	if away.length() < 0.05:
 		away = Vector2.RIGHT.rotated(t.heading + PI * 0.5)
 	away = away.normalized()
-	# le tourbillon tourne dans le sens contraire des aiguilles d'une montre
-	var dir: Vector2 = (away + away.rotated(-PI * 0.5) * 0.8).normalized()
+	# il est jeté de côté, hors de la route du tourbillon (sinon elle le
+	# rattrape aussitôt), un peu dans le sens où elle tourne
+	var ahead: Vector2 = Vector2.RIGHT.rotated(t.heading)
+	var side: Vector2 = ahead.rotated(PI * 0.5)
+	if side.dot(away) < 0.0:
+		side = -side
+	var dir: Vector2 = (side * 1.2 + away * 0.6 + away.rotated(-PI * 0.5) * 0.3).normalized()
 	var goal: Vector2 = from + dir * (Echelle.tiles(metres) + maxf(0.0, Echelle.tiles(t.reach_m()) - (from - t.tile_pos).length()))
 	var land: Vector2 = _landing(u.position, IsoUtils.tile_to_screen(goal.x, goal.y))
 	var mine: bool = u.faction == Unit.Faction.PLAYER and u is Human

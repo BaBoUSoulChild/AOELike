@@ -17,10 +17,8 @@ class_name Cracks
 
 const DARK: Color = Color(0.42, 0.27, 0.38, 0.9)  # prune, jamais noir (nouveau style)
 const RIM: Color = Color(0.85, 0.66, 0.51, 0.6)
-## La faille : ses lèvres de terre claire, ses parois prune, son fond.
-const LIP: Color = Color(0.80, 0.62, 0.50, 1.0)
-const WALL: Color = Color(0.48, 0.30, 0.42, 1.0)
-const DEPTH: Color = Color(0.30, 0.19, 0.30, 1.0)
+## La lèvre de la faille : la terre claire éboulée sur l'herbe.
+const LIP: Color = Color(0.86, 0.72, 0.56, 1.0)
 ## Largeur du trait au cœur d'une fissure fine, en pixels, à magnitude 5.
 const WIDTH: float = 12.0
 ## Le temps de l'apparition, en secondes : la fissure s'ouvre.
@@ -156,6 +154,9 @@ func _process(delta: float) -> void:
 	if persistent and age > OPEN_TIME + 0.1:
 		set_process(false)  # ouverte : plus rien ne bouge
 	queue_redraw()
+	if _mask != null:
+		_mask.queue_redraw()
+		_deep.queue_redraw()
 
 ## Opacité : pleine, puis s'efface sur le dernier tiers (une faille reste).
 func opacity() -> float:
@@ -296,38 +297,123 @@ func _draw() -> void:
 			draw_line(shown[i] + Vector2(0, -2.0), shown[i + 1] + Vector2(0, -2.0), rim, maxf(1.5, w * k + 3.0))
 			draw_line(shown[i], shown[i + 1], dark, maxf(1.0, w * k))
 
-## La faille : trois bandes projetées depuis l'espace des tuiles (la lèvre
-## claire, la paroi prune, le fond), effilées sur leur dernier tiers.
+## La faille en profondeur (demande du PO du 20/12 : « un peu plus de
+## réalisme, un effet de profondeur ») : vue en biais, comme le reste du
+## monde, on voit la paroi du fond descendre en strates de terre, de plus en
+## plus sombres, jusqu'au noir prune du gouffre ; la paroi de devant est
+## cachée par la lèvre. Le trou se dessine une fois (le masque) ; ses copies
+## décalées vers le bas, chacune d'une strate plus profonde, n'apparaissent
+## que dans le trou (clip_children).
 func _draw_fault(open: float) -> void:
+	_ensure_depth_nodes()
+	# l'ombre de la lèvre sur l'herbe, la lèvre de terre éboulée, ses cailloux
+	for poly: PackedVector2Array in _hole(open, 0.22):
+		draw_colored_polygon(poly, LIP_SHADOW)
+	for poly: PackedVector2Array in _hole(open, 0.1):
+		draw_colored_polygon(poly, LIP)
+	for p: Array in _pebbles(open):
+		draw_circle(p[0], p[1], PEBBLE_DARK)
+		draw_circle(p[0] + Vector2(-0.6, -0.8), p[1] * 0.6, PEBBLE)
+
+## Les strates de la paroi, du haut (terre éclairée) au fond (prune sombre).
+const STRATA: Array[Color] = [Color("#e0b48c"), Color("#d3a482"), Color("#c49478"), Color("#cf9f7e"),
+	Color("#b88a72"), Color("#a97c6a"), Color("#b4866e"), Color("#9a6f64"), Color("#8a6260"),
+	Color("#93685f"), Color("#7a5559"), Color("#684953"), Color("#583e4d"), Color("#4a3446"),
+	Color("#3e2b40"), Color("#35243a")]
+## Une strate tous les DEPTH_STEP pixels (au zoom 1) vers le bas.
+const DEPTH_STEP: float = 5.0
+const LIP_SHADOW: Color = Color(0.36, 0.24, 0.34, 0.28)
+const PEBBLE: Color = Color("#e6cfae")
+const PEBBLE_DARK: Color = Color("#a8806e")
+
+var _mask: Node2D = null
+var _deep: Node2D = null
+
+func _ensure_depth_nodes() -> void:
+	if _mask != null:
+		return
+	_mask = Node2D.new()
+	_mask.name = "Trou"
+	_mask.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
+	_mask.draw.connect(_draw_mask)
+	add_child(_mask)
+	_deep = Node2D.new()
+	_deep.name = "Parois"
+	_deep.draw.connect(_draw_walls)
+	_mask.add_child(_deep)
+
+func _open_fraction() -> float:
+	return clampf(age / OPEN_TIME, 0.0, 1.0)
+
+func _draw_mask() -> void:
+	for poly: PackedVector2Array in _hole(_open_fraction(), 0.0):
+		_mask.draw_colored_polygon(poly, STRATA[0])
+
+func _draw_walls() -> void:
+	var polys: Array[PackedVector2Array] = _hole(_open_fraction(), 0.0)
+	for i in range(1, STRATA.size()):
+		_deep.draw_set_transform(Vector2(0.0, DEPTH_STEP * i))
+		for poly: PackedVector2Array in polys:
+			_deep.draw_colored_polygon(poly, STRATA[i])
+	# le fond : tout ce qui est plus bas encore
+	_deep.draw_set_transform(Vector2(0.0, DEPTH_STEP * STRATA.size()))
+	for poly: PackedVector2Array in polys:
+		_deep.draw_colored_polygon(poly, STRATA[-1])
+	_deep.draw_set_transform(Vector2.ZERO)
+
+## Le trou, en polygones à l'écran (coordonnées locales) : un quadrilatère
+## par tronçon et un rond à chaque jointure, élargis de « grow » tuiles.
+func _hole(open: float, grow: float) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
 	var hw: float = half_width_tiles()
-	for layer: Array in [[LIP, hw + 0.12, 0.0], [WALL, hw, 0.0], [DEPTH, hw * 0.55, 0.06]]:
-		for pts: PackedVector2Array in tile_lines:
-			var n: int = mini(pts.size(), maxi(2, ceili(pts.size() * open)))
-			for i in n - 1:
-				var r0: float = float(layer[1]) * _taper(i, pts.size())
-				var r1: float = float(layer[1]) * _taper(i + 1, pts.size())
-				_band(pts[i], pts[i + 1], r0, r1, layer[0], float(layer[2]))
+	for pts: PackedVector2Array in tile_lines:
+		var n: int = mini(pts.size(), maxi(2, ceili(pts.size() * open)))
+		for i in n - 1:
+			var ra: float = hw * _taper(i, pts.size()) + grow
+			var rb: float = hw * _taper(i + 1, pts.size()) + grow
+			var d: Vector2 = pts[i + 1] - pts[i]
+			if d.length() < 0.001:
+				continue
+			var nrm := Vector2(-d.y, d.x).normalized()
+			out.append(PackedVector2Array([_screen(pts[i] + nrm * ra), _screen(pts[i + 1] + nrm * rb),
+				_screen(pts[i + 1] - nrm * rb), _screen(pts[i] - nrm * ra)]))
+			var ring := PackedVector2Array()
+			for k in 12:
+				var ang: float = TAU * float(k) / 12.0
+				ring.append(_screen(pts[i + 1] + Vector2(cos(ang), sin(ang)) * rb))
+			out.append(ring)
+			if i == 0:
+				var start := PackedVector2Array()
+				for k in 12:
+					var ang: float = TAU * float(k) / 12.0
+					start.append(_screen(pts[0] + Vector2(cos(ang), sin(ang)) * ra))
+				out.append(start)
+	return out
+
+## Les cailloux éboulés sur la lèvre : [position, rayon], tirés toujours
+## pareil (la graine est la forme de la faille).
+func _pebbles(open: float) -> Array:
+	var out: Array = []
+	var rng := RandomNumberGenerator.new()
+	var hw: float = half_width_tiles()
+	for pts: PackedVector2Array in tile_lines:
+		rng.seed = hash(pts[0])
+		var n: int = mini(pts.size(), maxi(2, ceili(pts.size() * open)))
+		for i in n - 1:
+			var d: Vector2 = pts[i + 1] - pts[i]
+			if d.length() < 0.001:
+				continue
+			var nrm := Vector2(-d.y, d.x).normalized()
+			for k in 2:
+				var side: float = 1.0 if rng.randf() < 0.5 else -1.0
+				var c: Vector2 = pts[i].lerp(pts[i + 1], rng.randf()) \
+					+ nrm * side * (hw * _taper(i, pts.size()) + rng.randf_range(0.08, 0.3))
+				out.append([_screen(c), rng.randf_range(1.5, 3.2)])
+	return out
 
 func _taper(i: int, count: int) -> float:
 	var left: float = float(count - 1 - i) / maxf(1.0, float(count - 1))
 	return clampf(0.35 + left * 2.0, 0.35, 1.0)
-
-## Un tronçon de bande entre deux points (en tuiles), et le rond qui joint
-## au suivant ; « drop » l'abaisse un peu (en tuiles), pour la profondeur.
-func _band(a: Vector2, b: Vector2, ra: float, rb: float, color: Color, drop: float) -> void:
-	var d: Vector2 = b - a
-	if d.length() < 0.001:
-		return
-	var nrm := Vector2(-d.y, d.x).normalized()
-	var off := Vector2(drop, drop)
-	var quad := PackedVector2Array([_screen(a + nrm * ra + off), _screen(b + nrm * rb + off),
-		_screen(b - nrm * rb + off), _screen(a - nrm * ra + off)])
-	draw_colored_polygon(quad, color)
-	var ring := PackedVector2Array()
-	for k in 10:
-		var ang: float = TAU * float(k) / 10.0
-		ring.append(_screen(b + Vector2(cos(ang), sin(ang)) * rb + off))
-	draw_colored_polygon(ring, color)
 
 func _screen(t: Vector2) -> Vector2:
 	return IsoUtils.tile_to_screen(t.x, t.y) - position

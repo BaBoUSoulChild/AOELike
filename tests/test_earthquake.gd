@@ -5,7 +5,10 @@ extends "res://tests/base_test.gd"
 ## effondrements qui blessent ; les personnages qui perdent l'équilibre,
 ## sauf à l'abri ; les arbres qui penchent ; les fissures et les filons
 ## qu'elles ouvrent ; les répliques ; « Renforcer les fondations » par un
-## artisan.
+## artisan. La faille (demande du PO du 20/12) : elle reste, personne n'y
+## passe, elle engloutit bâtiments, arbres, rochers et personnages, et
+## rejette des débris à ramasser ; elle épargne la Maison commune ; les
+## vibrations fragilisent ; la sauvegarde la garde.
 
 var ap: Apocalypses = null
 var center: Vector2 = Vector2.ZERO
@@ -20,6 +23,8 @@ func run() -> void:
 	await _check_quake()
 	await _check_aftershock()
 	await _check_reinforce()
+	await _check_fault()
+	await _check_town_center_spared()
 
 func _event(magnitude: int, at: Vector2) -> Apocalypses.Event:
 	var e := Apocalypses.Event.new()
@@ -81,6 +86,7 @@ func _check_quake() -> void:
 	await frames(2)
 	var hp_wood: float = wood.health.hp
 	var hp_stone: float = stone.health.hp
+	var upkeep_stone: float = stone.upkeep
 	var hp_victim: float = victim.health.hp
 	var veins_before: int = _veins()
 	var events_before: int = ap.events.size()
@@ -92,6 +98,8 @@ func _check_quake() -> void:
 	var lost_wood: float = (hp_wood - wood.health.hp) / wood.health.max_hp
 	var lost_stone: float = (hp_stone - stone.health.hp) / stone.health.max_hp
 	check(lost_wood < lost_stone + 0.05, "le bois souffre moins que la pierre (%.2f contre %.2f)" % [lost_wood, lost_stone])
+	if not stone.is_ruined():
+		check(stone.upkeep < upkeep_stone - 0.01, "les vibrations fragilisent : l'entretien baisse (%.2f)" % stone.upkeep)
 	check(weak.has_collapsed and weak.is_ruined(), "un bâtiment mal entretenu s'effondre")
 	check(victim.health.hp < hp_victim, "et blesse celui qui était tout près")
 	var at: Vector2 = walker.position
@@ -103,7 +111,9 @@ func _check_quake() -> void:
 	check(not walker.is_stunned() and walker.position.distance_to(at) > 5.0, "puis il reprend sa marche")
 	hidden._leave_shelter()
 	var cracks: Cracks = _cracks()
-	check(cracks != null and cracks.lines.size() >= 2, "le sol se fend")
+	check(cracks != null and cracks.lines.size() >= 2 and cracks.persistent, "le sol se fend : une faille s'ouvre")
+	check(game.get_faults().has(cracks) and cracks.width_m >= 2.0 and cracks.width_m <= 3.5,
+		"large de %.1f m (2 à 3,5 m selon la magnitude)" % cracks.width_m)
 	check(_veins() - veins_before == roundi(0.5 * 3), "des filons s'ouvrent le long des fissures (%d)" % (_veins() - veins_before))
 	var knocked: int = 0
 	for n: ResourceNode in game._resource_nodes:
@@ -139,7 +149,7 @@ func _veins() -> int:
 
 func _cracks() -> Cracks:
 	for c: Node in game._map_container.get_children():
-		if c is Cracks:
+		if c is Cracks and (c as Cracks).persistent:
 			return c
 	return null
 
@@ -155,6 +165,14 @@ func _check_aftershock() -> void:
 	ap.tick()
 	await frames(2)
 	check(_toast_starts("Réplique"), "la réplique frappe")
+	var fine: Cracks = null
+	for c: Node in game._map_container.get_children():
+		if c is Cracks and not (c as Cracks).persistent:
+			fine = c
+	check(fine != null and game.get_faults().size() == 1, "la réplique ne fait que des fissures fines, qui s'effacent")
+	var fault: Cracks = _cracks()
+	await wait_until(func() -> bool: return false, 1.5)
+	check(is_instance_valid(fault) and fault.opacity() == 1.0 and not fault.is_processing(), "la faille, elle, reste")
 	check(ap.count == 1 and ap.events.size() == before - 1, "sans compter pour un nouveau séisme, ni en amener d'autres")
 	for x: Apocalypses.Event in ap.events.duplicate():
 		if x.aftershock:
@@ -199,3 +217,132 @@ func _check_reinforce() -> void:
 		if bool(b.get("renfort", false)):
 			kept = true
 	check(kept, "la sauvegarde garde le renfort")
+
+# --- La faille ------------------------------------------------------------------------------
+func _check_fault() -> void:
+	check(is_equal_approx(game.fault_width(5), 3.5) and is_equal_approx(game.fault_width(1), 2.0)
+		and game.fault_width(3) > 2.0 and game.fault_width(3) < 3.5, "la faille : de 2 m (magnitude 1) à 3,5 m (magnitude 5)")
+	# une faille droite, tirée à la main, à travers une maison, un arbre, un
+	# rocher et un villageois
+	var house: Building = _house(game.TC_TILE + Vector2i(-9, 9), "pierre")
+	var ty: int = house.tiles[0].y
+	var x0: int = house.tiles[0].x
+	var tree_tile: Vector2i = _free_tile_on(ty, x0 + 3, x0 + 7)
+	var rock_tile: Vector2i = _free_tile_on(ty, x0 - 7, x0 - 3)
+	var tree: ResourceNode = game._add_resource(ResourceNode.Type.WOOD, tree_tile)
+	var rock: ResourceNode = game._add_resource(ResourceNode.Type.STONE, rock_tile)
+	var tree_wood: int = tree.quantity
+	var on_line: Vector2 = game._tile_to_screen(x0 - 1, ty)
+	var faller: Human = game._spawn_villager_at(x0 - 1, ty)
+	var beside: Human = game._spawn_villager_at(x0 - 1, ty + 3)
+	await frames(2)
+	park_others([faller, beside])
+	faller.position = on_line
+	faller.stop()
+	beside.stop()
+	var a := Vector2(x0 - 9, ty)
+	var b := Vector2(x0 + 9, ty)
+	var f := Cracks.new()
+	f.restore_fault(game._tile_to_screen(x0, ty), [[[a.x, a.y], [b.x, b.y]]], 4, 3.0)
+	var stock0: Dictionary = {"bois": game.stock("bois"), "pierre": game.stock("pierre")}
+	var res: Dictionary = game._open_fault(f, ap.rng)
+	await frames(2)
+	check(house.is_ruined() and int(res["batiments"]) == 1, "une maison sur le chemin de la faille est détruite")
+	check(not is_instance_valid(tree) or tree.is_queued_for_deletion(), "l'arbre est englouti")
+	check(not is_instance_valid(rock) or rock.is_queued_for_deletion(), "le rocher aussi")
+	check(faller.is_dead() and int(res["victimes"]) == 1, "celui qui était dans la faille y tombe")
+	check(not f.contains(faller.position), "son corps reste au bord")
+	check(not beside.is_dead(), "celui qui était à côté est sauf")
+	# les débris
+	var piles: Array = res["piles"]
+	var wood: int = 0
+	var stone: int = 0
+	var on_edge: bool = true
+	for p: ResourceNode in piles:
+		check(p.debris and not game.blocks_path(p), "un tas de débris se traverse")
+		if p.resource_type == ResourceNode.Type.WOOD:
+			wood += p.quantity
+		elif p.resource_type == ResourceNode.Type.STONE:
+			stone += p.quantity
+		on_edge = on_edge and not f.contains(p.position) and f.tile_distance(IsoUtils.screen_to_tile(p.position)) < 4.0
+		check(p.quantity <= 60, "60 au plus par tas")
+	check(wood >= ceili(tree_wood * 0.6) and wood > 0, "l'arbre englouti laisse du bois à ramasser (%d)" % wood)
+	var house_stone: int = int(house.get_cost().get("pierre", 0))
+	check(stone >= ceili(house_stone * 0.5) + 1, "la maison et le rocher, de la pierre (%d)" % stone)
+	check(on_edge, "les tas sont posés au bord de la faille")
+	check(game.stock("bois") == stock0["bois"] and game.stock("pierre") == stock0["pierre"], "rien n'entre en réserve sans être ramassé")
+	# personne ne passe plus
+	var mid: int = x0 + 4
+	var from: Vector2 = game._tile_to_screen(mid, ty - 3)
+	var to: Vector2 = game._tile_to_screen(mid, ty + 3)
+	var path: PackedVector2Array = game.path_grid.find_path(from, to)
+	var crosses: bool = false
+	var prev: Vector2 = from
+	for q: Vector2 in path:
+		for k in 8:
+			if f.contains(prev.lerp(q, k / 8.0), -0.75):  # le cœur de la faille
+				crosses = true
+		prev = q
+	check(not path.is_empty() and not crosses, "le chemin contourne la faille (%d points)" % path.size())
+	check(game.path_grid.is_blocked_at(game._tile_to_screen(mid, ty)), "ses cases sont infranchissables")
+	check(not game.can_place("maison", Vector2i(mid, ty - 1)) or not game.can_place("maison", Vector2i(mid - 1, ty)),
+		"on ne bâtit plus sur la faille")
+	# un tas se ramasse, puis disparaît
+	var pile: ResourceNode = piles[0]
+	var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(pile.position))
+	beside.go_collect(pile, game._town_center.position)
+	var q0: int = pile.quantity
+	var ref: WeakRef = weakref(pile)
+	await wait_until(func() -> bool: return ref.get_ref() == null or (ref.get_ref() as ResourceNode).quantity < q0, 30.0)
+	check(not is_instance_valid(pile) or pile.quantity < q0, "un villageois ramasse le tas")
+	if is_instance_valid(pile):
+		pile.collect(pile.quantity)
+	await frames(2)
+	check(not is_instance_valid(pile) and not game._occupied_tiles.has(tile), "vide, il disparaît et libère sa tuile")
+	# la sauvegarde garde les failles et les tas
+	var saved: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.capture(game)))
+	check((saved.get("failles", []) as Array).size() == game.get_faults().size(), "la sauvegarde garde les failles")
+	var kept_debris: int = 0
+	for r: Variant in saved.get("ressources", []):
+		if bool(r.get("debris", false)):
+			kept_debris += 1
+	var left: int = 0
+	for p: ResourceNode in game._resource_nodes:
+		if is_instance_valid(p) and p.debris and not p.is_queued_for_deletion():
+			left += 1
+	check(kept_debris == left and left > 0, "et les tas de débris (%d)" % kept_debris)
+	var g := Cracks.new()
+	g.restore_fault(Vector2(saved["failles"][-1]["x"], saved["failles"][-1]["y"]), saved["failles"][-1]["lignes"], 4, 3.0)
+	check(g.blocked_cells() == f.blocked_cells(), "une faille reprise bloque les mêmes cases")
+	g.free()
+
+func _free_tile_on(ty: int, from_x: int, to_x: int) -> Vector2i:
+	for x in range(from_x, to_x + 1):
+		var t := Vector2i(x, ty)
+		if not game._occupied_tiles.has(t) and not game._fault_tiles.has(t):
+			return t
+	return Vector2i(from_x, ty)
+
+## Un séisme sous la Maison commune : la faille s'arrête devant elle.
+func _check_town_center_spared() -> void:
+	var tc: Building = game._town_center
+	tc.health.hp = tc.health.max_hp
+	tc.reinforced = true
+	var origin: Vector2 = game.fault_origin(tc.position)
+	check(not game._fault_forbidden(IsoUtils.round_tile(IsoUtils.screen_to_tile(origin))),
+		"un épicentre sous la Maison commune : la faille part d'à côté")
+	var before: int = game.get_faults().size()
+	ap.trigger("seisme", false, 5, tc.position)
+	await frames(2)
+	var f: Cracks = game.get_faults()[-1]
+	check(game.get_faults().size() == before + 1, "un séisme de magnitude 5 sous la Maison commune")
+	var touched: bool = false
+	var mine: Array[Vector2i] = f.tiles()
+	for t: Vector2i in tc.tiles:
+		touched = touched or mine.has(t)
+	check(not tc.is_ruined() and not touched, "la faille s'arrête devant la Maison commune")
+	var points: int = 0
+	for pts: PackedVector2Array in f.tile_lines:
+		points += pts.size()
+	check(points >= 2, "mais elle s'ouvre à côté (%d points)" % points)
+	await shot("faille", f.position, 0.5)

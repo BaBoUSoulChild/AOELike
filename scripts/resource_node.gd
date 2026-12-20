@@ -130,6 +130,18 @@ var food_offset: Vector2 = Vector2.ZERO
 var food_scale: float = SPRITE_SCALE
 ## Vrai pour un buisson de baies (#103), faux pour une carcasse.
 var berries: bool = false
+## Un tas de débris (#74) : ce que la faille du séisme a rejeté sur ses bords
+## (rondins, pierres, or). Bas, il se traverse ; vide, il disparaît.
+var debris: bool = false
+const TEX_DEBRIS: Dictionary = {
+	Type.WOOD: preload("res://assets/shared/resources/debris_wood.png"),
+	Type.STONE: preload("res://assets/shared/resources/debris_stone.png"),
+	Type.GOLD: preload("res://assets/shared/resources/debris_gold.png"),
+}
+## Le dessin (tools/pixel-art/make_debris_v2.py, 84 × 56) posé sur sa tuile.
+const OFFSET_DEBRIS: Vector2 = Vector2(0.0, -10.0)
+const HIT_DEBRIS: Array[Vector2] = [Vector2(-36.0, -8.0), Vector2(-20.0, -24.0), Vector2(20.0, -24.0),
+	Vector2(38.0, -6.0), Vector2(26.0, 10.0), Vector2(-26.0, 10.0)]
 ## Le champ d'une ferme (#71) : la ferme le dessine ; épuisé, il reste en
 ## chaume jusqu'à ce qu'on le ressème.
 var farm: Node2D = null
@@ -204,6 +216,12 @@ func _ready() -> void:
 func _build_visual() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE)
+	if debris:
+		_sprite.texture = TEX_DEBRIS.get(resource_type, null)
+		_sprite.offset = OFFSET_DEBRIS
+		_sprite.scale = Vector2.ONE
+		add_child(_sprite)
+		return
 	match resource_type:
 		Type.WOOD:
 			_sprite.texture = wood_texture(0)
@@ -267,6 +285,8 @@ static func wood_offset(species: String, size: String = TreeSizes.DEFAULT) -> Ve
 ## chute, secousse, l'oiseau posé) : la hauteur de l'arbre, ROCK_SCALE pour
 ## un rocher, BUSH_SCALE pour un buisson ; 1 pour une carcasse ou un champ.
 func look_scale() -> float:
+	if debris:
+		return 1.0
 	match resource_type:
 		Type.WOOD:
 			return Echelle.height_px(TreeSizes.height(tree_size)) / (TreeSizes.DRAWN_HEIGHT * SPRITE_SCALE)
@@ -309,7 +329,7 @@ func collect(amount: int) -> int:
 		amount = maxi(1, roundi(float(amount) * berry_factor))
 	var taken: int = mini(amount, quantity)
 	quantity -= taken
-	if resource_type == Type.WOOD and taken > 0:
+	if is_tree() and taken > 0:
 		_show_cut_stage()
 	if resource_type == Type.FOOD and food_textures.size() > 1 \
 			and quantity < _initial * EATEN_BELOW:
@@ -317,6 +337,11 @@ func collect(amount: int) -> int:
 	if quantity <= 0:
 		_is_depleted = true
 		remove_from_group(GROUP)
+		if debris:
+			# un tas ramassé disparaît
+			emit_signal("depleted", self)
+			queue_free()
+			return taken
 		if farm != null:
 			# un champ moissonné reste en chaume, à ressemer (#71)
 			emit_signal("depleted", self)
@@ -362,7 +387,7 @@ func cut_stage() -> int:
 
 ## Le dessin de l'étape en cours, et la secousse du coup de hache.
 func _show_cut_stage() -> void:
-	if _sprite == null:
+	if _sprite == null or not is_tree():
 		return
 	if cut_stage() < 3:
 		_sprite.texture = wood_texture(cut_stage())
@@ -395,7 +420,7 @@ func _show_stump() -> void:
 
 ## Change l'aspect de l'arbre (#72). Une souche reste une souche.
 func set_look(value: int) -> void:
-	if value == look:
+	if value == look or debris:
 		return
 	if resource_type == Type.FOOD and berries and farm == null:
 		# le buisson de baies : nu en hiver, feuillu le reste de l'année
@@ -412,7 +437,7 @@ func set_look(value: int) -> void:
 
 ## Le vent dans le feuillage (#51) : l'arbre penche un peu, depuis son pied.
 func sway(amount: float) -> void:
-	if _sprite != null and resource_type == Type.WOOD and not _is_depleted:
+	if _sprite != null and is_tree() and not _is_depleted:
 		_sprite.skew = amount
 
 func get_sway() -> float:
@@ -449,13 +474,17 @@ var knocked: bool = false
 
 ## Le séisme fait pencher l'arbre. Faux si ce n'est pas un arbre debout.
 func knock() -> bool:
-	if resource_type != Type.WOOD or _is_depleted or knocked or farm != null:
+	if not is_tree() or _is_depleted or knocked:
 		return false
 	knocked = true
 	if _sprite != null:
 		_sprite.texture = wood_texture(2)
 		_sprite.rotation = LEAN_ANGLE
 	return true
+
+## Un arbre debout ou abattu (pas un tas de rondins, #74).
+func is_tree() -> bool:
+	return resource_type == Type.WOOD and not debris and farm == null
 
 ## Quantité de départ.
 func initial_quantity() -> int:
@@ -520,6 +549,8 @@ func _on_tile(local: Vector2) -> bool:
 	return (absf(local.x) / 64.0 + absf(local.y) / 32.0) <= 1.0
 
 func get_hit_shape() -> PackedVector2Array:
+	if debris:
+		return PackedVector2Array(HIT_DEBRIS)
 	match resource_type:
 		Type.WOOD:
 			var out := PackedVector2Array()

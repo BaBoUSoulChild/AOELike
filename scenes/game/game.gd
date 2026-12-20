@@ -554,7 +554,7 @@ func apply_season(force: bool = true) -> void:
 	if force or key != _season_key:
 		_season_key = key
 		for n: ResourceNode in _resource_nodes:
-			if is_instance_valid(n) and (n.resource_type == ResourceNode.Type.WOOD or n.berries):
+			if is_instance_valid(n) and (n.is_tree() or n.berries):
 				n.set_look(climate.tree_look_at(season, progress, n.season_turn))
 	var insects: bool = climate.insects(season)
 	if _ambience != null:
@@ -649,7 +649,7 @@ func lightning_strike() -> Node2D:
 			weak.append(b)
 	var trees: Array[ResourceNode] = []
 	for n: ResourceNode in _resource_nodes:
-		if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD and not n.is_depleted() and n.quantity >= 2:
+		if is_instance_valid(n) and n.is_tree() and not n.is_depleted() and n.quantity >= 2:
 			trees.append(n)
 	if not weak.is_empty() and (trees.is_empty() or _weather_rng.randf() < 0.5):
 		var b: Building = weak[_weather_rng.randi() % weak.size()]
@@ -846,7 +846,7 @@ func _build_fireflies() -> void:
 	_fireflies.z_index = 5
 	var trees: Array[Vector2] = []
 	for n: ResourceNode in _resource_nodes:
-		if n.resource_type == ResourceNode.Type.WOOD:
+		if n.is_tree():
 			trees.append(n.position)
 	_fireflies.setup(trees)
 	add_child(_fireflies)
@@ -1179,8 +1179,8 @@ func _build_path_grid() -> void:
 ## Les arbres, les rochers d'or et de pierre bouchent leur tuile ; un
 ## buisson, une carcasse ou un champ se traversent.
 static func blocks_path(n: ResourceNode) -> bool:
-	if n.is_depleted():
-		return false
+	if n.is_depleted() or n.debris:
+		return false  # un tas de débris se traverse (#74)
 	return n.resource_type == ResourceNode.Type.WOOD or n.resource_type == ResourceNode.Type.GOLD \
 		or n.resource_type == ResourceNode.Type.STONE
 
@@ -1690,7 +1690,7 @@ static func footprint_center(tile: Vector2i, n: int) -> Vector2:
 ## tuiles libres (pas de ressource ni d'autre bâtiment).
 func can_place(type_id: String, tile: Vector2i) -> bool:
 	for t: Vector2i in footprint_tiles(tile, BuildingCatalog.footprint_tiles(type_id)):
-		if not IsoUtils.in_bounds(t, Vector2i(MAP_W, MAP_H)) or _occupied_tiles.has(t):
+		if not IsoUtils.in_bounds(t, Vector2i(MAP_W, MAP_H)) or _occupied_tiles.has(t) or _fault_tiles.has(t):
 			return false
 	return true
 
@@ -2689,7 +2689,7 @@ func _pick_species(tile: Vector2i, rng: RandomNumberGenerator) -> String:
 	var nearest: ResourceNode = null
 	var best: float = GROVE_TILES
 	for n: ResourceNode in _resource_nodes:
-		if n.resource_type != ResourceNode.Type.WOOD:
+		if not n.is_tree():
 			continue
 		var d: float = (IsoUtils.screen_to_tile(n.position) - Vector2(tile)).length()
 		if d <= best:
@@ -2705,8 +2705,10 @@ func is_behind_town_center(pos: Vector2) -> bool:
 	return _town_center != null and (_town_center.contains_point(pos) \
 		or _town_center.contains_point(pos + Vector2(0.0, -20.0)))
 
+## debris : un tas de débris du séisme (#74) de cette quantité, s'il est
+## plus grand que 0.
 func _add_resource(type: ResourceNode.Type, tile: Vector2i, bush: bool = false,
-		size: String = TreeSizes.DEFAULT, species: String = TreeSizes.DEFAULT_SPECIES) -> ResourceNode:
+		size: String = TreeSizes.DEFAULT, species: String = TreeSizes.DEFAULT_SPECIES, debris: int = 0) -> ResourceNode:
 	_occupied_tiles[tile] = true
 	var node := ResourceNode.new()
 	node.resource_type = type
@@ -2717,6 +2719,9 @@ func _add_resource(type: ResourceNode.Type, tile: Vector2i, bush: bool = false,
 	if bush:
 		node.berries = true
 		node.quantity = ResourceNode.BERRY_FOOD
+	if debris > 0:
+		node.debris = true
+		node.quantity = debris
 	node.position = _tile_to_screen(tile.x, tile.y)
 	node.depleted.connect(_on_resource_depleted)
 	_units_container.add_child(node)
@@ -2965,8 +2970,8 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 	var idx: int = _resource_nodes.find(node)
 	if idx >= 0:
 		_resource_nodes.remove_at(idx)
-	if _loading:
-		return  # une partie reprise (#152) : rien à raconter
+	if _loading or node.debris:
+		return  # une partie reprise (#152), un tas ramassé (#74) : rien à raconter
 	var near: Dictionary = {"voisinage": SelectionPanel._decimal(Echelle.metres(Human.NEXT_RESOURCE_TILES), 1)}
 	match node.resource_type:
 		ResourceNode.Type.WOOD:
@@ -3032,7 +3037,7 @@ func _spawn_small_game() -> void:
 	var rng: RandomNumberGenerator = map_rng("gibier")
 	var trees: Array[Vector2i] = []
 	for n: ResourceNode in _resource_nodes:
-		if n.resource_type == ResourceNode.Type.WOOD:
+		if n.is_tree():
 			trees.append(IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position)))
 	for i in (Carte.whole("faune", "lapins", RABBIT_COUNT) if landscape else RABBIT_COUNT):
 		var tile: Vector2i = _free_game_tile(rng, [])
@@ -5206,7 +5211,7 @@ func _find_resource_at(world_pos: Vector2) -> ResourceNode:
 	# champ) : depuis #126, la cime d'un grand arbre les couvre
 	var near: Array[ResourceNode] = resources_in(Rect2(world_pos + PICK_ZONE.position, PICK_ZONE.size))
 	for node: ResourceNode in near:
-		if is_instance_valid(node) and node.resource_type != ResourceNode.Type.WOOD and node.contains_point(world_pos) \
+		if is_instance_valid(node) and not node.is_tree() and node.contains_point(world_pos) \
 				and (picked == null or node.position.y > picked.position.y):
 			picked = node
 	if picked == null:
@@ -5323,7 +5328,7 @@ func find_covers() -> Dictionary:
 		var covered: bool = false
 		# seuls les arbres plantés juste devant lui peuvent le cacher (#130)
 		for n: ResourceNode in resources_in(Rect2(h.position + COVER_ZONE.position, COVER_ZONE.size)):
-			if n.resource_type != ResourceNode.Type.WOOD or n.is_depleted() or n._sprite == null \
+			if not n.is_tree() or n.is_depleted() or n._sprite == null \
 					or n.position.y <= h.position.y or (covered and out.has(n._sprite)):
 				continue
 			for probe: Vector2 in SEE_THROUGH_PROBES:
@@ -5348,7 +5353,7 @@ func find_covers() -> Dictionary:
 	var hut: WitchHut = forest_witch.hut if forest_witch != null else null
 	if hut != null and is_instance_valid(hut) and not hut.is_ruined():
 		for n: ResourceNode in resources_in(Rect2(hut.position + COVER_ZONE.position, COVER_ZONE.size)):
-			if n.resource_type != ResourceNode.Type.WOOD or n.is_depleted() or n._sprite == null \
+			if not n.is_tree() or n.is_depleted() or n._sprite == null \
 					or n.position.y <= hut.position.y:
 				continue
 			for probe: Vector2 in HUT_PROBES:
@@ -5899,14 +5904,31 @@ static func quake_damage(e: Apocalypses.Event, b: Building) -> float:
 		return 0.0
 	return b.health.max_hp * Apocalypses.num("seisme", "degats", 0.1) * e.magnitude * k * b.quake_factor()
 
-## Le séisme (#74) : la secousse, les bâtiments abîmés ou effondrés, les
-## personnages qui perdent l'équilibre, les arbres qui penchent, les
-## fissures et les filons qu'elles ouvrent, puis les répliques.
+## Le séisme (#74) : la secousse, la faille qui engloutit ce qui est sur son
+## chemin, les bâtiments abîmés, fragilisés ou effondrés, les personnages
+## qui perdent l'équilibre, les arbres qui penchent, les filons qui
+## s'ouvrent au bord de la faille, puis les répliques.
 func _earthquake(e: Apocalypses.Event) -> Dictionary:
 	var seconds: float = Apocalypses.num("seisme", "duree", 6.0) * (0.5 + 0.1 * e.magnitude)
 	_camera_shake(e.center, 0.2 * e.magnitude, seconds)
 	var rng: RandomNumberGenerator = apocalypses.rng
-	# les bâtiments
+	# la faille du choc principal (elle reste, et engloutit ce qui s'y trouve),
+	# les fissures fines d'une réplique (elles s'effacent)
+	var cracks := Cracks.new()
+	var swallowed: Dictionary = {}
+	if e.aftershock:
+		cracks.name = "Fissures"
+		cracks.setup(e.center, Echelle.tiles(e.radius) * 0.8, e.magnitude,
+			Apocalypses.num("seisme", "fissures", 120.0) * 0.5, rng, Vector2i(MAP_W, MAP_H))
+		_map_container.add_child(cracks)
+	else:
+		cracks.name = "Faille"
+		cracks.setup_fault(fault_origin(e.center), Echelle.tiles(Apocalypses.num("seisme", "faille_longueur", 16.0)) * e.magnitude,
+			e.magnitude, fault_width(e.magnitude), rng, Vector2i(MAP_W, MAP_H), _fault_forbidden)
+		swallowed = _open_fault(cracks, rng)
+	_cracks = _cracks.filter(func(c: Cracks) -> bool: return is_instance_valid(c))
+	_cracks.append(cracks)
+	# les bâtiments que les vibrations abîment
 	var damaged: int = 0
 	var fallen: Array[Building] = []
 	for b: Building in _buildings.duplicate():
@@ -5915,6 +5937,8 @@ func _earthquake(e: Apocalypses.Event) -> Dictionary:
 		var dmg: float = quake_damage(e, b)
 		if dmg <= 0.0:
 			continue
+		# les vibrations fragilisent : l'entretien baisse (demande du PO, 20/12)
+		b.upkeep = maxf(0.0, b.upkeep - quake_wear(e, b))
 		if dmg >= b.health.hp:
 			fallen.append(b)
 			b.collapse()
@@ -5935,17 +5959,9 @@ func _earthquake(e: Apocalypses.Event) -> Dictionary:
 	var leaning: int = 0
 	var tree_odds: float = Apocalypses.num("seisme", "arbres", 0.08) * e.magnitude
 	for n: ResourceNode in _resource_nodes:
-		if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD and quake_falloff(e, n.position) > 0.0 \
+		if is_instance_valid(n) and n.is_tree() and quake_falloff(e, n.position) > 0.0 \
 				and rng.randf() < tree_odds and n.knock():
 			leaning += 1
-	# les fissures, et les filons qui s'y ouvrent
-	var cracks := Cracks.new()
-	cracks.name = "Fissures"
-	cracks.setup(e.center, Echelle.tiles(e.radius) * 0.8, e.magnitude,
-		Apocalypses.num("seisme", "fissures", 120.0) * (0.5 if e.aftershock else 1.0), rng, Vector2i(MAP_W, MAP_H))
-	_map_container.add_child(cracks)
-	_cracks = _cracks.filter(func(c: Cracks) -> bool: return is_instance_valid(c))
-	_cracks.append(cracks)
 	var veins: Array[ResourceNode] = []
 	if not e.aftershock:
 		veins = open_veins(cracks, e.magnitude, rng)
@@ -5957,9 +5973,13 @@ func _earthquake(e: Apocalypses.Event) -> Dictionary:
 		for i in rng.randi_range(int(nr[0]), int(nr[1])):
 			apocalypses.add_aftershock(e, rng.randf_range(float(delays[0]), float(delays[1])), e.magnitude - lower)
 	var vars: Dictionary = _apocalypse_vars(e)
+	var gulped: int = int(swallowed.get("batiments", 0))
 	vars.merge({"abimes": damaged, "effondres": fallen.size(), "etourdis": stunned, "arbres": leaning,
-		"filons": veins.size()})
+		"filons": veins.size(), "engloutis": gulped, "victimes": int(swallowed.get("victimes", 0)),
+		"arbres_engloutis": int(swallowed.get("arbres", 0)), "debris": int(swallowed.get("tas", 0))})
 	var parts: Array[String] = []
+	if gulped > 0:
+		parts.append("%d englouti%s par la faille" % [gulped, "s" if gulped > 1 else ""])
 	if damaged > 0:
 		parts.append("%d bâtiment%s abîmé%s" % [damaged, "s" if damaged > 1 else "", "s" if damaged > 1 else ""])
 	if not fallen.is_empty():
@@ -5969,18 +5989,198 @@ func _earthquake(e: Apocalypses.Event) -> Dictionary:
 	if not parts.is_empty():
 		text += " : " + ", ".join(PackedStringArray(parts))
 	notify(ToastStack.Category.ALERT, text, e.center)
+	var dead: int = int(swallowed.get("victimes", 0))
+	if dead > 0:
+		notify(ToastStack.Category.ALERT, "%d habitant%s tombé%s dans la faille" % [dead, "s" if dead > 1 else "",
+			"s" if dead > 1 else ""], e.center)
 	if not veins.is_empty():
-		notify(ToastStack.Category.PRODUCTION, "Le séisme a ouvert %d filon%s le long des fissures" % [veins.size(),
+		notify(ToastStack.Category.PRODUCTION, "Le séisme a ouvert %d filon%s le long de la faille" % [veins.size(),
 			"s" if veins.size() > 1 else ""], veins[0].position)
+	var piles: Array = swallowed.get("piles", [])
+	if not piles.is_empty():
+		notify(ToastStack.Category.PRODUCTION, "Des débris à ramasser le long de la faille : %s" % Costs.text(swallowed.get("butin", {})),
+			(piles[0] as ResourceNode).position)
 	narrate("replique" if e.aftershock else "seisme", vars)
 	return vars
+
+# --- La faille (demande du PO du 20/12 : un cataclysme) --------------------------------------
+## Les failles ouvertes par les séismes : elles restent toute la partie.
+var _faults: Array[Cracks] = []
+## Les tuiles qu'elles touchent : on n'y bâtit plus, rien n'y pousse.
+var _fault_tiles: Dictionary = {}
+
+## Largeur de la faille, en mètres : de « largeur_min » à magnitude 1 à
+## « largeur_max » à magnitude 5.
+static func fault_width(magnitude: int) -> float:
+	var lo: float = Apocalypses.num("seisme", "largeur_min", 2.0)
+	var hi: float = Apocalypses.num("seisme", "largeur_max", 3.5)
+	return lerpf(lo, hi, clampf((magnitude - 1) / 4.0, 0.0, 1.0))
+
+## Ce que les vibrations retirent à l'entretien d'un bâtiment (0 à 1) : une
+## part par point de magnitude, moins loin de l'épicentre. Un bâtiment
+## fragilisé subit plus de dégâts ensuite (coefficient de destruction).
+static func quake_wear(e: Apocalypses.Event, b: Building) -> float:
+	return Apocalypses.num("seisme", "fragilise", 0.05) * e.magnitude * quake_falloff(e, b.position)
+
+## La faille s'arrête devant la Maison commune (une tuile de marge) : sans
+## elle, la partie serait perdue d'un coup, sans rien pouvoir y faire.
+func _fault_forbidden(tile: Vector2i) -> bool:
+	return _town_center != null and is_instance_valid(_town_center) and not _town_center.is_ruined() \
+		and tc_free_distance(tile) <= 4
+
+## Le point de départ de la faille : l'épicentre, ou, s'il tombe sur la
+## Maison commune, juste à côté, du même côté.
+func fault_origin(center: Vector2) -> Vector2:
+	var t: Vector2 = IsoUtils.screen_to_tile(center)
+	if not _fault_forbidden(IsoUtils.round_tile(t)):
+		return center
+	var tc: Vector2 = IsoUtils.screen_to_tile(_town_center.position)
+	var away: Vector2 = t - tc
+	if away.length() < 0.1:
+		away = Vector2(1.0, 1.0)
+	var out: Vector2 = tc + away.normalized() * 7.5
+	return IsoUtils.tile_to_screen(out.x, out.y)
+
+## La faille s'ouvre : ses cases deviennent infranchissables, ses tuiles
+## interdites ; ce qui est sur son chemin est englouti (bâtiments, arbres,
+## rochers, personnages), et ses débris sont rejetés sur les bords, à
+## ramasser. Renvoie le bilan.
+func _open_fault(f: Cracks, rng: RandomNumberGenerator) -> Dictionary:
+	_map_container.add_child(f)
+	_register_fault(f)
+	var in_fault: Dictionary = {}
+	for t: Vector2i in f.tiles():
+		in_fault[t] = true
+	var out: Dictionary = {"batiments": 0, "victimes": 0, "arbres": 0, "tas": 0, "piles": [], "butin": {}}
+	# ce que la faille rejette : [type, quantité, d'où]
+	var loot: Array = []
+	var share_b: float = Apocalypses.num("seisme", "debris_batiment", 0.5)
+	var share_r: float = Apocalypses.num("seisme", "debris_ressource", 0.6)
+	for b: Building in _buildings.duplicate():
+		if not is_instance_valid(b) or b.is_ruined() or b == _town_center:
+			continue
+		var hit: bool = false
+		for t: Vector2i in b.tiles:
+			if in_fault.has(t):
+				hit = true
+				break
+		if not hit:
+			continue
+		out["batiments"] = int(out["batiments"]) + 1
+		# un bâtiment rend ses matériaux, un chantier ce qui en était bâti
+		var cost: Dictionary = b.get_cost() if b.built else Costs.scaled_down(b.get_cost(), b.progress())
+		for res: String in cost:
+			var type: int = {"bois": ResourceNode.Type.WOOD, "pierre": ResourceNode.Type.STONE,
+				"or": ResourceNode.Type.GOLD}.get(res, -1)
+			if type >= 0 and int(cost[res]) > 0:
+				loot.append([type, ceili(float(cost[res]) * share_b), b.position])
+		if b.built:
+			b.collapse()
+		else:
+			b.health.take_damage(b.health.hp + 1.0)
+	for n: ResourceNode in _resource_nodes.duplicate():
+		if not is_instance_valid(n) or n.farm != null:
+			continue
+		if not in_fault.has(IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position))):
+			continue
+		if not n.is_depleted() and n.resource_type != ResourceNode.Type.FOOD:
+			loot.append([int(n.resource_type), ceili(float(n.quantity) * share_r), n.position])
+		if n.is_tree():
+			out["arbres"] = int(out["arbres"]) + 1
+		SaveGame._remove_resource(self, n)
+	# ceux qui sont dans la faille y tombent (pas ceux qui sont à l'abri) ;
+	# leur corps reste au bord
+	for node: Node in _units_container.get_children():
+		var u := node as Unit
+		if u == null or u.is_dead() or u.is_sheltered() or u is Witch or not f.contains(u.position, 0.3):
+			continue
+		u.position = f.nearest_edge(u.position, 0.6)
+		u.health.kill(null)
+		if u.faction == Unit.Faction.PLAYER and u is Human:
+			out["victimes"] = int(out["victimes"]) + 1
+	var piles: Array[ResourceNode] = _drop_debris(f, loot)
+	var butin: Dictionary = {}
+	for p: ResourceNode in piles:
+		var res: String = ["bois", "or", "nourriture", "pierre"][p.resource_type]
+		butin[res] = int(butin.get(res, 0)) + p.quantity
+	out["piles"] = piles
+	out["tas"] = piles.size()
+	out["butin"] = butin
+	return out
+
+## La faille entre dans la partie (ouverte, ou reprise d'une sauvegarde).
+func _register_fault(f: Cracks) -> void:
+	if path_grid != null and not _blocking.has(f):
+		var cells: Array[Vector2i] = f.blocked_cells()
+		_blocking[f] = cells
+		path_grid.block_cells(cells, 1)
+	for t: Vector2i in f.tiles():
+		_fault_tiles[t] = true
+	_faults.append(f)
+
+## Les failles de la partie.
+func get_faults() -> Array[Cracks]:
+	return _faults
+
+## Vrai si ce point est dans une faille.
+func in_fault(world_pos: Vector2) -> bool:
+	if not _fault_tiles.has(IsoUtils.round_tile(IsoUtils.screen_to_tile(world_pos))):
+		return false
+	for f: Cracks in _faults:
+		if f.contains(world_pos):
+			return true
+	return false
+
+## Reprend une faille sauvegardée : déjà ouverte, rien à engloutir.
+func restore_fault(d: Dictionary) -> Cracks:
+	var f := Cracks.new()
+	f.name = "Faille"
+	f.restore_fault(Vector2(float(d.get("x", 0.0)), float(d.get("y", 0.0))), d.get("lignes", []),
+		int(d.get("magnitude", 3)), float(d.get("largeur", fault_width(3))))
+	_map_container.add_child(f)
+	_register_fault(f)
+	return f
+
+## Les débris rejetés sur les bords de la faille, au plus près de ce qu'ils
+## étaient : des tas de « tas » unités au plus, sur des tuiles libres.
+func _drop_debris(f: Cracks, loot: Array) -> Array[ResourceNode]:
+	var out: Array[ResourceNode] = []
+	var per_pile: int = maxi(1, int(Apocalypses.num("seisme", "tas", 60.0)))
+	var spots: Array[Vector2] = f.points_beside(1.0)
+	for item: Array in loot:
+		var left: int = int(item[1])
+		var near: Vector2 = item[2]
+		var by_dist: Array[Vector2] = spots.duplicate()
+		by_dist.sort_custom(func(a: Vector2, b: Vector2) -> bool:
+			return a.distance_squared_to(near) < b.distance_squared_to(near))
+		for spot: Vector2 in by_dist:
+			if left <= 0:
+				break
+			var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(spot))
+			if not _debris_tile_ok(tile):
+				continue
+			var q: int = mini(per_pile, left)
+			out.append(_add_resource(int(item[0]) as ResourceNode.Type, tile, false, TreeSizes.DEFAULT,
+				TreeSizes.DEFAULT_SPECIES, q))
+			left -= q
+	return out
+
+func _debris_tile_ok(tile: Vector2i) -> bool:
+	if tile.x < 1 or tile.y < 1 or tile.x >= MAP_W - 1 or tile.y >= MAP_H - 1:
+		return false
+	if _occupied_tiles.has(tile) or _fault_tiles.has(tile):
+		return false
+	var at: Vector2 = _tile_to_screen(tile.x, tile.y)
+	if path_grid != null and path_grid.is_blocked_at(at):
+		return false
+	return not is_behind_town_center(at)
 
 ## Les filons ouverts le long des fissures (décision du PO) : or et pierre,
 ## sur des tuiles libres, ni sous un bâtiment ni sous un personnage.
 func open_veins(cracks: Cracks, magnitude: int, rng: RandomNumberGenerator) -> Array[ResourceNode]:
 	var out: Array[ResourceNode] = []
 	var wanted: int = roundi(Apocalypses.num("seisme", "filons", 0.5) * magnitude)
-	var spots: Array[Vector2] = cracks.points_along()
+	var spots: Array[Vector2] = cracks.points_beside(2.0) if cracks.persistent else cracks.points_along()
 	spots.reverse()  # du bout des fissures vers l'épicentre
 	for at: Vector2 in spots:
 		if out.size() >= wanted:
@@ -5997,7 +6197,7 @@ func open_veins(cracks: Cracks, magnitude: int, rng: RandomNumberGenerator) -> A
 func _vein_tile_ok(tile: Vector2i) -> bool:
 	if tile.x < 1 or tile.y < 1 or tile.x >= MAP_W - 1 or tile.y >= MAP_H - 1:
 		return false
-	if _occupied_tiles.has(tile) or not _is_resource_tile_allowed(tile):
+	if _occupied_tiles.has(tile) or _fault_tiles.has(tile) or not _is_resource_tile_allowed(tile):
 		return false
 	var at: Vector2 = _tile_to_screen(tile.x, tile.y)
 	if path_grid != null and path_grid.is_blocked_at(at):

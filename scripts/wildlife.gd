@@ -187,7 +187,7 @@ func _settle_point(kind: String) -> Vector2:
 	var trees: Array[Vector2i] = []
 	if kind == "cerf":
 		for n: ResourceNode in game._resource_nodes:
-			if is_instance_valid(n) and n.resource_type == ResourceNode.Type.WOOD:
+			if is_instance_valid(n) and n.is_tree():
 				trees.append(IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position)))
 	var tile := Vector2i(-1, -1)
 	for attempt in 10:
@@ -206,7 +206,7 @@ func _free_den() -> ResourceNode:
 			dens.append(IsoUtils.round_tile(IsoUtils.screen_to_tile(pack.position)))
 	var options: Array[ResourceNode] = []
 	for n: ResourceNode in game._resource_nodes:
-		if not is_instance_valid(n) or n.resource_type != ResourceNode.Type.WOOD or n.is_depleted():
+		if not is_instance_valid(n) or not n.is_tree() or n.is_depleted():
 			continue
 		var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position))
 		if tile.x < 1 or tile.y < 1 or tile.x > game.MAP_W - 2 or tile.y > game.MAP_H - 2:

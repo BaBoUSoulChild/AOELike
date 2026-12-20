@@ -193,7 +193,7 @@ func setup(g: Node2D, ground_parent: Node2D) -> void:
 	_butterflies.z_index = 35
 	add_child(_butterflies)
 	for n: ResourceNode in game._resource_nodes:
-		if n.resource_type == ResourceNode.Type.WOOD:
+		if n.is_tree():
 			_trees.append(n)
 			_tree_phase[n] = _rng.randf() * TAU
 	_build_tufts()
@@ -668,7 +668,7 @@ func awake_trees() -> Array[ResourceNode]:
 		out.assign(_trees)
 		return out
 	for n: ResourceNode in game.resources_in(game.view_rect(AWAKE_MARGIN)):
-		if n.resource_type == ResourceNode.Type.WOOD:
+		if n.is_tree():
 			out.append(n)
 	return out
 

@@ -134,7 +134,7 @@ func find_site(min_m: float) -> Vector2i:
 	var counts: Dictionary = {}
 	_tree_tiles.clear()
 	for n: ResourceNode in game._resource_nodes:
-		if not is_instance_valid(n) or n.resource_type != ResourceNode.Type.WOOD or n.is_depleted() or n.farm != null:
+		if not is_instance_valid(n) or not n.is_tree() or n.is_depleted():
 			continue
 		var t: Vector2i = SaveGame.tile_of(n)
 		_tree_tiles[t] = true

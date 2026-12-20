@@ -31,6 +31,13 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 ## Journal des décisions
 
+### 20 décembre 2026, la fiche et les ordres au doigt
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 87 | Que fait un tap sur la carte quand la fiche du personnage est ouverte ? | Proposition du PO : la fiche ouverte, il n'y a que trois issues, choisir une action, toucher ✕, ou toucher la carte (même un personnage), qui ferme la fiche sans perdre la sélection. Le tap suivant donne l'ordre. | [Interface](09-interface-et-recits.md), `test_fold_panels` |
+| 88 | Au doigt, que devient la sélection après un ordre ? | Elle se vide, pour avoir les mains libres (parcourir la carte, toucher un bâtiment) ; l'anneau du personnage s'efface doucement pour confirmer l'ordre. Pendant la pose d'un chantier, la sélection reste ; le chantier posé, elle se vide. Une question « pas son métier » en attente la garde. Validé par le PO (« Yes parfait »). | [Interface](09-interface-et-recits.md), `test_fold_panels`, `test_tap_select` |
+
 ### 19 décembre 2026, la musique et les bruitages (#59)
 
 | # | Question | Décision | Où c'est reporté |

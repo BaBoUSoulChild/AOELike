@@ -589,6 +589,7 @@ Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les
 - Annuler un chantier rend la part restante ; les bâtisseurs gardent l'expérience.
 - Dépôts : la Maison commune (« Town Center » jusqu'à l'audit de la V1, décision 78) prend tout ; depuis le sprint 15, les camps de bûcheron (bois) et de mineur (or et pierre) prennent ce qu'ils acceptent quand ils sont plus près. Maison +5 places, plafond 50.
 - Usure selon le calendrier : bois −30 %/mois, pierre −12 %/mois.
+- Au doigt (20/12, décisions 87 et 88) : la fiche ouverte, un tap sur la carte la ferme seulement (sélection gardée) ; l'ordre donné, la sélection se vide et l'anneau s'efface (`Game.sheet_open`, `release_after_order`, `Unit.fade_order_ring`) ; la pose d'un chantier garde la sélection jusqu'à « ✓ Poser ».
 - Entretien lancé depuis la fiche du bâtiment (« Entretenir (3 bois) ») ; le clic droit n'entretient plus un bâtiment intact ; sans matériaux, l'ordre est refusé tout de suite (16/12, #155, décisions 62 et 63).
 
 ### Questions ouvertes posées au PO (sans réponse à ce jour)

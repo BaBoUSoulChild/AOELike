@@ -93,6 +93,9 @@ const LUNGE: float = 6.0
 ## Cible d'un ordre d'attaque : son anneau clignote en rouge.
 const MARK_TIME: float = 0.6
 const MARK_COLOR: Color = Color(1.0, 0.3, 0.25)
+## Au doigt, il a reçu un ordre et n'est plus sélectionné (20/12) : son
+## anneau blanc s'efface en ce temps, pour confirmer l'ordre.
+const ORDER_FADE_TIME: float = 0.7
 ## Peureux à l'abri : il ressort après ce temps sans danger.
 const CALM_TIME: float = 2.0
 ## Fuite sans abri : distance parcourue à l'opposé de l'attaquant.
@@ -180,6 +183,8 @@ var _cooldown: float = 0.0
 var _swing: float = 0.0
 var _strike_dir: Vector2 = Vector2.RIGHT
 var _mark: float = 0.0
+## L'anneau qui s'efface après un ordre au doigt (20/12).
+var _order_fade: float = 0.0
 var _threat: Unit = null
 var _refuge: Vector2 = Vector2.ZERO
 var _refuge_reach: Vector2 = Vector2.ZERO
@@ -390,6 +395,7 @@ func _process(delta: float) -> void:
 	_flash = maxf(0.0, _flash - delta)
 	_swing = maxf(0.0, _swing - delta)
 	_mark = maxf(0.0, _mark - delta)
+	_order_fade = maxf(0.0, _order_fade - delta)
 	# le séisme (#74) : il a perdu l'équilibre, il ne bouge plus un moment
 	if stun_left > 0.0:
 		stun_left = maxf(0.0, stun_left - delta)
@@ -595,8 +601,10 @@ func _update_overlays() -> void:
 	_zzz.visible = _state == State.RESTING
 	if _zzz.visible:
 		_zzz.modulate.a = 0.55 + 0.45 * sin(Time.get_ticks_msec() / 400.0)
-	_ring.visible = is_selected or _mark > 0.0
+	_ring.visible = is_selected or _mark > 0.0 or _order_fade > 0.0
 	_ring.modulate = MARK_COLOR if _mark > 0.0 and not is_selected else Color.WHITE
+	if not is_selected and _mark <= 0.0 and _order_fade > 0.0:
+		_ring.modulate.a = _order_fade / ORDER_FADE_TIME
 	# la nuit (#57), l'anneau garde sa couleur du jour : bien visible
 	if _ring.visible:
 		_ring.self_modulate = Conditions.compensation()
@@ -731,6 +739,14 @@ func is_sheltered() -> bool:
 
 func get_attack_target() -> Unit:
 	return _attack_target if _state == State.ATTACKING else null
+
+## Ordre reçu au doigt, puis désélectionné (20/12) : son anneau s'efface
+## doucement.
+func fade_order_ring() -> void:
+	_order_fade = ORDER_FADE_TIME
+
+func is_order_ring_fading() -> bool:
+	return _order_fade > 0.0
 
 ## Cible d'un ordre du joueur : son anneau clignote en rouge.
 func mark_as_target() -> void:

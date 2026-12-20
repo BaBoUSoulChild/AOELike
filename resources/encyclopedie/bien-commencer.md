@@ -11,7 +11,7 @@ Votre village commence autour de sa [Maison commune](town-center), avec {jeu.vil
 - Cliquez sur la Maison commune, puis sur « Produire » : un nouveau villageois coûte {jeu.cout_villageois}. La nourriture du départ en paie plusieurs tout de suite.
 - Au début de la partie, le narrateur dit de quel côté sont les baies ; un cercle doré clignote dessus sur la [mini-carte](minicarte).
 - Pour voir plus loin : ZQSD ou les flèches, ou la souris posée contre un bord de l'écran ; la molette rapproche ou éloigne la vue (au doigt : pincer).
-- Au doigt : touchez un villageois pour le sélectionner, puis touchez sa destination ou sa cible.
+- Au doigt : touchez un villageois pour le sélectionner ; sa fiche s'ouvre. Choisissez une action dans la fiche, ou touchez la carte pour la fermer. Touchez ensuite sa destination ou sa cible : il y part, et la sélection se vide pour vous laisser les mains libres (son anneau s'efface doucement).
 
 ## Ce que ça change
 Tout ce qui est rapporté à la Maison commune s'ajoute à vos réserves, en haut à gauche. Plus vous avez de villageois, plus vite vos réserves grandissent.

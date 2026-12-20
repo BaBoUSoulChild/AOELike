@@ -471,6 +471,18 @@ func is_falling() -> bool:
 
 ## Le séisme (#74) l'a fait pencher : il garde son bois, mais il penche.
 var knocked: bool = false
+## Abattu par la faille (#74) : il tombe tout seul, sans bûcheron ; le jeu
+## n'en fait pas un récit.
+var toppled: bool = false
+
+## La faille abat l'arbre : il tombe et laisse sa souche. Faux si ce n'est
+## pas un arbre debout.
+func topple() -> bool:
+	if not is_tree() or _is_depleted:
+		return false
+	toppled = true
+	collect(quantity)
+	return true
 
 ## Le séisme fait pencher l'arbre. Faux si ce n'est pas un arbre debout.
 func knock() -> bool:

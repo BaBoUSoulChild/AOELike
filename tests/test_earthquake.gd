@@ -25,6 +25,8 @@ func run() -> void:
 	await _check_reinforce()
 	await _check_fault()
 	await _check_town_center_spared()
+	_check_epicenters()
+	await _check_forest()
 
 func _event(magnitude: int, at: Vector2) -> Apocalypses.Event:
 	var e := Apocalypses.Event.new()
@@ -97,7 +99,8 @@ func _check_quake() -> void:
 	check(wood.health.hp < hp_wood and stone.health.hp < hp_stone, "les bâtiments de la zone sont abîmés")
 	var lost_wood: float = (hp_wood - wood.health.hp) / wood.health.max_hp
 	var lost_stone: float = (hp_stone - stone.health.hp) / stone.health.max_hp
-	check(lost_wood < lost_stone + 0.05, "le bois souffre moins que la pierre (%.2f contre %.2f)" % [lost_wood, lost_stone])
+	if not wood.is_ruined() and not stone.is_ruined():  # sauf si la faille en a englouti un
+		check(lost_wood < lost_stone + 0.05, "le bois souffre moins que la pierre (%.2f contre %.2f)" % [lost_wood, lost_stone])
 	if not stone.is_ruined():
 		check(stone.upkeep < upkeep_stone - 0.01, "les vibrations fragilisent : l'entretien baisse (%.2f)" % stone.upkeep)
 	check(weak.has_collapsed and weak.is_ruined(), "un bâtiment mal entretenu s'effondre")
@@ -222,6 +225,7 @@ func _check_reinforce() -> void:
 func _check_fault() -> void:
 	check(is_equal_approx(game.fault_width(5), 3.5) and is_equal_approx(game.fault_width(1), 2.0)
 		and game.fault_width(3) > 2.0 and game.fault_width(3) < 3.5, "la faille : de 2 m (magnitude 1) à 3,5 m (magnitude 5)")
+	_close_faults()
 	# une faille droite, tirée à la main, à travers une maison, un arbre, un
 	# rocher et un villageois
 	var house: Building = _house(game.TC_TILE + Vector2i(-9, 9), "pierre")
@@ -346,3 +350,72 @@ func _check_town_center_spared() -> void:
 		points += pts.size()
 	check(points >= 2, "mais elle s'ouvre à côté (%d points)" % points)
 	await shot("faille", f.position, 0.5)
+
+## L'épicentre tombe rarement sur la Maison commune (décision du PO du 20/12).
+func _check_epicenters() -> void:
+	var near: int = 0
+	var far_ok: bool = true
+	var n: int = 2000
+	for i in n:
+		var d: float = Echelle.metres(ap.epicenter_offset().length())
+		if d < 40.0:
+			near += 1
+		far_ok = far_ok and d <= 120.01
+	check(far_ok, "l'épicentre reste à 120 m au plus du village")
+	var share: float = float(near) / float(n)
+	check(share > 0.06 and share < 0.14, "une fois sur dix seulement à moins de 40 m de la Maison commune (%.1f %%)" % (share * 100.0))
+
+## En forêt, la faille abat aussi les arbres autour : on la voit.
+func _check_forest() -> void:
+	_close_faults()
+	var at: Vector2i = game.TC_TILE + Vector2i(9, -7)
+	at = Vector2i(clampi(at.x, 6, game.MAP_W - 7), clampi(at.y, 6, game.MAP_H - 7))
+	# une forêt toute neuve à cet endroit
+	for n: ResourceNode in game._resource_nodes.duplicate():
+		if is_instance_valid(n) and (IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position)) - at).abs().x <= 5 \
+				and (IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position)) - at).abs().y <= 5:
+			SaveGame._remove_resource(game, n)
+	await frames(1)
+	var planted: Array[ResourceNode] = []
+	for dx in range(-5, 6):
+		for dy in range(-5, 6):
+			var t: Vector2i = at + Vector2i(dx, dy)
+			if game._occupied_tiles.has(t) or game._fault_tiles.has(t):
+				continue
+			planted.append(game._add_resource(ResourceNode.Type.WOOD, t))
+	await frames(2)
+	var f := Cracks.new()
+	f.restore_fault(game._tile_to_screen(at.x, at.y), [[[at.x - 5.0, at.y], [at.x + 5.0, at.y]]], 2, 2.4)
+	var res: Dictionary = game._open_fault(f, ap.rng)
+	await frames(2)
+	var reach: float = f.half_width_tiles() + Echelle.tiles(8.0)
+	var standing_near: int = 0
+	var fallen: int = 0
+	var far_standing: int = 0
+	for n: ResourceNode in planted:
+		if not is_instance_valid(n) or n.is_queued_for_deletion():
+			fallen += 1
+			continue
+		var d: float = f.tile_distance(IsoUtils.screen_to_tile(n.position))
+		if d <= reach and not n.is_depleted():
+			standing_near += 1
+		elif n.is_depleted():
+			fallen += 1
+		elif d > reach:
+			far_standing += 1
+	check(standing_near == 0 and fallen > 0, "les arbres sur la faille et à 8 m autour tombent (%d)" % fallen)
+	check(far_standing > 0, "plus loin, la forêt reste debout (%d)" % far_standing)
+	check(int(res["arbres"]) == fallen, "le bilan compte les arbres perdus")
+	check(int(res["tas"]) > 0, "leur bois est rejeté en débris")
+	check(not _toast_starts("Vous avez abattu"), "sans récit d'abattage")
+	await wait_until(func() -> bool: return false, 1.5)  # les arbres ont fini de tomber
+	await shot("foret", f.position, 0.5)
+
+## Referme les failles déjà ouvertes (pour le test seulement) : celles des
+## séismes tirés au hasard ne doivent pas gêner les vérifications suivantes.
+func _close_faults() -> void:
+	for f: Cracks in game.get_faults():
+		game._unblock(f)
+		f.queue_free()
+	game._faults.clear()
+	game._fault_tiles.clear()

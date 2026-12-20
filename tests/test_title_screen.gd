@@ -126,6 +126,15 @@ func _check_layout() -> void:
 	title._layout_menu()
 	await frames(1)
 	check(center.get_global_rect().end.x < 700.0, "écran large : le menu passe à gauche et laisse voir la carte")
+	# au tout premier lancement, la phrase « Première partie ? » s'affiche :
+	# elle passe à la ligne au lieu d'élargir le menu (recette en ligne du 20/12)
+	title.tutorial_offer.visible = true
+	await frames(2)
+	var box: Control = title.get_node("CenterContainer/VBoxContainer")
+	check(box.get_global_rect().position.x >= 0.0 and box.size.x <= title.MENU_SIDE_WIDTH + 1.0,
+		"premier lancement : le menu tient dans sa colonne (%d px, à %d px du bord)" % [box.size.x, box.get_global_rect().position.x])
+	title.tutorial_offer.visible = false
+	await frames(1)
 	title.size = Vector2(800, 600)
 	title._layout_menu()
 	await frames(1)

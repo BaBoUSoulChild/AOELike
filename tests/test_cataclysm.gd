@@ -13,6 +13,7 @@ func run() -> void:
 	_check_start()
 	await _check_trigger()
 	await _check_without_signs()
+	await _check_panels()
 	await _check_title_screen()
 
 func _plain(text: String) -> String:
@@ -87,3 +88,26 @@ func _check_title_screen() -> void:
 	title.queue_free()
 	Settings.set_mode(keep)
 	await frames(1)
+
+# --- Le panneau et les fiches (recette en ligne du 20/12) ---------------------------------
+func _check_panels() -> void:
+	var panel: CataclysmPanel = game.cataclysm_panel
+	game._cataclysm_button.button_pressed = true
+	var v: Human = game._villagers[0]
+	game._select_unit(v)
+	game._layout_left_panels()
+	await frames(1)
+	check(game._build_menu.visible and not panel.visible,
+		"un villageois sélectionné : sa fiche et « Construire » prennent la place, le panneau se replie")
+	game._deselect_all()
+	game._layout_left_panels()
+	await frames(1)
+	check(panel.visible, "la sélection vidée, le panneau revient")
+	game._cataclysm_button.button_pressed = false
+	game._select_unit(v)
+	game._layout_left_panels()
+	await frames(1)
+	game._cataclysm_button.button_pressed = true
+	await frames(1)
+	check(panel.visible and game._selected_units.is_empty() and not game._build_menu.visible,
+		"rouvrir le panneau pendant une sélection la vide : plus rien ne se superpose")

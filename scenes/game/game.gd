@@ -2097,6 +2097,7 @@ func _on_building_destroyed(b: Building) -> void:
 	if b == _town_center:
 		Unit.care_point = Vector2.INF
 		_on_town_center_destroyed()
+		_check_village_gone.call_deferred()
 		return
 	if not b.built:
 		notify(ToastStack.Category.ALERT, "Le chantier de %s est détruit" % b.the_name(), b.position)
@@ -3348,6 +3349,7 @@ func _on_villager_died(unit: Unit) -> void:
 	_villagers.erase(v)
 	_selected_units.erase(v)
 	_update_resource_label()
+	_check_village_gone.call_deferred()
 	# le prénom du mort (#117) ; de vieillesse (#64) : un toast plus doux
 	if v.died_of_age:
 		notify(ToastStack.Category.PRODUCTION, death_text(v), v.position)
@@ -6675,7 +6677,34 @@ func _update_goal() -> void:
 		_goal_label.text = Encyclopedia.french_spacing(goal_text())
 
 ## Fin de la partie : le jeu s'arrête derrière l'écran de fin.
-func end_game(won: bool, reason: String) -> void:
+## Le village a disparu (demande du PO du 20/12) : plus un habitant, et
+## plus moyen d'en faire venir (pas de bâtiment debout qui produise et dont
+## on puisse payer le prix, personne en route dans une file).
+func village_gone() -> bool:
+	if not _villagers.is_empty():
+		return false
+	for b: Building in _buildings:
+		if not is_instance_valid(b) or not b.is_own() or not b.built or b.is_ruined():
+			continue
+		if b.get_queue_size() > 0:
+			return false
+		for class_id: String in b.get_products():
+			if can_afford(UnitStats.production_cost(class_id)):
+				return false
+	return true
+
+## Le village a disparu : la partie s'arrête. En mode Cataclysme (sans
+## objectif), un écran de fin « Le village a disparu » ; ailleurs, la défaite.
+func _check_village_gone() -> void:
+	if game_over or _loading or mode == MODE_TUTORIAL or not village_gone():
+		return
+	if mode == MODE_CATACLYSM:
+		end_game(false, "Plus un habitant, et plus personne pour en faire venir : le cataclysme a eu raison du village.",
+			"Le village a disparu")
+	else:
+		end_game(false, "Plus un habitant, et plus de quoi en faire venir : le village s'est éteint.")
+
+func end_game(won: bool, reason: String, title: String = "") -> void:
 	if game_over:
 		return
 	game_over = true
@@ -6688,7 +6717,7 @@ func end_game(won: bool, reason: String) -> void:
 	var lines: Array[String] = summary_lines()
 	narrate("victoire" if won else "defaite", {"duree": EndScreen.duration_text(_clock)})
 	_update_goal()
-	_end_screen.show_end(won, reason, lines)
+	_end_screen.show_end(won, reason, lines, title)
 	get_tree().paused = true
 
 ## Le bilan : durée, mode, puis ce que la partie a laissé dans la chronique.

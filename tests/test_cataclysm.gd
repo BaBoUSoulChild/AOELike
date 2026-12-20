@@ -15,6 +15,7 @@ func run() -> void:
 	await _check_without_signs()
 	await _check_panels()
 	await _check_title_screen()
+	await _check_village_gone()
 
 func _plain(text: String) -> String:
 	return text.replace(Encyclopedia.NBSP, " ").replace(" ", " ")
@@ -111,3 +112,20 @@ func _check_panels() -> void:
 	await frames(1)
 	check(panel.visible and game._selected_units.is_empty() and not game._build_menu.visible,
 		"rouvrir le panneau pendant une sélection la vide : plus rien ne se superpose")
+
+# --- Le village disparu (demande du PO du 20/12) -----------------------------------------
+## Plus un habitant et la Maison commune en ruine : la partie s'arrête, sur
+## un écran « Le village a disparu », avec « Rejouer cette carte ».
+func _check_village_gone() -> void:
+	check(not game.village_gone(), "au départ, le village est là")
+	game._town_center.health.take_damage(game._town_center.health.hp + 1.0)
+	await frames(2)
+	check(not game.game_over, "la Maison commune tombée, la partie continue tant qu'il reste du monde")
+	for v: Human in game._villagers.duplicate():
+		v.health.kill(null)
+	await frames(3)
+	check(game.village_gone() and game.game_over, "plus personne, et plus de Maison commune : la partie s'arrête")
+	check(game._end_screen.visible and game._end_screen.title_label.text == "Le village a disparu",
+		"l'écran de fin dit « Le village a disparu »")
+	check(game._end_screen.replay_button.visible, "et propose de rejouer la carte")
+	get_tree().paused = false

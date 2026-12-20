@@ -3871,8 +3871,15 @@ func _update_resource_label() -> void:
 		_metal_seen = _metal_seen or _metal > 0
 		if _metal_value != null:
 			_metal_value.text = str(_metal)
-			_metal_value.visible = _metal_seen
-			_metal_icon.visible = _metal_seen
+			if _metal_icon.visible != _metal_seen:
+				_metal_value.visible = _metal_seen
+				_metal_icon.visible = _metal_seen
+				# une colonne de plus : les autres se serrent un peu, pour ne pas
+				# passer sous le bouton « Encyclopédie »
+				var bar := _metal_value.get_parent() as HBoxContainer
+				bar.add_theme_constant_override("separation", 4 if _metal_seen else 6)
+				for l: Label in [_wood_value, _stone_value, _gold_value, _metal_value, _food_value]:
+					l.custom_minimum_size.x = 40.0 if _metal_seen else 52.0
 		if _food_use != null:
 			_food_use.visible = eating and food_use() > 0
 			_food_use.text = "−%d/mois" % food_use()
@@ -3907,6 +3914,8 @@ func _build_resource_bar() -> void:
 	_gold_value = _add_resource_entry(bar, ICON_GOLD, "Or")
 	_metal_value = _add_resource_entry(bar, ICON_METAL, "Métal céleste (météorites)")
 	_metal_icon = bar.get_child(_metal_value.get_index() - 1) as TextureRect
+	_metal_value.visible = false
+	_metal_icon.visible = false
 	_food_value = _add_resource_entry(bar, ICON_FOOD, "Nourriture")
 	# ce que le village mange par mois (#68), en petit à côté
 	_food_use = Label.new()

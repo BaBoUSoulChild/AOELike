@@ -170,6 +170,9 @@ func _check_metal() -> void:
 	game._on_villager_collected(ResourceNode.Type.METAL, 12)
 	check(game.stock("metal") == 12, "déposé, il s'ajoute aux réserves")
 	check(game._metal_icon.visible and game._metal_value.text == "12", "et la barre le montre")
+	var right: float = game._resource_back.position.x + game._resource_back.get_combined_minimum_size().x
+	check(right < game._encyclopedia_button.get_global_rect().position.x,
+		"la barre se serre : elle ne passe pas sous « Encyclopédie » (%.0f px)" % right)
 	var v: Human = game._villagers[0]
 	v.go_collect(vein, game._town_center.get_deposit_position())
 	check(v.activity() == "or", "un villageois l'extrait comme de l'or")

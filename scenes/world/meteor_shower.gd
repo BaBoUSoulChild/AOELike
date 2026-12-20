@@ -194,17 +194,20 @@ func _draw_sky() -> void:
 			var f: float = left / FALL
 			var p: Vector2 = (at + FROM * f).round()
 			var dir: Vector2 = FROM.normalized()
-			for k in 5:
-				var q: Vector2 = p + dir * (14.0 * k)
-				var c: Color = [FIRE_CORE, FIRE_MID, FIRE_MID, FIRE_OUT, FIRE_OUT][k]
-				_sky.draw_circle(q, 9.0 - k * 1.4, Color(c, 1.0 - k * 0.17))
-			_sky.draw_circle(p, 5.0, ROCK)
+			for k in range(7, -1, -1):
+				var q: Vector2 = p + dir * (16.0 * k)
+				var c: Color = [FIRE_CORE, FIRE_CORE, FIRE_MID, FIRE_MID, FIRE_OUT, FIRE_OUT, FIRE_OUT, FIRE_OUT][k]
+				_sky.draw_circle(q, 15.0 - k * 1.5, Color(c, 1.0 - k * 0.11))
+			_sky.draw_circle(p + dir * 2.0, 7.0, ROCK)
 		elif left <= 0.0 and -left < BLAST:
 			# l'impact : un éclair, puis une onde de poussière et de feu
 			var k: float = -left / BLAST
 			var rx: float = Echelle.pixels_per_ground_metre(Vector2.RIGHT) * blast_m()
-			if k < 0.25:
-				_sky.draw_circle(at, rx * 0.6 * (1.0 - k), Color(FIRE_CORE, 0.9 * (1.0 - k * 4.0)))
+			if k < 0.4:
+				var g: float = 1.0 - k / 0.4
+				_ellipse(_sky, at, rx * 1.1, rx * 0.6, Color(FIRE_OUT, 0.7 * g))
+				_ellipse(_sky, at + Vector2(0.0, -6.0), rx * 0.75, rx * 0.42, Color(FIRE_MID, 0.85 * g))
+				_ellipse(_sky, at + Vector2(0.0, -10.0), rx * 0.4, rx * 0.25, Color(FIRE_CORE, g))
 			_ring(_sky, at, rx * (0.4 + 0.9 * k), rx * 0.5 * (0.4 + 0.9 * k), Color(FIRE_MID, 1.0 - k), 4.0)
 			for j in 8:
 				var ang: float = TAU * float(j) / 8.0

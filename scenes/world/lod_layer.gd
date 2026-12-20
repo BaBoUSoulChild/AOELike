@@ -91,6 +91,8 @@ static func medal_center(u: Unit, zoom: float) -> Vector2:
 static func icon_for(n: ResourceNode) -> Texture2D:
 	if n.is_depleted() or n.farm != null:
 		return null
+	if n.debris and n.resource_type == ResourceNode.Type.WOOD:
+		return preload("res://assets/shared/ui/icon_wood.png")  # un tas de rondins, petit (#74)
 	match n.resource_type:
 		ResourceNode.Type.GOLD:
 			return preload("res://assets/shared/ui/icon_gold.png")

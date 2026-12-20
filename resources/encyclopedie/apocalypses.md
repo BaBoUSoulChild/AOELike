@@ -1,7 +1,7 @@
 # Les apocalypses
 
 ## Ce que c'est
-Des catastrophes qui frappent le village sans prévenir : pour l'instant, le [séisme](seisme). Elles arrivent en **Survie** et en **Village paisible**, jamais en partie libre ni dans le tutoriel. Le réglage « Apocalypses » de l'écran titre dit à quelle fréquence : jamais, rares, normales ou fréquentes.
+Des catastrophes qui frappent le village sans prévenir : pour l'instant, le [séisme](seisme). Elles arrivent en **Survie**, en **Conquête** et en **Village paisible**, jamais dans le tutoriel. En mode **Cataclysme**, aucune ne vient d'elle-même : c'est vous qui les déclenchez, une à la fois (voir les [modes de jeu](modes-de-jeu)). Le réglage « Apocalypses » de l'écran titre dit à quelle fréquence : jamais, rares, normales ou fréquentes.
 
 ## Comment ça marche
 - Rares : une toutes les {apocalypses.rare} minutes de jeu ; normales : {apocalypses.normale} ; fréquentes : {apocalypses.frequente}. Jamais avant {apocalypses.premiere} minutes : le village a le temps de s'installer.

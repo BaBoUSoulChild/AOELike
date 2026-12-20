@@ -61,8 +61,9 @@ static var climate: String = DEFAULT_CLIMATE
 static var map_seed: int = 0
 ## Le mode de jeu (#79, #145, #80), choisi à l'écran titre : « survie » (les
 ## vagues d'attaque), « conquete » (le camp ennemi à détruire) ou
-## « paisible » (un village à faire grandir).
-const MODES: Array[String] = ["survie", "conquete", "paisible"]
+## « paisible » (un village à faire grandir) ou « cataclysme » (les
+## cataclysmes déclenchés à la demande, pour les voir).
+const MODES: Array[String] = ["survie", "conquete", "paisible", "cataclysme"]
 static var mode: String = "survie"
 ## La difficulté du mode Survie (#79) : une section de resources/vagues.cfg.
 static var difficulty: String = "facile"

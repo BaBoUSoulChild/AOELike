@@ -116,8 +116,15 @@ static func capture(game: Node) -> Dictionary:
 		if n == null or n.is_queued_for_deletion() or n.farm != null or (n.resource_type == ResourceNode.Type.FOOD and not n.berries):
 			continue
 		res.append({"t": vi(tile_of(n)), "type": int(n.resource_type), "q": n.quantity, "vide": n.is_depleted(),
-			"taille": n.tree_size, "espece": n.tree_species, "baies": n.berries, "penche": n.knocked})
+			"taille": n.tree_size, "espece": n.tree_species, "baies": n.berries, "penche": n.knocked,
+			"debris": n.debris})
 	d["ressources"] = res
+	# les failles des séismes (#74) : elles restent toute la partie
+	var faults: Array = []
+	for f: Cracks in game.get_faults():
+		if is_instance_valid(f):
+			faults.append(f.to_dict())
+	d["failles"] = faults
 	# bâtiments
 	var bs: Array = []
 	for b: Building in game._buildings:
@@ -271,6 +278,9 @@ static func apply(game: Node, d: Dictionary) -> void:
 	game.auto_renew = bool(d.get("renouvellement", false))
 	_apply_resources(game, d.get("ressources", []))
 	_apply_buildings(game, d.get("batiments", []))
+	for f: Variant in d.get("failles", []):
+		if f is Dictionary:
+			game.restore_fault(f)
 	_apply_humans(game, d.get("humains", []))
 	_apply_wildlife(game, d.get("meutes", []), d.get("gibier", []))
 	_apply_raids(game, d.get("vagues", {}))
@@ -306,11 +316,14 @@ static func _apply_resources(game: Node, saved: Array) -> void:
 	for e: Dictionary in saved:
 		var t: Vector2i = to_vi(e.get("t"))
 		var n: ResourceNode = by_tile.get(t, null)
-		if n == null or int(n.resource_type) != int(e.get("type", -1)) or n.berries != bool(e.get("baies", false)):
+		var debris: bool = bool(e.get("debris", false))
+		if n == null or int(n.resource_type) != int(e.get("type", -1)) or n.berries != bool(e.get("baies", false)) \
+				or n.debris != debris:
 			if n != null:
 				_remove_resource(game, n)
 			n = game._add_resource(int(e.get("type", 0)) as ResourceNode.Type, t, bool(e.get("baies", false)),
-				str(e.get("taille", TreeSizes.DEFAULT)), str(e.get("espece", TreeSizes.DEFAULT_SPECIES)))
+				str(e.get("taille", TreeSizes.DEFAULT)), str(e.get("espece", TreeSizes.DEFAULT_SPECIES)),
+				maxi(1, int(e.get("q", 1))) if debris else 0)
 		kept[n] = true
 		var q: int = int(e.get("q", n.quantity))
 		if bool(e.get("vide", false)) or q <= 0:

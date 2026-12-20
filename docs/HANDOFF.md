@@ -575,7 +575,7 @@ Le PO veut du 8 bits médiéval, des signaux codés plutôt qu'enregistrés, une
 - **Bruitages** : hache, pioche (`_on_struck`), marteau (chantier, réparation), pièce (unité produite par un bâtiment du joueur), épée, coup (bête), foudre, écroulement. `AudioStreamPlayer2D` (8 voix, portée 1 400 px 🟡, délai par son).
 - **Bus** « Musique » et « Bruitages » déclarés dans `default_bus_layout.tres` : créés par le code, ils restaient muets dans la version web (Godot 4.3 y joue les sons en « samples » Web Audio). Vérifié dans Chromium : le signal sort, 0,5 à 0,7 crête.
 - **Réglages** : `Settings.music_level` et `sfx_level` (coupé, doux, normal, fort ; normal par défaut, section `[son]` de `reglages.cfg`), sur l'écran titre et dans le menu de la partie ; `Music.apply_volumes()`.
-- **Écran titre** : le thème du village (après le premier clic, règle du navigateur).
+- **Écran titre** : la section « titre », le thème sans basse ni batterie ; en partie, « paix » le reprend avec la basse, le charleston et un clap électronique (`c`), couches de batterie séparées par `+` (demande du PO du 20/12). Le navigateur coupe le son jusqu'au premier geste : `web/shell.html` suit les contextes audio et les réveille au premier clic, touche ou doigt, même pendant le chargement, puis pose `window.eoeAudioWoke` ; l'écran titre (`main.gd`, dix fois par seconde) relance alors le thème depuis son début.
 - Tests : `tests/test_music.gd` (37 vérifications) ; suite complète verte dans les deux passes (2 203 vérifications). Article d'encyclopédie `musique.md` (thème « Le village »).
 - À venir (#59) : les mélodies du PO, l'ambiance (oiseaux, grillons, vent, pluie), la musique des apocalypses, la sorcière, le cri du sanglier, le dépôt, l'ordre donné, les voix.
 

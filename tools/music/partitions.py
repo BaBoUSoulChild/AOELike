@@ -8,7 +8,8 @@ C'est ici qu'on compose. Une mélodie s'écrit en ABC simplifié :
   - les barres « | » ne servent qu'à la lecture.
 Les accords se donnent un par mesure de 4 temps : « Dm C Dm Am ».
 La batterie : 16 pas par mesure, k grosse caisse, s caisse claire,
-h charleston, t tambour grave, « . » rien.
+h charleston, c clap électronique, t tambour grave, « . » rien ; plusieurs
+couches dans la même mesure se séparent par « + ».
 
 Après une modification : python3 -B tools/music/build.py
 """
@@ -19,15 +20,27 @@ import numpy as np
 from chiptune import (SR, Section, envelope, hz, osc_noise, osc_pulse,
                       osc_triangle)
 
+# Le thème du village. Ré dorien : le si naturel de la mesure 6 (accord de
+# sol majeur) donne la couleur médiévale.
+THEME = ("D2 A2 G F E D | C2 D E F2 E2 | D2 A2 B c d B | A4 z4 |"
+         "d2 c B A2 G F | G2 A B c2 B A | G F E D C2 E2 | D6 z2")
+THEME_ACCORDS = "Dm C Dm Am Dm G C Dm"
+
 SECTIONS: dict[str, Section] = {
-    # Le village au travail. Ré dorien : le si naturel de la mesure 6
-    # (accord de sol majeur) donne la couleur médiévale.
+    # L'écran titre (demande du PO du 20/12) : le thème en suspens, sans la
+    # basse ni la batterie ; restent la mélodie et les arpèges.
+    "titre": Section(
+        "titre", tempo=96, duty=0.25, basse="aucune",
+        melodie=THEME, accords=THEME_ACCORDS,
+    ),
+    # Le village au travail : le même thème, avec la basse, la grosse caisse,
+    # le charleston en croches et le clap électronique sur les temps 2 et 4
+    # (demande du PO du 20/12).
     "paix": Section(
         "paix", tempo=96, duty=0.25,
-        melodie="D2 A2 G F E D | C2 D E F2 E2 | D2 A2 B c d B | A4 z4 |"
-                "d2 c B A2 G F | G2 A B c2 B A | G F E D C2 E2 | D6 z2",
-        accords="Dm C Dm Am Dm G C Dm",
-        batterie=["k.......k.......", "k.......k...h..."],
+        melodie=THEME, accords=THEME_ACCORDS,
+        batterie=["k...c...k...c...+h.h.h.h.h.h.h.h.",
+                  "k...c...k.k.c...+h.h.h.h.h.h.hhh."],
     ),
     # La nuit : plus lent, sans batterie, une berceuse dans la même gamme.
     "nuit": Section(

@@ -17,7 +17,7 @@ var _narration_choice: OptionButton
 var _bubbles_choice: OptionButton
 var _music_choice: OptionButton
 var _sfx_choice: OptionButton
-## La musique de l'écran titre : le thème du village.
+## La musique de l'écran titre : le thème du village, sans la basse.
 var music: Music = null
 var _icons_choice: OptionButton
 var _edge_choice: OptionButton
@@ -59,7 +59,7 @@ func _ready() -> void:
 	music = Music.new()
 	music.name = "Musique"
 	add_child(music)
-	music.start()
+	music.play("titre")
 	_play_button.pressed.connect(_on_play_pressed)
 	_build_mode_choice()
 	_settings_button = Button.new()
@@ -510,6 +510,27 @@ func _add_choice(box: VBoxContainer, title: String, labels: Array[String], curre
 	help.add_theme_color_override("font_color", HELP_COLOR)
 	box.add_child(help)
 	return choice
+
+## Dans le navigateur, le son reste coupé jusqu'au premier geste (règle des
+## navigateurs). La page le réveille alors (web/shell.html) ; à ce moment, le
+## thème repart de son début, pour qu'on entende l'intro.
+var _music_waiting: bool = true
+var _music_poll: float = 0.0
+
+func _process(delta: float) -> void:
+	if not _music_waiting or music == null:
+		return
+	if not OS.has_feature("web"):
+		_music_waiting = false
+		return
+	# on demande à la page dix fois par seconde, pas à chaque image
+	_music_poll -= delta
+	if _music_poll > 0.0:
+		return
+	_music_poll = 0.1
+	if JavaScriptBridge.eval("window.eoeAudioWoke === true", true):
+		_music_waiting = false
+		music.play("titre")
 
 ## Échap ferme les Réglages, comme les autres fenêtres du jeu (#187).
 ## L'encyclopédie et la confirmation « Nouvelle partie » ferment les leurs.

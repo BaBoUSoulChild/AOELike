@@ -24,7 +24,8 @@ Le volume de chaque note se règle sur 16 niveaux, comme un registre de 4 bits. 
 
 | Section | Quand | Gamme et accords | Tempo | Forme |
 |---|---|---|---|---|
-| Paix | le jour, au calme ; l'écran titre | ré dorien : Dm C Dm Am Dm G C Dm (le si naturel de l'accord de sol donne la couleur médiévale) | 96 | boucle de 8 mesures (20 s) |
+| Titre | l'écran titre | le thème du village en suspens : la mélodie et les arpèges, sans basse ni batterie (demande du PO, 20/12) | 96 | boucle de 8 mesures (20 s) |
+| Paix | le jour, au calme | le même thème, ré dorien : Dm C Dm Am Dm G C Dm (le si naturel de l'accord de sol donne la couleur médiévale) ; avec la basse, la grosse caisse, le charleston en croches et un clap électronique sur les temps 2 et 4 (demande du PO, 20/12) | 96 | boucle de 8 mesures (20 s) |
 | Nuit | la nuit, au calme | ré dorien, berceuse sans batterie : Dm Am F G Dm C C Dm | 76 | boucle de 8 mesures (25 s) |
 | Alerte | une vague est annoncée | sirène : la et sol dièse qui se battent, sur la | 150 | une mesure (1,6 s), puis la tension |
 | Tension | l'attente de la vague | ré phrygien (mi bémol), tambour grave : Dm Dm Dm Eb | 120 | boucle de 4 mesures (8 s) |
@@ -81,7 +82,7 @@ accords : Dm C Dm Am
 - Le chiffre est la durée en croches : `D` croche, `D2` noire, `D4` blanche, `D8` ronde, `D/` double croche.
 - Les barres `|` ne servent qu'à la lecture ; une mesure fait 4 temps (8 croches).
 - Les accords, un par mesure : `Dm`, `C`, `Bb`, `F#m`, `G7`, `Bdim`.
-- La batterie, 16 pas par mesure : `k` grosse caisse, `s` caisse claire, `h` charleston, `t` tambour grave, `.` rien.
+- La batterie, 16 pas par mesure : `k` grosse caisse, `s` caisse claire, `h` charleston, `c` clap électronique, `t` tambour grave, `.` rien. Plusieurs couches dans la même mesure se séparent par `+` : `k...c...k...c...+h.h.h.h.h.h.h.h.`.
 
 Des noms de notes avec leur durée (« ré noire, la noire, sol croche… ») ou un fichier MIDI conviennent aussi. Les idées de théorie (gamme, accords, tempo, humeur voulue) s'écrivent simplement.
 
@@ -93,7 +94,7 @@ Des noms de notes avec leur durée (« ré noire, la noire, sol croche… ») ou
 - Tests : `tests/test_music.gd`.
 
 ## 13.8 Réglages
-Deux volumes, « Musique » (coupée, douce, normale, forte) et « Bruitages » (coupés, doux, normaux, forts), sur l'écran titre (Réglages) et dans le menu de la partie ; normaux par défaut, gardés d'une partie à l'autre. Dans le navigateur, le son démarre au premier clic.
+Deux volumes, « Musique » (coupée, douce, normale, forte) et « Bruitages » (coupés, doux, normaux, forts), sur l'écran titre (Réglages) et dans le menu de la partie ; normaux par défaut, gardés d'une partie à l'autre. Dans le navigateur, le son démarre au tout premier geste : un clic, une touche ou un doigt, n'importe où, même pendant le chargement. C'est une règle des navigateurs, qui coupent le son d'une page tant qu'on ne l'a pas touchée ; le jeu ne peut pas la contourner. La page réveille alors le son (`web/shell.html`) et le thème de l'écran titre repart de son début.
 
 ## 13.9 À venir
 - Les mélodies du PO, au fur et à mesure.

@@ -29,10 +29,12 @@ func _advance(seconds: float) -> void:
 
 func _check_files() -> void:
 	var all_ok: bool = true
-	for s: String in ["paix", "nuit", "alerte", "tension", "combat", "victoire", "defaite"]:
+	for s: String in ["titre", "paix", "nuit", "alerte", "tension", "combat", "victoire", "defaite"]:
 		var path: String = str(Music.cfg().get_value(s, "fichier", ""))
 		all_ok = all_ok and Music.has_section(s) and ResourceLoader.exists(path) and load(path) is AudioStream
-	check(all_ok, "les sept sections existent, chacune avec son fichier son")
+	check(all_ok, "les huit sections existent, chacune avec son fichier son")
+	check(is_equal_approx(float(Music.cfg().get_value("titre", "longueur", 0.0)), float(Music.cfg().get_value("paix", "longueur", 1.0))),
+		"l'écran titre joue le même thème que la partie, de la même longueur")
 	var sfx_ok: bool = true
 	for s: String in ["hache", "pioche", "marteau", "piece", "epee", "coup", "foudre", "ecroulement"]:
 		var path: String = str(Music.cfg().get_value("bruitages", s, ""))

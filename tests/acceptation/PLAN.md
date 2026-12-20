@@ -238,7 +238,7 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 
 ## Musique et bruitages 8 bits (#59, décision 86)
 - A : `music`, `encyclopedia`, `narrator`, `title_screen`, `pause`.
-- B1 : écran titre, un clic : le thème du village joue ; Réglages : « Musique » et « Bruitages » (normaux par défaut) ; « Coupée » coupe tout de suite, le choix revient après un rechargement.
+- B1 : écran titre, au premier clic ou à la première touche (même pendant le chargement) : le thème du village joue depuis son début, sans basse ni batterie ; en partie, le même thème avec la basse, le charleston et le clap ; Réglages : « Musique » et « Bruitages » (normaux par défaut) ; « Coupée » coupe tout de suite, le choix revient après un rechargement.
 - B2 : Survie, un villageois sur un arbre puis sur une carrière : la hache, puis la pioche ; un chantier : le marteau ; « Produire villageois » : le « ding » à la sortie. La caméra loin du villageois : on ne l'entend plus.
 - B3 : F6 jusqu'à la nuit : la berceuse prend la suite à la fin de la mesure ; F6 jusqu'au jour : le thème revient.
 - B4 : Survie, F10 (l'annonce de la vague) : la musique coupe net sur la sirène, puis la tension ; F10 encore, la vague arrive : le combat ; la vague repoussée : la fanfare, puis le calme.

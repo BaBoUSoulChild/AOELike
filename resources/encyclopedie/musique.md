@@ -4,13 +4,13 @@
 Le village a sa musique, en 8 bits, comme sur les consoles d'autrefois : quatre voix seulement, deux sons carrés, un triangle pour la basse et un souffle pour les tambours. Tout est fabriqué par le jeu, note par note, sur de vieilles gammes du Moyen Âge.
 
 ## Comment ça marche
-- **Le jour**, le thème du village joue en boucle. **La nuit**, une berceuse plus lente le remplace, à la fin de la mesure.
+- **Sur l'écran titre**, le thème du village joue en suspens, sans basse ni batterie. **En partie, le jour**, il revient en entier, avec la basse, le charleston et un clap électronique. **La nuit**, une berceuse plus lente le remplace, à la fin de la mesure.
 - **Une vague est annoncée** : la musique s'arrête net, une sirène sonne, puis un tambour grave accompagne l'attente.
 - **La vague arrive**, ou un ennemi frappe un des vôtres ou un bâtiment : la musique du combat éclate tout de suite. Un sanglier, lui, ne la déclenche pas.
 - **Plus un coup depuis 15 secondes** et plus de vague : le calme revient. Une vague repoussée a droit à sa fanfare.
 - **Les bruitages** : la hache sur les arbres, la pioche sur la pierre et l'or, le marteau des chantiers et des réparations, l'épée au combat, un « ding » quand un habitant arrive, la foudre, un bâtiment qui s'écroule. On entend ce qui se passe près de ce que l'on regarde.
 - Deux réglages, sur l'écran titre (Réglages) et dans le menu de la partie : **Musique** (coupée, douce, normale, forte) et **Bruitages** (coupés, doux, normaux, forts). Ils sont gardés d'une partie à l'autre.
-- Dans le navigateur, le son démarre au premier clic.
+- Dans le navigateur, le son démarre au premier clic ou à la première touche : les navigateurs coupent le son d'une page tant qu'on ne l'a pas touchée.
 
 ## Ce que ça change
 Rien aux règles. Mais la musique prévient : quand elle s'arrête net pour une sirène, une vague approche ; quand elle s'emballe, quelqu'un se bat.

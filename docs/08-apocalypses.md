@@ -18,10 +18,10 @@ Les apocalypses arrivent après la V1 (décision du PO, 16/12) : le socle commun
 | Matériau | Bois ou pierre change la résistance des bâtiments ([tableau](05-batiments.md#bois-ou-pierre)) ; au séisme, le bois ne subit que 60 % 🟡 des dégâts. | 🟢 |
 | Dégâts aux bâtiments | Multipliés par le coefficient de destruction (entretien) et selon le matériau. | 🟢 |
 | Dégâts aux personnages | Au séisme : l'équilibre perdu, et les blessures des effondrements. Ceux qui sont à l'abri ne risquent rien. | 🟢 |
-| Dégâts aux ressources | Au séisme, des arbres penchent (ils gardent leur bois). | 🟢 |
+| Dégâts aux ressources | Au séisme, des arbres penchent (ils gardent leur bois) ; ceux que la faille engloutit sont détruits. | 🟢 |
 | Effondrements | Un bâtiment détruit blesse les unités proches. | 🟢 |
-| Opportunités | Chaque apocalypse laisse des ressources à récolter ; au séisme, des filons d'or et de pierre. | 🟢 séisme |
-| Traces | Fissures qui s'effacent en 2 minutes 🟡. | 🟢 séisme |
+| Opportunités | Chaque apocalypse laisse des ressources à récolter ; au séisme, des filons d'or et de pierre, et les débris rejetés au bord de la faille. | 🟢 séisme |
+| Traces | Au séisme, une faille qui reste toute la partie 🔵 (20/12) ; les répliques, des fissures fines qui s'effacent en 1 minute 🟡. | 🟢 séisme |
 | Débogage | Touche F2 : un séisme dans 10 secondes, avec ses signes. | 🟢 |
 
 Réglages : `resources/apocalypses.cfg`. Article de l'encyclopédie : « Les apocalypses ».
@@ -34,7 +34,7 @@ Réglages : `resources/apocalypses.cfg`. Article de l'encyclopédie : « Les apo
 | **Déroulé** | secousse de l'écran selon la magnitude (1 à 5) et la distance à l'épicentre ; répliques plus faibles dans les minutes qui suivent | un tourbillon traverse la carte sur une trajectoire sinueuse, à peu près à la vitesse d'un villageois : on peut lui échapper | une vague envahit la bande côtière, plus ou moins loin selon l'intensité ; l'eau se retire et laisse un sol détrempé qui ralentit | impacts à des points tirés au hasard dans une zone |
 | **Bâtiments** | dégâts selon la distance, × coefficient de destruction ; les mal entretenus s'effondrent | lourds dégâts | endommagés | dégâts de zone |
 | **Personnages** | perdent l'équilibre, immobilisés quelques secondes | projetés et blessés ; les plus lourds (chevalier) résistent mieux | emportés et gravement blessés | dégâts de zone |
-| **Décor** | fissures, arbres qui tombent | arbres arrachés, débris | ressources submergées un moment | cratères ; arbres qui prennent feu autour |
+| **Décor** | une faille qui reste, infranchissable ; arbres qui penchent | arbres arrachés, débris | ressources submergées un moment | cratères ; arbres qui prennent feu autour |
 | **Se protéger** | bon entretien ; le **bois** résiste mieux que la pierre ; fondations renforcées par un artisan ; éloigner les gens des bâtiments fragiles | **abri** ; bâtiments en **pierre** ; haies brise-vent | **digues** 🔵 ; construire loin du rivage ; pierre plutôt que bois ; évacuer | **abri** ; évacuer la zone annoncée par l'observatoire |
 | **Opportunité** | **filons** d'or et de pierre le long des brèches 🔵 | **bois déjà coupé** dispersé, à ramasser 🔵 | bois flotté, poissons et coquillages, limon fertile 🔵 | **métal céleste** dans les cratères 🔵 |
 
@@ -61,7 +61,13 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en
 | Bâtiments | à l'épicentre, 10 % des PV max par point de magnitude, jusqu'à 0 au bord ; × matériau (bois 0,6, pierre 1) × renfort (0,5) × coefficient de destruction ; s'il n'y survit pas, il s'effondre | 🟢 🟡 |
 | Personnages | immobiles et vacillants environ 1 s par point de magnitude (moins au bord) ; pas à l'abri | 🟢 🟡 |
 | Arbres | 8 % de chances par point de magnitude de pencher | 🟢 🟡 |
-| Fissures et filons | fissures depuis l'épicentre, effacées en 2 min ; un filon d'or ou de pierre tous les deux points de magnitude, le long des fissures | 🟢 🟡 |
+| Faille | 🔵 demande du PO du 20/12 (« un cataclysme : il ne faut pas hésiter à faire fort ») : un chemin tiré au hasard à travers l'épicentre, qui serpente sans se replier ; deux bras de 16 m 🟡 par point de magnitude, une ou deux branches dès magnitude 4 ; large de 2 m (magnitude 1) à 3,5 m (magnitude 5) 🟡 ; elle ne se referme jamais | 🟢 |
+| Dans la faille | tout est détruit : bâtiments (en ruine), chantiers, arbres, rochers, baies ; les personnages qui s'y trouvent y tombent (pas ceux qui sont à l'abri), leur corps reste au bord. Personne ne la traverse plus (cases bloquées pour la recherche de chemin), on ne bâtit plus dessus | 🟢 🔵 |
+| Maison commune | la faille s'arrête devant elle ou la contourne (une tuile de marge) ; un épicentre sous elle fait partir la faille d'à côté. Sans cela, une partie avec objectif serait perdue d'un coup | 🟢 🟡 (choix de Claude, à valider) |
+| Débris | rejetés sur les bords, au plus près de ce qu'ils étaient, en tas de 60 🟡 au plus : 60 % 🟡 du bois d'un arbre et de la pierre ou de l'or d'un rocher, 50 % 🟡 des matériaux d'un bâtiment (son prix ; pour un chantier, la part bâtie). Ils se ramassent comme du bois, de la pierre ou de l'or, se traversent, disparaissent vides | 🟢 🟡 |
+| Vibrations | en plus des dégâts, elles fragilisent : l'entretien baisse de 5 % 🟡 par point de magnitude à l'épicentre (moins au bord), donc le coefficient de destruction monte | 🟢 🟡 |
+| Filons | un filon d'or ou de pierre tous les deux points de magnitude, au bord de la faille | 🟢 🟡 |
+| Répliques (fissures) | des fissures fines, qui s'effacent en 1 min | 🟢 🟡 |
 | Répliques | une ou deux, magnitude − 2, entre 60 et 180 s après | 🟢 🟡 |
 | Secousse de l'écran | selon la magnitude et la distance de la caméra | 🟢 |
 | Fondations renforcées | « Renforcer contre les séismes » sur la fiche (s'il y a un artisan, quand les apocalypses sont actives) : 20 % du prix, moitié bois moitié pierre, 10 de chaque au moins ; 25 % du travail ; une fois par bâtiment | 🟢 🟡 |

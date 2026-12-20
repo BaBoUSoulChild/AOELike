@@ -579,6 +579,20 @@ Le PO veut du 8 bits médiéval, des signaux codés plutôt qu'enregistrés, une
 - Tests : `tests/test_music.gd` (37 vérifications) ; suite complète verte dans les deux passes (2 203 vérifications). Article d'encyclopédie `musique.md` (thème « Le village »).
 - À venir (#59) : les mélodies du PO, l'ambiance (oiseaux, grillons, vent, pluie), la musique des apocalypses, la sorcière, le cri du sanglier, le dépôt, l'ordre donné, les voix.
 
+## Le séisme cataclysmique (demande du PO du 20/12)
+Le PO a vu un séisme en jeu : « c'était très mignon », mais c'est un cataclysme, « il ne faut pas hésiter à faire fort ». Il a demandé des failles persistantes et plus grandes, en chemins aléatoires, larges de 2 à 3 m, infranchissables ; tout ce qui s'y trouve détruit ; des débris à ramasser selon ce qui a été englouti ; les vibrations qui fragilisent les bâtiments. Pas de ticket GitHub.
+### Ce qui est livré
+- `Cracks` (`scenes/world/cracks.gd`) : `setup_fault()` tire un chemin qui traverse l'épicentre (deux bras de `faille_longueur` m par point de magnitude, branches dès magnitude 4, serpente sans se replier, contourne les tuiles interdites), géométrie en tuiles (`tile_lines`), `contains()`, `blocked_cells()` (au moins 0,4 tuile de chaque côté : aucun passage en diagonale), `tiles()`, `nearest_edge()`, `points_beside()`, `to_dict()` et `restore_fault()`. Dessin en trois bandes projetées (lèvre, paroi prune, fond), effilées au bout. Les répliques gardent les fissures fines, qui s'effacent (`setup()`).
+- `Game._open_fault()` : cases bloquées (`_blocking`, les personnages recalculent leur chemin), tuiles interdites (`_fault_tiles`, vérifiées par `can_place`, les filons et les débris) ; bâtiments touchés effondrés (chantiers détruits), ressources englouties (`SaveGame._remove_resource`), personnages tués (pas à l'abri, pas la sorcière), corps posé au bord. `fault_width()`, `fault_origin()` et `_fault_forbidden()` (la Maison commune, une tuile de marge), `quake_wear()` (fragilisation), `restore_fault()`, `get_faults()`, `in_fault()`.
+- Débris : `ResourceNode.debris` (tas de rondins, de pierres, d'or ; `is_tree()` remplace les tests « arbre » qui se faisaient sur le type bois : saisons, vent, oiseaux, faune, sorcière, transparence, éclairs, lucioles), dessins `tools/pixel-art/make_debris_v2.py` (`debris_wood/stone/gold.png`, 84 × 56, échelle 1) ; se traversent, disparaissent vides ; icône bois de loin.
+- Sauvegarde : `failles` (lignes en tuiles, largeur, magnitude) et `debris` par ressource.
+- Réglages `[seisme]` : `faille_longueur`, `largeur_min`, `largeur_max`, `debris_batiment`, `debris_ressource`, `tas`, `fragilise`.
+- Encyclopédie « Le séisme » et narrateur réécrits ; docs/08 § 8.4 ; recette dans `PLAN.md`.
+- Tests : `test_earthquake` (71 vérifications).
+### Points à surveiller
+- Choix de Claude, à valider par le PO : la faille épargne la Maison commune (sinon une partie avec objectif serait perdue d'un coup) ; les personnages dans la faille meurent (« tout ce qui s'y trouve est détruit ») ; un bâtiment englouti reste en ruine (règle des ruines) en plus de ses débris.
+- Les failles s'accumulent sur une longue partie : sur une carte de 192 tuiles, une faille de magnitude 5 fait au plus 160 m. Une région peut se retrouver isolée si plusieurs failles se croisent.
+
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :
 - Tous les humains savent tout faire ; les classes ne diffèrent que par leurs valeurs (`resources/classes.cfg`, ±10 % par individu).

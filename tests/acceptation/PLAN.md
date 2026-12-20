@@ -245,6 +245,13 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B5 : menu de la partie ouvert (pause) : la musique continue, les bruitages s'arrêtent ; vitesse rapide : la musique garde son tempo.
 - Vérifié au niveau machine (Chromium sans écran, 19/12) : le contexte audio du navigateur tourne et le signal de sortie atteint 0,5 à 0,7 à l'écran titre et en partie.
 
+## Le séisme cataclysmique : la faille (demande du PO du 20/12)
+- A : `earthquake`, `apocalypses`, `save`, `encyclopedia`, `narrator`, `pathfinding`.
+- B1 : Survie avec apocalypses, F2 (un séisme dans 10 s) : une faille large et sombre traverse l'épicentre et ne s'efface pas ; ce qui était sur son chemin est détruit (bâtiment en ruine, arbres et rochers disparus, personnage tombé) ; toasts « englouti par la faille » et « Des débris à ramasser ».
+- B2 : des tas de rondins, de pierres (et d'or) au bord de la faille ; un villageois les ramasse ; vide, le tas disparaît. Ordonner de traverser la faille : le villageois en fait le tour. Le fantôme d'un chantier posé sur la faille est rouge.
+- B3 : les bâtiments de la zone ont perdu de l'entretien (fiche : « Entretien ») ; la Maison commune n'est jamais traversée.
+- B4 : sauvegarder, recharger : la faille et les tas sont toujours là.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

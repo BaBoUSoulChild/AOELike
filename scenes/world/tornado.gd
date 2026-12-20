@@ -78,7 +78,6 @@ func setup(g: Node2D, at: Vector2, force: int, start_heading: float, rng: Random
 
 func _ready() -> void:
 	name = "Tornade"
-	z_index = 1
 	_start_sound()
 
 # --- Le mouvement -----------------------------------------------------------------------------

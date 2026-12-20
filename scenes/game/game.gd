@@ -13,6 +13,8 @@ const TILE_H: int = 64
 
 const ICON_WOOD: Texture2D = preload("res://assets/shared/ui/icon_wood.png")
 const ICON_GOLD: Texture2D = preload("res://assets/shared/ui/icon_gold.png")
+## Le métal céleste des météorites (#77).
+const ICON_METAL: Texture2D = preload("res://assets/shared/ui/icon_metal.png")
 const ICON_STONE: Texture2D = preload("res://assets/shared/ui/icon_stone.png")
 const ICON_FOOD: Texture2D = preload("res://assets/shared/ui/icon_food.png")
 const ICON_POP: Texture2D = preload("res://assets/shared/ui/icon_population.png")
@@ -150,6 +152,10 @@ var _left_column: Vector2 = Vector2.ZERO
 var _wood: int = STARTING_WOOD
 var _gold: int = Carte.starting_stock("or")
 var _stone: int = Carte.starting_stock("pierre")
+## Le métal céleste (#77) : rare, laissé par les météorites ; il servira à
+## forger armes et armures (#86). Montré dans la barre dès qu'on en a eu.
+var _metal: int = 0
+var _metal_seen: bool = false
 ## Nourriture (#52) : baies, carcasses, gibier, fermes. Elle paie le
 ## villageois (#148), le soldat et le chevalier, et le village la mange (#68).
 var _food: int = STARTING_FOOD
@@ -199,6 +205,8 @@ var _drag_select_start: Vector2 = Vector2.ZERO
 var _select_rect: Panel = null
 var _wood_value: Label = null
 var _gold_value: Label = null
+var _metal_value: Label = null
+var _metal_icon: TextureRect = null
 var _stone_value: Label = null
 var _food_value: Label = null
 var _pop_value: Label = null
@@ -1182,7 +1190,7 @@ static func blocks_path(n: ResourceNode) -> bool:
 	if n.is_depleted() or n.debris:
 		return false  # un tas de débris se traverse (#74)
 	return n.resource_type == ResourceNode.Type.WOOD or n.resource_type == ResourceNode.Type.GOLD \
-		or n.resource_type == ResourceNode.Type.STONE
+		or n.resource_type == ResourceNode.Type.STONE or n.resource_type == ResourceNode.Type.METAL
 
 func _on_resource_entered(n: ResourceNode) -> void:
 	if blocks_path(n):
@@ -2167,6 +2175,8 @@ func stock(res: String) -> int:
 			return _stone
 		"nourriture":
 			return _food
+		"metal":
+			return _metal
 	return 0
 
 func _add_stock(res: String, n: int) -> void:
@@ -2179,6 +2189,8 @@ func _add_stock(res: String, n: int) -> void:
 			_stone += n
 		"nourriture":
 			_food += n
+		"metal":
+			_metal += n
 
 func can_afford(cost: Dictionary) -> bool:
 	for res: String in cost:
@@ -2204,7 +2216,7 @@ func _missing_text(cost: Dictionary) -> String:
 	return ""
 
 func _resource_icon(res: String) -> Texture2D:
-	return {"bois": ICON_WOOD, "pierre": ICON_STONE, "or": ICON_GOLD, "nourriture": ICON_FOOD}.get(res, null)
+	return {"bois": ICON_WOOD, "pierre": ICON_STONE, "or": ICON_GOLD, "nourriture": ICON_FOOD, "metal": ICON_METAL}.get(res, null)
 
 ## Le prix d'un villageois (#148 : 50 nourriture), lu dans classes.cfg.
 func villager_cost() -> Dictionary:
@@ -2723,7 +2735,8 @@ func is_behind_town_center(pos: Vector2) -> bool:
 ## debris : un tas de débris du séisme (#74) de cette quantité, s'il est
 ## plus grand que 0.
 func _add_resource(type: ResourceNode.Type, tile: Vector2i, bush: bool = false,
-		size: String = TreeSizes.DEFAULT, species: String = TreeSizes.DEFAULT_SPECIES, debris: int = 0) -> ResourceNode:
+		size: String = TreeSizes.DEFAULT, species: String = TreeSizes.DEFAULT_SPECIES, debris: int = 0,
+		amount: int = 0) -> ResourceNode:
 	_occupied_tiles[tile] = true
 	var node := ResourceNode.new()
 	node.resource_type = type
@@ -2737,6 +2750,9 @@ func _add_resource(type: ResourceNode.Type, tile: Vector2i, bush: bool = false,
 	if debris > 0:
 		node.debris = true
 		node.quantity = debris
+	# une quantité choisie : le métal céleste d'une météorite (#77)
+	if amount > 0:
+		node.quantity = amount
 	node.position = _tile_to_screen(tile.x, tile.y)
 	node.depleted.connect(_on_resource_depleted)
 	_units_container.add_child(node)
@@ -2999,6 +3015,8 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 			narrate("or_epuise", near)
 		ResourceNode.Type.STONE:
 			narrate("pierre_epuisee", near)
+		ResourceNode.Type.METAL:
+			narrate("metal_epuise", near)
 		ResourceNode.Type.FOOD when node.farm != null:
 			narrate("ferme_epuisee", {"cout": Costs.text(Farm.reseed_cost())})
 			celebrate_village("la belle récolte")
@@ -3228,7 +3246,7 @@ func _on_struck(_h: Human, resource: ResourceNode) -> void:
 	match resource.resource_type:
 		ResourceNode.Type.WOOD:
 			play_sfx("hache", resource.global_position)
-		ResourceNode.Type.STONE, ResourceNode.Type.GOLD:
+		ResourceNode.Type.STONE, ResourceNode.Type.GOLD, ResourceNode.Type.METAL:
 			play_sfx("pioche", resource.global_position)
 	if _ambience != null:
 		_ambience.on_strike(resource)
@@ -3550,6 +3568,9 @@ func _on_villager_collected(resource_type: int, amount: int) -> void:
 		ResourceNode.Type.FOOD:
 			_food += amount
 			notify(ToastStack.Category.HARVEST, "+%d nourriture déposée" % amount, Vector2.INF, ICON_FOOD)
+		ResourceNode.Type.METAL:
+			_metal += amount
+			notify(ToastStack.Category.HARVEST, "+%d métal céleste déposé" % amount, Vector2.INF, ICON_METAL)
 	_update_resource_label()
 
 func _deselect_all() -> void:
@@ -3846,6 +3867,19 @@ func _update_resource_label() -> void:
 		_stone_value.text = str(_stone)
 		_gold_value.text = str(_gold)
 		_food_value.text = str(_food)
+		# le métal céleste (#77) : seulement une fois qu'on en a vu
+		_metal_seen = _metal_seen or _metal > 0
+		if _metal_value != null:
+			_metal_value.text = str(_metal)
+			if _metal_icon.visible != _metal_seen:
+				_metal_value.visible = _metal_seen
+				_metal_icon.visible = _metal_seen
+				# une colonne de plus : les autres se serrent un peu, pour ne pas
+				# passer sous le bouton « Encyclopédie »
+				var bar := _metal_value.get_parent() as HBoxContainer
+				bar.add_theme_constant_override("separation", 4 if _metal_seen else 6)
+				for l: Label in [_wood_value, _stone_value, _gold_value, _metal_value, _food_value]:
+					l.custom_minimum_size.x = 40.0 if _metal_seen else 52.0
 		if _food_use != null:
 			_food_use.visible = eating and food_use() > 0
 			_food_use.text = "−%d/mois" % food_use()
@@ -3878,6 +3912,10 @@ func _build_resource_bar() -> void:
 	_wood_value = _add_resource_entry(bar, ICON_WOOD, "Bois")
 	_stone_value = _add_resource_entry(bar, ICON_STONE, "Pierre")
 	_gold_value = _add_resource_entry(bar, ICON_GOLD, "Or")
+	_metal_value = _add_resource_entry(bar, ICON_METAL, "Métal céleste (météorites)")
+	_metal_icon = bar.get_child(_metal_value.get_index() - 1) as TextureRect
+	_metal_value.visible = false
+	_metal_icon.visible = false
 	_food_value = _add_resource_entry(bar, ICON_FOOD, "Nourriture")
 	# ce que le village mange par mois (#68), en petit à côté
 	_food_use = Label.new()
@@ -4689,7 +4727,8 @@ func task_words(world_pos: Vector2, task: String) -> String:
 		return "moissonner"
 	if res.berries:
 		return "cueillir des baies"
-	return ["couper du bois", "miner de l'or", "dépecer le gibier", "tailler la pierre"][res.resource_type]
+	return ["couper du bois", "miner de l'or", "dépecer le gibier", "tailler la pierre",
+		"extraire le métal céleste"][res.resource_type]
 
 var off_class_dialog: ConfirmationDialog = null
 var _off_class_units: Array[Human] = []
@@ -4761,7 +4800,7 @@ func _do_right_action(world_pos: Vector2) -> void:
 			return
 		for v: Human in workers:
 			v.go_collect(res, _town_center.get_deposit_position())
-		var reply: String = ["ordre_bois", "ordre_or", "ordre_nourriture", "ordre_pierre"][res.resource_type]
+		var reply: String = ["ordre_bois", "ordre_or", "ordre_nourriture", "ordre_pierre", "ordre_metal"][res.resource_type]
 		_order_reply("ordre_moisson" if res.farm != null else ("ordre_baies" if res.berries else reply), workers)
 		return
 	# un champ en chaume : on le ressème, puis on le moissonne (#71)
@@ -5832,11 +5871,16 @@ func _build_cataclysm() -> void:
 		_update_cataclysm_panel())
 	_cataclysm_button.button_pressed = true
 
-## Ce qui dure encore après le choc : une tornade qui traverse la carte.
+## Ce qui dure encore après le choc : une tornade qui traverse la carte,
+## une pluie de météorites qui tombe.
 func _cataclysm_lasting() -> Dictionary:
 	for t: Tornado in get_tornadoes():
 		return {"texte": "Une tornade de force %d traverse la carte (encore %d s). « Alarme » met le village à l'abri." % [
 			t.magnitude, ceili(t.time_left())]}
+	for m: MeteorShower in get_showers():
+		if m.started:
+			return {"texte": "Les météorites tombent (encore %d s). Écartez-vous des ombres au sol, ou sonnez l'alarme." % [
+				ceili(m.time_left())]}
 	return {}
 
 ## Le cataclysme choisi, au centre de l'écran (sur la carte) ; rien si un
@@ -5961,6 +6005,9 @@ func _on_apocalypse_signs(e: Apocalypses.Event) -> void:
 	# la tornade naît d'un orage (#75) : le ciel s'assombrit, le vent se lève
 	if e.kind == "tornade" and weather != null:
 		weather.set_kind(Weather.Kind.STORM)
+	# les météorites (#77) : des traînées de feu dans le ciel, jusqu'au choc
+	if e.kind == "meteores":
+		_meteor_shower(e, maxf(0.0, e.at - apocalypses.elapsed))
 	if music != null:
 		music.quake_warned()
 
@@ -5972,6 +6019,10 @@ func _on_apocalypse_struck(e: Apocalypses.Event) -> void:
 			_earthquake(e)
 		"tornade":
 			_tornado(e)
+		"meteores":
+			var m: MeteorShower = _meteor_shower(e, 0.0)
+			_on_shower_struck(m, e)
+			m.start()
 
 ## Une fausse alerte : rien ne se passe.
 func _on_false_alarm(e: Apocalypses.Event) -> void:
@@ -6149,7 +6200,7 @@ func _tornado(e: Apocalypses.Event, heading: float = NAN) -> Tornado:
 	return _add_tornado(t, e)
 
 func _add_tornado(t: Tornado, e: Apocalypses.Event = null) -> Tornado:
-	_map_container.add_child(t)
+	_units_container.add_child(t)
 	_tornadoes.append(t)
 	t.finished.connect(_on_tornado_finished)
 	if music != null:
@@ -6362,6 +6413,247 @@ func restore_tornado(d: Dictionary) -> Tornado:
 	t.load_dict(d)
 	return _add_tornado(t)
 
+# --- La pluie de météorites (#77) ---------------------------------------------------------------
+## Les pluies en cours, et celle de chaque apocalypse annoncée (dès ses signes).
+var _showers: Array[MeteorShower] = []
+var _shower_of: Dictionary = {}
+## Les cratères (ils s'effacent d'eux-mêmes).
+var _craters: Array[Crater] = []
+
+func get_showers() -> Array[MeteorShower]:
+	_showers.assign(_showers.filter(func(m: Variant) -> bool: return is_instance_valid(m) and not (m as MeteorShower).done))
+	return _showers
+
+func get_craters() -> Array[Crater]:
+	_craters.assign(_craters.filter(func(c: Variant) -> bool: return is_instance_valid(c) and not (c as Node).is_queued_for_deletion()))
+	return _craters
+
+## La pluie de cette apocalypse : créée aux signes (les traînées de feu
+## pendant « omen » secondes), ou au choc s'il n'y en a pas eu.
+func _meteor_shower(e: Apocalypses.Event, omen: float) -> MeteorShower:
+	var id: int = e.get_instance_id()
+	if _shower_of.has(id) and is_instance_valid(_shower_of[id]):
+		return _shower_of[id]
+	var m := MeteorShower.new()
+	m.setup(self, e.center, e.magnitude, apocalypses.rng if apocalypses != null else RandomNumberGenerator.new(), omen)
+	_shower_of[id] = m
+	_add_shower(m)
+	return m
+
+func _add_shower(m: MeteorShower) -> void:
+	_map_container.add_child(m)
+	_showers.append(m)
+	m.finished.connect(_on_shower_finished)
+
+## La pluie commence : toast, minicarte, récit, musique.
+func _on_shower_struck(m: MeteorShower, e: Apocalypses.Event) -> void:
+	var vars: Dictionary = _apocalypse_vars(e)
+	notify(ToastStack.Category.ALERT, "Les météorites tombent %s ! Écartez-vous des ombres au sol" % vars["ou"], e.center)
+	if _mini_map != null:
+		_mini_map.ping(e.center, 10.0)
+	narrate("meteores", vars)
+	if music != null:
+		music.quake_struck()
+
+## Une météorite tombe : le souffle abîme les bâtiments et blesse les
+## personnages autour (moins au bord), les arbres tout près sont arrachés,
+## ceux d'un peu plus loin prennent feu ; un cratère reste, parfois avec du
+## métal céleste au fond. « metal » : il en faut un (le dernier impact d'une
+## pluie qui n'en a pas encore laissé).
+func meteor_impact(m: MeteorShower, at: Vector2, metal: bool = false) -> void:
+	var rng: RandomNumberGenerator = apocalypses.rng if apocalypses != null else RandomNumberGenerator.new()
+	var blast: float = m.blast_m()
+	var tile: Vector2 = IsoUtils.screen_to_tile(at)
+	_camera_shake(at, 0.12 * m.magnitude, 0.6)
+	var crater := Crater.new()
+	crater.name = "Cratere"
+	crater.setup(at, blast * 0.55, MeteorShower.num("cratere", 300.0), rng.randi())
+	_map_container.add_child(crater)
+	_craters.append(crater)
+	# les bâtiments
+	for b: Building in _buildings.duplicate():
+		if not is_instance_valid(b) or b.is_ruined() or not b.built:
+			continue
+		var d: float = Echelle.metres(_tiles_distance(b, tile))
+		if d > blast:
+			continue
+		var dmg: float = meteor_damage(b, m.magnitude, d / blast)
+		var id: int = b.get_instance_id()
+		if not m.touched.has(id):
+			m.touched[id] = true
+			m.tally["batiments"] = int(m.tally["batiments"]) + 1
+		if dmg * b.destruction_coefficient() >= b.health.hp:
+			b.collapse()
+			m.tally["detruits"] = int(m.tally["detruits"]) + 1
+		else:
+			b.take_damage(dmg, null)
+	# les personnages (pas à l'abri)
+	if Unit.crowd != null:
+		for o: Object in Unit.crowd.near(at, Echelle.tiles(blast) + 1.0):
+			var u := o as Unit
+			if u == null or not is_instance_valid(u) or u.is_dead() or u.is_sheltered() or u is Witch:
+				continue
+			var d: float = Echelle.ground_distance(u.position, at)
+			if d > blast:
+				continue
+			var mine: bool = u.faction == Unit.Faction.PLAYER and u is Human
+			u.take_damage(meteor_wound(m.magnitude, d / blast), null)
+			u.stun(1.0)
+			if mine:
+				m.tally["blesses"] = int(m.tally["blesses"]) + 1
+				if u.is_dead():
+					m.tally["victimes"] = int(m.tally["victimes"]) + 1
+	# les arbres : arrachés sous l'impact, en feu autour
+	var fire: float = MeteorShower.num("feu", 6.0)
+	var odds: float = MeteorShower.num("feu_chance", 0.6)
+	if ResourceNode.index != null:
+		for o: Object in ResourceNode.index.near(at, Echelle.tiles(blast + fire) + 1.0):
+			var n := o as ResourceNode
+			if n == null or not is_instance_valid(n) or not n.is_tree() or n.is_depleted() or is_burning(n):
+				continue
+			var d: float = Echelle.ground_distance(n.position, at)
+			if d <= blast * 0.6:
+				if n.topple():
+					m.tally["arbres"] = int(m.tally["arbres"]) + 1
+			elif d <= blast + fire and rng.randf() < odds:
+				set_tree_on_fire(n, MeteorShower.num("feu_duree", 12.0))
+				m.tally["arbres"] = int(m.tally["arbres"]) + 1
+	# le métal céleste, au fond du cratère
+	if metal or rng.randf() < MeteorShower.num("metal", 0.15):
+		var vein: ResourceNode = _drop_metal(at, rng)
+		if vein != null:
+			m.veins.append(vein)
+			m.tally["gisements"] = int(m.tally["gisements"]) + 1
+			m.tally["metal"] = int(m.tally["metal"]) + vein.quantity
+
+## Les dégâts d'un impact sur ce bâtiment, avant l'entretien (que
+## take_damage applique) : une part de ses PV maximum par point de force,
+## moins au bord du souffle (f : 0 au centre, 1 au bord), selon son matériau.
+static func meteor_damage(b: Building, magnitude: int, f: float) -> float:
+	var mat: float = MeteorShower.num("pierre" if b.build_material == "pierre" else "bois", 1.0)
+	return b.health.max_hp * MeteorShower.num("degats", 0.1) * magnitude * (1.0 - 0.7 * clampf(f, 0.0, 1.0)) * mat
+
+## La blessure d'un personnage pris dans le souffle.
+static func meteor_wound(magnitude: int, f: float) -> float:
+	return MeteorShower.num("blessure", 6.0) * magnitude * (1.0 - 0.7 * clampf(f, 0.0, 1.0))
+
+## Un gisement de métal céleste au fond du cratère, ou tout près s'il y a
+## déjà quelque chose ; null si rien n'est libre.
+func _drop_metal(at: Vector2, rng: RandomNumberGenerator) -> ResourceNode:
+	var home: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(at))
+	var q: Array = Apocalypses.cfg().get_value("meteores", "metal_quantite", [60, 120])
+	for r in 3:
+		for dx in range(-r, r + 1):
+			for dy in range(-r, r + 1):
+				if maxi(absi(dx), absi(dy)) != r:
+					continue
+				var t: Vector2i = home + Vector2i(dx, dy)
+				if not _metal_tile_ok(t):
+					continue
+				return _add_resource(ResourceNode.Type.METAL, t, false, TreeSizes.DEFAULT, TreeSizes.DEFAULT_SPECIES, 0,
+					rng.randi_range(int(q[0]), int(q[1])))
+	return null
+
+func _metal_tile_ok(tile: Vector2i) -> bool:
+	if tile.x < 1 or tile.y < 1 or tile.x >= MAP_W - 1 or tile.y >= MAP_H - 1:
+		return false
+	if _occupied_tiles.has(tile) or _fault_tiles.has(tile):
+		return false
+	var at: Vector2 = _tile_to_screen(tile.x, tile.y)
+	if path_grid != null and path_grid.is_blocked_at(at):
+		return false
+	return not is_behind_town_center(at)
+
+# --- Les arbres en feu (#77) -------------------------------------------------------------------
+## Les arbres qui brûlent : arbre -> ses flammes.
+var _burning: Dictionary = {}
+
+func is_burning(n: ResourceNode) -> bool:
+	return _burning.has(n)
+
+## L'arbre prend feu : des flammes dans sa cime ; au bout de « seconds », il
+## ne reste qu'une souche (son bois est perdu).
+func set_tree_on_fire(n: ResourceNode, seconds: float) -> void:
+	if not is_instance_valid(n) or _burning.has(n):
+		return
+	var flames := Flames.new()
+	flames.name = "Feu"
+	var shape: Rect2 = Rect2()
+	var pts: PackedVector2Array = n.get_hit_shape()
+	if not pts.is_empty():
+		shape = Rect2(pts[0], Vector2.ZERO)
+		for p: Vector2 in pts:
+			shape = shape.expand(p)
+	var spots: Array[Vector2] = [Vector2(shape.get_center().x - shape.size.x * 0.15, shape.position.y + shape.size.y * 0.55),
+		Vector2(shape.get_center().x + shape.size.x * 0.18, shape.position.y + shape.size.y * 0.35),
+		Vector2(shape.get_center().x, shape.position.y + shape.size.y * 0.8)]
+	flames.setup(spots, 0.8)
+	n.add_child(flames)
+	_burning[n] = flames
+	get_tree().create_timer(seconds, false).timeout.connect(_burn_out.bind(n))
+
+func _burn_out(n: ResourceNode) -> void:
+	var flames: Variant = _burning.get(n, null)
+	_burning.erase(n)
+	if flames != null and is_instance_valid(flames):
+		(flames as Node).queue_free()
+	if is_instance_valid(n) and not n.is_depleted():
+		n.topple()
+
+## La pluie est finie : le bilan.
+func _on_shower_finished(m: MeteorShower) -> void:
+	_showers.erase(m)
+	for id: Variant in _shower_of.keys():
+		if _shower_of[id] == m:
+			_shower_of.erase(id)
+	var b: Dictionary = m.tally
+	var vars: Dictionary = {"ou": where_text(m.position), "impacts": int(b["impacts"]), "abimes": int(b["batiments"]),
+		"detruits": int(b["detruits"]), "blesses": int(b["blesses"]), "victimes": int(b["victimes"]),
+		"arbres": int(b["arbres"]), "metal": int(b["metal"]), "gisements": int(b["gisements"]), "magnitude": m.magnitude}
+	var parts: Array[String] = []
+	for item: Array in [["batiments", "bâtiment touché", "bâtiments touchés"], ["detruits", "détruit", "détruits"],
+			["blesses", "habitant blessé", "habitants blessés"], ["arbres", "arbre arraché ou en feu", "arbres arrachés ou en feu"]]:
+		var n: int = int(b[item[0]])
+		if n > 0:
+			parts.append("%d %s" % [n, item[1] if n == 1 else item[2]])
+	var text: String = "La pluie de météorites est finie %s : %d impacts" % [vars["ou"], int(b["impacts"])]
+	if not parts.is_empty():
+		text += ", " + ", ".join(PackedStringArray(parts))
+	notify(ToastStack.Category.ALERT, text, m.position)
+	if int(b["victimes"]) > 0:
+		notify(ToastStack.Category.ALERT, "%d habitant%s tué%s par les météorites" % [b["victimes"],
+			"s" if int(b["victimes"]) > 1 else "", "s" if int(b["victimes"]) > 1 else ""], m.position)
+	var first: ResourceNode = null
+	for v: ResourceNode in m.veins:
+		if is_instance_valid(v):
+			first = v
+			break
+	if first != null:
+		notify(ToastStack.Category.PRODUCTION, "Du métal céleste au fond des cratères : %d à extraire" % int(b["metal"]),
+			first.position, ICON_METAL)
+	narrate("meteores_finie", vars)
+	m.queue_free()
+
+## Reprend une pluie sauvegardée, là où elle en était.
+func restore_shower(d: Dictionary) -> MeteorShower:
+	var m := MeteorShower.new()
+	m.setup(self, Vector2(float(d.get("x", 0.0)), float(d.get("y", 0.0))), int(d.get("magnitude", 3)),
+		apocalypses.rng if apocalypses != null else RandomNumberGenerator.new())
+	m.load_dict(d)
+	_add_shower(m)
+	return m
+
+## Reprend un cratère sauvegardé.
+func restore_crater(d: Dictionary) -> Crater:
+	var c := Crater.new()
+	c.name = "Cratere"
+	c.setup(Vector2(float(d.get("x", 0.0)), float(d.get("y", 0.0))), float(d.get("rayon", 2.0)),
+		float(d.get("vie", 300.0)), int(d.get("graine", 0)))
+	c.age = float(d.get("age", 0.0))
+	_map_container.add_child(c)
+	_craters.append(c)
+	return c
+
 # --- La faille (demande du PO du 20/12 : un cataclysme) --------------------------------------
 ## Les failles ouvertes par les séismes : elles restent toute la partie.
 var _faults: Array[Cracks] = []
@@ -6468,7 +6760,7 @@ func _open_fault(f: Cracks, rng: RandomNumberGenerator) -> Dictionary:
 	var piles: Array[ResourceNode] = _drop_debris(f, loot)
 	var butin: Dictionary = {}
 	for p: ResourceNode in piles:
-		var res: String = ["bois", "or", "nourriture", "pierre"][p.resource_type]
+		var res: String = ["bois", "or", "nourriture", "pierre", "metal"][p.resource_type]
 		butin[res] = int(butin.get(res, 0)) + p.quantity
 	out["piles"] = piles
 	out["tas"] = piles.size()

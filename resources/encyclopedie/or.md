@@ -17,3 +17,4 @@ Les rochers sont plus rares que les arbres : {jeu.rochers} au départ, contre {j
 
 ## Comment en tirer parti
 Quand les rochers proches sont épuisés, vos mineurs s'arrêtent à la Maison commune : envoyez-les vous-même vers un rocher plus lointain, en vérifiant qu'aucune meute ne rôde autour.
+Le [métal céleste](meteorites), plus rare encore, ne vient que du ciel : il se trouve au fond des cratères des météorites, et s'extrait comme l'or.

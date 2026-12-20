@@ -4,7 +4,7 @@ class_name ResourceNode
 
 ## Bois, or, nourriture (une carcasse d'animal, #52, ou un buisson de
 ## baies, #103) et pierre (une carrière, #70).
-enum Type { WOOD, GOLD, FOOD, STONE }
+enum Type { WOOD, GOLD, FOOD, STONE, METAL }
 
 signal depleted(node: ResourceNode)
 
@@ -31,6 +31,10 @@ const BUSH_SCALE: float = 1.0 / SPRITE_SCALE
 
 const TEX_GOLD: Texture2D = preload("res://assets/shared/resources/gold_rock.png")
 const TEX_GOLD_EMPTY: Texture2D = preload("res://assets/shared/resources/gold_rock_empty.png")
+## Le métal céleste (#77) : laissé par une météorite au fond de son cratère ;
+## il se récolte comme l'or (tools/pixel-art/make_celestial_metal.py).
+const TEX_METAL: Texture2D = preload("res://assets/shared/resources/celestial_metal.png")
+const TEX_METAL_EMPTY: Texture2D = preload("res://assets/shared/resources/celestial_metal_empty.png")
 const OFFSET_GOLD: Vector2 = Vector2(2.0, 5.0)
 ## La carrière de pierre (#70) : le rocher d'or retaillé dans le granit
 ## (tools/pixel-art/make_stone.py), même taille, même ancrage, même zone de clic.
@@ -137,6 +141,7 @@ const TEX_DEBRIS: Dictionary = {
 	Type.WOOD: preload("res://assets/shared/resources/debris_wood.png"),
 	Type.STONE: preload("res://assets/shared/resources/debris_stone.png"),
 	Type.GOLD: preload("res://assets/shared/resources/debris_gold.png"),
+	Type.METAL: preload("res://assets/shared/resources/debris_metal.png"),
 }
 ## Le dessin (tools/pixel-art/make_debris_v2.py, 84 × 56) posé sur sa tuile.
 const OFFSET_DEBRIS: Vector2 = Vector2(0.0, -10.0)
@@ -227,8 +232,8 @@ func _build_visual() -> void:
 			_sprite.texture = wood_texture(0)
 			_sprite.offset = wood_offset(tree_species, tree_size)
 			_sprite.scale = Vector2(wood_scale(), wood_scale())
-		Type.GOLD:
-			_sprite.texture = TEX_GOLD
+		Type.GOLD, Type.METAL:
+			_sprite.texture = TEX_METAL if resource_type == Type.METAL else TEX_GOLD
 			_sprite.offset = OFFSET_GOLD
 			_sprite.scale = Vector2.ONE * SPRITE_SCALE * ROCK_SCALE
 			_sprite.position = ROCK_CENTER * (1.0 - ROCK_SCALE)
@@ -250,7 +255,7 @@ func _build_visual() -> void:
 			_sprite.flip_h = food_flip
 			_sprite.modulate = Unit.CORPSE_TINT  # la teinte du corps qu'elle remplace
 	add_child(_sprite)
-	if resource_type in [Type.GOLD, Type.STONE] or (resource_type == Type.FOOD and berries and farm == null):
+	if resource_type in [Type.GOLD, Type.STONE, Type.METAL] or (resource_type == Type.FOOD and berries and farm == null):
 		_snow = Sprite2D.new()
 		_snow.name = "Neige"
 		_snow.material = snow_material()
@@ -290,7 +295,7 @@ func look_scale() -> float:
 	match resource_type:
 		Type.WOOD:
 			return Echelle.height_px(TreeSizes.height(tree_size)) / (TreeSizes.DRAWN_HEIGHT * SPRITE_SCALE)
-		Type.GOLD, Type.STONE:
+		Type.GOLD, Type.STONE, Type.METAL:
 			return ROCK_SCALE
 	return BUSH_SCALE if berries and farm == null else 1.0
 
@@ -312,8 +317,8 @@ static func sprite_rect(type: Type, bush: bool = false, size: String = TreeSizes
 		var wt: Texture2D = TreeSizes.texture(species, Look.GREEN, size)
 		var k: float = TreeSizes.sprite_scale(size, species)
 		return Rect2((wood_offset(species, size) - wt.get_size() / 2.0) * k, wt.get_size() * k)
-	var tex: Texture2D = {Type.GOLD: TEX_GOLD, Type.STONE: TEX_STONE}[type]
-	var offset: Vector2 = {Type.GOLD: OFFSET_GOLD, Type.STONE: OFFSET_STONE}[type]
+	var tex: Texture2D = {Type.GOLD: TEX_GOLD, Type.STONE: TEX_STONE, Type.METAL: TEX_METAL}[type]
+	var offset: Vector2 = {Type.GOLD: OFFSET_GOLD, Type.STONE: OFFSET_STONE, Type.METAL: OFFSET_GOLD}[type]
 	var px: Vector2 = tex.get_size()
 	var kr: float = SPRITE_SCALE * ROCK_SCALE
 	return Rect2((offset - px / 2.0) * kr + ROCK_CENTER * (1.0 - ROCK_SCALE), px * kr)
@@ -362,7 +367,7 @@ func collect(amount: int) -> int:
 			_fall()
 			_show_stump()
 		else:
-			_sprite.texture = {Type.GOLD: TEX_GOLD_EMPTY, Type.STONE: TEX_STONE_EMPTY}[resource_type]
+			_sprite.texture = {Type.GOLD: TEX_GOLD_EMPTY, Type.STONE: TEX_STONE_EMPTY, Type.METAL: TEX_METAL_EMPTY}[resource_type]
 			_sync_snow()
 		emit_signal("depleted", self)
 	return taken
@@ -530,7 +535,7 @@ func claim_slot(who: Node2D) -> Vector2:
 ## Place i autour de cette ressource : plus loin autour d'un gros rocher
 ## (#127), autour de son centre, pour rester hors du dessin.
 func _slot(i: int) -> Vector2:
-	if resource_type in [Type.GOLD, Type.STONE]:
+	if resource_type in [Type.GOLD, Type.STONE, Type.METAL]:
 		return ROCK_CENTER + slot_offset(i) * ROCK_SCALE * ROCK_SLOT_FACTOR
 	return slot_offset(i)
 
@@ -570,7 +575,7 @@ func get_hit_shape() -> PackedVector2Array:
 			for p: Vector2 in TreeSizes.hit_shape(tree_species, tree_size):
 				out.append(p * w)
 			return out
-		Type.GOLD, Type.STONE:
+		Type.GOLD, Type.STONE, Type.METAL:
 			var rock := PackedVector2Array()
 			for p: Vector2 in HIT_GOLD:
 				rock.append(ROCK_CENTER + (p - ROCK_CENTER) * ROCK_SCALE)

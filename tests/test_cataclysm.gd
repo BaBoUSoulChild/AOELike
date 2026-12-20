@@ -95,6 +95,21 @@ func _check_tornado() -> void:
 	await wait_until(func() -> bool: return game.get_tornadoes().is_empty(), 3.0)
 	await frames(2)
 	check(not panel.is_busy() and not panel.trigger_button.disabled, "dissipée, on peut en déclencher un autre")
+	# la pluie de météorites (#77) : elle dure aussi
+	check(panel.kind_buttons.has("meteores") and (panel.kind_buttons["meteores"] as Button).text == "Météorites",
+		"le panneau propose les météorites")
+	(panel.kind_buttons["meteores"] as Button).pressed.emit()
+	panel.trigger_button.pressed.emit()
+	await frames(2)
+	var ms: Array[MeteorShower] = game.get_showers()
+	check(ms.size() == 1 and ms[0].started, "la pluie commence au centre de l'écran")
+	check(panel.is_busy() and _plain(panel.status.text).contains("météorites tombent"),
+		"tant qu'elle tombe, on attend (%s)" % _plain(panel.status.text))
+	if not ms.is_empty():
+		ms[0].t = float(ms[0].impacts[-1]["t"]) + 1.0
+	await wait_until(func() -> bool: return game.get_showers().is_empty(), 3.0)
+	await frames(2)
+	check(not panel.is_busy(), "finie, on peut en déclencher un autre")
 	(panel.kind_buttons["seisme"] as Button).pressed.emit()
 	panel.signs_check.button_pressed = true
 

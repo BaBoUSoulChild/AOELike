@@ -54,7 +54,7 @@ func _ready() -> void:
 	var kinds := HFlowContainer.new()
 	var kind_group := ButtonGroup.new()
 	for k: String in Apocalypses.KINDS:
-		var b: Button = _toggle(Apocalypses.kind_name(k).capitalize(), kind_group)
+		var b: Button = _toggle(str(Apocalypses.cfg().get_value(k, "court", Apocalypses.kind_name(k).capitalize())), kind_group)
 		b.pressed.connect(choose_kind.bind(k))
 		kinds.add_child(b)
 		kind_buttons[k] = b

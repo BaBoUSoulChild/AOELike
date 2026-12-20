@@ -613,7 +613,7 @@ func activity() -> String:
 			match kind:
 				ResourceNode.Type.WOOD:
 					return "bois"
-				ResourceNode.Type.GOLD:
+				ResourceNode.Type.GOLD, ResourceNode.Type.METAL:
 					return "or"
 				ResourceNode.Type.STONE:
 					return "pierre"

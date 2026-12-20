@@ -274,6 +274,16 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B6 : sauvegarder pendant qu'elle passe, recharger : elle reprend sa route.
 - Captures en jeu du 20/12 : `/mnt/project-files/recette-tornade/`.
 
+## La pluie de météorites et le métal céleste (#77, décision 89)
+- A : `meteors` (43), `cataclysm` (« Météorites » dans le panneau), `apocalypses`, `encyclopedia`, `narrator`, `save`.
+- B1 : mode Cataclysme, « Météorites » (le bouton ne déborde pas), force 4, avec ses signes : « Des traînées de feu zèbrent le ciel… », des traînées traversent le ciel ; 10 s plus tard, des ombres cerclées de rouge apparaissent au sol.
+- B2 : une boule de feu tombe sur chaque ombre, siffle, explose dans un éclair orange ; il reste un cratère de terre brûlée ; le panneau dit « Les météorites tombent (encore … s) », le bouton attend.
+- B3 : un villageois sous une ombre est blessé et sonné ; à l'abri (« Alarme »), rien ; une maison touchée est abîmée, la pierre résiste mieux.
+- B4 : des arbres près d'un impact prennent feu, brûlent quelques secondes puis deviennent des souches.
+- B5 : à la fin, le toast du bilan et « Du métal céleste au fond des cratères : N à extraire » ; un gisement bleu glacier est visible dans un cratère ; un villageois l'extrait ; au premier dépôt, le métal apparaît dans la barre des réserves, qui ne touche pas le bouton Encyclopédie.
+- B6 : sauvegarder pendant la pluie, recharger : elle reprend, les cratères et le métal sont là.
+- Captures en jeu du 20/12 : `/mnt/project-files/recette-meteorites/`.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

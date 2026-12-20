@@ -32,6 +32,8 @@ const COLOR_FOREST: Color = Color8(0x8F, 0xBF, 0x91)
 const COLOR_HILL: Color = Color8(0xCF, 0xE0, 0xA8)
 const COLOR_TREE: Color = Color8(0x5F, 0x90, 0x7A)
 const COLOR_GOLD: Color = Color8(0xF1, 0xB8, 0x74)
+## Le métal céleste des météorites (#77) : un bleu glacé.
+const COLOR_METAL: Color = Color8(0x7C, 0xD3, 0xF2)
 const COLOR_STONE: Color = Color8(0xAE, 0xA8, 0xD8)
 const COLOR_BERRIES: Color = Color8(0xC6, 0x5A, 0x72)
 const COLOR_CAVE: Color = Color8(0xAD, 0x9A, 0xA8)
@@ -121,6 +123,8 @@ static func resource_color(n: ResourceNode) -> Color:
 	match n.resource_type:
 		ResourceNode.Type.GOLD:
 			return COLOR_GOLD
+		ResourceNode.Type.METAL:
+			return COLOR_METAL
 		ResourceNode.Type.STONE:
 			return COLOR_STONE
 		ResourceNode.Type.FOOD:

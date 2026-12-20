@@ -2,7 +2,7 @@
 
 Ce dossier décrit **chaque objet du jeu et toutes ses caractéristiques**, pour la civilisation bretonne, la première (#91) : ce qui est déjà en jeu, ce que le PO a décidé, et ce qui reste proposé ou à définir. C'est la référence commune du PO et du développement : en cas de doute sur une règle ou un chiffre, c'est ici qu'on vérifie.
 
-État : à jour au 20 décembre 2026, avec la tornade ([8.6](08-apocalypses.md#86-la-tornade-dans-le-jeu-75)), la musique et les bruitages 8 bits ([13](13-musique-et-bruitages.md)), le nouveau style (tous les humains, tous les bâtiments et tout l'environnement redessinés, [direction artistique](12-direction-artistique.md)), le sprint 21 (« La sorcière de la forêt »), le sprint 20 (« Le camp ennemi » : le mode Conquête), le sprint 19 (« Apocalypses » : séisme, abri, sorcière), le sprint « Confort » (prénoms dans les toasts, guérison des blessés, hôpital), l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
+État : à jour au 20 décembre 2026, avec la pluie de météorites et le métal céleste ([8.7](08-apocalypses.md#87-la-pluie-de-météorites-dans-le-jeu-77)), la tornade ([8.6](08-apocalypses.md#86-la-tornade-dans-le-jeu-75)), la musique et les bruitages 8 bits ([13](13-musique-et-bruitages.md)), le nouveau style (tous les humains, tous les bâtiments et tout l'environnement redessinés, [direction artistique](12-direction-artistique.md)), le sprint 21 (« La sorcière de la forêt »), le sprint 20 (« Le camp ennemi » : le mode Conquête), le sprint 19 (« Apocalypses » : séisme, abri, sorcière), le sprint « Confort » (prénoms dans les toasts, guérison des blessés, hôpital), l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
 
 ## Comment lire ces pages
 Chaque valeur porte un statut :
@@ -72,15 +72,15 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Carrière de pierre | Point de ressource | 🟢 en jeu (#70) | Sprint 10 | [Ressources](06-ressources.md#carrière-de-pierre) |
 | Buisson de baies, champ | Point de ressource | 🟢 en jeu (#103, #71) | Sprint 10 et 13 | [Ressources](06-ressources.md#buisson-de-baies) |
 | Filons | Point de ressource | 🟢 en jeu (#74) | Sprint 19 | [Ressources](06-ressources.md#filons-dor-et-de-pierre) |
-| Cratère de métal céleste | Point de ressource | à venir | Sprint 21 (#77) | [Ressources](06-ressources.md#cratère-de-métal-céleste) |
-| Bois dispersé | Point de ressource | à venir | Backlog (#75) | [Ressources](06-ressources.md#bois-dispersé) |
+| Cratère de métal céleste | Point de ressource | 🟢 en jeu (#77, décision 89) | 20/12 | [Ressources](06-ressources.md#cratère-de-métal-céleste) |
+| Bois dispersé | Point de ressource | 🟢 en jeu (#75, tas de bois laissés par la tornade) | 20/12 | [Ressources](06-ressources.md#bois-dispersé) |
 | Grande carte, grottes, sentiers | Monde | 🟢 en jeu (#132, #133, #97) | Sprints 12 et 15 | [Monde](07-carte-temps-monde.md#71-la-carte) |
 | Échelle (mètres, vraies proportions) | Monde | 🟢 en jeu (#124 à #129) | Sprint 14 | [Cadre](01-cadre-et-principes.md#unités-et-repères) |
 | Calendrier, jour et nuit | Monde | 🟢 en jeu (#57) | Sprint 12 | [Monde](07-carte-temps-monde.md#72-le-calendrier-et-les-vitesses-de-jeu-57) |
 | Saisons, climats, météo | Monde | 🟢 en jeu : météo (#58), climat tempéré et saisons (#72) | Sprint 12 | [Monde](07-carte-temps-monde.md#74-les-saisons-et-les-climats-72) |
 | Eau | Monde | à venir | Backlog | [Monde](07-carte-temps-monde.md#71-la-carte) |
 | Séisme | Apocalypse | 🟢 en jeu (#74) | Sprint 19 | [Apocalypses](08-apocalypses.md#84-le-séisme-dans-le-jeu-sprint-19) |
-| Pluie de météorites | Apocalypse | à venir, la prochaine (décision 89) | — | [Apocalypses](08-apocalypses.md#82-le-catalogue) |
+| Pluie de météorites | Apocalypse | 🟢 en jeu (#77, décision 89) | 20/12 | [Apocalypses](08-apocalypses.md#87-la-pluie-de-météorites-dans-le-jeu-77) |
 | Tornade | Apocalypse | 🟢 en jeu (#75, décision 89) | 20/12 | [Apocalypses](08-apocalypses.md#86-la-tornade-dans-le-jeu-75) |
 | Tsunami | Apocalypse | à venir, après l'eau (#73) | Backlog | [Apocalypses](08-apocalypses.md#82-le-catalogue) |
 | Modes Survie et Village paisible, écran de fin | Partie | 🟢 en jeu (#79, #145) | Sprint 16 | [Interface](09-interface-et-recits.md#objectif-et-écran-de-fin) |

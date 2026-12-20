@@ -226,8 +226,30 @@ def tourbillon() -> np.ndarray:
     return out.astype(np.float32)
 
 
+def meteorite() -> np.ndarray:
+    """La pluie de météorites (#77) : le sifflement d'une météorite qui tombe
+    (0,7 s, du plus aigu au plus grave), puis l'impact : un choc sourd, un
+    éclat, et les mottes de terre qui retombent."""
+    fall, boom = _n(0.7), _n(1.3)
+    t = np.arange(fall) / SR
+    whistle = osc_pulse(np.linspace(1800, 420, fall), fall, 0.25) * (0.05 + 0.12 * t / 0.7)
+    hiss = osc_noise(6000, fall, 91) * (0.03 + 0.15 * t / 0.7)
+    head = whistle + hiss
+    rng = np.random.default_rng(23)
+    thump = osc_triangle(np.linspace(120, 28, boom), boom) * envelope(boom, 1, 0) ** 1.5 * 0.9
+    crack = osc_noise(16000, boom, 7) * envelope(boom, 1, 0) ** 6 * 0.6
+    rumble = osc_noise(700, boom, 333) * envelope(boom, 0.8, 0) * 0.4
+    clods = np.zeros(boom, dtype=np.float32)
+    for _ in range(14):
+        at = int(rng.uniform(0.25, 1.1) * SR)
+        m = min(_n(rng.uniform(0.02, 0.05)), boom - at)
+        clods[at:at + m] += osc_noise(4000, m, int(rng.integers(0, 9999))) * envelope(m, 1, 0) * rng.uniform(0.1, 0.25)
+    return np.concatenate([head, thump + crack + rumble + clods]).astype(np.float32)
+
+
 BRUITAGES = {
     "hache": hache, "pioche": pioche, "marteau": marteau, "piece": piece,
     "epee": epee, "coup": coup, "foudre": foudre, "ecroulement": ecroulement,
     "grondement": grondement, "fracas": fracas, "tourbillon": tourbillon,
+    "meteorite": meteorite,
 }

@@ -96,6 +96,8 @@ static func icon_for(n: ResourceNode) -> Texture2D:
 	match n.resource_type:
 		ResourceNode.Type.GOLD:
 			return preload("res://assets/shared/ui/icon_gold.png")
+		ResourceNode.Type.METAL:
+			return preload("res://assets/shared/ui/icon_metal.png")
 		ResourceNode.Type.STONE:
 			return preload("res://assets/shared/ui/icon_stone.png")
 		ResourceNode.Type.FOOD:

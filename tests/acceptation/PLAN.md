@@ -246,13 +246,16 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - Vérifié au niveau machine (Chromium sans écran, 19/12) : le contexte audio du navigateur tourne et le signal de sortie atteint 0,5 à 0,7 à l'écran titre et en partie.
 
 ## Le séisme cataclysmique : la faille (demande du PO du 20/12)
-- A : `earthquake`, `apocalypses`, `save`, `encyclopedia`, `narrator`, `pathfinding`.
+- A : `earthquake`, `apocalypses`, `save`, `encyclopedia`, `narrator`, `pathfinding`, `music`, `cataclysm`.
 - B1 : Survie avec apocalypses, F2 (un séisme dans 10 s) : une faille large et sombre traverse l'épicentre et ne s'efface pas ; ce qui était sur son chemin est détruit (bâtiment en ruine, arbres et rochers disparus, personnage tombé) ; toasts « englouti par la faille » et « Des débris à ramasser ».
 - B2 : des tas de rondins, de pierres (et d'or) au bord de la faille ; un villageois les ramasse ; vide, le tas disparaît. Ordonner de traverser la faille : le villageois en fait le tour. Le fantôme d'un chantier posé sur la faille est rouge.
 - B3 : les bâtiments de la zone ont perdu de l'entretien (fiche : « Entretien ») ; la Maison commune n'est jamais traversée.
 - B4 : sauvegarder, recharger : la faille et les tas sont toujours là.
 - B5 (20/12) : mode Cataclysme, caméra sur la forêt, séisme de magnitude 1 : les arbres autour de la faille tombent, souches et tas de bois ; la faille se voit. Sélectionner un villageois : le panneau Cataclysme se replie, « Construire » ne se superpose plus ; le bouton « Cataclysme » le rouvre et vide la sélection.
 - B6 : navigateur neuf (sans sauvegarde), 1280 × 720 : « Jouer », « Apprendre à jouer » et « Première partie ? » ne débordent plus à gauche.
+- B7 (20/12, soir) : mode Cataclysme, une ferme terminée, séisme de magnitude 5 qui la traverse : la ferme et son champ disparaissent, il reste des rondins au bord ; une maison sur la faille garde sa ruine.
+- B8 : son allumé, séisme avec ses signes : aux signes, un grondement sourd, la sirène puis la tension ; au choc, un grondement fort, un fracas si la faille avale quelque chose, et la musique du séisme ; une vingtaine de secondes plus tard, la paix revient. Magnitude 1 : le grondement est nettement plus doux.
+- B9 : mode Cataclysme, séismes de magnitude 5 sur le village jusqu'à ce que la Maison commune tombe et que tout le monde meure : écran « Le village a disparu », « Rejouer cette carte » relance la même carte.
 
 ## Le mode Cataclysme (demande du PO du 20/12)
 - A : `cataclysm`, `peaceful` (les quatre modes), `apocalypses`, `earthquake`.

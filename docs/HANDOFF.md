@@ -603,7 +603,7 @@ Le PO a demandé, à côté du Village paisible, un mode « Cataclysme » où l'
 - Tests : `test_cataclysm` (23 vérifications) ; `test_peaceful` compte quatre modes.
 ### Points à surveiller
 - Choix de Claude, à valider par le PO : le cataclysme frappe au centre de l'écran (pas de clic sur la carte) ; force de 1 à 5, 3 par défaut ; les signes cochés par défaut ; les répliques du séisme suivent comme en partie normale et n'empêchent pas d'en déclencher un autre.
-- La sorcière ne vient pas dans ce mode (elle n'a rien à prévoir) ; la Maison commune peut tomber, et c'est la défaite comme ailleurs.
+- La sorcière ne vient pas dans ce mode (elle n'a rien à prévoir). La chute de la Maison commune n'y arrête pas la partie (pas d'objectif) ; depuis le 20/12, « Le village a disparu » l'arrête quand il ne reste plus personne (voir plus bas).
 
 ## Retours de la version en ligne (20/12, après les PR 209 à 212)
 Avis : `/mnt/project-files/impressions-seisme-en-ligne/AVIS.md`. Le PO garde la ruine posée sur la faille et la profondeur qui dépend du sens (« le cerveau interprète »). Corrigés :
@@ -613,6 +613,13 @@ Avis : `/mnt/project-files/impressions-seisme-en-ligne/AVIS.md`. Le PO garde la 
 - **Épicentre** (décision du PO : « c'est possible, mais la probabilité doit être faible que ça tombe sur le centre-ville ») : `Apocalypses.epicenter_offset()` tire dans l'anneau de 40 à 120 m (`zone loin_du_centre`), sauf une fois sur dix (`pres_du_centre`) dans le disque du centre. La faille épargne toujours la Maison commune ; ses vibrations peuvent encore la ruiner.
 - Correctif : `_cracks` gardait des fissures libérées, et le filtre typé échouait au séisme suivant.
 - Tests : `test_earthquake` (79), `test_cataclysm` (26), `test_title_screen` (29).
+
+## Le séisme : sons, ferme engloutie, village disparu (20/12, soir)
+Retours du PO sur la version en ligne :
+- **La ferme engloutie** (« La ferme est détruite ? ») : sa ruine (le dessin du champ en chaume, clôture comprise) restait intacte par-dessus la faille. `Game._swallow_building()` : une ferme avalée est détruite, puis retirée avec son champ (`SaveGame._remove_resource`) ; les autres bâtiments gardent leur ruine sur la faille (décision du PO). `Game.is_gone()` pour les tests. À noter : une ferme détruite autrement (ennemis, usure) a toujours le dessin d'un champ en chaume.
+- **Les sons** (« ça manque de son de tremblement, de bruit de destruction et d'une musique qui montre l'alerte ») : bruitages `grondement` et `fracas` (`tools/music/partitions.py`), section `seisme` (ré phrygien, 132). `Music.sfx()` prend un volume ; `Game.quake_volume_db()` (−3 dB par point sous 5, plus doux loin de la caméra). Aux signes : grondement −12 dB, `Music.quake_warned()` (alerte puis tension) ; au choc : grondement (−6 dB pour une réplique), fracas si la faille avale quelque chose, `Music.quake_struck()` (section `seisme`, `QUAKE_MUSIC` = 20 s 🟡, puis le calme, ou la tension si une vague est annoncée : `wave_coming`). Pendant un combat, la musique ne change pas.
+- **Le village disparu** (« ça détruit la maison mère et tout le monde ; en général le jeu s'arrête ? », décision du PO : écran de fin avec Rejouer) : `Game.village_gone()` (plus un habitant, aucun bâtiment debout qui produise ce qu'on peut payer, file vide) et `_check_village_gone()` (après une mort, à la chute de la Maison commune ; pas au tutoriel). Mode Cataclysme : `end_game(false, …, "Le village a disparu")` ; ailleurs : la défaite. `EndScreen.show_end()` prend un titre.
+- Tests : `test_earthquake` (83), `test_music` (47), `test_cataclysm` (31).
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

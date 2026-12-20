@@ -6162,10 +6162,7 @@ func _open_fault(f: Cracks, rng: RandomNumberGenerator) -> Dictionary:
 				"or": ResourceNode.Type.GOLD}.get(res, -1)
 			if type >= 0 and int(cost[res]) > 0:
 				loot.append([type, ceili(float(cost[res]) * share_b), b.position])
-		if b.built:
-			b.collapse()
-		else:
-			b.health.take_damage(b.health.hp + 1.0)
+		_swallow_building(b)
 	for n: ResourceNode in _resource_nodes.duplicate():
 		if not is_instance_valid(n) or n.farm != null:
 			continue
@@ -6206,6 +6203,27 @@ func _open_fault(f: Cracks, rng: RandomNumberGenerator) -> Dictionary:
 	out["tas"] = piles.size()
 	out["butin"] = butin
 	return out
+
+## La faille avale ce bâtiment (recette en ligne du 20/12 : sa ruine
+## restait posée sur le trou, comme un pont, et une ferme engloutie gardait
+## son champ intact). Il est détruit, puis il disparaît avec ses tuiles et,
+## pour une ferme, son champ : il ne reste que ses débris, au bord.
+func _swallow_building(b: Building) -> void:
+	# le séisme raconte : pas de récit « détruit » pour chaque bâtiment
+	b.has_collapsed = b.built
+	b.health.take_damage(b.health.hp + 1.0)
+	if not is_instance_valid(b) or b.is_queued_for_deletion():
+		return  # un chantier détruit est déjà retiré
+	var farm := b as Farm
+	if farm != null and farm.field != null and is_instance_valid(farm.field):
+		SaveGame._remove_resource(self, farm.field)
+		farm.field = null
+	_unregister_building(b)
+	b.queue_free()
+
+## Vrai si ce bâtiment a été avalé par une faille (ou n'existe plus).
+static func is_gone(b: Variant) -> bool:
+	return b == null or not is_instance_valid(b) or (b as Object as Node).is_queued_for_deletion()
 
 ## La faille entre dans la partie (ouverte, ou reprise d'une sauvegarde).
 func _register_fault(f: Cracks) -> void:

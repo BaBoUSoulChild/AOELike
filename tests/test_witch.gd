@@ -74,7 +74,7 @@ func _check_prophecy() -> void:
 	var e: Apocalypses.Event = ap.next_real()
 	ap.elapsed = e.at - 300.0
 	fw.tick(0.1)
-	check(fw.state == ForestWitch.State.VISIT, "un séisme approche : elle part le crier au village")
+	check(fw.state == ForestWitch.State.VISIT, "une apocalypse approche : elle part la crier au village")
 	check(_toast_starts("La sorcière sort de la forêt"), "un toast le dit")
 	ap.tick()
 	check(not e.forecast_told, "en chemin, rien n'est encore annoncé")
@@ -82,8 +82,8 @@ func _check_prophecy() -> void:
 	fw.tick(0.1)
 	check(fw.is_crying(), "arrivée au village, elle crie")
 	ap.tick()
-	check(e.forecast_told and e.seer == "La sorcière", "elle annonce le séisme qui vient")
-	check(_toast_starts("La sorcière crie à l'apocalypse : un séisme"), "un toast le dit")
+	check(e.forecast_told and e.seer == "La sorcière", "elle annonce l'apocalypse qui vient")
+	check(_toast_starts("La sorcière crie à l'apocalypse : " + Apocalypses.kind_with_article(e.kind)), "un toast le dit")
 	var info: Dictionary = game.seer_info()
 	check(is_equal_approx(float(info.get("avance", 0.0)), 600.0) and is_equal_approx(float(info.get("fausses", 0.0)), 0.4),
 		"une journée d'avance, 4 alertes sur 10 fausses")

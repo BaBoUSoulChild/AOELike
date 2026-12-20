@@ -5822,6 +5822,7 @@ func _build_cataclysm() -> void:
 	$UILayer.add_child(cataclysm_panel)
 	$UILayer.move_child(cataclysm_panel, _cataclysm_button.get_index() + 1)
 	cataclysm_panel.trigger_requested.connect(trigger_cataclysm)
+	cataclysm_panel.lasting = _cataclysm_lasting
 	# rouvert, il passe avant la fiche en cours : la sélection se vide
 	_cataclysm_button.toggled.connect(func(on: bool) -> void:
 		if on and (not _selected_units.is_empty() or _selected_building != null or _selected_cave != null):
@@ -5830,6 +5831,13 @@ func _build_cataclysm() -> void:
 			_layout_left_panels()
 		_update_cataclysm_panel())
 	_cataclysm_button.button_pressed = true
+
+## Ce qui dure encore après le choc : une tornade qui traverse la carte.
+func _cataclysm_lasting() -> Dictionary:
+	for t: Tornado in get_tornadoes():
+		return {"texte": "Une tornade de force %d traverse la carte (encore %d s). « Alarme » met le village à l'abri." % [
+			t.magnitude, ceili(t.time_left())]}
+	return {}
 
 ## Le cataclysme choisi, au centre de l'écran (sur la carte) ; rien si un
 ## autre est déjà en route.
@@ -5916,24 +5924,25 @@ func where_text(at: Vector2) -> String:
 	return direction_text(v)
 
 func _apocalypse_vars(e: Apocalypses.Event) -> Dictionary:
-	return {"apocalypse": Apocalypses.kind_name(e.kind), "ou": where_text(e.center), "magnitude": e.magnitude,
+	return {"apocalypse": Apocalypses.kind_name(e.kind), "une_apocalypse": Apocalypses.kind_with_article(e.kind),
+		"apocalypse_annoncee": Apocalypses.kind_announced(e.kind), "ou": where_text(e.center), "magnitude": e.magnitude,
 		"voyant": e.seer, "delai": EndScreen.duration_text(maxf(0.0, e.at - apocalypses.elapsed)),
 		"rayon": roundi(e.radius)}
 
 ## La prévision (#78) : un toast, le narrateur, la zone sur la mini-carte.
 func _on_apocalypse_forecast(e: Apocalypses.Event) -> void:
 	var vars: Dictionary = _apocalypse_vars(e)
-	notify(ToastStack.Category.ALERT, "%s crie à l'apocalypse : un %s %s, d'ici %s" % [e.seer, vars["apocalypse"], vars["ou"],
+	notify(ToastStack.Category.ALERT, "%s crie à l'apocalypse : %s %s, d'ici %s" % [e.seer, vars["une_apocalypse"], vars["ou"],
 		vars["delai"]], e.center)
 	if _mini_map != null:
 		_mini_map.ping(e.center, 10.0)
 	narrate("prevision", vars)
 
 ## Les signes naturels, juste avant le choc : les bêtes fuient, les oiseaux
-## s'envolent, le sol gronde.
+## s'envolent ; le sol gronde (séisme), ou l'orage éclate (tornade).
 func _on_apocalypse_signs(e: Apocalypses.Event) -> void:
 	var vars: Dictionary = _apocalypse_vars(e)
-	notify(ToastStack.Category.ALERT, "Le sol gronde %s : un %s approche" % [vars["ou"], vars["apocalypse"]], e.center)
+	notify(ToastStack.Category.ALERT, Apocalypses.alert_text(e.kind, vars["ou"]), e.center)
 	narrate("signes_" + e.kind if Recits.has_section("narrateur.signes_" + e.kind) else "signes", vars)
 	var reach: float = Apocalypses.num("signes", "animaux", 60.0)
 	var source := Node2D.new()
@@ -5945,10 +5954,13 @@ func _on_apocalypse_signs(e: Apocalypses.Event) -> void:
 	source.free()
 	if _ambience != null and _ambience.is_on():
 		_ambience.spawn_flock()
-	_camera_shake(e.center, 0.15 * e.magnitude, 2.0)
 	# le sol gronde, sourdement ; la sirène, puis la tension (demande du PO, 20/12)
 	if e.kind == "seisme":
+		_camera_shake(e.center, 0.15 * e.magnitude, 2.0)
 		play_sfx("grondement", Vector2.INF, quake_volume_db(e) - 12.0)
+	# la tornade naît d'un orage (#75) : le ciel s'assombrit, le vent se lève
+	if e.kind == "tornade" and weather != null:
+		weather.set_kind(Weather.Kind.STORM)
 	if music != null:
 		music.quake_warned()
 
@@ -5958,6 +5970,8 @@ func _on_apocalypse_struck(e: Apocalypses.Event) -> void:
 	match e.kind:
 		"seisme":
 			_earthquake(e)
+		"tornade":
+			_tornado(e)
 
 ## Une fausse alerte : rien ne se passe.
 func _on_false_alarm(e: Apocalypses.Event) -> void:
@@ -6113,6 +6127,235 @@ func _earthquake(e: Apocalypses.Event) -> Dictionary:
 			(piles[0] as ResourceNode).position)
 	narrate("replique" if e.aftershock else "seisme", vars)
 	return vars
+
+# --- La tornade (#75) ---------------------------------------------------------------------------
+## Les tornades en cours (une à la fois en mode Cataclysme).
+var _tornadoes: Array[Tornado] = []
+
+## Les tornades qui traversent la carte en ce moment.
+func get_tornadoes() -> Array[Tornado]:
+	_tornadoes.assign(_tornadoes.filter(func(t: Variant) -> bool: return is_instance_valid(t) and not (t as Tornado).done))
+	return _tornadoes
+
+## La tornade touche le sol : l'orage éclate (s'il n'était pas déjà là), le
+## tourbillon part dans une direction tirée au sort et serpente à travers
+## la carte.
+func _tornado(e: Apocalypses.Event, heading: float = NAN) -> Tornado:
+	if weather != null:
+		weather.set_now(Weather.Kind.STORM)
+	var rng: RandomNumberGenerator = apocalypses.rng if apocalypses != null else RandomNumberGenerator.new()
+	var t := Tornado.new()
+	t.setup(self, e.center, e.magnitude, rng.randf() * TAU if is_nan(heading) else heading, rng)
+	return _add_tornado(t, e)
+
+func _add_tornado(t: Tornado, e: Apocalypses.Event = null) -> Tornado:
+	_map_container.add_child(t)
+	_tornadoes.append(t)
+	t.finished.connect(_on_tornado_finished)
+	if music != null:
+		music.quake_struck()
+	if e != null:
+		var vars: Dictionary = _apocalypse_vars(e)
+		notify(ToastStack.Category.ALERT, "Une tornade de force %d touche le sol %s !" % [e.magnitude, vars["ou"]], e.center)
+		if _mini_map != null:
+			_mini_map.ping(e.center, 10.0)
+		narrate("tornade", vars)
+	return t
+
+## Ce que le tourbillon touche pendant « step » secondes : les arbres
+## arrachés (leur bois retombe plus loin), les bâtiments abîmés, les
+## personnages projetés et blessés.
+func tornado_sweep(t: Tornado, step: float) -> void:
+	var k: float = t.intensity()
+	if k <= 0.0:
+		return
+	var reach: float = t.reach_m()
+	var reach_t: float = Echelle.tiles(reach)
+	# les arbres arrachés : leur bois part avec le tourbillon
+	if ResourceNode.index != null:
+		var share: float = Tornado.num("bois_seme", 0.6)
+		for o: Object in ResourceNode.index.near(t.position, reach_t + 1.0):
+			var n := o as ResourceNode
+			if n == null or not is_instance_valid(n) or not n.is_tree() or n.is_depleted():
+				continue
+			if t.distance_m(n.position) > reach:
+				continue
+			var q: int = n.quantity
+			if n.topple():
+				t.carried += float(q) * share
+				t.tally["arbres"] = int(t.tally["arbres"]) + 1
+	# les bâtiments : de lourds dégâts, le bois bien plus que la pierre
+	for b: Building in _buildings.duplicate():
+		if not is_instance_valid(b) or b.is_ruined() or not b.built:
+			continue
+		if _tiles_distance(b, t.tile_pos) > reach_t:
+			continue
+		var dmg: float = tornado_damage(b, t.magnitude, step) * k
+		if dmg <= 0.0:
+			continue
+		var id: int = b.get_instance_id()
+		if not t.touched.has(id):
+			t.touched[id] = true
+			t.tally["batiments"] = int(t.tally["batiments"]) + 1
+		if dmg * b.destruction_coefficient() >= b.health.hp:
+			b.collapse()
+			t.tally["detruits"] = int(t.tally["detruits"]) + 1
+		else:
+			b.take_damage(dmg, null)
+	# les personnages : projetés et blessés (pas ceux qui sont à l'abri)
+	if Unit.crowd != null:
+		for o: Object in Unit.crowd.near(t.position, reach_t + 1.0):
+			var u := o as Unit
+			if u == null or not is_instance_valid(u) or u.is_dead() or u.is_sheltered() or u is Witch \
+					or u.is_flying() or not t.can_hit(u) or t.distance_m(u.position) > reach:
+				continue
+			_fling_unit(t, u)
+	# le bois qu'elle porte retombe, en tas, le long de son chemin
+	tornado_drop(t, false)
+
+## La distance, en tuiles, du point le plus proche de ce bâtiment.
+static func _tiles_distance(b: Building, tile: Vector2) -> float:
+	var best: float = INF
+	for bt: Vector2i in b.tiles:
+		best = minf(best, (Vector2(bt) - tile).length())
+	if b.tiles.is_empty():
+		best = (IsoUtils.screen_to_tile(b.position) - tile).length()
+	return best
+
+## Les dégâts de la tornade sur ce bâtiment en « step » secondes, avant
+## l'entretien (que take_damage applique) : une part de ses PV maximum par
+## seconde et par point de force, selon son matériau.
+static func tornado_damage(b: Building, magnitude: int, step: float) -> float:
+	var mat: float = Tornado.num("pierre" if b.build_material == "pierre" else "bois", 1.0)
+	return b.health.max_hp * Tornado.num("degats", 0.06) * magnitude * step * mat
+
+## Ce qui protège un personnage de la tornade : 1 pour la plupart, moins
+## pour les plus lourds (le chevalier).
+static func tornado_weight(u: Unit) -> float:
+	var heavy: Variant = Apocalypses.cfg().get_value("tornade", "lourds", {})
+	if heavy is Dictionary and (heavy as Dictionary).has(u.class_id):
+		return float(heavy[u.class_id])
+	return 1.0
+
+## Il est projeté hors du tourbillon, en tournant avec lui, et blessé.
+func _fling_unit(t: Tornado, u: Unit) -> void:
+	t.mark_hit(u)
+	var w: float = tornado_weight(u)
+	var metres: float = (Tornado.num("projection", 2.0) + Tornado.num("projection_par_magnitude", 1.5) * t.magnitude) * w
+	var from: Vector2 = IsoUtils.screen_to_tile(u.position)
+	var away: Vector2 = from - t.tile_pos
+	if away.length() < 0.05:
+		away = Vector2.RIGHT.rotated(t.heading + PI * 0.5)
+	away = away.normalized()
+	# le tourbillon tourne dans le sens contraire des aiguilles d'une montre
+	var dir: Vector2 = (away + away.rotated(-PI * 0.5) * 0.8).normalized()
+	var goal: Vector2 = from + dir * (Echelle.tiles(metres) + maxf(0.0, Echelle.tiles(t.reach_m()) - (from - t.tile_pos).length()))
+	var land: Vector2 = _landing(u.position, IsoUtils.tile_to_screen(goal.x, goal.y))
+	var mine: bool = u.faction == Unit.Faction.PLAYER and u is Human
+	u.take_damage(maxf(1.0, Tornado.num("blessure", 4.0) * t.magnitude * w), null)
+	u.fling(land, 0.45 + 0.08 * metres)
+	if mine:
+		t.tally["projetes"] = int(t.tally["projetes"]) + 1
+		if u.is_dead():
+			t.tally["victimes"] = int(t.tally["victimes"]) + 1
+
+## Le point de chute : le plus loin possible vers « to », sur la carte,
+## hors d'un obstacle et hors d'une faille ; si un obstacle barre la route
+## (un bâtiment, un bois), un peu plus de côté.
+func _landing(from: Vector2, to: Vector2) -> Vector2:
+	var best: Vector2 = from
+	var best_d: float = 0.0
+	for turn: float in [0.0, 0.5, -0.5, 1.0, -1.0]:
+		var aim: Vector2 = from + (to - from).rotated(turn)
+		for i in range(8, 0, -1):
+			var p: Vector2 = from.lerp(aim, float(i) / 8.0)
+			if not _landing_ok(p):
+				continue
+			var d: float = p.distance_to(from)
+			if d > best_d:
+				best = p
+				best_d = d
+			break
+		if best_d >= from.distance_to(to) * 0.75:
+			break
+	return best
+
+func _landing_ok(p: Vector2) -> bool:
+	var tile: Vector2 = IsoUtils.screen_to_tile(p)
+	if tile.x < 1.0 or tile.y < 1.0 or tile.x > MAP_W - 2 or tile.y > MAP_H - 2:
+		return false
+	if path_grid != null and path_grid.is_blocked_at(p):
+		return false
+	return not in_fault(p)
+
+## Le bois qu'elle porte retombe, déjà coupé, en tas de « tas » unités, à
+## quelques mètres de sa trace ; « all » : tout ce qui reste (à la fin).
+func tornado_drop(t: Tornado, all: bool) -> void:
+	var per_pile: int = maxi(1, int(Tornado.num("tas", 40.0)))
+	var rng: RandomNumberGenerator = apocalypses.rng if apocalypses != null else RandomNumberGenerator.new()
+	var tries: int = 0
+	while (t.carried >= per_pile or (all and t.carried >= 1.0)) and tries < (40 if all else 6):
+		tries += 1
+		var side: Vector2 = Vector2.RIGHT.rotated(t.heading + PI * 0.5) * (1.0 if rng.randf() < 0.5 else -1.0)
+		var back: Vector2 = Vector2.RIGHT.rotated(t.heading) * -rng.randf_range(0.0, 2.0)
+		var off: float = Echelle.tiles(t.radius_m) + rng.randf_range(0.5, 2.5) + (float(tries) * 0.3 if all else 0.0)
+		var at: Vector2 = t.tile_pos + side * off + back
+		var tile: Vector2i = IsoUtils.round_tile(at)
+		if not _debris_tile_ok(tile):
+			continue
+		var q: int = mini(per_pile, ceili(t.carried - 0.0001))
+		var pile: ResourceNode = _add_resource(ResourceNode.Type.WOOD, tile, false, TreeSizes.DEFAULT,
+			TreeSizes.DEFAULT_SPECIES, q)
+		t.piles.append(pile)
+		t.carried = maxf(0.0, t.carried - q)
+		t.tally["tas"] = int(t.tally["tas"]) + 1
+		t.tally["bois"] = int(t.tally["bois"]) + q
+		tries = 0 if not all else tries
+
+## La tornade s'est dissipée : le bilan.
+func _on_tornado_finished(t: Tornado) -> void:
+	_tornadoes.erase(t)
+	var b: Dictionary = t.tally
+	var vars: Dictionary = {"ou": where_text(t.position), "abimes": int(b["batiments"]), "detruits": int(b["detruits"]),
+		"projetes": int(b["projetes"]), "victimes": int(b["victimes"]), "arbres": int(b["arbres"]),
+		"bois": int(b["bois"]), "tas": int(b["tas"]), "magnitude": t.magnitude}
+	var parts: Array[String] = []
+	if int(b["batiments"]) > 0:
+		parts.append("%d bâtiment%s touché%s" % [b["batiments"], "s" if int(b["batiments"]) > 1 else "",
+			"s" if int(b["batiments"]) > 1 else ""])
+	if int(b["detruits"]) > 0:
+		parts.append("%d détruit%s" % [b["detruits"], "s" if int(b["detruits"]) > 1 else ""])
+	if int(b["projetes"]) > 0:
+		parts.append("%d habitant%s projeté%s" % [b["projetes"], "s" if int(b["projetes"]) > 1 else "",
+			"s" if int(b["projetes"]) > 1 else ""])
+	if int(b["arbres"]) > 0:
+		parts.append("%d arbre%s arraché%s" % [b["arbres"], "s" if int(b["arbres"]) > 1 else "",
+			"s" if int(b["arbres"]) > 1 else ""])
+	var text: String = "La tornade s'est dissipée %s" % vars["ou"]
+	if not parts.is_empty():
+		text += " : " + ", ".join(PackedStringArray(parts))
+	notify(ToastStack.Category.ALERT, text, t.position)
+	if int(b["victimes"]) > 0:
+		notify(ToastStack.Category.ALERT, "%d habitant%s tué%s par la tornade" % [b["victimes"],
+			"s" if int(b["victimes"]) > 1 else "", "s" if int(b["victimes"]) > 1 else ""], t.position)
+	if int(b["bois"]) > 0 and not t.piles.is_empty():
+		var first: ResourceNode = null
+		for p: ResourceNode in t.piles:
+			if is_instance_valid(p):
+				first = p
+				break
+		notify(ToastStack.Category.PRODUCTION, "Du bois déjà coupé à ramasser le long de son passage : %d" % int(b["bois"]),
+			first.position if first != null else t.position)
+	narrate("tornade_passee", vars)
+	t.queue_free()
+
+## Reprend une tornade sauvegardée, là où elle en était.
+func restore_tornado(d: Dictionary) -> Tornado:
+	var t := Tornado.new()
+	t.setup(self, IsoUtils.tile_to_screen(float(d.get("x", 0.0)), float(d.get("y", 0.0))), int(d.get("magnitude", 3)),
+		float(d.get("cap", 0.0)), apocalypses.rng if apocalypses != null else RandomNumberGenerator.new())
+	t.load_dict(d)
+	return _add_tornado(t)
 
 # --- La faille (demande du PO du 20/12 : un cataclysme) --------------------------------------
 ## Les failles ouvertes par les séismes : elles restent toute la partie.

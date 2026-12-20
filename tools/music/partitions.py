@@ -204,8 +204,30 @@ def fracas() -> np.ndarray:
     return crack + fall + rubble
 
 
+def tourbillon() -> np.ndarray:
+    """La tornade : le vent qui hurle en tournant, un sifflement qui monte et
+    descend, et le grondement sourd de ce qu'elle arrache. Quatre secondes qui
+    bouclent sans couture (le jeu le rejoue tant qu'elle est là)."""
+    loop = 4.0
+    n, fade = _n(loop), _n(0.5)
+    m = n + fade
+    t = np.arange(m) / SR
+    # des modulations qui reviennent pile au bout de la boucle
+    swirl = 0.5 + 0.5 * np.sin(2 * np.pi * 3 / loop * t)
+    gust = 0.6 + 0.4 * np.sin(2 * np.pi * 1 / loop * t + 0.8)
+    roar = (osc_noise(900, m, 31) * 0.45 + osc_noise(2600, m, 517) * 0.25) * (0.7 + 0.3 * swirl)
+    whistle = osc_pulse(620 + 260 * swirl + 90 * np.sin(2 * np.pi * 7 / loop * t), m, 0.125) * 0.07 * gust
+    sub = osc_triangle(48 + 8 * swirl, m) * 0.35
+    sig = (roar + whistle + sub) * gust
+    # la fin se fond dans le début : la boucle ne claque pas
+    x = np.linspace(0.0, 1.0, fade)
+    out = sig[:n].copy()
+    out[:fade] = sig[n:] * (1 - x) + sig[:fade] * x
+    return out.astype(np.float32)
+
+
 BRUITAGES = {
     "hache": hache, "pioche": pioche, "marteau": marteau, "piece": piece,
     "epee": epee, "coup": coup, "foudre": foudre, "ecroulement": ecroulement,
-    "grondement": grondement, "fracas": fracas,
+    "grondement": grondement, "fracas": fracas, "tourbillon": tourbillon,
 }

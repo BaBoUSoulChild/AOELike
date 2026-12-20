@@ -269,6 +269,22 @@ static func values() -> Dictionary:
 		"abri.pv": BuildingCatalog.max_hp("abri"),
 		"abri.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("abri")),
 		"abri.places": Shelter.capacity(),
+		# la tornade (#75) : resources/apocalypses.cfg [tornade]
+		"tornade.magnitude_min": int(Apocalypses.num("tornade", "magnitude_min", 1.0)),
+		"tornade.magnitude_max": int(Apocalypses.num("tornade", "magnitude_max", 5.0)),
+		"tornade.rayon": Apocalypses.num("tornade", "rayon_par_magnitude", 2.0),
+		"tornade.vitesse": SelectionPanel._decimal(Apocalypses.num("tornade", "vitesse", 3.5), 1),
+		"tornade.villageois": SelectionPanel._decimal(float(UnitStats.class_sheet("villageois").get("vitesse", 4.0)), 1),
+		"tornade.duree_min": roundi(Apocalypses.num("tornade", "duree", 25.0) + Apocalypses.num("tornade", "duree_par_magnitude", 5.0)),
+		"tornade.duree_max": roundi(Apocalypses.num("tornade", "duree", 25.0) + Apocalypses.num("tornade", "duree_par_magnitude", 5.0)
+			* Apocalypses.num("tornade", "magnitude_max", 5.0)),
+		"tornade.degats": roundi(Apocalypses.num("tornade", "degats", 0.06) * 100.0),
+		"tornade.pierre": roundi(Apocalypses.num("tornade", "pierre", 0.35) * 100.0),
+		"tornade.projection": roundi(Apocalypses.num("tornade", "projection", 2.0)),
+		"tornade.projection_par": SelectionPanel._decimal(Apocalypses.num("tornade", "projection_par_magnitude", 1.5), 1),
+		"tornade.blessure": roundi(Apocalypses.num("tornade", "blessure", 4.0)),
+		"tornade.bois_seme": roundi(Apocalypses.num("tornade", "bois_seme", 0.6) * 100.0),
+		"tornade.tas": int(Apocalypses.num("tornade", "tas", 40.0)),
 		# le séisme (#74) : resources/apocalypses.cfg [seisme] et [renfort]
 		"seisme.magnitude_min": int(Apocalypses.num("seisme", "magnitude_min", 2.0)),
 		"seisme.magnitude_max": int(Apocalypses.num("seisme", "magnitude_max", 5.0)),

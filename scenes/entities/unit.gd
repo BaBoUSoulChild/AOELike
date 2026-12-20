@@ -396,9 +396,11 @@ func _process(delta: float) -> void:
 	_swing = maxf(0.0, _swing - delta)
 	_mark = maxf(0.0, _mark - delta)
 	_order_fade = maxf(0.0, _order_fade - delta)
-	# le séisme (#74) : il a perdu l'équilibre, il ne bouge plus un moment
+	# le séisme (#74) : il a perdu l'équilibre, il ne bouge plus un moment ;
+	# la tornade (#75) : il vole, puis il retombe
 	if stun_left > 0.0:
 		stun_left = maxf(0.0, stun_left - delta)
+		_update_fling(delta)
 	else:
 		_update_state(delta)
 	if crowd != null:
@@ -903,6 +905,50 @@ func stun(seconds: float) -> bool:
 func is_stunned() -> bool:
 	return stun_left > 0.0
 
+## La tornade (#75) : projeté en l'air, il vole de son point jusqu'à « to »
+## en « seconds », en tournoyant, puis reste un moment sonné au sol.
+var fling_left: float = 0.0
+var _fling_time: float = 0.0
+var _fling_from: Vector2 = Vector2.ZERO
+var _fling_to: Vector2 = Vector2.ZERO
+## La hauteur du vol, en mètres, au plus haut.
+const FLING_HEIGHT: float = 2.5
+## Sonné après l'atterrissage, en secondes.
+const FLING_DAZE: float = 1.0
+
+## Vrai s'il est projeté (pas à l'abri ni mort).
+func fling(to: Vector2, seconds: float) -> bool:
+	if _sheltered or seconds <= 0.0:
+		return false
+	_fling_from = position
+	_fling_to = to
+	_fling_time = seconds
+	fling_left = seconds
+	stun_left = maxf(stun_left, seconds + FLING_DAZE)
+	_forget_path()
+	if is_dead():
+		# un corps retombe tout de suite à sa place
+		position = to
+		fling_left = 0.0
+	return true
+
+func is_flying() -> bool:
+	return fling_left > 0.0
+
+## Le vol : la position glisse vers le point de chute ; le dessin monte et
+## redescend (voir _update_sprite).
+func _update_fling(delta: float) -> void:
+	if fling_left <= 0.0:
+		return
+	fling_left = maxf(0.0, fling_left - delta)
+	position = _fling_from.lerp(_fling_to, 1.0 - fling_left / _fling_time)
+
+## La hauteur du vol en ce moment, en pixels.
+func fling_lift() -> float:
+	if fling_left <= 0.0 or _fling_time <= 0.0:
+		return 0.0
+	return sin(PI * (1.0 - fling_left / _fling_time)) * Echelle.height_px(FLING_HEIGHT)
+
 ## À l'abri dans le bâtiment : invisible, on ne peut plus le viser.
 func _enter_shelter() -> void:
 	_sheltered = true
@@ -1380,6 +1426,10 @@ func _update_sprite(delta: float) -> void:
 	_sprite.position = lunge
 	# il vacille, le temps de retrouver l'équilibre (#74)
 	_sprite.rotation = sin(stun_left * 14.0) * STUN_SWAY * minf(1.0, stun_left) if stun_left > 0.0 else 0.0
+	# projeté par la tornade (#75) : il monte, tournoie et retombe
+	if fling_left > 0.0:
+		_sprite.position.y -= fling_lift()
+		_sprite.rotation = fling_left * 9.0
 	_sprite.scale = Vector2(sprite_scale, sprite_scale * squash)
 	if _state == State.TRAINING:
 		_sprite.position.y -= training_bounce()

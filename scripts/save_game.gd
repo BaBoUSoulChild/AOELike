@@ -125,6 +125,11 @@ static func capture(game: Node) -> Dictionary:
 		if is_instance_valid(f):
 			faults.append(f.to_dict())
 	d["failles"] = faults
+	# les tornades en route (#75) : elles reprennent là où elles en étaient
+	var twisters: Array = []
+	for t: Tornado in game.get_tornadoes():
+		twisters.append(t.to_dict())
+	d["tornades"] = twisters
 	# bâtiments
 	var bs: Array = []
 	for b: Building in game._buildings:
@@ -281,6 +286,9 @@ static func apply(game: Node, d: Dictionary) -> void:
 	for f: Variant in d.get("failles", []):
 		if f is Dictionary:
 			game.restore_fault(f)
+	for t: Variant in d.get("tornades", []):
+		if t is Dictionary:
+			game.restore_tornado(t)
 	_apply_humans(game, d.get("humains", []))
 	_apply_wildlife(game, d.get("meutes", []), d.get("gibier", []))
 	_apply_raids(game, d.get("vagues", {}))

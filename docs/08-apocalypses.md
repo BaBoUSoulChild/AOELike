@@ -4,7 +4,7 @@
 
 Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler · ⚪ à définir.
 
-Les apocalypses arrivent après la V1 (décision du PO, 16/12) : le socle commun (#60), le séisme 🔵 (#74) et leur prévision (#78) au **Sprint 19** (🟢 livré le 18/12) ; la pluie de météorites (#77) au **Sprint 21**, avec la forge ; la tornade (#75) et le tsunami (#76) restent au Backlog.
+Les apocalypses arrivent après la V1 (décision du PO, 16/12) : le socle commun (#60), le séisme 🔵 (#74) et leur prévision (#78) au **Sprint 19** (🟢 livré le 18/12) ; puis, à la demande du PO (décision 89, 20/12 : finir le mode Cataclysme), la tornade (#75, 🟢 livrée le 20/12), la pluie de météorites (#77) et le tsunami (#76), qui attend l'eau sur la carte (#73).
 
 ## 8.1 Règles communes (#60)
 | Règle | Valeur | Statut |
@@ -15,7 +15,7 @@ Les apocalypses arrivent après la V1 (décision du PO, 16/12) : le socle commun
 | Alerte | Un toast ; un clic amène la caméra sur la zone, qui clignote sur la mini-carte. | 🟢 |
 | Sonner l'alarme | Bouton « Alarme », après « Pause » : tout le monde court à l'abri le plus proche qui a de la place (à 150 m 🟡 au plus), sinon à la Maison commune ; « Fin d'alerte » renvoie chacun à sa tâche, sauf s'il a reçu un autre ordre. | 🟢 |
 | Se protéger | Chaque apocalypse a sa parade. Une version simple existe dès le début : l'**abri** (100 bois, 300 PV, 15 places 🟡) et les **fondations renforcées** par un artisan sont en jeu ; la digue viendra avec le tsunami. La bibliothèque les améliore (#85). | 🟢 abri et renfort · 🔵 le reste |
-| Matériau | Bois ou pierre change la résistance des bâtiments ([tableau](05-batiments.md#bois-ou-pierre)) ; au séisme, le bois ne subit que 60 % 🟡 des dégâts. | 🟢 |
+| Matériau | Bois ou pierre change la résistance des bâtiments ([tableau](05-batiments.md#bois-ou-pierre)) ; au séisme, le bois ne subit que 60 % 🟡 des dégâts ; à la tornade, c'est l'inverse : la pierre n'en subit que 35 % 🟡. | 🟢 |
 | Dégâts aux bâtiments | Multipliés par le coefficient de destruction (entretien) et selon le matériau. | 🟢 |
 | Dégâts aux personnages | Au séisme : l'équilibre perdu, et les blessures des effondrements. Ceux qui sont à l'abri ne risquent rien. | 🟢 |
 | Dégâts aux ressources | Au séisme, des arbres penchent (ils gardent leur bois) ; ceux que la faille engloutit sont détruits. | 🟢 |
@@ -38,7 +38,7 @@ Réglages : `resources/apocalypses.cfg`. Article de l'encyclopédie : « Les apo
 | **Se protéger** | bon entretien ; le **bois** résiste mieux que la pierre ; fondations renforcées par un artisan ; éloigner les gens des bâtiments fragiles | **abri** ; bâtiments en **pierre** ; haies brise-vent | **digues** 🔵 ; construire loin du rivage ; pierre plutôt que bois ; évacuer | **abri** ; évacuer la zone annoncée par l'observatoire |
 | **Opportunité** | **filons** d'or et de pierre le long des brèches 🔵 | **bois déjà coupé** dispersé, à ramasser 🔵 | bois flotté, poissons et coquillages, limon fertile 🔵 | **métal céleste** dans les cratères 🔵 |
 
-Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en jeu 🟢 depuis le sprint 19, sans le son (voir 8.4).
+Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en jeu 🟢 depuis le sprint 19 (voir 8.4), la tornade depuis le 20/12 (voir 8.6), sans les haies brise-vent.
 
 ## 8.3 Prévoir les apocalypses (#78)
 🔵 Ni la sorcière ni l'observatoire ne ratent une vraie apocalypse (100 % de rappel). Les deux peuvent donner de fausses alertes.
@@ -83,5 +83,22 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en
 | Sans elle | (chassée, ou pas encore là) seulement les signes naturels, 10 s avant | 🟢 |
 | Observatoire | attend la technique « Astronomie » (#85) | 🔵 |
 
-## 8.6 Autres idées, à ouvrir en tickets plus tard
+## 8.6 La tornade dans le jeu (#75)
+| Règle | Valeur | Statut |
+|---|---|---|
+| Force, zone | 1 à 5 ; le tourbillon balaie 2 m 🟡 autour de lui par point de force | 🟢 🟡 |
+| Signes | l'orage éclate (la météo passe à « Orage »), le ciel s'assombrit, les bêtes fuient ; toast « Le ciel s'assombrit… : une tornade se forme » | 🟢 |
+| Route | elle touche le sol à l'épicentre et part dans une direction tirée au sort ; elle serpente à 3,5 m/s 🟡, un peu moins vite qu'un villageois (4 m/s) : on peut lui échapper ; près du bord, elle revient vers l'intérieur | 🟢 🔵 |
+| Durée | 25 s 🟡 plus 5 s 🟡 par point de force (30 à 50 s) ; elle grandit en 2 s, se défait en 3 s | 🟢 🟡 |
+| Bâtiments | sous le tourbillon, 6 % 🟡 de leurs PV max par seconde et par point de force ; × matériau (bois 1, pierre 0,35 🟡) × coefficient de destruction (entretien) ; s'il n'y survit pas, il s'effondre | 🟢 🟡 |
+| Personnages | projetés de côté, hors de sa route, à 2 m + 1,5 m 🟡 par point de force, en tournoyant ; blessés de 4 PV 🟡 par point de force ; sonnés 1 s à l'atterrissage ; une seule fois par passage (6 s 🟡) ; le chevalier, plus lourd, deux fois moins (🔵) ; pas ceux qui sont à l'abri | 🟢 🟡 |
+| Arbres | arrachés, il reste leur souche | 🟢 |
+| Opportunité | 🔵 60 % 🟡 du bois des arbres arrachés retombe, déjà coupé, en tas de 40 🟡 au plus, à quelques mètres de sa trace | 🟢 |
+| Bilan | à la fin, un toast : bâtiments touchés et détruits, habitants projetés (et tués), arbres arrachés ; un autre : le bois à ramasser ; le narrateur | 🟢 |
+| Son | un hurlement de vent en boucle tant qu'elle est là, plus fort quand la caméra est près ; la musique : alerte aux signes, musique du séisme au contact | 🟢 |
+| Mode Cataclysme | un seul cataclysme à la fois : le bouton attend qu'elle se soit dissipée, le panneau dit « Une tornade de force 4 traverse la carte (encore 41 s) » | 🟢 |
+| Sauvegarde | une tornade en route reprend là où elle en était (clé `tornades`) | 🟢 |
+| Pas encore | les haies brise-vent (proposition), plus fréquente en climat tropical (#72) | ⚪ |
+
+## 8.7 Autres idées, à ouvrir en tickets plus tard
 Incendie de forêt qui se propage, inondation, sécheresse, blizzard, éruption volcanique, éclipse, épidémie (liée à la santé, #68), nuée de criquets (liée à la nourriture).

@@ -264,6 +264,16 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B3 : choisir la force 4, viser un endroit, « Déclencher au centre de l'écran » : « Le sol gronde… », le bouton est grisé et le panneau compte les secondes ; 10 s plus tard, la faille s'ouvre au centre de l'écran ; le bouton redevient actif.
 - B4 : décocher « Avec ses signes » : le choc est immédiat. Aucun cataclysme ne vient tout seul, même après 20 minutes.
 
+## La tornade (#75, décision 89)
+- A : `tornado` (44), `cataclysm` (la tornade dans le panneau), `apocalypses`, `witch`, `encyclopedia`, `narrator`, `save`.
+- B1 : mode Cataclysme, « Tornade », force 4, avec ses signes : « Le ciel s'assombrit… », l'orage éclate ; 10 s plus tard, un entonnoir gris descend d'un nuage d'orage au centre de l'écran, la poussière tourne à son pied, le vent hurle.
+- B2 : il serpente, au pas d'un villageois ; le panneau dit « Une tornade de force 4 traverse la carte (encore … s) » et le bouton attend ; une fois dissipée, le bouton redevient actif.
+- B3 : des villageois sur sa route volent de côté en tournoyant, retombent sonnés et blessés (« Aïe ! »), une seule fois par passage ; à l'abri (« Alarme »), rien.
+- B4 : une maison de bois sur sa route est très abîmée ou détruite ; une maison de pierre résiste mieux.
+- B5 : les arbres sur sa route deviennent des souches ; des tas de rondins retombent le long de son passage ; à la fin, le toast du bilan et « Du bois déjà coupé à ramasser » ; un villageois ramasse un tas.
+- B6 : sauvegarder pendant qu'elle passe, recharger : elle reprend sa route.
+- Captures en jeu du 20/12 : `/mnt/project-files/recette-tornade/`.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

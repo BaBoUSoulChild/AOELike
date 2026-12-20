@@ -28,8 +28,9 @@ const CFG_PATH: String = "res://resources/apocalypses.cfg"
 const FREQUENCIES: Array[String] = ["jamais", "rare", "normale", "frequente"]
 const FREQUENCY_NAMES: Dictionary = {"jamais": "Jamais", "rare": "Rares", "normale": "Normales",
 	"frequente": "Fréquentes"}
-## Les types d'apocalypse en jeu (le catalogue de #60 en prévoit d'autres).
-const KINDS: Array[String] = ["seisme"]
+## Les types d'apocalypse en jeu (le catalogue de #60 en prévoit d'autres) :
+## le séisme (#74), la tornade (#75).
+const KINDS: Array[String] = ["seisme", "tornade"]
 
 ## Une apocalypse à venir.
 class Event:
@@ -92,6 +93,19 @@ static func gap_minutes(frequency: String) -> Array:
 ## Le nom d'un type d'apocalypse : « séisme ».
 static func kind_name(kind: String) -> String:
 	return str(cfg().get_value(kind, "nom", kind))
+
+## Avec son article : « un séisme », « une tornade ».
+static func kind_with_article(kind: String) -> String:
+	return str(cfg().get_value(kind, "un", "un " + kind_name(kind)))
+
+## « le séisme annoncé », « la tornade annoncée ».
+static func kind_announced(kind: String) -> String:
+	return str(cfg().get_value(kind, "annonce", "le %s annoncé" % kind_name(kind)))
+
+## Le toast des signes naturels : « Le ciel s'assombrit au nord : une tornade se forme ».
+static func alert_text(kind: String, where: String) -> String:
+	var t: String = str(cfg().get_value(kind, "alerte", "Les bêtes fuient {ou} : %s approche" % kind_with_article(kind)))
+	return t.replace("{ou}", where)
 
 var game: Node2D = null
 var frequency: String = "rare"

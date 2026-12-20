@@ -13,6 +13,7 @@ func run() -> void:
 	_check_start()
 	await _check_trigger()
 	await _check_without_signs()
+	await _check_tornado()
 	await _check_panels()
 	await _check_title_screen()
 	await _check_village_gone()
@@ -73,6 +74,29 @@ func _check_without_signs() -> void:
 	check(game.apocalypses.count == before + 1, "sans les signes, le choc est immédiat")
 	check(not panel.is_busy(), "et le bouton est aussitôt libre")
 	shot("cataclysme-panneau", cam.position, 1.0)
+
+# --- La tornade (#75) : elle dure ; un seul cataclysme à la fois ---------------------------
+func _check_tornado() -> void:
+	var panel: CataclysmPanel = game.cataclysm_panel
+	check(panel.kind_buttons.has("tornade"), "le panneau propose la tornade")
+	(panel.kind_buttons["tornade"] as Button).pressed.emit()
+	check(panel.kind == "tornade", "la choisir")
+	panel.signs_check.button_pressed = false
+	panel.trigger_button.pressed.emit()
+	await frames(2)
+	var ts: Array[Tornado] = game.get_tornadoes()
+	check(ts.size() == 1 and ts[0].tile_pos.distance_to(IsoUtils.screen_to_tile(cam.position)) < 2.0,
+		"une tornade touche le sol au centre de l'écran")
+	check(panel.is_busy() and panel.trigger_button.disabled, "tant qu'elle traverse la carte, on attend")
+	check(_plain(panel.status.text).contains("traverse la carte"), "le panneau le dit (%s)" % _plain(panel.status.text))
+	check(game.trigger_cataclysm("seisme", 2, false) == null, "pas de séisme en même temps")
+	if not ts.is_empty():
+		ts[0].age = ts[0].life - 0.1
+	await wait_until(func() -> bool: return game.get_tornadoes().is_empty(), 3.0)
+	await frames(2)
+	check(not panel.is_busy() and not panel.trigger_button.disabled, "dissipée, on peut en déclencher un autre")
+	(panel.kind_buttons["seisme"] as Button).pressed.emit()
+	panel.signs_check.button_pressed = true
 
 # --- L'écran titre ------------------------------------------------------------------------
 func _check_title_screen() -> void:

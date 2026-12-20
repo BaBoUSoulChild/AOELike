@@ -55,7 +55,11 @@ func _check_schedule() -> void:
 		var e: Apocalypses.Event = ap.next_real()
 		ok_first = ok_first and e != null and e.at >= 20.0 * 60.0
 		ok_first = ok_first and Echelle.ground_distance(e.center, game._town_center.position) <= 121.0
-		ok_first = ok_first and e.magnitude >= 2 and e.magnitude <= 5 and is_equal_approx(e.radius, 24.0 * e.magnitude)
+		# la force et la zone de son type : séisme de 2 à 5, tornade de 1 à 5 (#75)
+		ok_first = ok_first and Apocalypses.KINDS.has(e.kind) \
+			and e.magnitude >= int(Apocalypses.num(e.kind, "magnitude_min", 2.0)) \
+			and e.magnitude <= int(Apocalypses.num(e.kind, "magnitude_max", 5.0)) \
+			and is_equal_approx(e.radius, Apocalypses.num(e.kind, "rayon_par_magnitude", 24.0) * e.magnitude)
 		# après le choc, la suivante vient 12 à 20 minutes plus tard
 		ap.elapsed = e.at
 		ap.tick()
@@ -63,7 +67,7 @@ func _check_schedule() -> void:
 		var n: Apocalypses.Event = ap.next_real()
 		ok_gap = ok_gap and n != null and n.at - e.at >= 12.0 * 60.0 - 0.01 and n.at - e.at <= 20.0 * 60.0 + 0.01
 		ap.free()
-	check(ok_first, "la première jamais avant 20 minutes, près du village, magnitude 2 à 5")
+	check(ok_first, "la première jamais avant 20 minutes, près du village, avec la force et la zone de son type")
 	check(ok_gap, "fréquentes : la suivante 12 à 20 minutes après")
 
 # --- Signes, puis choc ----------------------------------------------------------------------

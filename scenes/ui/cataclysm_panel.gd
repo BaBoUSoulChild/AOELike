@@ -22,6 +22,10 @@ var with_signs: bool = true
 var pending: Apocalypses.Event = null
 ## Les secondes de jeu, pour dire « dans 7 s » (le planificateur).
 var apocalypses: Apocalypses = null
+## Ce qui dure après le choc (la tornade, #75) : une fonction qui rend
+## {"texte": « Une tornade traverse la carte (encore 23 s). »} tant que ça
+## dure, ou {} ; on ne déclenche rien d'autre en attendant.
+var lasting: Callable = Callable()
 
 var kind_buttons: Dictionary = {}
 var magnitude_buttons: Dictionary = {}
@@ -119,7 +123,12 @@ func choose_magnitude(m: int) -> void:
 
 ## Vrai tant que le cataclysme déclenché n'est pas arrivé : un seul à la fois.
 func is_busy() -> bool:
-	return pending != null and apocalypses != null and apocalypses.events.has(pending)
+	if pending != null and apocalypses != null and apocalypses.events.has(pending):
+		return true
+	return not _lasting().is_empty()
+
+func _lasting() -> Dictionary:
+	return lasting.call() if lasting.is_valid() else {}
 
 ## Le bouton et la ligne d'état : prêt, ou « Un séisme arrive dans 7 s ».
 func refresh() -> void:
@@ -127,10 +136,14 @@ func refresh() -> void:
 		return
 	var busy: bool = is_busy()
 	trigger_button.disabled = busy
-	if busy:
+	var still: Dictionary = _lasting()
+	if busy and not still.is_empty():
+		status.text = Encyclopedia.french_spacing(str(still.get("texte", "")))
+	elif busy:
 		var left: int = ceili(maxf(0.0, pending.at - apocalypses.elapsed))
-		status.text = Encyclopedia.french_spacing("Un %s de magnitude %d arrive dans %d s." % [
-			Apocalypses.kind_name(pending.kind), pending.magnitude, left])
+		var what: String = Apocalypses.kind_with_article(pending.kind)
+		status.text = Encyclopedia.french_spacing("%s de magnitude %d arrive dans %d s." % [
+			what.substr(0, 1).to_upper() + what.substr(1), pending.magnitude, left])
 	else:
 		pending = null
 		status.text = Encyclopedia.french_spacing("Placez la caméra sur ce qui doit trembler, puis déclenchez. « Alarme » met le village à l'abri.")

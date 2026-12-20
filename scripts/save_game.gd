@@ -104,7 +104,8 @@ static func capture(game: Node) -> Dictionary:
 	d["narrateur_temps"] = game._narrator.game_time()
 	d["deja_dit"] = game._narrator._seen.keys()
 	d["meteo"] = [int(game.weather.current), game.weather.time_left] if game.weather != null else []
-	d["reserves"] = {"bois": game._wood, "pierre": game._stone, "or": game._gold, "nourriture": game._food}
+	d["reserves"] = {"bois": game._wood, "pierre": game._stone, "or": game._gold, "nourriture": game._food,
+		"metal": game._metal, "metal_vu": game._metal_seen}
 	d["bilan"] = game.tally.duplicate()
 	d["renouvellement"] = game.auto_renew
 	d["camera"] = [v2(game._camera.position), game._camera.zoom.x]
@@ -130,6 +131,15 @@ static func capture(game: Node) -> Dictionary:
 	for t: Tornado in game.get_tornadoes():
 		twisters.append(t.to_dict())
 	d["tornades"] = twisters
+	# les pluies de météorites en cours et les cratères (#77)
+	var showers: Array = []
+	for m: MeteorShower in game.get_showers():
+		showers.append(m.to_dict())
+	d["meteores"] = showers
+	var craters: Array = []
+	for c: Crater in game.get_craters():
+		craters.append(c.to_dict())
+	d["crateres"] = craters
 	# bâtiments
 	var bs: Array = []
 	for b: Building in game._buildings:
@@ -277,6 +287,8 @@ static func apply(game: Node, d: Dictionary) -> void:
 	game._wood = int(st.get("bois", game._wood))
 	game._stone = int(st.get("pierre", game._stone))
 	game._gold = int(st.get("or", game._gold))
+	game._metal = int(st.get("metal", 0))
+	game._metal_seen = bool(st.get("metal_vu", game._metal > 0))
 	game._food = int(st.get("nourriture", game._food))
 	for k: Variant in (d.get("bilan", {}) as Dictionary):
 		game.tally[str(k)] = int(d["bilan"][k])
@@ -289,6 +301,12 @@ static func apply(game: Node, d: Dictionary) -> void:
 	for t: Variant in d.get("tornades", []):
 		if t is Dictionary:
 			game.restore_tornado(t)
+	for m: Variant in d.get("meteores", []):
+		if m is Dictionary:
+			game.restore_shower(m)
+	for c: Variant in d.get("crateres", []):
+		if c is Dictionary:
+			game.restore_crater(c)
 	_apply_humans(game, d.get("humains", []))
 	_apply_wildlife(game, d.get("meutes", []), d.get("gibier", []))
 	_apply_raids(game, d.get("vagues", {}))

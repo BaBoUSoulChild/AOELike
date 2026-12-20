@@ -29,8 +29,8 @@ const FREQUENCIES: Array[String] = ["jamais", "rare", "normale", "frequente"]
 const FREQUENCY_NAMES: Dictionary = {"jamais": "Jamais", "rare": "Rares", "normale": "Normales",
 	"frequente": "Fréquentes"}
 ## Les types d'apocalypse en jeu (le catalogue de #60 en prévoit d'autres) :
-## le séisme (#74), la tornade (#75).
-const KINDS: Array[String] = ["seisme", "tornade"]
+## le séisme (#74), la tornade (#75), la pluie de météorites (#77).
+const KINDS: Array[String] = ["seisme", "tornade", "meteores"]
 
 ## Une apocalypse à venir.
 class Event:

@@ -6,7 +6,13 @@ class_name Costs
 ## {"bois": 225, "or": 50}. Mis en mots pour le joueur, dans l'ordre
 ## bois, pierre, nourriture, or (« 40 nourriture et 20 or », #46).
 
-const ORDER: Array[String] = ["bois", "pierre", "nourriture", "or"]
+const ORDER: Array[String] = ["bois", "pierre", "nourriture", "or", "metal"]
+## Le nom d'une ressource pour le joueur, quand il n'est pas sa clé : le
+## métal céleste des météorites (#77).
+const NAMES: Dictionary = {"metal": "métal céleste"}
+
+static func name_of(res: String) -> String:
+	return str(NAMES.get(res, res))
 
 ## « 30 bois », « 225 bois et 50 or », « 95 bois, 185 pierre et 50 or ».
 static func text(cost: Dictionary) -> String:
@@ -14,7 +20,7 @@ static func text(cost: Dictionary) -> String:
 	for res: String in ORDER:
 		var n: int = int(cost.get(res, 0))
 		if n > 0:
-			parts.append("%d %s" % [n, res])
+			parts.append("%d %s" % [n, name_of(res)])
 	if parts.is_empty():
 		return "gratuit"
 	if parts.size() == 1:
@@ -23,14 +29,16 @@ static func text(cost: Dictionary) -> String:
 
 ## « de bois », « d'or ».
 static func of_word(res: String) -> String:
-	return ("d'" if res.left(1) in ["a", "e", "i", "o", "u"] else "de ") + res
+	var word: String = name_of(res)
+	return ("d'" if word.left(1) in ["a", "e", "i", "o", "u"] else "de ") + word
 
 ## La ressource avec son article partitif : « du bois », « de la pierre »,
 ## « de l'or » (#155).
 static func partitive(res: String) -> String:
-	if res.left(1) in ["a", "e", "i", "o", "u"]:
-		return "de l'" + res
-	return ("de la " if res in ["pierre", "nourriture"] else "du ") + res
+	var word: String = name_of(res)
+	if word.left(1) in ["a", "e", "i", "o", "u"]:
+		return "de l'" + word
+	return ("de la " if res in ["pierre", "nourriture"] else "du ") + word
 
 ## Le prix multiplié par f, arrondi à l'unité inférieure (ce qu'on rend à
 ## l'annulation d'un chantier).

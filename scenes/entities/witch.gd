@@ -51,6 +51,7 @@ func _init() -> void:
 	carry_textures = {
 		ResourceNode.Type.WOOD: TEX_CARRY_WOOD,
 		ResourceNode.Type.GOLD: TEX_CARRY_GOLD,
+		ResourceNode.Type.METAL: TEX_CARRY_GOLD,  # le métal céleste (#77) : des pépites
 		ResourceNode.Type.STONE: TEX_CARRY_STONE,
 		ResourceNode.Type.FOOD: TEX_CARRY_MEAT,
 		ResourceNode.CARRY_BERRIES: TEX_CARRY_BERRIES,

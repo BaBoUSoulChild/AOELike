@@ -602,6 +602,8 @@ func on_strike(resource: ResourceNode) -> void:
 			color = Color(0.86, 0.68, 0.4)
 		ResourceNode.Type.GOLD:
 			color = Color(1.0, 0.88, 0.35)
+		ResourceNode.Type.METAL:
+			color = Color(0.55, 0.85, 1.0)
 		ResourceNode.Type.STONE:
 			color = Color(0.79, 0.78, 0.92)
 		_:

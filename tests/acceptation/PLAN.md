@@ -252,6 +252,13 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B3 : les bâtiments de la zone ont perdu de l'entretien (fiche : « Entretien ») ; la Maison commune n'est jamais traversée.
 - B4 : sauvegarder, recharger : la faille et les tas sont toujours là.
 
+## Le mode Cataclysme (demande du PO du 20/12)
+- A : `cataclysm`, `peaceful` (les quatre modes), `apocalypses`, `earthquake`.
+- B1 : écran titre : quatre modes en deux lignes (Survie, Conquête ; Village paisible, Cataclysme), rien ne déborde du menu ; « Cataclysme » choisi, sa phrase s'affiche.
+- B2 : en partie : pas d'objectif en haut ; en bas, « Alarme » puis « Cataclysme » ; le panneau « Déclencher un cataclysme » est ouvert en bas à gauche, le bouton le ferme et le rouvre.
+- B3 : choisir la force 4, viser un endroit, « Déclencher au centre de l'écran » : « Le sol gronde… », le bouton est grisé et le panneau compte les secondes ; 10 s plus tard, la faille s'ouvre au centre de l'écran ; le bouton redevient actif.
+- B4 : décocher « Avec ses signes » : le choc est immédiat. Aucun cataclysme ne vient tout seul, même après 20 minutes.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

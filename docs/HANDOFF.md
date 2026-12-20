@@ -593,6 +593,18 @@ Le PO a vu un séisme en jeu : « c'était très mignon », mais c'est un catacl
 - Choix de Claude, à valider par le PO : la faille épargne la Maison commune (sinon une partie avec objectif serait perdue d'un coup) ; les personnages dans la faille meurent (« tout ce qui s'y trouve est détruit ») ; un bâtiment englouti reste en ruine (règle des ruines) en plus de ses débris.
 - Les failles s'accumulent sur une longue partie : sur une carte de 192 tuiles, une faille de magnitude 5 fait au plus 160 m. Une région peut se retrouver isolée si plusieurs failles se croisent.
 
+## Le mode Cataclysme (demande du PO du 20/12)
+Le PO a demandé, à côté du Village paisible, un mode « Cataclysme » où l'on lance un type de cataclysme à la fois, « super pour tester ». Pas de ticket GitHub.
+### Ce qui est livré
+- `GameModes.CATACLYSM` (« cataclysme »), section `[cataclysme]` de `resources/modes.cfg`, `Settings.MODES` ; à l'écran titre, les quatre modes passent sur deux lignes (`GridContainer`, boutons de 200 px : quatre de front débordaient du menu de 520 px).
+- `Game._build_cataclysm()` : planificateur des apocalypses à « jamais » (rien n'arrive seul), bouton « Alarme », bouton « Cataclysme » qui ouvre et ferme `CataclysmPanel` (`scenes/ui/cataclysm_panel.gd`, en bas à gauche, ajouté aux obstacles du narrateur). `Game.trigger_cataclysm(type, force, signes)` passe par `Apocalypses.trigger()` au centre de l'écran (la position de la caméra, ramenée sur la carte) et refuse tant que le précédent n'est pas arrivé.
+- Le panneau liste `Apocalypses.KINDS` : un nouveau type d'apocalypse y apparaîtra seul.
+- Encyclopédie « Les modes de jeu » et « Les apocalypses », aide du réglage « Apocalypses », docs/08 et 09, recette dans `PLAN.md`.
+- Tests : `test_cataclysm` (23 vérifications) ; `test_peaceful` compte quatre modes.
+### Points à surveiller
+- Choix de Claude, à valider par le PO : le cataclysme frappe au centre de l'écran (pas de clic sur la carte) ; force de 1 à 5, 3 par défaut ; les signes cochés par défaut ; les répliques du séisme suivent comme en partie normale et n'empêchent pas d'en déclencher un autre.
+- La sorcière ne vient pas dans ce mode (elle n'a rien à prévoir) ; la Maison commune peut tomber, et c'est la défaite comme ailleurs.
+
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :
 - Tous les humains savent tout faire ; les classes ne diffèrent que par leurs valeurs (`resources/classes.cfg`, ±10 % par individu).

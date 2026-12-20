@@ -31,6 +31,12 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 ## Journal des décisions
 
+### 20 décembre 2026, la suite des cataclysmes
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 89 | Dans quel ordre faire les cataclysmes restants ? | « J'ai hâte de faire ce mode jusqu'au bout » : la tornade (#75), puis la pluie de météorites (#77), puis le tsunami (#76), qui attend l'eau sur la carte (#73). Le reste du jeu se développe ensuite autour. | [Apocalypses](08-apocalypses.md), #75, #77, #76 |
+
 ### 20 décembre 2026, la fiche et les ordres au doigt
 
 | # | Question | Décision | Où c'est reporté |

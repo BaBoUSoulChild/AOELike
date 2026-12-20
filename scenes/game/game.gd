@@ -3581,7 +3581,7 @@ func _order_reply(kind: String, units: Array[Human]) -> void:
 ## mini-carte (#150) : il se pose entre eux, ou attend.
 func _set_narrator_blockers() -> void:
 	for c: Control in [_selection_panel, _build_menu, _building_panel, _cave_panel, _multi_bar, _mini_map,
-			_produce_button, _artisan_button]:
+			_produce_button, _artisan_button, cataclysm_panel]:
 		if c != null:
 			_narrator_box.blockers.append(c)
 	# en haut, sous l'objectif de la partie
@@ -5586,8 +5586,11 @@ const MODE_FREE: String = "libre"
 const MODE_TUTORIAL: String = "tutoriel"
 ## Le camp ennemi à détruire (#80).
 const MODE_CONQUEST: String = "conquete"
+## Le bac à sable des cataclysmes (demande du PO du 20/12) : ni ennemis ni
+## objectif ; on déclenche soi-même un cataclysme à la fois.
+const MODE_CATACLYSM: String = "cataclysme"
 const MODE_NAMES: Dictionary = {"survie": "Survie", "paisible": "Village paisible", "libre": "Libre",
-	"tutoriel": "Apprendre à jouer", "conquete": "Conquête"}
+	"tutoriel": "Apprendre à jouer", "conquete": "Conquête", "cataclysme": "Cataclysme"}
 ## Le mode de la partie ; vide : celui choisi à l'écran titre (Settings).
 var mode: String = ""
 ## La difficulté du mode Survie ; vide : celle de l'écran titre.
@@ -5645,6 +5648,8 @@ func _build_goal() -> void:
 	# les apocalypses (#60) : dans les modes avec un but, selon le réglage
 	if has_goal():
 		build_apocalypses(apocalypse_frequency if apocalypse_frequency != "" else Settings.apocalypses)
+	if mode == MODE_CATACLYSM:
+		_build_cataclysm()
 	_goal_label.visible = has_goal()
 	if mode == MODE_TUTORIAL:
 		_build_tutorial()
@@ -5756,6 +5761,67 @@ func _build_alarm_button() -> void:
 
 func get_alarm_button() -> Button:
 	return _alarm_button
+
+# -------------------------------------------------------------------------------
+# Le mode Cataclysme (demande du PO du 20/12)
+# -------------------------------------------------------------------------------
+## Le panneau du choix (cataclysme, force, signes) et son bouton, après
+## « Alarme ».
+var cataclysm_panel: CataclysmPanel = null
+var _cataclysm_button: Button = null
+const CATACLYSM_TEXT: String = "Cataclysme"
+
+## Aucun cataclysme tiré au sort : le joueur les déclenche, un à la fois,
+## au centre de l'écran. L'alarme et le renfort des fondations restent là.
+func _build_cataclysm() -> void:
+	build_apocalypses("jamais")
+	_build_alarm_button()
+	_cataclysm_button = Button.new()
+	_cataclysm_button.name = "BoutonCataclysme"
+	_cataclysm_button.text = CATACLYSM_TEXT
+	_cataclysm_button.tooltip_text = "Choisir un cataclysme et sa force, puis le déclencher au centre de l'écran."
+	_cataclysm_button.focus_mode = Control.FOCUS_NONE
+	_cataclysm_button.toggle_mode = true
+	_cataclysm_button.anchor_top = 1.0
+	_cataclysm_button.anchor_bottom = 1.0
+	_cataclysm_button.offset_left = _alarm_button.offset_right + 8.0
+	_cataclysm_button.offset_right = _cataclysm_button.offset_left + 130.0
+	_cataclysm_button.offset_top = _alarm_button.offset_top
+	_cataclysm_button.offset_bottom = _alarm_button.offset_bottom
+	_cataclysm_button.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	$UILayer.add_child(_cataclysm_button)
+	$UILayer.move_child(_cataclysm_button, _alarm_button.get_index() + 1)
+	_darken_button(_cataclysm_button)
+	_help.offset_left = _cataclysm_button.offset_right + 8.0
+	cataclysm_panel = CataclysmPanel.new()
+	cataclysm_panel.name = "PanneauCataclysme"
+	cataclysm_panel.apocalypses = apocalypses
+	cataclysm_panel.anchor_top = 1.0
+	cataclysm_panel.anchor_bottom = 1.0
+	# en bas à gauche, au-dessus des boutons : le narrateur se pose à côté
+	cataclysm_panel.offset_left = _back_button.offset_left
+	cataclysm_panel.offset_bottom = _cataclysm_button.offset_top - 6.0
+	cataclysm_panel.offset_top = cataclysm_panel.offset_bottom
+	cataclysm_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	$UILayer.add_child(cataclysm_panel)
+	$UILayer.move_child(cataclysm_panel, _cataclysm_button.get_index() + 1)
+	cataclysm_panel.trigger_requested.connect(trigger_cataclysm)
+	_cataclysm_button.toggled.connect(func(on: bool) -> void: cataclysm_panel.visible = on)
+	_cataclysm_button.button_pressed = true
+
+## Le cataclysme choisi, au centre de l'écran (sur la carte) ; rien si un
+## autre est déjà en route.
+func trigger_cataclysm(kind: String, magnitude: int, with_signs: bool) -> Apocalypses.Event:
+	if apocalypses == null or (cataclysm_panel != null and cataclysm_panel.is_busy()):
+		return null
+	var tile: Vector2 = IsoUtils.screen_to_tile(_camera.position)
+	tile.x = clampf(tile.x, 2.0, float(MAP_W - 3))
+	tile.y = clampf(tile.y, 2.0, float(MAP_H - 3))
+	var e: Apocalypses.Event = apocalypses.trigger(kind, with_signs, magnitude, IsoUtils.tile_to_screen(tile.x, tile.y))
+	if cataclysm_panel != null:
+		cataclysm_panel.pending = e
+		cataclysm_panel.refresh()
+	return e
 
 ## Qui voit venir les apocalypses : la sorcière de la forêt, quand elle
 ## est au village pour les crier (#183) ; personne sinon.

@@ -3,8 +3,8 @@ extends Control
 ## Écran titre : « Jouer », l'encyclopédie (#84) et les réglages du
 ## joueur : narration (#82), bulles des personnages (#83), climat de la
 ## carte (#72), graine de la carte (#132), difficulté du mode Survie (#79)
-## et, avant « Jouer », le choix du mode : Survie, Conquête (#80) ou Village
-## paisible (#145).
+## et, avant « Jouer », le choix du mode : Survie, Conquête (#80), Village
+## paisible (#145) ou Cataclysme (les cataclysmes à la demande).
 ## Sous « Jouer », « Apprendre à jouer » : le tutoriel (#149).
 ## Derrière le menu, une carte vivante survolée par une caméra de drone
 ## (`TitleBackdrop`), voilée ; le menu suit la charte graphique (`Charte`).
@@ -43,7 +43,7 @@ const ICONS_HELP: String = "Une petite icône au-dessus de chaque villageois dit
 const CLIMATE_HELP: String = "Un seul climat par carte : il décide des saisons, de la météo et du froid.\nTempéré : printemps, été, automne et hiver, de 3 mois chacun. Les autres climats arrivent bientôt."
 const SEED_HELP: String = "Une même graine donne toujours la même carte. Vide : une carte au hasard.\nLa graine de la partie s'affiche dans son menu, avec « Rejouer cette carte »."
 const DIFFICULTY_HELP: String = "Survie et Conquête : le nombre et la force des pillards.\nSurvie, Facile : 5 vagues, la première après 10 minutes ; Normale : 10 vagues ; Difficile : 10 vagues plus tôt et plus fortes.\nConquête : plus de gardes au camp ennemi, des attaques plus tôt et plus fortes."
-const APOCALYPSE_HELP: String = "Séismes et autres catastrophes, en Survie, en Conquête et en Village paisible.\nRares : une toutes les 40 à 60 minutes ; normales : 25 à 40 ; fréquentes : 12 à 20. Jamais avant 20 minutes de jeu."
+const APOCALYPSE_HELP: String = "Séismes et autres catastrophes, en Survie, en Conquête et en Village paisible (en mode Cataclysme, on les déclenche soi-même).\nRares : une toutes les 40 à 60 minutes ; normales : 25 à 40 ; fréquentes : 12 à 20. Jamais avant 20 minutes de jeu."
 const SOUND_HELP: String = "Musique et bruitages en 8 bits, fabriqués par le jeu. La musique suit la partie : le jour, la nuit, l'alerte, le combat, la victoire. Les bruitages s'entendent près de ce que l'on regarde."
 const BUBBLES_HELP: String = "Toutes : les personnages disent ce qu'ils ressentent et répondent aux ordres.\nImportantes : douleur, peur, deuil, et leur réponse quand on clique sur eux.\nAucune : ils se taisent."
 
@@ -181,16 +181,19 @@ func _rule_texture() -> Texture2D:
 
 func _build_mode_choice() -> void:
 	var vbox: VBoxContainer = $CenterContainer/VBoxContainer
-	var row := HBoxContainer.new()
-	row.alignment = BoxContainer.ALIGNMENT_CENTER
-	row.add_theme_constant_override("separation", 12)
+	# deux par ligne : quatre de front débordent du menu (mode Cataclysme)
+	var row := GridContainer.new()
+	row.columns = 2
+	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	row.add_theme_constant_override("h_separation", 12)
+	row.add_theme_constant_override("v_separation", 8)
 	var group := ButtonGroup.new()
 	for id: String in GameModes.ids():
 		var b := Button.new()
 		b.text = GameModes.name_of(id)
 		b.toggle_mode = true
 		b.button_group = group
-		b.custom_minimum_size = Vector2(150, 40)
+		b.custom_minimum_size = Vector2(200, 40)
 		# le mode choisi : or plein, bien visible (recette du sprint 16)
 		Charte.style_toggle(b)
 		b.button_pressed = Settings.mode == id

@@ -2070,6 +2070,20 @@ func _layout_left_panels() -> void:
 			button.position = pos
 			if button.visible:
 				pos.y += button.size.y + 6.0
+	_update_cataclysm_panel()
+
+## Le panneau Cataclysme se replie tant qu'une fiche ou un menu occupe la
+## colonne de gauche (recette en ligne du 20/12 : le menu « Construire » s'y
+## superposait) ; il revient quand la sélection se vide, si son bouton est
+## enfoncé.
+func _update_cataclysm_panel() -> void:
+	if cataclysm_panel == null or _cataclysm_button == null:
+		return
+	var busy: bool = false
+	for c: Control in [_selection_panel, _build_menu, _building_panel, _cave_panel, _multi_bar]:
+		if c != null and c.visible:
+			busy = true
+	cataclysm_panel.visible = _cataclysm_button.button_pressed and not busy
 
 ## Un bâtiment détruit (#38) : il reste en ruine ; un chantier, lui,
 ## disparaît.
@@ -2970,7 +2984,7 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 	var idx: int = _resource_nodes.find(node)
 	if idx >= 0:
 		_resource_nodes.remove_at(idx)
-	if _loading or node.debris:
+	if _loading or node.debris or node.toppled:
 		return  # une partie reprise (#152), un tas ramassé (#74) : rien à raconter
 	var near: Dictionary = {"voisinage": SelectionPanel._decimal(Echelle.metres(Human.NEXT_RESOURCE_TILES), 1)}
 	match node.resource_type:
@@ -5806,7 +5820,13 @@ func _build_cataclysm() -> void:
 	$UILayer.add_child(cataclysm_panel)
 	$UILayer.move_child(cataclysm_panel, _cataclysm_button.get_index() + 1)
 	cataclysm_panel.trigger_requested.connect(trigger_cataclysm)
-	_cataclysm_button.toggled.connect(func(on: bool) -> void: cataclysm_panel.visible = on)
+	# rouvert, il passe avant la fiche en cours : la sélection se vide
+	_cataclysm_button.toggled.connect(func(on: bool) -> void:
+		if on and (not _selected_units.is_empty() or _selected_building != null or _selected_cave != null):
+			_deselect_all()
+			_select_building(null)
+			_layout_left_panels()
+		_update_cataclysm_panel())
 	_cataclysm_button.button_pressed = true
 
 ## Le cataclysme choisi, au centre de l'écran (sur la carte) ; rien si un
@@ -5992,7 +6012,9 @@ func _earthquake(e: Apocalypses.Event) -> Dictionary:
 		cracks.setup_fault(fault_origin(e.center), Echelle.tiles(Apocalypses.num("seisme", "faille_longueur", 16.0)) * e.magnitude,
 			e.magnitude, fault_width(e.magnitude), rng, Vector2i(MAP_W, MAP_H), _fault_forbidden)
 		swallowed = _open_fault(cracks, rng)
-	_cracks = _cracks.filter(func(c: Cracks) -> bool: return is_instance_valid(c))
+	# les fissures fines effacées sont libérées : on les oublie (sans typer
+	# le paramètre, qu'un objet libéré ferait échouer)
+	_cracks.assign(_cracks.filter(func(c: Variant) -> bool: return is_instance_valid(c)))
 	_cracks.append(cracks)
 	# les bâtiments que les vibrations abîment
 	var damaged: int = 0
@@ -6154,6 +6176,17 @@ func _open_fault(f: Cracks, rng: RandomNumberGenerator) -> Dictionary:
 		if n.is_tree():
 			out["arbres"] = int(out["arbres"]) + 1
 		SaveGame._remove_resource(self, n)
+	# les arbres autour tombent aussi (recette en ligne du 20/12 : en forêt,
+	# la faille restait cachée sous les cimes) ; ils laissent leur souche
+	var reach: float = f.half_width_tiles() + Echelle.tiles(Apocalypses.num("seisme", "arbres_abattus", 8.0))
+	for n: ResourceNode in _resource_nodes.duplicate():
+		if not is_instance_valid(n) or not n.is_tree() or n.is_depleted():
+			continue
+		if f.tile_distance(IsoUtils.screen_to_tile(n.position)) > reach:
+			continue
+		loot.append([int(ResourceNode.Type.WOOD), ceili(float(n.quantity) * share_r), n.position])
+		if n.topple():
+			out["arbres"] = int(out["arbres"]) + 1
 	# ceux qui sont dans la faille y tombent (pas ceux qui sont à l'abri) ;
 	# leur corps reste au bord
 	for node: Node in _units_container.get_children():

@@ -251,6 +251,8 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : des tas de rondins, de pierres (et d'or) au bord de la faille ; un villageois les ramasse ; vide, le tas disparaît. Ordonner de traverser la faille : le villageois en fait le tour. Le fantôme d'un chantier posé sur la faille est rouge.
 - B3 : les bâtiments de la zone ont perdu de l'entretien (fiche : « Entretien ») ; la Maison commune n'est jamais traversée.
 - B4 : sauvegarder, recharger : la faille et les tas sont toujours là.
+- B5 (20/12) : mode Cataclysme, caméra sur la forêt, séisme de magnitude 1 : les arbres autour de la faille tombent, souches et tas de bois ; la faille se voit. Sélectionner un villageois : le panneau Cataclysme se replie, « Construire » ne se superpose plus ; le bouton « Cataclysme » le rouvre et vide la sélection.
+- B6 : navigateur neuf (sans sauvegarde), 1280 × 720 : « Jouer », « Apprendre à jouer » et « Première partie ? » ne débordent plus à gauche.
 
 ## Le mode Cataclysme (demande du PO du 20/12)
 - A : `cataclysm`, `peaceful` (les quatre modes), `apocalypses`, `earthquake`.

@@ -167,18 +167,31 @@ func make_event(kind: String, at: float, magnitude: int = -1) -> Event:
 	return e
 
 ## Un point tiré au hasard à « zone village » mètres au plus de la Maison
-## commune, sur la carte.
+## commune, sur la carte. Rarement sur elle (décision du PO du 20/12 : un
+## séisme peut faire perdre la partie, mais la chance qu'il tombe sur le
+## centre du village doit être faible) : à « zone loin_du_centre » mètres
+## au moins, sauf une fois sur « 1 / pres_du_centre ».
 func epicenter() -> Vector2:
 	var home: Vector2 = game._town_center.position if game != null and game._town_center != null else Vector2.ZERO
-	var reach: float = Echelle.tiles(num("zone", "village", 120.0))
-	var home_tile: Vector2 = IsoUtils.screen_to_tile(home)
-	var a: float = rng.randf() * TAU
-	var r: float = sqrt(rng.randf()) * reach
-	var t: Vector2 = home_tile + Vector2(cos(a), sin(a)) * r
+	var t: Vector2 = IsoUtils.screen_to_tile(home) + epicenter_offset()
 	if game != null:
 		t.x = clampf(t.x, 2.0, float(game.MAP_W - 3))
 		t.y = clampf(t.y, 2.0, float(game.MAP_H - 3))
 	return IsoUtils.tile_to_screen(t.x, t.y)
+
+## Le décalage de l'épicentre depuis la Maison commune, en tuiles, avant
+## de le ramener sur la carte : dans l'anneau entre « loin_du_centre » et
+## « village » mètres, ou, rarement, dans le disque du centre, à surface égale.
+func epicenter_offset() -> Vector2:
+	var reach: float = Echelle.tiles(num("zone", "village", 120.0))
+	var near: float = clampf(Echelle.tiles(num("zone", "loin_du_centre", 40.0)), 0.0, reach)
+	var a: float = rng.randf() * TAU
+	var lo: float = near
+	var hi: float = reach
+	if rng.randf() < num("zone", "pres_du_centre", 0.1):
+		lo = 0.0
+		hi = near
+	return Vector2(cos(a), sin(a)) * sqrt(lerpf(lo * lo, hi * hi, rng.randf()))
 
 func _insert(e: Event) -> void:
 	events.append(e)

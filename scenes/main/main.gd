@@ -246,6 +246,10 @@ func _build_tutorial_button() -> void:
 	tutorial_offer = Label.new()
 	tutorial_offer.text = Encyclopedia.french_spacing(TUTORIAL_OFFER)
 	tutorial_offer.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# sur deux lignes : d'un trait, la phrase élargissait tout le menu, qui
+	# débordait à gauche au tout premier lancement (recette en ligne du 20/12)
+	tutorial_offer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tutorial_offer.custom_minimum_size.x = 460.0
 	tutorial_offer.add_theme_font_size_override("font_size", 16)
 	tutorial_offer.add_theme_color_override("font_color", Color(1.0, 0.85, 0.45))
 	vbox.add_child(tutorial_offer)

@@ -378,6 +378,7 @@ func _ready() -> void:
 	Conditions.reset()
 	# l'index spatial des ressources (#130), avant qu'elles soient posées
 	ResourceNode.index = SpatialGrid.new()
+	Trails.soggy.clear()
 	Unit.crowd = SpatialGrid.new()
 	# la grille de la recherche de chemin (#131), avant les obstacles
 	_build_path_grid()
@@ -1250,15 +1251,38 @@ func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 	b.collapsed.connect(_on_collapsed)
 	b.rework_finished.connect(_on_rework_finished)
 	b.attacked.connect(_on_building_attacked)
+	if b is Dike:
+		_dikes[tiles[0]] = b
+		_relink_dikes(tiles[0])
 
 ## Il quitte le village (chantier annulé ou détruit) : ses tuiles se libèrent.
 func _unregister_building(b: Building) -> void:
+	if b is Dike and not b.tiles.is_empty() and _dikes.get(b.tiles[0]) == b:
+		_dikes.erase(b.tiles[0])
+		_relink_dikes(b.tiles[0])
 	for t: Vector2i in b.tiles:
 		_occupied_tiles.erase(t)
 	_unblock(b)
 	_buildings.erase(b)
 	if _selected_building == b:
 		_select_building(null)
+
+# --- Les digues (#76) -------------------------------------------------------------------------
+## Les digues de la carte : tuile -> digue (debout, en chantier ou en ruine).
+var _dikes: Dictionary = {}
+
+## Cette tuile et ses quatre voisines : chaque digue se dessine vers les
+## siennes.
+func _relink_dikes(tile: Vector2i) -> void:
+	for t: Vector2i in [tile, tile + Vector2i(1, 0), tile + Vector2i(-1, 0), tile + Vector2i(0, 1), tile + Vector2i(0, -1)]:
+		var d: Dike = _dikes.get(t, null)
+		if d != null and is_instance_valid(d):
+			d.set_links(Dike.links_of(t, _dikes))
+
+## La digue de cette tuile, ou null.
+func dike_at(tile: Vector2i) -> Dike:
+	var d: Dike = _dikes.get(tile, null)
+	return d if d != null and is_instance_valid(d) else null
 
 func _set_tc_selected(value: bool) -> void:
 	_select_building(_town_center if value else null)
@@ -1390,6 +1414,8 @@ func _on_building_damage_state(state: DamageStates.State, b: Building) -> void:
 			if b.health.ratio() < 1.0 and not _is_repairing(b):
 				narrate(prefix + "_endommage", vars)
 		DamageStates.State.BURNING:
+			if b is Dike:
+				return  # une digue de pierre ne brûle pas (#76)
 			notify(ToastStack.Category.ALERT, "%s est en feu" % b.the_name(true), b.position)
 			narrate(prefix + "_en_feu", vars)
 
@@ -1757,6 +1783,9 @@ func confirm_placement() -> void:
 	# au doigt, le chantier posé est l'ordre : la sélection se vide (20/12)
 	if _touch_mode and not builders.is_empty():
 		release_after_order()
+	# une digue (#76) se pose en ligne : le fantôme reste pour la suivante
+	elif bool(BuildingCatalog.sheet(id).get("en_ligne", false)) and can_afford(cost):
+		start_placement(id, mat)
 
 ## Clic droit, Échap ou bouton d'annulation : plus de fantôme.
 func cancel_placement() -> void:
@@ -5955,6 +5984,10 @@ func _cataclysm_lasting() -> Dictionary:
 		if m.started:
 			return {"texte": "Les météorites tombent (encore %d s). Écartez-vous des ombres au sol, ou sonnez l'alarme." % [
 				ceili(m.time_left())]}
+	for ts: Tsunami in get_tsunamis():
+		if ts.is_active():
+			return {"texte": "Un tsunami de force %d frappe la côte (encore %d s). Éloignez-vous du rivage." % [
+				ts.magnitude, ceili(ts.time_left())]}
 	return {}
 
 ## Le cataclysme choisi, au centre de l'écran (sur la carte) ; rien si un
@@ -6059,6 +6092,9 @@ func _on_apocalypse_forecast(e: Apocalypses.Event) -> void:
 ## Les signes naturels, juste avant le choc : les bêtes fuient, les oiseaux
 ## s'envolent ; le sol gronde (séisme), ou l'orage éclate (tornade).
 func _on_apocalypse_signs(e: Apocalypses.Event) -> void:
+	# le tsunami (#76) frappe la côte : la mer se retire face au point visé
+	if e.kind == "tsunami":
+		_tsunami_for(e)
 	var vars: Dictionary = _apocalypse_vars(e)
 	notify(ToastStack.Category.ALERT, Apocalypses.alert_text(e.kind, vars["ou"]), e.center)
 	narrate("signes_" + e.kind if Recits.has_section("narrateur.signes_" + e.kind) else "signes", vars)
@@ -6097,6 +6133,8 @@ func _on_apocalypse_struck(e: Apocalypses.Event) -> void:
 			var m: MeteorShower = _meteor_shower(e, 0.0)
 			_on_shower_struck(m, e)
 			m.start()
+		"tsunami":
+			_tsunami_struck(e)
 
 ## Une fausse alerte : rien ne se passe.
 func _on_false_alarm(e: Apocalypses.Event) -> void:
@@ -6645,6 +6683,218 @@ func _metal_tile_ok(tile: Vector2i) -> bool:
 		return false
 	return not is_behind_town_center(at)
 
+# --- Le tsunami (#76) ---------------------------------------------------------------------------
+## Les tsunamis en cours (l'eau, puis la boue qui sèche).
+var _tsunamis: Array[Tsunami] = []
+## Le tsunami de chaque apocalypse annoncée (créé aux signes).
+var _tsunami_of: Dictionary = {}
+
+func get_tsunamis() -> Array[Tsunami]:
+	_tsunamis.assign(_tsunamis.filter(func(t: Variant) -> bool:
+		return is_instance_valid(t) and not (t as Node).is_queued_for_deletion()))
+	return _tsunamis
+
+## Vrai si la carte a une mer (#73) : le tsunami peut frapper.
+func has_sea() -> bool:
+	return plan != null and plan.sea_side >= 0
+
+## La tuile de terre au bord de la mer, face à ce point : le long de la
+## côte, à la même hauteur que lui.
+func coast_tile_for(world_pos: Vector2) -> Vector2i:
+	if not has_sea():
+		return Vector2i(-1, -1)
+	var t: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(world_pos))
+	t = t.clamp(Vector2i.ZERO, Vector2i(MAP_W - 1, MAP_H - 1))
+	var inland: Vector2i = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)][plan.sea_side]
+	var tile: Vector2i
+	match plan.sea_side:
+		0: tile = Vector2i(0, t.y)
+		1: tile = Vector2i(t.x, 0)
+		2: tile = Vector2i(MAP_W - 1, t.y)
+		_: tile = Vector2i(t.x, MAP_H - 1)
+	while _water_tiles.has(tile) and IsoUtils.in_bounds(tile + inland, Vector2i(MAP_W, MAP_H)):
+		tile += inland
+	return tile
+
+## Le tsunami de cette apocalypse : la mer se retire (aux signes). Son
+## centre devient la côte face au point visé.
+func _tsunami_for(e: Apocalypses.Event) -> Tsunami:
+	var id: int = e.get_instance_id()
+	if _tsunami_of.has(id) and is_instance_valid(_tsunami_of[id]):
+		return _tsunami_of[id]
+	if not has_sea():
+		return null
+	var coast: Vector2i = coast_tile_for(e.center)
+	e.center = _tile_to_screen(coast.x, coast.y)
+	var ts := Tsunami.new()
+	ts.setup(self, coast, plan.sea_side, e.magnitude)
+	_add_tsunami(ts)
+	_tsunami_of[id] = ts
+	return ts
+
+func _add_tsunami(ts: Tsunami) -> void:
+	# au sol, par-dessus l'herbe et l'eau du dessin du sol
+	_map_container.add_child(ts)
+	_tsunamis.append(ts)
+	ts.finished.connect(_on_tsunami_finished)
+
+## Le dessin du tsunami sur le sol (GroundOverlay) : son image, ou null
+## pour l'effacer (seulement si c'est encore la sienne).
+var _flood_owner: Tsunami = null
+
+func tsunami_ground(tex: Texture2D, who: Tsunami = null) -> void:
+	if _ground == null:
+		return
+	if tex == null:
+		if who == null or _flood_owner == who:
+			_ground.set_flood(null)
+			_flood_owner = null
+		return
+	_flood_owner = who
+	_ground.set_flood(tex)
+
+## La vague arrive.
+func _tsunami_struck(e: Apocalypses.Event) -> void:
+	var ts: Tsunami = _tsunami_for(e)
+	_tsunami_of.erase(e.get_instance_id())
+	if ts == null:
+		notify(ToastStack.Category.REFUSAL, "Pas de côte sur cette carte : pas de tsunami", e.center)
+		return
+	ts.start()
+	var vars: Dictionary = _apocalypse_vars(e)
+	notify(ToastStack.Category.ALERT, "Un tsunami de force %d frappe la côte %s !" % [e.magnitude, vars["ou"]], e.center)
+	if _mini_map != null:
+		_mini_map.ping(e.center, 10.0)
+	_camera_shake(e.center, 0.08 * e.magnitude, 1.5)
+	play_sfx("vague", e.center, quake_volume_db(e) - 3.0)
+	narrate("tsunami", vars)
+	if music != null:
+		music.quake_struck()
+
+## La vague couvre cet anneau de tuiles : les bâtiments sont abîmés, les
+## personnages emportés vers l'intérieur et blessés (sauf à l'abri), les
+## arbres en feu s'éteignent.
+func tsunami_ring(ts: Tsunami, ring: Dictionary, index: int) -> void:
+	var f: float = ts.strength_at(index)
+	for b: Building in _buildings.duplicate():
+		if not is_instance_valid(b) or b.is_ruined() or not b.built or b is Dike:
+			continue
+		var hit: bool = false
+		for bt: Vector2i in b.tiles:
+			if ring.has(bt):
+				hit = true
+				break
+		var id: int = b.get_instance_id()
+		if not hit or ts.touched.has(id):
+			continue
+		ts.touched[id] = true
+		ts.tally["batiments"] = int(ts.tally["batiments"]) + 1
+		var dmg: float = tsunami_damage(b, ts.magnitude, f)
+		if dmg * b.destruction_coefficient() >= b.health.hp:
+			b.collapse()
+			ts.tally["detruits"] = int(ts.tally["detruits"]) + 1
+		else:
+			b.take_damage(dmg, null)
+	for node: Node in _units_container.get_children():
+		var u := node as Unit
+		if u == null or u.is_dead() or u.is_sheltered() or u is Witch or u.is_flying():
+			continue
+		if not ring.has(IsoUtils.round_tile(IsoUtils.screen_to_tile(u.position))):
+			continue
+		var id: int = u.get_instance_id()
+		if ts.touched.has(id):
+			continue
+		ts.touched[id] = true
+		_carry_unit(ts, u, f)
+	for n: ResourceNode in _burning.keys():
+		if is_instance_valid(n) and ring.has(IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position))):
+			_put_out(n)
+
+## Les dégâts de la vague sur ce bâtiment, avant l'entretien : une part de
+## ses PV maximum par point de force, moins loin du rivage (f), selon son
+## matériau.
+static func tsunami_damage(b: Building, magnitude: int, f: float) -> float:
+	var mat: float = Tsunami.num("pierre" if b.build_material == "pierre" else "bois", 1.0)
+	return b.health.max_hp * Tsunami.num("degats", 0.15) * magnitude * clampf(f, 0.0, 1.0) * mat
+
+## Emporté vers l'intérieur des terres, blessé, sonné à l'arrivée.
+func _carry_unit(ts: Tsunami, u: Unit, f: float) -> void:
+	var metres: float = Tsunami.num("emporte", 2.0) + Tsunami.num("emporte_par_magnitude", 1.0) * ts.magnitude
+	var from: Vector2 = IsoUtils.screen_to_tile(u.position)
+	var goal: Vector2 = from + Vector2(ts.inland) * Echelle.tiles(metres)
+	var land: Vector2 = _landing(u.position, IsoUtils.tile_to_screen(goal.x, goal.y))
+	var mine: bool = u.faction == Unit.Faction.PLAYER and u is Human
+	u.take_damage(maxf(1.0, Tsunami.num("blessure", 8.0) * ts.magnitude * f), null)
+	u.fling(land, 0.6 + 0.08 * metres)
+	if mine:
+		ts.tally["emportes"] = int(ts.tally["emportes"]) + 1
+		if u.is_dead():
+			ts.tally["victimes"] = int(ts.tally["victimes"]) + 1
+
+## La vague frappe une digue : vrai si elle cède (l'eau passe la brèche).
+func tsunami_dike(ts: Tsunami, d: Dike) -> bool:
+	var dmg: float = Tsunami.num("digue_choc", 60.0) * ts.magnitude
+	if dmg * d.destruction_coefficient() >= d.health.hp:
+		d.collapse()
+		return true
+	d.take_damage(dmg, null)
+	return false
+
+## L'eau se retire : du bois flotté et des poissons échoués sur la plage,
+## près du rivage, sur des tuiles libres.
+func tsunami_ebb(ts: Tsunami) -> void:
+	var rng: RandomNumberGenerator = apocalypses.rng if apocalypses != null else RandomNumberGenerator.new()
+	var spots: Array[Vector2i] = []
+	for i in mini(3, ts.rings.size()):
+		for k: Vector2i in ts.rings[i]:
+			if not _occupied_tiles.has(k) and _is_resource_tile_allowed(k):
+				spots.append(k)
+	var wood: int = int(Tsunami.num("bois_flotte", 1.0) + Tsunami.num("bois_flotte_par_magnitude", 1.0) * ts.magnitude)
+	var fish: int = int(Tsunami.num("poissons", 1.0) + Tsunami.num("poissons_par_magnitude", 0.5) * ts.magnitude)
+	for item: Array in [[ResourceNode.Type.WOOD, wood, int(Tsunami.num("bois_flotte_quantite", 30.0)), "bois"],
+			[ResourceNode.Type.FOOD, fish, int(Tsunami.num("poissons_quantite", 40.0)), "poissons"]]:
+		for i in int(item[1]):
+			if spots.is_empty():
+				return
+			var k: Vector2i = spots.pop_at(rng.randi() % spots.size())
+			_add_resource(item[0], k, false, TreeSizes.DEFAULT, TreeSizes.DEFAULT_SPECIES, int(item[2]))
+			ts.tally[item[3]] = int(ts.tally[item[3]]) + int(item[2])
+
+## L'eau s'est retirée : le bilan.
+func _on_tsunami_finished(ts: Tsunami) -> void:
+	var b: Dictionary = ts.tally
+	var at: Vector2 = _tile_to_screen(ts.coast.x, ts.coast.y)
+	var vars: Dictionary = {"ou": where_text(at), "magnitude": ts.magnitude, "abimes": int(b["batiments"]),
+		"detruits": int(b["detruits"]), "emportes": int(b["emportes"]), "victimes": int(b["victimes"]),
+		"bois": int(b["bois"]), "poissons": int(b["poissons"]), "metres": roundi(Echelle.metres(float(ts.rings.size())))}
+	var parts: Array[String] = []
+	for item: Array in [["batiments", "bâtiment touché", "bâtiments touchés"], ["detruits", "détruit", "détruits"],
+			["emportes", "habitant emporté", "habitants emportés"], ["digues_tenues", "digue a tenu", "digues ont tenu"],
+			["digues_cedees", "digue a cédé", "digues ont cédé"]]:
+		var n: int = int(b[item[0]])
+		if n > 0:
+			parts.append("%d %s" % [n, item[1] if n == 1 else item[2]])
+	var text: String = "La mer s'est retirée %s : l'eau est entrée de %d m dans les terres" % [vars["ou"], vars["metres"]]
+	if not parts.is_empty():
+		text += " ; " + ", ".join(PackedStringArray(parts))
+	notify(ToastStack.Category.ALERT, text, at)
+	if int(b["victimes"]) > 0:
+		notify(ToastStack.Category.ALERT, "%d habitant%s noyé%s par le tsunami" % [b["victimes"],
+			"s" if int(b["victimes"]) > 1 else "", "s" if int(b["victimes"]) > 1 else ""], at)
+	if int(b["bois"]) + int(b["poissons"]) > 0:
+		notify(ToastStack.Category.PRODUCTION, "Sur la plage : %d bois flotté et %d nourriture de poissons à ramasser" % [
+			int(b["bois"]), int(b["poissons"])], at)
+	narrate("tsunami_fini", vars)
+
+## Reprend un tsunami sauvegardé, là où il en était.
+func restore_tsunami(d: Dictionary) -> Tsunami:
+	var c: Array = d.get("cote", [0, 0])
+	var ts := Tsunami.new()
+	ts.setup(self, Vector2i(int(c[0]), int(c[1])), int(d.get("bord", 0)), int(d.get("force", 3)))
+	ts.load_dict(d)
+	_add_tsunami(ts)
+	return ts
+
 # --- Les arbres en feu (#77) -------------------------------------------------------------------
 ## Les arbres qui brûlent : arbre -> ses flammes.
 var _burning: Dictionary = {}
@@ -6674,12 +6924,21 @@ func set_tree_on_fire(n: ResourceNode, seconds: float) -> void:
 	get_tree().create_timer(seconds, false).timeout.connect(_burn_out.bind(n))
 
 func _burn_out(n: ResourceNode) -> void:
+	if not _burning.has(n):
+		return  # éteint entre-temps (#76)
 	var flames: Variant = _burning.get(n, null)
 	_burning.erase(n)
 	if flames != null and is_instance_valid(flames):
 		(flames as Node).queue_free()
 	if is_instance_valid(n) and not n.is_depleted():
 		n.topple()
+
+## Le tsunami éteint un arbre en feu (#76) : il reste debout.
+func _put_out(n: ResourceNode) -> void:
+	var flames: Variant = _burning.get(n, null)
+	_burning.erase(n)
+	if flames != null and is_instance_valid(flames):
+		(flames as Node).queue_free()
 
 ## La pluie est finie : le bilan.
 func _on_shower_finished(m: MeteorShower) -> void:

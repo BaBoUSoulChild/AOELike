@@ -1,0 +1,27 @@
+# Le tsunami
+
+## Ce que c'est
+Une vague géante qui sort de la mer et envahit la côte. C'est la quatrième des [apocalypses](apocalypses), après le [séisme](seisme), la [tornade](tornade) et la [pluie de météorites](meteorites). Elle ne frappe que si la carte a une mer (voir [la mer et les lacs](eau)) ; les lacs ne font pas de vague. Sa force va de {tsunami.magnitude_min} à {tsunami.magnitude_max}.
+
+## Comment ça marche
+- **Les signes** : la mer se retire de {tsunami.recul_min} à {tsunami.recul_max} m selon la force et laisse le sable à nu, les bêtes s'enfuient, les oiseaux s'envolent. Un toast dit où.
+- **La vague** déferle sur une côte de {tsunami.largeur_min} m de large (force 1) à {tsunami.largeur_max} m (force {tsunami.magnitude_max}). Elle avance à {tsunami.vitesse} m/s, presque deux fois plus vite qu'un villageois ({tsunami.villageois} m/s) : quand elle arrive, il est trop tard pour courir. Elle entre dans les terres de {tsunami.portee_min} m (force 1) à {tsunami.portee_max} m (force {tsunami.magnitude_max}) face à son centre, moins loin vers les deux bouts.
+- **L'eau reste** {tsunami.reste} s, puis se retire en {tsunami.retrait} s.
+- **Les bâtiments** touchés perdent jusqu'à {tsunami.degats} % de leurs PV maximum par point de force, au bord de la mer, moins plus loin. Le bois encaisse tout ; la pierre n'en subit que {tsunami.pierre} %. Un bâtiment mal entretenu en subit jusqu'à trois fois plus (voir [l'entretien](entretien)). Un bâtiment qui n'y survit pas s'effondre.
+- **Les personnages** pris par l'eau sont emportés vers l'intérieur des terres, de {tsunami.emporte} m plus {tsunami.emporte_par} m par point de force, et blessés de {tsunami.blessure} PV par point de force. Ceux qui sont à l'[abri](abri) ne risquent rien.
+- **L'eau éteint les feux** des arbres qu'elle recouvre (voir [la pluie de météorites](meteorites)).
+- **La [digue](digue)** arrête l'eau. Chaque vague lui retire {tsunami.digue_choc} PV par point de force : une digue neuve tient jusqu'à la force {tsunami.digue_tient}. Si elle cède, l'eau passe la brèche, mais va {tsunami.digue_frein} % moins loin.
+- **Après**, le sol reste détrempé {tsunami.detrempe} s : on y marche à {tsunami.detrempe_vitesse} % de sa vitesse. La boue sèche peu à peu.
+- **Ce que la mer laisse** : du bois flotté et des poissons échoués sur la plage, en tas de {tsunami.bois_quantite} bois et {tsunami.poissons_quantite} nourriture. Un villageois les ramasse comme du bois ou de la nourriture.
+- Quand l'eau se retire, un message fait le bilan : bâtiments touchés et détruits, habitants emportés, digues qui ont tenu ou cédé.
+- Le fracas de la vague l'accompagne, plus fort quand la caméra est près.
+
+## Ce que ça change
+La côte est le seul endroit menacé : à l'intérieur des terres, rien à craindre. Mais la mer est souvent du côté du village. Bâtir loin du rivage, ou derrière des digues, devient un vrai choix.
+
+## Comment en tirer parti
+- Dès que la mer se retire, sonnez l'[alarme](apocalypses) : à l'abri, personne ne risque rien. Ou éloignez vos habitants du rivage : ils ont {apocalypses.signes} secondes.
+- Bâtissez une ligne de [digues](digue) entre la mer et ce qui compte. Pensez à la réparer après chaque vague.
+- Préférez la pierre près de la côte, et gardez les bâtiments entretenus.
+- Après la vague, envoyez des villageois ramasser le bois flotté et les poissons. Évitez la boue tant qu'elle n'a pas séché.
+- Voir aussi : [les apocalypses](apocalypses), [la digue](digue), [la mer et les lacs](eau), [l'abri](abri), [l'entretien](entretien).

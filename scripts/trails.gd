@@ -81,10 +81,16 @@ func _exit_tree() -> void:
 ## La vitesse de marche à cet endroit : ×1,1 sur un sentier ou de la terre
 ## battue, ×1 ailleurs (ou sans partie en cours).
 static func speed_at(pos: Vector2) -> float:
-	if current == null:
-		return 1.0
 	var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(pos))
-	return PATH_SPEED if current.state_at(tile) >= State.PATH else 1.0
+	# le sol détrempé par un tsunami (#76) ralentit
+	var f: float = float(soggy.get(tile, 1.0)) if not soggy.is_empty() else 1.0
+	if current == null:
+		return f
+	return f * (PATH_SPEED if current.state_at(tile) >= State.PATH else 1.0)
+
+## Le sol détrempé par un tsunami (#76) : tuile -> vitesse de marche (0,6).
+## Le tsunami le pose quand l'eau se retire et l'efface quand la boue a séché.
+static var soggy: Dictionary = {}
 
 ## Vrai si au moins une tuile est usée.
 func any_wear() -> bool:

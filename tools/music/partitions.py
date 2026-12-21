@@ -247,9 +247,33 @@ def meteorite() -> np.ndarray:
     return np.concatenate([head, thump + crack + rumble + clods]).astype(np.float32)
 
 
+def vague() -> np.ndarray:
+    """Le tsunami (#76) : le grondement de l'eau qui monte, la vague qui
+    s'abat dans un fracas d'écume, puis le ressac qui s'éloigne en raclant
+    les galets."""
+    n = _n(5.0)
+    t = np.arange(n) / SR
+    # l'eau qui monte, puis s'abat (à 1,6 s), puis se retire
+    rise = np.clip(t / 1.6, 0, 1) ** 2
+    crash_env = np.where(t < 1.6, rise, np.clip(1.0 - (t - 1.6) / 3.4, 0, 1) ** 1.3)
+    crash_env = np.round(crash_env * 15) / 15
+    roar = osc_noise(600, n, 61) * 0.5 + osc_noise(2400, n, 707) * 0.35
+    foam = osc_noise(9000, n, 13) * np.clip((t - 1.5) / 0.2, 0, 1) * np.clip(1.0 - (t - 1.6) / 1.2, 0, 1) * 0.5
+    sub = osc_triangle(40 + 10 * rise, n) * 0.55
+    # le ressac : des galets qui roulent, de plus en plus rares
+    rng = np.random.default_rng(5)
+    pebbles = np.zeros(n, dtype=np.float32)
+    for _ in range(40):
+        at = int(rng.uniform(2.2, 4.8) * SR)
+        m = min(_n(rng.uniform(0.01, 0.03)), n - at)
+        pebbles[at:at + m] += osc_noise(rng.choice([5000, 8000]), m, int(rng.integers(0, 9999))) \
+            * envelope(m, 1, 0) * rng.uniform(0.05, 0.15) * (1 - (at / SR - 2.2) / 2.6)
+    return ((roar + sub) * crash_env + foam + pebbles).astype(np.float32)
+
+
 BRUITAGES = {
     "hache": hache, "pioche": pioche, "marteau": marteau, "piece": piece,
     "epee": epee, "coup": coup, "foudre": foudre, "ecroulement": ecroulement,
     "grondement": grondement, "fracas": fracas, "tourbillon": tourbillon,
-    "meteorite": meteorite,
+    "meteorite": meteorite, "vague": vague,
 }

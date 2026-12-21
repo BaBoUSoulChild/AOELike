@@ -30,7 +30,7 @@ const FREQUENCY_NAMES: Dictionary = {"jamais": "Jamais", "rare": "Rares", "norma
 	"frequente": "Fréquentes"}
 ## Les types d'apocalypse en jeu (le catalogue de #60 en prévoit d'autres) :
 ## le séisme (#74), la tornade (#75), la pluie de météorites (#77).
-const KINDS: Array[String] = ["seisme", "tornade", "meteores"]
+const KINDS: Array[String] = ["seisme", "tornade", "meteores", "tsunami"]
 
 ## Une apocalypse à venir.
 class Event:
@@ -165,8 +165,22 @@ func _plan_next() -> void:
 	var gap: Array = gap_minutes(frequency)
 	var minutes: float = rng.randf_range(float(gap[0]), float(gap[1]))
 	next_at = maxf(elapsed + minutes * 60.0, num("frequence", "premiere", 20.0) * 60.0)
-	var e: Event = make_event(KINDS[rng.randi() % KINDS.size()], next_at)
+	var e: Event = make_event(pick_kind(), next_at)
 	_insert(e)
+
+## Un type d'apocalypse tiré au sort, parmi ceux que la carte permet : pas
+## de tsunami sans mer (#76).
+func pick_kind() -> String:
+	var kinds: Array[String] = possible_kinds()
+	return kinds[rng.randi() % kinds.size()]
+
+func possible_kinds() -> Array[String]:
+	var out: Array[String] = []
+	for k: String in KINDS:
+		if k == "tsunami" and (game == null or not game.has_method("has_sea") or not game.has_sea()):
+			continue
+		out.append(k)
+	return out
 
 ## Une apocalypse de ce type à ce moment : épicentre près du village, force
 ## tirée au sort.
@@ -229,7 +243,7 @@ func _tell(e: Event, info: Dictionary) -> void:
 ## Une fausse alerte : annoncée tout de suite, pour un moment à venir.
 func _false_alert(info: Dictionary) -> void:
 	var lead: float = maxf(30.0, float(info.get("avance", 60.0)))
-	var e: Event = make_event(KINDS[rng.randi() % KINDS.size()], elapsed + rng.randf_range(lead * 0.5, lead))
+	var e: Event = make_event(pick_kind(), elapsed + rng.randf_range(lead * 0.5, lead))
 	e.real = false
 	e.forecast_told = true
 	e.seer = str(info.get("nom", ""))

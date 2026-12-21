@@ -19,5 +19,5 @@ Chaque pays a de l'eau : la mer borde la carte d'un côté, et quelques lacs dor
 
 ## Comment en tirer parti
 - Bâtissez le long d'un lac : de ce côté-là, aucun ennemi ne vous prendra à revers.
-- Plus tard, la mer apportera ses dangers : le [tsunami](apocalypses) frappera la côte.
-- Voir aussi : [la grande carte](carte), [les apocalypses](apocalypses).
+- La mer a ses dangers : le [tsunami](tsunami) frappe la côte. Une ligne de [digues](digue) la protège.
+- Voir aussi : [la grande carte](carte), [le tsunami](tsunami), [la digue](digue), [les apocalypses](apocalypses).

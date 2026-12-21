@@ -304,6 +304,13 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B6 : sauvegarder pendant la vague, recharger : elle reprend là où elle en était.
 - Captures en jeu du 21/12 : `/mnt/project-files/recette-tsunami/`.
 
+## Zoom sur le personnage choisi (21/12, décision 91)
+- A : `zoom_on_select` (10), `reveal_selection`.
+- B1 : nouvelle partie, cliquer un villageois : sa fiche s'ouvre, la vue zoome à fond et le montre au milieu de la place à droite de la fiche et du menu « Construire ».
+- B2 : au doigt, même chose avec un tap.
+- B3 : un rectangle autour d'un seul villageois, ou un double-clic : pas de zoom ; glisser la vue ou la molette pendant le zoom l'arrête.
+- Captures du 21/12 : `/mnt/project-files/zoom-selection/`.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

@@ -698,6 +698,12 @@ Le dernier cataclysme du mode Cataclysme ; la digue a été validée le 13/12 (3
 - Pas encore : coquillages et limon fertile (décision 51), la technique « Digues » (#85), un tsunami sur une carte sans mer (impossible aujourd'hui : il y a toujours une mer).
 - Suite : la recherche et développement (#85, #86).
 
+## Le zoom sur le personnage choisi (21/12, décision 91)
+- Un personnage choisi seul d'un clic ou d'un tap : la caméra zoome à fond (2,5, en 0,6 s) et le place au milieu de la place libre à droite de la fiche et du menu « Construire » (`Game._start_zoom_on`, `_update_zoom_on`, `free_view_center`). Le personnage glisse à l'écran pendant que la vue se rapproche ; la place libre est recalculée à chaque image.
+- Pas de zoom au rectangle, au double-clic, à Ctrl+clic, en multi-sélection ni aux jumelles ; glisser, la molette ou le clavier l'arrêtent. Le glissement horizontal du #144 reste pour les autres sélections. Réglé par `reveal_selection`, coupé dans les tests (sauf `test_reveal_selection` et `test_zoom_on_select`) et derrière l'écran titre.
+- Vérifié dans Chromium sur une version compilée : captures dans `/mnt/project-files/zoom-selection/`.
+- À surveiller : sur un petit écran en portrait, le menu « Construire » laisse peu de place ; la place libre ne descend pas sous le quart droit de l'écran.
+
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :
 - Tous les humains savent tout faire ; les classes ne diffèrent que par leurs valeurs (`resources/classes.cfg`, ±10 % par individu).

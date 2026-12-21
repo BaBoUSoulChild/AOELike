@@ -1,0 +1,20 @@
+# Recette du zoom sur le personnage choisi — 21 décembre 2026
+
+Demande du PO (décision 91) : un villageois choisi seul, d'un clic ou d'un tap, sa fiche s'ouvre ; la vue zoome à fond sur lui et le centre dans la place qui reste à droite de la fiche et du menu.
+
+Recette dans Chromium (Playwright, 1280 × 720), mode Survie, nouvelle partie. Captures dans `/mnt/project-files/zoom-selection/`.
+
+## Niveau A
+93 fichiers, 2 476 vérifications vertes (passe parallèle). Nouveau : `test_zoom_on_select` (10 vérifications) ; `test_reveal_selection` passe désormais par une sélection sans clic.
+
+## Niveau B
+
+| Scénario | Observé | Résultat |
+|---|---|---|
+| Avant, version en ligne | Au clic, la caméra glisse seulement à l'horizontale, sans zoom ; le villageois finit près du bord droit (`avant-en-ligne.png`) | ❌ (demande) |
+| B1 Clic | Version compilée de la branche : zoom 2,5, le villageois au milieu de la place à droite du menu « Construire » (`apres-zoom-centre.png`) | ✅ |
+| B2 Tap | Joué par `test_zoom_on_select` | ✅ niveau A |
+| B3 Rectangle, reprise de la caméra | Joué par `test_zoom_on_select` : pas de zoom au rectangle ; glisser arrête le zoom | ✅ niveau A |
+
+## Points à surveiller
+- Pas joué au doigt sur un vrai téléphone : à faire par le PO dans la version en ligne.

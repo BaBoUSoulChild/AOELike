@@ -132,7 +132,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Emprise | 6 × 6 tuiles, 18 m de côté, un manoir (#125) ; avant, 1 tuile. Le dessin d'origine est agrandi six fois en attendant d'être redessiné à la bonne taille 🟡. Le dessin est trié en profondeur par le centre de l'emprise. Les villageois contournent l'emprise. | — | #35, #125 |
 | Points de vie | **600**, barre de vie au-dessus du toit quand elle est sélectionnée ou abîmée ; remontent par la réparation | — | #38, #45 |
 | États de dégâts | intact, endommagé, en feu (flammes animées), ruine, selon ses PV | — | #45 |
-| Ruine | à 0 PV : la ruine dessinée, plus basse (sa zone de clic aussi) ; plus de production (file vidée) ni de dépôt (les villageois gardent leur charge) ; elle reste un obstacle et ne se répare pas. Toast d'alerte « La Maison commune est détruite » | — | #38, #45 |
+| Ruine | à 0 PV : la ruine dessinée, plus basse (sa zone de clic aussi) ; plus de production (file vidée) ni de dépôt (les villageois gardent leur charge) ; elle reste un obstacle et ne se répare pas. Toast d'alerte « La Maison commune est détruite ». Ceux qui s'y étaient réfugiés errent sur son sol, visibles (voir « À l'abri dans une ruine ») | — | #38, #45 |
 | Coût de référence | non constructible | 200 bois 🔵, toujours non constructible | #53 |
 | Fondations | parfaites | — | #53, #55 |
 | Produit | Villageois : 50 bois, 5 s, 1 place ; artisan : 50 bois et 25 or, 8 s, 1 place 🟢 (lus dans `resources/classes.cfg`) | — | #53, #54 |
@@ -355,3 +355,13 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Détruits | La caserne et l'écurie détruites : victoire (voir docs/10) 🟢 |
 
 🔵 À terme, la symétrie d'Age of Empires II : un ennemi ou un allié a les mêmes bâtiments que le joueur, et les construit lui-même (#81, #93).
+
+## À l'abri dans une ruine
+🟢 En jeu (demande du PO du 21/12 : « la maison est détruite mais encore des survivants dedans : comme il n'y a quasi plus de mur et pas de toit, on devrait les voir à l'intérieur »).
+
+- Tant qu'un bâtiment est couvert, ceux qui y sont à l'abri restent invisibles (rien à dessiner). S'il tombe en ruine alors qu'ils sont dedans (repos dans une maison, refuge d'un peureux dans la Maison commune, alarme dans l'abri ou la Maison commune), on les voit : ils errent au hasard sur le sol de la ruine, au pas de flânerie (35 % de leur vitesse), avec des pauses de 1 à 3 secondes, loin des murs (60 % de l'emprise).
+- Ils restent à l'abri : hors d'atteinte, leur repos continue. 🟡 Proposé : on garde la protection, faute de décision sur les coups reçus dans une ruine.
+- On peut les sélectionner (clic, rectangle, jumelles) : un ordre les fait sortir, par où ils étaient entrés. Reposés ou la fin de l'alerte venue, ils sortent d'eux-mêmes.
+- Dessin : dans la moitié arrière de la ruine, ils sont dessinés devant elle (sinon son sol les couvrirait) ; la ruine ne s'efface pas et ne leur met pas de silhouette, puisqu'on les voit.
+- Une grotte n'est pas un bâtiment et ne tombe pas en ruine ; l'hôpital en ruine renvoie déjà ses malades dehors.
+- Code : `Unit.shelter_building` (redéfini par `Human` : maison du repos, refuge, hôpital), `is_in_ruin`, `ruin_point`, `outside_position` (la place dehors, pour l'enregistrement), `RUIN_AREA`, `RUIN_SPEED` ; `game.find_covers` ; tests : `test_ruin_shelter`.

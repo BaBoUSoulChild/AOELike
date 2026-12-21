@@ -25,7 +25,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|
 | Bandeau des ressources | En haut à gauche : bois, pierre (#70), or, nourriture (#52), population et places (« 3/10 », puis « 12/15 » avec des maisons, #90). Icônes de 64 × 64 affichées à 32 × 32, avec une bulle d'aide au survol. |
 | Bouton Menu | En bas à gauche : ouvre le menu de la partie, au centre de l'écran : la vitesse de jeu (#57), l'interrupteur « Ambiance » et son intensité (#51), le volume de la musique et des bruitages (#59), puis « Reprendre » ou « Quitter la partie » (retour à l'écran titre). Le menu ouvert met le jeu en pause ; « Reprendre » le relance (#146) 🟢. |
-| Jumelles (#147, puis demande du PO du 19/12) | Au bout du bandeau des ressources : les jumelles et le nombre de villageois et d'artisans inactifs ; un clic déroule une ligne par métier pour retrouver ses personnages. Voir [Les jumelles](#les-jumelles-retrouver-ses-personnages). 🟢 |
+| Jumelles (#147, puis demande du PO du 19/12) | Au bout du bandeau des ressources : les jumelles et le nombre total de personnages du village (depuis le 21/12 ; avant, celui des inactifs) ; un clic déroule une ligne par métier pour retrouver ses personnages. Voir [Les jumelles](#les-jumelles-retrouver-ses-personnages). 🟢 |
 | Bouton « Pause » (#146) | En bas à gauche, à droite du bouton Menu, à la souris comme au doigt : met le jeu en pause et devient « ▶ Reprendre ». Voir [La pause](#la-pause-146). 🟢 |
 | Bouton « Alarme » (#60) | À droite de « Pause », seulement quand les apocalypses peuvent arriver (Survie, Conquête et Village paisible, réglage autre que « Jamais ») : tout le village court à l'abri le plus proche, sinon à la Maison commune ; le bouton devient « Fin d'alerte », qui renvoie chacun à sa tâche. Il passe sous les panneaux (encyclopédie, chronique, menus). 🟢 |
 | Horloge (#57) | En haut à droite, sous les boutons : un petit cadran où le soleil, puis la lune, avancent d'un bord à l'autre, et la saison avec la date (« Printemps · Mois 3 · An 1 », #72, #175 ; depuis le calendrier rapide, une journée fait un mois, de 5 minutes en vitesse normale). Au survol, le jour du mois et l'heure (« Jour 2 du mois · 14 h 05 » ; midi au tiers de la journée, la nuit tombe à 20 h). À droite de la date, l'icône du temps qu'il fait (#58), avec son nom au survol. Les toasts passent dessous. |
@@ -74,7 +74,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 En jeu (sprint 17).
 
 - Un villageois ou un artisan est **inactif** quand il n'a aucun ordre (ni récolte, ni chantier, ni réparation, ni déplacement), ne se repose pas, ne se bat pas, n'est pas à l'abri, depuis 2 secondes (un récolteur qui passe d'un arbre au suivant ne fait pas clignoter le compte). Les soldats et les chevaliers ne comptent pas.
-- Les jumelles, au bout du bandeau des ressources, montrent leur nombre (pâle à 0). Le compte est revu 4 fois par seconde. Jusqu'au 19/12, c'était un bouton au portrait du villageois.
+- La ligne « Inactifs » de la liste des jumelles montre leur nombre (grisée à 0). Le compte est revu 4 fois par seconde. Jusqu'au 19/12, c'était un bouton au portrait du villageois ; jusqu'au 21/12, le chiffre des jumelles était celui des inactifs.
 - La ligne « Inactifs » de la liste des jumelles, ou la touche **virgule** : le prochain inactif est sélectionné, seul, et la vue se centre sur lui. Les clics suivants passent au suivant, puis reviennent au premier.
 - Narrateur `villageois_inactif` : la première fois qu'un villageois reste sans rien faire, passé les 30 premières secondes (au départ, tous attendent).
 - Code : `game.idle_villagers`, `idle_count`, `select_next_idle`, `Unit.is_idle` ; tests : `test_idle`.
@@ -82,12 +82,12 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 ### Les jumelles : retrouver ses personnages
 🟢 En jeu (demande du PO du 19/12 : « dur de trouver mon artisan » quand le village a beaucoup de métiers).
 
-- Le bouton jumelles remplace le bouton au portrait du villageois, au bout du bandeau des ressources ; il garde le nombre d'inactifs.
+- Le bouton jumelles remplace le bouton au portrait du villageois, au bout du bandeau des ressources. Son chiffre est le **nombre total de personnages** du village, tous métiers confondus, à l'abri compris (demande du PO du 21/12 : « la jumelle dit 0 alors qu'il y a 2 villageois ») ; les inactifs gardent leur ligne en tête de la liste, et l'info-bulle donne les deux nombres. Suggestion du PO, pas prioritaire : un bouton à part, au doigt qui pointe, pour les inactifs.
 - Un clic ou un tap déroule juste en dessous une ligne par métier, avec son portrait et son nombre : **Inactifs**, **Villageois**, **Artisans**, **Soldats**, **Chevaliers**. Une ligne à 0 reste là, grisée, pour que la liste ne saute pas.
-- Un clic sur une ligne : le personnage suivant de ce métier (vivant, du village) est sélectionné, seul, et la vue glisse jusqu'à lui en 0,6 s. Les clics suivants passent au suivant, puis reviennent au premier. Un personnage à l'abri (maison, grotte, hôpital) ne se sélectionne pas (#142) : il est sauté.
+- Un clic sur une ligne : le personnage suivant de ce métier (vivant, du village) est sélectionné, seul, et la vue glisse jusqu'à lui en 0,6 s. Les clics suivants passent au suivant, puis reviennent au premier. Un personnage à l'abri (maison, grotte, hôpital) ne se sélectionne pas (#142) : il est sauté, sauf s'il erre dans une ruine (voir [05](05-batiments.md), « À l'abri dans une ruine »).
 - La liste reste ouverte pour défiler ; un nouveau clic sur les jumelles, ou **Échap** (sans mettre en pause), la replie. La touche virgule fait comme la ligne « Inactifs ».
 - Dessin : `assets/shared/ui/icon_binoculars.png`, 32 × 32, au nouveau style (palette « Pop'n soir » de la [direction artistique](12-direction-artistique.md)), tiré par `tools/pixel-art/make_binoculars.py`. Les lignes reprennent les portraits des métiers : ils suivront leur redessin.
-- Code : `game.set_scout_open`, `is_scout_open`, `units_of_class`, `select_next_of_class`, `SCOUT_CLASSES` ; tests : `test_binoculars`, `test_idle`.
+- Code : `game.set_scout_open`, `is_scout_open`, `units_of_class`, `scout_total`, `select_next_of_class`, `SCOUT_CLASSES` ; tests : `test_binoculars`, `test_idle`.
 
 ### Les icônes d'action (#151)
 🟢 En jeu depuis le sprint 18 (`scenes/world/action_icons.gd`, dessins `tools/pixel-art/make_action_icons.py` 🟡 brouillons).

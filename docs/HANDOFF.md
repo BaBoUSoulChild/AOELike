@@ -47,6 +47,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Petits défauts d'interface** | #187 Échap ferme les Réglages, #188 fenêtre « Nouvelle partie » sans vide, #189 molette (pas un défaut du jeu) | livré, PR 202 |
 | **Musique et bruitages 8 bits** | sons fabriqués par du code, musique qui suit la partie, 8 bruitages, volumes (#59, décision 86) | livré, PR à fusionner |
 | **Érable roux et plumet** | une sixième espèce d'arbre aux quatre saisons ; un plumet rouge au chevalier dans son médaillon de loin (sans ticket) | livré, PR à fusionner |
+| **Jumelles : le total, et survivants visibles dans les ruines** | chiffre des jumelles = tous les personnages ; ceux à l'abri dans un bâtiment en ruine errent sur son sol (demande du PO du 21/12, sans ticket) | livré, PR à fusionner |
 | 22 — Recherche et développement | #85, #77, #86 | à faire |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
@@ -495,6 +496,12 @@ Journée « détente graphisme » du PO (19/12) : après la fusion du nouveau st
 - Les jumelles gardent le nombre d'inactifs ; un clic déroule dessous une ligne par métier (Inactifs, Villageois, Artisans, Soldats, Chevaliers) avec portrait et nombre ; un clic sur une ligne sélectionne le suivant de ce métier et glisse la vue vers lui ; Échap ou un clic sur les jumelles replie. Voir `docs/09` (« Les jumelles »).
 - Code : `game.set_scout_open`, `units_of_class`, `select_next_of_class`, `_focus_unit` (partagé avec `select_next_idle`) ; `get_idle_button()` rend la ligne « Inactifs ». Dessin `icon_binoculars.png` (`make_binoculars.py`), au nouveau style.
 - Tests : `test_binoculars` (nouveau), `test_idle` adapté.
+- 21/12 (demande du PO) : le chiffre des jumelles devient le **total** des personnages (il donnait les inactifs, d'où « 0 alors qu'il y a 2 villageois ») ; les inactifs restent la première ligne. Suggestion du PO, pas prioritaire : un bouton à part, au doigt qui pointe, pour les inactifs.
+
+## À l'abri dans une ruine (demande du PO du 21/12, hors sprint)
+- Un bâtiment qui tombe en ruine avec du monde à l'abri dedans (repos dans une maison, refuge, alarme) les laisse voir : ils errent au hasard sur son sol, restent hors d'atteinte, se sélectionnent ; un ordre les fait sortir par où ils étaient entrés. Voir `docs/05` (« À l'abri dans une ruine »).
+- Code : `Unit.shelter_building`, `is_in_ruin`, `outside_position` (enregistrement) ; `find_covers` ne fait pas s'effacer leur propre ruine. Tests : `test_ruin_shelter` (nouveau), `test_binoculars` complété.
+- 🟡 Proposé : ils restent protégés dans la ruine (pas de décision du PO sur les coups).
 - 🟡 Proposé : liste ouverte jusqu'à un nouveau clic ou Échap ; ligne grisée plutôt que cachée à 0 ; pas de ligne pour la sorcière (elle n'est jamais du village).
 
 ## Icônes d'action et têtes de loin

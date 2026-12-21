@@ -30,7 +30,7 @@ Tout se joue à la souris ou au doigt. Le jeu passe aux commandes au doigt dès 
 - Les personnages produits sortent devant le bâtiment, chacun à sa place.
 
 **Les jumelles : retrouver ses personnages**
-- Les jumelles, au bout du bandeau des ressources, affichent le nombre de [villageois](villageois) et d'artisans qui n'ont rien à faire (le nombre pâlit quand tout le monde travaille).
+- Les jumelles, au bout du bandeau des ressources, affichent le nombre total de vos personnages, tous métiers confondus.
 - Un clic ou un tap sur les jumelles déroule une ligne par métier, avec son portrait et son nombre : Inactifs, Villageois, Artisans, Soldats, Chevaliers. Une ligne grisée : personne de ce métier pour l'instant.
 - Un clic sur une ligne : le personnage suivant de ce métier est sélectionné et la vue glisse jusqu'à lui. Encore : le suivant, puis on revient au premier. La liste reste ouverte pour défiler.
 - La touche virgule fait comme la ligne « Inactifs ». Un nouveau clic sur les jumelles, ou Échap, replie la liste.

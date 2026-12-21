@@ -7,9 +7,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 ## 6.1 Les stocks du village
 | Ressource | Statut | D'où elle vient | À quoi elle sert | Source |
 |---|---|---|---|---|
-| **Bois** | 🟢 | arbres ; plus tard bois dispersé par la tornade, bois flotté | bâtiments, entretien, ressemer les fermes (les villageois se paient en nourriture depuis #148) | #53, #55, #148 |
+| **Bois** | 🟢 | arbres ; bois dispersé par la tornade 🟢, bois flotté du tsunami 🟢 | bâtiments, entretien, ressemer les fermes (les villageois se paient en nourriture depuis #148) | #53, #55, #148 |
 | **Or** | 🟢 | rochers d'or ; filons ouverts par un séisme 🟢 | artisan, soldat, chevalier, caserne, écurie, armes célestes | #46, #47, #54 |
-| **Nourriture** | 🟢 (#52, #103, #71) | buissons de baies, carcasses de sanglier, fermes (#71) ; puis lapins, cerfs | villageois (50, #148), soldat, chevalier, alimentation de chacun | #52, #68, #148 |
+| **Nourriture** | 🟢 (#52, #103, #71) | buissons de baies, carcasses de sanglier, fermes (#71), poissons échoués par le tsunami 🟢 ; puis lapins, cerfs | villageois (50, #148), soldat, chevalier, alimentation de chacun | #52, #68, #148 |
 | **Pierre** | 🟢 (#70) | carrières ; filons ouverts par un séisme 🟢 | bâtiments en pierre (et leur réparation) ; fondations renforcées contre les séismes 🟢 ; plus tard entretien | #70 |
 | **Métal céleste** | 🟢 (#77) | cratères de météorites | armes et armures (#86), monnaie (#87) | #77 |
 | **Pièces (trésor)** | Backlog | impôts sur les échanges | acheter aux marchands et aux autres villages, financer de grands projets | #87 |
@@ -126,8 +126,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 ### Cratère de métal céleste
 🟢 **En jeu** (#77). Les météorites laissent du métal céleste dans les cratères 🔵 : un gisement au fond de 15 % 🟡 des cratères, au moins un par pluie, de 60 à 120 🟡 unités. Il se récolte comme l'or, à la pioche, mais il est rare 🔵. Apparence : roche aux éclats bleu glacier, icône assortie ; il apparaît dans la barre des réserves au premier gisement. Il ne sert encore à rien : armes et armures (#86), monnaie (#87).
 
-### Opportunités du tsunami (propositions)
-**Backlog** (#76), si la carte a une côte (#73) : bois flotté échoué, poissons et coquillages (nourriture), limon fertile qui rend les fermes plus productives un temps 🔵.
+### Opportunités du tsunami
+🟢 **En jeu** (#76). Quand l'eau se retire, la mer laisse sur les tuiles libres du rivage du **bois flotté** (1 + 1 🟡 tas par point de force, 30 bois 🟡 chacun) et des **poissons** échoués (1 + 0,5 🟡 tas par point de force, 40 nourriture 🟡 chacun) 🔵. Ce sont des tas de débris : un villageois les ramasse comme du bois ou de la nourriture (`debris_fish.png`, `make_fish.py`). Pas encore : coquillages, limon fertile qui rend les fermes plus productives un temps 🔵.
 
 ### Pêche
 Idée pour plus tard, quand il y aura de l'eau (#71, #73).

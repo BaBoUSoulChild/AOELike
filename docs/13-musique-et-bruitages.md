@@ -69,6 +69,7 @@ La musique compte le temps réel : elle continue pendant la pause et les menus, 
 | Écroulement | un bâtiment détruit ou effondré | grondement qui descend |
 | Grondement | un séisme : sourd aux signes, plein au choc, plus doux aux répliques et pour une petite magnitude (demande du PO du 20/12) | bruit grave et triangle très bas, secoués 4 à 11 fois par seconde, 4,5 s |
 | Fracas | la faille avale un bâtiment ou des arbres | craquement, chute grave, puis des pierres qui roulent |
+| Vague | le tsunami touche la côte (#76) | grondement de l'eau qui monte, fracas d'écume, puis le ressac qui racle les galets, 5 s (`vague()`) |
 
 - Les bruitages placés dans le monde s'entendent selon la distance au centre de l'écran, jusqu'à environ 1 400 pixels (un peu plus que l'écran) 🟡 ; plus loin, rien. La pièce, la foudre, le grondement et le fracas s'entendent partout.
 - Huit bruitages au plus en même temps, et un même bruitage ne repart pas avant un court délai (0,1 à 1 s selon le son) 🟡 : dix villageois qui coupent du bois ne font pas un mur de bruit.

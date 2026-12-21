@@ -181,6 +181,12 @@ var _attack_ordered: bool = false
 var _chase_limit: float = 1.0
 var _cooldown: float = 0.0
 var _swing: float = 0.0
+## Coucou de la main (demande du PO, 21/12) : le temps qu'il reste à le faire.
+## Choisi seul d'un clic ou d'un tap, il fait coucou pendant le zoom.
+const WAVE_TIME: float = 1.8
+## Sans dessin du coucou : de petits sauts, de cette hauteur en pixels.
+const WAVE_HOP: float = 4.0
+var wave_left: float = 0.0
 var _strike_dir: Vector2 = Vector2.RIGHT
 var _mark: float = 0.0
 ## L'anneau qui s'efface après un ordre au doigt (20/12).
@@ -396,6 +402,7 @@ func _process(delta: float) -> void:
 		_update_suffering(delta)
 	_flash = maxf(0.0, _flash - delta)
 	_swing = maxf(0.0, _swing - delta)
+	wave_left = maxf(0.0, wave_left - delta)
 	_mark = maxf(0.0, _mark - delta)
 	_order_fade = maxf(0.0, _order_fade - delta)
 	# le séisme (#74) : il a perdu l'équilibre, il ne bouge plus un moment ;
@@ -1487,12 +1494,21 @@ func _outside_buildings(dest: Vector2) -> Vector2:
 ## sinon il garde son activité (et le coup porté fait un élan du corps).
 ## Arrêté au contact de sa cible, il reste en garde entre deux coups.
 func _current_clip() -> StringName:
+	if wave_left > 0.0 and anims.has_clip(UnitAnimations.WAVE):
+		return UnitAnimations.WAVE
 	var fighting: bool = (_state == State.ATTACKING or _state == State.SIEGING) and velocity.length_squared() <= 1.0
 	if (_swing > 0.0 or fighting) and anims.has_clip(UnitAnimations.ATTACK):
 		return UnitAnimations.ATTACK
 	if _flash > 0.0 and anims.has_clip(UnitAnimations.HURT):
 		return UnitAnimations.HURT
 	return UnitAnimations.WALK if velocity.length_squared() > 1.0 else UnitAnimations.IDLE
+
+## Il fait coucou de la main, face à la caméra, pendant `seconds` secondes.
+func wave(seconds: float = WAVE_TIME) -> void:
+	wave_left = seconds
+
+func is_waving() -> bool:
+	return wave_left > 0.0
 
 ## Image fixe qui remplace l'animation (par exemple la charge portée), ou null.
 func _static_override() -> Texture2D:
@@ -1524,7 +1540,9 @@ func _update_sprite(delta: float) -> void:
 	_sprite.scale = Vector2(sprite_scale, sprite_scale * squash)
 	if _state == State.TRAINING:
 		_sprite.position.y -= training_bounce()
-	var override: Texture2D = _static_override()
+	if wave_left > 0.0 and not anims.has_clip(UnitAnimations.WAVE):
+		_sprite.position.y -= absf(sin(wave_left * TAU * 1.5)) * WAVE_HOP
+	var override: Texture2D = null if wave_left > 0.0 and anims.has_clip(UnitAnimations.WAVE) else _static_override()
 	if override != null:
 		_clip_name = &""
 		_show(override, 1, 0, _facing_left)

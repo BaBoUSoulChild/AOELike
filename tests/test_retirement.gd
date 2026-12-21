@@ -73,19 +73,29 @@ func _check_retire() -> void:
 	var t: Vector2 = IsoUtils.screen_to_tile(exit)
 	check(t.x <= 0.01 or t.y <= 0.01 or t.x >= game.MAP_W - 1.01 or t.y >= game.MAP_H - 1.01,
 		"il part vers le bord de la carte le plus proche")
-	var id: int = v.get_instance_id()
-	var gone: bool = await wait_until(func() -> bool: return not is_instance_id_valid(id), 60.0)
-	check(gone, "arrivé au bord, il quitte la carte")
-	# la recrue sort : jeune, sans expérience
+	# la recrue sort : jeune, sans expérience. Elle peut sortir pendant que
+	# l'ancien marche vers le bord, et se mettre aussitôt au travail : on note
+	# son âge et son expérience dès qu'elle paraît (passe lente de la CI).
 	var newcomer: Callable = func() -> Human:
 		for h: Human in game._villagers:
 			if not before.has(h):
 				return h
 		return null
-	var out: bool = await wait_until(func() -> bool: return newcomer.call() != null, 30.0)
-	var recruit: Human = newcomer.call()
-	check(out and recruit != null and recruit.life.age < 0.1 and recruit.life.practice.is_empty()
-		and recruit.get_display_name() != "", "la recrue arrive : jeune, sans expérience, avec son prénom")
+	var seen: Dictionary = {}
+	var watch: Callable = func() -> void:
+		var h: Human = newcomer.call()
+		if h != null and seen.is_empty():
+			seen["recruit"] = h
+			seen["fresh"] = h.life.age < 0.1 and h.life.practice.is_empty() and h.get_display_name() != ""
+	var id: int = v.get_instance_id()
+	var gone: bool = await wait_until(func() -> bool:
+		watch.call()
+		return not is_instance_id_valid(id), 60.0)
+	check(gone, "arrivé au bord, il quitte la carte")
+	var out: bool = await wait_until(func() -> bool:
+		watch.call()
+		return not seen.is_empty(), 30.0)
+	check(out and bool(seen.get("fresh", false)), "la recrue arrive : jeune, sans expérience, avec son prénom")
 
 # --- Renouveler les anciens ---------------------------------------------------------
 func _check_renew_all() -> void:

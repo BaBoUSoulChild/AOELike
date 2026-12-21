@@ -37,6 +37,12 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 |---|---|---|---|
 | 91 | Comment livrer la recherche et la forge ? | « Beaucoup de nouveauté » : une PR distincte par nouveauté, la bibliothèque et la recherche (#85) d'abord, puis la forge (#86), dans une PR posée sur celle de la bibliothèque. Les coûts, le savoir et les effets des techniques sont des propositions de Claude 🟡, à régler en jouant. | [HANDOFF](HANDOFF.md), [Savoir](10-ennemi-savoir-commerce.md#102-recherche-et-développement), `resources/techniques.cfg` |
 
+### 21 décembre 2026, le zoom sur le personnage choisi
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 91 | Que fait la caméra quand on choisit un personnage ? | D'un clic ou d'un tap, seul : zoom à fond sur lui, centré dans la place qui reste à droite de la fiche et du menu. Pas au rectangle ni en multi-sélection. Il fait coucou de la main et sa réplique « comment il va » reste lisible. Complète la décision 64. | [Interface](09-interface-et-recits.md#93-commandes) |
+
 ### 21 décembre 2026, l'eau sur la carte
 
 | # | Question | Décision | Où c'est reporté |

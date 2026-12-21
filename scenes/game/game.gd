@@ -4772,11 +4772,18 @@ var _revealed_for: Array[Human] = []
 var _reveal_target: Variant = null  # position visée par la caméra, ou null
 
 func _reveal_selection(delta: float) -> void:
-	if _selected_units != _revealed_for:
+	# un clic sur le personnage déjà choisi zoome à nouveau sur lui
+	var changed: bool = _selected_units != _revealed_for
+	if changed or _zoom_pick != null:
 		_revealed_for = _selected_units.duplicate()
 		_reveal_target = null
-		if reveal_selection and not _multi_select and not _selected_units.is_empty():
+		_zoom_unit = null
+		if reveal_selection and not _multi_select and is_instance_valid(_zoom_pick) and _selected_units == [_zoom_pick]:
+			_start_zoom_on(_zoom_pick)
+		elif changed and reveal_selection and not _multi_select and not _selected_units.is_empty():
 			_reveal_target = reveal_target()
+		_zoom_pick = null
+	_update_zoom_on(delta)
 	if _reveal_target == null:
 		return
 	if _camera.call("is_held"):
@@ -4787,6 +4794,86 @@ func _reveal_selection(delta: float) -> void:
 	if _camera.position.distance_to(goal) * _camera.zoom.x < 1.0:
 		_camera.position = goal
 		_reveal_target = null
+
+# -------------------------------------------------------------------------------
+# Zoom sur le personnage choisi (demande du PO, 21/12)
+# -------------------------------------------------------------------------------
+## Un personnage choisi seul, d'un clic ou d'un tap, sa fiche s'ouvre : la
+## caméra zoome à fond sur lui et le centre dans la place qui reste à droite
+## de la fiche et du menu « Construire ». Le rectangle, le double-clic, Ctrl+clic,
+## la multi-sélection et les jumelles ne zooment pas. La joueuse qui reprend
+## la caméra (glisser, molette, clavier) arrête le zoom.
+const ZOOM_ON_TIME: float = 0.6
+## Le personnage choisi au dernier clic ou tap, en attendant que la sélection
+## soit prise en compte.
+var _zoom_pick: Human = null
+## Le personnage sur qui la caméra zoome, ou null.
+var _zoom_unit: Human = null
+var _zoom_t: float = 0.0
+var _zoom_from: float = 1.0
+## Où il était à l'écran au départ du zoom.
+var _zoom_from_screen: Vector2 = Vector2.ZERO
+## Ce que le zoom a posé : si la caméra a changé, la joueuse l'a reprise.
+var _zoom_last_pos: Vector2 = Vector2.INF
+var _zoom_last_zoom: float = 0.0
+
+## Vrai pendant le zoom sur le personnage choisi.
+func is_zooming_on() -> bool:
+	return _zoom_unit != null or _zoom_pick != null
+
+func _start_zoom_on(v: Human) -> void:
+	_zoom_unit = v
+	_zoom_t = 0.0
+	_zoom_from = _camera.zoom.x
+	_zoom_from_screen = get_viewport().get_canvas_transform() * _unit_center(v)
+	_zoom_last_pos = _camera.position
+	_zoom_last_zoom = _camera.zoom.x
+	_glide_to = Vector2.INF
+	# il fait coucou de la main, et sa réplique (comment il va, dite au clic)
+	# reste le temps de la lire une fois le zoom fini (demande du PO, 21/12)
+	v.wave(ZOOM_ON_TIME + Unit.WAVE_TIME)
+	var bubble: SpeechBubble = _bubbles.bubble_of(v)
+	if bubble != null:
+		bubble.left += ZOOM_ON_TIME
+
+## Le milieu du personnage, là où l'on vise.
+func _unit_center(v: Human) -> Vector2:
+	return v.position + v.hit_rect.get_center()
+
+## Le milieu de la place libre de l'écran : à droite de la fiche et du menu
+## « Construire », sur toute la hauteur.
+func free_view_center() -> Vector2:
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var left: float = 0.0
+	for panel: Control in [_selection_panel, _build_menu]:
+		if panel != null and panel.visible:
+			left = maxf(left, panel.get_global_rect().end.x + REVEAL_MARGIN)
+	left = minf(left, view.x * 0.75)
+	return Vector2((left + view.x) / 2.0, view.y / 2.0)
+
+func _update_zoom_on(delta: float) -> void:
+	if _zoom_unit == null:
+		return
+	if not is_instance_valid(_zoom_unit) or _selected_units != [_zoom_unit] or _multi_select \
+			or _camera.call("is_held") or not _camera.position.is_equal_approx(_zoom_last_pos) \
+			or not is_equal_approx(_camera.zoom.x, _zoom_last_zoom):
+		_zoom_unit = null  # autre sélection, ou la joueuse a repris la caméra
+		return
+	_zoom_t = minf(1.0, _zoom_t + delta / ZOOM_ON_TIME)
+	var k: float = smoothstep(0.0, 1.0, _zoom_t)
+	var to: float = float(_camera.get("zoom_max"))
+	var z: float = exp(lerpf(log(_zoom_from), log(to), k))
+	# il glisse à l'écran de sa place au milieu de la place libre, pendant que
+	# la vue se rapproche ; la fiche peut encore changer de taille : on vise
+	# à chaque image
+	var screen: Vector2 = _zoom_from_screen.lerp(free_view_center(), k)
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	_camera.zoom = Vector2(z, z)
+	_camera.position = clamp_camera(_unit_center(_zoom_unit) - (screen - view / 2.0) / z)
+	_zoom_last_pos = _camera.position
+	_zoom_last_zoom = z
+	if _zoom_t >= 1.0:
+		_zoom_unit = null
 
 ## Où mettre la caméra pour que la sélection sorte de sous les panneaux de
 ## gauche, ou null si on la voit déjà.
@@ -5342,6 +5429,7 @@ func _handle_tap(world_pos: Vector2) -> void:
 			func(u: Human) -> bool: return not _is_hidden_at(u, world_pos))
 		if _selected_units.size() == 1 and stack.size() > 1 and stack.has(touched):
 			_select_unit(stack[(stack.find(touched) + 1) % stack.size()])
+			_zoom_pick = _selected_units[0]
 			return
 		_deselect_all()
 		return
@@ -5350,6 +5438,7 @@ func _handle_tap(world_pos: Vector2) -> void:
 	var foe: Unit = _hostile_unit_at(world_pos)
 	if own != null and (foe == null or own.position.y >= foe.position.y):
 		_select_unit(own)
+		_zoom_pick = own
 		return
 	if foe == null and _find_resource_at(world_pos) == null and _depleted_resource_at(world_pos) == null:
 		var b: Building = _building_at(world_pos)
@@ -5362,6 +5451,7 @@ func _handle_tap(world_pos: Vector2) -> void:
 			var near: Human = _nearest_own_unit(world_pos)
 			if near != null:
 				_select_unit(near)
+				_zoom_pick = near
 				return
 	_handle_right_action(world_pos)
 	release_after_order()
@@ -5570,6 +5660,7 @@ func _handle_select(world_pos: Vector2, tolerant: bool = false) -> void:
 	_deselect_all()
 	if picked != null:
 		picked.set_selected(true)
+		_zoom_pick = picked
 		# un clic sur lui : il dit comment il va (#83)
 		speak(picked, "etat", {}, picked.how_i_feel())
 		return

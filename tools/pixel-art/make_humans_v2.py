@@ -4,6 +4,7 @@ Trigger pour les personnages) : villageois, artisan, soldat et sorcière
 8 directions, les cinq charges (bois, or, pierre, viande, baies) et la chute.
 
     python3 -B tools/pixel-art/make_humans_v2.py [villager artisan soldier witch] [--sheet APERCU.png]
+    python3 -B tools/pixel-art/make_humans_v2.py --wave     # seulement le coucou (<qui>_wave.png)
 
 Le dessin est écrit pixel par pixel, sous forme de grilles de lettres (une
 lettre par couleur, voir PAL) : cinq vues dessinées (s, se, e, ne, n), les
@@ -23,6 +24,7 @@ gauche) ; pas de noir.
 <qui>_attack_<direction>.png (bandes de
 4 images 64 × 92 : pour le coup, hache levée, coup, fin du geste, garde),
 <qui>_carry_<charge>.png (de face, la charge devant lui ou sur l'épaule)
+<qui>_wave.png (le coucou de la main, de face, 4 images)
 et <qui>_death.png (de profil, il tombe en arrière ; la dernière image,
 couché, reste au sol). Et dans assets/shared/ui/ : portrait_<qui>.png. Relancer ce
 script écrase les retouches faites dans l'atelier.
@@ -336,6 +338,25 @@ def attack_frame(view, f):
         arm(up, (29, 30), hand)
         tool_swing(up, hand, ang, flip)
     return low, up, (-1 if f == 0 else 0)
+
+# ---------- le coucou (de face) ----------
+## Coucou de la main (demande du PO, 21/12) : le bras levé au-dessus de
+## l'épaule, la main qui va et vient ; une image par position de la main.
+WAVE_HANDS = [(39, 11), (43, 14), (39, 11), (37, 8)]
+
+def wave_frame(view, f):
+    global HOLDING
+    HOLDING = False
+    low, up = _body('s')
+    up_hand = WAVE_HANDS[f]
+    arm(up, (29, 30), up_hand)
+    HOLDING = True
+    return low, up, (-1 if f in (1, 3) else 0)
+
+def make_wave(who):
+    """Seulement le coucou : <qui>_wave.png, une bande de 4 images de face."""
+    use(who)
+    strip('s', wave_frame).save(OUT / f"{who}_wave.png")
 
 # ---------- les charges (de face) ----------
 def _basket(g, top):
@@ -767,6 +788,9 @@ def main():
     who = [a for a in sys.argv[1:] if a in LOOKS] or list(LOOKS)
     sheet = sys.argv[sys.argv.index("--sheet") + 1] if "--sheet" in sys.argv else None
     for w in who:
+        if "--wave" in sys.argv:
+            make_wave(w)
+            continue
         make(w, sheet.replace(".png", f"_{w}.png") if sheet else None)
 
 if __name__ == "__main__":

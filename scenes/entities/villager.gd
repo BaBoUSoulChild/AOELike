@@ -45,8 +45,12 @@ const ATTACK_FPS: float = 12.0
 ## Mort : une bande de 4 images vue de profil, regard à droite (retournée
 ## quand il regarde à gauche) ; la dernière, le corps au sol, reste affichée.
 const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/villager_death.png")
+## Coucou de la main, de face (21/12).
+const WAVE_TEXTURE: Texture2D = preload("res://assets/shared/units/villager_wave.png")
 const DEATH_FRAMES: int = 4
 const DEATH_FPS: float = 8.0
+const WAVE_FRAMES: int = 4
+const WAVE_FPS: float = 6.0
 ## Cadrage du dessin (lu aussi par l'atelier de dessin, tools/pixel-editor).
 ## Nouveau style : le personnage est dessiné à sa taille d'affichage et montré
 ## à l'échelle 1, pour que chaque pixel du dessin tombe sur un nombre entier
@@ -83,4 +87,5 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims.add_clip(UnitAnimations.WALK, WALK_TEXTURES, WALK_FRAMES, WALK_FPS)
 		_shared_anims.add_clip(UnitAnimations.ATTACK, ATTACK_TEXTURES, ATTACK_FRAMES, ATTACK_FPS, false)
 		_shared_anims.add_clip(UnitAnimations.DEATH, [DEATH_TEXTURE], DEATH_FRAMES, DEATH_FPS, false)
+		_shared_anims.add_clip(UnitAnimations.WAVE, [WAVE_TEXTURE], WAVE_FRAMES, WAVE_FPS)
 	return _shared_anims

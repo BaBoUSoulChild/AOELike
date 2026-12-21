@@ -70,6 +70,8 @@ SPRITES = (
        for d, lbl in WALK]
     + [{"key": "death", "label": "Mort", "png": UNITS + "villager_death.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
+    + [{"key": "wave", "label": "Coucou", "png": UNITS + "villager_wave.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "WAVE_FRAMES")}]
     # artisan (#54) : mêmes cadrage et bandes que le villageois
     + [{"key": "artisan", "label": "Artisan", "png": UNITS + "artisan.png", "anchor": VILLAGER}]
     + [{"key": f"artisan_walk_{d}", "label": f"Artisan marche {lbl}", "png": UNITS + f"artisan_walk_{d}.png",
@@ -80,6 +82,8 @@ SPRITES = (
        for d, lbl in WALK]
     + [{"key": "artisan_death", "label": "Artisan mort", "png": UNITS + "artisan_death.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
+    + [{"key": "artisan_wave", "label": "Artisan coucou", "png": UNITS + "artisan_wave.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "WAVE_FRAMES")}]
     + [{"key": f"artisan_{r}", "label": f"Artisan + {lbl}", "png": UNITS + f"artisan_carry_{f}.png", "anchor": VILLAGER}
        for r, f, lbl in [("wood", "wood", "bois"), ("gold", "gold", "or"), ("stone", "stone", "pierre"),
                          ("meat", "meat", "viande"), ("berries", "berries", "baies")]]
@@ -93,6 +97,8 @@ SPRITES = (
        for d, lbl in WALK]
     + [{"key": "soldier_death", "label": "Soldat mort", "png": UNITS + "soldier_death.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
+    + [{"key": "soldier_wave", "label": "Soldat coucou", "png": UNITS + "soldier_wave.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "WAVE_FRAMES")}]
     + [{"key": f"soldier_{r}", "label": f"Soldat + {lbl}", "png": UNITS + f"soldier_carry_{r}.png", "anchor": VILLAGER}
        for r, lbl in [("wood", "bois"), ("gold", "or"), ("stone", "pierre"), ("meat", "viande"), ("berries", "baies")]]
     # caserne (#46)

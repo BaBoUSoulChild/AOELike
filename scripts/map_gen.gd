@@ -12,12 +12,13 @@ class_name MapGen
 ## rochers) que la partie lit ensuite. Le plan se teste donc sans jouer.
 ## Réglages : resources/carte.cfg (Carte).
 
-## Le sol de chaque tuile. L'eau (#73) a déjà sa valeur, sans être posée.
+## Le sol de chaque tuile.
 enum Ground { GRASS, FOREST, HILL, WATER }
 
 ## Ce qui occupe une tuile du plan.
-## CAVE : l'emprise d'une grotte (#133).
-enum Thing { NONE, TREE, GOLD, STONE, RESERVED, CAVE }
+## CAVE : l'emprise d'une grotte (#133). WATER : la mer ou un lac (#73) ;
+## personne n'y passe, rien n'y pousse.
+enum Thing { NONE, TREE, GOLD, STONE, RESERVED, CAVE, WATER }
 
 var width: int = 0
 var height: int = 0
@@ -38,6 +39,11 @@ var caves: Array[Vector2i] = []
 ## réservée, (-1, -1) s'il n'y en a pas, et sa taille.
 var camp_top: Vector2i = Vector2i(-1, -1)
 var camp_size: Vector2i = Vector2i.ZERO
+## L'eau (#73, décision 90) : le bord de la mer (0 : x = 0, 1 : y = 0,
+## 2 : x = largeur - 1, 3 : y = hauteur - 1 ; -1 : pas de mer) et le centre
+## de chaque lac.
+var sea_side: int = -1
+var lakes: Array[Vector2i] = []
 ## Tuiles dégagées autour du camp : derrière et sur les côtés, devant (vers
 ## le bas de l'écran), et la bande devant lui sans grand arbre.
 const CAMP_MARGIN: int = 2
@@ -67,15 +73,17 @@ func generate(map_w: int, map_h: int, map_seed: int, tc_footprint: int = 6, camp
 	tree_size.clear()
 	tree_species.clear()
 	caves.clear()
+	lakes.clear()
+	sea_side = -1
 	camp_size = camp
 	camp_top = Vector2i(-1, -1)
 	_place_town_center()
 	_paint_hills()
 	_paint_forests()
 	_scatter_groves()
+	_reserve_camp()
 	_place_water()
 	_place_deposits()
-	_reserve_camp()
 	_place_caves()
 	_fair_start()
 	_narrow_start_trees()
@@ -186,11 +194,154 @@ func _scatter_groves() -> void:
 		var c := Vector2i(_rng.randi_range(0, width - 1), _rng.randi_range(0, height - 1))
 		_grow_cluster(c, _rng.randi_range(lo, hi), Thing.TREE)
 
-## Préparé pour l'eau (#73) : rien n'est posé tant que la part est nulle.
+# --- L'eau (#73) ----------------------------------------------------------------
+## La mer sur un bord et quelques lacs (décision 90 du PO). Un tirage à part :
+## l'eau ne change pas le tirage des forêts et des collines. Ce qui poussait
+## là est noyé.
 func _place_water() -> void:
-	if Carte.num("eau", "part", 0.0) <= 0.0:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = hash(str(seed_value) + ":eau")
+	if Carte.num("eau", "mer", 1.0) > 0.0:
+		_place_sea()
+	_place_lakes(rng)
+
+## Les bords que la mer peut prendre : tous, sauf ceux qui touchent le coin
+## du camp ennemi (#80).
+func _sea_sides() -> Array[int]:
+	var out: Array[int] = [0, 1, 2, 3]
+	if camp_size == Vector2i.ZERO:
+		return out
+	var far: Vector2 = Vector2(camp_top) + Vector2(camp_size) / 2.0
+	out.erase(0 if far.x < width / 2.0 else 2)
+	out.erase(1 if far.y < height / 2.0 else 3)
+	return out
+
+## La distance d'une tuile à ce bord, et sa place le long de ce bord.
+func edge_distance(t: Vector2i, side: int) -> int:
+	match side:
+		0: return t.x
+		1: return t.y
+		2: return width - 1 - t.x
+		_: return height - 1 - t.y
+
+## La profondeur de la mer à cet endroit du bord, en tuiles depuis le bord :
+## la côte ondule.
+func coast_depth(along: int) -> float:
+	var side_len: float = float(width if sea_side % 2 == 1 else height)
+	var base: float = Carte.num("eau", "mer_profondeur", 0.08) * side_len
+	return base + Carte.num("eau", "mer_ondulation", 5.0) * _sea_noise.get_noise_1d(float(along))
+
+var _sea_noise: FastNoiseLite = null
+
+## Le bord le plus proche de la Maison commune (on la voit depuis le village).
+func _place_sea() -> void:
+	var best: int = -1
+	for side: int in _sea_sides():
+		if best < 0 or edge_distance(tc_tile, side) < edge_distance(tc_tile, best):
+			best = side
+	sea_side = best
+	_sea_noise = _noise(Carte.num("eau", "mer_echelle", 24.0), 51)
+	for y in height:
+		for x in width:
+			var t := Vector2i(x, y)
+			if is_sea(t):
+				_flood_tile(t)
+
+## Vrai si cette tuile est dans la mer.
+func is_sea(t: Vector2i) -> bool:
+	if sea_side < 0:
+		return false
+	var along: int = t.y if sea_side % 2 == 0 else t.x
+	return float(edge_distance(t, sea_side)) < coast_depth(along)
+
+## Les lacs : loin de la Maison commune, de la mer et les uns des autres ;
+## une tache ronde dont le bord ondule.
+func _place_lakes(rng: RandomNumberGenerator) -> void:
+	var area: float = float(width * height) / 10000.0
+	var n: int = roundi(Carte.num("eau", "lacs", 0.7) * area)
+	var r_lo: int = Carte.whole("eau", "lac_rayon_min", 3)
+	var r_hi: int = Carte.whole("eau", "lac_rayon_max", 6)
+	var min_tc: float = Carte.num("eau", "lac_distance_min", 26.0)
+	var spacing: float = Carte.num("eau", "lac_espacement", 30.0)
+	var wobble: FastNoiseLite = _noise(5.0, 67)
+	for l in n:
+		for attempt in 60:
+			var r: int = rng.randi_range(r_lo, r_hi)
+			var c := Vector2i(rng.randi_range(r + 4, width - r - 5), rng.randi_range(r + 4, height - r - 5))
+			if Vector2(c - tc_tile).length() < min_tc + r:
+				continue
+			if sea_side >= 0 and float(edge_distance(c, sea_side)) - coast_depth(c.y if sea_side % 2 == 0 else c.x) < r + 8:
+				continue
+			var ok: bool = true
+			for o: Vector2i in lakes:
+				if Vector2(c - o).length() < spacing:
+					ok = false
+					break
+			if not ok or _touches_reserved(c - Vector2i.ONE * (r + 3), Vector2i.ONE * (2 * r + 7)):
+				continue
+			var tiles: Array[Vector2i] = []
+			for dy in range(-r - 2, r + 3):
+				for dx in range(-r - 2, r + 3):
+					var d: float = Vector2(dx, dy).length() / float(r)
+					if d - 0.35 * wobble.get_noise_2d(c.x + dx, c.y + dy) < 1.0:
+						tiles.append(c + Vector2i(dx, dy))
+			for t: Vector2i in tiles:
+				_flood_tile(t)
+			lakes.append(c)
+			break
+
+## Cette tuile devient de l'eau : ce qui y poussait disparaît.
+func _flood_tile(t: Vector2i) -> void:
+	if not in_bounds(t) or things[index(t)] == Thing.RESERVED or things[index(t)] == Thing.CAVE:
 		return
-	push_warning("L'eau (#73) n'est pas encore jouable : carte.cfg [eau] part ignorée")
+	_clear(t)
+	things[index(t)] = Thing.WATER
+	ground[index(t)] = Ground.WATER
+
+## Vrai si cette tuile est de l'eau.
+func is_water(t: Vector2i) -> bool:
+	return in_bounds(t) and things[index(t)] == Thing.WATER
+
+## Les tuiles d'eau.
+func water_tiles() -> Array[Vector2i]:
+	var out: Array[Vector2i] = []
+	for y in height:
+		for x in width:
+			if things[y * width + x] == Thing.WATER:
+				out.append(Vector2i(x, y))
+	return out
+
+## Pour chaque tuile, sa distance à l'autre rive (à huit voisins), jusqu'à
+## `cap` : sur la terre, la distance à l'eau ; dans l'eau, la distance à la
+## terre. 0 : au-delà.
+func shore_distances(cap: int) -> PackedByteArray:
+	var out := PackedByteArray()
+	out.resize(width * height)
+	out.fill(0)
+	var front: Array[Vector2i] = []
+	for y in height:
+		for x in width:
+			var t := Vector2i(x, y)
+			var wet: bool = is_water(t)
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+					Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
+				var k: Vector2i = t + d
+				if in_bounds(k) and is_water(k) != wet:
+					out[index(t)] = 1
+					front.append(t)
+					break
+	for step in range(2, cap + 1):
+		var next: Array[Vector2i] = []
+		for t: Vector2i in front:
+			var wet: bool = is_water(t)
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1),
+					Vector2i(1, 1), Vector2i(-1, -1), Vector2i(1, -1), Vector2i(-1, 1)]:
+				var k: Vector2i = t + d
+				if in_bounds(k) and out[index(k)] == 0 and is_water(k) == wet:
+					out[index(k)] = step
+					next.append(k)
+		front = next
+	return out
 
 ## Groupes de rochers d'or et de pierre ; la pierre préfère les collines.
 func _place_deposits() -> void:
@@ -432,17 +583,17 @@ func _carve_from(from: Vector2i, reached: PackedByteArray) -> Array[Vector2i]:
 	return opened
 
 func _open(t: Vector2i) -> void:
-	if in_bounds(t) and not walkable(t) and things[index(t)] != Thing.CAVE:
+	if in_bounds(t) and not walkable(t) and things[index(t)] != Thing.CAVE and things[index(t)] != Thing.WATER:
 		_clear(t)
 		carved += 1
 
+## Vrai si la ligne droite passe par une grotte ou par l'eau : on la
+## contourne alors (_link).
 func _line_hits_cave(from: Vector2i, to: Vector2i) -> bool:
-	if caves.is_empty():
-		return false
 	var steps: int = maxi(1, ceili(Vector2(from).distance_to(Vector2(to))) * 2)
 	for k in steps + 1:
 		var t: Vector2i = Vector2i(Vector2(from).lerp(Vector2(to), float(k) / steps).round())
-		if in_bounds(t) and things[index(t)] == Thing.CAVE:
+		if in_bounds(t) and (things[index(t)] == Thing.CAVE or things[index(t)] == Thing.WATER):
 			return true
 	return false
 
@@ -461,7 +612,7 @@ func _link(from: Vector2i, reached: PackedByteArray) -> Array[Vector2i]:
 			break
 		for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
 			var k: Vector2i = t + d
-			if in_bounds(k) and not parent.has(k) and things[index(k)] != Thing.CAVE:
+			if in_bounds(k) and not parent.has(k) and things[index(k)] != Thing.CAVE and things[index(k)] != Thing.WATER:
 				parent[k] = t
 				queue.append(k)
 	var opened: Array[Vector2i] = []
@@ -553,7 +704,7 @@ func _touches_reserved(top: Vector2i, size: Vector2i) -> bool:
 			if not in_bounds(t):
 				return true
 			var k: int = things[index(t)]
-			if k == Thing.RESERVED or k == Thing.CAVE:
+			if k == Thing.RESERVED or k == Thing.CAVE or k == Thing.WATER:
 				return true
 	return false
 
@@ -619,18 +770,29 @@ func count(kind: int) -> int:
 	return n
 
 ## Une image d'un pixel par tuile pour le shader du sol : rouge = forêt,
-## vert = colline, bleu = eau.
+## vert = colline, bleu = eau (#73). Le bleu vaut 1 dans l'eau, 0,5 puis 0,25
+## sur les deux tuiles de la rive (la plage) ; dans l'eau, le rouge dit la
+## profondeur (0 au bord, 1 au large).
+const DEEP_TILES: int = 6
+
 func ground_image() -> Image:
 	var img := Image.create(width, height, false, Image.FORMAT_RGB8)
+	var shore: PackedByteArray = shore_distances(DEEP_TILES)
 	for y in height:
 		for x in width:
-			match ground[y * width + x]:
-				Ground.FOREST:
-					img.set_pixel(x, y, Color(1, 0, 0))
-				Ground.HILL:
-					img.set_pixel(x, y, Color(0, 1, 0))
+			var i: int = y * width + x
+			var d: int = shore[i]
+			match ground[i]:
 				Ground.WATER:
-					img.set_pixel(x, y, Color(0, 0, 1))
+					var deep: float = 1.0 if d == 0 else float(d - 1) / float(DEEP_TILES - 1)
+					img.set_pixel(x, y, Color(deep, 0, 1))
+				Ground.FOREST:
+					img.set_pixel(x, y, Color(1, 0, _beach(d)))
+				Ground.HILL:
+					img.set_pixel(x, y, Color(0, 1, _beach(d)))
 				_:
-					img.set_pixel(x, y, Color(0, 0, 0))
+					img.set_pixel(x, y, Color(0, 0, _beach(d)))
 	return img
+
+static func _beach(d: int) -> float:
+	return 0.5 if d == 1 else (0.25 if d == 2 else 0.0)

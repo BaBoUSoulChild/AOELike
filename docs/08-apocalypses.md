@@ -29,7 +29,7 @@ Réglages : `resources/apocalypses.cfg`. Article de l'encyclopédie : « Les apo
 ## 8.2 Le catalogue
 | | Séisme (#74) | Tornade (#75) | Tsunami (#76) | Pluie de météorites (#77) |
 |---|---|---|---|---|
-| **Ordre** | le premier 🔵 | | demande de l'eau (#73, Backlog) | |
+| **Ordre** | le premier 🔵 | | la côte est là depuis le 21/12 (#73) ; le prochain (décision 89) | |
 | **Signes** | animaux qui fuient, oiseaux qui s'envolent, léger grondement | naît d'un orage ; ciel qui s'assombrit, vent très fort | la mer se retire, les animaux fuient vers l'intérieur | traînées de feu ; un cercle d'ombre au sol avant chaque impact |
 | **Déroulé** | secousse de l'écran selon la magnitude (1 à 5) et la distance à l'épicentre ; répliques plus faibles dans les minutes qui suivent | un tourbillon traverse la carte sur une trajectoire sinueuse, à peu près à la vitesse d'un villageois : on peut lui échapper | une vague envahit la bande côtière, plus ou moins loin selon l'intensité ; l'eau se retire et laisse un sol détrempé qui ralentit | impacts à des points tirés au hasard dans une zone |
 | **Bâtiments** | dégâts selon la distance, × coefficient de destruction ; les mal entretenus s'effondrent | lourds dégâts | endommagés | dégâts de zone |

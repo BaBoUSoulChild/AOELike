@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191), puis l'environnement : sol, arbres, ressources, nuages, météo, ciel et minicarte (PR #194, à fusionner après la #192). Le même jour, la **musique et les bruitages en 8 bits**, fabriqués par du code (#59, décision 86, PR à fusionner). Le 20/12, le PO a demandé de finir d'abord le mode Cataclysme (décision 89) : la tornade (#75, livrée), puis la pluie de météorites et le métal céleste (#77, livrés), puis l'eau et le tsunami (#73, #76). Ensuite : la recherche et développement (#85, #86).
+État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191), puis l'environnement : sol, arbres, ressources, nuages, météo, ciel et minicarte (PR #194, à fusionner après la #192). Le même jour, la **musique et les bruitages en 8 bits**, fabriqués par du code (#59, décision 86, PR à fusionner). Le 20/12, le PO a demandé de finir d'abord le mode Cataclysme (décision 89) : la tornade (#75, livrée), puis la pluie de météorites et le métal céleste (#77, livrés), puis l'eau sur la carte (#73, livrée le 21/12, décision 90 : la mer sur un bord et des lacs), puis le tsunami (#76). Ensuite : la recherche et développement (#85, #86).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -658,7 +658,25 @@ Troisième apocalypse, dans l'ordre choisi par le PO (décision 89). Elle apport
 ### Points à surveiller
 - Le métal céleste ne sert encore à rien : il attend la forge (#86) et la monnaie (#87).
 - Le villageois qui porte du métal montre le sac d'or (pas encore de dessin à lui).
-- Suite : l'eau sur la carte (#73), puis le tsunami (#76).
+- Suite : l'eau sur la carte (#73, livrée), puis le tsunami (#76).
+
+## L'eau sur la carte (#73, 21/12, décision 90)
+Le tsunami demande une côte. Le PO a choisi (décision 90) : la mer sur un bord et 2 ou 3 petits lacs, sans rivière pour l'instant.
+### Ce qui est livré
+- `MapGen` : `Thing.WATER` (et `Ground.WATER`) ; `_place_water()` après les bosquets et le camp ennemi (tirage à part, graine `:eau`) ; `_place_sea()` sur le bord le plus proche de la Maison commune (`sea_side` : 0 x = 0, 1 y = 0, 2 x = max, 3 y = max ; `_sea_sides()` écarte en Conquête les deux bords du coin du camp), côte qui ondule (`coast_depth`) ; `_place_lakes()` (taches rondes au bord qui ondule, loin de la Maison commune, de la mer, des grottes et du camp, `lakes` : leurs centres) ; `is_water`, `is_sea`, `water_tiles`, `edge_distance`, `shore_distances`. L'eau n'est pas « walkable » ; `_connect` contourne l'eau (`_line_hits_cave` voit aussi l'eau, `_link` ne passe pas dedans, `_open` ne la vide pas). `ground_image()` : bleu 1 dans l'eau, 0,5 et 0,25 sur les deux tuiles de la plage ; rouge = profondeur dans l'eau.
+- Le dessin : `ground.gdshader` peint l'eau opaque (rampe Eau, plus sombre au large, reflets qui ondulent par pas de 1/8 s, écume qui va et vient sur la rive) et une plage de sable (sable mouillé contre l'eau). Pas de nouvelle image.
+- `Game` : `_register_water()` (tuiles prises dans `_occupied_tiles` : ni bâtiment, ni ressource, ni touffe, ni gibier ; cases bouchées par `PathGrid.mark_water`), `is_water_tile`, `is_water_at`, `water_count`, `land_point(pos, vers)` ; `_fault_forbidden` arrête la faille au bord de l'eau ; `nearest_exit` ne part pas par la mer ; `meteor_impact` dans l'eau : une gerbe (`Crater.setup_splash`), ni cratère ni métal sur place ; `_check_water_seen()` (récit `eau`).
+- `PathGrid` : `mark_water`, `is_water_cell`, `dry_point(p, depuis)` ; `Unit.move_to` ramène sur la rive un ordre donné dans l'eau.
+- `Raids.spawn_tile` : une pointe dans la mer recule vers la Maison commune ; `Wildlife._edge_point` ne tire pas un point de mer.
+- Minicarte : `COLOR_WATER`. Réglages `[eau]` de `carte.cfg` (la clé `part` disparaît). Article `eau.md` (thème « Le monde »), `carte.md` relu ; récit `eau`.
+- Tests : `test_water` (26), `test_map_gen` adapté.
+- Recette : captures dans `/mnt/project-files/recette-eau/` ; scénarios B dans `PLAN.md`.
+### Valeurs 🟡 (choix de Claude, à valider en jouant)
+- Mer de 8 % du côté (15 tuiles, 46 m), côte qui ondule de 5 tuiles ; 0,7 lac pour 100 × 100 tuiles (3 sur la grande carte), rayon de 3 à 6 tuiles, à 26 tuiles au moins de la Maison commune et 30 entre eux ; plage de deux tuiles.
+### Points à surveiller
+- Le dessin de l'eau est tout entier dans le shader du sol : les arbres de la rive sud cachent une partie des lacs (perspective).
+- Pas encore : rivière et gués (décision 33), pêche, bateaux ; l'eau ne gèle pas en hiver.
+- Suite : le tsunami (#76) sur la côte.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

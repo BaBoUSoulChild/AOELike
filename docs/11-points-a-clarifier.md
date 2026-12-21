@@ -31,6 +31,12 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 ## Journal des décisions
 
+### 21 décembre 2026, l'eau sur la carte
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 90 | Quelle eau mettre sur la carte avant le tsunami ? | La mer sur un bord (tirée au sort ; Claude la met sur le bord le plus proche de la Maison commune) et 2 ou 3 petits lacs. Le tsunami est toujours possible. Pas de réglage à l'écran titre ni de rivière pour l'instant. | [Monde](07-carte-temps-monde.md#71-la-carte), #73, #76 |
+
 ### 20 décembre 2026, la suite des cataclysmes
 
 | # | Question | Décision | Où c'est reporté |

@@ -94,6 +94,10 @@ func spawn_tile(side: String) -> Vector2i:
 			tile = Vector2i(w - 1 - EDGE_INSET, h - 1 - EDGE_INSET)
 		_:
 			tile = Vector2i(EDGE_INSET, h - 1 - EDGE_INSET)
+	# une pointe dans la mer (#73) : ils arrivent par la côte
+	if game.is_water_tile(tile):
+		var p: Vector2 = game.land_point(game._tile_to_screen(tile.x, tile.y), game._tile_to_screen(game.TC_TILE.x, game.TC_TILE.y))
+		tile = IsoUtils.round_tile(IsoUtils.screen_to_tile(p))
 	return tile
 
 func _start(i: int) -> void:

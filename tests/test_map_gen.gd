@@ -3,7 +3,7 @@ extends "res://tests/base_test.gd"
 ## Génération de la grande carte (#132) : taille réglable dans carte.cfg,
 ## forêts en massifs, clairières, bosquets, collines, gisements groupés,
 ## départ équitable, tout relié au village ; une graine affichée et
-## rejouable ; l'eau (#73) préparée sans être posée.
+## rejouable ; l'eau (#73) posée (voir test_water).
 
 func wants_landscape() -> bool:
 	return true
@@ -35,8 +35,8 @@ func run() -> void:
 func _check_settings() -> void:
 	check(Carte.size() == Vector2i(192, 192) and Echelle.map_override == Vector2i(96, 96),
 		"carte.cfg : 192 × 192 tuiles par défaut (576 m) ; les tests forcent leur taille")
-	check(MapGen.Ground.has("WATER") and Carte.num("eau", "part", -1.0) == 0.0,
-		"l'eau (#73) a déjà son type de sol, mais n'est pas posée")
+	check(MapGen.Ground.has("WATER") and Carte.num("eau", "mer", -1.0) == 1.0 and Carte.num("eau", "lacs", -1.0) > 0.0,
+		"l'eau (#73) : la mer et des lacs (voir test_water)")
 
 func _check_plan_rules() -> void:
 	var g := MapGen.new()

@@ -224,6 +224,11 @@ static func values() -> Dictionary:
 		"arbres.grand_bois": TreeSizes.wood("grand"),
 		# la grande carte (#132) : resources/carte.cfg
 		"carte.zone_libre": Echelle.metres(Carte.num("depart", "zone_libre", 7.0)),
+		"eau.mer": roundi(Echelle.metres(Carte.num("eau", "mer_profondeur", 0.08) * Echelle.map_size().x)),
+		"eau.lacs": roundi(Carte.num("eau", "lacs", 0.7) * Echelle.map_size().x * Echelle.map_size().y / 10000.0),
+		"eau.lac_min": roundi(Echelle.metres(Carte.whole("eau", "lac_rayon_min", 3) * 2)),
+		"eau.lac_max": roundi(Echelle.metres(Carte.whole("eau", "lac_rayon_max", 6) * 2)),
+		"eau.lac_distance": roundi(Echelle.metres(Carte.num("eau", "lac_distance_min", 26.0))),
 		"carte.bois_min": Echelle.metres(Carte.num("depart", "bois_min", 9.0)),
 		"carte.bois_max": Echelle.metres(Carte.num("depart", "bois_max", 15.0)),
 		"carte.gisement_min": Echelle.metres(Carte.num("depart", "gisement_min", 12.0)),

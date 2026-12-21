@@ -62,6 +62,35 @@ func setup(map_w: int, map_h: int) -> void:
 	astar.update()
 	_count.resize(size.x * size.y)
 	_count.fill(0)
+	_water.resize(size.x * size.y)
+	_water.fill(0)
+
+# --- L'eau (#73) ----------------------------------------------------------------
+## Les cases d'eau (la mer, les lacs) : bouchées pour toujours. Un ordre
+## donné dans l'eau s'arrête sur la rive.
+var _water := PackedByteArray()
+
+## Ces tuiles sont de l'eau : leurs cases sont bouchées.
+func mark_water(tiles: Array[Vector2i]) -> void:
+	var cells: Array[Vector2i] = []
+	for t: Vector2i in tiles:
+		for c: Vector2i in tile_cells(t):
+			if in_bounds(c):
+				_water[c.y * size.x + c.x] = 1
+				cells.append(c)
+	block_cells(cells, 1)
+
+func is_water_cell(c: Vector2i) -> bool:
+	return in_bounds(c) and _water[c.y * size.x + c.x] == 1
+
+## Un point sur la terre ferme : celui-ci, ou, s'il est dans l'eau, le
+## centre de la case libre la plus proche (vers `from`).
+func dry_point(p: Vector2, from: Vector2) -> Vector2:
+	var c: Vector2i = cell_of(p)
+	if not is_water_cell(c):
+		return p
+	var k: Vector2i = nearest_free(c, 96, cell_space(from))
+	return cell_center(k) if k.x >= 0 else from
 
 # --- Coordonnées ---------------------------------------------------------------
 ## Case (non bornée) qui contient ce point de l'écran.

@@ -22,10 +22,10 @@ var _close: Button
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP  # un tap sur le bandeau ne touche pas la carte
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.12, 0.18, 0.9)
-	style.border_color = Color(0.4, 0.8, 1.0, 0.9)
+	style.bg_color = Color(Charte.VOILE, 0.9)  # charte § 12.7
+	style.border_color = Color(Charte.OR_CLAIR, 0.8)
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(6)
+	style.set_corner_radius_all(8)
 	style.content_margin_left = 12.0
 	style.content_margin_right = 8.0
 	style.content_margin_top = 4.0

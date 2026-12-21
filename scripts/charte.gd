@@ -182,6 +182,44 @@ static func panel_theme() -> Theme:
 	t.set_color("font_color", "LineEdit", PRUNE)
 	t.set_color("font_placeholder_color", "LineEdit", Color(PRUNE, 0.5))
 	t.set_color("caret_color", "LineEdit", PRUNE)
+	for type: String in ["CheckBox", "CheckButton"]:
+		for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+			t.set_color(c, type, PRUNE)
+		_flat_toggle(t, type)
+	_switch_icons(t)
+	t.set_color("font_color", "RichTextLabel", PRUNE)
+	t.set_color("default_color", "RichTextLabel", PRUNE)
+	# le sommaire de l'encyclopédie
+	var clear := StyleBoxEmpty.new()
+	t.set_stylebox("panel", "Tree", clear)
+	t.set_stylebox("focus", "Tree", clear)
+	var sel := StyleBoxFlat.new()
+	sel.bg_color = BRUME
+	sel.border_color = LILAS
+	sel.set_border_width_all(1)
+	sel.set_corner_radius_all(4)
+	t.set_stylebox("selected", "Tree", sel)
+	t.set_stylebox("selected_focus", "Tree", sel)
+	t.set_color("font_color", "Tree", PRUNE)
+	t.set_color("font_selected_color", "Tree", PRUNE)
+	t.set_color("guide_color", "Tree", Color(BOIS, 0.25))
+	t.set_color("children_hl_line_color", "Tree", Color(BOIS, 0.25))
+	t.set_color("relationship_line_color", "Tree", Color(BOIS, 0.35))
+	t.set_stylebox("normal", "RichTextLabel", clear)
+	for type: String in ["VScrollBar", "HScrollBar"]:
+		var track := StyleBoxFlat.new()
+		track.bg_color = Color(CREME_OMBRE, 0.9)
+		track.set_corner_radius_all(4)
+		track.set_content_margin_all(3.0)
+		var grab := StyleBoxFlat.new()
+		grab.bg_color = Color(BOIS, 0.7)
+		grab.set_corner_radius_all(4)
+		var grab_hi: StyleBoxFlat = grab.duplicate()
+		grab_hi.bg_color = BOIS_SOMBRE
+		t.set_stylebox("scroll", type, track)
+		t.set_stylebox("grabber", type, grab)
+		t.set_stylebox("grabber_highlight", type, grab_hi)
+		t.set_stylebox("grabber_pressed", type, grab_hi)
 	t.set_color("font_color", "PopupMenu", PRUNE)
 	t.set_color("font_hover_color", "PopupMenu", PRUNE)
 	var pop := panel_box()
@@ -235,3 +273,264 @@ static func style_on_map(l: Label, font_size: int = SIZE_TEXT, italic_color: Col
 	l.add_theme_color_override("font_color", italic_color)
 	l.add_theme_color_override("font_outline_color", Color(VOILE, 0.85))
 	l.add_theme_constant_override("outline_size", 4)
+
+# --- Les écrans de la partie --------------------------------------------------------
+## Deux surfaces, comme sur l'écran titre :
+## - le voile prune (`veil_box`), pour ce qui reste posé sur la carte pendant
+##   qu'on joue (barres, notifications, narrateur, fiches), comme les boutons
+##   discrets de l'accueil ;
+## - le parchemin (`panel_box`), pour ce qu'on lit le jeu arrêté (fin de partie,
+##   menu, encyclopédie, chronique, tutoriel), comme les Réglages.
+
+## Les couleurs de sens, tirées des rampes du décor (§ 12.3) : jamais de vert
+## ou de rouge purs.
+const VERT: Color = Color("7fb08a")       # récolte, réussite (feuillage moyen)
+const VERT_SOMBRE: Color = Color("5f907a")
+const ROUGE: Color = Color("c4734f")      # alerte, défaite (automne sombre)
+const ROUGE_SOMBRE: Color = Color("9a5a5a")
+## L'alerte des notifications : une brique rosée, plus rouge que l'automne
+## pour qu'on la distingue d'un refus (orange) d'un coup d'œil.
+const ALERTE: Color = Color("d9625a")
+const ORANGE: Color = Color("e0945c")     # refus, avertissement (automne moyen)
+const BLEU: Color = Color("79a2cc")       # production, liens (eau moyenne)
+const BLEU_CLAIR: Color = Color("a3c4de")
+
+## Tailles des écrans de la partie.
+const SIZE_HEADING: int = 34      # « Victoire ! », titre d'une grande fenêtre
+const SIZE_PANEL_TITLE: int = 20  # titre d'un panneau
+
+## Le voile prune d'un élément posé sur la carte : prune transparent, liseré
+## crème discret (ou de la couleur `accent`, pour une alerte), coins ronds.
+static func veil_box(accent: Color = Color(CREME, 0.35), alpha: float = 0.86, radius: int = 8) -> StyleBoxFlat:
+	var box := StyleBoxFlat.new()
+	box.bg_color = Color(VOILE, alpha)
+	box.border_color = accent
+	box.set_border_width_all(1)
+	box.set_corner_radius_all(radius)
+	box.set_content_margin_all(8.0)
+	box.content_margin_left = 12.0
+	box.content_margin_right = 12.0
+	box.anti_aliasing = true
+	box.shadow_color = Color(VOILE, 0.3)
+	box.shadow_size = 3
+	box.shadow_offset = Vector2(0, 2)
+	return box
+
+## Le parchemin d'une grande fenêtre, avec une bordure de la couleur `border`
+## (bois par défaut, or pour une victoire, brique pour une défaite).
+static func parchment_box(border: Color = BOIS, width: int = 2) -> StyleBoxFlat:
+	var box := panel_box()
+	box.border_color = border
+	box.set_border_width_all(width)
+	box.set_content_margin_all(24.0)
+	return box
+
+## Un grand titre (Cinzel) : or clair à contour prune, comme le nom du jeu
+## mais plus petit ; `color` le teinte (brique pour une défaite).
+static func style_heading(l: Label, font_size: int = SIZE_HEADING, color: Color = OR) -> void:
+	l.add_theme_font_override("font", title_font())
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_outline_color", PRUNE)
+	l.add_theme_constant_override("outline_size", maxi(4, font_size / 7))
+	l.add_theme_color_override("font_shadow_color", Color(VOILE, 0.35))
+	l.add_theme_constant_override("shadow_offset_x", 0)
+	l.add_theme_constant_override("shadow_offset_y", maxi(2, font_size / 14))
+
+## Un texte de la charte (Philosopher, ou sa graisse) d'une couleur donnée.
+static func style_text(l: Control, font_size: int = SIZE_TEXT, color: Color = PRUNE, bold: bool = false) -> void:
+	l.add_theme_font_override("font", bold_font() if bold else text_font())
+	l.add_theme_font_size_override("font_size", font_size)
+	l.add_theme_color_override("font_color", color)
+
+## Le filet : un trait d'or qui s'efface aux deux bouts, un losange au milieu
+## (sous le nom du jeu, sous le titre d'une grande fenêtre).
+static func rule_texture(w: int = 360, h: int = 14) -> Texture2D:
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	@warning_ignore("integer_division")
+	var mid: int = h / 2
+	for x in w:
+		var d: float = absf(float(x) - w * 0.5) / (w * 0.5)
+		var a: float = clampf(1.0 - d, 0.0, 1.0)
+		img.set_pixel(x, mid, Color(OR, a))
+		img.set_pixel(x, mid + 1, Color(PRUNE, a * 0.6))
+	for y in h:
+		var half: int = mid - absi(y - mid)
+		@warning_ignore("integer_division")
+		for x in range(w / 2 - half, w / 2 + half + 1):
+			@warning_ignore("integer_division")
+			img.set_pixel(x, y, OR if absi(x - w / 2) + absi(y - mid) < mid - 1 else PRUNE)
+	return ImageTexture.create_from_image(img)
+
+## Le filet, prêt à poser dans une colonne.
+static func rule(w: int = 360, h: int = 14) -> TextureRect:
+	var rect := TextureRect.new()
+	rect.texture = rule_texture(w, h)
+	rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return rect
+
+## Un bouton de la partie posé sur la carte (« Menu », « Pause », « Chronique »,
+## les jumelles…) : voile prune plus dense que sur l'accueil, pour se lire
+## aussi sur la forêt (#179), liseré crème, survol lilas.
+static func hud_button_box(state: String) -> StyleBoxFlat:
+	var box: StyleBoxFlat = veil_box(Color(CREME, 0.45), 0.82, 8)
+	box.content_margin_top = 3.0
+	box.content_margin_bottom = 3.0
+	box.content_margin_left = 10.0
+	box.content_margin_right = 10.0
+	match state:
+		"hover", "focus":
+			box.bg_color = Color(LILAS_SOMBRE, 0.9)
+			box.border_color = Color(CREME, 0.8)
+		"pressed":
+			box.bg_color = Color(OR_SOMBRE, 0.92)
+			box.border_color = OR_CLAIR
+		"disabled":
+			box.bg_color = Color(VOILE, 0.5)
+			box.border_color = Color(CREME, 0.2)
+	return box
+
+## Habille un bouton de la partie (voir `hud_button_box`) ; un bouton à
+## bascule enfoncé passe en or, comme les modes de l'accueil.
+static func style_hud_button(b: Button, font_size: int = -1) -> void:
+	for state: String in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+		var st: String = "pressed" if state == "hover_pressed" else state
+		b.add_theme_stylebox_override(state, hud_button_box(st))
+	b.add_theme_color_override("font_color", CREME)
+	b.add_theme_color_override("font_hover_color", Color.WHITE)
+	b.add_theme_color_override("font_pressed_color", VOILE)
+	b.add_theme_color_override("font_hover_pressed_color", VOILE)
+	b.add_theme_color_override("font_focus_color", CREME)
+	b.add_theme_color_override("font_disabled_color", Color(CREME, 0.45))
+	b.add_theme_font_override("font", text_font())
+	if font_size > 0:
+		b.add_theme_font_size_override("font_size", font_size)
+	b.set_meta("charte", Kind.QUIET)
+
+## Le thème de l'interface de la partie, posé sur chaque élément de premier
+## niveau de la couche d'interface : Philosopher partout, textes crème à
+## liseré prune, boutons et panneaux en voile prune, barres de défilement
+## lilas. Les écrans redessinés précisent le reste (parchemin, titres).
+static var _game_theme: Theme = null
+
+static func game_theme() -> Theme:
+	if _game_theme != null:
+		return _game_theme
+	var t := Theme.new()
+	t.default_font = text_font()
+	t.default_font_size = SIZE_TEXT - 1
+	t.set_color("font_color", "Label", CREME)
+	t.set_color("font_outline_color", "Label", Color(VOILE, 0.9))
+	t.set_color("default_color", "RichTextLabel", CREME)
+	t.set_font("normal_font", "RichTextLabel", text_font())
+	t.set_font("bold_font", "RichTextLabel", bold_font())
+	for type: String in ["Button", "MenuButton", "OptionButton"]:
+		for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+			t.set_stylebox(state, type, hud_button_box(state))
+		t.set_stylebox("hover_pressed", type, hud_button_box("pressed"))
+		t.set_color("font_color", type, CREME)
+		t.set_color("font_hover_color", type, Color.WHITE)
+		t.set_color("font_focus_color", type, CREME)
+		t.set_color("font_pressed_color", type, VOILE)
+		t.set_color("font_hover_pressed_color", type, VOILE)
+		t.set_color("font_disabled_color", type, Color(CREME, 0.45))
+	_switch_icons(t)
+	for type: String in ["CheckBox", "CheckButton"]:
+		_flat_toggle(t, type)
+		t.set_color("font_color", type, CREME)
+		t.set_color("font_hover_color", type, Color.WHITE)
+		t.set_color("font_pressed_color", type, CREME)
+		t.set_color("font_hover_pressed_color", type, Color.WHITE)
+		t.set_color("font_focus_color", type, CREME)
+	t.set_stylebox("panel", "PanelContainer", veil_box())
+	t.set_stylebox("panel", "Panel", veil_box())
+	var tip: StyleBoxFlat = veil_box(Color(OR, 0.7), 0.95, 6)
+	tip.set_content_margin_all(6.0)
+	t.set_stylebox("panel", "TooltipPanel", tip)
+	t.set_color("font_color", "TooltipLabel", CREME)
+	t.set_font("font", "TooltipLabel", text_font())
+	var bar_back := StyleBoxFlat.new()
+	bar_back.bg_color = Color(VOILE, 0.6)
+	bar_back.set_corner_radius_all(3)
+	var bar_fill := StyleBoxFlat.new()
+	bar_fill.bg_color = OR
+	bar_fill.set_corner_radius_all(3)
+	t.set_stylebox("background", "ProgressBar", bar_back)
+	t.set_stylebox("fill", "ProgressBar", bar_fill)
+	for type: String in ["VScrollBar", "HScrollBar"]:
+		var track := StyleBoxFlat.new()
+		track.bg_color = Color(VOILE, 0.35)
+		track.set_corner_radius_all(4)
+		track.set_content_margin_all(3.0)
+		var grab := StyleBoxFlat.new()
+		grab.bg_color = Color(LILAS, 0.8)
+		grab.set_corner_radius_all(4)
+		var grab_hi: StyleBoxFlat = grab.duplicate()
+		grab_hi.bg_color = BRUME
+		t.set_stylebox("scroll", type, track)
+		t.set_stylebox("grabber", type, grab)
+		t.set_stylebox("grabber_highlight", type, grab_hi)
+		t.set_stylebox("grabber_pressed", type, grab_hi)
+	_game_theme = t
+	return t
+
+## Une case à cocher ou un interrupteur sans fond de bouton (sinon ils
+## prendraient celui des boutons du thème) ; un léger voile au survol.
+static func _flat_toggle(t: Theme, type: String) -> void:
+	var none := StyleBoxEmpty.new()
+	none.content_margin_left = 4.0
+	none.content_margin_right = 4.0
+	var hover := StyleBoxFlat.new()
+	hover.bg_color = Color(LILAS, 0.18)
+	hover.set_corner_radius_all(6)
+	hover.content_margin_left = 4.0
+	hover.content_margin_right = 4.0
+	for state: String in ["normal", "pressed", "focus", "disabled"]:
+		t.set_stylebox(state, type, none)
+	t.set_stylebox("hover", type, hover)
+	t.set_stylebox("hover_pressed", type, hover)
+
+## Un interrupteur dessiné aux couleurs de la charte : piste or et bouton
+## crème quand il est allumé, piste lilas quand il est éteint.
+static var _switches: Dictionary = {}
+
+static func switch_icon(on: bool, enabled: bool = true) -> Texture2D:
+	var key: String = "%s%s" % [on, enabled]
+	if _switches.has(key):
+		return _switches[key]
+	var w: int = 36
+	var h: int = 20
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var track: Color = OR if on else LILAS
+	var edge: Color = OR_SOMBRE if on else LILAS_SOMBRE
+	var knob_x: float = w - h * 0.5 if on else h * 0.5
+	var r: float = h * 0.5
+	for y in h:
+		for x in w:
+			var p := Vector2(x + 0.5, y + 0.5)
+			# la piste : un rectangle aux bouts ronds
+			var cx: float = clampf(p.x, r, w - r)
+			var d: float = p.distance_to(Vector2(cx, r))
+			var c := Color(0, 0, 0, 0)
+			if d <= r - 0.5:
+				c = track
+			if d > r - 2.0 and d <= r - 0.5:
+				c = edge
+			var k: float = p.distance_to(Vector2(knob_x, r))
+			if k <= r - 3.0:
+				c = CREME if k <= r - 4.5 else edge
+			if not enabled and c.a > 0.0:
+				c = Color(c, 0.45)
+			img.set_pixel(x, y, c)
+	var tex := ImageTexture.create_from_image(img)
+	_switches[key] = tex
+	return tex
+
+static func _switch_icons(t: Theme) -> void:
+	t.set_icon("checked", "CheckButton", switch_icon(true))
+	t.set_icon("unchecked", "CheckButton", switch_icon(false))
+	t.set_icon("checked_disabled", "CheckButton", switch_icon(true, false))
+	t.set_icon("unchecked_disabled", "CheckButton", switch_icon(false, false))
+	t.set_icon("checked_mirrored", "CheckButton", switch_icon(true))
+	t.set_icon("unchecked_mirrored", "CheckButton", switch_icon(false))

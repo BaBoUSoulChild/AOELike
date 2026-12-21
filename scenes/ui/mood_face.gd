@@ -6,8 +6,8 @@ class_name MoodFace
 ## souriant (content), jaune et neutre, rouge et triste (mécontent).
 
 const SIZE: float = 18.0
-const COLORS: Array[Color] = [Color(0.45, 0.82, 0.35), Color(0.95, 0.8, 0.3), Color(0.92, 0.35, 0.25)]
-const INK: Color = Color(0.12, 0.09, 0.07)
+const COLORS: Array[Color] = [Color("8fc46e"), Charte.OR, Charte.ALERTE]  # charte § 12.7
+const INK: Color = Charte.PRUNE
 
 var level: Mood.Level = Mood.Level.CONTENT:
 	set(value):

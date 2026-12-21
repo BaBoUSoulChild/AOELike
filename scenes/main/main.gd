@@ -164,20 +164,7 @@ func _dress_title() -> void:
 
 ## Le filet : un trait d'or qui s'efface aux deux bouts, un losange au milieu.
 func _rule_texture() -> Texture2D:
-	var w: int = 360
-	var h: int = 14
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	var mid: int = h / 2
-	for x in w:
-		var d: float = absf(float(x) - w * 0.5) / (w * 0.5)
-		var a: float = clampf(1.0 - d, 0.0, 1.0)
-		img.set_pixel(x, mid, Color(Charte.OR, a))
-		img.set_pixel(x, mid + 1, Color(Charte.PRUNE, a * 0.6))
-	for y in h:
-		var half: int = mid - absi(y - mid)
-		for x in range(w / 2 - half, w / 2 + half + 1):
-			img.set_pixel(x, y, Charte.OR if absi(x - w / 2) + absi(y - mid) < mid - 1 else Charte.PRUNE)
-	return ImageTexture.create_from_image(img)
+	return Charte.rule_texture()
 
 func _build_mode_choice() -> void:
 	var vbox: VBoxContainer = $CenterContainer/VBoxContainer

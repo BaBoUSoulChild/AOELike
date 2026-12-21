@@ -7,9 +7,10 @@ class_name HealthBar
 ## elle le suit ; elle est dessinée au-dessus des autres personnages.
 
 const HEIGHT: float = 4.0
-const COLOR_HIGH: Color = Color(0.35, 0.85, 0.3)
-const COLOR_MID: Color = Color(0.95, 0.8, 0.2)
-const COLOR_LOW: Color = Color(0.9, 0.25, 0.2)
+## Les couleurs de la charte (§ 12.7), assez vives pour se lire sur le décor.
+const COLOR_HIGH: Color = Color("8fc46e")
+const COLOR_MID: Color = Charte.OR
+const COLOR_LOW: Color = Charte.ALERTE
 
 var width: float = 32.0
 var ratio: float = 1.0
@@ -36,5 +37,5 @@ func fill_color() -> Color:
 
 func _draw() -> void:
 	var left: float = -width / 2.0
-	draw_rect(Rect2(left - 1.0, -1.0, width + 2.0, HEIGHT + 2.0), Color(0.0, 0.0, 0.0, 0.75))
+	draw_rect(Rect2(left - 1.0, -1.0, width + 2.0, HEIGHT + 2.0), Color(Charte.VOILE, 0.8))
 	draw_rect(Rect2(left, 0.0, width * ratio, HEIGHT), fill_color())

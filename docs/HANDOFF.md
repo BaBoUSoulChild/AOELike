@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191), puis l'environnement : sol, arbres, ressources, nuages, météo, ciel et minicarte (PR #194, à fusionner après la #192). Le même jour, la **musique et les bruitages en 8 bits**, fabriqués par du code (#59, décision 86, PR à fusionner). Le 20/12, le PO a demandé de finir d'abord le mode Cataclysme (décision 89) : la tornade (#75, livrée), puis la pluie de météorites et le métal céleste (#77, livrés), puis l'eau sur la carte (#73, livrée le 21/12, décision 90 : la mer sur un bord et des lacs), puis le tsunami et la digue (#76, livrés le 21/12) : le mode Cataclysme est complet. Le 21/12, la recherche et développement : la bibliothèque et l'arbre des techniques (#85, PR #219 à fusionner), puis la forge du métal céleste (#86, PR posée sur la #219) ; une PR par nouveauté (décision 91).
+État au 21 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191), puis l'environnement : sol, arbres, ressources, nuages, météo, ciel et minicarte (PR #194, à fusionner après la #192). Le même jour, la **musique et les bruitages en 8 bits**, fabriqués par du code (#59, décision 86, PR à fusionner). Le 20/12, le PO a demandé de finir d'abord le mode Cataclysme (décision 89) : la tornade (#75, livrée), puis la pluie de météorites et le métal céleste (#77, livrés), puis l'eau sur la carte (#73, livrée le 21/12, décision 90 : la mer sur un bord et des lacs), puis le tsunami et la digue (#76, livrés le 21/12) : le mode Cataclysme est complet. Le 21/12 aussi, toute l'interface de la partie suit la charte graphique de l'accueil (décision 91). Le 21/12 encore, la recherche et développement : la bibliothèque et l'arbre des techniques (#85), puis la forge du métal céleste (#86) ; une PR par nouveauté (décision 91). Le soir du 21/12, à la demande du PO, les six PR ouvertes (#219 recherche, #220 forge, #221 jumelles, #222 gorge, #231 charte, #232 zoom et coucou) sont regroupées dans une seule PR de fusion.
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -48,6 +48,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Musique et bruitages 8 bits** | sons fabriqués par du code, musique qui suit la partie, 8 bruitages, volumes (#59, décision 86) | livré, PR à fusionner |
 | **Érable roux et plumet** | une sixième espèce d'arbre aux quatre saisons ; un plumet rouge au chevalier dans son médaillon de loin (sans ticket) | livré, PR à fusionner |
 | **Jumelles : le total, et survivants visibles dans les ruines** | chiffre des jumelles = tous les personnages ; ceux à l'abri dans un bâtiment en ruine errent sur son sol (demande du PO du 21/12, sans ticket) | livré, PR à fusionner |
+| **La charte dans toute l'interface** | les écrans de la partie habillés comme l'accueil : voile prune sur la carte, parchemin pour les fenêtres (décision 91, sans ticket) | livré, PR à fusionner |
 | 22 — Recherche et développement | #85 bibliothèque et techniques (PR #219) ; #86 forge (PR posée sur la #219) ; #77 livré | en cours |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
@@ -757,6 +758,25 @@ Le PO a vu une faille par-dessus un lac : « si ça touche l'eau, il faut pouvoi
 - La gorge reste infranchissable et sans gué ni pont (backlog). Une faille qui frôle seulement la rive se remplit aussi.
 - Une faille d'une sauvegarde d'avant l'eau, qui tombe aujourd'hui dans un lac, est découpée au bord de l'eau et pleine.
 - La vague d'un tsunami ne remplit pas une faille loin de l'eau permanente.
+
+## La charte dans toute l'interface (21/12, décision 91)
+Demande du PO du 21/12, capture de l'écran « Victoire ! » à l'appui : « respecter la belle charte graphique de l'accueil », et se poser la question de tous les éléments d'interface. Le PO a validé un premier essai (l'écran de fin) puis l'habillage « voile prune + parchemin ». Pas de ticket GitHub.
+
+### Ce qui est livré
+- `scripts/charte.gd` : `veil_box`, `parchment_box`, `hud_button_box` / `style_hud_button`, `style_heading` (Cinzel), `style_text`, `rule` / `rule_texture` (le filet d'or, partagé avec l'écran titre), `switch_icon` (interrupteurs dessinés), `game_theme()` (le thème de la partie) ; `panel_theme()` complété (cases, interrupteurs, sommaire `Tree`, barres de défilement, `RichTextLabel`) ; couleurs de sens `VERT`, `ROUGE`, `ALERTE`, `ORANGE`, `BLEU`, `BLEU_CLAIR`.
+- `game.gd` : `_apply_charte_theme()` pose `Charte.game_theme()` sur chaque élément de premier niveau de `UILayer` (aussi ceux ajoutés plus tard, par `child_entered_tree`) ; `hud_box()` et `_darken_button()` passent par la charte ; bandeau des ressources, objectif, barre de production, pastilles et rectangle de sélection aux couleurs de la charte.
+- Voile prune : narrateur, notifications, fiches (personnage, bâtiment, grotte), menu « Construire », multi-sélection, panneau Cataclysme, ligne d'aide, bandeau Pause, tutoriel et sa flèche, horloge.
+- Parchemin : écran de fin, menu de la partie, encyclopédie (aussi sur l'accueil), chronique. Intertitres de l'encyclopédie en bois sombre et liens en bleu d'eau sombre (`Encyclopedia.TITLE_COLOR`, `to_bbcode`).
+- Barres de vie, humeur, fantôme de pose : vert, or, brique, contour prune.
+- Tests : `test_charte_jeu` (19 vérifications, captures de chaque écran avec `--shots`).
+
+### Valeurs 🟡 (choix de Claude, à valider en jouant)
+- Opacité du voile : 82 % pour les boutons, 86 à 92 % pour les panneaux ; alerte `#d9625a`, vert des barres de vie `#8fc46e`.
+
+### Points à surveiller
+- Restent à l'ancien style des images, pas des styles : anneaux de sélection, icônes du bandeau des ressources, portraits des boutons de production.
+- Philosopher est un peu plus étroite que la police d'avant : aucun débordement vu sur les captures 1280 × 720, à vérifier sur téléphone.
+- Pas joué dans le navigateur : à faire par le PO dans la version en ligne.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

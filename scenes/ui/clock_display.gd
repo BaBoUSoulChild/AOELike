@@ -31,7 +31,7 @@ class Dial extends Control:
 			else t / GameClock.NIGHT_START
 		var base: Vector2 = Vector2(size.x * 0.5, size.y - 3.0)
 		var radius: Vector2 = Vector2(size.x * 0.5 - 7.0, size.y - 10.0)
-		var sky: Color = Color(0.43, 0.42, 0.59, 0.85) if night else Color(0.64, 0.77, 0.87, 0.85)
+		var sky: Color = Color(Charte.LILAS_SOMBRE, 0.85) if night else Color(Charte.BLEU_CLAIR, 0.85)
 		var arc: PackedVector2Array = []
 		for i in 17:
 			var a: float = PI + PI * float(i) / 16.0
@@ -40,8 +40,8 @@ class Dial extends Control:
 		fill.append(base + Vector2(radius.x, 0.0))
 		fill.append(base - Vector2(radius.x, 0.0))
 		draw_colored_polygon(fill, sky)
-		draw_polyline(arc, Color(0.95, 0.85, 0.55), 1.5)
-		draw_line(base - Vector2(radius.x + 3.0, 0.0), base + Vector2(radius.x + 3.0, 0.0), Color(0.5, 0.69, 0.54), 2.0)
+		draw_polyline(arc, Charte.OR, 1.5)
+		draw_line(base - Vector2(radius.x + 3.0, 0.0), base + Vector2(radius.x + 3.0, 0.0), Charte.VERT_SOMBRE, 2.0)
 		var a2: float = PI + PI * clampf(p, 0.0, 1.0)
 		var at: Vector2 = base + Vector2(cos(a2) * radius.x, sin(a2) * radius.y)
 		var tex: Texture2D = TEX_MOON if night else TEX_SUN
@@ -64,9 +64,8 @@ func setup(game_clock: GameClock) -> void:
 	dial.mouse_filter = Control.MOUSE_FILTER_PASS
 	add_child(dial)
 	date_label = Label.new()
-	date_label.add_theme_font_size_override("font_size", 14)
-	date_label.add_theme_color_override("font_color", Color(1, 0.95, 0.8))
-	date_label.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04, 1))
+	Charte.style_text(date_label, 14, Charte.OR_CLAIR)
+	date_label.add_theme_color_override("font_outline_color", Charte.VOILE)
 	date_label.add_theme_constant_override("outline_size", 4)
 	date_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	date_label.mouse_filter = Control.MOUSE_FILTER_PASS

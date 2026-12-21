@@ -10,8 +10,10 @@ class_name EndScreen
 signal replay_requested
 signal title_requested
 
-const VICTORY_COLOR: Color = Color(0.95, 0.8, 0.35)
-const DEFEAT_COLOR: Color = Color(0.9, 0.4, 0.35)
+## La charte (§ 12.7) : un parchemin, comme les Réglages de l'écran titre ;
+## le titre en Cinzel, or pour une victoire, brique pour une défaite.
+const VICTORY_COLOR: Color = Charte.OR
+const DEFEAT_COLOR: Color = Charte.ROUGE
 const WIDTH: float = 520.0
 
 var title_label: Label
@@ -25,31 +27,26 @@ func _ready() -> void:
 	visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	add_to_group(NarratorBox.TRANSIENT_GROUP)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.1, 0.1, 0.13, 0.97)
-	style.border_color = VICTORY_COLOR
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(10)
-	style.set_content_margin_all(22.0)
-	add_theme_stylebox_override("panel", style)
+	add_theme_stylebox_override("panel", Charte.parchment_box(Charte.OR_SOMBRE, 3))
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 12)
+	box.add_theme_constant_override("separation", 10)
 	add_child(box)
 	title_label = Label.new()
-	title_label.add_theme_font_size_override("font_size", 34)
+	Charte.style_heading(title_label)
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title_label)
+	box.add_child(Charte.rule(320, 14))
 	reason_label = Label.new()
-	reason_label.add_theme_font_size_override("font_size", 17)
+	Charte.style_text(reason_label, Charte.SIZE_TEXT + 2, Charte.PRUNE, true)
 	reason_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	reason_label.custom_minimum_size.x = WIDTH
 	reason_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(reason_label)
 	summary_label = Label.new()
-	summary_label.add_theme_font_size_override("font_size", 15)
+	Charte.style_text(summary_label, Charte.SIZE_TEXT, Charte.PRUNE_MOYEN)
+	summary_label.add_theme_constant_override("line_spacing", 2)
 	summary_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	summary_label.custom_minimum_size.x = WIDTH
-	summary_label.modulate = Color(0.88, 0.88, 0.88)
 	box.add_child(summary_label)
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -57,12 +54,14 @@ func _ready() -> void:
 	box.add_child(buttons)
 	replay_button = Button.new()
 	replay_button.text = "Rejouer cette carte"
-	replay_button.custom_minimum_size = Vector2(200, 44)
+	replay_button.custom_minimum_size = Vector2(210, 46)
+	Charte.style_button(replay_button, Charte.Kind.MAIN, Charte.SIZE_BUTTON + 1)
 	replay_button.pressed.connect(func() -> void: replay_requested.emit())
 	buttons.add_child(replay_button)
 	title_button = Button.new()
 	title_button.text = "Écran titre"
-	title_button.custom_minimum_size = Vector2(200, 44)
+	title_button.custom_minimum_size = Vector2(210, 46)
+	Charte.style_button(title_button, Charte.Kind.NORMAL, Charte.SIZE_BUTTON + 1)
 	title_button.pressed.connect(func() -> void: title_requested.emit())
 	buttons.add_child(title_button)
 
@@ -71,7 +70,7 @@ func show_end(won: bool, reason: String, lines: Array[String], title: String = "
 	victory = won
 	title_label.text = title if title != "" else ("Victoire !" if won else "Défaite")
 	title_label.add_theme_color_override("font_color", VICTORY_COLOR if won else DEFEAT_COLOR)
-	(get_theme_stylebox("panel") as StyleBoxFlat).border_color = VICTORY_COLOR if won else DEFEAT_COLOR
+	(get_theme_stylebox("panel") as StyleBoxFlat).border_color = Charte.OR_SOMBRE if won else Charte.ROUGE_SOMBRE
 	reason_label.text = Encyclopedia.french_spacing(reason)
 	summary_label.text = Encyclopedia.french_spacing("\n".join(lines))
 	visible = true

@@ -10,10 +10,10 @@ const FONT_SIZE: int = 13
 const NAME_SIZE: int = 11
 const SYMBOL_SIZE: int = 18
 const MAX_WIDTH: float = 210.0
-const BG_COLOR: Color = Color(0.97, 0.94, 0.85, 0.95)
-const TEXT_COLOR: Color = Color(0.16, 0.12, 0.09)
-const NAME_COLOR: Color = Color(0.55, 0.36, 0.08)
-const SYMBOL_COLOR: Color = Color(0.85, 0.12, 0.08)
+const BG_COLOR: Color = Color(Charte.CREME, 0.96)
+const TEXT_COLOR: Color = Charte.PRUNE
+const NAME_COLOR: Color = Charte.BOIS_SOMBRE
+const SYMBOL_COLOR: Color = Charte.ROUGE_SOMBRE
 ## La pointe, sous la bulle, vers la tête du personnage.
 const TAIL: Vector2 = Vector2(7.0, 8.0)
 const FADE_IN: float = 0.15

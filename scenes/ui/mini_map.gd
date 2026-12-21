@@ -71,7 +71,7 @@ func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_toggle = Button.new()
 	_toggle.focus_mode = Control.FOCUS_NONE
-	_toggle.add_theme_font_size_override("font_size", 12)
+	Charte.style_hud_button(_toggle, 12)
 	_toggle.custom_minimum_size = Vector2(0.0, BUTTON_HEIGHT)
 	_toggle.pressed.connect(func() -> void: set_shown(not is_shown(), true))
 	add_child(_toggle)

@@ -274,6 +274,16 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B6 : sauvegarder pendant qu'elle passe, recharger : elle reprend sa route.
 - Captures en jeu du 20/12 : `/mnt/project-files/recette-tornade/`.
 
+## L'eau sur la carte (#73, décision 90)
+- A : `water` (26), `map_gen`, `pathfinding`, `meteors`, `encyclopedia`, `narrator`.
+- B1 : nouvelle partie : la minicarte montre une bande bleue sur un bord, et quelques taches bleues (les lacs).
+- B2 : aller voir la mer : une côte qui ondule, une plage de sable, l'écume qui va et vient, des reflets qui bougent ; le narrateur dit « Voici la mer… ».
+- B3 : un lac : envoyer un villageois de l'autre côté, il le contourne sans entrer dans l'eau ; un ordre au milieu du lac, il s'arrête sur la rive.
+- B4 : on ne peut pas poser un bâtiment sur l'eau (fantôme rouge).
+- B5 : mode Cataclysme, météorites sur un lac : une gerbe d'écume, pas de cratère.
+- B6 : en Survie, une vague qui vient du côté de la mer arrive sur la terre ferme.
+- Captures en jeu du 21/12 : `/mnt/project-files/recette-eau/`.
+
 ## La pluie de météorites et le métal céleste (#77, décision 89)
 - A : `meteors` (43), `cataclysm` (« Météorites » dans le panneau), `apocalypses`, `encyclopedia`, `narrator`, `save`.
 - B1 : mode Cataclysme, « Météorites » (le bouton ne déborde pas), force 4, avec ses signes : « Des traînées de feu zèbrent le ciel… », des traînées traversent le ciel ; 10 s plus tard, des ombres cerclées de rouge apparaissent au sol.

@@ -759,7 +759,7 @@ func start_rework() -> void:
 ## la reprise des fondations.
 func start_reinforce() -> void:
 	rework_kind = "renfort"
-	rework_needed = maxf(1.0, work_needed * Apocalypses.num("renfort", "travail", 0.25))
+	rework_needed = maxf(1.0, work_needed * Apocalypses.num("renfort", "travail", 0.25) * Techniques.factor("renfort"))
 	rework_done = 0.0
 	rework_contributions = {}
 
@@ -773,7 +773,10 @@ static func reinforce_cost(cost: Dictionary) -> Dictionary:
 	for res: String in cost:
 		total += float(cost[res])
 	var low: int = int(Apocalypses.num("renfort", "min", 10.0))
-	var half: int = maxi(low, ceili(total * Apocalypses.num("renfort", "part", 0.2) / 2.0 - 0.0001))
+	# la technique « Fondations renforcées » (#85) : moins cher, plancher compris
+	var f: float = Techniques.factor("renfort")
+	low = maxi(1, roundi(float(low) * f))
+	var half: int = maxi(low, ceili(total * Apocalypses.num("renfort", "part", 0.2) * f / 2.0 - 0.0001))
 	return {"bois": half, "pierre": half}
 
 ## Ce que le séisme lui fait, en plus de la distance (#74) : son matériau,

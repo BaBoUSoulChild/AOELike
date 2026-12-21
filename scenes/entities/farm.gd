@@ -30,8 +30,9 @@ func _init() -> void:
 	type_id = "ferme"
 
 ## Le champ en cours : nourriture qu'il donne avant d'être ressemé.
+## La technique « Agriculture » (#85) l'augmente.
 static func field_food() -> int:
-	return int(BuildingCatalog.sheet("ferme").get("nourriture", 300))
+	return roundi(float(BuildingCatalog.sheet("ferme").get("nourriture", 300)) * Techniques.factor("champ"))
 
 ## Prix pour ressemer un champ épuisé.
 static func reseed_cost() -> Dictionary:

@@ -107,6 +107,8 @@ static func capture(game: Node) -> Dictionary:
 	d["reserves"] = {"bois": game._wood, "pierre": game._stone, "or": game._gold, "nourriture": game._food,
 		"metal": game._metal, "metal_vu": game._metal_seen}
 	d["bilan"] = game.tally.duplicate()
+	# la recherche (#85) : les techniques connues, celle en cours
+	d["recherche"] = Techniques.to_dict()
 	d["renouvellement"] = game.auto_renew
 	d["camera"] = [v2(game._camera.position), game._camera.zoom.x]
 	# ressources : arbres, rochers, baies (pas les champs, gardés avec leur
@@ -244,6 +246,9 @@ static func _human(game: Node, h: Human) -> Dictionary:
 	# soigné à l'hôpital (#119)
 	if h.is_in_hospital() and not h.get_hospital().tiles.is_empty():
 		e["hopital"] = vi(h.get_hospital().tiles[0])
+	# chercheur à la bibliothèque (#85)
+	if h.is_in_library() and not h.get_library().tiles.is_empty():
+		e["bibliotheque"] = vi(h.get_library().tiles[0])
 	# son travail : récolter, bâtir, réparer
 	match h._state:
 		Unit.State.GOING_TO_RES, Unit.State.COLLECTING, Unit.State.GOING_TO_DEPOT:
@@ -296,6 +301,7 @@ static func apply(game: Node, d: Dictionary) -> void:
 	game._metal = int(st.get("metal", 0))
 	game._metal_seen = bool(st.get("metal_vu", game._metal > 0))
 	game._food = int(st.get("nourriture", game._food))
+	Techniques.load_dict(d.get("recherche", {}))
 	for k: Variant in (d.get("bilan", {}) as Dictionary):
 		game.tally[str(k)] = int(d["bilan"][k])
 	game.auto_renew = bool(d.get("renouvellement", false))
@@ -339,6 +345,7 @@ static func apply(game: Node, d: Dictionary) -> void:
 		game._focus_camera(to_v2(cam[0]))
 	game.apply_season(false)
 	game._update_resource_label()
+	game._research_stalled = Techniques.current != "" and game.libraries().is_empty()
 	game._loading = false
 
 static func _apply_resources(game: Node, saved: Array) -> void:
@@ -449,6 +456,10 @@ static func _apply_humans(game: Node, saved: Array) -> void:
 			var hospital := _building_at(game, to_vi(e.get("hopital"))) as Hospital
 			if hospital != null and hospital.is_open():
 				h.enter_hospital(hospital)
+		if e.has("bibliotheque"):
+			var library := _building_at(game, to_vi(e.get("bibliotheque"))) as Library
+			if library != null and library.is_open():
+				h.enter_library(library)
 		var job: Dictionary = e.get("travail", {})
 		var t: Vector2i = to_vi(job.get("t"))
 		match str(job.get("genre", "")):

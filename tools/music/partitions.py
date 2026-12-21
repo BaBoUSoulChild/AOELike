@@ -134,6 +134,18 @@ def piece() -> np.ndarray:
                            osc_pulse(hz(88), b, 0.5) * envelope(b, 1, 0) * 0.25])
 
 
+def decouverte() -> np.ndarray:
+    """Une découverte à la bibliothèque (#85) : un arpège qui monte, do mi sol do."""
+    notes = [hz(72), hz(76), hz(79)]
+    parts = []
+    for f in notes:
+        n = _n(0.09)
+        parts.append(osc_pulse(f, n, 0.25) * envelope(n, 1, 0.4) * 0.22)
+    n = _n(0.45)
+    parts.append((osc_pulse(hz(84), n, 0.25) * 0.2 + osc_triangle(hz(60), n) * 0.25) * envelope(n, 1, 0))
+    return np.concatenate(parts).astype(np.float32)
+
+
 def epee() -> np.ndarray:
     """Le choc de l'acier."""
     n = _n(0.18)
@@ -275,5 +287,5 @@ BRUITAGES = {
     "hache": hache, "pioche": pioche, "marteau": marteau, "piece": piece,
     "epee": epee, "coup": coup, "foudre": foudre, "ecroulement": ecroulement,
     "grondement": grondement, "fracas": fracas, "tourbillon": tourbillon,
-    "meteorite": meteorite, "vague": vague,
+    "meteorite": meteorite, "vague": vague, "decouverte": decouverte,
 }

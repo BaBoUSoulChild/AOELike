@@ -257,6 +257,12 @@ static func values() -> Dictionary:
 		"hopital.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("hopital")),
 		"hopital.patients": int(BuildingCatalog.sheet("hopital").get("patients", 4)),
 		"hopital.soin": LifeRules.num("sante", "guerison_hopital", 5.0),
+		# la bibliothèque (#85) : batiments.cfg [bibliotheque] ; vie.cfg [fatigue]
+		"bibliotheque.cout": Costs.text(BuildingCatalog.cost("bibliotheque")),
+		"bibliotheque.pv": BuildingCatalog.max_hp("bibliotheque"),
+		"bibliotheque.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("bibliotheque")),
+		"bibliotheque.chercheurs": int(BuildingCatalog.sheet("bibliotheque").get("chercheurs", 4)),
+		"recherche.fatigue": LifeRules.num("fatigue", "recherche", 2.0),
 		# les apocalypses et l'abri (#60) : resources/apocalypses.cfg
 		"apocalypses.premiere": Apocalypses.num("frequence", "premiere", 20.0),
 		"apocalypses.rare": "%d à %d" % [int(Apocalypses.gap_minutes("rare")[0]), int(Apocalypses.gap_minutes("rare")[1])],
@@ -506,6 +512,10 @@ static func values() -> Dictionary:
 	}
 	human.free()
 	res.free()
+	# les techniques (#85) : resources/techniques.cfg, {tech_<id>.cout} et {tech_<id>.savoir}
+	for id: String in Techniques.ids():
+		_values["tech_%s.cout" % id] = Costs.text(Techniques.cost(id))
+		_values["tech_%s.savoir" % id] = roundi(Techniques.points(id))
 	return _values
 
 ## La valeur d'un {…}, telle que le joueur la lit (« 1,5 », ou un prix

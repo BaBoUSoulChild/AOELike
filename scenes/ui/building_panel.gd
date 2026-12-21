@@ -20,17 +20,21 @@ signal renew_requested
 signal auto_renew_toggled(on: bool)
 ## Hôpital (#119) : « Faire sortir les patients ».
 signal discharge_requested
+## Bibliothèque (#85) : le panneau des recherches, « Faire sortir les chercheurs ».
+signal research_requested
+signal release_researchers_requested
 
 const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
 const LABEL_COLOR: Color = Color(0.8, 0.78, 0.7)
 const VALUE_COLOR: Color = Color(1.0, 0.95, 0.55)
 ## Lignes de la fiche, dans l'ordre.
-const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "file", "forme", "sortie"]
+const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "chercheurs", "recherche", "file", "forme", "sortie"]
 const LABELS: Dictionary = {
 	"pv": "PV", "etat": "État", "avancement": "Avancement", "batisseurs": "Bâtisseurs",
 	"fondations": "Fondations", "file": "En production", "materiau": "Matériau",
 	"entretien": "Entretien", "coefficient": "Dégâts subis", "patients": "Patients",
+	"chercheurs": "Chercheurs", "recherche": "Recherche",
 	"camp": "Camp", "forme": "Forme", "sortie": "Prochaine attaque",
 }
 
@@ -52,6 +56,8 @@ var quakes: bool = false
 var _maintain: Button
 var _renew: Button
 var _discharge: Button
+var _research: Button
+var _release: Button
 var _auto: CheckBox
 
 func _ready() -> void:
@@ -116,6 +122,23 @@ func _ready() -> void:
 	_discharge.pressed.connect(func() -> void: discharge_requested.emit())
 	_discharge.visible = false
 	box.add_child(_discharge)
+	# la bibliothèque (#85) : l'arbre des techniques, et ses chercheurs
+	_research = Button.new()
+	_research.text = "Recherches…"
+	_research.focus_mode = Control.FOCUS_NONE
+	_research.add_theme_font_size_override("font_size", 13)
+	_research.tooltip_text = "L'arbre des techniques : choisir ce que le village va chercher"
+	_research.pressed.connect(func() -> void: research_requested.emit())
+	_research.visible = false
+	box.add_child(_research)
+	_release = Button.new()
+	_release.text = "Faire sortir les chercheurs"
+	_release.focus_mode = Control.FOCUS_NONE
+	_release.add_theme_font_size_override("font_size", 13)
+	_release.tooltip_text = "Les chercheurs sortent tout de suite ; la recherche s'arrête sans rien perdre"
+	_release.pressed.connect(func() -> void: release_researchers_requested.emit())
+	_release.visible = false
+	box.add_child(_release)
 	_renew = Button.new()
 	_renew.focus_mode = Control.FOCUS_NONE
 	_renew.add_theme_font_size_override("font_size", 13)
@@ -259,6 +282,22 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 	if _discharge.visible != discharge_on:
 		_discharge.visible = discharge_on
 		reset_size()
+	# la bibliothèque (#85) : ses chercheurs, la recherche en cours
+	var library := b as Library
+	var lib_open: bool = library != null and library.is_open() and own
+	_show_row("chercheurs", lib_open)
+	_show_row("recherche", lib_open)
+	if lib_open:
+		_set_value("chercheurs", "%d / %d" % [library.researchers.size(), library.capacity()])
+		_set_value("recherche", "aucune" if Techniques.current == "" \
+			else "%s (%d %%)" % [Techniques.display_name(Techniques.current), floori(Techniques.ratio() * 100.0)])
+	if _research.visible != lib_open:
+		_research.visible = lib_open
+		reset_size()
+	var release_on: bool = lib_open and not library.researchers.is_empty()
+	if _release.visible != release_on:
+		_release.visible = release_on
+		reset_size()
 	_show_row("file", b.get_queue_size() > 0)
 	_set_value("file", str(b.get_queue_size()))
 	if _cancel.visible != site:
@@ -320,3 +359,9 @@ static func _rounded_up(cost: Dictionary, part: float) -> Dictionary:
 
 func get_rework_button() -> Button:
 	return _rework
+
+func get_research_button() -> Button:
+	return _research
+
+func get_release_button() -> Button:
+	return _release

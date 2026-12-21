@@ -323,6 +323,14 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B6 : sauvegarder avec un forgeron dedans, une commande en cours et un soldat équipé, recharger : tout est au même point.
 - B7 : détruire la forge : le forgeron sort.
 
+## La faille qui touche l'eau : une gorge (demande du PO du 21/12)
+- A : `water` (10 vérifications sur la faille), `earthquake`, `encyclopedia`, `narrator`, `save`.
+- B1 : mode Cataclysme, caméra près de la mer ou d'un lac, « Séisme », force 5, visé à deux tuiles de la rive : la faille entame la rive (elle ne la longe plus) ; le bruit de l'eau, puis l'eau entre par l'embouchure et avance dans le trou en quelques secondes, jusqu'au bout des bras et des branches ; « La faille a entamé la rive… ».
+- B2 : pleine, la gorge montre le haut de la paroi, un liseré d'écume et des reflets ; aucune lèvre ni caillou par-dessus l'eau du lac ; aucun tas de débris dans l'eau.
+- B3 : ordonner de traverser la gorge : le villageois en fait le tour. Un séisme visé au milieu d'un lac : la faille part de la rive.
+- B4 : sauvegarder, recharger : la gorge est toujours pleine.
+- Captures du 21/12 : `/mnt/project-files/faille-gorge/`.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

@@ -1,6 +1,6 @@
 # Recette du zoom sur le personnage choisi — 21 décembre 2026
 
-Demande du PO (décision 91) : un villageois choisi seul, d'un clic ou d'un tap, sa fiche s'ouvre ; la vue zoome à fond sur lui et le centre dans la place qui reste à droite de la fiche et du menu.
+Demande du PO (décision 93) : un villageois choisi seul, d'un clic ou d'un tap, sa fiche s'ouvre ; la vue zoome à fond sur lui et le centre dans la place qui reste à droite de la fiche et du menu.
 
 Recette dans Chromium (Playwright, 1280 × 720), mode Survie, nouvelle partie. Captures dans `/mnt/project-files/zoom-selection/`.
 

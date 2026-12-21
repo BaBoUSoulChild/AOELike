@@ -331,7 +331,7 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B4 : sauvegarder, recharger : la gorge est toujours pleine.
 - Captures du 21/12 : `/mnt/project-files/faille-gorge/`.
 
-## La charte dans toute l'interface (décision 91)
+## La charte dans toute l'interface (décision 92)
 - A : `charte_jeu` (19), `title_screen`, `pause`, `encyclopedia`, `narrator`, et la batterie entière (les écrans touchés sont partout).
 - B1 : en partie, bandeau des ressources, boutons du haut et du bas, ligne d'aide et date en voile prune, textes en Philosopher, plus de brun presque noir.
 - B2 : notifications (récolte, alerte, monde) et narrateur en voile prune, liseré de la couleur de la catégorie ou d'or.
@@ -341,7 +341,7 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B6 : écran de fin : parchemin bordé d'or (victoire) ou de brique (défaite), « Rejouer cette carte » en or.
 - Captures du 21/12 : `/mnt/project-files/charte-interface/`.
 
-## Zoom sur le personnage choisi (21/12, décision 91)
+## Zoom sur le personnage choisi (21/12, décision 93)
 - A : `zoom_on_select` (10), `reveal_selection`.
 - B1 : nouvelle partie, cliquer un villageois : sa fiche s'ouvre, la vue zoome à fond et le montre au milieu de la place à droite de la fiche et du menu « Construire ».
 - B2 : au doigt, même chose avec un tap.

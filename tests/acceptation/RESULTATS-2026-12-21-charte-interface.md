@@ -1,6 +1,6 @@
 # Recette de la charte dans toute l'interface — 21 décembre 2026
 
-Demande du PO du 21/12 (décision 91) : habiller tous les écrans de la partie comme l'écran d'accueil. Pas de ticket.
+Demande du PO du 21/12 (décision 92) : habiller tous les écrans de la partie comme l'écran d'accueil. Pas de ticket.
 
 Recette par `test_charte_jeu` avec captures (Godot sous écran virtuel, 1280 × 720, partie de test de 32 × 32). Captures dans `/mnt/project-files/charte-interface/` (une planche de six écrans : `planche.png`).
 

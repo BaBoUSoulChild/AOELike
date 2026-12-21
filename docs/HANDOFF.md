@@ -47,9 +47,11 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Petits défauts d'interface** | #187 Échap ferme les Réglages, #188 fenêtre « Nouvelle partie » sans vide, #189 molette (pas un défaut du jeu) | livré, PR 202 |
 | **Musique et bruitages 8 bits** | sons fabriqués par du code, musique qui suit la partie, 8 bruitages, volumes (#59, décision 86) | livré, PR à fusionner |
 | **Érable roux et plumet** | une sixième espèce d'arbre aux quatre saisons ; un plumet rouge au chevalier dans son médaillon de loin (sans ticket) | livré, PR à fusionner |
-| **Jumelles : le total, et survivants visibles dans les ruines** | chiffre des jumelles = tous les personnages ; ceux à l'abri dans un bâtiment en ruine errent sur son sol (demande du PO du 21/12, sans ticket) | livré, PR à fusionner |
-| **La charte dans toute l'interface** | les écrans de la partie habillés comme l'accueil : voile prune sur la carte, parchemin pour les fenêtres (décision 91, sans ticket) | livré, PR à fusionner |
-| 22 — Recherche et développement | #85 bibliothèque et techniques (PR #219) ; #86 forge (PR posée sur la #219) ; #77 livré | en cours |
+| **Jumelles : le total, et survivants visibles dans les ruines** | chiffre des jumelles = tous les personnages ; ceux à l'abri dans un bâtiment en ruine errent sur son sol (demande du PO du 21/12, sans ticket) | livré (PR #221), PR de regroupement du 21/12 (branche `claude/project-thread-h64vaq`) |
+| **La faille remplie d'eau : une gorge** | une faille qui touche la mer ou un lac se remplit et devient une gorge (demande du PO du 21/12, sans ticket) | livré (PR #222), PR de regroupement du 21/12 (branche `claude/project-thread-h64vaq`) |
+| **La charte dans toute l'interface** | les écrans de la partie habillés comme l'accueil : voile prune sur la carte, parchemin pour les fenêtres (décision 92, sans ticket) | livré (PR #231), PR de regroupement du 21/12 (branche `claude/project-thread-h64vaq`) |
+| **Zoom et coucou sur le personnage choisi** | un clic ou un tap sur un seul personnage : la vue zoome sur lui, il fait coucou de la main (décision 93, sans ticket) | livré (PR #232), PR de regroupement du 21/12 (branche `claude/project-thread-h64vaq`) |
+| 22 — Recherche et développement | #85 bibliothèque et techniques (PR #219) ; #86 forge (PR #220) ; #77 livré | livré, PR de regroupement du 21/12 (branche `claude/project-thread-h64vaq`) |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
@@ -759,7 +761,7 @@ Le PO a vu une faille par-dessus un lac : « si ça touche l'eau, il faut pouvoi
 - Une faille d'une sauvegarde d'avant l'eau, qui tombe aujourd'hui dans un lac, est découpée au bord de l'eau et pleine.
 - La vague d'un tsunami ne remplit pas une faille loin de l'eau permanente.
 
-## La charte dans toute l'interface (21/12, décision 91)
+## La charte dans toute l'interface (21/12, décision 92)
 Demande du PO du 21/12, capture de l'écran « Victoire ! » à l'appui : « respecter la belle charte graphique de l'accueil », et se poser la question de tous les éléments d'interface. Le PO a validé un premier essai (l'écran de fin) puis l'habillage « voile prune + parchemin ». Pas de ticket GitHub.
 
 ### Ce qui est livré
@@ -778,7 +780,7 @@ Demande du PO du 21/12, capture de l'écran « Victoire ! » à l'appui : « res
 - Philosopher est un peu plus étroite que la police d'avant : aucun débordement vu sur les captures 1280 × 720, à vérifier sur téléphone.
 - Pas joué dans le navigateur : à faire par le PO dans la version en ligne.
 
-## Le zoom sur le personnage choisi (21/12, décision 91)
+## Le zoom sur le personnage choisi (21/12, décision 93)
 - Un personnage choisi seul d'un clic ou d'un tap : la caméra zoome à fond (2,5, en 0,6 s) et le place au milieu de la place libre à droite de la fiche et du menu « Construire » (`Game._start_zoom_on`, `_update_zoom_on`, `free_view_center`). Le personnage glisse à l'écran pendant que la vue se rapproche ; la place libre est recalculée à chaque image.
 - Pas de zoom au rectangle, au double-clic, à Ctrl+clic, en multi-sélection ni aux jumelles ; glisser, la molette ou le clavier l'arrêtent. Le glissement horizontal du #144 reste pour les autres sélections. Réglé par `reveal_selection`, coupé dans les tests (sauf `test_reveal_selection` et `test_zoom_on_select`) et derrière l'écran titre.
 - Vérifié dans Chromium sur une version compilée : captures dans `/mnt/project-files/zoom-selection/`.

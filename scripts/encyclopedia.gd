@@ -355,6 +355,7 @@ static func values() -> Dictionary:
 		"seisme.debris_ressource": roundi(Apocalypses.num("seisme", "debris_ressource", 0.6) * 100.0),
 		"seisme.tas": int(Apocalypses.num("seisme", "tas", 60.0)),
 		"seisme.arbres_abattus": roundi(Apocalypses.num("seisme", "arbres_abattus", 8.0)),
+		"seisme.remplissage": roundi(Apocalypses.num("seisme", "remplissage", 15.0)),
 		"seisme.fragilise": roundi(Apocalypses.num("seisme", "fragilise", 0.05) * 100.0),
 		"renfort.part": roundi(Apocalypses.num("renfort", "part", 0.2) * 100.0),
 		"renfort.min": int(Apocalypses.num("renfort", "min", 10.0)),

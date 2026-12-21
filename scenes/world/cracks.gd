@@ -14,6 +14,12 @@ class_name Cracks
 ## La géométrie se pense dans l'espace des tuiles (une tuile = 3 m), où les
 ## distances au sol sont les mêmes dans toutes les directions ; le dessin la
 ## projette à l'écran.
+##
+## Une faille qui touche l'eau (la mer, un lac) se remplit (demande du PO du
+## 21/12 : « si ça touche l'eau, il faut pouvoir la remplir, ça fera une
+## gorge, telle une rivière ») : elle coupe la rive au lieu de la longer,
+## l'eau entre par là et avance dans le trou ; une gorge pleine d'eau, que
+## personne ne traverse non plus.
 
 const DARK: Color = Color(0.42, 0.27, 0.38, 0.9)  # prune, jamais noir (nouveau style)
 const RIM: Color = Color(0.85, 0.66, 0.51, 0.6)
@@ -36,6 +42,12 @@ var age: float = 0.0
 var persistent: bool = false
 ## Largeur de la faille, en mètres.
 var width_m: float = 0.0
+## Vrai sur une tuile d'eau (Game.is_water_tile) ; invalide sans eau.
+var water: Callable = Callable()
+## Vrai si la faille touche l'eau : elle se remplit.
+var wet: bool = false
+## Secondes depuis que l'eau entre (elle entre une fois la faille ouverte).
+var fill_age: float = 0.0
 
 ## Tire des fissures fines (une réplique) : 2 à 4 branches depuis
 ## l'épicentre, de longueur « reach » tuiles, brisées tous les trois quarts
@@ -58,7 +70,8 @@ func setup(center: Vector2, reach_tiles: float, mag: int, seconds: float, rng: R
 ## Le chemin serpente sans se replier. Il s'arrête au bord de la carte, et
 ## devant une tuile interdite (« forbidden », la Maison commune).
 func setup_fault(center: Vector2, arm_tiles: float, mag: int, width: float, rng: RandomNumberGenerator,
-		map: Vector2i, forbidden: Callable = Callable()) -> void:
+		map: Vector2i, forbidden: Callable = Callable(), water_check: Callable = Callable()) -> void:
+	water = water_check
 	position = center
 	magnitude = mag
 	persistent = true
@@ -81,10 +94,13 @@ func setup_fault(center: Vector2, arm_tiles: float, mag: int, width: float, rng:
 		var side: float = 1.0 if rng.randf() < 0.5 else -1.0
 		var a: float = a0 + (PI if i % 2 == 1 else 0.0) + side * rng.randf_range(0.7, 1.2)
 		_walk(from, a, arm_tiles * rng.randf_range(0.35, 0.55), 0.35, 0.2, rng, map, forbidden)
+	_init_water()
 	queue_redraw()
 
 ## Une faille reprise d'une sauvegarde : déjà ouverte.
-func restore_fault(center: Vector2, saved_lines: Array, mag: int, width: float) -> void:
+func restore_fault(center: Vector2, saved_lines: Array, mag: int, width: float,
+		water_check: Callable = Callable()) -> void:
+	water = water_check
 	position = center
 	magnitude = mag
 	persistent = true
@@ -101,12 +117,15 @@ func restore_fault(center: Vector2, saved_lines: Array, mag: int, width: float) 
 		if pts.size() >= 2:
 			tile_lines.append(pts)
 			lines.append(screen)
+	_init_water()
+	fill_age = INF  # déjà pleine
 	queue_redraw()
 
 ## Un bras : il part de « from » (en tuiles) dans la direction « a », pas à
 ## pas ; « wobble » tord la direction à chaque pas, « pull » la ramène vers
 ## le cap de départ (un chemin, pas une pelote). Devant une tuile interdite,
-## elle tourne pour la contourner.
+## elle tourne pour la contourner. Dans l'eau, elle s'arrête : elle entame
+## la rive (un pas dans l'eau), l'eau la remplira.
 func _walk(from: Vector2, a: float, length: float, wobble: float, pull: float, rng: RandomNumberGenerator,
 		map: Vector2i, forbidden: Callable) -> void:
 	var heading: float = a
@@ -121,6 +140,10 @@ func _walk(from: Vector2, a: float, length: float, wobble: float, pull: float, r
 		var next: Vector2 = t + Vector2(cos(a), sin(a)) * step
 		# elle s'arrête au bord de la carte
 		if next.x < 0.5 or next.y < 0.5 or next.x > map.x - 1.5 or next.y > map.y - 1.5:
+			break
+		if water.is_valid() and water.call(IsoUtils.round_tile(next)):
+			pts.append(next)
+			screen.append(IsoUtils.tile_to_screen(next.x, next.y) - position)
 			break
 		if forbidden.is_valid() and forbidden.call(IsoUtils.round_tile(next)):
 			# elle contourne ce qu'elle ne doit pas toucher, ou s'arrête
@@ -151,8 +174,10 @@ func _process(delta: float) -> void:
 	if not persistent and age >= lifetime:
 		queue_free()
 		return
-	if persistent and age > OPEN_TIME + 0.1:
-		set_process(false)  # ouverte : plus rien ne bouge
+	if wet and age > OPEN_TIME and fill_age < fill_duration():
+		fill_age += delta
+	elif persistent and age > OPEN_TIME + 0.1:
+		set_process(false)  # ouverte (et pleine) : plus rien ne bouge
 	queue_redraw()
 	if _mask != null:
 		_mask.queue_redraw()
@@ -307,9 +332,9 @@ func _draw() -> void:
 func _draw_fault(open: float) -> void:
 	_ensure_depth_nodes()
 	# l'ombre de la lèvre sur l'herbe, la lèvre de terre éboulée, ses cailloux
-	for poly: PackedVector2Array in _hole(open, 0.22):
+	for poly: PackedVector2Array in _hole(open, 0.22, true):
 		draw_colored_polygon(poly, LIP_SHADOW)
-	for poly: PackedVector2Array in _hole(open, 0.1):
+	for poly: PackedVector2Array in _hole(open, 0.1, true):
 		draw_colored_polygon(poly, LIP)
 	for p: Array in _pebbles(open):
 		draw_circle(p[0], p[1], PEBBLE_DARK)
@@ -346,11 +371,19 @@ func _open_fraction() -> float:
 	return clampf(age / OPEN_TIME, 0.0, 1.0)
 
 func _draw_mask() -> void:
-	for poly: PackedVector2Array in _hole(_open_fraction(), 0.0):
+	for poly: PackedVector2Array in _hole(_open_fraction(), 0.0, true):
 		_mask.draw_colored_polygon(poly, STRATA[0])
 
 func _draw_walls() -> void:
 	var polys: Array[PackedVector2Array] = _hole(_open_fraction(), 0.0)
+	if is_full():
+		# pleine : sous l'eau, on ne voit plus les strates du fond
+		for i in range(1, WATER_STRATA + 1):
+			_deep.draw_set_transform(Vector2(0.0, DEPTH_STEP * i))
+			for poly: PackedVector2Array in polys:
+				_deep.draw_colored_polygon(poly, STRATA[i])
+		_draw_water(polys)
+		return
 	for i in range(1, STRATA.size()):
 		_deep.draw_set_transform(Vector2(0.0, DEPTH_STEP * i))
 		for poly: PackedVector2Array in polys:
@@ -359,18 +392,56 @@ func _draw_walls() -> void:
 	_deep.draw_set_transform(Vector2(0.0, DEPTH_STEP * STRATA.size()))
 	for poly: PackedVector2Array in polys:
 		_deep.draw_colored_polygon(poly, STRATA[-1])
+	if wet and fill_age > 0.0:
+		_draw_water(_water_polys(fill_age * fill_speed()))
+	_deep.draw_set_transform(Vector2.ZERO)
+
+## L'eau dans la gorge : une surface à WATER_STRATA strates sous la lèvre
+## (on voit encore le haut de la paroi du fond), un liseré d'écume contre la
+## paroi, des reflets ; la couleur de l'eau du sol (ground.gdshader).
+func _draw_water(polys: Array[PackedVector2Array]) -> void:
+	var y: float = DEPTH_STEP * WATER_STRATA
+	_deep.draw_set_transform(Vector2(0.0, y - 2.0))
+	for poly: PackedVector2Array in polys:
+		_deep.draw_colored_polygon(poly, WATER_FOAM)
+	_deep.draw_set_transform(Vector2(0.0, y))
+	for poly: PackedVector2Array in polys:
+		_deep.draw_colored_polygon(poly, WATER_COLOR)
+	_deep.draw_set_transform(Vector2(0.0, y))
+	var front: float = fill_age * fill_speed()
+	for li in tile_lines.size():
+		var pts: PackedVector2Array = tile_lines[li]
+		var rng := RandomNumberGenerator.new()
+		rng.seed = hash(pts[0]) + 7
+		var hw: float = half_width_tiles()
+		for i in pts.size() - 1:
+			var d: Vector2 = pts[i + 1] - pts[i]
+			var nrm := Vector2(-d.y, d.x).normalized() if d.length() > 0.001 else Vector2.ZERO
+			for k in 3:
+				var f: float = rng.randf()
+				var c: Vector2 = pts[i].lerp(pts[i + 1], f) + nrm * rng.randf_range(-0.6, 0.6) * hw * _taper(i, pts.size(), li)
+				var len: float = rng.randf_range(2.0, 5.0)
+				if _flow_at(li, i, f) > front:
+					continue
+				var p: Vector2 = _screen(c)
+				_deep.draw_line(p - Vector2(len, 0.0), p + Vector2(len, 0.0), WATER_GLINT, 2.0)
 	_deep.draw_set_transform(Vector2.ZERO)
 
 ## Le trou, en polygones à l'écran (coordonnées locales) : un quadrilatère
 ## par tronçon et un rond à chaque jointure, élargis de « grow » tuiles.
-func _hole(open: float, grow: float) -> Array[PackedVector2Array]:
+func _hole(open: float, grow: float, clip: bool = false) -> Array[PackedVector2Array]:
+	if clip and wet and open >= 1.0:
+		if not _land_holes.has(grow):
+			_land_holes[grow] = _clip_land(_hole(open, grow))
+		return _land_holes[grow]
 	var out: Array[PackedVector2Array] = []
 	var hw: float = half_width_tiles()
-	for pts: PackedVector2Array in tile_lines:
+	for li in tile_lines.size():
+		var pts: PackedVector2Array = tile_lines[li]
 		var n: int = mini(pts.size(), maxi(2, ceili(pts.size() * open)))
 		for i in n - 1:
-			var ra: float = hw * _taper(i, pts.size()) + grow
-			var rb: float = hw * _taper(i + 1, pts.size()) + grow
+			var ra: float = hw * _taper(i, pts.size(), li) + grow
+			var rb: float = hw * _taper(i + 1, pts.size(), li) + grow
 			var d: Vector2 = pts[i + 1] - pts[i]
 			if d.length() < 0.001:
 				continue
@@ -396,7 +467,8 @@ func _pebbles(open: float) -> Array:
 	var out: Array = []
 	var rng := RandomNumberGenerator.new()
 	var hw: float = half_width_tiles()
-	for pts: PackedVector2Array in tile_lines:
+	for li in tile_lines.size():
+		var pts: PackedVector2Array = tile_lines[li]
 		rng.seed = hash(pts[0])
 		var n: int = mini(pts.size(), maxi(2, ceili(pts.size() * open)))
 		for i in n - 1:
@@ -407,16 +479,217 @@ func _pebbles(open: float) -> Array:
 			for k in 2:
 				var side: float = 1.0 if rng.randf() < 0.5 else -1.0
 				var c: Vector2 = pts[i].lerp(pts[i + 1], rng.randf()) \
-					+ nrm * side * (hw * _taper(i, pts.size()) + rng.randf_range(0.08, 0.3))
-				out.append([_screen(c), rng.randf_range(1.5, 3.2)])
+					+ nrm * side * (hw * _taper(i, pts.size(), li) + rng.randf_range(0.08, 0.3))
+				var r: float = rng.randf_range(1.5, 3.2)
+				if water.is_valid() and water.call(IsoUtils.round_tile(c)):
+					continue  # pas de cailloux sur l'eau
+				out.append([_screen(c), r])
 	return out
 
-func _taper(i: int, count: int) -> float:
+func _taper(i: int, count: int, line: int = -1) -> float:
+	if line >= 0 and line < _wet_end.size() and _wet_end[line]:
+		return 1.0  # elle débouche dans l'eau à pleine largeur
 	var left: float = float(count - 1 - i) / maxf(1.0, float(count - 1))
 	return clampf(0.35 + left * 2.0, 0.35, 1.0)
 
 func _screen(t: Vector2) -> Vector2:
 	return IsoUtils.tile_to_screen(t.x, t.y) - position
+
+# --- L'eau dans la faille (demande du PO du 21/12) ----------------------------------------------
+## L'eau à cette profondeur, en strates sous la lèvre : une gorge presque
+## pleine, comme le lit d'une rivière.
+const WATER_STRATA: int = 3
+const WATER_COLOR: Color = Color(0.43, 0.59, 0.78)
+const WATER_FOAM: Color = Color(0.86, 0.92, 0.97)
+const WATER_GLINT: Color = Color(0.86, 0.92, 0.97, 0.85)
+
+## Pour chaque ligne, la distance (en tuiles, le long de la faille) de
+## chaque point à l'eau ; INF sans eau.
+var _flow: Array[PackedFloat32Array] = []
+## Les lignes qui débouchent dans l'eau : pas effilées au bout.
+var _wet_end: Array[bool] = []
+var _flow_max: float = 0.0
+## Les trous découpés au bord de l'eau, par élargissement (une fois ouverte).
+var _land_holes: Dictionary = {}
+
+## La vitesse de l'eau qui entre, en tuiles par seconde (réglage
+## [seisme] remplissage, en mètres par seconde).
+func fill_speed() -> float:
+	return maxf(0.01, Echelle.tiles(Apocalypses.num("seisme", "remplissage", 15.0)))
+
+## Le temps que met la faille à se remplir, en secondes.
+func fill_duration() -> float:
+	return _flow_max / fill_speed() if wet else 0.0
+
+## Vrai si la faille est pleine d'eau.
+func is_full() -> bool:
+	return wet and fill_age >= fill_duration()
+
+## Les points où l'eau entre : ceux d'où le trou touche une tuile d'eau.
+func _touches_water(p: Vector2, r: float) -> bool:
+	if water.call(IsoUtils.round_tile(p)):
+		return true
+	for k in 8:
+		var a: float = TAU * float(k) / 8.0
+		if water.call(IsoUtils.round_tile(p + Vector2(cos(a), sin(a)) * r)):
+			return true
+	return false
+
+## Cherche où la faille touche l'eau, puis la distance de chaque point à
+## l'eau en suivant la faille (ses bras et ses branches se rejoignent).
+func _init_water() -> void:
+	_flow.clear()
+	_wet_end.clear()
+	_land_holes.clear()
+	wet = false
+	_flow_max = 0.0
+	if not persistent or not water.is_valid():
+		return
+	var ids: Dictionary = {}
+	var where: Array[Vector2] = []
+	var links: Array = []
+	var line_ids: Array[PackedInt32Array] = []
+	for pts: PackedVector2Array in tile_lines:
+		var row := PackedInt32Array()
+		for i in pts.size():
+			var key := Vector2i(roundi(pts[i].x * 1000.0), roundi(pts[i].y * 1000.0))
+			if not ids.has(key):
+				ids[key] = where.size()
+				where.append(pts[i])
+				links.append([])
+			var id: int = ids[key]
+			if i > 0:
+				var prev: int = row[i - 1]
+				var w: float = pts[i].distance_to(pts[i - 1])
+				links[id].append([prev, w])
+				links[prev].append([id, w])
+			row.append(id)
+		line_ids.append(row)
+	var dist := PackedFloat32Array()
+	dist.resize(where.size())
+	var hw: float = half_width_tiles()
+	for id in where.size():
+		dist[id] = 0.0 if _touches_water(where[id], hw) else INF
+		if dist[id] == 0.0:
+			wet = true
+	if wet:
+		# Dijkstra, sur quelques centaines de points
+		var done := PackedByteArray()
+		done.resize(where.size())
+		for _n in where.size():
+			var best: int = -1
+			for id in where.size():
+				if done[id] == 0 and dist[id] < INF and (best < 0 or dist[id] < dist[best]):
+					best = id
+			if best < 0:
+				break
+			done[best] = 1
+			for l: Array in links[best]:
+				var nd: float = dist[best] + float(l[1])
+				if nd < dist[int(l[0])]:
+					dist[int(l[0])] = nd
+	for row: PackedInt32Array in line_ids:
+		var f := PackedFloat32Array()
+		for id in row:
+			f.append(dist[id])
+			if dist[id] < INF:
+				_flow_max = maxf(_flow_max, dist[id])
+		_flow.append(f)
+		_wet_end.append(wet and dist[row[row.size() - 1]] == 0.0)
+
+## La distance à l'eau, le long de la faille, d'un point du tronçon i de la
+## ligne li (f de 0 à 1 le long du tronçon).
+func _flow_at(li: int, i: int, f: float) -> float:
+	if li >= _flow.size():
+		return INF
+	var pts: PackedVector2Array = tile_lines[li]
+	var len: float = pts[i].distance_to(pts[i + 1])
+	return minf(_flow[li][i] + f * len, _flow[li][i + 1] + (1.0 - f) * len)
+
+## Le trou déjà rempli quand l'eau a parcouru « front » tuiles : les bouts
+## de tronçons qu'elle a atteints, et les jointures.
+func _water_polys(front: float) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	var hw: float = half_width_tiles()
+	for li in mini(tile_lines.size(), _flow.size()):
+		var pts: PackedVector2Array = tile_lines[li]
+		for i in pts.size() - 1:
+			var d: Vector2 = pts[i + 1] - pts[i]
+			var len: float = d.length()
+			if len < 0.001:
+				continue
+			var d0: float = _flow[li][i]
+			var d1: float = _flow[li][i + 1]
+			var ra: float = hw * _taper(i, pts.size(), li)
+			var rb: float = hw * _taper(i + 1, pts.size(), li)
+			# depuis chaque bout, l'eau a avancé de « front - d » sur le tronçon
+			var spans: Array = []
+			var a: float = clampf(front - d0, 0.0, len) if front >= d0 else -1.0
+			var b: float = clampf(front - d1, 0.0, len) if front >= d1 else -1.0
+			if a >= 0.0 and b >= 0.0 and a + b >= len:
+				spans.append([0.0, 1.0])
+			else:
+				if a > 0.0:
+					spans.append([0.0, a / len])
+				if b > 0.0:
+					spans.append([1.0 - b / len, 1.0])
+			var nrm := Vector2(-d.y, d.x) / len
+			for sp: Array in spans:
+				var s0: float = sp[0]
+				var s1: float = sp[1]
+				var p0: Vector2 = pts[i] + d * s0
+				var p1: Vector2 = pts[i] + d * s1
+				var r0: float = lerpf(ra, rb, s0)
+				var r1: float = lerpf(ra, rb, s1)
+				out.append(PackedVector2Array([_screen(p0 + nrm * r0), _screen(p1 + nrm * r1),
+					_screen(p1 - nrm * r1), _screen(p0 - nrm * r0)]))
+			for end: int in [i, i + 1]:
+				if (end == i and i != 0) or _flow[li][end] > front:
+					continue
+				var r: float = ra if end == i else rb
+				var ring := PackedVector2Array()
+				for k in 12:
+					var ang: float = TAU * float(k) / 12.0
+					ring.append(_screen(pts[end] + Vector2(cos(ang), sin(ang)) * r))
+				out.append(ring)
+	return out
+
+## Les polygones du trou, sans ce qui déborde sur l'eau (le bord de l'eau
+## suit la limite des tuiles) : la faille débouche dans le lac, sa lèvre ne
+## flotte pas dessus.
+func _clip_land(polys: Array[PackedVector2Array]) -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	for poly: PackedVector2Array in polys:
+		var pieces: Array[PackedVector2Array] = [poly]
+		var lo := Vector2i(1 << 30, 1 << 30)
+		var hi := Vector2i(-(1 << 30), -(1 << 30))
+		for v: Vector2 in poly:
+			var t: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(v + position))
+			lo = Vector2i(mini(lo.x, t.x), mini(lo.y, t.y))
+			hi = Vector2i(maxi(hi.x, t.x), maxi(hi.y, t.y))
+		for x in range(lo.x - 1, hi.x + 2):
+			for y in range(lo.y - 1, hi.y + 2):
+				if not water.call(Vector2i(x, y)):
+					continue
+				var tile := PackedVector2Array([_screen(Vector2(x - 0.5, y - 0.5)), _screen(Vector2(x + 0.5, y - 0.5)),
+					_screen(Vector2(x + 0.5, y + 0.5)), _screen(Vector2(x - 0.5, y + 0.5))])
+				var next: Array[PackedVector2Array] = []
+				for piece: PackedVector2Array in pieces:
+					var inside: bool = true
+					for v: Vector2 in tile:
+						if not Geometry2D.is_point_in_polygon(v, piece):
+							inside = false
+							break
+					if inside:
+						next.append(piece)  # une tuile d'eau au milieu : on garde
+					else:
+						next.append_array(Geometry2D.clip_polygons(piece, tile))
+				pieces = next
+		for piece: PackedVector2Array in pieces:
+			# des miettes que le découpage laisse : on ne sait pas les dessiner
+			if piece.size() >= 3 and not Geometry2D.triangulate_polygon(piece).is_empty():
+				out.append(piece)
+	return out
 
 # --- Sauvegarde ------------------------------------------------------------------------------
 func to_dict() -> Dictionary:

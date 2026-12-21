@@ -6207,8 +6207,13 @@ func _earthquake(e: Apocalypses.Event) -> Dictionary:
 	else:
 		cracks.name = "Faille"
 		cracks.setup_fault(fault_origin(e.center), Echelle.tiles(Apocalypses.num("seisme", "faille_longueur", 16.0)) * e.magnitude,
-			e.magnitude, fault_width(e.magnitude), rng, Vector2i(MAP_W, MAP_H), _fault_forbidden)
+			e.magnitude, fault_width(e.magnitude), rng, Vector2i(MAP_W, MAP_H), _fault_forbidden, is_water_tile)
 		swallowed = _open_fault(cracks, rng)
+		# elle touche l'eau : l'eau entre, une gorge (demande du PO du 21/12)
+		if cracks.wet:
+			swallowed["eau"] = true
+			play_sfx("vague", _fault_mouth(cracks), quake_volume_db(e) - 9.0)
+			narrate("faille_eau")
 		# le fracas de ce que la faille avale
 		if int(swallowed.get("batiments", 0)) + int(swallowed.get("arbres", 0)) > 0:
 			play_sfx("fracas", Vector2.INF, quake_volume_db(e))
@@ -6264,7 +6269,8 @@ func _earthquake(e: Apocalypses.Event) -> Dictionary:
 	var gulped: int = int(swallowed.get("batiments", 0))
 	vars.merge({"abimes": damaged, "effondres": fallen.size(), "etourdis": stunned, "arbres": leaning,
 		"filons": veins.size(), "engloutis": gulped, "victimes": int(swallowed.get("victimes", 0)),
-		"arbres_engloutis": int(swallowed.get("arbres", 0)), "debris": int(swallowed.get("tas", 0))})
+		"arbres_engloutis": int(swallowed.get("arbres", 0)), "debris": int(swallowed.get("tas", 0)),
+		"gorge": bool(swallowed.get("eau", false))})
 	var parts: Array[String] = []
 	if gulped > 0:
 		parts.append("%d englouti%s par la faille" % [gulped, "s" if gulped > 1 else ""])
@@ -7015,15 +7021,20 @@ static func quake_wear(e: Apocalypses.Event, b: Building) -> float:
 
 ## La faille s'arrête devant la Maison commune (une tuile de marge) : sans
 ## elle, la partie serait perdue d'un coup, sans rien pouvoir y faire.
+## Les tuiles où la faille ne va pas : autour de la Maison commune. L'eau,
+## elle, l'arrête (Cracks._walk) : la faille entame la rive et se remplit.
 func _fault_forbidden(tile: Vector2i) -> bool:
-	if _water_tiles.has(tile):
-		return true  # la faille s'arrête au bord de l'eau (#73)
 	return _town_center != null and is_instance_valid(_town_center) and not _town_center.is_ruined() \
 		and tc_free_distance(tile) <= 4
 
 ## Le point de départ de la faille : l'épicentre, ou, s'il tombe sur la
 ## Maison commune, juste à côté, du même côté.
 func fault_origin(center: Vector2) -> Vector2:
+	# un épicentre dans l'eau : la faille part de la rive, vers le village
+	if is_water_at(center):
+		var toward: Vector2 = _town_center.position if _town_center != null and is_instance_valid(_town_center) \
+			else _tile_to_screen(MAP_W / 2, MAP_H / 2)
+		center = land_point(center, toward)
 	var t: Vector2 = IsoUtils.screen_to_tile(center)
 	if not _fault_forbidden(IsoUtils.round_tile(t)):
 		return center
@@ -7152,6 +7163,16 @@ func _register_fault(f: Cracks) -> void:
 func get_faults() -> Array[Cracks]:
 	return _faults
 
+## Où l'eau entre dans la faille (pour le bruit de l'eau) : le premier point
+## qui touche l'eau.
+func _fault_mouth(f: Cracks) -> Vector2:
+	for li in f.tile_lines.size():
+		var pts: PackedVector2Array = f.tile_lines[li]
+		for i in pts.size():
+			if f._flow[li][i] == 0.0:
+				return IsoUtils.tile_to_screen(pts[i].x, pts[i].y)
+	return f.position
+
 ## Vrai si ce point est dans une faille.
 func in_fault(world_pos: Vector2) -> bool:
 	if not _fault_tiles.has(IsoUtils.round_tile(IsoUtils.screen_to_tile(world_pos))):
@@ -7166,7 +7187,7 @@ func restore_fault(d: Dictionary) -> Cracks:
 	var f := Cracks.new()
 	f.name = "Faille"
 	f.restore_fault(Vector2(float(d.get("x", 0.0)), float(d.get("y", 0.0))), d.get("lignes", []),
-		int(d.get("magnitude", 3)), float(d.get("largeur", fault_width(3))))
+		int(d.get("magnitude", 3)), float(d.get("largeur", fault_width(3))), is_water_tile)
 	_map_container.add_child(f)
 	_register_fault(f)
 	return f

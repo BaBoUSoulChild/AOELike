@@ -229,7 +229,7 @@ Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec p
 | Rôle | Où | Ce qui compte | Source |
 |---|---|---|---|
 | Chercheur | Bibliothèque | 🟢 En jeu (#85) : l'intelligence fait avancer la recherche, qui fait progresser l'intelligence. | #85 |
-| Forgeron | Forge | La force de construction règle la vitesse de forge. | #86 |
+| Forgeron | Forge | 🟢 En jeu (#86) : la force de construction règle la vitesse de forge ; une place par forge. | #86 |
 | Astronome | Observatoire | Un personnage intelligent tient l'observatoire. | #78 |
 | Fermier | Ferme | Il cultive le champ. | #71 |
 | Bâtisseur 🟢 | Chantier | Force de construction et intelligence : vitesse et qualité des fondations. Il gagne déjà du travail fourni, compté pour sa future expérience. | #53, #55 |

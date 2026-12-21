@@ -89,11 +89,17 @@ func refresh(affordable: Callable) -> void:
 		var b: Button = _buttons[key]
 		var parts: PackedStringArray = key.split(":")
 		var cost: Dictionary = BuildingCatalog.cost(parts[0], parts[1])
-		var ok: bool = affordable.call(cost)
+		# un bâtiment qu'une technique débloque (#85) : grisé jusqu'à la découverte
+		var tech: String = BuildingCatalog.required_technique(parts[0])
+		var unlocked: bool = BuildingCatalog.is_unlocked(parts[0])
+		var ok: bool = unlocked and affordable.call(cost)
 		if b.disabled == ok:
 			b.disabled = not ok
-		b.tooltip_text = "Poser un chantier : %s" % Costs.text(cost) if ok \
-			else "Pas assez de ressources : %s" % Costs.text(cost)
+		if not unlocked:
+			b.tooltip_text = "Il faut d'abord découvrir « %s » à la bibliothèque" % Techniques.display_name(tech)
+		else:
+			b.tooltip_text = "Poser un chantier : %s" % Costs.text(cost) if ok \
+				else "Pas assez de ressources : %s" % Costs.text(cost)
 
 func get_button(id: String, mat: String = "bois") -> Button:
 	return _buttons.get(_key(id, mat), null)

@@ -146,6 +146,17 @@ def decouverte() -> np.ndarray:
     return np.concatenate(parts).astype(np.float32)
 
 
+def enclume() -> np.ndarray:
+    """La forge (#86) : deux coups de marteau sur l'enclume, qui tintent."""
+    parts = []
+    for k in range(2):
+        n = _n(0.22)
+        ring = (osc_pulse(1760, n, 0.125) * 0.16 + osc_triangle(2640, n) * 0.12) * envelope(n, 1, 0)
+        parts.append(ring + osc_noise(16000, n) * envelope(n, 0.15, 0) * 0.25)
+    parts.append(np.zeros(_n(0.05), np.float32))
+    return np.concatenate(parts).astype(np.float32)
+
+
 def epee() -> np.ndarray:
     """Le choc de l'acier."""
     n = _n(0.18)
@@ -288,4 +299,5 @@ BRUITAGES = {
     "epee": epee, "coup": coup, "foudre": foudre, "ecroulement": ecroulement,
     "grondement": grondement, "fracas": fracas, "tourbillon": tourbillon,
     "meteorite": meteorite, "vague": vague, "decouverte": decouverte,
+    "enclume": enclume,
 }

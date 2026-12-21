@@ -92,8 +92,10 @@ var _train_time: float = 0.0
 signal trained(unit: Human, hurt: bool)
 ## Retraité (#89), il a quitté la carte par le bord : le jeu le retire.
 signal left_map(unit: Human)
-## La bibliothèque (#85) : arrivé à la porte, il l'a trouvée pleine.
-signal library_full(unit: Human, library: Library)
+## Un atelier (#85, #86) : arrivé à la porte, il l'a trouvé plein.
+signal workshop_full(unit: Human, workshop: Workshop)
+## La forge (#86) : il y a pris une arme ou une armure en métal céleste.
+signal equipped(unit: Human, weapon: bool, armor: bool)
 
 func _ready() -> void:
 	if first_name == "":
@@ -261,12 +263,12 @@ func _leave_shelter() -> void:
 		_in_hospital = null
 		position = hospital.exit_point(0)
 		hospital.forget(self)
-	if _in_library != null:
-		var library: Library = _in_library
-		_in_library = null
-		_library_resting = false
-		position = library.exit_point(0)
-		library.forget(self)
+	if _in_workshop != null:
+		var w: Workshop = _in_workshop
+		_in_workshop = null
+		_workshop_resting = false
+		position = w.exit_point(0)
+		w.forget(self)
 	if _in_cave != null:
 		var cave: Cave = _in_cave
 		_in_cave = null
@@ -335,9 +337,10 @@ func training_bounce() -> float:
 ## Ses métiers, pour l'expérience (#64) : récolter, bâtir, réparer et
 ## entretenir ; aller et venir compte comme de la marche.
 func current_activity() -> String:
-	# à la bibliothèque (#85) : il cherche, ou il souffle un peu, épuisé
-	if _in_library != null:
-		return Life.REST if _library_resting else Life.RESEARCH
+	# dans un atelier (#85, #86) : il cherche ou il forge, ou il souffle un
+	# peu, épuisé
+	if _in_workshop != null:
+		return Life.REST if _workshop_resting else _in_workshop.activity()
 	match _state:
 		State.COLLECTING:
 			return Life.HARVEST
@@ -349,10 +352,10 @@ func current_activity() -> String:
 			return Life.WALK
 	return super.current_activity()
 
-## À la bibliothèque, l'épuisement ne le fait pas sortir : il souffle sur
-## place (_check_library).
+## Dans un atelier, l'épuisement ne le fait pas sortir : il souffle sur
+## place (_check_workshop).
 func can_collapse_from_fatigue() -> bool:
-	return _in_library == null and super.can_collapse_from_fatigue()
+	return _in_workshop == null and super.can_collapse_from_fatigue()
 
 ## Arrêté (libre, sans ordre en cours) ou en train de récolter.
 func is_settled() -> bool:
@@ -362,7 +365,8 @@ func is_settled() -> bool:
 func _update_state(delta: float) -> void:
 	_check_cave_arrival()
 	_check_hospital()
-	_check_library()
+	_check_workshop()
+	_check_equip()
 	_check_refuge()
 	match _state:
 		State.GOING_TO_RES:
@@ -478,7 +482,11 @@ func harvest_per_tick() -> int:
 
 ## Force d'attaque : moins 10 % dans le froid, loin des bâtiments (#57).
 func get_attack() -> float:
-	return super.get_attack() * Conditions.force_factor_at(position)
+	return super.get_attack() * Conditions.force_factor_at(position) * (Forge.bonus("arme") if sky_weapon else 1.0)
+
+## Défense : +30 % avec une armure en métal céleste (#86).
+func get_defense() -> float:
+	return super.get_defense() * (Forge.bonus("armure") if sky_armor else 1.0)
 
 ## Vrai s'il a froid : la nuit (ou l'hiver), loin de tout bâtiment (#57).
 func feels_cold() -> bool:
@@ -738,7 +746,8 @@ func move_to(world_pos: Vector2) -> void:
 	_build_target = null
 	_cave_target = null
 	_hospital_target = null
-	_library_target = null
+	_workshop_target = null
+	_equip_target = null
 	_refuge_target = null
 	super.move_to(world_pos)
 
@@ -798,7 +807,7 @@ static func refuge_door(b: Building) -> Vector2:
 ## Ordre de l'alarme : il garde sa tâche et court au refuge. Faux s'il ne
 ## peut pas (mort, déjà soigné à l'hôpital ou à l'abri dans une grotte).
 func go_refuge(b: Building) -> bool:
-	if is_dead() or b == null or _in_hospital != null or _in_cave != null or _in_library != null:
+	if is_dead() or b == null or _in_hospital != null or _in_cave != null or _in_workshop != null:
 		return false
 	if _in_refuge == b:
 		alarmed = true
@@ -937,85 +946,229 @@ func _check_hospital() -> void:
 	enter_hospital(hospital)
 
 # -------------------------------------------------------------------------------
-# Chercher à la bibliothèque (#85)
+# Travailler dans un atelier : chercher à la bibliothèque (#85), forger (#86)
 # -------------------------------------------------------------------------------
-## La bibliothèque vers laquelle il marche, ou celle où il cherche.
-var _library_target: Library = null
-var _in_library: Library = null
-## Épuisé à la bibliothèque (#65) : il pose sa plume et souffle jusqu'à
-## être reposé, sans sortir ; il n'apporte rien pendant ce temps.
-var _library_resting: bool = false
+## L'atelier vers lequel il marche, ou celui où il travaille.
+var _workshop_target: Workshop = null
+var _in_workshop: Workshop = null
+## Épuisé dans l'atelier (#65) : il pose ses outils et souffle jusqu'à être
+## reposé, sans sortir ; il n'apporte rien pendant ce temps.
+var _workshop_resting: bool = false
 
-## Ordre : aller chercher à la bibliothèque. Faux si elle n'est pas ouverte.
-func go_library(library: Library) -> bool:
-	if is_dead() or library == null or not library.is_open() or _in_library == library:
+## Ordre : aller travailler dans cet atelier. Faux s'il n'est pas ouvert.
+func go_workshop(w: Workshop) -> bool:
+	if is_dead() or w == null or not w.is_open() or _in_workshop == w:
 		return false
-	move_to(library.door())
-	_library_target = library
+	move_to(w.door())
+	_workshop_target = w
 	return true
 
+func get_workshop_target() -> Workshop:
+	return _workshop_target
+
+func get_workshop() -> Workshop:
+	return _in_workshop
+
+func is_in_workshop() -> bool:
+	return _in_workshop != null
+
+func is_workshop_resting() -> bool:
+	return _workshop_resting
+
+## La bibliothèque (#85).
+func go_library(library: Library) -> bool:
+	return go_workshop(library)
+
 func get_library_target() -> Library:
-	return _library_target
+	return _workshop_target as Library
 
 func is_in_library() -> bool:
-	return _in_library != null
+	return _in_workshop is Library
 
 func get_library() -> Library:
-	return _in_library
+	return _in_workshop as Library
 
 func is_library_resting() -> bool:
-	return _library_resting
+	return _workshop_resting and _in_workshop is Library
+
+## La forge (#86).
+func is_in_forge() -> bool:
+	return _in_workshop is Forge
+
+func get_forge() -> Forge:
+	return _in_workshop as Forge
 
 ## Le savoir qu'il apporte par seconde (#85) : son intelligence, freinée par
 ## la fatigue, la santé, l'humeur et le grand âge (comme son rendement).
 func research_rate() -> float:
-	if _in_library == null or _library_resting or is_dead():
+	if not _in_workshop is Library or _workshop_resting or is_dead():
 		return 0.0
 	return maxf(0.0, stats.get_stat("intelligence")) * work_efficiency()
 
-## Il sort de la bibliothèque, devant la porte, et attend.
-func leave_library(at: Vector2 = Vector2.INF) -> void:
-	if _in_library == null:
+## Le travail de forge qu'il fournit par seconde (#86) : sa force de
+## construction (#62), freinée comme son rendement.
+func forge_rate() -> float:
+	if not _in_workshop is Forge or _workshop_resting or is_dead():
+		return 0.0
+	return maxf(0.0, stats.get_stat("construction")) * work_efficiency()
+
+## Il sort de l'atelier, devant la porte, et attend.
+func leave_workshop(at: Vector2 = Vector2.INF) -> void:
+	if _in_workshop == null:
 		return
-	var library: Library = _in_library
-	_in_library = null
-	_library_resting = false
-	position = at if at != Vector2.INF else library.exit_point(library.researchers.find(self))
-	library.forget(self)
+	var w: Workshop = _in_workshop
+	_in_workshop = null
+	_workshop_resting = false
+	position = at if at != Vector2.INF else w.exit_point(w.workers.find(self))
+	w.forget(self)
 	_leave_shelter()
 	stop()
 
-## Entre à la bibliothèque tout de suite (à la porte, reprise d'une partie).
-func enter_library(library: Library) -> bool:
-	if library == null or not library.admit(self):
+func leave_library(at: Vector2 = Vector2.INF) -> void:
+	if _in_workshop is Library:
+		leave_workshop(at)
+
+## Entre dans l'atelier tout de suite (à la porte, reprise d'une partie).
+func enter_workshop(w: Workshop) -> bool:
+	if w == null or not w.admit(self):
 		return false
-	_library_target = null
-	_in_library = library
-	_library_resting = false
+	_workshop_target = null
+	_in_workshop = w
+	_workshop_resting = false
 	set_selected(false)
 	_enter_shelter()
 	return true
 
-func _check_library() -> void:
-	if _in_library != null:
-		# la bibliothèque tombe : il sort de lui-même
-		if not is_instance_valid(_in_library) or not _in_library.is_open():
-			leave_library()
+func enter_library(library: Library) -> bool:
+	return enter_workshop(library)
+
+func _check_workshop() -> void:
+	if _in_workshop != null:
+		# l'atelier tombe : il sort de lui-même
+		if not is_instance_valid(_in_workshop) or not _in_workshop.is_open():
+			leave_workshop()
 			return
 		if life != null and Life.gauges:
-			if not _library_resting and life.is_exhausted():
-				_library_resting = true
-			elif _library_resting and life.is_rested():
-				_library_resting = false
+			if not _workshop_resting and life.is_exhausted():
+				_workshop_resting = true
+			elif _workshop_resting and life.is_rested():
+				_workshop_resting = false
 		return
-	if _library_target == null or _state != State.FREE or _moving:
+	if _workshop_target == null or _state != State.FREE or _moving:
 		return
-	var library: Library = _library_target
-	_library_target = null
-	if not is_instance_valid(library) or Echelle.ground_distance(position, library.door()) > 4.5:
+	var w: Workshop = _workshop_target
+	_workshop_target = null
+	if not is_instance_valid(w) or Echelle.ground_distance(position, w.door()) > 4.5:
 		return
-	if not enter_library(library):
-		library_full.emit(self, library)
+	if not enter_workshop(w):
+		workshop_full.emit(self, w)
+
+# -------------------------------------------------------------------------------
+# L'équipement en métal céleste (#86)
+# -------------------------------------------------------------------------------
+## Arme et armure en métal céleste : +30 % d'attaque, +30 % de défense
+## (resources/batiments.cfg, [forge]). Seuls les soldats et les chevaliers
+## en portent.
+var sky_weapon: bool = false
+var sky_armor: bool = false
+## La forge où il va chercher son équipement.
+var _equip_target: Forge = null
+
+## Peut-il porter l'équipement de la forge (soldat, chevalier) ?
+func can_wear_gear() -> bool:
+	return class_id in Forge.WEARERS
+
+## Il lui manque une arme ou une armure.
+func lacks_gear() -> bool:
+	return can_wear_gear() and (not sky_weapon or not sky_armor)
+
+## Ordre : aller chercher à la forge ce qui lui manque.
+func go_equip(forge: Forge) -> bool:
+	if is_dead() or forge == null or not forge.is_open() or not lacks_gear():
+		return false
+	move_to(forge.door())
+	_equip_target = forge
+	return true
+
+func get_equip_target() -> Forge:
+	return _equip_target
+
+## Il porte ce que la forge lui donne (arrivé à la porte, sauvegarde).
+func wear(weapon: bool, armor: bool) -> void:
+	var got_weapon: bool = weapon and not sky_weapon
+	var got_armor: bool = armor and not sky_armor
+	sky_weapon = sky_weapon or weapon
+	sky_armor = sky_armor or armor
+	_refresh_gear_glow()
+	if got_weapon or got_armor:
+		equipped.emit(self, got_weapon, got_armor)
+
+func _check_equip() -> void:
+	if _equip_target == null or _state != State.FREE or _moving:
+		return
+	var forge: Forge = _equip_target
+	_equip_target = null
+	if not is_instance_valid(forge) or not forge.is_open() \
+			or Echelle.ground_distance(position, forge.door()) > 4.5:
+		return
+	var got: Array[bool] = forge.hand_out(not sky_weapon, not sky_armor)
+	wear(got[0], got[1])
+
+## La lueur bleutée du métal céleste (#86), dessinée par le code en
+## attendant des dessins dans l'atelier.
+var _gear_glow: GearGlow = null
+
+func _refresh_gear_glow() -> void:
+	if not sky_weapon and not sky_armor:
+		if _gear_glow != null:
+			_gear_glow.queue_free()
+			_gear_glow = null
+		return
+	if _gear_glow == null:
+		_gear_glow = GearGlow.new()
+		_gear_glow.height = Echelle.height_px(1.65)
+		add_child(_gear_glow)
+	_gear_glow.weapon = sky_weapon
+	_gear_glow.armor = sky_armor
+	_gear_glow.queue_redraw()
+
+## Une lueur bleu glacier : un halo autour du corps (l'armure) et une
+## étincelle qui palpite à hauteur de main (l'arme).
+class GearGlow extends Node2D:
+	const COLOR: Color = Color(0.55, 0.82, 1.0)
+	var weapon: bool = false
+	var armor: bool = false
+	var height: float = 50.0
+
+	func _ready() -> void:
+		show_behind_parent = true
+		var mat := CanvasItemMaterial.new()
+		mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+		material = mat
+
+	func _process(_delta: float) -> void:
+		if is_visible_in_tree():
+			queue_redraw()
+
+	func _draw() -> void:
+		var t: float = Time.get_ticks_msec() / 1000.0
+		var pulse: float = 0.5 + 0.5 * sin(t * 3.0)
+		if armor:
+			for i in 3:
+				var k: float = 1.0 - i * 0.28
+				draw_set_transform(Vector2(0.0, -height * 0.45), 0.0, Vector2(0.62, 1.0))
+				draw_circle(Vector2.ZERO, height * 0.5 * k, Color(COLOR, 0.12 + 0.06 * pulse))
+			# un anneau bleuté au sol, bien visible même sur l'herbe claire
+			draw_set_transform(Vector2(0.0, -2.0), 0.0, Vector2(1.0, 0.42))
+			draw_arc(Vector2.ZERO, height * 0.42, 0.0, TAU, 40, Color(COLOR, 0.45 + 0.25 * pulse), 2.5)
+			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		if weapon:
+			var at := Vector2(height * 0.32, -height * 0.5)
+			var r: float = 3.0 + 2.0 * pulse
+			draw_circle(at, r * 2.2, Color(COLOR, 0.18))
+			draw_line(at - Vector2(r * 2.0, 0.0), at + Vector2(r * 2.0, 0.0), Color(COLOR, 0.8), 1.5)
+			draw_line(at - Vector2(0.0, r * 2.0), at + Vector2(0.0, r * 2.0), Color(COLOR, 0.8), 1.5)
+			draw_circle(at, r * 0.6, Color(1.0, 1.0, 1.0, 0.9))
 
 func _check_cave_arrival() -> void:
 	if _cave_target == null or _state != State.FREE or _moving:
@@ -1031,7 +1184,8 @@ func _check_cave_arrival() -> void:
 
 func stop() -> void:
 	_hospital_target = null
-	_library_target = null
+	_workshop_target = null
+	_equip_target = null
 	_target_resource = null
 	_repair_target = null
 	_build_target = null

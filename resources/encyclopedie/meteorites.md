@@ -14,7 +14,7 @@ Des pierres en feu tombent du ciel sur une zone proche du village. C'est la troi
 - À la fin, un message fait le bilan : impacts, bâtiments touchés et détruits, habitants blessés, arbres arrachés ou en feu, et le métal à extraire.
 
 ## Ce que ça change
-C'est la seule apocalypse qu'on voit venir point par point : chaque ombre au sol laisse le temps de s'écarter. Et c'est la seule qui apporte une ressource nouvelle. Le métal céleste servira à forger des armes et des armures, quand la recherche aura ouvert la forge.
+C'est la seule apocalypse qu'on voit venir point par point : chaque ombre au sol laisse le temps de s'écarter. Et c'est la seule qui apporte une ressource nouvelle. Le métal céleste sert à forger des armes et des armures, une fois la [forge](forge) ouverte par la [recherche](recherche).
 
 ## Comment en tirer parti
 - Aux premières traînées de feu, sonnez l'[alarme](apocalypses) : à l'abri, personne ne risque rien.

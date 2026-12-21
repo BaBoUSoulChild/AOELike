@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191), puis l'environnement : sol, arbres, ressources, nuages, météo, ciel et minicarte (PR #194, à fusionner après la #192). Le même jour, la **musique et les bruitages en 8 bits**, fabriqués par du code (#59, décision 86, PR à fusionner). Le 20/12, le PO a demandé de finir d'abord le mode Cataclysme (décision 89) : la tornade (#75, livrée), puis la pluie de météorites et le métal céleste (#77, livrés), puis l'eau sur la carte (#73, livrée le 21/12, décision 90 : la mer sur un bord et des lacs), puis le tsunami et la digue (#76, livrés le 21/12) : le mode Cataclysme est complet. Le 21/12, la recherche et développement : la bibliothèque et l'arbre des techniques (#85, PR à fusionner), puis la forge du métal céleste (#86) ; une PR par nouveauté (décision 91).
+État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191), puis l'environnement : sol, arbres, ressources, nuages, météo, ciel et minicarte (PR #194, à fusionner après la #192). Le même jour, la **musique et les bruitages en 8 bits**, fabriqués par du code (#59, décision 86, PR à fusionner). Le 20/12, le PO a demandé de finir d'abord le mode Cataclysme (décision 89) : la tornade (#75, livrée), puis la pluie de météorites et le métal céleste (#77, livrés), puis l'eau sur la carte (#73, livrée le 21/12, décision 90 : la mer sur un bord et des lacs), puis le tsunami et la digue (#76, livrés le 21/12) : le mode Cataclysme est complet. Le 21/12, la recherche et développement : la bibliothèque et l'arbre des techniques (#85, PR #219 à fusionner), puis la forge du métal céleste (#86, PR posée sur la #219) ; une PR par nouveauté (décision 91).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -47,7 +47,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Petits défauts d'interface** | #187 Échap ferme les Réglages, #188 fenêtre « Nouvelle partie » sans vide, #189 molette (pas un défaut du jeu) | livré, PR 202 |
 | **Musique et bruitages 8 bits** | sons fabriqués par du code, musique qui suit la partie, 8 bruitages, volumes (#59, décision 86) | livré, PR à fusionner |
 | **Érable roux et plumet** | une sixième espèce d'arbre aux quatre saisons ; un plumet rouge au chevalier dans son médaillon de loin (sans ticket) | livré, PR à fusionner |
-| 22 — Recherche et développement | #85 bibliothèque et techniques (PR à fusionner) ; #86 forge (à suivre) ; #77 livré | en cours |
+| 22 — Recherche et développement | #85 bibliothèque et techniques (PR #219) ; #86 forge (PR posée sur la #219) ; #77 livré | en cours |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
@@ -656,7 +656,7 @@ Troisième apocalypse, dans l'ordre choisi par le PO (décision 89). Elle apport
 ### Valeurs 🟡 (choix de Claude, à valider en jouant)
 - Zone 7 m par point de force ; 3 + 3 impacts par point ; 6 s + 2 s par point ; ombre 2,5 s avant ; souffle 3 m + 0,4 m par point ; bâtiments 10 % des PV max par point, pierre × 0,7 ; 6 PV par point ; feu à 6 m, 60 %, 12 s ; cratère 5 min ; métal 15 % par impact (au moins un par pluie), 60 à 120 unités.
 ### Points à surveiller
-- Le métal céleste ne sert encore à rien : il attend la forge (#86) et la monnaie (#87).
+- Le métal céleste sert à la forge (#86) ; la monnaie (#87) suivra.
 - Le villageois qui porte du métal montre le sac d'or (pas encore de dessin à lui).
 - Suite : l'eau sur la carte (#73, livrée), puis le tsunami (#76).
 
@@ -702,7 +702,7 @@ Le dernier cataclysme du mode Cataclysme ; la digue a été validée le 13/12 (3
 Le PO a demandé une PR distincte par nouveauté : celle-ci livre la bibliothèque et l'arbre des techniques ; la forge (#86) suit dans sa propre PR.
 ### Ce qui est livré
 - `Techniques` (`scripts/techniques.gd`) : catalogue lu dans `resources/techniques.cfg` (`nom`, `resume`, `cout`, `savoir`, `prerequis`, `effets`, `debloque`, `a_venir`) et état partagé de la recherche (variables de classe comme `Life.gauges`) : `known`, `current`, `progress`, `paid` ; `state_of` (connue, en cours, disponible, verrouillée, à venir), `can_start`, `start`, `abandon`, `advance`, `discover`, `factor(effet)` (produit des multiplicateurs des techniques connues), `unlocking(bâtiment)`, `to_dict`/`load_dict`. `Game._ready` appelle `Techniques.reset()`.
-- `Library extends Building` (`scenes/entities/library.gd`, `[bibliotheque]` de `batiments.cfg` : 200 bois et 100 or, 400 PV décidés ; travail 400, emprise 4, `chercheurs` 4 🟡) : `researchers`, `admit`, `forget`, `release_all`, `knowledge_rate()`. Dessins `library*.png` (560 × 480) par `tools/pixel-art/make_library_v2.py`.
+- `Library extends Workshop` depuis #86 (`scenes/entities/library.gd`, `[bibliotheque]` de `batiments.cfg` : 200 bois et 100 or, 400 PV décidés ; travail 400, emprise 4, `chercheurs` 4 🟡) : `researchers`, `admit`, `forget`, `release_all`, `knowledge_rate()`. Dessins `library*.png` (560 × 480) par `tools/pixel-art/make_library_v2.py`.
 - `Human` : `go_library`, `enter_library`, `leave_library`, `_check_library` (sortie si la bibliothèque tombe ; épuisé, il souffle sur place : `_library_resting`), `research_rate()` = intelligence × `work_efficiency()`, `current_activity()` = `Life.RESEARCH` (« recherche » : fatigue 2/min 🟡, fait progresser l'intelligence, `vie.cfg`), signal `library_full`, `can_collapse_from_fatigue` faux dedans ; l'alarme ne les sort pas.
 - `Game` : `libraries()`, `researchers()`, `knowledge_rate()`, `order_library` (clic droit sur une bibliothèque intacte), `release_researchers`, `open_research_panel`, `start_research` (paie), `abandon_research` (rend), `_research_tick` (dans `_process`), `_on_discovery` (toast, récit `decouverte`, bruitage `decouverte`, fierté, `tally["techniques"]`), `_on_library_lost` / `_research_stalled` (récits `recherche_arretee`, `recherche_reprise`). Échap ferme le panneau sans mettre en pause.
 - Interface : `ResearchPanel` (`scenes/ui/research_panel.gd`, au milieu de l'écran : recherche en cours, barre, temps restant, « Abandonner », une ligne par technique avec état, effet, prix ou prérequis, « Rechercher ») ; fiche du bâtiment : lignes Chercheurs et Recherche, boutons « Recherches… » et « Faire sortir les chercheurs ».
@@ -715,9 +715,28 @@ Le PO a demandé une PR distincte par nouveauté : celle-ci livre la bibliothèq
 - Coûts et savoir de chaque technique (tableau de docs/10 § 10.2) ; effets : récolte ×1,2, champ ×1,5, guérison ×1,5, renfort ×0,5 (prix et travail), digue ×0,6 des dégâts, abri ×1,67 (25 places).
 - 4 chercheurs par bibliothèque ; une recherche à la fois ; « Abandonner » rend tout le prix et perd le savoir.
 ### Points à surveiller
-- Forge du métal céleste, Astronomie et Monnaie sont montrées « bientôt » : la forge arrive avec #86, l'observatoire avec #78, la monnaie avec #87.
+- Astronomie et Monnaie sont montrées « bientôt » : l'observatoire arrive avec #78, la monnaie avec #87 (la forge est livrée par #86).
 - L'ennemi ne vise pas encore la bibliothèque en priorité (#56, #81).
 - La bibliothèque n'est pas dans l'atelier de dessin (comme l'hôpital, la hutte et l'abri).
+
+## La forge du métal céleste (#86, 21/12, décision 91)
+PR distincte, posée sur celle de la bibliothèque (#219) : elle en reprend le code.
+### Ce qui est livré
+- `Workshop extends Building` (`scenes/entities/workshop.gd`) : base commune des bâtiments où l'on entre travailler. `workers`, `places_key()` (clé de `batiments.cfg` : `chercheurs`, `forgerons`), `capacity`, `is_open`, `has_room`, `door`, `admit`, `forget`, `release_all`, `exit_point`, `activity()`, `worker_rate(h)`, `work_rate()`. `Library` en hérite (`researchers` reste un alias de `workers`).
+- `Human` : l'entrée en bibliothèque devient générique (`go_workshop`, `enter_workshop`, `leave_workshop`, `_check_workshop`, `is_in_workshop`, `is_workshop_resting`, signal `workshop_full`) ; les appels « library » restent comme raccourcis. `forge_rate()` = construction × `work_efficiency()`. Équipement : `sky_weapon`, `sky_armor`, `can_wear_gear()` (soldat, chevalier : `Forge.WEARERS`), `lacks_gear`, `go_equip(forge)`, `wear(arme, armure)` (signal `equipped`), `_check_equip` à la porte ; `get_attack` × `Forge.bonus("arme")`, `get_defense` × `Forge.bonus("armure")` ; lueur `GearGlow` (dessinée par le code : halo additif, anneau au sol, étoile pour l'arme).
+- `Forge extends Workshop` (`scenes/entities/forge.gd`, `[forge]` de `batiments.cfg` : 150 bois et 50 or, 350 PV décidés ; travail 350, emprise 3, `forgerons` 1, `cout_arme`, `cout_armure`, `travail_arme` 120, `travail_armure` 160, `bonus_arme` et `bonus_armure` 1,3) : `orders`, `forged`, `stock`, `order`, `advance(delta)` (signal `item_forged`), `hand_out`, `stock_text`, `to_dict`/`load_dict`. Dessins `forge*.png` (440 × 400) par `tools/pixel-art/make_forge_v2.py`.
+- Bâtiments verrouillés : clé `technique` de `batiments.cfg`, `BuildingCatalog.required_technique` / `is_unlocked` ; le menu grise le bouton (infobulle « Il faut d'abord découvrir… ») et `Game.start_placement` refuse (`MSG_LOCKED`).
+- `Game` : `forges()`, `order_forge` (clic droit : les soldats et chevaliers à qui il manque une pièce vont la prendre, les autres entrent forger), `forge_item` (paie), `release_smith`, `_forge_tick` (toast « Forgée : … », récit `piece_forgee`, bruitage `enclume`), `_on_equipped` ; messages `MSG_FORGE_FULL`, `MSG_NO_GEAR`, `MSG_NO_SMITH_ROOM`.
+- Fiche : lignes Forgeron, En forge, Prêt à porter ; boutons « Forger une arme », « Forger une armure », « Faire sortir le forgeron ».
+- Sauvegarde : `forge` par bâtiment (commandes, avancement, réserve), `forge` par forgeron, `equipement` par humain.
+- Récits `forge_finie`, `forge_entree`, `forge_sans_forgeron`, `piece_forgee`, `equipe` ; bulles `ordre_forge`, `refus_forge`, `ordre_equipement`, `equipe` ; article `forge.md` (thème « Le savoir »), `recherche.md` et `meteorites.md` à jour.
+- Tests : `test_forge` (34) ; `test_research` suit la forge sortie de « bientôt ».
+### Valeurs 🟡 (choix de Claude, à valider en jouant)
+- Prix et travail des pièces (arme 15 métal et 20 or, 120 ; armure 20 métal et 30 or, 160) ; une place de forgeron ; seuls soldats et chevaliers s'équipent.
+### Points à surveiller
+- La lueur est dessinée par le code : de vrais dessins d'armes et d'armures sur les personnages restent à faire.
+- L'ennemi ne s'équipe pas ; la forge n'est pas une cible prioritaire.
+- Une pièce par soldat et par sorte ; pas de casse ni d'usure.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

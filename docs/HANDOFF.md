@@ -702,6 +702,7 @@ Le dernier cataclysme du mode Cataclysme ; la digue a été validée le 13/12 (3
 - Un personnage choisi seul d'un clic ou d'un tap : la caméra zoome à fond (2,5, en 0,6 s) et le place au milieu de la place libre à droite de la fiche et du menu « Construire » (`Game._start_zoom_on`, `_update_zoom_on`, `free_view_center`). Le personnage glisse à l'écran pendant que la vue se rapproche ; la place libre est recalculée à chaque image.
 - Pas de zoom au rectangle, au double-clic, à Ctrl+clic, en multi-sélection ni aux jumelles ; glisser, la molette ou le clavier l'arrêtent. Le glissement horizontal du #144 reste pour les autres sélections. Réglé par `reveal_selection`, coupé dans les tests (sauf `test_reveal_selection` et `test_zoom_on_select`) et derrière l'écran titre.
 - Vérifié dans Chromium sur une version compilée : captures dans `/mnt/project-files/zoom-selection/`.
+- Coucou : pendant le zoom, il fait coucou de la main (`Unit.wave`, clip `UnitAnimations.WAVE`, 2,4 s) et sa bulle « comment il va », dite au clic, dure le temps du zoom en plus. Dessins `<qui>_wave.png` (villageois, artisan, soldat, sorcière ; 4 images de face) tirés par `make_humans_v2.py --wave`, qui ne réécrit pas les autres dessins ; ils sont dans l'atelier (à republier après la fusion). Sans dessin (chevalier) : de petits sauts.
 - À surveiller : sur un petit écran en portrait, le menu « Construire » laisse peu de place ; la place libre ne descend pas sous le quart droit de l'écran.
 
 ## 4. Décisions du PO à retenir

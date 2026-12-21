@@ -31,6 +31,12 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 ## Journal des décisions
 
+### 21 décembre 2026, la recherche et le développement
+
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 91 | Comment livrer la recherche et la forge ? | « Beaucoup de nouveauté » : une PR distincte par nouveauté, la bibliothèque et la recherche (#85) d'abord, puis la forge (#86). Les coûts, le savoir et les effets des techniques sont des propositions de Claude 🟡, à régler en jouant. | [HANDOFF](HANDOFF.md), [Savoir](10-ennemi-savoir-commerce.md#102-recherche-et-développement), `resources/techniques.cfg` |
+
 ### 21 décembre 2026, l'eau sur la carte
 
 | # | Question | Décision | Où c'est reporté |

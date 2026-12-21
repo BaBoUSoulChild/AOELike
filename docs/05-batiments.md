@@ -181,15 +181,16 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Récit | Toast « L'écurie est terminée », le narrateur explique qu'elle produit des chevaliers 🟢 |
 
 ### Bibliothèque
-**Sprint 21** (#85). Le lieu de la recherche et du développement 🔵.
+🟢 **En jeu depuis le 21/12** (#85). Le lieu de la recherche et du développement 🔵. Code : `scenes/entities/library.gd` (`Library`), `[bibliotheque]` de `resources/batiments.cfg` ; dessin `tools/pixel-art/make_library_v2.py` (salle d'étude en pierre, toit d'ardoises bleues, enseigne au livre ouvert, pupitre, cadran solaire).
 
-| Caractéristique | Prévu |
+| Caractéristique | En jeu |
 |---|---|
-| Matériau | Bois ou pierre 🔵 |
-| Coût, PV | 200 bois et 100 or, 400 PV (version bois) 🔵 |
-| Fonctionnement | Des personnages y travaillent comme chercheurs ; la recherche avance selon leur intelligence 🔵 |
-| Si elle est détruite | La recherche s'arrête, sans rien perdre ; elle reprend à la reconstruction 🔵 |
-| Stratégie | Cible prioritaire de l'ennemi : il faut la protéger 🔵 |
+| Matériau | Bois ou pierre 🟢 |
+| Coût, PV | 200 bois et 100 or, 400 PV (version bois) 🟢 ; travail 400, emprise 4 tuiles (12 m) 🟡 |
+| Fonctionnement | Clic droit avec des personnages sélectionnés : ils entrent comme chercheurs (4 places 🟡), invisibles et hors d'atteinte. Chacun apporte son intelligence en savoir par seconde, freinée par la fatigue, la santé, l'humeur et l'âge 🟢. Chercher fatigue de 2 points par minute 🟡 et fait progresser l'intelligence (#64) 🟢. Épuisé, un chercheur souffle sur place sans rien apporter 🟡 |
+| Fiche | Chercheurs, recherche en cours ; « Recherches… » ouvre l'arbre des techniques ; « Faire sortir les chercheurs » 🟢 |
+| Si elle est détruite | Les chercheurs sortent ; la recherche s'arrête, sans rien perdre ; elle reprend à la reconstruction (narrateur) 🟢 |
+| Stratégie | Cible prioritaire de l'ennemi : il faut la protéger 🔵 (l'ennemi ne la vise pas encore en particulier) |
 
 Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-recherche-et-développement).
 
@@ -322,7 +323,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Sortie | Guéri, chacun ressort devant la porte et attend ; « Faire sortir les patients » dans la fiche ; un hôpital détruit ou en ruine laisse sortir tout le monde 🟢 |
 | Fiche | Ligne « Patients 2 / 4 » et bouton « Faire sortir les patients » 🟢 |
 | Sauvegarde | Les patients reprennent leur place à l'hôpital 🟢 |
-| Médecine | La recherche Médecine (#85) l'améliorera : pas encore faite ⚪ |
+| Médecine | La technique « Médecine » (#85) : guérison ×1,5 en plus, partout, hôpital compris 🟢 (valeur 🟡) |
 | Apparence | Nouveau style : longue salle à colombages, toit lilas à deux pans, porte en arc, enseigne à croix verte douce, jardin de simples, banc et linge ; endommagé, en feu, en ruine. `hospital*.png` (560 × 460), tirés par `tools/pixel-art/make_hospital_v2.py` 🟢 |
 | Récits | Narrateur à la fin du chantier (`hopital_finie`), à l'entrée d'un patient (`hopital_entree`), à sa sortie guéri (`gueri_hopital`) ; article « L'hôpital » 🟢 |
 

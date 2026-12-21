@@ -50,6 +50,8 @@ var _shortfall: Dictionary = {}
 ## Les objets sur lesquels le tutoriel a déjà centré la vue pendant cette
 ## étape : une fois chacun, pas plus.
 var _framed: Array[Node2D] = []
+## La dernière ressource montrée par la flèche (baies, arbre).
+var _last_resource: Object = null
 ## Où la vue a été posée la dernière fois, et combien de fois elle a été
 ## reposée pour le même objet.
 var _framed_cam: Vector2 = Vector2.INF
@@ -155,6 +157,7 @@ func current() -> String:
 
 func _enter_step() -> void:
 	_framed.clear()
+	_last_resource = null
 	_recruits_at_start = int(game.tally["recrues"])
 	_refresh_text()
 	game.narrate("tutoriel_" + current())
@@ -442,6 +445,17 @@ func target() -> Variant:
 func _resource_target(selected: Array, kind: Callable) -> Variant:
 	if selected.is_empty():
 		return _a_villager()
+	# la flèche ne saute pas d'une ressource à l'autre pendant que la vue
+	# glisse : celle qu'elle montre déjà reste la cible tant qu'on la voit,
+	# ou tant que la vue se déplace pour la montrer
+	var last := _last_resource as ResourceNode if is_instance_valid(_last_resource) else null
+	if last != null and not last.is_depleted() and kind.call(last) and (_can_point_at(last) or _framed.has(last)):
+		return last
+	var found: Variant = _pick_resource(selected, kind)
+	_last_resource = found as ResourceNode if found is ResourceNode else null
+	return found
+
+func _pick_resource(selected: Array, kind: Callable) -> Variant:
 	var from: Vector2 = (selected[0] as Node2D).position
 	var best: ResourceNode = null
 	var best_seen: ResourceNode = null

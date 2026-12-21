@@ -304,6 +304,15 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B6 : sauvegarder pendant la vague, recharger : elle reprend là où elle en était.
 - Captures en jeu du 21/12 : `/mnt/project-files/recette-tsunami/`.
 
+## La bibliothèque et la recherche (#85, décision 91)
+- A : `research` (44), `encyclopedia` (thème « Le savoir »), `narrator`, `construction`, `healing`, `save`.
+- B1 : sélectionner un villageois : « Bibliothèque en bois » et « en pierre » au menu Construire ; poser et bâtir : « La bibliothèque est terminée », le narrateur explique la règle ; le dessin (toit bleu, livre ouvert au-dessus de la porte, pupitre, cadran solaire).
+- B2 : sélectionner cinq villageois, clic droit sur la bibliothèque : quatre entrent et disparaissent, le cinquième reçoit « La bibliothèque est pleine » ; la fiche dit « Chercheurs 4 / 4 ».
+- B3 : « Recherches… » : le panneau au milieu de l'écran ; Outils, Médecine, Fondations renforcées, Abris disponibles ; Agriculture et Digues verrouillées (ce qu'il faut avant) ; Forge, Astronomie, Monnaie « bientôt ». Échap le ferme sans mettre en pause.
+- B4 : « Rechercher » Outils : 100 bois et 50 or payés, la barre avance, le temps restant s'affiche ; « Abandonner » rend le prix ; relancer et attendre (environ 1 min 30 avec quatre villageois) : toast et narrateur « Découverte : Outils ! », petit arpège ; un bûcheron rapporte 12 au lieu de 10 par coup.
+- B5 : détruire la bibliothèque (ou la laisser brûler) pendant une recherche : les chercheurs sortent, « la recherche s'arrête » ; en rebâtir une : « la recherche reprend », au même pourcentage.
+- B6 : sauvegarder pendant une recherche avec des chercheurs, recharger : ils sont toujours dedans, la recherche au même point.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

@@ -353,6 +353,9 @@ var JOY_DISTANCE: float = Distances.metres("village", "joie", 15.0)
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
 	Settings.ensure_loaded()
+	# la recherche (#85) : une partie neuve ne sait rien (la sauvegarde la
+	# remplit ensuite)
+	Techniques.reset()
 	# « Continuer » (#152) : la carte, le mode et la difficulté de la partie
 	# enregistrée, avant de poser la carte
 	# la vitrine de l'écran titre ne touche ni à la partie enregistrée, ni au
@@ -707,7 +710,7 @@ func _build_game_menu() -> void:
 	_pause_banner.name = "Pause"
 	$UILayer.add_child(_pause_banner)
 	_pause_banner.escape_free = func() -> bool:
-		return not (_encyclopedia.visible or _chronicle.visible)
+		return not (_encyclopedia.visible or _chronicle.visible or (research_panel != null and research_panel.visible))
 	_pause_banner.toggle_requested.connect(toggle_pause)
 	# au-dessus des fiches, du menu Construire et du tutoriel, pour qu'on le
 	# voie (recette du sprint 17 : il passait dessous) ; il s'efface derrière
@@ -1863,6 +1866,11 @@ func _on_building_completed(b: Building, last: Human) -> void:
 		var own: String = b.type_id + "_finie"
 		narrate(own if Recits.has_section("narrateur." + own) else "construction_finie", vars, last)
 		speak(last, "construction_finie")
+	# une bibliothèque rouverte (#85) : la recherche en attente repart
+	if b is Library and Techniques.current != "" and _research_stalled:
+		_research_stalled = false
+		narrate("recherche_reprise", {"technique": Techniques.display_name(Techniques.current),
+			"part": floori(Techniques.ratio() * 100.0)})
 	if b is Farm:
 		var field: ResourceNode = _sow_field(b as Farm)
 		for v: Human in farmers:
@@ -1969,6 +1977,8 @@ func _build_construction_ui() -> void:
 	_building_panel.maintain_requested.connect(func() -> void: maintain_building(_selected_building))
 	_building_panel.renew_requested.connect(func() -> void: renew_elders())
 	_building_panel.discharge_requested.connect(func() -> void: discharge_patients(_selected_building as Hospital))
+	_building_panel.research_requested.connect(open_research_panel)
+	_building_panel.release_researchers_requested.connect(func() -> void: release_researchers(_selected_building as Library))
 	_building_panel.auto_renew_toggled.connect(func(on: bool) -> void:
 		auto_renew = on
 		if on:
@@ -2151,6 +2161,8 @@ func _on_building_destroyed(b: Building) -> void:
 		notify(ToastStack.Category.ALERT, "%s est détruit%s" % [b.the_name(true), b.e()], b.position)
 	if not b.has_collapsed:
 		narrate("batiment_detruit", vars)
+	if b is Library:
+		_on_library_lost()
 	if lost > 0 and population_used() > pop_capacity():
 		narrate("places_perdues", vars)
 	_update_resource_label()
@@ -2568,6 +2580,155 @@ func discharge_patients(hospital: Hospital) -> int:
 	_layout_left_panels()
 	return n
 
+# -------------------------------------------------------------------------------
+# La bibliothèque et la recherche (#85)
+# -------------------------------------------------------------------------------
+const MSG_LIBRARY_FULL: String = "La bibliothèque est pleine (%d chercheurs)"
+const MSG_RESEARCH_BUSY: String = "Une recherche est déjà en cours"
+
+var research_panel: ResearchPanel = null
+## Vrai quand la recherche s'est arrêtée faute de bibliothèque debout : la
+## prochaine bibliothèque terminée le dit (« La recherche reprend »).
+var _research_stalled: bool = false
+
+## Les bibliothèques ouvertes du village.
+func libraries() -> Array[Library]:
+	var out: Array[Library] = []
+	for b: Building in _buildings:
+		if b is Library and b.is_own() and (b as Library).is_open():
+			out.append(b as Library)
+	return out
+
+## Les chercheurs au travail, dans toutes les bibliothèques.
+func researchers() -> Array[Human]:
+	var out: Array[Human] = []
+	for lib: Library in libraries():
+		for h: Human in lib.researchers:
+			if is_instance_valid(h) and not h.is_dead():
+				out.append(h)
+	return out
+
+## Le savoir réuni par seconde par tout le village.
+func knowledge_rate() -> float:
+	var rate: float = 0.0
+	for lib: Library in libraries():
+		rate += lib.knowledge_rate()
+	return rate
+
+## Clic droit sur la bibliothèque : la sélection y entre, dans la limite des
+## places. Renvoie ceux qui y vont.
+func order_library(library: Library, chosen: Array[Human] = []) -> Array[Human]:
+	var units: Array[Human] = chosen if not chosen.is_empty() else _selected_units
+	var going: Array[Human] = []
+	if library == null or not library.is_open():
+		return going
+	var room: int = library.capacity() - library.researchers.size() - _walking_to_library(library)
+	var refused: bool = false
+	for v: Human in units:
+		if v.is_dead() or v.is_in_library() or v.get_library_target() == library:
+			continue
+		if going.size() >= room:
+			refused = true
+			break
+		if v.go_library(library):
+			going.append(v)
+	if refused or room <= 0:
+		notify(ToastStack.Category.REFUSAL, MSG_LIBRARY_FULL % library.capacity(), library.position)
+	if not going.is_empty():
+		_order_reply("ordre_bibliotheque", going)
+	return going
+
+func _walking_to_library(library: Library) -> int:
+	var n: int = 0
+	for v: Human in _villagers:
+		if v.get_library_target() == library:
+			n += 1
+	return n
+
+## « Faire sortir les chercheurs » : tout le monde sort devant la porte.
+func release_researchers(library: Library) -> int:
+	if library == null or not is_instance_valid(library):
+		return 0
+	var n: int = library.release_all()
+	_layout_left_panels()
+	return n
+
+func open_research_panel() -> void:
+	if research_panel == null:
+		return
+	research_panel.rate = knowledge_rate()
+	research_panel.researchers = researchers().size()
+	research_panel.open_panel()
+
+## Lance une recherche : son prix est payé tout de suite. Faux si elle n'est
+## pas disponible, si une autre est en cours, ou si le village ne peut pas payer.
+func start_research(id: String) -> bool:
+	if Techniques.current != "":
+		notify(ToastStack.Category.REFUSAL, MSG_RESEARCH_BUSY)
+		return false
+	if not Techniques.can_start(id):
+		return false
+	var price: Dictionary = Techniques.cost(id)
+	if not can_afford(price):
+		notify(ToastStack.Category.REFUSAL, "Pas assez de ressources : %s" % Costs.text(price))
+		return false
+	pay(price)
+	Techniques.start(id, price)
+	_research_stalled = libraries().is_empty()
+	notify(ToastStack.Category.PRODUCTION, "Recherche lancée : %s" % Techniques.display_name(id))
+	narrate("recherche_lancee", {"technique": Techniques.display_name(id), "cout": Costs.text(price),
+		"savoir": roundi(Techniques.points(id)), "chercheurs": researchers().size()})
+	_update_resource_label()
+	return true
+
+## Abandonne la recherche en cours : son prix est rendu.
+func abandon_research() -> Dictionary:
+	if Techniques.current == "":
+		return {}
+	var name: String = Techniques.display_name(Techniques.current)
+	var back: Dictionary = Techniques.abandon()
+	refund(back)
+	_research_stalled = false
+	notify(ToastStack.Category.PRODUCTION, "Recherche abandonnée : %s rendus" % Costs.text(back) if not back.is_empty()
+		else "Recherche abandonnée")
+	narrate("recherche_abandonnee", {"technique": name, "rendu": Costs.text(back) if not back.is_empty() else "rien"})
+	_update_resource_label()
+	return back
+
+## Chaque image : le savoir des chercheurs s'ajoute à la recherche en cours.
+func _research_tick(delta: float) -> void:
+	if research_panel != null and research_panel.visible:
+		research_panel.rate = knowledge_rate()
+		research_panel.researchers = researchers().size()
+		research_panel.refresh()
+	if Techniques.current == "" or delta <= 0.0:
+		return
+	var found: String = Techniques.advance(knowledge_rate() * delta)
+	if found != "":
+		_on_discovery(found)
+
+## Une découverte : le village l'apprend, et ce qu'elle change.
+func _on_discovery(id: String) -> void:
+	tally["techniques"] = int(tally.get("techniques", 0)) + 1
+	var vars: Dictionary = {"technique": Techniques.display_name(id), "effet": Techniques.summary(id)}
+	var at: Vector2 = libraries()[0].position if not libraries().is_empty() else Vector2.INF
+	notify(ToastStack.Category.PRODUCTION, "Découverte : %s" % Techniques.display_name(id), at)
+	narrate("decouverte", vars)
+	play_sfx("decouverte", at)
+	# la fierté du village (#88)
+	for v: Human in _villagers:
+		v.mood.feel("fierte")
+	_update_resource_label()
+
+## Une bibliothèque tombe : s'il n'en reste aucune, la recherche s'arrête,
+## sans rien perdre (décision du PO).
+func _on_library_lost() -> void:
+	if Techniques.current == "" or not libraries().is_empty():
+		return
+	_research_stalled = true
+	narrate("recherche_arretee", {"technique": Techniques.display_name(Techniques.current),
+		"part": floori(Techniques.ratio() * 100.0)})
+
 ## Remis sur pied (#119) : le narrateur et une bulle.
 func _on_healed(u: Unit) -> void:
 	var h := u as Human
@@ -2606,6 +2767,11 @@ func _on_sheltered(u: Unit) -> void:
 		_selected_units.erase(h)
 		narrate("hopital_entree", {"places": h.get_hospital().capacity(),
 			"soin": LifeRules.num("sante", "guerison_hopital", 5.0)}, h)
+		_layout_left_panels()
+	elif h != null and h.is_in_library():
+		_selected_units.erase(h)
+		narrate("bibliotheque_entree", {"places": h.get_library().capacity(),
+			"intelligence": roundi(h.stats.get_stat("intelligence"))}, h)
 		_layout_left_panels()
 	elif h != null and h.is_in_cave():
 		_selected_units.erase(h)
@@ -3260,6 +3426,9 @@ func _adopt_human(v: Human, pos: Vector2) -> Human:
 	v.suffering_started.connect(_on_suffering)
 	v.healed.connect(_on_healed)
 	v.trained.connect(_on_trained)
+	v.library_full.connect(func(u: Human, lib: Library) -> void:
+		notify(ToastStack.Category.REFUSAL, MSG_LIBRARY_FULL % lib.capacity(), lib.position)
+		speak(u, "refus_bibliotheque"))
 	v.exhausted.connect(func(u: Unit) -> void:
 		narrate("epuise", {}, u)
 		speak(u, "epuise"))
@@ -3776,6 +3945,12 @@ func _build_narration() -> void:
 	_encyclopedia_button.pressed.connect(func() -> void: _encyclopedia.open())
 	_narrator_box.article_requested.connect(func(a: String) -> void: _encyclopedia.open(a))
 	_chronicle.article_requested.connect(func(a: String) -> void: _encyclopedia.open(a))
+	# le panneau des recherches (#85), au milieu de l'écran
+	research_panel = ResearchPanel.new()
+	$UILayer.add_child(research_panel)
+	research_panel.affordable = can_afford
+	research_panel.start_requested.connect(start_research)
+	research_panel.abandon_requested.connect(abandon_research)
 	# bulles des personnages (#83) : tout au fond de l'interface
 	_bubbles = Bubbles.new()
 	$UILayer.add_child(_bubbles)
@@ -4433,6 +4608,7 @@ func _process(delta: float) -> void:
 	_check_exploration()
 	_update_idle(delta)
 	_update_village_mood(delta)
+	_research_tick(delta)
 	_layout_left_panels()
 	_reveal_selection(delta / maxf(0.01, Engine.time_scale))
 	_refresh_multi_bar()
@@ -4619,6 +4795,11 @@ func _input(event: InputEvent) -> void:
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		cancel_placement()
 		# Échap annule la pose, sans mettre en pause (#146)
+		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and (event as InputEventKey).pressed and research_panel != null \
+			and research_panel.visible and (event as InputEventKey).keycode == KEY_ESCAPE:
+		# Échap ferme le panneau des recherches, sans mettre en pause
+		research_panel.close_panel()
 		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and (event as InputEventKey).pressed and is_scout_open() \
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
@@ -4938,6 +5119,11 @@ func _do_right_action(world_pos: Vector2) -> void:
 	# le réparent s'il est abîmé, ou restent où ils sont
 	if b is Hospital and (b as Hospital).is_open() and _any_wounded(_selected_units):
 		order_hospital(b as Hospital)
+		return
+	# la bibliothèque (#85) : la sélection y entre pour chercher, si elle
+	# n'est pas abîmée (sinon, on la répare d'abord)
+	if b is Library and (b as Library).is_open() and b.is_own() and b.health.hp >= b.health.max_hp - 0.01:
+		order_library(b as Library)
 		return
 	# un bâtiment abîmé : on le répare (#45) ; ceux qui portent quelque
 	# chose le déposent en arrivant à la Maison commune. Un bâtiment intact mais
@@ -6029,7 +6215,7 @@ func sound_alarm() -> int:
 	for v: Human in _villagers:
 		if not is_instance_valid(v) or v.is_dead() or v.faction != Unit.Faction.PLAYER:
 			continue
-		if v.is_in_hospital() or v.is_in_cave():
+		if v.is_in_hospital() or v.is_in_cave() or v.is_in_library():
 			continue
 		var best: Building = null
 		var best_d: float = INF
@@ -6833,7 +7019,8 @@ func _carry_unit(ts: Tsunami, u: Unit, f: float) -> void:
 
 ## La vague frappe une digue : vrai si elle cède (l'eau passe la brèche).
 func tsunami_dike(ts: Tsunami, d: Dike) -> bool:
-	var dmg: float = Tsunami.num("digue_choc", 60.0) * ts.magnitude
+	# la technique « Digues » (#85) : des digues plus solides
+	var dmg: float = Tsunami.num("digue_choc", 60.0) * ts.magnitude * Techniques.factor("digue")
 	if dmg * d.destruction_coefficient() >= d.health.hp:
 		d.collapse()
 		return true

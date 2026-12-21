@@ -169,6 +169,8 @@ static func instantiate(id: String, _material: String = "bois") -> Building:
 			return Camp.new(id)
 		"hopital":
 			return Hospital.new()
+		"bibliotheque":
+			return Library.new()
 		"abri":
 			return Shelter.new()
 		"hutte_sorciere":

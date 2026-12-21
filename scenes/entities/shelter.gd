@@ -59,8 +59,9 @@ func _drawing_bar_height() -> float:
 	return 150.0
 
 ## Places de l'abri.
+## La technique « Abris » (#85) les agrandit.
 static func capacity() -> int:
-	return int(Apocalypses.num("abri", "places", 15.0))
+	return roundi(Apocalypses.num("abri", "places", 15.0) * Techniques.factor("abri"))
 
 func is_open() -> bool:
 	return built and not _ruined and not health.dead

@@ -92,6 +92,8 @@ var _train_time: float = 0.0
 signal trained(unit: Human, hurt: bool)
 ## Retraité (#89), il a quitté la carte par le bord : le jeu le retire.
 signal left_map(unit: Human)
+## La bibliothèque (#85) : arrivé à la porte, il l'a trouvée pleine.
+signal library_full(unit: Human, library: Library)
 
 func _ready() -> void:
 	if first_name == "":
@@ -259,6 +261,12 @@ func _leave_shelter() -> void:
 		_in_hospital = null
 		position = hospital.exit_point(0)
 		hospital.forget(self)
+	if _in_library != null:
+		var library: Library = _in_library
+		_in_library = null
+		_library_resting = false
+		position = library.exit_point(0)
+		library.forget(self)
 	if _in_cave != null:
 		var cave: Cave = _in_cave
 		_in_cave = null
@@ -327,6 +335,9 @@ func training_bounce() -> float:
 ## Ses métiers, pour l'expérience (#64) : récolter, bâtir, réparer et
 ## entretenir ; aller et venir compte comme de la marche.
 func current_activity() -> String:
+	# à la bibliothèque (#85) : il cherche, ou il souffle un peu, épuisé
+	if _in_library != null:
+		return Life.REST if _library_resting else Life.RESEARCH
 	match _state:
 		State.COLLECTING:
 			return Life.HARVEST
@@ -338,6 +349,11 @@ func current_activity() -> String:
 			return Life.WALK
 	return super.current_activity()
 
+## À la bibliothèque, l'épuisement ne le fait pas sortir : il souffle sur
+## place (_check_library).
+func can_collapse_from_fatigue() -> bool:
+	return _in_library == null and super.can_collapse_from_fatigue()
+
 ## Arrêté (libre, sans ordre en cours) ou en train de récolter.
 func is_settled() -> bool:
 	return super.is_settled() or _state == State.COLLECTING or _state == State.REPAIRING \
@@ -346,6 +362,7 @@ func is_settled() -> bool:
 func _update_state(delta: float) -> void:
 	_check_cave_arrival()
 	_check_hospital()
+	_check_library()
 	_check_refuge()
 	match _state:
 		State.GOING_TO_RES:
@@ -453,9 +470,11 @@ func _update_state(delta: float) -> void:
 			super._update_state(delta)
 
 ## Quantité prise à chaque coup : sa force de récolte, moins 10 % dans le
-## froid de la nuit, loin des bâtiments (#57).
+## froid de la nuit, loin des bâtiments (#57) ; plus avec la technique
+## « Outils » (#85).
 func harvest_per_tick() -> int:
-	return maxi(1, roundi(float(collect_per_tick) * Conditions.force_factor_at(position) * work_efficiency()))
+	return maxi(1, roundi(float(collect_per_tick) * Conditions.force_factor_at(position) * work_efficiency()
+		* Techniques.factor("recolte")))
 
 ## Force d'attaque : moins 10 % dans le froid, loin des bâtiments (#57).
 func get_attack() -> float:
@@ -719,6 +738,7 @@ func move_to(world_pos: Vector2) -> void:
 	_build_target = null
 	_cave_target = null
 	_hospital_target = null
+	_library_target = null
 	_refuge_target = null
 	super.move_to(world_pos)
 
@@ -778,7 +798,7 @@ static func refuge_door(b: Building) -> Vector2:
 ## Ordre de l'alarme : il garde sa tâche et court au refuge. Faux s'il ne
 ## peut pas (mort, déjà soigné à l'hôpital ou à l'abri dans une grotte).
 func go_refuge(b: Building) -> bool:
-	if is_dead() or b == null or _in_hospital != null or _in_cave != null:
+	if is_dead() or b == null or _in_hospital != null or _in_cave != null or _in_library != null:
 		return false
 	if _in_refuge == b:
 		alarmed = true
@@ -916,6 +936,87 @@ func _check_hospital() -> void:
 		return
 	enter_hospital(hospital)
 
+# -------------------------------------------------------------------------------
+# Chercher à la bibliothèque (#85)
+# -------------------------------------------------------------------------------
+## La bibliothèque vers laquelle il marche, ou celle où il cherche.
+var _library_target: Library = null
+var _in_library: Library = null
+## Épuisé à la bibliothèque (#65) : il pose sa plume et souffle jusqu'à
+## être reposé, sans sortir ; il n'apporte rien pendant ce temps.
+var _library_resting: bool = false
+
+## Ordre : aller chercher à la bibliothèque. Faux si elle n'est pas ouverte.
+func go_library(library: Library) -> bool:
+	if is_dead() or library == null or not library.is_open() or _in_library == library:
+		return false
+	move_to(library.door())
+	_library_target = library
+	return true
+
+func get_library_target() -> Library:
+	return _library_target
+
+func is_in_library() -> bool:
+	return _in_library != null
+
+func get_library() -> Library:
+	return _in_library
+
+func is_library_resting() -> bool:
+	return _library_resting
+
+## Le savoir qu'il apporte par seconde (#85) : son intelligence, freinée par
+## la fatigue, la santé, l'humeur et le grand âge (comme son rendement).
+func research_rate() -> float:
+	if _in_library == null or _library_resting or is_dead():
+		return 0.0
+	return maxf(0.0, stats.get_stat("intelligence")) * work_efficiency()
+
+## Il sort de la bibliothèque, devant la porte, et attend.
+func leave_library(at: Vector2 = Vector2.INF) -> void:
+	if _in_library == null:
+		return
+	var library: Library = _in_library
+	_in_library = null
+	_library_resting = false
+	position = at if at != Vector2.INF else library.exit_point(library.researchers.find(self))
+	library.forget(self)
+	_leave_shelter()
+	stop()
+
+## Entre à la bibliothèque tout de suite (à la porte, reprise d'une partie).
+func enter_library(library: Library) -> bool:
+	if library == null or not library.admit(self):
+		return false
+	_library_target = null
+	_in_library = library
+	_library_resting = false
+	set_selected(false)
+	_enter_shelter()
+	return true
+
+func _check_library() -> void:
+	if _in_library != null:
+		# la bibliothèque tombe : il sort de lui-même
+		if not is_instance_valid(_in_library) or not _in_library.is_open():
+			leave_library()
+			return
+		if life != null and Life.gauges:
+			if not _library_resting and life.is_exhausted():
+				_library_resting = true
+			elif _library_resting and life.is_rested():
+				_library_resting = false
+		return
+	if _library_target == null or _state != State.FREE or _moving:
+		return
+	var library: Library = _library_target
+	_library_target = null
+	if not is_instance_valid(library) or Echelle.ground_distance(position, library.door()) > 4.5:
+		return
+	if not enter_library(library):
+		library_full.emit(self, library)
+
 func _check_cave_arrival() -> void:
 	if _cave_target == null or _state != State.FREE or _moving:
 		return
@@ -930,6 +1031,7 @@ func _check_cave_arrival() -> void:
 
 func stop() -> void:
 	_hospital_target = null
+	_library_target = null
 	_target_resource = null
 	_repair_target = null
 	_build_target = null

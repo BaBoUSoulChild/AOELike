@@ -43,20 +43,20 @@ func _ready() -> void:
 	# n'est placé qu'à l'ouverture, et ne compte pas parmi l'interface que les
 	# ressources du départ doivent éviter
 	add_to_group(NarratorBox.TRANSIENT_GROUP)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.12, 0.12, 0.16, 0.97)
-	style.border_color = Color(0.85, 0.7, 0.35)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(16.0)
+	# la charte (§ 12.7) : un parchemin, comme les Réglages de l'écran titre
+	theme = Charte.panel_theme()
+	var style: StyleBoxFlat = Charte.parchment_box()
+	style.set_content_margin_all(20.0)
 	add_theme_stylebox_override("panel", style)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	add_child(box)
 	var title := Label.new()
 	title.text = "Menu"
-	title.add_theme_font_size_override("font_size", 22)
+	Charte.style_heading(title, 26)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	box.add_child(title)
+	box.add_child(Charte.rule(260, 14))
 	speed_choice = OptionButton.new()
 	for i in Settings.SPEED_LABELS.size():
 		speed_choice.add_item(Settings.SPEED_LABELS[i], i)
@@ -124,10 +124,12 @@ func _ready() -> void:
 	box.add_child(buttons)
 	resume_button = Button.new()
 	resume_button.text = "Reprendre"
+	Charte.style_button(resume_button, Charte.Kind.MAIN)
 	resume_button.pressed.connect(close)
 	buttons.add_child(resume_button)
 	quit_button = Button.new()
 	quit_button.text = "Quitter la partie"
+	Charte.style_button(quit_button, Charte.Kind.NORMAL)
 	quit_button.pressed.connect(func() -> void: quit_requested.emit())
 	buttons.add_child(quit_button)
 	set_anchors_preset(Control.PRESET_CENTER)
@@ -158,8 +160,7 @@ func _sound_choice(row: HBoxContainer, label_text: String, labels: Array[String]
 func _help(box: VBoxContainer, text: String) -> void:
 	var help := Label.new()
 	help.text = text
-	help.add_theme_font_size_override("font_size", 13)
-	help.modulate = Color(0.8, 0.8, 0.8)
+	Charte.style_text(help, 13, Charte.PRUNE_MOYEN)
 	box.add_child(help)
 
 ## Ouvre le menu sur les réglages du moment.

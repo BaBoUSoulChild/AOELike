@@ -182,6 +182,44 @@ static func panel_theme() -> Theme:
 	t.set_color("font_color", "LineEdit", PRUNE)
 	t.set_color("font_placeholder_color", "LineEdit", Color(PRUNE, 0.5))
 	t.set_color("caret_color", "LineEdit", PRUNE)
+	for type: String in ["CheckBox", "CheckButton"]:
+		for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+			t.set_color(c, type, PRUNE)
+		_flat_toggle(t, type)
+	_switch_icons(t)
+	t.set_color("font_color", "RichTextLabel", PRUNE)
+	t.set_color("default_color", "RichTextLabel", PRUNE)
+	# le sommaire de l'encyclopédie
+	var clear := StyleBoxEmpty.new()
+	t.set_stylebox("panel", "Tree", clear)
+	t.set_stylebox("focus", "Tree", clear)
+	var sel := StyleBoxFlat.new()
+	sel.bg_color = BRUME
+	sel.border_color = LILAS
+	sel.set_border_width_all(1)
+	sel.set_corner_radius_all(4)
+	t.set_stylebox("selected", "Tree", sel)
+	t.set_stylebox("selected_focus", "Tree", sel)
+	t.set_color("font_color", "Tree", PRUNE)
+	t.set_color("font_selected_color", "Tree", PRUNE)
+	t.set_color("guide_color", "Tree", Color(BOIS, 0.25))
+	t.set_color("children_hl_line_color", "Tree", Color(BOIS, 0.25))
+	t.set_color("relationship_line_color", "Tree", Color(BOIS, 0.35))
+	t.set_stylebox("normal", "RichTextLabel", clear)
+	for type: String in ["VScrollBar", "HScrollBar"]:
+		var track := StyleBoxFlat.new()
+		track.bg_color = Color(CREME_OMBRE, 0.9)
+		track.set_corner_radius_all(4)
+		track.set_content_margin_all(3.0)
+		var grab := StyleBoxFlat.new()
+		grab.bg_color = Color(BOIS, 0.7)
+		grab.set_corner_radius_all(4)
+		var grab_hi: StyleBoxFlat = grab.duplicate()
+		grab_hi.bg_color = BOIS_SOMBRE
+		t.set_stylebox("scroll", type, track)
+		t.set_stylebox("grabber", type, grab)
+		t.set_stylebox("grabber_highlight", type, grab_hi)
+		t.set_stylebox("grabber_pressed", type, grab_hi)
 	t.set_color("font_color", "PopupMenu", PRUNE)
 	t.set_color("font_hover_color", "PopupMenu", PRUNE)
 	var pop := panel_box()
@@ -397,7 +435,9 @@ static func game_theme() -> Theme:
 		t.set_color("font_pressed_color", type, VOILE)
 		t.set_color("font_hover_pressed_color", type, VOILE)
 		t.set_color("font_disabled_color", type, Color(CREME, 0.45))
+	_switch_icons(t)
 	for type: String in ["CheckBox", "CheckButton"]:
+		_flat_toggle(t, type)
 		t.set_color("font_color", type, CREME)
 		t.set_color("font_hover_color", type, Color.WHITE)
 		t.set_color("font_pressed_color", type, CREME)
@@ -434,3 +474,63 @@ static func game_theme() -> Theme:
 		t.set_stylebox("grabber_pressed", type, grab_hi)
 	_game_theme = t
 	return t
+
+## Une case à cocher ou un interrupteur sans fond de bouton (sinon ils
+## prendraient celui des boutons du thème) ; un léger voile au survol.
+static func _flat_toggle(t: Theme, type: String) -> void:
+	var none := StyleBoxEmpty.new()
+	none.content_margin_left = 4.0
+	none.content_margin_right = 4.0
+	var hover := StyleBoxFlat.new()
+	hover.bg_color = Color(LILAS, 0.18)
+	hover.set_corner_radius_all(6)
+	hover.content_margin_left = 4.0
+	hover.content_margin_right = 4.0
+	for state: String in ["normal", "pressed", "focus", "disabled"]:
+		t.set_stylebox(state, type, none)
+	t.set_stylebox("hover", type, hover)
+	t.set_stylebox("hover_pressed", type, hover)
+
+## Un interrupteur dessiné aux couleurs de la charte : piste or et bouton
+## crème quand il est allumé, piste lilas quand il est éteint.
+static var _switches: Dictionary = {}
+
+static func switch_icon(on: bool, enabled: bool = true) -> Texture2D:
+	var key: String = "%s%s" % [on, enabled]
+	if _switches.has(key):
+		return _switches[key]
+	var w: int = 36
+	var h: int = 20
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var track: Color = OR if on else LILAS
+	var edge: Color = OR_SOMBRE if on else LILAS_SOMBRE
+	var knob_x: float = w - h * 0.5 if on else h * 0.5
+	var r: float = h * 0.5
+	for y in h:
+		for x in w:
+			var p := Vector2(x + 0.5, y + 0.5)
+			# la piste : un rectangle aux bouts ronds
+			var cx: float = clampf(p.x, r, w - r)
+			var d: float = p.distance_to(Vector2(cx, r))
+			var c := Color(0, 0, 0, 0)
+			if d <= r - 0.5:
+				c = track
+			if d > r - 2.0 and d <= r - 0.5:
+				c = edge
+			var k: float = p.distance_to(Vector2(knob_x, r))
+			if k <= r - 3.0:
+				c = CREME if k <= r - 4.5 else edge
+			if not enabled and c.a > 0.0:
+				c = Color(c, 0.45)
+			img.set_pixel(x, y, c)
+	var tex := ImageTexture.create_from_image(img)
+	_switches[key] = tex
+	return tex
+
+static func _switch_icons(t: Theme) -> void:
+	t.set_icon("checked", "CheckButton", switch_icon(true))
+	t.set_icon("unchecked", "CheckButton", switch_icon(false))
+	t.set_icon("checked_disabled", "CheckButton", switch_icon(true, false))
+	t.set_icon("unchecked_disabled", "CheckButton", switch_icon(false, false))
+	t.set_icon("checked_mirrored", "CheckButton", switch_icon(true))
+	t.set_icon("unchecked_mirrored", "CheckButton", switch_icon(false))

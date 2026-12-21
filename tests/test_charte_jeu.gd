@@ -8,6 +8,7 @@ func run() -> void:
 	_check_helpers()
 	await _check_hud()
 	await _check_map_panels()
+	await _check_windows()
 	await _check_end_screen()
 
 func _check_helpers() -> void:
@@ -70,6 +71,29 @@ func _check_map_panels() -> void:
 	game._selected_units.clear()
 	game._select_building(null)
 	await frames(2)
+
+## Les fenêtres qu'on lit le jeu arrêté : parchemin crème, textes prune.
+func _check_windows() -> void:
+	var menu: GameMenu = game._game_menu
+	menu.open()
+	check(menu.theme != null and menu.get_theme_color("font_color", "Label") == Charte.PRUNE, "le menu de la partie est un parchemin, textes prune")
+	check(menu.resume_button.get_meta("charte", -1) == Charte.Kind.MAIN, "« Reprendre » est le bouton principal")
+	await _shot_ui("menu")
+	menu.close()
+	game.set_paused(true)
+	await _shot_ui("pause")
+	game.set_paused(false)
+	var enc: EncyclopediaPanel = game._encyclopedia
+	enc.open("commandes", false)
+	var ebox: StyleBoxFlat = enc.get_theme_stylebox("panel") as StyleBoxFlat
+	check(ebox.bg_color.r > 0.9, "l'encyclopédie est un parchemin")
+	await _shot_ui("encyclopedie")
+	enc.close()
+	var chron: ChroniclePanel = game._chronicle
+	chron.open(game._narrator.chronicle)
+	await _shot_ui("chronique")
+	chron.close()
+	get_tree().paused = false
 
 func _check_end_screen() -> void:
 	var end: EndScreen = game.get_end_screen()

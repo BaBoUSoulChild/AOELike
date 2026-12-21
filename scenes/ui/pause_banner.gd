@@ -38,11 +38,9 @@ func _ready() -> void:
 	grow_horizontal = Control.GROW_DIRECTION_BOTH
 	var panel := PanelContainer.new()
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.07, 0.1, 0.88)
-	style.border_color = Color(0.95, 0.8, 0.35)
+	# la charte (§ 12.7) : voile prune bordé d'or, titre en Cinzel
+	var style: StyleBoxFlat = Charte.veil_box(Charte.OR, 0.9, 10)
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
 	style.content_margin_left = 28.0
 	style.content_margin_right = 28.0
 	style.content_margin_top = 8.0
@@ -56,13 +54,11 @@ func _ready() -> void:
 	title_label = Label.new()
 	title_label.text = TITLE
 	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_label.add_theme_font_size_override("font_size", 30)
-	title_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+	Charte.style_heading(title_label, 30, Charte.OR_CLAIR)
 	box.add_child(title_label)
 	hint_label = Label.new()
 	hint_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint_label.add_theme_font_size_override("font_size", 14)
-	hint_label.add_theme_color_override("font_color", Color(0.9, 0.9, 0.88))
+	Charte.style_text(hint_label, 14, Charte.CREME)
 	box.add_child(hint_label)
 	set_touch(false)
 

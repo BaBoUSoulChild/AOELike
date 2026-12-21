@@ -23,7 +23,7 @@ class_name Encyclopedia
 
 const DIR: String = "res://resources/encyclopedie/"
 const INDEX: String = DIR + "sommaire.cfg"
-const TITLE_COLOR: Color = Color(0.85, 0.7, 0.35)
+const TITLE_COLOR: Color = Charte.BOIS_SOMBRE  # les intertitres, sur le parchemin (charte § 12.7)
 const IMAGE_HEIGHT: int = 96
 
 static var _index: ConfigFile = null
@@ -578,7 +578,7 @@ static func _inline(text: String) -> String:
 	text = text.replace("[", "[lb]")
 	# les liens, écrits [texte](article), ont été échappés juste avant
 	var link := RegEx.create_from_string("\\[lb\\]([^\\]]+)\\]\\(([a-z0-9-]+)\\)")
-	text = link.sub(text, "[url=$2][color=#9fd3ff]$1[/color][/url]", true)
+	text = link.sub(text, "[url=$2][color=#5a7fb3]$1[/color][/url]", true)
 	text = RegEx.create_from_string("\\*\\*(.+?)\\*\\*").sub(text, "[b]$1[/b]", true)
 	text = RegEx.create_from_string("\\*(.+?)\\*").sub(text, "[i]$1[/i]", true)
 	var re := RegEx.create_from_string("\\{([a-z_]+\\.[a-z_]+)\\}")

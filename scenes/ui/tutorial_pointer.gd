@@ -6,8 +6,8 @@ class_name TutorialPointer
 ## d'un objet de la carte (un villageois, un buisson, la Maison commune…), ou un
 ## cadre doré qui pulse autour d'un bouton de l'interface.
 
-const COLOR: Color = Color(1.0, 0.82, 0.3)
-const OUTLINE: Color = Color(0.12, 0.08, 0.02)
+const COLOR: Color = Charte.OR
+const OUTLINE: Color = Charte.VOILE
 ## Écart entre la pointe et le haut du dessin visé, en pixels d'écran.
 const GAP: float = 6.0
 ## Sans dessin connu : la pointe à cette hauteur au-dessus du point visé.

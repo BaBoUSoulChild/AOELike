@@ -11,8 +11,9 @@ const WIDTH: float = 880.0
 const HEIGHT: float = 500.0
 const INDEX_WIDTH: float = 210.0
 const FONT_SIZE: int = 14
-const TITLE_COLOR: Color = Color(0.85, 0.7, 0.35)
-const TEXT_COLOR: Color = Color(0.96, 0.92, 0.82)
+## La charte (§ 12.7) : un parchemin, comme les Réglages de l'écran titre.
+const TITLE_COLOR: Color = Charte.BOIS_SOMBRE
+const TEXT_COLOR: Color = Charte.PRUNE
 
 signal closed
 
@@ -28,12 +29,9 @@ func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS  # utilisable pendant la pause
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	add_to_group(NarratorBox.TRANSIENT_GROUP)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.08, 0.07, 0.97)
-	style.border_color = TITLE_COLOR
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(14.0)
+	theme = Charte.panel_theme()
+	var style: StyleBoxFlat = Charte.parchment_box()
+	style.set_content_margin_all(16.0)
 	add_theme_stylebox_override("panel", style)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
@@ -42,13 +40,13 @@ func _init() -> void:
 	box.add_child(head)
 	var heading := Label.new()
 	heading.text = "Encyclopédie"
-	heading.add_theme_font_size_override("font_size", 20)
-	heading.add_theme_color_override("font_color", TITLE_COLOR)
+	Charte.style_heading(heading, 24)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(heading)
 	var close_button := Button.new()
 	close_button.text = "Fermer"
 	close_button.focus_mode = Control.FOCUS_NONE
+	Charte.style_button(close_button, Charte.Kind.NORMAL)
 	close_button.pressed.connect(close)
 	head.add_child(close_button)
 	var body := HBoxContainer.new()
@@ -67,8 +65,7 @@ func _init() -> void:
 	page.add_theme_constant_override("separation", 8)
 	body.add_child(page)
 	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", 20)
-	_title.add_theme_color_override("font_color", TEXT_COLOR)
+	Charte.style_text(_title, 21, TEXT_COLOR, true)
 	page.add_child(_title)
 	_text = RichTextLabel.new()
 	_text.bbcode_enabled = true

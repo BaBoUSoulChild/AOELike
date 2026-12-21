@@ -230,7 +230,7 @@ static func _camp(c: EnemyCamp) -> Dictionary:
 		"releve": c.relief_left, "pv": hp, "gardes": guards, "attaquants": attackers}
 
 static func _human(game: Node, h: Human) -> Dictionary:
-	var e: Dictionary = {"classe": h.class_id, "prenom": h.first_name, "fille": h.female, "p": v2(h.position),
+	var e: Dictionary = {"classe": h.class_id, "prenom": h.first_name, "fille": h.female, "p": v2(h.outside_position()),
 		"pv": h.health.hp, "fiche": {"valeurs": h.stats.values.duplicate(), "courageux": h.stats.brave,
 			"potentiel": h.stats.potential}, "construit": h.build_work,
 		"porte": [h._carry_type, h._carry_amount]}

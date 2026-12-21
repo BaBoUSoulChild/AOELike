@@ -304,6 +304,16 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B6 : sauvegarder pendant la vague, recharger : elle reprend là où elle en était.
 - Captures en jeu du 21/12 : `/mnt/project-files/recette-tsunami/`.
 
+## La charte dans toute l'interface (décision 91)
+- A : `charte_jeu` (19), `title_screen`, `pause`, `encyclopedia`, `narrator`, et la batterie entière (les écrans touchés sont partout).
+- B1 : en partie, bandeau des ressources, boutons du haut et du bas, ligne d'aide et date en voile prune, textes en Philosopher, plus de brun presque noir.
+- B2 : notifications (récolte, alerte, monde) et narrateur en voile prune, liseré de la couleur de la catégorie ou d'or.
+- B3 : fiche d'un villageois, d'un bâtiment, menu « Construire », multi-sélection : voile prune, valeurs en or clair.
+- B4 : « Menu » : parchemin, titre en Cinzel et filet d'or, interrupteurs or ou lilas, « Reprendre » en or ; P : bandeau Pause en voile bordé d'or.
+- B5 : encyclopédie et chronique en parchemin (aussi l'encyclopédie de l'écran titre) ; liens lisibles.
+- B6 : écran de fin : parchemin bordé d'or (victoire) ou de brique (défaite), « Rejouer cette carte » en or.
+- Captures du 21/12 : `/mnt/project-files/charte-interface/`.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

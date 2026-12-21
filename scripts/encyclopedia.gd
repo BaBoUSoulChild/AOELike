@@ -263,6 +263,16 @@ static func values() -> Dictionary:
 		"bibliotheque.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("bibliotheque")),
 		"bibliotheque.chercheurs": int(BuildingCatalog.sheet("bibliotheque").get("chercheurs", 4)),
 		"recherche.fatigue": LifeRules.num("fatigue", "recherche", 2.0),
+		# la forge (#86) : batiments.cfg [forge]
+		"forge.cout": Costs.text(BuildingCatalog.cost("forge")),
+		"forge.pv": BuildingCatalog.max_hp("forge"),
+		"forge.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("forge")),
+		"forge.cout_arme": Costs.text(Forge.item_cost("arme")),
+		"forge.cout_armure": Costs.text(Forge.item_cost("armure")),
+		"forge.travail_arme": roundi(Forge.item_work("arme")),
+		"forge.travail_armure": roundi(Forge.item_work("armure")),
+		"forge.bonus_arme": roundi((Forge.bonus("arme") - 1.0) * 100.0),
+		"forge.bonus_armure": roundi((Forge.bonus("armure") - 1.0) * 100.0),
 		# les apocalypses et l'abri (#60) : resources/apocalypses.cfg
 		"apocalypses.premiere": Apocalypses.num("frequence", "premiere", 20.0),
 		"apocalypses.rare": "%d à %d" % [int(Apocalypses.gap_minutes("rare")[0]), int(Apocalypses.gap_minutes("rare")[1])],

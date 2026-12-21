@@ -43,8 +43,9 @@ func _check_catalog() -> void:
 	check(Techniques.ids().size() == 9 and Techniques.known.is_empty() and Techniques.current == "",
 		"neuf techniques au catalogue ; une partie neuve n'en connaît aucune")
 	check(Techniques.state_of("outils") == Techniques.OPEN and Techniques.state_of("agriculture") == Techniques.LOCKED
-		and Techniques.state_of("forge_metal") == Techniques.LATER and Techniques.state_of("monnaie") == Techniques.LATER,
-		"Outils disponible ; Agriculture verrouillée (il faut les Outils) ; Forge et Monnaie à venir")
+		and Techniques.state_of("forge_metal") == Techniques.LOCKED and Techniques.state_of("astronomie") == Techniques.LATER
+		and Techniques.state_of("monnaie") == Techniques.LATER,
+		"Outils disponible ; Agriculture et Forge verrouillées (il faut les Outils) ; Astronomie et Monnaie à venir")
 
 func _build_library() -> Library:
 	var spot: Vector2i = free_site("bibliotheque", game.TC_TILE + Vector2i(0, 9))
@@ -163,9 +164,9 @@ func _check_panel(lib: Library) -> void:
 	game._building_panel.get_research_button().pressed.emit()
 	await frames(2)
 	var panel: ResearchPanel = game.research_panel
-	check(panel.visible and panel.get_state_text("outils") == "découverte" and panel.get_state_text("forge_metal") == "bientôt"
-		and not panel.get_button("forge_metal").visible,
-		"« Recherches… » ouvre l'arbre : Outils découverte, Forge bientôt (pas de bouton)")
+	check(panel.visible and panel.get_state_text("outils") == "découverte" and panel.get_state_text("astronomie") == "bientôt"
+		and not panel.get_button("astronomie").visible and panel.get_button("forge_metal").visible,
+		"« Recherches… » ouvre l'arbre : Outils découverte, Forge ouverte, Astronomie bientôt (pas de bouton)")
 	check(panel.get_current_text().begins_with("Aucune recherche"), "aucune recherche en cours, le panneau le dit")
 	await shot("panneau", lib.position, 0.7)
 	check(not game._pause_banner.escape_free.call(), "panneau ouvert : Échap ne met pas en pause")

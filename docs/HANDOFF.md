@@ -665,7 +665,7 @@ Le tsunami demande une côte. Le PO a choisi (décision 90) : la mer sur un bord
 ### Ce qui est livré
 - `MapGen` : `Thing.WATER` (et `Ground.WATER`) ; `_place_water()` après les bosquets et le camp ennemi (tirage à part, graine `:eau`) ; `_place_sea()` sur le bord le plus proche de la Maison commune (`sea_side` : 0 x = 0, 1 y = 0, 2 x = max, 3 y = max ; `_sea_sides()` écarte en Conquête les deux bords du coin du camp), côte qui ondule (`coast_depth`) ; `_place_lakes()` (taches rondes au bord qui ondule, loin de la Maison commune, de la mer, des grottes et du camp, `lakes` : leurs centres) ; `is_water`, `is_sea`, `water_tiles`, `edge_distance`, `shore_distances`. L'eau n'est pas « walkable » ; `_connect` contourne l'eau (`_line_hits_cave` voit aussi l'eau, `_link` ne passe pas dedans, `_open` ne la vide pas). `ground_image()` : bleu 1 dans l'eau, 0,5 et 0,25 sur les deux tuiles de la plage ; rouge = profondeur dans l'eau.
 - Le dessin : `ground.gdshader` peint l'eau opaque (rampe Eau, plus sombre au large, reflets qui ondulent par pas de 1/8 s, écume qui va et vient sur la rive) et une plage de sable (sable mouillé contre l'eau). Pas de nouvelle image.
-- `Game` : `_register_water()` (tuiles prises dans `_occupied_tiles` : ni bâtiment, ni ressource, ni touffe, ni gibier ; cases bouchées par `PathGrid.mark_water`), `is_water_tile`, `is_water_at`, `water_count`, `land_point(pos, vers)` ; `_fault_forbidden` arrête la faille au bord de l'eau ; `nearest_exit` ne part pas par la mer ; `meteor_impact` dans l'eau : une gerbe (`Crater.setup_splash`), ni cratère ni métal sur place ; `_check_water_seen()` (récit `eau`).
+- `Game` : `_register_water()` (tuiles prises dans `_occupied_tiles` : ni bâtiment, ni ressource, ni touffe, ni gibier ; cases bouchées par `PathGrid.mark_water`), `is_water_tile`, `is_water_at`, `water_count`, `land_point(pos, vers)` ; la faille qui touche l'eau entame la rive et se remplit (voir « La faille qui touche l'eau ») ; `nearest_exit` ne part pas par la mer ; `meteor_impact` dans l'eau : une gerbe (`Crater.setup_splash`), ni cratère ni métal sur place ; `_check_water_seen()` (récit `eau`).
 - `PathGrid` : `mark_water`, `is_water_cell`, `dry_point(p, depuis)` ; `Unit.move_to` ramène sur la rive un ordre donné dans l'eau.
 - `Raids.spawn_tile` : une pointe dans la mer recule vers la Maison commune ; `Wildlife._edge_point` ne tire pas un point de mer.
 - Minicarte : `COLOR_WATER`. Réglages `[eau]` de `carte.cfg` (la clé `part` disparaît). Article `eau.md` (thème « Le monde »), `carte.md` relu ; récit `eau`.
@@ -697,6 +697,19 @@ Le dernier cataclysme du mode Cataclysme ; la digue a été validée le 13/12 (3
 - L'eau avance par les côtés des tuiles : une ligne de digues en escalier (tuiles qui se touchent par un coin) tient aussi, mais le moindre trou laisse passer l'eau.
 - Pas encore : coquillages et limon fertile (décision 51), la technique « Digues » (#85), un tsunami sur une carte sans mer (impossible aujourd'hui : il y a toujours une mer).
 - Suite : la recherche et développement (#85, #86).
+
+## La faille qui touche l'eau : une gorge (21/12)
+Le PO a vu une faille par-dessus un lac : « si ça touche l'eau, il faut pouvoir la remplir, ça fera une gorge, telle une rivière ». Pas de ticket GitHub. Avant, le chemin de la faille contournait l'eau (`_fault_forbidden`) et la longeait : sur 60 séismes au bord de l'eau, 55 débordaient sur le lac par leur largeur.
+### Ce qui est livré
+- `Cracks` : `setup_fault(…, forbidden, water_check)` et `restore_fault(…, water_check)` (`Game.is_water_tile`) ; `_walk` s'arrête au premier pas dans l'eau (le point dans l'eau est gardé : l'embouchure). `_init_water()` : les points d'où le trou touche une tuile d'eau (`_touches_water`, demi-largeur) sont les sources ; distance le long de la faille (bras et branches reliés par leurs points communs, Dijkstra) dans `_flow` ; `wet`, `_wet_end` (une ligne qui débouche dans l'eau n'est pas effilée), `fill_age`, `fill_speed()`, `fill_duration()`, `is_full()`. Dessin : `_draw_walls` ajoute l'eau (`_water_polys(front)` pendant le remplissage, `_draw_water` : surface à `WATER_STRATA` = 3 strates sous la lèvre, liseré d'écume, reflets) ; pleine, seules les trois premières strates sont dessinées. `_hole(…, clip)` découpe l'ombre, la lèvre et le masque au bord des tuiles d'eau (`_clip_land`, mis en cache une fois ouverte) ; pas de cailloux sur l'eau.
+- `Game` : `_fault_forbidden` ne garde que la Maison commune ; `fault_origin` ramène sur la rive un épicentre dans l'eau (`land_point`, vers la Maison commune) ; au choc, une faille mouillée : bruitage `vague` à l'embouchure (`_fault_mouth`), récit `faille_eau`, variable `gorge` du bilan. Les débris évitaient déjà l'eau (`_debris_tile_ok`).
+- Réglage `[seisme] remplissage` (15 m/s 🟡). Articles `seisme.md` (« La gorge ») et `eau.md` ; récit `faille_eau`.
+- Tests : `test_water` (+10 sur la faille). Passe complète : 92 fichiers, 2 474 vérifications, 0 échec.
+- Recette : captures dans `/mnt/project-files/faille-gorge/` ; scénarios B dans `PLAN.md`.
+### Points à surveiller
+- La gorge reste infranchissable et sans gué ni pont (backlog). Une faille qui frôle seulement la rive se remplit aussi.
+- Une faille d'une sauvegarde d'avant l'eau, qui tombe aujourd'hui dans un lac, est découpée au bord de l'eau et pleine.
+- La vague d'un tsunami ne remplit pas une faille loin de l'eau permanente.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

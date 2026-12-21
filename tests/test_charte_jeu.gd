@@ -7,6 +7,7 @@ extends "res://tests/base_test.gd"
 func run() -> void:
 	_check_helpers()
 	await _check_hud()
+	await _check_map_panels()
 	await _check_end_screen()
 
 func _check_helpers() -> void:
@@ -36,6 +37,39 @@ func _check_hud() -> void:
 		"un élément ajouté en cours de partie reçoit aussi la charte : texte crème")
 	help.free()
 	await _shot_ui("barres")
+
+## Le narrateur, les notifications, les fiches et le menu « Construire » :
+## en voile prune, plus de brun presque noir.
+func _check_map_panels() -> void:
+	var people: Array[Human] = []
+	for n: Node in game.get_node("UnitsContainer").get_children():
+		if n is Human and not (n as Human).is_dead():
+			people.append(n as Human)
+	game.notify(ToastStack.Category.HARVEST, "Annaig a récolté 10 bois")
+	game.notify(ToastStack.Category.ALERT, "Une chevalière est attaquée")
+	game.notify(ToastStack.Category.WORLD, "Fin de la grève : le village reprend le travail")
+	var toast: ToastStack.Toast = game._toasts.get_toasts()[0]
+	var tbox: StyleBoxFlat = toast.get_theme_stylebox("panel") as StyleBoxFlat
+	check(tbox.bg_color.is_equal_approx(Color(Charte.VOILE, 0.88)), "les notifications sont en voile prune")
+	game._select_unit(people[0])
+	await frames(2)
+	var panel: PanelContainer = game._selection_panel
+	var pbox: StyleBoxFlat = panel.get_theme_stylebox("panel") as StyleBoxFlat
+	check(pbox.bg_color.is_equal_approx(Color(Charte.VOILE, 0.86)), "la fiche d'un personnage est en voile prune")
+	await _shot_ui("fiche_personnage")
+	game._selected_units.clear()
+	game._select_building(game._town_center)
+	await frames(2)
+	await _shot_ui("fiche_batiment")
+	game._select_building(null)
+	if people.size() >= 2:
+		game._select_unit(people[0])
+		game._selected_units.append(people[1])
+		await frames(2)
+		await _shot_ui("multi_selection")
+	game._selected_units.clear()
+	game._select_building(null)
+	await frames(2)
 
 func _check_end_screen() -> void:
 	var end: EndScreen = game.get_end_screen()

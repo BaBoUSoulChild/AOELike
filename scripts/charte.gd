@@ -250,6 +250,9 @@ const VERT: Color = Color("7fb08a")       # récolte, réussite (feuillage moyen
 const VERT_SOMBRE: Color = Color("5f907a")
 const ROUGE: Color = Color("c4734f")      # alerte, défaite (automne sombre)
 const ROUGE_SOMBRE: Color = Color("9a5a5a")
+## L'alerte des notifications : une brique rosée, plus rouge que l'automne
+## pour qu'on la distingue d'un refus (orange) d'un coup d'œil.
+const ALERTE: Color = Color("d9625a")
 const ORANGE: Color = Color("e0945c")     # refus, avertissement (automne moyen)
 const BLEU: Color = Color("79a2cc")       # production, liens (eau moyenne)
 const BLEU_CLAIR: Color = Color("a3c4de")

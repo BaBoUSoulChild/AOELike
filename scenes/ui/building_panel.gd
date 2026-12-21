@@ -23,8 +23,8 @@ signal discharge_requested
 
 const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
-const LABEL_COLOR: Color = Color(0.8, 0.78, 0.7)
-const VALUE_COLOR: Color = Color(1.0, 0.95, 0.55)
+const LABEL_COLOR: Color = Color("d2c4dc")  # brume moyenne (charte)
+const VALUE_COLOR: Color = Charte.OR_CLAIR
 ## Lignes de la fiche, dans l'ordre.
 const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "file", "forme", "sortie"]
 const LABELS: Dictionary = {
@@ -57,8 +57,10 @@ var _auto: CheckBox
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.07, 0.06, 0.82)
-	style.set_corner_radius_all(4)
+	style.bg_color = Color(Charte.VOILE, 0.86)  # charte § 12.7
+	style.border_color = Color(Charte.CREME, 0.35)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
 	style.content_margin_left = 10.0
 	style.content_margin_right = 10.0
 	style.content_margin_top = 6.0

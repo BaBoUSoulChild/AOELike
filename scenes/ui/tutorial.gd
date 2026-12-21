@@ -24,7 +24,7 @@ const TOP: float = 84.0
 const MARGIN: float = 8.0
 ## Les étapes sont revues tous les combien, en secondes.
 const CHECK_EVERY: float = 0.25
-const GOLD: Color = Color(1.0, 0.82, 0.3)
+const GOLD: Color = Charte.OR
 
 static var _cfg: ConfigFile = null
 
@@ -50,6 +50,8 @@ var _shortfall: Dictionary = {}
 ## Les objets sur lesquels le tutoriel a déjà centré la vue pendant cette
 ## étape : une fois chacun, pas plus.
 var _framed: Array[Node2D] = []
+## La dernière ressource montrée par la flèche (baies, arbre).
+var _last_resource: Object = null
 ## Où la vue a été posée la dernière fois, et combien de fois elle a été
 ## reposée pour le même objet.
 var _framed_cam: Vector2 = Vector2.INF
@@ -96,11 +98,10 @@ func _ready() -> void:
 	pointer = TutorialPointer.new()
 	add_child(pointer)
 	_panel = PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.1, 0.09, 0.12, 0.94)
-	style.border_color = GOLD
+	# la charte (§ 12.7) : il reste sur la carte pendant qu'on joue, donc en
+	# voile prune, bordé d'or comme le narrateur
+	var style: StyleBoxFlat = Charte.veil_box(GOLD, 0.92, 10)
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
 	style.set_content_margin_all(12.0)
 	_panel.add_theme_stylebox_override("panel", style)
 	add_child(_panel)
@@ -113,11 +114,10 @@ func _ready() -> void:
 	head.add_theme_constant_override("separation", 10)
 	box.add_child(head)
 	_progress = Label.new()
-	_progress.add_theme_font_size_override("font_size", 15)
-	_progress.add_theme_color_override("font_color", GOLD)
+	Charte.style_text(_progress, 15, GOLD, true)
 	head.add_child(_progress)
 	_title = Label.new()
-	_title.add_theme_font_size_override("font_size", 18)
+	Charte.style_text(_title, 18, Charte.OR_CLAIR, true)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_title)
 	_text = Label.new()
@@ -132,11 +132,13 @@ func _ready() -> void:
 	skip_button = Button.new()
 	skip_button.text = "Passer l'étape"
 	skip_button.focus_mode = Control.FOCUS_NONE
+	Charte.style_hud_button(skip_button)
 	skip_button.pressed.connect(skip)
 	buttons.add_child(skip_button)
 	quit_button = Button.new()
 	quit_button.text = "Quitter le tutoriel"
 	quit_button.focus_mode = Control.FOCUS_NONE
+	Charte.style_hud_button(quit_button)
 	quit_button.pressed.connect(stop)
 	buttons.add_child(quit_button)
 	visible = false
@@ -155,6 +157,7 @@ func current() -> String:
 
 func _enter_step() -> void:
 	_framed.clear()
+	_last_resource = null
 	_recruits_at_start = int(game.tally["recrues"])
 	_refresh_text()
 	game.narrate("tutoriel_" + current())
@@ -442,6 +445,17 @@ func target() -> Variant:
 func _resource_target(selected: Array, kind: Callable) -> Variant:
 	if selected.is_empty():
 		return _a_villager()
+	# la flèche ne saute pas d'une ressource à l'autre pendant que la vue
+	# glisse : celle qu'elle montre déjà reste la cible tant qu'on la voit,
+	# ou tant que la vue se déplace pour la montrer
+	var last := _last_resource as ResourceNode if is_instance_valid(_last_resource) else null
+	if last != null and not last.is_depleted() and kind.call(last) and (_can_point_at(last) or _framed.has(last)):
+		return last
+	var found: Variant = _pick_resource(selected, kind)
+	_last_resource = found as ResourceNode if found is ResourceNode else null
+	return found
+
+func _pick_resource(selected: Array, kind: Callable) -> Variant:
 	var from: Vector2 = (selected[0] as Node2D).position
 	var best: ResourceNode = null
 	var best_seen: ResourceNode = null

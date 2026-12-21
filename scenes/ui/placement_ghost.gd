@@ -6,8 +6,8 @@ class_name PlacementGhost
 ## calé sur les tuiles. Son emprise est verte si l'emplacement est libre,
 ## rouge sinon (ressource, autre bâtiment, bord de carte).
 
-const OK_COLOR: Color = Color(0.35, 0.95, 0.35)
-const BAD_COLOR: Color = Color(1.0, 0.3, 0.25)
+const OK_COLOR: Color = Color("8fc46e")  # charte § 12.7
+const BAD_COLOR: Color = Charte.ALERTE
 const FILL_ALPHA: float = 0.28
 const SPRITE_ALPHA: float = 0.55
 

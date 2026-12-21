@@ -36,11 +36,11 @@ const FONT_SIZE: int = 13
 ## Couleur et signe de chaque catégorie (le signe sert quand le toast n'a pas
 ## d'icône dessinée).
 const CATEGORY_COLORS: Dictionary = {
-	Category.HARVEST: Color(0.55, 0.8, 0.3),
-	Category.PRODUCTION: Color(0.4, 0.7, 1.0),
-	Category.ALERT: Color(0.95, 0.3, 0.25),
-	Category.REFUSAL: Color(1.0, 0.62, 0.2),
-	Category.WORLD: Color(0.68, 0.62, 1.0),
+	Category.HARVEST: Charte.VERT,
+	Category.PRODUCTION: Charte.BLEU,
+	Category.ALERT: Charte.ALERTE,
+	Category.REFUSAL: Charte.ORANGE,
+	Category.WORLD: Charte.LILAS,
 }
 const CATEGORY_SIGNS: Dictionary = {
 	Category.HARVEST: "+",
@@ -131,10 +131,10 @@ func _make_toast(category: Category, text: String, world_pos: Vector2, icon: Tex
 	toast.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var color: Color = CATEGORY_COLORS[category]
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.08, 0.07, 0.88)
+	style.bg_color = Color(Charte.VOILE, 0.88)  # charte § 12.7
 	style.border_color = color
 	style.border_width_left = 4
-	style.set_corner_radius_all(4)
+	style.set_corner_radius_all(8)
 	style.content_margin_left = 8.0
 	style.content_margin_right = 8.0
 	style.content_margin_top = 3.0
@@ -184,7 +184,7 @@ func _make_badge(category: Category, color: Color, icon: Texture2D) -> Control:
 	badge.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	badge.custom_minimum_size = Vector2(BADGE_SIZE, BADGE_SIZE)
 	badge.add_theme_font_size_override("font_size", 15)
-	badge.add_theme_color_override("font_color", Color(0.1, 0.08, 0.06))
+	badge.add_theme_color_override("font_color", Charte.VOILE)
 	var round_style := StyleBoxFlat.new()
 	round_style.bg_color = color
 	round_style.set_corner_radius_all(int(BADGE_SIZE / 2.0))

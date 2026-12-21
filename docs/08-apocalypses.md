@@ -14,7 +14,7 @@ Les apocalypses arrivent après la V1 (décision du PO, 16/12) : le socle commun
 | Prévision | Tant que la sorcière de la forêt est là, elle vient crier chaque vraie apocalypse au village (l'observatoire viendra avec la recherche). Sans elle, seulement les signes naturels, 10 s 🟡 avant : le sol gronde, les bêtes à 60 m 🟡 fuient, les oiseaux s'envolent, l'écran tremble un peu. | 🟢 |
 | Alerte | Un toast ; un clic amène la caméra sur la zone, qui clignote sur la mini-carte. | 🟢 |
 | Sonner l'alarme | Bouton « Alarme », après « Pause » : tout le monde court à l'abri le plus proche qui a de la place (à 150 m 🟡 au plus), sinon à la Maison commune ; « Fin d'alerte » renvoie chacun à sa tâche, sauf s'il a reçu un autre ordre. | 🟢 |
-| Se protéger | Chaque apocalypse a sa parade. Une version simple existe dès le début : l'**abri** (100 bois, 300 PV, 15 places 🟡) et les **fondations renforcées** par un artisan sont en jeu ; la **digue** est en jeu depuis le tsunami (21/12). La bibliothèque les améliore (#85). | 🟢 abri et renfort · 🔵 le reste |
+| Se protéger | Chaque apocalypse a sa parade. Une version simple existe dès le début : l'**abri** (100 bois, 300 PV, 15 places 🟡) et les **fondations renforcées** par un artisan sont en jeu ; la **digue** est en jeu depuis le tsunami (21/12). La bibliothèque les améliore (#85, en jeu : techniques « Fondations renforcées », « Digues », « Abris »). | 🟢 |
 | Matériau | Bois ou pierre change la résistance des bâtiments ([tableau](05-batiments.md#bois-ou-pierre)) ; au séisme, le bois ne subit que 60 % 🟡 des dégâts ; à la tornade, c'est l'inverse : la pierre n'en subit que 35 % 🟡. | 🟢 |
 | Dégâts aux bâtiments | Multipliés par le coefficient de destruction (entretien) et selon le matériau. | 🟢 |
 | Dégâts aux personnages | Au séisme : l'équilibre perdu, et les blessures des effondrements. Ceux qui sont à l'abri ne risquent rien. | 🟢 |
@@ -63,6 +63,7 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en
 | Arbres | 8 % de chances par point de magnitude de pencher | 🟢 🟡 |
 | Faille | 🔵 demande du PO du 20/12 (« un cataclysme : il ne faut pas hésiter à faire fort ») : un chemin tiré au hasard à travers l'épicentre, qui serpente sans se replier ; deux bras de 16 m 🟡 par point de magnitude, une ou deux branches dès magnitude 4 ; large de 2 m (magnitude 1) à 3,5 m (magnitude 5) 🟡 ; elle ne se referme jamais | 🟢 |
 | Dans la faille | tout est détruit : bâtiments (en ruine, posée sur la faille : décision du PO du 20/12) ; une ferme, qui n'a pas de ruine à montrer, disparaît avec son champ (recette en ligne du 20/12) ; chantiers, arbres, rochers, baies ; les arbres à 8 m 🟡 de ses bords tombent aussi, laissant leur souche (🔵 recette en ligne du 20/12 : en forêt, la faille se voit) ; les personnages qui s'y trouvent y tombent (pas ceux qui sont à l'abri), leur corps reste au bord. Personne ne la traverse plus (cases bloquées pour la recherche de chemin), on ne bâtit plus dessus | 🟢 🔵 |
+| Eau | 🔵 demande du PO du 21/12 (« si ça touche l'eau, il faut pouvoir la remplir, ça fera une gorge, telle une rivière ») : la faille entame la rive au lieu de la longer ; si elle touche la mer ou un lac, l'eau y entre et avance à 15 m/s 🟡 jusqu'au bout de ses bras : une gorge pleine d'eau, toujours infranchissable | 🟢 |
 | Maison commune | la faille s'arrête devant elle ou la contourne (une tuile de marge) ; un épicentre sous elle fait partir la faille d'à côté. Sans cela, une partie avec objectif serait perdue d'un coup | 🟢 🟡 (choix de Claude, à valider) |
 | Débris | rejetés sur les bords, au plus près de ce qu'ils étaient, en tas de 60 🟡 au plus : 60 % 🟡 du bois d'un arbre et de la pierre ou de l'or d'un rocher, 50 % 🟡 des matériaux d'un bâtiment (son prix ; pour un chantier, la part bâtie). Ils se ramassent comme du bois, de la pierre ou de l'or, se traversent, disparaissent vides | 🟢 🟡 |
 | Vibrations | en plus des dégâts, elles fragilisent : l'entretien baisse de 5 % 🟡 par point de magnitude à l'épicentre (moins au bord), donc le coefficient de destruction monte | 🟢 🟡 |
@@ -117,7 +118,7 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en
 | Son | chaque météorite siffle en tombant puis explose ; la musique : alerte aux signes, musique du séisme quand la pluie commence | 🟢 |
 | Mode Cataclysme | bouton « Météorites » ; le bouton attend la fin de la pluie, le panneau dit « Les météorites tombent (encore … s) » | 🟢 |
 | Sauvegarde | une pluie en cours reprend là où elle en était, les cratères restent (clés `meteores`, `crateres`) | 🟢 |
-| Pas encore | l'observatoire qui annonce la zone (#78 plus tard), l'usage du métal (forge #86, monnaie #87) | ⚪ |
+| Pas encore | l'observatoire qui annonce la zone (#78 plus tard), la monnaie en métal (#87) ; la forge l'utilise depuis #86 | ⚪ |
 
 ## 8.8 Le tsunami dans le jeu (#76)
 | Règle | Valeur | Statut |

@@ -12,7 +12,7 @@ class_name BuildMenu
 signal build_requested(type_id: String, material: String)
 
 const FONT_SIZE: int = 13
-const TITLE_COLOR: Color = Color(0.8, 0.78, 0.7)
+const TITLE_COLOR: Color = Color("d2c4dc")  # brume moyenne (charte)
 
 var _buttons: Dictionary = {}
 var _title: Label
@@ -25,8 +25,10 @@ var _grid: GridContainer
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP  # un clic sur le menu ne donne pas d'ordre derrière
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.07, 0.06, 0.82)
-	style.set_corner_radius_all(4)
+	style.bg_color = Color(Charte.VOILE, 0.86)  # charte § 12.7
+	style.border_color = Color(Charte.CREME, 0.35)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
 	style.content_margin_left = 8.0
 	style.content_margin_right = 8.0
 	style.content_margin_top = 4.0
@@ -89,11 +91,17 @@ func refresh(affordable: Callable) -> void:
 		var b: Button = _buttons[key]
 		var parts: PackedStringArray = key.split(":")
 		var cost: Dictionary = BuildingCatalog.cost(parts[0], parts[1])
-		var ok: bool = affordable.call(cost)
+		# un bâtiment qu'une technique débloque (#85) : grisé jusqu'à la découverte
+		var tech: String = BuildingCatalog.required_technique(parts[0])
+		var unlocked: bool = BuildingCatalog.is_unlocked(parts[0])
+		var ok: bool = unlocked and affordable.call(cost)
 		if b.disabled == ok:
 			b.disabled = not ok
-		b.tooltip_text = "Poser un chantier : %s" % Costs.text(cost) if ok \
-			else "Pas assez de ressources : %s" % Costs.text(cost)
+		if not unlocked:
+			b.tooltip_text = "Il faut d'abord découvrir « %s » à la bibliothèque" % Techniques.display_name(tech)
+		else:
+			b.tooltip_text = "Poser un chantier : %s" % Costs.text(cost) if ok \
+				else "Pas assez de ressources : %s" % Costs.text(cost)
 
 func get_button(id: String, mat: String = "bois") -> Button:
 	return _buttons.get(_key(id, mat), null)

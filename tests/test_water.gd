@@ -4,7 +4,8 @@ extends "res://tests/base_test.gd"
 ## de la Maison commune et quelques lacs ; personne n'y passe, on n'y bâtit
 ## pas, rien n'y pousse ; les personnages contournent un lac ; ceux qui
 ## arrivent par le bord n'arrivent pas par la mer ; une météorite tombée dans
-## l'eau ne laisse pas de cratère ; la faille s'arrête au bord de l'eau.
+## l'eau ne laisse pas de cratère ; la faille qui touche l'eau entame la
+## rive et se remplit : une gorge (demande du PO du 21/12).
 
 func wants_landscape() -> bool:
 	return true
@@ -29,7 +30,7 @@ func run() -> void:
 	await _check_walk_around_lake()
 	_check_edges()
 	await _check_meteor_in_water()
-	_check_fault()
+	await _check_fault()
 	await _check_story()
 
 func _check_plan() -> void:
@@ -182,8 +183,86 @@ func _check_meteor_in_water() -> void:
 	m.queue_free()
 	await frames(2)
 
+## La faille qui touche l'eau (demande du PO du 21/12 : « si ça touche
+## l'eau, il faut pouvoir la remplir, ça fera une gorge, telle une
+## rivière »).
 func _check_fault() -> void:
-	check(game._fault_forbidden(plan.lakes[0]), "une faille s'arrête au bord de l'eau")
+	# des épicentres à deux tuiles de la rive
+	var shore: Array[Vector2i] = []
+	var dist: PackedByteArray = plan.shore_distances(3)
+	for y in plan.height:
+		for x in plan.width:
+			var t := Vector2i(x, y)
+			if not plan.is_water(t) and dist[plan.index(t)] == 2:
+				shore.append(t)
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 5
+	var faults: int = 0
+	var wet: int = 0
+	var cut: bool = true
+	var mouths: int = 0
+	for k in 30:
+		var t: Vector2i = shore[rng.randi_range(0, shore.size() - 1)]
+		var f := Cracks.new()
+		f.setup_fault(game.fault_origin(game._tile_to_screen(t.x, t.y)), Echelle.tiles(16.0) * 5.0, 5,
+			game.fault_width(5), rng, Vector2i(game.MAP_W, game.MAP_H), game._fault_forbidden, game.is_water_tile)
+		faults += 1
+		if f.wet:
+			wet += 1
+		for li in f.tile_lines.size():
+			var pts: PackedVector2Array = f.tile_lines[li]
+			# le chemin s'arrête au premier pas dans l'eau : il ne longe pas la rive
+			for i in pts.size() - 1:
+				if game.is_water_tile(IsoUtils.round_tile(pts[i])) and i > 0:
+					cut = false
+			if game.is_water_tile(IsoUtils.round_tile(pts[pts.size() - 1])):
+				mouths += 1
+				if not f._wet_end[li]:
+					cut = false
+		f.free()
+	check(cut, "la faille entame la rive et s'arrête là, sans la longer, à pleine largeur")
+	check(mouths >= 10, "elle débouche dans l'eau (%d embouchures sur %d failles)" % [mouths, faults])
+	check(wet >= 20, "près de la rive, la plupart touchent l'eau (%d sur %d)" % [wet, faults])
+	# un épicentre dans le lac : la faille part de la rive
+	var lake: Vector2i = plan.lakes[0]
+	var origin: Vector2 = game.fault_origin(game._tile_to_screen(lake.x, lake.y))
+	check(not game.is_water_at(origin), "un épicentre dans l'eau : la faille part de la rive")
+	# un vrai séisme au bord de l'eau : l'eau entre, la faille se remplit
+	game.build_apocalypses("normale")
+	var e := Apocalypses.Event.new()
+	e.kind = "seisme"
+	e.magnitude = 5
+	e.radius = 120.0
+	var spot: Vector2i = shore[0]
+	for t: Vector2i in shore:
+		if Vector2(t - lake).length() < Vector2(spot - lake).length():
+			spot = t
+	e.center = game._tile_to_screen(spot.x, spot.y)
+	var piles_wet: bool = false
+	var out: Dictionary = game._earthquake(e)
+	var fault: Cracks = game.get_faults()[-1]
+	check(fault.wet and bool(out.get("gorge", false)), "la faille touche le lac : l'eau y entre")
+	check(not fault.is_full() and fault.fill_duration() > 0.5,
+		"elle se remplit peu à peu (%.1f s)" % fault.fill_duration())
+	for n: ResourceNode in game._resource_nodes:
+		if is_instance_valid(n) and game.is_water_at(n.position):
+			piles_wet = true
+	check(not piles_wet, "ses débris ne tombent pas dans l'eau")
+	var told: Array = game._narrator.chronicle.filter(func(x: Narrator.Entry) -> bool: return x.event == "faille_eau")
+	check(told.size() == 1, "le narrateur raconte la gorge qui se remplit")
+	var full: bool = await wait_until(func() -> bool: return fault.is_full(), fault.fill_duration() + 3.0)
+	check(full, "puis elle est pleine d'eau")
+	var inland: Vector2 = Vector2.INF
+	for li in fault.tile_lines.size():
+		for i in fault.tile_lines[li].size():
+			var p: Vector2 = fault.tile_lines[li][i]
+			if inland == Vector2.INF and fault._flow[li][i] > 2.0 and not game.is_water_tile(IsoUtils.round_tile(p)):
+				inland = IsoUtils.tile_to_screen(p.x, p.y)
+	check(inland != Vector2.INF and game.path_grid.is_blocked_at(inland), "pleine d'eau, la gorge reste infranchissable")
+	# la sauvegarde : une faille qui touche l'eau revient pleine
+	var again: Cracks = game.restore_fault(fault.to_dict())
+	check(again.wet and again.is_full(), "reprise d'une sauvegarde, la gorge est déjà pleine")
+	await frames(2)
 
 ## Le narrateur présente l'eau la première fois que la caméra s'en approche.
 func _check_story() -> void:

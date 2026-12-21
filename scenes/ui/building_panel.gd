@@ -20,21 +20,31 @@ signal renew_requested
 signal auto_renew_toggled(on: bool)
 ## Hôpital (#119) : « Faire sortir les patients ».
 signal discharge_requested
+## Bibliothèque (#85) : le panneau des recherches, « Faire sortir les chercheurs ».
+signal research_requested
+signal release_researchers_requested
+## Forge (#86) : forger une pièce (« arme », « armure ») ; faire sortir le forgeron.
+signal forge_requested(kind: String)
+signal release_smith_requested
 
 const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
-const LABEL_COLOR: Color = Color(0.8, 0.78, 0.7)
-const VALUE_COLOR: Color = Color(1.0, 0.95, 0.55)
+const LABEL_COLOR: Color = Color("d2c4dc")  # brume moyenne (charte)
+const VALUE_COLOR: Color = Charte.OR_CLAIR
 ## Lignes de la fiche, dans l'ordre.
-const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "file", "forme", "sortie"]
+const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "chercheurs", "recherche", "forgeron", "en_forge", "reserve", "file", "forme", "sortie"]
 const LABELS: Dictionary = {
 	"pv": "PV", "etat": "État", "avancement": "Avancement", "batisseurs": "Bâtisseurs",
 	"fondations": "Fondations", "file": "En production", "materiau": "Matériau",
 	"entretien": "Entretien", "coefficient": "Dégâts subis", "patients": "Patients",
+	"chercheurs": "Chercheurs", "recherche": "Recherche",
+	"forgeron": "Forgeron", "en_forge": "En forge", "reserve": "Prêt à porter",
 	"camp": "Camp", "forme": "Forme", "sortie": "Prochaine attaque",
 }
 
 var building: Building = null
+## affordable(prix) : le village peut-il payer ? (la partie le donne)
+var affordable: Callable = func(_c: Dictionary) -> bool: return true
 ## Un bâtiment d'un autre camp (#80) : ce qu'il forme (« les pillards ») et
 ## quand sort la prochaine attaque (« 2:10 ») ; le jeu les règle avant
 ## show_building. Vides : lignes cachées.
@@ -52,13 +62,19 @@ var quakes: bool = false
 var _maintain: Button
 var _renew: Button
 var _discharge: Button
+var _research: Button
+var _forge_buttons: Dictionary = {}
+var _release_smith: Button
+var _release: Button
 var _auto: CheckBox
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.07, 0.06, 0.82)
-	style.set_corner_radius_all(4)
+	style.bg_color = Color(Charte.VOILE, 0.86)  # charte § 12.7
+	style.border_color = Color(Charte.CREME, 0.35)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
 	style.content_margin_left = 10.0
 	style.content_margin_right = 10.0
 	style.content_margin_top = 6.0
@@ -116,6 +132,40 @@ func _ready() -> void:
 	_discharge.pressed.connect(func() -> void: discharge_requested.emit())
 	_discharge.visible = false
 	box.add_child(_discharge)
+	# la bibliothèque (#85) : l'arbre des techniques, et ses chercheurs
+	_research = Button.new()
+	_research.text = "Recherches…"
+	_research.focus_mode = Control.FOCUS_NONE
+	_research.add_theme_font_size_override("font_size", 13)
+	_research.tooltip_text = "L'arbre des techniques : choisir ce que le village va chercher"
+	_research.pressed.connect(func() -> void: research_requested.emit())
+	_research.visible = false
+	box.add_child(_research)
+	_release = Button.new()
+	_release.text = "Faire sortir les chercheurs"
+	_release.focus_mode = Control.FOCUS_NONE
+	_release.add_theme_font_size_override("font_size", 13)
+	_release.tooltip_text = "Les chercheurs sortent tout de suite ; la recherche s'arrête sans rien perdre"
+	_release.pressed.connect(func() -> void: release_researchers_requested.emit())
+	_release.visible = false
+	box.add_child(_release)
+	# la forge (#86) : commander une arme ou une armure, faire sortir le forgeron
+	for kind: String in Forge.KINDS:
+		var fb := Button.new()
+		fb.focus_mode = Control.FOCUS_NONE
+		fb.add_theme_font_size_override("font_size", 13)
+		fb.pressed.connect(func() -> void: forge_requested.emit(kind))
+		fb.visible = false
+		box.add_child(fb)
+		_forge_buttons[kind] = fb
+	_release_smith = Button.new()
+	_release_smith.text = "Faire sortir le forgeron"
+	_release_smith.focus_mode = Control.FOCUS_NONE
+	_release_smith.add_theme_font_size_override("font_size", 13)
+	_release_smith.tooltip_text = "Le forgeron sort tout de suite ; la pièce en cours attend son retour"
+	_release_smith.pressed.connect(func() -> void: release_smith_requested.emit())
+	_release_smith.visible = false
+	box.add_child(_release_smith)
 	_renew = Button.new()
 	_renew.focus_mode = Control.FOCUS_NONE
 	_renew.add_theme_font_size_override("font_size", 13)
@@ -259,6 +309,57 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 	if _discharge.visible != discharge_on:
 		_discharge.visible = discharge_on
 		reset_size()
+	# la bibliothèque (#85) : ses chercheurs, la recherche en cours
+	var library := b as Library
+	var lib_open: bool = library != null and library.is_open() and own
+	_show_row("chercheurs", lib_open)
+	_show_row("recherche", lib_open)
+	if lib_open:
+		_set_value("chercheurs", "%d / %d" % [library.researchers.size(), library.capacity()])
+		_set_value("recherche", "aucune" if Techniques.current == "" \
+			else "%s (%d %%)" % [Techniques.display_name(Techniques.current), floori(Techniques.ratio() * 100.0)])
+	if _research.visible != lib_open:
+		_research.visible = lib_open
+		reset_size()
+	var release_on: bool = lib_open and not library.researchers.is_empty()
+	if _release.visible != release_on:
+		_release.visible = release_on
+		reset_size()
+	# la forge (#86) : le forgeron, la pièce en cours, ce qui attend son porteur
+	var forge := b as Forge
+	var forge_open: bool = forge != null and forge.is_open() and own
+	_show_row("forgeron", forge_open)
+	_show_row("en_forge", forge_open)
+	_show_row("reserve", forge_open)
+	if forge_open:
+		_set_value("forgeron", "%d / %d" % [forge.workers.size(), forge.capacity()] if not forge.workers.is_empty() else "aucun")
+		var queue: String = "rien"
+		if not forge.orders.is_empty():
+			queue = "%s (%d %%)" % [Forge.NAMES[forge.orders[0]], floori(forge.ratio() * 100.0)]
+			if forge.orders.size() > 1:
+				queue += ", +%d" % (forge.orders.size() - 1)
+		_set_value("en_forge", queue)
+		_set_value("reserve", forge.stock_text())
+	for kind: String in Forge.KINDS:
+		var fb: Button = _forge_buttons[kind]
+		if forge_open:
+			var cost: Dictionary = Forge.item_cost(kind)
+			var text: String = "Forger une %s (%s)" % [Forge.NAMES[kind], Costs.text(cost)]
+			if fb.text != text:
+				fb.text = text
+				reset_size()
+			var ok: bool = affordable.call(cost)
+			fb.disabled = not ok
+			fb.tooltip_text = ("Une %s en métal céleste : %s %d %% pour un soldat ou un chevalier" % [Forge.NAMES[kind],
+				"attaque" if kind == "arme" else "défense", roundi((Forge.bonus(kind) - 1.0) * 100.0)]) if ok \
+				else "Pas assez de ressources : %s" % Costs.text(cost)
+		if fb.visible != forge_open:
+			fb.visible = forge_open
+			reset_size()
+	var smith_on: bool = forge_open and not forge.workers.is_empty()
+	if _release_smith.visible != smith_on:
+		_release_smith.visible = smith_on
+		reset_size()
 	_show_row("file", b.get_queue_size() > 0)
 	_set_value("file", str(b.get_queue_size()))
 	if _cancel.visible != site:
@@ -320,3 +421,15 @@ static func _rounded_up(cost: Dictionary, part: float) -> Dictionary:
 
 func get_rework_button() -> Button:
 	return _rework
+
+func get_research_button() -> Button:
+	return _research
+
+func get_release_button() -> Button:
+	return _release
+
+func get_forge_button(kind: String) -> Button:
+	return _forge_buttons.get(kind, null)
+
+func get_release_smith_button() -> Button:
+	return _release_smith

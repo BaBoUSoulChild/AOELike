@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 19 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191), puis l'environnement : sol, arbres, ressources, nuages, météo, ciel et minicarte (PR #194, à fusionner après la #192). Le même jour, la **musique et les bruitages en 8 bits**, fabriqués par du code (#59, décision 86, PR à fusionner). Le 20/12, le PO a demandé de finir d'abord le mode Cataclysme (décision 89) : la tornade (#75, livrée), puis la pluie de météorites et le métal céleste (#77, livrés), puis l'eau sur la carte (#73, livrée le 21/12, décision 90 : la mer sur un bord et des lacs), puis le tsunami et la digue (#76, livrés le 21/12) : le mode Cataclysme est complet. Ensuite : la recherche et développement (#85, #86).
+État au 21 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191), puis l'environnement : sol, arbres, ressources, nuages, météo, ciel et minicarte (PR #194, à fusionner après la #192). Le même jour, la **musique et les bruitages en 8 bits**, fabriqués par du code (#59, décision 86, PR à fusionner). Le 20/12, le PO a demandé de finir d'abord le mode Cataclysme (décision 89) : la tornade (#75, livrée), puis la pluie de météorites et le métal céleste (#77, livrés), puis l'eau sur la carte (#73, livrée le 21/12, décision 90 : la mer sur un bord et des lacs), puis le tsunami et la digue (#76, livrés le 21/12) : le mode Cataclysme est complet. Le 21/12 aussi, toute l'interface de la partie suit la charte graphique de l'accueil (décision 91). Le 21/12 encore, la recherche et développement : la bibliothèque et l'arbre des techniques (#85), puis la forge du métal céleste (#86) ; une PR par nouveauté (décision 91). Le soir du 21/12, à la demande du PO, les six PR ouvertes (#219 recherche, #220 forge, #221 jumelles, #222 gorge, #231 charte, #232 zoom et coucou) sont regroupées dans une seule PR de fusion.
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -47,7 +47,11 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Petits défauts d'interface** | #187 Échap ferme les Réglages, #188 fenêtre « Nouvelle partie » sans vide, #189 molette (pas un défaut du jeu) | livré, PR 202 |
 | **Musique et bruitages 8 bits** | sons fabriqués par du code, musique qui suit la partie, 8 bruitages, volumes (#59, décision 86) | livré, PR à fusionner |
 | **Érable roux et plumet** | une sixième espèce d'arbre aux quatre saisons ; un plumet rouge au chevalier dans son médaillon de loin (sans ticket) | livré, PR à fusionner |
-| 22 — Recherche et développement | #85, #77, #86 | à faire |
+| **Jumelles : le total, et survivants visibles dans les ruines** | chiffre des jumelles = tous les personnages ; ceux à l'abri dans un bâtiment en ruine errent sur son sol (demande du PO du 21/12, sans ticket) | livré (PR #221), PR de regroupement du 21/12 (branche `claude/project-thread-h64vaq`) |
+| **La faille remplie d'eau : une gorge** | une faille qui touche la mer ou un lac se remplit et devient une gorge (demande du PO du 21/12, sans ticket) | livré (PR #222), PR de regroupement du 21/12 (branche `claude/project-thread-h64vaq`) |
+| **La charte dans toute l'interface** | les écrans de la partie habillés comme l'accueil : voile prune sur la carte, parchemin pour les fenêtres (décision 92, sans ticket) | livré (PR #231), PR de regroupement du 21/12 (branche `claude/project-thread-h64vaq`) |
+| **Zoom et coucou sur le personnage choisi** | un clic ou un tap sur un seul personnage : la vue zoome sur lui, il fait coucou de la main (décision 93, sans ticket) | livré (PR #232), PR de regroupement du 21/12 (branche `claude/project-thread-h64vaq`) |
+| 22 — Recherche et développement | #85 bibliothèque et techniques (PR #219) ; #86 forge (PR #220) ; #77 livré | livré, PR de regroupement du 21/12 (branche `claude/project-thread-h64vaq`) |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
@@ -495,6 +499,12 @@ Journée « détente graphisme » du PO (19/12) : après la fusion du nouveau st
 - Les jumelles gardent le nombre d'inactifs ; un clic déroule dessous une ligne par métier (Inactifs, Villageois, Artisans, Soldats, Chevaliers) avec portrait et nombre ; un clic sur une ligne sélectionne le suivant de ce métier et glisse la vue vers lui ; Échap ou un clic sur les jumelles replie. Voir `docs/09` (« Les jumelles »).
 - Code : `game.set_scout_open`, `units_of_class`, `select_next_of_class`, `_focus_unit` (partagé avec `select_next_idle`) ; `get_idle_button()` rend la ligne « Inactifs ». Dessin `icon_binoculars.png` (`make_binoculars.py`), au nouveau style.
 - Tests : `test_binoculars` (nouveau), `test_idle` adapté.
+- 21/12 (demande du PO) : le chiffre des jumelles devient le **total** des personnages (il donnait les inactifs, d'où « 0 alors qu'il y a 2 villageois ») ; les inactifs restent la première ligne. Suggestion du PO, pas prioritaire : un bouton à part, au doigt qui pointe, pour les inactifs.
+
+## À l'abri dans une ruine (demande du PO du 21/12, hors sprint)
+- Un bâtiment qui tombe en ruine avec du monde à l'abri dedans (repos dans une maison, refuge, alarme) les laisse voir : ils errent au hasard sur son sol, restent hors d'atteinte, se sélectionnent ; un ordre les fait sortir par où ils étaient entrés. Voir `docs/05` (« À l'abri dans une ruine »).
+- Code : `Unit.shelter_building`, `is_in_ruin`, `outside_position` (enregistrement) ; `find_covers` ne fait pas s'effacer leur propre ruine. Tests : `test_ruin_shelter` (nouveau), `test_binoculars` complété.
+- 🟡 Proposé : ils restent protégés dans la ruine (pas de décision du PO sur les coups).
 - 🟡 Proposé : liste ouverte jusqu'à un nouveau clic ou Échap ; ligne grisée plutôt que cachée à 0 ; pas de ligne pour la sorcière (elle n'est jamais du village).
 
 ## Icônes d'action et têtes de loin
@@ -656,7 +666,7 @@ Troisième apocalypse, dans l'ordre choisi par le PO (décision 89). Elle apport
 ### Valeurs 🟡 (choix de Claude, à valider en jouant)
 - Zone 7 m par point de force ; 3 + 3 impacts par point ; 6 s + 2 s par point ; ombre 2,5 s avant ; souffle 3 m + 0,4 m par point ; bâtiments 10 % des PV max par point, pierre × 0,7 ; 6 PV par point ; feu à 6 m, 60 %, 12 s ; cratère 5 min ; métal 15 % par impact (au moins un par pluie), 60 à 120 unités.
 ### Points à surveiller
-- Le métal céleste ne sert encore à rien : il attend la forge (#86) et la monnaie (#87).
+- Le métal céleste sert à la forge (#86) ; la monnaie (#87) suivra.
 - Le villageois qui porte du métal montre le sac d'or (pas encore de dessin à lui).
 - Suite : l'eau sur la carte (#73, livrée), puis le tsunami (#76).
 
@@ -665,7 +675,7 @@ Le tsunami demande une côte. Le PO a choisi (décision 90) : la mer sur un bord
 ### Ce qui est livré
 - `MapGen` : `Thing.WATER` (et `Ground.WATER`) ; `_place_water()` après les bosquets et le camp ennemi (tirage à part, graine `:eau`) ; `_place_sea()` sur le bord le plus proche de la Maison commune (`sea_side` : 0 x = 0, 1 y = 0, 2 x = max, 3 y = max ; `_sea_sides()` écarte en Conquête les deux bords du coin du camp), côte qui ondule (`coast_depth`) ; `_place_lakes()` (taches rondes au bord qui ondule, loin de la Maison commune, de la mer, des grottes et du camp, `lakes` : leurs centres) ; `is_water`, `is_sea`, `water_tiles`, `edge_distance`, `shore_distances`. L'eau n'est pas « walkable » ; `_connect` contourne l'eau (`_line_hits_cave` voit aussi l'eau, `_link` ne passe pas dedans, `_open` ne la vide pas). `ground_image()` : bleu 1 dans l'eau, 0,5 et 0,25 sur les deux tuiles de la plage ; rouge = profondeur dans l'eau.
 - Le dessin : `ground.gdshader` peint l'eau opaque (rampe Eau, plus sombre au large, reflets qui ondulent par pas de 1/8 s, écume qui va et vient sur la rive) et une plage de sable (sable mouillé contre l'eau). Pas de nouvelle image.
-- `Game` : `_register_water()` (tuiles prises dans `_occupied_tiles` : ni bâtiment, ni ressource, ni touffe, ni gibier ; cases bouchées par `PathGrid.mark_water`), `is_water_tile`, `is_water_at`, `water_count`, `land_point(pos, vers)` ; `_fault_forbidden` arrête la faille au bord de l'eau ; `nearest_exit` ne part pas par la mer ; `meteor_impact` dans l'eau : une gerbe (`Crater.setup_splash`), ni cratère ni métal sur place ; `_check_water_seen()` (récit `eau`).
+- `Game` : `_register_water()` (tuiles prises dans `_occupied_tiles` : ni bâtiment, ni ressource, ni touffe, ni gibier ; cases bouchées par `PathGrid.mark_water`), `is_water_tile`, `is_water_at`, `water_count`, `land_point(pos, vers)` ; la faille qui touche l'eau entame la rive et se remplit (voir « La faille qui touche l'eau ») ; `nearest_exit` ne part pas par la mer ; `meteor_impact` dans l'eau : une gerbe (`Crater.setup_splash`), ni cratère ni métal sur place ; `_check_water_seen()` (récit `eau`).
 - `PathGrid` : `mark_water`, `is_water_cell`, `dry_point(p, depuis)` ; `Unit.move_to` ramène sur la rive un ordre donné dans l'eau.
 - `Raids.spawn_tile` : une pointe dans la mer recule vers la Maison commune ; `Wildlife._edge_point` ne tire pas un point de mer.
 - Minicarte : `COLOR_WATER`. Réglages `[eau]` de `carte.cfg` (la clé `part` disparaît). Article `eau.md` (thème « Le monde »), `carte.md` relu ; récit `eau`.
@@ -697,6 +707,85 @@ Le dernier cataclysme du mode Cataclysme ; la digue a été validée le 13/12 (3
 - L'eau avance par les côtés des tuiles : une ligne de digues en escalier (tuiles qui se touchent par un coin) tient aussi, mais le moindre trou laisse passer l'eau.
 - Pas encore : coquillages et limon fertile (décision 51), la technique « Digues » (#85), un tsunami sur une carte sans mer (impossible aujourd'hui : il y a toujours une mer).
 - Suite : la recherche et développement (#85, #86).
+
+## La bibliothèque et la recherche (#85, 21/12, décision 91)
+Le PO a demandé une PR distincte par nouveauté : celle-ci livre la bibliothèque et l'arbre des techniques ; la forge (#86) suit dans sa propre PR.
+### Ce qui est livré
+- `Techniques` (`scripts/techniques.gd`) : catalogue lu dans `resources/techniques.cfg` (`nom`, `resume`, `cout`, `savoir`, `prerequis`, `effets`, `debloque`, `a_venir`) et état partagé de la recherche (variables de classe comme `Life.gauges`) : `known`, `current`, `progress`, `paid` ; `state_of` (connue, en cours, disponible, verrouillée, à venir), `can_start`, `start`, `abandon`, `advance`, `discover`, `factor(effet)` (produit des multiplicateurs des techniques connues), `unlocking(bâtiment)`, `to_dict`/`load_dict`. `Game._ready` appelle `Techniques.reset()`.
+- `Library extends Workshop` depuis #86 (`scenes/entities/library.gd`, `[bibliotheque]` de `batiments.cfg` : 200 bois et 100 or, 400 PV décidés ; travail 400, emprise 4, `chercheurs` 4 🟡) : `researchers`, `admit`, `forget`, `release_all`, `knowledge_rate()`. Dessins `library*.png` (560 × 480) par `tools/pixel-art/make_library_v2.py`.
+- `Human` : `go_library`, `enter_library`, `leave_library`, `_check_library` (sortie si la bibliothèque tombe ; épuisé, il souffle sur place : `_library_resting`), `research_rate()` = intelligence × `work_efficiency()`, `current_activity()` = `Life.RESEARCH` (« recherche » : fatigue 2/min 🟡, fait progresser l'intelligence, `vie.cfg`), signal `library_full`, `can_collapse_from_fatigue` faux dedans ; l'alarme ne les sort pas.
+- `Game` : `libraries()`, `researchers()`, `knowledge_rate()`, `order_library` (clic droit sur une bibliothèque intacte), `release_researchers`, `open_research_panel`, `start_research` (paie), `abandon_research` (rend), `_research_tick` (dans `_process`), `_on_discovery` (toast, récit `decouverte`, bruitage `decouverte`, fierté, `tally["techniques"]`), `_on_library_lost` / `_research_stalled` (récits `recherche_arretee`, `recherche_reprise`). Échap ferme le panneau sans mettre en pause.
+- Interface : `ResearchPanel` (`scenes/ui/research_panel.gd`, au milieu de l'écran : recherche en cours, barre, temps restant, « Abandonner », une ligne par technique avec état, effet, prix ou prérequis, « Rechercher ») ; fiche du bâtiment : lignes Chercheurs et Recherche, boutons « Recherches… » et « Faire sortir les chercheurs ».
+- Effets branchés : `recolte` (`Human.harvest_per_tick`), `champ` (`Farm.field_food`), `guerison` (`Life.healing_per_second`), `renfort` (`Building.reinforce_cost`, `start_reinforce`), `digue` (`Game.tsunami_dike`), `abri` (`Shelter.capacity`).
+- Sauvegarde : clé `recherche`, et `bibliotheque` par chercheur.
+- Son : `decouverte` (arpège, `tools/music/partitions.py` ; seul ce fichier a été encodé, la ligne ajoutée à `musique.cfg`).
+- Récits `bibliotheque_finie`, `bibliotheque_entree`, `recherche_lancee`, `decouverte`, `recherche_abandonnee`, `recherche_arretee`, `recherche_reprise` ; bulles `ordre_bibliotheque`, `refus_bibliotheque` ; articles `bibliotheque.md` et `recherche.md`, nouveau thème « Le savoir » ; docs/05, 08, 10 (§ 10.2), 03.
+- Tests : `test_research` (44).
+### Valeurs 🟡 (choix de Claude, à valider en jouant)
+- Coûts et savoir de chaque technique (tableau de docs/10 § 10.2) ; effets : récolte ×1,2, champ ×1,5, guérison ×1,5, renfort ×0,5 (prix et travail), digue ×0,6 des dégâts, abri ×1,67 (25 places).
+- 4 chercheurs par bibliothèque ; une recherche à la fois ; « Abandonner » rend tout le prix et perd le savoir.
+### Points à surveiller
+- Astronomie et Monnaie sont montrées « bientôt » : l'observatoire arrive avec #78, la monnaie avec #87 (la forge est livrée par #86).
+- L'ennemi ne vise pas encore la bibliothèque en priorité (#56, #81).
+- La bibliothèque n'est pas dans l'atelier de dessin (comme l'hôpital, la hutte et l'abri).
+
+## La forge du métal céleste (#86, 21/12, décision 91)
+PR distincte, posée sur celle de la bibliothèque (#219) : elle en reprend le code.
+### Ce qui est livré
+- `Workshop extends Building` (`scenes/entities/workshop.gd`) : base commune des bâtiments où l'on entre travailler. `workers`, `places_key()` (clé de `batiments.cfg` : `chercheurs`, `forgerons`), `capacity`, `is_open`, `has_room`, `door`, `admit`, `forget`, `release_all`, `exit_point`, `activity()`, `worker_rate(h)`, `work_rate()`. `Library` en hérite (`researchers` reste un alias de `workers`).
+- `Human` : l'entrée en bibliothèque devient générique (`go_workshop`, `enter_workshop`, `leave_workshop`, `_check_workshop`, `is_in_workshop`, `is_workshop_resting`, signal `workshop_full`) ; les appels « library » restent comme raccourcis. `forge_rate()` = construction × `work_efficiency()`. Équipement : `sky_weapon`, `sky_armor`, `can_wear_gear()` (soldat, chevalier : `Forge.WEARERS`), `lacks_gear`, `go_equip(forge)`, `wear(arme, armure)` (signal `equipped`), `_check_equip` à la porte ; `get_attack` × `Forge.bonus("arme")`, `get_defense` × `Forge.bonus("armure")` ; lueur `GearGlow` (dessinée par le code : halo additif, anneau au sol, étoile pour l'arme).
+- `Forge extends Workshop` (`scenes/entities/forge.gd`, `[forge]` de `batiments.cfg` : 150 bois et 50 or, 350 PV décidés ; travail 350, emprise 3, `forgerons` 1, `cout_arme`, `cout_armure`, `travail_arme` 120, `travail_armure` 160, `bonus_arme` et `bonus_armure` 1,3) : `orders`, `forged`, `stock`, `order`, `advance(delta)` (signal `item_forged`), `hand_out`, `stock_text`, `to_dict`/`load_dict`. Dessins `forge*.png` (440 × 400) par `tools/pixel-art/make_forge_v2.py`.
+- Bâtiments verrouillés : clé `technique` de `batiments.cfg`, `BuildingCatalog.required_technique` / `is_unlocked` ; le menu grise le bouton (infobulle « Il faut d'abord découvrir… ») et `Game.start_placement` refuse (`MSG_LOCKED`).
+- `Game` : `forges()`, `order_forge` (clic droit : les soldats et chevaliers à qui il manque une pièce vont la prendre, les autres entrent forger), `forge_item` (paie), `release_smith`, `_forge_tick` (toast « Forgée : … », récit `piece_forgee`, bruitage `enclume`), `_on_equipped` ; messages `MSG_FORGE_FULL`, `MSG_NO_GEAR`, `MSG_NO_SMITH_ROOM`.
+- Fiche : lignes Forgeron, En forge, Prêt à porter ; boutons « Forger une arme », « Forger une armure », « Faire sortir le forgeron ».
+- Sauvegarde : `forge` par bâtiment (commandes, avancement, réserve), `forge` par forgeron, `equipement` par humain.
+- Récits `forge_finie`, `forge_entree`, `forge_sans_forgeron`, `piece_forgee`, `equipe` ; bulles `ordre_forge`, `refus_forge`, `ordre_equipement`, `equipe` ; article `forge.md` (thème « Le savoir »), `recherche.md` et `meteorites.md` à jour.
+- Tests : `test_forge` (34) ; `test_research` suit la forge sortie de « bientôt ».
+### Valeurs 🟡 (choix de Claude, à valider en jouant)
+- Prix et travail des pièces (arme 15 métal et 20 or, 120 ; armure 20 métal et 30 or, 160) ; une place de forgeron ; seuls soldats et chevaliers s'équipent.
+### Points à surveiller
+- La lueur est dessinée par le code : de vrais dessins d'armes et d'armures sur les personnages restent à faire.
+- L'ennemi ne s'équipe pas ; la forge n'est pas une cible prioritaire.
+- Une pièce par soldat et par sorte ; pas de casse ni d'usure.
+
+## La faille qui touche l'eau : une gorge (21/12)
+Le PO a vu une faille par-dessus un lac : « si ça touche l'eau, il faut pouvoir la remplir, ça fera une gorge, telle une rivière ». Pas de ticket GitHub. Avant, le chemin de la faille contournait l'eau (`_fault_forbidden`) et la longeait : sur 60 séismes au bord de l'eau, 55 débordaient sur le lac par leur largeur.
+### Ce qui est livré
+- `Cracks` : `setup_fault(…, forbidden, water_check)` et `restore_fault(…, water_check)` (`Game.is_water_tile`) ; `_walk` s'arrête au premier pas dans l'eau (le point dans l'eau est gardé : l'embouchure). `_init_water()` : les points d'où le trou touche une tuile d'eau (`_touches_water`, demi-largeur) sont les sources ; distance le long de la faille (bras et branches reliés par leurs points communs, Dijkstra) dans `_flow` ; `wet`, `_wet_end` (une ligne qui débouche dans l'eau n'est pas effilée), `fill_age`, `fill_speed()`, `fill_duration()`, `is_full()`. Dessin : `_draw_walls` ajoute l'eau (`_water_polys(front)` pendant le remplissage, `_draw_water` : surface à `WATER_STRATA` = 3 strates sous la lèvre, liseré d'écume, reflets) ; pleine, seules les trois premières strates sont dessinées. `_hole(…, clip)` découpe l'ombre, la lèvre et le masque au bord des tuiles d'eau (`_clip_land`, mis en cache une fois ouverte) ; pas de cailloux sur l'eau.
+- `Game` : `_fault_forbidden` ne garde que la Maison commune ; `fault_origin` ramène sur la rive un épicentre dans l'eau (`land_point`, vers la Maison commune) ; au choc, une faille mouillée : bruitage `vague` à l'embouchure (`_fault_mouth`), récit `faille_eau`, variable `gorge` du bilan. Les débris évitaient déjà l'eau (`_debris_tile_ok`).
+- Réglage `[seisme] remplissage` (15 m/s 🟡). Articles `seisme.md` (« La gorge ») et `eau.md` ; récit `faille_eau`.
+- Tests : `test_water` (+10 sur la faille). Passe complète : 92 fichiers, 2 474 vérifications, 0 échec.
+- Recette : captures dans `/mnt/project-files/faille-gorge/` ; scénarios B dans `PLAN.md`.
+### Points à surveiller
+- La gorge reste infranchissable et sans gué ni pont (backlog). Une faille qui frôle seulement la rive se remplit aussi.
+- Une faille d'une sauvegarde d'avant l'eau, qui tombe aujourd'hui dans un lac, est découpée au bord de l'eau et pleine.
+- La vague d'un tsunami ne remplit pas une faille loin de l'eau permanente.
+
+## La charte dans toute l'interface (21/12, décision 92)
+Demande du PO du 21/12, capture de l'écran « Victoire ! » à l'appui : « respecter la belle charte graphique de l'accueil », et se poser la question de tous les éléments d'interface. Le PO a validé un premier essai (l'écran de fin) puis l'habillage « voile prune + parchemin ». Pas de ticket GitHub.
+
+### Ce qui est livré
+- `scripts/charte.gd` : `veil_box`, `parchment_box`, `hud_button_box` / `style_hud_button`, `style_heading` (Cinzel), `style_text`, `rule` / `rule_texture` (le filet d'or, partagé avec l'écran titre), `switch_icon` (interrupteurs dessinés), `game_theme()` (le thème de la partie) ; `panel_theme()` complété (cases, interrupteurs, sommaire `Tree`, barres de défilement, `RichTextLabel`) ; couleurs de sens `VERT`, `ROUGE`, `ALERTE`, `ORANGE`, `BLEU`, `BLEU_CLAIR`.
+- `game.gd` : `_apply_charte_theme()` pose `Charte.game_theme()` sur chaque élément de premier niveau de `UILayer` (aussi ceux ajoutés plus tard, par `child_entered_tree`) ; `hud_box()` et `_darken_button()` passent par la charte ; bandeau des ressources, objectif, barre de production, pastilles et rectangle de sélection aux couleurs de la charte.
+- Voile prune : narrateur, notifications, fiches (personnage, bâtiment, grotte), menu « Construire », multi-sélection, panneau Cataclysme, ligne d'aide, bandeau Pause, tutoriel et sa flèche, horloge.
+- Parchemin : écran de fin, menu de la partie, encyclopédie (aussi sur l'accueil), chronique. Intertitres de l'encyclopédie en bois sombre et liens en bleu d'eau sombre (`Encyclopedia.TITLE_COLOR`, `to_bbcode`).
+- Barres de vie, humeur, fantôme de pose : vert, or, brique, contour prune.
+- Tests : `test_charte_jeu` (19 vérifications, captures de chaque écran avec `--shots`).
+
+### Valeurs 🟡 (choix de Claude, à valider en jouant)
+- Opacité du voile : 82 % pour les boutons, 86 à 92 % pour les panneaux ; alerte `#d9625a`, vert des barres de vie `#8fc46e`.
+
+### Points à surveiller
+- Restent à l'ancien style des images, pas des styles : anneaux de sélection, icônes du bandeau des ressources, portraits des boutons de production.
+- Philosopher est un peu plus étroite que la police d'avant : aucun débordement vu sur les captures 1280 × 720, à vérifier sur téléphone.
+- Pas joué dans le navigateur : à faire par le PO dans la version en ligne.
+
+## Le zoom sur le personnage choisi (21/12, décision 93)
+- Un personnage choisi seul d'un clic ou d'un tap : la caméra zoome à fond (2,5, en 0,6 s) et le place au milieu de la place libre à droite de la fiche et du menu « Construire » (`Game._start_zoom_on`, `_update_zoom_on`, `free_view_center`). Le personnage glisse à l'écran pendant que la vue se rapproche ; la place libre est recalculée à chaque image.
+- Pas de zoom au rectangle, au double-clic, à Ctrl+clic, en multi-sélection ni aux jumelles ; glisser, la molette ou le clavier l'arrêtent. Le glissement horizontal du #144 reste pour les autres sélections. Réglé par `reveal_selection`, coupé dans les tests (sauf `test_reveal_selection` et `test_zoom_on_select`) et derrière l'écran titre.
+- Vérifié dans Chromium sur une version compilée : captures dans `/mnt/project-files/zoom-selection/`.
+- Coucou : pendant le zoom, il fait coucou de la main (`Unit.wave`, clip `UnitAnimations.WAVE`, 2,4 s) et sa bulle « comment il va », dite au clic, dure le temps du zoom en plus. Dessins `<qui>_wave.png` (villageois, artisan, soldat, sorcière ; 4 images de face) tirés par `make_humans_v2.py --wave`, qui ne réécrit pas les autres dessins ; ils sont dans l'atelier (à republier après la fusion). Sans dessin (chevalier) : de petits sauts.
+- À surveiller : sur un petit écran en portrait, le menu « Construire » laisse peu de place ; la place libre ne descend pas sous le quart droit de l'écran.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

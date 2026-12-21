@@ -48,6 +48,8 @@ const BUILD: String = "construction"
 const FIGHT: String = "combat"
 const FLEE: String = "fuite"
 const TRAIN: String = "entrainement"
+## Chercher à la bibliothèque (#85).
+const RESEARCH: String = "recherche"
 ## Tout sauf le repos : les efforts en général (endurance).
 const EFFORT: String = "effort"
 ## Caractéristiques qui vieillissent.
@@ -226,7 +228,8 @@ func recovery_factor() -> float:
 func healing_per_second(boost: float = 1.0, cared: bool = false) -> float:
 	if not gauges or (not cared and fitness < LifeRules.num("sante", "guerison_min", 50.0)):
 		return 0.0
-	return LifeRules.num("sante", "guerison", 6.0) / 60.0 * recovery_factor() * boost
+	# la technique « Médecine » (#85) : on guérit plus vite, partout
+	return LifeRules.num("sante", "guerison", 6.0) / 60.0 * recovery_factor() * boost * Techniques.factor("guerison")
 
 ## L'effet de la santé sur les forces (#68) : −20 % sous 30 ; de ×1 à 70
 ## jusqu'à ×1,1 à 100.

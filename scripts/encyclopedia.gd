@@ -23,7 +23,7 @@ class_name Encyclopedia
 
 const DIR: String = "res://resources/encyclopedie/"
 const INDEX: String = DIR + "sommaire.cfg"
-const TITLE_COLOR: Color = Color(0.85, 0.7, 0.35)
+const TITLE_COLOR: Color = Charte.BOIS_SOMBRE  # les intertitres, sur le parchemin (charte § 12.7)
 const IMAGE_HEIGHT: int = 96
 
 static var _index: ConfigFile = null
@@ -257,6 +257,22 @@ static func values() -> Dictionary:
 		"hopital.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("hopital")),
 		"hopital.patients": int(BuildingCatalog.sheet("hopital").get("patients", 4)),
 		"hopital.soin": LifeRules.num("sante", "guerison_hopital", 5.0),
+		# la bibliothèque (#85) : batiments.cfg [bibliotheque] ; vie.cfg [fatigue]
+		"bibliotheque.cout": Costs.text(BuildingCatalog.cost("bibliotheque")),
+		"bibliotheque.pv": BuildingCatalog.max_hp("bibliotheque"),
+		"bibliotheque.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("bibliotheque")),
+		"bibliotheque.chercheurs": int(BuildingCatalog.sheet("bibliotheque").get("chercheurs", 4)),
+		"recherche.fatigue": LifeRules.num("fatigue", "recherche", 2.0),
+		# la forge (#86) : batiments.cfg [forge]
+		"forge.cout": Costs.text(BuildingCatalog.cost("forge")),
+		"forge.pv": BuildingCatalog.max_hp("forge"),
+		"forge.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("forge")),
+		"forge.cout_arme": Costs.text(Forge.item_cost("arme")),
+		"forge.cout_armure": Costs.text(Forge.item_cost("armure")),
+		"forge.travail_arme": roundi(Forge.item_work("arme")),
+		"forge.travail_armure": roundi(Forge.item_work("armure")),
+		"forge.bonus_arme": roundi((Forge.bonus("arme") - 1.0) * 100.0),
+		"forge.bonus_armure": roundi((Forge.bonus("armure") - 1.0) * 100.0),
 		# les apocalypses et l'abri (#60) : resources/apocalypses.cfg
 		"apocalypses.premiere": Apocalypses.num("frequence", "premiere", 20.0),
 		"apocalypses.rare": "%d à %d" % [int(Apocalypses.gap_minutes("rare")[0]), int(Apocalypses.gap_minutes("rare")[1])],
@@ -355,6 +371,7 @@ static func values() -> Dictionary:
 		"seisme.debris_ressource": roundi(Apocalypses.num("seisme", "debris_ressource", 0.6) * 100.0),
 		"seisme.tas": int(Apocalypses.num("seisme", "tas", 60.0)),
 		"seisme.arbres_abattus": roundi(Apocalypses.num("seisme", "arbres_abattus", 8.0)),
+		"seisme.remplissage": roundi(Apocalypses.num("seisme", "remplissage", 15.0)),
 		"seisme.fragilise": roundi(Apocalypses.num("seisme", "fragilise", 0.05) * 100.0),
 		"renfort.part": roundi(Apocalypses.num("renfort", "part", 0.2) * 100.0),
 		"renfort.min": int(Apocalypses.num("renfort", "min", 10.0)),
@@ -506,6 +523,10 @@ static func values() -> Dictionary:
 	}
 	human.free()
 	res.free()
+	# les techniques (#85) : resources/techniques.cfg, {tech_<id>.cout} et {tech_<id>.savoir}
+	for id: String in Techniques.ids():
+		_values["tech_%s.cout" % id] = Costs.text(Techniques.cost(id))
+		_values["tech_%s.savoir" % id] = roundi(Techniques.points(id))
 	return _values
 
 ## La valeur d'un {…}, telle que le joueur la lit (« 1,5 », ou un prix
@@ -578,7 +599,7 @@ static func _inline(text: String) -> String:
 	text = text.replace("[", "[lb]")
 	# les liens, écrits [texte](article), ont été échappés juste avant
 	var link := RegEx.create_from_string("\\[lb\\]([^\\]]+)\\]\\(([a-z0-9-]+)\\)")
-	text = link.sub(text, "[url=$2][color=#9fd3ff]$1[/color][/url]", true)
+	text = link.sub(text, "[url=$2][color=#5a7fb3]$1[/color][/url]", true)
 	text = RegEx.create_from_string("\\*\\*(.+?)\\*\\*").sub(text, "[b]$1[/b]", true)
 	text = RegEx.create_from_string("\\*(.+?)\\*").sub(text, "[i]$1[/i]", true)
 	var re := RegEx.create_from_string("\\{([a-z_]+\\.[a-z_]+)\\}")

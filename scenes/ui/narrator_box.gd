@@ -21,8 +21,8 @@ const WIDTH: float = 440.0
 ## En dessous de cette largeur, l'encadré cherche une autre place.
 const MIN_WIDTH: float = 300.0
 const FONT_SIZE: int = 14
-const TEXT_COLOR: Color = Color(0.96, 0.92, 0.82)
-const BORDER_COLOR: Color = Color(0.85, 0.7, 0.35)
+const TEXT_COLOR: Color = Charte.CREME
+const BORDER_COLOR: Color = Charte.OR
 ## Le début du texte : les premières phrases, tant qu'elles tiennent dans ce
 ## nombre de caractères (la première phrase toujours, coupée à 3 lignes).
 const SUMMARY_CHARS: int = 150
@@ -45,7 +45,7 @@ enum Spot { BOTTOM, TOP, WAITING }
 ## Le joueur demande l'article de l'encyclopédie (#84).
 signal article_requested(article: String)
 
-const LINK_COLOR: Color = Color(0.62, 0.83, 1.0)
+const LINK_COLOR: Color = Charte.BLEU_CLAIR
 const MORE_TEXT: String = "En savoir plus →"
 const ARTICLE_TEXT: String = "Ouvrir l'article →"
 
@@ -72,10 +72,10 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.08, 0.07, 0.88)
+	style.bg_color = Color(Charte.VOILE, 0.88)  # charte § 12.7
 	style.border_color = BORDER_COLOR
 	style.set_border_width_all(2)
-	style.set_corner_radius_all(6)
+	style.set_corner_radius_all(8)
 	style.content_margin_left = 12.0
 	style.content_margin_right = 6.0
 	style.content_margin_top = 6.0

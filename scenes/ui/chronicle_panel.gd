@@ -9,14 +9,15 @@ class_name ChroniclePanel
 const WIDTH: float = 600.0
 const HEIGHT: float = 380.0
 const FONT_SIZE: int = 14
-const DATE_COLOR: Color = Color(0.85, 0.7, 0.35)
-const TEXT_COLOR: Color = Color(0.96, 0.92, 0.82)
+## La charte (§ 12.7) : un parchemin, comme les Réglages de l'écran titre.
+const DATE_COLOR: Color = Charte.BOIS_SOMBRE
+const TEXT_COLOR: Color = Charte.PRUNE
 
 signal closed
 ## Le joueur demande l'article de l'encyclopédie d'une ligne (#84).
 signal article_requested(article: String)
 
-const LINK_COLOR: Color = Color(0.62, 0.83, 1.0)
+const LINK_COLOR: Color = Color("5a7fb3")  # eau sombre, lisible sur le parchemin
 
 var _list: VBoxContainer
 var _empty: Label
@@ -26,12 +27,9 @@ func _init() -> void:
 	add_to_group(NarratorBox.TRANSIENT_GROUP)
 	process_mode = Node.PROCESS_MODE_ALWAYS  # reste utilisable pendant la pause
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.09, 0.08, 0.07, 0.96)
-	style.border_color = DATE_COLOR
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(8)
-	style.set_content_margin_all(14.0)
+	theme = Charte.panel_theme()
+	var style: StyleBoxFlat = Charte.parchment_box()
+	style.set_content_margin_all(16.0)
 	add_theme_stylebox_override("panel", style)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
@@ -40,13 +38,13 @@ func _init() -> void:
 	box.add_child(head)
 	var title := Label.new()
 	title.text = "Chronique du village"
-	title.add_theme_font_size_override("font_size", 20)
-	title.add_theme_color_override("font_color", DATE_COLOR)
+	Charte.style_heading(title, 24)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(title)
 	var close_button := Button.new()
 	close_button.text = "Fermer"
 	close_button.focus_mode = Control.FOCUS_NONE
+	Charte.style_button(close_button, Charte.Kind.NORMAL)
 	close_button.pressed.connect(close)
 	head.add_child(close_button)
 	var scroll := ScrollContainer.new()

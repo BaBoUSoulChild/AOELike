@@ -24,14 +24,14 @@ signal others_toggled
 
 const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
-const LABEL_COLOR: Color = Color(0.8, 0.78, 0.7)
-const VALUE_COLOR: Color = Color(1.0, 0.95, 0.55)
+const LABEL_COLOR: Color = Color("d2c4dc")  # brume moyenne (charte)
+const VALUE_COLOR: Color = Charte.OR_CLAIR
 ## Tempérament (#39) : il riposte (vert) ou il fuit (orange).
-const BRAVE_COLOR: Color = Color(0.55, 0.9, 0.45)
-const FEARFUL_COLOR: Color = Color(1.0, 0.62, 0.3)
-const CLASS_COLOR: Color = Color(0.7, 0.68, 0.6)
+const BRAVE_COLOR: Color = Color("a9cf9c")  # feuillage clair
+const FEARFUL_COLOR: Color = Color("f1b874")  # automne clair
+const CLASS_COLOR: Color = Charte.LILAS
 ## « âgé » (#64) : en orange, pour qu'on pense à le remplacer.
-const OLD_COLOR: Color = Color(1.0, 0.62, 0.3)
+const OLD_COLOR: Color = Color("f1b874")  # automne clair
 ## Humeur (#83) : content, neutre, mécontent (MoodFace.COLORS).
 const MOOD_WORDS: Array[String] = ["content", "neutre", "mécontent"]
 ## La fiche courte (#173) : ce qu'un débutant regarde. « Détails ▸ » montre
@@ -88,8 +88,10 @@ var _labels: Dictionary = {}
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP  # un clic sur le panneau ne sélectionne rien derrière
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.07, 0.06, 0.82)
-	style.set_corner_radius_all(4)
+	style.bg_color = Color(Charte.VOILE, 0.86)  # charte § 12.7
+	style.border_color = Color(Charte.CREME, 0.35)
+	style.set_border_width_all(1)
+	style.set_corner_radius_all(8)
 	style.content_margin_left = 10.0
 	style.content_margin_right = 10.0
 	style.content_margin_top = 6.0

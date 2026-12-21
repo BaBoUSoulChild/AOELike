@@ -304,6 +304,51 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B6 : sauvegarder pendant la vague, recharger : elle reprend là où elle en était.
 - Captures en jeu du 21/12 : `/mnt/project-files/recette-tsunami/`.
 
+## La bibliothèque et la recherche (#85, décision 91)
+- A : `research` (44), `encyclopedia` (thème « Le savoir »), `narrator`, `construction`, `healing`, `save`.
+- B1 : sélectionner un villageois : « Bibliothèque en bois » et « en pierre » au menu Construire ; poser et bâtir : « La bibliothèque est terminée », le narrateur explique la règle ; le dessin (toit bleu, livre ouvert au-dessus de la porte, pupitre, cadran solaire).
+- B2 : sélectionner cinq villageois, clic droit sur la bibliothèque : quatre entrent et disparaissent, le cinquième reçoit « La bibliothèque est pleine » ; la fiche dit « Chercheurs 4 / 4 ».
+- B3 : « Recherches… » : le panneau au milieu de l'écran ; Outils, Médecine, Fondations renforcées, Abris disponibles ; Agriculture, Digues et Forge du métal céleste verrouillées (ce qu'il faut avant) ; Astronomie et Monnaie « bientôt ». Échap le ferme sans mettre en pause.
+- B4 : « Rechercher » Outils : 100 bois et 50 or payés, la barre avance, le temps restant s'affiche ; « Abandonner » rend le prix ; relancer et attendre (environ 1 min 30 avec quatre villageois) : toast et narrateur « Découverte : Outils ! », petit arpège ; un bûcheron rapporte 12 au lieu de 10 par coup.
+- B5 : détruire la bibliothèque (ou la laisser brûler) pendant une recherche : les chercheurs sortent, « la recherche s'arrête » ; en rebâtir une : « la recherche reprend », au même pourcentage.
+- B6 : sauvegarder pendant une recherche avec des chercheurs, recharger : ils sont toujours dedans, la recherche au même point.
+
+## La forge du métal céleste (#86, décision 91)
+- A : `forge` (34), `research`, `encyclopedia`, `narrator`, `save`.
+- B1 : au menu Construire, « Forge » grisée, l'infobulle dit qu'il faut découvrir « Forge du métal céleste » ; découvrir Outils puis la forge à la bibliothèque : le bouton s'allume.
+- B2 : poser et bâtir la forge : « La forge est terminée », le narrateur explique ; le dessin (toit de tuiles, cheminée, foyer, enclume, lingots bleus).
+- B3 : deux villageois, clic droit sur la forge : un seul entre ; l'autre reçoit « Personne ne peut forger » ; la fiche dit « Forgeron 1 / 1 ».
+- B4 : il faut du métal céleste (pluie de météorites en Cataclysme, ou réserve de départ) : « Forger une arme » et « Forger une armure » : le métal et l'or partent tout de suite ; « En forge » avance ; « Forgée : une arme en métal céleste », coup d'enclume.
+- B5 : un soldat, clic droit sur la forge : il va à la porte, prend l'arme et l'armure, une lueur bleutée l'entoure ; un second soldat reçoit « Rien à prendre à la forge ».
+- B6 : sauvegarder avec un forgeron dedans, une commande en cours et un soldat équipé, recharger : tout est au même point.
+- B7 : détruire la forge : le forgeron sort.
+
+## La faille qui touche l'eau : une gorge (demande du PO du 21/12)
+- A : `water` (10 vérifications sur la faille), `earthquake`, `encyclopedia`, `narrator`, `save`.
+- B1 : mode Cataclysme, caméra près de la mer ou d'un lac, « Séisme », force 5, visé à deux tuiles de la rive : la faille entame la rive (elle ne la longe plus) ; le bruit de l'eau, puis l'eau entre par l'embouchure et avance dans le trou en quelques secondes, jusqu'au bout des bras et des branches ; « La faille a entamé la rive… ».
+- B2 : pleine, la gorge montre le haut de la paroi, un liseré d'écume et des reflets ; aucune lèvre ni caillou par-dessus l'eau du lac ; aucun tas de débris dans l'eau.
+- B3 : ordonner de traverser la gorge : le villageois en fait le tour. Un séisme visé au milieu d'un lac : la faille part de la rive.
+- B4 : sauvegarder, recharger : la gorge est toujours pleine.
+- Captures du 21/12 : `/mnt/project-files/faille-gorge/`.
+
+## La charte dans toute l'interface (décision 92)
+- A : `charte_jeu` (19), `title_screen`, `pause`, `encyclopedia`, `narrator`, et la batterie entière (les écrans touchés sont partout).
+- B1 : en partie, bandeau des ressources, boutons du haut et du bas, ligne d'aide et date en voile prune, textes en Philosopher, plus de brun presque noir.
+- B2 : notifications (récolte, alerte, monde) et narrateur en voile prune, liseré de la couleur de la catégorie ou d'or.
+- B3 : fiche d'un villageois, d'un bâtiment, menu « Construire », multi-sélection : voile prune, valeurs en or clair.
+- B4 : « Menu » : parchemin, titre en Cinzel et filet d'or, interrupteurs or ou lilas, « Reprendre » en or ; P : bandeau Pause en voile bordé d'or.
+- B5 : encyclopédie et chronique en parchemin (aussi l'encyclopédie de l'écran titre) ; liens lisibles.
+- B6 : écran de fin : parchemin bordé d'or (victoire) ou de brique (défaite), « Rejouer cette carte » en or.
+- Captures du 21/12 : `/mnt/project-files/charte-interface/`.
+
+## Zoom sur le personnage choisi (21/12, décision 93)
+- A : `zoom_on_select` (10), `reveal_selection`.
+- B1 : nouvelle partie, cliquer un villageois : sa fiche s'ouvre, la vue zoome à fond et le montre au milieu de la place à droite de la fiche et du menu « Construire ».
+- B2 : au doigt, même chose avec un tap.
+- B2b : pendant le zoom, il fait coucou de la main et sa réplique (« Je vais bien ! »…) reste lisible une fois le zoom fini.
+- B3 : un rectangle autour d'un seul villageois, ou un double-clic : pas de zoom ni de coucou ; glisser la vue ou la molette pendant le zoom l'arrête.
+- Captures du 21/12 : `/mnt/project-files/zoom-selection/`.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

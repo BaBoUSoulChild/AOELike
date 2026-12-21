@@ -285,7 +285,7 @@ Exemple 🔵 : avec un potentiel de 0,10, un personnage qui passe la moitié du 
 | Blessé (sous 50 % de PV) | vitesse −20 % | 🔵 (décision 34) | #68 |
 | Content / mécontent | +10 % / −10 à −30 % | 🟢 | #88 |
 | Pluie / neige | vitesse −10 % / −20 % | 🔵 | #58 |
-| Arme / armure en métal céleste | +30 % attaque / +30 % défense | 🔵 | #86 |
+| Arme / armure en métal céleste | +30 % attaque / +30 % défense (soldat, chevalier) | 🟢 | #86 |
 | Trop vieux (2 derniers mois) | rendement ×0,25 | 🟢 | #64, #89 |
 
 **Cumul** 🔵 (#62) : les bonus et malus s'appliquent l'un après l'autre, en multipliant. Exemple : la nuit (−10 %) et 80 % de fatigue (−30 %) donnent 0,9 × 0,7 = 0,63, soit −37 %. Plancher : jamais moins d'un quart de la valeur normale.

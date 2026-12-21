@@ -353,6 +353,10 @@ var JOY_DISTANCE: float = Distances.metres("village", "joie", 15.0)
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
 	Settings.ensure_loaded()
+	# la recherche (#85) : une partie neuve ne sait rien (la sauvegarde la
+	# remplit ensuite)
+	Techniques.reset()
+	_apply_charte_theme()
 	# « Continuer » (#152) : la carte, le mode et la difficulté de la partie
 	# enregistrée, avant de poser la carte
 	# la vitrine de l'écran titre ne touche ni à la partie enregistrée, ni au
@@ -707,7 +711,7 @@ func _build_game_menu() -> void:
 	_pause_banner.name = "Pause"
 	$UILayer.add_child(_pause_banner)
 	_pause_banner.escape_free = func() -> bool:
-		return not (_encyclopedia.visible or _chronicle.visible)
+		return not (_encyclopedia.visible or _chronicle.visible or (research_panel != null and research_panel.visible))
 	_pause_banner.toggle_requested.connect(toggle_pause)
 	# au-dessus des fiches, du menu Construire et du tutoriel, pour qu'on le
 	# voie (recette du sprint 17 : il passait dessous) ; il s'efface derrière
@@ -725,26 +729,28 @@ func _build_game_menu() -> void:
 		b.process_mode = Node.PROCESS_MODE_ALWAYS
 		_darken_button(b as Button)
 
-## Un fond sombre à 75 % sous le bandeau des ressources et les boutons du
-## jeu (#179) : ils se lisent aussi sur la forêt.
-const HUD_BACK: Color = Color(0.07, 0.06, 0.05, 0.75)
-const HUD_BACK_HOVER: Color = Color(0.16, 0.14, 0.11, 0.85)
+## La charte de l'interface (§ 12.7) : chaque élément de premier niveau de
+## la couche d'interface reçoit le thème de la partie (`Charte.game_theme`),
+## ceux de la scène comme ceux ajoutés ensuite.
+func _apply_charte_theme() -> void:
+	var layer: CanvasLayer = $UILayer
+	for c: Node in layer.get_children():
+		_give_charte_theme(c)
+	layer.child_entered_tree.connect(_give_charte_theme)
 
-static func hud_box(color: Color = HUD_BACK) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.set_corner_radius_all(4)
-	box.content_margin_left = 8.0
-	box.content_margin_right = 8.0
-	box.content_margin_top = 3.0
-	box.content_margin_bottom = 3.0
-	return box
+func _give_charte_theme(n: Node) -> void:
+	if n is Control and (n as Control).theme == null:
+		(n as Control).theme = Charte.game_theme()
+
+## Un voile prune sous le bandeau des ressources et les boutons du jeu
+## (#179, charte § 12.7) : ils se lisent aussi sur la forêt.
+static func hud_box(_color: Color = Color.TRANSPARENT) -> StyleBoxFlat:
+	return Charte.hud_button_box("normal")
 
 func _darken_button(b: Button) -> void:
 	if b == null:
 		return
-	b.add_theme_stylebox_override("normal", hud_box())
-	b.add_theme_stylebox_override("hover", hud_box(HUD_BACK_HOVER))
+	Charte.style_hud_button(b)
 
 # -------------------------------------------------------------------------------
 # La pause (#146)
@@ -948,7 +954,7 @@ func toggle_fps() -> void:
 	if _fps_label == null:
 		_fps_label = Label.new()
 		_fps_label.add_theme_font_size_override("font_size", 14)
-		_fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_fps_label.add_theme_color_override("font_outline_color", Charte.VOILE)
 		_fps_label.add_theme_constant_override("outline_size", 4)
 		# au centre, sous l'objectif : loin de la mini-carte et des panneaux
 		_fps_label.anchor_left = 0.5
@@ -1083,8 +1089,8 @@ func food_use() -> int:
 
 ## La consommation du bandeau (#148) : discrète tant que les réserves
 ## couvrent plus d'un mois, en rouge sinon.
-const FOOD_USE_CALM: Color = Color(0.85, 0.85, 0.78)
-const FOOD_USE_SHORT: Color = Color(1.0, 0.42, 0.35)
+const FOOD_USE_CALM: Color = Charte.BRUME
+const FOOD_USE_SHORT: Color = Color("f29a7a")  # brique éclaircie, lisible sur le voile
 
 ## Vrai si la nourriture en réserve ne couvre plus un mois.
 func food_short() -> bool:
@@ -1733,6 +1739,10 @@ func can_place(type_id: String, tile: Vector2i) -> bool:
 func start_placement(type_id: String, material: String = "bois") -> void:
 	if _multi_select:
 		end_multi_select(true)
+	# un bâtiment qu'une technique débloque (#85) : pas avant de l'avoir découverte
+	if not BuildingCatalog.is_unlocked(type_id):
+		notify(ToastStack.Category.REFUSAL, MSG_LOCKED % Techniques.display_name(BuildingCatalog.required_technique(type_id)))
+		return
 	var cost: Dictionary = BuildingCatalog.cost(type_id, material)
 	if not can_afford(cost):
 		notify(ToastStack.Category.REFUSAL, _missing_text(cost))
@@ -1863,6 +1873,11 @@ func _on_building_completed(b: Building, last: Human) -> void:
 		var own: String = b.type_id + "_finie"
 		narrate(own if Recits.has_section("narrateur." + own) else "construction_finie", vars, last)
 		speak(last, "construction_finie")
+	# une bibliothèque rouverte (#85) : la recherche en attente repart
+	if b is Library and Techniques.current != "" and _research_stalled:
+		_research_stalled = false
+		narrate("recherche_reprise", {"technique": Techniques.display_name(Techniques.current),
+			"part": floori(Techniques.ratio() * 100.0)})
 	if b is Farm:
 		var field: ResourceNode = _sow_field(b as Farm)
 		for v: Human in farmers:
@@ -1969,6 +1984,11 @@ func _build_construction_ui() -> void:
 	_building_panel.maintain_requested.connect(func() -> void: maintain_building(_selected_building))
 	_building_panel.renew_requested.connect(func() -> void: renew_elders())
 	_building_panel.discharge_requested.connect(func() -> void: discharge_patients(_selected_building as Hospital))
+	_building_panel.affordable = can_afford
+	_building_panel.research_requested.connect(open_research_panel)
+	_building_panel.release_researchers_requested.connect(func() -> void: release_researchers(_selected_building as Library))
+	_building_panel.forge_requested.connect(func(kind: String) -> void: forge_item(_selected_building as Forge, kind))
+	_building_panel.release_smith_requested.connect(func() -> void: release_smith(_selected_building as Forge))
 	_building_panel.auto_renew_toggled.connect(func(on: bool) -> void:
 		auto_renew = on
 		if on:
@@ -2151,6 +2171,8 @@ func _on_building_destroyed(b: Building) -> void:
 		notify(ToastStack.Category.ALERT, "%s est détruit%s" % [b.the_name(true), b.e()], b.position)
 	if not b.has_collapsed:
 		narrate("batiment_detruit", vars)
+	if b is Library:
+		_on_library_lost()
 	if lost > 0 and population_used() > pop_capacity():
 		narrate("places_perdues", vars)
 	_update_resource_label()
@@ -2568,6 +2590,266 @@ func discharge_patients(hospital: Hospital) -> int:
 	_layout_left_panels()
 	return n
 
+# -------------------------------------------------------------------------------
+# La bibliothèque et la recherche (#85)
+# -------------------------------------------------------------------------------
+const MSG_LIBRARY_FULL: String = "La bibliothèque est pleine (%d chercheurs)"
+const MSG_RESEARCH_BUSY: String = "Une recherche est déjà en cours"
+
+var research_panel: ResearchPanel = null
+## Vrai quand la recherche s'est arrêtée faute de bibliothèque debout : la
+## prochaine bibliothèque terminée le dit (« La recherche reprend »).
+var _research_stalled: bool = false
+
+## Les bibliothèques ouvertes du village.
+func libraries() -> Array[Library]:
+	var out: Array[Library] = []
+	for b: Building in _buildings:
+		if b is Library and b.is_own() and (b as Library).is_open():
+			out.append(b as Library)
+	return out
+
+## Les chercheurs au travail, dans toutes les bibliothèques.
+func researchers() -> Array[Human]:
+	var out: Array[Human] = []
+	for lib: Library in libraries():
+		for h: Human in lib.researchers:
+			if is_instance_valid(h) and not h.is_dead():
+				out.append(h)
+	return out
+
+## Le savoir réuni par seconde par tout le village.
+func knowledge_rate() -> float:
+	var rate: float = 0.0
+	for lib: Library in libraries():
+		rate += lib.knowledge_rate()
+	return rate
+
+## Clic droit sur la bibliothèque : la sélection y entre, dans la limite des
+## places. Renvoie ceux qui y vont.
+func order_library(library: Library, chosen: Array[Human] = []) -> Array[Human]:
+	var units: Array[Human] = chosen if not chosen.is_empty() else _selected_units
+	var going: Array[Human] = []
+	if library == null or not library.is_open():
+		return going
+	var room: int = library.capacity() - library.researchers.size() - _walking_to_library(library)
+	var refused: bool = false
+	for v: Human in units:
+		if v.is_dead() or v.is_in_workshop() or v.get_library_target() == library:
+			continue
+		if going.size() >= room:
+			refused = true
+			break
+		if v.go_library(library):
+			going.append(v)
+	if refused or room <= 0:
+		notify(ToastStack.Category.REFUSAL, MSG_LIBRARY_FULL % library.capacity(), library.position)
+	if not going.is_empty():
+		_order_reply("ordre_bibliotheque", going)
+	return going
+
+func _walking_to_library(library: Library) -> int:
+	var n: int = 0
+	for v: Human in _villagers:
+		if v.get_library_target() == library:
+			n += 1
+	return n
+
+## « Faire sortir les chercheurs » : tout le monde sort devant la porte.
+func release_researchers(library: Library) -> int:
+	if library == null or not is_instance_valid(library):
+		return 0
+	var n: int = library.release_all()
+	_layout_left_panels()
+	return n
+
+## « Faire sortir le forgeron » : il sort devant la porte.
+func release_smith(forge: Forge) -> int:
+	if forge == null or not is_instance_valid(forge):
+		return 0
+	var n: int = forge.release_all()
+	_layout_left_panels()
+	return n
+
+func open_research_panel() -> void:
+	if research_panel == null:
+		return
+	research_panel.rate = knowledge_rate()
+	research_panel.researchers = researchers().size()
+	research_panel.open_panel()
+
+## Lance une recherche : son prix est payé tout de suite. Faux si elle n'est
+## pas disponible, si une autre est en cours, ou si le village ne peut pas payer.
+func start_research(id: String) -> bool:
+	if Techniques.current != "":
+		notify(ToastStack.Category.REFUSAL, MSG_RESEARCH_BUSY)
+		return false
+	if not Techniques.can_start(id):
+		return false
+	var price: Dictionary = Techniques.cost(id)
+	if not can_afford(price):
+		notify(ToastStack.Category.REFUSAL, "Pas assez de ressources : %s" % Costs.text(price))
+		return false
+	pay(price)
+	Techniques.start(id, price)
+	_research_stalled = libraries().is_empty()
+	notify(ToastStack.Category.PRODUCTION, "Recherche lancée : %s" % Techniques.display_name(id))
+	narrate("recherche_lancee", {"technique": Techniques.display_name(id), "cout": Costs.text(price),
+		"savoir": roundi(Techniques.points(id)), "chercheurs": researchers().size()})
+	_update_resource_label()
+	return true
+
+## Abandonne la recherche en cours : son prix est rendu.
+func abandon_research() -> Dictionary:
+	if Techniques.current == "":
+		return {}
+	var name: String = Techniques.display_name(Techniques.current)
+	var back: Dictionary = Techniques.abandon()
+	refund(back)
+	_research_stalled = false
+	notify(ToastStack.Category.PRODUCTION, "Recherche abandonnée : %s rendus" % Costs.text(back) if not back.is_empty()
+		else "Recherche abandonnée")
+	narrate("recherche_abandonnee", {"technique": name, "rendu": Costs.text(back) if not back.is_empty() else "rien"})
+	_update_resource_label()
+	return back
+
+## Chaque image : le savoir des chercheurs s'ajoute à la recherche en cours.
+func _research_tick(delta: float) -> void:
+	if research_panel != null and research_panel.visible:
+		research_panel.rate = knowledge_rate()
+		research_panel.researchers = researchers().size()
+		research_panel.refresh()
+	if Techniques.current == "" or delta <= 0.0:
+		return
+	var found: String = Techniques.advance(knowledge_rate() * delta)
+	if found != "":
+		_on_discovery(found)
+
+## Une découverte : le village l'apprend, et ce qu'elle change.
+func _on_discovery(id: String) -> void:
+	tally["techniques"] = int(tally.get("techniques", 0)) + 1
+	var vars: Dictionary = {"technique": Techniques.display_name(id), "effet": Techniques.summary(id)}
+	var at: Vector2 = libraries()[0].position if not libraries().is_empty() else Vector2.INF
+	notify(ToastStack.Category.PRODUCTION, "Découverte : %s" % Techniques.display_name(id), at)
+	narrate("decouverte", vars)
+	play_sfx("decouverte", at)
+	# la fierté du village (#88)
+	for v: Human in _villagers:
+		v.mood.feel("fierte")
+	_update_resource_label()
+
+## Une bibliothèque tombe : s'il n'en reste aucune, la recherche s'arrête,
+## sans rien perdre (décision du PO).
+func _on_library_lost() -> void:
+	if Techniques.current == "" or not libraries().is_empty():
+		return
+	_research_stalled = true
+	narrate("recherche_arretee", {"technique": Techniques.display_name(Techniques.current),
+		"part": floori(Techniques.ratio() * 100.0)})
+
+# -------------------------------------------------------------------------------
+# La forge : armes et armures en métal céleste (#86)
+# -------------------------------------------------------------------------------
+const MSG_FORGE_FULL: String = "La forge a déjà son forgeron (%d place)"
+const MSG_LOCKED: String = "Il faut d'abord découvrir « %s » à la bibliothèque"
+const MSG_NO_GEAR: String = "Rien à prendre à la forge : forgez d'abord des armes ou des armures"
+const MSG_NO_SMITH_ROOM: String = "Personne ne peut forger : la forge a déjà son forgeron"
+
+## Les forges ouvertes du village.
+func forges() -> Array[Forge]:
+	var out: Array[Forge] = []
+	for b: Building in _buildings:
+		if b is Forge and b.is_own() and (b as Forge).is_open():
+			out.append(b as Forge)
+	return out
+
+## Clic droit sur la forge : les soldats et les chevaliers à qui il manque
+## quelque chose viennent le prendre ; les autres y entrent forger, dans la
+## limite des places. Renvoie ceux qui y vont.
+func order_forge(forge: Forge, chosen: Array[Human] = []) -> Array[Human]:
+	var units: Array[Human] = chosen if not chosen.is_empty() else _selected_units
+	var going: Array[Human] = []
+	if forge == null or not forge.is_open():
+		return going
+	var wearers: Array[Human] = []
+	var smiths: Array[Human] = []
+	for v: Human in units:
+		if v.is_dead() or v.is_in_workshop():
+			continue
+		if v.can_wear_gear():
+			if v.lacks_gear():
+				wearers.append(v)
+		else:
+			smiths.append(v)
+	if not wearers.is_empty():
+		if not forge.has_stock():
+			notify(ToastStack.Category.REFUSAL, MSG_NO_GEAR, forge.position)
+		else:
+			var equipping: Array[Human] = []
+			for v: Human in wearers:
+				if v.go_equip(forge):
+					equipping.append(v)
+			going.append_array(equipping)
+			if not equipping.is_empty():
+				_order_reply("ordre_equipement", equipping)
+	if not smiths.is_empty():
+		var room: int = forge.capacity() - forge.workers.size() - _walking_to_workshop(forge)
+		var sent: Array[Human] = []
+		for v: Human in smiths:
+			if sent.size() >= room:
+				break
+			if v.go_workshop(forge):
+				sent.append(v)
+		if sent.is_empty():
+			notify(ToastStack.Category.REFUSAL, MSG_NO_SMITH_ROOM, forge.position)
+		else:
+			going.append_array(sent)
+			_order_reply("ordre_forge", sent)
+	return going
+
+func _walking_to_workshop(w: Workshop) -> int:
+	var n: int = 0
+	for v: Human in _villagers:
+		if v.get_workshop_target() == w:
+			n += 1
+	return n
+
+## Commande une pièce à la forge : payée tout de suite (métal céleste et or).
+func forge_item(forge: Forge, kind: String) -> bool:
+	if forge == null or not forge.is_open() or not kind in Forge.KINDS:
+		return false
+	var price: Dictionary = Forge.item_cost(kind)
+	if not can_afford(price):
+		notify(ToastStack.Category.REFUSAL, _missing_text(price), forge.position)
+		return false
+	pay(price)
+	forge.order(kind)
+	if forge.workers.is_empty():
+		narrate("forge_sans_forgeron", {"piece": Forge.NAMES[kind]})
+	_update_resource_label()
+	return true
+
+## Chaque image : les forgerons travaillent à la pièce en cours.
+func _forge_tick(delta: float) -> void:
+	for forge: Forge in forges():
+		var kind: String = forge.advance(delta)
+		if kind == "":
+			continue
+		var name: String = Forge.NAMES[kind]
+		notify(ToastStack.Category.PRODUCTION, "Forgée : une %s en métal céleste" % name, forge.position)
+		narrate("piece_forgee", {"piece": name, "bonus": roundi((Forge.bonus(kind) - 1.0) * 100.0),
+			"carac": "d'attaque" if kind == "arme" else "de défense"})
+		play_sfx("enclume", forge.global_position)
+
+## Un soldat ou un chevalier s'est équipé : le narrateur et sa bulle.
+func _on_equipped(h: Human, weapon: bool, armor: bool) -> void:
+	if _loading:
+		return
+	var what: String = "une arme et une armure" if weapon and armor else ("une arme" if weapon else "une armure")
+	narrate("equipe", {"piece": what}, h)
+	speak(h, "equipe")
+	_layout_left_panels()
+
 ## Remis sur pied (#119) : le narrateur et une bulle.
 func _on_healed(u: Unit) -> void:
 	var h := u as Human
@@ -2606,6 +2888,15 @@ func _on_sheltered(u: Unit) -> void:
 		_selected_units.erase(h)
 		narrate("hopital_entree", {"places": h.get_hospital().capacity(),
 			"soin": LifeRules.num("sante", "guerison_hopital", 5.0)}, h)
+		_layout_left_panels()
+	elif h != null and h.is_in_forge():
+		_selected_units.erase(h)
+		narrate("forge_entree", {"construction": roundi(h.stats.get_stat("construction"))}, h)
+		_layout_left_panels()
+	elif h != null and h.is_in_library():
+		_selected_units.erase(h)
+		narrate("bibliotheque_entree", {"places": h.get_library().capacity(),
+			"intelligence": roundi(h.stats.get_stat("intelligence"))}, h)
 		_layout_left_panels()
 	elif h != null and h.is_in_cave():
 		_selected_units.erase(h)
@@ -3260,6 +3551,12 @@ func _adopt_human(v: Human, pos: Vector2) -> Human:
 	v.suffering_started.connect(_on_suffering)
 	v.healed.connect(_on_healed)
 	v.trained.connect(_on_trained)
+	v.workshop_full.connect(func(u: Human, w: Workshop) -> void:
+		var msg: String = MSG_LIBRARY_FULL if w is Library else MSG_FORGE_FULL
+		notify(ToastStack.Category.REFUSAL, msg % w.capacity(), w.position)
+		speak(u, "refus_bibliotheque" if w is Library else "refus_forge"))
+	# la forge (#86) : il a pris une arme ou une armure en métal céleste
+	v.equipped.connect(_on_equipped)
 	v.exhausted.connect(func(u: Unit) -> void:
 		narrate("epuise", {}, u)
 		speak(u, "epuise"))
@@ -3776,6 +4073,12 @@ func _build_narration() -> void:
 	_encyclopedia_button.pressed.connect(func() -> void: _encyclopedia.open())
 	_narrator_box.article_requested.connect(func(a: String) -> void: _encyclopedia.open(a))
 	_chronicle.article_requested.connect(func(a: String) -> void: _encyclopedia.open(a))
+	# le panneau des recherches (#85), au milieu de l'écran
+	research_panel = ResearchPanel.new()
+	$UILayer.add_child(research_panel)
+	research_panel.affordable = can_afford
+	research_panel.start_requested.connect(start_research)
+	research_panel.abandon_requested.connect(abandon_research)
 	# bulles des personnages (#83) : tout au fond de l'interface
 	_bubbles = Bubbles.new()
 	$UILayer.add_child(_bubbles)
@@ -4024,7 +4327,7 @@ func _build_resource_bar() -> void:
 	_food_use = Label.new()
 	_food_use.add_theme_font_size_override("font_size", 11)
 	_food_use.add_theme_color_override("font_color", FOOD_USE_CALM)
-	_food_use.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04, 1))
+	_food_use.add_theme_color_override("font_outline_color", Charte.VOILE)
 	_food_use.add_theme_constant_override("outline_size", 3)
 	_food_use.tooltip_text = "Nourriture mangée à chaque repas, tous les 6 mois"
 	_food_use.visible = false
@@ -4046,8 +4349,8 @@ func _build_resource_bar() -> void:
 ## Un villageois (ou un artisan) est inactif s'il n'a aucun ordre (ni
 ## récolte, ni chantier, ni déplacement), ne se repose pas et n'est pas à
 ## l'abri, depuis IDLE_DELAY secondes : un villageois qui passe d'un arbre au
-## suivant ne clignote pas dans le compte. Les jumelles, au bout du bandeau
-## des ressources, donnent leur nombre ; la ligne « Inactifs » de leur liste
+## suivant ne clignote pas dans le compte. La ligne « Inactifs » de la liste
+## des jumelles, au bout du bandeau des ressources, donne leur nombre ; elle
 ## (ou la touche ,) sélectionne le suivant et centre la vue sur lui.
 const IDLE_CLASSES: Array[String] = ["villageois", "artisan"]
 const IDLE_DELAY: float = 2.0
@@ -4080,8 +4383,8 @@ func _build_idle_button(bar: HBoxContainer) -> void:
 # -------------------------------------------------------------------------------
 # Les jumelles : retrouver ses personnages par métier (demande du PO, 19/12)
 # -------------------------------------------------------------------------------
-## Le bouton jumelles, au bout du bandeau des ressources, garde le nombre
-## d'inactifs. Un clic déroule en dessous une ligne par métier (les inactifs
+## Le bouton jumelles, au bout du bandeau des ressources, donne le nombre
+## total de personnages (21/12 ; il donnait celui des inactifs). Un clic déroule en dessous une ligne par métier (les inactifs
 ## d'abord, puis villageois, artisans, soldats, chevaliers), chacune avec
 ## son portrait et son nombre, grisée à 0 (la liste ne saute pas). Un
 ## clic sur une ligne sélectionne le personnage suivant de ce métier et
@@ -4154,6 +4457,14 @@ func units_of_class(class_id: String) -> Array[Human]:
 				and v.faction == Unit.Faction.PLAYER:
 			out.append(v)
 	return out
+
+## Le nombre total de personnages du joueur, tous métiers confondus, à
+## l'abri compris : le chiffre des jumelles.
+func scout_total() -> int:
+	var n: int = 0
+	for id: String in SCOUT_CLASSES:
+		n += units_of_class(id).size()
+	return n
 
 ## Le nom d'un métier au pluriel, pour la liste des jumelles.
 static func class_plural(class_id: String) -> String:
@@ -4239,11 +4550,13 @@ func _refresh_idle_button() -> void:
 	if _scout_button == null:
 		return
 	var n: int = idle_count()
-	# les jumelles gardent le nombre d'inactifs, en clair s'il y en a
-	_scout_button.text = str(n)
-	_scout_button.add_theme_color_override("font_color", Color.WHITE if n > 0 else Color(1, 1, 1, 0.5))
-	_scout_button.tooltip_text = "Jumelles : retrouver ses personnages par métier (%d inactif%s, touche ,)" \
-		% [n, "s" if n > 1 else ""]
+	var total: int = scout_total()
+	# les jumelles donnent le nombre total de personnages (demande du PO, 21/12) ;
+	# les inactifs restent en tête de leur liste
+	_scout_button.text = str(total)
+	_scout_button.add_theme_color_override("font_color", Color.WHITE if total > 0 else Color(1, 1, 1, 0.5))
+	_scout_button.tooltip_text = "Jumelles : retrouver ses personnages par métier (%d personnage%s, dont %d inactif%s ; touche , pour l'inactif suivant)" \
+		% [total, "s" if total > 1 else "", n, "s" if n > 1 else ""]
 	_refresh_scout_list()
 
 ## Sélectionne le villageois inactif suivant et centre la vue sur lui. Les
@@ -4273,8 +4586,9 @@ func _add_resource_entry(bar: HBoxContainer, icon: Texture2D, hint: String) -> L
 	var value := Label.new()
 	value.custom_minimum_size = Vector2(52.0, 0.0)
 	value.add_theme_font_size_override("font_size", 16)
-	value.add_theme_color_override("font_color", Color(1, 0.95, 0.55, 1))
-	value.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04, 1))
+	value.add_theme_font_override("font", Charte.bold_font())
+	value.add_theme_color_override("font_color", Charte.OR_CLAIR)
+	value.add_theme_color_override("font_outline_color", Charte.VOILE)
 	value.add_theme_constant_override("outline_size", 4)
 	bar.add_child(value)
 	return value
@@ -4350,9 +4664,9 @@ func _add_production_bar(button: Button) -> ProgressBar:
 	bar.offset_top = -9.0
 	bar.offset_bottom = -4.0
 	var back := StyleBoxFlat.new()
-	back.bg_color = Color(0.0, 0.0, 0.0, 0.45)
+	back.bg_color = Color(Charte.VOILE, 0.55)
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(1.0, 0.85, 0.35)
+	fill.bg_color = Charte.OR
 	bar.add_theme_stylebox_override("background", back)
 	bar.add_theme_stylebox_override("fill", fill)
 	bar.visible = false
@@ -4368,7 +4682,8 @@ func _add_queue_badge(button: Button) -> Label:
 	badge.offset_top = 4.0
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	badge.add_theme_font_size_override("font_size", 13)
-	badge.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	badge.add_theme_font_override("font", Charte.bold_font())
+	badge.add_theme_color_override("font_color", Charte.OR_CLAIR)
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.visible = false
 	button.add_child(badge)
@@ -4433,6 +4748,8 @@ func _process(delta: float) -> void:
 	_check_exploration()
 	_update_idle(delta)
 	_update_village_mood(delta)
+	_research_tick(delta)
+	_forge_tick(delta)
 	_layout_left_panels()
 	_reveal_selection(delta / maxf(0.01, Engine.time_scale))
 	_refresh_multi_bar()
@@ -4455,11 +4772,18 @@ var _revealed_for: Array[Human] = []
 var _reveal_target: Variant = null  # position visée par la caméra, ou null
 
 func _reveal_selection(delta: float) -> void:
-	if _selected_units != _revealed_for:
+	# un clic sur le personnage déjà choisi zoome à nouveau sur lui
+	var changed: bool = _selected_units != _revealed_for
+	if changed or _zoom_pick != null:
 		_revealed_for = _selected_units.duplicate()
 		_reveal_target = null
-		if reveal_selection and not _multi_select and not _selected_units.is_empty():
+		_zoom_unit = null
+		if reveal_selection and not _multi_select and is_instance_valid(_zoom_pick) and _selected_units == [_zoom_pick]:
+			_start_zoom_on(_zoom_pick)
+		elif changed and reveal_selection and not _multi_select and not _selected_units.is_empty():
 			_reveal_target = reveal_target()
+		_zoom_pick = null
+	_update_zoom_on(delta)
 	if _reveal_target == null:
 		return
 	if _camera.call("is_held"):
@@ -4470,6 +4794,86 @@ func _reveal_selection(delta: float) -> void:
 	if _camera.position.distance_to(goal) * _camera.zoom.x < 1.0:
 		_camera.position = goal
 		_reveal_target = null
+
+# -------------------------------------------------------------------------------
+# Zoom sur le personnage choisi (demande du PO, 21/12)
+# -------------------------------------------------------------------------------
+## Un personnage choisi seul, d'un clic ou d'un tap, sa fiche s'ouvre : la
+## caméra zoome à fond sur lui et le centre dans la place qui reste à droite
+## de la fiche et du menu « Construire ». Le rectangle, le double-clic, Ctrl+clic,
+## la multi-sélection et les jumelles ne zooment pas. La joueuse qui reprend
+## la caméra (glisser, molette, clavier) arrête le zoom.
+const ZOOM_ON_TIME: float = 0.6
+## Le personnage choisi au dernier clic ou tap, en attendant que la sélection
+## soit prise en compte.
+var _zoom_pick: Human = null
+## Le personnage sur qui la caméra zoome, ou null.
+var _zoom_unit: Human = null
+var _zoom_t: float = 0.0
+var _zoom_from: float = 1.0
+## Où il était à l'écran au départ du zoom.
+var _zoom_from_screen: Vector2 = Vector2.ZERO
+## Ce que le zoom a posé : si la caméra a changé, la joueuse l'a reprise.
+var _zoom_last_pos: Vector2 = Vector2.INF
+var _zoom_last_zoom: float = 0.0
+
+## Vrai pendant le zoom sur le personnage choisi.
+func is_zooming_on() -> bool:
+	return _zoom_unit != null or _zoom_pick != null
+
+func _start_zoom_on(v: Human) -> void:
+	_zoom_unit = v
+	_zoom_t = 0.0
+	_zoom_from = _camera.zoom.x
+	_zoom_from_screen = get_viewport().get_canvas_transform() * _unit_center(v)
+	_zoom_last_pos = _camera.position
+	_zoom_last_zoom = _camera.zoom.x
+	_glide_to = Vector2.INF
+	# il fait coucou de la main, et sa réplique (comment il va, dite au clic)
+	# reste le temps de la lire une fois le zoom fini (demande du PO, 21/12)
+	v.wave(ZOOM_ON_TIME + Unit.WAVE_TIME)
+	var bubble: SpeechBubble = _bubbles.bubble_of(v)
+	if bubble != null:
+		bubble.left += ZOOM_ON_TIME
+
+## Le milieu du personnage, là où l'on vise.
+func _unit_center(v: Human) -> Vector2:
+	return v.position + v.hit_rect.get_center()
+
+## Le milieu de la place libre de l'écran : à droite de la fiche et du menu
+## « Construire », sur toute la hauteur.
+func free_view_center() -> Vector2:
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var left: float = 0.0
+	for panel: Control in [_selection_panel, _build_menu]:
+		if panel != null and panel.visible:
+			left = maxf(left, panel.get_global_rect().end.x + REVEAL_MARGIN)
+	left = minf(left, view.x * 0.75)
+	return Vector2((left + view.x) / 2.0, view.y / 2.0)
+
+func _update_zoom_on(delta: float) -> void:
+	if _zoom_unit == null:
+		return
+	if not is_instance_valid(_zoom_unit) or _selected_units != [_zoom_unit] or _multi_select \
+			or _camera.call("is_held") or not _camera.position.is_equal_approx(_zoom_last_pos) \
+			or not is_equal_approx(_camera.zoom.x, _zoom_last_zoom):
+		_zoom_unit = null  # autre sélection, ou la joueuse a repris la caméra
+		return
+	_zoom_t = minf(1.0, _zoom_t + delta / ZOOM_ON_TIME)
+	var k: float = smoothstep(0.0, 1.0, _zoom_t)
+	var to: float = float(_camera.get("zoom_max"))
+	var z: float = exp(lerpf(log(_zoom_from), log(to), k))
+	# il glisse à l'écran de sa place au milieu de la place libre, pendant que
+	# la vue se rapproche ; la fiche peut encore changer de taille : on vise
+	# à chaque image
+	var screen: Vector2 = _zoom_from_screen.lerp(free_view_center(), k)
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	_camera.zoom = Vector2(z, z)
+	_camera.position = clamp_camera(_unit_center(_zoom_unit) - (screen - view / 2.0) / z)
+	_zoom_last_pos = _camera.position
+	_zoom_last_zoom = z
+	if _zoom_t >= 1.0:
+		_zoom_unit = null
 
 ## Où mettre la caméra pour que la sélection sorte de sous les panneaux de
 ## gauche, ou null si on la voit déjà.
@@ -4620,6 +5024,11 @@ func _input(event: InputEvent) -> void:
 		cancel_placement()
 		# Échap annule la pose, sans mettre en pause (#146)
 		get_viewport().set_input_as_handled()
+	elif event is InputEventKey and (event as InputEventKey).pressed and research_panel != null \
+			and research_panel.visible and (event as InputEventKey).keycode == KEY_ESCAPE:
+		# Échap ferme le panneau des recherches, sans mettre en pause
+		research_panel.close_panel()
+		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and (event as InputEventKey).pressed and is_scout_open() \
 			and (event as InputEventKey).keycode == KEY_ESCAPE:
 		# Échap replie la liste des jumelles, sans mettre en pause
@@ -4742,8 +5151,8 @@ func _placement_input(event: InputEvent) -> void:
 func _build_select_rect() -> void:
 	_select_rect = Panel.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.4, 0.8, 1.0, 0.15)
-	style.border_color = Color(0.4, 0.8, 1.0, 0.9)
+	style.bg_color = Color(Charte.OR_CLAIR, 0.15)
+	style.border_color = Color(Charte.OR_CLAIR, 0.9)
 	style.set_border_width_all(2)
 	_select_rect.add_theme_stylebox_override("panel", style)
 	_select_rect.visible = false
@@ -4939,6 +5348,16 @@ func _do_right_action(world_pos: Vector2) -> void:
 	if b is Hospital and (b as Hospital).is_open() and _any_wounded(_selected_units):
 		order_hospital(b as Hospital)
 		return
+	# la bibliothèque (#85) : la sélection y entre pour chercher, si elle
+	# n'est pas abîmée (sinon, on la répare d'abord)
+	if b is Library and (b as Library).is_open() and b.is_own() and b.health.hp >= b.health.max_hp - 0.01:
+		order_library(b as Library)
+		return
+	# la forge (#86) : les soldats et les chevaliers viennent s'équiper ; les
+	# autres y entrent forger
+	if b is Forge and (b as Forge).is_open() and b.is_own() and b.health.hp >= b.health.max_hp - 0.01:
+		order_forge(b as Forge)
+		return
 	# un bâtiment abîmé : on le répare (#45) ; ceux qui portent quelque
 	# chose le déposent en arrivant à la Maison commune. Un bâtiment intact mais
 	# usé ne s'entretient plus au clic droit : bouton « Entretenir » de sa
@@ -5010,6 +5429,7 @@ func _handle_tap(world_pos: Vector2) -> void:
 			func(u: Human) -> bool: return not _is_hidden_at(u, world_pos))
 		if _selected_units.size() == 1 and stack.size() > 1 and stack.has(touched):
 			_select_unit(stack[(stack.find(touched) + 1) % stack.size()])
+			_zoom_pick = _selected_units[0]
 			return
 		_deselect_all()
 		return
@@ -5018,6 +5438,7 @@ func _handle_tap(world_pos: Vector2) -> void:
 	var foe: Unit = _hostile_unit_at(world_pos)
 	if own != null and (foe == null or own.position.y >= foe.position.y):
 		_select_unit(own)
+		_zoom_pick = own
 		return
 	if foe == null and _find_resource_at(world_pos) == null and _depleted_resource_at(world_pos) == null:
 		var b: Building = _building_at(world_pos)
@@ -5030,6 +5451,7 @@ func _handle_tap(world_pos: Vector2) -> void:
 			var near: Human = _nearest_own_unit(world_pos)
 			if near != null:
 				_select_unit(near)
+				_zoom_pick = near
 				return
 	_handle_right_action(world_pos)
 	release_after_order()
@@ -5238,6 +5660,7 @@ func _handle_select(world_pos: Vector2, tolerant: bool = false) -> void:
 	_deselect_all()
 	if picked != null:
 		picked.set_selected(true)
+		_zoom_pick = picked
 		# un clic sur lui : il dit comment il va (#83)
 		speak(picked, "etat", {}, picked.how_i_feel())
 		return
@@ -5498,6 +5921,9 @@ func find_covers() -> Dictionary:
 			var b := node as Building
 			if b == null or not b.built or b.is_walkable() or b._sprite == null \
 					or b.position.y <= h.position.y or (covered and out.has(b._sprite)):
+				continue
+			# à l'abri dans une ruine, il est dessiné devant elle : elle ne le cache pas (21/12)
+			if h.is_in_ruin() and h.shelter_building() == b:
 				continue
 			for probe: Vector2 in SEE_THROUGH_PROBES:
 				if b.contains_point(h.position + probe):
@@ -5781,8 +6207,8 @@ func _build_goal() -> void:
 	_goal_label = Label.new()
 	_goal_label.name = "Objectif"
 	_goal_label.add_theme_font_size_override("font_size", 15)
-	_goal_label.add_theme_color_override("font_color", Color(1.0, 0.93, 0.7))
-	_goal_label.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.04))
+	_goal_label.add_theme_color_override("font_color", Charte.OR_CLAIR)
+	_goal_label.add_theme_color_override("font_outline_color", Charte.VOILE)
 	_goal_label.add_theme_constant_override("outline_size", 4)
 	_goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_goal_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -6029,7 +6455,7 @@ func sound_alarm() -> int:
 	for v: Human in _villagers:
 		if not is_instance_valid(v) or v.is_dead() or v.faction != Unit.Faction.PLAYER:
 			continue
-		if v.is_in_hospital() or v.is_in_cave():
+		if v.is_in_hospital() or v.is_in_cave() or v.is_in_workshop():
 			continue
 		var best: Building = null
 		var best_d: float = INF
@@ -6207,8 +6633,13 @@ func _earthquake(e: Apocalypses.Event) -> Dictionary:
 	else:
 		cracks.name = "Faille"
 		cracks.setup_fault(fault_origin(e.center), Echelle.tiles(Apocalypses.num("seisme", "faille_longueur", 16.0)) * e.magnitude,
-			e.magnitude, fault_width(e.magnitude), rng, Vector2i(MAP_W, MAP_H), _fault_forbidden)
+			e.magnitude, fault_width(e.magnitude), rng, Vector2i(MAP_W, MAP_H), _fault_forbidden, is_water_tile)
 		swallowed = _open_fault(cracks, rng)
+		# elle touche l'eau : l'eau entre, une gorge (demande du PO du 21/12)
+		if cracks.wet:
+			swallowed["eau"] = true
+			play_sfx("vague", _fault_mouth(cracks), quake_volume_db(e) - 9.0)
+			narrate("faille_eau")
 		# le fracas de ce que la faille avale
 		if int(swallowed.get("batiments", 0)) + int(swallowed.get("arbres", 0)) > 0:
 			play_sfx("fracas", Vector2.INF, quake_volume_db(e))
@@ -6264,7 +6695,8 @@ func _earthquake(e: Apocalypses.Event) -> Dictionary:
 	var gulped: int = int(swallowed.get("batiments", 0))
 	vars.merge({"abimes": damaged, "effondres": fallen.size(), "etourdis": stunned, "arbres": leaning,
 		"filons": veins.size(), "engloutis": gulped, "victimes": int(swallowed.get("victimes", 0)),
-		"arbres_engloutis": int(swallowed.get("arbres", 0)), "debris": int(swallowed.get("tas", 0))})
+		"arbres_engloutis": int(swallowed.get("arbres", 0)), "debris": int(swallowed.get("tas", 0)),
+		"gorge": bool(swallowed.get("eau", false))})
 	var parts: Array[String] = []
 	if gulped > 0:
 		parts.append("%d englouti%s par la faille" % [gulped, "s" if gulped > 1 else ""])
@@ -6833,7 +7265,8 @@ func _carry_unit(ts: Tsunami, u: Unit, f: float) -> void:
 
 ## La vague frappe une digue : vrai si elle cède (l'eau passe la brèche).
 func tsunami_dike(ts: Tsunami, d: Dike) -> bool:
-	var dmg: float = Tsunami.num("digue_choc", 60.0) * ts.magnitude
+	# la technique « Digues » (#85) : des digues plus solides
+	var dmg: float = Tsunami.num("digue_choc", 60.0) * ts.magnitude * Techniques.factor("digue")
 	if dmg * d.destruction_coefficient() >= d.health.hp:
 		d.collapse()
 		return true
@@ -7015,15 +7448,20 @@ static func quake_wear(e: Apocalypses.Event, b: Building) -> float:
 
 ## La faille s'arrête devant la Maison commune (une tuile de marge) : sans
 ## elle, la partie serait perdue d'un coup, sans rien pouvoir y faire.
+## Les tuiles où la faille ne va pas : autour de la Maison commune. L'eau,
+## elle, l'arrête (Cracks._walk) : la faille entame la rive et se remplit.
 func _fault_forbidden(tile: Vector2i) -> bool:
-	if _water_tiles.has(tile):
-		return true  # la faille s'arrête au bord de l'eau (#73)
 	return _town_center != null and is_instance_valid(_town_center) and not _town_center.is_ruined() \
 		and tc_free_distance(tile) <= 4
 
 ## Le point de départ de la faille : l'épicentre, ou, s'il tombe sur la
 ## Maison commune, juste à côté, du même côté.
 func fault_origin(center: Vector2) -> Vector2:
+	# un épicentre dans l'eau : la faille part de la rive, vers le village
+	if is_water_at(center):
+		var toward: Vector2 = _town_center.position if _town_center != null and is_instance_valid(_town_center) \
+			else _tile_to_screen(MAP_W / 2, MAP_H / 2)
+		center = land_point(center, toward)
 	var t: Vector2 = IsoUtils.screen_to_tile(center)
 	if not _fault_forbidden(IsoUtils.round_tile(t)):
 		return center
@@ -7152,6 +7590,16 @@ func _register_fault(f: Cracks) -> void:
 func get_faults() -> Array[Cracks]:
 	return _faults
 
+## Où l'eau entre dans la faille (pour le bruit de l'eau) : le premier point
+## qui touche l'eau.
+func _fault_mouth(f: Cracks) -> Vector2:
+	for li in f.tile_lines.size():
+		var pts: PackedVector2Array = f.tile_lines[li]
+		for i in pts.size():
+			if f._flow[li][i] == 0.0:
+				return IsoUtils.tile_to_screen(pts[i].x, pts[i].y)
+	return f.position
+
 ## Vrai si ce point est dans une faille.
 func in_fault(world_pos: Vector2) -> bool:
 	if not _fault_tiles.has(IsoUtils.round_tile(IsoUtils.screen_to_tile(world_pos))):
@@ -7166,7 +7614,7 @@ func restore_fault(d: Dictionary) -> Cracks:
 	var f := Cracks.new()
 	f.name = "Faille"
 	f.restore_fault(Vector2(float(d.get("x", 0.0)), float(d.get("y", 0.0))), d.get("lignes", []),
-		int(d.get("magnitude", 3)), float(d.get("largeur", fault_width(3))))
+		int(d.get("magnitude", 3)), float(d.get("largeur", fault_width(3))), is_water_tile)
 	_map_container.add_child(f)
 	_register_fault(f)
 	return f

@@ -132,7 +132,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Emprise | 6 × 6 tuiles, 18 m de côté, un manoir (#125) ; avant, 1 tuile. Le dessin d'origine est agrandi six fois en attendant d'être redessiné à la bonne taille 🟡. Le dessin est trié en profondeur par le centre de l'emprise. Les villageois contournent l'emprise. | — | #35, #125 |
 | Points de vie | **600**, barre de vie au-dessus du toit quand elle est sélectionnée ou abîmée ; remontent par la réparation | — | #38, #45 |
 | États de dégâts | intact, endommagé, en feu (flammes animées), ruine, selon ses PV | — | #45 |
-| Ruine | à 0 PV : la ruine dessinée, plus basse (sa zone de clic aussi) ; plus de production (file vidée) ni de dépôt (les villageois gardent leur charge) ; elle reste un obstacle et ne se répare pas. Toast d'alerte « La Maison commune est détruite » | — | #38, #45 |
+| Ruine | à 0 PV : la ruine dessinée, plus basse (sa zone de clic aussi) ; plus de production (file vidée) ni de dépôt (les villageois gardent leur charge) ; elle reste un obstacle et ne se répare pas. Toast d'alerte « La Maison commune est détruite ». Ceux qui s'y étaient réfugiés errent sur son sol, visibles (voir « À l'abri dans une ruine ») | — | #38, #45 |
 | Coût de référence | non constructible | 200 bois 🔵, toujours non constructible | #53 |
 | Fondations | parfaites | — | #53, #55 |
 | Produit | Villageois : 50 bois, 5 s, 1 place ; artisan : 50 bois et 25 or, 8 s, 1 place 🟢 (lus dans `resources/classes.cfg`) | — | #53, #54 |
@@ -181,29 +181,32 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Récit | Toast « L'écurie est terminée », le narrateur explique qu'elle produit des chevaliers 🟢 |
 
 ### Bibliothèque
-**Sprint 21** (#85). Le lieu de la recherche et du développement 🔵.
+🟢 **En jeu depuis le 21/12** (#85). Le lieu de la recherche et du développement 🔵. Code : `scenes/entities/library.gd` (`Library`), `[bibliotheque]` de `resources/batiments.cfg` ; dessin `tools/pixel-art/make_library_v2.py` (salle d'étude en pierre, toit d'ardoises bleues, enseigne au livre ouvert, pupitre, cadran solaire).
 
-| Caractéristique | Prévu |
+| Caractéristique | En jeu |
 |---|---|
-| Matériau | Bois ou pierre 🔵 |
-| Coût, PV | 200 bois et 100 or, 400 PV (version bois) 🔵 |
-| Fonctionnement | Des personnages y travaillent comme chercheurs ; la recherche avance selon leur intelligence 🔵 |
-| Si elle est détruite | La recherche s'arrête, sans rien perdre ; elle reprend à la reconstruction 🔵 |
-| Stratégie | Cible prioritaire de l'ennemi : il faut la protéger 🔵 |
+| Matériau | Bois ou pierre 🟢 |
+| Coût, PV | 200 bois et 100 or, 400 PV (version bois) 🟢 ; travail 400, emprise 4 tuiles (12 m) 🟡 |
+| Fonctionnement | Clic droit avec des personnages sélectionnés : ils entrent comme chercheurs (4 places 🟡), invisibles et hors d'atteinte. Chacun apporte son intelligence en savoir par seconde, freinée par la fatigue, la santé, l'humeur et l'âge 🟢. Chercher fatigue de 2 points par minute 🟡 et fait progresser l'intelligence (#64) 🟢. Épuisé, un chercheur souffle sur place sans rien apporter 🟡 |
+| Fiche | Chercheurs, recherche en cours ; « Recherches… » ouvre l'arbre des techniques ; « Faire sortir les chercheurs » 🟢 |
+| Si elle est détruite | Les chercheurs sortent ; la recherche s'arrête, sans rien perdre ; elle reprend à la reconstruction (narrateur) 🟢 |
+| Stratégie | Cible prioritaire de l'ennemi : il faut la protéger 🔵 (l'ennemi ne la vise pas encore en particulier) |
 
 Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-recherche-et-développement).
 
 ### Forge
-**Sprint 21** (#86). Débloquée par la technique « Forge du métal céleste » 🔵.
+🟢 **En jeu** (#86, 21/12). Débloquée par la technique « Forge du métal céleste » 🔵.
 
-| Caractéristique | Prévu |
+| Caractéristique | En jeu |
 |---|---|
 | Matériau | Bois ou pierre 🔵 |
-| Coût, PV | 150 bois et 50 or, 350 PV (version bois) 🔵 |
-| Produit | Armes (+30 % d'attaque) et armures (+30 % de défense) en métal céleste, pour soldats et chevaliers. Coût : métal céleste et or 🔵 |
-| Accès | Il faut d'abord la technique « Forge du métal céleste » (#85), puis du métal récolté dans un cratère de météorite (#77) 🔵 |
-| Forgeron | Vitesse selon sa force de construction 🔵 |
-| Apparence | Lueur bleutée sur les armes et armures équipées 🔵 |
+| Coût, PV | 150 bois et 50 or, 350 PV (version bois) 🔵 ; emprise 3 × 3, travail 350 🟡 |
+| Accès | Grisée au menu « Construire » tant que la technique « Forge du métal céleste » (#85) n'est pas découverte ; le chantier est refusé 🟢. Le métal vient des cratères de météorite (#77) 🟢 |
+| Forgeron | Clic droit avec un personnage sélectionné : il entre (1 place 🟡), invisible et hors d'atteinte. Il forge selon sa force de construction (#62) : villageois 1, artisan 10 par seconde, freinée comme son rendement 🟢. Forger compte comme construire (expérience, fatigue) 🟢 |
+| Produit | Depuis la fiche : « Forger une arme » (15 métal céleste, 20 or 🟡, travail 120 🟡) et « Forger une armure » (20 métal, 30 or 🟡, travail 160 🟡), payées tout de suite et forgées dans l'ordre 🟢 |
+| S'équiper | Les pièces finies attendent à la forge (« Prêt à porter ») ; un soldat ou un chevalier, clic droit sur la forge, va prendre ce qui lui manque : arme +30 % d'attaque, armure +30 % de défense 🔵. Les autres classes n'en portent pas 🟡 |
+| Apparence | Atelier de pierre et de bois, toit de tuiles, cheminée, foyer rougeoyant, enclume, lingots bleus ; lueur bleutée et étoile sur les soldats équipés 🟢 |
+| Si elle est détruite | Le forgeron sort ; la commande en cours attend une forge debout 🟢 |
 
 ### Marché
 **Backlog** (#87). Le commerce suit la technique « Monnaie » (#85) 🔵.
@@ -322,7 +325,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Sortie | Guéri, chacun ressort devant la porte et attend ; « Faire sortir les patients » dans la fiche ; un hôpital détruit ou en ruine laisse sortir tout le monde 🟢 |
 | Fiche | Ligne « Patients 2 / 4 » et bouton « Faire sortir les patients » 🟢 |
 | Sauvegarde | Les patients reprennent leur place à l'hôpital 🟢 |
-| Médecine | La recherche Médecine (#85) l'améliorera : pas encore faite ⚪ |
+| Médecine | La technique « Médecine » (#85) : guérison ×1,5 en plus, partout, hôpital compris 🟢 (valeur 🟡) |
 | Apparence | Nouveau style : longue salle à colombages, toit lilas à deux pans, porte en arc, enseigne à croix verte douce, jardin de simples, banc et linge ; endommagé, en feu, en ruine. `hospital*.png` (560 × 460), tirés par `tools/pixel-art/make_hospital_v2.py` 🟢 |
 | Récits | Narrateur à la fin du chantier (`hopital_finie`), à l'entrée d'un patient (`hopital_entree`), à sa sortie guéri (`gueri_hopital`) ; article « L'hôpital » 🟢 |
 
@@ -355,3 +358,13 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Détruits | La caserne et l'écurie détruites : victoire (voir docs/10) 🟢 |
 
 🔵 À terme, la symétrie d'Age of Empires II : un ennemi ou un allié a les mêmes bâtiments que le joueur, et les construit lui-même (#81, #93).
+
+## À l'abri dans une ruine
+🟢 En jeu (demande du PO du 21/12 : « la maison est détruite mais encore des survivants dedans : comme il n'y a quasi plus de mur et pas de toit, on devrait les voir à l'intérieur »).
+
+- Tant qu'un bâtiment est couvert, ceux qui y sont à l'abri restent invisibles (rien à dessiner). S'il tombe en ruine alors qu'ils sont dedans (repos dans une maison, refuge d'un peureux dans la Maison commune, alarme dans l'abri ou la Maison commune), on les voit : ils errent au hasard sur le sol de la ruine, au pas de flânerie (35 % de leur vitesse), avec des pauses de 1 à 3 secondes, loin des murs (60 % de l'emprise).
+- Ils restent à l'abri : hors d'atteinte, leur repos continue. 🟡 Proposé : on garde la protection, faute de décision sur les coups reçus dans une ruine.
+- On peut les sélectionner (clic, rectangle, jumelles) : un ordre les fait sortir, par où ils étaient entrés. Reposés ou la fin de l'alerte venue, ils sortent d'eux-mêmes.
+- Dessin : dans la moitié arrière de la ruine, ils sont dessinés devant elle (sinon son sol les couvrirait) ; la ruine ne s'efface pas et ne leur met pas de silhouette, puisqu'on les voit.
+- Une grotte n'est pas un bâtiment et ne tombe pas en ruine ; l'hôpital en ruine renvoie déjà ses malades dehors.
+- Code : `Unit.shelter_building` (redéfini par `Human` : maison du repos, refuge, hôpital), `is_in_ruin`, `ruin_point`, `outside_position` (la place dehors, pour l'enregistrement), `RUIN_AREA`, `RUIN_SPEED` ; `game.find_covers` ; tests : `test_ruin_shelter`.

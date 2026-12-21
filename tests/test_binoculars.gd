@@ -1,7 +1,7 @@
 extends "res://tests/base_test.gd"
 
 ## Les jumelles (demande du PO, 19/12) : au bout du bandeau des ressources,
-## le bouton jumelles garde le nombre d'inactifs ; un clic déroule en dessous
+## le bouton jumelles donne le nombre total de personnages (21/12) ; un clic déroule en dessous
 ## une ligne par métier (inactifs, villageois, artisans, soldats, chevaliers)
 ## avec son nombre ; un clic sur une ligne sélectionne le personnage suivant
 ## de ce métier et centre la vue sur lui, puis le suivant, et revient au
@@ -58,6 +58,10 @@ func _check_open() -> void:
 		"pas de chevalier : la ligne reste, grisée")
 	check((rows["inactifs"] as Button).visible, "la ligne des inactifs vient en premier")
 	check((rows["artisan"] as Button).icon == game._portrait("artisan"), "chaque ligne a le portrait du métier")
+	# le chiffre des jumelles : tous les personnages, pas seulement les inactifs (21/12)
+	await wait_until(func() -> bool: return false, game.IDLE_REFRESH + 0.1)
+	check(game.scout_total() == 6 and game._scout_button.text == "6",
+		"les jumelles donnent le total : 3 villageois, 1 artisan, 2 soldats (%s)" % game._scout_button.text)
 
 # --- Le défilement -------------------------------------------------------------------
 func _check_cycle() -> void:

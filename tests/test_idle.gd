@@ -39,7 +39,7 @@ func _check_count() -> void:
 	game.set_scout_open(true)
 	check(await _wait_count(3), "au départ, les trois villageois attendent : 3 inactifs (%d)" % game.idle_count())
 	await wait_until(func() -> bool: return false, game.IDLE_REFRESH + 0.1)
-	check(game._scout_button.text == "3", "les jumelles affichent 3")
+	check(game._scout_button.text == "3", "les jumelles affichent 3 : trois personnages en tout")
 	check(b.text == "Inactifs : 3" and not b.disabled, "la ligne des inactifs affiche 3 et répond (%s)" % b.text)
 	var v: Human = game._villagers[0]
 	v.go_collect(nearest_resource(ResourceNode.Type.WOOD, tc.position), tc.get_deposit_position())
@@ -111,7 +111,7 @@ func _check_not_idle() -> void:
 	check(await _wait_count(0), "tout le monde au travail : 0 inactif")
 	await wait_until(func() -> bool: return false, game.IDLE_REFRESH + 0.1)
 	check(game.get_idle_button().disabled and game.get_idle_button().text == "Inactifs : 0" \
-		and game._scout_button.text == "0", "la ligne est grisée à 0")
+		and game._scout_button.text == str(game.scout_total()), "la ligne est grisée à 0, les jumelles gardent le total")
 	check(game.select_next_idle() == null, "un clic sur le bouton grisé ne fait rien")
 
 # --- Le narrateur ----------------------------------------------------------------------

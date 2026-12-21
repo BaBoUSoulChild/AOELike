@@ -105,7 +105,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - Pas de triche au niveau normal.
 
 ## 10.2 Recherche et développement
-**Sprint 21** (#85). Le lieu du savoir est la [bibliothèque](05-batiments.md#bibliothèque) 🔵.
+🟢 **En jeu depuis le 21/12** (#85). Le lieu du savoir est la [bibliothèque](05-batiments.md#bibliothèque) 🔵. Code : `scripts/techniques.gd` (`Techniques` : catalogue et état de la recherche), `resources/techniques.cfg` (modifiable par le PO), panneau `scenes/ui/research_panel.gd`.
 
 | Règle | Valeur | Statut |
 |---|---|---|
@@ -113,23 +113,25 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Chercheurs | Des personnages y travaillent ; la recherche avance selon leur intelligence et leur donne de l'expérience. | 🔵 |
 | Coût | Chaque recherche coûte des ressources et du temps. | 🔵 |
 | Bibliothèque détruite | La recherche s'arrête ; rien n'est perdu ; elle reprend à la reconstruction. | 🔵 |
-| Annonce | Le narrateur annonce chaque découverte et ce qu'elle change. | 🔵 |
-| Affichage | Un panneau montre l'arbre des techniques, la recherche en cours et sa progression. | 🔵 |
+| Annonce | Le narrateur annonce chaque découverte et ce qu'elle change. | 🟢 |
+| Affichage | Un panneau montre l'arbre des techniques, la recherche en cours et sa progression. | 🟢 |
+| Une à la fois | Une seule recherche pour tout le village ; son prix est payé au lancement ; « Abandonner » le rend, le savoir réuni est perdu. | 🟡 |
+| Vitesse | Chaque chercheur apporte autant de savoir par seconde que son intelligence (villageois 4, artisan 6), freinée comme son rendement. | 🟡 |
 
 ### Les premières techniques
-🟡 Proposé, à régler.
+🟢 En jeu (valeurs 🟡, à régler en jouant). Savoir : 3 villageois en réunissent environ 12 par seconde.
 
-| Technique | Ce qu'elle débloque | Coût, durée |
-|---|---|---|
-| Forge du métal céleste | armes et armures en métal céleste (#86) | ⚪ |
-| Monnaie | pièces en métal céleste, puis commerce (#87) | ⚪ |
-| Astronomie | l'observatoire (#78) | ⚪ |
-| Fondations renforcées | renfort moins cher contre les séismes (#74) 🔵 | ⚪ |
-| Digues | digue plus solide contre les tsunamis (#76) 🔵 | ⚪ |
-| Abris | abri en pierre plus grand, contre les tornades et les météorites (#60) 🔵 | ⚪ |
-| Médecine | meilleure guérison (+50 % proposé, et l'hôpital avec, #119) et meilleure santé (#68) | ⚪ |
-| Agriculture | fermes plus productives (#71) | ⚪ |
-| Outils | récolte plus rapide | ⚪ |
+| Technique | Ce qu'elle change | Prérequis | Coût | Savoir |
+|---|---|---|---|---|
+| Outils | +20 % à chaque coup de récolte | — | 100 bois, 50 or | 1 500 |
+| Agriculture | champ de ferme +50 % (450 au lieu de 300) | Outils | 150 bois, 100 nourriture | 2 000 |
+| Médecine | guérison +50 %, partout, hôpital compris (#119) | — | 100 nourriture, 100 or | 2 500 |
+| Fondations renforcées | renfort contre les séismes deux fois moins cher et deux fois plus rapide (#74) 🔵 | — | 100 pierre, 50 or | 2 000 |
+| Digues | −40 % de dégâts d'un tsunami sur les digues (#76) 🔵 | Fondations renforcées | 150 pierre, 50 or | 2 500 |
+| Abris | +10 places par abri (15 → 25, #60) 🔵 | — | 150 bois, 100 pierre | 2 000 |
+| Forge du métal céleste | la forge : armes et armures en métal céleste (#86) | Outils | 150 or, 20 métal céleste | 3 000 |
+| Astronomie | l'observatoire (#78) | — | 100 bois, 150 or | 3 000 — à venir |
+| Monnaie | pièces en métal céleste, puis commerce (#87) | Forge | 100 or, 30 métal céleste | 3 000 — à venir |
 
 🔵 Fondations renforcées, digues et abris existent dès le début dans une version simple. Ces trois techniques les **améliorent** au lieu de les débloquer.
 

@@ -181,6 +181,12 @@ var _attack_ordered: bool = false
 var _chase_limit: float = 1.0
 var _cooldown: float = 0.0
 var _swing: float = 0.0
+## Coucou de la main (demande du PO, 21/12) : le temps qu'il reste à le faire.
+## Choisi seul d'un clic ou d'un tap, il fait coucou pendant le zoom.
+const WAVE_TIME: float = 1.8
+## Sans dessin du coucou : de petits sauts, de cette hauteur en pixels.
+const WAVE_HOP: float = 4.0
+var wave_left: float = 0.0
 var _strike_dir: Vector2 = Vector2.RIGHT
 var _mark: float = 0.0
 ## L'anneau qui s'efface après un ordre au doigt (20/12).
@@ -189,6 +195,8 @@ var _threat: Unit = null
 var _refuge: Vector2 = Vector2.ZERO
 var _refuge_reach: Vector2 = Vector2.ZERO
 var _refuge_is_building: bool = false
+## Le bâtiment où il s'est réfugié en fuyant (la Maison commune).
+var _refuge_node: Node2D = null
 var _sheltered: bool = false
 var _calm: float = 0.0
 ## Tâche interrompue par une riposte ou une fuite, reprise ensuite.
@@ -394,6 +402,7 @@ func _process(delta: float) -> void:
 		_update_suffering(delta)
 	_flash = maxf(0.0, _flash - delta)
 	_swing = maxf(0.0, _swing - delta)
+	wave_left = maxf(0.0, wave_left - delta)
 	_mark = maxf(0.0, _mark - delta)
 	_order_fade = maxf(0.0, _order_fade - delta)
 	# le séisme (#74) : il a perdu l'équilibre, il ne bouge plus un moment ;
@@ -403,6 +412,7 @@ func _process(delta: float) -> void:
 		_update_fling(delta)
 	else:
 		_update_state(delta)
+	_update_ruin_view(delta)
 	if crowd != null:
 		crowd.update(self)
 	_separate(delta)
@@ -854,6 +864,7 @@ func _flee(attacker: Unit) -> void:
 	speed_factor = 1.0
 	var refuge: Node2D = _find_refuge()
 	_refuge_is_building = refuge != null
+	_refuge_node = refuge
 	if refuge != null:
 		_refuge = refuge.position
 		_refuge_reach = refuge.get_footprint_half() + BODY_HALF
@@ -963,9 +974,93 @@ func _enter_shelter() -> void:
 func _leave_shelter() -> void:
 	if not _sheltered:
 		return
+	_stop_ruin_view()
 	_sheltered = false
 	visible = true
 	add_to_group(UNIT_GROUP)
+
+# -------------------------------------------------------------------------------
+# À l'abri dans une ruine (demande du PO, 21/12)
+# -------------------------------------------------------------------------------
+## Un bâtiment qui tombe en ruine n'a plus de toit et presque plus de murs :
+## ceux qui étaient à l'abri dedans (repos dans une maison, refuge, alarme)
+## se voient. Ils restent à l'abri (hors d'atteinte, leur repos continue),
+## mais on les voit errer au hasard sur le sol de la ruine. On peut les
+## sélectionner : un ordre les fait sortir, par où ils étaient entrés.
+## Part de l'emprise où ils errent (loin des murs) et vitesse de flânerie.
+const RUIN_AREA: float = 0.6
+const RUIN_SPEED: float = 0.35
+var _in_ruin: bool = false
+## Là où il se tenait en entrant : il en ressort par là.
+var _ruin_home: Vector2 = Vector2.ZERO
+var _ruin_goal: Vector2 = Vector2.ZERO
+var _ruin_pause: float = 0.0
+
+## Le bâtiment qui l'abrite en ce moment, ou null. Les humains y ajoutent
+## la maison où ils se reposent, l'abri de l'alarme, l'hôpital.
+func shelter_building() -> Building:
+	if _sheltered and _refuge_is_building and is_instance_valid(_refuge_node):
+		return _refuge_node as Building
+	return null
+
+## Vrai s'il est à l'abri dans une ruine, visible, à errer.
+func is_in_ruin() -> bool:
+	return _in_ruin
+
+## Sa place au sol hors du bâtiment : là où il est entré, s'il erre dans
+## une ruine (pour l'enregistrement).
+func outside_position() -> Vector2:
+	return _ruin_home if _in_ruin else position
+
+func _update_ruin_view(delta: float) -> void:
+	if not _sheltered or is_dead():
+		_stop_ruin_view()
+		return
+	var b: Building = shelter_building()
+	if b == null or not b.is_ruined():
+		if _in_ruin:
+			_stop_ruin_view()
+			visible = false
+		return
+	if not _in_ruin:
+		_in_ruin = true
+		_ruin_home = position
+		position = ruin_point(b)
+		_ruin_goal = position
+		_ruin_pause = randf_range(0.3, 1.5)
+		visible = true
+	# derrière le centre de la ruine, il passerait sous son sol : on le dessine devant
+	z_index = 1 if position.y < b.position.y else 0
+	velocity = Vector2.ZERO
+	if _ruin_pause > 0.0:
+		_ruin_pause -= delta
+		return
+	var to: Vector2 = _ruin_goal - position
+	var speed: float = move_speed * RUIN_SPEED * Echelle.pixels_per_ground_metre(to)
+	if to.length() <= maxf(1.0, speed * delta):
+		position = _ruin_goal
+		_ruin_pause = randf_range(0.8, 3.0)
+		_ruin_goal = ruin_point(b)
+		return
+	velocity = to.normalized() * speed
+	_face(to)
+	position += velocity * delta
+
+## Un point au hasard sur le sol de la ruine, loin des murs.
+func ruin_point(b: Building) -> Vector2:
+	var half: Vector2 = b.get_footprint_half() * RUIN_AREA
+	var a: float = randf_range(-0.5, 0.5)
+	var c: float = randf_range(-0.5, 0.5)
+	return b.position + Vector2((a + c) * half.x, (a - c) * half.y)
+
+## Il cesse d'errer : il revient à sa place d'entrée, au bord du bâtiment.
+func _stop_ruin_view() -> void:
+	if not _in_ruin:
+		return
+	_in_ruin = false
+	position = _ruin_home
+	velocity = Vector2.ZERO
+	z_index = 0
 
 ## Garde la tâche en cours, pour la reprendre après une riposte ou une fuite.
 func _save_task() -> void:
@@ -1399,12 +1494,21 @@ func _outside_buildings(dest: Vector2) -> Vector2:
 ## sinon il garde son activité (et le coup porté fait un élan du corps).
 ## Arrêté au contact de sa cible, il reste en garde entre deux coups.
 func _current_clip() -> StringName:
+	if wave_left > 0.0 and anims.has_clip(UnitAnimations.WAVE):
+		return UnitAnimations.WAVE
 	var fighting: bool = (_state == State.ATTACKING or _state == State.SIEGING) and velocity.length_squared() <= 1.0
 	if (_swing > 0.0 or fighting) and anims.has_clip(UnitAnimations.ATTACK):
 		return UnitAnimations.ATTACK
 	if _flash > 0.0 and anims.has_clip(UnitAnimations.HURT):
 		return UnitAnimations.HURT
 	return UnitAnimations.WALK if velocity.length_squared() > 1.0 else UnitAnimations.IDLE
+
+## Il fait coucou de la main, face à la caméra, pendant `seconds` secondes.
+func wave(seconds: float = WAVE_TIME) -> void:
+	wave_left = seconds
+
+func is_waving() -> bool:
+	return wave_left > 0.0
 
 ## Image fixe qui remplace l'animation (par exemple la charge portée), ou null.
 func _static_override() -> Texture2D:
@@ -1436,7 +1540,9 @@ func _update_sprite(delta: float) -> void:
 	_sprite.scale = Vector2(sprite_scale, sprite_scale * squash)
 	if _state == State.TRAINING:
 		_sprite.position.y -= training_bounce()
-	var override: Texture2D = _static_override()
+	if wave_left > 0.0 and not anims.has_clip(UnitAnimations.WAVE):
+		_sprite.position.y -= absf(sin(wave_left * TAU * 1.5)) * WAVE_HOP
+	var override: Texture2D = null if wave_left > 0.0 and anims.has_clip(UnitAnimations.WAVE) else _static_override()
 	if override != null:
 		_clip_name = &""
 		_show(override, 1, 0, _facing_left)
@@ -1525,9 +1631,10 @@ func touch_test(world_pos: Vector2, size: float) -> bool:
 
 ## Vrai si on peut le sélectionner : vivant et visible. À l'abri (repos
 ## dans une maison, Maison commune, grotte), il est invisible : ni clic, ni
-## tap, ni rectangle, ni « tous à l'écran » ne le prennent (#142).
+## tap, ni rectangle, ni « tous à l'écran » ne le prennent (#142). Dans une
+## ruine, on le voit : on peut le prendre (21/12).
 func can_be_picked() -> bool:
-	return not is_dead() and not _sheltered and visible
+	return not is_dead() and (not _sheltered or _in_ruin) and visible
 
 func hit_test(world_pos: Vector2) -> bool:
 	if not can_be_picked():

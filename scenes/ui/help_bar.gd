@@ -27,18 +27,19 @@ func _ready() -> void:
 	add_child(_toggle)
 
 	_panel = PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.05, 0.04, 0.6)
-	style.set_corner_radius_all(4)
+	# la charte (§ 12.7) : un voile prune léger, la ligne reste discrète
+	var style: StyleBoxFlat = Charte.veil_box(Color(Charte.CREME, 0.25), 0.62, 6)
+	style.content_margin_top = 2.0
+	style.content_margin_bottom = 2.0
 	style.content_margin_left = 10.0
 	style.content_margin_right = 10.0
 	_panel.add_theme_stylebox_override("panel", style)
+	Charte.style_hud_button(_toggle)
 	_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_panel)
 	_label = Label.new()
 	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_label.add_theme_font_size_override("font_size", FONT_SIZE)
-	_label.add_theme_color_override("font_color", Color(0.95, 0.93, 0.85))
+	Charte.style_text(_label, FONT_SIZE, Charte.CREME)
 	_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_panel.add_child(_label)
 	resized.connect(_fit)

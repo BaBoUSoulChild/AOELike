@@ -328,3 +328,106 @@ static func rule(w: int = 360, h: int = 14) -> TextureRect:
 	rect.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	return rect
+
+## Un bouton de la partie posé sur la carte (« Menu », « Pause », « Chronique »,
+## les jumelles…) : voile prune plus dense que sur l'accueil, pour se lire
+## aussi sur la forêt (#179), liseré crème, survol lilas.
+static func hud_button_box(state: String) -> StyleBoxFlat:
+	var box: StyleBoxFlat = veil_box(Color(CREME, 0.45), 0.82, 8)
+	box.content_margin_top = 3.0
+	box.content_margin_bottom = 3.0
+	box.content_margin_left = 10.0
+	box.content_margin_right = 10.0
+	match state:
+		"hover", "focus":
+			box.bg_color = Color(LILAS_SOMBRE, 0.9)
+			box.border_color = Color(CREME, 0.8)
+		"pressed":
+			box.bg_color = Color(OR_SOMBRE, 0.92)
+			box.border_color = OR_CLAIR
+		"disabled":
+			box.bg_color = Color(VOILE, 0.5)
+			box.border_color = Color(CREME, 0.2)
+	return box
+
+## Habille un bouton de la partie (voir `hud_button_box`) ; un bouton à
+## bascule enfoncé passe en or, comme les modes de l'accueil.
+static func style_hud_button(b: Button, font_size: int = -1) -> void:
+	for state: String in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+		var st: String = "pressed" if state == "hover_pressed" else state
+		b.add_theme_stylebox_override(state, hud_button_box(st))
+	b.add_theme_color_override("font_color", CREME)
+	b.add_theme_color_override("font_hover_color", Color.WHITE)
+	b.add_theme_color_override("font_pressed_color", VOILE)
+	b.add_theme_color_override("font_hover_pressed_color", VOILE)
+	b.add_theme_color_override("font_focus_color", CREME)
+	b.add_theme_color_override("font_disabled_color", Color(CREME, 0.45))
+	b.add_theme_font_override("font", text_font())
+	if font_size > 0:
+		b.add_theme_font_size_override("font_size", font_size)
+	b.set_meta("charte", Kind.QUIET)
+
+## Le thème de l'interface de la partie, posé sur chaque élément de premier
+## niveau de la couche d'interface : Philosopher partout, textes crème à
+## liseré prune, boutons et panneaux en voile prune, barres de défilement
+## lilas. Les écrans redessinés précisent le reste (parchemin, titres).
+static var _game_theme: Theme = null
+
+static func game_theme() -> Theme:
+	if _game_theme != null:
+		return _game_theme
+	var t := Theme.new()
+	t.default_font = text_font()
+	t.default_font_size = SIZE_TEXT - 1
+	t.set_color("font_color", "Label", CREME)
+	t.set_color("font_outline_color", "Label", Color(VOILE, 0.9))
+	t.set_color("default_color", "RichTextLabel", CREME)
+	t.set_font("normal_font", "RichTextLabel", text_font())
+	t.set_font("bold_font", "RichTextLabel", bold_font())
+	for type: String in ["Button", "MenuButton", "OptionButton"]:
+		for state: String in ["normal", "hover", "pressed", "focus", "disabled"]:
+			t.set_stylebox(state, type, hud_button_box(state))
+		t.set_stylebox("hover_pressed", type, hud_button_box("pressed"))
+		t.set_color("font_color", type, CREME)
+		t.set_color("font_hover_color", type, Color.WHITE)
+		t.set_color("font_focus_color", type, CREME)
+		t.set_color("font_pressed_color", type, VOILE)
+		t.set_color("font_hover_pressed_color", type, VOILE)
+		t.set_color("font_disabled_color", type, Color(CREME, 0.45))
+	for type: String in ["CheckBox", "CheckButton"]:
+		t.set_color("font_color", type, CREME)
+		t.set_color("font_hover_color", type, Color.WHITE)
+		t.set_color("font_pressed_color", type, CREME)
+		t.set_color("font_hover_pressed_color", type, Color.WHITE)
+		t.set_color("font_focus_color", type, CREME)
+	t.set_stylebox("panel", "PanelContainer", veil_box())
+	t.set_stylebox("panel", "Panel", veil_box())
+	var tip: StyleBoxFlat = veil_box(Color(OR, 0.7), 0.95, 6)
+	tip.set_content_margin_all(6.0)
+	t.set_stylebox("panel", "TooltipPanel", tip)
+	t.set_color("font_color", "TooltipLabel", CREME)
+	t.set_font("font", "TooltipLabel", text_font())
+	var bar_back := StyleBoxFlat.new()
+	bar_back.bg_color = Color(VOILE, 0.6)
+	bar_back.set_corner_radius_all(3)
+	var bar_fill := StyleBoxFlat.new()
+	bar_fill.bg_color = OR
+	bar_fill.set_corner_radius_all(3)
+	t.set_stylebox("background", "ProgressBar", bar_back)
+	t.set_stylebox("fill", "ProgressBar", bar_fill)
+	for type: String in ["VScrollBar", "HScrollBar"]:
+		var track := StyleBoxFlat.new()
+		track.bg_color = Color(VOILE, 0.35)
+		track.set_corner_radius_all(4)
+		track.set_content_margin_all(3.0)
+		var grab := StyleBoxFlat.new()
+		grab.bg_color = Color(LILAS, 0.8)
+		grab.set_corner_radius_all(4)
+		var grab_hi: StyleBoxFlat = grab.duplicate()
+		grab_hi.bg_color = BRUME
+		t.set_stylebox("scroll", type, track)
+		t.set_stylebox("grabber", type, grab)
+		t.set_stylebox("grabber_highlight", type, grab_hi)
+		t.set_stylebox("grabber_pressed", type, grab_hi)
+	_game_theme = t
+	return t

@@ -6,6 +6,7 @@ extends "res://tests/base_test.gd"
 
 func run() -> void:
 	_check_helpers()
+	await _check_hud()
 	await _check_end_screen()
 
 func _check_helpers() -> void:
@@ -16,6 +17,25 @@ func _check_helpers() -> void:
 	var rule: TextureRect = Charte.rule(200, 14)
 	check(rule.texture != null and rule.texture.get_width() == 200, "le filet d'or se pose sous un titre")
 	rule.free()
+
+func _check_hud() -> void:
+	var layer: CanvasLayer = game.get_node("UILayer")
+	var bare: Array[String] = []
+	for c: Node in layer.get_children():
+		if c is Control and (c as Control).theme == null:
+			bare.append(c.name)
+	check(bare.is_empty(), "chaque élément de l'interface reçoit le thème de la charte (%s)" % ", ".join(bare))
+	var menu: Button = game.get_node("UILayer/BackButton")
+	check(menu.get_meta("charte", -1) == Charte.Kind.QUIET, "« Menu » est un bouton en voile prune")
+	var back: StyleBoxFlat = menu.get_theme_stylebox("normal") as StyleBoxFlat
+	check(back.bg_color.r > 0.15 and back.bg_color.b > back.bg_color.g, "son fond est prune, plus brun presque noir")
+	check(menu.get_theme_font("font") == Charte.text_font(), "les boutons de la partie sont en Philosopher")
+	var help := Label.new()
+	layer.add_child(help)
+	check(help.theme == Charte.game_theme() and help.get_theme_color("font_color") == Charte.CREME,
+		"un élément ajouté en cours de partie reçoit aussi la charte : texte crème")
+	help.free()
+	await _shot_ui("barres")
 
 func _check_end_screen() -> void:
 	var end: EndScreen = game.get_end_screen()

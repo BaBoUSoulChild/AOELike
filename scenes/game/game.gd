@@ -353,6 +353,7 @@ var JOY_DISTANCE: float = Distances.metres("village", "joie", 15.0)
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(COLOR_OUTSIDE_MAP)
 	Settings.ensure_loaded()
+	_apply_charte_theme()
 	# « Continuer » (#152) : la carte, le mode et la difficulté de la partie
 	# enregistrée, avant de poser la carte
 	# la vitrine de l'écran titre ne touche ni à la partie enregistrée, ni au
@@ -725,26 +726,28 @@ func _build_game_menu() -> void:
 		b.process_mode = Node.PROCESS_MODE_ALWAYS
 		_darken_button(b as Button)
 
-## Un fond sombre à 75 % sous le bandeau des ressources et les boutons du
-## jeu (#179) : ils se lisent aussi sur la forêt.
-const HUD_BACK: Color = Color(0.07, 0.06, 0.05, 0.75)
-const HUD_BACK_HOVER: Color = Color(0.16, 0.14, 0.11, 0.85)
+## La charte de l'interface (§ 12.7) : chaque élément de premier niveau de
+## la couche d'interface reçoit le thème de la partie (`Charte.game_theme`),
+## ceux de la scène comme ceux ajoutés ensuite.
+func _apply_charte_theme() -> void:
+	var layer: CanvasLayer = $UILayer
+	for c: Node in layer.get_children():
+		_give_charte_theme(c)
+	layer.child_entered_tree.connect(_give_charte_theme)
 
-static func hud_box(color: Color = HUD_BACK) -> StyleBoxFlat:
-	var box := StyleBoxFlat.new()
-	box.bg_color = color
-	box.set_corner_radius_all(4)
-	box.content_margin_left = 8.0
-	box.content_margin_right = 8.0
-	box.content_margin_top = 3.0
-	box.content_margin_bottom = 3.0
-	return box
+func _give_charte_theme(n: Node) -> void:
+	if n is Control and (n as Control).theme == null:
+		(n as Control).theme = Charte.game_theme()
+
+## Un voile prune sous le bandeau des ressources et les boutons du jeu
+## (#179, charte § 12.7) : ils se lisent aussi sur la forêt.
+static func hud_box(_color: Color = Color.TRANSPARENT) -> StyleBoxFlat:
+	return Charte.hud_button_box("normal")
 
 func _darken_button(b: Button) -> void:
 	if b == null:
 		return
-	b.add_theme_stylebox_override("normal", hud_box())
-	b.add_theme_stylebox_override("hover", hud_box(HUD_BACK_HOVER))
+	Charte.style_hud_button(b)
 
 # -------------------------------------------------------------------------------
 # La pause (#146)
@@ -948,7 +951,7 @@ func toggle_fps() -> void:
 	if _fps_label == null:
 		_fps_label = Label.new()
 		_fps_label.add_theme_font_size_override("font_size", 14)
-		_fps_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		_fps_label.add_theme_color_override("font_outline_color", Charte.VOILE)
 		_fps_label.add_theme_constant_override("outline_size", 4)
 		# au centre, sous l'objectif : loin de la mini-carte et des panneaux
 		_fps_label.anchor_left = 0.5
@@ -1083,8 +1086,8 @@ func food_use() -> int:
 
 ## La consommation du bandeau (#148) : discrète tant que les réserves
 ## couvrent plus d'un mois, en rouge sinon.
-const FOOD_USE_CALM: Color = Color(0.85, 0.85, 0.78)
-const FOOD_USE_SHORT: Color = Color(1.0, 0.42, 0.35)
+const FOOD_USE_CALM: Color = Charte.BRUME
+const FOOD_USE_SHORT: Color = Color("f29a7a")  # brique éclaircie, lisible sur le voile
 
 ## Vrai si la nourriture en réserve ne couvre plus un mois.
 func food_short() -> bool:
@@ -4024,7 +4027,7 @@ func _build_resource_bar() -> void:
 	_food_use = Label.new()
 	_food_use.add_theme_font_size_override("font_size", 11)
 	_food_use.add_theme_color_override("font_color", FOOD_USE_CALM)
-	_food_use.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04, 1))
+	_food_use.add_theme_color_override("font_outline_color", Charte.VOILE)
 	_food_use.add_theme_constant_override("outline_size", 3)
 	_food_use.tooltip_text = "Nourriture mangée à chaque repas, tous les 6 mois"
 	_food_use.visible = false
@@ -4273,8 +4276,9 @@ func _add_resource_entry(bar: HBoxContainer, icon: Texture2D, hint: String) -> L
 	var value := Label.new()
 	value.custom_minimum_size = Vector2(52.0, 0.0)
 	value.add_theme_font_size_override("font_size", 16)
-	value.add_theme_color_override("font_color", Color(1, 0.95, 0.55, 1))
-	value.add_theme_color_override("font_outline_color", Color(0.1, 0.07, 0.04, 1))
+	value.add_theme_font_override("font", Charte.bold_font())
+	value.add_theme_color_override("font_color", Charte.OR_CLAIR)
+	value.add_theme_color_override("font_outline_color", Charte.VOILE)
 	value.add_theme_constant_override("outline_size", 4)
 	bar.add_child(value)
 	return value
@@ -4350,9 +4354,9 @@ func _add_production_bar(button: Button) -> ProgressBar:
 	bar.offset_top = -9.0
 	bar.offset_bottom = -4.0
 	var back := StyleBoxFlat.new()
-	back.bg_color = Color(0.0, 0.0, 0.0, 0.45)
+	back.bg_color = Color(Charte.VOILE, 0.55)
 	var fill := StyleBoxFlat.new()
-	fill.bg_color = Color(1.0, 0.85, 0.35)
+	fill.bg_color = Charte.OR
 	bar.add_theme_stylebox_override("background", back)
 	bar.add_theme_stylebox_override("fill", fill)
 	bar.visible = false
@@ -4368,7 +4372,8 @@ func _add_queue_badge(button: Button) -> Label:
 	badge.offset_top = 4.0
 	badge.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	badge.add_theme_font_size_override("font_size", 13)
-	badge.add_theme_color_override("font_color", Color(1.0, 0.85, 0.35))
+	badge.add_theme_font_override("font", Charte.bold_font())
+	badge.add_theme_color_override("font_color", Charte.OR_CLAIR)
 	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge.visible = false
 	button.add_child(badge)
@@ -4742,8 +4747,8 @@ func _placement_input(event: InputEvent) -> void:
 func _build_select_rect() -> void:
 	_select_rect = Panel.new()
 	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.4, 0.8, 1.0, 0.15)
-	style.border_color = Color(0.4, 0.8, 1.0, 0.9)
+	style.bg_color = Color(Charte.OR_CLAIR, 0.15)
+	style.border_color = Color(Charte.OR_CLAIR, 0.9)
 	style.set_border_width_all(2)
 	_select_rect.add_theme_stylebox_override("panel", style)
 	_select_rect.visible = false
@@ -5781,8 +5786,8 @@ func _build_goal() -> void:
 	_goal_label = Label.new()
 	_goal_label.name = "Objectif"
 	_goal_label.add_theme_font_size_override("font_size", 15)
-	_goal_label.add_theme_color_override("font_color", Color(1.0, 0.93, 0.7))
-	_goal_label.add_theme_color_override("font_outline_color", Color(0.08, 0.06, 0.04))
+	_goal_label.add_theme_color_override("font_color", Charte.OR_CLAIR)
+	_goal_label.add_theme_color_override("font_outline_color", Charte.VOILE)
 	_goal_label.add_theme_constant_override("outline_size", 4)
 	_goal_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_goal_label.mouse_filter = Control.MOUSE_FILTER_IGNORE

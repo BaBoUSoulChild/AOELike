@@ -661,6 +661,9 @@ func move_to(world_pos: Vector2) -> void:
 	_has_task_saved = false
 	_state = State.FREE
 	_target = _outside_buildings(world_pos)
+	# pas dans l'eau (#73) : il s'arrête sur la rive
+	if PathGrid.current != null:
+		_target = PathGrid.current.dry_point(_target, position)
 	_moving = true
 	_move_ordered = false
 	_forget_path()

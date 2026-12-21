@@ -174,11 +174,15 @@ func _edge_point() -> Vector2:
 	var w: int = game.MAP_W - 1
 	var h: int = game.MAP_H - 1
 	var t: Vector2
-	match rng.randi() % 4:
-		0: t = Vector2(0.0, rng.randf_range(0.0, h))
-		1: t = Vector2(w, rng.randf_range(0.0, h))
-		2: t = Vector2(rng.randf_range(0.0, w), 0.0)
-		_: t = Vector2(rng.randf_range(0.0, w), h)
+	# pas depuis la mer (#73) : on tire un autre point du bord
+	for attempt in 12:
+		match rng.randi() % 4:
+			0: t = Vector2(0.0, rng.randf_range(0.0, h))
+			1: t = Vector2(w, rng.randf_range(0.0, h))
+			2: t = Vector2(rng.randf_range(0.0, w), 0.0)
+			_: t = Vector2(rng.randf_range(0.0, w), h)
+		if not game.is_water_tile(IsoUtils.round_tile(t)):
+			break
 	return IsoUtils.tile_to_screen(t.x, t.y)
 
 ## Où s'installent lapins et cerfs : une tuile libre loin du village (à

@@ -1,0 +1,23 @@
+# La mer et les lacs
+
+## Ce que c'est
+Chaque pays a de l'eau : la mer borde la carte d'un côté, et quelques lacs dorment dans les terres. Personne ne sait encore nager ni bâtir de bateau.
+
+## Comment ça marche
+- La mer longe le bord de la carte le plus proche de la [Maison commune](town-center), sur {eau.mer} m de large environ ; sa côte ondule. En mode Conquête, elle n'est jamais du côté du [camp ennemi](camp-ennemi).
+- {eau.lacs} lacs environ, de {eau.lac_min} à {eau.lac_max} m de large, à {eau.lac_distance} m au moins du village.
+- Une plage de sable borde l'eau ; l'écume va et vient sur la rive, des reflets courent sur l'eau.
+- Personne n'entre dans l'eau : vos humains et les bêtes la contournent, comme une forêt (voir [les déplacements](deplacements)). Un ordre donné au milieu d'un lac les arrête sur la rive.
+- On ne bâtit pas dans l'eau, et rien n'y pousse.
+- La mini-carte montre l'eau en bleu.
+
+## Ce que ça change
+- Un lac est un obstacle : les trajets qui le longent s'allongent.
+- Les ennemis et les bêtes qui arrivent par le bord de la carte n'arrivent jamais par la mer.
+- Une [météorite](meteorites) qui tombe dans l'eau ne laisse qu'une gerbe d'écume : ni cratère, ni métal.
+- Une faille de [séisme](seisme) s'arrête au bord de l'eau.
+
+## Comment en tirer parti
+- Bâtissez le long d'un lac : de ce côté-là, aucun ennemi ne vous prendra à revers.
+- Plus tard, la mer apportera ses dangers : le [tsunami](apocalypses) frappera la côte.
+- Voir aussi : [la grande carte](carte), [les apocalypses](apocalypses).

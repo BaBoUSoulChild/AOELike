@@ -30,6 +30,8 @@ const BUTTON_HEIGHT: float = 26.0
 const COLOR_GRASS: Color = Color8(0xAE, 0xD3, 0x9E)
 const COLOR_FOREST: Color = Color8(0x8F, 0xBF, 0x91)
 const COLOR_HILL: Color = Color8(0xCF, 0xE0, 0xA8)
+## L'eau (#73) : rampe Eau.
+const COLOR_WATER: Color = Color8(0x79, 0xA2, 0xCC)
 const COLOR_TREE: Color = Color8(0x5F, 0x90, 0x7A)
 const COLOR_GOLD: Color = Color8(0xF1, 0xB8, 0x74)
 ## Le métal céleste des météorites (#77) : un bleu glacé.
@@ -106,6 +108,8 @@ func ground_color(t: Vector2i) -> Color:
 			return COLOR_FOREST
 		MapGen.Ground.HILL:
 			return COLOR_HILL
+		MapGen.Ground.WATER:
+			return COLOR_WATER
 	return COLOR_GRASS
 
 ## Une ressource sur cette tuile (ou son retour au sol : depleted).

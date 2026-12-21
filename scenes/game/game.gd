@@ -387,6 +387,7 @@ func _ready() -> void:
 	_plan_map()
 	_generate_tilemap()
 	_build_ground()
+	_register_water()
 	_build_trails()
 	_spawn_town_center()
 	# le camp ennemi (#80), avant les arbres et les rochers
@@ -2612,6 +2613,50 @@ func _check_caves(delta: float) -> void:
 # -------------------------------------------------------------------------------
 # La grande carte (#132)
 # -------------------------------------------------------------------------------
+# --- L'eau (#73, décision 90) ------------------------------------------------------------------
+## Les tuiles d'eau du plan (la mer, les lacs) : personne n'y passe (cases
+## bouchées), on n'y bâtit pas, rien n'y pousse (tuiles prises).
+var _water_tiles: Dictionary = {}
+
+func _register_water() -> void:
+	if plan == null:
+		return
+	var tiles: Array[Vector2i] = plan.water_tiles()
+	for t: Vector2i in tiles:
+		_water_tiles[t] = true
+		_occupied_tiles[t] = true
+	if path_grid != null and not tiles.is_empty():
+		path_grid.mark_water(tiles)
+
+## Vrai si cette tuile est de l'eau.
+func is_water_tile(t: Vector2i) -> bool:
+	return _water_tiles.has(t)
+
+## Vrai si ce point est dans l'eau.
+func is_water_at(world_pos: Vector2) -> bool:
+	return _water_tiles.has(IsoUtils.round_tile(IsoUtils.screen_to_tile(world_pos)))
+
+## Le nombre de tuiles d'eau.
+func water_count() -> int:
+	return _water_tiles.size()
+
+## Un point sur la terre ferme : celui-ci, ou, s'il est dans l'eau, le
+## premier qui ne l'est pas en allant vers `toward` (le village, en général).
+func land_point(pos: Vector2, toward: Vector2) -> Vector2:
+	if not is_water_at(pos):
+		return pos
+	var a: Vector2 = IsoUtils.screen_to_tile(pos)
+	var b: Vector2 = IsoUtils.screen_to_tile(toward)
+	var steps: int = maxi(1, ceili(a.distance_to(b)) * 2)
+	# depuis `toward`, la dernière eau rencontrée ; on s'arrête une tuile
+	# avant (une langue de terre dans la mer ne compte pas)
+	for k in range(steps, -1, -1):
+		var t: Vector2 = a.lerp(b, float(k) / steps)
+		if is_water_at(IsoUtils.tile_to_screen(t.x, t.y)):
+			var t2: Vector2 = a.lerp(b, minf(1.0, float(k + 2) / steps))
+			return IsoUtils.tile_to_screen(t2.x, t2.y)
+	return toward
+
 ## Un paysage généré (forêts, collines, gisements, départ équitable) ; faux :
 ## les ressources semées au hasard d'avant (les tests, par défaut).
 var landscape: bool = true
@@ -2651,12 +2696,36 @@ const EXPLORE_TILES: float = 40.0
 var _explored: bool = false
 
 func _check_exploration() -> void:
+	_check_water_seen()
 	if _explored or plan == null or _town_center == null:
 		return
 	if Boar.tile_distance(_camera.position, _town_center.position) < EXPLORE_TILES:
 		return
 	_explored = true
 	narrate("exploration", {"cote": roundi(Echelle.metres(MAP_W)), "graine": map_seed})
+
+## La première fois que la caméra s'approche de l'eau (#73), le narrateur
+## la présente (on regarde quelques tuiles autour du centre de l'écran,
+## quatre fois par seconde).
+var _water_seen: bool = false
+var _water_look: float = 0.0
+const WATER_LOOK_TILES: int = 8
+
+func _check_water_seen() -> void:
+	if _water_seen or _water_tiles.is_empty() or _camera == null:
+		return
+	_water_look -= get_process_delta_time()
+	if _water_look > 0.0:
+		return
+	_water_look = 0.25
+	var c: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(_camera.position))
+	for dy in range(-WATER_LOOK_TILES, WATER_LOOK_TILES + 1, 2):
+		for dx in range(-WATER_LOOK_TILES, WATER_LOOK_TILES + 1, 2):
+			var t: Vector2i = c + Vector2i(dx, dy)
+			if _water_tiles.has(t):
+				_water_seen = true
+				narrate("eau", {"eau": "la mer" if plan != null and plan.is_sea(t) else "un lac"})
+				return
 
 ## Combien de meutes au départ.
 func pack_count() -> int:
@@ -3413,10 +3482,15 @@ func nearest_exit(pos: Vector2) -> Vector2:
 	var w: float = float(MAP_W - 1)
 	var h: float = float(MAP_H - 1)
 	var options: Array[Vector2] = [Vector2(0.0, t.y), Vector2(w, t.y), Vector2(t.x, 0.0), Vector2(t.x, h)]
-	var best: Vector2 = options[0]
+	var best: Vector2 = Vector2.INF
 	for o: Vector2 in options:
-		if o.distance_to(t) < best.distance_to(t):
+		# pas par la mer (#73)
+		if is_water_tile(IsoUtils.round_tile(o)):
+			continue
+		if best == Vector2.INF or o.distance_to(t) < best.distance_to(t):
 			best = o
+	if best == Vector2.INF:
+		best = options[0]
 	return IsoUtils.tile_to_screen(clampf(best.x, 0.0, w), clampf(best.y, 0.0, h))
 
 ## Mise à la retraite : il quitte la carte par le bord le plus proche, sa
@@ -6465,11 +6539,18 @@ func meteor_impact(m: MeteorShower, at: Vector2, metal: bool = false) -> void:
 	var blast: float = m.blast_m()
 	var tile: Vector2 = IsoUtils.screen_to_tile(at)
 	_camera_shake(at, 0.12 * m.magnitude, 0.6)
-	var crater := Crater.new()
-	crater.name = "Cratere"
-	crater.setup(at, blast * 0.55, MeteorShower.num("cratere", 300.0), rng.randi())
-	_map_container.add_child(crater)
-	_craters.append(crater)
+	# dans l'eau (#73), pas de cratère : une gerbe d'écume
+	if is_water_at(at):
+		var splash := Crater.new()
+		splash.name = "Gerbe"
+		splash.setup_splash(at, blast * 0.55)
+		_map_container.add_child(splash)
+	else:
+		var crater := Crater.new()
+		crater.name = "Cratere"
+		crater.setup(at, blast * 0.55, MeteorShower.num("cratere", 300.0), rng.randi())
+		_map_container.add_child(crater)
+		_craters.append(crater)
 	# les bâtiments
 	for b: Building in _buildings.duplicate():
 		if not is_instance_valid(b) or b.is_ruined() or not b.built:
@@ -6676,6 +6757,8 @@ static func quake_wear(e: Apocalypses.Event, b: Building) -> float:
 ## La faille s'arrête devant la Maison commune (une tuile de marge) : sans
 ## elle, la partie serait perdue d'un coup, sans rien pouvoir y faire.
 func _fault_forbidden(tile: Vector2i) -> bool:
+	if _water_tiles.has(tile):
+		return true  # la faille s'arrête au bord de l'eau (#73)
 	return _town_center != null and is_instance_valid(_town_center) and not _town_center.is_ruined() \
 		and tc_free_distance(tile) <= 4
 

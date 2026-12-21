@@ -17,6 +17,11 @@ const EARTH: Color = Color("6b5440")
 const BURNT: Color = Color("3a2e2a")
 const RIM: Color = Color("9b7f5c")
 const EMBER: Color = Color("ff9a3c")
+const FOAM: Color = Color("e8f1fa")
+const SPRAY: Color = Color("a3c4de")
+## Une gerbe d'écume (#73) : la météorite est tombée dans l'eau ; des
+## cercles qui s'élargissent, quelques secondes.
+var splash: bool = false
 
 func setup(at: Vector2, radius: float, seconds: float, seed_value: int) -> void:
 	position = at
@@ -24,19 +29,28 @@ func setup(at: Vector2, radius: float, seconds: float, seed_value: int) -> void:
 	life = seconds
 	_rng_seed = seed_value
 
+func setup_splash(at: Vector2, radius: float) -> void:
+	position = at
+	radius_m = radius
+	life = 2.5
+	splash = true
+
 func _process(delta: float) -> void:
 	age += delta
 	if age >= life:
 		queue_free()
 		return
 	# les braises s'éteignent en une dizaine de secondes
-	if age < 12.0 or fmod(age, 1.0) < delta:
+	if splash or age < 12.0 or fmod(age, 1.0) < delta:
 		queue_redraw()
 
 func alpha() -> float:
 	return clampf((life - age) / maxf(1.0, life * 0.25), 0.0, 1.0)
 
 func _draw() -> void:
+	if splash:
+		_draw_splash()
+		return
 	var a: float = alpha()
 	var rx: float = Echelle.pixels_per_ground_metre(Vector2.RIGHT) * radius_m
 	var ry: float = rx * 0.5
@@ -56,6 +70,22 @@ func _draw() -> void:
 		for i in 6:
 			var p := Vector2(rng.randf_range(-0.5, 0.5) * rx, rng.randf_range(-0.3, 0.4) * ry).round()
 			draw_rect(Rect2(p, Vector2(3.0, 2.0)), Color(EMBER, glow * a * (0.6 + 0.4 * sin(age * 9.0 + i))))
+
+func _draw_splash() -> void:
+	var k: float = clampf(age / life, 0.0, 1.0)
+	var rx: float = Echelle.pixels_per_ground_metre(Vector2.RIGHT) * radius_m
+	var a: float = 1.0 - k
+	for ring in 3:
+		var r: float = rx * (0.3 + 1.2 * k + 0.35 * ring)
+		var pts := PackedVector2Array()
+		for i in 25:
+			var t: float = TAU * float(i) / 24.0
+			pts.append(Vector2(cos(t) * r, sin(t) * r * 0.5).round())
+		draw_polyline(pts, Color(FOAM if ring == 0 else SPRAY, a * (1.0 - 0.3 * ring)), 3.0)
+	# la colonne d'eau qui retombe
+	var h: float = rx * 1.2 * sin(minf(1.0, k * 2.0) * PI)
+	if h > 1.0:
+		_ellipse(Vector2(0.0, -h * 0.5), rx * 0.22, h * 0.5, Color(FOAM, a))
 
 func _ellipse(c: Vector2, rx: float, ry: float, color: Color) -> void:
 	var pts := PackedVector2Array()

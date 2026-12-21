@@ -10,7 +10,7 @@ L'habitant du village, produit à la [Maison commune](town-center) pour {jeu.cou
 - Il porte jusqu'à {villageois.charge} unités, puis va les déposer à la [Maison commune](town-center) et revient à la même ressource.
 - Quand la ressource est épuisée, il passe de lui-même à la plus proche du même type, si elle est à {villageois.voisinage} m au plus et hors de la zone d'une meute. Sinon, il rapporte ce qu'il porte à la Maison commune et attend vos ordres : il ne traverse jamais seul la carte.
 - Envoyé vers une autre ressource, il jette ce qu'il porte au moment de s'y mettre. Envoyé ailleurs, il garde sa charge et la déposera à son prochain passage à la Maison commune.
-- Un villageois qui n'a plus rien à faire (ni récolte, ni chantier, ni déplacement, et qui ne se repose pas) est **inactif**. Les **jumelles**, au bout du bandeau des ressources, comptent les villageois et les [artisans](artisan) inactifs ; le nombre pâlit quand tout le monde travaille.
+- Un villageois qui n'a plus rien à faire (ni récolte, ni chantier, ni déplacement, et qui ne se repose pas) est **inactif**. Les **jumelles**, au bout du bandeau des ressources, comptent tous vos personnages ; leur ligne « Inactifs » compte les villageois et les [artisans](artisan) inactifs, et se grise quand tout le monde travaille.
 - Il a environ {villageois.pv} points de vie. À zéro, il meurt : sa charge est perdue, et son corps reste {combat.cadavre} secondes au sol.
 
 ## Ce que ça change

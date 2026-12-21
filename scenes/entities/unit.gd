@@ -189,6 +189,8 @@ var _threat: Unit = null
 var _refuge: Vector2 = Vector2.ZERO
 var _refuge_reach: Vector2 = Vector2.ZERO
 var _refuge_is_building: bool = false
+## Le bâtiment où il s'est réfugié en fuyant (la Maison commune).
+var _refuge_node: Node2D = null
 var _sheltered: bool = false
 var _calm: float = 0.0
 ## Tâche interrompue par une riposte ou une fuite, reprise ensuite.
@@ -403,6 +405,7 @@ func _process(delta: float) -> void:
 		_update_fling(delta)
 	else:
 		_update_state(delta)
+	_update_ruin_view(delta)
 	if crowd != null:
 		crowd.update(self)
 	_separate(delta)
@@ -854,6 +857,7 @@ func _flee(attacker: Unit) -> void:
 	speed_factor = 1.0
 	var refuge: Node2D = _find_refuge()
 	_refuge_is_building = refuge != null
+	_refuge_node = refuge
 	if refuge != null:
 		_refuge = refuge.position
 		_refuge_reach = refuge.get_footprint_half() + BODY_HALF
@@ -963,9 +967,93 @@ func _enter_shelter() -> void:
 func _leave_shelter() -> void:
 	if not _sheltered:
 		return
+	_stop_ruin_view()
 	_sheltered = false
 	visible = true
 	add_to_group(UNIT_GROUP)
+
+# -------------------------------------------------------------------------------
+# À l'abri dans une ruine (demande du PO, 21/12)
+# -------------------------------------------------------------------------------
+## Un bâtiment qui tombe en ruine n'a plus de toit et presque plus de murs :
+## ceux qui étaient à l'abri dedans (repos dans une maison, refuge, alarme)
+## se voient. Ils restent à l'abri (hors d'atteinte, leur repos continue),
+## mais on les voit errer au hasard sur le sol de la ruine. On peut les
+## sélectionner : un ordre les fait sortir, par où ils étaient entrés.
+## Part de l'emprise où ils errent (loin des murs) et vitesse de flânerie.
+const RUIN_AREA: float = 0.6
+const RUIN_SPEED: float = 0.35
+var _in_ruin: bool = false
+## Là où il se tenait en entrant : il en ressort par là.
+var _ruin_home: Vector2 = Vector2.ZERO
+var _ruin_goal: Vector2 = Vector2.ZERO
+var _ruin_pause: float = 0.0
+
+## Le bâtiment qui l'abrite en ce moment, ou null. Les humains y ajoutent
+## la maison où ils se reposent, l'abri de l'alarme, l'hôpital.
+func shelter_building() -> Building:
+	if _sheltered and _refuge_is_building and is_instance_valid(_refuge_node):
+		return _refuge_node as Building
+	return null
+
+## Vrai s'il est à l'abri dans une ruine, visible, à errer.
+func is_in_ruin() -> bool:
+	return _in_ruin
+
+## Sa place au sol hors du bâtiment : là où il est entré, s'il erre dans
+## une ruine (pour l'enregistrement).
+func outside_position() -> Vector2:
+	return _ruin_home if _in_ruin else position
+
+func _update_ruin_view(delta: float) -> void:
+	if not _sheltered or is_dead():
+		_stop_ruin_view()
+		return
+	var b: Building = shelter_building()
+	if b == null or not b.is_ruined():
+		if _in_ruin:
+			_stop_ruin_view()
+			visible = false
+		return
+	if not _in_ruin:
+		_in_ruin = true
+		_ruin_home = position
+		position = ruin_point(b)
+		_ruin_goal = position
+		_ruin_pause = randf_range(0.3, 1.5)
+		visible = true
+	# derrière le centre de la ruine, il passerait sous son sol : on le dessine devant
+	z_index = 1 if position.y < b.position.y else 0
+	velocity = Vector2.ZERO
+	if _ruin_pause > 0.0:
+		_ruin_pause -= delta
+		return
+	var to: Vector2 = _ruin_goal - position
+	var speed: float = move_speed * RUIN_SPEED * Echelle.pixels_per_ground_metre(to)
+	if to.length() <= maxf(1.0, speed * delta):
+		position = _ruin_goal
+		_ruin_pause = randf_range(0.8, 3.0)
+		_ruin_goal = ruin_point(b)
+		return
+	velocity = to.normalized() * speed
+	_face(to)
+	position += velocity * delta
+
+## Un point au hasard sur le sol de la ruine, loin des murs.
+func ruin_point(b: Building) -> Vector2:
+	var half: Vector2 = b.get_footprint_half() * RUIN_AREA
+	var a: float = randf_range(-0.5, 0.5)
+	var c: float = randf_range(-0.5, 0.5)
+	return b.position + Vector2((a + c) * half.x, (a - c) * half.y)
+
+## Il cesse d'errer : il revient à sa place d'entrée, au bord du bâtiment.
+func _stop_ruin_view() -> void:
+	if not _in_ruin:
+		return
+	_in_ruin = false
+	position = _ruin_home
+	velocity = Vector2.ZERO
+	z_index = 0
 
 ## Garde la tâche en cours, pour la reprendre après une riposte ou une fuite.
 func _save_task() -> void:
@@ -1525,9 +1613,10 @@ func touch_test(world_pos: Vector2, size: float) -> bool:
 
 ## Vrai si on peut le sélectionner : vivant et visible. À l'abri (repos
 ## dans une maison, Maison commune, grotte), il est invisible : ni clic, ni
-## tap, ni rectangle, ni « tous à l'écran » ne le prennent (#142).
+## tap, ni rectangle, ni « tous à l'écran » ne le prennent (#142). Dans une
+## ruine, on le voit : on peut le prendre (21/12).
 func can_be_picked() -> bool:
-	return not is_dead() and not _sheltered and visible
+	return not is_dead() and (not _sheltered or _in_ruin) and visible
 
 func hit_test(world_pos: Vector2) -> bool:
 	if not can_be_picked():

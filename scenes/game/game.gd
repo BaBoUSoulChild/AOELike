@@ -4346,8 +4346,8 @@ func _build_resource_bar() -> void:
 ## Un villageois (ou un artisan) est inactif s'il n'a aucun ordre (ni
 ## récolte, ni chantier, ni déplacement), ne se repose pas et n'est pas à
 ## l'abri, depuis IDLE_DELAY secondes : un villageois qui passe d'un arbre au
-## suivant ne clignote pas dans le compte. Les jumelles, au bout du bandeau
-## des ressources, donnent leur nombre ; la ligne « Inactifs » de leur liste
+## suivant ne clignote pas dans le compte. La ligne « Inactifs » de la liste
+## des jumelles, au bout du bandeau des ressources, donne leur nombre ; elle
 ## (ou la touche ,) sélectionne le suivant et centre la vue sur lui.
 const IDLE_CLASSES: Array[String] = ["villageois", "artisan"]
 const IDLE_DELAY: float = 2.0
@@ -4380,8 +4380,8 @@ func _build_idle_button(bar: HBoxContainer) -> void:
 # -------------------------------------------------------------------------------
 # Les jumelles : retrouver ses personnages par métier (demande du PO, 19/12)
 # -------------------------------------------------------------------------------
-## Le bouton jumelles, au bout du bandeau des ressources, garde le nombre
-## d'inactifs. Un clic déroule en dessous une ligne par métier (les inactifs
+## Le bouton jumelles, au bout du bandeau des ressources, donne le nombre
+## total de personnages (21/12 ; il donnait celui des inactifs). Un clic déroule en dessous une ligne par métier (les inactifs
 ## d'abord, puis villageois, artisans, soldats, chevaliers), chacune avec
 ## son portrait et son nombre, grisée à 0 (la liste ne saute pas). Un
 ## clic sur une ligne sélectionne le personnage suivant de ce métier et
@@ -4454,6 +4454,14 @@ func units_of_class(class_id: String) -> Array[Human]:
 				and v.faction == Unit.Faction.PLAYER:
 			out.append(v)
 	return out
+
+## Le nombre total de personnages du joueur, tous métiers confondus, à
+## l'abri compris : le chiffre des jumelles.
+func scout_total() -> int:
+	var n: int = 0
+	for id: String in SCOUT_CLASSES:
+		n += units_of_class(id).size()
+	return n
 
 ## Le nom d'un métier au pluriel, pour la liste des jumelles.
 static func class_plural(class_id: String) -> String:
@@ -4539,11 +4547,13 @@ func _refresh_idle_button() -> void:
 	if _scout_button == null:
 		return
 	var n: int = idle_count()
-	# les jumelles gardent le nombre d'inactifs, en clair s'il y en a
-	_scout_button.text = str(n)
-	_scout_button.add_theme_color_override("font_color", Color.WHITE if n > 0 else Color(1, 1, 1, 0.5))
-	_scout_button.tooltip_text = "Jumelles : retrouver ses personnages par métier (%d inactif%s, touche ,)" \
-		% [n, "s" if n > 1 else ""]
+	var total: int = scout_total()
+	# les jumelles donnent le nombre total de personnages (demande du PO, 21/12) ;
+	# les inactifs restent en tête de leur liste
+	_scout_button.text = str(total)
+	_scout_button.add_theme_color_override("font_color", Color.WHITE if total > 0 else Color(1, 1, 1, 0.5))
+	_scout_button.tooltip_text = "Jumelles : retrouver ses personnages par métier (%d personnage%s, dont %d inactif%s ; touche , pour l'inactif suivant)" \
+		% [total, "s" if total > 1 else "", n, "s" if n > 1 else ""]
 	_refresh_scout_list()
 
 ## Sélectionne le villageois inactif suivant et centre la vue sur lui. Les
@@ -5815,6 +5825,9 @@ func find_covers() -> Dictionary:
 			var b := node as Building
 			if b == null or not b.built or b.is_walkable() or b._sprite == null \
 					or b.position.y <= h.position.y or (covered and out.has(b._sprite)):
+				continue
+			# à l'abri dans une ruine, il est dessiné devant elle : elle ne le cache pas (21/12)
+			if h.is_in_ruin() and h.shelter_building() == b:
 				continue
 			for probe: Vector2 in SEE_THROUGH_PROBES:
 				if b.contains_point(h.position + probe):

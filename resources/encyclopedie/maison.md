@@ -17,6 +17,7 @@ Une petite maison bretonne : soubassement de pierres rondes, murs crème à colo
 ![Une maison en feu](res://assets/shared/buildings/house_burning.png)
 
 - **Détruite**, ce n'est plus qu'une ruine : ses places disparaissent. Personne ne meurt ni ne part, mais la Maison commune ne produit plus tant qu'il y a plus d'habitants que de places. Un villageois déjà prêt attend dans la file.
+- Sans toit ni murs, la ruine laisse voir ceux qui s'y reposaient : ils errent sur ses décombres, toujours à l'abri, jusqu'à la fin de leur repos. Sélectionnez-les et donnez-leur un ordre pour les en faire sortir.
 
 ## Ce que ça change
 Le village peut grandir : plus d'habitants, c'est plus de récolte et de bâtisseurs.

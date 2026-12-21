@@ -226,6 +226,20 @@ func resters_in(house: Node2D) -> int:
 			n += 1
 	return n
 
+## Le bâtiment qui l'abrite : la maison où il se repose, le refuge de
+## l'alarme, l'hôpital, sinon celui de sa fuite. Une grotte n'est pas un
+## bâtiment et ne tombe pas en ruine.
+func shelter_building() -> Building:
+	if not _sheltered:
+		return null
+	if _resting_inside and is_instance_valid(_rest_house):
+		return _rest_house as Building
+	if _in_refuge != null and is_instance_valid(_in_refuge):
+		return _in_refuge
+	if _in_hospital != null and is_instance_valid(_in_hospital):
+		return _in_hospital
+	return super.shelter_building()
+
 func is_resting_inside() -> bool:
 	return _resting_inside
 
@@ -252,6 +266,7 @@ func _update_rest(delta: float) -> void:
 ## Il sort de la maison ou de la grotte (tout ordre, ou repos terminé). La
 ## grotte l'oublie et il ressort devant l'entrée (#133).
 func _leave_shelter() -> void:
+	_stop_ruin_view()
 	if _in_refuge != null:
 		var refuge: Building = _in_refuge
 		_in_refuge = null
@@ -846,6 +861,7 @@ func end_alarm() -> void:
 	if _in_refuge is Shelter:
 		i = maxi(0, (_in_refuge as Shelter).occupants.find(self))
 	if _in_refuge != null:
+		_stop_ruin_view()
 		var refuge: Building = _in_refuge
 		_in_refuge = null
 		position = (refuge as Shelter).exit_point(i) if refuge is Shelter else refuge_door(refuge)

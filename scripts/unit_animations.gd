@@ -14,6 +14,8 @@ const WALK: StringName = &"walk"
 const ATTACK: StringName = &"attack"
 const HURT: StringName = &"hurt"
 const DEATH: StringName = &"death"
+## Coucou de la main, de face (demande du PO, 21/12).
+const WAVE: StringName = &"wave"
 
 ## Directions dessinées, dans l'ordre des secteurs de 45° comptés depuis l'est
 ## dans le sens horaire de l'écran : e, se, s, so, o, no, n, ne.

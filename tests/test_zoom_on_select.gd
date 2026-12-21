@@ -3,6 +3,7 @@ extends "res://tests/base_test.gd"
 ## Zoom sur le personnage choisi (demande du PO, 21/12) : un clic ou un tap
 ## sur un personnage seul ouvre sa fiche, la caméra zoome à fond et le centre
 ## dans la place qui reste à droite de la fiche et du menu « Construire ».
+## Il fait coucou de la main, et sa réplique reste le temps de la lire.
 ## Le rectangle et la multi-sélection ne zooment pas ; la joueuse qui reprend
 ## la caméra arrête le zoom.
 
@@ -36,6 +37,7 @@ func _reset(screen_frac: Vector2) -> void:
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	_put_on_screen(v, view * screen_frac)
 	v.move_to(v.position)
+	v.wave_left = 0.0
 	await frames(2)
 
 ## Le zoom fini : à fond, et lui au milieu de la place libre.
@@ -56,7 +58,14 @@ func _check_click() -> void:
 	await _reset(Vector2(0.3, 0.5))
 	game._handle_select(v.position + v.hit_rect.get_center())
 	check(game._selected_units == [v], "au clic, le villageois est sélectionné")
+	var bubble: SpeechBubble = game._bubbles.bubble_of(v)
+	check(bubble != null, "au clic, il dit comment il va")
+	await frames(1)
+	check(v.is_waving() and v._current_clip() == UnitAnimations.WAVE, "il fait coucou de la main")
 	await _check_framed("au clic")
+	check(is_instance_valid(bubble) and game._bubbles.bubble_of(v) == bubble and bubble.left > 1.0,
+		"le zoom fini, sa réplique reste le temps de la lire")
+	check(v.is_waving(), "il fait encore coucou, le zoom fini")
 	await shot("zoom_clic", cam.position, cam.zoom.x)
 
 func _check_tap() -> void:
@@ -75,6 +84,7 @@ func _check_rect() -> void:
 	await frames(10)
 	check(game._selected_units == [v] and not game.is_zooming_on() and cam.zoom.x == 1.0 \
 		and cam.position == before, "au rectangle, ni zoom ni glissement")
+	check(not v.is_waving(), "au rectangle, pas de coucou")
 
 func _check_held() -> void:
 	await _reset(Vector2(0.5, 0.5))

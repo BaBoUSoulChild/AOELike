@@ -4512,6 +4512,12 @@ func _start_zoom_on(v: Human) -> void:
 	_zoom_last_pos = _camera.position
 	_zoom_last_zoom = _camera.zoom.x
 	_glide_to = Vector2.INF
+	# il fait coucou de la main, et sa réplique (comment il va, dite au clic)
+	# reste le temps de la lire une fois le zoom fini (demande du PO, 21/12)
+	v.wave(ZOOM_ON_TIME + Unit.WAVE_TIME)
+	var bubble: SpeechBubble = _bubbles.bubble_of(v)
+	if bubble != null:
+		bubble.left += ZOOM_ON_TIME
 
 ## Le milieu du personnage, là où l'on vise.
 func _unit_center(v: Human) -> Vector2:

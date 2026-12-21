@@ -129,7 +129,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Fondations renforcées | renfort contre les séismes deux fois moins cher et deux fois plus rapide (#74) 🔵 | — | 100 pierre, 50 or | 2 000 |
 | Digues | −40 % de dégâts d'un tsunami sur les digues (#76) 🔵 | Fondations renforcées | 150 pierre, 50 or | 2 500 |
 | Abris | +10 places par abri (15 → 25, #60) 🔵 | — | 150 bois, 100 pierre | 2 000 |
-| Forge du métal céleste | la forge : armes et armures en métal céleste (#86) | Outils | 150 or, 20 métal céleste | 3 000 — à venir |
+| Forge du métal céleste | la forge : armes et armures en métal céleste (#86) | Outils | 150 or, 20 métal céleste | 3 000 |
 | Astronomie | l'observatoire (#78) | — | 100 bois, 150 or | 3 000 — à venir |
 | Monnaie | pièces en métal céleste, puis commerce (#87) | Forge | 100 or, 30 métal céleste | 3 000 — à venir |
 

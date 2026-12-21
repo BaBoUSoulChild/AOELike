@@ -195,16 +195,18 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-recherche-et-développement).
 
 ### Forge
-**Sprint 21** (#86). Débloquée par la technique « Forge du métal céleste » 🔵.
+🟢 **En jeu** (#86, 21/12). Débloquée par la technique « Forge du métal céleste » 🔵.
 
-| Caractéristique | Prévu |
+| Caractéristique | En jeu |
 |---|---|
 | Matériau | Bois ou pierre 🔵 |
-| Coût, PV | 150 bois et 50 or, 350 PV (version bois) 🔵 |
-| Produit | Armes (+30 % d'attaque) et armures (+30 % de défense) en métal céleste, pour soldats et chevaliers. Coût : métal céleste et or 🔵 |
-| Accès | Il faut d'abord la technique « Forge du métal céleste » (#85), puis du métal récolté dans un cratère de météorite (#77) 🔵 |
-| Forgeron | Vitesse selon sa force de construction 🔵 |
-| Apparence | Lueur bleutée sur les armes et armures équipées 🔵 |
+| Coût, PV | 150 bois et 50 or, 350 PV (version bois) 🔵 ; emprise 3 × 3, travail 350 🟡 |
+| Accès | Grisée au menu « Construire » tant que la technique « Forge du métal céleste » (#85) n'est pas découverte ; le chantier est refusé 🟢. Le métal vient des cratères de météorite (#77) 🟢 |
+| Forgeron | Clic droit avec un personnage sélectionné : il entre (1 place 🟡), invisible et hors d'atteinte. Il forge selon sa force de construction (#62) : villageois 1, artisan 10 par seconde, freinée comme son rendement 🟢. Forger compte comme construire (expérience, fatigue) 🟢 |
+| Produit | Depuis la fiche : « Forger une arme » (15 métal céleste, 20 or 🟡, travail 120 🟡) et « Forger une armure » (20 métal, 30 or 🟡, travail 160 🟡), payées tout de suite et forgées dans l'ordre 🟢 |
+| S'équiper | Les pièces finies attendent à la forge (« Prêt à porter ») ; un soldat ou un chevalier, clic droit sur la forge, va prendre ce qui lui manque : arme +30 % d'attaque, armure +30 % de défense 🔵. Les autres classes n'en portent pas 🟡 |
+| Apparence | Atelier de pierre et de bois, toit de tuiles, cheminée, foyer rougeoyant, enclume, lingots bleus ; lueur bleutée et étoile sur les soldats équipés 🟢 |
+| Si elle est détruite | Le forgeron sort ; la commande en cours attend une forge debout 🟢 |
 
 ### Marché
 **Backlog** (#87). Le commerce suit la technique « Monnaie » (#85) 🔵.

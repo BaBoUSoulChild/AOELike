@@ -308,10 +308,20 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - A : `research` (44), `encyclopedia` (thème « Le savoir »), `narrator`, `construction`, `healing`, `save`.
 - B1 : sélectionner un villageois : « Bibliothèque en bois » et « en pierre » au menu Construire ; poser et bâtir : « La bibliothèque est terminée », le narrateur explique la règle ; le dessin (toit bleu, livre ouvert au-dessus de la porte, pupitre, cadran solaire).
 - B2 : sélectionner cinq villageois, clic droit sur la bibliothèque : quatre entrent et disparaissent, le cinquième reçoit « La bibliothèque est pleine » ; la fiche dit « Chercheurs 4 / 4 ».
-- B3 : « Recherches… » : le panneau au milieu de l'écran ; Outils, Médecine, Fondations renforcées, Abris disponibles ; Agriculture et Digues verrouillées (ce qu'il faut avant) ; Forge, Astronomie, Monnaie « bientôt ». Échap le ferme sans mettre en pause.
+- B3 : « Recherches… » : le panneau au milieu de l'écran ; Outils, Médecine, Fondations renforcées, Abris disponibles ; Agriculture, Digues et Forge du métal céleste verrouillées (ce qu'il faut avant) ; Astronomie et Monnaie « bientôt ». Échap le ferme sans mettre en pause.
 - B4 : « Rechercher » Outils : 100 bois et 50 or payés, la barre avance, le temps restant s'affiche ; « Abandonner » rend le prix ; relancer et attendre (environ 1 min 30 avec quatre villageois) : toast et narrateur « Découverte : Outils ! », petit arpège ; un bûcheron rapporte 12 au lieu de 10 par coup.
 - B5 : détruire la bibliothèque (ou la laisser brûler) pendant une recherche : les chercheurs sortent, « la recherche s'arrête » ; en rebâtir une : « la recherche reprend », au même pourcentage.
 - B6 : sauvegarder pendant une recherche avec des chercheurs, recharger : ils sont toujours dedans, la recherche au même point.
+
+## La forge du métal céleste (#86, décision 91)
+- A : `forge` (34), `research`, `encyclopedia`, `narrator`, `save`.
+- B1 : au menu Construire, « Forge » grisée, l'infobulle dit qu'il faut découvrir « Forge du métal céleste » ; découvrir Outils puis la forge à la bibliothèque : le bouton s'allume.
+- B2 : poser et bâtir la forge : « La forge est terminée », le narrateur explique ; le dessin (toit de tuiles, cheminée, foyer, enclume, lingots bleus).
+- B3 : deux villageois, clic droit sur la forge : un seul entre ; l'autre reçoit « Personne ne peut forger » ; la fiche dit « Forgeron 1 / 1 ».
+- B4 : il faut du métal céleste (pluie de météorites en Cataclysme, ou réserve de départ) : « Forger une arme » et « Forger une armure » : le métal et l'or partent tout de suite ; « En forge » avance ; « Forgée : une arme en métal céleste », coup d'enclume.
+- B5 : un soldat, clic droit sur la forge : il va à la porte, prend l'arme et l'armure, une lueur bleutée l'entoure ; un second soldat reçoit « Rien à prendre à la forge ».
+- B6 : sauvegarder avec un forgeron dedans, une commande en cours et un soldat équipé, recharger : tout est au même point.
+- B7 : détruire la forge : le forgeron sort.
 
 ## Relancer
 ```

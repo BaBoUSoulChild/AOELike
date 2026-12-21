@@ -117,7 +117,7 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en
 | Son | chaque météorite siffle en tombant puis explose ; la musique : alerte aux signes, musique du séisme quand la pluie commence | 🟢 |
 | Mode Cataclysme | bouton « Météorites » ; le bouton attend la fin de la pluie, le panneau dit « Les météorites tombent (encore … s) » | 🟢 |
 | Sauvegarde | une pluie en cours reprend là où elle en était, les cratères restent (clés `meteores`, `crateres`) | 🟢 |
-| Pas encore | l'observatoire qui annonce la zone (#78 plus tard), l'usage du métal (forge #86, monnaie #87) | ⚪ |
+| Pas encore | l'observatoire qui annonce la zone (#78 plus tard), la monnaie en métal (#87) ; la forge l'utilise depuis #86 | ⚪ |
 
 ## 8.8 Le tsunami dans le jeu (#76)
 | Règle | Valeur | Statut |

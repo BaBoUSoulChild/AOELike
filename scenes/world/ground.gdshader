@@ -21,11 +21,38 @@ uniform vec2 map_size = vec2(20.0, 20.0);
 // lu en filtrage linéaire pour des bords doux
 uniform sampler2D terrain_map : filter_linear, repeat_disable;
 uniform bool has_terrain = false;
+// le tsunami (#76) : un pixel par tuile, rouge = l'eau de la vague, vert = la
+// mer retirée (sable découvert), bleu = la boue qu'elle laisse ; filtrage
+// linéaire pour des bords doux (l'écume suit le bord de l'eau)
+uniform sampler2D flood_map : filter_linear, repeat_disable;
+uniform bool has_flood = false;
 
 varying vec2 world_pos;
 
 void vertex() {
 	world_pos = VERTEX;
+}
+
+// L'eau (#73) : rampe Eau, plus profonde au large, des reflets qui ondulent
+// là où deux bruits qui glissent se croisent ; le temps en petits pas,
+// comme une animation en pixel art.
+vec3 water_color(vec2 g, float depth, vec3 n, float fine) {
+	float t = floor(TIME * 8.0) / 8.0;
+	vec3 water = mix(vec3(0.475, 0.635, 0.80), vec3(0.30, 0.46, 0.70), smoothstep(0.0, 0.8, depth));
+	water = mix(water, vec3(0.40, 0.57, 0.77), step(0.62, n.b) * 0.5);
+	float a = texture(noise_tex, g / 340.0 + vec2(t * 0.012, t * 0.005)).r;
+	float b = texture(noise_tex, g / 290.0 + vec2(0.5, 0.2) - vec2(t * 0.008, t * 0.011)).r;
+	if (abs(a - b) < 0.018) {
+		water = mix(water, vec3(0.64, 0.77, 0.87), 0.85);
+	}
+	if (abs(a - b) < 0.006 && fine > 0.5) {
+		water = vec3(0.86, 0.92, 0.97);
+	}
+	return water;
+}
+
+vec3 foam_color(float fine) {
+	return mix(vec3(0.64, 0.77, 0.87), vec3(0.91, 0.95, 0.98), step(0.5, fine));
 }
 
 // Ajoute une couche (couleur, opacité) par-dessus : prémultiplié.
@@ -50,25 +77,11 @@ void fragment() {
 		// l'eau (#73) : le bord suit la limite des tuiles, à peine irrégulier
 		float wv = land.b + (n.g - 0.5) * 0.06 + (fine - 0.5) * 0.03;
 		if (wv > 0.75) {
-			// le temps en petits pas, comme une animation en pixel art
-			float t = floor(TIME * 8.0) / 8.0;
-			float depth = clamp(land.r, 0.0, 1.0);
-			// rampe Eau : clair au bord, plus profond au large
-			vec3 water = mix(vec3(0.475, 0.635, 0.80), vec3(0.30, 0.46, 0.70), smoothstep(0.0, 0.8, depth));
-			water = mix(water, vec3(0.40, 0.57, 0.77), step(0.62, n.b) * 0.5);
-			// des reflets qui ondulent : là où deux bruits qui glissent se croisent
-			float a = texture(noise_tex, g / 340.0 + vec2(t * 0.012, t * 0.005)).r;
-			float b = texture(noise_tex, g / 290.0 + vec2(0.5, 0.2) - vec2(t * 0.008, t * 0.011)).r;
-			if (abs(a - b) < 0.018) {
-				water = mix(water, vec3(0.64, 0.77, 0.87), 0.85);
-			}
-			if (abs(a - b) < 0.006 && fine > 0.5) {
-				water = vec3(0.86, 0.92, 0.97);
-			}
+			vec3 water = water_color(g, clamp(land.r, 0.0, 1.0), n, fine);
 			// l'écume le long de la rive, qui va et vient
 			float swash = 0.80 + 0.035 * sin(TIME * 1.6 + n.r * 9.0);
 			if (wv < swash) {
-				water = mix(vec3(0.64, 0.77, 0.87), vec3(0.91, 0.95, 0.98), step(0.5, fine));
+				water = foam_color(fine);
 			}
 			water_out = vec4(water, 1.0);
 		}
@@ -102,6 +115,34 @@ void fragment() {
 			if (fine > 0.8) {
 				c = over(c, vec3(0.88, 0.67, 0.48), 0.45 * forest);
 			}
+		}
+	}
+	// le tsunami (#76)
+	if (has_flood) {
+		vec3 fl = texture(flood_map, (tile + 0.5) / map_size).rgb;
+		// la mer s'est retirée : le sable mouillé à nu, quelques flaques
+		if (water_out.a > 0.0 && fl.g + (n.g - 0.5) * 0.1 > 0.5) {
+			vec3 bare = mix(vec3(0.80, 0.74, 0.62), vec3(0.72, 0.68, 0.60), step(0.6, n.r));
+			if (fine > 0.85) {
+				bare = vec3(0.64, 0.77, 0.87);
+			}
+			water_out = vec4(bare, 1.0);
+		}
+		// la boue : le sol détrempé, qui sèche
+		if (fl.b > 0.01) {
+			c = over(c, mix(vec3(0.47, 0.39, 0.33), vec3(0.41, 0.34, 0.30), step(0.5, n.g)), 0.72 * fl.b);
+			if (fine > 0.88) {
+				c = over(c, vec3(0.64, 0.77, 0.87), 0.6 * fl.b);
+			}
+		}
+		// l'eau de la vague, l'écume blanche sur son bord qui avance
+		float fv = fl.r + (n.g - 0.5) * 0.1 + (fine - 0.5) * 0.04;
+		if (fv > 0.45) {
+			vec3 wave = water_color(g, 0.1, n, fine);
+			if (fv < 0.62 + 0.05 * sin(TIME * 3.0 + n.r * 8.0)) {
+				wave = foam_color(fine);
+			}
+			water_out = vec4(wave, 1.0);
 		}
 	}
 	// saison : l'herbe change de teinte, un peu inégale d'une plaque à l'autre

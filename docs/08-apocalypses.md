@@ -4,7 +4,7 @@
 
 Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler · ⚪ à définir.
 
-Les apocalypses arrivent après la V1 (décision du PO, 16/12) : le socle commun (#60), le séisme 🔵 (#74) et leur prévision (#78) au **Sprint 19** (🟢 livré le 18/12) ; puis, à la demande du PO (décision 89, 20/12 : finir le mode Cataclysme), la tornade (#75, 🟢 livrée le 20/12), la pluie de météorites (#77) et le tsunami (#76), qui attend l'eau sur la carte (#73).
+Les apocalypses arrivent après la V1 (décision du PO, 16/12) : le socle commun (#60), le séisme 🔵 (#74) et leur prévision (#78) au **Sprint 19** (🟢 livré le 18/12) ; puis, à la demande du PO (décision 89, 20/12 : finir le mode Cataclysme), la tornade (#75, 🟢 livrée le 20/12), la pluie de météorites (#77, 🟢 livrée le 20/12) et le tsunami (#76, 🟢 livré le 21/12, après l'eau sur la carte, #73).
 
 ## 8.1 Règles communes (#60)
 | Règle | Valeur | Statut |
@@ -14,7 +14,7 @@ Les apocalypses arrivent après la V1 (décision du PO, 16/12) : le socle commun
 | Prévision | Tant que la sorcière de la forêt est là, elle vient crier chaque vraie apocalypse au village (l'observatoire viendra avec la recherche). Sans elle, seulement les signes naturels, 10 s 🟡 avant : le sol gronde, les bêtes à 60 m 🟡 fuient, les oiseaux s'envolent, l'écran tremble un peu. | 🟢 |
 | Alerte | Un toast ; un clic amène la caméra sur la zone, qui clignote sur la mini-carte. | 🟢 |
 | Sonner l'alarme | Bouton « Alarme », après « Pause » : tout le monde court à l'abri le plus proche qui a de la place (à 150 m 🟡 au plus), sinon à la Maison commune ; « Fin d'alerte » renvoie chacun à sa tâche, sauf s'il a reçu un autre ordre. | 🟢 |
-| Se protéger | Chaque apocalypse a sa parade. Une version simple existe dès le début : l'**abri** (100 bois, 300 PV, 15 places 🟡) et les **fondations renforcées** par un artisan sont en jeu ; la digue viendra avec le tsunami. La bibliothèque les améliore (#85). | 🟢 abri et renfort · 🔵 le reste |
+| Se protéger | Chaque apocalypse a sa parade. Une version simple existe dès le début : l'**abri** (100 bois, 300 PV, 15 places 🟡) et les **fondations renforcées** par un artisan sont en jeu ; la **digue** est en jeu depuis le tsunami (21/12). La bibliothèque les améliore (#85). | 🟢 abri et renfort · 🔵 le reste |
 | Matériau | Bois ou pierre change la résistance des bâtiments ([tableau](05-batiments.md#bois-ou-pierre)) ; au séisme, le bois ne subit que 60 % 🟡 des dégâts ; à la tornade, c'est l'inverse : la pierre n'en subit que 35 % 🟡. | 🟢 |
 | Dégâts aux bâtiments | Multipliés par le coefficient de destruction (entretien) et selon le matériau. | 🟢 |
 | Dégâts aux personnages | Au séisme : l'équilibre perdu, et les blessures des effondrements. Ceux qui sont à l'abri ne risquent rien. | 🟢 |
@@ -29,7 +29,7 @@ Réglages : `resources/apocalypses.cfg`. Article de l'encyclopédie : « Les apo
 ## 8.2 Le catalogue
 | | Séisme (#74) | Tornade (#75) | Tsunami (#76) | Pluie de météorites (#77) |
 |---|---|---|---|---|
-| **Ordre** | le premier 🔵 | | la côte est là depuis le 21/12 (#73) ; le prochain (décision 89) | |
+| **Ordre** | le premier 🔵 | | le dernier (décision 89), sur la côte (#73) | |
 | **Signes** | animaux qui fuient, oiseaux qui s'envolent, léger grondement | naît d'un orage ; ciel qui s'assombrit, vent très fort | la mer se retire, les animaux fuient vers l'intérieur | traînées de feu ; un cercle d'ombre au sol avant chaque impact |
 | **Déroulé** | secousse de l'écran selon la magnitude (1 à 5) et la distance à l'épicentre ; répliques plus faibles dans les minutes qui suivent | un tourbillon traverse la carte sur une trajectoire sinueuse, à peu près à la vitesse d'un villageois : on peut lui échapper | une vague envahit la bande côtière, plus ou moins loin selon l'intensité ; l'eau se retire et laisse un sol détrempé qui ralentit | impacts à des points tirés au hasard dans une zone |
 | **Bâtiments** | dégâts selon la distance, × coefficient de destruction ; les mal entretenus s'effondrent | lourds dégâts | endommagés | dégâts de zone |
@@ -38,7 +38,7 @@ Réglages : `resources/apocalypses.cfg`. Article de l'encyclopédie : « Les apo
 | **Se protéger** | bon entretien ; le **bois** résiste mieux que la pierre ; fondations renforcées par un artisan ; éloigner les gens des bâtiments fragiles | **abri** ; bâtiments en **pierre** ; haies brise-vent | **digues** 🔵 ; construire loin du rivage ; pierre plutôt que bois ; évacuer | **abri** ; évacuer la zone annoncée par l'observatoire |
 | **Opportunité** | **filons** d'or et de pierre le long des brèches 🔵 | **bois déjà coupé** dispersé, à ramasser 🔵 | bois flotté, poissons et coquillages, limon fertile 🔵 | **métal céleste** dans les cratères 🔵 |
 
-Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en jeu 🟢 depuis le sprint 19 (voir 8.4), la tornade depuis le 20/12 (voir 8.6), sans les haies brise-vent, la pluie de météorites depuis le 20/12 aussi (voir 8.7), sans l'observatoire.
+Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en jeu 🟢 depuis le sprint 19 (voir 8.4), la tornade depuis le 20/12 (voir 8.6), sans les haies brise-vent, la pluie de météorites depuis le 20/12 aussi (voir 8.7), sans l'observatoire, le tsunami depuis le 21/12 (voir 8.8), sans les coquillages ni le limon.
 
 ## 8.3 Prévoir les apocalypses (#78)
 🔵 Ni la sorcière ni l'observatoire ne ratent une vraie apocalypse (100 % de rappel). Les deux peuvent donner de fausses alertes.
@@ -119,5 +119,24 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en
 | Sauvegarde | une pluie en cours reprend là où elle en était, les cratères restent (clés `meteores`, `crateres`) | 🟢 |
 | Pas encore | l'observatoire qui annonce la zone (#78 plus tard), l'usage du métal (forge #86, monnaie #87) | ⚪ |
 
-## 8.8 Autres idées, à ouvrir en tickets plus tard
+## 8.8 Le tsunami dans le jeu (#76)
+| Règle | Valeur | Statut |
+|---|---|---|
+| Où | seulement s'il y a une mer (#73) ; jamais sur les lacs. Il frappe la côte face au centre visé (au hasard en partie, au centre de l'écran en mode Cataclysme) | 🟢 |
+| Force, côte | 1 à 5 ; une côte de 2 × (30 m + 12 m 🟡 par point de force) de large (84 à 180 m) | 🟢 🟡 |
+| Signes | la mer se retire de 2 + 1 🟡 tuile par point de force (9 à 21 m) et laisse le sable à nu ; les bêtes fuient ; toast « La mer se retire… : un tsunami approche » | 🟢 |
+| La vague | elle avance à 7 m/s 🟡 (un villageois marche à 4 m/s), anneau de tuiles par anneau de tuiles (voisins par les côtés : l'eau ne passe pas en diagonale entre deux digues) ; elle entre de 6 m + 7,5 m 🟡 par point de force (13,5 à 43,5 m) face à son centre, moins loin vers les bouts (demi-ellipse) ; l'eau reste 6 s 🟡 puis se retire en 6 s 🟡 | 🟢 🟡 |
+| Bâtiments | 15 % 🟡 de leurs PV max par point de force, moins loin du rivage ; × matériau (bois 1, pierre 0,5 🟡) × entretien ; s'il n'y survit pas, il s'effondre | 🟢 🟡 |
+| Personnages | emportés vers l'intérieur de 2 m + 1 m 🟡 par point de force, blessés de 8 PV 🟡 par point de force ; pas ceux qui sont à l'abri | 🟢 🟡 |
+| Arbres | l'eau éteint ceux qui brûlent (météorites) | 🟢 |
+| Digue | 🔵 30 pierre, 200 PV par tuile ; la vague lui retire 60 PV 🟡 par point de force × entretien : une digue neuve tient jusqu'à la force 3 ; si elle cède, l'eau passe la brèche en perdant la moitié 🟡 de ce qui lui restait à parcourir | 🟢 🟡 |
+| Après | le sol reste détrempé 90 s 🟡 (marche × 0,6 🟡, `Trails.soggy`), une boue qui sèche peu à peu | 🟢 🟡 |
+| Opportunité | 🔵 du **bois flotté** (1 + 1 🟡 tas par point de force, 30 bois) et des **poissons** (1 + 0,5 🟡 par point, 40 nourriture) sur les tuiles libres du rivage | 🟢 🟡 |
+| Bilan | quand l'eau se retire, un toast : bâtiments touchés et détruits, habitants emportés (et tués), digues qui ont tenu ou cédé ; un autre : le bois flotté et les poissons ; le narrateur | 🟢 |
+| Son | le fracas de la vague (`vague.ogg`) ; la musique : alerte aux signes, musique du séisme au choc | 🟢 |
+| Mode Cataclysme | bouton « Tsunami » seulement s'il y a une mer ; le bouton attend que l'eau soit retirée | 🟢 |
+| Sauvegarde | un tsunami en cours reprend là où il en était (clé `tsunamis`) | 🟢 |
+| Pas encore | coquillages et limon fertile, la technique « Digues » (#85) | ⚪ |
+
+## 8.9 Autres idées, à ouvrir en tickets plus tard
 Incendie de forêt qui se propage, inondation, sécheresse, blizzard, éruption volcanique, éclipse, épidémie (liée à la santé, #68), nuée de criquets (liée à la nourriture).

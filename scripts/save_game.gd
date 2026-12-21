@@ -140,6 +140,12 @@ static func capture(game: Node) -> Dictionary:
 	for c: Crater in game.get_craters():
 		craters.append(c.to_dict())
 	d["crateres"] = craters
+	# les tsunamis (#76) : la vague, l'eau, puis la boue qui sèche
+	var waves: Array = []
+	for ts: Tsunami in game.get_tsunamis():
+		if ts.phase != Tsunami.Phase.SIGNS and ts.phase != Tsunami.Phase.DONE:
+			waves.append(ts.to_dict())
+	d["tsunamis"] = waves
 	# bâtiments
 	var bs: Array = []
 	for b: Building in game._buildings:
@@ -307,6 +313,9 @@ static func apply(game: Node, d: Dictionary) -> void:
 	for c: Variant in d.get("crateres", []):
 		if c is Dictionary:
 			game.restore_crater(c)
+	for ts: Variant in d.get("tsunamis", []):
+		if ts is Dictionary:
+			game.restore_tsunami(ts)
 	_apply_humans(game, d.get("humains", []))
 	_apply_wildlife(game, d.get("meutes", []), d.get("gibier", []))
 	_apply_raids(game, d.get("vagues", {}))

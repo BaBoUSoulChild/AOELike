@@ -250,13 +250,15 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | En ruine | N'accueille plus personne 🟢 |
 
 ### Digue
-**Backlog** (#76). Nécessite de l'eau sur la carte (#73, Backlog).
+🟢 En jeu depuis le 21/12 (#76), avec le tsunami (voir docs/08 § 8.8).
 
-| Caractéristique | Prévu |
+| Caractéristique | Valeur |
 |---|---|
-| Rôle | Construite le long de la côte, elle arrête ou affaiblit la vague du tsunami 🔵 |
-| Entretien | Une digue mal entretenue cède 🔵 |
-| Coût, PV | 30 pierre et 200 PV par tuile de digue 🔵 |
+| Rôle | Construite le long de la côte, elle arrête la vague du tsunami ; si elle cède, l'eau passe en allant moitié moins loin 🟢 |
+| Pose | Une tuile (3 m) par chantier ; à la souris, la pose recommence aussitôt pour la tuile suivante (`en_ligne = true`) ; les tuiles voisines se relient en un seul mur (`Dike`, dessin par combinaison de voisins comme la palissade, `make_dike.py`) 🟢 |
+| Passage | On marche dessus ; elle ne brûle pas 🟢 |
+| Entretien | Une digue mal entretenue cède plus vite (le choc de la vague × entretien) 🟢 |
+| Coût, PV | 30 pierre et 200 PV par tuile de digue, 20 s de travail ; pierre seulement, sans le × 1,5 de la pierre (`BuildingCatalog.stone_only`) 🔵 🟢 |
 | Disponible | Dès le début, en digue simple 🔵. La technique « Digues » (#85) la rend plus solide 🔵. |
 
 ### Maison

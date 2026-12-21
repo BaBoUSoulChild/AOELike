@@ -294,6 +294,16 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B6 : sauvegarder pendant la pluie, recharger : elle reprend, les cratères et le métal sont là.
 - Captures en jeu du 20/12 : `/mnt/project-files/recette-meteorites/`.
 
+## Le tsunami et la digue (#76, décision 89)
+- A : `tsunami` (37), `cataclysm` (« Tsunami » dans le panneau), `apocalypses`, `encyclopedia`, `narrator`, `save`.
+- B1 : mode Cataclysme, caméra près de la mer, « Tsunami », force 4, avec ses signes : « La mer se retire… : un tsunami approche » ; la mer recule, le sable mouillé apparaît, les bêtes fuient.
+- B2 : 10 s plus tard, le fracas de la vague ; l'eau envahit la terre avec une crête d'écume, plus loin face au centre qu'aux bouts ; le panneau attend que l'eau soit retirée.
+- B3 : une maison en bois près du rivage est abîmée, une en pierre moins ; un villageois pris par l'eau est emporté vers l'intérieur et blessé ; à l'abri (« Alarme »), rien.
+- B4 : construire une ligne de digues (la pose recommence pour la tuile suivante ; les tuiles se relient) : une vague de force 2 s'arrête devant ; une vague de force 4 les fait céder, l'eau passe moins loin ; le toast dit combien ont tenu ou cédé.
+- B5 : l'eau se retire, la boue reste et sèche peu à peu ; on y marche plus lentement ; toasts du bilan et du bois flotté et des poissons, qu'un villageois ramasse.
+- B6 : sauvegarder pendant la vague, recharger : elle reprend là où elle en était.
+- Captures en jeu du 21/12 : `/mnt/project-files/recette-tsunami/`.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

@@ -41,7 +41,7 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
-| 89 | Dans quel ordre faire les cataclysmes restants ? | « J'ai hâte de faire ce mode jusqu'au bout » : la tornade (#75), puis la pluie de météorites (#77), puis le tsunami (#76), qui attend l'eau sur la carte (#73). Le reste du jeu se développe ensuite autour. | [Apocalypses](08-apocalypses.md), #75, #77, #76 |
+| 89 | Dans quel ordre faire les cataclysmes restants ? | « J'ai hâte de faire ce mode jusqu'au bout » : la tornade (#75), puis la pluie de météorites (#77), puis le tsunami (#76), après l'eau sur la carte (#73) : les trois sont en jeu depuis le 21/12. Le reste du jeu se développe ensuite autour. | [Apocalypses](08-apocalypses.md), #75, #77, #76 |
 
 ### 20 décembre 2026, la fiche et les ordres au doigt
 
@@ -174,7 +174,7 @@ Les questions 13 à 58 ont été tranchées une à une, puis par un [formulaire]
 | 48 | Le monde vivant | Validé : ciel et vent, oiseaux, petite faune, puis détails. | [Carte](07-carte-temps-monde.md#76-le-monde-vivant-51), #51 |
 | 49 | Apocalypses : règles communes | Validé, telles que proposées. | [Apocalypses](08-apocalypses.md#81-règles-communes-60), #60 |
 | 50 | Le catalogue des apocalypses | Validé : les déroulés proposés. | [Apocalypses](08-apocalypses.md#82-le-catalogue), #74 à #77 |
-| 51 | Ce que laisse le tsunami | Validé : bois flotté, poissons et coquillages, limon fertile. | [Apocalypses](08-apocalypses.md#82-le-catalogue), #76 |
+| 51 | Ce que laisse le tsunami | Validé : bois flotté, poissons et coquillages, limon fertile. En jeu depuis le 21/12 : bois flotté et poissons (coquillages et limon plus tard). | [Apocalypses](08-apocalypses.md#82-le-catalogue), #76 |
 | 52 | Sorcière et observatoire | Validé : sorcière 4 fausses alertes sur 10 au début, environ un jour avant ; observatoire 1 sur 10, plusieurs jours avant. | [Apocalypses](08-apocalypses.md#83-prévoir-les-apocalypses-78), #78 |
 | 53 | Les vagues | Validé : première après 10 minutes, puis toutes les 5 minutes, 10 vagues pour gagner. | [Ennemi](10-ennemi-savoir-commerce.md), #79 |
 | 54 | Attaquer son propre camp | Jamais. | [Ennemi](10-ennemi-savoir-commerce.md), #39 |

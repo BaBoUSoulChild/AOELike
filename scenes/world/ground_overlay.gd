@@ -17,6 +17,7 @@ var _weather_on: bool = false
 var _season_on: bool = false
 var _wear_on: bool = false
 var _terrain_on: bool = false
+var _flood_on: bool = false
 
 func setup(map_w: int, map_h: int) -> void:
 	polygon = PackedVector2Array([
@@ -64,11 +65,20 @@ func set_terrain(terrain: Texture2D) -> void:
 	_terrain_on = terrain != null
 	_update_visible()
 
+## Le tsunami (#76) : une image d'une tuile par pixel (rouge l'eau, vert la
+## mer retirée, bleu la boue), ou null quand il n'y a plus rien.
+func set_flood(flood: Texture2D) -> void:
+	var mat := material as ShaderMaterial
+	mat.set_shader_parameter("flood_map", flood)
+	mat.set_shader_parameter("has_flood", flood != null)
+	_flood_on = flood != null
+	_update_visible()
+
 func has_terrain() -> bool:
 	return _terrain_on
 
 func _update_visible() -> void:
-	visible = _weather_on or _season_on or _wear_on or _terrain_on
+	visible = _weather_on or _season_on or _wear_on or _terrain_on or _flood_on
 
 func get_param(name: StringName) -> float:
 	return float((material as ShaderMaterial).get_shader_parameter(name))

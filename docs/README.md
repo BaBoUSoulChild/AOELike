@@ -2,7 +2,7 @@
 
 Ce dossier décrit **chaque objet du jeu et toutes ses caractéristiques**, pour la civilisation bretonne, la première (#91) : ce qui est déjà en jeu, ce que le PO a décidé, et ce qui reste proposé ou à définir. C'est la référence commune du PO et du développement : en cas de doute sur une règle ou un chiffre, c'est ici qu'on vérifie.
 
-État : à jour au 21 décembre 2026, avec l'eau sur la carte (la mer et des lacs, [7.1](07-carte-temps-monde.md#71-la-carte)), la pluie de météorites et le métal céleste ([8.7](08-apocalypses.md#87-la-pluie-de-météorites-dans-le-jeu-77)), la tornade ([8.6](08-apocalypses.md#86-la-tornade-dans-le-jeu-75)), la musique et les bruitages 8 bits ([13](13-musique-et-bruitages.md)), le nouveau style (tous les humains, tous les bâtiments et tout l'environnement redessinés, [direction artistique](12-direction-artistique.md)), le sprint 21 (« La sorcière de la forêt »), le sprint 20 (« Le camp ennemi » : le mode Conquête), le sprint 19 (« Apocalypses » : séisme, abri, sorcière), le sprint « Confort » (prénoms dans les toasts, guérison des blessés, hôpital), l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
+État : à jour au 21 décembre 2026, avec le tsunami et la digue ([8.8](08-apocalypses.md#88-le-tsunami-dans-le-jeu-76), [digue](05-batiments.md#digue)), l'eau sur la carte (la mer et des lacs, [7.1](07-carte-temps-monde.md#71-la-carte)), la pluie de météorites et le métal céleste ([8.7](08-apocalypses.md#87-la-pluie-de-météorites-dans-le-jeu-77)), la tornade ([8.6](08-apocalypses.md#86-la-tornade-dans-le-jeu-75)), la musique et les bruitages 8 bits ([13](13-musique-et-bruitages.md)), le nouveau style (tous les humains, tous les bâtiments et tout l'environnement redessinés, [direction artistique](12-direction-artistique.md)), le sprint 21 (« La sorcière de la forêt »), le sprint 20 (« Le camp ennemi » : le mode Conquête), le sprint 19 (« Apocalypses » : séisme, abri, sorcière), le sprint « Confort » (prénoms dans les toasts, guérison des blessés, hôpital), l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
 
 ## Comment lire ces pages
 Chaque valeur porte un statut :
@@ -59,7 +59,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Camp ennemi (caserne, écurie, palissade) | Bâtiment | 🟢 en jeu (#80) | Sprint 20 | [Bâtiments](05-batiments.md#bâtiments-ennemis) |
 | Bibliothèque | Bâtiment | à venir | Sprint 21 | [Bâtiments](05-batiments.md#bibliothèque) |
 | Forge | Bâtiment | à venir | Sprint 21 | [Bâtiments](05-batiments.md#forge) |
-| Digue | Bâtiment | à venir | Backlog, avec l'eau (#73) | [Bâtiments](05-batiments.md#digue) |
+| Digue | Bâtiment | 🟢 en jeu (#76) | 21/12 | [Bâtiments](05-batiments.md#digue) |
 | Marché | Bâtiment | à venir | Backlog | [Bâtiments](05-batiments.md#marché) |
 | Bois, or | Stock | 🟢 en jeu | — | [Ressources](06-ressources.md#61-les-stocks-du-village) |
 | Nourriture | Stock | 🟢 en jeu (#52, #71) | Sprint 8 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
@@ -82,7 +82,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Séisme | Apocalypse | 🟢 en jeu (#74) | Sprint 19 | [Apocalypses](08-apocalypses.md#84-le-séisme-dans-le-jeu-sprint-19) |
 | Pluie de météorites | Apocalypse | 🟢 en jeu (#77, décision 89) | 20/12 | [Apocalypses](08-apocalypses.md#87-la-pluie-de-météorites-dans-le-jeu-77) |
 | Tornade | Apocalypse | 🟢 en jeu (#75, décision 89) | 20/12 | [Apocalypses](08-apocalypses.md#86-la-tornade-dans-le-jeu-75) |
-| Tsunami | Apocalypse | à venir, après l'eau (#73) | Backlog | [Apocalypses](08-apocalypses.md#82-le-catalogue) |
+| Tsunami | Apocalypse | 🟢 en jeu (#76, décision 89) | 21/12 | [Apocalypses](08-apocalypses.md#88-le-tsunami-dans-le-jeu-76) |
 | Modes Survie et Village paisible, écran de fin | Partie | 🟢 en jeu (#79, #145) | Sprint 16 | [Interface](09-interface-et-recits.md#objectif-et-écran-de-fin) |
 | Mode Cataclysme (les apocalypses à la demande) | Partie | 🟢 en jeu (demande du PO du 20/12) | — | [Interface](09-interface-et-recits.md#objectif-et-écran-de-fin) |
 | Vagues d'attaque | Ennemi | 🟢 en jeu (#79) | Sprint 16 | [Ennemi](10-ennemi-savoir-commerce.md#les-vagues-79) |

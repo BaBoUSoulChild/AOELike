@@ -306,6 +306,34 @@ static func values() -> Dictionary:
 		"tornade.blessure": roundi(Apocalypses.num("tornade", "blessure", 4.0)),
 		"tornade.bois_seme": roundi(Apocalypses.num("tornade", "bois_seme", 0.6) * 100.0),
 		"tornade.tas": int(Apocalypses.num("tornade", "tas", 40.0)),
+		# le tsunami et la digue (#76) : resources/apocalypses.cfg [tsunami]
+		"tsunami.magnitude_min": int(Apocalypses.num("tsunami", "magnitude_min", 1.0)),
+		"tsunami.magnitude_max": int(Apocalypses.num("tsunami", "magnitude_max", 5.0)),
+		"tsunami.recul_min": _tsunami_span("recul", 1.0) * 3,
+		"tsunami.recul_max": _tsunami_span("recul", Apocalypses.num("tsunami", "magnitude_max", 5.0)) * 3,
+		"tsunami.largeur_min": roundi(_tsunami_lin("largeur", "rayon_par_magnitude", 1.0) * 2.0),
+		"tsunami.largeur_max": roundi(_tsunami_lin("largeur", "rayon_par_magnitude", Apocalypses.num("tsunami", "magnitude_max", 5.0)) * 2.0),
+		"tsunami.portee_min": SelectionPanel._decimal(_tsunami_lin("portee", "portee_par_magnitude", 1.0), 1),
+		"tsunami.portee_max": SelectionPanel._decimal(_tsunami_lin("portee", "portee_par_magnitude", Apocalypses.num("tsunami", "magnitude_max", 5.0)), 1),
+		"tsunami.vitesse": SelectionPanel._decimal(Apocalypses.num("tsunami", "vitesse", 7.0), 1),
+		"tsunami.villageois": SelectionPanel._decimal(float(UnitStats.class_sheet("villageois").get("vitesse", 4.0)), 1),
+		"tsunami.reste": roundi(Apocalypses.num("tsunami", "reste", 6.0)),
+		"tsunami.retrait": roundi(Apocalypses.num("tsunami", "retrait", 6.0)),
+		"tsunami.degats": roundi(Apocalypses.num("tsunami", "degats", 0.15) * 100.0),
+		"tsunami.pierre": roundi(Apocalypses.num("tsunami", "pierre", 0.5) * 100.0),
+		"tsunami.emporte": SelectionPanel._decimal(Apocalypses.num("tsunami", "emporte", 2.0), 1),
+		"tsunami.emporte_par": SelectionPanel._decimal(Apocalypses.num("tsunami", "emporte_par_magnitude", 1.0), 1),
+		"tsunami.blessure": roundi(Apocalypses.num("tsunami", "blessure", 8.0)),
+		"tsunami.digue_choc": roundi(Apocalypses.num("tsunami", "digue_choc", 60.0)),
+		"tsunami.digue_tient": int(floor(float(BuildingCatalog.max_hp("digue")) / maxf(1.0, Apocalypses.num("tsunami", "digue_choc", 60.0)))),
+		"tsunami.digue_frein": roundi(Apocalypses.num("tsunami", "digue_frein", 0.5) * 100.0),
+		"tsunami.detrempe": roundi(Apocalypses.num("tsunami", "detrempe", 90.0)),
+		"tsunami.detrempe_vitesse": roundi(Apocalypses.num("tsunami", "detrempe_vitesse", 0.6) * 100.0),
+		"tsunami.bois_quantite": int(Apocalypses.num("tsunami", "bois_flotte_quantite", 30.0)),
+		"tsunami.poissons_quantite": int(Apocalypses.num("tsunami", "poissons_quantite", 40.0)),
+		"digue.cout": Costs.text(BuildingCatalog.cost("digue")),
+		"digue.pv": BuildingCatalog.max_hp("digue"),
+		"digue.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("digue")),
 		# le séisme (#74) : resources/apocalypses.cfg [seisme] et [renfort]
 		"seisme.magnitude_min": int(Apocalypses.num("seisme", "magnitude_min", 2.0)),
 		"seisme.magnitude_max": int(Apocalypses.num("seisme", "magnitude_max", 5.0)),
@@ -482,6 +510,14 @@ static func values() -> Dictionary:
 
 ## La valeur d'un {…}, telle que le joueur la lit (« 1,5 », ou un prix
 ## écrit) ; "" si inconnue.
+## Une valeur du tsunami (#76) : base + tant par point de force.
+static func _tsunami_lin(base: String, per: String, magnitude: float) -> float:
+	return Apocalypses.num("tsunami", base, 0.0) + Apocalypses.num("tsunami", per, 0.0) * magnitude
+
+## Le recul de la mer aux signes, en tuiles, comme Tsunami le compte.
+static func _tsunami_span(base: String, magnitude: float) -> int:
+	return int(_tsunami_lin(base, base + "_par_magnitude", magnitude))
+
 static func value_text(key: String) -> String:
 	var v: Variant = values().get(key, null)
 	if v == null:

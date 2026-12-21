@@ -93,13 +93,18 @@ static func _round5(x: float) -> int:
 
 static func max_hp(id: String, material: String = "bois") -> float:
 	var hp: float = float(sheet(id).get("pv", 100))
-	return hp * STONE_HP_FACTOR if material == "pierre" else hp
+	return hp * STONE_HP_FACTOR if material == "pierre" and not stone_only(id) else hp
+
+## Vrai pour un bâtiment qui ne se bâtit qu'en pierre (la digue, #76) : ses
+## valeurs sont déjà celles de la pierre.
+static func stone_only(id: String) -> bool:
+	return materials(id) == ["pierre"]
 
 ## Travail du chantier : un bâtisseur en fournit autant par seconde que sa
 ## force de construction. En pierre, ×1,5.
 static func work(id: String, material: String = "bois") -> float:
 	var w: float = float(sheet(id).get("travail", 60))
-	return w * STONE_WORK_FACTOR if material == "pierre" else w
+	return w * STONE_WORK_FACTOR if material == "pierre" and not stone_only(id) else w
 
 ## « Maison en pierre » : le nom et son matériau.
 static func display_name_with(id: String, material: String) -> String:
@@ -170,6 +175,8 @@ static func instantiate(id: String, _material: String = "bois") -> Building:
 			return WitchHut.new()
 		"palissade":
 			return Palisade.new()
+		"digue":
+			return Dike.new()
 	return Building.new()
 
 static func color(id: String) -> Color:

@@ -142,6 +142,8 @@ const TEX_DEBRIS: Dictionary = {
 	Type.STONE: preload("res://assets/shared/resources/debris_stone.png"),
 	Type.GOLD: preload("res://assets/shared/resources/debris_gold.png"),
 	Type.METAL: preload("res://assets/shared/resources/debris_metal.png"),
+	# les poissons et coquillages échoués du tsunami (#76, make_fish.py)
+	Type.FOOD: preload("res://assets/shared/resources/debris_fish.png"),
 }
 ## Le dessin (tools/pixel-art/make_debris_v2.py, 84 × 56) posé sur sa tuile.
 const OFFSET_DEBRIS: Vector2 = Vector2(0.0, -10.0)

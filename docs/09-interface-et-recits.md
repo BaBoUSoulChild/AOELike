@@ -254,7 +254,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 | Mener l'armée | il rejoint la tête des troupes, « Prendre l'armée », puis le bâtiment montré | la caserne et l'écurie ennemies sont détruites |
 
 - **Le jour** passe cinq fois plus lentement 🟡 : il fait jour tout au long des quêtes.
-- **Boutons** : « Ewen » (le sélectionner et le retrouver), « Montrer » (la vue va sur le but), « Prendre l'armée » (dernière quête), « Passer » (la suite trouve quand même le métal, la forge ou l'épée qu'il lui faut), « Quitter l'histoire » (la partie continue, libre).
+- **Boutons** : « Où est Ewen ? » (le sélectionner et le retrouver), « Objectif » (la vue va sur le but, à tout moment, et un cercle doré s'y referme), « Prendre l'armée » (dernière quête), « Passer cette quête » (la suite trouve quand même le métal, la forge ou l'épée qu'il lui faut), « Quitter l'histoire » (la partie continue, libre).
 - **Au doigt**, toucher ce que montre la flèche est toujours un ordre pour Ewen, même si quelqu'un passe devant.
 - **La ville ennemie** : section `[histoire]` de `resources/camp_ennemi.cfg` ; le camp de la Conquête avec quatre maisons, 8 gardes, et aucune attaque.
 - **Fin** : l'écran « Fin de l'histoire ». La partie s'enregistre et reprend à la même quête.

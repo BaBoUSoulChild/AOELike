@@ -14,11 +14,12 @@ Export Web joué dans Chromium.
 | B2 À la souris (1280 × 720) | Les dix quêtes ; l'assaut et l'écran de fin rejoués par un script de vrais clics, hors navigateur | ✅ |
 | B3 Au doigt (915 × 412, écran tactile simulé) | Les dix quêtes jusqu'à « Fin de l'histoire », 30 minutes de jeu avec les pauses et les reprises | ✅ |
 | B4 Reprise | Page rechargée aux quêtes 3 et 7, « Continuer » : même quête, Ewen sélectionné | ✅ |
-| B5 Ewen désélectionné | La flèche le montre, « Ewen » le reprend, la vue repart vers le but | ✅ |
+| B5 Ewen désélectionné | La flèche le montre, « Où est Ewen ? » le reprend, la vue repart vers le but | ✅ |
 
 ## Défauts trouvés et corrigés
 - Au doigt, toucher la bibliothèque ou la forge les sélectionnait au lieu d'y envoyer Ewen ; de même, un mineur devant le rocher prenait le tap. Ce que montre la flèche passe maintenant en premier.
 - Une barque pleine qui passait devant la barque vide prenait l'ordre d'embarquer.
+- Retour du PO : les boutons ne se comprenaient pas (« Ewen », « Montrer », « Passer ») et l'animal du blason se reconnaissait mal ; libellés plus parlants, lionceau plus cartoon et plus grand.
 - La flèche cachait le blason de la bannière.
 - La nuit tombait dès la quatrième quête : les heures passent plus lentement.
 - Ewen, plus rapide, partait seul devant à l'assaut : il prend d'abord la tête de l'armée, puis marche à son pas.

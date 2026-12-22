@@ -5,8 +5,8 @@ class_name StoryGuide
 ## Le guide du mode Histoire (demandes du PO du 22/12) : l'aventure d'Ewen,
 ## « le jeune guerrier », quête après quête, dans le cadre du tutoriel, avec
 ## sa flèche. Ewen est sélectionné au début de chaque quête : il ne reste qu'à
-## montrer où aller ; la vue l'accompagne. Trois boutons de plus : « Ewen »,
-## « Montrer » (la vue sur le but) et « Prendre l'armée ».
+## montrer où aller ; la vue l'accompagne. Trois boutons de plus : « Où est
+## Ewen ? », « Objectif » (la vue sur le but) et « Prendre l'armée ».
 ## Une quête avance par moments (phase) : à chacun sa consigne et sa flèche.
 ## Textes et réglages : resources/histoire.cfg. Une quête passée laisse de
 ## quoi faire la suivante (le métal, la forge, l'épée).
@@ -124,17 +124,18 @@ func lets_tell(event: String) -> bool:
 func _ready() -> void:
 	super._ready()
 	quit_button.text = "Quitter l'histoire"
-	skip_button.text = "Passer"
-	skip_button.tooltip_text = "Passer cette quête"
+	skip_button.text = "Passer cette quête"
+	skip_button.tooltip_text = "Aller à la quête suivante sans finir celle-ci"
+	quit_button.tooltip_text = "Arrêter les quêtes : la ville reste, et la partie continue librement"
 	# le blason d'Ewen en tête du cadre
 	var crest := TextureRect.new()
 	crest.texture = CREST
 	crest.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	_progress.get_parent().add_child(crest)
 	_progress.get_parent().move_child(crest, 0)
-	show_button = _add_button("Montrer", "Ramener la vue sur le but de la quête", show_goal)
+	show_button = _add_button("Objectif", "Amener la vue sur ce que montre la flèche", show_goal)
 	army_button = _add_button("Prendre l'armée", "Sélectionner Ewen et tous vos soldats, archers et chevaliers", _take_army)
-	hero_button = _add_button(str(Hero.value("nom", "Ewen")), "Sélectionner Ewen et ramener la vue sur lui", take_hero)
+	hero_button = _add_button("Où est %s ?" % Hero.value("nom", "Ewen"), "Sélectionner Ewen et ramener la vue sur lui", take_hero)
 
 func _add_button(text: String, tip: String, action: Callable) -> Button:
 	var b := Button.new()
@@ -276,7 +277,7 @@ func _on_hero_brought(type: int, _amount: int) -> void:
 	if current() == "or" and type == ResourceNode.Type.GOLD:
 		_delivered = true
 
-## Le bouton « Ewen » : sélectionné, sa fiche réduite, et la vue sur lui ; si
+## Le bouton « Où est Ewen ? » : sélectionné, sa fiche réduite, et la vue sur lui ; si
 ## la quête l'attendait, elle repart ensuite vers le but.
 func take_hero() -> void:
 	if _shown_phase == ASK_HERO and current() != "epee":
@@ -878,14 +879,40 @@ func _take_army() -> void:
 	game.select_army()
 	show_goal()
 
-## « Montrer » : la vue va sur le but de la quête.
+## « Objectif » : la vue va sur le but de la quête, à tout moment ; un cercle
+## s'y referme, pour qu'on le voie même quand la vue y est déjà.
 func show_goal() -> void:
 	_hold = 0.0
-	if current() == "meteorite":
-		game.glide_camera(_impact())
-		return
-	var goal: Variant = _next_producer() if current() == "assaut" and _joined else _goal(maxi(0, phase()))
-	if goal is Node2D:
-		game.glide_camera((goal as Node2D).position)
-	elif not goal is Control:
-		game.glide_camera(_hero_place())
+	_following = false
+	_march_joining = false
+	var at: Vector2 = goal_place()
+	game.glide_camera(at)
+	var ping := StoryPing.new()
+	ping.position = at
+	game._units_container.add_child(ping)
+
+## Où se trouve le but de la quête. Un bouton à toucher ou un ouvrage en cours
+## a son lieu aussi : la fiche d'Ewen, c'est Ewen ; la recherche, la
+## bibliothèque ; l'épée, la forge.
+func goal_place() -> Vector2:
+	var place: Node2D = null
+	match current():
+		"meteorite":
+			place = _vein() if _sky == 2 else null
+			if place == null:
+				return _impact()
+		"peche":
+			# à bord, tant qu'il pêche ou qu'il rentre : sa barque
+			place = _goal(phase()) as Node2D if not _is_busy() and phase() != ASK_HERO else _boat
+		"recherche":
+			place = game.libraries()[0] if not game.libraries().is_empty() else null
+		"forge":
+			place = _site("forge")
+		"epee":
+			place = _the_forge()
+		"assaut":
+			place = _next_producer() if _joined else _flag
+		_:
+			var goal: Variant = _goal(maxi(0, phase()))
+			place = goal as Node2D if goal is Node2D else null
+	return place.position if place != null and is_instance_valid(place) else _hero_place()

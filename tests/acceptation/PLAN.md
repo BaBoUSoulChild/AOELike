@@ -392,7 +392,7 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : les dix quêtes à la souris, en suivant la flèche, jusqu'à « Fin de l'histoire ».
 - B3 : les mêmes au doigt, sur un écran de téléphone couché (915 × 412).
 - B4 : recharger la page au milieu, « Continuer » : la même quête, Ewen sélectionné.
-- B5 : désélectionner Ewen : la flèche le montre, le bouton « Ewen » le reprend, et la vue repart vers le but.
+- B5 : désélectionner Ewen : la flèche le montre, « Où est Ewen ? » le reprend, et la vue repart vers le but.
 
 ## Relancer
 ```

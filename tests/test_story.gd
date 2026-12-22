@@ -129,6 +129,16 @@ func _ready_for(step: String) -> void:
 	check(await wait_until(func() -> bool: return guide._glide_wait <= 0.0 and not game.is_gliding(), 25.0), "la vue part vers le but")
 	await frames(2)
 
+## La vue au loin, « Objectif » la ramène sur le but, à ce moment de la quête.
+func _goal_shown(at: Vector2, what: String) -> void:
+	game._camera.position = game.clamp_camera(at + Vector2(1500.0, -900.0))
+	await frames(2)
+	guide.show_button.pressed.emit()
+	await wait_until(func() -> bool: return not game.is_gliding(), 5.0)
+	await frames(2)
+	var off: float = game._camera.position.distance_to(game.clamp_camera(at))
+	check(off < 90.0, "« Objectif » montre %s (à %d px)" % [what, roundi(off)])
+
 func _order_at(node: Node2D) -> void:
 	# au doigt, comme au téléphone : l'ordre passe aussi par le clic droit
 	game._handle_tap(node.position)
@@ -140,7 +150,8 @@ func _check_arrival() -> void:
 	game._deselect_all()
 	check(guide.target() == hero and guide.phase() == StoryGuide.ASK_HERO, "désélectionné : la flèche montre Ewen")
 	guide.hero_button.pressed.emit()
-	check(guide._has_hero(), "le bouton « Ewen » le reprend")
+	check(guide._has_hero(), "« Où est Ewen ? » le reprend")
+	await _goal_shown(guide._flag.position, "la bannière")
 	await _order_at(guide._flag)
 	check(guide.target() == null and guide.phase() == 1, "il marche : la flèche s'efface")
 	check(await wait_until(func() -> bool: return _done("arrivee"), 20.0), "il rejoint la bannière")
@@ -150,6 +161,7 @@ func _check_training() -> void:
 	await _order_at(guide.target())
 	check(await wait_until(func() -> bool: return guide.phase() == 1 and guide.target() is Button, 25.0), "arrivé, la flèche montre « S'entraîner »")
 	check(guide.target() == game._selection_panel._train and (guide.target() as Button).is_visible_in_tree(), "le bouton est à l'écran")
+	await _goal_shown(hero.position, "Ewen, quand il faut toucher sa fiche")
 	(guide.target() as Button).pressed.emit()
 	await frames(3)
 	check(guide._mates.size() >= 5, "les soldats s'entraînent avec lui (%d)" % guide._mates.size())
@@ -162,6 +174,10 @@ func _check_fishing() -> void:
 	await _ready_for("peche")
 	var boat: Variant = guide.target()
 	check(boat is FishingBoat and not (boat as FishingBoat).has_crew(), "la flèche montre la barque vide")
+	game._deselect_all()
+	await _goal_shown(boat.position, "la barque, même sans Ewen sélectionné")
+	guide._select_hero()
+	await frames(2)
 	# une barque pleine passe devant, sous le doigt
 	var busy: Boat = game.marine.boats.filter(func(b: Boat) -> bool: return b is FishingBoat and b.has_crew())[0]
 	var at: Vector2 = busy.position
@@ -169,7 +185,7 @@ func _check_fishing() -> void:
 	check(game.marine.boat_at(boat.position) == busy and game.marine.boat_at(boat.position, true) == boat,
 		"pour embarquer, la barque qui a de la place passe d'abord")
 	busy.position = at
-	# désélectionné en route : le bouton « Ewen » le reprend, puis la vue
+	# désélectionné en route : « Où est Ewen ? » le reprend, puis la vue
 	# repart vers la barque
 	game._deselect_all()
 	await frames(2)
@@ -185,8 +201,10 @@ func _check_fishing() -> void:
 	check(game.marine.selected.has(boat), "la barque est aussitôt sélectionnée")
 	var shoal: ResourceNode = guide.target() as ResourceNode
 	check(shoal != null and shoal.fish, "la flèche montre un banc")
+	await _goal_shown(shoal.position, "le banc de poissons")
 	var food: int = game._food
 	await _order_at(shoal)
+	await _goal_shown(boat.position, "la barque qui pêche")
 	Engine.time_scale = 3.0
 	check(await wait_until(func() -> bool: return _done("peche"), 120.0), "il pêche et rapporte son poisson")
 	Engine.time_scale = 1.0
@@ -196,6 +214,7 @@ func _check_gold() -> void:
 	await _ready_for("or")
 	var rock: ResourceNode = guide.target() as ResourceNode
 	check(rock != null and rock.resource_type == ResourceNode.Type.GOLD, "la flèche montre un rocher d'or")
+	await _goal_shown(rock.position, "le rocher d'or")
 	await _order_at(rock)
 	check(hero._target_resource == rock, "Ewen y va, sans question")
 	Engine.time_scale = 3.0
@@ -218,6 +237,7 @@ func _check_save() -> void:
 
 func _check_meteor() -> void:
 	var people: int = game._villagers.size()
+	await _goal_shown(guide._impact(), "la forêt")
 	Engine.time_scale = 3.0
 	check(await wait_until(func() -> bool: return _done("meteorite"), 60.0), "les météorites tombent sur la forêt")
 	Engine.time_scale = 1.0
@@ -230,7 +250,9 @@ func _check_metal() -> void:
 	await _ready_for("metal")
 	var vein: ResourceNode = guide.target() as ResourceNode
 	check(guide._has_hero() and vein != null and vein.resource_type == ResourceNode.Type.METAL, "la flèche montre le métal")
+	await _goal_shown(vein.position, "le métal")
 	await _order_at(vein)
+	await _goal_shown(guide._vein().position, "le métal, Ewen en route")
 	Engine.time_scale = 4.0
 	check(await wait_until(func() -> bool: return _done("metal"), 180.0), "Ewen le rapporte (%d)" % game._metal)
 	Engine.time_scale = 1.0
@@ -248,11 +270,13 @@ func _check_research() -> void:
 	game._select_building(lib)
 	await frames(2)
 	check(guide.target() == game._building_panel.get_research_button(), "puis « Recherches… »")
+	await _goal_shown(lib.position, "la bibliothèque, quand il faut toucher un bouton")
 	game.open_research_panel()
 	await frames(2)
 	var b: Button = guide.target() as Button
 	check(b == game.research_panel.get_button("forge_metal") and b.is_visible_in_tree() and not b.disabled, "puis la forge du métal céleste")
 	b.pressed.emit()
+	await _goal_shown(lib.position, "la bibliothèque, pendant la recherche")
 	Engine.time_scale = 3.0
 	var t0: float = game._clock
 	check(await wait_until(func() -> bool: return _done("recherche"), 90.0), "elle est découverte en %d s" % roundi(game._clock - t0))
@@ -265,6 +289,7 @@ func _check_forge() -> void:
 	check(site != null and site.type_id == "forge" and not site.built, "la flèche montre le chantier de la forge")
 	check(game._buildings.all(func(b: Building) -> bool:
 		return b == site or not site.tiles.any(func(t: Vector2i) -> bool: return b.tiles.has(t))), "la forge n'est sur aucun autre bâtiment")
+	await _goal_shown(site.position, "le chantier")
 	await _order_at(site)
 	check(hero.get_build_target() == site, "Ewen va bâtir")
 	Engine.time_scale = 3.0
@@ -280,7 +305,9 @@ func _check_sword() -> void:
 	await frames(2)
 	var b: Button = guide.target() as Button
 	check(b == game._building_panel.get_forge_button("arme") and not b.disabled, "puis « Forger une arme »")
+	await _goal_shown(forge.position, "la forge, quand il faut toucher un bouton")
 	b.pressed.emit()
+	await _goal_shown(forge.position, "la forge, pendant qu'on forge")
 	Engine.time_scale = 3.0
 	check(await wait_until(func() -> bool: return forge.has_stock(), 90.0), "l'artisan forge l'épée")
 	Engine.time_scale = 1.0
@@ -295,6 +322,7 @@ func _check_assault() -> void:
 	check(await wait_until(func() -> bool: return guide._glide_wait <= 0.0, 25.0), "dernière quête")
 	await frames(2)
 	check(guide.target() == guide._flag, "la flèche montre la bannière, devant l'armée")
+	await _goal_shown(guide._flag.position, "la bannière de l'armée")
 	await _order_at(guide._flag)
 	Engine.time_scale = 3.0
 	check(await wait_until(func() -> bool: return guide._joined, 40.0), "Ewen prend la tête de l'armée")
@@ -303,6 +331,7 @@ func _check_assault() -> void:
 	check(guide.army_button.visible and guide.target() == guide.army_button, "la flèche montre « Prendre l'armée »")
 	guide.army_button.pressed.emit()
 	check(game._selected_units.size() >= 30 and guide._has_hero(), "toute l'armée est sélectionnée, Ewen compris (%d)" % game._selected_units.size())
+	await _goal_shown(guide._next_producer().position, "la caserne ennemie")
 	var t0: float = game._clock
 	Engine.time_scale = 4.0
 	for i in 2:
@@ -316,6 +345,8 @@ func _check_assault() -> void:
 			check(guide._following and cam.position.distance_to(hero.position) < 900.0, "la vue accompagne Ewen")
 		var left: int = game.enemy_camp.producers_left()
 		await wait_until(func() -> bool: return game.enemy_camp.producers_left() < left, 400.0)
+		if i == 0:
+			await _goal_shown(guide._next_producer().position, "l'écurie, la caserne tombée")
 	Engine.time_scale = 1.0
 	check(game.enemy_camp.finished, "l'armée abat la caserne et l'écurie en %d s, %d combattants debout" % [roundi(game._clock - t0),
 		game._villagers.filter(func(h: Human) -> bool: return h.class_id in Forge.WEARERS).size()])

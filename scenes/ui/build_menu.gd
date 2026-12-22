@@ -21,6 +21,7 @@ var secondary: bool = false
 ## Les boutons, en une colonne, ou en deux (bois et pierre côte à côte)
 ## quand la place manque sous la fiche (recette du sprint 13).
 var _grid: GridContainer
+var compact: bool = false
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP  # un clic sur le menu ne donne pas d'ordre derrière
@@ -81,6 +82,23 @@ func set_columns(n: int) -> void:
 
 func get_columns() -> int:
 	return _grid.columns
+
+## Des lignes plus basses, quand tout le catalogue ne tient pas à l'écran
+## (21 lignes avec les bâtiments de la rive, sprint 23).
+func set_compact(on: bool) -> void:
+	if compact == on:
+		return
+	compact = on
+	_grid.add_theme_constant_override("v_separation", 1 if on else 3)
+	for b: Button in _buttons.values():
+		for state: String in ["normal", "hover", "pressed", "disabled"]:
+			b.remove_theme_stylebox_override(state)
+			if on:
+				var box: StyleBox = b.get_theme_stylebox(state).duplicate()
+				box.content_margin_top = 0.5
+				box.content_margin_bottom = 0.5
+				b.add_theme_stylebox_override(state, box)
+	reset_size()
 
 static func _key(id: String, mat: String) -> String:
 	return "%s:%s" % [id, mat]

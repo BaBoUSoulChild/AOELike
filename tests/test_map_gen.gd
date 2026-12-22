@@ -81,8 +81,22 @@ func _check_plan_rules() -> void:
 	var lo: float = Carte.num("depart", "gisement_min", 12.0)
 	var hi: float = Carte.num("depart", "gisement_max", 20.0)
 	check(wood >= Carte.whole("depart", "bois_arbres", 14), "un bois à distance raisonnable du village (%d arbres)" % wood)
-	check(g.count_near(MapGen.Thing.GOLD, lo, hi) >= 4 and g.count_near(MapGen.Thing.STONE, lo, hi) >= 4,
-		"un groupe d'or et un groupe de pierre entre %d et %d m" % [roundi(Echelle.metres(lo)), roundi(Echelle.metres(hi))])
+	# décision du PO (22/12) : une toute petite part vers 50 m, le reste isolé
+	for map_seed: int in [777, 1, 2, 3]:
+		var m: MapGen = g
+		if map_seed != 777:
+			m = MapGen.new()
+			# une carte sur deux avec un camp ennemi (#80)
+			m.generate(192, 192, map_seed, 6, EnemyCamp.SIZE if map_seed % 2 == 1 else Vector2i.ZERO)
+		for kind: int in [MapGen.Thing.GOLD, MapGen.Thing.STONE]:
+			var name: String = "or" if kind == MapGen.Thing.GOLD else "pierre"
+			var close: int = m.count_near(kind, lo, hi)
+			var share: float = 100.0 * close / m.count(kind)
+			check(close == 3 and m.count_near(kind, 0.0, hi) == 3 and share < 8.0,
+				"graine %d, %s : 3 rochers entre %d et %d m, soit %.1f %% de la carte" % [map_seed, name,
+					roundi(Echelle.metres(lo)), roundi(Echelle.metres(hi)), share])
+			check(m.count_near(kind, hi + 0.01, m.deposit_min_distance() - 0.01) == _cave_rocks_near(m, kind),
+				"aucun autre groupe à moins de %d m, sauf la pierre des grottes" % roundi(Echelle.metres(m.deposit_min_distance())))
 	var c: Vector2 = Vector2(g.tc_tile) / 192.0
 	check(c.x > 0.25 and c.x < 0.75 and c.y > 0.25 and c.y < 0.75, "la Maison commune est dans le milieu de la carte")
 	# tout est relié
@@ -93,6 +107,19 @@ func _check_plan_rules() -> void:
 			if g.walkable(Vector2i(x, y)) and reached[y * 192 + x] == 0:
 				cut_off += 1
 	check(cut_off == 0, "chaque pré, chaque clairière est relié au village (%d tuiles de poches comblées, %d tuiles taillées)" % [g.filled, g.carved])
+
+## Les rochers de pierre qui entourent une grotte, plus près que les groupes.
+func _cave_rocks_near(m: MapGen, kind: int) -> int:
+	var n: int = 0
+	if kind != MapGen.Thing.STONE:
+		return n
+	for top: Vector2i in m.caves:
+		for dy in range(-1, Cave.SIZE.y + 1):
+			for dx in range(-1, Cave.SIZE.x + 1):
+				var t: Vector2i = top + Vector2i(dx, dy)
+				if m.thing_at(t) == MapGen.Thing.STONE and m.tc_distance(t) < m.deposit_min_distance():
+					n += 1
+	return n
 
 func _check_determinism() -> void:
 	var a := MapGen.new()
@@ -111,11 +138,14 @@ func _check_game() -> void:
 		"la partie pose sa Maison commune où le plan l'a mis")
 	var trees: int = 0
 	var gold: int = 0
+	var full: bool = true
 	for n: ResourceNode in game._resource_nodes:
 		if n.resource_type == ResourceNode.Type.WOOD:
 			trees += 1
 		elif n.resource_type == ResourceNode.Type.GOLD:
 			gold += 1
+			full = full and n.quantity == 100
+	check(full and gold == g.count(MapGen.Thing.GOLD), "tous les rochers d'or du plan sont là, 100 or chacun")
 	check(trees >= g.count(MapGen.Thing.TREE) * 0.95 and gold >= g.count(MapGen.Thing.GOLD) * 0.9,
 		"les arbres et les rochers du plan sont sur la carte (%d arbres, %d rochers d'or)" % [trees, gold])
 	check(game._ground.has_terrain() and game._ground.visible, "le sol montre le sous-bois et les collines")

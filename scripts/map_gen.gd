@@ -344,6 +344,8 @@ func shore_distances(cap: int) -> PackedByteArray:
 	return out
 
 ## Groupes de rochers d'or et de pierre ; la pierre préfère les collines.
+## Décision du PO (22/12) : ils sont loin du village, dans les zones
+## inhabitées ; seul le petit groupe du départ est proche (_fair_start).
 func _place_deposits() -> void:
 	var area: float = float(width * height) / 10000.0
 	for kind: int in [Thing.GOLD, Thing.STONE]:
@@ -355,13 +357,29 @@ func _place_deposits() -> void:
 				_grow_cluster(c, _rng.randi_range(Carte.whole("gisements", "rochers_min", 4),
 					Carte.whole("gisements", "rochers_max", 7)), kind)
 
+## Un groupe pousse autour de son centre : il peut s'en approcher d'autant.
+const CLUSTER_REACH: float = 6.0
+
+## Aucun groupe de rochers à moins de tant de tuiles de la Maison commune, le
+## groupe du départ mis à part (moins sur une petite carte).
+func deposit_min_distance() -> float:
+	return minf(Carte.num("gisements", "distance_min", 40.0), 0.3 * float(mini(width, height)))
+
+## Vrai si ce point est trop près du camp ennemi (#80), qui est habité.
+func _near_camp(t: Vector2i) -> bool:
+	if camp_top.x < 0:
+		return false
+	var centre: Vector2 = Vector2(camp_top) + Vector2(camp_size) / 2.0
+	return Vector2(t).distance_to(centre) < Carte.num("gisements", "distance_camp", 20.0)
+
 func _deposit_spot(prefer_hill: bool) -> Vector2i:
 	var fallback := Vector2i(-1, -1)
-	for attempt in 60:
+	var far: float = deposit_min_distance() + CLUSTER_REACH
+	for attempt in 200:
 		var t := Vector2i(_rng.randi_range(2, width - 3), _rng.randi_range(2, height - 3))
 		if things[index(t)] != Thing.NONE or ground[index(t)] == Ground.FOREST:
 			continue
-		if tc_distance(t) < Carte.num("depart", "zone_libre", 7.0) + 4.0:
+		if tc_distance(t) < far or _near_camp(t):
 			continue
 		if not prefer_hill or ground[index(t)] == Ground.HILL:
 			return t
@@ -369,8 +387,8 @@ func _deposit_spot(prefer_hill: bool) -> Vector2i:
 			fallback = t
 	return fallback
 
-## Un départ équitable : rien près de la Maison commune ; un bois, un groupe d'or
-## et un groupe de pierre à distance raisonnable, quoi qu'ait tiré le bruit.
+## Un départ équitable : rien près de la Maison commune ; un bois, un petit
+## groupe d'or et un petit groupe de pierre à une cinquantaine de mètres.
 func _fair_start() -> void:
 	var free_r: float = Carte.num("depart", "zone_libre", 7.0)
 	for y in range(tc_tile.y - ceili(free_r) - 1, tc_tile.y + ceili(free_r) + 2):
@@ -383,15 +401,16 @@ func _fair_start() -> void:
 	var want: int = Carte.whole("depart", "bois_arbres", 14)
 	if count_near(Thing.TREE, wood_lo, wood_hi) < want:
 		_grow_cluster(_ring_spot(wood_lo + 1.0, wood_hi - 1.0), want, Thing.TREE)
-	var dep_lo: float = Carte.num("depart", "gisement_min", 12.0)
+	var dep_lo: float = Carte.num("depart", "gisement_min", 14.0)
 	var dep_hi: float = Carte.num("depart", "gisement_max", 20.0)
-	var dep_min: int = Carte.whole("gisements", "rochers_min", 4)
+	var dep_n: int = Carte.whole("depart", "gisement_rochers", 3)
 	for kind: int in [Thing.GOLD, Thing.STONE]:
-		# un amas peut déborder de l'anneau : on recommence, quelques fois
-		for attempt in 5:
-			if count_near(kind, dep_lo, dep_hi) >= dep_min:
+		# la place peut manquer autour du point tiré : on recommence, quelques fois
+		for attempt in 20:
+			var missing: int = dep_n - count_near(kind, 0.0, dep_hi)
+			if missing <= 0:
 				break
-			_grow_cluster(_ring_spot(dep_lo + 1.0, dep_hi - 1.0), dep_min + 1, kind)
+			_grow_cluster(_ring_spot(dep_lo + 1.0, dep_hi - float(dep_n)), missing, kind)
 
 ## Près de la Maison commune, pas de grande cime qui le recouvre (audit de la V1,
 ## #167) : à moins de « zone_sans_grand_arbre » tuiles, un saule devient un

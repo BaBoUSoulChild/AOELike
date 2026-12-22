@@ -79,7 +79,7 @@ func _check_values() -> void:
 		and Encyclopedia.value_text("villageois.cadence") == "1,5"
 		and Encyclopedia.value_text("jeu.cout_villageois") == Costs.text(game.villager_cost())
 		and Encyclopedia.value_text("villageois.charge") == "30"
-		and Encyclopedia.value_text("ressource.quantite") == "50",
+		and Encyclopedia.value_text("ressource.quantite") == "100",
 		"les chiffres sont lus dans les réglages : PV %s, cadence %s, prix %s, charge %s"
 		% [Encyclopedia.value_text("villageois.pv"), Encyclopedia.value_text("villageois.cadence"),
 			Encyclopedia.value_text("jeu.cout_villageois"), Encyclopedia.value_text("villageois.charge")])

@@ -8,7 +8,7 @@ Un tutoriel guidé, en six étapes, pour une première partie. Il se lance depui
 ## Comment ça marche
 - Six étapes, dans l'ordre : cueillir des baies, produire un villageois, couper du bois, bâtir une [maison](maison), bâtir une [caserne](caserne), former un [soldat](soldat).
 - En haut de l'écran, un cadre donne l'étape en cours, sa progression (« 3 / 6 ») et une phrase courte qui dit quoi faire, à la souris ou au doigt.
-- Une flèche dorée montre ce qu'il faut toucher sur la carte ; un cadre doré entoure le bouton à cliquer.
+- Une flèche rouge bordée d'or montre ce qu'il faut toucher sur la carte ; un cadre doré entoure le bouton à cliquer.
 - Pendant un chantier, le cadre donne son avancement (« Chantier : 40 % ») ; les chantiers du tutoriel montent {tutoriel.chantier} fois plus vite que dans une partie.
 - Une flèche hors de la vue ? La vue glisse jusqu'à elle. Les messages s'effacent quand ils passent sur la flèche, et trois au plus s'affichent à la fois.
 - Pas assez de bois pour la caserne ? La consigne dit ce qui manque, et la flèche montre un arbre : vos villageois en rapportent.

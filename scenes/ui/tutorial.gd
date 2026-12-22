@@ -314,7 +314,7 @@ func _toasts_yield() -> void:
 	if pointer.kind != TutorialPointer.Kind.WORLD or not visible:
 		toasts.yield_rect = Rect2()
 		return
-	var half: float = 18.0
+	var half: float = TutorialPointer.arrow_size().x * 0.5
 	toasts.yield_rect = Rect2(pointer.tip.x - half, pointer.tip.y - TutorialPointer.LENGTH, half * 2.0,
 		TutorialPointer.LENGTH + 8.0)
 

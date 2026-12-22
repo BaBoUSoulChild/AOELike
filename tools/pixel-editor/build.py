@@ -346,6 +346,8 @@ SPRITES = (
             ("ble", "blé"), ("viande", "viande"), ("chantier", "chantier"),
             ("reparation", "réparation"), ("ennemi", "ennemi"), ("siege", "assaut"),
             ("entrainement", "entraînement"), ("repos", "repos")]]
+    + [{"key": "tutorial_arrow", "label": "Flèche du tutoriel", "png": UI + "tutorial_arrow.png", "ui": 46,
+        "frames": ("scenes/ui/tutorial_pointer.gd", "ARROW_FRAMES")}]
     # têtes de la vue de loin (#128), montrées à l'échelle 1
     + [{"key": f"far_{w}", "label": f"Tête vue de loin : {wl}", "png": UI + f"far_{w}.png", "ui": 38}
        for w, wl in [("villager", "villageois"), ("artisan", "artisan"), ("soldier", "soldat et pillard"), ("archer", "archer"),

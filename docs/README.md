@@ -60,7 +60,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Bibliothèque | Bâtiment | 🟢 en jeu (#85) | 21/12 | [Bâtiments](05-batiments.md#bibliothèque) |
 | Forge | Bâtiment | 🟢 en jeu (#86 : armes et armures en métal céleste) | 21/12 | [Bâtiments](05-batiments.md#forge) |
 | Digue | Bâtiment | 🟢 en jeu (#76) | 21/12 | [Bâtiments](05-batiments.md#digue) |
-| Marché | Bâtiment | 🟢 en jeu, version simple (décision 100) ; pièces et marchands au backlog (#87) | 22/12 | [Bâtiments](05-batiments.md#marché) |
+| Marché | Bâtiment | 🟢 en jeu, version simple (décision 101) ; pièces et marchands au backlog (#87) | 22/12 | [Bâtiments](05-batiments.md#marché) |
 | Bois, or | Stock | 🟢 en jeu | — | [Ressources](06-ressources.md#61-les-stocks-du-village) |
 | Nourriture | Stock | 🟢 en jeu (#52, #71) | Sprint 8 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
 | Pierre | Stock | 🟢 en jeu (#70) | Sprint 10 | [Ressources](06-ressources.md#61-les-stocks-du-village) |

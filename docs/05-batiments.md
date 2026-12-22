@@ -209,7 +209,7 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Si elle est détruite | Le forgeron sort ; la commande en cours attend une forge debout 🟢 |
 
 ### Marché
-🟢 **En jeu** en version simple (décision 100, 22/12) : de l'or contre du bois ou de la nourriture, sans fin, dès le départ. Les pièces, les marchands et les autres villages restent au backlog (#87), avec la technique « Monnaie » (#85) 🔵. Code : `Market` (`scenes/entities/market.gd`), `Trade` (`scripts/trade.gd`, le cours), `[marche]` de `batiments.cfg`.
+🟢 **En jeu** en version simple (décision 101, 22/12) : de l'or contre du bois ou de la nourriture, sans fin, dès le départ. Les pièces, les marchands et les autres villages restent au backlog (#87), avec la technique « Monnaie » (#85) 🔵. Code : `Market` (`scenes/entities/market.gd`), `Trade` (`scripts/trade.gd`, le cours), `[marche]` de `batiments.cfg`.
 
 | Caractéristique | Valeur |
 |---|---|

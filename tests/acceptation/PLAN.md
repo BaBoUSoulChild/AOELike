@@ -359,7 +359,7 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B3 : un soldat et un chevalier contre un sanglier ou un pillard : traînée et éclat bleus.
 - Aperçu du 22/12 : `/mnt/project-files/coups-outils/`.
 
-## L'or, la pierre et le marché (22/12, décisions 99 et 100)
+## L'or, la pierre et le marché (22/12, décisions 100 et 101)
 - A : `map_gen` (3 rochers de chaque vers 50 m, le reste à 120 m au moins, 100 par rocher), `market` (échange, hausse, baisse, sauvegarde, ruine).
 - B1 : nouvelle partie : sur la mini-carte, un petit groupe d'or et un de pierre près du village, les autres loin. Miner l'or du départ, bâtir une caserne, former un soldat.
 - B2 : bâtir un marché (175 bois), échanger du bois puis de la nourriture : +20 or à chaque fois, les deux prix montent ; attendre 2 minutes, ils baissent d'un cran.

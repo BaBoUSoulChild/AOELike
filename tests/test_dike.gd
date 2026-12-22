@@ -24,6 +24,7 @@ func run() -> void:
 	await _check_chain()
 	await _check_chain_touch()
 	await _check_gate()
+	await _check_gate_first()
 	Engine.time_scale = 1.0
 
 func _at(dx: float, dy: float) -> Vector2:
@@ -279,3 +280,41 @@ func _check_gate() -> void:
 	await frames(2)
 	check(not grid.find_path(_at(-5, 1), _at(0, 0), true).is_empty() or not grid.last_failed, "la porte en ruine laisse passer tout le monde")
 	_remove_dikes()
+
+## L'autre façon : la porte d'abord, puis les tronçons de chaque côté, dans
+## un sens ou dans l'autre.
+func _check_gate_first() -> void:
+	for dir: Vector2i in [Vector2i(0, 1), Vector2i(1, 0)]:
+		var name_dir: String = "selon y" if dir.y == 1 else "selon x"
+		var across := Vector2(dir.y, dir.x)
+		var v: Human = _ready_villager(-across.x * 3.0, -across.y * 3.0)
+		_select(v)
+		game._wood = 100
+		game._stone = 300
+		game.start_placement("porte_digue", "pierre")
+		_click(_at(0, 0))
+		var gate := game.dike_at(base) as DikeGate
+		check(gate != null and not game.is_placing(), "la porte d'abord, sur un emplacement libre (%s)" % name_dir)
+		game.start_placement("digue", "pierre")
+		for i: int in [-1, -2, 1, 2]:
+			_click(_at(dir.x * i, dir.y * i))
+		game.cancel_placement()
+		dikes.assign(_sites())
+		check(dikes.size() == 5 and gate.along_y() == (dir.y == 1) and gate.links == (12 if dir.y == 1 else 3),
+			"les tronçons se raccordent des deux côtés, la porte se tourne dans leur sens (%s)" % name_dir)
+		check(await wait_until(func() -> bool: return dikes.all(func(d: Dike) -> bool: return d.built), 200.0),
+			"le villageois bâtit la porte et toute la ligne (%s)" % name_dir)
+		v.stop()
+		v.position = _at(-across.x * 3.0, -across.y * 3.0)
+		var who: Array[Human] = [v]
+		game._handle_move(_at(across.x * 3.0, across.y * 3.0), who)
+		var used: Array[bool] = [false]
+		await wait_until(func() -> bool:
+			if IsoUtils.round_tile(IsoUtils.screen_to_tile(v.position)) == base:
+				used[0] = true
+			return not v._moving, 30.0)
+		check(used[0] and v.position.distance_to(_at(across.x * 3.0, across.y * 3.0)) < 30.0, "et il traverse par la porte (%s)" % name_dir)
+		game._deselect_all()
+		await shot("porte-d-abord-" + ("y" if dir.y == 1 else "x"), gate.position, 1.4)
+		_remove_dikes()
+		await frames(2)

@@ -9,7 +9,7 @@ Le village a sa musique, en 8 bits, comme sur les consoles d'autrefois : quatre 
 - **La vague arrive**, ou un ennemi frappe un des vôtres ou un bâtiment : la musique du combat éclate tout de suite. Un sanglier, lui, ne la déclenche pas.
 - **Un séisme** : aux premiers grondements, la sirène, puis la tension ; au choc, une musique sombre au tambour grave, une vingtaine de secondes, puis le calme.
 - **Plus un coup depuis 15 secondes** et plus de vague : le calme revient. Une vague repoussée a droit à sa fanfare.
-- **Les bruitages** : la hache sur les arbres, la pioche sur la pierre et l'or, le marteau des chantiers et des réparations, l'épée au combat, un « ding » quand un habitant arrive, la foudre, un bâtiment qui s'écroule, le grondement d'un séisme et le fracas de ce que la faille avale. On entend ce qui se passe près de ce que l'on regarde.
+- **Les bruitages** : la hache sur les arbres, la pioche sur la pierre et l'or, le marteau des chantiers et des réparations, l'épée au combat, un « ding » quand un habitant arrive, la foudre, un bâtiment qui s'écroule, le grondement d'un séisme, le fracas de ce que la faille avale, et le babil d'un habitant qui vous fait coucou quand vous le choisissez. On entend ce qui se passe près de ce que l'on regarde.
 - Deux réglages, sur l'écran titre (Réglages) et dans le menu de la partie : **Musique** (coupée, douce, normale, forte) et **Bruitages** (coupés, doux, normaux, forts). Ils sont gardés d'une partie à l'autre.
 - Dans le navigateur, le son démarre au premier clic ou à la première touche : les navigateurs coupent le son d'une page tant qu'on ne l'a pas touchée.
 

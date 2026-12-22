@@ -345,7 +345,7 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - A : `zoom_on_select` (10), `reveal_selection`.
 - B1 : nouvelle partie, cliquer un villageois : sa fiche s'ouvre, la vue zoome à fond et le montre au milieu de la place à droite de la fiche et du menu « Construire ».
 - B2 : au doigt, même chose avec un tap.
-- B2b : pendant le zoom, il fait coucou de la main et sa réplique (« Je vais bien ! »…) reste lisible une fois le zoom fini.
+- B2b : pendant le zoom, il fait coucou de la main et sa réplique (« Je vais bien ! »…) reste lisible une fois le zoom fini ; il babille d'une petite voix aiguë, une syllabe par geste de la main (22/12).
 - B3 : un rectangle autour d'un seul villageois, ou un double-clic : pas de zoom ni de coucou ; glisser la vue ou la molette pendant le zoom l'arrête.
 - Captures du 21/12 : `/mnt/project-files/zoom-selection/`.
 

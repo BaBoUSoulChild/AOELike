@@ -785,6 +785,7 @@ Demande du PO du 21/12, capture de l'écran « Victoire ! » à l'appui : « res
 - Pas de zoom au rectangle, au double-clic, à Ctrl+clic, en multi-sélection ni aux jumelles ; glisser, la molette ou le clavier l'arrêtent. Le glissement horizontal du #144 reste pour les autres sélections. Réglé par `reveal_selection`, coupé dans les tests (sauf `test_reveal_selection` et `test_zoom_on_select`) et derrière l'écran titre.
 - Vérifié dans Chromium sur une version compilée : captures dans `/mnt/project-files/zoom-selection/`.
 - Coucou : pendant le zoom, il fait coucou de la main (`Unit.wave`, clip `UnitAnimations.WAVE`, 2,4 s) et sa bulle « comment il va », dite au clic, dure le temps du zoom en plus. Dessins `<qui>_wave.png` (villageois, artisan, soldat, sorcière ; 4 images de face) tirés par `make_humans_v2.py --wave`, qui ne réécrit pas les autres dessins ; ils sont dans l'atelier (à republier après la fusion). Sans dessin (chevalier) : de petits sauts.
+- Babil (22/12) : pendant le coucou, il babille d'une petite voix aiguë, une syllabe par image du geste (bruitage `babil`, `tools/music/partitions.py`, 8 × 1/6 s, la longueur suit `Villager.WAVE_FPS`). Pour ajouter un son sans réécrire les autres OGG : lancer `build.py`, puis remettre les autres fichiers avec `git checkout` (l'encodeur ne rend pas des fichiers identiques).
 - À surveiller : sur un petit écran en portrait, le menu « Construire » laisse peu de place ; la place libre ne descend pas sous le quart droit de l'écran.
 
 ## 4. Décisions du PO à retenir

@@ -387,7 +387,8 @@ GATHER = {
 ## Les gestes qui ont leur propre allure : poses, avancée, buste penché, abaissé.
 GESTURES = {
     'sickle': (REAP, SWING_AT, [1, 0, 6, 9, 7, 3], [1, 0, 3, 4, 3, 2]),
-    'berry': (GATHER, [0.45, 0.85, 1.0, 0.8, 0.3, 0.0], [3, 6, 7, 5, 2, 0], [1, 2, 3, 2, 1, 0]),
+    # le corps ne fait que trembler, d'un pixel à la tête (demande du PO, 22/12)
+    'berry': (GATHER, [0.45, 0.85, 1.0, 0.8, 0.3, 0.0], [3, 3, 4.5, 4.5, 3, 3], [1, 1, 1, 1, 1, 1]),
 }
 ## Le geste en cours de dessin (use_gesture).
 GESTURE = (SWINGS, SWING_AT, SWING_LEAN, SWING_DROP)

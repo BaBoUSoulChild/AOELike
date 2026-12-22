@@ -1228,9 +1228,9 @@ func stop() -> void:
 func _chop(resource: ResourceNode) -> void:
 	var to: Vector2 = resource.position - position
 	_face(to)
-	# un tronc ou un buisson est mince : il fait un pas vers lui pour l'atteindre
-	var thin: bool = resource.is_tree() or (resource.berries and resource.farm == null)
-	_start_swing(to, clampf(to.length() - CHOP_REACH, 0.0, CHOP_STEP) if thin else 0.0)
+	# un tronc est mince : il fait un pas vers lui pour l'atteindre. Au buisson,
+	# il se tient déjà à portée (ResourceNode.BUSH_SLOT_RADIUS) et ne bouge pas
+	_start_swing(to, clampf(to.length() - CHOP_REACH, 0.0, CHOP_STEP) if resource.is_tree() else 0.0)
 
 ## Arrivé, il se tourne vers l'ouvrage avant son premier coup.
 func _face_work(work: Node2D) -> void:

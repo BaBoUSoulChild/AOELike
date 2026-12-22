@@ -138,6 +138,8 @@ func _check_food_gestures() -> void:
 		v._start_swing(Vector2(40, 0))
 		check(v._swing_tool() == work[2] and HitSpark.TEXTURES.has(work[2]) and v._impact_points().size() == 5,
 			"%s : et ses étincelles" % work[1])
+		v._chop(res)
+		check(v._step == Vector2.ZERO, "%s : le corps reste en place, sans va-et-vient" % work[1])
 		k._target_resource = res
 		k._gather_type = ResourceNode.Type.FOOD
 		k._state = Unit.State.COLLECTING

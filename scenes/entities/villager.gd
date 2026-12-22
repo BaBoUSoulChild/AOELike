@@ -69,7 +69,7 @@ const ATTACK_IMPACT: int = 3
 const IMPACT_POINTS: Array[Vector2] = [Vector2(25, -12), Vector2(24, -4), Vector2(17, -3), Vector2(31, -33), Vector2(19, -46)]
 ## Les mêmes pour la faucille et la cueillette, communs aux humains à pied.
 const REAP_POINTS: Array[Vector2] = [Vector2(14, 2), Vector2(17, 3), Vector2(3, 3), Vector2(33, -16), Vector2(30, -30)]
-const GATHER_POINTS: Array[Vector2] = [Vector2(17, -18), Vector2(20, -12), Vector2(12, -8), Vector2(22, -23), Vector2(17, -31)]
+const GATHER_POINTS: Array[Vector2] = [Vector2(17, -21), Vector2(20, -14), Vector2(12, -10), Vector2(22, -26), Vector2(17, -34)]
 ## Mort : une bande de 4 images vue de profil, regard à droite (retournée
 ## quand il regarde à gauche) ; la dernière, le corps au sol, reste affichée.
 const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/villager_death.png")

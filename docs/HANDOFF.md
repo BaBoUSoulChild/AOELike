@@ -801,7 +801,7 @@ Demande du PO du 21/12, capture de l'écran « Victoire ! » à l'appui : « res
 - `IMPACT_POINTS` (Villager, Knight) dit où tombe le coup : le script affiche les points calculés ; à recopier si les poses changent (+2 en y ; ceux du chevalier sont avancés jusqu'à l'adversaire).
 - L'arbre tremble à 0,06 s (au moment de l'impact), un peu plus fort et plus longtemps.
 - Aperçu : `/mnt/project-files/coups-outils/`. L'atelier est à republier après la fusion.
-- La cueillette et la moisson (22/12, décision 96, PR à fusionner) : la faucille au champ (`UnitAnimations.REAP`), la main et le panier aux baies (`GATHER`), pour le villageois, l'artisan et le soldat ; poses dans `GESTURES` (`make_humans_v2.py`). Sans dessin, pas de geste : la viande, et le chevalier au champ.
+- La cueillette et la moisson (22/12, décision 96, PR à fusionner) : la faucille au champ (`UnitAnimations.REAP`), la main et le panier aux baies (`GATHER`), pour le villageois, l'artisan et le soldat ; poses dans `GESTURES` (`make_humans_v2.py`). Au buisson, il se tient à portée de main (`ResourceNode.BUSH_SLOT_RADIUS`) et son corps ne bouge que d'un pixel (retour du PO, 22/12). Sans dessin, pas de geste : la viande, et le chevalier au champ.
 - Animations : le PO laisse Claude les mener sans demander (22/12) ; il valide sur des images et un mp4.
 - Le marteau des chantiers (22/12, décision 95, PR à fusionner) : le villageois et le soldat bâtissent et réparent au marteau (`UnitAnimations.BUILD`, `<qui>_build_<direction>.png`). Le chevalier, en selle, et la sorcière gardent leur arme. Un coup commencé garde son outil jusqu'au bout (`Unit._swing_name`). L'atelier est à republier après la fusion.
 

@@ -8,6 +8,7 @@ func run() -> void:
 	await _check_swing_and_guard()
 	await _check_mining()
 	await _check_hammer()
+	await _check_food_gestures()
 	await _check_death_drawing()
 
 func _check_clips() -> void:
@@ -114,6 +115,45 @@ func _check_hammer() -> void:
 		check(hammer and lit and h._current_clip() == UnitAnimations.BUILD,
 			"%s : il bâtit au marteau, jusqu'au bout du dernier coup" % h.class_id)
 	s.queue_free()
+	await frames(1)
+
+## La nourriture (22/12) : la main aux baies, la faucille au champ, avec leurs
+## étincelles ; le chevalier, sans dessin, n'y donne pas de coup d'épée.
+func _check_food_gestures() -> void:
+	var v: Villager = game._villagers[2]
+	var k: Knight = Knight.new()
+	game._units_container.add_child(k)
+	var bush := ResourceNode.new()
+	bush.resource_type = ResourceNode.Type.FOOD
+	bush.berries = true
+	var field := ResourceNode.new()
+	field.resource_type = ResourceNode.Type.FOOD
+	field.farm = game._town_center
+	var meat := ResourceNode.new()
+	meat.resource_type = ResourceNode.Type.FOOD
+	for work: Array in [[bush, UnitAnimations.GATHER, &"berry"], [field, UnitAnimations.REAP, &"sickle"],
+			[meat, UnitAnimations.BUTCHER, &"knife"]]:
+		var res: ResourceNode = work[0]
+		v._target_resource = res
+		v._gather_type = ResourceNode.Type.FOOD
+		v._state = Unit.State.COLLECTING
+		check(v._is_striking() and v._work_clip() == work[1], "%s : le villageois a son geste" % work[1])
+		v._start_swing(Vector2(40, 0))
+		check(v._swing_tool() == work[2] and HitSpark.TEXTURES.has(work[2]) and v._impact_points().size() == 5,
+			"%s : et ses étincelles" % work[1])
+		v._chop(res)
+		check(v._step == Vector2.ZERO, "%s : le corps reste en place, sans va-et-vient" % work[1])
+		k._target_resource = res
+		k._gather_type = ResourceNode.Type.FOOD
+		k._state = Unit.State.COLLECTING
+		check(not k._is_striking(), "%s : le chevalier récolte sans coup d'épée" % work[1])
+	for h: Human in [v, k]:
+		h._swing = 0.0
+		h.stop()
+	k.queue_free()
+	bush.free()
+	field.free()
+	meat.free()
 	await frames(1)
 
 func _check_death_drawing() -> void:

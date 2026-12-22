@@ -353,6 +353,7 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - A : `villager_art` (élan, coup, éclat, garde, pioche), `tree_cut`, `building_damage`.
 - B1 : envoyer un villageois couper un arbre, zoomer : il lève sa hache, frappe avec une traînée, une étoile éclate sur le tronc et des étincelles scintillent ; l'arbre tremble au même moment.
 - B2 : même chose sur la pierre ou l'or, à la pioche ; et sur un chantier ou une réparation, au marteau, avec un artisan, un villageois et un soldat.
+- B2b : au champ, il moissonne à la faucille et des brins volent ; au buisson, il cueille à la main, le panier au bras, avec quelques étincelles roses ; son corps reste en place, à un pixel près. À la carcasse, il se penche et découpe au couteau, sans avancer ni reculer.
 - B3 : un soldat et un chevalier contre un sanglier ou un pillard : traînée et éclat bleus.
 - Aperçu du 22/12 : `/mnt/project-files/coups-outils/`.
 

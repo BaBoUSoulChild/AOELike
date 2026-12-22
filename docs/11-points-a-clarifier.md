@@ -36,6 +36,7 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 |---|---|---|---|
 | 94 | Comment rendre visibles les coups de hache, de marteau et d'épée ? | Des gestes plus expressifs, où l'on voit le coup, et un effet de bande dessinée, voire scintillant, à l'impact, pour le villageois, l'artisan, le soldat et le chevalier. Claude y ajoute la pioche : les mineurs n'avaient aucun geste. | [Humains](03-humains.md), [Direction artistique](12-direction-artistique.md) |
 | 95 | Donner un marteau au villageois et au soldat sur les chantiers, à la place de la hache et de l'épée ? | Oui, « logique ». Pour bâtir et pour réparer. | [Humains](03-humains.md) |
+| 96 | Animer aussi la cueillette des baies et la moisson ? Et les animations suivantes ? | Oui. Claude mène les chantiers d'animation sans demander, puis fournit des images et un mp4 que le PO valide. | [Humains](03-humains.md) |
 
 ### 21 décembre 2026, le zoom sur le personnage choisi
 

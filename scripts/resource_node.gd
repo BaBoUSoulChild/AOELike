@@ -180,6 +180,13 @@ var _falling: Sprite2D = null
 ## l'une de l'autre (voir Unit.PERSONAL_SPACE).
 const SLOT_COUNT: int = 8
 const SLOT_RADIUS: Vector2 = Vector2(56.0, 28.0)
+## Autour d'un buisson : à portée de main, sans faire un pas à chaque baie (22/12).
+const BUSH_SLOT_RADIUS: Vector2 = Vector2(38.0, 24.0)
+## Autour d'une carcasse, à portée de couteau : un lapin est tout petit (son
+## dessin fait moins de SMALL_CARCASS pixels de large), on s'en approche plus.
+const CARCASS_SLOT_RADIUS: Vector2 = Vector2(36.0, 22.0)
+const SMALL_CARCASS_SLOT_RADIUS: Vector2 = Vector2(24.0, 16.0)
+const SMALL_CARCASS: int = 32
 ## Autour d'un rocher : SLOT_RADIUS × ROCK_SCALE × ROCK_SLOT_FACTOR.
 const ROCK_SLOT_FACTOR: float = 1.22
 var _slot_owners: Array = []
@@ -549,11 +556,16 @@ func _slot_walled(i: int) -> bool:
 func _slot(i: int) -> Vector2:
 	if resource_type in [Type.GOLD, Type.STONE, Type.METAL]:
 		return ROCK_CENTER + slot_offset(i) * ROCK_SCALE * ROCK_SLOT_FACTOR
+	if berries and farm == null:
+		return slot_offset(i, BUSH_SLOT_RADIUS)
+	if not food_textures.is_empty():
+		var small: bool = food_textures[0].get_width() < SMALL_CARCASS
+		return slot_offset(i, SMALL_CARCASS_SLOT_RADIUS if small else CARCASS_SLOT_RADIUS)
 	return slot_offset(i)
 
-static func slot_offset(i: int) -> Vector2:
+static func slot_offset(i: int, radius: Vector2 = SLOT_RADIUS) -> Vector2:
 	var angle: float = TAU * float(i) / float(SLOT_COUNT)
-	return Vector2(cos(angle) * SLOT_RADIUS.x, sin(angle) * SLOT_RADIUS.y)
+	return Vector2(cos(angle), sin(angle)) * radius
 
 func is_depleted() -> bool:
 	return _is_depleted

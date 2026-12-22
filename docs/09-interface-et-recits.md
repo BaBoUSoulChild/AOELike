@@ -83,7 +83,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 En jeu (demande du PO du 19/12 : « dur de trouver mon artisan » quand le village a beaucoup de métiers).
 
 - Le bouton jumelles remplace le bouton au portrait du villageois, au bout du bandeau des ressources. Son chiffre est le **nombre total de personnages** du village, tous métiers confondus, à l'abri compris (demande du PO du 21/12 : « la jumelle dit 0 alors qu'il y a 2 villageois ») ; les inactifs gardent leur ligne en tête de la liste, et l'info-bulle donne les deux nombres. Suggestion du PO, pas prioritaire : un bouton à part, au doigt qui pointe, pour les inactifs.
-- Un clic ou un tap déroule juste en dessous une ligne par métier, avec son portrait et son nombre : **Inactifs**, **Villageois**, **Artisans**, **Soldats**, **Chevaliers**. Une ligne à 0 reste là, grisée, pour que la liste ne saute pas.
+- Un clic ou un tap déroule juste en dessous une ligne par métier, avec son portrait et son nombre : **Inactifs**, **Villageois**, **Artisans**, **Soldats**, **Archers**, **Chevaliers**. Une ligne à 0 reste là, grisée, pour que la liste ne saute pas.
 - Un clic sur une ligne : le personnage suivant de ce métier (vivant, du village) est sélectionné, seul, et la vue glisse jusqu'à lui en 0,6 s. Les clics suivants passent au suivant, puis reviennent au premier. Un personnage à l'abri (maison, grotte, hôpital) ne se sélectionne pas (#142) : il est sauté, sauf s'il erre dans une ruine (voir [05](05-batiments.md), « À l'abri dans une ruine »).
 - La liste reste ouverte pour défiler ; un nouveau clic sur les jumelles, ou **Échap** (sans mettre en pause), la replie. La touche virgule fait comme la ligne « Inactifs ».
 - Dessin : `assets/shared/ui/icon_binoculars.png`, 32 × 32, au nouveau style (palette « Pop'n soir » de la [direction artistique](12-direction-artistique.md)), tiré par `tools/pixel-art/make_binoculars.py`. Les lignes reprennent les portraits des métiers : ils suivront leur redessin.
@@ -282,6 +282,7 @@ Ce que le narrateur raconte aujourd'hui :
 | Reprise des fondations (#55) | Le prix, la qualité de l'artisan | dans la chronique seulement | |
 | Nouvel artisan (#54) | Son métier (bâtir et réparer dix fois plus vite, fondations solides), son prix | « Nolwenn, artisane, rejoint le village. », dans la chronique seulement | |
 | Nouveau soldat (#46) | Il frappe fort et riposte toujours ; il récolte et bâtit mal ; son prix | « Erwan, soldat, sort de la caserne. », dans la chronique seulement | |
+| Premier archer (#248) | Il tire de loin, par-dessus les murs et l'eau, mais il est fragile ; son prix | « Nolwenn, archère, sort de la caserne. », dans la chronique seulement | |
 | Nouveau chevalier (#47) | Le plus rapide et le plus solide, il riposte toujours ; son prix et ses deux places | « Maïwenn, chevalière, sort de l'écurie. », dans la chronique seulement | |
 | Écurie terminée (#47) | Ses fondations ; la sélectionner pour produire des chevaliers | « L'écurie est terminée. », dans la chronique seulement | |
 | Caserne terminée (#46) | Ses fondations ; la sélectionner pour produire des soldats, payés en nourriture et en or | « La caserne est terminée. », dans la chronique seulement | |

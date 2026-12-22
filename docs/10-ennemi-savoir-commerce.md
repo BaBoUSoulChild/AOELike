@@ -36,7 +36,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 ### Vigilance et assaut
 🟢 En jeu (#56).
 
-- **Vigilance** : un soldat ou un chevalier arrêté (`vigilant` dans `classes.cfg`) attaque de lui-même l'ennemi le plus proche qu'il voit, jamais la faune. Il regarde autour de lui toutes les 0,5 s (`vigilance`). Une fois l'ennemi tombé, il reste où il est.
+- **Vigilance** : un soldat, un archer ou un chevalier arrêté (`vigilant` dans `classes.cfg`) attaque de lui-même l'ennemi le plus proche qu'il voit, jamais la faune. Il regarde autour de lui toutes les 0,5 s (`vigilance`). Une fois l'ennemi tombé, il reste où il est.
 - **Assaut** (`Unit.raid`) : le personnage marche sur un point ; en chemin, il attaque l'ennemi qu'il voit, sinon le bâtiment ennemi qu'il voit ; arrivé, il s'en prend au bâtiment ennemi le plus proche, puis au suivant. Attaqué pendant qu'il frappe un mur, il riposte, puis retourne au mur.
 - La mini-carte montre chaque personnage à la couleur de son camp.
 
@@ -59,8 +59,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Le camp | Une caserne et une écurie ennemies derrière une palissade, vers le coin le plus éloigné de la Maison commune, à 210 m de son centre si la carte le permet | 🟢 🟡 |
 | Production | Sans économie : une attaque sort à intervalles réguliers, quoi qu'il arrive au camp. La caserne forme les pillards, l'écurie les chevaliers (`production`) ; un bâtiment détruit ne forme plus sa classe | 🟢 |
 | Facile | 3 gardes ; la première attaque après 10 minutes, puis une toutes les 5 minutes : 1 pillard, 2, 3, puis 3 pillards et 1 chevalier, puis 4 pillards et 2 chevaliers (les vagues de la Survie) | 🟢 🟡 |
-| Normale | 4 gardes ; 9 minutes, puis toutes les 4 min 30 ; de 2 pillards à 6 pillards et 3 chevaliers | 🟢 🟡 |
-| Difficile | 6 gardes ; 8 minutes, puis toutes les 4 minutes ; de 3 pillards à 8 pillards et 4 chevaliers | 🟢 🟡 |
+| Normale | 4 gardes ; 9 minutes, puis toutes les 4 min 30 ; de 2 pillards à 5 pillards, 1 archer et 3 chevaliers ; un archer dans les deux dernières attaques (#248) | 🟢 🟡 |
+| Difficile | 6 gardes ; 8 minutes, puis toutes les 4 minutes ; de 3 pillards à 6 pillards, 2 archers et 4 chevaliers ; des archers dans les deux dernières attaques (#248) | 🟢 🟡 |
 | Après la dernière | La dernière composition revient à chaque attaque, tant que le camp tient | 🟢 🟡 |
 | Annonce | 60 s avant le départ : toast « Le camp ennemi prépare une attaque : 3 pillards dans 1 min » et récit `camp_prepare` ; au départ, toast (un clic y mène) et récit `camp_attaque` | 🟢 |
 | Les attaquants | Ils sortent devant leur bâtiment et marchent sur la Maison commune, comme une vague (assaut, `Unit.raid`) ; une attaque est repoussée quand son dernier homme tombe : toast, récit, fête | 🟢 |
@@ -81,8 +81,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Règle | Valeur | Statut |
 |---|---|---|
 | Facile | 5 vagues ; la première après 10 minutes, puis une toutes les 5 minutes : 1 pillard, 2, 3, puis 3 pillards et 1 chevalier, puis 4 pillards et 2 chevaliers (une partie de 30 minutes). Des soldats avant le sprint 17. | 🟢 🔵 (décisions 59 et 69) |
-| Normale | 10 vagues ; 10 minutes, puis toutes les 5 minutes ; de 2 pillards à 8 pillards et 5 chevaliers | 🟢 🟡 |
-| Difficile | 10 vagues ; 8 minutes, puis toutes les 4 minutes ; de 3 pillards à 10 pillards et 7 chevaliers | 🟢 🟡 |
+| Normale | 10 vagues ; 10 minutes, puis toutes les 5 minutes ; de 2 pillards à 6 pillards, 2 archers et 5 chevaliers ; un archer remplace un pillard à partir de la 6ᵉ vague (#248) | 🟢 🟡 |
+| Difficile | 10 vagues ; 8 minutes, puis toutes les 4 minutes ; de 3 pillards à 7 pillards, 3 archers et 7 chevaliers ; les archers viennent à partir de la 5ᵉ vague (#248) | 🟢 🟡 |
 | Choix | dans les réglages de l'écran titre (« Difficulté »), gardé d'une partie à l'autre | 🟢 |
 | Annonce | 60 s avant l'arrivée : toast « Une vague ennemie approche par l'est : dans 1 min » et récit `vague_annoncee` | 🟢 |
 | Côté | une des quatre pointes de la carte, telles qu'on les voit à l'écran (nord, est, sud, ouest) ; tiré avec la carte (`map_rng("vagues")`) : une même graine donne les mêmes côtés | 🟢 |

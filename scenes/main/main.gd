@@ -168,9 +168,10 @@ func _rule_texture() -> Texture2D:
 
 func _build_mode_choice() -> void:
 	var vbox: VBoxContainer = $CenterContainer/VBoxContainer
-	# deux par ligne : quatre de front débordent du menu (mode Cataclysme)
+	# trois par ligne : cinq modes sur deux lignes, comme quatre avant (l'écran
+	# titre tient dans 720 pixels de haut)
 	var row := GridContainer.new()
-	row.columns = 2
+	row.columns = 3
 	row.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	row.add_theme_constant_override("h_separation", 12)
 	row.add_theme_constant_override("v_separation", 8)
@@ -180,7 +181,7 @@ func _build_mode_choice() -> void:
 		b.text = GameModes.name_of(id)
 		b.toggle_mode = true
 		b.button_group = group
-		b.custom_minimum_size = Vector2(200, 40)
+		b.custom_minimum_size = Vector2(145, 40)
 		# le mode choisi : or plein, bien visible (recette du sprint 16)
 		Charte.style_toggle(b)
 		b.button_pressed = Settings.mode == id

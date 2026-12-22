@@ -13,6 +13,8 @@ const CONQUEST: String = "conquete"
 ## Le bac à sable des cataclysmes (demande du PO du 20/12) : ni ennemis ni
 ## objectif ; on déclenche soi-même un cataclysme à la fois, pour le voir.
 const CATACLYSM: String = "cataclysme"
+## La démonstration (demande du PO du 22/12) : une ville déjà bâtie et des missions.
+const STORY: String = "histoire"
 ## Les parties de l'objectif du Village paisible, dans l'ordre d'affichage :
 ## clé du fichier, bâtiment compté (vide : la population), nom au singulier
 ## et au pluriel.
@@ -33,7 +35,7 @@ static func cfg() -> ConfigFile:
 	return _cfg
 
 static func ids() -> Array[String]:
-	return [SURVIVAL, CONQUEST, PEACEFUL, CATACLYSM]
+	return [STORY, SURVIVAL, CONQUEST, PEACEFUL, CATACLYSM]
 
 static func name_of(id: String) -> String:
 	return str(cfg().get_value(id, "nom", id))

@@ -558,6 +558,14 @@ static func values() -> Dictionary:
 		"vagues.normale_nombre": Waves.make("normale").count(),
 		"vagues.difficile_nombre": Waves.make("difficile").count(),
 		"vagues.annonce": Waves.warning(),
+		# le raid par la mer (#230)
+		"raid.facile": _ranks_text(Waves.make("facile").by_sea),
+		"raid.normale": _ranks_text(Waves.make("normale").by_sea),
+		"raid.difficile": _ranks_text(Waves.make("difficile").by_sea),
+		"raid.port_min": SeaRaid.num("port_min", 18.0),
+		"raid.a_bord": int(UnitStats.class_sheet("barque_pillards").get("a_bord", 6)),
+		"raid.vitesse": float(UnitStats.class_sheet("barque_pillards").get("vitesse", 2.8)),
+		"raid.pv": int(UnitStats.class_sheet("barque_pillards").get("pv", 300)),
 		# le camp ennemi (#80)
 		"camp.distance": roundi(EnemyCamp.num("distance", 210.0)),
 		"camp.gardes_facile": int(EnemyCamp.value("facile", "gardes", 3)),
@@ -690,3 +698,12 @@ static func french_spacing(text: String) -> String:
 	return _unit_rx.sub(text, "$1" + NBSP + "$2", true)
 
 static var _unit_rx: RegEx = null
+
+## Des rangs de vagues en mots : « 3, 5 et 7 ».
+static func _ranks_text(ranks: Array[int]) -> String:
+	var parts: Array[String] = []
+	for r: int in ranks:
+		parts.append(str(r + 1))
+	if parts.size() <= 1:
+		return "".join(parts)
+	return ", ".join(parts.slice(0, parts.size() - 1)) + " et " + parts[-1]

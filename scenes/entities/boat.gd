@@ -40,8 +40,27 @@ const FOAM: Color = Color(0.95, 0.99, 1.0)
 ## une longueur de 1, et l'eau laissée tout autour, en pixels.
 const RING_BEAM: float = 0.44
 const RING_MARGIN: float = 12.0
-## Deux coques plus proches que ce losange s'écartent, à l'arrêt.
-const BERTH: Vector2 = Vector2(150.0, 75.0)
+
+## Il regarde si la place où il va est libre à partir de cette distance, en mètres.
+const PLACE_METRES: float = 12.0
+
+## La barque d'Ewen, le héros du mode Histoire : lui à la barre.
+const HERO_LOOKS: Dictionary = {
+	"peche": [
+		preload("res://assets/shared/boats/barque_peche_ewen_e.png"),
+		preload("res://assets/shared/boats/barque_peche_ewen_se.png"),
+		preload("res://assets/shared/boats/barque_peche_ewen_s.png"),
+		preload("res://assets/shared/boats/barque_peche_ewen_ne.png"),
+		preload("res://assets/shared/boats/barque_peche_ewen_n.png"),
+	],
+	"filet": [
+		preload("res://assets/shared/boats/barque_filet_ewen_e.png"),
+		preload("res://assets/shared/boats/barque_filet_ewen_se.png"),
+		preload("res://assets/shared/boats/barque_filet_ewen_s.png"),
+		preload("res://assets/shared/boats/barque_filet_ewen_ne.png"),
+		preload("res://assets/shared/boats/barque_filet_ewen_n.png"),
+	],
+}
 
 ## Dessins (tools/pixel-art/make_boats.py), à la taille du jeu : cinq vues
 ## par état, et la ligne de flottaison au point d'ancrage.
@@ -130,6 +149,8 @@ const PORTRAITS: Dictionary = {
 const PLACEHOLDER: Color = Color(0.72, 0.5, 0.34)
 
 var passengers: Array[Human] = []
+## Le barreur : il évite les autres bateaux.
+var helm := Helm.new(self)
 ## Le port où il rentre (le sien, ou le plus proche s'il est tombé).
 var home: Port = null
 ## Débarque ses occupants dès qu'il touche ce rivage : le point visé à terre.
@@ -170,6 +191,8 @@ static func make(id: String) -> Boat:
 			return FishingBoat.new()
 		"guerre":
 			return WarShip.new()
+		"barque_pillards":
+			return RaidBoat.new()
 	return Boat.new(id)
 
 static func is_boat_class(id: String) -> bool:
@@ -225,9 +248,13 @@ func admit(h: Human) -> bool:
 func forget(h: Human) -> void:
 	passengers.erase(h)
 
+## Le port du village au quai duquel il est, ou null.
+func _quay_port() -> Port:
+	return Marine.port_beside(position) if not is_stranded() else null
+
 ## Le point de la terre ferme le plus proche de lui ; à quai, le pied du port.
 func shore_point(toward: Vector2 = Vector2.INF) -> Vector2:
-	var port: Port = Marine.port_beside(position) if not is_stranded() else null
+	var port: Port = _quay_port()
 	if port != null:
 		return port.gate()
 	var land: PathGrid = PathGrid.current
@@ -240,12 +267,12 @@ func shore_point(toward: Vector2 = Vector2.INF) -> Vector2:
 ## Sa distance à la rive, en mètres au sol ; nulle à quai, si grand que soit
 ## le port.
 func shore_metres() -> float:
-	if not is_stranded() and Marine.port_beside(position) != null:
+	if _quay_port() != null:
 		return 0.0
 	return Echelle.ground_distance(position, shore_point())
 
 func is_ashore() -> bool:
-	return is_stranded() or Marine.port_beside(position) != null or shore_metres() <= BOARD_METRES
+	return is_stranded() or _quay_port() != null or shore_metres() <= BOARD_METRES
 
 ## Quelqu'un peut-il monter à bord d'ici ? Il est au bord de l'eau, face au
 ## bateau (ou au pied du port), et le bateau est à la rive.
@@ -341,6 +368,7 @@ func move_to(world_pos: Vector2) -> void:
 	landing_goal = Vector2.INF
 	fetching = false
 	_target = Marine.water_point(world_pos, position)
+	helm.reset()
 	_moving = true
 	_move_ordered = false
 	_forget_path()
@@ -365,19 +393,32 @@ func _move_towards(dest: Vector2, delta: float, reach: Vector2, _aim_offset: Vec
 	var goal: Vector2 = water_goal(dest)
 	var mps: float = move_speed * speed_factor * Conditions.move
 	var to: Vector2 = goal - position
+	var left: float = Helm.ground(to).length()
+	if reach == Vector2.ZERO and left < PLACE_METRES and left > 0.5:
+		if helm.gives_up() and landing_goal == Vector2.INF and not fetching:
+			velocity = Vector2.ZERO
+			return true
+		if helm.is_taken(goal):
+			# la place visée est prise : il se range à côté, ou reste là
+			var place: Vector2 = helm.free_place(goal)
+			if place == Vector2.INF:
+				velocity = Vector2.ZERO
+				return true
+			_target = place
+			_forget_path()
+			return false
+	if reach != Vector2.ZERO and helm.blocked > Helm.ASK_AFTER and may_stop_short() \
+			and _diamond_norm(dest - position, reach) <= 2.0:
+		velocity = Vector2.ZERO
+		return true
 	if to.length() <= maxf(1.0, mps * Echelle.pixels_per_ground_metre(to) * delta):
-		position = goal
+		if helm.fits(goal):
+			position = goal
 		velocity = Vector2.ZERO
 		_stuck = reach != Vector2.ZERO
 		return reach == Vector2.ZERO
 	var aim: Vector2 = _steer(goal)
-	var leg: Vector2 = aim - position
-	velocity = Echelle.screen_velocity(leg, mps)
-	_face(velocity)
-	if leg.length() <= velocity.length() * delta:
-		position = aim
-	else:
-		position += velocity * delta
+	helm.advance(aim, goal, mps, delta)
 	return false
 
 # -------------------------------------------------------------------------------
@@ -418,27 +459,32 @@ func _slide(delta: float) -> void:
 	var at: Vector2 = _beach.lerp(refloat_goal, _pushed)
 	position = position.move_toward(at, STRAND_SPEED * delta)
 
-## Jamais d'écart qui pousserait la coque sur le sable.
+## Deux bateaux à l'arrêt ne restent pas l'un sur l'autre (Helm).
 func _separate(delta: float) -> void:
-	if not is_settled() or aground or crowd == null or _grid() == null:
-		return
-	var push: Vector2 = Vector2.ZERO
-	for node: Variant in crowd.near(position, 2.0):
-		var other := node as Boat
-		if other == null or other == self or not other.is_settled():
-			continue
-		var d: Vector2 = position - other.position
-		var norm: float = _diamond_norm(d, BERTH)
-		if norm >= 1.0:
-			continue
-		if d.length_squared() < 0.01:
-			d = Vector2.RIGHT if get_instance_id() < other.get_instance_id() else Vector2.LEFT
-		push += d.normalized() * (1.0 - norm)
-	if push.length_squared() < 0.0001:
-		return
-	var at: Vector2 = position + push.normalized() * SEPARATION_SPEED * delta
-	if not _grid().is_blocked_at(at):
-		position = at
+	if is_settled() and not aground and not is_dead():
+		helm.settle(delta)
+
+## Autour d'un but encombré, s'arrête-t-il un peu avant ? Non : un tireur
+## attend d'être à portée.
+func may_stop_short() -> bool:
+	return false
+
+## Écarté de sa route, il cherche de nouveau le plus court.
+func replan() -> void:
+	if _path.size() > 1:
+		_path_goal = Vector2.INF
+
+## Sa demi-longueur, en mètres : l'anneau de sélection l'épouse.
+func half_length() -> float:
+	return sheet_value("coque", 2.0) * 0.5
+
+## Tient-il de la place sur l'eau ? Pas s'il coule ou gît sur le sable.
+func takes_room() -> bool:
+	return not is_dead() and not is_stranded()
+
+## A-t-il un endroit où aller, même s'il attend qu'on lui laisse la place ?
+func is_under_way() -> bool:
+	return _moving and can_sail()
 
 ## La mer ne le sépare de rien : c'est son chemin.
 func is_cut_off(_from: Vector2) -> bool:
@@ -516,7 +562,9 @@ func _on_died(source: Node) -> void:
 func _views() -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
 	if LOOKS.has(class_id):
-		out.assign(LOOKS[class_id][_look_state()])
+		var state: String = _look_state()
+		var led: bool = class_id == "barque" and HERO_LOOKS.has(state) and passengers.any(func(h: Human) -> bool: return h is Hero)
+		out.assign(HERO_LOOKS[state] if led else LOOKS[class_id][state])
 	return out
 
 func _look_state() -> String:

@@ -386,6 +386,24 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B5 : des archers sur la plage et un navire de guerre armé d'archers : ils se tirent dessus par-dessus l'eau.
 - Aperçu du 22/12 : `/mnt/project-files/archers/`.
 
+## Le mode Histoire (22/12, décisions 103 et 104)
+- A : `story` (la ville posée, chacun au travail, les dix quêtes d'Ewen jouées jusqu'à l'écran de fin par des taps, sauvegarde) ; `peaceful` compte cinq modes.
+- B1 : écran titre, « Histoire », « Jouer » : la ville, l'armée au nord, les bateaux, Ewen et son nom, la bannière au lionceau, le cadre « 1 / 10 ».
+- B2 : les dix quêtes à la souris, en suivant la flèche, jusqu'à « Fin de l'histoire ».
+- B3 : les mêmes au doigt, sur un écran de téléphone couché (915 × 412).
+- B4 : recharger la page au milieu, « Continuer » : la même quête, Ewen sélectionné.
+- B5 : désélectionner Ewen : la flèche le montre, « Où est Ewen ? » le reprend, et la vue repart vers le but.
+
+## Le raid par la mer (#230, 22/12, décision 105)
+- A : `sea_raid` (plage, barque, débarquement, naufrage, interception, sauvegarde), `enemy_port` (port du camp, attaques par la mer, destruction, anciennes parties).
+- B1 : Survie en Facile, vague 3 (F10) : l'annonce dit « par la mer », la plage clignote sur la mini-carte.
+- B2 : les barques rament vers la plage ; un navire de guerre posté devant en coule une.
+- B3 : l'autre débarque son monde sur la plage et repart vide ; les soldats et archers repoussent la vague.
+- B4 : Conquête : le port des pillards sur la côte ; une barque pour 6 ennemis en part ; détruit, les attaques viennent à pied.
+- A : `boat_traffic` (face à face, croisement, couloir, même destination, port plein, raid de trois barques : jamais une coque dans une autre, et tous arrivent).
+- B5 : deux navires face à face et une barque en travers ; trois bateaux rentrent au port ; trois barques de pillards contournent un navire.
+- Aperçu du 22/12 : `/mnt/project-files/raid-par-la-mer/`.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

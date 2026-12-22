@@ -67,12 +67,14 @@ const LIGHT_KEYS: Array = [
 
 ## Secondes de jeu depuis le lever du premier jour.
 var elapsed: float = START_TIME * DAY_SECONDS
+## Les heures passent tant de fois plus vite (le mode Histoire les ralentit).
+var rate: float = 1.0
 ## Faux : l'horloge est arrêtée (les tests la font avancer à la main).
 var running: bool = true
 
 func _process(delta: float) -> void:
 	if running:
-		advance(delta)
+		advance(delta * rate)
 
 ## Fait passer le temps : émet, dans l'ordre, chaque signal franchi.
 func advance(seconds: float) -> void:

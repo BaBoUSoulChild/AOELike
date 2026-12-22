@@ -51,6 +51,7 @@ BUILDING_STATES = [("", ""), ("_damaged", " endommagé"), ("_burning", " en feu 
 SEASONS = [("autumn", "en automne"), ("winter", "en hiver")]
 WEATHERS = [("clear", "soleil"), ("cloudy", "nuageux"), ("fog", "brouillard"), ("rain", "pluie"),
             ("storm", "orage"), ("snow", "neige"), ("heat", "canicule"), ("wind", "vent")]
+RAID_BOAT = ("scenes/entities/raid_boat.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 GROUND = None  # posé au sol à l'échelle 1, sans décalage
 
 # Les clés restent stables : les brouillons sont rangés sous ce nom dans le
@@ -253,6 +254,13 @@ SPRITES = (
        for m, ml in [("", " (bois)"), ("_stone", " (pierre)")]
        for side, sidel in [("front", "de face"), ("back", "de dos")]
        for st, sl in BUILDING_STATES]
+    # la barque et le port des pillards (#230)
+    + [{"key": f"raid_{st}{k}_{d}", "label": f"Barque de pillards {sl}, rame {k + 1} {lbl}",
+        "png": BOATS + f"barque_pillards_{st}{k}_{d}.png", "anchor": RAID_BOAT}
+       for st, sl in [("monte", "pleine"), ("vide", "au retour")] for k in range(4) for d, lbl in BOAR_DIRS]
+    + [{"key": f"enemy_shipyard_{side}{st}", "label": f"Port des pillards, {sidel}{sl}",
+        "png": BUILDINGS + f"enemy_shipyard_{side}{st}.png", "look": ("scenes/entities/port.gd", "chantier_naval")}
+       for side, sidel in [("front", "de face"), ("back", "de dos")] for st, sl in BUILDING_STATES]
     # pêche à la ligne (#224)
     + [{"key": f"{k}_fish_{d}", "label": f"{kl} pêche {lbl}", "png": UNITS + f"{k}_fish_{d}.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
@@ -338,6 +346,8 @@ SPRITES = (
             ("ble", "blé"), ("viande", "viande"), ("chantier", "chantier"),
             ("reparation", "réparation"), ("ennemi", "ennemi"), ("siege", "assaut"),
             ("entrainement", "entraînement"), ("repos", "repos")]]
+    + [{"key": "tutorial_arrow", "label": "Flèche du tutoriel", "png": UI + "tutorial_arrow.png", "ui": 46,
+        "frames": ("scenes/ui/tutorial_pointer.gd", "ARROW_FRAMES")}]
     # têtes de la vue de loin (#128), montrées à l'échelle 1
     + [{"key": f"far_{w}", "label": f"Tête vue de loin : {wl}", "png": UI + f"far_{w}.png", "ui": 38}
        for w, wl in [("villager", "villageois"), ("artisan", "artisan"), ("soldier", "soldat et pillard"), ("archer", "archer"),

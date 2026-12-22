@@ -47,6 +47,9 @@ var quit_button: Button
 var pointer: TutorialPointer
 ## Ce qui manque pour payer l'étape en cours, tel qu'affiché dans la consigne.
 var _shortfall: Dictionary = {}
+var _shown_note: String = ""
+## La rangée des boutons, en bas du cadre.
+var _buttons: HBoxContainer
 ## Les objets sur lesquels le tutoriel a déjà centré la vue pendant cette
 ## étape : une fois chacun, pas plus.
 var _framed: Array[Node2D] = []
@@ -64,6 +67,23 @@ static func cfg() -> ConfigFile:
 		if _cfg.load(PATH) != OK:
 			push_error("Tutoriel illisible (%s)" % PATH)
 	return _cfg
+
+## Les textes et l'ordre des étapes de ce guide. Le mode Histoire (StoryGuide)
+## donne les siens.
+func texts() -> ConfigFile:
+	return cfg()
+
+## Le début du nom des récits du narrateur, un par étape.
+func tale_prefix() -> String:
+	return "tutoriel_"
+
+## Le narrateur peut-il raconter cet événement pendant le guide ?
+func lets_tell(event: String) -> bool:
+	return event.begins_with(tale_prefix())
+
+## Une ligne de plus sous la consigne : où en est l'étape ; vide : rien.
+func progress_note(_id: String) -> String:
+	return ""
 
 static func step_ids() -> Array[String]:
 	var out: Array[String] = []
@@ -86,6 +106,13 @@ static func build_factor() -> float:
 
 static func title_of(id: String) -> String:
 	return str(cfg().get_value(id, "titre", id))
+
+func step_title(id: String) -> String:
+	return str(texts().get_value(id, "titre", id))
+
+## La consigne de l'étape en ce moment.
+func instruction_text(id: String) -> String:
+	return str(texts().get_value(id, "doigt" if touch else "souris", ""))
 
 static func instruction(id: String, on_touch: bool) -> String:
 	return str(cfg().get_value(id, "doigt" if on_touch else "souris", ""))
@@ -126,6 +153,7 @@ func _ready() -> void:
 	_text.add_theme_font_size_override("font_size", 15)
 	box.add_child(_text)
 	var buttons := HBoxContainer.new()
+	_buttons = buttons
 	buttons.alignment = BoxContainer.ALIGNMENT_END
 	buttons.add_theme_constant_override("separation", 10)
 	box.add_child(buttons)
@@ -146,7 +174,9 @@ func _ready() -> void:
 ## Lance le tutoriel sur cette partie.
 func start(g: Node2D) -> void:
 	game = g
-	steps = step_ids()
+	steps.clear()
+	for s: Variant in texts().get_value("general", "etapes", []):
+		steps.append(str(s))
 	index = 0
 	active = true
 	visible = true
@@ -160,15 +190,15 @@ func _enter_step() -> void:
 	_last_resource = null
 	_recruits_at_start = int(game.tally["recrues"])
 	_refresh_text()
-	game.narrate("tutoriel_" + current())
+	game.narrate(tale_prefix() + current())
 
 func _refresh_text() -> void:
 	if not active:
 		return
 	var id: String = current()
 	_progress.text = "%d / %d" % [index + 1, steps.size()]
-	_title.text = title_of(id)
-	var text: String = instruction(id, touch)
+	_title.text = step_title(id)
+	var text: String = instruction_text(id)
 	_shortfall = missing(id)
 	if not _shortfall.is_empty():
 		text += "\n" + str(cfg().get_value("general", "manque", "")).replace("{manque}", Costs.text(_shortfall))
@@ -176,6 +206,9 @@ func _refresh_text() -> void:
 	if _shown_progress >= 0:
 		text += "\n" + str(cfg().get_value("general", "avancement", "Chantier : {pourcent} %")).replace(
 			"{pourcent}", str(_shown_progress))
+	_shown_note = progress_note(id)
+	if _shown_note != "":
+		text += "\n" + _shown_note
 	_text.text = Encyclopedia.french_spacing(text)
 	_panel.reset_size()
 	var view: Vector2 = get_viewport_rect().size
@@ -261,7 +294,8 @@ func _process(delta: float) -> void:
 	_check_timer -= delta
 	if _check_timer <= 0.0:
 		_check_timer = CHECK_EVERY
-		if missing(current()) != _shortfall or site_progress(current()) != _shown_progress:
+		if missing(current()) != _shortfall or site_progress(current()) != _shown_progress \
+				or progress_note(current()) != _shown_note:
 			_refresh_text()
 		if is_step_done(current()):
 			next()
@@ -280,7 +314,7 @@ func _toasts_yield() -> void:
 	if pointer.kind != TutorialPointer.Kind.WORLD or not visible:
 		toasts.yield_rect = Rect2()
 		return
-	var half: float = 18.0
+	var half: float = TutorialPointer.arrow_size().x * 0.5
 	toasts.yield_rect = Rect2(pointer.tip.x - half, pointer.tip.y - TutorialPointer.LENGTH, half * 2.0,
 		TutorialPointer.LENGTH + 8.0)
 
@@ -606,6 +640,11 @@ func _free_on_screen(p: Vector2) -> bool:
 			continue
 		if c != null and (c as Control).is_visible_in_tree() and (c as Control).get_global_rect().grow(16.0).has_point(p):
 			return false
+	# la fiche du bateau choisi
+	var marine: Variant = game.get("marine")
+	if marine != null and marine.panel != null and marine.panel.is_visible_in_tree() \
+			and marine.panel.get_global_rect().grow(16.0).has_point(p):
+		return false
 	# les toasts du moment (« Étape réussie… »), à leur place finale : ils
 	# glissent depuis la droite de l'écran
 	var toasts: Variant = game.get("_toasts")

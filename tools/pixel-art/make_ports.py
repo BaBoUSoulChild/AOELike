@@ -13,10 +13,14 @@ le dessin pour les deux autres côtés (Port.is_mirrored).
 - le chantier naval (4 × 4 tuiles) : une coque en membrures sur sa cale, une
   grue de bois, un atelier au toit de bardeaux, des planches et des rondins.
 
+- le port des pillards (#230) : le chantier naval aux couleurs de l'ennemi,
+  toit prune et bannière à tête de mort.
+
 En bois ou en pierre (les murs de la cabane et de l'atelier en granit ; le
 ponton reste en bois). Quatre états, comme les autres : intact, _damaged, _burning, _ruin. Pas de
 noir. Écrit dans assets/shared/buildings/ : fishing_port_front.png,
 fishing_port_back.png, shipyard_front.png, shipyard_back.png, leurs versions _stone_ et leurs états ;
+enemy_shipyard_front.png et enemy_shipyard_back.png ;
 affiche les constantes à recopier dans scenes/entities/port.gd.
 """
 
@@ -31,6 +35,12 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import twinbee as tb  # noqa: E402
 import twinbee_rustique as tr  # noqa: E402
 from twinbee import COL  # noqa: E402
+from make_boats import SKULL  # noqa: E402
+
+# Le prune des toits ennemis, comme make_barracks_v2.py.
+COL["prune"] = [tb.hx(c) for c in ("#5a4250", "#6e5068", "#86627c", "#a07a92", "#bc98aa")]
+for _i, _c in enumerate(COL["prune"]):
+    tb._WHERE.setdefault(_c[:3], ("prune", _i))
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 OUT = ROOT / "assets/shared/buildings"
@@ -400,7 +410,33 @@ def rope(s, p, q):
     s.sc.splat(p + (q - p) * t, np.tile(np.array(COL["bois"][1], np.uint8), (260, 1)), s.sc.new_id(outline=False))
 
 
-def yard(view, state, stone=False):
+def banner(s, u, v, state):
+    """La bannière des pillards, sur son mât : rouge brique, tête de mort."""
+    s.pole((u, v, 0), (u, v, 6.4 if state != "ruin" else 1.8), 0.12)
+    if state == "ruin":
+        return
+    grid = np.array([[c == "x" for c in row] for row in SKULL])
+
+    def motif(a, b):
+        out = np.empty((len(a), 4), np.uint8)
+        out[:] = COL["automne"][0]
+        out[np.mod(a, 0.7) < 0.35] = COL["bois"][0]
+        out[(b < 0.12) | (b > 2.3)] = COL["automne"][1]
+        c, r = np.floor((a - 0.3) / 0.16).astype(int), np.floor((2.05 - b) / 0.16).astype(int)
+        inside = (r >= 0) & (r < 9) & (c >= 0) & (c < 9)
+        bone = np.zeros(len(a), bool)
+        bone[inside] = grid[r[inside], c[inside]]
+        out[bone] = COL["mur"][4]
+        # le bas en dents, et un accroc quand il est abîmé
+        out[b < 0.35 * np.abs(np.mod(a / 0.68, 1.0) - 0.5) * 2] = 0
+        if state != "intact":
+            out[(a > 1.5) & (b < 0.9)] = 0
+        return out
+    x = s.dir * u
+    s.sc.face((x + 0.1, v, 3.7), (1, 0, 0), (0, 0, 1), [(0, 0), (2.04, 0), (2.04, 2.45), (0, 2.45)], motif, s.sc.new_id())
+
+
+def yard(view, state, stone=False, foe=False):
     s = Shore("yard", view, state, 9, stone)
     s.beach(1.6)
     sand = s.sc.id > 0
@@ -413,7 +449,9 @@ def yard(view, state, stone=False):
         s.wood(-4.0 + 1.15 * k, -3.75 + 1.15 * k, 0.6, 3.6, 0.0, 0.14, 1)
     gaps = [(3.5, -3.0, 0.5)] if state in ("damaged", "burning") else []
     s.pier(1.2, 5.9, -4.6, -1.5, gaps)
-    s.hut(-5.5, -1.8, -5.3, -1.6, 0.0, 2.2, 1.6, "automne")
+    s.hut(-5.5, -1.8, -5.3, -1.6, 0.0, 2.2, 1.6, "prune" if foe else "automne")
+    if foe:
+        banner(s, -5.2, 0.6, state)
     frame_hull(s, -3.4, 3.0, 2.1, 0.42, state)
     for k in (-2.4, 0.0, 2.2):
         s.wood(k - 0.15, k + 0.15, 1.3, 2.9, 0.2, 0.5, 2)
@@ -444,19 +482,21 @@ def main():
     made = []
     for kind, draw in DRAW.items():
         spec = SPEC[kind]
-        for mat, view in (("", "front"), ("", "back"), ("_stone", "front"), ("_stone", "back")):
+        mats = ("", "_stone", "enemy_") if kind == "yard" else ("", "_stone")
+        for mat, view in ((m, v) for m in mats for v in ("front", "back")):
+            name = mat + spec["name"] if mat == "enemy_" else spec["name"] + mat
             imgs, fire = {}, []
             for state in STATES:
-                sc, f = draw(view, state, mat != "")
+                sc, f = draw(view, state, mat == "_stone", **({"foe": True} if mat == "enemy_" else {}))
                 imgs[state] = sc.image()
                 if state == "burning":
                     fire = f
-                imgs[state].save(OUT / ("%s%s_%s%s.png" % (spec["name"], mat, view, SUFFIX[state])))
+                imgs[state].save(OUT / ("%s_%s%s.png" % (name, view, SUFFIX[state])))
                 made.append((imgs[state], "%s%s %s %s" % (kind, mat, view, state)))
             fmt = lambda pts: ", ".join("Vector2(%.1f, %.1f)" % q for q in pts)
             hits = [tb.simplify_hull(tb.opaque_hull(group, 1.0, spec["anchor"], spec["canvas"]), 10)
                     for group in ([imgs[k] for k in STATES[:3]], [imgs["ruin"]])]
-            print('"%s_%s": HIT [%s] RUIN [%s] FIRE [%s]' % (spec["name"] + mat, view, fmt(hits[0]), fmt(hits[1]),
+            print('"%s_%s": HIT [%s] RUIN [%s] FIRE [%s]' % (name, view, fmt(hits[0]), fmt(hits[1]),
                                                             ", ".join("Vector2(%d, %d)" % q for q in fire)))
     if "--sheet" in sys.argv:
         tb.sheet([m[0] for m in made], [m[1] for m in made]).save(sys.argv[sys.argv.index("--sheet") + 1])

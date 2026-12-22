@@ -9,6 +9,7 @@ De quoi vivre et voyager sur l'eau. Il y en a trois : la [barque de pêche](barq
 - **Naviguer** : sélectionnez le bateau, puis visez l'eau. Il contourne les caps et reste à {bateaux.marge} m au moins de la plage.
 - **Débarquer** : visez une terre. Il accoste au plus près, tout le monde descend et marche jusqu'à l'endroit visé. Le bouton « Débarquer » de sa fiche fait descendre sur la rive la plus proche.
 - **Rentrer** : visez un port, ou le bouton « Rentrer au port ».
+- Deux bateaux ne se traversent pas : ils se contournent, s'attendent, ou celui qui est arrêté se range. Envoyés au même endroit, ils se placent côte à côte.
 - Un bateau ne passe pas d'un lac à la mer : chaque plan d'eau est à part.
 - À bord, on se repose, à l'abri des bêtes et du froid.
 - **Coulé**, le bateau sombre. À moins de {bateaux.nage} m de la rive, ses occupants la rejoignent à la nage ; plus loin, ils se noient.

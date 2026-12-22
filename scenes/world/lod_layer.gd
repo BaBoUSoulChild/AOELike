@@ -45,6 +45,8 @@ const HEADS: Dictionary = {
 	"cerf": preload("res://assets/shared/ui/far_deer.png"),
 	"lapin": preload("res://assets/shared/ui/far_rabbit.png"),
 }
+## Ewen, le héros du mode Histoire.
+const HERO_HEAD: Texture2D = preload("res://assets/shared/ui/far_ewen.png")
 ## Les petits : marcassin, faon, lapereau.
 const YOUNG_HEADS: Dictionary = {
 	"sanglier": preload("res://assets/shared/ui/far_boarlet.png"),
@@ -81,6 +83,8 @@ static func dot_color(u: Unit) -> Color:
 static func head_for(u: Unit) -> Texture2D:
 	if u is Animal and (u as Animal).is_young() and YOUNG_HEADS.has(u.class_id):
 		return YOUNG_HEADS[u.class_id]
+	if u is Hero:
+		return HERO_HEAD
 	return HEADS.get(u.class_id, null)
 
 ## Le centre du médaillon : posé sur les pieds du personnage.

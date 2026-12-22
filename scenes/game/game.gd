@@ -367,7 +367,8 @@ func _ready() -> void:
 	var resume: Dictionary = {} if showcase else SaveGame.pending
 	if not showcase:
 		SaveGame.pending = {}
-	if not resume.is_empty():
+	_resuming = not resume.is_empty()
+	if _resuming:
 		SaveGame.prepare(self, resume)
 		Settings.tutorial_requested = false
 	# le tutoriel (#149), demandé à l'écran titre : sans meutes ni gibier,
@@ -382,6 +383,14 @@ func _ready() -> void:
 	# le mode, avant de dessiner la carte : la Conquête (#80) y réserve le camp
 	if mode == "":
 		mode = Settings.mode
+	# l'Histoire : une ville paisible le temps de la démonstration, ni meutes,
+	# ni usure, ni tempête, ni repas (tant de monde viderait les réserves)
+	if mode == MODE_STORY:
+		eating = false
+		wildlife = false
+		wear = false
+		weather_changes = false
+		pop_limit = StoryVillage.pop_limit()
 	Conditions.reset()
 	# l'index spatial des ressources (#130), avant qu'elles soient posées
 	ResourceNode.index = SpatialGrid.new()
@@ -400,7 +409,7 @@ func _ready() -> void:
 	_build_trails()
 	_spawn_town_center()
 	# le camp ennemi (#80), avant les arbres et les rochers
-	if mode == MODE_CONQUEST:
+	if mode == MODE_CONQUEST or mode == MODE_STORY:
 		_spawn_enemy_camp()
 	# l'interface avant les ressources : sa place est réservée
 	_setup_produce_button()
@@ -410,7 +419,10 @@ func _ready() -> void:
 	_build_narration()
 	_spawn_resources()
 	marine.place_shoals()
-	_spawn_starting_villagers()
+	if mode == MODE_STORY and resume.is_empty():
+		StoryVillage.new(self).build()
+	else:
+		_spawn_starting_villagers()
 	if small_game:
 		_spawn_small_game()
 	_build_fireflies()
@@ -832,7 +844,9 @@ func replay_map() -> void:
 ## La même carte, et le tutoriel rejoué s'il était en cours : sans cela,
 ## « Rejouer cette carte » lançait une partie de Survie (recette du sprint 17).
 func prepare_replay() -> void:
-	Settings.map_seed = map_seed
+	# la carte de l'Histoire est la sienne : elle ne sert pas aux autres modes
+	if mode != MODE_STORY:
+		Settings.map_seed = map_seed
 	Settings.tutorial_requested = mode == MODE_TUTORIAL
 	# le mode de cette partie, même reprise d'une sauvegarde (#80)
 	if mode in Settings.MODES:
@@ -1032,7 +1046,7 @@ func _build_wildlife() -> void:
 	wildlife_renewal.arrived.connect(_on_animals_arrived)
 	# pas d'arrivées pendant le tutoriel : rien ne vient gêner (recette 17)
 	clock.night.connect(func() -> void:
-		if renewal and mode != MODE_TUTORIAL:
+		if renewal and mode != MODE_TUTORIAL and mode != MODE_STORY:
 			wildlife_renewal.on_night())
 
 func _on_animal_born(young: Animal) -> void:
@@ -1406,11 +1420,11 @@ func produce(class_id: String, b: Building) -> bool:
 		return false
 	# un bateau (#223) ne prend pas de place : son équipage en a déjà une
 	if UnitStats.production_places(class_id) > 0 and _population_total() + UnitStats.production_places(class_id) > pop_capacity():
-		if pop_capacity() >= POP_LIMIT:
-			notify(ToastStack.Category.REFUSAL, "Population maximum atteinte (%d)" % POP_LIMIT)
+		if pop_capacity() >= pop_limit:
+			notify(ToastStack.Category.REFUSAL, "Population maximum atteinte (%d)" % pop_limit)
 		else:
 			notify(ToastStack.Category.REFUSAL, "Population maximum : construisez une maison")
-		narrate("population_max", {"max": pop_capacity(), "plafond": POP_LIMIT})
+		narrate("population_max", {"max": pop_capacity(), "plafond": pop_limit})
 		return false
 	var cost: Dictionary = UnitStats.production_cost(class_id)
 	if not can_afford(cost):
@@ -1970,7 +1984,7 @@ func _on_build_tick(h: Human, site: Node2D, work: float) -> void:
 		h.stop_build()
 		return
 	var rework: bool = b.built
-	if tutorial != null and tutorial.active:
+	if mode == MODE_TUTORIAL and tutorial != null and tutorial.active:
 		work *= Tutorial.build_factor()
 	if b.add_work(h, work, BuildingCatalog.mastery(h.stats)) and not rework:
 		_on_building_completed(b, h)
@@ -1991,7 +2005,7 @@ func _on_building_completed(b: Building, last: Human) -> void:
 	var places: int = b.get_places()
 	var vars: Dictionary = {"batiment": b.the_name(), "Batiment": b.the_name(true), "be": b.e(),
 		"qualite": roundi(b.foundation_quality * 100.0), "places": places, "max": pop_capacity(),
-		"plafond": POP_LIMIT}
+		"plafond": pop_limit}
 	if places > 0:
 		notify(ToastStack.Category.PRODUCTION, "%s est terminé%s : +%d places" % [b.the_name(true), b.e(), places],
 			b.position)
@@ -2247,7 +2261,7 @@ func _layout_left_panels() -> void:
 	_building_panel.foe_next = ""
 	if b != null and not b.is_own() and enemy_camp != null and enemy_camp.producers.has(b):
 		_building_panel.foe_forms = enemy_camp.forms_text(b)
-		if not enemy_camp.finished:
+		if not enemy_camp.finished and mode != MODE_STORY:
 			_building_panel.foe_next = clock_text(enemy_camp.time_to_next())
 	_building_panel.show_building(b, builders_of(b).size() if b != null else 0,
 		best_rework_quality() if b != null else -1.0, carers_of(b) if b != null else 0)
@@ -2329,12 +2343,16 @@ func _on_town_center_destroyed() -> void:
 		end_game(false, "La Maison commune est tombée : sans elle, le village ne peut plus vivre.")
 
 ## Places de population (#90) : celles de la Maison commune et des maisons
-## terminées et debout, jamais plus de POP_LIMIT.
+## terminées et debout, jamais plus de pop_limit.
 func pop_capacity() -> int:
 	var n: int = 0
 	for b: Building in _buildings:
-		n += b.get_places()
-	return mini(n, POP_LIMIT)
+		if b.is_own():
+			n += b.get_places()
+	return mini(n, pop_limit)
+
+## Le plafond de cette partie : POP_LIMIT, sauf dans le mode Histoire.
+var pop_limit: int = POP_LIMIT
 
 ## Une unité prête peut-elle sortir (#90) ? Il faut une place libre pour
 ## elle, sans compter le reste de la file.
@@ -2763,7 +2781,8 @@ func knowledge_rate() -> float:
 	var rate: float = 0.0
 	for lib: Library in libraries():
 		rate += lib.knowledge_rate()
-	return rate
+	# la démonstration n'attend pas des minutes une découverte
+	return rate * StoryVillage.research_factor() if mode == MODE_STORY else rate
 
 ## Clic droit sur la bibliothèque : la sélection y entre, dans la limite des
 ## places. Renvoie ceux qui y vont.
@@ -3170,6 +3189,8 @@ static func random_seed() -> int:
 	return randi_range(1, 999999)
 
 func _choose_seed() -> void:
+	if map_seed == 0 and mode == MODE_STORY:
+		map_seed = StoryVillage.seed_value()
 	if map_seed == 0:
 		map_seed = Settings.map_seed if Settings.map_seed > 0 else random_seed()
 
@@ -3187,7 +3208,9 @@ func _plan_map() -> void:
 	plan = MapGen.new()
 	plan.islands_wanted = map_islands
 	plan.generate(MAP_W, MAP_H, map_seed, TownCenter.FOOTPRINT_TILES,
-		EnemyCamp.SIZE if mode == MODE_CONQUEST else Vector2i.ZERO)
+		EnemyCamp.SIZE if mode == MODE_CONQUEST or mode == MODE_STORY else Vector2i.ZERO)
+	if mode == MODE_STORY:
+		StoryVillage.clear_plan(plan)
 	TC_TILE = plan.tc_tile
 
 ## La première fois que la caméra s'éloigne de EXPLORE_TILES tuiles du Town
@@ -3863,6 +3886,8 @@ func _make_human(class_id: String) -> Human:
 	match class_id:
 		"artisan":
 			return Artisan.new()
+		"heros":
+			return Hero.new()
 		"soldat":
 			return Soldier.new()
 		"archer":
@@ -3994,6 +4019,8 @@ func _tell_defense(defenders: Array[Human], b: Building = null) -> void:
 ## « Un villageois est attaqué », « Une soldate est attaquée » : la classe de
 ## l'humain attaqué, accordée (recette du sprint 11).
 func attacked_text(v: Human) -> String:
+	if v is Hero:
+		return "%s est attaqué%s" % [v.first_name, "e" if v.is_female() else ""]
 	if v == null or (v.class_id == "villageois" and not v.is_female()):
 		return MSG_ATTACKED
 	var who: String = a_class(v)
@@ -4069,7 +4096,7 @@ func nearest_exit(pos: Vector2) -> Vector2:
 ## place de population se libère, et (replace) une jeune recrue de sa classe
 ## entre en production, au prix normal. Faux s'il ne peut pas partir.
 func retire(v: Human, replace: bool = true, unhappy: bool = false) -> bool:
-	if v == null or not is_instance_valid(v) or v.is_dead() or v.retired:
+	if v == null or not is_instance_valid(v) or v.is_dead() or v.retired or v is Hero:
 		return false
 	var e: String = "e" if v.is_female() else ""
 	var cause: String = v.mood.main_grievance()
@@ -4235,6 +4262,9 @@ func _deselect_all() -> void:
 ## toast (Vector2.INF = nulle part).
 func notify(category: ToastStack.Category, text: String, world_pos: Vector2 = Vector2.INF,
 		icon: Texture2D = null) -> void:
+	# les quêtes d'Ewen : toute une ville récolte, un toast à chaque dépôt cacherait la vue
+	if category == ToastStack.Category.HARVEST and tutorial is StoryGuide and tutorial.active:
+		return
 	_toasts.notify(category, text, world_pos, icon)
 
 ## Le narrateur raconte un événement (#82), avec les valeurs du moment.
@@ -4247,7 +4277,10 @@ func narrate(event: String, vars: Dictionary = {}, unit: Unit = null) -> Narrato
 		all_vars.merge(unit.name_vars(), true)
 	all_vars.merge(vars, true)
 	# pendant le tutoriel (#149), le narrateur ne parle que de l'étape en cours
-	if tutorial != null and tutorial.active and not event.begins_with("tutoriel_"):
+	if tutorial != null and tutorial.active and not tutorial.lets_tell(event):
+		return null
+	# l'Histoire : rien avant la première mission (la ville se pose)
+	if mode == MODE_STORY and tutorial == null:
 		return null
 	return _narrator.tell(event, all_vars)
 
@@ -5512,7 +5545,8 @@ func off_class(units: Array[Human], task: String) -> Array[Human]:
 	if task == "":
 		return out
 	for v: Human in units:
-		if is_instance_valid(v) and v.class_id != "" and not UnitStats.primary_tasks(v.class_id).has(task):
+		# Ewen aide tout le monde (mode Histoire) : on ne lui demande pas
+		if is_instance_valid(v) and v.class_id != "" and not v is Hero and not UnitStats.primary_tasks(v.class_id).has(task):
 			out.append(v)
 	return out
 
@@ -5595,7 +5629,7 @@ func _do_right_action(world_pos: Vector2) -> void:
 			_order_reply("ordre_attaque", attackers)
 		return
 	# un des bateaux du village (#223) : ils montent à bord
-	var boat: Boat = marine.boat_at(world_pos)
+	var boat: Boat = marine.boat_at(world_pos, true)
 	if boat != null:
 		marine.order_board(boat, _selected_units.duplicate())
 		return
@@ -5722,6 +5756,12 @@ func _handle_tap(world_pos: Vector2) -> void:
 		return
 	if sheet_open():
 		fold_panels()
+		return
+	# le mode Histoire (#254) : ce que montre la flèche passe avant ceux qui
+	# sont devant, et un bâtiment reçoit l'ordre au lieu d'être sélectionné
+	if tutorial is StoryGuide and (tutorial as StoryGuide).sends_to(world_pos):
+		_handle_right_action(world_pos)
+		release_after_order()
 		return
 	# Tap sur un villageois sélectionné, s'il est l'objet de devant : désélection.
 	var touched: Human = null
@@ -6498,7 +6538,9 @@ const MODE_CONQUEST: String = "conquete"
 ## Le bac à sable des cataclysmes (demande du PO du 20/12) : ni ennemis ni
 ## objectif ; on déclenche soi-même un cataclysme à la fois.
 const MODE_CATACLYSM: String = "cataclysme"
-const MODE_NAMES: Dictionary = {"survie": "Survie", "paisible": "Village paisible", "libre": "Libre",
+## La démonstration : une ville déjà bâtie, puis des missions (22/12).
+const MODE_STORY: String = "histoire"
+const MODE_NAMES: Dictionary = {"histoire": "Histoire", "survie": "Survie", "paisible": "Village paisible", "libre": "Libre",
 	"tutoriel": "Apprendre à jouer", "conquete": "Conquête", "cataclysme": "Cataclysme"}
 ## Le mode de la partie ; vide : celui choisi à l'écran titre (Settings).
 var mode: String = ""
@@ -6562,6 +6604,8 @@ func _build_goal() -> void:
 	_goal_label.visible = has_goal()
 	if mode == MODE_TUTORIAL:
 		_build_tutorial()
+	if mode == MODE_STORY:
+		_build_story()
 	if mode == MODE_CONQUEST and enemy_camp != null:
 		# après le mot d'accueil du narrateur : où est le camp, et comment gagner
 		get_tree().create_timer(GOAL_TELL_DELAY, false).timeout.connect(_announce_camp)
@@ -6603,6 +6647,41 @@ func _build_tutorial() -> void:
 	tutorial.quit.connect(func() -> void:
 		notify(ToastStack.Category.PRODUCTION, "Tutoriel quitté : la partie continue"))
 	tutorial.start(self)
+
+## La partie est une partie enregistrée qu'on reprend.
+var _resuming: bool = false
+
+## Le mode Histoire : le guide des missions, dans le cadre du tutoriel. Les
+## météorites passent par les apocalypses, sans tirage au sort.
+func _build_story() -> void:
+	build_apocalypses("jamais")
+	_toasts.max_visible = ToastStack.MAX_VISIBLE_TUTORIAL
+	tutorial = StoryGuide.new()
+	tutorial.name = "Histoire"
+	$UILayer.add_child(tutorial)
+	_narrator_box.blockers.append(tutorial._panel)
+	tutorial.step_done.connect(func(i: int) -> void:
+		notify(ToastStack.Category.PRODUCTION, "Quête accomplie : %s" % tutorial.step_title(tutorial.steps[i]).to_lower()))
+	tutorial.finished.connect(func() -> void:
+		end_game(true, "La ville des pillards est tombée. Ewen s'est entraîné, a pêché, miné l'or, rapporté le métal du ciel, bâti la forge et mené l'armée à la victoire. Le jeune guerrier est devenu un héros.",
+			"Fin de l'histoire"))
+	tutorial.quit.connect(func() -> void:
+		clock.rate = 1.0
+		notify(ToastStack.Category.PRODUCTION, "Histoire quittée : la ville est à vous, la partie continue"))
+	(tutorial as StoryGuide).waiting = _resuming
+	clock.rate = StoryVillage.day_rate()
+	tutorial.start(self)
+
+## Sélectionne tous les combattants à terre (le bouton « Prendre l'armée »).
+func select_army() -> int:
+	_deselect_all()
+	_select_building(null)
+	for v: Human in _villagers:
+		if v.class_id in Forge.WEARERS and v.can_be_picked() and not v.is_aboard():
+			v.set_selected(true)
+	# la fiche réduite : au doigt, le prochain tap donne l'ordre
+	fold_panels()
+	return _selected_units.size()
 
 ## Les toasts commencent sous ce point (le cadre du tutoriel, #149) ; -1 : à
 ## leur place habituelle, sous l'horloge.
@@ -8112,11 +8191,14 @@ func _spawn_enemy_camp(at: Vector2i = Vector2i(-1, -1)) -> EnemyCamp:
 		top = plan.camp_top if plan != null and plan.camp_top.x >= 0 else EnemyCamp.site_for(TC_TILE, Vector2i(MAP_W, MAP_H))
 	enemy_camp = EnemyCamp.new()
 	enemy_camp.name = "CampEnnemi"
-	enemy_camp.setup(self, difficulty, top, TC_TILE)
+	# la ville ennemie de l'Histoire a sa propre section dans camp_ennemi.cfg
+	enemy_camp.setup(self, MODE_STORY if mode == MODE_STORY else difficulty, top, TC_TILE)
 	add_child(enemy_camp)
 	enemy_camp.build()
 	enemy_camp.warned.connect(_on_camp_warned)
 	enemy_camp.launched.connect(_on_camp_launched)
+	enemy_camp.sailed.connect(_on_camp_sailed)
+	enemy_camp.port_lost.connect(_on_camp_port_lost)
 	enemy_camp.repelled.connect(_on_camp_repelled)
 	enemy_camp.producer_lost.connect(_on_camp_producer_lost)
 	enemy_camp.fallen.connect(_on_camp_fallen)
@@ -8133,10 +8215,10 @@ func clear_area(top: Vector2i, size: Vector2i) -> void:
 
 ## Un bâtiment du camp ennemi, terminé, à ce coin d'emprise. `links` : les
 ## voisins d'un pieu de palissade.
-func add_camp_building(type_id: String, top: Vector2i, camp: int, links: int = 3) -> Building:
+func add_camp_building(type_id: String, top: Vector2i, camp: int, links: int = 3, material: String = "bois") -> Building:
 	var n: int = BuildingCatalog.footprint_tiles(type_id)
-	var b: Building = BuildingCatalog.instantiate(type_id)
-	b.setup(type_id, false, "bois")
+	var b: Building = BuildingCatalog.instantiate(type_id, material)
+	b.setup(type_id, false, material)
 	b.faction = camp
 	if b is Palisade:
 		(b as Palisade).links = links
@@ -8226,10 +8308,15 @@ func _on_camp_producer_lost(b: Building) -> void:
 		"classe": enemy_camp.forms_text(b, " ni d'"), "reste": enemy_camp.producers_left()})
 
 func _on_camp_fallen() -> void:
+	if mode == MODE_STORY:
+		return  # la fin de la mission, pas de la partie (StoryGuide)
 	end_game(true, "La caserne et l'écurie ennemies sont détruites : le camp ne lancera plus d'attaque.")
 
 func _wave_vars(i: int, side: String) -> Dictionary:
-	return {"numero": i + 1, "total": raids.waves.count(), "cote": Waves.SIDE_NAMES.get(side, side),
+	var by: String = Waves.SIDE_NAMES.get(side, side)
+	if raids.landing_of(i) != Vector2.INF:
+		by = "la mer, %s" % direction_text(raids.landing_of(i) - _town_center.position)
+	return {"numero": i + 1, "total": raids.waves.count(), "cote": by,
 		"composition": Waves.describe(raids.waves.composition(i)),
 		"delai": EndScreen.duration_text(Waves.warning()), "reste": raids.waves.count() - i - 1}
 
@@ -8237,17 +8324,72 @@ func _on_wave_warned(i: int, side: String) -> void:
 	if music != null:
 		music.wave_warned()
 	var vars: Dictionary = _wave_vars(i, side)
-	notify(ToastStack.Category.ALERT, "Une vague ennemie approche par %s : dans %s" % [vars["cote"], vars["delai"]])
-	narrate("vague_annoncee", vars)
+	var beach: Vector2 = raids.landing_of(i)
+	notify(ToastStack.Category.ALERT, "Une vague ennemie approche par %s : dans %s" % [vars["cote"], vars["delai"]], beach)
+	if beach != Vector2.INF and _mini_map != null:
+		_mini_map.ping(beach, BERRY_PING_SECONDS)
+	narrate("raid_mer_annonce" if beach != Vector2.INF else "vague_annoncee", vars)
 
 func _on_wave_started(i: int, side: String) -> void:
 	if music != null:
 		music.wave_started()
 	var vars: Dictionary = _wave_vars(i, side)
 	var t: Vector2i = raids.spawn_tile(side)
-	notify(ToastStack.Category.ALERT, "La vague %d sur %d arrive par %s" % [i + 1, raids.waves.count(), vars["cote"]],
-		_tile_to_screen(t.x, t.y))
-	narrate("vague_arrivee", vars)
+	var at: Vector2 = _tile_to_screen(t.x, t.y)
+	var by_sea: bool = raids.landing_of(i) != Vector2.INF
+	if by_sea and not raids._alive[i].is_empty():
+		at = (raids._alive[i][0] as Human).position
+	notify(ToastStack.Category.ALERT, "La vague %d sur %d arrive par %s" % [i + 1, raids.waves.count(), vars["cote"]], at)
+	if by_sea:
+		_raid_in_sight(raids.landing_of(i))
+	narrate("raid_mer_arrivee" if by_sea else "vague_arrivee", vars)
+
+# --- Le raid par la mer (#230) ------------------------------------------------------
+## Des voiles à l'horizon : la plage visée clignote sur la mini-carte, et
+## l'habitant le plus proche de la côte donne l'alarme.
+func _raid_in_sight(beach: Vector2) -> void:
+	if _mini_map != null:
+		_mini_map.ping(beach, BERRY_PING_SECONDS)
+	var watcher: Human = null
+	for h: Human in _villagers:
+		if is_instance_valid(h) and h.visible and not h.is_dead() \
+				and (watcher == null or h.position.distance_to(beach) < watcher.position.distance_to(beach)):
+			watcher = h
+	if watcher != null:
+		speak(watcher, "voiles_ennemies")
+
+## Une barque a débarqué son monde.
+func raid_landed(at: Vector2, count: int) -> void:
+	if game_over:
+		return
+	notify(ToastStack.Category.ALERT, "Débarquement : %d ennemi%s sur la plage" % [count, "s" if count > 1 else ""], at)
+	narrate("raid_mer_debarque", {"nombre": count, "s": "s" if count > 1 else ""})
+
+## Une barque pleine a coulé : les noyés ne se battront pas.
+func raid_boat_sunk(at: Vector2, saved: int, drowned: int) -> void:
+	tally["barques"] = int(tally.get("barques", 0)) + 1
+	if game_over:
+		return
+	var text: String = "Une barque ennemie a coulé"
+	if drowned > 0:
+		text += " : %d noyé%s" % [drowned, "s" if drowned > 1 else ""]
+	elif saved > 0:
+		text += ", mais ses hommes ont regagné la rive"
+	notify(ToastStack.Category.PRODUCTION, text, at)
+	narrate("raid_mer_coule", {"noyes": drowned, "sauves": saved, "nage": roundi(Boat.SWIM_METRES)})
+
+func _on_camp_sailed(i: int, _group: Array, landing: Vector2) -> void:
+	if game_over:
+		return
+	var vars: Dictionary = _camp_vars(i)
+	vars["cote"] = "la mer, %s" % direction_text(landing - _town_center.position)
+	notify(ToastStack.Category.ALERT, "Un raid quitte le port ennemi : %s" % vars["composition"], enemy_camp.port.position)
+	_raid_in_sight(landing)
+	narrate("camp_attaque_mer", vars)
+
+func _on_camp_port_lost() -> void:
+	if not _loading and not game_over:
+		narrate("camp_port_detruit", _camp_vars())
 
 func _on_wave_repelled(i: int) -> void:
 	if game_over:
@@ -8400,19 +8542,21 @@ func summary_lines() -> Array[String]:
 	if raids != null:
 		lines.append("Vagues repoussées : %d sur %d" % [raids.repelled_count, raids.waves.count()])
 		lines.append("Ennemis abattus : %d" % int(tally["ennemis"]))
-	if enemy_camp != null:
+	if enemy_camp != null and mode != MODE_STORY:
 		var total: int = enemy_camp.producers.size()
 		lines.append("Camp ennemi : %d bâtiment%s sur %d détruit%s" % [total - enemy_camp.producers_left(),
 			"s" if total - enemy_camp.producers_left() > 1 else "", total, "s" if total - enemy_camp.producers_left() > 1 else ""])
 		lines.append("Attaques du camp : %d · repoussées : %d" % [enemy_camp.launched_count, enemy_camp.repelled_count])
 		lines.append("Ennemis abattus : %d" % int(tally["ennemis"]))
+	if int(tally.get("barques", 0)) > 0:
+		lines.append("Barques ennemies coulées : %d" % int(tally["barques"]))
 	lines.append("Habitants : %d" % population_used())
 	lines.append("Recrues : %d · morts : %d" % [int(tally["recrues"]), int(tally["morts"])])
 	lines.append("Bâtiments construits : %d" % int(tally["batiments"]))
 	# le dernier grand moment de la chronique
 	for k in range(_narrator.chronicle.size() - 1, -1, -1):
 		var e: Narrator.Entry = _narrator.chronicle[k]
-		if e.event in ["town_center_detruit", "victoire", "defaite"]:
+		if e.event in ["town_center_detruit", "victoire", "defaite", "histoire_assaut"]:
 			continue  # l'écran de fin le dit déjà
 		if e.first or Recits.value("narrateur." + e.event, "important", false):
 			lines.append("")
@@ -8495,7 +8639,7 @@ func restore_human(e: Dictionary) -> Human:
 	# une sorcière du village (sprint 19) : on ne la produit plus (#183)
 	if class_id == "sorciere":
 		class_id = "villageois"
-	var v: Human = _make_human(class_id)
+	var v: Human = _make_human("heros" if bool(e.get("heros", false)) else class_id)
 	var stats: UnitStats = UnitStats.roll(class_id)
 	var sheet: Dictionary = e.get("fiche", {})
 	for k: Variant in (sheet.get("valeurs", {}) as Dictionary):

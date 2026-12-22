@@ -46,7 +46,7 @@ func _check_rules() -> void:
 	check(GameModes.target("habitants") == 20 and GameModes.target("maisons") == 3 and GameModes.target("fermes") == 1,
 		"objectif paisible : 20 habitants, 3 maisons et une ferme (décision du PO)")
 	check(GameModes.goal_text() == "20 habitants, 3 maisons et 1 ferme", "l'objectif s'écrit en mots")
-	check(GameModes.ids() == ["survie", "conquete", "paisible", "cataclysme"], "quatre modes : Survie, Conquête (#80), Village paisible et Cataclysme")
+	check(GameModes.ids() == ["histoire", "survie", "conquete", "paisible", "cataclysme"], "cinq modes : Histoire, Survie, Conquête (#80), Village paisible et Cataclysme")
 	check(GameModes.phrase_of("survie") != "" and GameModes.phrase_of("paisible") != "", "chaque mode a sa phrase")
 
 # --- Le départ ------------------------------------------------------------------------

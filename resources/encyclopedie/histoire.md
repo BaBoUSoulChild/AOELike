@@ -1,0 +1,25 @@
+# Le mode Histoire
+
+![](res://assets/shared/ui/portrait_ewen.png)
+
+## Ce que c'est
+Une démonstration du jeu : la ville est déjà là, avec ses maisons en pierre, son armée, son port et ses bateaux, et tout le monde est au travail. Vous suivez **Ewen, « le jeune guerrier »** : de quête en quête, il découvre la ville et aide ceux qu'il rencontre. Le mode se choisit sur l'écran titre, au-dessus de « Jouer ».
+
+## Comment ça marche
+- Dix quêtes, dans l'ordre : entrer en ville, s'entraîner avec les soldats, [pêcher](peche) en mer, aider les mineurs, voir une [pluie de météorites](meteorites) tomber sur la forêt, rapporter le métal céleste, mener une [recherche](recherche) avec les savants, bâtir la [forge](forge), recevoir une épée en métal céleste, puis mener l'armée contre la ville ennemie.
+- Ewen fait tous les métiers, ne se fatigue pas et ne meurt pas. Sa bannière rouge, au lionceau d'or, montre où l'envoyer.
+- « Où est Ewen ? » le sélectionne et ramène la vue sur lui.
+- En haut de l'écran, un cadre donne la quête en cours et dit quoi faire, à la souris ou au doigt. Une flèche rouge montre ce qu'il faut toucher, et la vue s'y rend toute seule.
+- « Objectif » amène la vue sur le but de la quête. « Passer cette quête » va à la suivante.
+- À la dernière quête, « Prendre l'armée » sélectionne Ewen et tous vos combattants à terre ; la vue les accompagne jusqu'à la ville ennemie. Bougez la carte pour la reprendre en main.
+- « Quitter l'histoire » arrête les quêtes : la ville est à vous, la partie continue.
+- La carte est toujours la même. Ni repas, ni usure, ni meutes, ni tempête, et la ville ennemie n'attaque jamais : on prend son temps.
+- La partie s'enregistre comme les autres : « Continuer » reprend à la même quête.
+
+## Ce que ça change
+On voit en une dizaine de minutes ce qu'une vraie partie met des heures à bâtir.
+
+## Comment en tirer parti
+- Envoyez des villageois chercher le métal céleste avec Ewen : les voyages iront plus vite.
+- Entre deux quêtes, promenez-vous : la ville vit sans vous.
+- Ensuite, « [Apprendre à jouer](tutoriel) » montre comment bâtir un village à partir de rien.

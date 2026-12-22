@@ -71,6 +71,10 @@ func is_settled() -> bool:
 func crew_activity() -> String:
 	return Life.HARVEST if is_fishing() else super.crew_activity()
 
+## Autour d'un banc très couru, le filet se jette d'un peu plus loin.
+func may_stop_short() -> bool:
+	return true
+
 ## Secondes entre deux relevés du filet : l'hiver et le mauvais temps les
 ## espacent ; un pêcheur fatigué aussi.
 func haul_time() -> float:

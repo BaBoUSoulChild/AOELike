@@ -15,7 +15,7 @@ Chaque pays a de l'eau : la mer borde la carte d'un côté, et quelques lacs dor
 
 ## Ce que ça change
 - Un lac est un obstacle à pied : les trajets qui le longent s'allongent. En bateau, c'est un raccourci.
-- Les ennemis et les bêtes qui arrivent par le bord de la carte n'arrivent jamais par la mer.
+- Les bêtes qui arrivent par le bord de la carte n'arrivent jamais par la mer. Les pillards, si : en barque, lors d'un [raid par la mer](raid-par-la-mer).
 - Une [météorite](meteorites) qui tombe dans l'eau ne laisse qu'une gerbe d'écume : ni cratère, ni métal.
 - Une faille de [séisme](seisme) qui touche l'eau entame la rive et se remplit : une gorge pleine d'eau, qu'on ne traverse pas plus qu'avant.
 

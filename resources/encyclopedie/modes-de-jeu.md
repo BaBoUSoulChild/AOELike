@@ -1,12 +1,15 @@
 # Les modes de jeu
 
 ## Ce que c'est
-Avant de jouer, l'écran titre propose quatre modes. Les trois premiers ont un but et une fin :
+Avant de jouer, l'écran titre propose cinq modes. Le premier fait découvrir le jeu :
+- **[Histoire](histoire)** : une ville déjà bâtie, son armée et ses bateaux, que vous découvrez avec Ewen, « le jeune guerrier », en dix quêtes.
+
+Les trois suivants ont un but et une fin :
 - **Survie** : des [vagues](vagues) de pillards attaquent le village. Repoussez-les toutes pour gagner.
 - **Conquête** : un [camp ennemi](camp-ennemi), à l'autre bout de la carte, envoie ses attaques. Détruisez sa caserne et son écurie pour gagner.
 - **Village paisible** : pas d'ennemis. Faites grandir le village jusqu'à son objectif : {modes.objectif}.
 
-Le quatrième sert à voir les [apocalypses](apocalypses) de près :
+Le dernier sert à voir les [apocalypses](apocalypses) de près :
 - **Cataclysme** : ni ennemis, ni objectif, et aucune apocalypse ne vient d'elle-même. C'est vous qui les déclenchez, une à la fois.
 
 ## Comment ça marche
@@ -23,6 +26,7 @@ Le quatrième sert à voir les [apocalypses](apocalypses) de près :
 Le village a un but : chaque choix vous en rapproche ou vous en éloigne. En Survie, il faut aussi se défendre ; en Conquête, se défendre puis attaquer ; en Village paisible, on prend le temps de bâtir.
 
 ## Comment en tirer parti
+- Pour voir tout le jeu en une dizaine de minutes, commencez par l'[Histoire](histoire).
 - Pour une première partie, essayez le Village paisible, ou la Survie en Facile.
 - Village paisible : il faut des [maisons](maison) pour loger {modes.habitants} habitants, et une [ferme](ferme) pour les nourrir.
 - « Rejouer cette carte » relance la même carte : idéal pour faire mieux.

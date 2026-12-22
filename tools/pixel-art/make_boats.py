@@ -1,5 +1,5 @@
 """Les bateaux (sprint 23) au nouveau style : barque de pêche, navire de
-transport, navire de guerre.
+transport, navire de guerre ; et la barque des pillards (#230).
 
     python3 -B tools/pixel-art/make_boats.py [--sheet APERCU.png]
 
@@ -10,7 +10,10 @@ sur le pont : le bordage cache leurs jambes.
 
 - la barque : vide (voile roulée), avec son pêcheur (voile latine), au filet ;
 - le transport : vide (voile roulée), avec du monde (voile carrée rayée) ;
-- le navire de guerre : vide, avec son équipage (voile, boucliers, brasero).
+- le navire de guerre : vide, avec son équipage (voile, boucliers, brasero) ;
+- la barque des pillards : pleine (voile rouge brique à tête de mort), ou sur
+  le retour, un rameur seul à bord et la voile roulée. Basse et sombre, avec
+  des rames, en quatre temps : on ne la confond pas avec un navire du village.
 
 Dessinés à leur taille d'affichage, montrés à l'échelle 1 ; le centre de la
 ligne de flottaison est en ANCHOR. Sous la ligne d'eau, rien n'est dessiné :
@@ -46,8 +49,39 @@ SPEC = {
     "barque": dict(canvas=(220, 230), anchor=(110, 160), L=2.2, B=0.85, H=0.62, bow=0.5, stern=0.3),
     "transport": dict(canvas=(340, 370), anchor=(170, 265), L=3.6, B=1.45, H=1.15, bow=0.9, stern=0.6),
     "guerre": dict(canvas=(360, 400), anchor=(180, 290), L=3.8, B=1.35, H=1.3, bow=1.3, stern=1.0),
+    "barque_pillards": dict(canvas=(340, 340), anchor=(170, 245), L=3.3, B=1.05, H=0.8, bow=1.25, stern=0.95),
 }
 CREW_FRAME = (64, 92)
+## Les pillards : le dessin du soldat, le tissu à la couleur de leur camp
+## (factions.cfg ; même règle que scenes/entities/team_color.gdshader).
+FOE_COLOR = (200, 50, 42)
+SKULL = [
+    "..xxxxx..",
+    ".xxxxxxx.",
+    "xxxxxxxxx",
+    "xx..x..xx",
+    "xx..x..xx",
+    "xxxx.xxxx",
+    ".xxxxxxx.",
+    "..x.x.x..",
+    "..xxxxx..",
+]
+
+
+def team_tint(im, color=FOE_COLOR, strength=0.8):
+    """La couleur de camp sur un dessin, comme le fait le jeu."""
+    rgb = im[:, :, :3].astype(float) / 255
+    hi, lo = rgb.max(2), rgb.min(2)
+    sat = np.where(hi > 0, (hi - lo) / np.maximum(hi, 1e-6), 0)
+
+    def step(a, b, x):
+        t = np.clip((x - a) / (b - a), 0, 1)
+        return t * t * (3 - 2 * t)
+    pick = ((1 - step(0.08, 0.16, sat)) * step(0.45, 0.7, hi) * strength)[:, :, None]
+    tinted = np.array(color) / 255 * np.minimum(1, hi * 1.2)[:, :, None]
+    out = im.copy()
+    out[:, :, :3] = np.round((rgb * (1 - pick) + tinted * pick) * 255)
+    return out
 
 
 class Boat:
@@ -148,7 +182,7 @@ class Boat:
             return paint(U, V, np.clip(tr.band(n, 1), 1, 4))
         return tr.param_surface(self.sc, f, color, nu, nv)
 
-    def square_sail(self, a, z0, z1, width, stripes, yaw=32, emblem=False):
+    def square_sail(self, a, z0, z1, width, stripes, yaw=32, emblem=False, skull=False):
         """Une voile carrée sous sa vergue, gonflée vers la proue."""
         y = math.radians(yaw)
         ax, bx = math.sin(y), math.cos(y)
@@ -169,13 +203,26 @@ class Boat:
                 col[(d < 0.62)] = tr.ramp_colors("brume", np.clip(idx, 3, 4))[d < 0.62]
                 ring = (d < 0.5) & (d > 0.3)
                 col[ring] = tr.ramp_colors("automne", np.clip(idx, 1, 3))[ring]
+            if skull:
+                # rouge brique et prune, une tête de mort au milieu
+                col = tr.ramp_colors("automne", np.clip(idx - 2, 0, 1))
+                dark = np.mod(U * 7, 2.0) < 1.0
+                col[dark] = tr.ramp_colors("bois", np.clip(idx - 3, 0, 1))[dark]
+                r = np.floor((0.76 - V) / 0.52 * 9).astype(int)
+                c = np.floor((U - 0.5) * 2 * width / ((z1 - z0) * 0.52) * 9 + 4.5).astype(int)
+                inside = (r >= 0) & (r < 9) & (c >= 0) & (c < 9)
+                bone = np.zeros(len(U), bool)
+                grid = np.array([[q == "x" for q in row] for row in SKULL])
+                bone[inside] = grid[r[inside], c[inside]]
+                col[bone] = COL["mur"][4]
+                return col
             col[(np.abs(V - 0.5) < 0.012)] = tr.ramp_colors("brume", np.clip(idx - 2, 0, 4))[np.abs(V - 0.5) < 0.012]
             return col
         self.cloth(f, paint, 230, 230)
         hw = width * 1.08
         self.beam((a + -hw * ax, -hw * bx, z1 + 0.05), (a + hw * ax, hw * bx, z1 + 0.05), 0.075, 0)
 
-    def furled(self, a, z, width, yaw=32, ramp="brume"):
+    def furled(self, a, z, width, yaw=32, ramp="brume", shift=0):
         """La voile roulée sur sa vergue."""
         y = math.radians(yaw)
         ax, bx = math.sin(y), math.cos(y)
@@ -183,7 +230,7 @@ class Boat:
         for k in range(-3, 4):
             s = k / 3.4
             c = self.w(a + s * width * ax, s * width * bx, z - 0.02)
-            self.sc.ellipsoid(c, 0.17 * width, 0.17 * width, 0.15, tr.ramp_shade(ramp, 0 if k % 2 else -1))
+            self.sc.ellipsoid(c, 0.17 * width, 0.17 * width, 0.15, tr.ramp_shade(ramp, shift - (0 if k % 2 else 1)))
 
     def lateen(self, a, z0, z1, length):
         """La voile triangulaire de la barque, sur sa vergue penchée."""
@@ -208,11 +255,13 @@ class Boat:
         self.cloth(f, paint, 200, 200)
         self.beam((a + 0.75 * math.cos(y), 0.75 * math.sin(y), z0 + 0.25), (a - 0.15, 0, z1), 0.04)
 
-    def person(self, who, a, b, z, d=None):
+    def person(self, who, a, b, z, d=None, foe=False):
         """Un personnage debout sur le pont : son dessin de marche, au passage."""
         d = d or self.d
         sheet = Image.open(UNITS / ("%s_walk_%s.png" % (who, d))).convert("RGBA")
         im = np.array(sheet.crop((CREW_FRAME[0], 0, 2 * CREW_FRAME[0], CREW_FRAME[1])))
+        if foe:
+            im = team_tint(im)
         ys, xs = np.nonzero(im[:, :, 3] > 200)
         foot = self.w(a, b, z)
         px, py = self.sc.p(*foot)
@@ -378,8 +427,48 @@ def guerre(d, variant):
     return b.finish()
 
 
+# --- La barque des pillards (#230) --------------------------------------------------
+def barque_pillards(d, variant):
+    """`variant` finit par le moment du coup de rame, de 0 à 3 : les pelles
+    tirent dans l'eau vers l'arrière, sortent, et reviennent en l'air."""
+    variant, beat = variant[:-1], int(variant[-1]) * math.pi / 2
+    sweep, lift = 0.6 * math.cos(beat) - 0.3, 0.55 * max(0.0, -math.sin(beat))
+    b = Boat("barque_pillards", d)
+    b.hull("automne", shift=-2)
+    b.deck(0.4, lit=2, benches=(-1.9, -0.7, 1.7))
+    # la proue et la poupe en crosse
+    for sign, z in ((1, 2.0), (-1, 1.7)):
+        b.beam((sign * 3.2, 0, z), (sign * 3.45, 0, z + 0.55), 0.13, -2)
+        b.sc.ellipsoid(b.w(sign * 3.35, 0, z + 0.65), 0.2, 0.14, 0.18, tr.ramp_shade("automne", -2))
+    # des boucliers sombres, puis les rames qui touchent l'eau
+    for side in (1.0, -1.0):
+        for a in (-2.1, -1.2, -0.3, 0.6, 1.5):
+            t = np.array(a / b.L)
+            y, z = float(b.half_beam(t)), float(b.rail(t))
+            if variant == "monte":
+                b.sc.cylinder(b.w(a + 0.4, side * (y - 0.02), z - 0.1), b.w(a + 0.4, side * (y + 0.08), z - 0.1), 0.27,
+                              tr.wood_side(-1), lambda rho, ang, n, P: tr.ramp_colors(
+                                  "pierre", np.where(rho < 0.35, 4, np.where(rho > 0.78, 2, 0))), caps=(True, True))
+            b.beam((a, side * (y - 0.35), z + 0.12), (a + sweep, side * (y + 1.0), 0.06 + lift), 0.045, 1)
+            b.beam((a + sweep, side * (y + 0.95), 0.08 + lift), (a + sweep * 1.18, side * (y + 1.27), 0.02 + lift), 0.09, 0)
+    b.mast(0.25, 0.4, 5.0, 0.1)
+    b.rope((0.25, 0, 4.8), (3.2, 0, 1.9))
+    b.rope((0.25, 0, 4.8), (-3.2, 0, 1.6))
+    if variant == "vide":
+        b.furled(0.25, 3.6, 1.35, ramp="automne", shift=-2)
+        b.person("soldier", -1.2, 0.0, 0.4, foe=True)
+    else:
+        spots = [(-1.9, 0.25, "soldier"), (-1.15, -0.4, "soldier"), (-0.95, 0.42, "archer"), (1.2, 0.35, "soldier"),
+                 (1.35, -0.35, "soldier"), (2.1, 0.0, "soldier")]
+        for a, s, who in spots:
+            b.person(who, a, s, 0.4, foe=True)
+        b.square_sail(0.25, 2.35, 4.5, 1.45, None, skull=True)
+    return b.finish()
+
+
 VARIANTS = {"barque": (barque, ("vide", "peche", "filet")), "transport": (transport, ("vide", "monte")),
-            "guerre": (guerre, ("vide", "monte", "archers", "melange"))}
+            "guerre": (guerre, ("vide", "monte", "archers", "melange")),
+            "barque_pillards": (barque_pillards, tuple("%s%d" % (v, k) for v in ("vide", "monte") for k in range(4)))}
 
 
 def portrait(im, box):
@@ -400,7 +489,7 @@ def main():
                 im = draw(d, v)
                 im.save(OUT / ("%s_%s_%s.png" % (kind, v, d)))
                 made.append((im, "%s %s %s" % (kind, v, d)))
-                if d == "se" and v == variants[1]:
+                if d == "se" and v == variants[min(4, len(variants) - 1) if kind == "barque_pillards" else 1]:
                     portrait(im, 64).save(UI / ("portrait_%s.png" % kind))
     if "--sheet" in sys.argv:
         tb.sheet([m[0] for m in made], [m[1] for m in made], bg=(121, 162, 204, 255)).save(

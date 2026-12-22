@@ -190,9 +190,13 @@ static func capture(game: Node) -> Dictionary:
 			for u: Variant in game.raids._alive[i]:
 				if is_instance_valid(u) and not (u as Human).is_dead():
 					foes.append({"vague": i, "classe": (u as Human).class_id, "p": v2((u as Human).position),
-						"pv": (u as Human).health.hp})
+						"pv": (u as Human).health.hp, "barque": _raid_berth(game, u)})
+		var beaches: Dictionary = {}
+		for i: int in game.raids.landings:
+			beaches[str(i)] = v2(game.raids.landings[i])
 		d["vagues"] = {"temps": game.raids.elapsed, "suivante": game.raids.next, "annoncee": game.raids._warned,
-			"repoussees": game.raids.repelled_count, "fini": game.raids.finished, "pillards": foes}
+			"repoussees": game.raids.repelled_count, "fini": game.raids.finished, "pillards": foes,
+			"plages": beaches}
 	# le camp ennemi (#80)
 	if game.enemy_camp != null:
 		d["camp"] = _camp(game.enemy_camp)
@@ -237,10 +241,23 @@ static func _camp(c: EnemyCamp) -> Dictionary:
 		for u: Variant in c._alive[i]:
 			if is_instance_valid(u) and not (u as Human).is_dead():
 				attackers.append({"attaque": i, "classe": (u as Human).class_id, "p": v2((u as Human).position),
-					"pv": (u as Human).health.hp})
+					"pv": (u as Human).health.hp, "barque": _raid_berth(c.game, u)})
 	return {"temps": c.elapsed, "suivante": c.next, "annoncee": c._warned, "repoussees": c.repelled_count,
 		"sorties": c.launched_count,
+		"port": c.port.health.hp if c.port != null and not c.port.is_ruined() else 0.0,
 		"releve": c.relief_left, "pv": hp, "gardes": guards, "attaquants": attackers}
+
+## Le rang de la barque de pillards où il est (#230), ou -1.
+static func _raid_berth(game: Node, u: Human) -> int:
+	return game.marine.sailing_raid_boats().find(u.get_boat()) if u.is_aboard() else -1
+
+## Un pillard repris : dans sa barque s'il y était, sinon en marche sur le village.
+static func _resume_raider(game: Node, u: Human, e: Dictionary) -> void:
+	var k: int = int(e.get("barque", -1))
+	if k >= 0 and k < game.marine.raid_boats.size() and u.enter_boat(game.marine.raid_boats[k]):
+		return
+	if game._town_center != null:
+		u.raid(game._town_center.position)
 
 static func _human(game: Node, h: Human) -> Dictionary:
 	var e: Dictionary = {"classe": h.class_id, "prenom": h.first_name, "fille": h.female, "p": v2(h.outside_position()),
@@ -565,6 +582,16 @@ static func _apply_camp(game: Node, v: Dictionary) -> void:
 			b.health.hp = clampf(float(hp[i]), 1.0, b.health.max_hp)
 			b._update_damage_state()
 			b._refresh_look()
+	# le port (#230) : une partie d'avant n'en a pas
+	if not v.has("port"):
+		c.remove_port()
+	elif c.port != null:
+		if float(v["port"]) <= 0.0:
+			c.port.health.kill()
+		else:
+			c.port.health.hp = clampf(float(v["port"]), 1.0, c.port.health.max_hp)
+			c.port._update_damage_state()
+			c.port._refresh_look()
 	# les gardes de la sauvegarde remplacent ceux du départ
 	for g: Variant in c.guards.keys():
 		c.guards.erase(g)
@@ -580,8 +607,7 @@ static func _apply_camp(game: Node, v: Dictionary) -> void:
 		var u: Human = game.spawn_foe(str(e.get("classe", "pillard")), to_v2(e.get("p")), c.faction)
 		u.health.hp = clampf(float(e.get("pv", u.health.max_hp)), 1.0, u.health.max_hp)
 		u.died.connect(c._on_attacker_died.bind(i, u))
-		if game._town_center != null:
-			u.raid(game._town_center.position)
+		_resume_raider(game, u, e)
 		if not c._alive.has(i):
 			c._alive[i] = []
 		(c._alive[i] as Array).append(u)
@@ -595,14 +621,16 @@ static func _apply_raids(game: Node, v: Dictionary) -> void:
 	r._warned = int(v.get("annoncee", r.next - 1))
 	r.repelled_count = int(v.get("repoussees", 0))
 	r.finished = bool(v.get("fini", false))
+	var beaches: Dictionary = v.get("plages", {})
+	for i: Variant in beaches:
+		r.landings[int(i)] = to_v2(beaches[i])
 	r._alive.clear()
 	for e: Dictionary in v.get("pillards", []):
 		var i: int = int(e.get("vague", 0))
 		var u: Human = game.spawn_foe(str(e.get("classe", "pillard")), to_v2(e.get("p")))
 		u.health.hp = clampf(float(e.get("pv", u.health.max_hp)), 1.0, u.health.max_hp)
 		u.died.connect(r._on_foe_died.bind(i, u))
-		if game._town_center != null:
-			u.raid(game._town_center.position)
+		_resume_raider(game, u, e)
 		if not r._alive.has(i):
 			r._alive[i] = []
 		(r._alive[i] as Array).append(u)

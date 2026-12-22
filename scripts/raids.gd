@@ -27,6 +27,9 @@ var next: int = 0
 var _warned: int = -1
 ## Le côté de chaque vague, tiré à l'avance avec la carte.
 var sides: Array[String] = []
+## La plage de chaque vague venue par la mer (#230), choisie à son annonce.
+var landings: Dictionary = {}
+var _sea_rng := RandomNumberGenerator.new()
 ## Les pillards encore debout, par vague.
 var _alive: Dictionary = {}
 var repelled_count: int = 0
@@ -38,6 +41,7 @@ func setup(g: Node2D, w: Waves, rng: RandomNumberGenerator) -> void:
 	sides.clear()
 	for i in w.count():
 		sides.append(Waves.SIDES[rng.randi() % Waves.SIDES.size()])
+	_sea_rng.seed = hash(str(rng.seed) + ":mer")
 
 func _process(delta: float) -> void:
 	if finished or waves == null:
@@ -49,6 +53,10 @@ func _process(delta: float) -> void:
 func tick() -> void:
 	while _warned + 1 < waves.count() and elapsed >= waves.time_of(_warned + 1) - Waves.warning():
 		_warned += 1
+		if waves.by_sea.has(_warned):
+			var at: Vector2 = SeaRaid.find_landing(game, _sea_rng)
+			if at != Vector2.INF:
+				landings[_warned] = at
 		warned.emit(_warned, sides[_warned])
 	while next < waves.count() and elapsed >= waves.time_of(next):
 		_start(next)
@@ -80,6 +88,10 @@ func foes_left() -> int:
 func is_wave_alive(i: int) -> bool:
 	return _alive.has(i)
 
+## La plage où débarque la vague i, ou INF si elle vient par la terre.
+func landing_of(i: int) -> Vector2:
+	return landings.get(i, Vector2.INF)
+
 ## Le point d'apparition d'un côté : près de sa pointe, sur une case libre.
 func spawn_tile(side: String) -> Vector2i:
 	var w: int = game.MAP_W
@@ -101,6 +113,9 @@ func spawn_tile(side: String) -> Vector2i:
 	return tile
 
 func _start(i: int) -> void:
+	if landing_of(i) != Vector2.INF:
+		_start_by_sea(i)
+		return
 	var side: String = sides[i]
 	var base: Vector2i = spawn_tile(side)
 	var toward: Vector2i = Vector2i(signi(game.TC_TILE.x - base.x), signi(game.TC_TILE.y - base.y))
@@ -128,6 +143,17 @@ func _start(i: int) -> void:
 			k += 1
 	_alive[i] = group
 	started.emit(i, side)
+	if group.is_empty():
+		_on_wave_down(i)
+
+## Par la mer (#230) : les barques partent du large vers la plage.
+func _start_by_sea(i: int) -> void:
+	var landing: Vector2 = landing_of(i)
+	var group: Array = SeaRaid.launch(game, waves.composition(i), SeaRaid.find_offing(game, landing, _sea_rng), landing)
+	for u: Human in group:
+		u.died.connect(_on_foe_died.bind(i, u))
+	_alive[i] = group
+	started.emit(i, sides[i])
 	if group.is_empty():
 		_on_wave_down(i)
 

@@ -40,6 +40,8 @@ var difficulty: String = DEFAULT
 var first: float = 600.0
 var interval: float = 300.0
 var compositions: Array[Dictionary] = []
+## Les vagues qui viennent par la mer (#230), par leur rang (0 = la première).
+var by_sea: Array[int] = []
 
 static func make(id: String) -> Waves:
 	var w := Waves.new()
@@ -51,7 +53,17 @@ static func make(id: String) -> Waves:
 		for k: Variant in (c as Dictionary):
 			comp[str(k)] = int((c as Dictionary)[k])
 		w.compositions.append(comp)
+	w.by_sea = sea_ranks(cfg().get_value(w.difficulty, "mer", []))
 	return w
+
+## Les rangs écrits dans un fichier de réglages (1 = la première), comptés
+## depuis 0.
+static func sea_ranks(list: Variant) -> Array[int]:
+	var out: Array[int] = []
+	if list is Array:
+		for r: Variant in list:
+			out.append(int(r) - 1)
+	return out
 
 ## Le nombre de vagues à repousser pour gagner.
 func count() -> int:

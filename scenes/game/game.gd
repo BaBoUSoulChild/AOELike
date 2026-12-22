@@ -8117,6 +8117,8 @@ func _spawn_enemy_camp(at: Vector2i = Vector2i(-1, -1)) -> EnemyCamp:
 	enemy_camp.build()
 	enemy_camp.warned.connect(_on_camp_warned)
 	enemy_camp.launched.connect(_on_camp_launched)
+	enemy_camp.sailed.connect(_on_camp_sailed)
+	enemy_camp.port_lost.connect(_on_camp_port_lost)
 	enemy_camp.repelled.connect(_on_camp_repelled)
 	enemy_camp.producer_lost.connect(_on_camp_producer_lost)
 	enemy_camp.fallen.connect(_on_camp_fallen)
@@ -8229,7 +8231,10 @@ func _on_camp_fallen() -> void:
 	end_game(true, "La caserne et l'écurie ennemies sont détruites : le camp ne lancera plus d'attaque.")
 
 func _wave_vars(i: int, side: String) -> Dictionary:
-	return {"numero": i + 1, "total": raids.waves.count(), "cote": Waves.SIDE_NAMES.get(side, side),
+	var by: String = Waves.SIDE_NAMES.get(side, side)
+	if raids.landing_of(i) != Vector2.INF:
+		by = "la mer, %s" % direction_text(raids.landing_of(i) - _town_center.position)
+	return {"numero": i + 1, "total": raids.waves.count(), "cote": by,
 		"composition": Waves.describe(raids.waves.composition(i)),
 		"delai": EndScreen.duration_text(Waves.warning()), "reste": raids.waves.count() - i - 1}
 
@@ -8237,17 +8242,72 @@ func _on_wave_warned(i: int, side: String) -> void:
 	if music != null:
 		music.wave_warned()
 	var vars: Dictionary = _wave_vars(i, side)
-	notify(ToastStack.Category.ALERT, "Une vague ennemie approche par %s : dans %s" % [vars["cote"], vars["delai"]])
-	narrate("vague_annoncee", vars)
+	var beach: Vector2 = raids.landing_of(i)
+	notify(ToastStack.Category.ALERT, "Une vague ennemie approche par %s : dans %s" % [vars["cote"], vars["delai"]], beach)
+	if beach != Vector2.INF and _mini_map != null:
+		_mini_map.ping(beach, BERRY_PING_SECONDS)
+	narrate("raid_mer_annonce" if beach != Vector2.INF else "vague_annoncee", vars)
 
 func _on_wave_started(i: int, side: String) -> void:
 	if music != null:
 		music.wave_started()
 	var vars: Dictionary = _wave_vars(i, side)
 	var t: Vector2i = raids.spawn_tile(side)
-	notify(ToastStack.Category.ALERT, "La vague %d sur %d arrive par %s" % [i + 1, raids.waves.count(), vars["cote"]],
-		_tile_to_screen(t.x, t.y))
-	narrate("vague_arrivee", vars)
+	var at: Vector2 = _tile_to_screen(t.x, t.y)
+	var by_sea: bool = raids.landing_of(i) != Vector2.INF
+	if by_sea and not raids._alive[i].is_empty():
+		at = (raids._alive[i][0] as Human).position
+	notify(ToastStack.Category.ALERT, "La vague %d sur %d arrive par %s" % [i + 1, raids.waves.count(), vars["cote"]], at)
+	if by_sea:
+		_raid_in_sight(raids.landing_of(i))
+	narrate("raid_mer_arrivee" if by_sea else "vague_arrivee", vars)
+
+# --- Le raid par la mer (#230) ------------------------------------------------------
+## Des voiles à l'horizon : la plage visée clignote sur la mini-carte, et
+## l'habitant le plus proche de la côte donne l'alarme.
+func _raid_in_sight(beach: Vector2) -> void:
+	if _mini_map != null:
+		_mini_map.ping(beach, BERRY_PING_SECONDS)
+	var watcher: Human = null
+	for h: Human in _villagers:
+		if is_instance_valid(h) and h.visible and not h.is_dead() \
+				and (watcher == null or h.position.distance_to(beach) < watcher.position.distance_to(beach)):
+			watcher = h
+	if watcher != null:
+		speak(watcher, "voiles_ennemies")
+
+## Une barque a débarqué son monde.
+func raid_landed(at: Vector2, count: int) -> void:
+	if game_over:
+		return
+	notify(ToastStack.Category.ALERT, "Débarquement : %d ennemi%s sur la plage" % [count, "s" if count > 1 else ""], at)
+	narrate("raid_mer_debarque", {"nombre": count, "s": "s" if count > 1 else ""})
+
+## Une barque pleine a coulé : les noyés ne se battront pas.
+func raid_boat_sunk(at: Vector2, saved: int, drowned: int) -> void:
+	tally["barques"] = int(tally.get("barques", 0)) + 1
+	if game_over:
+		return
+	var text: String = "Une barque ennemie a coulé"
+	if drowned > 0:
+		text += " : %d noyé%s" % [drowned, "s" if drowned > 1 else ""]
+	elif saved > 0:
+		text += ", mais ses hommes ont regagné la rive"
+	notify(ToastStack.Category.PRODUCTION, text, at)
+	narrate("raid_mer_coule", {"noyes": drowned, "sauves": saved, "nage": roundi(Boat.SWIM_METRES)})
+
+func _on_camp_sailed(i: int, _group: Array, landing: Vector2) -> void:
+	if game_over:
+		return
+	var vars: Dictionary = _camp_vars(i)
+	vars["cote"] = "la mer, %s" % direction_text(landing - _town_center.position)
+	notify(ToastStack.Category.ALERT, "Des barques quittent le port ennemi : %s" % vars["composition"], enemy_camp.port.position)
+	_raid_in_sight(landing)
+	narrate("camp_attaque_mer", vars)
+
+func _on_camp_port_lost() -> void:
+	if not _loading and not game_over:
+		narrate("camp_port_detruit", _camp_vars())
 
 func _on_wave_repelled(i: int) -> void:
 	if game_over:
@@ -8406,6 +8466,8 @@ func summary_lines() -> Array[String]:
 			"s" if total - enemy_camp.producers_left() > 1 else "", total, "s" if total - enemy_camp.producers_left() > 1 else ""])
 		lines.append("Attaques du camp : %d · repoussées : %d" % [enemy_camp.launched_count, enemy_camp.repelled_count])
 		lines.append("Ennemis abattus : %d" % int(tally["ennemis"]))
+	if int(tally.get("barques", 0)) > 0:
+		lines.append("Barques ennemies coulées : %d" % int(tally["barques"]))
 	lines.append("Habitants : %d" % population_used())
 	lines.append("Recrues : %d · morts : %d" % [int(tally["recrues"]), int(tally["morts"])])
 	lines.append("Bâtiments construits : %d" % int(tally["batiments"]))

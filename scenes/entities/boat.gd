@@ -170,6 +170,8 @@ static func make(id: String) -> Boat:
 			return FishingBoat.new()
 		"guerre":
 			return WarShip.new()
+		"barque_pillards":
+			return RaidBoat.new()
 	return Boat.new(id)
 
 static func is_boat_class(id: String) -> bool:
@@ -225,9 +227,13 @@ func admit(h: Human) -> bool:
 func forget(h: Human) -> void:
 	passengers.erase(h)
 
+## Le port du village au quai duquel il est, ou null.
+func _quay_port() -> Port:
+	return Marine.port_beside(position) if not is_stranded() else null
+
 ## Le point de la terre ferme le plus proche de lui ; à quai, le pied du port.
 func shore_point(toward: Vector2 = Vector2.INF) -> Vector2:
-	var port: Port = Marine.port_beside(position) if not is_stranded() else null
+	var port: Port = _quay_port()
 	if port != null:
 		return port.gate()
 	var land: PathGrid = PathGrid.current
@@ -240,12 +246,12 @@ func shore_point(toward: Vector2 = Vector2.INF) -> Vector2:
 ## Sa distance à la rive, en mètres au sol ; nulle à quai, si grand que soit
 ## le port.
 func shore_metres() -> float:
-	if not is_stranded() and Marine.port_beside(position) != null:
+	if _quay_port() != null:
 		return 0.0
 	return Echelle.ground_distance(position, shore_point())
 
 func is_ashore() -> bool:
-	return is_stranded() or Marine.port_beside(position) != null or shore_metres() <= BOARD_METRES
+	return is_stranded() or _quay_port() != null or shore_metres() <= BOARD_METRES
 
 ## Quelqu'un peut-il monter à bord d'ici ? Il est au bord de l'eau, face au
 ## bateau (ou au pied du port), et le bateau est à la rive.

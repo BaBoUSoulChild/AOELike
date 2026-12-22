@@ -536,7 +536,9 @@ func _fair_start() -> void:
 			var missing: int = dep_n - count_near(kind, 0.0, dep_hi)
 			if missing <= 0:
 				break
-			_grow_cluster(_ring_spot(dep_lo + 1.0, dep_hi - float(dep_n)), missing, kind)
+			# l'amas reste dans l'anneau : sans cette borne, un rocher poussait
+			# parfois à moins de « gisement_min » de la Maison commune
+			_grow_cluster(_ring_spot(dep_lo + 1.0, dep_hi - float(dep_n)), missing, kind, dep_lo, dep_hi)
 
 ## Près de la Maison commune, pas de grande cime qui le recouvre (audit de la V1,
 ## #167) : à moins de « zone_sans_grand_arbre » tuiles, un saule devient un
@@ -578,8 +580,9 @@ func _ring_spot(lo: float, hi: float) -> Vector2i:
 			return t
 	return tc_tile + Vector2i(roundi(lo), 0)
 
-## Un amas de `n` tuiles qui se touchent, autour de c.
-func _grow_cluster(c: Vector2i, n: int, kind: int) -> void:
+## Un amas de `n` tuiles qui se touchent, autour de c ; avec `lo` et `hi`,
+## seulement entre ces distances de la Maison commune.
+func _grow_cluster(c: Vector2i, n: int, kind: int, lo: float = 0.0, hi: float = INF) -> void:
 	if not in_bounds(c):
 		return
 	var free_r: float = Carte.num("depart", "zone_libre", 7.0)
@@ -592,6 +595,8 @@ func _grow_cluster(c: Vector2i, n: int, kind: int) -> void:
 		var t: Vector2i = open[i]
 		open.remove_at(i)
 		if not in_bounds(t) or things[index(t)] != Thing.NONE or tc_distance(t) <= free_r:
+			continue
+		if tc_distance(t) < lo or tc_distance(t) > hi:
 			continue
 		if kind == Thing.TREE:
 			_plant(t)

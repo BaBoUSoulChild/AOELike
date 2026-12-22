@@ -99,7 +99,10 @@ func _check_tap() -> void:
 	game._touch_mode = false
 
 func _check_rect() -> void:
-	await _reset(Vector2(0.6, 0.5))
+	# assez à droite pour que le menu « Construire » ne le cache pas : avec le
+	# port, le chantier naval et le marché, il passe sur deux colonnes ici et
+	# la vue glisserait pour le montrer (test_reveal_selection)
+	await _reset(Vector2(0.75, 0.5))
 	var before: Vector2 = cam.position
 	var s: Vector2 = _screen_of(v)
 	game._select_in_rect(s - Vector2(40, 60), s + Vector2(40, 40))

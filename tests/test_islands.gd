@@ -47,7 +47,9 @@ func _check_many_maps() -> void:
 				closest_water = minf(closest_water, g.tc_distance(t))
 		var lo: float = Carte.num("depart", "gisement_min", 12.0)
 		var hi: float = Carte.num("depart", "gisement_max", 20.0)
-		fair = fair and g.count_near(MapGen.Thing.GOLD, lo, hi) >= 4 and g.count_near(MapGen.Thing.STONE, lo, hi) >= 4
+		# le petit groupe du départ : 3 rochers de chaque (décision 100)
+		var want: int = Carte.whole("depart", "gisement_rochers", 3)
+		fair = fair and g.count_near(MapGen.Thing.GOLD, lo, hi) >= want and g.count_near(MapGen.Thing.STONE, lo, hi) >= want
 	check(two == seeds.size(), "deux îlots sur les %d cartes essayées (%d)" % [seeds.size(), two])
 	check(worst >= gap, "à %d m au moins de toute autre terre" % roundi(Echelle.metres(minf(worst, 17.0))))
 	check(closest_water > 22.0, "la mer élargie reste à %d m du village" % roundi(Echelle.metres(closest_water)))

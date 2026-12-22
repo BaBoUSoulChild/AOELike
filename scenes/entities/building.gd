@@ -289,11 +289,33 @@ static func site_hit_polygon(tiles: int, scaffold: bool) -> Array[Vector2]:
 		out.append(p * site_scale(tiles))
 	return out
 
+## Calculé une fois par dessin et par échelle, puis partagé : ne pas modifier le
+## tableau rendu (le dupliquer d'abord).
+static var _scaled_polygons: Dictionary = {}
+
 static func scaled_polygon(poly: Array[Vector2], k: float) -> Array[Vector2]:
-	var out: Array[Vector2] = []
-	for p: Vector2 in poly:
-		out.append(p * k)
-	return out
+	var by_scale: Dictionary = _scaled_polygons.get_or_add(poly, {})
+	if not by_scale.has(k):
+		var out: Array[Vector2] = []
+		for p: Vector2 in poly:
+			out.append(p * k)
+		by_scale[k] = out
+	return by_scale[k]
+
+## Le rectangle qui contient toute la zone de clic d'un bâtiment terminé, emprise
+## comprise, en coordonnées locales, avec un pixel de marge : en dehors,
+## contains_point() est toujours faux.
+static var _polygon_bounds: Dictionary = {}
+
+func hit_bounds() -> Rect2:
+	var half: Vector2 = get_footprint_half()
+	var poly: Array[Vector2] = _hit_polygon()
+	if not _polygon_bounds.has(poly):
+		var r := Rect2()
+		for p: Vector2 in poly:
+			r = r.expand(p)
+		_polygon_bounds[poly] = r
+	return Rect2(-half, half * 2.0).merge(_polygon_bounds[poly]).grow(1.0)
 
 func _sprite_offset() -> Vector2:
 	return Vector2.ZERO

@@ -234,6 +234,7 @@ func _refresh_look() -> void:
 func _hit_polygon() -> Array[Vector2]:
 	var out: Array[Vector2] = super._hit_polygon()
 	if is_mirrored() and not _drawing_hit_polygon().is_empty():
+		out = out.duplicate()
 		for i in out.size():
 			out[i].x = -out[i].x
 	return out

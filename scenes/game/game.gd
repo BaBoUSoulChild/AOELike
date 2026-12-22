@@ -264,6 +264,8 @@ var tree_sizes: bool = true
 ## l'éteignent par défaut (wants_sleep()).
 var sleep_offscreen: bool = true
 const AWAKE_MARGIN: float = 160.0
+## Les arbres et rochers hors de l'écran, que le moteur ignore (22/12).
+var _culler: OffscreenCuller = null
 ## Zoom de départ : 0,7 depuis le sprint 18 (#151, bilan avant la V1 : à 0,5
 ## un villageois ne faisait qu'une vingtaine de pixels).
 const START_ZOOM: float = 0.45
@@ -394,6 +396,7 @@ func _ready() -> void:
 	Conditions.reset()
 	# l'index spatial des ressources (#130), avant qu'elles soient posées
 	ResourceNode.index = SpatialGrid.new()
+	_culler = OffscreenCuller.new(ResourceNode.index)
 	Trails.soggy.clear()
 	Unit.crowd = SpatialGrid.new()
 	# la grille de la recherche de chemin (#131), avant les obstacles
@@ -5017,6 +5020,7 @@ func _process(delta: float) -> void:
 	_tick_autosave(delta)
 	# hors de l'écran, les dessins des personnages dorment (#130)
 	Unit.awake_rect = view_rect(AWAKE_MARGIN) if sleep_offscreen else Rect2()
+	_culler.update(view_rect() if sleep_offscreen else Rect2())
 	_update_world(delta)
 	_update_see_through(delta)
 	# la caméra garde sa vitesse, quelle que soit la vitesse de jeu (#57)
@@ -6260,6 +6264,48 @@ func view_rect(margin: float = 0.0) -> Rect2:
 	var m: Vector2 = Vector2(margin, margin) / _camera.zoom
 	return Rect2(_camera.position - size * 0.5 - m, size + m * 2.0)
 
+## Les bâtiments qui peuvent cacher quelqu'un, avec le rectangle qu'ils
+## couvrent, rangés par colonnes de COVER_COLUMN pixels : chaque personnage ne
+## regarde que ceux de sa colonne (22/12 : une grande ville ralentissait tout).
+const COVER_COLUMN: float = 256.0
+
+func _covering_buildings() -> Dictionary:
+	var out: Dictionary = {}
+	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
+		var b := node as Building
+		if b == null or not b.built or b.is_walkable() or b._sprite == null:
+			continue
+		var r: Rect2 = b.hit_bounds()
+		r.position += b.global_position
+		for column in range(floori(r.position.x / COVER_COLUMN), floori(r.end.x / COVER_COLUMN) + 1):
+			(out.get_or_add(column, []) as Array).append([b, r])
+	return out
+
+## Les arbres qui peuvent cacher quelqu'un dans ce carré de COVER_COLUMN pixels
+## de côté : l'arbre, le rectangle qu'il couvre, la hauteur de son pied. Les
+## arbres ne bougent pas : la liste sert tant qu'aucun n'est apparu ni parti.
+var _woods: Dictionary = {}
+var _woods_version: int = -1
+
+func _covering_trees(block: Vector2i) -> Array:
+	if _woods_version != ResourceNode.index.version:
+		_woods_version = ResourceNode.index.version
+		_woods.clear()
+	if _woods.has(block):
+		return _woods[block]
+	var ground := Rect2(Vector2(block) * COVER_COLUMN, Vector2(COVER_COLUMN, COVER_COLUMN))
+	var out: Array = []
+	for n: ResourceNode in resources_in(Rect2(ground.position + COVER_ZONE.position, ground.size + COVER_ZONE.size)):
+		if not n.is_tree():
+			continue
+		var r: Rect2 = n.tree_bounds()
+		r.position += n.position
+		# les points regardés sont au-dessus des pieds, jamais à plus d'une taille
+		if r.intersects(ground.grow_side(SIDE_TOP, 64.0)):
+			out.append([n, r, n.position.y])
+	_woods[block] = out
+	return out
+
 func find_covers() -> Dictionary:
 	var out: Dictionary = {}
 	_covered_now.clear()
@@ -6268,30 +6314,34 @@ func find_covers() -> Dictionary:
 	# la sorcière, au milieu de sa forêt (#183)
 	if forest_witch != null and forest_witch.is_present():
 		watched.append(forest_witch.witch)
+	var standing: Dictionary = _covering_buildings()
 	for h: Human in watched:
 		if not is_instance_valid(h) or h.is_dead() or not h.visible:
 			continue
 		var covered: bool = false
 		# seuls les arbres plantés juste devant lui peuvent le cacher (#130)
-		for n: ResourceNode in resources_in(Rect2(h.position + COVER_ZONE.position, COVER_ZONE.size)):
-			if not n.is_tree() or n.is_depleted() or n._sprite == null \
-					or n.position.y <= h.position.y or (covered and out.has(n._sprite)):
+		var block := Vector2i((h.position / COVER_COLUMN).floor())
+		for item: Array in _covering_trees(block):
+			var n: ResourceNode = item[0]
+			var bounds: Rect2 = item[1]
+			if item[2] <= h.position.y or n.is_depleted() or n._sprite == null or (covered and out.has(n._sprite)):
 				continue
 			for probe: Vector2 in SEE_THROUGH_PROBES:
-				if Geometry2D.is_point_in_polygon(h.position + probe - n.position, n.get_hit_shape()):
+				if bounds.has_point(h.position + probe) \
+						and Geometry2D.is_point_in_polygon(h.position + probe - n.position, n.get_hit_shape()):
 					out[n._sprite] = true
 					covered = true
 					break
-		for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
-			var b := node as Building
-			if b == null or not b.built or b.is_walkable() or b._sprite == null \
-					or b.position.y <= h.position.y or (covered and out.has(b._sprite)):
+		for item: Array in standing.get(floori(h.position.x / COVER_COLUMN), []):
+			var b: Building = item[0]
+			var bounds: Rect2 = item[1]
+			if b.position.y <= h.position.y or (covered and out.has(b._sprite)):
 				continue
 			# à l'abri dans une ruine, il est dessiné devant elle : elle ne le cache pas (21/12)
 			if h.is_in_ruin() and h.shelter_building() == b:
 				continue
 			for probe: Vector2 in SEE_THROUGH_PROBES:
-				if b.contains_point(h.position + probe):
+				if bounds.has_point(h.position + probe) and b.contains_point(h.position + probe):
 					out[b._sprite] = true
 					covered = true
 					break

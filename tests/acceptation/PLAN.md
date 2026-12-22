@@ -404,6 +404,13 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B5 : deux navires face à face et une barque en travers ; trois bateaux rentrent au port ; trois barques de pillards contournent un navire.
 - Aperçu du 22/12 : `/mnt/project-files/raid-par-la-mer/`.
 
+## La fluidité d'une grande ville (#259, 22/12)
+
+- A : `test_offscreen` (mêmes dessins effacés que le calcul complet ; tout ce qui touche l'écran est dessiné, à quatre zooms).
+- B1 : mode Histoire dans l'export Web, première quête : le calcul par image, avant et après, processeur normal puis ralenti trois fois.
+- B2 : à l'œil, la ville, les champs et la forêt ont le même aspect ; rien n'apparaît ni ne disparaît au bord de l'écran quand la vue glisse.
+- B3 (en ligne) : le téléphone et l'ordinateur du PO.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

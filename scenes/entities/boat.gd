@@ -43,6 +43,24 @@ const RING_MARGIN: float = 12.0
 ## Deux coques plus proches que ce losange s'écartent, à l'arrêt.
 const BERTH: Vector2 = Vector2(150.0, 75.0)
 
+## La barque d'Ewen, le héros du mode Histoire : lui à la barre.
+const HERO_LOOKS: Dictionary = {
+	"peche": [
+		preload("res://assets/shared/boats/barque_peche_ewen_e.png"),
+		preload("res://assets/shared/boats/barque_peche_ewen_se.png"),
+		preload("res://assets/shared/boats/barque_peche_ewen_s.png"),
+		preload("res://assets/shared/boats/barque_peche_ewen_ne.png"),
+		preload("res://assets/shared/boats/barque_peche_ewen_n.png"),
+	],
+	"filet": [
+		preload("res://assets/shared/boats/barque_filet_ewen_e.png"),
+		preload("res://assets/shared/boats/barque_filet_ewen_se.png"),
+		preload("res://assets/shared/boats/barque_filet_ewen_s.png"),
+		preload("res://assets/shared/boats/barque_filet_ewen_ne.png"),
+		preload("res://assets/shared/boats/barque_filet_ewen_n.png"),
+	],
+}
+
 ## Dessins (tools/pixel-art/make_boats.py), à la taille du jeu : cinq vues
 ## par état, et la ligne de flottaison au point d'ancrage.
 const LOOKS: Dictionary = {
@@ -516,7 +534,9 @@ func _on_died(source: Node) -> void:
 func _views() -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
 	if LOOKS.has(class_id):
-		out.assign(LOOKS[class_id][_look_state()])
+		var state: String = _look_state()
+		var led: bool = class_id == "barque" and HERO_LOOKS.has(state) and passengers.any(func(h: Human) -> bool: return h is Hero)
+		out.assign(HERO_LOOKS[state] if led else LOOKS[class_id][state])
 	return out
 
 func _look_state() -> String:

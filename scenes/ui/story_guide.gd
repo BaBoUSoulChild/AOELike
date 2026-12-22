@@ -2,14 +2,18 @@ extends Tutorial
 
 class_name StoryGuide
 
-## Le guide du mode Histoire (demande du PO du 22/12) : les missions l'une
-## après l'autre, dans le cadre du tutoriel, avec sa flèche. Il ajoute
-## « Montrer », qui ramène la vue sur le but, et « Prendre l'armée ».
-## Textes et réglages : resources/histoire.cfg. Une mission passée laisse de
-## quoi faire la suivante (l'or et le métal qu'il faut).
+## Le guide du mode Histoire (demandes du PO du 22/12) : l'aventure d'Ewen,
+## « le jeune guerrier », quête après quête, dans le cadre du tutoriel, avec
+## sa flèche. Ewen est sélectionné au début de chaque quête : il ne reste qu'à
+## montrer où aller ; la vue l'accompagne. Trois boutons de plus : « Ewen »,
+## « Montrer » (la vue sur le but) et « Prendre l'armée ».
+## Une quête avance par moments (phase) : à chacun sa consigne et sa flèche.
+## Textes et réglages : resources/histoire.cfg. Une quête passée laisse de
+## quoi faire la suivante (le métal, la forge, l'épée).
 
 const TECHNIQUE: String = "forge_metal"
-## Secondes entre le début de la mission et les signes dans le ciel, le temps
+const CREST: Texture2D = preload("res://assets/shared/ui/blason_ewen.png")
+## Secondes entre le début de la quête et les signes dans le ciel, le temps
 ## que la vue arrive ; puis, après la pluie, pour voir les cratères.
 const SKY_DELAY: float = 3.0
 const SKY_REST: float = 6.0
@@ -18,13 +22,15 @@ const SKY_ZOOM: float = 0.5
 const ZOOM_RATE: float = 2.5
 ## Les arbres tombent aussi à tant de tuiles autour du métal, pour le voir.
 const CLEARING: float = 3.0
-## Secondes pour regarder la ville avant que la flèche emmène la vue au port.
-const WELCOME: float = 7.0
-## Le métal de la mission tombe à tant de tuiles au plus du centre.
+## Secondes pour regarder la ville avant que la flèche se montre.
+const WELCOME: float = 4.0
+## Ewen de tout près, puis la vue recule sur la ville.
+const HELLO_ZOOM: float = 1.6
+## Le métal de la quête tombe à tant de tuiles au plus du centre.
 const METAL_TILES: float = 12.0
 ## La mine d'or du village : à tant de tuiles au plus de son milieu.
 const MINE_TILES: float = 6.0
-## La vue reste sur l'ordre donné avant de partir vers la mission suivante.
+## La vue reste sur l'ordre donné avant de partir vers la quête suivante.
 const LINGER: float = 2.5
 ## La place à dégager à l'image autour du métal, en pixels : on voit le gisement
 ## et ceux qui l'exploitent.
@@ -35,22 +41,57 @@ const VICTORY_REST: float = 3.0
 ## pixels, puis la suit.
 const FAR: float = 400.0
 const FOLLOW_RATE: float = 1.5
+## La vue rejoint Ewen peu après l'ordre donné.
+const HERO_LINGER: float = 0.8
+## Ewen est arrivé à la bannière à tant de tuiles (on clique souvent sur le
+## tissu, plus haut que son pied) ; ceux qui l'accueillent ou
+## qui s'entraînent avec lui sont à tant de tuiles au plus.
+const FLAG_TILES: float = 2.6
+const FRIENDS_TILES: float = 14.0
+## Son nom, au-dessus de sa barre de vie et de l'icône de ce qu'il fait.
+const TAG_GAP: float = 34.0
+## Une réplique attend au plus tant de secondes que son personnage soit à
+## l'écran ; la suivante laisse le temps de lire.
+const LINE_PATIENCE: float = 3.0
+const LINE_TIME: float = 3.5
+## Une phase où Ewen n'est pas sélectionné alors qu'il le faut.
+const ASK_HERO: int = -1
+## À partir de tant de combattants, c'est une armée.
+const SQUAD: int = 5
 ## Ce que raconte quand même le narrateur.
 const TALES: Array[String] = ["victoire", "decouverte"]
 
 var show_button: Button
 var army_button: Button
-## Une partie reprise : muet jusqu'à la mission enregistrée (resume).
+var hero_button: Button
+var _hero: Hero = null
+## La consigne affichée correspond à cette phase.
+var _shown_phase: int = 0
+var _shown_count: int = 0
+## Ce qui reste à dire : {"qui", "texte", "attente", "patience"}.
+var _lines: Array[Dictionary] = []
+var _flag: StoryFlag = null
+var _tag: HeroTag = null
+## Les secondes d'entraînement, et ceux qui s'entraînent avec Ewen.
+var _trained: float = 0.0
+var _mates: Array[Human] = []
+## La quête est faite (l'or déposé, la pêche au port).
+var _delivered: bool = false
+## Ewen a rejoint l'armée avant l'assaut.
+var _joined: bool = false
+## Ewen est arrivé à l'entraînement.
+var _arrived: bool = false
+## Celui qu'Ewen aide a déjà parlé.
+var _greeted: bool = false
+## Une partie reprise : muet jusqu'à la quête enregistrée (resume).
 var waiting: bool = false
 var _boat: FishingBoat = null
-## Ceux qui minaient déjà l'or avant la mission.
-var _miners: Array[Human] = []
 ## La sélection pour qui les panneaux ont été réduits.
 var _folded_for: Array = []
-## La pluie de la mission : 0 à venir, 1 en route, 2 finie.
+## La pluie de la quête : 0 à venir, 1 en route, 2 finie.
 var _sky: int = 0
 var _sky_time: float = 0.0
-## Le temps qui reste avant que la vue parte vers la mission.
+## Le temps qui reste avant que la vue parte vers la quête.
 var _glide_wait: float = 0.0
 ## La marche de l'armée : en cours, suivie par la vue, l'attente avant de la
 ## suivre et la dernière place posée.
@@ -58,6 +99,9 @@ var _marching: bool = false
 var _following: bool = false
 var _march_wait: float = 0.0
 var _march_last: Vector2 = Vector2.INF
+var _march_joining: bool = false
+## La barque d'Ewen rentre au port, sa pêche dans la cale.
+var _coming_home: bool = false
 ## Depuis combien de secondes la ville ennemie est tombée.
 var _fallen: float = 0.0
 ## Le zoom visé (0 : aucun) et le dernier posé.
@@ -81,9 +125,16 @@ func _ready() -> void:
 	super._ready()
 	quit_button.text = "Quitter l'histoire"
 	skip_button.text = "Passer"
-	skip_button.tooltip_text = "Passer cette mission"
-	show_button = _add_button("Montrer", "Ramener la vue sur le but de la mission", show_goal)
-	army_button = _add_button("Prendre l'armée", "Sélectionner tous vos soldats, archers et chevaliers", _take_army)
+	skip_button.tooltip_text = "Passer cette quête"
+	# le blason d'Ewen en tête du cadre
+	var crest := TextureRect.new()
+	crest.texture = CREST
+	crest.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_progress.get_parent().add_child(crest)
+	_progress.get_parent().move_child(crest, 0)
+	show_button = _add_button("Montrer", "Ramener la vue sur le but de la quête", show_goal)
+	army_button = _add_button("Prendre l'armée", "Sélectionner Ewen et tous vos soldats, archers et chevaliers", _take_army)
+	hero_button = _add_button(str(Hero.value("nom", "Ewen")), "Sélectionner Ewen et ramener la vue sur lui", take_hero)
 
 func _add_button(text: String, tip: String, action: Callable) -> Button:
 	var b := Button.new()
@@ -96,12 +147,14 @@ func _add_button(text: String, tip: String, action: Callable) -> Button:
 	_buttons.move_child(b, 0)
 	return b
 
-## Une partie reprise : à la même mission ; -1 : l'histoire était quittée.
+## Une partie reprise : à la même quête ; -1 : l'histoire était quittée.
 func resume(i: int) -> void:
 	waiting = false
+	_lines.clear()
 	if i < 0 or i >= steps.size():
 		active = false
 		visible = false
+		game.clock.rate = 1.0
 		pointer.clear()
 		game.push_toasts_below(-1.0)
 		_release_toasts()
@@ -110,26 +163,34 @@ func resume(i: int) -> void:
 	_enter_step()
 
 func _enter_step() -> void:
+	if waiting:
+		return  # une partie reprise : la ville n'est pas encore là
 	show_button.visible = true
 	army_button.visible = current() == "assaut"
 	# la flèche passe devant le panneau des recherches
 	pointer.z_index = 1 if current() == "recherche" else 0
 	_hold = 0.0
-	_glide_wait = 0.0
+	_glide_wait = LINGER
+	_delivered = false
+	_greeted = false
+	_arrived = false
+	_trained = 0.0
+	hero().health.heal(INF)
+	hero().move_speed = hero().stats.get_stat("vitesse")
+	_plant_flag()
 	match current():
-		"peche":
+		"arrivee":
 			_hold = WELCOME
-			_boat = null
-			for b: Boat in game.marine.boats:
-				if b is FishingBoat and b.has_crew() and (b as FishingBoat).job == FishingBoat.Job.NONE:
-					_boat = b
-					break
-		"or":
-			_miners = _gold_miners()
+			_glide_wait = 0.0
+			game._focus_camera(hero().outside_position())
+			game._camera.zoom = Vector2.ONE * HELLO_ZOOM
+			take_hero()
+			hero().wave(Unit.WAVE_TIME)
+		"peche":
+			_boat = _free_boat()
 		"meteorite":
 			_sky = 2 if _vein() != null else 0
 			_sky_time = LINGER + SKY_DELAY
-			_glide_wait = LINGER
 		"metal":
 			_zoom_to = _zoom_home
 			_zoom_home = 0.0
@@ -137,50 +198,321 @@ func _enter_step() -> void:
 				game._drop_metal(_impact(), game.map_rng("histoire"))
 			_open_way()
 		"recherche":
-			_glide_wait = LINGER
 			_provide(Techniques.cost(TECHNIQUE))
+		"forge":
+			_open_site()
+		"epee":
+			_provide(Forge.item_cost("arme"))
+			_send_smith()
+		"assaut":
+			_joined = false
+	_say(hero(), "ewen")
+	_shown_phase = phase()
 	super._enter_step()
-	# les boutons de la mission changent la largeur du cadre ; sa hauteur suit,
+	# les boutons de la quête changent la largeur du cadre ; sa hauteur suit,
 	# une fois le texte replié à cette largeur
 	for i in 2:
 		await get_tree().process_frame
 	_panel.reset_size()
 
+## Fin d'une quête, faite ou passée : Ewen est libre, et la suivante trouve ce
+## qu'il lui faut.
 func next() -> void:
-	if current() == "recherche" and game.research_panel != null:
-		game.research_panel.close_panel()
+	match current():
+		"entrainement":
+			for h: Human in _mates:
+				if is_instance_valid(h) and h.is_training():
+					h.stop()
+			_say(_friend("soldat"), "merci")
+			_mates.clear()
+		"peche":
+			if hero().is_aboard():
+				var boat: Boat = hero().get_boat()
+				hero().leave_boat(boat.shore_point())
+				boat.stop()
+				_select_hero()
+				game.glide_camera(hero().position)
+			_say(hero(), "merci")
+		"metal":
+			_say(hero(), "merci")
+		"recherche":
+			if game.research_panel != null:
+				game.research_panel.close_panel()
+			if not Techniques.is_known(TECHNIQUE):
+				Techniques.discover(TECHNIQUE)
+			if hero().is_in_workshop():
+				hero().leave_workshop()
+			_say(hero(), "merci")
+		"forge":
+			var site: Building = _site("forge")
+			if site != null and site.add_work(hero(), site.work_needed, 1.0):
+				game._on_building_completed(site, hero())
+			_say(_friend("artisan"), "merci")
+		"epee":
+			if not hero().sky_weapon:
+				hero().wear(true, hero().sky_armor)
+			_say(hero(), "merci")
+	if current() != "assaut" and not hero().is_aboard():
+		hero().stop()
+	if _flag != null:
+		_flag.queue_free()
+		_flag = null
 	super.next()
 
-func skip() -> void:
-	# la recherche passée est faite : la suite de l'histoire en parle
-	if current() == "recherche" and not Techniques.is_known(TECHNIQUE):
-		Techniques.discover(TECHNIQUE)
-	super.skip()
+# --- Ewen et ceux qu'il aide -------------------------------------------------------------
+## Ewen ; une partie d'avant lui, ou s'il a disparu : il arrive en ville.
+func hero() -> Hero:
+	if _hero == null or not is_instance_valid(_hero) or _hero.is_dead():
+		_hero = null
+		for h: Human in game._villagers:
+			if h is Hero and not h.is_dead():
+				_hero = h as Hero
+		if _hero == null:
+			_hero = StoryVillage.add_hero(game)
+		_hero.collected.connect(_on_hero_brought)
+	return _hero
+
+func _on_hero_brought(type: int, _amount: int) -> void:
+	if current() == "or" and type == ResourceNode.Type.GOLD:
+		_delivered = true
+
+## Le bouton « Ewen » : sélectionné, sa fiche réduite, et la vue sur lui ; si
+## la quête l'attendait, elle repart ensuite vers le but.
+func take_hero() -> void:
+	if _shown_phase == ASK_HERO and current() != "epee":
+		_glide_wait = LINGER
+	_select_hero()
+	game.glide_camera(_hero_place())
+	_following = true
+	_march_last = Vector2.INF
+
+func _select_hero() -> void:
+	game._deselect_all()
+	game._select_building(null)
+	if hero().is_aboard():
+		var boats: Array[Boat] = [hero().get_boat()]
+		game.marine.select(boats)
+	elif hero().can_be_picked():
+		hero().set_selected(true)
+
+func _hero_place() -> Vector2:
+	return hero().get_boat().position if hero().is_aboard() else hero().outside_position()
+
+func _has_hero() -> bool:
+	return game._selected_units.has(hero())
+
+## Le personnage de cette classe le plus près d'Ewen.
+func _friend(class_id: String) -> Human:
+	var best: Human = null
+	var from: Vector2 = _hero_place()
+	for h: Human in game._villagers:
+		if h != hero() and h.class_id == class_id and h.can_be_picked() \
+				and (best == null or h.position.distance_squared_to(from) < best.position.distance_squared_to(from)):
+			best = h
+	return best
+
+## Fait dire à ce personnage une phrase de la quête ({ewen, aide, merci}).
+func _say(who: Human, key: String) -> void:
+	var text: String = Encyclopedia.french_spacing(str(texts().get_value(current(), key, "")))
+	if who != null and text != "" and Settings.bubbles != Settings.BubbleMode.NONE:
+		_lines.append({"qui": who, "texte": text, "attente": 0.4 if _lines.is_empty() else LINE_TIME, "patience": LINE_PATIENCE})
+
+## Son nom au-dessus de lui ou de sa barque, sauf quand sa bulle le dit déjà ;
+## la bannière se retire quand il la rejoint.
+func _show_name() -> void:
+	if _tag == null:
+		_tag = HeroTag.new()
+		_tag.text = hero().first_name
+		game._units_container.add_child(_tag)
+	var body: Unit = hero().get_boat() if hero().is_aboard() else hero()
+	_tag.position = body.position + Vector2(0.0, body.hit_rect.position.y - TAG_GAP)
+	_tag.visible = body.is_visible_in_tree() and game._bubbles.bubble_of(hero()) == null
+	if _flag != null:
+		_flag.visible = not _near_flag()
+
+func _run_lines(delta: float) -> void:
+	if _lines.is_empty():
+		return
+	var line: Dictionary = _lines[0]
+	line["attente"] -= delta
+	if line["attente"] > 0.0:
+		return
+	line["patience"] -= delta
+	if not is_instance_valid(line["qui"]) or line["patience"] <= 0.0 \
+			or game.speak(line["qui"], "histoire", {}, line["texte"]) != null:
+		_lines.pop_front()
+
+## Ewen se met à l'ouvrage : ceux qu'il aide l'accueillent, et s'y mettent avec
+## lui.
+func _run_help(delta: float) -> void:
+	var h: Hero = hero()
+	match current():
+		"arrivee":
+			if not _greeted and _near_flag(4.0):
+				_greet("villageois")
+		"entrainement":
+			# arrivé devant l'armée : sa fiche s'ouvre sur « S'entraîner »
+			if not _arrived and _near_flag() and not h._moving:
+				_arrived = true
+				_select_hero()
+			if h.is_training():
+				_trained += delta
+				if not _greeted:
+					_greet("soldat")
+					for v: Human in game._villagers:
+						if v != h and v.class_id == "soldat" and v.can_be_picked() \
+								and Boar.tile_distance(v.position, h.position) < FRIENDS_TILES and v.start_training():
+							_mates.append(v)
+		"peche":
+			# la vue et la main passent à la barque dès qu'il est à bord
+			if not _greeted and h.is_aboard():
+				_greeted = true
+				_boat = h.get_boat() as FishingBoat
+				_select_hero()
+			if _boat != null and is_instance_valid(_boat) and _boat.job == FishingBoat.Job.FISHING and _boat.hold >= _fish_wanted():
+				_boat.job = FishingBoat.Job.TO_PORT
+				_coming_home = true
+			if _coming_home and _boat != null and _boat.hold == 0:
+				_coming_home = false
+				_delivered = true
+		"or":
+			if not _greeted and h._state == Unit.State.COLLECTING:
+				_greet("villageois")
+		"forge":
+			if not _greeted and h.is_building() and h._state == Unit.State.BUILDING:
+				_greet("artisan")
+				for v: Human in _artisans():
+					v.go_build(_site("forge"))
+		"recherche":
+			# la recherche lancée, le panneau rend la vue
+			if not _greeted and Techniques.current == TECHNIQUE:
+				_greeted = true
+				game.research_panel.close_panel()
+				game._select_building(null)
+		"epee":
+			# la pièce est prête : Ewen n'a plus qu'à venir la prendre
+			var f: Forge = _the_forge()
+			if not _greeted and f != null and f.has_stock():
+				_greeted = true
+				_select_hero()
+		"assaut":
+			if not _joined and _near_flag() and not h._moving:
+				_joined = true
+				_flag.queue_free()
+				_flag = null
+				_say(h, "appel")
+			if _fallen > 0.0 and not _delivered:
+				_delivered = true
+				_say(h, "merci")
+			if not _greeted and _is_marching():
+				_greet("soldat")
+				# en tête des chevaliers, pas à une lieue devant
+				h.move_speed = float(Hero.value("pas", h.move_speed))
+
+func _greet(class_id: String) -> void:
+	_greeted = true
+	_say(_friend(class_id), "aide")
+
+## La bannière de la quête, s'il y en a une.
+func _plant_flag() -> void:
+	if _flag != null:
+		_flag.queue_free()
+		_flag = null
+	var at: Array = texts().get_value(current(), "banniere", [])
+	if at.size() == 2:
+		_flag = StoryFlag.new()
+		_flag.position = IsoUtils.tile_to_screen(int(at[0]), int(at[1]))
+		game._units_container.add_child(_flag)
+
+func _near_flag(tiles: float = FLAG_TILES) -> bool:
+	return _flag != null and Boar.tile_distance(hero().position, _flag.position) < tiles
+
+## La barque sans pêcheur ; à défaut, une neuve au port.
+func _free_boat() -> FishingBoat:
+	if hero().is_aboard() and hero().get_boat() is FishingBoat:
+		return hero().get_boat() as FishingBoat
+	for b: Boat in game.marine.boats:
+		if b is FishingBoat and is_instance_valid(b) and not b.is_dead() and not b.has_crew():
+			return b as FishingBoat
+	return null
+
+func _fish_wanted() -> int:
+	return int(texts().get_value("general", "poisson", 12))
+
+func _artisans() -> Array[Human]:
+	return game._villagers.filter(func(h: Human) -> bool: return h.class_id == "artisan" and not h.is_dead() and not h.is_in_workshop())
+
+## Les artisans tracent la forge et attendent Ewen à côté.
+func _open_site() -> void:
+	if _finished("forge") != null or _site("forge") != null:
+		return
+	var at: Array = texts().get_value("forge", "chantier", [0, 0])
+	var tile := Vector2i(int(at[0]), int(at[1]))
+	_provide(BuildingCatalog.cost("forge", "bois"))
+	game.clear_area(tile, Vector2i.ONE * BuildingCatalog.footprint_tiles("forge"))
+	if not game.can_place("forge", tile):
+		push_error("Histoire : pas de place pour la forge en %s" % tile)
+	var site: Building = game.place_building("forge", tile)
+	for v: Human in _artisans():
+		v.order_move(site.position + Vector2(randf_range(-60.0, 60.0), site.get_footprint_half().y + 50.0))
+
+func _the_forge() -> Forge:
+	var all: Array[Forge] = game.forges()
+	return all[0] if not all.is_empty() else null
+
+## Un artisan devient forgeron.
+func _send_smith() -> void:
+	var f: Forge = _the_forge()
+	if f == null or not f.workers.is_empty():
+		return
+	for v: Human in _artisans():
+		if v.go_workshop(f):
+			return
 
 func _process(delta: float) -> void:
 	if game != null and not game.get_tree().paused:
-		_hold = maxf(0.0, _hold - delta)
+		if _hold > 0.0:
+			_hold = maxf(0.0, _hold - delta)
+			if _hold <= 0.0:
+				_zoom_to = 1.0
+		if not waiting:
+			_show_name()
 		_run_zoom(delta)
 		_run_march(delta)
 		_fallen = _fallen + delta if game.enemy_camp.finished else 0.0
+		if active and not waiting:
+			_run_lines(delta)
+			_run_help(delta)
+			if phase() != _shown_phase or _count() != _shown_count:
+				_shown_phase = phase()
+				_shown_count = _count()
+				_refresh_text()
 		_clear_view()
 		if active and _glide_wait > 0.0:
 			_glide_wait -= delta
+			if not _lines.is_empty():
+				_glide_wait = maxf(_glide_wait, LINGER)  # le temps de lire les bulles
 			if _glide_wait <= 0.0:
 				_travel()
 		if active and current() == "meteorite":
 			_run_sky(delta)
 	super._process(delta)
 
-## Un villageois choisi pour aller chercher l'or ou le métal : sa fiche et le
-## menu « Construire » se réduisent d'eux-mêmes, on voit où l'envoyer. Son ▸
-## les rouvre.
+## Ewen choisi, sa fiche et le menu « Construire » se réduisent d'eux-mêmes :
+## on voit où l'envoyer. Son ▸ les rouvre. Pour s'entraîner, au contraire, le
+## bouton est dans sa fiche.
 func _clear_view() -> void:
-	var picked: Array = game._selected_units.duplicate() if active and current() in ["or", "metal"] else []
+	var picked: Array = game._selected_units.duplicate() if active and not waiting else []
+	if current() == "entrainement" and phase() == 1:
+		picked.append(null)  # à revoir : la fiche s'ouvre
 	if picked == _folded_for:
 		return
 	_folded_for = picked
-	if not picked.is_empty():
+	if picked.has(null):
+		game._collapsed_for = [] as Array[Human]
+		game._selection_panel.collapsed = false
+		game._layout_left_panels()
+	elif not picked.is_empty():
 		game.fold_panels()
 
 ## Complète les réserves pour payer ce prix.
@@ -210,21 +542,26 @@ func _run_sky(delta: float) -> void:
 		game.glide_camera(_vein().position)
 		_zoom_to = 1.0
 
-## La vue part vers la mission.
+## La vue part vers la quête ; Ewen attend l'ordre, déjà sélectionné.
 func _travel() -> void:
-	game._deselect_all()
 	if current() == "meteorite":
+		game._deselect_all()
 		_zoom_home = game._camera.zoom.x
 		_zoom_to = SKY_ZOOM
+	else:
+		_select_hero()
+	if current() == "epee":
+		game._deselect_all()
 	show_goal()
 
-## L'armée partie, la vue l'accompagne jusqu'à la ville ennemie, tant que le
-## joueur ne la reprend pas.
+## Ewen ou l'armée en route, la vue les accompagne, tant que le joueur ne la
+## reprend pas.
 func _run_march(delta: float) -> void:
-	var marching: bool = active and current() == "assaut" and _is_marching()
+	var marching: bool = active and not waiting and _glide_wait <= 0.0 \
+		and (_is_busy() or (current() == "assaut" and _is_marching()))
 	if marching != _marching:
 		_marching = marching
-		_march_wait = LINGER
+		_march_wait = LINGER if _is_marching() else HERO_LINGER
 		_march_last = Vector2.INF
 		_following = marching
 	if not _following or game.is_gliding():
@@ -233,31 +570,22 @@ func _run_march(delta: float) -> void:
 	if _march_wait > 0.0:
 		return
 	var cam: Camera2D = game._camera
+	if _march_joining:
+		# le glissement a visé la place d'avant : on repart d'où il s'est posé
+		_march_joining = false
+		_march_last = cam.position
 	if cam.call("is_held") or (_march_last != Vector2.INF and not cam.position.is_equal_approx(_march_last)):
 		_following = false
 		return
-	var goal: Vector2 = game.clamp_camera(_vanguard())
+	var goal: Vector2 = game.clamp_camera(_hero_place())
 	if _march_last == Vector2.INF and cam.position.distance_to(goal) > FAR:
 		game.glide_camera(goal)
 		_march_wait = 0.0
 		_march_last = goal
+		_march_joining = true
 		return
 	cam.position = cam.position.lerp(goal, 1.0 - exp(-FOLLOW_RATE * delta))
 	_march_last = cam.position
-
-## Le milieu des cinq combattants en ordre d'attaque les plus près du but.
-func _vanguard() -> Vector2:
-	var goal: Building = _next_producer()
-	var men: Array[Human] = _attackers()
-	if goal == null or men.is_empty():
-		return game._camera.position
-	men.sort_custom(func(a: Human, b: Human) -> bool:
-		return a.position.distance_squared_to(goal.position) < b.position.distance_squared_to(goal.position))
-	var sum: Vector2 = Vector2.ZERO
-	var front: Array[Human] = men.slice(0, 5)
-	for h: Human in front:
-		sum += h.position
-	return sum / front.size()
 
 func _attackers() -> Array[Human]:
 	return game._villagers.filter(func(h: Human) -> bool:
@@ -322,25 +650,12 @@ func _drawn_rect(r: ResourceNode) -> Rect2:
 		return Rect2(r.position, Vector2.ZERO)
 	return Transform2D(0.0, r.position) * (sprite.transform * sprite.get_rect())
 
-# --- Les missions : faites ? ----------------------------------------------------------
+# --- Les quêtes : faites ? ----------------------------------------------------------
 func missing(_id: String) -> Dictionary:
 	return {}
 
 func site_progress(_id: String) -> int:
 	return -1
-
-func progress_note(id: String) -> String:
-	var note: String = str(texts().get_value(id, "suivi", ""))
-	match id:
-		"metal":
-			return note.replace("{nombre}", str(mini(game._metal, _metal_wanted()))).replace("{total}", str(_metal_wanted()))
-		"recherche":
-			if Techniques.current != TECHNIQUE:
-				return ""
-			return note.replace("{nombre}", str(floori(Techniques.ratio() * 100.0)))
-		"assaut":
-			return note.replace("{nombre}", str(game.enemy_camp.producers_left()))
-	return note
 
 ## L'or de la mine du village, pas un rocher perdu plus loin.
 func _in_mine(r: ResourceNode) -> bool:
@@ -348,66 +663,189 @@ func _in_mine(r: ResourceNode) -> bool:
 	return r.resource_type == ResourceNode.Type.GOLD \
 		and IsoUtils.screen_to_tile(r.position).distance_to(Vector2(float(at[0]), float(at[1]))) < MINE_TILES
 
-func _gold_miners() -> Array[Human]:
-	var out: Array[Human] = []
-	for h: Human in game._villagers:
-		var r: ResourceNode = h._target_resource
-		if r != null and is_instance_valid(r) and r.resource_type == ResourceNode.Type.GOLD:
-			out.append(h)
-	return out
+# --- Où en est la quête ---------------------------------------------------------------
+## Ewen fait ce que demande la quête : il y va ou il y travaille.
+func _is_busy() -> bool:
+	var h: Hero = hero()
+	match current():
+		"arrivee":
+			return h._moving
+		"assaut":
+			return h._moving and not _joined
+		"entrainement":
+			return h._moving or h.is_training()
+		"peche":
+			return h.get_boat_target() != null or (h.is_aboard() and _boat != null and _boat.job != FishingBoat.Job.NONE)
+		"or", "metal":
+			var type: int = ResourceNode.Type.GOLD if current() == "or" else ResourceNode.Type.METAL
+			return h._gather_type == type and h._state in [Unit.State.GOING_TO_RES, Unit.State.COLLECTING, Unit.State.GOING_TO_DEPOT]
+		"recherche":
+			return h.get_library_target() != null
+		"forge":
+			return h.is_building()
+		"epee":
+			return h.get_equip_target() != null
+	return false
+
+## Le moment de la quête : le rang de sa consigne ; ASK_HERO : Ewen n'est pas
+## sélectionné alors qu'il le faut.
+func phase() -> int:
+	var h: Hero = hero()
+	var busy: bool = _is_busy()
+	var ask: int = 0 if _has_hero() or _glide_wait > 0.0 else ASK_HERO
+	match current():
+		"arrivee", "or", "metal", "forge":
+			return 1 if busy else ask
+		"entrainement":
+			if h.is_training():
+				return 2
+			if h._moving or not _near_flag():
+				return 0 if busy else ask
+			return 1 if ask == 0 else ask
+		"peche":
+			if not h.is_aboard():
+				return 0 if busy else ask
+			return 2 if busy else 1
+		"recherche":
+			if Techniques.current == TECHNIQUE:
+				return 2
+			if h.is_in_library():
+				return 1
+			return 0 if busy else ask
+		"epee":
+			var f: Forge = _the_forge()
+			if f == null or (f.orders.is_empty() and not f.has_stock()):
+				return 0
+			if not f.has_stock():
+				return 1
+			return 2 if busy else (2 if ask == 0 else ask)
+		"assaut":
+			if _is_marching():
+				return 3
+			if not _joined:
+				return 0 if busy else ask
+			return 1 if game._selected_units.size() < SQUAD else 2
+	return 0
+
+func instruction_text(id: String) -> String:
+	var key: String = "doigt" if touch else "souris"
+	var p: int = _shown_phase
+	if p == ASK_HERO:
+		return str(texts().get_value("general", "reprendre_doigt" if touch else "reprendre", ""))
+	var all: Variant = texts().get_value(id, key, "")
+	return str((all as Array)[clampi(p, 0, (all as Array).size() - 1)] if all is Array else all) \
+		.replace("{nombre}", str(_count())).replace("{total}", str(_metal_wanted() if id == "metal" else _fish_wanted()))
+
+## Le nombre de la consigne ; quand il change, le cadre se met à jour.
+func _count() -> int:
+	match current():
+		"entrainement":
+			return mini(100, floori(100.0 * _trained / _training_time()))
+		"peche":
+			return mini(_boat.hold, _fish_wanted()) if _boat != null and is_instance_valid(_boat) else 0
+		"metal":
+			return mini(game._metal, _metal_wanted())
+		"recherche":
+			return floori(Techniques.ratio() * 100.0) if Techniques.current == TECHNIQUE else 0
+		"forge":
+			var site: Building = _site("forge")
+			return floori(site.progress() * 100.0) if site != null else 100
+		"epee":
+			var f: Forge = _the_forge()
+			return floori(f.ratio() * 100.0) if f != null else 0
+		"assaut":
+			return game.enemy_camp.producers_left()
+	return 0
+
+func _training_time() -> float:
+	return maxf(1.0, float(texts().get_value("general", "entrainement", 6.0)))
 
 func is_step_done(id: String) -> bool:
+	if waiting:
+		return false
 	match id:
+		"arrivee":
+			return _near_flag() and not hero()._moving
+		"entrainement":
+			return _trained >= _training_time()
 		"peche":
-			return _boat == null or not is_instance_valid(_boat) or _boat.job == FishingBoat.Job.FISHING
+			return _delivered or (_boat == null and _free_boat() == null)
 		"or":
-			return _gold_miners().any(func(h: Human) -> bool: return not _miners.has(h))
+			return _delivered
 		"meteorite":
 			return _sky == 2 and _sky_time <= 0.0
 		"metal":
 			return game._metal >= _metal_wanted()
 		"recherche":
 			return Techniques.is_known(TECHNIQUE)
+		"forge":
+			return _finished("forge") != null
+		"epee":
+			return hero().sky_weapon
 		"assaut":
 			return game.enemy_camp.finished and _fallen >= VICTORY_REST
 	return false
 
 # --- Ce qu'il faut toucher ------------------------------------------------------------
 func target() -> Variant:
-	var selected: Array = game._selected_units
-	if _hold > 0.0:
+	if waiting or _hold > 0.0 or _glide_wait > 0.0:
 		return null
+	var p: int = phase()
+	if p == ASK_HERO:
+		return hero()
+	if _is_busy() or (current() == "assaut" and p == 3):
+		return null
+	return _goal(p)
+
+## Un tap ici, Ewen sélectionné, touche ce que montre la flèche : c'est un
+## ordre.
+func sends_to(world_pos: Vector2) -> bool:
+	if not active or waiting or not _has_hero():
+		return false
+	var goal: Variant = target()
+	if goal is Building:
+		return game._building_at(world_pos) == goal
+	if goal is ResourceNode:
+		return game._find_resource_at(world_pos) == goal
+	if goal is Boat:
+		return game.marine.boat_at(world_pos, true) == goal
+	return goal is StoryFlag and (goal as StoryFlag).touch_test(world_pos)
+
+## Ce que montre la flèche à ce moment de la quête.
+func _goal(p: int) -> Variant:
 	match current():
+		"arrivee":
+			return _flag
+		"entrainement":
+			if p != 1:
+				return _flag
+			return game._selection_panel._fold if game._selection_panel.collapsed else game._selection_panel._train
 		"peche":
-			if _boat == null:
-				return null
+			if p == 0 or _boat == null:
+				return _boat
 			return _boat if not game.marine.selected.has(_boat) else game.marine.nearest_shoal(_boat.position, INF)
 		"or":
-			return _resource_target(selected, _in_mine)
+			return _resource_target([hero()], _in_mine)
 		"meteorite":
 			return _vein() if _sky == 2 else null
 		"metal":
-			return _a_villager() if selected.is_empty() else _vein()
+			return _vein()
 		"recherche":
+			if p == 0:
+				return game.libraries()[0] if not game.libraries().is_empty() else null
 			return _research_target()
-		"assaut":
-			var goal: Building = _next_producer()
-			if goal == null or _is_marching():
+		"forge":
+			return _site("forge")
+		"epee":
+			var f: Forge = _the_forge()
+			if p == 1:
 				return null
-			return goal if not selected.is_empty() else army_button
+			if p == 0 and game._selected_building == f and f != null:
+				return game._building_panel.get_forge_button("arme")
+			return f
+		"assaut":
+			return [_flag, army_button, _next_producer(), null][clampi(p, 0, 3)]
 	return null
-
-## Un volontaire d'abord : la vue va le chercher s'il est hors de l'écran,
-## plutôt que de montrer un récolteur déjà au travail.
-func _a_villager() -> Human:
-	var idle: Array[Human] = game.idle_villagers()
-	idle = idle.filter(func(h: Human) -> bool: return h.class_id == "villageois" and h.can_be_picked())
-	if idle.is_empty():
-		return super._a_villager()
-	for h: Human in idle:
-		if _can_point_at(h):
-			return h
-	return idle[0]
 
 func _research_target() -> Variant:
 	if Techniques.current == TECHNIQUE:
@@ -440,22 +878,14 @@ func _take_army() -> void:
 	game.select_army()
 	show_goal()
 
-## « Montrer » : la vue va sur le but de la mission.
+## « Montrer » : la vue va sur le but de la quête.
 func show_goal() -> void:
 	_hold = 0.0
-	var goal: Node2D = null
-	match current():
-		"peche":
-			goal = _boat
-		"or":
-			goal = _a_villager() if game._selected_units.is_empty() else _pick_resource(game._selected_units, _in_mine)
-		"metal":
-			goal = _vein()
-		"recherche":
-			goal = game.libraries()[0] if not game.libraries().is_empty() else null
-		"assaut":
-			goal = _next_producer()
 	if current() == "meteorite":
 		game.glide_camera(_impact())
-	elif goal != null:
-		game.glide_camera(goal.position)
+		return
+	var goal: Variant = _next_producer() if current() == "assaut" and _joined else _goal(maxi(0, phase()))
+	if goal is Node2D:
+		game.glide_camera((goal as Node2D).position)
+	elif not goal is Control:
+		game.glide_camera(_hero_place())

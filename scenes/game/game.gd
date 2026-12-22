@@ -3886,6 +3886,8 @@ func _make_human(class_id: String) -> Human:
 	match class_id:
 		"artisan":
 			return Artisan.new()
+		"heros":
+			return Hero.new()
 		"soldat":
 			return Soldier.new()
 		"archer":
@@ -4092,7 +4094,7 @@ func nearest_exit(pos: Vector2) -> Vector2:
 ## place de population se libère, et (replace) une jeune recrue de sa classe
 ## entre en production, au prix normal. Faux s'il ne peut pas partir.
 func retire(v: Human, replace: bool = true, unhappy: bool = false) -> bool:
-	if v == null or not is_instance_valid(v) or v.is_dead() or v.retired:
+	if v == null or not is_instance_valid(v) or v.is_dead() or v.retired or v is Hero:
 		return false
 	var e: String = "e" if v.is_female() else ""
 	var cause: String = v.mood.main_grievance()
@@ -4258,6 +4260,9 @@ func _deselect_all() -> void:
 ## toast (Vector2.INF = nulle part).
 func notify(category: ToastStack.Category, text: String, world_pos: Vector2 = Vector2.INF,
 		icon: Texture2D = null) -> void:
+	# les quêtes d'Ewen : toute une ville récolte, un toast à chaque dépôt cacherait la vue
+	if category == ToastStack.Category.HARVEST and tutorial is StoryGuide and tutorial.active:
+		return
 	_toasts.notify(category, text, world_pos, icon)
 
 ## Le narrateur raconte un événement (#82), avec les valeurs du moment.
@@ -5538,7 +5543,8 @@ func off_class(units: Array[Human], task: String) -> Array[Human]:
 	if task == "":
 		return out
 	for v: Human in units:
-		if is_instance_valid(v) and v.class_id != "" and not UnitStats.primary_tasks(v.class_id).has(task):
+		# Ewen aide tout le monde (mode Histoire) : on ne lui demande pas
+		if is_instance_valid(v) and v.class_id != "" and not v is Hero and not UnitStats.primary_tasks(v.class_id).has(task):
 			out.append(v)
 	return out
 
@@ -5621,7 +5627,7 @@ func _do_right_action(world_pos: Vector2) -> void:
 			_order_reply("ordre_attaque", attackers)
 		return
 	# un des bateaux du village (#223) : ils montent à bord
-	var boat: Boat = marine.boat_at(world_pos)
+	var boat: Boat = marine.boat_at(world_pos, true)
 	if boat != null:
 		marine.order_board(boat, _selected_units.duplicate())
 		return
@@ -5748,6 +5754,12 @@ func _handle_tap(world_pos: Vector2) -> void:
 		return
 	if sheet_open():
 		fold_panels()
+		return
+	# le mode Histoire (#254) : ce que montre la flèche passe avant ceux qui
+	# sont devant, et un bâtiment reçoit l'ordre au lieu d'être sélectionné
+	if tutorial is StoryGuide and (tutorial as StoryGuide).sends_to(world_pos):
+		_handle_right_action(world_pos)
+		release_after_order()
 		return
 	# Tap sur un villageois sélectionné, s'il est l'objet de devant : désélection.
 	var touched: Human = null
@@ -6647,13 +6659,15 @@ func _build_story() -> void:
 	$UILayer.add_child(tutorial)
 	_narrator_box.blockers.append(tutorial._panel)
 	tutorial.step_done.connect(func(i: int) -> void:
-		notify(ToastStack.Category.PRODUCTION, "Mission accomplie : %s" % tutorial.step_title(tutorial.steps[i]).to_lower()))
+		notify(ToastStack.Category.PRODUCTION, "Quête accomplie : %s" % tutorial.step_title(tutorial.steps[i]).to_lower()))
 	tutorial.finished.connect(func() -> void:
-		end_game(true, "La ville ennemie est tombée. Vous avez pêché, miné l'or, vu tomber le ciel, percé le secret de son métal et mené votre armée à la victoire.",
+		end_game(true, "La ville des pillards est tombée. Ewen s'est entraîné, a pêché, miné l'or, rapporté le métal du ciel, bâti la forge et mené l'armée à la victoire. Le jeune guerrier est devenu un héros.",
 			"Fin de l'histoire"))
 	tutorial.quit.connect(func() -> void:
+		clock.rate = 1.0
 		notify(ToastStack.Category.PRODUCTION, "Histoire quittée : la ville est à vous, la partie continue"))
 	(tutorial as StoryGuide).waiting = _resuming
+	clock.rate = StoryVillage.day_rate()
 	tutorial.start(self)
 
 ## Sélectionne tous les combattants à terre (le bouton « Prendre l'armée »).
@@ -8561,7 +8575,7 @@ func restore_human(e: Dictionary) -> Human:
 	# une sorcière du village (sprint 19) : on ne la produit plus (#183)
 	if class_id == "sorciere":
 		class_id = "villageois"
-	var v: Human = _make_human(class_id)
+	var v: Human = _make_human("heros" if bool(e.get("heros", false)) else class_id)
 	var stats: UnitStats = UnitStats.roll(class_id)
 	var sheet: Dictionary = e.get("fiche", {})
 	for k: Variant in (sheet.get("valeurs", {}) as Dictionary):

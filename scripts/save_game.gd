@@ -250,6 +250,8 @@ static func _human(game: Node, h: Human) -> Dictionary:
 		"pv": h.health.hp, "fiche": {"valeurs": h.stats.values.duplicate(), "courageux": h.stats.brave,
 			"potentiel": h.stats.potential}, "construit": h.build_work,
 		"porte": [h._carry_type, h._carry_amount]}
+	if h is Hero:
+		e["heros"] = true  # Ewen (mode Histoire)
 	if h.charm > 0.0:
 		e["emprise"] = h.charm  # la sorcière de la forêt (#183)
 	if h.life != null:

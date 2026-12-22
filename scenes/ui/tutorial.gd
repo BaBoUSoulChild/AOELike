@@ -110,6 +110,10 @@ static func title_of(id: String) -> String:
 func step_title(id: String) -> String:
 	return str(texts().get_value(id, "titre", id))
 
+## La consigne de l'étape en ce moment.
+func instruction_text(id: String) -> String:
+	return str(texts().get_value(id, "doigt" if touch else "souris", ""))
+
 static func instruction(id: String, on_touch: bool) -> String:
 	return str(cfg().get_value(id, "doigt" if on_touch else "souris", ""))
 
@@ -194,7 +198,7 @@ func _refresh_text() -> void:
 	var id: String = current()
 	_progress.text = "%d / %d" % [index + 1, steps.size()]
 	_title.text = step_title(id)
-	var text: String = str(texts().get_value(id, "doigt" if touch else "souris", ""))
+	var text: String = instruction_text(id)
 	_shortfall = missing(id)
 	if not _shortfall.is_empty():
 		text += "\n" + str(cfg().get_value("general", "manque", "")).replace("{manque}", Costs.text(_shortfall))

@@ -33,6 +33,9 @@ static func pop_limit() -> int:
 static func research_factor() -> float:
 	return maxf(1.0, float(cfg().get_value("general", "recherche", 1.0)))
 
+static func day_rate() -> float:
+	return float(cfg().get_value("general", "jour", 1.0))
+
 ## La tuile de la forêt où tombent les météorites.
 static func meteor_tile() -> Vector2i:
 	var t: Array = cfg().get_value("carte", "meteorite", [0, 0])
@@ -51,6 +54,13 @@ static func clear_plan(plan: MapGen) -> void:
 
 var game: Node2D = null
 var _ports: Dictionary = {}
+## Les barques déjà en mer.
+var _fishing: int = 0
+
+## Ewen, à la tuile de son départ (resources/histoire.cfg, [heros]).
+static func add_hero(g: Node2D) -> Hero:
+	var at: Array = Hero.value("depart", [0, 0])
+	return g._spawn_villager_at(int(at[0]), int(at[1]), "heros") as Hero
 
 func _init(g: Node2D) -> void:
 	game = g
@@ -74,6 +84,7 @@ func build() -> void:
 		_ports[str(e[0])] = _place(str(e[0]), game.marine.snap_site(str(e[0]), tile))
 	_enrich_mines()
 	_line_up_troops()
+	add_hero(game)
 	_launch_boats()
 	_send_to_work()
 	_post_volunteers()
@@ -121,9 +132,19 @@ func _launch_boats() -> void:
 			h.enter_boat(boat)
 		if boat is FishingBoat:
 			if waiting:
-				waiting = false  # celle de la première mission
+				waiting = false  # celle d'Ewen
 			else:
-				(boat as FishingBoat).go_fish(game.marine.nearest_shoal(boat.position, INF))
+				_send_fishing(boat as FishingBoat)
+
+## Chaque barque a son banc ; le plus proche du port reste à Ewen.
+func _send_fishing(boat: FishingBoat) -> void:
+	var shoals: Array[Shoal] = game.marine.shoals.filter(func(s: Shoal) -> bool:
+		return game.marine.basin_at(s.position) == game.marine.basin_at(boat.position))
+	shoals.sort_custom(func(a: Shoal, b: Shoal) -> bool:
+		return a.position.distance_squared_to(boat.home.position) < b.position.distance_squared_to(boat.home.position))
+	_fishing += 1
+	if not shoals.is_empty():
+		boat.go_fish(shoals[mini(_fishing, shoals.size() - 1)])
 
 func _villager_near(tile: Vector2i, class_id: String = "villageois") -> Human:
 	var t: Vector2i = game._find_free_tile_near(tile)

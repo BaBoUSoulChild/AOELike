@@ -264,6 +264,7 @@ func show_group(units: Array[Human]) -> void:
 	if not visible:
 		return
 	_face.visible = false
+	_retire.visible = true
 	_suffer_label.visible = false
 	_suffer_label.text = ""
 	if _grid.visible:
@@ -330,6 +331,7 @@ func show_unit(u: Unit) -> void:
 		_suffer_label.visible = suffer != ""
 		reset_size.call_deferred()
 	_title.text = u.get_display_name()
+	_retire.visible = not u is Hero  # l'histoire a besoin de lui
 	# un humain a un prénom : on rappelle sa classe à côté
 	_class_label.text = u.get_class_label() if u.get_display_name() != u.get_class_label() else ""
 	var human := u as Human

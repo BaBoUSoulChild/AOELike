@@ -11,6 +11,8 @@ signal died(source: Node)
 var max_hp: float = 1.0
 var hp: float = 1.0
 var dead: bool = false
+## Les coups ne descendent jamais en dessous (le héros du mode Histoire).
+var floor_hp: float = 0.0
 
 func setup(maximum: float) -> void:
 	max_hp = maxf(1.0, maximum)
@@ -22,7 +24,9 @@ func setup(maximum: float) -> void:
 func take_damage(amount: float, source: Node = null) -> float:
 	if dead or amount <= 0.0:
 		return 0.0
-	var dealt: float = minf(amount, hp)
+	var dealt: float = minf(amount, hp - floor_hp)
+	if dealt <= 0.0:
+		return 0.0
 	hp -= dealt
 	hurt.emit(dealt, source)
 	if hp <= 0.0:

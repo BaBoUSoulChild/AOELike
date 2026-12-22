@@ -687,12 +687,18 @@ func deselect() -> void:
 	selected.clear()
 
 ## Le bateau du joueur sous ce point, le plus en avant.
-func boat_at(world_pos: Vector2) -> Boat:
+## Pour embarquer (boarding), de deux bateaux sous le doigt, celui qui a de la
+## place : une barque qui passe devant ne prend pas l'ordre.
+func boat_at(world_pos: Vector2, boarding: bool = false) -> Boat:
 	var size: float = game.TOUCH_MIN_PX if game._touch_mode else game.MOUSE_MIN_PX
 	size /= maxf(0.01, get_viewport().get_canvas_transform().get_scale().x)
 	var picked: Boat = null
 	for b: Boat in boats:
-		if is_instance_valid(b) and b.touch_test(world_pos, size) and (picked == null or b.position.y > picked.position.y):
+		if not is_instance_valid(b) or not b.touch_test(world_pos, size):
+			continue
+		if picked == null or (boarding and b.has_room() and not picked.has_room()):
+			picked = b
+		elif b.position.y > picked.position.y and not (boarding and picked.has_room() and not b.has_room()):
 			picked = b
 	return picked
 

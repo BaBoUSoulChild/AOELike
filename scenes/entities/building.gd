@@ -36,7 +36,9 @@ signal attacked(building: Building, attacker: Node)
 ## Groupe des bâtiments : les personnages les contournent (Unit._steer).
 const GROUP: StringName = &"buildings"
 ## Anneau de sélection au sol, à la taille d'une tuile (dessiné sous le bâtiment).
-const TEX_RING: Texture2D = preload("res://assets/shared/ui/selection_ring_building.png")
+## Rayon au sol de l'anneau de sélection par tuile d'emprise, en pixels : il
+## passe juste au large des coins.
+const RING_RADIUS: float = 68.0
 ## La neige sur les toits (0 à 1), la même pour tous les bâtiments : game.gd
 ## la recopie de Game.snow_level (la saison et la neige tombée). Chaque
 ## dessin a sa couche de neige à côté de lui (<dessin>_snow.png, tirée par
@@ -162,7 +164,7 @@ var _ruined: bool = false
 var _sprite: Sprite2D = null
 var _snow: Sprite2D = null
 var _block: _Block = null
-var _ring: Sprite2D = null
+var _ring: SelectionRing = null
 var _flames: Flames = null
 var _hp_bar: HealthBar = null
 var _progress_bar: HealthBar = null
@@ -336,7 +338,8 @@ static func nearest_depot(tree: SceneTree, from: Vector2, resource_type: int) ->
 	var best_d: float = INF
 	for node: Node in tree.get_nodes_in_group(GROUP):
 		var b := node as Building
-		if b == null or not b.accepts(resource_type):
+		if b == null or not b.accepts(resource_type) \
+				or (PathGrid.current != null and PathGrid.current.sundered(from, b.position)):
 			continue
 		var d: float = Echelle.ground_distance(from, b.position)
 		if d < best_d:
@@ -376,10 +379,9 @@ func e() -> String:
 # -------------------------------------------------------------------------------
 func _build_visual() -> void:
 	var tiles: float = float(get_footprint_tiles())
-	_ring = Sprite2D.new()
-	_ring.texture = TEX_RING
-	_ring.scale = Vector2(tiles, tiles)
-	_ring.visible = false
+	_ring = SelectionRing.new()
+	_ring.radii = Vector2(RING_RADIUS, RING_RADIUS) * tiles
+	_ring.band = SelectionRing.THICK
 	add_child(_ring)
 	_sprite = Sprite2D.new()
 	add_child(_sprite)

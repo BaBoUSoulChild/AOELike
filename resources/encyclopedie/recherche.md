@@ -17,6 +17,7 @@ Le village découvre de nouvelles techniques en étudiant à la [bibliothèque](
 - **Fondations renforcées** ({tech_fondations.cout}, {tech_fondations.savoir}) : renforcer un bâtiment contre les [séismes](seisme) coûte deux fois moins cher et va deux fois plus vite.
 - **Digues** ({tech_digues.cout}, {tech_digues.savoir}), après les Fondations renforcées : un [tsunami](tsunami) fait 40 % de dégâts en moins aux [digues](digue).
 - **Abris** ({tech_abris.cout}, {tech_abris.savoir}) : chaque [abri](abri) accueille 10 personnes de plus.
+- **Construction navale** ({tech_construction_navale.cout}, {tech_construction_navale.savoir}) : le [chantier naval](chantier-naval), pour les grands [bateaux](bateaux).
 - **Forge du métal céleste** ({tech_forge_metal.cout}, {tech_forge_metal.savoir}), après les Outils : la [forge](forge), où l'on fait des armes et des armures en [métal céleste](meteorites).
 - Bientôt : **Astronomie** (l'observatoire), **Monnaie** (le commerce).
 

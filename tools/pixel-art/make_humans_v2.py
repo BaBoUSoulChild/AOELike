@@ -393,11 +393,21 @@ BUTCHER = {
     'ne': {'shoulder': (28, 30), 'from': (15, -45, -45), 'to': (16, 8, 12)},
     'n':  {'shoulder': (28, 30), 'from': (15, -55, -65), 'to': (15, -12, -22)},
 }
+## La pêche à la ligne : la canne tendue vers l'eau (0), puis relevée d'un
+## coup quand ça mord (1). Le fil et le bouchon sont dessinés par le jeu.
+FISHING = {
+    'e':  {'shoulder': (19, 29), 'from': (16, 32, -22), 'to': (17, -30, -98)},
+    'se': {'shoulder': (28, 30), 'from': (12, 48, 2), 'to': (15, -40, -92)},
+    's':  {'shoulder': (28, 30), 'from': (10, 55, 30), 'to': (13, -35, -76)},
+    'ne': {'shoulder': (28, 30), 'from': (13, 5, -42), 'to': (16, -70, -112)},
+    'n':  {'shoulder': (28, 30), 'from': (12, -20, -62), 'to': (16, -80, -108)},
+}
 ## Les gestes qui ont leur propre allure : poses, avancée, buste penché, abaissé.
 GESTURES = {
     'sickle': (REAP, SWING_AT, [1, 0, 6, 9, 7, 3], [1, 0, 3, 4, 3, 2]),
     # le corps ne fait que trembler, d'un pixel à la tête (demande du PO, 22/12)
     'berry': (GATHER, [0.45, 0.85, 1.0, 0.8, 0.3, 0.0], [3, 3, 4.5, 4.5, 3, 3], [1, 1, 1, 1, 1, 1]),
+    'rod': (FISHING, [0.12, -0.12, 0.7, 1.0, 0.5, 0.0], [0, 2, -3, -5, -2, 0], [0, 1, 0, 0, 0, 0]),
     'knife': (BUTCHER, SWING_AT, [9, 9, 10.5, 10.5, 9, 9], [7, 7, 7, 7, 7, 7]),
 }
 ## Le geste en cours de dessin (use_gesture).
@@ -408,7 +418,7 @@ def use_gesture(tool):
     GESTURE = GESTURES.get(tool, (SWINGS, SWING_AT, SWING_LEAN, SWING_DROP))
 
 ## Longueur de l'outil en action, un peu exagérée (façon BD).
-SWING_LENGTH = {'axe': 20, 'hammer': 18, 'sword': 27, 'pick': 19, 'sickle': 20, 'berry': 0, 'knife': 13}
+SWING_LENGTH = {'axe': 20, 'hammer': 18, 'sword': 27, 'pick': 19, 'sickle': 20, 'berry': 0, 'knife': 13, 'rod': 37}
 ## Teintes de la traînée, bord puis cœur : assez colorées pour ne pas prendre
 ## la couleur du camp (team_color.gdshader ne teinte que les gris).
 TRAIL = {'axe': ('#ffd98a', '#fff3c4'), 'pick': ('#ffd98a', '#fff3c4'),
@@ -545,7 +555,7 @@ def swing_image(view, f, tool):
     swing_trail(trail, view, f, tool)
     for layer in ((trail, arms, body) if behind else (body, trail, arms)):
         im.alpha_composite(layer)
-    if f == 1 and tool != 'berry':
+    if f == 1 and tool not in ('berry', 'rod'):
         tip = swing_pose(view, GESTURE[1][f], tool)[2]
         glint(im, *_to_px(*_lean(view, f, *tip)))
     return im
@@ -568,7 +578,8 @@ def make_swings(who):
     <qui>_build_<direction>.png, le marteau des chantiers,
     <qui>_reap_<direction>.png, la faucille,
     <qui>_gather_<direction>.png, la cueillette, et
-    <qui>_butcher_<direction>.png, le couteau, dans 5 directions
+    <qui>_butcher_<direction>.png, le couteau, et
+    <qui>_fish_<direction>.png, la canne à pêche, dans 5 directions
     (le jeu retourne les 3 autres)."""
     use(who)
     flipped = {'se': 'sw', 'e': 'w', 'ne': 'nw'}
@@ -581,8 +592,23 @@ def make_swings(who):
         swing_strip(v, 'sickle').save(OUT / f"{who}_reap_{v}.png")
         swing_strip(v, 'berry').save(OUT / f"{who}_gather_{v}.png")
         swing_strip(v, 'knife').save(OUT / f"{who}_butcher_{v}.png")
+        swing_strip(v, 'rod').save(OUT / f"{who}_fish_{v}.png")
         if LOOK['tool'] != 'hammer':
             swing_strip(v, 'hammer').save(OUT / f"{who}_build_{v}.png")
+
+def rod_tips():
+    """Le bout de la canne à chaque image, par vue, en pixels depuis le milieu
+    des pieds : le fil en part (Villager.ROD_TIPS)."""
+    use_gesture('rod')
+    out = {}
+    for v in SWINGS:
+        pts = []
+        for f in range(SWING_FRAMES):
+            x, y = _to_px(*_lean(v, f, *swing_pose(v, GESTURE[1][f], 'rod')[2]))
+            pts.append((round(x - FRAME_W / 2), round(y - FEET_Y)))
+        out[v] = pts
+    use_gesture(LOOK['tool'])
+    return out
 
 def impact_points(tool):
     """Où tombe le coup, en pixels depuis le milieu des pieds, par vue : à
@@ -672,7 +698,7 @@ def carry_image(kind):
         px[x, y] = hx('#d6f4ff')
     return im
 
-CARRIES = ('wood', 'gold', 'stone', 'metal', 'meat', 'berries')
+CARRIES = ('wood', 'gold', 'stone', 'metal', 'meat', 'berries', 'fish')
 
 def carry_frame(kind):
     global HOLDING
@@ -695,6 +721,16 @@ def carry_frame(kind):
                        37: (12, "RuuuuuuuuuRnn"), 38: (13, "RuuuuuuuRR"), 39: (14, "RRRRRRR")}.items():
             up.R(y, row)
         arm(up, (29, 30), (25, 37)); up.R(36, (9, "tts")); up.R(37, (9, "sss"))
+        return low, up, 0
+    if kind == 'fish':          # un beau poisson d'argent dans les bras (#224)
+        arm(up, (29, 30), (24, 38))
+        for y, row in {31: (15, "MMMMMM"), 32: (12, "MMMnnnnnMMM.....MM"), 33: (10, "MMnnnnnnnnnnMM..MmM"),
+                       34: (9, "MneennnnnnnnnnMMmmM"), 35: (8, "MnneennnnnnnnnnmmmM"), 36: (8, "Mnnnnmmmmmmmmmmmmm"),
+                       37: (9, "MmmmmmmmmmmmmMMmmmM"), 38: (10, "MMmmmmmmmmMM..MmmM"), 39: (12, "MMMMMMMM......MMM")}.items():
+            for k, c in enumerate(row[1]):
+                if c != '.':
+                    up.put(row[0] + k, y, c)
+        up.R(37, (12, "tts")); up.R(38, (12, "sss"))
         return low, up, 0
     top = 36
     _basket(up, top)
@@ -861,6 +897,12 @@ def tool_swing(g, hand, ang, flip, big=False, tool=None):
                     x = cx_ - r * _m.cos(ph) * ux + r * _m.sin(ph) * uy
                     y = cy_ - r * _m.cos(ph) * uy - r * _m.sin(ph) * ux
                     g.put(round(x), round(y), c)
+            return
+        if t == 'rod':                       # une longue canne qui s'affine
+            for k in range(4 * (n + 5)):
+                x, y = a[0] + ux * k / 4, a[1] + uy * k / 4
+                for q in (0, 0.5, 1):        # assez large pour ne pas se rompre à la réduction
+                    g.put(round(x - uy * q), round(y + ux * q), 'L' if k < 44 else 'o' if k < 110 else 'O')
             return
         if t == 'knife':                     # une lame large et courte
             _thick(g, (hand[0] - ux * 3, hand[1] - uy * 3), hand, 1, 'L')
@@ -1141,7 +1183,7 @@ def make(who, sheet=None):
     portrait().save(ROOT / "assets" / "shared" / "ui" / f"portrait_{who}.png")
     if sheet:
         order = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw']
-        out = Image.new('RGBA', (FRAME_W * 6, FRAME_H * 18), (246, 220, 170, 255))
+        out = Image.new('RGBA', (FRAME_W * 7, FRAME_H * 18), (246, 220, 170, 255))
         for i, d in enumerate(order):
             out.alpha_composite(strips[d], (0, FRAME_H * i))
             if not swings:
@@ -1160,8 +1202,9 @@ def main():
             use(w)
             if LOOK['tool'] in SWING_LENGTH:
                 make_swings(w)
-                for t in (LOOK['tool'], 'sickle', 'berry', 'knife'):
+                for t in (LOOK['tool'], 'sickle', 'berry', 'knife', 'rod'):
                     print(w, t, impact_points(t))
+                print(w, 'bout de la canne', rod_tips())
             continue
         if "--wave" in sys.argv:
             make_wave(w)

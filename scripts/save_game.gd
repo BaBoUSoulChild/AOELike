@@ -94,6 +94,8 @@ static func capture(game: Node) -> Dictionary:
 	var d: Dictionary = {}
 	d["version"] = VERSION
 	d["graine"] = game.map_seed
+	# les îlots (#228) : une partie d'avant eux garde sa carte sans îlots
+	d["ilots"] = game.plan.island_count() if game.plan != null else 0
 	d["mode"] = game.mode
 	d["difficulte"] = game.difficulty
 	d["climat"] = game.climate.id if game.climate != null else Settings.climate
@@ -109,6 +111,8 @@ static func capture(game: Node) -> Dictionary:
 	d["bilan"] = game.tally.duplicate()
 	# la recherche (#85) : les techniques connues, celle en cours
 	d["recherche"] = Techniques.to_dict()
+	# le marché : le cours de l'or
+	d["marche"] = Trade.to_dict()
 	d["renouvellement"] = game.auto_renew
 	d["camera"] = [v2(game._camera.position), game._camera.zoom.x]
 	# ressources : arbres, rochers, baies (pas les champs, gardés avec leur
@@ -165,6 +169,8 @@ static func capture(game: Node) -> Dictionary:
 		# la forge (#86) : ses commandes, la pièce en cours, ses pièces finies
 		if b is Forge:
 			e["forge"] = (b as Forge).to_dict()
+		if b is Port:
+			e["port"] = (b as Port).to_dict()
 		if b is Farm and (b as Farm).field != null and is_instance_valid((b as Farm).field):
 			e["champ"] = (b as Farm).field.quantity if not (b as Farm).field.is_depleted() else 0
 		bs.append(e)
@@ -175,6 +181,8 @@ static func capture(game: Node) -> Dictionary:
 		if is_instance_valid(h) and not h.is_dead() and not h.retired:
 			hs.append(_human(game, h))
 	d["humains"] = hs
+	# les bateaux (#223) ; leurs occupants sont parmi les humains
+	d["marine"] = game.marine.to_dict()
 	# pillards en marche, par vague
 	var foes: Array = []
 	if game.raids != null:
@@ -255,6 +263,9 @@ static func _human(game: Node, h: Human) -> Dictionary:
 	# forgeron (#86), et l'équipement en métal céleste
 	if h.is_in_forge() and not h.get_forge().tiles.is_empty():
 		e["forge"] = vi(h.get_forge().tiles[0])
+	# à bord d'un bateau (#223)
+	if h.is_aboard():
+		e["bateau"] = game.marine.index_of(h.get_boat())
 	if h.sky_weapon or h.sky_armor:
 		e["equipement"] = [h.sky_weapon, h.sky_armor]
 	# son travail : récolter, bâtir, réparer
@@ -285,6 +296,7 @@ static func save(game: Node) -> bool:
 ## Avant la carte : sa graine, son mode, sa difficulté et son climat.
 static func prepare(game: Node, d: Dictionary) -> void:
 	game.map_seed = int(d.get("graine", 0))
+	game.map_islands = int(d.get("ilots", 0))
 	game.mode = str(d.get("mode", Settings.mode))
 	game.difficulty = str(d.get("difficulte", Settings.difficulty))
 	Settings.climate = str(d.get("climat", Settings.climate))
@@ -310,6 +322,7 @@ static func apply(game: Node, d: Dictionary) -> void:
 	game._metal_seen = bool(st.get("metal_vu", game._metal > 0))
 	game._food = int(st.get("nourriture", game._food))
 	Techniques.load_dict(d.get("recherche", {}))
+	Trade.load_dict(d.get("marche", {}))
 	for k: Variant in (d.get("bilan", {}) as Dictionary):
 		game.tally[str(k)] = int(d["bilan"][k])
 	game.auto_renew = bool(d.get("renouvellement", false))
@@ -330,6 +343,7 @@ static func apply(game: Node, d: Dictionary) -> void:
 	for ts: Variant in d.get("tsunamis", []):
 		if ts is Dictionary:
 			game.restore_tsunami(ts)
+	game.marine.load_dict(d.get("marine", {}))
 	_apply_humans(game, d.get("humains", []))
 	_apply_wildlife(game, d.get("meutes", []), d.get("gibier", []))
 	_apply_raids(game, d.get("vagues", {}))
@@ -360,7 +374,7 @@ static func _apply_resources(game: Node, saved: Array) -> void:
 	var by_tile: Dictionary = {}
 	for child: Node in game._units_container.get_children():
 		var n := child as ResourceNode
-		if n != null and n.farm == null and not (n.resource_type == ResourceNode.Type.FOOD and not n.berries):
+		if n != null and n.farm == null and not n.fish and not (n.resource_type == ResourceNode.Type.FOOD and not n.berries):
 			by_tile[tile_of(n)] = n
 	var kept: Dictionary = {}
 	for e: Dictionary in saved:
@@ -439,6 +453,8 @@ static func _apply_buildings(game: Node, saved: Array) -> void:
 		b._refresh_look()
 		if b is Forge and e.has("forge"):
 			(b as Forge).load_dict(e["forge"])
+		if b is Port and e.has("port"):
+			(b as Port).load_dict(e["port"])
 		if b is Farm and e.has("champ") and (b as Farm).field != null:
 			var q: int = int(e["champ"])
 			var field: ResourceNode = (b as Farm).field
@@ -474,6 +490,9 @@ static func _apply_humans(game: Node, saved: Array) -> void:
 			var forge := _building_at(game, to_vi(e.get("forge"))) as Forge
 			if forge != null and forge.is_open():
 				h.enter_workshop(forge)
+		var berth: int = int(e.get("bateau", -1))
+		if berth >= 0 and berth < game.marine.boats.size():
+			h.enter_boat(game.marine.boats[berth])
 		var gear: Array = e.get("equipement", [])
 		if gear.size() == 2:
 			h.wear(bool(gear[0]), bool(gear[1]))
@@ -490,6 +509,8 @@ static func _apply_humans(game: Node, saved: Array) -> void:
 						if tile_of(n) == t:
 							r = n
 							break
+					if r == null:
+						r = game.marine.shoal_on(t)
 				if r != null and not r.is_depleted():
 					h.go_collect(r, game._town_center.get_deposit_position())
 			"batir":

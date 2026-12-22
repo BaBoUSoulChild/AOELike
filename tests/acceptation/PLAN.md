@@ -346,7 +346,7 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - A : `zoom_on_select` (10), `reveal_selection`.
 - B1 : nouvelle partie, cliquer un villageois : sa fiche s'ouvre, la vue zoome à fond et le montre au milieu de la place à droite de la fiche et du menu « Construire ».
 - B2 : au doigt, même chose avec un tap.
-- B2b : pendant le zoom, il fait coucou de la main et sa réplique (« Je vais bien ! »…) reste lisible une fois le zoom fini ; il babille d'une petite voix aiguë, une syllabe par geste de la main (22/12) ; puis la vue revient au zoom d'avant, lui toujours au milieu de la place libre.
+- B2b : pendant le zoom, il fait coucou de la main et sa réplique (« Je vais bien ! »…) reste lisible une fois le zoom fini ; il babille d'une petite voix aiguë, une syllabe par geste de la main (22/12) ; puis la vue revient aussitôt au zoom d'avant, lui toujours au milieu de la place libre : moins de 2 s en tout.
 - B2c : même chose sur un chevalier (22/12) : il fait coucou depuis sa selle, le cheval reste en place.
 - B3 : un rectangle autour d'un seul villageois, ou un double-clic : pas de zoom ni de coucou ; glisser la vue ou la molette pendant le zoom l'arrête.
 - Captures du 21/12 : `/mnt/project-files/zoom-selection/`.
@@ -358,6 +358,24 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2b : au champ, il moissonne à la faucille et des brins volent ; au buisson, il cueille à la main, le panier au bras, avec quelques étincelles roses ; son corps reste en place, à un pixel près. À la carcasse, il se penche et découpe au couteau, sans avancer ni reculer.
 - B3 : un soldat et un chevalier contre un sanglier ou un pillard : traînée et éclat bleus.
 - Aperçu du 22/12 : `/mnt/project-files/coups-outils/`.
+
+## Pêche et marine (sprint 23, décisions 97 et 98)
+- A : `boats`, `fishing`, `ships`, `marine_storms` ; aides communes dans `marine_test.gd`.
+- B1 : « Construire », Port de pêche : le fantôme n'est vert qu'à cheval sur la rive ; loin de l'eau ou tout entier dans l'eau, la pose est refusée. Même chose au bord d'un lac.
+- B2 : choisir un habitant, clic droit sur un banc près de la plage : il lance sa ligne (icône poisson, « Ça mord ! »), puis rapporte son poisson à la Maison commune ou au port. Sur un banc du large, un toast refuse.
+- B3 : produire une barque au port, y envoyer un habitant, puis clic droit sur un banc du large : filet, retour au port, décharge, et elle repart. Sans pêcheur, elle ne bouge pas.
+- B4 : rechercher « Construction navale » à la bibliothèque, bâtir un chantier naval, produire un transport, y faire monter jusqu'à 8 habitants ; clic droit sur la terre, plus loin : tout le monde débarque.
+- B5 : navire de guerre avec 2 à 4 soldats : il tire sur un pillard de la plage, et ses soldats restent à bord ; vide, il ne tire pas. Un bateau abîmé à quai se répare.
+- B6 : mode Cataclysme, tsunami : aux signes, les bateaux à quai se posent sur le sable ; au large, la vague passe sous eux ; les ports sont frappés d'abord. À la force 1 ou 2, les bateaux de la côte sont jetés à terre : y envoyer un habitant, il pousse la barque à l'eau en 20 s environ. Tempête : la pêche s'arrête, les bateaux en mer s'abîment.
+- B7 : enregistrer, recharger la page, continuer : bateaux, occupants, bancs et ports sont à leur place.
+- B8 (#228) : sur la grande carte, aller à la mini-carte sur un îlot : le narrateur les présente. Un ordre à pied vers lui est refusé (« il faut un bateau »). Y débarquer avec un transport, bâtir un camp de mineur, extraire : l'or rejoint les réserves ; remonter à bord et rentrer.
+- Aperçu du 22/12 : `/mnt/project-files/recette-marine/`.
+
+## L'or, la pierre et le marché (22/12, décisions 100 et 101)
+- A : `map_gen` (3 rochers de chaque vers 50 m, le reste à 120 m au moins, 100 par rocher), `market` (échange, hausse, baisse, sauvegarde, ruine).
+- B1 : nouvelle partie : sur la mini-carte, un petit groupe d'or et un de pierre près du village, les autres loin. Miner l'or du départ, bâtir une caserne, former un soldat.
+- B2 : bâtir un marché (175 bois), échanger du bois puis de la nourriture : +20 or à chaque fois, les deux prix montent ; attendre 2 minutes, ils baissent d'un cran.
+- B3 : poser un camp de mineur près d'un gisement lointain : les mineurs y déposent.
 
 ## Relancer
 ```

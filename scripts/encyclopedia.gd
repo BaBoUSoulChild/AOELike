@@ -224,15 +224,57 @@ static func values() -> Dictionary:
 		"arbres.grand_bois": TreeSizes.wood("grand"),
 		# la grande carte (#132) : resources/carte.cfg
 		"carte.zone_libre": Echelle.metres(Carte.num("depart", "zone_libre", 7.0)),
+		# la pêche et la marine (sprint 23) : classes.cfg, batiments.cfg, carte.cfg
+		"bateaux.marge": SelectionPanel._decimal(Echelle.metres_per_tile() / PathGrid.CELLS_PER_TILE, 1),
+		"bateaux.nage": roundi(Boat.SWIM_METRES),
+		"bateaux.pousse_barque": roundi(float(UnitStats.class_sheet("barque").get("remise_a_l_eau", 20.0))),
+		"bateaux.pousse_transport": roundi(float(UnitStats.class_sheet("transport").get("remise_a_l_eau", 60.0))),
+		"bateaux.pousse_guerre": roundi(float(UnitStats.class_sheet("guerre").get("remise_a_l_eau", 80.0))),
+		"bateaux.orage": roundi(Weather.sea_storm_seconds()),
+		"peche.ligne": roundi(Shoal.CAST_METRES),
+		"peche.prise": roundi(float(villager.get("recolte", 10)) * Shoal.CATCH_SHARE),
+		"peche.attente_min": roundi(Shoal.BITE_MIN),
+		"peche.attente_max": roundi(Shoal.BITE_MAX),
+		"peche.cote": Carte.whole("bancs", "cote_nourriture", 150),
+		"peche.lac": Carte.whole("bancs", "lac_nourriture", 100),
+		"peche.large": Carte.whole("bancs", "large_nourriture", 400),
+		"peche.retour": roundi(Carte.num("bancs", "retour_secondes", 10.0)),
+		"peche.reforme": roundi(Shoal.REOPEN_SHARE * 100.0),
+		"port_peche.cout": Costs.text(BuildingCatalog.cost("port_peche")),
+		"port_peche.pv": BuildingCatalog.max_hp("port_peche"),
+		"port_peche.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("port_peche")),
+		"chantier_naval.cout": Costs.text(BuildingCatalog.cost("chantier_naval")),
+		"chantier_naval.pv": BuildingCatalog.max_hp("chantier_naval"),
+		"chantier_naval.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("chantier_naval")),
+		"chantier_naval.reparation": roundi(float(BuildingCatalog.sheet("chantier_naval").get("reparation_pv", 5.0))),
+		"chantier_naval.reparation_part": roundi(float(BuildingCatalog.sheet("chantier_naval").get("reparation_part", 0.5)) * 100.0),
+		"tsunami.rive": roundi((Apocalypses.num("tsunami", "rive", 1.5) - 1.0) * 100.0),
+		"tsunami.bateau_cote": roundi(Apocalypses.num("tsunami", "bateau_cote", 0.4) * 100.0),
+		"tsunami.bateau_cote_metres": roundi(Apocalypses.num("tsunami", "bateau_cote_metres", 15.0)),
+		"tsunami.bateau_large": roundi(Apocalypses.num("tsunami", "bateau_large", 0.05) * 100.0),
+		"tsunami.bateau_large_metres": roundi(Apocalypses.num("tsunami", "bateau_large_metres", 30.0)),
+		"tsunami.banc_vide": roundi(Apocalypses.num("tsunami", "banc_vide", 120.0) / 60.0),
+		"tsunami.banc_retour": roundi((Apocalypses.num("tsunami", "banc_retour", 1.5) - 1.0) * 100.0),
 		"eau.mer": roundi(Echelle.metres(Carte.num("eau", "mer_profondeur", 0.08) * Echelle.map_size().x)),
+		"ilots.nombre": Carte.whole("ilots", "nombre", 2),
+		"ilots.largeur_min": roundi(Echelle.metres(Carte.whole("ilots", "rayon_min", 4) * 2)),
+		"ilots.largeur_max": roundi(Echelle.metres(Carte.whole("ilots", "rayon_max", 5) * 2)),
+		"ilots.cote": roundi(Echelle.metres(Carte.num("ilots", "cote_min", 14.0))),
+		"ilots.or": Carte.whole("ilots", "or", 5) * Carte.whole("ilots", "or_quantite", 100),
+		"ilots.pierre": Carte.whole("ilots", "pierre", 5),
+		"ilots.metal": Carte.whole("ilots", "metal", 3),
+		"ilots.metal_quantite": Carte.whole("ilots", "metal_quantite", 60),
+		"ilots.camp": int(BuildingCatalog.cost("camp_mineur").get("bois", 100)),
 		"eau.lacs": roundi(Carte.num("eau", "lacs", 0.7) * Echelle.map_size().x * Echelle.map_size().y / 10000.0),
 		"eau.lac_min": roundi(Echelle.metres(Carte.whole("eau", "lac_rayon_min", 3) * 2)),
 		"eau.lac_max": roundi(Echelle.metres(Carte.whole("eau", "lac_rayon_max", 6) * 2)),
 		"eau.lac_distance": roundi(Echelle.metres(Carte.num("eau", "lac_distance_min", 26.0))),
 		"carte.bois_min": Echelle.metres(Carte.num("depart", "bois_min", 9.0)),
 		"carte.bois_max": Echelle.metres(Carte.num("depart", "bois_max", 15.0)),
-		"carte.gisement_min": Echelle.metres(Carte.num("depart", "gisement_min", 12.0)),
+		"carte.gisement_min": Echelle.metres(Carte.num("depart", "gisement_min", 14.0)),
 		"carte.gisement_max": Echelle.metres(Carte.num("depart", "gisement_max", 20.0)),
+		"carte.gisement_rochers": Carte.whole("depart", "gisement_rochers", 3),
+		"carte.gisement_loin": Echelle.metres(Carte.num("gisements", "distance_min", 40.0)),
 		"carte.forets": Carte.num("foret", "couverture", 0.27) * 100.0,
 		# la recherche de chemin (#131)
 		"chemin.case": Echelle.metres(1.0 / PathGrid.CELLS_PER_TILE),
@@ -263,6 +305,15 @@ static func values() -> Dictionary:
 		"bibliotheque.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("bibliotheque")),
 		"bibliotheque.chercheurs": int(BuildingCatalog.sheet("bibliotheque").get("chercheurs", 4)),
 		"recherche.fatigue": LifeRules.num("fatigue", "recherche", 2.0),
+		# le marché : batiments.cfg [marche]
+		"marche.cout": Costs.text(BuildingCatalog.cost("marche")),
+		"marche.pv": BuildingCatalog.max_hp("marche"),
+		"marche.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("marche")),
+		"marche.lot": Trade.lot(),
+		"marche.prix_bois": Trade.base_price("bois"),
+		"marche.prix_nourriture": Trade.base_price("nourriture"),
+		"marche.hausse": roundi(Trade.rise() * 100.0),
+		"marche.baisse": roundi(Trade.cooldown() / 60.0),
 		# la forge (#86) : batiments.cfg [forge]
 		"forge.cout": Costs.text(BuildingCatalog.cost("forge")),
 		"forge.pv": BuildingCatalog.max_hp("forge"),
@@ -441,7 +492,7 @@ static func values() -> Dictionary:
 		"chasse.calme": SmallGame.CALM_AFTER_FLEE,
 		"jeu.lapins": game["RABBIT_COUNT"],
 		"jeu.cerfs": game["DEER_COUNT"],
-		"ressource.quantite": res.quantity,
+		"ressource.quantite": Carte.whole("gisements", "quantite", 100),
 		"ressource.places": ResourceNode.SLOT_COUNT,
 		"villageois.charge": human.carry_capacity,
 		"villageois.rythme": human.collect_interval,
@@ -524,6 +575,10 @@ static func values() -> Dictionary:
 	}
 	human.free()
 	res.free()
+	# les bateaux (#223) : leur prix et leur durée, écrits
+	for id: String in ["barque", "transport", "guerre"]:
+		_values[id + ".cout"] = Costs.text(UnitStats.production_cost(id))
+		_values[id + ".duree"] = roundi(UnitStats.production_time(id))
 	# les techniques (#85) : resources/techniques.cfg, {tech_<id>.cout} et {tech_<id>.savoir}
 	for id: String in Techniques.ids():
 		_values["tech_%s.cout" % id] = Costs.text(Techniques.cost(id))

@@ -25,11 +25,26 @@ Toutes les questions posées jusqu'au 15 décembre sont tranchées. Restent à s
 | Le camp ennemi (sprint 20) | Un troisième mode, « Conquête », plutôt qu'un camp ajouté à la Survie : le camp remplace les vagues. Camp à 210 m, attaque annoncée 1 min avant, gardes relevés en 90 s ; Normale : première attaque à 9 min puis toutes les 4 min 30, jusqu'à 6 pillards et 3 chevaliers. Pour valider : jouer une Conquête. | [Ennemi](10-ennemi-savoir-commerce.md#le-camp-ennemi-80), `resources/camp_ennemi.cfg`, #80 |
 | Défense du village (décision 85) | 100 m proposés : un soldat les parcourt en 27 s, avant qu'un pillard ait entamé la Maison commune ; 200 m couvriraient un tiers de la carte et videraient les camps de bûcheron éloignés. À régler dans `resources/distances.cfg`, `[village] defense`. | [Humains](03-humains.md) |
 | La sorcière de la forêt (sprint 21) | Installation à 5 min et 60 m ; visites toutes les 4 à 8 min, 60 s ; emprise à 6 m (un villageois amadoué en 15 s), humeur −25, refus jusqu'à 50 % ; 4 alertes sur 10 fausses, −15 d'humeur après une fausse ; chassée, 4 min d'absence et 40 m plus loin. Pour valider : jouer une partie avec des apocalypses. | [Humains](03-humains.md#36-sorcière-de-la-forêt---en-jeu-78-au-sprint-19-refondue-par-183), `resources/sorciere.cfg`, #183 |
+| Pêche et marine (sprint 23) | Choix de Claude à confirmer en jouant : emprises carrées (port 3 × 3, chantier naval 4 × 4 au lieu de 2 × 3 et 3 × 4) ; un ordre sur la terre débarque tout le monde ; seuls des soldats arment le navire de guerre ; réparation à quai automatique, à moitié prix ; bateaux posés sur le sable dès les signes du tsunami ; « Construction navale » à 300 de savoir, bien moins que les autres techniques (1 500 à 3 000). | [Bateaux](07-carte-temps-monde.md#78-les-bateaux-sprint-23-223-à-229), [Pêche](06-ressources.md#pêche) |
 | Valeurs réglées en jeu aux sprints 12 et 13 | Heure du lever et du coucher, froid et météo des saisons, plafond de la faune, santé, souffrance à l'entraînement, seuils de l'humeur, rendement de la moisson | [Caractéristiques](02-caracteristiques.md), [Animaux](04-animaux.md), [Bâtiments](05-batiments.md#ferme), [Carte](07-carte-temps-monde.md) |
+| Valeurs de l'or, de la pierre et du marché (décisions 100 et 101) | 3 rochers de chaque vers 50 m, le reste à 120 m au moins ; marché : 20 or contre 100 bois ou 80 nourriture, +15 % par achat, baisse en 2 minutes. À régler en jouant. | [Ressources](06-ressources.md), [Bâtiments](05-batiments.md#marché) |
 
 Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouches du PO dans l'atelier (décision 32) : ce ne sont pas des questions.
 
 ## Journal des décisions
+
+### 22 décembre 2026, l'or et la pierre
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 100 | La pierre et l'or suffisent-ils pour une bonne ville et une bonne armée ? | Doubler le contenu des rochers (50 → 100). Les gisements ne sont pas amassés près de la ville : « un tout petit pourcentage autour des 50 mètres et le reste doit être isolé dans des zones inhabitées ». | [Ressources](06-ressources.md), [Monde](07-carte-temps-monde.md) |
+| 101 | Quelle source d'or ne s'épuise pas ? | Un marché simple : du bois ou de la nourriture contre de l'or, à un prix qui monte à chaque achat. | [Bâtiments](05-batiments.md#marché) |
+
+### 21 décembre 2026, la pêche et la marine
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 97 | Que faire de l'eau ? | Un sprint « Pêche et marine » : un port de pêche et un port de bâtiments de guerre pour construire les bateaux ; on pêche à la ligne ou en bateau ; le tsunami abîme ports et bateaux. Lancé le 22/12. | [Ressources](06-ressources.md#pêche), [Bâtiments](05-batiments.md#port-de-pêche-225), #223 à #229 |
+| 98 | Qui fait avancer un bateau ? | Un équipage pris au village. Le bateau ne prend pas de place de population, ses occupants si ; sans équipage, il ne fait rien. | [Monde](07-carte-temps-monde.md#78-les-bateaux-sprint-23-223-à-229), #223 |
+| 99 | Des îlots au large ? | Oui, deux, avec des richesses, atteints seulement en bateau (22/12). | [Monde](07-carte-temps-monde.md#les-îlots-228-décision-99), #228 |
 
 ### 22 décembre 2026, les coups d'outils
 | # | Question | Décision | Où c'est reporté |

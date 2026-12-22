@@ -3,7 +3,7 @@
 ![](res://assets/shared/buildings/town_center.png)
 
 ## Ce que c'est
-Votre village commence autour de sa [Maison commune](town-center), avec {jeu.villageois_depart} villageois, {jeu.nourriture_depart} nourriture et {jeu.bois_depart} bois. Tout près, un bosquet de {jeu.buissons} buissons de [baies](nourriture) ; entre {carte.bois_min} et {carte.bois_max} m, un bois ; entre {carte.gisement_min} et {carte.gisement_max} m, un groupe de rochers d'[or](or) et un de [pierre](pierre). Toutes les parties commencent ainsi : la [carte](carte) change, le départ reste équitable.
+Votre village commence autour de sa [Maison commune](town-center), avec {jeu.villageois_depart} villageois, {jeu.nourriture_depart} nourriture et {jeu.bois_depart} bois. Tout près, un bosquet de {jeu.buissons} buissons de [baies](nourriture) ; entre {carte.bois_min} et {carte.bois_max} m, un bois ; entre {carte.gisement_min} et {carte.gisement_max} m, un petit groupe de rochers d'[or](or) et un de [pierre](pierre). Toutes les parties commencent ainsi : la [carte](carte) change, le départ reste équitable.
 
 ## Comment ça marche
 - Cliquez sur un villageois pour le sélectionner, ou glissez pour en prendre plusieurs. Choisi seul, la vue se rapproche de lui et le montre à côté de sa fiche ; il vous fait coucou en babillant et dit comment il va, puis la vue reprend de la hauteur.

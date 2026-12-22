@@ -49,7 +49,8 @@ var bared: Array[Vector2i] = []
 var held: Dictionary = {}
 ## Le bilan.
 var tally: Dictionary = {"tuiles": 0, "batiments": 0, "detruits": 0, "emportes": 0, "victimes": 0,
-	"digues_tenues": 0, "digues_cedees": 0, "bois": 0, "poissons": 0}
+	"digues_tenues": 0, "digues_cedees": 0, "bois": 0, "poissons": 0,
+	"bateaux": 0, "bateaux_perdus": 0, "bateaux_echoues": 0, "ports": 0}
 ## Déjà touchés (bâtiments, personnages) : une fois par vague.
 var touched: Dictionary = {}
 var _shown_rings: int = 0
@@ -116,7 +117,10 @@ func _shore_tiles() -> Array[Vector2i]:
 		if a < 0 or a >= (game.MAP_H if side % 2 == 0 else game.MAP_W):
 			continue
 		var steps: int = 0
-		while game.is_water_tile(tile) and steps < 80:
+		while (game.is_water_tile(tile) or game.on_island(tile)) and steps < 80:
+			# un îlot (#228) est frappé aussi, du côté du large
+			if game.on_island(tile) and game.is_water_tile(tile - inland):
+				out.append(tile)
 			tile += inland
 			steps += 1
 		if steps > 0 and not game.is_water_tile(tile):

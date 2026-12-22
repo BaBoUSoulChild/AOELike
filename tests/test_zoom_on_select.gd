@@ -82,6 +82,10 @@ func _check_click() -> void:
 	check(is_instance_valid(bubble) and game._bubbles.bubble_of(v) == bubble and bubble.left > 1.0,
 		"le zoom fini, sa réplique reste le temps de la lire")
 	check(v.is_waving(), "il fait encore coucou, le zoom fini")
+	# rapide (22/12) : le dézoom part dès la fin du coucou et du babil, moins
+	# de 2 s après le clic
+	check(is_equal_approx(game.ZOOM_OUT_AT, Unit.WAVE_TIME) and absf(babil.get_length() - Unit.WAVE_TIME) < 0.03
+		and game.ZOOM_TOTAL < 2.0, "rapide : le coucou et le babil finis, la vue revient aussitôt (%.1f s en tout)" % game.ZOOM_TOTAL)
 	await shot("zoom_clic", cam.position, cam.zoom.x)
 	await _check_back("au clic")
 
@@ -95,7 +99,10 @@ func _check_tap() -> void:
 	game._touch_mode = false
 
 func _check_rect() -> void:
-	await _reset(Vector2(0.6, 0.5))
+	# assez à droite pour que le menu « Construire » ne le cache pas : avec le
+	# port, le chantier naval et le marché, il passe sur deux colonnes ici et
+	# la vue glisserait pour le montrer (test_reveal_selection)
+	await _reset(Vector2(0.75, 0.5))
 	var before: Vector2 = cam.position
 	var s: Vector2 = _screen_of(v)
 	game._select_in_rect(s - Vector2(40, 60), s + Vector2(40, 40))

@@ -28,7 +28,8 @@ import twinbee as tb  # noqa: E402
 ROOT = HERE.parents[1]
 OUT = ROOT / "assets/shared/buildings"
 SCRIPTS = ["make_town_center_v2", "make_house_v2", "make_barracks_v2", "make_stable_v2",
-           "make_hospital_v2", "make_camps_v2", "make_shelter_v2", "make_witch_hut_v2"]
+           "make_hospital_v2", "make_camps_v2", "make_shelter_v2", "make_witch_hut_v2",
+           "make_ports"]
 SKIP = ("_burning", "_ruin", "_lights")
 
 

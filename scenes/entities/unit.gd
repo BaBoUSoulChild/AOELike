@@ -59,7 +59,8 @@ const AVOID_MARGIN: Vector2 = Vector2(4.0, 2.0)
 const LAYER_OBSTACLES: int = 1
 const LAYER_UNITS: int = 2
 
-const TEX_RING: Texture2D = preload("res://assets/shared/ui/selection_ring.png")
+## Rayon au sol de l'anneau de sélection, en pixels.
+const RING_RADIUS: float = 25.0
 const TEAM_SHADER: Shader = preload("res://scenes/entities/team_color.gdshader")
 ## Silhouette (#168) : caché par un arbre ou un bâtiment, le personnage se
 ## redessine par-dessus, en couleur unie de son camp, à 60 % d'opacité.
@@ -94,7 +95,7 @@ const LUNGE: float = 6.0
 const MARK_TIME: float = 0.6
 const MARK_COLOR: Color = Color(1.0, 0.3, 0.25)
 ## Au doigt, il a reçu un ordre et n'est plus sélectionné (20/12) : son
-## anneau blanc s'efface en ce temps, pour confirmer l'ordre.
+## anneau s'efface en ce temps, pour confirmer l'ordre.
 const ORDER_FADE_TIME: float = 0.7
 ## Peureux à l'abri : il ressort après ce temps sans danger.
 const CALM_TIME: float = 2.0
@@ -152,7 +153,7 @@ var _spread: Vector2 = Vector2.ZERO
 var _sprite: Sprite2D
 ## La silhouette (#168), créée la première fois qu'il est caché.
 var _ghost: Sprite2D = null
-var _ring: Sprite2D
+var _ring: SelectionRing
 var _placeholder: Polygon2D = null
 var _clip_name: StringName = &""
 var _anim_time: float = 0.0
@@ -182,8 +183,10 @@ var _chase_limit: float = 1.0
 var _cooldown: float = 0.0
 var _swing: float = 0.0
 ## Coucou de la main (demande du PO, 21/12) : le temps qu'il reste à le faire.
-## Choisi seul d'un clic ou d'un tap, il fait coucou pendant le zoom.
-const WAVE_TIME: float = 1.8
+## Choisi seul d'un clic ou d'un tap, il fait coucou pendant le zoom : 8
+## images du geste (6 par seconde), autant que les 8 syllabes du babil ; plus
+## court depuis le 22/12, pour ne pas gêner le jeu.
+const WAVE_TIME: float = 8.0 / 6.0
 ## Sans dessin du coucou : de petits sauts, de cette hauteur en pixels.
 const WAVE_HOP: float = 4.0
 var wave_left: float = 0.0
@@ -319,9 +322,8 @@ func _make_animations() -> UnitAnimations:
 	return null
 
 func _build_visuals() -> void:
-	_ring = Sprite2D.new()
-	_ring.texture = TEX_RING
-	_ring.visible = false
+	_ring = SelectionRing.new()
+	_ring.radii = Vector2(RING_RADIUS, RING_RADIUS)
 	add_child(_ring)
 
 	_sprite = Sprite2D.new()
@@ -616,7 +618,7 @@ func _on_died(_source: Node) -> void:
 	_suffer_mark.visible = false
 	died.emit(self)
 
-## Barre de vie (quand il est sélectionné ou blessé) et anneau : blanc
+## Barre de vie (quand il est sélectionné ou blessé) et anneau : doré
 ## s'il est sélectionné, rouge un instant s'il est la cible d'un ordre.
 func _update_overlays() -> void:
 	_hp_bar.visible = is_selected or health.is_wounded()
@@ -798,7 +800,17 @@ func _is_valid_target(t: Variant) -> bool:
 	if not is_instance_valid(t) or not (t is Unit) or t == self:
 		return false
 	var u := t as Unit
-	return u.is_targetable() and is_hostile_to(u)
+	return u.is_targetable() and is_hostile_to(u) and u.can_be_reached_by(self) and not is_cut_off(u.position)
+
+## Cet attaquant peut-il l'atteindre ? Un bateau au large, seulement d'un
+## autre bateau (#223).
+func can_be_reached_by(_attacker: Unit) -> bool:
+	return true
+
+## La place qu'il prend, ajoutée à la portée de qui l'attaque : une coque est
+## plus longue qu'un corps (#223).
+func body_reach() -> Vector2:
+	return Vector2.ZERO
 
 ## Attaque une cible hostile : il la poursuit, s'arrête à portée et frappe.
 ## ordered : ordre du joueur, obéi même par un peureux ; ensuite il attend.
@@ -833,7 +845,7 @@ func _update_attack(delta: float) -> void:
 	if _diamond_norm(to, get_sight()) > _chase_limit and not (_attack_ordered and _attack_target.is_game()):
 		_end_attack()  # trop loin : il abandonne (sauf un gibier qu'on lui a dit de chasser)
 		return
-	if not _move_towards(_attack_target.position, delta, get_reach(), _spread * 0.5):
+	if not _move_towards(_attack_target.position, delta, get_reach() + _attack_target.body_reach(), _spread * 0.5):
 		return  # il poursuit
 	_face(to)
 	if _cooldown <= 0.0:
@@ -860,7 +872,7 @@ func _start_swing(to: Vector2, step: float = 0.0) -> void:
 		return
 	_swing = clip.strike_time()
 	_step = _strike_dir * step
-	if clip.impact >= 0 and not impact_points.is_empty():
+	if clip.impact >= 0 and not impact_points.is_empty() and _swing_tool() != &"":
 		var view: Array = UnitAnimations.MIRROR_5[_sector]
 		var at: Vector2 = _impact_points()[view[0]]
 		_spark_tool = _swing_tool()
@@ -1186,7 +1198,7 @@ func can_siege(b: Variant) -> bool:
 		return false
 	var building := b as Building
 	return int(building.faction) != int(faction) and not building.is_ruined() \
-		and building.health != null and not building.health.dead
+		and building.health != null and not building.health.dead and not is_cut_off(building.position)
 
 ## Attaque un bâtiment : il marche jusqu'au mur et frappe à chaque coup.
 ## ordered : ordre du joueur, gardé jusqu'au bout ; sinon (assaut), il
@@ -1319,6 +1331,8 @@ func _watch(delta: float) -> void:
 ## L'écartement doux ne joue qu'entre animaux, ou entre humains : un
 ## sanglier ne pousse pas un villageois au travail (#42).
 func crowds_with(other: Unit) -> bool:
+	if other is Boat:
+		return false  # un bateau ne pousse personne sur la plage (#223)
 	return (faction == Faction.WILD) == (other.faction == Faction.WILD)
 
 func _separate(delta: float) -> void:
@@ -1396,6 +1410,10 @@ func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vect
 	move_and_slide()
 	return false
 
+## Vrai si la mer le sépare de ce point (#228) : il lui faut un bateau.
+func is_cut_off(from: Vector2) -> bool:
+	return PathGrid.current != null and PathGrid.current.sundered(position, from)
+
 ## Les portes de digue ne s'ouvrent qu'aux gens du village.
 func gates_shut() -> bool:
 	return faction != Faction.PLAYER
@@ -1410,6 +1428,10 @@ func _meets_wall(dest: Vector2, step: Vector2) -> bool:
 	var grid: PathGrid = PathGrid.current
 	if grid == null:
 		return false
+	if is_cut_off(dest):
+		velocity = Vector2.ZERO
+		_blocked_by_wall(null)
+		return true
 	var here: Vector2 = PathGrid.cell_space(position)
 	var wall: Object = grid.wall_between(here, PathGrid.cell_space(position + step), PathGrid._tile_of(here), gates_shut())
 	if wall == null:
@@ -1423,7 +1445,7 @@ func _meets_wall(dest: Vector2, step: Vector2) -> bool:
 	_blocked_by_wall(wall as Building)
 	return true
 
-## Aucun chemin : une digue ferme le passage. Un ennemi s'en prend à elle ;
+## Aucun chemin : une digue ferme le passage (ou la mer : pas de digue, null). Un ennemi s'en prend à elle ;
 ## les autres s'arrêtent à son pied.
 func _blocked_by_wall(wall: Building) -> void:
 	_wall_spot = Vector2.INF
@@ -1460,12 +1482,16 @@ func _face(dir: Vector2) -> void:
 	if absf(dir.normalized().x) > 0.01:
 		_facing_left = dir.x < 0.0
 
+## La grille où il cherche son chemin : la terre ; l'eau pour un bateau (#223).
+func _grid() -> PathGrid:
+	return PathGrid.current
+
 ## Prochain point à viser pour aller à dest (#131) : le prochain virage du
 ## chemin donné par la grille (PathGrid), ou dest elle-même quand la ligne
 ## droite est libre. Le chemin est recalculé quand la destination bouge de
 ## plus de REPLAN_PX pixels, ou quand un obstacle apparaît sur la carte.
 func _steer(dest: Vector2) -> Vector2:
-	var grid: PathGrid = PathGrid.current
+	var grid: PathGrid = _grid()
 	if direct_walk:
 		return dest
 	if grid == null:
@@ -1485,7 +1511,7 @@ func _steer(dest: Vector2) -> Vector2:
 ## Suit un chemin déjà calculé (ordre de groupe, #131) jusqu'à dest : on part
 ## du virage le plus lointain que l'on voit d'ici.
 func follow_path(path: PackedVector2Array, dest: Vector2) -> void:
-	var grid: PathGrid = PathGrid.current
+	var grid: PathGrid = _grid()
 	if grid == null or path.size() < 2:
 		return
 	_path = path.duplicate()

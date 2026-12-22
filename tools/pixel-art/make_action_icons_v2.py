@@ -4,7 +4,7 @@
 
 Au-dessus de chaque humain du joueur, une pastille dit ce qu'il fait. Le PO
 a demandé de montrer ce qu'il vise plutôt que son outil : des planches pour
-le bois, des briques de pierre, des pépites d'or, des blocs de métal céleste, le panier de baies (gardé),
+le bois, des briques de pierre, des pépites d'or, des blocs de métal céleste, le panier de baies (gardé), un poisson d'argent,
 une gerbe de blé pour la ferme, une cuisse de gibier pour la chasse, la
 charpente d'une maison pour un chantier, une maison rapiécée pour la
 réparation et l'entretien, un écu fendu pour le combat, un mur en feu pour
@@ -45,6 +45,8 @@ PALETTE = {
     "0": "#34588e", "1": "#4a78b4", "2": "#74aee0", "3": "#a4d8f4", "4": "#d4f2ff",
     # baies et feuilles
     "x": "#b8405a", "r": "#e86a7a", "R": "#ffb0b8", "V": "#5f907a", "v": "#a9cf9c",
+    # poisson (rampe « eau »)
+    "5": "#eef8fb", "6": "#4a4468", "7": "#8fbfe0", "8": "#5f8fc8", "9": "#c4e2f0",
     # osier (rampe « automne »)
     "N": "#9a5a5a", "n": "#c4734f", "B": "#e0945c", "b": "#f1b874",
     # blé
@@ -155,6 +157,25 @@ ICONS = {
         "..nbBbbBbbBbbN..",
         "..nBbbBbbBbbBN..",
         "...nnnnnnnnnN...",
+        "................",
+        "................",
+        "................",
+    ],
+    # un poisson d'argent, la queue à droite
+    "poisson": [
+        "................",
+        "................",
+        "................",
+        ".....7778.......",
+        "....777778...8..",
+        "..999777788.88..",
+        ".99995555778888.",
+        "9699555555777888",
+        "9999555555577888",
+        ".99995555778888.",
+        "..999777788.88..",
+        "....777778...8..",
+        ".....7778.......",
         "................",
         "................",
         "................",

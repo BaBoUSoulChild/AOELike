@@ -120,10 +120,12 @@ static func roll(id: String, rng: RandomNumberGenerator = null) -> UnitStats:
 	s.display_name_f = str(sheet.get("nom_feminin", ""))
 	s.family = str(sheet.get("famille", ""))
 	s.temper = str(sheet.get("temperament", ""))
+	# deux bateaux du même chantier se valent (#223) : pas d'écart
+	var spread: float = float(sheet.get("variation", VARIATION))
 	for key: String in KEYS:
 		var base: float = float(sheet.get(key, 0.0))
 		var step: float = 1.0 if key in INTEGER_KEYS else 0.1
-		s.values[key] = snappedf(base * rng.randf_range(1.0 - VARIATION, 1.0 + VARIATION), step)
+		s.values[key] = snappedf(base * rng.randf_range(1.0 - spread, 1.0 + spread), step)
 	s.brave = bool(sheet.get("toujours_courageux", false)) or rng.randf() < 0.5
 	s.vigilant = bool(sheet.get("vigilant", false))
 	s.potential = clampf(rng.randfn(POTENTIAL_MEAN, POTENTIAL_SPREAD), 0.0, POTENTIAL_MAX)

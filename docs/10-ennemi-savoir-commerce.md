@@ -130,13 +130,14 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Digues | −40 % de dégâts d'un tsunami sur les digues (#76) 🔵 | Fondations renforcées | 150 pierre, 50 or | 2 500 |
 | Abris | +10 places par abri (15 → 25, #60) 🔵 | — | 150 bois, 100 pierre | 2 000 |
 | Forge du métal céleste | la forge : armes et armures en métal céleste (#86) | Outils | 150 or, 20 métal céleste | 3 000 |
+| Construction navale | le [chantier naval](05-batiments.md#chantier-naval-226) et ses navires (#226) | — | 150 bois | 300 |
 | Astronomie | l'observatoire (#78) | — | 100 bois, 150 or | 3 000 — à venir |
 | Monnaie | pièces en métal céleste, puis commerce (#87) | Forge | 100 or, 30 métal céleste | 3 000 — à venir |
 
 🔵 Fondations renforcées, digues et abris existent dès le début dans une version simple. Ces trois techniques les **améliorent** au lieu de les débloquer.
 
 ## 10.3 Monnaie et commerce
-**Backlog** (#87).
+**Backlog** (#87), sauf un premier [marché](05-batiments.md#marché) 🟢 (décision 101, 22/12) : de l'or contre du bois ou de la nourriture, à un prix qui monte à chaque achat et redescend avec le temps. Il ne demande ni monnaie ni technique.
 
 | Élément | Règle | Statut |
 |---|---|---|

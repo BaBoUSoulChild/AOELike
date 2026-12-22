@@ -59,7 +59,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 22 — Recherche et développement | #85 bibliothèque et techniques (PR #219) ; #86 forge (PR #220) ; #77 livré | livré, ✅ fusionné (PR #233) |
 | **23 — Pêche et marine** | #223 bateaux et rive, #224 pêche à la ligne, #225 port de pêche et barque, #226 chantier naval et transport, #227 navire de guerre, #229 tempête et tsunami en mer, #228 deux îlots au large | livré (PR #245), regroupement du soir du 22/12 |
 | **Les archers** | #247 flèches en cloche communes, #248 l'archer (décision 102) | livré, PR à fusionner |
-| **Le mode Histoire** | une ville déjà bâtie et six missions, première version (décision 103) | livré, PR à fusionner |
+| **Le mode Histoire** | une ville déjà bâtie, et l'aventure d'Ewen, « le jeune guerrier », en dix quêtes (décisions 103 et 104) | livré, PR à fusionner |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
@@ -880,16 +880,18 @@ Les quatre PR intégrées dans cet ordre sur une branche partie de `main`. Les P
 - Atelier pixel art régénéré (`tools/pixel-editor/build.py`) : à republier après la fusion.
 - Tests : `test_volley`, `test_archer`, `test_archer_sea`. Images et film : `/mnt/project-files/archers/`.
 
-## Le mode Histoire (22/12, décision 103)
+## Le mode Histoire (22/12, décisions 103 et 104)
 Demande du PO : montrer tout le jeu à sa conjointe, en une fois ; tester une première version au plus tôt.
-- `resources/histoire.cfg` : la carte (graine 344), la place de chaque bâtiment, les troupes, les bateaux, les métiers, les réserves, les textes des missions. Changer la graine oblige à revoir toutes les places.
+- `resources/histoire.cfg` : la carte (graine 344), la place de chaque bâtiment, les troupes, les bateaux, les métiers, les réserves, Ewen (`[heros]`), les consignes et les répliques des quêtes. Changer la graine oblige à revoir toutes les places.
 - `scripts/story_village.gd` (`StoryVillage`) : pose la ville au départ, terminée, sans payer. Il ne sert plus ensuite : c'est une partie ordinaire, que la sauvegarde sait déjà garder.
-- `scenes/ui/story_guide.gd` (`StoryGuide extends Tutorial`) : les missions. `Tutorial` a gagné des points d'appui (`texts()`, `tale_prefix()`, `lets_tell()`, `progress_note()`, `step_title()`).
-- Ajouter une mission : son nom dans `etapes`, sa section (titre, souris, doigt), son récit `[narrateur.histoire_<mission>]`, puis `is_step_done`, `target` et, s'il le faut, `_enter_step` dans `StoryGuide`.
+- `scenes/entities/hero.gd` (`Hero extends Soldier`) : Ewen. `Health.floor_hp = 1` (il ne meurt pas), pas de fatigue ni de vieillesse, exempté de « pas son métier », jamais à la retraite. Dessin : `ewen` dans `make_humans_v2.py`, `make_far_heads.py` et `make_boats.py` ; blason et bannière : `make_crest.py`. Sauvegardé avec `"heros": true`.
+- `scenes/ui/story_guide.gd` (`StoryGuide extends Tutorial`) : les quêtes. Chacune avance par moments (`phase()`), avec une consigne et une flèche (`_goal`) par moment ; `ASK_HERO` : Ewen n'est pas sélectionné alors qu'il le faut. `sends_to()` : au doigt, un tap sur le but est un ordre. `_run_help` : ceux qu'il aide lui parlent et l'imitent. `next()` donne ce qu'il faut à la quête suivante quand on passe. `Tutorial` a gagné des points d'appui (`texts()`, `tale_prefix()`, `lets_tell()`, `progress_note()`, `step_title()`).
+- Ajouter une quête : son nom dans `etapes`, sa section (titre, une consigne par moment à la souris et au doigt, répliques), son récit `[narrateur.histoire_<quête>]`, puis `_is_busy`, `phase`, `_goal`, `is_step_done` et, s'il le faut, `_enter_step` et `next` dans `StoryGuide`.
 - `Game.MODE_STORY`, `Game.pop_limit` (120 en Histoire, `POP_LIMIT` ailleurs), `Game.select_army()`. `pop_capacity()` ne compte plus que les maisons du joueur, la ville ennemie ayant les siennes (`EnemyCamp.houses`).
-- Sauvegarde : `histoire` = la mission en cours, −1 si l'histoire est quittée.
+- Sauvegarde : `histoire` = la quête en cours, −1 si l'histoire est quittée.
 - À surveiller : les grands arbres cachent les impacts ; ceux qui couvrent le métal tombent (`_open_way`).
-- La suite (ticket « Mode Histoire : les missions suivantes ») : bâtir la forge et équiper un soldat, embarquer vers un îlot, tsunami et digue, marché.
+- `Marine.boat_at(point, true)` : pour embarquer, de deux bateaux sous le doigt, celui qui a de la place.
+- La suite (#255) : embarquer vers un îlot, tsunami et digue, marché.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

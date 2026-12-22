@@ -237,20 +237,27 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **La carte** : toujours la graine 344 ; la mer au sud, une grande forêt à l'est, l'or et la pierre dans le village. Un rectangle est déboisé pour la ville.
 - **La ville** : 15 maisons en pierre, caserne, écurie, hôpital, bibliothèque, marché, abri, 2 fermes, 2 camps de mineur, 1 camp de bûcheron, port de pêche et chantier naval ; 12 soldats, 12 archers et 10 chevaliers (dont 4 à bord du navire de guerre) ; 3 barques, 1 transport, 1 navire de guerre ; bûcherons, mineurs, fermiers, cueilleurs, pêcheurs et chercheurs au travail dès la première seconde. 75 habitants, plafond de 120 dans ce mode seulement 🟡.
 - **Pas de contretemps** : ni repas, ni usure, ni meutes, ni tempête, ni apocalypse au hasard ; la recherche va 6 fois plus vite 🟡 ; les rochers près des camps contiennent 2 000 unités 🟡.
-- **Six missions**, dans le cadre et avec la flèche du tutoriel (`StoryGuide`) :
+- **Le héros : Ewen, « le jeune guerrier »** (22/12, décision 104) : brun, tunique blanche, cape rouge, son nom au-dessus de lui. Il découvre la ville et aide tour à tour soldats, pêcheurs, mineurs, savants et artisans, qui l'accueillent et le remercient. 220 PV, attaque 14, vitesse 8 🟡 ; il ne meurt pas, ne se fatigue pas, et aucune tâche ne lui demande « pas son métier ». Son blason, un lionceau d'or sur champ rouge, est en tête du cadre et sur la bannière plantée là où aller.
+- **Dix quêtes**, dans le cadre et avec la flèche du tutoriel (`StoryGuide`). Ewen est sélectionné au début de chacune, et la vue l'accompagne :
 
-| Mission | Ce qu'il faut faire | Réussie quand |
+| Quête | Ce que fait Ewen | Réussie quand |
 |---|---|---|
-| Pêcher du poisson | envoyer la barque à quai sur un banc | son filet est à l'eau |
-| Récupérer de l'or | envoyer un volontaire à la mine | il s'y rend |
-| Le ciel tombe sur la forêt | regarder : la vue recule, neuf météorites tombent (force 2), puis elle va sur le métal, dégagé des arbres | la pluie est finie |
-| Rapporter le métal céleste | envoyer des villageois au cratère | 20 unités au village |
-| Percer le secret du métal | bibliothèque, « Recherches… », « Forge du métal céleste » | la technique est découverte (45 s environ) |
-| Attaquer la ville ennemie | « Prendre l'armée », puis un ordre sur le bâtiment montré ; la vue suit les troupes | sa caserne et son écurie sont détruites |
+| Le jeune guerrier | il entre en ville, jusqu'à la bannière | il y est |
+| S'entraîner avec les soldats | la bannière devant l'armée, puis « S'entraîner » ; les soldats voisins s'y mettent avec lui | 6 secondes d'entraînement |
+| Partir en mer | il monte dans la barque vide, puis pêche sur un banc | 12 poissons sont au port |
+| Aider les mineurs | il pioche avec eux | son or est au camp |
+| Le ciel tombe sur la forêt | on regarde : la vue recule, neuf météorites tombent (force 2), puis elle va sur le métal, dégagé des arbres | la pluie est finie |
+| Rapporter le métal céleste | il va le chercher | 20 unités au village |
+| Percer le secret du métal | il rejoint les savants : bibliothèque, « Recherches… », « Forge du métal céleste » | la technique est découverte |
+| Bâtir la forge | il bâtit avec les artisans | la forge est finie |
+| L'épée du ciel | la forge, « Forger une arme », puis il vient la prendre | il porte l'épée |
+| Mener l'armée | il rejoint la tête des troupes, « Prendre l'armée », puis le bâtiment montré | la caserne et l'écurie ennemies sont détruites |
 
-- **Boutons** : « Montrer » (la vue va sur le but), « Passer », « Quitter l'histoire » (la partie continue, libre).
+- **Le jour** passe cinq fois plus lentement 🟡 : il fait jour tout au long des quêtes.
+- **Boutons** : « Ewen » (le sélectionner et le retrouver), « Montrer » (la vue va sur le but), « Prendre l'armée » (dernière quête), « Passer » (la suite trouve quand même le métal, la forge ou l'épée qu'il lui faut), « Quitter l'histoire » (la partie continue, libre).
+- **Au doigt**, toucher ce que montre la flèche est toujours un ordre pour Ewen, même si quelqu'un passe devant.
 - **La ville ennemie** : section `[histoire]` de `resources/camp_ennemi.cfg` ; le camp de la Conquête avec quatre maisons, 8 gardes, et aucune attaque.
-- **Fin** : l'écran « Fin de l'histoire ». La partie s'enregistre et reprend à la même mission.
+- **Fin** : l'écran « Fin de l'histoire ». La partie s'enregistre et reprend à la même quête.
 
 ### Réglages du menu
 🔵 Proposé, à régler.

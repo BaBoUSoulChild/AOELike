@@ -31,6 +31,11 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 ## Journal des décisions
 
+### 22 décembre 2026, les coups d'outils
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 94 | Comment rendre visibles les coups de hache, de marteau et d'épée ? | Des gestes plus expressifs, où l'on voit le coup, et un effet de bande dessinée, voire scintillant, à l'impact, pour le villageois, l'artisan, le soldat et le chevalier. Claude y ajoute la pioche : les mineurs n'avaient aucun geste. | [Humains](03-humains.md), [Direction artistique](12-direction-artistique.md) |
+
 ### 21 décembre 2026, le zoom sur le personnage choisi
 
 | # | Question | Décision | Où c'est reporté |

@@ -39,6 +39,15 @@ const ATTACK_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/shared/units/soldier_attack_n.png"),
 	preload("res://assets/shared/units/soldier_attack_ne.png"),
 ]
+## Coup de pioche (21/12), sur la pierre, l'or et le métal céleste : 5
+## directions dessinées, le jeu retourne les 3 autres.
+const MINE_TEXTURES: Array[Texture2D] = [
+	preload("res://assets/shared/units/soldier_mine_e.png"),
+	preload("res://assets/shared/units/soldier_mine_se.png"),
+	preload("res://assets/shared/units/soldier_mine_s.png"),
+	preload("res://assets/shared/units/soldier_mine_ne.png"),
+	preload("res://assets/shared/units/soldier_mine_n.png"),
+]
 const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/soldier_death.png")
 ## Coucou de la main, de face (21/12).
 const WAVE_TEXTURE: Texture2D = preload("res://assets/shared/units/soldier_wave.png")
@@ -52,6 +61,8 @@ func _init() -> void:
 	sprite_scale = Villager.SPRITE_SCALE
 	sprite_offset = Villager.SPRITE_OFFSET
 	hit_rect = Villager.HIT_RECT
+	tool = &"sword"
+	impact_points = Villager.IMPACT_POINTS
 	carry_textures = {
 		ResourceNode.Type.WOOD: TEX_CARRY_WOOD,
 		ResourceNode.Type.GOLD: TEX_CARRY_GOLD,
@@ -66,7 +77,8 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims = UnitAnimations.new()
 		_shared_anims.add_clip(UnitAnimations.IDLE, [TEXTURE])
 		_shared_anims.add_clip(UnitAnimations.WALK, WALK_TEXTURES, Villager.WALK_FRAMES, Villager.WALK_FPS)
-		_shared_anims.add_clip(UnitAnimations.ATTACK, ATTACK_TEXTURES, Villager.ATTACK_FRAMES, Villager.ATTACK_FPS, false)
+		_shared_anims.add_swing(UnitAnimations.ATTACK, ATTACK_TEXTURES, Villager.ATTACK_TIMES, Villager.ATTACK_LEAD, Villager.ATTACK_IMPACT)
+		_shared_anims.add_swing(UnitAnimations.MINE, MINE_TEXTURES, Villager.ATTACK_TIMES, Villager.ATTACK_LEAD, Villager.ATTACK_IMPACT)
 		_shared_anims.add_clip(UnitAnimations.DEATH, [DEATH_TEXTURE], Villager.DEATH_FRAMES, Villager.DEATH_FPS, false)
 		_shared_anims.add_clip(UnitAnimations.WAVE, [WAVE_TEXTURE], Villager.WAVE_FRAMES, Villager.WAVE_FPS)
 	return _shared_anims

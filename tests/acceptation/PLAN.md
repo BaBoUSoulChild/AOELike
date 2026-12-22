@@ -349,6 +349,13 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B3 : un rectangle autour d'un seul villageois, ou un double-clic : pas de zoom ni de coucou ; glisser la vue ou la molette pendant le zoom l'arrête.
 - Captures du 21/12 : `/mnt/project-files/zoom-selection/`.
 
+## Les coups d'outils (22/12, décision 94)
+- A : `villager_art` (élan, coup, éclat, garde, pioche), `tree_cut`, `building_damage`.
+- B1 : envoyer un villageois couper un arbre, zoomer : il lève sa hache, frappe avec une traînée, une étoile éclate sur le tronc et des étincelles scintillent ; l'arbre tremble au même moment.
+- B2 : même chose sur la pierre ou l'or, à la pioche ; et sur un chantier avec un artisan, au marteau.
+- B3 : un soldat et un chevalier contre un sanglier ou un pillard : traînée et éclat bleus.
+- Aperçu du 22/12 : `/mnt/project-files/coups-outils/`.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

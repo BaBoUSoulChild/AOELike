@@ -4,6 +4,7 @@ Trigger pour les personnages) : villageois, artisan, soldat et sorcière
 8 directions, les cinq charges (bois, or, pierre, viande, baies) et la chute.
 
     python3 -B tools/pixel-art/make_humans_v2.py [villager artisan soldier witch] [--sheet APERCU.png]
+    python3 -B tools/pixel-art/make_humans_v2.py --coups    # seulement les coups d'outil (_attack_, _mine_)
     python3 -B tools/pixel-art/make_humans_v2.py --wave     # seulement le coucou (<qui>_wave.png)
 
 Le dessin est écrit pixel par pixel, sous forme de grilles de lettres (une
@@ -20,9 +21,11 @@ la teinte sombre de la partie voisine, plus claire côté lumière (haut et
 gauche) ; pas de noir.
 
 Écrit dans assets/shared/units/, pour chaque personnage <qui> :
-<qui>.png (repos, de face), <qui>_walk_<direction>.png et
-<qui>_attack_<direction>.png (bandes de
-4 images 64 × 92 : pour le coup, hache levée, coup, fin du geste, garde),
+<qui>.png (repos, de face), <qui>_walk_<direction>.png
+(bandes de 4 images 64 × 92),
+<qui>_attack_<direction>.png et <qui>_mine_<direction>.png, la pioche
+(bandes de 6 images 96 × 92 : élan, outil levé qui brille, coup lancé avec sa
+traînée, impact, rebond, garde ; la sorcière garde 4 images de 64 × 92),
 <qui>_carry_<charge>.png (de face, la charge devant lui ou sur l'épaule)
 <qui>_wave.png (le coucou de la main, de face, 4 images)
 et <qui>_death.png (de profil, il tombe en arrière ; la dernière image,
@@ -339,6 +342,183 @@ def attack_frame(view, f):
         tool_swing(up, hand, ang, flip)
     return low, up, (-1 if f == 0 else 0)
 
+# ---------- les coups d'outil (21/12) : élan, traînée, impact ----------
+## Un coup d'outil : une bande de 6 images de 96 × 92 (l'outil et sa traînée
+## débordent du corps) : prise d'élan, outil levé qui brille, coup lancé avec
+## sa traînée, impact, rebond, garde. Le jeu montre les deux premières juste
+## avant le coup, et l'éclat de l'impact à l'image 3 (scripts/hit_spark.gd).
+SWING_FRAMES = 6
+SWING_W = 96
+## Par vue : l'épaule qui porte l'outil, puis la main (distance à l'épaule et
+## angle) et l'angle de l'outil, au départ et à l'impact. Degrés : 0 = vers
+## la droite, 90 = vers le bas, le geste tourne dans le sens horaire.
+SWINGS = {
+    'e':  {'shoulder': (19, 29), 'from': (19, -128, -165), 'to': (15, 12, 28)},
+    'se': {'shoulder': (28, 30), 'from': (20, -105, -140), 'to': (14, 40, 48)},
+    's':  {'shoulder': (28, 30), 'from': (20, -100, -125), 'to': (9, 62, 58)},
+    'ne': {'shoulder': (28, 30), 'from': (18, -112, -175), 'to': (17, -30, -28)},
+    'n':  {'shoulder': (28, 30), 'from': (18, -115, -190), 'to': (19, -62, -62)},
+}
+## Où en est le geste (0 = outil levé, 1 = impact), par image ; puis le buste :
+## penché en avant (pixels à la tête, négatif = en arrière) et abaissé.
+SWING_AT = [0.10, 0.0, 0.72, 1.0, 0.84, 0.42]
+SWING_LEAN = [-2, -4, 3, 6, 4, 1]
+SWING_DROP = [0, -1, 1, 2, 1, 0]
+## La traînée : de quel moment à quel moment du geste, et son épaisseur.
+SWING_TRAIL = {2: (0.02, 0.72, 1.0), 3: (0.45, 0.98, 0.8)}
+## Longueur de l'outil en action, un peu exagérée (façon BD).
+SWING_LENGTH = {'axe': 20, 'hammer': 18, 'sword': 27, 'pick': 19}
+## Teintes de la traînée, bord puis cœur : assez colorées pour ne pas prendre
+## la couleur du camp (team_color.gdshader ne teinte que les gris).
+TRAIL = {'axe': ('#ffd98a', '#fff3c4'), 'pick': ('#ffd98a', '#fff3c4'),
+         'hammer': ('#ffc27a', '#ffeab8'), 'sword': ('#8fd4ff', '#ccefff')}
+
+def swing_pose(view, at, tool):
+    """La main, l'angle de l'outil et son bout, au moment `at` du geste."""
+    s = SWINGS[view]
+    r, a, t = (p + (q - p) * at for p, q in zip(s['from'], s['to']))
+    hand = (s['shoulder'][0] + r * _m.cos(_m.radians(a)), s['shoulder'][1] + r * _m.sin(_m.radians(a)))
+    n = SWING_LENGTH[tool]
+    return hand, t, (hand[0] + n * _m.cos(_m.radians(t)), hand[1] + n * _m.sin(_m.radians(t)))
+
+def _lean(view, f, x, y):
+    """Le buste penché : (x, y) de la grille, déplacé selon sa hauteur."""
+    k = max(0.0, (46 - y) / 46)
+    side = {'e': 1.0, 'se': 0.7, 's': 0.0, 'ne': 0.6, 'n': 0.0}[view]
+    # de face ou de dos, il se penche vers nous ou vers le fond : la tête
+    # descend ou monte au lieu de se décaler
+    dip = {'e': 0.0, 'se': 0.35, 's': 0.6, 'ne': -0.2, 'n': -0.35}[view]
+    lean = SWING_LEAN[f]
+    return x + lean * side * k, y + SWING_DROP[f] + lean * dip * k
+
+def _leaned(g, view, f):
+    out = G()
+    for y in sorted({y for _, y, _ in g.cells()}):
+        for x in range(-40, 80):
+            c = g.get(x, y)
+            if c != '.':
+                xx, yy = _lean(view, f, x, y)
+                out.put(round(xx), round(yy), c)
+                if g.get(x, y + 1) != '.':      # pas de ligne vide entre deux rangées
+                    if out.get(round(xx), round(yy) + 1) == '.':
+                        out.put(round(xx), round(yy) + 1, c)
+    return out
+
+def swing_layers(view, f, tool):
+    """Les couches d'une image du geste : jambes, buste, et l'outil avec le
+    bras (derrière le corps quand il frappe vers le fond)."""
+    global HOLDING
+    HOLDING = False
+    low, up = _body(view)
+    HOLDING = True
+    if view == 'e':                              # bien campé, un pied en avant
+        low = G()
+        step = 2 if f in (2, 3, 4) else 0
+        leg_side(low, 16, 13, 0, True); leg_side(low, 18, 21 + step, 0, False)
+    at = SWING_AT[f]
+    hand, ang, _tip = swing_pose(view, at, tool)
+    act = G()
+    shoulder = SWINGS[view]['shoulder']
+    arm(act, shoulder, hand)
+    if tool in ('axe', 'pick'):                  # à deux mains
+        ux, uy = _m.cos(_m.radians(ang)), _m.sin(_m.radians(ang))
+        other = (hand[0] - ux * 4, hand[1] - uy * 4)
+        if view == 'e' or (f in (3, 4) and view in ('s', 'se')):
+            arm(act, (12 if view != 'e' else 21, 30), other)
+    tool_swing(act, hand, ang, False, big=True, tool=tool)
+    for dy in range(-1, 2):                      # la main par-dessus le manche
+        for dx in range(-1, 2):
+            act.put(round(hand[0] + dx), round(hand[1] + dy), 't' if dx + dy < 1 else 's')
+    behind = view in ('n', 'ne') and at > 0.3
+    return low, _leaned(up, view, f), _leaned(act, view, f), behind
+
+def _to_px(x, y):
+    """Un point de la grille en grand, dans l'image finale."""
+    cx = FRAME_W / 2
+    return cx + (x + OX + 0.5 - cx) * K, FEET_Y + (y + FEET_Y - 63 + 0.5 - FEET_Y) * K
+
+def swing_trail(im, view, f, tool, move=lambda x, y: (x, y)):
+    """La traînée de l'outil : un croissant en deux teintes, effilé à
+    l'arrière, au pixel près et sans contour."""
+    if f not in SWING_TRAIL:
+        return
+    t0, t1, size = SWING_TRAIL[f]
+    px = im.load()
+    edge, core = (hx(c) for c in TRAIL[tool])
+    n = 90
+    for k in range(n + 1):
+        u = k / n
+        hand, ang, tip = swing_pose(view, t0 + (t1 - t0) * u, tool)
+        ux, uy = _m.cos(_m.radians(ang)), _m.sin(_m.radians(ang))
+        width = 13.0 * size * u ** 1.4 + 1.0
+        for j in range(int(width * 2) + 1):
+            d = j / 2
+            x, y = _to_px(*move(*_lean(view, f, tip[0] + ux * (1.5 - d), tip[1] + uy * (1.5 - d))))
+            x, y = int(x), int(y)
+            if 0 <= x < im.width and 0 <= y < im.height:
+                c = core if width * 0.12 < d < width * 0.6 and u > 0.25 else edge
+                if px[x, y] != core:
+                    px[x, y] = c[:3] + (235 if u > 0.45 else 170,)
+
+def glint(im, x, y, r=3):
+    """Une petite étoile à quatre branches : l'outil levé qui brille."""
+    px = im.load()
+    x, y = int(x), int(y)
+    for d in range(-r, r + 1):
+        c = hx('#fffbe0') if abs(d) < r else hx('#ffe08a')
+        for a, b in ((x + d, y), (x, y + d)):
+            if 0 <= a < im.width and 0 <= b < im.height:
+                px[a, b] = c
+    for a, b in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        if 0 <= x + a < im.width and 0 <= y + b < im.height:
+            px[x + a, y + b] = hx('#ffe08a')
+
+def swing_image(view, f, tool):
+    low, up, act, behind = swing_layers(view, f, tool)
+    im = Image.new('RGBA', (FRAME_W, FRAME_H))
+    body = render((low, up, 0))
+    arms = render((G(), act, 0), shadow=False)
+    trail = Image.new('RGBA', im.size)
+    swing_trail(trail, view, f, tool)
+    for layer in ((trail, arms, body) if behind else (body, trail, arms)):
+        im.alpha_composite(layer)
+    if f == 1:
+        tip = swing_pose(view, SWING_AT[f], tool)[2]
+        glint(im, *_to_px(*_lean(view, f, *tip)))
+    return im
+
+def swing_strip(view, tool):
+    global FRAME_W, OX
+    old = FRAME_W, OX
+    FRAME_W, OX = SWING_W, OX + (SWING_W - FRAME_W) // 2
+    out = Image.new('RGBA', (FRAME_W * SWING_FRAMES, FRAME_H))
+    for f in range(SWING_FRAMES):
+        out.alpha_composite(swing_image(view, f, tool), (FRAME_W * f, 0))
+    FRAME_W, OX = old
+    return out
+
+def make_swings(who):
+    """Les coups d'outil : <qui>_attack_<direction>.png, son outil à lui, dans
+    les 8 directions ; <qui>_mine_<direction>.png, la pioche, dans 5
+    directions (le jeu retourne les 3 autres)."""
+    use(who)
+    flipped = {'se': 'sw', 'e': 'w', 'ne': 'nw'}
+    for v in SWINGS:
+        st = swing_strip(v, LOOK['tool'])
+        st.save(OUT / f"{who}_attack_{v}.png")
+        if v in flipped:
+            mirror(st, SWING_FRAMES).save(OUT / f"{who}_attack_{flipped[v]}.png")
+        swing_strip(v, 'pick').save(OUT / f"{who}_mine_{v}.png")
+
+def impact_points(tool):
+    """Où tombe le coup, en pixels depuis le milieu des pieds, par vue : à
+    recopier dans le jeu (Villager.IMPACT_POINTS)."""
+    out = {}
+    for v in SWINGS:
+        x, y = _to_px(*_lean(v, 3, *swing_pose(v, 1.0, tool)[2]))
+        out[v] = (round(x - FRAME_W / 2), round(y - FEET_Y))
+    return out
+
 # ---------- le coucou (de face) ----------
 ## Coucou de la main (demande du PO, 21/12) : le bras levé au-dessus de
 ## l'épaule, la main qui va et vient ; une image par position de la main.
@@ -517,12 +697,54 @@ def tool_profile(g, hx_):
                            8: (0, "AcccccA"), 9: (1, "AcccA"), 10: (2, "AAA")}.items():
             g.R(y, (hx_ + x, st))
 
-def tool_swing(g, hand, ang, flip):
-    """L'outil au cours du geste : la main en `hand`, le manche selon `ang`."""
-    t = LOOK['tool']
+def _big_head(g, tip, ux, uy, t):
+    """Le fer de la hache, la masse du marteau ou les pointes de la pioche,
+    agrandis pour les coups (le bout du manche en `tip`)."""
+    px_, py_ = -uy, ux
+    def cell(u, v):
+        """La teinte à u le long du manche (0 = le bout), v en travers."""
+        if t == 'axe':                       # le fer en éventail, tranchant devant
+            half = 3.0 + max(0.0, v) * 0.55
+            if -2 <= v <= 9.5 and abs(u + 4) <= half:
+                return 'n' if v > 7 else ('M' if abs(u + 4) > half - 1.2 or v < -0.8 else 'm')
+        elif t == 'hammer':                  # une masse carrée
+            if -7 <= v <= 7 and -8 <= u <= 0.5:
+                return 'n' if v > 4.5 or u > -1 else ('M' if u < -6.5 or v < -5.5 else 'm')
+        elif t == 'pick':                    # deux pointes courbes
+            curve = -3.0 - v * v * 0.055
+            half = 2.3 - abs(v) * 0.12
+            if abs(v) <= 12 and abs(u - curve) <= max(0.7, half):
+                return 'n' if v > 8 else ('m' if u > curve - 0.6 else 'M')
+        return None
+    for y in range(round(tip[1]) - 18, round(tip[1]) + 19):
+        for x in range(round(tip[0]) - 18, round(tip[0]) + 19):
+            dx, dy = x - tip[0], y - tip[1]
+            c = cell(dx * ux + dy * uy, dx * px_ + dy * py_)
+            if c:
+                g.put(x, y, c)
+
+def tool_swing(g, hand, ang, flip, big=False, tool=None):
+    """L'outil au cours du geste : la main en `hand`, le manche selon `ang` ;
+    `big` : agrandi, pour les coups (SWING_LENGTH)."""
+    t = tool or LOOK['tool']
+    ux, uy = _m.cos(_m.radians(ang)), _m.sin(_m.radians(ang))
+    if big:
+        n = SWING_LENGTH[t]
+        a = (hand[0] - ux * 5, hand[1] - uy * 5)
+        b = (hand[0] + ux * n, hand[1] + uy * n)
+        if t == 'sword':
+            _thick(g, a, hand, 1, 'L')
+            _thick(g, hand, b, 1, 'm')
+            _thick(g, hand, (b[0] + ux, b[1] + uy), 0, 'n')
+            _thick(g, (hand[0] + ux * 2 - uy * 4, hand[1] + uy * 2 + ux * 4),
+                   (hand[0] + ux * 2 + uy * 4, hand[1] + uy * 2 - ux * 4), 1, 'y')
+            return
+        _thick(g, a, b, 1, 'L')
+        _thick(g, a, b, 0, 'l')
+        _big_head(g, b, ux, uy, t)
+        return
     if t == 'axe':
         axe(g, hand, ang, flip=flip); return
-    ux, uy = _m.cos(_m.radians(ang)), _m.sin(_m.radians(ang))
     if t == 'sword':
         a = (hand[0] - ux * 4, hand[1] - uy * 4)
         _thick(g, a, hand, 0, 'L')
@@ -663,7 +885,7 @@ def _shrink(big):
             small[(ex + dx, ey + dy)] = c
     return small
 
-def render(layers):
+def render(layers, shadow=True):
     """Une image : jambes et buste réduits séparément, puis le buste remonté
     d'un pixel aux passages (le rebond se fait à la taille d'affichage, pour
     que le visage reste identique d'une image à l'autre)."""
@@ -690,6 +912,8 @@ def render(layers):
             lit = (at(x + 1, y)[3] or at(x, y + 1)[3]) and not (at(x - 1, y)[3] or at(x, y - 1)[3])
             f = 0.62 if lit else 0.45
             px[x, y] = (int(c[0] * f + 10), int(c[1] * f * 0.85), int(c[2] * f + 22), 255)
+    if not shadow:
+        return im
     # ombre portée douce, couleur prune et non noire
     shadow = Image.new('RGBA', (FRAME_W, FRAME_H))
     ImageDraw.Draw(shadow).ellipse([FRAME_W // 2 - SHADOW_HALF, FEET_Y - 3, FRAME_W // 2 + SHADOW_HALF, FEET_Y + 2],
@@ -745,10 +969,11 @@ def strip(view, make=None):
         out.alpha_composite(render(make(view, f)), (FRAME_W * f, 0))
     return out
 
-def mirror(st):
+def mirror(st, frames=4):
     out = Image.new('RGBA', st.size)
-    for f in range(4):
-        box = (FRAME_W * f, 0, FRAME_W * (f + 1), FRAME_H)
+    w = st.width // frames
+    for f in range(frames):
+        box = (w * f, 0, w * (f + 1), FRAME_H)
         out.paste(st.crop(box).transpose(Image.FLIP_LEFT_RIGHT), box[:2])
     return out
 
@@ -756,14 +981,18 @@ def make(who, sheet=None):
     """Tous les dessins d'un personnage, au nom du jeu (villager_walk_e.png…)."""
     use(who)
     strips = {v: strip(v) for v in ('s', 'se', 'e', 'ne', 'n')}
-    attacks = {v: strip(v, attack_frame) for v in ('s', 'se', 'e', 'ne', 'n')}
-    for st in (strips, attacks):
+    swings = LOOK['tool'] in SWING_LENGTH        # le bâton garde l'ancien geste
+    attacks = {} if swings else {v: strip(v, attack_frame) for v in ('s', 'se', 'e', 'ne', 'n')}
+    for st in ((strips,) if swings else (strips, attacks)):
         st['sw'] = mirror(st['se'])
         st['w'] = mirror(st['e'])
         st['nw'] = mirror(st['ne'])
     for d in strips:
         strips[d].save(OUT / f"{who}_walk_{d}.png")
-        attacks[d].save(OUT / f"{who}_attack_{d}.png")
+        if not swings:
+            attacks[d].save(OUT / f"{who}_attack_{d}.png")
+    if swings:
+        make_swings(who)
     render(frame('s', 0)).save(OUT / f"{who}.png")
     for kind in ('wood', 'gold', 'stone', 'meat', 'berries'):
         render(carry_frame(kind)).save(OUT / f"{who}_carry_{kind}.png")
@@ -777,7 +1006,8 @@ def make(who, sheet=None):
         out = Image.new('RGBA', (FRAME_W * 5, FRAME_H * 18), (246, 220, 170, 255))
         for i, d in enumerate(order):
             out.alpha_composite(strips[d], (0, FRAME_H * i))
-            out.alpha_composite(attacks[d], (0, FRAME_H * (8 + i)))
+            if not swings:
+                out.alpha_composite(attacks[d], (0, FRAME_H * (8 + i)))
         out.alpha_composite(death, (0, FRAME_H * 16))
         for i, kind in enumerate(('wood', 'gold', 'stone', 'meat', 'berries')):
             out.alpha_composite(render(carry_frame(kind)), (FRAME_W * i, FRAME_H * 17))
@@ -788,6 +1018,12 @@ def main():
     who = [a for a in sys.argv[1:] if a in LOOKS] or list(LOOKS)
     sheet = sys.argv[sys.argv.index("--sheet") + 1] if "--sheet" in sys.argv else None
     for w in who:
+        if "--coups" in sys.argv:
+            use(w)
+            if LOOK['tool'] in SWING_LENGTH:
+                make_swings(w)
+                print(w, impact_points(LOOK['tool']))
+            continue
         if "--wave" in sys.argv:
             make_wave(w)
             continue

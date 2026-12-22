@@ -50,11 +50,11 @@ const OFFSET_STONE: Vector2 = Vector2(2.0, 5.0)
 ## tout entier depuis son pied et laisse sa souche.
 const CUT_NOTCHED_BELOW: float = 0.9
 const CUT_LEANING_BELOW: float = 0.5
-## Une petite secousse à chaque coup de hache, au moment de l'impact (le coup
-## du villageois dure Unit.SWING_TIME).
-const SHAKE_DELAY: float = 0.15
-const SHAKE_PIXELS: float = 2.0
-const SHAKE_TIME: float = 0.2
+## Une petite secousse à chaque coup de hache, au moment de l'impact (la
+## troisième image du coup, Villager.ATTACK_TIMES).
+const SHAKE_DELAY: float = 0.06
+const SHAKE_PIXELS: float = 3.0
+const SHAKE_TIME: float = 0.3
 ## L'arbre selon la saison (#72) : vert, feuilles d'automne, nu en hiver.
 ## La souche ne change pas.
 ## L'aspect d'un arbre selon la saison (#72) : vert (été), roux, nu, et en

@@ -21,7 +21,7 @@ La première ressource du village. Il sert à produire des villageois et à bât
 
 - Clic droit sur un arbre avec des villageois sélectionnés : ils le coupent, puis rapportent le bois à la [Maison commune](town-center).
 - Jusqu'à {ressource.places} villageois travaillent autour d'un même arbre, chacun à sa place.
-- À chaque coup de hache, l'arbre tremble. Il s'abîme à mesure qu'on le coupe : il penche à la moitié de son bois.
+- À chaque coup de hache, un éclat scintille sur le tronc et l'arbre tremble. Il s'abîme à mesure qu'on le coupe : il penche à la moitié de son bois.
 
 - Au dernier coup, l'arbre tombe et laisse une souche, sur laquelle on peut bâtir : elle disparaît sous le chantier. Le bûcheron prévient : « Attention, ça tombe ! ». Les bûcherons passent d'eux-mêmes à un arbre voisin, à {villageois.voisinage} m au plus ; sinon, ils rapportent leur bois et attendent.
 

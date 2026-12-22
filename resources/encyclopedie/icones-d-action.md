@@ -8,6 +8,7 @@ L'icône montre ce que vise le personnage, pas son outil.
 - Des planches : il coupe du bois, ou le rapporte.
 - Des briques de pierre : il taille la pierre d'une carrière.
 - Des pépites : il extrait de l'or.
+- Des blocs bleutés : il extrait du métal céleste, laissé par les météorites.
 - Un panier : il cueille des baies.
 - Une gerbe de blé : il moissonne un champ.
 - Une cuisse de gibier : il chasse une bête, ou ramasse sa viande.

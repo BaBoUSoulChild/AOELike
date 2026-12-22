@@ -12,6 +12,7 @@ class_name Witch
 const TEXTURE: Texture2D = preload("res://assets/shared/units/witch.png")
 const TEX_CARRY_WOOD: Texture2D = preload("res://assets/shared/units/witch_carry_wood.png")
 const TEX_CARRY_GOLD: Texture2D = preload("res://assets/shared/units/witch_carry_gold.png")
+const TEX_CARRY_METAL: Texture2D = preload("res://assets/shared/units/witch_carry_metal.png")
 const TEX_CARRY_STONE: Texture2D = preload("res://assets/shared/units/witch_carry_stone.png")
 const TEX_CARRY_MEAT: Texture2D = preload("res://assets/shared/units/witch_carry_meat.png")
 const TEX_CARRY_BERRIES: Texture2D = preload("res://assets/shared/units/witch_carry_berries.png")
@@ -55,7 +56,7 @@ func _init() -> void:
 	carry_textures = {
 		ResourceNode.Type.WOOD: TEX_CARRY_WOOD,
 		ResourceNode.Type.GOLD: TEX_CARRY_GOLD,
-		ResourceNode.Type.METAL: TEX_CARRY_GOLD,  # le métal céleste (#77) : des pépites
+		ResourceNode.Type.METAL: TEX_CARRY_METAL,
 		ResourceNode.Type.STONE: TEX_CARRY_STONE,
 		ResourceNode.Type.FOOD: TEX_CARRY_MEAT,
 		ResourceNode.CARRY_BERRIES: TEX_CARRY_BERRIES,

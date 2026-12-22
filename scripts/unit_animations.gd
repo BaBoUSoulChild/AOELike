@@ -12,6 +12,8 @@ class_name UnitAnimations
 const IDLE: StringName = &"idle"
 const WALK: StringName = &"walk"
 const ATTACK: StringName = &"attack"
+## La pioche, pour la pierre et le métal ; sans ce dessin, celui d'attaque.
+const MINE: StringName = &"mine"
 const HURT: StringName = &"hurt"
 const DEATH: StringName = &"death"
 ## Coucou de la main, de face (demande du PO, 21/12).
@@ -31,9 +33,31 @@ class Clip:
 	var frames: int = 1
 	var fps: float = 8.0
 	var loop: bool = true
+	## Durée de chaque image, en secondes ; vide : toutes à `fps`.
+	var times: Array[float] = []
+	## Coup d'outil : nombre d'images d'élan, montrées juste avant le coup, et
+	## image de l'impact (-1 : pas d'éclat).
+	var lead: int = 0
+	var impact: int = -1
+
+	## Le moment où commence une image.
+	func start_of(frame: int) -> float:
+		if times.is_empty():
+			return float(frame) / fps
+		var t: float = 0.0
+		for i: int in frame:
+			t += times[i]
+		return t
 
 	func duration() -> float:
-		return float(frames) / fps
+		return start_of(frames)
+
+	func lead_time() -> float:
+		return start_of(lead)
+
+	## Du coup porté à la garde (la dernière image).
+	func strike_time() -> float:
+		return start_of(frames - 1) - lead_time()
 
 var _clips: Dictionary = {}
 
@@ -46,6 +70,16 @@ func add_clip(clip_name: StringName, textures: Array[Texture2D], frames: int = 1
 	clip.fps = fps
 	clip.loop = loop
 	_clips[clip_name] = clip
+	return self
+
+## Un coup d'outil : une bande par direction, avec élan et impact.
+func add_swing(clip_name: StringName, textures: Array[Texture2D], times: Array[float],
+		lead: int, impact: int) -> UnitAnimations:
+	add_clip(clip_name, textures, times.size(), 1.0, false)
+	var clip: Clip = _clips[clip_name]
+	clip.times = times
+	clip.lead = lead
+	clip.impact = impact
 	return self
 
 func has_clip(clip_name: StringName) -> bool:
@@ -70,5 +104,10 @@ static func pick(clip: Clip, sector: int, facing_left: bool) -> Array:
 ## Image de la bande à un instant donné (la dernière reste affichée à la fin
 ## d'une activité qui ne boucle pas).
 static func frame_at(clip: Clip, time: float) -> int:
+	if not clip.times.is_empty():
+		var i: int = 0
+		while i < clip.frames - 1 and time >= clip.start_of(i + 1) - 0.0001:
+			i += 1
+		return i
 	var f: int = int(time * clip.fps)
 	return f % clip.frames if clip.loop else mini(f, clip.frames - 1)

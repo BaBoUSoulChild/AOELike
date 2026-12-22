@@ -28,7 +28,7 @@ const WALK_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/shared/units/knight_walk_ne.png"),
 	preload("res://assets/shared/units/knight_walk_n.png"),
 ]
-## Coup d'épée depuis la selle : levée, taille, fin du geste, garde.
+## Coup d'épée depuis la selle : les 6 images du villageois, en 128 × 100.
 const ATTACK_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/shared/units/knight_attack_e.png"),
 	preload("res://assets/shared/units/knight_attack_se.png"),
@@ -39,6 +39,10 @@ const ATTACK_TEXTURES: Array[Texture2D] = [
 ## Mort : le cheval s'affaisse, jambes pliées (vu de profil, retourné à gauche).
 const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/knight_death.png")
 const FRAMES: int = 4
+const ATTACK_FRAMES: int = 6
+## L'éclat de ses coups (e, se, s, ne, n) : au-delà de la tête du cheval, là
+## où se tient l'adversaire.
+const IMPACT_POINTS: Array[Vector2] = [Vector2(42, -26), Vector2(34, -14), Vector2(18, -10), Vector2(38, -50), Vector2(18, -66)]
 const WALK_FPS: float = 10.0
 ## Portrait : bouton de production et toast d'arrivée.
 const PORTRAIT: Texture2D = preload("res://assets/shared/ui/portrait_knight.png")
@@ -59,6 +63,8 @@ func _init() -> void:
 	sprite_scale = SPRITE_SCALE
 	sprite_offset = SPRITE_OFFSET
 	hit_rect = HIT_RECT
+	tool = &"sword"
+	impact_points = IMPACT_POINTS
 
 func _ready() -> void:
 	super._ready()
@@ -69,6 +75,6 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims = UnitAnimations.new()
 		_shared_anims.add_clip(UnitAnimations.IDLE, IDLE_TEXTURES)
 		_shared_anims.add_clip(UnitAnimations.WALK, WALK_TEXTURES, FRAMES, WALK_FPS)
-		_shared_anims.add_clip(UnitAnimations.ATTACK, ATTACK_TEXTURES, FRAMES, Villager.ATTACK_FPS, false)
+		_shared_anims.add_swing(UnitAnimations.ATTACK, ATTACK_TEXTURES, Villager.ATTACK_TIMES, Villager.ATTACK_LEAD, Villager.ATTACK_IMPACT)
 		_shared_anims.add_clip(UnitAnimations.DEATH, [DEATH_TEXTURE], FRAMES, Villager.DEATH_FPS, false)
 	return _shared_anims

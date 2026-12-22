@@ -45,6 +45,9 @@ var blocked_version: int = 0
 var version: int = 0
 var _cache: Dictionary = {}
 var _cache_version: int = -1
+## Les demandes sans chemin (de case à case), pour cette `version`.
+var _failed: Dictionary = {}
+var _failed_version: int = -1
 ## Statistiques (tests, mesure) : chemins calculés, et servis par le cache.
 var computed: int = 0
 var cached: int = 0
@@ -91,6 +94,47 @@ func dry_point(p: Vector2, from: Vector2) -> Vector2:
 		return p
 	var k: Vector2i = nearest_free(c, 96, cell_space(from))
 	return cell_center(k) if k.x >= 0 else from
+
+# --- Les murs (la digue) --------------------------------------------------------
+## Les tuiles de mur (tuile -> bâtiment). Un arbre ou une maison ne bouche que
+## la grille, et l'on finit en ligne droite vers une cible sans chemin ; un
+## mur, lui, ne se traverse jamais : ni par ce dernier bout, ni faute de chemin.
+const NO_TILE: Vector2i = Vector2i(-1, -1)
+var _walls: Dictionary = {}
+
+func add_wall(tile: Vector2i, wall: Object) -> void:
+	_walls[tile] = wall
+
+func remove_wall(tile: Vector2i) -> void:
+	_walls.erase(tile)
+
+func is_wall_at(world_pos: Vector2) -> bool:
+	return not _walls.is_empty() and _walls.has(_tile_of(cell_space(world_pos)))
+
+## La tuile de ce point de l'espace des cases.
+static func _tile_of(p: Vector2) -> Vector2i:
+	return Vector2i((p / CELLS_PER_TILE).floor())
+
+## Le premier mur touché en allant tout droit de a à b (dans l'espace des
+## cases), ou null. La tuile `except` ne compte pas (celle que l'on vise, ou
+## d'où l'on sort).
+func wall_between(a: Vector2, b: Vector2, except: Vector2i = NO_TILE) -> Object:
+	if _walls.is_empty():
+		return null
+	var steps: int = maxi(1, ceili(a.distance_to(b) / 0.25))
+	for k in steps + 1:
+		var t: Vector2i = _tile_of(a.lerp(b, float(k) / steps))
+		if t != except and _walls.has(t):
+			return _walls[t]
+	return null
+
+## Vrai si un mur sépare a de b, avec la marge d'un corps : passer juste par
+## le coin d'un mur ne compte pas comme un passage.
+func _walled_off(a: Vector2, b: Vector2, except: Vector2i) -> bool:
+	if _walls.is_empty():
+		return false
+	var side: Vector2 = (b - a).orthogonal().normalized() * CLEARANCE
+	return [Vector2.ZERO, side, -side].any(func(o: Vector2) -> bool: return wall_between(a + o, b + o, except) != null)
 
 # --- Coordonnées ---------------------------------------------------------------
 ## Case (non bornée) qui contient ce point de l'écran.
@@ -165,11 +209,13 @@ func solid_count() -> int:
 ## La case libre la plus proche de `c` (par anneaux), ou (-1, -1). Avec
 ## `toward`, on regarde aussi les deux anneaux suivants et l'on garde celle
 ## qui fait le plus court détour vers ce point : on arrive à un bâtiment par
-## sa face, sans en faire le tour.
+## sa face, sans en faire le tour. Une case derrière un mur ne compte pas.
 func nearest_free(c: Vector2i, radius: int = SNAP_RADIUS, toward: Vector2 = Vector2.INF) -> Vector2i:
 	var cc: Vector2i = c.clamp(Vector2i.ZERO, size - Vector2i.ONE)
 	if not is_solid(cc):
 		return cc
+	var half := Vector2(0.5, 0.5)
+	var own_tile: Vector2i = _tile_of(Vector2(cc) + half)
 	var best := Vector2i(-1, -1)
 	var best_d: float = INF
 	var last_ring: int = radius
@@ -182,6 +228,8 @@ func nearest_free(c: Vector2i, radius: int = SNAP_RADIUS, toward: Vector2 = Vect
 					continue
 				var k: Vector2i = cc + Vector2i(dx, dy)
 				if is_solid(k):
+					continue
+				if toward != Vector2.INF and _walled_off(Vector2(k) + half, Vector2(cc) + half, own_tile):
 					continue
 				var d: float = Vector2(k - c).length()
 				if toward != Vector2.INF:
@@ -200,7 +248,10 @@ func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	last_failed = false
 	var a: Vector2i = nearest_free(cell_of(from), SNAP_RADIUS, cell_space(to))
 	var b: Vector2i = nearest_free(cell_of(to), SNAP_RADIUS, cell_space(from))
-	if a.x < 0 or b.x < 0 or a == b:
+	if a.x < 0 or b.x < 0:
+		last_failed = not _walls.is_empty()  # emmuré : pas de ligne droite à tenter
+		return PackedVector2Array()
+	if a == b:
 		return PackedVector2Array()
 	# une arrivée dans une case pleine (l'arbre, le dépôt) se juge depuis la
 	# case libre la plus proche : le dernier pas se fait en ligne droite
@@ -208,24 +259,34 @@ func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	var to_c: Vector2 = cell_space(to) if not is_solid(cell_of(to)) else Vector2(b) + Vector2(0.5, 0.5)
 	if line_clear(from_c, to_c):
 		return PackedVector2Array()
+	# une case libérée ne rend aucun chemin faux, mais peut en ouvrir un là où
+	# il n'y en avait pas : les échecs ne valent que pour cette version
+	if _failed_version != version:
+		_failed.clear()
+		_failed_version = version
 	if _cache_version != blocked_version:
 		_cache.clear()
 		_cache_version = blocked_version
 	var key := Vector4i(a.x, a.y, b.x, b.y)
 	var cells: PackedVector2Array
+	if _failed.has(key):
+		cached += 1
+		last_failed = true
+		return PackedVector2Array()
 	if _cache.has(key):
 		cached += 1
 		cells = _cache[key]
 	else:
 		computed += 1
 		cells = _smooth(astar.get_id_path(a, b))
+		if cells.is_empty():
+			_failed[key] = true
+			last_failed = true
+			return PackedVector2Array()
 		if _cache.size() >= CACHE_MAX:
 			_cache.clear()
 		_cache[key] = cells
 	var out := PackedVector2Array()
-	if cells.is_empty():
-		last_failed = true
-		return out
 	# le premier virage visible depuis le départ réel, et le dernier d'où
 	# l'on voit l'arrivée réelle
 	var start: int = 0

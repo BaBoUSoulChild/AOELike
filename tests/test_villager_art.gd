@@ -6,17 +6,18 @@ extends "res://tests/base_test.gd"
 func run() -> void:
 	_check_clips()
 	await _check_swing_and_guard()
+	await _check_mining()
 	await _check_death_drawing()
 
 func _check_clips() -> void:
 	var v: Villager = game._villagers[0]
 	var attack: UnitAnimations.Clip = v.anims.get_clip(UnitAnimations.ATTACK)
-	check(attack != null and attack.textures.size() == 8 and attack.frames == 4 and not attack.loop,
-		"attaque : 8 directions de 4 images, jouées une fois par coup")
+	check(attack != null and attack.textures.size() == 8 and attack.frames == 6 and not attack.loop,
+		"attaque : 8 directions de 6 images, jouées une fois par coup")
 	var sizes_ok: bool = true
 	for tex in Villager.ATTACK_TEXTURES:
-		sizes_ok = sizes_ok and tex.get_size() == Vector2(64 * 4, 92)
-	check(sizes_ok, "chaque bande d'attaque fait 4 images de 64x92, comme la marche")
+		sizes_ok = sizes_ok and tex.get_size() == Vector2(96 * 6, 92)
+	check(sizes_ok, "chaque bande d'attaque fait 6 images de 96x92, la place de l'outil et de sa traînée")
 	var death: UnitAnimations.Clip = v.anims.get_clip(UnitAnimations.DEATH)
 	check(death != null and death.textures.size() == 1 and death.frames == 4 and not death.loop
 		and Villager.DEATH_TEXTURE.get_size() == Vector2(64 * 4, 92),
@@ -46,16 +47,21 @@ func _check_swing_and_guard() -> void:
 	v.attack(boar)
 	var struck: bool = await wait_until(func() -> bool: return hits[0] >= 1, 3.0)
 	await frames(1)
-	check(struck and v._sprite.texture == Villager.ATTACK_TEXTURES[v._sector] and v._sprite.hframes == 4
-		and v._sprite.frame <= 1, "un coup porté : le dessin d'attaque de sa direction, depuis le début")
+	check(struck and v._sprite.texture == Villager.ATTACK_TEXTURES[v._sector] and v._sprite.hframes == 6
+		and v._sprite.frame in [2, 3], "un coup porté : le dessin d'attaque de sa direction, depuis le coup lancé")
+	var flashed: bool = await wait_until(func() -> bool: return v._spark != null and v._spark.is_playing(), 0.5)
+	check(flashed and v._sprite.frame == 3 and v._spark.texture == HitSpark.TEXTURES[&"axe"]
+		and v._spark.global_position.distance_to(v.global_position) < 60.0, "à l'impact, l'éclat scintille au bout de la hache")
 	await shot("attaque", v.position, 2.0)
 	await wait_until(func() -> bool: return false, 0.6)
 	check(v._state == Unit.State.ATTACKING and v._sprite.texture == Villager.ATTACK_TEXTURES[v._sector]
-		and v._sprite.frame == 3, "entre deux coups, il reste en garde (dernière image)")
+		and v._sprite.frame == 5, "entre deux coups, il reste en garde (dernière image)")
 	await shot("garde", v.position, 2.0)
+	var wound: bool = await wait_until(func() -> bool: return v._sprite.frame <= 1, 2.0)
+	check(wound and hits[0] == 1, "juste avant le coup suivant, il prend son élan, hache levée")
 	var again: bool = await wait_until(func() -> bool: return hits[0] >= 2, 3.0)
 	await frames(1)
-	check(again and v._sprite.frame <= 1, "le coup suivant rejoue le geste depuis la hache levée")
+	check(again and v._sprite.frame in [2, 3], "le coup suivant part de la hache levée")
 	# coup reçu : recul à l'opposé de l'attaquant
 	v.take_damage(1.0, boar)
 	await frames(1)
@@ -64,6 +70,27 @@ func _check_swing_and_guard() -> void:
 	v.stop()
 	boar.queue_free()
 	await frames(1)
+
+## La pioche (21/12) : un vrai geste sur la pierre, tourné vers elle, et
+## l'éclat à chaque coup ; il ne revient pas de face entre deux coups.
+func _check_mining() -> void:
+	var v: Villager = game._villagers[2]
+	var rock: ResourceNode = nearest_resource(ResourceNode.Type.STONE, v.position)
+	v.go_collect(rock, game._town_center.get_deposit_position())
+	var arrived: bool = await wait_until(func() -> bool: return v._state == Unit.State.COLLECTING, 60.0)
+	var seen: Dictionary = {}
+	var always: Array[bool] = [true]
+	var sparked: Array[bool] = [false]
+	await wait_until(func() -> bool:
+		if v._state == Unit.State.COLLECTING and v._anim_time > 0.0:
+			seen[v._sprite.frame] = true
+			always[0] = always[0] and v._clip_name == UnitAnimations.MINE
+		sparked[0] = sparked[0] or (v._spark != null and v._spark.is_playing()
+			and v._spark.texture == HitSpark.TEXTURES[&"pick"])
+		return v._state != Unit.State.COLLECTING, 3.2)
+	check(arrived and always[0] and seen.size() == 6 and sparked[0],
+		"à la pierre, il donne de vrais coups de pioche, avec leur éclat (images %s)" % [seen.keys()])
+	v.stop()
 
 func _check_death_drawing() -> void:
 	var v: Villager = game._villagers[1]

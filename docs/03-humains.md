@@ -102,7 +102,9 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Debout | `assets/shared/units/villager.png` | 64 × 92 |
 | Porte du bois / de l'or | `villager_carry_wood.png`, `villager_carry_gold.png` | 64 × 92 |
 | Marche | `villager_walk_<direction>.png`, 8 directions (e, se, s, sw, w, nw, n, ne) | bandes de 4 images, 256 × 92, 8 images par seconde |
-| Coup de hache (#40) | `villager_attack_<direction>.png`, 8 directions : hache levée, coup, fin du geste, garde | bandes de 4 images, 256 × 92, 12 images par seconde ; la garde reste affichée entre deux coups |
+| Coup de hache (#40, refait le 21/12) | `villager_attack_<direction>.png`, 8 directions : élan, hache levée qui brille, coup lancé avec sa traînée, impact, rebond, garde | bandes de 6 images de 96 × 92 (576 × 92), une durée par image (`Villager.ATTACK_TIMES`) ; la garde reste affichée entre deux coups |
+| Coup de pioche (21/12) | `villager_mine_<direction>.png`, 5 directions, le jeu retourne les 3 autres | bandes de 6 images de 96 × 92, sur la pierre, l'or et le métal céleste |
+| Éclat du coup (21/12) | `assets/shared/fx/hit_axe.png`, `hit_hammer.png` (marteau et pioche), `hit_sword.png` | bandes de 6 images de 64 × 64 |
 | Mort (#40) | `villager_death.png`, de profil, retourné quand il regarde à gauche : il recule, bascule en arrière, reste allongé, la hache tombée devant lui | bande de 4 images, 256 × 92, 8 images par seconde ; la dernière reste affichée |
 | Anneau de sélection | `assets/shared/ui/selection_ring.png` | 56 × 28 |
 | Portrait, en icône du bouton de production | `assets/shared/ui/portrait_villager.png` | 64 × 64 |
@@ -110,6 +112,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 - Au nouveau style ([direction artistique](12-direction-artistique.md)) : dessiné à sa taille d'affichage et montré à l'échelle 1.
 - **Zone de clic** : le losange au sol ou un rectangle de 32 × 54 pixels au-dessus des pieds. Si plusieurs villageois se superposent, celui qui est le plus en avant est choisi. Un villageois caché derrière la Maison commune ne se sélectionne pas à travers elle : le clic va au bâtiment (#33). Au doigt, un tap sur un villageois sélectionné le désélectionne seulement s'il est dessiné devant ; s'il est caché par un arbre ou un rocher, le tap donne l'ordre de récolte (#34).
 - Une sélection affiche l'anneau au sol.
+- **Coup d'outil** 🟢 (21/12) : l'élan se joue juste avant le coup, qui compte au moment où l'outil part ; l'impact, 0,06 s plus tard, fait éclater une étoile de bande dessinée puis des étincelles (`HitSpark`). Les dégâts, la récolte et les cadences ne changent pas. Entre deux coups, il reste tourné vers l'ouvrage, en garde. Devant un tronc, il fait un pas vers lui à chaque coup.
 - **Coup reçu** : pas de dessin ; le code le fait clignoter en rouge et reculer (#40).
 - Tous ses dessins (repos, marche, coup de hache, charges, chute, portrait) sont tirés de `tools/pixel-art/make_humans_v2.py`, au nouveau style 🟢. Ils se retouchent dans l'atelier de dessin ; relancer le script écrase les retouches.
 
@@ -117,7 +120,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Quoi | Ticket | Sprint |
 |---|---|---|
 | Marche animée avec une charge | #48 | Backlog |
-| Animations de récolte (hache, pioche) | #49 | Backlog |
+| Animations de récolte : hache et pioche faites 🟢 (21/12) ; reste la cueillette et la moisson | #49 | Backlog |
 
 ## 3.3 Artisan — 🟢 en jeu (#54)
 **Rôle** : le bâtisseur de métier. Il construit vite et solide, répare et entretient 10 fois plus vite qu'un villageois, et reprend les fondations (#55).
@@ -141,7 +144,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 |---|---|---|
 | Repos | `assets/shared/units/artisan.png` | 64 × 92 |
 | Marche, 8 directions | `artisan_walk_<direction>.png` | bandes de 4 images, comme le villageois |
-| Coup de marteau, 8 directions | `artisan_attack_<direction>.png` | bandes de 4 images ; joué au combat, au chantier et à la réparation |
+| Coup de marteau, 8 directions | `artisan_attack_<direction>.png` (et la pioche, `artisan_mine_<direction>.png`) | bandes de 6 images de 96 × 92, comme le villageois ; joué au combat, au chantier et à la réparation |
 | Mort | `artisan_death.png` | bande de 4 images |
 | Charges | `artisan_carry_<ressource>.png` (bois, or, pierre, viande, baies) | 64 × 92 |
 | Portrait | `assets/shared/ui/portrait_artisan.png` | 64 × 64 |
@@ -170,7 +173,7 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 |---|---|---|
 | Repos | `assets/shared/units/soldier.png` | 64 × 92 |
 | Marche, 8 directions | `soldier_walk_<direction>.png` | bandes de 4 images, comme le villageois |
-| Coup d'épée, 8 directions | `soldier_attack_<direction>.png` | bandes de 4 images |
+| Coup d'épée, 8 directions | `soldier_attack_<direction>.png` (et la pioche, `soldier_mine_<direction>.png`) | bandes de 6 images de 96 × 92, comme le villageois |
 | Mort | `soldier_death.png` | bande de 4 images |
 | Charges | `soldier_carry_<ressource>.png` (bois, or, pierre, viande, baies) | 64 × 92 |
 | Portrait | `assets/shared/ui/portrait_soldier.png` | 64 × 64 |
@@ -198,7 +201,7 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 |---|---|---|
 | Repos | `assets/shared/units/knight_idle_<direction>.png` (et `knight.png`, vu de profil) | 96 × 100, échelle 1 : 2,4 m du sabot au casque (#127) ; anneau de sélection 2 fois plus large ; le repos est une seule image |
 | Marche | `knight_walk_<direction>.png` | bandes de 4 images |
-| Coup d'épée | `knight_attack_<direction>.png` | bandes de 4 images |
+| Coup d'épée | `knight_attack_<direction>.png` | bandes de 6 images de 128 × 100, le même geste que le soldat |
 | Mort | `knight_death.png` : le cheval s'affaisse, jambes pliées, le cavalier avec lui | bande de 4 images |
 | Portrait | `assets/shared/ui/portrait_knight.png` | 64 × 64 |
 

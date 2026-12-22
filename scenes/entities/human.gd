@@ -33,6 +33,11 @@ const REPAIR_TICK: float = 1.0
 const BUILD_PER_POINT: float = 1.0
 const BUILD_TICK: float = 1.0
 
+## Coup de hache : la hache porte à cette distance ; au-delà, il fait un pas
+## vers le tronc, de CHOP_STEP pixels au plus.
+const CHOP_REACH: float = 32.0
+const CHOP_STEP: float = 20.0
+
 ## Ressource suivante (#102) : rayon de recherche autour de la ressource
 ## épuisée, en tuiles (12 m dans resources/distances.cfg, #129).
 static var NEXT_RESOURCE_TILES: float = Distances.tiles("village", "voisinage", 12.0)
@@ -246,6 +251,15 @@ func is_resting_inside() -> bool:
 func get_rest_house() -> Node2D:
 	return _rest_house
 
+## Une digue le sépare de la maison où il allait dormir : il se repose là.
+func _blocked_by_wall(wall: Building) -> void:
+	if _state == State.RESTING:
+		_wall_spot = Vector2.INF
+		_rest_house = null
+		remove_from_group(HOUSE_REST_GROUP)
+		return
+	super._blocked_by_wall(wall)
+
 func _update_rest(delta: float) -> void:
 	if _rest_house != null and not _resting_inside:
 		if not is_instance_valid(_rest_house) or (_rest_house as Building).is_ruined():
@@ -396,6 +410,8 @@ func _update_state(delta: float) -> void:
 				if _carry_type != _gather_type:
 					_carry_amount = 0
 				_state = State.COLLECTING
+				if _gathers_with_tool():
+					_face_work(_target_resource)
 				emit_signal("collecting_started")
 		State.COLLECTING:
 			if not _has_resource():
@@ -411,7 +427,7 @@ func _update_state(delta: float) -> void:
 				_carry_amount += _target_resource.collect(mini(harvest_per_tick(), room))
 				_carry_type = _gather_type
 				_carry_look = _target_resource.carry_look()
-				if _gather_type == ResourceNode.Type.WOOD:
+				if _gathers_with_tool():
 					_chop(_target_resource)
 				if _carry_amount >= carry_capacity:
 					_head_to_depot()
@@ -452,6 +468,7 @@ func _update_state(delta: float) -> void:
 					_carry_amount = 0
 				_repair_timer = 0.0
 				_state = State.REPAIRING
+				_face_work(_repair_target)
 		State.REPAIRING:
 			if not _can_repair(_repair_target):
 				_end_repair()
@@ -472,6 +489,7 @@ func _update_state(delta: float) -> void:
 			if _move_towards(_build_target.position, delta, reach_of(_build_target), _spread):
 				_build_timer = 0.0
 				_state = State.BUILDING
+				_face_work(_build_target)
 		State.BUILDING:
 			if not _can_build(_build_target):
 				_end_build()
@@ -617,9 +635,7 @@ func _can_repair(building: Node2D) -> bool:
 func _hammer(building: Node2D) -> void:
 	var to: Vector2 = building.position - position
 	_face(to)
-	_swing = SWING_TIME
-	_clip_name = &""
-	_strike_dir = to.normalized() if to.length_squared() > 0.01 else Vector2.RIGHT
+	_start_swing(to)
 
 ## Il part déposer sa charge, au dépôt le plus proche qui l'accepte (#135).
 func _head_to_depot() -> void:
@@ -1207,14 +1223,55 @@ func stop() -> void:
 	_build_target = null
 	super.stop()
 
-## Un coup de hache sur l'arbre (#44) : le dessin d'attaque, tourné vers
-## lui ; l'arbre tremble à l'impact.
-func _chop(tree: ResourceNode) -> void:
-	var to: Vector2 = tree.position - position
+## Un coup de hache sur l'arbre (#44), qui tremble à l'impact, ou de pioche
+## sur la roche (21/12) : le dessin du coup, tourné vers la ressource.
+func _chop(resource: ResourceNode) -> void:
+	var to: Vector2 = resource.position - position
 	_face(to)
-	_swing = SWING_TIME
-	_clip_name = &""  # le dessin repart de la première image
-	_strike_dir = to.normalized() if to.length_squared() > 0.01 else Vector2.RIGHT
+	# un tronc est mince : il fait un pas vers lui pour que la hache le touche
+	_start_swing(to, clampf(to.length() - CHOP_REACH, 0.0, CHOP_STEP) if resource.is_tree() else 0.0)
+
+## Arrivé, il se tourne vers l'ouvrage avant son premier coup.
+func _face_work(work: Node2D) -> void:
+	var to: Vector2 = work.position - position
+	_face(to)
+	if to.length_squared() > 0.01:
+		_strike_dir = to.normalized()
+
+## Il récolte à coups d'outil : le bois à la hache, la pierre, l'or et le
+## métal céleste à la pioche. La nourriture se cueille, sans coup.
+func _gathers_with_tool() -> bool:
+	return _gather_type == ResourceNode.Type.WOOD or _is_mining()
+
+func _is_mining() -> bool:
+	return _gather_type in [ResourceNode.Type.STONE, ResourceNode.Type.GOLD, ResourceNode.Type.METAL]
+
+func _swing_clip() -> StringName:
+	if _state == State.COLLECTING and _is_mining() and anims.has_clip(UnitAnimations.MINE):
+		return UnitAnimations.MINE
+	return super._swing_clip()
+
+func _swing_tool() -> StringName:
+	return &"pick" if _swing_clip() == UnitAnimations.MINE else super._swing_tool()
+
+## Au travail aussi, il reste tourné vers l'ouvrage entre deux coups.
+func _is_striking() -> bool:
+	match _state:
+		State.COLLECTING:
+			return _gathers_with_tool()
+		State.BUILDING, State.REPAIRING:
+			return true
+	return super._is_striking()
+
+func _next_blow_in() -> float:
+	match _state:
+		State.COLLECTING:
+			return (collect_interval - _collect_timer) / maxf(0.01, Conditions.harvest)
+		State.BUILDING:
+			return BUILD_TICK - _build_timer
+		State.REPAIRING:
+			return REPAIR_TICK - _repair_timer
+	return super._next_blow_in()
 
 ## Ordre de récolte. Même type : il garde sa charge et continue de la remplir
 ## (pleine, il passe d'abord la déposer). Autre type, comme dans Age of

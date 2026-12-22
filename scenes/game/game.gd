@@ -479,12 +479,12 @@ func _exit_tree() -> void:
 # -------------------------------------------------------------------------------
 ## Couleurs vives (retour du test de la V1) : une passe sur l'image du monde,
 ## entre le monde et l'interface ; « D'origine » dans les réglages la coupe.
-## Nouveau style : elle avive surtout les couleurs passées (vibrance) et garde
-## les pastels ; l'ancienne passe (saturation × 1,25, contraste × 1,08) les
-## rendait criards.
-const COLOR_VIBRANCE: float = 0.2
-const COLOR_SATURATION: float = 1.0
-const COLOR_CONTRAST: float = 1.03
+## Nouveau style : elle avive surtout les couleurs passées (vibrance).
+## Dosage franc : à 0,2 / 1 / 1,03 l'écart avec les dessins d'origine était
+## de 1,5 %, et le PO ne voyait pas la différence.
+const COLOR_VIBRANCE: float = 0.6
+const COLOR_SATURATION: float = 1.1
+const COLOR_CONTRAST: float = 1.06
 var color_grade: ColorRect = null
 
 func _build_color_grade() -> void:
@@ -1259,12 +1259,15 @@ func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 	b.attacked.connect(_on_building_attacked)
 	if b is Dike:
 		_dikes[tiles[0]] = b
+		if path_grid != null:
+			path_grid.add_wall(tiles[0], b)
 		_relink_dikes(tiles[0])
 
 ## Il quitte le village (chantier annulé ou détruit) : ses tuiles se libèrent.
 func _unregister_building(b: Building) -> void:
 	if b is Dike and not b.tiles.is_empty() and _dikes.get(b.tiles[0]) == b:
 		_dikes.erase(b.tiles[0])
+		_open_dike(b)
 		_relink_dikes(b.tiles[0])
 	for t: Vector2i in b.tiles:
 		_occupied_tiles.erase(t)
@@ -1284,6 +1287,12 @@ func _relink_dikes(tile: Vector2i) -> void:
 		var d: Dike = _dikes.get(t, null)
 		if d != null and is_instance_valid(d):
 			d.set_links(Dike.links_of(t, _dikes))
+
+## La digue ne bouche plus le passage (en ruine, ou retirée).
+func _open_dike(d: Dike) -> void:
+	_unblock(d)
+	if path_grid != null:
+		path_grid.remove_wall(d.tiles[0])
 
 ## La digue de cette tuile, ou null.
 func dike_at(tile: Vector2i) -> Dike:
@@ -2149,6 +2158,8 @@ func _on_building_destroyed(b: Building) -> void:
 	play_sfx("ecroulement", b.global_position)
 	_stop_repairs(b)
 	_stop_builds(b)
+	if b is Dike and not b.tiles.is_empty():
+		_open_dike(b)  # la brèche : on passe par là
 	if not b.is_own():
 		_on_foe_building_destroyed(b)
 		return
@@ -4777,9 +4788,11 @@ func _reveal_selection(delta: float) -> void:
 	if changed or _zoom_pick != null:
 		_revealed_for = _selected_units.duplicate()
 		_reveal_target = null
+		# un clic pendant un zoom : la vue reviendra au zoom d'avant le premier
+		var rest: float = _zoom_from if _zoom_unit != null else _camera.zoom.x
 		_zoom_unit = null
 		if reveal_selection and not _multi_select and is_instance_valid(_zoom_pick) and _selected_units == [_zoom_pick]:
-			_start_zoom_on(_zoom_pick)
+			_start_zoom_on(_zoom_pick, rest)
 		elif changed and reveal_selection and not _multi_select and not _selected_units.is_empty():
 			_reveal_target = reveal_target()
 		_zoom_pick = null
@@ -4800,17 +4813,25 @@ func _reveal_selection(delta: float) -> void:
 # -------------------------------------------------------------------------------
 ## Un personnage choisi seul, d'un clic ou d'un tap, sa fiche s'ouvre : la
 ## caméra zoome à fond sur lui et le centre dans la place qui reste à droite
-## de la fiche et du menu « Construire ». Le rectangle, le double-clic, Ctrl+clic,
-## la multi-sélection et les jumelles ne zooment pas. La joueuse qui reprend
+## de la fiche et du menu « Construire » ; il fait coucou, puis la vue revient
+## à son zoom d'avant, lui toujours au milieu de la place libre. Le
+## rectangle, le double-clic, Ctrl+clic, la multi-sélection et les jumelles ne zooment pas. La joueuse qui reprend
 ## la caméra (glisser, molette, clavier) arrête le zoom.
 const ZOOM_ON_TIME: float = 0.6
+## Le coucou fini (Unit.WAVE_TIME après le zoom), la vue revient à son zoom
+## d'avant en ce temps, en le gardant au milieu de la place libre (22/12).
+const ZOOM_OUT_TIME: float = 0.8
+const ZOOM_TOTAL: float = ZOOM_ON_TIME + Unit.WAVE_TIME + ZOOM_OUT_TIME
 ## Le personnage choisi au dernier clic ou tap, en attendant que la sélection
 ## soit prise en compte.
 var _zoom_pick: Human = null
 ## Le personnage sur qui la caméra zoome, ou null.
 var _zoom_unit: Human = null
 var _zoom_t: float = 0.0
+## Le zoom d'avant, où la vue revient après le coucou.
 var _zoom_from: float = 1.0
+## Le zoom au départ de ce zoom (le même, sauf un clic pendant un zoom).
+var _zoom_start: float = 1.0
 ## Où il était à l'écran au départ du zoom.
 var _zoom_from_screen: Vector2 = Vector2.ZERO
 ## Ce que le zoom a posé : si la caméra a changé, la joueuse l'a reprise.
@@ -4821,10 +4842,11 @@ var _zoom_last_zoom: float = 0.0
 func is_zooming_on() -> bool:
 	return _zoom_unit != null or _zoom_pick != null
 
-func _start_zoom_on(v: Human) -> void:
+func _start_zoom_on(v: Human, rest: float) -> void:
 	_zoom_unit = v
 	_zoom_t = 0.0
-	_zoom_from = _camera.zoom.x
+	_zoom_from = rest
+	_zoom_start = _camera.zoom.x
 	_zoom_from_screen = get_viewport().get_canvas_transform() * _unit_center(v)
 	_zoom_last_pos = _camera.position
 	_zoom_last_zoom = _camera.zoom.x
@@ -4832,6 +4854,9 @@ func _start_zoom_on(v: Human) -> void:
 	# il fait coucou de la main, et sa réplique (comment il va, dite au clic)
 	# reste le temps de la lire une fois le zoom fini (demande du PO, 21/12)
 	v.wave(ZOOM_ON_TIME + Unit.WAVE_TIME)
+	# et il babille d'une petite voix aiguë, une syllabe par geste de la main
+	# (demande du PO, 22/12 ; le son part avec la première image du geste)
+	play_sfx("babil", _unit_center(v))
 	var bubble: SpeechBubble = _bubbles.bubble_of(v)
 	if bubble != null:
 		bubble.left += ZOOM_ON_TIME
@@ -4859,20 +4884,28 @@ func _update_zoom_on(delta: float) -> void:
 			or not is_equal_approx(_camera.zoom.x, _zoom_last_zoom):
 		_zoom_unit = null  # autre sélection, ou la joueuse a repris la caméra
 		return
-	_zoom_t = minf(1.0, _zoom_t + delta / ZOOM_ON_TIME)
-	var k: float = smoothstep(0.0, 1.0, _zoom_t)
-	var to: float = float(_camera.get("zoom_max"))
-	var z: float = exp(lerpf(log(_zoom_from), log(to), k))
+	_zoom_t = minf(ZOOM_TOTAL, _zoom_t + delta)
+	var near: float = float(_camera.get("zoom_max"))
+	var z: float = near
 	# il glisse à l'écran de sa place au milieu de la place libre, pendant que
 	# la vue se rapproche ; la fiche peut encore changer de taille : on vise
 	# à chaque image
-	var screen: Vector2 = _zoom_from_screen.lerp(free_view_center(), k)
+	var screen: Vector2 = free_view_center()
+	if _zoom_t < ZOOM_ON_TIME:
+		var k: float = smoothstep(0.0, 1.0, _zoom_t / ZOOM_ON_TIME)
+		z = exp(lerpf(log(_zoom_start), log(near), k))
+		screen = _zoom_from_screen.lerp(screen, k)
+	elif _zoom_t > ZOOM_ON_TIME + Unit.WAVE_TIME:
+		# le coucou fini, la vue revient à son zoom d'avant, lui toujours au
+		# milieu de la place libre (demande du PO, 22/12)
+		var k: float = smoothstep(0.0, 1.0, (_zoom_t - ZOOM_ON_TIME - Unit.WAVE_TIME) / ZOOM_OUT_TIME)
+		z = exp(lerpf(log(near), log(_zoom_from), k))
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	_camera.zoom = Vector2(z, z)
 	_camera.position = clamp_camera(_unit_center(_zoom_unit) - (screen - view / 2.0) / z)
 	_zoom_last_pos = _camera.position
 	_zoom_last_zoom = z
-	if _zoom_t >= 1.0:
+	if _zoom_t >= ZOOM_TOTAL:
 		_zoom_unit = null
 
 ## Où mettre la caméra pour que la sélection sorte de sous les panneaux de
@@ -5747,7 +5780,7 @@ func _handle_move(world_pos: Vector2, units: Array[Human] = _selected_units) -> 
 	if not shared.is_empty():
 		last_move_detour = straight > DETOUR_MIN_METRES \
 			and PathGrid.length_metres(middle, shared) > straight * DETOUR_RATIO
-	var places: Array[Vector2] = _arrival_places(base, units)
+	var places: Array[Vector2] = _arrival_places(base, units, middle)
 	for i in range(units.size()):
 		units[i].order_move(places[i])
 		if not shared.is_empty():
@@ -5756,8 +5789,14 @@ func _handle_move(world_pos: Vector2, units: Array[Human] = _selected_units) -> 
 
 ## Places d'arrivée d'un ordre de groupe : celles de GROUP_OFFSETS, puis un
 ## quadrillage d'un corps de pas, en évitant les personnages déjà arrêtés à
-## cet endroit (hors du groupe) et l'emprise de la Maison commune.
-func _arrival_places(base: Vector2, units: Array[Human]) -> Array[Vector2]:
+## cet endroit (hors du groupe) et l'emprise de la Maison commune. Toutes du
+## même côté d'une digue : celui du point visé (visée elle-même : `from`).
+func _arrival_places(base: Vector2, units: Array[Human], from: Vector2) -> Array[Vector2]:
+	var side: Vector2 = PathGrid.cell_space(base)
+	if path_grid != null and path_grid.is_wall_at(base):
+		var c: Vector2i = path_grid.nearest_free(PathGrid.cell_of(base), PathGrid.SNAP_RADIUS, PathGrid.cell_space(from))
+		if c.x >= 0:
+			side = Vector2(c) + Vector2(0.5, 0.5)
 	var offsets: Array[Vector2] = GROUP_OFFSETS.duplicate()
 	var grid: Array[Vector2] = []
 	for a in range(-3, 4):
@@ -5772,7 +5811,8 @@ func _arrival_places(base: Vector2, units: Array[Human]) -> Array[Vector2]:
 	for o: Vector2 in offsets:
 		var p: Vector2 = base + o
 		# jamais sur un arbre ou un rocher (#131)
-		var ok: bool = path_grid == null or not path_grid.is_blocked_at(p)
+		var ok: bool = path_grid == null or (not path_grid.is_blocked_at(p)
+			and path_grid.wall_between(side, PathGrid.cell_space(p)) == null)
 		for b: Building in _buildings:
 			if Villager._diamond_norm(p - b.position, b.get_footprint_half() + Villager.BODY_HALF) < 1.0:
 				ok = false

@@ -14,8 +14,8 @@ sabots à la ligne 97.
 
 Écrit dans assets/shared/units/ : knight.png (repos, de face),
 knight_idle_<d>.png (une image : le repos, comme les autres humains),
-knight_walk_<d>.png (4 images : le pas), knight_attack_<d>.png (4 images :
-épée levée, coup, fin du geste, garde), knight_death.png (de profil, le
+knight_walk_<d>.png (4 images : le pas), knight_attack_<d>.png (6 images
+de 128 × 100, le geste des humains à pied ; seules avec --coups), knight_death.png (de profil, le
 cheval se couche sur le flanc) ; et assets/shared/ui/portrait_knight.png.
 Relancer ce script écrase les retouches faites dans l'atelier.
 """
@@ -43,6 +43,7 @@ hm.BASE_PAL.update({'a': '#5a3036', 'z': '#8f5440', 'J': '#bb7a52', 'T': '#e0a87
 hm.LOOKS['knight'] = dict(hm.LOOKS['soldier'])
 DIRS = ['e', 'se', 's', 'ne', 'n']
 CX = 36                     # milieu du cheval dans la grille
+SWING_W = 128               # les images du coup d'épée, plus larges
 GROUND = 63                 # ligne des sabots dans la grille
 HORSE_K = 1.2               # le cheval est dessiné × 1,2 (2,4 m du sabot au casque)
 
@@ -222,34 +223,20 @@ def horse_back(g, f, anim='walk'):
     return bob
 
 
-def _rider(view, attack_f=None):
+def _rider(view):
     """Le cavalier (un soldat) : buste, tête, bras ; sans jambes."""
     hm.use('knight')
-    hm.HOLDING = attack_f is None or attack_f == 3
     up = G()
-    if view in ('e', 'se', 'ne') and view == 'e':
+    if view == 'e':
         hm.torso_profile(up); hm.head_profile(up); hm.extras(up, 'profile', 'e')
-        if attack_f is None or attack_f == 3:
-            hm.arm_profile(up, 0)
-        else:
-            hand, ang, flip = hm.ATTACK['e'][attack_f]
-            hm.arm(up, (18, 30), hand)
-            hm.tool_swing(up, hand, ang, flip)
+        hm.arm_profile(up, 0)
+    elif view in ('n', 'ne'):
+        hm.torso_front(up, back=True); hm.hair_dome(up); hm.head_back(up)
+        hm.tool_front(up); hm.extras(up, 'back', view)
     else:
-        if attack_f is None or attack_f == 3:
-            if view in ('n', 'ne'):
-                hm.torso_front(up, back=True); hm.hair_dome(up); hm.head_back(up)
-                hm.tool_front(up); hm.extras(up, 'back', view)
-            else:
-                hm.torso_front(up, shift=2 if view == 'se' else 0); hm.tool_front(up)
-                hm.hair_dome(up); hm.face_front(up, shift=2 if view == 'se' else 0)
-                hm.extras(up, 'front', view)
-        else:
-            low, up = hm._body(view if view != 'e' else 's')
-            hand, ang, flip = hm.ATTACK['front'][attack_f]
-            hm.arm(up, (29, 30), hand)
-            hm.tool_swing(up, hand, ang, flip)
-    hm.HOLDING = True
+        hm.torso_front(up, shift=2 if view == 'se' else 0); hm.tool_front(up)
+        hm.hair_dome(up); hm.face_front(up, shift=2 if view == 'se' else 0)
+        hm.extras(up, 'front', view)
     rider = G()
     for x, y, c in up.cells():
         if y <= 44:                                        # le bas du buste disparaît dans la selle
@@ -270,11 +257,11 @@ def _legs_rider(g, view, bob, dx):
 
 
 def knight_frame(view, f, anim='walk'):
-    """Une image du chevalier (anim : idle, walk, attack)."""
+    """Une image du chevalier (anim : idle, walk)."""
     g = G()
     h = Big(g)
     hm.use('knight')
-    hf = f if anim != 'attack' else 0
+    hf = f
     ha = 'walk' if anim == 'walk' else 'idle'
     if view in ('e', 'se', 'ne'):
         L = 1.0 if view == 'e' else 0.65
@@ -289,7 +276,7 @@ def knight_frame(view, f, anim='walk'):
     # la selle
     for x in range(CX + dx - 9, CX + dx + 9):
         h.put(x, 16 + bob, 'B'); h.put(x, 17 + bob, 'b')
-    rider = _rider(view, attack_f=f if anim == 'attack' else None)
+    rider = _rider(view)
     # le cavalier assis : sa taille (ligne 44 de sa grille) sur la selle
     ox = CX + dx - 20 + (0 if view != 'e' else 2)
     oy = h.y(16 + bob) - 44
@@ -299,6 +286,67 @@ def knight_frame(view, f, anim='walk'):
     if view == 's':                    # la tête du cheval passe devant le cavalier
         horse_front(h, hf, ha)
     return G(), g, 0
+
+
+def swing_image(view, f):
+    """Une image du coup d'épée : le geste des humains à pied (hm.SWINGS), le
+    buste du cavalier penché sur sa selle, l'épée et sa traînée."""
+    base, top = G(), G()
+    h = Big(base)
+    hm.use('knight')
+    side = view in ('e', 'se', 'ne')
+    if side:
+        bob = horse_side(h, 0, 1.0 if view == 'e' else 0.65, 'idle')
+    else:
+        bob = (horse_front if view == 's' else horse_back)(h, 0, 'idle')
+    dx = -4 if side else 0
+    for x in range(CX + dx - 9, CX + dx + 9):
+        h.put(x, 16 + bob, 'B'); h.put(x, 17 + bob, 'b')
+    _low, body, act, behind = hm.swing_layers(view, f, 'sword')
+    ox = CX + dx - 20 + (2 if view == 'e' else 0)
+    oy = h.y(16 + bob) - 44
+    for x, y, c in body.cells():
+        if y <= 44:
+            top.put(x + ox, y + oy, c)
+    _legs_rider(Big(top), view, bob, dx)
+    if view == 's':
+        horse_front(Big(top), 0, 'idle')
+    arms = G()
+    for x, y, c in act.cells():
+        arms.put(x + ox, y + oy, c)
+    size = (hm.FRAME_W, hm.FRAME_H)
+    trail = Image.new('RGBA', size)
+    hm.swing_trail(trail, view, f, 'sword', lambda x, y: (x + ox, y + oy))
+    im = hm.render((G(), base, 0))
+    riding = hm.render((G(), top, 0), shadow=False)
+    sword = hm.render((G(), arms, 0), shadow=False)
+    for layer in ((trail, sword, riding) if behind else (riding, trail, sword)):
+        im.alpha_composite(layer)
+    x, y = hm._lean(view, f, *hm.swing_pose(view, hm.SWING_AT[f], 'sword')[2])
+    tip = hm._to_px(x + ox, y + oy)
+    if f == 1:
+        hm.glint(im, *tip)
+    return im, tip
+
+
+def make_swings():
+    """knight_attack_<d>.png : 6 images de 128 × 100. Affiche où tombe le coup
+    (Knight.IMPACT_POINTS)."""
+    old = hm.FRAME_W, hm.OX
+    hm.FRAME_W, hm.OX = SWING_W, hm.OX + (SWING_W - hm.FRAME_W) // 2
+    points, strips = {}, []
+    for d in DIRS:
+        st = Image.new('RGBA', (SWING_W * hm.SWING_FRAMES, hm.FRAME_H))
+        for f in range(hm.SWING_FRAMES):
+            im, tip = swing_image(d, f)
+            st.alpha_composite(im, (SWING_W * f, 0))
+            if f == 3:
+                points[d] = (round(tip[0] - SWING_W / 2), round(tip[1] - hm.FEET_Y))
+        st.save(OUT / f"knight_attack_{d}.png")
+        strips.append(st)
+    hm.FRAME_W, hm.OX = old
+    print('knight', points)
+    return strips
 
 
 def death_frame(f):
@@ -335,7 +383,10 @@ def strip(view, anim):
 def main():
     hm.use('knight')
     sheet = []
-    for anim in ('idle', 'walk', 'attack'):
+    if "--coups" in sys.argv:
+        make_swings()
+        return
+    for anim in ('idle', 'walk'):
         for d in DIRS:
             st = strip(d, anim)
             if anim == 'idle':                 # le jeu n'anime pas le repos
@@ -343,6 +394,7 @@ def main():
             else:
                 st.save(OUT / f"knight_{anim}_{d}.png")
             sheet.append(st)
+    make_swings()
     hm.render(knight_frame('s', 0, 'idle')).save(OUT / "knight.png")
     death = Image.new('RGBA', (96 * 4, 100))
     for f in range(4):

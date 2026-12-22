@@ -27,9 +27,10 @@ const WALK_TEXTURES: Array[Texture2D] = [
 ]
 const WALK_FRAMES: int = 4
 const WALK_FPS: float = 8.0
-## Coup de hache (#40) : une bande de 4 images par direction, même ordre que
-## la marche (hache levée, coup, fin du geste, garde). Joué une fois par
-## coup ; la dernière image (la garde) reste affichée jusqu'au coup suivant.
+## Coup de hache (#40, refait le 21/12) : une bande de 6 images 96x92 par
+## direction, même ordre que la marche : élan, hache levée qui brille, coup
+## lancé avec sa traînée, impact, rebond, garde. L'élan se joue juste avant le
+## coup ; la garde reste affichée jusqu'à l'élan suivant.
 const ATTACK_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/shared/units/villager_attack_e.png"),
 	preload("res://assets/shared/units/villager_attack_se.png"),
@@ -40,8 +41,23 @@ const ATTACK_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/shared/units/villager_attack_n.png"),
 	preload("res://assets/shared/units/villager_attack_ne.png"),
 ]
-const ATTACK_FRAMES: int = 4
-const ATTACK_FPS: float = 12.0
+## Coup de pioche (21/12), sur la pierre, l'or et le métal céleste : 5
+## directions dessinées, le jeu retourne les 3 autres.
+const MINE_TEXTURES: Array[Texture2D] = [
+	preload("res://assets/shared/units/villager_mine_e.png"),
+	preload("res://assets/shared/units/villager_mine_se.png"),
+	preload("res://assets/shared/units/villager_mine_s.png"),
+	preload("res://assets/shared/units/villager_mine_ne.png"),
+	preload("res://assets/shared/units/villager_mine_n.png"),
+]
+const ATTACK_FRAMES: int = 6
+## Durée de chaque image : l'impact dure le plus, pour qu'on le voie.
+const ATTACK_TIMES: Array[float] = [0.12, 0.14, 0.06, 0.16, 0.12, 0.1]
+const ATTACK_LEAD: int = 2
+const ATTACK_IMPACT: int = 3
+## Où tombe le coup, depuis le pied, par vue (e, se, s, ne, n) : donné par
+## make_humans_v2.py --coups.
+const IMPACT_POINTS: Array[Vector2] = [Vector2(25, -12), Vector2(24, -4), Vector2(17, -3), Vector2(31, -33), Vector2(19, -46)]
 ## Mort : une bande de 4 images vue de profil, regard à droite (retournée
 ## quand il regarde à gauche) ; la dernière, le corps au sol, reste affichée.
 const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/villager_death.png")
@@ -71,6 +87,8 @@ func _init() -> void:
 	sprite_scale = SPRITE_SCALE
 	sprite_offset = SPRITE_OFFSET
 	hit_rect = HIT_RECT
+	tool = &"axe"
+	impact_points = IMPACT_POINTS
 	carry_textures = {
 		ResourceNode.Type.WOOD: TEX_CARRY_WOOD,
 		ResourceNode.Type.GOLD: TEX_CARRY_GOLD,
@@ -85,7 +103,8 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims = UnitAnimations.new()
 		_shared_anims.add_clip(UnitAnimations.IDLE, [TEXTURE])
 		_shared_anims.add_clip(UnitAnimations.WALK, WALK_TEXTURES, WALK_FRAMES, WALK_FPS)
-		_shared_anims.add_clip(UnitAnimations.ATTACK, ATTACK_TEXTURES, ATTACK_FRAMES, ATTACK_FPS, false)
+		_shared_anims.add_swing(UnitAnimations.ATTACK, ATTACK_TEXTURES, ATTACK_TIMES, ATTACK_LEAD, ATTACK_IMPACT)
+		_shared_anims.add_swing(UnitAnimations.MINE, MINE_TEXTURES, ATTACK_TIMES, ATTACK_LEAD, ATTACK_IMPACT)
 		_shared_anims.add_clip(UnitAnimations.DEATH, [DEATH_TEXTURE], DEATH_FRAMES, DEATH_FPS, false)
 		_shared_anims.add_clip(UnitAnimations.WAVE, [WAVE_TEXTURE], WAVE_FRAMES, WAVE_FPS)
 	return _shared_anims

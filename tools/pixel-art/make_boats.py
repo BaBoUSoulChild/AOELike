@@ -248,6 +248,9 @@ class Boat:
 
 # --- La barque -----------------------------------------------------------------
 def barque(d, variant):
+    # « peche_ewen », « filet_ewen » : le héros du mode Histoire à la barre
+    variant, _, who = variant.partition("_")
+    who = who or "villager"
     b = Boat("barque", d)
     b.hull("eau")
     b.deck(0.24, benches=(-1.05, 0.95))
@@ -258,12 +261,12 @@ def barque(d, variant):
         b.furled(0.35, 2.3, 0.75, yaw=62)
     elif variant == "peche":
         # de face, la voile le cacherait : il se tient d'un bord
-        b.person("villager", -1.15 if d != "s" else -0.75, 0.0 if d != "s" else -0.42, 0.2)
+        b.person(who, -1.15 if d != "s" else -0.75, 0.0 if d != "s" else -0.42, 0.2)
         b.lateen(0.35, 0.95, 3.0, 1.75)
     else:
         # au filet : la voile roulée, le filet jeté par-dessus bord
         b.furled(0.35, 2.3, 0.75, yaw=62)
-        b.person("villager", -0.75, -0.1, 0.2)
+        b.person(who, -0.75, -0.1, 0.2)
         _net(b)
     fish = tr.ramp_shade("eau", 1)
     for k, (da, db) in enumerate(((-0.42, 0.28), (-0.3, 0.42), (-0.28, 0.26))):
@@ -378,7 +381,7 @@ def guerre(d, variant):
     return b.finish()
 
 
-VARIANTS = {"barque": (barque, ("vide", "peche", "filet")), "transport": (transport, ("vide", "monte")),
+VARIANTS = {"barque": (barque, ("vide", "peche", "filet", "peche_ewen", "filet_ewen")), "transport": (transport, ("vide", "monte")),
             "guerre": (guerre, ("vide", "monte", "archers", "melange"))}
 
 

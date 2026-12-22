@@ -175,7 +175,7 @@ def animal(name):
 
 
 def heads():
-    out = {who: walker(who) for who in ('villager', 'artisan', 'soldier', 'archer', 'witch')}
+    out = {who: walker(who) for who in ('villager', 'artisan', 'soldier', 'archer', 'witch', 'ewen')}
     out['knight'] = knight()
     made = {who: medal(b) for who, b in out.items()}
     made['knight'] = plume(made['knight'])

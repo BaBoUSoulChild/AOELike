@@ -3,7 +3,7 @@ Trigger pour les personnages) : villageois, artisan, soldat, archer et sorcière
 (LOOKS : couleurs, outil, accessoires ; le villageois est la base) : repos, marche et coup de hache dans les
 8 directions, les six charges (bois, or, pierre, métal céleste, viande, baies) et la chute.
 
-    python3 -B tools/pixel-art/make_humans_v2.py [villager artisan soldier archer witch] [--sheet APERCU.png]
+    python3 -B tools/pixel-art/make_humans_v2.py [villager artisan soldier archer witch ewen] [--sheet APERCU.png]
     python3 -B tools/pixel-art/make_humans_v2.py --coups    # seulement les coups d'outil (_attack_, _mine_, _build_, _reap_, _gather_)
     python3 -B tools/pixel-art/make_humans_v2.py --wave     # seulement le coucou (<qui>_wave.png)
     python3 -B tools/pixel-art/make_humans_v2.py --metal    # seulement le métal céleste porté (<qui>_carry_metal.png)
@@ -876,6 +876,11 @@ LOOKS = {
     'witch': {'pal': {'G': '#3a2a5a', 'g': '#5f4590', 'f': '#8a6ac0',
                       'H': '#3a2a30', 'h': '#5a4038', 'j': '#7a5a48', 'k': '#9a7a5a'},
               'tool': 'staff', 'hat': True, 'robe': True},
+    # Ewen, le héros du mode Histoire (22/12) : tête nue et brune, cape
+    # écarlate, tunique blanche ; on le reconnaît au milieu de l'armée
+    'ewen': {'pal': {'G': '#7a6f96', 'g': '#d8d2ea', 'f': '#fbf8ff',
+                     'H': '#2e1c22', 'h': '#4f3229', 'j': '#74503a', 'k': '#9a7250'},
+             'tool': 'sword', 'cape': True},
 }
 LOOK = LOOKS['villager']
 ## Faux pendant un geste ou une charge : le bâton n'est pas redessiné au repos.
@@ -891,6 +896,8 @@ PAL.update({'K': '#2a1f40', 'Z': '#4a3570', 'X': '#6a50a0', 'C': '#a8f0b0', 'c':
 # le métal céleste, de l'ombre au reflet (assez bleu pour ne pas prendre la
 # couleur du camp)
 PAL.update({'0': '#34588e', '1': '#4a78b4', '2': '#74aee0', '3': '#a4d8f4', '4': '#d4f2ff'})
+# la cape du héros, de l'ombre à la lumière
+PAL.update({'5': '#8a2f42', '6': '#cf4552', '7': '#ee8076'})
 BASE_PAL.update(PAL)
 
 def tool_front(g):
@@ -1123,10 +1130,39 @@ def _hood(g, side, view):
             g.put(x0 + d * (k + i), 5 - k, 'U' if i == 0 else 'u')
     g.put(x0, 6, 'y'); g.put(x0 + d, 6, 'y')
 
+def _cape(g, side, view):
+    """Le héros : le col noué et la cape."""
+    sh = 2 if view == 'se' else 0
+    if side == 'profile':
+        g.R(25, (14, "7766665")); g.R(26, (12, "77666666665")); g.R(27, (11, "7766666655"))
+        for y in range(28, 50):
+            k = (y - 28) // 5
+            g.R(y, (11 - k, "76" + "6" * (3 + k // 2) + "5"))
+        g.R(50, (7, "5" * 7))
+        return
+    if side == 'front':
+        g.R(25, (13 + sh, "7766666666665")); g.R(26, (10, "777666666666666666 5".replace(' ', '5')))
+        g.R(27, (9, "7766666655566666666655"))
+        g.R(28, (16 + sh, "7yy65")); g.R(29, (17 + sh, "yy5"))
+        for y in range(30, 50):          # les pans de la cape, derrière les bras
+            g.R(y, (5 - (y - 30) // 9, "76"), (33 + (y - 30) // 9, "65"))
+    else:
+        g.R(25, (13, "77666666666655"))
+        for y in range(26, 51):
+            w = 20 + (y - 26) // 5
+            x0 = 20 - w // 2
+            row = ''.join('7' if i < 2 or (i == w // 3 and y > 30) else ('5' if i >= w - 2 or (i == 2 * w // 3 and y > 32) else '6')
+                          for i in range(w))
+            g.R(y, (x0, row))
+        g.R(51, (8, "5" * 24))
+
+
 def extras(g, side, view):
     """Accessoires du personnage par-dessus le corps : tablier, robe, chapeau."""
     if LOOK.get('hood'):
         _hood(g, side, view)
+    if LOOK.get('cape'):
+        _cape(g, side, view)
     if LOOK.get('apron'):
         if side == 'front':
             sh = 2 if view == 'se' else 0

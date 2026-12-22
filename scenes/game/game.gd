@@ -4777,9 +4777,11 @@ func _reveal_selection(delta: float) -> void:
 	if changed or _zoom_pick != null:
 		_revealed_for = _selected_units.duplicate()
 		_reveal_target = null
+		# un clic pendant un zoom : la vue reviendra au zoom d'avant le premier
+		var rest: float = _zoom_from if _zoom_unit != null else _camera.zoom.x
 		_zoom_unit = null
 		if reveal_selection and not _multi_select and is_instance_valid(_zoom_pick) and _selected_units == [_zoom_pick]:
-			_start_zoom_on(_zoom_pick)
+			_start_zoom_on(_zoom_pick, rest)
 		elif changed and reveal_selection and not _multi_select and not _selected_units.is_empty():
 			_reveal_target = reveal_target()
 		_zoom_pick = null
@@ -4800,17 +4802,25 @@ func _reveal_selection(delta: float) -> void:
 # -------------------------------------------------------------------------------
 ## Un personnage choisi seul, d'un clic ou d'un tap, sa fiche s'ouvre : la
 ## caméra zoome à fond sur lui et le centre dans la place qui reste à droite
-## de la fiche et du menu « Construire ». Le rectangle, le double-clic, Ctrl+clic,
-## la multi-sélection et les jumelles ne zooment pas. La joueuse qui reprend
+## de la fiche et du menu « Construire » ; il fait coucou, puis la vue revient
+## à son zoom d'avant, lui toujours au milieu de la place libre. Le
+## rectangle, le double-clic, Ctrl+clic, la multi-sélection et les jumelles ne zooment pas. La joueuse qui reprend
 ## la caméra (glisser, molette, clavier) arrête le zoom.
 const ZOOM_ON_TIME: float = 0.6
+## Le coucou fini (Unit.WAVE_TIME après le zoom), la vue revient à son zoom
+## d'avant en ce temps, en le gardant au milieu de la place libre (22/12).
+const ZOOM_OUT_TIME: float = 0.8
+const ZOOM_TOTAL: float = ZOOM_ON_TIME + Unit.WAVE_TIME + ZOOM_OUT_TIME
 ## Le personnage choisi au dernier clic ou tap, en attendant que la sélection
 ## soit prise en compte.
 var _zoom_pick: Human = null
 ## Le personnage sur qui la caméra zoome, ou null.
 var _zoom_unit: Human = null
 var _zoom_t: float = 0.0
+## Le zoom d'avant, où la vue revient après le coucou.
 var _zoom_from: float = 1.0
+## Le zoom au départ de ce zoom (le même, sauf un clic pendant un zoom).
+var _zoom_start: float = 1.0
 ## Où il était à l'écran au départ du zoom.
 var _zoom_from_screen: Vector2 = Vector2.ZERO
 ## Ce que le zoom a posé : si la caméra a changé, la joueuse l'a reprise.
@@ -4821,10 +4831,11 @@ var _zoom_last_zoom: float = 0.0
 func is_zooming_on() -> bool:
 	return _zoom_unit != null or _zoom_pick != null
 
-func _start_zoom_on(v: Human) -> void:
+func _start_zoom_on(v: Human, rest: float) -> void:
 	_zoom_unit = v
 	_zoom_t = 0.0
-	_zoom_from = _camera.zoom.x
+	_zoom_from = rest
+	_zoom_start = _camera.zoom.x
 	_zoom_from_screen = get_viewport().get_canvas_transform() * _unit_center(v)
 	_zoom_last_pos = _camera.position
 	_zoom_last_zoom = _camera.zoom.x
@@ -4862,20 +4873,28 @@ func _update_zoom_on(delta: float) -> void:
 			or not is_equal_approx(_camera.zoom.x, _zoom_last_zoom):
 		_zoom_unit = null  # autre sélection, ou la joueuse a repris la caméra
 		return
-	_zoom_t = minf(1.0, _zoom_t + delta / ZOOM_ON_TIME)
-	var k: float = smoothstep(0.0, 1.0, _zoom_t)
-	var to: float = float(_camera.get("zoom_max"))
-	var z: float = exp(lerpf(log(_zoom_from), log(to), k))
+	_zoom_t = minf(ZOOM_TOTAL, _zoom_t + delta)
+	var near: float = float(_camera.get("zoom_max"))
+	var z: float = near
 	# il glisse à l'écran de sa place au milieu de la place libre, pendant que
 	# la vue se rapproche ; la fiche peut encore changer de taille : on vise
 	# à chaque image
-	var screen: Vector2 = _zoom_from_screen.lerp(free_view_center(), k)
+	var screen: Vector2 = free_view_center()
+	if _zoom_t < ZOOM_ON_TIME:
+		var k: float = smoothstep(0.0, 1.0, _zoom_t / ZOOM_ON_TIME)
+		z = exp(lerpf(log(_zoom_start), log(near), k))
+		screen = _zoom_from_screen.lerp(screen, k)
+	elif _zoom_t > ZOOM_ON_TIME + Unit.WAVE_TIME:
+		# le coucou fini, la vue revient à son zoom d'avant, lui toujours au
+		# milieu de la place libre (demande du PO, 22/12)
+		var k: float = smoothstep(0.0, 1.0, (_zoom_t - ZOOM_ON_TIME - Unit.WAVE_TIME) / ZOOM_OUT_TIME)
+		z = exp(lerpf(log(near), log(_zoom_from), k))
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	_camera.zoom = Vector2(z, z)
 	_camera.position = clamp_camera(_unit_center(_zoom_unit) - (screen - view / 2.0) / z)
 	_zoom_last_pos = _camera.position
 	_zoom_last_zoom = z
-	if _zoom_t >= 1.0:
+	if _zoom_t >= ZOOM_TOTAL:
 		_zoom_unit = null
 
 ## Où mettre la caméra pour que la sélection sorte de sous les panneaux de

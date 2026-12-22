@@ -6,7 +6,7 @@ scintillent en s'écartant.
 
 Écrit dans assets/shared/fx/ : hit_<outil>.png (axe : miel ; hammer, et pour la
 pioche : orange ; sword : bleu glacé ; sickle : paille, plus petit, avec des
-brins qui volent ; berry : quelques étincelles roses, sans étoile ; knife : corail, tout petit), des bandes de 6 images de 64 × 64,
+brins qui volent ; berry : quelques étincelles roses, sans étoile ; knife : corail, tout petit ; arrow : miel clair, petit), des bandes de 6 images de 64 × 64,
 montrées à l'échelle 1 par scripts/hit_spark.gd. Pas de noir : le contour
 est la teinte sombre de l'éclat (direction artistique, § 12.2).
 """
@@ -29,9 +29,10 @@ COLORS = {
     'sickle': ('#94733a', '#e0bc40', '#fbea88', '#fffde0'),
     'berry': ('#a8425a', '#f08aa0', '#ffc4cc', '#fff4f0'),
     'knife': ('#a8503c', '#f0946a', '#ffd0a0', '#fff6e8'),
+    'arrow': ('#a8623c', '#f0b060', '#ffe6a8', '#fffbe8'),
 }
 ## Taille de l'étoile et des traits (0 : aucun).
-BANG = {'sickle': 0.62, 'berry': 0.0, 'knife': 0.32}
+BANG = {'sickle': 0.62, 'berry': 0.0, 'knife': 0.32, 'arrow': 0.42}
 
 
 def rgba(c, a=255):

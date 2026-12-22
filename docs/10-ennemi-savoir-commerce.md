@@ -136,7 +136,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🔵 Fondations renforcées, digues et abris existent dès le début dans une version simple. Ces trois techniques les **améliorent** au lieu de les débloquer.
 
 ## 10.3 Monnaie et commerce
-**Backlog** (#87).
+**Backlog** (#87), sauf un premier [marché](05-batiments.md#marché) 🟢 (décision 100, 22/12) : de l'or contre du bois ou de la nourriture, à un prix qui monte à chaque achat et redescend avec le temps. Il ne demande ni monnaie ni technique.
 
 | Élément | Règle | Statut |
 |---|---|---|

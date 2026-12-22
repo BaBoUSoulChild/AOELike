@@ -209,13 +209,18 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Si elle est détruite | Le forgeron sort ; la commande en cours attend une forge debout 🟢 |
 
 ### Marché
-**Backlog** (#87). Le commerce suit la technique « Monnaie » (#85) 🔵.
+🟢 **En jeu** en version simple (décision 100, 22/12) : de l'or contre du bois ou de la nourriture, sans fin, dès le départ. Les pièces, les marchands et les autres villages restent au backlog (#87), avec la technique « Monnaie » (#85) 🔵. Code : `Market` (`scenes/entities/market.gd`), `Trade` (`scripts/trade.gd`, le cours), `[marche]` de `batiments.cfg`.
 
-| Caractéristique | Prévu |
+| Caractéristique | Valeur |
 |---|---|
-| Matériau | Bois ou pierre 🔵 |
-| Coût, PV | 175 bois, 350 PV (version bois) 🔵 |
-| Fonction | Échanger des ressources contre des pièces, et inversement 🔵 ; prix selon l'offre et la demande 🔵 |
+| Matériau | Bois ou pierre 🔵 (même dessin) 🟢 |
+| Coût, PV | 175 bois, 350 PV (version bois) 🔵 🟢 ; travail 200, 3 × 3 tuiles 🟡 |
+| Condition | Aucune : ni or, ni technique, pour dépanner un village à sec 🟡 |
+| Échange | Depuis sa fiche : 20 or contre 100 bois ou contre 80 nourriture, tout de suite 🟡 |
+| Prix | Chaque achat ajoute 15 % du prix de base, quelle que soit la ressource donnée ; il redescend d'un achat toutes les 2 minutes 🟡. En régime régulier : environ 10 or par minute au prix de base |
+| Plusieurs marchés | Le prix est commun à tout le village 🟡 |
+| Apparence | Petite halle de bois au toit rose, étal à l'auvent rayé, balance et pièces, bûches, sacs et cageots (`make_market.py`) ; pas de couche de neige 🟢 |
+| S'il est détruit | Plus d'échange ; le cours continue de redescendre 🟢 |
 
 ### Hutte de sorcière
 🟢 **En jeu** (sprint 19, #78 ; depuis #183, c'est celle de la sorcière de la forêt). `WitchHut` (`scenes/entities/witch_hut.gd`), `[hutte_sorciere]` de `batiments.cfg`.

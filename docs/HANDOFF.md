@@ -54,6 +54,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Zoom et coucou sur le personnage choisi** | un clic ou un tap sur un seul personnage : la vue zoome sur lui, il fait coucou de la main (décision 93, sans ticket) | livré (PR #232), ✅ fusionné (PR #233) ; babil et dézoom centré (PR #234), PR de regroupement du 22/12 |
 | **Des coups d'outils expressifs** | hache, marteau, épée et pioche : élan, traînée, impact et éclat de bande dessinée (décision 94, sans ticket) | livré (PR #237), PR de regroupement du 22/12 |
 | **Les dessins qui manquaient** | le chevalier fait coucou depuis sa selle ; le métal céleste porté et sa pastille ont leurs dessins, au lieu de ceux de l'or (22/12, sans ticket) | livré, PR à fusionner |
+| **L'or, la pierre et le marché** | rochers doublés et isolés loin de la ville (décision 99), marché simple (décision 100, sans ticket) | livré, PR à fusionner |
 | 22 — Recherche et développement | #85 bibliothèque et techniques (PR #219) ; #86 forge (PR #220) ; #77 livré | livré, ✅ fusionné (PR #233) |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
@@ -805,6 +806,15 @@ Demande du PO du 21/12, capture de l'écran « Victoire ! » à l'appui : « res
 - La cueillette et la moisson (22/12, décision 96, PR à fusionner) : la faucille au champ (`UnitAnimations.REAP`), la main et le panier aux baies (`GATHER`), pour le villageois, l'artisan et le soldat ; poses dans `GESTURES` (`make_humans_v2.py`). Au buisson, il se tient à portée de main (`ResourceNode.BUSH_SLOT_RADIUS`) et son corps ne bouge que d'un pixel (retour du PO, 22/12). La viande se découpe au couteau, les genoux pliés (`BUTCHER`, `ResourceNode.CARCASS_SLOT_RADIUS`). Sans dessin, pas de geste : le chevalier.
 - Animations : le PO laisse Claude les mener sans demander (22/12) ; il valide sur des images et un mp4.
 - Le marteau des chantiers (22/12, décision 95, PR à fusionner) : le villageois et le soldat bâtissent et réparent au marteau (`UnitAnimations.BUILD`, `<qui>_build_<direction>.png`). Le chevalier, en selle, et la sorcière gardent leur arme. Un coup commencé garde son outil jusqu'au bout (`Unit._swing_name`). L'atelier est à republier après la fusion.
+
+## L'or, la pierre et le marché (22/12, décisions 99 et 100)
+- Constat (120 cartes, avant) : 3 200 or et 4 500 pierre par carte ; une ville, les recherches, 20 combattants et 3 navires demandent 2 165 or, 3 585 avec la forge et la moitié de l'armée à remplacer. Rien ne renouvelait l'or.
+- Rochers à 100 (`carte.cfg [gisements] quantite`), filons du séisme compris. `MapGen._deposit_spot` : 120 m au moins (`distance_min`), loin du camp ennemi (`distance_camp`) ; `_fair_start` : 3 rochers de chaque vers 50 m. Ils ne sont plus retirés sous l'interface du départ, car ils sont comptés. Sur une petite carte, la distance est réduite (30 % du côté).
+- Le départ reste jouable : trois villageois rapportent 110 or (de quoi finir une caserne et former 3 soldats) en moins d'une minute, et les 300 en moins de 2 minutes (4 cartes).
+- Une partie enregistrée avant garde ses rochers et leurs quantités (vérifié avec une vraie sauvegarde de l'ancienne version).
+- Marché : `Market`, `Trade` (cours commun, sauvegardé sous « marche »), boutons dans `BuildingPanel`, récits `marche_finie` et `echange`, article `marche`. L'atelier pixel art est à republier.
+- Le menu « Construire » (19 lignes avec le marché) débordait de l'écran en 960 × 540 : lignes plus basses quand la place manque (`BuildMenu.set_compact`, le même code que la PR 245 ; avec les ports, 23 lignes tiennent).
+- 🟡 Toutes les valeurs du marché ; 3 rochers au départ ; 120 m.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

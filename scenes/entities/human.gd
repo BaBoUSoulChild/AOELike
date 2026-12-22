@@ -660,7 +660,7 @@ func get_depot_position() -> Vector2:
 
 ## Ce que fait ce personnage, pour l'icône au-dessus de sa tête (#151). Elle
 ## montre ce qu'il vise plutôt que son outil (choix du PO du 19/12/2026) :
-## « bois », « pierre », « or », « baies », « ble » (un champ), « viande »
+## « bois », « pierre », « or », « metal », « baies », « ble » (un champ), « viande »
 ## (une bête abattue, ou chassée), « chantier », « reparation » (réparer ou
 ## entretenir), « ennemi », « siege » (un bâtiment), « entrainement »,
 ## « repos », ou "" (sans ordre, ou en marche).
@@ -671,8 +671,10 @@ func activity() -> String:
 			match kind:
 				ResourceNode.Type.WOOD:
 					return "bois"
-				ResourceNode.Type.GOLD, ResourceNode.Type.METAL:
+				ResourceNode.Type.GOLD:
 					return "or"
+				ResourceNode.Type.METAL:
+					return "metal"
 				ResourceNode.Type.STONE:
 					return "pierre"
 				_:

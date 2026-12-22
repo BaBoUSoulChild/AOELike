@@ -9,11 +9,11 @@ func wants_berries() -> bool:
 
 func run() -> void:
 	# les dessins : ce que vise le personnage, 18 × 18, montrés à l'échelle 1
-	var sizes_ok: bool = ActionIcons.TEXTURES.size() == 12
+	var sizes_ok: bool = ActionIcons.TEXTURES.size() == 13
 	for key: String in ActionIcons.TEXTURES:
 		sizes_ok = sizes_ok and (ActionIcons.TEXTURES[key] as Texture2D).get_size() == Vector2(18, 18)
 		sizes_ok = sizes_ok and SelectionPanel.TASK_WORDS.has(key)
-	check(sizes_ok, "douze icônes de 18 × 18, chacune avec sa tâche en mots dans la fiche")
+	check(sizes_ok, "treize icônes de 18 × 18, chacune avec sa tâche en mots dans la fiche")
 	check(is_equal_approx(game.START_ZOOM, 0.45), "zoom de départ : 0,45 (audit de la V1, #166)")
 	var icons: ActionIcons = game._action_icons
 	check(icons != null and icons.is_inside_tree(), "la couche des icônes d'action est en place")
@@ -23,6 +23,13 @@ func run() -> void:
 	await _check_gather(v, nearest_resource(ResourceNode.Type.WOOD, tc.position), "bois", "du bois")
 	await _check_gather(v, nearest_resource(ResourceNode.Type.GOLD, tc.position), "or", "de l'or")
 	await _check_gather(v, nearest_resource(ResourceNode.Type.STONE, tc.position), "pierre", "de la pierre")
+	var spot: Vector2i = free_site("maison", game.TC_TILE + Vector2i(6, 2))
+	var vein: ResourceNode = game._add_resource(ResourceNode.Type.METAL, spot, false, TreeSizes.DEFAULT, TreeSizes.DEFAULT_SPECIES, 0, 60)
+	await _check_gather(v, vein, "metal", "du métal céleste")
+	game._resource_nodes.erase(vein)
+	vein.queue_free()
+	v.stop()
+	await frames(1)
 	var bush: ResourceNode = null
 	for n: ResourceNode in game._resource_nodes:
 		if n.berries and not n.is_depleted() and (bush == null or n.position.distance_to(tc.position) < bush.position.distance_to(tc.position)):

@@ -15,7 +15,8 @@ sabots à la ligne 97.
 Écrit dans assets/shared/units/ : knight.png (repos, de face),
 knight_idle_<d>.png (une image : le repos, comme les autres humains),
 knight_walk_<d>.png (4 images : le pas), knight_attack_<d>.png (6 images
-de 128 × 100, le geste des humains à pied ; seules avec --coups), knight_death.png (de profil, le
+de 128 × 100, le geste des humains à pied ; seules avec --coups),
+knight_wave.png (4 images de face : le coucou ; seul avec --wave), knight_death.png (de profil, le
 cheval se couche sur le flanc) ; et assets/shared/ui/portrait_knight.png.
 Relancer ce script écrase les retouches faites dans l'atelier.
 """
@@ -349,6 +350,35 @@ def make_swings():
     return strips
 
 
+def wave_frame(f):
+    """Le coucou, de face : l'épée au fourreau, le bras levé et la main qui va
+    et vient (hm.wave_frame) ; le cheval ne fait que hocher la tête, d'un
+    pixel, et le cavalier ne bouge pas sur sa selle."""
+    g = G()
+    h = Big(g)
+    hm.use('knight')
+    horse_front(h, f, 'idle')
+    for x in range(CX - 9, CX + 9):
+        h.put(x, 16, 'B'); h.put(x, 17, 'b')
+    _low, up, _bob = hm.wave_frame('s', f)
+    ox, oy = CX - 20, h.y(16) - 44
+    for x, y, c in up.cells():
+        if y <= 44:
+            g.put(x + ox, y + oy, c)
+    _legs_rider(h, 's', 0, 0)
+    horse_front(h, f, 'idle')
+    return G(), g, 0
+
+
+def make_wave():
+    """knight_wave.png : 4 images de 96 × 100, de face."""
+    out = Image.new('RGBA', (96 * 4, 100))
+    for f in range(4):
+        out.alpha_composite(hm.render(wave_frame(f)), (96 * f, 0))
+    out.save(OUT / "knight_wave.png")
+    return out
+
+
 def death_frame(f):
     """Le cheval s'affaisse : les jambes se plient sous lui, le corps descend
     et penche vers l'avant ; le cavalier glisse avec lui."""
@@ -386,6 +416,9 @@ def main():
     if "--coups" in sys.argv:
         make_swings()
         return
+    if "--wave" in sys.argv:
+        make_wave()
+        return
     for anim in ('idle', 'walk'):
         for d in DIRS:
             st = strip(d, anim)
@@ -395,6 +428,7 @@ def main():
                 st.save(OUT / f"knight_{anim}_{d}.png")
             sheet.append(st)
     make_swings()
+    sheet.append(make_wave())
     hm.render(knight_frame('s', 0, 'idle')).save(OUT / "knight.png")
     death = Image.new('RGBA', (96 * 4, 100))
     for f in range(4):

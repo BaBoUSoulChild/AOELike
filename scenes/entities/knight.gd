@@ -38,6 +38,8 @@ const ATTACK_TEXTURES: Array[Texture2D] = [
 ]
 ## Mort : le cheval s'affaisse, jambes pliées (vu de profil, retourné à gauche).
 const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/knight_death.png")
+## Coucou de la main, de face, en selle (22/12).
+const WAVE_TEXTURE: Texture2D = preload("res://assets/shared/units/knight_wave.png")
 const FRAMES: int = 4
 const ATTACK_FRAMES: int = 6
 ## L'éclat de ses coups (e, se, s, ne, n) : au-delà de la tête du cheval, là
@@ -77,4 +79,5 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims.add_clip(UnitAnimations.WALK, WALK_TEXTURES, FRAMES, WALK_FPS)
 		_shared_anims.add_swing(UnitAnimations.ATTACK, ATTACK_TEXTURES, Villager.ATTACK_TIMES, Villager.ATTACK_LEAD, Villager.ATTACK_IMPACT)
 		_shared_anims.add_clip(UnitAnimations.DEATH, [DEATH_TEXTURE], FRAMES, Villager.DEATH_FPS, false)
+		_shared_anims.add_clip(UnitAnimations.WAVE, [WAVE_TEXTURE], FRAMES, Villager.WAVE_FPS)
 	return _shared_anims

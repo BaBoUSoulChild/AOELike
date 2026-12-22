@@ -392,6 +392,7 @@ func _ready() -> void:
 	_plan_map()
 	_generate_tilemap()
 	_build_ground()
+	_build_marine()
 	_register_water()
 	_build_trails()
 	_spawn_town_center()
@@ -405,6 +406,7 @@ func _ready() -> void:
 	_build_help_and_toasts()
 	_build_narration()
 	_spawn_resources()
+	marine.place_shoals()
 	_spawn_starting_villagers()
 	if small_game:
 		_spawn_small_game()
@@ -473,6 +475,7 @@ func _exit_tree() -> void:
 	Unit.care_point = Vector2.INF
 	if PathGrid.current == path_grid:
 		PathGrid.current = null
+		PathGrid.sea = null
 
 # -------------------------------------------------------------------------------
 # Le temps qui passe (#57)
@@ -562,6 +565,7 @@ func apply_season(force: bool = true) -> void:
 	var progress: float = season_progress()
 	ResourceNode.crops_grow = climate.crops_grow(season)
 	ResourceNode.berry_factor = climate.berry_factor(season)
+	Shoal.factor = climate.fish_factor(season)
 	if _ground != null:
 		_ground.set_season(climate.grass_tint_at(season, progress))
 	var key := Vector2(season, progress)
@@ -1195,7 +1199,7 @@ func _build_path_grid() -> void:
 ## Les arbres, les rochers d'or et de pierre bouchent leur tuile ; un
 ## buisson, une carcasse ou un champ se traversent.
 static func blocks_path(n: ResourceNode) -> bool:
-	if n.is_depleted() or n.debris:
+	if n.is_depleted() or n.debris or n.fish:
 		return false  # un tas de débris se traverse (#74)
 	return n.resource_type == ResourceNode.Type.WOOD or n.resource_type == ResourceNode.Type.GOLD \
 		or n.resource_type == ResourceNode.Type.STONE or n.resource_type == ResourceNode.Type.METAL
@@ -1244,6 +1248,8 @@ func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 	# on contourne le bâtiment, sauf un champ que l'on traverse (#131)
 	if not b.is_walkable() and not b is Dike:
 		_block(b, tiles)
+	if b is Port:
+		marine.register_port(b as Port)
 	_buildings.append(b)
 	b.unit_produced.connect(_on_unit_produced)
 	b.room_check = _has_room
@@ -1270,8 +1276,12 @@ func _unregister_building(b: Building) -> void:
 		_open_dike(b)
 		_relink_dikes(b.tiles[0])
 	for t: Vector2i in b.tiles:
-		_occupied_tiles.erase(t)
+		# sous un port (#223), l'eau reste de l'eau
+		if not is_water_tile(t):
+			_occupied_tiles.erase(t)
 	_unblock(b)
+	if b is Port:
+		marine.unregister_port(b as Port)
 	_buildings.erase(b)
 	if _selected_building == b:
 		_select_building(null)
@@ -1391,7 +1401,8 @@ func produce(class_id: String, b: Building) -> bool:
 	if b.is_ruined():
 		notify(ToastStack.Category.REFUSAL, "%s est en ruine" % b.the_name(true))
 		return false
-	if _population_total() + UnitStats.production_places(class_id) > pop_capacity():
+	# un bateau (#223) ne prend pas de place : son équipage en a déjà une
+	if UnitStats.production_places(class_id) > 0 and _population_total() + UnitStats.production_places(class_id) > pop_capacity():
 		if pop_capacity() >= POP_LIMIT:
 			notify(ToastStack.Category.REFUSAL, "Population maximum atteinte (%d)" % POP_LIMIT)
 		else:
@@ -1412,6 +1423,8 @@ func _on_unit_produced(b: Building, class_id: String) -> void:
 		play_sfx("piece")
 	if UnitStats.class_sheet(class_id).get("famille", "") == "humain":
 		_on_villager_produced(b, class_id)
+	elif Boat.is_boat_class(class_id) and b is Port:
+		marine.launch(class_id, b as Port)
 
 ## Le portrait d'une classe : boutons de production et toasts.
 func _portrait(class_id: String) -> Texture2D:
@@ -1424,6 +1437,8 @@ func _portrait(class_id: String) -> Texture2D:
 			return Knight.PORTRAIT
 		"sorciere":
 			return Witch.PORTRAIT
+		"barque", "transport", "guerre":
+			return Boat.PORTRAITS[class_id]
 	return PORTRAIT_VILLAGER
 
 ## « un villageois », « une soldate », « un artisan » (#46) : pour les toasts.
@@ -1788,6 +1803,8 @@ static func footprint_center(tile: Vector2i, n: int) -> Vector2:
 ## Peut-on poser ce bâtiment ici ? Toute son emprise sur la carte, sur des
 ## tuiles libres (pas de ressource ni d'autre bâtiment).
 func can_place(type_id: String, tile: Vector2i) -> bool:
+	if Marine.is_shore_building(type_id):
+		return marine.site_side(type_id, tile) != Vector2i.ZERO
 	for t: Vector2i in footprint_tiles(tile, BuildingCatalog.footprint_tiles(type_id)):
 		if not IsoUtils.in_bounds(t, Vector2i(MAP_W, MAP_H)) or _fault_tiles.has(t):
 			return false
@@ -1826,6 +1843,9 @@ func move_ghost(world_pos: Vector2) -> void:
 	var n: int = BuildingCatalog.footprint_tiles(_placing)
 	var c: float = (n - 1) / 2.0
 	var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(world_pos) - Vector2(c, c))
+	# un port se cale sur la rive toute proche (#223)
+	if Marine.is_shore_building(_placing):
+		tile = marine.snap_site(_placing, tile)
 	_ghost_tile = tile
 	_ghost_has_spot = true
 	_ghost.position = footprint_center(tile, n)
@@ -1837,7 +1857,7 @@ func confirm_placement() -> void:
 	if _placing == "" or not _ghost_has_spot:
 		return
 	if not can_place(_placing, _ghost_tile):
-		notify(ToastStack.Category.REFUSAL, MSG_NO_ROOM)
+		notify(ToastStack.Category.REFUSAL, Marine.MSG_NOT_SHORE if Marine.is_shore_building(_placing) else MSG_NO_ROOM)
 		return
 	var cost: Dictionary = BuildingCatalog.cost(_placing, _placing_material)
 	if not can_afford(cost):
@@ -2102,6 +2122,7 @@ func _build_construction_ui() -> void:
 	_cave_panel.position = _left_column
 	$UILayer.add_child(_cave_panel)
 	_cave_panel.release_requested.connect(func() -> void: release_cave(_selected_cave))
+	marine.build_panel($UILayer)
 	# leur vraie taille tout de suite : les ressources s'écartent de leur place
 	_build_menu.reset_size()
 	_building_panel.reset_size()
@@ -2197,13 +2218,19 @@ func _layout_left_panels() -> void:
 		if key != _menu_fit_key:
 			_menu_fit_key = key
 			_build_menu.set_columns(1)
+			_build_menu.set_compact(false)
 			_menu_beside = false
+			# un peu trop haut : des lignes plus basses suffisent
 			if y + _build_menu.size.y > bottom:
+				_build_menu.set_compact(true)
+			if y + _build_menu.size.y > bottom:
+				_build_menu.set_compact(false)
 				_build_menu.set_columns(2)
 			# toujours trop haut (la fiche d'un seul personnage, deux camps de
 			# plus au sprint 15) : le menu se met à droite de la fiche, sur une colonne
 			if y + _build_menu.size.y > bottom and _selection_panel.visible:
 				_build_menu.set_columns(1)
+				_build_menu.set_compact(_left_column.y + _build_menu.size.y > bottom)
 				_menu_beside = true
 		if _menu_beside:
 			_build_menu.position = Vector2(_selection_panel.position.x + _selection_panel.size.x + 6.0, _left_column.y)
@@ -2243,7 +2270,7 @@ func _update_cataclysm_panel() -> void:
 	if cataclysm_panel == null or _cataclysm_button == null:
 		return
 	var busy: bool = false
-	for c: Control in [_selection_panel, _build_menu, _building_panel, _cave_panel, _multi_bar]:
+	for c: Control in [_selection_panel, _build_menu, _building_panel, _cave_panel, _multi_bar, marine.panel]:
 		if c != null and c.visible:
 			busy = true
 	cataclysm_panel.visible = _cataclysm_button.button_pressed and not busy
@@ -2306,7 +2333,7 @@ func pop_capacity() -> int:
 ## Une unité prête peut-elle sortir (#90) ? Il faut une place libre pour
 ## elle, sans compter le reste de la file.
 func _has_room(class_id: String) -> bool:
-	return population_used() + UnitStats.production_places(class_id) <= pop_capacity()
+	return UnitStats.production_places(class_id) == 0 or population_used() + UnitStats.production_places(class_id) <= pop_capacity()
 
 ## Places occupées par les vivants (#47) : un chevalier en prend deux.
 func population_used() -> int:
@@ -3009,6 +3036,10 @@ func _on_sheltered(u: Unit) -> void:
 		_selected_units.erase(h)
 		narrate("grotte_abri", {"places": Cave.CAPACITY}, h)
 		_layout_left_panels()
+	elif h != null and h.is_aboard():
+		# à bord (#223) : Marine le raconte
+		_selected_units.erase(h)
+		_layout_left_panels()
 	elif h != null and h.is_in_refuge():
 		# l'alarme des apocalypses (#60) : ce n'est pas la peur qui l'y mène
 		_selected_units.erase(h)
@@ -3045,6 +3076,16 @@ func _check_caves(delta: float) -> void:
 ## bouchées), on n'y bâtit pas, rien n'y pousse (tuiles prises).
 var _water_tiles: Dictionary = {}
 
+## La marine (#223) : l'eau navigable, les ports, les bateaux.
+var marine: Marine = null
+
+func _build_marine() -> void:
+	PathGrid.sea = null
+	marine = Marine.new()
+	marine.name = "Marine"
+	marine.game = self
+	add_child(marine)
+
 func _register_water() -> void:
 	if plan == null:
 		return
@@ -3054,6 +3095,8 @@ func _register_water() -> void:
 		_occupied_tiles[t] = true
 	if path_grid != null and not tiles.is_empty():
 		path_grid.mark_water(tiles)
+		PathGrid.sea = path_grid.water_grid()
+		marine.map_basins()
 
 ## Vrai si cette tuile est de l'eau.
 func is_water_tile(t: Vector2i) -> bool:
@@ -3664,6 +3707,8 @@ func _adopt_human(v: Human, pos: Vector2) -> Human:
 		speak(u, "refus_bibliotheque" if w is Library else "refus_forge"))
 	# la forge (#86) : il a pris une arme ou une armure en métal céleste
 	v.equipped.connect(_on_equipped)
+	v.boat_full.connect(func(_u: Human, b: Boat) -> void:
+		notify(ToastStack.Category.REFUSAL, Marine.MSG_BOAT_FULL % b.capacity(), b.position))
 	v.exhausted.connect(func(u: Unit) -> void:
 		narrate("epuise", {}, u)
 		speak(u, "epuise"))
@@ -3744,7 +3789,9 @@ func _make_human(class_id: String) -> Human:
 	return VILLAGER_SCENE.instantiate() as Human
 
 ## Un coup de hache ou de pioche : copeaux, éclats (#51).
-func _on_struck(_h: Human, resource: ResourceNode) -> void:
+func _on_struck(h: Human, resource: ResourceNode) -> void:
+	if resource.fish:
+		speak(h, "ca_mord")
 	match resource.resource_type:
 		ResourceNode.Type.WOOD:
 			play_sfx("hache", resource.global_position)
@@ -4082,6 +4129,7 @@ func _on_villager_collected(resource_type: int, amount: int) -> void:
 
 func _deselect_all() -> void:
 	_unselect_cave()
+	marine.deselect()
 	for v: Human in _selected_units:
 		if is_instance_valid(v):
 			v.set_selected(false)
@@ -4124,7 +4172,7 @@ func _order_reply(kind: String, units: Array[Human]) -> void:
 ## L'encadré du narrateur ne couvre jamais une fiche, un menu ou la
 ## mini-carte (#150) : il se pose entre eux, ou attend.
 func _set_narrator_blockers() -> void:
-	for c: Control in [_selection_panel, _build_menu, _building_panel, _cave_panel, _multi_bar, _mini_map,
+	for c: Control in [_selection_panel, _build_menu, _building_panel, _cave_panel, marine.panel, _multi_bar, _mini_map,
 			_produce_button, _artisan_button, cataclysm_panel]:
 		if c != null:
 			_narrator_box.blockers.append(c)
@@ -4288,6 +4336,8 @@ func help_text() -> String:
 		if _touch_mode:
 			return "%s · Tap : récolter, bâtir, attaquer, déposer ou déplacer · Tap sur un autre : le sélectionner · ✕ : désélectionner" % who
 		return "%s · Clic droit : récolter, bâtir, attaquer, déposer ou déplacer · Ctrl+clic : ajouter ou retirer · Clic dans le vide : désélectionner" % who
+	if marine.has_selection():
+		return marine.help_text(tap)
 	var b: Building = _selected_building
 	if b != null and is_instance_valid(b):
 		if b.is_ruined():
@@ -5306,6 +5356,9 @@ func _select_in_rect(a: Vector2, b: Vector2, add: bool = false) -> void:
 	for v: Human in _villagers:
 		if v.can_be_picked() and rect.has_point(canvas * v.position):
 			v.set_selected(true)
+	# aucun personnage dans le rectangle : les bateaux (#223)
+	if _selected_units.is_empty() and not add:
+		marine.select_in_rect(rect, canvas)
 
 # -------------------------------------------------------------------------------
 # Logique d'action
@@ -5316,6 +5369,9 @@ func _select_in_rect(a: Vector2, b: Vector2, add: bool = false) -> void:
 ## sur la Maison commune intacte, ceux qui portent quelque chose vont le
 ## déposer ; sur une ruine, aucun ordre ; ailleurs, déplacement.
 func _handle_right_action(world_pos: Vector2) -> void:
+	if marine.has_selection() and _selected_units.is_empty():
+		marine.order(world_pos)
+		return
 	if _selected_units.is_empty():
 		return
 	# une tâche hors du métier (un chevalier sur un arbre) : ceux dont c'est
@@ -5337,7 +5393,7 @@ func _handle_right_action(world_pos: Vector2) -> void:
 ## La tâche que donnerait un clic droit ici : « recolter », « construire »
 ## (bâtir ou réparer), ou "" (se déplacer, attaquer, déposer…).
 func order_task_at(world_pos: Vector2) -> String:
-	if _hostile_unit_at(world_pos) != null:
+	if _hostile_unit_at(world_pos) != null or marine.boat_at(world_pos) != null:
 		return ""
 	if _find_resource_at(world_pos) != null:
 		return "recolter"
@@ -5370,6 +5426,8 @@ func task_words(world_pos: Vector2, task: String) -> String:
 		return "moissonner"
 	if res.berries:
 		return "cueillir des baies"
+	if res.fish:
+		return "pêcher"
 	return ["couper du bois", "miner de l'or", "dépecer le gibier", "tailler la pierre",
 		"extraire le métal céleste"][res.resource_type]
 
@@ -5436,14 +5494,26 @@ func _do_right_action(world_pos: Vector2) -> void:
 			foe.mark_as_target()
 			_order_reply("ordre_attaque", attackers)
 		return
+	# un des bateaux du village (#223) : ils montent à bord
+	var boat: Boat = marine.boat_at(world_pos)
+	if boat != null:
+		marine.order_board(boat, _selected_units.duplicate())
+		return
 	var res: ResourceNode = _find_resource_at(world_pos)
 	if res != null:
 		var workers: Array[Human] = willing(_selected_units)
 		if workers.is_empty():
 			return
+		# un banc au large (#224) : il faut une barque
+		if res is Shoal and not (res as Shoal).in_reach_of_shore():
+			notify(ToastStack.Category.REFUSAL, Marine.MSG_OFFSHORE)
+			return
 		for v: Human in workers:
 			v.go_collect(res, _town_center.get_deposit_position())
 		var reply: String = ["ordre_bois", "ordre_or", "ordre_nourriture", "ordre_pierre", "ordre_metal"][res.resource_type]
+		if res.fish:
+			reply = "ordre_peche"
+			narrate("premiere_peche")
 		_order_reply("ordre_moisson" if res.farm != null else ("ordre_baies" if res.berries else reply), workers)
 		return
 	# un champ en chaume : on le ressème, puis on le moissonne (#71)
@@ -5543,7 +5613,8 @@ func _handle_tap(world_pos: Vector2) -> void:
 		_multi_tap(world_pos)
 		return
 	if _selected_units.is_empty():
-		_handle_select(world_pos, true)
+		if not marine.handle_tap(world_pos):
+			_handle_select(world_pos, true)
 		return
 	if sheet_open():
 		fold_panels()
@@ -5571,7 +5642,8 @@ func _handle_tap(world_pos: Vector2) -> void:
 		_select_unit(own)
 		_zoom_pick = own
 		return
-	if foe == null and _find_resource_at(world_pos) == null and _depleted_resource_at(world_pos) == null:
+	if foe == null and marine.boat_at(world_pos) == null and _find_resource_at(world_pos) == null \
+			and _depleted_resource_at(world_pos) == null:
 		var b: Building = _building_at(world_pos)
 		if b != null:
 			if not tap_order_makes_sense(b):
@@ -5776,6 +5848,10 @@ func _is_hidden_at(v: Human, world_pos: Vector2) -> bool:
 ## plus proche, à TAP_RADIUS pixels près (#120).
 func _handle_select(world_pos: Vector2, tolerant: bool = false) -> void:
 	var stack: Array[Human] = _villagers_at(world_pos)
+	var boat: Boat = marine.boat_at(world_pos) if stack.is_empty() else null
+	if boat != null:
+		marine.select([boat])
+		return
 	if stack.is_empty() and tolerant and _building_at(world_pos) == null and _cave_at(world_pos) == null:
 		var near: Human = _nearest_own_unit(world_pos)
 		if near != null:
@@ -6593,7 +6669,7 @@ func sound_alarm() -> int:
 	for v: Human in _villagers:
 		if not is_instance_valid(v) or v.is_dead() or v.faction != Unit.Faction.PLAYER:
 			continue
-		if v.is_in_hospital() or v.is_in_cave() or v.is_in_workshop():
+		if v.is_in_hospital() or v.is_in_cave() or v.is_in_workshop() or v.is_aboard():
 			continue
 		var best: Building = null
 		var best_d: float = INF
@@ -7345,6 +7421,9 @@ func _tsunami_struck(e: Apocalypses.Event) -> void:
 ## personnages emportés vers l'intérieur et blessés (sauf à l'abri), les
 ## arbres en feu s'éteignent.
 func tsunami_ring(ts: Tsunami, ring: Dictionary, index: int) -> void:
+	# les ports et les bateaux d'abord (#229) : la vague vient de la mer
+	if index == 0:
+		marine.tsunami_struck(ts)
 	var f: float = ts.strength_at(index)
 	for b: Building in _buildings.duplicate():
 		if not is_instance_valid(b) or b.is_ruined() or not b.built or b is Dike:
@@ -7441,7 +7520,8 @@ func _on_tsunami_finished(ts: Tsunami) -> void:
 	var parts: Array[String] = []
 	for item: Array in [["batiments", "bâtiment touché", "bâtiments touchés"], ["detruits", "détruit", "détruits"],
 			["emportes", "habitant emporté", "habitants emportés"], ["digues_tenues", "digue a tenu", "digues ont tenu"],
-			["digues_cedees", "digue a cédé", "digues ont cédé"]]:
+			["digues_cedees", "digue a cédé", "digues ont cédé"], ["ports", "port frappé", "ports frappés"],
+			["bateaux", "bateau touché", "bateaux touchés"], ["bateaux_perdus", "bateau brisé", "bateaux brisés"]]:
 		var n: int = int(b[item[0]])
 		if n > 0:
 			parts.append("%d %s" % [n, item[1] if n == 1 else item[2]])
@@ -7456,6 +7536,8 @@ func _on_tsunami_finished(ts: Tsunami) -> void:
 		notify(ToastStack.Category.PRODUCTION, "Sur la plage : %d bois flotté et %d nourriture de poissons à ramasser" % [
 			int(b["bois"]), int(b["poissons"])], at)
 	narrate("tsunami_fini", vars)
+	if int(b["bateaux"]) + int(b["ports"]) > 0:
+		narrate("tsunami_marine", {"bateaux": int(b["bateaux"]), "brises": int(b["bateaux_perdus"]), "ports": int(b["ports"])})
 
 ## Reprend un tsunami sauvegardé, là où il en était.
 func restore_tsunami(d: Dictionary) -> Tsunami:

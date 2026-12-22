@@ -30,6 +30,7 @@ const TEXTURES: Dictionary = {
 	"pierre": preload("res://assets/shared/ui/action_pierre.png"),
 	"or": preload("res://assets/shared/ui/action_or.png"),
 	"baies": preload("res://assets/shared/ui/action_baies.png"),
+	"poisson": preload("res://assets/shared/ui/action_poisson.png"),
 	"ble": preload("res://assets/shared/ui/action_ble.png"),
 	"viande": preload("res://assets/shared/ui/action_viande.png"),
 	"chantier": preload("res://assets/shared/ui/action_chantier.png"),

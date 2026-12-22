@@ -134,6 +134,8 @@ var food_offset: Vector2 = Vector2.ZERO
 var food_scale: float = SPRITE_SCALE
 ## Vrai pour un buisson de baies (#103), faux pour une carcasse.
 var berries: bool = false
+## Un banc de poissons (#224) : la classe Shoal, dans l'eau.
+var fish: bool = false
 ## Un tas de débris (#74) : ce que la faille du séisme a rejeté sur ses bords
 ## (rondins, pierres, or). Bas, il se traverse ; vide, il disparaît.
 var debris: bool = false

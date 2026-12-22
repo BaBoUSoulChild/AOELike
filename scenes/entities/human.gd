@@ -47,6 +47,8 @@ static var NEXT_RESOURCE_TILES: float = Distances.tiles("village", "voisinage", 
 var carry_textures: Dictionary = {}
 
 var _target_resource: ResourceNode = null
+## Il pêche (#224) : son banc épuisé, il en cherche un autre, pas de la viande.
+var _fishes: bool = false
 var _gather_type: int = 0
 var _last_resource_pos: Vector2 = Vector2.ZERO
 var _depot_pos: Vector2 = Vector2.ZERO
@@ -99,6 +101,8 @@ signal trained(unit: Human, hurt: bool)
 signal left_map(unit: Human)
 ## Un atelier (#85, #86) : arrivé à la porte, il l'a trouvé plein.
 signal workshop_full(unit: Human, workshop: Workshop)
+## Un bateau (#223) : arrivé sur la rive, il n'y a plus de place à bord.
+signal boat_full(unit: Human, boat: Boat)
 ## La forge (#86) : il y a pris une arme ou une armure en métal céleste.
 signal equipped(unit: Human, weapon: bool, armor: bool)
 
@@ -113,6 +117,7 @@ func _process(delta: float) -> void:
 		_update_retired(delta)
 		return
 	super._process(delta)
+	_update_fishing_line()
 	mood.wounded = 0.0 if health.dead else 1.0 - health.ratio()
 	_update_mood_conditions(delta)
 	mood.update(delta)
@@ -303,6 +308,11 @@ func _leave_shelter() -> void:
 		_in_cave = null
 		position = cave.entrance()
 		cave.forget(self)
+	if _in_boat != null:
+		var boat: Boat = _in_boat
+		_in_boat = null
+		position = boat.landing_place(0)
+		boat.forget(self)
 	if _rest_house != null:
 		_rest_house = null
 		remove_from_group(HOUSE_REST_GROUP)
@@ -370,6 +380,9 @@ func current_activity() -> String:
 	# peu, épuisé
 	if _in_workshop != null:
 		return Life.REST if _workshop_resting else _in_workshop.activity()
+	# à bord (#223) : le pêcheur pêche, l'équipage se bat, les autres soufflent
+	if _in_boat != null:
+		return _in_boat.crew_activity()
 	match _state:
 		State.COLLECTING:
 			return Life.HARVEST
@@ -384,7 +397,7 @@ func current_activity() -> String:
 ## Dans un atelier, l'épuisement ne le fait pas sortir : il souffle sur
 ## place (_check_workshop).
 func can_collapse_from_fatigue() -> bool:
-	return _in_workshop == null and super.can_collapse_from_fatigue()
+	return _in_workshop == null and _in_boat == null and super.can_collapse_from_fatigue()
 
 ## Arrêté (libre, sans ordre en cours) ou en train de récolter.
 func is_settled() -> bool:
@@ -397,6 +410,7 @@ func _update_state(delta: float) -> void:
 	_check_workshop()
 	_check_equip()
 	_check_refuge()
+	_check_boat()
 	match _state:
 		State.GOING_TO_RES:
 			if not _has_resource():
@@ -406,6 +420,7 @@ func _update_state(delta: float) -> void:
 			var slot: Vector2 = _target_resource.position + _target_resource.claim_slot(self)
 			if _move_towards(slot, delta, Vector2.ZERO):
 				_collect_timer = 0.0
+				_bite_in = Shoal.bite_time()
 				# une charge d'un autre type est jetée quand il se met au travail
 				if _carry_type != _gather_type:
 					_carry_amount = 0
@@ -417,18 +432,28 @@ func _update_state(delta: float) -> void:
 			if not _has_resource():
 				_find_next_resource()
 				return
+			# pendant l'orage (#224), le pêcheur rentre sa ligne et attend
+			if _target_resource.fish and not Shoal.open:
+				_collect_timer = 0.0
+				return
 			# la pluie et la canicule ralentissent la récolte (#58)
 			_collect_timer += delta * Conditions.harvest
-			if _collect_timer >= collect_interval:
+			if _collect_timer >= _gather_interval():
 				_collect_timer = 0.0
+				_bite_in = Shoal.bite_time()
 				# jamais plus que ce qu'il peut porter
 				var room: int = carry_capacity - _carry_amount
 				struck.emit(self, _target_resource)
-				_carry_amount += _target_resource.collect(mini(harvest_per_tick(), room))
+				var haul: int = harvest_per_tick()
+				if _target_resource.fish:
+					haul = maxi(1, roundi(haul * Shoal.CATCH_SHARE))
+				_carry_amount += _target_resource.collect(mini(haul, room))
 				_carry_type = _gather_type
 				_carry_look = _target_resource.carry_look()
 				if _gathers_with_gesture():
 					_chop(_target_resource)
+				if _line != null:
+					_line.catch_fish()
 				if _carry_amount >= carry_capacity:
 					_head_to_depot()
 				elif _target_resource.is_depleted():
@@ -447,6 +472,7 @@ func _update_state(delta: float) -> void:
 					return
 				if _carry_amount > 0:
 					emit_signal("collected", _carry_type, _carry_amount)
+					Marine.brought_to(_depot_pos, _carry_amount)
 					_carry_amount = 0
 				# Boucle de récolte : on retourne à la même ressource, ou à une
 				# voisine du même type si elle est épuisée (#102).
@@ -505,6 +531,16 @@ func _update_state(delta: float) -> void:
 			_update_training(delta)
 		_:
 			super._update_state(delta)
+
+## Le temps d'une prise à la ligne (#224), tiré au sort à chaque lancer.
+var _bite_in: float = 0.0
+var _line: FishingLine = null
+
+func _gather_interval() -> float:
+	return _bite_in if _is_fishing() else collect_interval
+
+func _is_fishing() -> bool:
+	return is_instance_valid(_target_resource) and _target_resource.fish
 
 ## Quantité prise à chaque coup : sa force de récolte, moins 10 % dans le
 ## froid de la nuit, loin des bâtiments (#57) ; plus avec la technique
@@ -700,7 +736,11 @@ func _food_activity() -> String:
 	if is_instance_valid(_target_resource) and _target_resource.resource_type == ResourceNode.Type.FOOD:
 		if _target_resource.farm != null:
 			return "ble"
+		if _target_resource.fish:
+			return "poisson"
 		return "baies" if _target_resource.berries else "viande"
+	if _carry_look is StringName and _carry_look == Shoal.CARRY_FISH:
+		return "poisson"
 	return "baies" if _carry_look is StringName and _carry_look == ResourceNode.CARRY_BERRIES else "viande"
 
 func get_carry_type() -> int:
@@ -732,7 +772,7 @@ func _has_resource() -> bool:
 ## d'une meute. Rien autour : il rapporte ce qu'il porte, puis il attend.
 ## Pas de longue traversée de la carte sans ordre.
 func _find_next_resource() -> void:
-	var best: ResourceNode = next_resource(get_tree(), _gather_type, _last_resource_pos)
+	var best: ResourceNode = next_resource(get_tree(), _gather_type, _last_resource_pos, _fishes)
 	if best != null:
 		_target_resource = best
 		_last_resource_pos = best.position
@@ -746,10 +786,13 @@ func _find_next_resource() -> void:
 
 ## La ressource du type donné la plus proche de from, à NEXT_RESOURCE_TILES
 ## tuiles au plus, hors des zones d'alerte des meutes ; null s'il n'y en a pas.
-static func next_resource(tree: SceneTree, type: int, from: Vector2) -> ResourceNode:
+## Un pêcheur (fish) ne cherche que les bancs à portée de sa ligne ; les
+## autres n'en veulent pas.
+static func next_resource(tree: SceneTree, type: int, from: Vector2, fishing: bool = false) -> ResourceNode:
 	var ok := func(res: Object) -> bool:
 		var r := res as ResourceNode
 		return r != null and not r.is_depleted() and int(r.resource_type) == type \
+			and r.fish == fishing and (not fishing or (r as Shoal).in_reach_of_shore()) \
 			and not BoarPack.guards(tree, r.position)
 	# l'index spatial (#130) ne fouille que les cases voisines
 	if ResourceNode.index != null:
@@ -780,6 +823,7 @@ func move_to(world_pos: Vector2) -> void:
 	_workshop_target = null
 	_equip_target = null
 	_refuge_target = null
+	_boat_target = null
 	super.move_to(world_pos)
 
 # -------------------------------------------------------------------------------
@@ -838,7 +882,7 @@ static func refuge_door(b: Building) -> Vector2:
 ## Ordre de l'alarme : il garde sa tâche et court au refuge. Faux s'il ne
 ## peut pas (mort, déjà soigné à l'hôpital ou à l'abri dans une grotte).
 func go_refuge(b: Building) -> bool:
-	if is_dead() or b == null or _in_hospital != null or _in_cave != null or _in_workshop != null:
+	if is_dead() or b == null or _in_hospital != null or _in_cave != null or _in_workshop != null or _in_boat != null:
 		return false
 	if _in_refuge == b:
 		alarmed = true
@@ -1096,6 +1140,86 @@ func _check_workshop() -> void:
 		workshop_full.emit(self, w)
 
 # -------------------------------------------------------------------------------
+# Monter à bord d'un bateau (#223)
+# -------------------------------------------------------------------------------
+## Le bateau qu'il va rejoindre, ou celui où il est.
+var _boat_target: Boat = null
+var _in_boat: Boat = null
+## Noyé : il a coulé avec son bateau, trop loin de la rive.
+var drowned: bool = false
+
+## Ordre : aller à ce point de la rive et monter à bord. Faux si le bateau
+## n'a pas de place pour lui.
+func go_board(boat: Boat, spot: Vector2) -> bool:
+	if is_dead() or boat == null or not boat.can_board(self):
+		return false
+	move_to(spot)
+	_boat_target = boat
+	return true
+
+func get_boat_target() -> Boat:
+	return _boat_target
+
+func get_boat() -> Boat:
+	return _in_boat
+
+func is_aboard() -> bool:
+	return _in_boat != null
+
+## À bord, il se bat avec son navire (WarShip) : même vigilant, il ne saute
+## pas à terre devant un ennemi.
+func can_attack() -> bool:
+	return _in_boat == null and super.can_attack()
+
+## Monte à bord tout de suite (arrivé sur la rive, reprise d'une partie).
+func enter_boat(boat: Boat) -> bool:
+	if boat == null or not boat.admit(self):
+		return false
+	_boat_target = null
+	_in_boat = boat
+	position = boat.position
+	set_selected(false)
+	_enter_shelter()
+	return true
+
+## Il descend à terre, à ce point de la rive, et attend.
+func leave_boat(at: Vector2) -> void:
+	if _in_boat == null:
+		return
+	var boat: Boat = _in_boat
+	_in_boat = null
+	position = at
+	boat.forget(self)
+	_leave_shelter()
+	stop()
+
+## Il se noie avec son bateau : son corps ne reparaît pas.
+func drown() -> void:
+	_in_boat = null
+	drowned = true
+	health.kill()
+	visible = false
+
+func _check_boat() -> void:
+	if _in_boat != null:
+		if not is_instance_valid(_in_boat) or _in_boat.is_dead():
+			_in_boat = null
+			_leave_shelter()
+		return
+	if _boat_target == null or _state != State.FREE or _moving:
+		return
+	var boat: Boat = _boat_target
+	if not is_instance_valid(boat) or boat.is_dead():
+		_boat_target = null
+		return
+	if boat.takes_from(position):
+		_boat_target = null
+		if not enter_boat(boat):
+			boat_full.emit(self, boat)
+	elif not boat.is_coming():
+		_boat_target = null  # il est reparti
+
+# -------------------------------------------------------------------------------
 # L'équipement en métal céleste (#86)
 # -------------------------------------------------------------------------------
 ## Arme et armure en métal céleste : +30 % d'attaque, +30 % de défense
@@ -1215,6 +1339,7 @@ func _check_cave_arrival() -> void:
 		_enter_shelter()
 
 func stop() -> void:
+	_boat_target = null
 	_hospital_target = null
 	_workshop_target = null
 	_equip_target = null
@@ -1252,11 +1377,36 @@ func _food_clip() -> StringName:
 	var clip: StringName = &""
 	if _target_resource.farm != null:
 		clip = UnitAnimations.REAP
+	elif _target_resource.fish:
+		clip = UnitAnimations.FISH
 	elif _target_resource.berries:
 		clip = UnitAnimations.GATHER
 	else:
 		clip = UnitAnimations.BUTCHER
 	return clip if anims.has_clip(clip) else &""
+
+## Le bout de sa canne à cet instant, depuis son pied (#224).
+func rod_tip() -> Vector2:
+	var view: Array = UnitAnimations.MIRROR_5[_sector]
+	var at: Vector2 = Villager.ROD_TIPS[view[0]][clampi(_sprite.frame, 0, Villager.ATTACK_FRAMES - 1)]
+	return Vector2(-at.x, at.y) if view[1] else at
+
+## Le fil et le bouchon, tant qu'il pêche avec une canne.
+func _update_fishing_line() -> void:
+	var on: bool = _is_fishing() and Shoal.open and is_instance_valid(_target_resource) \
+		and _clip_name == UnitAnimations.FISH
+	if not on:
+		if _line != null:
+			_line.queue_free()
+			_line = null
+		return
+	if _line == null:
+		_line = FishingLine.new(self)
+		add_child(_line)
+		var to: Vector2 = _target_resource.position - position
+		_line.spot = position + to * clampf(1.0 - 26.0 / maxf(1.0, to.length()), 0.35, 1.0) \
+			+ Vector2(float(get_instance_id() % 5) * 5.0 - 10.0, 0.0)
+	_line.bite_in = _next_blow_in()
 
 func _is_mining() -> bool:
 	return _gather_type in [ResourceNode.Type.STONE, ResourceNode.Type.GOLD, ResourceNode.Type.METAL]
@@ -1285,6 +1435,8 @@ func _swing_tool() -> StringName:
 			return &"berry"
 		UnitAnimations.BUTCHER:
 			return &"knife"
+		UnitAnimations.FISH:
+			return &""  # pas d'éclat : le poisson sort de l'eau (FishingLine)
 	return super._swing_tool()
 
 func _impact_points() -> Array[Vector2]:
@@ -1309,7 +1461,7 @@ func _is_striking() -> bool:
 func _next_blow_in() -> float:
 	match _state:
 		State.COLLECTING:
-			return (collect_interval - _collect_timer) / maxf(0.01, Conditions.harvest)
+			return (_gather_interval() - _collect_timer) / maxf(0.01, Conditions.harvest)
 		State.BUILDING:
 			return BUILD_TICK - _build_timer
 		State.REPAIRING:
@@ -1330,6 +1482,7 @@ func go_collect(resource: ResourceNode, depot_pos: Vector2) -> void:
 	_build_target = null
 	_target_resource = resource
 	_gather_type = int(resource.resource_type)
+	_fishes = resource.fish
 	_last_resource_pos = resource.position
 	_depot_pos = depot_pos
 	_depot_reach = DEPOT_REACH

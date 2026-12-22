@@ -224,6 +224,34 @@ static func values() -> Dictionary:
 		"arbres.grand_bois": TreeSizes.wood("grand"),
 		# la grande carte (#132) : resources/carte.cfg
 		"carte.zone_libre": Echelle.metres(Carte.num("depart", "zone_libre", 7.0)),
+		# la pêche et la marine (sprint 23) : classes.cfg, batiments.cfg, carte.cfg
+		"bateaux.marge": SelectionPanel._decimal(Echelle.metres_per_tile() / PathGrid.CELLS_PER_TILE, 1),
+		"bateaux.nage": roundi(Boat.SWIM_METRES),
+		"bateaux.orage": roundi(Weather.sea_storm_seconds()),
+		"peche.ligne": roundi(Shoal.CAST_METRES),
+		"peche.prise": roundi(float(villager.get("recolte", 10)) * Shoal.CATCH_SHARE),
+		"peche.attente_min": roundi(Shoal.BITE_MIN),
+		"peche.attente_max": roundi(Shoal.BITE_MAX),
+		"peche.cote": Carte.whole("bancs", "cote_nourriture", 150),
+		"peche.lac": Carte.whole("bancs", "lac_nourriture", 100),
+		"peche.large": Carte.whole("bancs", "large_nourriture", 400),
+		"peche.retour": roundi(Carte.num("bancs", "retour_secondes", 10.0)),
+		"peche.reforme": roundi(Shoal.REOPEN_SHARE * 100.0),
+		"port_peche.cout": Costs.text(BuildingCatalog.cost("port_peche")),
+		"port_peche.pv": BuildingCatalog.max_hp("port_peche"),
+		"port_peche.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("port_peche")),
+		"chantier_naval.cout": Costs.text(BuildingCatalog.cost("chantier_naval")),
+		"chantier_naval.pv": BuildingCatalog.max_hp("chantier_naval"),
+		"chantier_naval.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("chantier_naval")),
+		"chantier_naval.reparation": roundi(float(BuildingCatalog.sheet("chantier_naval").get("reparation_pv", 5.0))),
+		"chantier_naval.reparation_part": roundi(float(BuildingCatalog.sheet("chantier_naval").get("reparation_part", 0.5)) * 100.0),
+		"tsunami.rive": roundi((Apocalypses.num("tsunami", "rive", 1.5) - 1.0) * 100.0),
+		"tsunami.bateau_cote": roundi(Apocalypses.num("tsunami", "bateau_cote", 0.4) * 100.0),
+		"tsunami.bateau_cote_metres": roundi(Apocalypses.num("tsunami", "bateau_cote_metres", 15.0)),
+		"tsunami.bateau_large": roundi(Apocalypses.num("tsunami", "bateau_large", 0.05) * 100.0),
+		"tsunami.bateau_large_metres": roundi(Apocalypses.num("tsunami", "bateau_large_metres", 30.0)),
+		"tsunami.banc_vide": roundi(Apocalypses.num("tsunami", "banc_vide", 120.0) / 60.0),
+		"tsunami.banc_retour": roundi((Apocalypses.num("tsunami", "banc_retour", 1.5) - 1.0) * 100.0),
 		"eau.mer": roundi(Echelle.metres(Carte.num("eau", "mer_profondeur", 0.08) * Echelle.map_size().x)),
 		"eau.lacs": roundi(Carte.num("eau", "lacs", 0.7) * Echelle.map_size().x * Echelle.map_size().y / 10000.0),
 		"eau.lac_min": roundi(Echelle.metres(Carte.whole("eau", "lac_rayon_min", 3) * 2)),
@@ -524,6 +552,10 @@ static func values() -> Dictionary:
 	}
 	human.free()
 	res.free()
+	# les bateaux (#223) : leur prix et leur durée, écrits
+	for id: String in ["barque", "transport", "guerre"]:
+		_values[id + ".cout"] = Costs.text(UnitStats.production_cost(id))
+		_values[id + ".duree"] = roundi(UnitStats.production_time(id))
 	# les techniques (#85) : resources/techniques.cfg, {tech_<id>.cout} et {tech_<id>.savoir}
 	for id: String in Techniques.ids():
 		_values["tech_%s.cout" % id] = Costs.text(Techniques.cost(id))

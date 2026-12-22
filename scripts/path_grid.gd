@@ -23,6 +23,9 @@ class_name PathGrid
 
 ## La grille de la partie en cours.
 static var current: PathGrid = null
+## La grille de l'eau (#223), à l'envers de la première : seule l'eau y est
+## libre. Les bateaux y cherchent leur chemin. Null sur une carte sans eau.
+static var sea: PathGrid = null
 
 ## Cases par côté de tuile (une tuile fait 3 m : des cases de 1,5 m).
 const CELLS_PER_TILE: int = 2
@@ -85,6 +88,31 @@ func mark_water(tiles: Array[Vector2i]) -> void:
 
 func is_water_cell(c: Vector2i) -> bool:
 	return in_bounds(c) and _water[c.y * size.x + c.x] == 1
+
+## La grille de l'eau de cette carte (#223) : tout y est plein, sauf l'eau à
+## plus d'une case de la rive. Un bateau reste ainsi à 1,5 m au moins de la
+## plage, et ne passe pas dans un chenal trop étroit pour lui. Le bord de la
+## carte ne compte pas comme une rive.
+func water_grid() -> PathGrid:
+	var out := PathGrid.new()
+	@warning_ignore("integer_division")
+	out.setup(size.x / CELLS_PER_TILE, size.y / CELLS_PER_TILE)
+	out.astar.fill_solid_region(out.astar.region, true)
+	out._count.fill(1)
+	var open: Array[Vector2i] = []
+	for y in size.y:
+		for x in size.x:
+			if _water[y * size.x + x] == 1 and _far_from_shore(x, y):
+				open.append(Vector2i(x, y))
+	out.block_cells(open, -1)
+	return out
+
+func _far_from_shore(x: int, y: int) -> bool:
+	for dy in range(maxi(0, y - 1), mini(size.y, y + 2)):
+		for dx in range(maxi(0, x - 1), mini(size.x, x + 2)):
+			if _water[dy * size.x + dx] == 0:
+				return false
+	return true
 
 ## Un point sur la terre ferme : celui-ci, ou, s'il est dans l'eau, le
 ## centre de la case libre la plus proche (vers `from`).

@@ -21,6 +21,8 @@ const BUILD: StringName = &"build"
 const REAP: StringName = &"reap"
 const GATHER: StringName = &"gather"
 const BUTCHER: StringName = &"butcher"
+## La canne à pêche (#224) : tenue au-dessus de l'eau, relevée à chaque prise.
+const FISH: StringName = &"fish"
 const HURT: StringName = &"hurt"
 const DEATH: StringName = &"death"
 ## Coucou de la main, de face (demande du PO, 21/12).

@@ -798,7 +798,17 @@ func _is_valid_target(t: Variant) -> bool:
 	if not is_instance_valid(t) or not (t is Unit) or t == self:
 		return false
 	var u := t as Unit
-	return u.is_targetable() and is_hostile_to(u)
+	return u.is_targetable() and is_hostile_to(u) and u.can_be_reached_by(self)
+
+## Cet attaquant peut-il l'atteindre ? Un bateau au large, seulement d'un
+## autre bateau (#223).
+func can_be_reached_by(_attacker: Unit) -> bool:
+	return true
+
+## La place qu'il prend, ajoutée à la portée de qui l'attaque : une coque est
+## plus longue qu'un corps (#223).
+func body_reach() -> Vector2:
+	return Vector2.ZERO
 
 ## Attaque une cible hostile : il la poursuit, s'arrête à portée et frappe.
 ## ordered : ordre du joueur, obéi même par un peureux ; ensuite il attend.
@@ -833,7 +843,7 @@ func _update_attack(delta: float) -> void:
 	if _diamond_norm(to, get_sight()) > _chase_limit and not (_attack_ordered and _attack_target.is_game()):
 		_end_attack()  # trop loin : il abandonne (sauf un gibier qu'on lui a dit de chasser)
 		return
-	if not _move_towards(_attack_target.position, delta, get_reach(), _spread * 0.5):
+	if not _move_towards(_attack_target.position, delta, get_reach() + _attack_target.body_reach(), _spread * 0.5):
 		return  # il poursuit
 	_face(to)
 	if _cooldown <= 0.0:
@@ -860,7 +870,7 @@ func _start_swing(to: Vector2, step: float = 0.0) -> void:
 		return
 	_swing = clip.strike_time()
 	_step = _strike_dir * step
-	if clip.impact >= 0 and not impact_points.is_empty():
+	if clip.impact >= 0 and not impact_points.is_empty() and _swing_tool() != &"":
 		var view: Array = UnitAnimations.MIRROR_5[_sector]
 		var at: Vector2 = _impact_points()[view[0]]
 		_spark_tool = _swing_tool()
@@ -1319,6 +1329,8 @@ func _watch(delta: float) -> void:
 ## L'écartement doux ne joue qu'entre animaux, ou entre humains : un
 ## sanglier ne pousse pas un villageois au travail (#42).
 func crowds_with(other: Unit) -> bool:
+	if other is Boat:
+		return false  # un bateau ne pousse personne sur la plage (#223)
 	return (faction == Faction.WILD) == (other.faction == Faction.WILD)
 
 func _separate(delta: float) -> void:
@@ -1460,12 +1472,16 @@ func _face(dir: Vector2) -> void:
 	if absf(dir.normalized().x) > 0.01:
 		_facing_left = dir.x < 0.0
 
+## La grille où il cherche son chemin : la terre ; l'eau pour un bateau (#223).
+func _grid() -> PathGrid:
+	return PathGrid.current
+
 ## Prochain point à viser pour aller à dest (#131) : le prochain virage du
 ## chemin donné par la grille (PathGrid), ou dest elle-même quand la ligne
 ## droite est libre. Le chemin est recalculé quand la destination bouge de
 ## plus de REPLAN_PX pixels, ou quand un obstacle apparaît sur la carte.
 func _steer(dest: Vector2) -> Vector2:
-	var grid: PathGrid = PathGrid.current
+	var grid: PathGrid = _grid()
 	if direct_walk:
 		return dest
 	if grid == null:
@@ -1485,7 +1501,7 @@ func _steer(dest: Vector2) -> Vector2:
 ## Suit un chemin déjà calculé (ordre de groupe, #131) jusqu'à dest : on part
 ## du virage le plus lointain que l'on voit d'ici.
 func follow_path(path: PackedVector2Array, dest: Vector2) -> void:
-	var grid: PathGrid = PathGrid.current
+	var grid: PathGrid = _grid()
 	if grid == null or path.size() < 2:
 		return
 	_path = path.duplicate()

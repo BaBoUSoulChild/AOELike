@@ -49,7 +49,8 @@ var bared: Array[Vector2i] = []
 var held: Dictionary = {}
 ## Le bilan.
 var tally: Dictionary = {"tuiles": 0, "batiments": 0, "detruits": 0, "emportes": 0, "victimes": 0,
-	"digues_tenues": 0, "digues_cedees": 0, "bois": 0, "poissons": 0}
+	"digues_tenues": 0, "digues_cedees": 0, "bois": 0, "poissons": 0,
+	"bateaux": 0, "bateaux_perdus": 0, "ports": 0}
 ## Déjà touchés (bâtiments, personnages) : une fois par vague.
 var touched: Dictionary = {}
 var _shown_rings: int = 0

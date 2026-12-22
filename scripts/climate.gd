@@ -113,6 +113,10 @@ func crops_grow(season: int) -> bool:
 func berry_factor(season: int) -> float:
 	return float(_value(season, "baies", 1.0))
 
+## La vitesse des prises en cette saison (#224) : l'hiver, le poisson est rare.
+func fish_factor(season: int) -> float:
+	return float(_value(season, "peche", 1.0))
+
 func falling_leaves(season: int) -> bool:
 	return bool(_value(season, "feuilles", false))
 

@@ -4915,11 +4915,17 @@ func _reveal_selection(delta: float) -> void:
 ## à son zoom d'avant, lui toujours au milieu de la place libre. Le
 ## rectangle, le double-clic, Ctrl+clic, la multi-sélection et les jumelles ne zooment pas. La joueuse qui reprend
 ## la caméra (glisser, molette, clavier) arrête le zoom.
-const ZOOM_ON_TIME: float = 0.6
-## Le coucou fini (Unit.WAVE_TIME après le zoom), la vue revient à son zoom
+## Accéléré le 22/12 (demande du PO : repérer le personnage sans gêner le
+## jeu) : le zoom arrive en 0,4 s, le coucou (et le babil) finit 1,3 s après
+## le clic, et la vue revient aussitôt à son zoom d'avant, en 0,5 s : moins
+## de 2 s en tout.
+const ZOOM_ON_TIME: float = 0.4
+## Le coucou fini (Unit.WAVE_TIME après le clic), la vue revient à son zoom
 ## d'avant en ce temps, en le gardant au milieu de la place libre (22/12).
-const ZOOM_OUT_TIME: float = 0.8
-const ZOOM_TOTAL: float = ZOOM_ON_TIME + Unit.WAVE_TIME + ZOOM_OUT_TIME
+const ZOOM_OUT_TIME: float = 0.5
+## Le dézoom part à la fin du coucou.
+const ZOOM_OUT_AT: float = Unit.WAVE_TIME
+const ZOOM_TOTAL: float = ZOOM_OUT_AT + ZOOM_OUT_TIME
 ## Le personnage choisi au dernier clic ou tap, en attendant que la sélection
 ## soit prise en compte.
 var _zoom_pick: Human = null
@@ -4951,7 +4957,7 @@ func _start_zoom_on(v: Human, rest: float) -> void:
 	_glide_to = Vector2.INF
 	# il fait coucou de la main, et sa réplique (comment il va, dite au clic)
 	# reste le temps de la lire une fois le zoom fini (demande du PO, 21/12)
-	v.wave(ZOOM_ON_TIME + Unit.WAVE_TIME)
+	v.wave(Unit.WAVE_TIME)
 	# et il babille d'une petite voix aiguë, une syllabe par geste de la main
 	# (demande du PO, 22/12 ; le son part avec la première image du geste)
 	play_sfx("babil", _unit_center(v))
@@ -4993,10 +4999,10 @@ func _update_zoom_on(delta: float) -> void:
 		var k: float = smoothstep(0.0, 1.0, _zoom_t / ZOOM_ON_TIME)
 		z = exp(lerpf(log(_zoom_start), log(near), k))
 		screen = _zoom_from_screen.lerp(screen, k)
-	elif _zoom_t > ZOOM_ON_TIME + Unit.WAVE_TIME:
+	elif _zoom_t > ZOOM_OUT_AT:
 		# le coucou fini, la vue revient à son zoom d'avant, lui toujours au
 		# milieu de la place libre (demande du PO, 22/12)
-		var k: float = smoothstep(0.0, 1.0, (_zoom_t - ZOOM_ON_TIME - Unit.WAVE_TIME) / ZOOM_OUT_TIME)
+		var k: float = smoothstep(0.0, 1.0, (_zoom_t - ZOOM_OUT_AT) / ZOOM_OUT_TIME)
 		z = exp(lerpf(log(near), log(_zoom_from), k))
 	var view: Vector2 = get_viewport().get_visible_rect().size
 	_camera.zoom = Vector2(z, z)

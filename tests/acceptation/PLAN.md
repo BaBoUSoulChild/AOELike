@@ -394,6 +394,16 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B4 : recharger la page au milieu, « Continuer » : la même quête, Ewen sélectionné.
 - B5 : désélectionner Ewen : la flèche le montre, « Où est Ewen ? » le reprend, et la vue repart vers le but.
 
+## Le raid par la mer (#230, 22/12, décision 105)
+- A : `sea_raid` (plage, barque, débarquement, naufrage, interception, sauvegarde), `enemy_port` (port du camp, attaques par la mer, destruction, anciennes parties).
+- B1 : Survie en Facile, vague 3 (F10) : l'annonce dit « par la mer », la plage clignote sur la mini-carte.
+- B2 : les barques rament vers la plage ; un navire de guerre posté devant en coule une.
+- B3 : l'autre débarque son monde sur la plage et repart vide ; les soldats et archers repoussent la vague.
+- B4 : Conquête : le port des pillards sur la côte ; une barque pour 6 ennemis en part ; détruit, les attaques viennent à pied.
+- A : `boat_traffic` (face à face, croisement, couloir, même destination, port plein, raid de trois barques : jamais une coque dans une autre, et tous arrivent).
+- B5 : deux navires face à face et une barque en travers ; trois bateaux rentrent au port ; trois barques de pillards contournent un navire.
+- Aperçu du 22/12 : `/mnt/project-files/raid-par-la-mer/`.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

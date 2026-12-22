@@ -381,6 +381,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Taille | 17 × 13 tuiles (51 × 39 m), palissade comprise 🟡 |
 | Caserne ennemie | La caserne du catalogue (450 PV, 5 × 5 tuiles), en bois ; elle forme les pillards du camp 🟢 |
 | Écurie ennemie | L'écurie du catalogue (500 PV, 5 × 5 tuiles), en bois ; elle forme ses chevaliers 🟢 |
+| Port des pillards (#230) | Un chantier naval ennemi sur la côte, à 110 m 🟡 au moins de la Maison commune, si la carte a une mer ; ses barques amènent une partie des attaques. Pas de gardes, et il ne compte pas pour la victoire. Détruit, tout vient à pied 🟢 |
 | Palissade | Un pieu par tuile tout autour du camp (`Palisade`, `[palissade]` : 120 PV 🟡, hors du menu « Construire » : `constructible = false`) ; deux portes de trois tuiles, au milieu des deux côtés qui regardent le village. Un pieu abattu ouvre une brèche : on y passe 🟢 |
 | Nom | « Caserne ennemie », « Écurie ennemie », « Palissade ennemie » : l'adjectif du camp (`adjectif` dans `factions.cfg`) 🟢 |
 | Sans économie | Ni usure, ni entretien, ni réparation ; terminés dès le départ, avec tous leurs PV 🟢 |

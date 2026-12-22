@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 22 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191), puis l'environnement : sol, arbres, ressources, nuages, météo, ciel et minicarte (PR #194, à fusionner après la #192). Le même jour, la **musique et les bruitages en 8 bits**, fabriqués par du code (#59, décision 86, PR à fusionner). Le 20/12, le PO a demandé de finir d'abord le mode Cataclysme (décision 89) : la tornade (#75, livrée), puis la pluie de météorites et le métal céleste (#77, livrés), puis l'eau sur la carte (#73, livrée le 21/12, décision 90 : la mer sur un bord et des lacs), puis le tsunami et la digue (#76, livrés le 21/12) : le mode Cataclysme est complet. Le 21/12 aussi, toute l'interface de la partie suit la charte graphique de l'accueil (décision 92). Le 21/12 encore, la recherche et développement : la bibliothèque et l'arbre des techniques (#85), puis la forge du métal céleste (#86) ; une PR par nouveauté (décision 91). Le soir du 21/12, à la demande du PO, les six PR ouvertes (#219 recherche, #220 forge, #221 jumelles, #222 gorge, #231 charte, #232 zoom et coucou) sont regroupées dans une seule PR de fusion (PR #233, fusionnée). Le 22/12, quatre retouches suivent : le babil et le dézoom du coucou (#234), un dosage franc des couleurs vives (#235), la digue devenue un mur (#236) et les coups d'outils expressifs (#237, décision 94), regroupées à leur tour dans une seule PR (PR #238, fusionnée). Le 22/12 enfin, le PO a lancé le **sprint 23, « Pêche et marine »** (décisions 97 et 98) : livré, avec les deux îlots (#228) auxquels il a dit oui le même jour (décision 99). Le soir du 22/12, le sprint 23 (#245), l'anneau de sélection (#250), le zoom plus rapide (#246) et l'or, la pierre et le marché (#249) sont regroupés dans une seule PR, essayée dans Chromium (voir « Le regroupement du soir du 22/12 » ; PR #251, fusionnée). Le même soir, les **archers** et leurs flèches en cloche (#247, #248, décision 102).
+État au 22 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191), puis l'environnement : sol, arbres, ressources, nuages, météo, ciel et minicarte (PR #194, à fusionner après la #192). Le même jour, la **musique et les bruitages en 8 bits**, fabriqués par du code (#59, décision 86, PR à fusionner). Le 20/12, le PO a demandé de finir d'abord le mode Cataclysme (décision 89) : la tornade (#75, livrée), puis la pluie de météorites et le métal céleste (#77, livrés), puis l'eau sur la carte (#73, livrée le 21/12, décision 90 : la mer sur un bord et des lacs), puis le tsunami et la digue (#76, livrés le 21/12) : le mode Cataclysme est complet. Le 21/12 aussi, toute l'interface de la partie suit la charte graphique de l'accueil (décision 92). Le 21/12 encore, la recherche et développement : la bibliothèque et l'arbre des techniques (#85), puis la forge du métal céleste (#86) ; une PR par nouveauté (décision 91). Le soir du 21/12, à la demande du PO, les six PR ouvertes (#219 recherche, #220 forge, #221 jumelles, #222 gorge, #231 charte, #232 zoom et coucou) sont regroupées dans une seule PR de fusion (PR #233, fusionnée). Le 22/12, quatre retouches suivent : le babil et le dézoom du coucou (#234), un dosage franc des couleurs vives (#235), la digue devenue un mur (#236) et les coups d'outils expressifs (#237, décision 94), regroupées à leur tour dans une seule PR (PR #238, fusionnée). Le 22/12 enfin, le PO a lancé le **sprint 23, « Pêche et marine »** (décisions 97 et 98) : livré, avec les deux îlots (#228) auxquels il a dit oui le même jour (décision 99). Le soir du 22/12, le sprint 23 (#245), l'anneau de sélection (#250), le zoom plus rapide (#246) et l'or, la pierre et le marché (#249) sont regroupés dans une seule PR, essayée dans Chromium (voir « Le regroupement du soir du 22/12 » ; PR #251, fusionnée). Le même soir, les **archers** et leurs flèches en cloche (#247, #248, décision 102 ; PR #253, fusionnée), puis le **raid ennemi par la mer** (#230, décision 103).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -58,8 +58,9 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **L'or, la pierre et le marché** | rochers doublés et isolés loin de la ville (décision 100), marché simple (décision 101, sans ticket) | livré (PR #249), regroupement du soir du 22/12 |
 | 22 — Recherche et développement | #85 bibliothèque et techniques (PR #219) ; #86 forge (PR #220) ; #77 livré | livré, ✅ fusionné (PR #233) |
 | **23 — Pêche et marine** | #223 bateaux et rive, #224 pêche à la ligne, #225 port de pêche et barque, #226 chantier naval et transport, #227 navire de guerre, #229 tempête et tsunami en mer, #228 deux îlots au large | livré (PR #245), regroupement du soir du 22/12 |
-| **Les archers** | #247 flèches en cloche communes, #248 l'archer (décision 102) | livré, PR à fusionner |
+| **Les archers** | #247 flèches en cloche communes, #248 l'archer (décision 102) | ✅ fusionné (PR #253) |
 | **Le mode Histoire** | une ville déjà bâtie, et l'aventure d'Ewen, « le jeune guerrier », en dix quêtes (décisions 103 et 104) | livré, PR à fusionner |
+| **Le raid par la mer** | #230 vagues en barques, port du camp ennemi (décision 105) ; tous les bateaux s'évitent (décision 106) | livré, PR #256 à fusionner |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
@@ -831,7 +832,7 @@ Toutes celles des tickets, dans les fichiers cités. Choix de Claude à confirme
 - Recette : images et film dans `/mnt/project-files/recette-marine/` ; scénarios B dans `PLAN.md` ; résultats dans `RESULTATS-2026-12-22-sprint23.md`. Corrigé à la recette : les soldats à bord quittaient le navire pour défendre un bâtiment (`Human.can_attack` est faux à bord).
 
 ### Points à surveiller
-- L'ennemi ne vient pas encore par la mer (#230) : le navire de guerre ne sert que contre ce qui s'approche de la côte, et en Conquête si le camp est près de l'eau.
+- L'ennemi vient par la mer depuis le 22/12 (#230, « Le raid par la mer » plus bas).
 - Les îlots ne sont que sur la grande carte ; les tests de la marine jouent sur 128 × 128, sans eux (`test_islands` joue sur 192 × 192).
 - Idées posées dans la backlog à la demande du PO : flèches en cloche (#247), archers (#248).
 - Les bateaux, les ports, la pêche et le marché sont dans l'atelier de dessin (22/12) ; les bateaux n'ont pas de tête en vue de loin (`LodLayer`), ils restent dessinés.
@@ -876,7 +877,7 @@ Les quatre PR intégrées dans cet ordre sur une branche partie de `main`. Les P
 ### Points à surveiller
 - L'archer se paie sans or : si les armées d'archers dominent, monter le bois ou la cadence.
 - Une flèche en l'air n'est pas enregistrée : après une reprise, l'archer tire la suivante.
-- L'ennemi ne vient pas encore par la mer (#230) ; la palissade du joueur (#193) donnerait aux archers un poste de tir en bois.
+- La palissade du joueur (#193) donnerait aux archers un poste de tir en bois.
 - Atelier pixel art régénéré (`tools/pixel-editor/build.py`) : à republier après la fusion.
 - Tests : `test_volley`, `test_archer`, `test_archer_sea`. Images et film : `/mnt/project-files/archers/`.
 
@@ -892,6 +893,29 @@ Demande du PO : montrer tout le jeu à sa conjointe, en une fois ; tester une pr
 - À surveiller : les grands arbres cachent les impacts ; ceux qui couvrent le métal tombent (`_open_way`).
 - `Marine.boat_at(point, true)` : pour embarquer, de deux bateaux sous le doigt, celui qui a de la place.
 - La suite (#255) : embarquer vers un îlot, tsunami et digue, marché.
+
+## Le raid par la mer (#230, 22/12, décision 105)
+
+### Ce qui est livré
+- **Survie** : les vagues dont le rang est dans `mer` (`resources/vagues.cfg`) arrivent en barques. Compositions et calendrier inchangés. Sans mer sur la carte, elles viennent par la terre.
+- **Où** (`scripts/sea_raid.gd`, `SeaRaid`) : une plage libre d'où l'on rejoint la Maison commune à pied, près d'un port du joueur sur la mer s'il en a un, sinon la côte la plus proche du village. `SeaRaid.launch` suffit pour lancer un raid d'ailleurs (mode Histoire, par exemple).
+- **La barque** (`scenes/entities/raid_boat.gd`, `RaidBoat`, fille de `Boat`) : 6 ennemis, pas d'arme ; elle débarque son monde et repart vide, intouchable. Coulée au large, tout le monde se noie ; près de la rive, on finit à la nage.
+- **Conquête** : le camp a un port sur la côte (`EnemyCamp`), sans gardes ; les attaques de rang `mer` (`resources/camp_ennemi.cfg`) en partent. Détruit, tout vient à pied. Il ne compte pas pour la victoire.
+- Annonce, toasts, signal sur la mini-carte, récits, article d'encyclopédie, bilan de fin (« Barques ennemies coulées »), sauvegarde. Une partie de Conquête enregistrée avant n'a pas de port ennemi.
+- Dessins : la barque (5 vues, 4 temps de rame, pleine et vide), le port des pillards (2 vues et leurs états).
+
+### Les bateaux s'évitent (décision 106)
+`Helm` (`scripts/helm.gd`), un barreur par bateau (`Boat.helm`), pour tous les camps : `Boat._move_towards` lui confie chaque pas. Une coque est une gélule (demi-longueur `coque` / 2, largeur `RING_BEAM`). Il essaie onze caps et l'attente, note le risque de chacun sur 4 s, et refuse tout pas qui mettrait une coque dans une autre. Bloqué, il demande aux bateaux arrêtés de son camp de se ranger, puis tente un détour ; près d'un but encombré, il prend la place libre voisine (`free_place`). Deux bateaux superposés (vieille sauvegarde) s'écartent. Une grande voile peut toujours cacher un bateau qui passe derrière : c'est la perspective. Test : `test_boat_traffic`.
+
+### Valeurs 🟡 (choix de Claude, à valider en jouant)
+Barque : 300 PV, 2,8 m/s. Elle paraît à 75 m de sa plage, jamais à moins de 40 m de la Maison commune, de 18 à 45 m d'un port. Vagues par la mer : 3 et 5 en Facile ; 3, 5, 7, 9 en Normale ; 3, 5, 6, 8, 10 en Difficile. Attaques du camp par la mer : 3 et 5 en Facile, 2, 4, 6 en Normale, 2 et 4 en Difficile, puis une sur deux. Port ennemi à 110 m au moins du village.
+
+### Points à surveiller
+- Le mode Facile, validé par le PO, garde ses compositions, mais deux vagues sur cinq y viennent maintenant par la mer.
+- Un seul navire de guerre plein coulait tout un raid en 6 secondes avec 160 PV : d'où les 300 PV.
+- Les navires de guerre ennemis n'existent pas : les barques ne se défendent pas.
+- Pas joué dans le navigateur ni sur téléphone. Atelier pixel art régénéré : à republier après la fusion.
+- Tests : `test_sea_raid`, `test_enemy_port`, `test_boat_traffic`. Images et film : `/mnt/project-files/raid-par-la-mer/`.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

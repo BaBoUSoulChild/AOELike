@@ -21,6 +21,10 @@ signal warned(index: int, composition: Dictionary)
 signal launched(index: int, group: Array)
 ## Une attaque est repoussée : son dernier homme est tombé.
 signal repelled(index: int)
+## Une attaque part de son port (#230), vers cette plage.
+signal sailed(index: int, group: Array, landing: Vector2)
+## Son port est détruit : ses attaques viendront toutes à pied.
+signal port_lost
 ## Un bâtiment de production du camp est détruit.
 signal producer_lost(building: Building)
 ## Tous ses bâtiments de production sont détruits : le camp est vaincu.
@@ -147,6 +151,12 @@ var palisade: Array[Building] = []
 ## Les maisons de la ville ennemie (mode Histoire) : un décor, qu'on peut
 ## abattre ou laisser debout.
 var houses: Array[Building] = []
+## Son port (#230), sur la côte, loin du village et du camp : une partie de
+## ses attaques en part en barque. Null : pas de place, ou retiré.
+var port: Port = null
+## Les attaques qui partent du port, par leur rang (0 = la première).
+var by_sea: Array[int] = []
+var _sea_rng := RandomNumberGenerator.new()
 ## Les gardes vivants et leur poste (Human → Vector2).
 var guards: Dictionary = {}
 var guards_wanted: int = 0
@@ -178,6 +188,8 @@ func setup(g: Node2D, diff: String, camp_top: Vector2i, tc_tile: Vector2i) -> vo
 	interval = float(value(difficulty, "intervalle", 300.0))
 	guards_wanted = int(value(difficulty, "gardes", 3))
 	compositions = attacks_of(difficulty)
+	by_sea = Waves.sea_ranks(value(difficulty, "mer", []))
+	_sea_rng.seed = hash(str(game.map_seed) + ":port ennemi")
 
 ## Pose le camp sur la carte : ses bâtiments, terminés, sa palissade, et
 ## ses gardes à leur poste.
@@ -201,6 +213,57 @@ func build() -> void:
 		posts.append(game._tile_to_screen(w.x, w.y))
 	for i in guards_wanted:
 		_add_guard(posts[i % posts.size()], posts[i % posts.size()])
+	_build_port()
+
+# --- Le port (#230) --------------------------------------------------------------
+## Pose le port sur la mer : la place la plus proche du camp, assez loin du
+## village. Le camp n'est jamais au bord de la mer (MapGen._sea_sides) : son
+## port est un avant-poste sur la côte.
+func _build_port() -> void:
+	if game.plan == null or game.plan.sea_side < 0 or game._town_center == null or by_sea.is_empty():
+		return
+	var shore: PackedByteArray = game.plan.shore_distances(1)
+	var half: float = (BuildingCatalog.footprint_tiles("chantier_naval") - 1) / 2.0
+	var village: Vector2 = game._town_center.position
+	var spots: Array[Array] = []
+	for y in range(1, game.MAP_H - 4):
+		for x in range(1, game.MAP_W - 4):
+			var t := Vector2i(x, y)
+			if shore[game.plan.index(t + Vector2i(1, 1))] != 1:
+				continue
+			var p: Vector2 = IsoUtils.tile_to_screen(x + half, y + half)
+			if game.plan.on_island(t) or Echelle.ground_distance(p, village) < num("port_distance", 110.0):
+				continue
+			spots.append([Echelle.ground_distance(p, centre()), t, p])
+	spots.sort()
+	for s: Array in spots:
+		var side: Vector2i = game.marine.site_side("chantier_naval", s[1])
+		if side == Vector2i.ZERO:
+			continue
+		var quay: Vector2 = game.marine.quay_point(s[1], BuildingCatalog.footprint_tiles("chantier_naval"), side)
+		if game.path_grid.sundered(s[2], village) or not game.marine.is_at_sea(quay):
+			continue
+		port = game.add_camp_building("chantier_naval", s[1], faction) as Port
+		port.destroyed.connect(func() -> void: port_lost.emit())
+		return
+
+func has_port() -> bool:
+	return port != null and is_instance_valid(port) and port.is_open() and port.quay != Vector2.INF
+
+## Vrai si l'attaque i partira du port.
+func goes_by_sea(i: int) -> bool:
+	if not has_port() or by_sea.is_empty():
+		return false
+	var last: int = by_sea[-1]
+	return by_sea.has(i) if i <= last else (i - last) % 2 == 0
+
+## Une partie enregistrée avant ce port : la carte reste comme elle était.
+func remove_port() -> void:
+	if port == null or not is_instance_valid(port):
+		return
+	game._unregister_building(port)
+	port.queue_free()
+	port = null
 
 func _process(delta: float) -> void:
 	if finished or game == null:
@@ -306,6 +369,16 @@ func _launch(i: int) -> void:
 	var group: Array = []
 	var tc: Node2D = game._town_center
 	var comp: Dictionary = ready_composition(i)
+	if goes_by_sea(i) and not comp.is_empty():
+		var landing: Vector2 = SeaRaid.find_landing(game, _sea_rng)
+		if landing != Vector2.INF:
+			group.assign(SeaRaid.launch(game, comp, port.quay, landing, faction))
+			for u: Human in group:
+				u.died.connect(_on_attacker_died.bind(i, u))
+			_alive[i] = group
+			launched_count += 1
+			sailed.emit(i, group, landing)
+			return
 	# les plus rapides devant, les archers derrière
 	for class_id: String in ["chevalier", "soldat", "pillard", "archer"]:
 		var from: Building = producer_for(class_id)

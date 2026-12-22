@@ -29,11 +29,18 @@ Toutes les questions posées jusqu'au 15 décembre sont tranchées. Restent à s
 | Valeurs réglées en jeu aux sprints 12 et 13 | Heure du lever et du coucher, froid et météo des saisons, plafond de la faune, santé, souffrance à l'entraînement, seuils de l'humeur, rendement de la moisson | [Caractéristiques](02-caracteristiques.md), [Animaux](04-animaux.md), [Bâtiments](05-batiments.md#ferme), [Carte](07-carte-temps-monde.md) |
 | Valeurs de l'or, de la pierre et du marché (décisions 100 et 101) | 3 rochers de chaque vers 50 m, le reste à 120 m au moins ; marché : 20 or contre 100 bois ou 80 nourriture, +15 % par achat, baisse en 2 minutes. À régler en jouant. | [Ressources](06-ressources.md), [Bâtiments](05-batiments.md#marché) |
 | Valeurs de l'archer (décision 102) | 50 nourriture et 40 bois, 12 s ; 30 PV, attaque 5, 18 m, une flèche toutes les 1,8 s ; couteau à 40 % ; 1,5 soldat à bord du navire de guerre ; archers ennemis : aucun en Facile, 1 à 3 par vague en Normale (dès la 6ᵉ) et en Difficile (dès la 5ᵉ). À régler en jouant. | [Humains](03-humains.md#larcher-248-décision-102) |
+| Valeurs du raid par la mer (décision 105) | Barque de 300 PV à 2,8 m/s, 6 ennemis à bord ; vagues 3 et 5 par la mer en Facile (mêmes compositions qu'avant), 3, 5, 7, 9 en Normale, 3, 5, 6, 8, 10 en Difficile ; en Conquête, un port ennemi sans gardes, qui ne compte pas pour la victoire. À régler en jouant. | [Ennemi](10-ennemi-savoir-commerce.md#le-raid-par-la-mer-230) |
 
 Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouches du PO dans l'atelier (décision 32) : ce ne sont pas des questions.
 | Le mode Histoire (décisions 103 et 104) | Choix de Claude à confirmer en jouant : graine 344, place de la ville, ni repas ni usure, recherche 6 fois plus vite, jour 5 fois plus lent, 8 gardes, plafond de 120 habitants ; Ewen : cape rouge, 220 PV, attaque 14, ne meurt pas ; blason d'or sur rouge | [Interface](09-interface-et-recits.md#le-mode-histoire) |
 
 ## Journal des décisions
+
+### 22 décembre 2026, le raid par la mer
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 105 | Faire venir l'ennemi par la mer ? | « Oui […] Que tu fasses le raid ennemi » : des vagues en barques en Survie, un port pour le camp ennemi en Conquête, que les navires de guerre du joueur interceptent. | [Ennemi](10-ennemi-savoir-commerce.md#le-raid-par-la-mer-230), #230 |
+| 106 | Le film du raid convient-il ? | « Top la vidéo mais attention les bateaux se passent à travers, pas de manœuvre d'évitement ou blocage » : tous les bateaux, de tous les camps, s'évitent ou se bloquent. | [Monde](07-carte-temps-monde.md#78-les-bateaux-sprint-23-223-à-229) |
 
 ### 22 décembre 2026, le mode Histoire
 | # | Question | Décision | Où c'est reporté |

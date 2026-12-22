@@ -92,6 +92,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Mode Histoire (la démonstration : ville bâtie et quêtes d'Ewen) | Partie | 🟢 en jeu, dix quêtes (demandes du PO du 22/12) | — | [Interface](09-interface-et-recits.md#le-mode-histoire) |
 | Mode Cataclysme (les apocalypses à la demande) | Partie | 🟢 en jeu (demande du PO du 20/12) | — | [Interface](09-interface-et-recits.md#objectif-et-écran-de-fin) |
 | Vagues d'attaque | Ennemi | 🟢 en jeu (#79) | Sprint 16 | [Ennemi](10-ennemi-savoir-commerce.md#les-vagues-79) |
+| Raid par la mer, port du camp ennemi | Ennemi | 🟢 en jeu (#230, décision 105) | 22/12 | [Ennemi](10-ennemi-savoir-commerce.md#le-raid-par-la-mer-230) |
 | Pause, villageois inactif, tutoriel | Partie | 🟢 en jeu (#146, #147, #149) | Sprint 17 | [Interface](09-interface-et-recits.md#le-tutoriel-149) |
 | Départ : 200 bois, 200 nourriture, villageois à 50 nourriture | Partie | 🟢 en jeu (#148) | Sprint 17 | [Ressources](06-ressources.md) |
 | Pillard des vagues | Ennemi | 🟢 en jeu (décision 69) | Sprint 17 | [Ennemi](10-ennemi-savoir-commerce.md) |

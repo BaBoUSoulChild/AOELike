@@ -12,7 +12,7 @@ Un navire haut sur l'eau, aux flancs garnis de boucliers, d'où l'équipage tire
 - Ses combattants peuvent débarquer et se battre à pied.
 
 ## Ce que ça change
-La côte se défend sans mur, et un camp bâti près de l'eau n'est plus à l'abri.
+C'est la meilleure défense contre un [raid par la mer](raid-par-la-mer) : une barque de pillards coulée au large emporte tout son monde. La côte se défend sans mur, et un camp bâti près de l'eau n'est plus à l'abri.
 
 ## Comment en tirer parti
 - Embarquez {guerre.a_bord} archers, ou à défaut des soldats : un navire à moitié vide frappe à moitié.

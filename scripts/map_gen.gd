@@ -283,7 +283,7 @@ func island_count() -> int:
 	return Carte.whole("ilots", "nombre", 2) if side_len >= Carte.whole("ilots", "carte_min", 160) else 0
 
 ## La place d'une tuile à `along` le long de la mer, à `depth` du bord.
-func _at_sea(along: int, depth: int) -> Vector2i:
+func at_sea(along: int, depth: int) -> Vector2i:
 	match sea_side:
 		0: return Vector2i(depth, along)
 		1: return Vector2i(along, depth)
@@ -309,7 +309,7 @@ func _choose_islands() -> void:
 		var shore: float = _needed_depth(r) + Carte.num("eau", "mer_ondulation", 5.0)
 		if float(village.y) - shore < Carte.num("ilots", "village_min", 26.0):
 			continue
-		islands.append(_at_sea(along, depth))
+		islands.append(at_sea(along, depth))
 		island_radius.append(r)
 
 ## La mer qu'il faut autour d'un îlot de ce rayon, en tuiles depuis le bord.

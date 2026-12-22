@@ -113,6 +113,22 @@ const LOOKS: Dictionary = {
 	},
 }
 
+## Le port des pillards (#230) : les formes du chantier naval, à leurs couleurs
+## (toit prune, bannière à tête de mort), en bois seulement ; même script, même
+## zone de clic et mêmes foyers.
+const TEX_ENEMY_FRONT: Array[Texture2D] = [
+	preload("res://assets/shared/buildings/enemy_shipyard_front.png"),
+	preload("res://assets/shared/buildings/enemy_shipyard_front_damaged.png"),
+	preload("res://assets/shared/buildings/enemy_shipyard_front_burning.png"),
+	preload("res://assets/shared/buildings/enemy_shipyard_front_ruin.png"),
+]
+const TEX_ENEMY_BACK: Array[Texture2D] = [
+	preload("res://assets/shared/buildings/enemy_shipyard_back.png"),
+	preload("res://assets/shared/buildings/enemy_shipyard_back_damaged.png"),
+	preload("res://assets/shared/buildings/enemy_shipyard_back_burning.png"),
+	preload("res://assets/shared/buildings/enemy_shipyard_back_ruin.png"),
+]
+
 ## Le côté de l'emprise qui est dans l'eau : (1, 0), (0, 1), (-1, 0) ou
 ## (0, -1), en tuiles. À l'écran, (1, 0) regarde en bas à droite.
 var side: Vector2i = Vector2i(0, 1)
@@ -174,6 +190,8 @@ func _look(key: String) -> Variant:
 	return LOOKS[type_id].get(key + ("_front" if faces_camera() else "_back")) if LOOKS.has(type_id) else null
 
 func _state_textures() -> Array[Texture2D]:
+	if not is_own() and type_id == "chantier_naval":
+		return TEX_ENEMY_FRONT if faces_camera() else TEX_ENEMY_BACK
 	var out: Array[Texture2D] = []
 	if LOOKS.has(type_id):
 		out.assign(LOOKS[type_id][("front" if faces_camera() else "back") + ("_pierre" if build_material == "pierre" else "")])

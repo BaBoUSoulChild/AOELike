@@ -35,6 +35,8 @@ const SPACING: float = 1.7
 
 var game: Node = null
 var boats: Array[Boat] = []
+## Les barques des pillards (#230) : jamais au joueur, ni sélectionnées, ni réparées.
+var raid_boats: Array[RaidBoat] = []
 var selected: Array[Boat] = []
 var panel: BoatPanel = null
 
@@ -221,6 +223,11 @@ static func water_point(dest: Vector2, from: Vector2) -> Vector2:
 		return dest
 	return current.nearest_in_basin(id, dest, from)
 
+## L'eau navigable la plus proche de ce point.
+static func water_point_near(at: Vector2) -> Vector2:
+	var c: Vector2i = PathGrid.sea.nearest_free(PathGrid.cell_of(at)) if PathGrid.sea != null else Vector2i(-1, -1)
+	return PathGrid.cell_center(c) if c.x >= 0 else at
+
 func nearest_in_basin(id: int, dest: Vector2, fallback: Vector2) -> Vector2:
 	if id <= 0 or id >= _basin_cells.size():
 		return fallback
@@ -343,7 +350,12 @@ func unregister_port(port: Port) -> void:
 	if PathGrid.sea != null:
 		PathGrid.sea.block_tiles(port.tiles, -1)
 
+## Les ports du village.
 func ports() -> Array[Port]:
+	return all_ports().filter(func(p: Port) -> bool: return p.is_own())
+
+## Ceux de tous les camps (#230).
+func all_ports() -> Array[Port]:
 	var out: Array[Port] = []
 	for b: Building in game._buildings:
 		if b is Port and is_instance_valid(b):
@@ -351,7 +363,7 @@ func ports() -> Array[Port]:
 	return out
 
 func port_on(tile: Vector2i) -> Port:
-	for p: Port in ports():
+	for p: Port in all_ports():
 		if p.tiles.has(tile):
 			return p
 	return null
@@ -389,7 +401,8 @@ func berth_for(port: Port, boat: Boat) -> Vector2:
 			if o == boat or not is_instance_valid(o) or o.is_dead():
 				continue
 			var at: Vector2 = o._target if o._moving else o.position
-			if Unit._diamond_norm(at - p, Boat.BERTH) < 0.95:
+			var own: float = boat.half_length() if boat != null else 2.0
+			if Echelle.ground_distance(at, p) < own + o.half_length() + Helm.GAP:
 				free = false
 				break
 		if free:
@@ -426,6 +439,46 @@ func add_boat(class_id: String, pos: Vector2) -> Boat:
 			game.notify(ToastStack.Category.HARVEST, "Plus de poisson dans les parages : la barque attend", b.position))
 	boats.append(boat)
 	return boat
+
+## Une barque de pillards entre en scène (#230) ; SeaRaid lui dit où aller.
+func add_raid_boat(pos: Vector2, camp: int = Unit.Faction.ENEMY) -> RaidBoat:
+	var boat := RaidBoat.new()
+	boat.faction = camp as Unit.Faction
+	boat.position = pos
+	game._units_container.add_child(boat)
+	boat.landed.connect(_on_raid_landed)
+	boat.sunk.connect(_on_raid_sunk)
+	boat.attacked.connect(func(_b: Unit, _by: Unit) -> void: game._music_fight())
+	boat.tree_exited.connect(func() -> void: raid_boats.erase(boat))
+	raid_boats.append(boat)
+	return boat
+
+## À terre, les pillards marchent sur la Maison commune ; la barque repart.
+func _on_raid_landed(boat: Boat, humans: Array[Human]) -> void:
+	_storm_the_beach(humans)
+	(boat as RaidBoat).leave()
+	if not humans.is_empty():
+		game.raid_landed(boat.position, humans.size())
+
+func _storm_the_beach(humans: Array[Human]) -> void:
+	for h: Human in humans:
+		if game._town_center != null:
+			h.raid(game._town_center.position)
+
+func _on_raid_sunk(boat: Boat, saved: Array[Human], drowned: Array[Human]) -> void:
+	raid_boats.erase(boat)
+	_storm_the_beach(saved)
+	game.play_sfx("vague", boat.global_position)
+	if (boat as RaidBoat).leaving:
+		return
+	game.raid_boat_sunk(boat.position, saved.size(), drowned.size())
+
+## Les bateaux de tous les camps, pour la mer elle-même (tsunami, orage) et
+## pour le barreur (Helm).
+func all_boats() -> Array[Boat]:
+	var out: Array[Boat] = boats.duplicate()
+	out.append_array(raid_boats)
+	return out
 
 func _on_boarded(boat: Boat, h: Human) -> void:
 	game._selected_units.erase(h)
@@ -538,9 +591,9 @@ func _check_aground() -> void:
 		if ts.phase == Tsunami.Phase.SIGNS:
 			for t: Vector2i in ts.bared:
 				dry[t] = true
-	for b: Boat in boats:
+	for b: Boat in all_boats():
 		var on: bool = not dry.is_empty() and dry.has(SaveGame.tile_of(b))
-		if on and not b.aground:
+		if on and not b.aground and not b is RaidBoat:
 			game.narrate("bateau_sable", {"bateau": b.the_name()}, null)
 		b.aground = on or b.is_stranded()
 	# là où l'eau s'est retirée, plus de poissons à voir
@@ -551,31 +604,37 @@ func _check_aground() -> void:
 ## les protéger ; puis les bateaux, d'autant plus qu'ils sont près du bord ;
 ## les bancs de la côte se vident.
 func tsunami_struck(ts: Tsunami) -> void:
-	for p: Port in ports():
+	for p: Port in all_ports():
 		if p.is_ruined() or not p.built or not _in_path(ts, p.position):
 			continue
 		ts.touched[p.get_instance_id()] = true
-		ts.tally["ports"] = int(ts.tally["ports"]) + 1
+		if p.is_own():
+			ts.tally["ports"] = int(ts.tally["ports"]) + 1
 		var dmg: float = game.tsunami_damage(p, ts.magnitude, 1.0) * Tsunami.num("rive", 1.5)
 		if dmg * p.destruction_coefficient() >= p.health.hp:
 			p.collapse()
+			if not p.is_own():
+				continue
 			ts.tally["detruits"] = int(ts.tally["detruits"]) + 1
 		else:
 			p.take_damage(dmg, null)
-	for b: Boat in boats.duplicate():
+	for b: Boat in all_boats():
+		var own: bool = not b is RaidBoat
 		b.aground = b.is_stranded()
 		if b.is_dead() or b.is_stranded() or not _in_path(ts, b.position):
 			continue
 		var from_shore: float = b.shore_metres()
 		var share: float = tsunami_share(from_shore) * ts.magnitude
-		ts.tally["bateaux"] = int(ts.tally["bateaux"]) + 1
+		if own:
+			ts.tally["bateaux"] = int(ts.tally["bateaux"]) + 1
 		b.beached = from_shore < Tsunami.num("bateau_large_metres", 30.0)
 		b.take_damage(b.health.max_hp * share, null)
 		if b.is_dead():
-			ts.tally["bateaux_perdus"] = int(ts.tally["bateaux_perdus"]) + 1
+			if own:
+				ts.tally["bateaux_perdus"] = int(ts.tally["bateaux_perdus"]) + 1
 		else:
 			b.beached = false
-			if from_shore <= Tsunami.num("bateau_cote_metres", 15.0) and _throw_ashore(b, ts.magnitude):
+			if from_shore <= Tsunami.num("bateau_cote_metres", 15.0) and _throw_ashore(b, ts.magnitude) and own:
 				ts.tally["bateaux_echoues"] = int(ts.tally.get("bateaux_echoues", 0)) + 1
 	for s: Shoal in shoals:
 		if not s.offshore and _in_path(ts, s.position):
@@ -635,6 +694,10 @@ static func tsunami_share(metres: float) -> float:
 func _in_path(ts: Tsunami, at: Vector2) -> bool:
 	return ts.limit_at(IsoUtils.round_tile(IsoUtils.screen_to_tile(at))) >= 0.0 and _is_sea(basin_at(at))
 
+## Vrai si ce point est sur la mer, pas sur un lac.
+func is_at_sea(at: Vector2) -> bool:
+	return _is_sea(basin_at(at))
+
 func _is_sea(id: int) -> bool:
 	if id <= 0 or basin_size(id) == 0:
 		return false
@@ -646,12 +709,13 @@ func _storm(seconds: float) -> void:
 		_storm_told = false
 		_storm_time = 0.0
 		return
-	var out: Array[Boat] = boats.filter(func(b: Boat) -> bool: return not b.is_dead() and port_beside(b.position) == null)
+	var out: Array[Boat] = all_boats().filter(func(b: Boat) -> bool: return not b.is_dead() and b._quay_port() == null)
 	if out.is_empty():
 		return
-	if not _storm_told:
+	var own: Array[Boat] = out.filter(func(b: Boat) -> bool: return not b is RaidBoat)
+	if not _storm_told and not own.is_empty():
 		_storm_told = true
-		game.narrate("orage_en_mer", {"bateau": out[0].the_name()})
+		game.narrate("orage_en_mer", {"bateau": own[0].the_name()})
 	_storm_time += seconds
 	var every: float = Weather.sea_storm_seconds()
 	while _storm_time >= every:
@@ -934,7 +998,14 @@ func to_dict() -> Dictionary:
 	for b: Boat in boats:
 		if is_instance_valid(b) and not b.is_dead():
 			list.append(b.to_dict())
-	return {"bateaux": list, "bancs": shoals.map(func(s: Shoal) -> Dictionary: return s.to_dict())}
+	var raiders: Array = []
+	for b: RaidBoat in sailing_raid_boats():
+		raiders.append(b.to_dict())
+	return {"bateaux": list, "raids": raiders, "bancs": shoals.map(func(s: Shoal) -> Dictionary: return s.to_dict())}
+
+## Les barques de pillards encore à flot, dans l'ordre de la sauvegarde.
+func sailing_raid_boats() -> Array[RaidBoat]:
+	return raid_boats.filter(func(b: Variant) -> bool: return is_instance_valid(b) and not (b as RaidBoat).is_dead())
 
 ## Le rang de ce bateau dans la sauvegarde, pour y remettre ses occupants.
 func index_of(boat: Boat) -> int:
@@ -958,3 +1029,6 @@ func load_dict(d: Dictionary) -> void:
 		var boat: Boat = add_boat(str(e["classe"]), SaveGame.to_v2(e.get("p")))
 		boat.load_dict(e)
 		boat.home = port_on(SaveGame.to_vi(e.get("port")))
+	for e: Variant in d.get("raids", []):
+		if e is Dictionary:
+			add_raid_boat(SaveGame.to_v2(e.get("p"))).load_dict(e)

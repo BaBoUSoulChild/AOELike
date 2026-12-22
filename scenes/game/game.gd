@@ -1259,12 +1259,15 @@ func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 	b.attacked.connect(_on_building_attacked)
 	if b is Dike:
 		_dikes[tiles[0]] = b
+		if path_grid != null:
+			path_grid.add_wall(tiles[0], b)
 		_relink_dikes(tiles[0])
 
 ## Il quitte le village (chantier annulé ou détruit) : ses tuiles se libèrent.
 func _unregister_building(b: Building) -> void:
 	if b is Dike and not b.tiles.is_empty() and _dikes.get(b.tiles[0]) == b:
 		_dikes.erase(b.tiles[0])
+		_open_dike(b)
 		_relink_dikes(b.tiles[0])
 	for t: Vector2i in b.tiles:
 		_occupied_tiles.erase(t)
@@ -1284,6 +1287,12 @@ func _relink_dikes(tile: Vector2i) -> void:
 		var d: Dike = _dikes.get(t, null)
 		if d != null and is_instance_valid(d):
 			d.set_links(Dike.links_of(t, _dikes))
+
+## La digue ne bouche plus le passage (en ruine, ou retirée).
+func _open_dike(d: Dike) -> void:
+	_unblock(d)
+	if path_grid != null:
+		path_grid.remove_wall(d.tiles[0])
 
 ## La digue de cette tuile, ou null.
 func dike_at(tile: Vector2i) -> Dike:
@@ -2149,6 +2158,8 @@ func _on_building_destroyed(b: Building) -> void:
 	play_sfx("ecroulement", b.global_position)
 	_stop_repairs(b)
 	_stop_builds(b)
+	if b is Dike and not b.tiles.is_empty():
+		_open_dike(b)  # la brèche : on passe par là
 	if not b.is_own():
 		_on_foe_building_destroyed(b)
 		return
@@ -5769,7 +5780,7 @@ func _handle_move(world_pos: Vector2, units: Array[Human] = _selected_units) -> 
 	if not shared.is_empty():
 		last_move_detour = straight > DETOUR_MIN_METRES \
 			and PathGrid.length_metres(middle, shared) > straight * DETOUR_RATIO
-	var places: Array[Vector2] = _arrival_places(base, units)
+	var places: Array[Vector2] = _arrival_places(base, units, middle)
 	for i in range(units.size()):
 		units[i].order_move(places[i])
 		if not shared.is_empty():
@@ -5778,8 +5789,14 @@ func _handle_move(world_pos: Vector2, units: Array[Human] = _selected_units) -> 
 
 ## Places d'arrivée d'un ordre de groupe : celles de GROUP_OFFSETS, puis un
 ## quadrillage d'un corps de pas, en évitant les personnages déjà arrêtés à
-## cet endroit (hors du groupe) et l'emprise de la Maison commune.
-func _arrival_places(base: Vector2, units: Array[Human]) -> Array[Vector2]:
+## cet endroit (hors du groupe) et l'emprise de la Maison commune. Toutes du
+## même côté d'une digue : celui du point visé (visée elle-même : `from`).
+func _arrival_places(base: Vector2, units: Array[Human], from: Vector2) -> Array[Vector2]:
+	var side: Vector2 = PathGrid.cell_space(base)
+	if path_grid != null and path_grid.is_wall_at(base):
+		var c: Vector2i = path_grid.nearest_free(PathGrid.cell_of(base), PathGrid.SNAP_RADIUS, PathGrid.cell_space(from))
+		if c.x >= 0:
+			side = Vector2(c) + Vector2(0.5, 0.5)
 	var offsets: Array[Vector2] = GROUP_OFFSETS.duplicate()
 	var grid: Array[Vector2] = []
 	for a in range(-3, 4):
@@ -5794,7 +5811,8 @@ func _arrival_places(base: Vector2, units: Array[Human]) -> Array[Vector2]:
 	for o: Vector2 in offsets:
 		var p: Vector2 = base + o
 		# jamais sur un arbre ou un rocher (#131)
-		var ok: bool = path_grid == null or not path_grid.is_blocked_at(p)
+		var ok: bool = path_grid == null or (not path_grid.is_blocked_at(p)
+			and path_grid.wall_between(side, PathGrid.cell_space(p)) == null)
 		for b: Building in _buildings:
 			if Villager._diamond_norm(p - b.position, b.get_footprint_half() + Villager.BODY_HALF) < 1.0:
 				ok = false

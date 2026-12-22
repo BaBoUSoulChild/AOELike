@@ -5,8 +5,9 @@ class_name Dike
 ## La digue (#76, décision du PO du 13/12) : un muret de pierre, un par
 ## tuile, que l'on bâtit le long de la côte contre le tsunami. Elle arrête la
 ## vague tant qu'elle tient ; la vague la frappe (selon sa force et
-## l'entretien) et, si elle cède, l'eau passe par la brèche, affaiblie. On
-## la franchit à pied (on grimpe dessus) : elle ne bouche pas le passage.
+## l'entretien) et, si elle cède, l'eau passe par la brèche, affaiblie.
+## Personne ne la franchit (décision du PO, 22/12) : on la contourne, dès le
+## chantier. En ruine, elle laisse passer.
 ## Chaque tuile se dessine vers ses voisines de digue, comme la palissade.
 ## Fiche : [digue] dans resources/batiments.cfg.
 
@@ -66,9 +67,9 @@ func _state_textures() -> Array[Texture2D]:
 		_textures = [cells[0], cells[1], cells[1], cells[2]]
 	return _textures
 
-## On grimpe dessus : elle ne bouche pas le passage.
+## Un mur : on la contourne. En ruine, la brèche est un passage.
 func is_walkable() -> bool:
-	return true
+	return _ruined
 
 ## Vrai si elle arrête encore l'eau : bâtie et debout.
 func holds_water() -> bool:

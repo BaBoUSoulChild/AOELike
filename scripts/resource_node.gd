@@ -517,12 +517,14 @@ func claim_slot(who: Node2D) -> Vector2:
 	if _slot_owners.size() != SLOT_COUNT:
 		_slot_owners.resize(SLOT_COUNT)
 	var mine: int = _slot_owners.find(who)
-	if mine >= 0:
+	if mine >= 0 and not _slot_walled(mine):
 		return _slot(mine)
 	var best: int = -1
 	var best_free: bool = false
 	var best_d: float = INF
 	for i in SLOT_COUNT:
+		if _slot_walled(i):
+			continue
 		var owner: Object = _slot_owners[i]
 		var free: bool = owner == null or not is_instance_valid(owner) or owner.get("_target_resource") != self
 		var d: float = who.position.distance_squared_to(position + _slot(i))
@@ -530,9 +532,17 @@ func claim_slot(who: Node2D) -> Vector2:
 			best = i
 			best_free = free
 			best_d = d
+	if best < 0:
+		return _slot(maxi(0, mine))  # entourée de digues : on s'arrêtera au pied du mur
 	if best_free:
+		if mine >= 0:
+			_slot_owners[mine] = null
 		_slot_owners[best] = who
 	return _slot(best)
+
+## Vrai si la place i est sur une digue voisine : personne ne s'y tient.
+func _slot_walled(i: int) -> bool:
+	return PathGrid.current != null and PathGrid.current.is_wall_at(position + _slot(i))
 
 ## Place i autour de cette ressource : plus loin autour d'un gros rocher
 ## (#127), autour de son centre, pour rester hors du dessin.

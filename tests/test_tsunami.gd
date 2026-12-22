@@ -180,7 +180,7 @@ func _check_dikes() -> void:
 	var probe: Tsunami = _tsunami(2)
 	var line: Array[Dike] = _dike_line(probe, 2)
 	check(line.size() > 20 and line[1].links != 0, "une ligne de digues : chacune se dessine vers ses voisines (%d digues)" % line.size())
-	check(line[0].is_walkable(), "on franchit une digue à pied")
+	check(not line[0].is_walkable() and game.path_grid.is_blocked_at(line[0].position), "on ne franchit pas une digue debout")
 	_run_wave(probe)
 	var beyond: int = 0
 	for k: Vector2i in probe.flooded:
@@ -197,6 +197,8 @@ func _check_dikes() -> void:
 	var strong: Tsunami = _tsunami(4)
 	_run_wave(strong)
 	check(int(strong.tally["digues_cedees"]) > 0, "force 4 : les digues cèdent (%d brèches)" % int(strong.tally["digues_cedees"]))
+	check(line.all(func(d: Dike) -> bool: return game.path_grid.is_wall_at(d.position) != d.is_ruined()),
+		"une brèche laisse passer, une digue debout non")
 	check(strong.flooded.size() < open_tiles, "l'eau passe les brèches, affaiblie (%d tuiles contre %d sans digue)" % [
 		strong.flooded.size(), open_tiles])
 	_end(strong)

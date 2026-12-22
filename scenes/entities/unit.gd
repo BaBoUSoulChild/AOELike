@@ -674,6 +674,11 @@ func move_to(world_pos: Vector2) -> void:
 	# pas dans l'eau (#73) : il s'arrête sur la rive
 	if PathGrid.current != null:
 		_target = PathGrid.current.dry_point(_target, position)
+		# ni sur une digue : à son pied, de son côté
+		if PathGrid.current.is_wall_at(_target):
+			var foot: Vector2i = PathGrid.current.nearest_free(PathGrid.cell_of(_target), PathGrid.SNAP_RADIUS,
+				PathGrid.cell_space(position))
+			_target = PathGrid.cell_center(foot) if foot.x >= 0 else position
 	_moving = true
 	_move_ordered = false
 	_forget_path()
@@ -1302,8 +1307,49 @@ func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vect
 			position += step * _entry_fraction(position - dest, step, reach)
 			velocity = Vector2.ZERO
 			return true
+	if _meets_wall(dest, velocity * delta):
+		return false
 	move_and_slide()
 	return false
+
+## Là où il a cherché un autre chemin devant une digue (INF : pas encore).
+var _wall_spot: Vector2 = Vector2.INF
+const WALL_RETRY_PX: float = 24.0
+
+## Vrai si ce pas le ferait entrer dans une digue : il ne le fait pas. Il
+## cherche d'abord un chemin d'ici ; s'il n'y en a pas, il renonce.
+func _meets_wall(dest: Vector2, step: Vector2) -> bool:
+	var grid: PathGrid = PathGrid.current
+	if grid == null:
+		return false
+	var here: Vector2 = PathGrid.cell_space(position)
+	var wall: Object = grid.wall_between(here, PathGrid.cell_space(position + step), PathGrid._tile_of(here))
+	if wall == null:
+		return false
+	velocity = Vector2.ZERO
+	if _wall_spot == Vector2.INF or _wall_spot.distance_to(position) > WALL_RETRY_PX:
+		_wall_spot = position
+		direct_walk = false
+		_path_goal = Vector2.INF  # _steer refait le chemin au pas suivant
+		return true
+	_blocked_by_wall(wall as Building)
+	return true
+
+## Aucun chemin : une digue ferme le passage. Un ennemi s'en prend à elle ;
+## les autres s'arrêtent à son pied.
+func _blocked_by_wall(wall: Building) -> void:
+	_wall_spot = Vector2.INF
+	if faction == Faction.ENEMY and _state != State.FLEEING and attack_building(wall, false):
+		return
+	match _state:
+		State.ATTACKING:
+			_end_attack()
+		State.FLEEING:
+			pass  # acculé : il attend que le danger passe
+		State.FREE:
+			_moving = false
+		_:
+			stop()
 
 ## Part du pas `step`, parti de `from` hors du losange de demi-taille `half`,
 ## faite au moment d'entrer dans ce losange (son bord, sans le dépasser).
@@ -1368,6 +1414,7 @@ func current_path() -> PackedVector2Array:
 	return _path.slice(_path_i) if _path_goal != Vector2.INF else PackedVector2Array()
 
 func _forget_path() -> void:
+	_wall_spot = Vector2.INF
 	direct_walk = false
 	_path = PackedVector2Array()
 	_path_i = 0
@@ -1469,7 +1516,14 @@ func exit_point(building: Node2D) -> Vector2:
 	var d: Vector2 = position - c
 	if d.length_squared() < 0.01:
 		d = Vector2(0.0, 1.0)
-	return c + d / _diamond_norm(d, building.get_footprint_half() + BODY_HALF + AVOID_MARGIN)
+	var out: Vector2 = c + d / _diamond_norm(d, building.get_footprint_half() + BODY_HALF + AVOID_MARGIN)
+	# au milieu d'une ligne de digues : par le côté, pas par la digue voisine
+	var grid: PathGrid = PathGrid.current
+	if grid != null and grid.is_wall_at(out):
+		var k: Vector2i = grid.nearest_free(PathGrid.cell_of(position), PathGrid.SNAP_RADIUS, PathGrid.cell_space(position))
+		if k.x >= 0:
+			return PathGrid.cell_center(k)
+	return out
 
 ## Une destination sur un bâtiment est ramenée à son bord, du côté du
 ## personnage.

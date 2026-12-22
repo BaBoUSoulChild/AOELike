@@ -246,6 +246,15 @@ func is_resting_inside() -> bool:
 func get_rest_house() -> Node2D:
 	return _rest_house
 
+## Une digue le sépare de la maison où il allait dormir : il se repose là.
+func _blocked_by_wall(wall: Building) -> void:
+	if _state == State.RESTING:
+		_wall_spot = Vector2.INF
+		_rest_house = null
+		remove_from_group(HOUSE_REST_GROUP)
+		return
+	super._blocked_by_wall(wall)
+
 func _update_rest(delta: float) -> void:
 	if _rest_house != null and not _resting_inside:
 		if not is_instance_valid(_rest_house) or (_rest_house as Building).is_ruined():

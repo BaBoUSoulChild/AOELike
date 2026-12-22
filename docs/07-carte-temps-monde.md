@@ -17,7 +17,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Distances | Toutes en mètres dans `resources/distances.cfg` (#129) : baies entre 15 et 21 m du centre de la Maison commune, arbres des meutes à 27 m au moins, gibier à 21 m au moins ; alerte des meutes 9 m, laisse 18 m ; le gibier s'inquiète à 6 m et fuit sur 9 m ; à l'abri du froid à 9 m d'un bâtiment ; ressource voisine à 12 m ; deuil et joie à 15 m 🟡 valeurs proposées au PO | | #129 |
 | Contenu au départ | Maison commune de 6 × 6 tuiles centrée sur (5, 10) (#125) ; 3 villageois autour d'elle ; 15 arbres, 8 rochers d'or et 8 carrières de pierre (#70), hors de la zone libre de la Maison commune (2 tuiles tout autour de son emprise, pour en faire le tour) | meutes de sangliers, lapins, cerfs, baies | #36, #42, #51, #70, #71 |
 | Obstacles | Recherche de chemin (#131) : arbres, rochers et bâtiments se contournent, sur une grille de cases de 1,5 m (voir [Humains](03-humains.md)) 🟢 | la mer et les lacs se contournent 🟢 (#73) ; rivière, gués et ponts plus tard 🔵 (décision 33) | #73, #131 |
-| Eau 🟢 | La mer sur le bord le plus proche de la Maison commune (en Conquête, jamais du côté du camp ennemi), large de 8 % 🟡 du côté (46 m), sa côte ondule de 5 tuiles 🟡 ; 3 lacs 🟡 sur la grande carte, de 18 à 36 m 🟡 de large, à 78 m 🟡 au moins du village. Une plage de sable la borde, l'écume va et vient, des reflets courent sur l'eau. Personne n'y passe, on n'y bâtit pas, rien n'y pousse ; un ordre dans l'eau s'arrête sur la rive ; ennemis et bêtes n'arrivent pas par la mer. Le narrateur la présente la première fois que la caméra s'en approche (décision 90) | rivière et gués (décision 33), pêche, bateaux. La côte est frappée par le tsunami (#76, 🟢 depuis le 21/12, docs/08 § 8.8) | #73 |
+| Eau 🟢 | La mer sur le bord le plus proche de la Maison commune (en Conquête, jamais du côté du camp ennemi), large de 8 % 🟡 du côté (46 m), sa côte ondule de 5 tuiles 🟡 ; 3 lacs 🟡 sur la grande carte, de 18 à 36 m 🟡 de large, à 78 m 🟡 au moins du village. Une plage de sable la borde, l'écume va et vient, des reflets courent sur l'eau. Personne n'y passe, on n'y bâtit pas, rien n'y pousse ; un ordre dans l'eau s'arrête sur la rive ; depuis le sprint 23, les bateaux y naviguent et deux bâtiments se posent sur la rive (§ 7.8) ; ennemis et bêtes n'arrivent pas par la mer. Le narrateur la présente la première fois que la caméra s'en approche (décision 90) | rivière et gués (décision 33) ; des îlots au large (#228) attendent la décision du PO. La côte est frappée par le tsunami (#76, 🟢 depuis le 21/12, docs/08 § 8.8) | #73 |
 | Traces | — | cratères, débris, arbres couchés, qui s'effacent avec le temps 🔵 | #60 |
 | Sentiers | L'herbe s'use là où les personnages (humains et animaux) passent souvent : herbe foulée, sentier avec quelques cailloux, puis terre battue, avec des bords irréguliers qui ne dessinent pas les tuiles. Elle repousse d'un état par mois sans passage (`scripts/trails.gd`, dessin par le shader du sol). Seuils 10, 33, 83 passages et repousse d'un état par mois (décision du PO, 15/12) ; un passage = un personnage qui entre sur la tuile 🟡. Sur un sentier ou de la terre battue, on marche 10 % plus vite (décision du PO) | — | #97 |
 
@@ -131,3 +131,20 @@ Règles 🔵 : le décor ne bloque rien, ne passe pas au-dessus de l'interface, 
 | Voix | Les personnages disent leurs ressentis à voix haute ; le narrateur peut être lu 🟡 à venir. |
 | Musique | Paix le jour, berceuse la nuit, alerte et tension avant une vague, combat, victoire, défaite 🟢. Sombre pendant une apocalypse 🟡 à venir. |
 | Règles | Pas dix fois le même son en même temps (8 voix, un délai par son) ; volumes séparés de la musique et des bruitages, avec « coupé », mémorisés ; démarrage au premier clic 🟢. Les sons sont fabriqués par le jeu (`tools/music/`) : aucun droit à citer. |
+
+## 7.8 Les bateaux (sprint 23, #223 à #229)
+🟢 **En jeu.** Code : `scripts/marine.gd` (`Marine` : plans d'eau, ports, ordres), `scenes/entities/boat.gd` et ses deux filles `fishing_boat.gd` et `war_ship.gd`. Fiches dans `resources/classes.cfg`, famille « bateau ».
+
+| Règle | Valeur | Statut |
+|---|---|---|
+| Équipage | Un bateau n'avance qu'avec un habitant du village à bord. Il ne prend pas de place de population ; ses occupants, si | 🔵 (PO, 21/12) |
+| Places | Barque 1, navire de transport 8, navire de guerre 4 (des soldats seulement) | 🟢 🟡 |
+| Naviguer | Les bateaux cherchent leur chemin sur une grille de l'eau, à une case de la plage ; chacun reste sur son plan d'eau (la mer ou son lac) | 🟢 |
+| Monter à bord | Des personnages sélectionnés, clic droit (ou tap) sur le bateau : ils vont à la rive, il vient les chercher s'il a déjà quelqu'un à bord | 🟢 |
+| Débarquer | Le bateau sélectionné, clic droit sur la terre : il va à la rive la plus proche, tout le monde descend et marche jusqu'au point visé ; ou le bouton « Débarquer » de sa fiche | 🟢 🟡 |
+| Navire de guerre | Volées de flèches enflammées à 18 m, 6 de dégâts par soldat à bord, × 2 contre les bateaux ; il ne quitte jamais l'eau et abandonne une cible hors de portée | 🟢 🟡 |
+| Naufrage | À 15 m de la rive ou moins, les occupants nagent jusqu'à elle ; plus loin, ils se noient | 🟢 🟡 |
+| Orage | En mer, un bateau hors d'un quai perd 1 PV toutes les 5 s | 🟢 🟡 |
+| Sauvegarde | Bateaux, occupants, ordres, bancs | 🟢 |
+
+Pas encore : les îlots (#228, à valider), le transport de ressources (avec le commerce, #87), l'ennemi par la mer (#230).

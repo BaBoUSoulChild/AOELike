@@ -137,6 +137,9 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en
 | Son | le fracas de la vague (`vague.ogg`) ; la musique : alerte aux signes, musique du séisme au choc | 🟢 |
 | Mode Cataclysme | bouton « Tsunami » seulement s'il y a une mer ; le bouton attend que l'eau soit retirée | 🟢 |
 | Sauvegarde | un tsunami en cours reprend là où il en était (clé `tsunamis`) | 🟢 |
+| Ports et chantiers navals (#229) | touchés avant tous les autres bâtiments, dégâts × 1,5 🟡 ; aucune digue ne protège le quai | 🟢 🟡 |
+| Bateaux (#229) | aux signes, ceux du bord se posent sur le sable et ne bougent plus ; la vague leur retire 40 % 🟡 de leurs PV max par point de force à moins de 15 m de la rive, 5 % 🟡 à plus de 30 m. La parade : les envoyer au large avant les signes. Le bilan compte les bateaux touchés et coulés | 🟢 🟡 |
+| Bancs de la côte (#229) | vides pendant 2 min 🟡, puis une fois et demie plus fournis pendant un mois 🟡 | 🟢 🟡 |
 | Pas encore | coquillages et limon fertile, la technique « Digues » (#85) | ⚪ |
 
 ## 8.9 Autres idées, à ouvrir en tickets plus tard

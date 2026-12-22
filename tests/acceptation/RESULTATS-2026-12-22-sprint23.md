@@ -1,0 +1,31 @@
+# Recette du sprint 23, « Pêche et marine » — 22 décembre 2026
+
+Tickets : #223, #224, #225, #226, #227 et #229 (décisions 97 et 98). Les îlots (#228) attendent la réponse du PO.
+
+Recette en jeu par un script de capture (Godot sous écran virtuel, 1280 × 720) : carte de 128 × 128, graine 777. Images et film dans `/mnt/project-files/recette-marine/`.
+
+## Niveau A
+102 fichiers, 2 810 vérifications, vertes en passe lente (`--max-fps 20`). En passe normale, un seul échec (`test_action_icons` attendait douze icônes, il y en a treize), corrigé et rejoué. Deux corrections ont suivi ces passes complètes : douze fichiers concernés (bateaux, tsunami, combat, défense, soldats) ont été rejoués, verts dans les deux passes ; la batterie complète n'a pas été relancée. Nouveaux : `test_boats` (47), `test_fishing` (38), `test_ships` (24), `test_marine_storms` (19).
+
+## Niveau B
+
+| Scénario | Observé | Résultat |
+|---|---|---|
+| B1 Pose sur la rive | Les deux ports sur la plage, le quai dans l'eau, en bois et en pierre (`01a`, `01b`) ; les refus par `test_boats` | ✅ |
+| B2 Pêche à la ligne | Trois habitants pêchent, fil, bouchon et icône poisson (`02`) | ✅ |
+| B3 Barque | Le pêcheur monte, filet au large, retour au port (`03`, film) | ✅ |
+| B4 Transport | Les passagers se voient à bord et débarquent sur un ordre à terre (`04`, film) ; la limite de 8 par `test_ships` | ✅ |
+| B5 Navire de guerre | Quatre soldats à bord, volées sur les pillards de la côte (`05`, film) ; réparation par `test_ships` | ✅ |
+| B6 Tsunami | Bateaux posés sur le sable, ports ruinés à la force 3, bateaux près de la côte coulés (`06`, film) ; tempête et large par `test_marine_storms` | ✅ |
+| B7 Sauvegarde | Jouée par `test_boats` | ✅ niveau A |
+
+## Défauts
+Trouvés et corrigés pendant la recette :
+- Les bancs de poissons étaient cachés sous la mer : ils ont leur couche, sous les personnages.
+- Le menu « Construire », avec quatre lignes de plus, débordait de l'écran : ses lignes se resserrent.
+- Les poissons nageaient sur le sable quand la mer se retirait : le banc est caché.
+- Les soldats, vigilants, sautaient à terre pour défendre un bâtiment attaqué et laissaient leur navire vide : à bord, ils se battent avec lui.
+
+## Points à surveiller
+- L'ennemi ne vient pas encore par la mer (#230) : le navire de guerre sert peu.
+- Pas joué dans le navigateur : à faire par le PO dans la version en ligne.

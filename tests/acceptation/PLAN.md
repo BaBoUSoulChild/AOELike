@@ -358,6 +358,17 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B3 : un soldat et un chevalier contre un sanglier ou un pillard : traînée et éclat bleus.
 - Aperçu du 22/12 : `/mnt/project-files/coups-outils/`.
 
+## Pêche et marine (sprint 23, décisions 97 et 98)
+- A : `boats`, `fishing`, `ships`, `marine_storms` ; aides communes dans `marine_test.gd`.
+- B1 : « Construire », Port de pêche : le fantôme n'est vert qu'à cheval sur la rive ; loin de l'eau ou tout entier dans l'eau, la pose est refusée. Même chose au bord d'un lac.
+- B2 : choisir un habitant, clic droit sur un banc près de la plage : il lance sa ligne (icône poisson, « Ça mord ! »), puis rapporte son poisson à la Maison commune ou au port. Sur un banc du large, un toast refuse.
+- B3 : produire une barque au port, y envoyer un habitant, puis clic droit sur un banc du large : filet, retour au port, décharge, et elle repart. Sans pêcheur, elle ne bouge pas.
+- B4 : rechercher « Construction navale » à la bibliothèque, bâtir un chantier naval, produire un transport, y faire monter jusqu'à 8 habitants ; clic droit sur la terre, plus loin : tout le monde débarque.
+- B5 : navire de guerre avec 2 à 4 soldats : il tire sur un pillard de la plage, et ses soldats restent à bord ; vide, il ne tire pas. Un bateau abîmé à quai se répare.
+- B6 : mode Cataclysme, tsunami : aux signes, les bateaux à quai se posent sur le sable ; au large, la vague passe sous eux ; les ports sont frappés d'abord. Tempête : la pêche s'arrête, les bateaux en mer s'abîment.
+- B7 : enregistrer, recharger la page, continuer : bateaux, occupants, bancs et ports sont à leur place.
+- Aperçu du 22/12 : `/mnt/project-files/recette-marine/`.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

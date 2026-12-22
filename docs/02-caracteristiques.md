@@ -39,6 +39,9 @@ Tous les personnages ont les mêmes caractéristiques : villageois, artisan, sol
 | Sanglier | 40 | 4 | 1 | 0 | 1 | 0 | 6 | 3,3 | corps à corps (charge) | 1 coup / 1,5 s 🔵 | 9 🔵 |
 | Lapin | 5 | 0 | 0 | 0 | 1 | 0 | 3 | 4,3 🔵 | — | — | 12 🔵 |
 | Cerf | 20 | 0 | 0 | 0 | 1 | 0 | 7 | 4,7 🔵 | — | — | 15 🔵 |
+| Barque de pêche (#225) | 80 🟡 | 0 | 0 | — | — | 4 toutes les 3 s, au filet 🟡 | — | 2,5 🟡 | — | — | 15 |
+| Navire de transport (#226) | 200 🟡 | 0 | 0 | — | — | — | — | 3,5 🟡 | — | — | 18 |
+| Navire de guerre (#227) | 350 🟡 | 6 par soldat à bord 🟡 | 1 | — | — | — | — | 3 🟡 | 18 m 🟡 | 1 volée / 2 s 🟡 | 26 |
 
 - La sorcière a sa fiche dans `classes.cfg` depuis le sprint 19 (PV 25, intelligence 12) ; depuis #183, son intelligence est la force de son emprise : un habitant lui résiste d'autant mieux qu'il est intelligent.
 - Affichage : PV, récolte et vitesse sont arrondis à l'unité ; les autres valeurs au dixième, pour que la variation de ±10 % reste visible (une attaque de 3 vaut de 2,7 à 3,3).

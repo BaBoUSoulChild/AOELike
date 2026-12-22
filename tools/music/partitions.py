@@ -294,10 +294,42 @@ def vague() -> np.ndarray:
     return ((roar + sub) * crash_env + foam + pebbles).astype(np.float32)
 
 
+## Le coucou (demande du PO, 22/12) : une syllabe à chaque image du geste
+## de la main (Villager.WAVE_FPS = 6 images par seconde).
+BABIL_SYLLABE = 1.0 / 6.0
+BABIL_SYLLABES = 8
+
+
+def babil() -> np.ndarray:
+    """Le coucou : il « parle » d'une petite voix aiguë, une syllabe par
+    image du geste de la main, comme dans les jeux où l'on babille au lieu
+    de parler. Chaque syllabe glisse un peu en hauteur ; la phrase monte à
+    la fin, comme un « coucou ! » joyeux."""
+    rng = np.random.default_rng(22)
+    step = _n(BABIL_SYLLABE)
+    n = step * BABIL_SYLLABES
+    out = np.zeros(n, dtype=np.float32)
+    # hauteurs (notes MIDI) : une petite mélodie de voix, la fin qui monte
+    notes = [83, 86, 81, 84, 79, 83, 86, 91]
+    for i, note in enumerate(notes[:BABIL_SYLLABES]):
+        m = int(step * rng.uniform(0.62, 0.78))  # la syllabe, puis un souffle
+        start = hz(note + rng.uniform(-0.4, 0.4))
+        end = start * (1.12 if i == BABIL_SYLLABES - 1 else rng.uniform(0.9, 1.06))
+        freq = np.linspace(start, end, m)
+        # un léger vibrato de voix
+        t = np.arange(m) / SR
+        freq = freq * (1 + 0.025 * np.sin(2 * np.pi * 28 * t))
+        voice = osc_pulse(freq, m, 0.25) * 0.16 + osc_triangle(freq, m) * 0.12
+        # attaque douce, fin vite éteinte : des syllabes bien détachées
+        env = np.minimum(1.0, np.arange(m) / max(1, _n(0.012))) * envelope(m, 1.0, 0.25)
+        out[i * step:i * step + m] += (voice * env).astype(np.float32)
+    return out
+
+
 BRUITAGES = {
     "hache": hache, "pioche": pioche, "marteau": marteau, "piece": piece,
     "epee": epee, "coup": coup, "foudre": foudre, "ecroulement": ecroulement,
     "grondement": grondement, "fracas": fracas, "tourbillon": tourbillon,
     "meteorite": meteorite, "vague": vague, "decouverte": decouverte,
-    "enclume": enclume,
+    "enclume": enclume, "babil": babil,
 }

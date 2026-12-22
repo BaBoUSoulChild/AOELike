@@ -62,6 +62,11 @@ func _check_click() -> void:
 	check(bubble != null, "au clic, il dit comment il va")
 	await frames(1)
 	check(v.is_waving() and v._current_clip() == UnitAnimations.WAVE, "il fait coucou de la main")
+	check(game.music != null and game.music._last_sfx.has("babil"), "il babille d'une petite voix, avec le geste")
+	# 8 syllabes, une par image du geste (6 images par seconde)
+	var babil: AudioStream = load(str(Music.cfg().get_value("bruitages", "babil", ""))) as AudioStream
+	check(babil != null and absf(babil.get_length() - 8.0 / Villager.WAVE_FPS) < 0.03,
+		"le babil dure 8 images du geste (%.2f s)" % (babil.get_length() if babil != null else 0.0))
 	await _check_framed("au clic")
 	check(is_instance_valid(bubble) and game._bubbles.bubble_of(v) == bubble and bubble.left > 1.0,
 		"le zoom fini, sa réplique reste le temps de la lire")

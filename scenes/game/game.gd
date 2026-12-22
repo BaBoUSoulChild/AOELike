@@ -4832,6 +4832,9 @@ func _start_zoom_on(v: Human) -> void:
 	# il fait coucou de la main, et sa réplique (comment il va, dite au clic)
 	# reste le temps de la lire une fois le zoom fini (demande du PO, 21/12)
 	v.wave(ZOOM_ON_TIME + Unit.WAVE_TIME)
+	# et il babille d'une petite voix aiguë, une syllabe par geste de la main
+	# (demande du PO, 22/12 ; le son part avec la première image du geste)
+	play_sfx("babil", _unit_center(v))
 	var bubble: SpeechBubble = _bubbles.bubble_of(v)
 	if bubble != null:
 		bubble.left += ZOOM_ON_TIME

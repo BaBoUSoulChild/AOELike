@@ -18,7 +18,7 @@ enum Ground { GRASS, FOREST, HILL, WATER }
 ## Ce qui occupe une tuile du plan.
 ## CAVE : l'emprise d'une grotte (#133). WATER : la mer ou un lac (#73) ;
 ## personne n'y passe, rien n'y pousse.
-enum Thing { NONE, TREE, GOLD, STONE, RESERVED, CAVE, WATER }
+enum Thing { NONE, TREE, GOLD, STONE, RESERVED, CAVE, WATER, METAL }
 
 var width: int = 0
 var height: int = 0
@@ -44,6 +44,14 @@ var camp_size: Vector2i = Vector2i.ZERO
 ## de chaque lac.
 var sea_side: int = -1
 var lakes: Array[Vector2i] = []
+## Les îlots au large (#228) : le centre et le rayon de chacun, et leurs
+## tuiles (tuile -> rang de l'îlot).
+var islands: Array[Vector2i] = []
+var island_radius: Array[int] = []
+var island_tiles: Dictionary = {}
+## Combien d'îlots poser (-1 : le réglage). Une partie enregistrée avant les
+## îlots retrouve sa carte sans eux.
+var islands_wanted: int = -1
 ## Tuiles dégagées autour du camp : derrière et sur les côtés, devant (vers
 ## le bas de l'écran), et la bande devant lui sans grand arbre.
 const CAMP_MARGIN: int = 2
@@ -74,6 +82,9 @@ func generate(map_w: int, map_h: int, map_seed: int, tc_footprint: int = 6, camp
 	tree_species.clear()
 	caves.clear()
 	lakes.clear()
+	islands.clear()
+	island_radius.clear()
+	island_tiles.clear()
 	sea_side = -1
 	camp_size = camp
 	camp_top = Vector2i(-1, -1)
@@ -229,7 +240,8 @@ func edge_distance(t: Vector2i, side: int) -> int:
 func coast_depth(along: int) -> float:
 	var side_len: float = float(width if sea_side % 2 == 1 else height)
 	var base: float = Carte.num("eau", "mer_profondeur", 0.08) * side_len
-	return base + Carte.num("eau", "mer_ondulation", 5.0) * _sea_noise.get_noise_1d(float(along))
+	var wave: float = Carte.num("eau", "mer_ondulation", 5.0) * _sea_noise.get_noise_1d(float(along))
+	return maxf(base + wave, _island_depth(along) + absf(wave))
 
 var _sea_noise: FastNoiseLite = null
 
@@ -241,18 +253,132 @@ func _place_sea() -> void:
 			best = side
 	sea_side = best
 	_sea_noise = _noise(Carte.num("eau", "mer_echelle", 24.0), 51)
+	_choose_islands()
 	for y in height:
 		for x in width:
 			var t := Vector2i(x, y)
 			if is_sea(t):
 				_flood_tile(t)
+	_raise_islands()
 
 ## Vrai si cette tuile est dans la mer.
 func is_sea(t: Vector2i) -> bool:
-	if sea_side < 0:
+	if sea_side < 0 or island_tiles.has(t):
 		return false
 	var along: int = t.y if sea_side % 2 == 0 else t.x
 	return float(edge_distance(t, sea_side)) < coast_depth(along)
+
+# --- Les îlots (#228) -------------------------------------------------------------
+## Au large, de l'eau tout autour : la mer s'élargit là où il y a un îlot,
+## pour qu'il reste loin de la côte. Un tirage à part, comme l'eau.
+var _island_rng := RandomNumberGenerator.new()
+
+## Combien d'îlots cette carte demande.
+func island_count() -> int:
+	if sea_side < 0:
+		return 0
+	if islands_wanted >= 0:
+		return islands_wanted
+	var side_len: int = width if sea_side % 2 == 1 else height
+	return Carte.whole("ilots", "nombre", 2) if side_len >= Carte.whole("ilots", "carte_min", 160) else 0
+
+## La place d'une tuile à `along` le long de la mer, à `depth` du bord.
+func _at_sea(along: int, depth: int) -> Vector2i:
+	match sea_side:
+		0: return Vector2i(depth, along)
+		1: return Vector2i(along, depth)
+		2: return Vector2i(width - 1 - depth, along)
+		_: return Vector2i(along, height - 1 - depth)
+
+## Leur place et leur taille, avant de creuser la mer : chacun dans sa part
+## de la côte. Trop près du village, la mer élargie gênerait le départ : pas
+## d'îlot.
+func _choose_islands() -> void:
+	islands.clear()
+	island_radius.clear()
+	_island_rng.seed = hash(str(seed_value) + ":ilots")
+	var n: int = island_count()
+	var side_len: float = float(width if sea_side % 2 == 1 else height)
+	var village: Vector2i = Vector2i(tc_tile.y if sea_side % 2 == 0 else tc_tile.x, edge_distance(tc_tile, sea_side))
+	for i in n:
+		var r: int = _island_rng.randi_range(Carte.whole("ilots", "rayon_min", 4), Carte.whole("ilots", "rayon_max", 5))
+		var part: float = 0.12 + 0.76 * (float(i) + _island_rng.randf_range(0.2, 0.8)) / float(n)
+		var along: int = roundi(side_len * part)
+		var depth: int = Carte.whole("ilots", "bord", 4) + r
+		# la côte la plus avancée, face à lui
+		var shore: float = _needed_depth(r) + Carte.num("eau", "mer_ondulation", 5.0)
+		if float(village.y) - shore < Carte.num("ilots", "village_min", 26.0):
+			continue
+		islands.append(_at_sea(along, depth))
+		island_radius.append(r)
+
+## La mer qu'il faut autour d'un îlot de ce rayon, en tuiles depuis le bord.
+func _needed_depth(r: int) -> float:
+	return Carte.num("ilots", "bord", 4.0) + 2.0 * r + 1.0 + Carte.num("ilots", "cote_min", 14.0)
+
+## La profondeur que les îlots demandent à cet endroit : entière face à eux,
+## puis de moins en moins.
+func _island_depth(along: int) -> float:
+	var out: float = 0.0
+	for i in islands.size():
+		var c: Vector2i = islands[i]
+		var off: float = absf(float(along - (c.y if sea_side % 2 == 0 else c.x)))
+		var flat: float = island_radius[i] + 1.0 + Carte.num("ilots", "cote_min", 14.0)
+		var k: float = clampf((off - flat) / Carte.num("ilots", "raccord", 26.0), 0.0, 1.0)
+		out = maxf(out, _needed_depth(island_radius[i]) * (1.0 - smoothstep(0.0, 1.0, k)))
+	return out
+
+## Les îlots sortent de l'eau : une tache d'herbe au bord ondulé, des
+## rochers (de l'or partout, avec de la pierre sur le premier, du métal
+## céleste sur le deuxième, et ainsi de suite) et quelques arbres.
+func _raise_islands() -> void:
+	var wobble: FastNoiseLite = _noise(5.0, 83)
+	for i in islands.size():
+		var c: Vector2i = islands[i]
+		var r: int = island_radius[i]
+		var tiles: Array[Vector2i] = []
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				var t: Vector2i = c + Vector2i(dx, dy)
+				if in_bounds(t) and is_water(t) \
+						and Vector2(dx, dy).length() / float(r) + 0.3 * absf(wobble.get_noise_2d(t.x, t.y)) <= 1.0:
+					tiles.append(t)
+		for t: Vector2i in tiles:
+			island_tiles[t] = i
+			things[index(t)] = Thing.NONE
+			ground[index(t)] = Ground.GRASS
+		# les rochers d'un côté, pour laisser de la place à un camp
+		var by_place: Array[Vector2i] = tiles.duplicate()
+		by_place.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return a.x + a.y < b.x + b.y)
+		var loot: Array[int] = []
+		for k in (Carte.whole("ilots", "pierre", 5) if i % 2 == 0 else 0):
+			loot.append(Thing.STONE)
+		for k in (Carte.whole("ilots", "metal", 3) if i % 2 == 1 else 0):
+			loot.append(Thing.METAL)
+		for k in Carte.whole("ilots", "or", 5):
+			loot.append(Thing.GOLD)
+		for t: Vector2i in by_place:
+			if loot.is_empty():
+				break
+			things[index(t)] = loot.pop_back()
+		# les arbres au bord de l'eau, de l'autre côté
+		var trees: int = Carte.whole("ilots", "arbres", 3)
+		by_place.reverse()
+		for t: Vector2i in by_place:
+			if trees <= 0:
+				break
+			var edge: bool = false
+			for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+				edge = edge or is_water(t + d)
+			if edge and things[index(t)] == Thing.NONE and _island_rng.randf() < 0.6:
+				things[index(t)] = Thing.TREE
+				tree_size[t] = NARROW_SIZE
+				tree_species[t] = NARROW_SPECIES
+				trees -= 1
+
+## Vrai si cette tuile est sur un îlot.
+func on_island(t: Vector2i) -> bool:
+	return island_tiles.has(t)
 
 ## Les lacs : loin de la Maison commune, de la mer et les uns des autres ;
 ## une tache ronde dont le bord ondule.
@@ -359,7 +485,7 @@ func _deposit_spot(prefer_hill: bool) -> Vector2i:
 	var fallback := Vector2i(-1, -1)
 	for attempt in 60:
 		var t := Vector2i(_rng.randi_range(2, width - 3), _rng.randi_range(2, height - 3))
-		if things[index(t)] != Thing.NONE or ground[index(t)] == Ground.FOREST:
+		if things[index(t)] != Thing.NONE or ground[index(t)] == Ground.FOREST or on_island(t):
 			continue
 		if tc_distance(t) < Carte.num("depart", "zone_libre", 7.0) + 4.0:
 			continue
@@ -493,7 +619,7 @@ func _connect() -> void:
 		for x in width:
 			var t := Vector2i(x, y)
 			var i: int = index(t)
-			if reached[i] == 0 and seen[i] == 0 and walkable(t):
+			if reached[i] == 0 and seen[i] == 0 and walkable(t) and not on_island(t):
 				var pocket: Array[Vector2i] = _flood(t)
 				for k: Vector2i in pocket:
 					seen[index(k)] = 1
@@ -698,6 +824,10 @@ func _place_caves() -> void:
 			_carve_cave(best, size, rng)
 
 func _touches_reserved(top: Vector2i, size: Vector2i) -> bool:
+	if not islands.is_empty():
+		for t: Vector2i in island_tiles:
+			if Rect2i(top, size).has_point(t):
+				return true
 	for dy in size.y:
 		for dx in size.x:
 			var t: Vector2i = top + Vector2i(dx, dy)

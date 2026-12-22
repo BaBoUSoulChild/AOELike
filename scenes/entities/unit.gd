@@ -798,7 +798,7 @@ func _is_valid_target(t: Variant) -> bool:
 	if not is_instance_valid(t) or not (t is Unit) or t == self:
 		return false
 	var u := t as Unit
-	return u.is_targetable() and is_hostile_to(u) and u.can_be_reached_by(self)
+	return u.is_targetable() and is_hostile_to(u) and u.can_be_reached_by(self) and not is_cut_off(u.position)
 
 ## Cet attaquant peut-il l'atteindre ? Un bateau au large, seulement d'un
 ## autre bateau (#223).
@@ -1196,7 +1196,7 @@ func can_siege(b: Variant) -> bool:
 		return false
 	var building := b as Building
 	return int(building.faction) != int(faction) and not building.is_ruined() \
-		and building.health != null and not building.health.dead
+		and building.health != null and not building.health.dead and not is_cut_off(building.position)
 
 ## Attaque un bâtiment : il marche jusqu'au mur et frappe à chaque coup.
 ## ordered : ordre du joueur, gardé jusqu'au bout ; sinon (assaut), il
@@ -1408,6 +1408,10 @@ func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vect
 	move_and_slide()
 	return false
 
+## Vrai si la mer le sépare de ce point (#228) : il lui faut un bateau.
+func is_cut_off(from: Vector2) -> bool:
+	return PathGrid.current != null and PathGrid.current.sundered(position, from)
+
 ## Les portes de digue ne s'ouvrent qu'aux gens du village.
 func gates_shut() -> bool:
 	return faction != Faction.PLAYER
@@ -1422,6 +1426,10 @@ func _meets_wall(dest: Vector2, step: Vector2) -> bool:
 	var grid: PathGrid = PathGrid.current
 	if grid == null:
 		return false
+	if is_cut_off(dest):
+		velocity = Vector2.ZERO
+		_blocked_by_wall(null)
+		return true
 	var here: Vector2 = PathGrid.cell_space(position)
 	var wall: Object = grid.wall_between(here, PathGrid.cell_space(position + step), PathGrid._tile_of(here), gates_shut())
 	if wall == null:
@@ -1435,7 +1443,7 @@ func _meets_wall(dest: Vector2, step: Vector2) -> bool:
 	_blocked_by_wall(wall as Building)
 	return true
 
-## Aucun chemin : une digue ferme le passage. Un ennemi s'en prend à elle ;
+## Aucun chemin : une digue ferme le passage (ou la mer : pas de digue, null). Un ennemi s'en prend à elle ;
 ## les autres s'arrêtent à son pied.
 func _blocked_by_wall(wall: Building) -> void:
 	_wall_spot = Vector2.INF

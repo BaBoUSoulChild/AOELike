@@ -103,6 +103,8 @@ signal left_map(unit: Human)
 signal workshop_full(unit: Human, workshop: Workshop)
 ## Un bateau (#223) : arrivé sur la rive, il n'y a plus de place à bord.
 signal boat_full(unit: Human, boat: Boat)
+## Sur un îlot, chargé, sans dépôt de ce côté de la mer (#228).
+signal no_depot(unit: Human)
 ## La forge (#86) : il y a pris une arme ou une armure en métal céleste.
 signal equipped(unit: Human, weapon: bool, armor: bool)
 
@@ -676,6 +678,10 @@ func _hammer(building: Node2D) -> void:
 ## Il part déposer sa charge, au dépôt le plus proche qui l'accepte (#135).
 func _head_to_depot() -> void:
 	_choose_depot()
+	if is_cut_off(_depot_pos):
+		stop()  # il garde sa charge
+		no_depot.emit(self)
+		return
 	_state = State.GOING_TO_DEPOT
 
 ## Choisit le dépôt le plus proche qui accepte sa charge (Maison commune ou
@@ -792,7 +798,8 @@ static func next_resource(tree: SceneTree, type: int, from: Vector2, fishing: bo
 	var ok := func(res: Object) -> bool:
 		var r := res as ResourceNode
 		return r != null and not r.is_depleted() and int(r.resource_type) == type \
-			and r.fish == fishing and (not fishing or (r as Shoal).in_reach_of_shore()) \
+			and r.fish == fishing and (PathGrid.current == null or not PathGrid.current.sundered(from, r.position)) \
+			and (not fishing or (r as Shoal).in_reach_of_shore()) \
 			and not BoarPack.guards(tree, r.position)
 	# l'index spatial (#130) ne fouille que les cases voisines
 	if ResourceNode.index != null:
@@ -1599,6 +1606,11 @@ func is_targetable() -> bool:
 	return not retired and super.is_targetable()
 
 func _update_retired(delta: float) -> void:
+	# d'un îlot, une barque de passage l'emmène (#228)
+	if _moving and is_cut_off(_target):
+		_moving = false
+		left_map.emit(self)
+		return
 	if _moving and _move_towards(_target, delta, Vector2.ZERO):
 		_moving = false
 		left_map.emit(self)

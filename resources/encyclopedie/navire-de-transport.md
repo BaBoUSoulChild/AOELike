@@ -14,6 +14,7 @@ Un large bateau à voile qui emmène {transport.a_bord} personnes. Il sort du [c
 Une troupe peut arriver par la mer, là où personne ne l'attend, ou quitter une côte menacée.
 
 ## Comment en tirer parti
+- Partez pour les [îlots](ilots) : de l'or, de la pierre et du métal céleste n'attendent que lui.
 - Débarquez derrière le [camp ennemi](camp-ennemi) plutôt que de face.
 - Escortez-le : s'il coule au large, ses {transport.a_bord} passagers se noient.
 - Voir aussi : [les bateaux](bateaux), [le navire de guerre](navire-de-guerre).

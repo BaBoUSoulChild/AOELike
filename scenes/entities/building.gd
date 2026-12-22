@@ -336,7 +336,8 @@ static func nearest_depot(tree: SceneTree, from: Vector2, resource_type: int) ->
 	var best_d: float = INF
 	for node: Node in tree.get_nodes_in_group(GROUP):
 		var b := node as Building
-		if b == null or not b.accepts(resource_type):
+		if b == null or not b.accepts(resource_type) \
+				or (PathGrid.current != null and PathGrid.current.sundered(from, b.position)):
 			continue
 		var d: float = Echelle.ground_distance(from, b.position)
 		if d < best_d:

@@ -94,6 +94,8 @@ static func capture(game: Node) -> Dictionary:
 	var d: Dictionary = {}
 	d["version"] = VERSION
 	d["graine"] = game.map_seed
+	# les îlots (#228) : une partie d'avant eux garde sa carte sans îlots
+	d["ilots"] = game.plan.island_count() if game.plan != null else 0
 	d["mode"] = game.mode
 	d["difficulte"] = game.difficulty
 	d["climat"] = game.climate.id if game.climate != null else Settings.climate
@@ -292,6 +294,7 @@ static func save(game: Node) -> bool:
 ## Avant la carte : sa graine, son mode, sa difficulté et son climat.
 static func prepare(game: Node, d: Dictionary) -> void:
 	game.map_seed = int(d.get("graine", 0))
+	game.map_islands = int(d.get("ilots", 0))
 	game.mode = str(d.get("mode", Settings.mode))
 	game.difficulty = str(d.get("difficulte", Settings.difficulty))
 	Settings.climate = str(d.get("climat", Settings.climate))

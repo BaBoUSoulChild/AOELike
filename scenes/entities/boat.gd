@@ -422,6 +422,10 @@ func _separate(delta: float) -> void:
 	if not _grid().is_blocked_at(at):
 		position = at
 
+## La mer ne le sépare de rien : c'est son chemin.
+func is_cut_off(_from: Vector2) -> bool:
+	return false
+
 func crowds_with(other: Unit) -> bool:
 	return other is Boat
 

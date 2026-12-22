@@ -10,6 +10,7 @@ Chaque pays a de l'eau : la mer borde la carte d'un côté, et quelques lacs dor
 - À pied, personne n'entre dans l'eau : vos humains et les bêtes la contournent, comme une forêt (voir [les déplacements](deplacements)). Un ordre donné au milieu d'un lac les arrête sur la rive.
 - On ne bâtit pas dans l'eau, et rien n'y pousse. Seuls le [port de pêche](port-de-peche) et le [chantier naval](chantier-naval) se posent sur la rive, le ponton dans l'eau.
 - Des ronds et des éclats d'argent signalent les bancs de poissons.
+- Sur une grande carte, {ilots.nombre} [îlots](ilots) sortent de la mer, à {ilots.cote} m au moins de la côte : on n'y va qu'en bateau.
 - La mini-carte montre l'eau en bleu.
 
 ## Ce que ça change

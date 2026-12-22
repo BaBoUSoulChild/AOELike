@@ -72,6 +72,8 @@ const MSG_RUIN_NO_REPAIR: String = "Une ruine ne se répare pas"
 const MSG_NO_ROOM: String = "Emplacement occupé"
 ## Recherche de chemin (#131) : destination enfermée, ou grand détour (un
 ## chemin une fois et demie plus long que la ligne droite, au-delà de 12 m).
+const MSG_ISLAND: String = "La mer vous en sépare : il faut un bateau"
+const MSG_NO_DEPOT: String = "Pas de dépôt de ce côté de la mer"
 const MSG_NO_PATH: String = "Impossible d'y aller : le passage est bouché"
 ## Grottes (#133) : les refus d'abri.
 const MSG_CAVE_DEN: String = "Une meute vit dans cette grotte"
@@ -3095,6 +3097,8 @@ func _register_water() -> void:
 		_occupied_tiles[t] = true
 	if path_grid != null and not tiles.is_empty():
 		path_grid.mark_water(tiles)
+		if not plan.islands.is_empty():
+			path_grid.find_lands()
 		PathGrid.sea = path_grid.water_grid()
 		marine.map_basins()
 
@@ -3133,6 +3137,8 @@ var landscape: bool = true
 ## La graine de la carte : la même graine donne la même carte. 0 au départ :
 ## celle des réglages (Settings.map_seed), ou une au hasard.
 var map_seed: int = 0
+## Combien d'îlots au large (#228) ; -1 : le réglage (carte.cfg).
+var map_islands: int = -1
 ## Le plan de la carte générée (null sans paysage).
 var plan: MapGen = null
 
@@ -3156,6 +3162,7 @@ func _plan_map() -> void:
 	if not landscape:
 		return
 	plan = MapGen.new()
+	plan.islands_wanted = map_islands
 	plan.generate(MAP_W, MAP_H, map_seed, TownCenter.FOOTPRINT_TILES,
 		EnemyCamp.SIZE if mode == MODE_CONQUEST else Vector2i.ZERO)
 	TC_TILE = plan.tc_tile
@@ -3167,6 +3174,7 @@ var _explored: bool = false
 
 func _check_exploration() -> void:
 	_check_water_seen()
+	_check_island_seen()
 	if _explored or plan == null or _town_center == null:
 		return
 	if Boar.tile_distance(_camera.position, _town_center.position) < EXPLORE_TILES:
@@ -3197,6 +3205,20 @@ func _check_water_seen() -> void:
 				narrate("eau", {"eau": "la mer" if plan != null and plan.is_sea(t) else "un lac"})
 				return
 
+## La première fois que la caméra s'approche d'un îlot (#228), le narrateur
+## les présente.
+var _island_seen: bool = false
+
+func _check_island_seen() -> void:
+	if _island_seen or plan == null or plan.islands.is_empty() or _camera == null:
+		return
+	var at: Vector2 = IsoUtils.screen_to_tile(_camera.position)
+	for i in plan.islands.size():
+		if at.distance_to(Vector2(plan.islands[i])) < plan.island_radius[i] + WATER_LOOK_TILES:
+			_island_seen = true
+			narrate("ilots", {"nombre": plan.islands.size()})
+			return
+
 ## Combien de meutes au départ.
 func pack_count() -> int:
 	return Carte.whole("faune", "meutes", PACK_COUNT) if landscape else PACK_COUNT
@@ -3217,6 +3239,8 @@ func _spawn_landscape() -> void:
 				type = ResourceNode.Type.GOLD
 			elif kind == MapGen.Thing.STONE:
 				type = ResourceNode.Type.STONE
+			elif kind == MapGen.Thing.METAL:
+				type = ResourceNode.Type.METAL
 			var size: String = plan.tree_size.get(t, TreeSizes.DEFAULT)
 			var species: String = plan.tree_species.get(t, TreeSizes.DEFAULT_SPECIES)
 			if not tree_sizes:
@@ -3226,7 +3250,18 @@ func _spawn_landscape() -> void:
 				var pos: Vector2 = _tile_to_screen(x, y)
 				if _is_under_start_ui(type, pos, false, size, species) or is_behind_town_center(pos):
 					continue
-			_add_resource(type, t, false, size, species)
+			_add_resource(type, t, false, size, species, 0,
+				_island_amount(t, kind))
+
+## Ce que tient un rocher d'or ou de métal d'un îlot (#228) ; 0 : la quantité
+## habituelle.
+func _island_amount(t: Vector2i, kind: int) -> int:
+	if not on_island(t):
+		return 0
+	match kind:
+		MapGen.Thing.GOLD: return Carte.whole("ilots", "or_quantite", 100)
+		MapGen.Thing.METAL: return Carte.whole("ilots", "metal_quantite", 60)
+	return 0
 
 func _spawn_resource_batch(type: ResourceNode.Type, count: int) -> void:
 	var rng: RandomNumberGenerator = map_rng("lot%d" % int(type))
@@ -3430,7 +3465,7 @@ func _is_in_start_view(pos: Vector2) -> bool:
 ## Une meute peut-elle vivre là ? Loin de la Maison commune et des autres meutes.
 func is_den_tile_allowed(tile: Vector2i, others: Array[Vector2i]) -> bool:
 	var d: Vector2i = (tile - TC_TILE).abs()
-	if maxi(d.x, d.y) < DEN_MIN_TC_DISTANCE:
+	if maxi(d.x, d.y) < DEN_MIN_TC_DISTANCE or on_island(tile):
 		return false
 	for o: Vector2i in others:
 		if Vector2(tile - o).length() < DEN_SPACING:
@@ -3619,6 +3654,22 @@ func _spawn_small_game() -> void:
 		var tile: Vector2i = _free_game_tile(rng, trees)
 		if tile.x >= 0:
 			spawn_small_game("cerf", _tile_to_screen(tile.x, tile.y))
+	_spawn_island_game()
+
+## Quelques lapins sur le premier îlot (#228).
+func _spawn_island_game() -> void:
+	if plan == null or plan.islands.is_empty():
+		return
+	var left: int = Carte.whole("ilots", "lapins", 2)
+	for t: Vector2i in plan.island_tiles:
+		if left > 0 and plan.island_tiles[t] == 0 and not _occupied_tiles.has(t) \
+				and Vector2(t - plan.islands[0]).length() <= 1.5:
+			spawn_small_game("lapin", _tile_to_screen(t.x, t.y))
+			left -= 1
+
+## Vrai si cette tuile est sur un îlot.
+func on_island(t: Vector2i) -> bool:
+	return plan != null and plan.on_island(t)
 
 ## Une tuile libre, loin de la Maison commune ; à côté d'un arbre si near n'est
 ## pas vide. (-1, -1) si aucune ne convient.
@@ -3631,7 +3682,7 @@ func _free_game_tile(rng: RandomNumberGenerator, near: Array[Vector2i]) -> Vecto
 			tile = Vector2i(rng.randi_range(0, MAP_W - 1), rng.randi_range(0, MAP_H - 1))
 		var d: Vector2i = (tile - TC_TILE).abs()
 		if IsoUtils.in_bounds(tile, Vector2i(MAP_W, MAP_H)) and not _occupied_tiles.has(tile) \
-				and maxi(d.x, d.y) >= GAME_MIN_TC_DISTANCE:
+				and maxi(d.x, d.y) >= GAME_MIN_TC_DISTANCE and not on_island(tile):
 			return tile
 	return Vector2i(-1, -1)
 
@@ -3709,6 +3760,9 @@ func _adopt_human(v: Human, pos: Vector2) -> Human:
 	v.equipped.connect(_on_equipped)
 	v.boat_full.connect(func(_u: Human, b: Boat) -> void:
 		notify(ToastStack.Category.REFUSAL, Marine.MSG_BOAT_FULL % b.capacity(), b.position))
+	v.no_depot.connect(func(u: Human) -> void:
+		notify(ToastStack.Category.REFUSAL, MSG_NO_DEPOT, u.position)
+		narrate("ilot_depot", {}, u))
 	v.exhausted.connect(func(u: Unit) -> void:
 		narrate("epuise", {}, u)
 		speak(u, "epuise"))
@@ -5500,6 +5554,10 @@ func _do_right_action(world_pos: Vector2) -> void:
 	if boat != null:
 		marine.order_board(boat, _selected_units.duplicate())
 		return
+	# de l'autre côté de la mer (#228) : personne n'y va à pied
+	if not _selected_units.is_empty() and _selected_units.all(func(v: Human) -> bool: return v.is_cut_off(world_pos)):
+		_refuse_island(world_pos)
+		return
 	var res: ResourceNode = _find_resource_at(world_pos)
 	if res != null:
 		var workers: Array[Human] = willing(_selected_units)
@@ -5927,6 +5985,10 @@ func _select_all_visible_from(world_pos: Vector2) -> bool:
 			v.set_selected(true)
 	return true
 
+func _refuse_island(at: Vector2) -> void:
+	notify(ToastStack.Category.REFUSAL, MSG_ISLAND, at)
+	narrate("ilot_a_pied")
+
 ## Déplacement de groupe vers la tuile visée (par défaut : la sélection).
 ## Renvoie faux si l'ordre est ignoré (hors de la carte).
 func _handle_move(world_pos: Vector2, units: Array[Human] = _selected_units) -> bool:
@@ -5947,6 +6009,9 @@ func _handle_move(world_pos: Vector2, units: Array[Human] = _selected_units) -> 
 	last_move_far = false
 	if path_grid != null and path_grid.last_failed:
 		# passage bouché (une clairière fermée par la forêt) : on n'y va pas
+		if path_grid.sundered(middle, base):
+			_refuse_island(base)
+			return false
 		notify(ToastStack.Category.REFUSAL, MSG_NO_PATH, base)
 		narrate("chemin_bloque")
 		return false
@@ -7359,7 +7424,8 @@ func coast_tile_for(world_pos: Vector2) -> Vector2i:
 		1: tile = Vector2i(t.x, 0)
 		2: tile = Vector2i(MAP_W - 1, t.y)
 		_: tile = Vector2i(t.x, MAP_H - 1)
-	while _water_tiles.has(tile) and IsoUtils.in_bounds(tile + inland, Vector2i(MAP_W, MAP_H)):
+	# un îlot n'est pas la côte (#228)
+	while (_water_tiles.has(tile) or on_island(tile)) and IsoUtils.in_bounds(tile + inland, Vector2i(MAP_W, MAP_H)):
 		tile += inland
 	return tile
 

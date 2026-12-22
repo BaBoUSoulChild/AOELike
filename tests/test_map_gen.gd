@@ -48,9 +48,10 @@ func _check_plan_rules() -> void:
 			forest += 1
 		elif v == MapGen.Ground.HILL:
 			hill += 1
-	var total: float = 192.0 * 192.0
+	# la mer et ses îlots (#228) mangent une part du pays : on compte sur la terre
+	var total: float = 192.0 * 192.0 - g.count(MapGen.Thing.WATER)
 	check(absf(forest / total - Carte.num("foret", "couverture", 0.27)) < 0.03,
-		"massifs de forêt sur %d %% de la carte" % roundi(forest / total * 100.0))
+		"massifs de forêt sur %d %% de la terre" % roundi(forest / total * 100.0))
 	var trees: int = g.count(MapGen.Thing.TREE)
 	check(trees > forest * 0.6 and trees < forest * 1.1,
 		"dans les massifs, des arbres serrés avec des trouées et des clairières (%d arbres)" % trees)
@@ -90,7 +91,8 @@ func _check_plan_rules() -> void:
 	var cut_off: int = 0
 	for y in 192:
 		for x in 192:
-			if g.walkable(Vector2i(x, y)) and reached[y * 192 + x] == 0:
+			# les îlots (#228), eux, ne se rejoignent qu'en bateau
+			if g.walkable(Vector2i(x, y)) and not g.on_island(Vector2i(x, y)) and reached[y * 192 + x] == 0:
 				cut_off += 1
 	check(cut_off == 0, "chaque pré, chaque clairière est relié au village (%d tuiles de poches comblées, %d tuiles taillées)" % [g.filled, g.carved])
 

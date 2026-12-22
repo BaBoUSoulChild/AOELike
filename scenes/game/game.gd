@@ -1242,7 +1242,7 @@ func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 	for t: Vector2i in tiles:
 		_occupied_tiles[t] = true
 	# on contourne le bâtiment, sauf un champ que l'on traverse (#131)
-	if not b.is_walkable():
+	if not b.is_walkable() and not b is Dike:
 		_block(b, tiles)
 	_buildings.append(b)
 	b.unit_produced.connect(_on_unit_produced)
@@ -1259,8 +1259,8 @@ func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 	b.attacked.connect(_on_building_attacked)
 	if b is Dike:
 		_dikes[tiles[0]] = b
-		if path_grid != null:
-			path_grid.add_wall(tiles[0], b)
+		_sync_dike(b)
+		b.completed.connect(_sync_dike)
 		_relink_dikes(tiles[0])
 
 ## Il quitte le village (chantier annulé ou détruit) : ses tuiles se libèrent.
@@ -1288,11 +1288,60 @@ func _relink_dikes(tile: Vector2i) -> void:
 		if d != null and is_instance_valid(d):
 			d.set_links(Dike.links_of(t, _dikes))
 
+## Le passage suit l'état de la digue : un mur ; une porte terminée laisse
+## passer le village ; en ruine, tout le monde passe.
+func _sync_dike(b: Building) -> void:
+	_open_dike(b)
+	if path_grid == null or b.is_ruined():
+		return
+	if b is DikeGate and b.built:
+		path_grid.add_gate(b.tiles[0], b)
+	else:
+		_block(b, b.tiles)
+		path_grid.add_wall(b.tiles[0], b)
+
 ## La digue ne bouche plus le passage (en ruine, ou retirée).
 func _open_dike(d: Dike) -> void:
 	_unblock(d)
 	if path_grid != null:
 		path_grid.remove_wall(d.tiles[0])
+		path_grid.remove_gate(d.tiles[0])
+
+## Le tronçon de digue (pas une porte) qu'une porte remplacerait, ou null.
+func _dike_to_replace(type_id: String, tile: Vector2i) -> Dike:
+	var d: Dike = dike_at(tile) if type_id == "porte_digue" else null
+	return d if d != null and not d is DikeGate else null
+
+## Le tronçon laisse sa place à une porte ; un chantier rend ce qui n'est
+## pas encore bâti.
+func _remove_dike(d: Dike) -> void:
+	_stop_builds(d)
+	_stop_repairs(d)
+	if not d.built:
+		refund(d.cancel_refund())
+	_unregister_building(d)
+	d.queue_free()
+
+## Le chantier de digue le plus proche, à portée de voisinage (12 m), ou null :
+## les bâtisseurs passent d'un tronçon au suivant.
+func _next_dike_site(from: Building) -> Dike:
+	var best: Dike = null
+	var best_d: float = Human.NEXT_RESOURCE_TILES
+	for t: Vector2i in _dikes:
+		var d: Dike = dike_at(t)
+		if d == null or d == from or d.built or d.is_ruined():
+			continue
+		var dist: float = Vector2(t - from.tiles[0]).length()
+		if dist <= best_d:
+			best_d = dist
+			best = d
+	return best
+
+## Vrai s'il bâtit déjà un tronçon voisin de cette tuile : il le finit, puis
+## viendra de lui-même à celui-ci.
+func _busy_on_dike_near(h: Human, tile: Vector2i) -> bool:
+	var d := h.get_build_target() as Dike if is_instance_valid(h.get_build_target()) else null
+	return d != null and not d.built and Vector2(d.tiles[0] - tile).length() <= Human.NEXT_RESOURCE_TILES
 
 ## La digue de cette tuile, ou null.
 func dike_at(tile: Vector2i) -> Dike:
@@ -1740,7 +1789,9 @@ static func footprint_center(tile: Vector2i, n: int) -> Vector2:
 ## tuiles libres (pas de ressource ni d'autre bâtiment).
 func can_place(type_id: String, tile: Vector2i) -> bool:
 	for t: Vector2i in footprint_tiles(tile, BuildingCatalog.footprint_tiles(type_id)):
-		if not IsoUtils.in_bounds(t, Vector2i(MAP_W, MAP_H)) or _occupied_tiles.has(t) or _fault_tiles.has(t):
+		if not IsoUtils.in_bounds(t, Vector2i(MAP_W, MAP_H)) or _fault_tiles.has(t):
+			return false
+		if _occupied_tiles.has(t) and _dike_to_replace(type_id, t) == null:
 			return false
 	return true
 
@@ -1797,22 +1848,58 @@ func confirm_placement() -> void:
 	var mat: String = _placing_material
 	var tile: Vector2i = _ghost_tile
 	var builders: Array[Human] = _placing_builders
+	var in_line: bool = bool(BuildingCatalog.sheet(id).get("en_ligne", false))
+	var free: Array[Human] = builders
+	if in_line:
+		free = builders.filter(func(h: Human) -> bool: return is_instance_valid(h) and not _busy_on_dike_near(h, tile))
+	var last: Vector2i = _line_last
 	cancel_placement()
-	place_building(id, tile, builders, mat)
+	place_building(id, tile, free, mat)
+	# une digue (#76) se pose en ligne : le fantôme reste pour la suivante,
+	# à la souris comme au doigt (22/12)
+	if in_line and can_afford(cost):
+		start_placement(id, mat)
+		_line_last = tile
+		if _touch_mode:
+			_ghost_to_next(tile, last)
+		return
+	if in_line:
+		notify(ToastStack.Category.REFUSAL, "Fin de la ligne. " + _missing_text(cost), footprint_center(tile, 1))
 	# au doigt, le chantier posé est l'ordre : la sélection se vide (20/12)
 	if _touch_mode and not builders.is_empty():
 		release_after_order()
-	# une digue (#76) se pose en ligne : le fantôme reste pour la suivante
-	elif bool(BuildingCatalog.sheet(id).get("en_ligne", false)) and can_afford(cost):
-		start_placement(id, mat)
+
+## Le dernier tronçon posé pendant une pose en ligne, ou NO_LINE.
+const NO_LINE: Vector2i = Vector2i(-1, -1)
+var _line_last: Vector2i = NO_LINE
+
+## Au doigt, le fantôme se place tout seul au tronçon suivant : dans la même
+## direction, sinon sur le premier côté libre.
+func _ghost_to_next(tile: Vector2i, before: Vector2i) -> void:
+	var dirs: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
+	if before != NO_LINE and dirs.has(tile - before):
+		dirs.push_front(tile - before)
+	for d: Vector2i in dirs:
+		if can_place(_placing, tile + d):
+			move_ghost(footprint_center(tile + d, 1))
+			return
 
 ## Clic droit, Échap ou bouton d'annulation : plus de fantôme.
 func cancel_placement() -> void:
+	_line_last = NO_LINE
 	_placing = ""
 	_placing_builders = []
 	_ghost.visible = false
 	_ghost_has_spot = false
 	_update_place_buttons()
+
+## Le bouton « Annuler » au doigt. Après une ligne de digues, c'est la fin de
+## l'ordre : la sélection se vide.
+func _on_place_cancel() -> void:
+	var line: bool = _line_last != NO_LINE
+	cancel_placement()
+	if line and _touch_mode:
+		release_after_order()
 
 func is_placing() -> bool:
 	return _placing != ""
@@ -1822,6 +1909,9 @@ func place_building(type_id: String, tile: Vector2i, builders: Array[Human] = []
 		material: String = "bois") -> Building:
 	var cost: Dictionary = BuildingCatalog.cost(type_id, material)
 	pay(cost)
+	var old: Dike = _dike_to_replace(type_id, tile)
+	if old != null:
+		_remove_dike(old)
 	var n: int = BuildingCatalog.footprint_tiles(type_id)
 	var b: Building = BuildingCatalog.instantiate(type_id, material)
 	b.setup(type_id, true, material)
@@ -1865,7 +1955,13 @@ func _on_building_completed(b: Building, last: Human) -> void:
 	# ceux qui ont bâti une ferme s'y mettent aussitôt (question de la session
 	# de test V1 : « à quoi sert la ferme ? »)
 	var farmers: Array[Human] = builders_of(b) if b is Farm else ([] as Array[Human])
+	var crew: Array[Human] = builders_of(b) if b is Dike else ([] as Array[Human])
 	_stop_builds(b)
+	# une ligne de digues : ils passent au tronçon suivant
+	var next: Dike = _next_dike_site(b) if not crew.is_empty() else null
+	if next != null:
+		for v: Human in crew:
+			v.go_build(next)
 	tally["batiments"] += 1
 	var places: int = b.get_places()
 	var vars: Dictionary = {"batiment": b.the_name(), "Batiment": b.the_name(true), "be": b.e(),
@@ -2016,7 +2112,7 @@ func _build_construction_ui() -> void:
 	_place_confirm = _make_place_button("✓ Poser", Vector2(view.x / 2.0 - 124.0, 52.0))
 	_place_confirm.pressed.connect(confirm_placement)
 	_place_cancel = _make_place_button("✕ Annuler", Vector2(view.x / 2.0 + 8.0, 52.0))
-	_place_cancel.pressed.connect(cancel_placement)
+	_place_cancel.pressed.connect(_on_place_cancel)
 
 func _make_place_button(text: String, pos: Vector2) -> Button:
 	var b := Button.new()
@@ -4178,6 +4274,8 @@ func help_text() -> String:
 			Costs.text(BuildingCatalog.cost(_placing, _placing_material))]
 		if _touch_mode:
 			return "%s · Tap : choisir l'emplacement · ✓ Poser · ✕ Annuler" % what
+		if bool(BuildingCatalog.sheet(_placing).get("en_ligne", false)):
+			return "%s · Clic : poser un tronçon, puis le suivant · Clic droit ou Échap : terminer" % what
 		return "%s · Clic : poser le chantier · Clic droit ou Échap : annuler" % what
 	var n: int = _selected_units.size()
 	if _multi_select:

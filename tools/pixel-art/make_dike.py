@@ -16,7 +16,7 @@ y + 1, 8 : y − 1 ; aucun voisin : un bout de muret selon x), en planche de
 
 Écrit dans assets/shared/buildings/ : dike.png, dike_damaged.png (blocs
 tombés, brèches ; sert aussi en feu) et dike_ruin.png (un talus de blocs
-éboulés). Affiche les constantes à recopier dans dike.gd (zones de clic).
+éboulés) ; et dike_gate.png, la porte (scenes/entities/dike_gate.gd). Affiche les constantes à recopier dans dike.gd (zones de clic).
 """
 
 import pathlib
@@ -115,6 +115,43 @@ def cell(mask, state, rng):
     return sc.image()
 
 
+def gate(axis, state, opened):
+    """La porte : deux piles de pierre aux bouts du tronçon, deux battants de
+    bois entre elles ; ouverts, ils se rabattent contre les piles."""
+    sc = tr.Scene(CELL, CELL, ANCHOR)
+    leaf = 1.05 * (0.8 if state == "damaged" else 1.0)
+
+    def put(fn, a0, a1, b0, b1, z0, z1, *rest):
+        """a : le long de la digue ; b : en travers."""
+        if axis == 0:
+            fn(a0, a1, b0, b1, z0, z1, *rest)
+        else:
+            fn(b0, b1, a0, a1, z0, z1, *rest)
+
+    for k, (a0, a1) in enumerate(((-1.5, -0.95), (0.95, 1.5))):
+        top = HEIGHT + (0.2 if state == "intact" or k else -0.25)
+        put(sc.box, a0, a1, -HALF_W, HALF_W, 0.0, top, top_motif(), stones(3, k), stones(1, k + 1))
+    if opened:
+        put(sc.wood_box, -0.95, -0.81, HALF_W, HALF_W + 0.85, 0.0, leaf)
+        put(sc.wood_box, 0.81, 0.95, HALF_W, HALF_W + 0.85, 0.0, leaf)
+    else:
+        put(sc.wood_box, -0.95, -0.02, -0.1, 0.1, 0.0, leaf)
+        put(sc.wood_box, 0.02, 0.95, -0.1, 0.1, 0.0, HEIGHT - 0.15)
+        put(sc.wood_box, -0.95, 0.95, 0.1, 0.2, 0.45, 0.62)
+    sc.inner_outline()
+    tb.outline(sc.cv)
+    return sc.image()
+
+
+def gate_sheet():
+    """2 × 4 cases, comme les lit dike_gate.gd."""
+    sheet = Image.new("RGBA", (CELL * 2, CELL * 4), (0, 0, 0, 0))
+    for row, (state, opened) in enumerate((("intact", False), ("intact", True), ("damaged", False), ("damaged", True))):
+        for axis in (0, 1):
+            sheet.alpha_composite(gate(axis, state, opened), (axis * CELL, row * CELL))
+    return sheet
+
+
 def sheets():
     out = {}
     for state in ("intact", "damaged", "ruin"):
@@ -153,6 +190,7 @@ def main():
     names = {"intact": "dike.png", "damaged": "dike_damaged.png", "ruin": "dike_ruin.png"}
     for k, n in names.items():
         drawn[k][0].save(OUT / n)
+    gate_sheet().save(OUT / "dike_gate.png")
     tile = [(-64.0, 0.0), (0.0, -32.0), (64.0, 0.0), (0.0, 32.0)]
     hit = tb.simplify_hull(tb.hull(tb.opaque_hull(drawn["intact"][1] + drawn["damaged"][1], 1.0, ANCHOR, (CELL, CELL)) + tile), 8)
     hit_ruin = tb.simplify_hull(tb.hull(tb.opaque_hull(drawn["ruin"][1], 1.0, ANCHOR, (CELL, CELL)) + tile), 8)

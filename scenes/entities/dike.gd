@@ -58,14 +58,17 @@ func _state_textures() -> Array[Texture2D]:
 	if _textures.is_empty():
 		var cells: Array[Texture2D] = []
 		for sheet: Texture2D in SHEETS:
-			var t := AtlasTexture.new()
-			t.atlas = sheet
-			@warning_ignore("integer_division")
-			t.region = Rect2(Vector2((links % 4) * CELL.x, (links / 4) * CELL.y), CELL)
-			cells.append(t)
+			cells.append(_cell(sheet, links % 4, links >> 2))
 		# en feu : le dessin endommagé
 		_textures = [cells[0], cells[1], cells[1], cells[2]]
 	return _textures
+
+## Une case d'une planche.
+static func _cell(sheet: Texture2D, col: int, row: int) -> AtlasTexture:
+	var t := AtlasTexture.new()
+	t.atlas = sheet
+	t.region = Rect2(Vector2(col, row) * CELL, CELL)
+	return t
 
 ## Un mur : on la contourne. En ruine, la brèche est un passage.
 func is_walkable() -> bool:

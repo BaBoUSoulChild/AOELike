@@ -1381,6 +1381,10 @@ func _move_towards(dest: Vector2, delta: float, reach: Vector2, aim_offset: Vect
 	move_and_slide()
 	return false
 
+## Les portes de digue ne s'ouvrent qu'aux gens du village.
+func gates_shut() -> bool:
+	return faction != Faction.PLAYER
+
 ## Là où il a cherché un autre chemin devant une digue (INF : pas encore).
 var _wall_spot: Vector2 = Vector2.INF
 const WALL_RETRY_PX: float = 24.0
@@ -1392,7 +1396,7 @@ func _meets_wall(dest: Vector2, step: Vector2) -> bool:
 	if grid == null:
 		return false
 	var here: Vector2 = PathGrid.cell_space(position)
-	var wall: Object = grid.wall_between(here, PathGrid.cell_space(position + step), PathGrid._tile_of(here))
+	var wall: Object = grid.wall_between(here, PathGrid.cell_space(position + step), PathGrid._tile_of(here), gates_shut())
 	if wall == null:
 		return false
 	velocity = Vector2.ZERO
@@ -1453,7 +1457,7 @@ func _steer(dest: Vector2) -> Vector2:
 		return _steer_buildings(dest)
 	if _path_goal == Vector2.INF or _path_goal.distance_squared_to(dest) > REPLAN_PX * REPLAN_PX \
 			or _path_version != grid.blocked_version:
-		_path = grid.find_path(position, dest)
+		_path = grid.find_path(position, dest, gates_shut())
 		_path_i = 0
 		_path_goal = dest
 		_path_version = grid.blocked_version

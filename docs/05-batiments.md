@@ -258,7 +258,8 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Caractéristique | Valeur |
 |---|---|
 | Rôle | Construite le long de la côte, elle arrête la vague du tsunami ; si elle cède, l'eau passe en allant moitié moins loin 🟢 |
-| Pose | Une tuile (3 m) par chantier ; à la souris, la pose recommence aussitôt pour la tuile suivante (`en_ligne = true`) ; les tuiles voisines se relient en un seul mur (`Dike`, dessin par combinaison de voisins comme la palissade, `make_dike.py`) 🟢 |
+| Pose | Une tuile (3 m) par chantier ; la pose recommence aussitôt pour la tuile suivante, à la souris et au doigt (`en_ligne = true`), et les bâtisseurs passent d'un tronçon au suivant (22/12) ; les tuiles voisines se relient en un seul mur (`Dike`, dessin par combinaison de voisins comme la palissade, `make_dike.py`) 🟢 |
+| Porte | « Porte de digue » (`DikeGate`, demande du PO, 22/12) : le village passe, pas les animaux ni les ennemis ; elle arrête l'eau comme un tronçon et peut en remplacer un. 20 bois et 30 pierre, 200 PV, 30 s de travail 🟡 |
 | Passage | Personne ne la traverse, dès le chantier (décision du PO, 22/12) : on la contourne ; un passage entièrement fermé fait refuser l'ordre, et un ennemi bloqué attaque la digue ; en ruine, elle laisse passer. Elle ne brûle pas 🟢 |
 | Entretien | Une digue mal entretenue cède plus vite (le choc de la vague × entretien) 🟢 |
 | Coût, PV | 30 pierre et 200 PV par tuile de digue, 20 s de travail ; pierre seulement, sans le × 1,5 de la pierre (`BuildingCatalog.stone_only`) 🔵 🟢 |

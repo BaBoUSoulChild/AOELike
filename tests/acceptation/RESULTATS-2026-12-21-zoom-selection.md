@@ -14,6 +14,8 @@ Recette dans Chromium (Playwright, 1280 × 720), mode Survie, nouvelle partie. C
 | Avant, version en ligne | Au clic, la caméra glisse seulement à l'horizontale, sans zoom ; le villageois finit près du bord droit (`avant-en-ligne.png`) | ❌ (demande) |
 | B1 Clic | Version compilée de la branche : zoom 2,5, le villageois au milieu de la place à droite du menu « Construire » (`apres-zoom-centre.png`) | ✅ |
 | B1b Coucou | Il lève la main et la fait aller et venir pendant le zoom ; sa bulle « Je vais bien ! » reste au-dessus de sa tête (`coucou-en-jeu.png`, `coucou-planche.png`) | ✅ |
+| B1c Babil (22/12) | Une syllabe aiguë par image du geste, 8 en 1,3 s : `coucou-babil.mp4` (le geste et le son ensemble), `babil.ogg` ; joué au zoom par `test_zoom_on_select` | ✅ (à écouter par le PO) |
+| B1d Dézoom (22/12) | Le coucou fini, la vue revient au zoom du départ, la villageoise toujours au milieu de la place à droite du menu (`apres-dezoom.png`) | ✅ |
 | B2 Tap | Joué par `test_zoom_on_select` | ✅ niveau A |
 | B3 Rectangle, reprise de la caméra | Joué par `test_zoom_on_select` : pas de zoom au rectangle ; glisser arrête le zoom | ✅ niveau A |
 

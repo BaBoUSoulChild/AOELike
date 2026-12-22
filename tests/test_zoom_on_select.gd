@@ -40,9 +40,10 @@ func _reset(screen_frac: Vector2) -> void:
 	v.wave_left = 0.0
 	await frames(2)
 
-## Le zoom fini : à fond, et lui au milieu de la place libre.
+## Le zoom arrivé : à fond, et lui au milieu de la place libre.
 func _check_framed(how: String) -> void:
-	var done: bool = await wait_until(func() -> bool: return not game.is_zooming_on(), 3.0)
+	var done: bool = await wait_until(func() -> bool:
+		return game._zoom_unit != null and game._zoom_t >= game.ZOOM_ON_TIME, 3.0)
 	var goal: Vector2 = game.free_view_center()
 	var at: Vector2 = _screen_of(v)
 	var left: float = game._build_menu.get_global_rect().end.x if game._build_menu.visible \
@@ -53,6 +54,16 @@ func _check_framed(how: String) -> void:
 		"%s : il est au milieu de la place libre (%d, %d), visé (%d, %d)" % [how, roundi(at.x), roundi(at.y), roundi(goal.x), roundi(goal.y)])
 	check(at.x > left, "%s : la fiche et le menu ne le cachent pas" % how)
 
+## Le coucou fini : la vue revient au zoom d'avant (1), lui toujours au
+## milieu de la place libre (22/12).
+func _check_back(how: String) -> void:
+	var done: bool = await wait_until(func() -> bool: return not game.is_zooming_on(), 5.0)
+	var goal: Vector2 = game.free_view_center()
+	var at: Vector2 = _screen_of(v)
+	check(done and is_equal_approx(cam.zoom.x, 1.0), "%s : le coucou fini, la vue revient au zoom d'avant (%.2f)" % [how, cam.zoom.x])
+	check(at.distance_to(goal) < 6.0,
+		"%s : dézoomé, il reste au milieu de la place libre (%d, %d), visé (%d, %d)" % [how, roundi(at.x), roundi(at.y), roundi(goal.x), roundi(goal.y)])
+
 func _check_click() -> void:
 	game._touch_mode = false
 	await _reset(Vector2(0.3, 0.5))
@@ -62,11 +73,17 @@ func _check_click() -> void:
 	check(bubble != null, "au clic, il dit comment il va")
 	await frames(1)
 	check(v.is_waving() and v._current_clip() == UnitAnimations.WAVE, "il fait coucou de la main")
+	check(game.music != null and game.music._last_sfx.has("babil"), "il babille d'une petite voix, avec le geste")
+	# 8 syllabes, une par image du geste (6 images par seconde)
+	var babil: AudioStream = load(str(Music.cfg().get_value("bruitages", "babil", ""))) as AudioStream
+	check(babil != null and absf(babil.get_length() - 8.0 / Villager.WAVE_FPS) < 0.03,
+		"le babil dure 8 images du geste (%.2f s)" % (babil.get_length() if babil != null else 0.0))
 	await _check_framed("au clic")
 	check(is_instance_valid(bubble) and game._bubbles.bubble_of(v) == bubble and bubble.left > 1.0,
 		"le zoom fini, sa réplique reste le temps de la lire")
 	check(v.is_waving(), "il fait encore coucou, le zoom fini")
 	await shot("zoom_clic", cam.position, cam.zoom.x)
+	await _check_back("au clic")
 
 func _check_tap() -> void:
 	game._touch_mode = true
@@ -74,6 +91,7 @@ func _check_tap() -> void:
 	game._handle_tap(v.position + v.hit_rect.get_center())
 	check(game._selected_units == [v], "au doigt, le villageois est sélectionné")
 	await _check_framed("au doigt")
+	await _check_back("au doigt")
 	game._touch_mode = false
 
 func _check_rect() -> void:

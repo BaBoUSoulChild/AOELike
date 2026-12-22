@@ -6634,11 +6634,11 @@ func _build_tutorial() -> void:
 		notify(ToastStack.Category.PRODUCTION, "Tutoriel quitté : la partie continue"))
 	tutorial.start(self)
 
-## Le mode Histoire : le guide des missions, dans le cadre du tutoriel. Les
-## météorites passent par les apocalypses, sans tirage au sort.
 ## La partie est une partie enregistrée qu'on reprend.
 var _resuming: bool = false
 
+## Le mode Histoire : le guide des missions, dans le cadre du tutoriel. Les
+## météorites passent par les apocalypses, sans tirage au sort.
 func _build_story() -> void:
 	build_apocalypses("jamais")
 	_toasts.max_visible = ToastStack.MAX_VISIBLE_TUTORIAL

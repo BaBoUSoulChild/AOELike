@@ -140,8 +140,11 @@ func _enter_step() -> void:
 			_glide_wait = LINGER
 			_provide(Techniques.cost(TECHNIQUE))
 	super._enter_step()
-	# les boutons de la mission changent la largeur du cadre, donc sa hauteur
-	_panel.reset_size.call_deferred()
+	# les boutons de la mission changent la largeur du cadre ; sa hauteur suit,
+	# une fois le texte replié à cette largeur
+	for i in 2:
+		await get_tree().process_frame
+	_panel.reset_size()
 
 func next() -> void:
 	if current() == "recherche" and game.research_panel != null:

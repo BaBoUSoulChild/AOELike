@@ -4019,6 +4019,8 @@ func _tell_defense(defenders: Array[Human], b: Building = null) -> void:
 ## « Un villageois est attaqué », « Une soldate est attaquée » : la classe de
 ## l'humain attaqué, accordée (recette du sprint 11).
 func attacked_text(v: Human) -> String:
+	if v is Hero:
+		return "%s est attaqué%s" % [v.first_name, "e" if v.is_female() else ""]
 	if v == null or (v.class_id == "villageois" and not v.is_female()):
 		return MSG_ATTACKED
 	var who: String = a_class(v)

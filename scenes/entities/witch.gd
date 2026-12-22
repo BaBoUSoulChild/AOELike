@@ -16,6 +16,7 @@ const TEX_CARRY_METAL: Texture2D = preload("res://assets/shared/units/witch_carr
 const TEX_CARRY_STONE: Texture2D = preload("res://assets/shared/units/witch_carry_stone.png")
 const TEX_CARRY_MEAT: Texture2D = preload("res://assets/shared/units/witch_carry_meat.png")
 const TEX_CARRY_BERRIES: Texture2D = preload("res://assets/shared/units/witch_carry_berries.png")
+const TEX_CARRY_FISH: Texture2D = preload("res://assets/shared/units/witch_carry_fish.png")
 ## Mêmes bandes et même ordre des directions que le villageois.
 const WALK_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/shared/units/witch_walk_e.png"),
@@ -60,6 +61,7 @@ func _init() -> void:
 		ResourceNode.Type.STONE: TEX_CARRY_STONE,
 		ResourceNode.Type.FOOD: TEX_CARRY_MEAT,
 		ResourceNode.CARRY_BERRIES: TEX_CARRY_BERRIES,
+		Shoal.CARRY_FISH: TEX_CARRY_FISH,
 	}
 
 ## Toujours une femme : « la sorcière ».

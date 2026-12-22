@@ -14,6 +14,7 @@ const TEX_CARRY_STONE: Texture2D = preload("res://assets/shared/units/villager_c
 const TEX_CARRY_MEAT: Texture2D = preload("res://assets/shared/units/villager_carry_meat.png")
 ## Un panier de baies (#103), tiré par tools/pixel-art/make_berry_bush.py.
 const TEX_CARRY_BERRIES: Texture2D = preload("res://assets/shared/units/villager_carry_berries.png")
+const TEX_CARRY_FISH: Texture2D = preload("res://assets/shared/units/villager_carry_fish.png")
 ## Marche : une bande de 4 images 64x92 par direction, dans l'ordre des
 ## secteurs de 45° comptés depuis l'est dans le sens horaire de l'écran.
 const WALK_TEXTURES: Array[Texture2D] = [
@@ -72,6 +73,15 @@ const IMPACT_POINTS: Array[Vector2] = [Vector2(25, -12), Vector2(24, -4), Vector
 const REAP_POINTS: Array[Vector2] = [Vector2(14, 2), Vector2(17, 3), Vector2(3, 3), Vector2(33, -16), Vector2(30, -30)]
 const GATHER_POINTS: Array[Vector2] = [Vector2(17, -21), Vector2(20, -14), Vector2(12, -10), Vector2(22, -26), Vector2(17, -34)]
 const BUTCHER_POINTS: Array[Vector2] = [Vector2(19, -6), Vector2(20, -3), Vector2(6, 1), Vector2(27, -15), Vector2(25, -25)]
+## Le bout de la canne à pêche, depuis le pied, par vue puis par image du
+## geste (#224) : le fil en part (make_humans_v2.py --coups).
+const ROD_TIPS: Array = [
+	[Vector2(32, -32), Vector2(34, -21), Vector2(15, -51), Vector2(2, -55), Vector2(23, -46), Vector2(33, -27)],
+	[Vector2(38, -22), Vector2(35, -9), Vector2(25, -49), Vector2(10, -57), Vector2(33, -41), Vector2(37, -16)],
+	[Vector2(36, -10), Vector2(28, 2), Vector2(33, -43), Vector2(20, -56), Vector2(38, -32), Vector2(32, -4)],
+	[Vector2(32, -43), Vector2(37, -34), Vector2(11, -56), Vector2(-3, -56), Vector2(19, -53), Vector2(34, -39)],
+	[Vector2(24, -51), Vector2(28, -46), Vector2(9, -57), Vector2(0, -57), Vector2(15, -55), Vector2(26, -48)],
+]
 ## Mort : une bande de 4 images vue de profil, regard à droite (retournée
 ## quand il regarde à gauche) ; la dernière, le corps au sol, reste affichée.
 const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/villager_death.png")
@@ -110,13 +120,14 @@ func _init() -> void:
 		ResourceNode.Type.STONE: TEX_CARRY_STONE,
 		ResourceNode.Type.FOOD: TEX_CARRY_MEAT,
 		ResourceNode.CARRY_BERRIES: TEX_CARRY_BERRIES,
+		Shoal.CARRY_FISH: TEX_CARRY_FISH,
 	}
 
 ## Les gestes de la nourriture (22/12) : la faucille au champ, la main et le
-## panier aux baies, le couteau à la carcasse ; <qui>_reap_<d>.png,
-## <qui>_gather_<d>.png et <qui>_butcher_<d>.png, 5 directions.
+## panier aux baies, le couteau à la carcasse, la canne devant l'eau (#224) ;
+## <qui>_reap_<d>.png, _gather_, _butcher_ et _fish_, 5 directions.
 static func add_food_swings(to: UnitAnimations, who: String) -> void:
-	for clip: StringName in [UnitAnimations.REAP, UnitAnimations.GATHER, UnitAnimations.BUTCHER]:
+	for clip: StringName in [UnitAnimations.REAP, UnitAnimations.GATHER, UnitAnimations.BUTCHER, UnitAnimations.FISH]:
 		var textures: Array[Texture2D] = []
 		for d: String in ["e", "se", "s", "ne", "n"]:
 			textures.append(load("res://assets/shared/units/%s_%s_%s.png" % [who, clip, d]) as Texture2D)

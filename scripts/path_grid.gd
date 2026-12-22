@@ -23,6 +23,9 @@ class_name PathGrid
 
 ## La grille de la partie en cours.
 static var current: PathGrid = null
+## La grille de l'eau (#223), à l'envers de la première : seule l'eau y est
+## libre. Les bateaux y cherchent leur chemin. Null sur une carte sans eau.
+static var sea: PathGrid = null
 
 ## Cases par côté de tuile (une tuile fait 3 m : des cases de 1,5 m).
 const CELLS_PER_TILE: int = 2
@@ -83,8 +86,88 @@ func mark_water(tiles: Array[Vector2i]) -> void:
 				cells.append(c)
 	block_cells(cells, 1)
 
+## Les terres séparées par la mer (#228) : le rang de la terre de chaque
+## tuile, 0 dans l'eau. Vide tant qu'il n'y a pas d'îlot : tout se tient.
+var _lands := PackedInt32Array()
+
+## Repère chaque terre (d'une tuile à ses quatre voisines). Un arbre ou un
+## bâtiment ne sépare pas deux terres, l'eau si.
+func find_lands() -> void:
+	@warning_ignore("integer_division")
+	var w: int = size.x / CELLS_PER_TILE
+	@warning_ignore("integer_division")
+	var h: int = size.y / CELLS_PER_TILE
+	_lands.resize(w * h)
+	_lands.fill(0)
+	var wet := func(x: int, y: int) -> bool: return _water[y * CELLS_PER_TILE * size.x + x * CELLS_PER_TILE] == 1
+	var id: int = 0
+	for y in h:
+		for x in w:
+			if _lands[y * w + x] != 0 or wet.call(x, y):
+				continue
+			id += 1
+			_lands[y * w + x] = id
+			var open: Array[Vector2i] = [Vector2i(x, y)]
+			while not open.is_empty():
+				var t: Vector2i = open.pop_back()
+				for d: Vector2i in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+					var k: Vector2i = t + d
+					if k.x < 0 or k.y < 0 or k.x >= w or k.y >= h or _lands[k.y * w + k.x] != 0 or wet.call(k.x, k.y):
+						continue
+					_lands[k.y * w + k.x] = id
+					open.append(k)
+
+## La terre de ce point ; les pieds dans l'eau (un port), celle d'à côté ;
+## 0 au large.
+func land_of(world_pos: Vector2) -> int:
+	@warning_ignore("integer_division")
+	var w: int = size.x / CELLS_PER_TILE
+	@warning_ignore("integer_division")
+	var h: int = size.y / CELLS_PER_TILE
+	var t: Vector2i = _tile_of(cell_space(world_pos))
+	for r in 3:
+		for dy in range(-r, r + 1):
+			for dx in range(-r, r + 1):
+				var k: Vector2i = t + Vector2i(dx, dy)
+				if maxi(absi(dx), absi(dy)) == r and k.x >= 0 and k.y >= 0 and k.x < w and k.y < h and _lands[k.y * w + k.x] != 0:
+					return _lands[k.y * w + k.x]
+	return 0
+
+## Vrai si la mer sépare ces deux points : on n'y va pas à pied.
+func sundered(a: Vector2, b: Vector2) -> bool:
+	if _lands.is_empty():
+		return false
+	var from: int = land_of(a)
+	var to: int = land_of(b)
+	return from != 0 and to != 0 and from != to
+
 func is_water_cell(c: Vector2i) -> bool:
 	return in_bounds(c) and _water[c.y * size.x + c.x] == 1
+
+## La grille de l'eau de cette carte (#223) : tout y est plein, sauf l'eau à
+## plus d'une case de la rive. Un bateau reste ainsi à 1,5 m au moins de la
+## plage, et ne passe pas dans un chenal trop étroit pour lui. Le bord de la
+## carte ne compte pas comme une rive.
+func water_grid() -> PathGrid:
+	var out := PathGrid.new()
+	@warning_ignore("integer_division")
+	out.setup(size.x / CELLS_PER_TILE, size.y / CELLS_PER_TILE)
+	out.astar.fill_solid_region(out.astar.region, true)
+	out._count.fill(1)
+	var open: Array[Vector2i] = []
+	for y in size.y:
+		for x in size.x:
+			if _water[y * size.x + x] == 1 and _far_from_shore(x, y):
+				open.append(Vector2i(x, y))
+	out.block_cells(open, -1)
+	return out
+
+func _far_from_shore(x: int, y: int) -> bool:
+	for dy in range(maxi(0, y - 1), mini(size.y, y + 2)):
+		for dx in range(maxi(0, x - 1), mini(size.x, x + 2)):
+			if _water[dy * size.x + dx] == 0:
+				return false
+	return true
 
 ## Un point sur la terre ferme : celui-ci, ou, s'il est dans l'eau, le
 ## centre de la case libre la plus proche (vers `from`).
@@ -282,6 +365,9 @@ func find_path(from: Vector2, to: Vector2, shut: bool = false) -> PackedVector2A
 
 func _find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	last_failed = false
+	if sundered(from, to):
+		last_failed = true
+		return PackedVector2Array()
 	var a: Vector2i = nearest_free(cell_of(from), SNAP_RADIUS, cell_space(to))
 	var b: Vector2i = nearest_free(cell_of(to), SNAP_RADIUS, cell_space(from))
 	if a.x < 0 or b.x < 0:

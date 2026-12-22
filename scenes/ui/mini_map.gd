@@ -38,6 +38,7 @@ const COLOR_GOLD: Color = Color8(0xF1, 0xB8, 0x74)
 const COLOR_METAL: Color = Color8(0x7C, 0xD3, 0xF2)
 const COLOR_STONE: Color = Color8(0xAE, 0xA8, 0xD8)
 const COLOR_BERRIES: Color = Color8(0xC6, 0x5A, 0x72)
+const COLOR_FISH: Color = Color(0.93, 0.98, 1.0)
 const COLOR_CAVE: Color = Color8(0xAD, 0x9A, 0xA8)
 const COLOR_BUILDING: Color = Color8(90, 160, 255)
 const COLOR_RUIN: Color = Color8(0x8F, 0x7A, 0x80)
@@ -132,7 +133,7 @@ static func resource_color(n: ResourceNode) -> Color:
 		ResourceNode.Type.STONE:
 			return COLOR_STONE
 		ResourceNode.Type.FOOD:
-			return COLOR_BERRIES
+			return COLOR_FISH if n.fish else COLOR_BERRIES
 	return COLOR_TREE
 
 ## La couleur d'une tuile du fond (tests).

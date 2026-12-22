@@ -81,6 +81,10 @@ static func cfg() -> ConfigFile:
 			push_error("Météo : %s illisible (%s)" % [PATH, error_string(err)])
 	return _cfg
 
+## Pendant l'orage, un bateau en mer perd un PV toutes les tant de secondes (#229).
+static func sea_storm_seconds() -> float:
+	return maxf(0.1, float(cfg().get_value("mer", "orage_pv_secondes", 5.0)))
+
 static func id_of(kind: Kind) -> String:
 	return IDS[kind]
 

@@ -186,6 +186,8 @@ static func instantiate(id: String, _material: String = "bois") -> Building:
 			return Forge.new()
 		"abri":
 			return Shelter.new()
+		"port_peche", "chantier_naval":
+			return Port.new(id)
 		"hutte_sorciere":
 			return WitchHut.new()
 		"palissade":

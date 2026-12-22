@@ -2,7 +2,7 @@
 
 Ce dossier décrit **chaque objet du jeu et toutes ses caractéristiques**, pour la civilisation bretonne, la première (#91) : ce qui est déjà en jeu, ce que le PO a décidé, et ce qui reste proposé ou à définir. C'est la référence commune du PO et du développement : en cas de doute sur une règle ou un chiffre, c'est ici qu'on vérifie.
 
-État : à jour au 22 décembre 2026, avec les coups d'outils expressifs ([3. Humains](03-humains.md)), toute l'interface à la charte de l'accueil ([12.7](12-direction-artistique.md#127-la-charte-graphique-de-linterface)), la forge du métal céleste ([forge](05-batiments.md#forge)), la bibliothèque et la recherche ([10.2](10-ennemi-savoir-commerce.md#102-recherche-et-développement), [bibliothèque](05-batiments.md#bibliothèque)), le tsunami et la digue ([8.8](08-apocalypses.md#88-le-tsunami-dans-le-jeu-76), [digue](05-batiments.md#digue)), l'eau sur la carte (la mer et des lacs, [7.1](07-carte-temps-monde.md#71-la-carte)), la pluie de météorites et le métal céleste ([8.7](08-apocalypses.md#87-la-pluie-de-météorites-dans-le-jeu-77)), la tornade ([8.6](08-apocalypses.md#86-la-tornade-dans-le-jeu-75)), la musique et les bruitages 8 bits ([13](13-musique-et-bruitages.md)), le nouveau style (tous les humains, tous les bâtiments et tout l'environnement redessinés, [direction artistique](12-direction-artistique.md)), le sprint 21 (« La sorcière de la forêt »), le sprint 20 (« Le camp ennemi » : le mode Conquête), le sprint 19 (« Apocalypses » : séisme, abri, sorcière), le sprint « Confort » (prénoms dans les toasts, guérison des blessés, hôpital), l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
+État : à jour au 22 décembre 2026, avec la pêche et la marine du sprint 23 ([pêche](06-ressources.md#pêche), [ports](05-batiments.md#port-de-pêche-225), [bateaux](07-carte-temps-monde.md#78-les-bateaux-sprint-23-223-à-229)), les coups d'outils expressifs ([3. Humains](03-humains.md)), toute l'interface à la charte de l'accueil ([12.7](12-direction-artistique.md#127-la-charte-graphique-de-linterface)), la forge du métal céleste ([forge](05-batiments.md#forge)), la bibliothèque et la recherche ([10.2](10-ennemi-savoir-commerce.md#102-recherche-et-développement), [bibliothèque](05-batiments.md#bibliothèque)), le tsunami et la digue ([8.8](08-apocalypses.md#88-le-tsunami-dans-le-jeu-76), [digue](05-batiments.md#digue)), l'eau sur la carte (la mer et des lacs, [7.1](07-carte-temps-monde.md#71-la-carte)), la pluie de météorites et le métal céleste ([8.7](08-apocalypses.md#87-la-pluie-de-météorites-dans-le-jeu-77)), la tornade ([8.6](08-apocalypses.md#86-la-tornade-dans-le-jeu-75)), la musique et les bruitages 8 bits ([13](13-musique-et-bruitages.md)), le nouveau style (tous les humains, tous les bâtiments et tout l'environnement redessinés, [direction artistique](12-direction-artistique.md)), le sprint 21 (« La sorcière de la forêt »), le sprint 20 (« Le camp ennemi » : le mode Conquête), le sprint 19 (« Apocalypses » : séisme, abri, sorcière), le sprint « Confort » (prénoms dans les toasts, guérison des blessés, hôpital), l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
 
 ## Comment lire ces pages
 Chaque valeur porte un statut :
@@ -60,11 +60,12 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Bibliothèque | Bâtiment | 🟢 en jeu (#85) | 21/12 | [Bâtiments](05-batiments.md#bibliothèque) |
 | Forge | Bâtiment | 🟢 en jeu (#86 : armes et armures en métal céleste) | 21/12 | [Bâtiments](05-batiments.md#forge) |
 | Digue | Bâtiment | 🟢 en jeu (#76) | 21/12 | [Bâtiments](05-batiments.md#digue) |
+| Port de pêche, chantier naval | Bâtiment | 🟢 en jeu (#225, #226) | Sprint 23 | [Bâtiments](05-batiments.md#port-de-pêche-225) |
 | Marché | Bâtiment | à venir | Backlog | [Bâtiments](05-batiments.md#marché) |
 | Bois, or | Stock | 🟢 en jeu | — | [Ressources](06-ressources.md#61-les-stocks-du-village) |
 | Nourriture | Stock | 🟢 en jeu (#52, #71) | Sprint 8 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
 | Pierre | Stock | 🟢 en jeu (#70) | Sprint 10 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
-| Métal céleste | Stock | à venir | Sprint 21 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
+| Métal céleste | Stock | 🟢 en jeu (#77, #86) | 20/12 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
 | Pièces, trésor | Stock | à venir | Backlog | [Commerce](10-ennemi-savoir-commerce.md#103-monnaie-et-commerce) |
 | Arbre (cinq espèces, trois tailles), souche | Point de ressource | 🟢 en jeu (#126, #136) | — | [Ressources](06-ressources.md#arbre) |
 | Rocher d'or | Point de ressource | 🟢 en jeu | — | [Ressources](06-ressources.md#rocher-dor) |
@@ -74,11 +75,14 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Filons | Point de ressource | 🟢 en jeu (#74) | Sprint 19 | [Ressources](06-ressources.md#filons-dor-et-de-pierre) |
 | Cratère de métal céleste | Point de ressource | 🟢 en jeu (#77, décision 89) | 20/12 | [Ressources](06-ressources.md#cratère-de-métal-céleste) |
 | Bois dispersé | Point de ressource | 🟢 en jeu (#75, tas de bois laissés par la tornade) | 20/12 | [Ressources](06-ressources.md#bois-dispersé) |
+| Banc de poissons | Point de ressource | 🟢 en jeu (#224) | Sprint 23 | [Ressources](06-ressources.md#pêche) |
 | Grande carte, grottes, sentiers | Monde | 🟢 en jeu (#132, #133, #97) | Sprints 12 et 15 | [Monde](07-carte-temps-monde.md#71-la-carte) |
 | Échelle (mètres, vraies proportions) | Monde | 🟢 en jeu (#124 à #129) | Sprint 14 | [Cadre](01-cadre-et-principes.md#unités-et-repères) |
 | Calendrier, jour et nuit | Monde | 🟢 en jeu (#57) | Sprint 12 | [Monde](07-carte-temps-monde.md#72-le-calendrier-et-les-vitesses-de-jeu-57) |
 | Saisons, climats, météo | Monde | 🟢 en jeu : météo (#58), climat tempéré et saisons (#72) | Sprint 12 | [Monde](07-carte-temps-monde.md#74-les-saisons-et-les-climats-72) |
 | Eau : la mer sur un bord et des lacs | Monde | 🟢 en jeu (#73, décision 90) | 21/12 | [Monde](07-carte-temps-monde.md#71-la-carte) |
+| Barque de pêche, navire de transport, navire de guerre | Bateau | 🟢 en jeu (#223, #225 à #227) | Sprint 23 | [Monde](07-carte-temps-monde.md#78-les-bateaux-sprint-23-223-à-229) |
+| Îlots au large | Monde | fait (#228, sprint 23) | — | [Monde](07-carte-temps-monde.md#les-îlots-228-décision-99) |
 | Séisme | Apocalypse | 🟢 en jeu (#74) | Sprint 19 | [Apocalypses](08-apocalypses.md#84-le-séisme-dans-le-jeu-sprint-19) |
 | Pluie de météorites | Apocalypse | 🟢 en jeu (#77, décision 89) | 20/12 | [Apocalypses](08-apocalypses.md#87-la-pluie-de-météorites-dans-le-jeu-77) |
 | Tornade | Apocalypse | 🟢 en jeu (#75, décision 89) | 20/12 | [Apocalypses](08-apocalypses.md#86-la-tornade-dans-le-jeu-75) |
@@ -98,7 +102,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Narrateur, chronique | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#le-narrateur-82) |
 | Bulles, prénoms, humeur | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#les-bulles-des-personnages-83) |
 | Encyclopédie | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#lencyclopédie-84) |
-| Techniques de la bibliothèque | Savoir | 🟢 en jeu (#85 : sept techniques, dont la forge #86 ; astronomie et monnaie à venir) | 21/12 | [Savoir](10-ennemi-savoir-commerce.md#102-recherche-et-développement) |
+| Techniques de la bibliothèque | Savoir | 🟢 en jeu (#85 : huit techniques, dont la forge #86 et la construction navale #226 ; astronomie et monnaie à venir) | 21/12 | [Savoir](10-ennemi-savoir-commerce.md#102-recherche-et-développement) |
 
 ## Règles de mise à jour
 1. **Une PR qui change un objet met à jour sa fiche dans la même PR.** La valeur passe au statut 🟢, avec le chiffre réel du jeu. C'est ajouté à la règle de fin de ticket (#50).

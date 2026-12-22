@@ -130,6 +130,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Digues | −40 % de dégâts d'un tsunami sur les digues (#76) 🔵 | Fondations renforcées | 150 pierre, 50 or | 2 500 |
 | Abris | +10 places par abri (15 → 25, #60) 🔵 | — | 150 bois, 100 pierre | 2 000 |
 | Forge du métal céleste | la forge : armes et armures en métal céleste (#86) | Outils | 150 or, 20 métal céleste | 3 000 |
+| Construction navale | le [chantier naval](05-batiments.md#chantier-naval-226) et ses navires (#226) | — | 150 bois | 300 |
 | Astronomie | l'observatoire (#78) | — | 100 bois, 150 or | 3 000 — à venir |
 | Monnaie | pièces en métal céleste, puis commerce (#87) | Forge | 100 or, 30 métal céleste | 3 000 — à venir |
 

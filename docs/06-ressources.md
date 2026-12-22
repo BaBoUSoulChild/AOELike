@@ -9,7 +9,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|---|---|
 | **Bois** | 🟢 | arbres ; bois dispersé par la tornade 🟢, bois flotté du tsunami 🟢 | bâtiments, entretien, ressemer les fermes (les villageois se paient en nourriture depuis #148) | #53, #55, #148 |
 | **Or** | 🟢 | rochers d'or ; filons ouverts par un séisme 🟢 | artisan, soldat, chevalier, caserne, écurie, armes célestes | #46, #47, #54 |
-| **Nourriture** | 🟢 (#52, #103, #71) | buissons de baies, carcasses de sanglier, fermes (#71), poissons échoués par le tsunami 🟢 ; puis lapins, cerfs | villageois (50, #148), soldat, chevalier, alimentation de chacun | #52, #68, #148 |
+| **Nourriture** | 🟢 (#52, #103, #71) | buissons de baies, carcasses de sanglier, fermes (#71), poissons échoués par le tsunami 🟢, pêche à la ligne et au filet 🟢 (#224, #225) ; puis lapins, cerfs | villageois (50, #148), soldat, chevalier, alimentation de chacun | #52, #68, #148 |
 | **Pierre** | 🟢 (#70) | carrières ; filons ouverts par un séisme 🟢 | bâtiments en pierre (et leur réparation) ; fondations renforcées contre les séismes 🟢 ; plus tard entretien | #70 |
 | **Métal céleste** | 🟢 (#77) | cratères de météorites | armes et armures (#86), monnaie (#87) | #77 |
 | **Pièces (trésor)** | Backlog | impôts sur les échanges | acheter aux marchands et aux autres villages, financer de grands projets | #87 |
@@ -130,4 +130,15 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 **En jeu** (#76). Quand l'eau se retire, la mer laisse sur les tuiles libres du rivage du **bois flotté** (1 + 1 🟡 tas par point de force, 30 bois 🟡 chacun) et des **poissons** échoués (1 + 0,5 🟡 tas par point de force, 40 nourriture 🟡 chacun) 🔵. Ce sont des tas de débris : un villageois les ramasse comme du bois ou de la nourriture (`debris_fish.png`, `make_fish.py`). Pas encore : coquillages, limon fertile qui rend les fermes plus productives un temps 🔵.
 
 ### Pêche
-Idée pour plus tard, quand il y aura de l'eau (#71, #73).
+🟢 **En jeu** depuis le sprint 23 (#224, #225). Réglages dans `resources/carte.cfg`, `[bancs]` ; classe `Shoal` (`scripts/shoal.gd`).
+
+| Règle | Valeur | Statut |
+|---|---|---|
+| Bancs | Sur la grande carte : 6 le long de la côte (150 nourriture), 4 au large (400), 2 par lac (100) | 🟢 🟡 |
+| À la ligne | Clic droit sur un banc à 9 m au plus de la plage : jusqu'à 6 pêcheurs par banc ; une prise de la moitié d'une récolte (5 pour un villageois) toutes les 6 à 12 s | 🟢 🟡 |
+| Au large | Refus avec un toast : il faut une barque | 🟢 |
+| Au filet | La barque prend 4 nourriture toutes les 3 s, jusqu'à 40, décharge au port et repart seule ; le banc vide, elle en cherche un autre à 90 m au plus | 🟢 🟡 |
+| Renouvellement | Le banc rend 1 nourriture toutes les 10 s ; vidé, il se laisse de nouveau pêcher à 20 % | 🟢 🟡 |
+| Saison et météo | En hiver, les prises sont deux fois plus rares ; pendant l'orage, on ne pêche plus | 🟢 🟡 |
+| Dépôt | La Maison commune ou un port de pêche, au plus proche | 🟢 |
+| Apparence | Des ombres de poissons, des ronds dans l'eau et un saut argenté ; le pêcheur tient sa canne, le bouchon plonge quand ça mord et le poisson sort de l'eau au bout du fil | 🟢 |

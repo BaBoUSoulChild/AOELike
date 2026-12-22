@@ -41,7 +41,7 @@ const COMPACT_KEYS: Array[String] = ["pv", "tache", "humeur"]
 const TASK_WORDS: Dictionary = {
 	"bois": "coupe du bois", "pierre": "taille la pierre", "or": "extrait de l'or",
 	"metal": "extrait du métal céleste",
-	"baies": "cueille des baies", "ble": "moissonne", "viande": "chasse",
+	"baies": "cueille des baies", "poisson": "pêche", "ble": "moissonne", "viande": "chasse",
 	"chantier": "bâtit", "reparation": "répare", "ennemi": "combat", "siege": "attaque un bâtiment",
 	"entrainement": "s'entraîne", "repos": "se repose", "": "attend",
 }

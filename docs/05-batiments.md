@@ -80,6 +80,8 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Ferme | 60 bois | 100 | environ 25 bois et 50 pierre | 150 |
 | Camp de bûcheron, camp de mineur (#135) | 100 bois 🔵 | 200 🔵 | — (bois seulement) | — |
 | Hôpital (#119) | 300 bois et 200 or 🟡 | 500 🟡 | — (bois seulement) | — |
+| Port de pêche (#225) | 100 bois 🟡 | 250 🟡 | environ 40 bois et 85 pierre | 375 |
+| Chantier naval (#226) | 250 bois et 100 or 🟡 | 500 🟡 | environ 105 bois, 210 pierre et 100 or | 750 |
 | Hutte de sorcière (celle de la sorcière, #183) | — | 150 | — | — |
 | Abri | 100 bois | 300 | environ 40 bois et 85 pierre | 450 |
 | Marché | 175 bois | 350 | environ 75 bois et 145 pierre | 525 |
@@ -304,7 +306,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 
 | Caractéristique | En jeu |
 |---|---|
-| Fonction | **Camp de bûcheron** : dépôt de bois. **Camp de mineur** : dépôt d'or et de pierre. La nourriture va toujours à la Maison commune 🟢 |
+| Fonction | **Camp de bûcheron** : dépôt de bois. **Camp de mineur** : dépôt d'or et de pierre. La nourriture va à la Maison commune, ou au [port de pêche](#port-de-pêche-225) 🟢 |
 | Dépôt le plus proche | Un récolteur chargé va au dépôt le plus proche, en ligne droite, qui accepte sa charge : la Maison commune (tout) ou un camp terminé et debout. Un camp en ruine ne prend plus rien : il repart vers le suivant 🟢 |
 | Ordre | Clic droit (ou tap) sur un camp avec des villageois chargés : ceux qui portent ce qu'il accepte y déposent (« ordre_depot ») 🟢 |
 | Emprise | 3 × 3 tuiles, 9 m de côté 🔵 |
@@ -312,6 +314,31 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Conseil | Un récolteur porte sa charge sur plus de 45 m sans camp pour cette ressource : le narrateur conseille d'en bâtir un (au plus toutes les 4 minutes) 🔵 |
 | Apparence | Appentis de planches ; rondins, chevalet et billot pour le bûcheron ; caisses, brouette d'or, blocs de pierre et pics pour le mineur ; endommagé, en feu, en ruine. Au nouveau style, à la bonne taille (`lumber_camp*.png`, `mining_camp*.png`, 420 × 340), tirés par `tools/pixel-art/make_camps_v2.py` 🟢 |
 | Récits | Narrateur à la fin du chantier et au long trajet ; bulle au dépôt dans un camp (« Moins de marche, plus de récolte. ») ; article « Les camps de récolte » 🟢 |
+
+### Port de pêche (#225)
+🟢 **En jeu** depuis le sprint 23. Réglages dans `resources/batiments.cfg` (`[port_peche]`) ; classe `Port` (`scenes/entities/port.gd`).
+
+| Caractéristique | En jeu |
+|---|---|
+| Pose (« bâtiment de rive », `rive = true`) | Sur la mer ou sur un lac : un côté entier de l'emprise dans l'eau (le ponton), la moitié au moins à terre. Le fantôme se tourne tout seul vers l'eau et se cale sur la rive proche ; ailleurs, le toast « Un port se bâtit au bord de l'eau » 🟢 |
+| Emprise | 3 × 3 tuiles 🟡 (le ticket proposait 2 × 3 ; tous les bâtiments du jeu ont une emprise carrée) |
+| Coût, PV, chantier | 100 bois, 250 PV, 120 de travail 🟡 ; en bois ou en pierre |
+| Fonction | Dépôt de nourriture : les pêcheurs et les barques y déchargent ; il produit la barque de pêche (50 bois, 25 s 🟡) |
+| Quai | Le point d'eau devant le ponton : les bateaux en sortent, y accostent, et l'on monte à bord depuis le pied du port |
+| Fiche | Bateaux rattachés, nourriture apportée |
+| Détruit | Ses barques rejoignent un autre port du même plan d'eau ; s'il n'y en a pas, elles s'arrêtent |
+| Apparence | Cabane de planches (ou de granit) au toit bleu, filets qui sèchent, caisses de poissons, ponton sur pilotis et lanterne ; endommagé, en feu, en ruine, toit enneigé. Deux vues et leurs images dans un miroir, selon le côté de l'eau : `fishing_port*.png`, `tools/pixel-art/make_ports.py` 🟢 |
+
+### Chantier naval (#226)
+🟢 **En jeu** depuis le sprint 23, une fois la technique « Construction navale » découverte (docs/10 § 10.2). Même classe et même règle de pose que le port.
+
+| Caractéristique | En jeu |
+|---|---|
+| Emprise | 4 × 4 tuiles 🟡 (3 × 4 au ticket) |
+| Coût, PV, chantier | 250 bois et 100 or, 500 PV, 300 de travail 🟡 ; en bois ou en pierre |
+| Production | Navire de transport (150 bois, 45 s) et navire de guerre (200 bois et 75 or, 60 s) 🟡 |
+| Réparation à quai | Un bateau abîmé, arrêté à son quai, est réparé tout seul : 5 PV par seconde, pour la moitié de son prix s'il était à zéro 🟡 |
+| Apparence | Une coque en membrures sur sa cale, une grue de bois, un atelier au toit orangé, des planches et des rondins ; mêmes états que le port : `shipyard*.png`, `make_ports.py` 🟢 |
 
 ### Hôpital (#119)
 🟢 **En jeu** depuis le sprint « Confort » (après la V1). Un bâtiment qui soigne activement les blessés, disponible dès le départ mais cher (décision du PO). Réglages dans `resources/batiments.cfg` (`[hopital]`) et `resources/vie.cfg` (`[sante]`, `guerison_hopital`). Règles de la guérison : `docs/02-caracteristiques.md`.

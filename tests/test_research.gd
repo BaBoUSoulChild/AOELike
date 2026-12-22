@@ -40,8 +40,8 @@ func _check_catalog() -> void:
 		"la bibliothèque est au menu « Construire » dès le départ, en bois et en pierre")
 	check(BuildingCatalog.cost("bibliotheque") == {"bois": 200, "or": 100} and BuildingCatalog.max_hp("bibliotheque") == 400,
 		"elle coûte 200 bois et 100 or, et a 400 PV (décision du PO)")
-	check(Techniques.ids().size() == 9 and Techniques.known.is_empty() and Techniques.current == "",
-		"neuf techniques au catalogue ; une partie neuve n'en connaît aucune")
+	check(Techniques.ids().size() == 10 and Techniques.known.is_empty() and Techniques.current == "",
+		"dix techniques au catalogue ; une partie neuve n'en connaît aucune")
 	check(Techniques.state_of("outils") == Techniques.OPEN and Techniques.state_of("agriculture") == Techniques.LOCKED
 		and Techniques.state_of("forge_metal") == Techniques.LOCKED and Techniques.state_of("astronomie") == Techniques.LATER
 		and Techniques.state_of("monnaie") == Techniques.LATER,

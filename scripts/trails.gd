@@ -112,7 +112,7 @@ func scan(units: Array) -> void:
 	var seen: Dictionary = {}
 	for node: Node in units:
 		var u := node as Unit
-		if u == null or u.is_dead():
+		if u == null or u.is_dead() or u is Boat:
 			continue
 		var tile: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(u.position))
 		var id: int = u.get_instance_id()

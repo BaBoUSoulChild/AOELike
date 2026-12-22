@@ -10,7 +10,7 @@ Tous les temps sont possibles : grand soleil, nuages, vent fort, brouillard, plu
 - **Nuageux** : plus d'ombres de nuages sur le sol. **Vent fort** : arbres et herbe plus agités.
 - **Brouillard** : un voile qui se lève peu à peu dans la matinée. On voit {meteo.brouillard_vue} % moins loin.
 - **Pluie** : gouttes, sol plus sombre, flaques. Vos humains marchent {meteo.pluie_deplacement} % moins vite et récoltent {meteo.pluie_recolte} % moins vite.
-- **Orage** : pluie forte, éclairs. Les bâtiments s'usent {meteo.orage_usure} fois plus vite. La foudre frappe parfois un arbre, qui perd la moitié de son bois, ou un bâtiment mal entretenu, qui prend {meteo.foudre_degats} points de dégâts.
+- **Orage** : pluie forte, éclairs. Les bâtiments s'usent {meteo.orage_usure} fois plus vite. La foudre frappe parfois un arbre, qui perd la moitié de son bois, ou un bâtiment mal entretenu, qui prend {meteo.foudre_degats} points de dégâts. En mer, les [bateaux](bateaux) souffrent et la [pêche](peche) s'arrête.
 - **Neige** : flocons, et le sol blanchit peu à peu ; il fond ensuite. Déplacements {meteo.neige_deplacement} % plus lents, le même froid que la nuit loin des bâtiments ([le jour et la nuit](jour-et-nuit)), usure ×{meteo.neige_usure}.
 - **Canicule** : l'air ondule, l'herbe jaunit. En plein soleil, la récolte ralentit de {meteo.canicule_recolte} %.
 - La fréquence de chaque temps dépend du climat et de la saison.

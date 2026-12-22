@@ -32,13 +32,14 @@ const TITLE_SIZE: int = 15
 const LABEL_COLOR: Color = Color("d2c4dc")  # brume moyenne (charte)
 const VALUE_COLOR: Color = Charte.OR_CLAIR
 ## Lignes de la fiche, dans l'ordre.
-const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "chercheurs", "recherche", "forgeron", "en_forge", "reserve", "file", "forme", "sortie"]
+const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "chercheurs", "recherche", "forgeron", "en_forge", "reserve", "bateaux", "apporte", "file", "forme", "sortie"]
 const LABELS: Dictionary = {
 	"pv": "PV", "etat": "État", "avancement": "Avancement", "batisseurs": "Bâtisseurs",
 	"fondations": "Fondations", "file": "En production", "materiau": "Matériau",
 	"entretien": "Entretien", "coefficient": "Dégâts subis", "patients": "Patients",
 	"chercheurs": "Chercheurs", "recherche": "Recherche",
 	"forgeron": "Forgeron", "en_forge": "En forge", "reserve": "Prêt à porter",
+	"bateaux": "Bateaux", "apporte": "Poisson apporté",
 	"camp": "Camp", "forme": "Forme", "sortie": "Prochaine attaque",
 }
 
@@ -360,6 +361,14 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 	if _release_smith.visible != smith_on:
 		_release_smith.visible = smith_on
 		reset_size()
+	# un bâtiment de la rive (#223) : ses bateaux, la nourriture apportée
+	var port := b as Port
+	var port_open: bool = port != null and port.is_open() and own
+	_show_row("bateaux", port_open)
+	_show_row("apporte", port_open and port.accepts(ResourceNode.Type.FOOD))
+	if port_open:
+		_set_value("bateaux", str(port.boats().size()))
+		_set_value("apporte", str(port.brought))
 	_show_row("file", b.get_queue_size() > 0)
 	_set_value("file", str(b.get_queue_size()))
 	if _cancel.visible != site:

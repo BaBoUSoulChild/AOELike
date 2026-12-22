@@ -31,8 +31,14 @@ Toutes les questions posées jusqu'au 15 décembre sont tranchées. Restent à s
 | Valeurs de l'archer (décision 102) | 50 nourriture et 40 bois, 12 s ; 30 PV, attaque 5, 18 m, une flèche toutes les 1,8 s ; couteau à 40 % ; 1,5 soldat à bord du navire de guerre ; archers ennemis : aucun en Facile, 1 à 3 par vague en Normale (dès la 6ᵉ) et en Difficile (dès la 5ᵉ). À régler en jouant. | [Humains](03-humains.md#larcher-248-décision-102) |
 
 Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouches du PO dans l'atelier (décision 32) : ce ne sont pas des questions.
+| Le mode Histoire (décision 103) | Choix de Claude à confirmer en jouant : graine 344, place de la ville, ni repas ni usure, recherche 6 fois plus vite, 8 gardes, plafond de 120 habitants | [Interface](09-interface-et-recits.md#le-mode-histoire) |
 
 ## Journal des décisions
+
+### 22 décembre 2026, le mode Histoire
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 103 | Comment montrer tout le jeu à quelqu'un qui ne le connaît pas ? | Un mode Histoire : une partie où tout est déjà prêt (maisons en pierre, au moins 10 soldats de chaque type, port, bateaux, village au travail), puis de petites missions. La graine peut être bloquée, la ville et la nature imposées en dur. Une première version d'abord, pour la tester « au plus tôt » ; les autres missions suivent. | [Interface](09-interface-et-recits.md#le-mode-histoire) |
 
 ### 22 décembre 2026, les archers
 | # | Question | Décision | Où c'est reporté |

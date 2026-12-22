@@ -10,7 +10,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - 🟢 Le titre « Edge of Empire » (#153, aussi le nom de l'onglet), la phrase « Un village à faire grandir, un monde à affronter », et dessous « Pensé pour l'ordinateur · téléphone et tablette en bêta » (la mention technique « Godot 4.3 · HTML5 · GitHub Pages » a disparu).
 
 - 🟢 Tout en haut, quand une partie est enregistrée (#152) : **Continuer**, et dessous une ligne qui la résume (« Partie en cours : Survie · Mois 2 · An 1 · 7 habitants »). Une sauvegarde d'une ancienne version n'a pas de « Continuer » : une phrase orangée dit qu'elle ne peut pas être reprise. Voir [La sauvegarde](#la-sauvegarde-152).
-- 🟢 Au-dessus de « Jouer », le choix du mode (#145, #80) : quatre boutons sur deux lignes, **Survie**, **Conquête**, **Village paisible** et **Cataclysme** (demande du PO du 20/12), et une phrase qui explique le mode choisi (`resources/modes.cfg`). Le choix est gardé d'une partie à l'autre.
+- 🟢 Au-dessus de « Jouer », le choix du mode (#145, #80) : cinq boutons sur deux lignes, **Histoire** (demande du PO du 22/12), **Survie**, **Conquête**, **Village paisible** et **Cataclysme** (demande du PO du 20/12), et une phrase qui explique le mode choisi (`resources/modes.cfg`). Le choix est gardé d'une partie à l'autre.
 - Un bouton « Jouer », plein et doré : c'est le bouton principal (#178). Au tout premier lancement, c'est « Apprendre à jouer » qui est plein et doré, et « Jouer » seulement encadré.
 - 🟢 Sous « Jouer », le bouton « Apprendre à jouer » lance le tutoriel (#149, voir [Le tutoriel](#le-tutoriel-149)). Au tout premier lancement, une phrase dorée le propose (« Première partie ? … ») et le bouton est encadré d'or ; c'est retenu (`Settings.tutorial_offered`), le bouton reste ensuite comme les autres.
 - Un bouton « Encyclopédie », juste dessous : l'encyclopédie du jeu, lisible en entier sans jouer (#84, voir [L'encyclopédie](#lencyclopédie-84)).
@@ -230,6 +230,27 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **Écran de fin**, commun à tous les modes (`EndScreen`) : « Victoire ! » ou « Défaite » (« Le village a disparu » en mode Cataclysme), la raison, puis le bilan : durée, mode (et difficulté), vagues repoussées et ennemis abattus en Survie, bâtiments du camp détruits, attaques sorties et repoussées en Conquête, habitants, recrues et morts, bâtiments construits, et le dernier grand moment de la chronique. Boutons « Rejouer cette carte » (même graine) et « Écran titre ». Le jeu est en pause derrière.
 - **Cataclysme** 🟢 (demande du PO du 20/12, pour tester) : ni vagues, ni camp, ni objectif, ni apocalypse tirée au sort. Après « Alarme », un bouton « Cataclysme » ouvre et ferme le panneau « Déclencher un cataclysme » (`CataclysmPanel`, en bas à gauche, ouvert au départ ; le narrateur l'évite) : le type (un bouton par apocalypse en jeu, le séisme pour l'instant), la force de 1 à 5 (3 par défaut), « Avec ses signes » (10 s avant, coché) et « Déclencher au centre de l'écran ». Un seul à la fois : le bouton est grisé et le panneau compte les secondes jusqu'au choc. Sans objectif, la chute de la Maison commune n'arrête pas la partie ; quand il ne reste plus personne ni moyen d'en faire venir, l'écran de fin « Le village a disparu » propose « Rejouer cette carte » (décision du PO du 20/12).
 - Récits `victoire`, `defaite`, `objectif_paisible` ; article d'encyclopédie « Les modes de jeu ».
+
+### Le mode Histoire
+🟢 En jeu (demande du PO du 22/12 : « une belle démonstration », « bloquer une graine ou imposer en dur une ville et une nature »). Tout se règle dans `resources/histoire.cfg`.
+
+- **La carte** : toujours la graine 344 ; la mer au sud, une grande forêt à l'est, l'or et la pierre dans le village. Un rectangle est déboisé pour la ville.
+- **La ville** : 15 maisons en pierre, caserne, écurie, hôpital, bibliothèque, marché, abri, 2 fermes, 2 camps de mineur, 1 camp de bûcheron, port de pêche et chantier naval ; 12 soldats, 12 archers et 10 chevaliers (dont 4 à bord du navire de guerre) ; 3 barques, 1 transport, 1 navire de guerre ; bûcherons, mineurs, fermiers, cueilleurs, pêcheurs et chercheurs au travail dès la première seconde. 75 habitants, plafond de 120 dans ce mode seulement 🟡.
+- **Pas de contretemps** : ni repas, ni usure, ni meutes, ni tempête, ni apocalypse au hasard ; la recherche va 6 fois plus vite 🟡 ; les rochers près des camps contiennent 2 000 unités 🟡.
+- **Six missions**, dans le cadre et avec la flèche du tutoriel (`StoryGuide`) :
+
+| Mission | Ce qu'il faut faire | Réussie quand |
+|---|---|---|
+| Pêcher du poisson | envoyer la barque à quai sur un banc | son filet est à l'eau |
+| Récupérer de l'or | envoyer un volontaire à la mine | il s'y rend |
+| Le ciel tombe sur la forêt | regarder : la vue recule, neuf météorites tombent (force 2), puis elle va sur le métal, dégagé des arbres | la pluie est finie |
+| Rapporter le métal céleste | envoyer des villageois au cratère | 20 unités au village |
+| Percer le secret du métal | bibliothèque, « Recherches… », « Forge du métal céleste » | la technique est découverte (45 s environ) |
+| Attaquer la ville ennemie | « Prendre l'armée », puis un ordre sur le bâtiment montré ; la vue suit les troupes | sa caserne et son écurie sont détruites |
+
+- **Boutons** : « Montrer » (la vue va sur le but), « Passer », « Quitter l'histoire » (la partie continue, libre).
+- **La ville ennemie** : section `[histoire]` de `resources/camp_ennemi.cfg` ; le camp de la Conquête avec quatre maisons, 8 gardes, et aucune attaque.
+- **Fin** : l'écran « Fin de l'histoire ». La partie s'enregistre et reprend à la même mission.
 
 ### Réglages du menu
 🔵 Proposé, à régler.

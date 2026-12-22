@@ -14,10 +14,12 @@ Le projet est pensé en civilisations : chaque civilisation est un pack (sprites
 
 ## Ce qu'on peut jouer aujourd'hui
 
-L'écran titre montre, derrière le menu, une carte vivante tirée au hasard, survolée par une caméra de drone (village au travail, animaux, saisons, nuit, météo). Une partie se lance depuis l'écran titre, dans l'un de trois modes ; « Apprendre à jouer » propose d'abord un tutoriel guidé en six étapes (une dizaine de minutes) :
+L'écran titre montre, derrière le menu, une carte vivante tirée au hasard, survolée par une caméra de drone (village au travail, animaux, saisons, nuit, météo). Une partie se lance depuis l'écran titre, dans l'un de cinq modes ; « Apprendre à jouer » propose d'abord un tutoriel guidé en six étapes (une dizaine de minutes) :
+- **Histoire** (depuis le 22/12) : une démonstration du jeu, sur une carte fixe. La ville est déjà bâtie (maisons en pierre, 34 combattants, port et cinq bateaux) et au travail ; six missions guidées font pêcher, miner l'or, voir tomber des météorites, rapporter leur métal, lancer une recherche et attaquer une ville ennemie.
 - **Survie** : repousser des vagues de pillards (plus faibles que les soldats du village) qui marchent sur le village (5 vagues en Facile, 10 en Normale) ; la partie est perdue si la Maison commune tombe.
 - **Conquête** (depuis le sprint 20) : un camp ennemi, à environ 200 m du village, derrière sa palissade, envoie des troupes de plus en plus fortes (pillards et quelques archers de sa caserne, chevaliers de son écurie) ; on gagne en détruisant sa caserne et son écurie, on perd si la Maison commune tombe.
 - **Village paisible** : atteindre un objectif (20 habitants, 3 maisons et une ferme), sans ennemi.
+- **Cataclysme** : déclencher soi-même les apocalypses, une à la fois.
 
 Le village part avec 200 bois et 200 nourriture ; un villageois coûte 50 nourriture. On y récolte le bois, la pierre, l'or et la nourriture, on construit (maisons, fermes, camps de récolte, caserne, écurie, hôpital, abri, digue, port de pêche, chantier naval), on produit villageois, artisans, soldats, archers (ils tirent de loin, par-dessus les murs et l'eau) et chevaliers, sur une grande carte générée (forêts, collines, grottes) qui vit avec le jour, la nuit, les saisons et la météo. Un narrateur raconte la partie et une encyclopédie explique chaque règle. La touche P (ou Échap, ou le bouton « Pause ») arrête le jeu ; un bouton au bout du bandeau, ou la touche virgule, retrouve les villageois qui n'ont rien à faire.
 

@@ -386,6 +386,13 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B5 : des archers sur la plage et un navire de guerre armé d'archers : ils se tirent dessus par-dessus l'eau.
 - Aperçu du 22/12 : `/mnt/project-files/archers/`.
 
+## Le mode Histoire (22/12, décision 103)
+- A : `story` (la ville posée, chacun au travail, les six missions jouées jusqu'à l'écran de fin, sauvegarde) ; `peaceful` compte cinq modes.
+- B1 : écran titre, « Histoire », « Jouer » : la ville, l'armée au nord, les bateaux, le cadre « 1 / 6 ».
+- B2 : les six missions à la souris, en suivant la flèche, jusqu'à « Fin de l'histoire ».
+- B3 : les mêmes au doigt, sur un écran de téléphone couché (915 × 412).
+- B4 : recharger la page au milieu, « Continuer » : la même mission.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

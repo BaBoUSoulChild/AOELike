@@ -1,7 +1,7 @@
 extends "res://tests/base_test.gd"
 
-## Camps de récolte (#135) : camp de bûcheron (bois) et camp de mineur (or
-## et pierre) ; les récolteurs déposent au dépôt le plus proche qui accepte
+## Camps de récolte (#135) : camp de bûcheron (bois) et camp de mineur (or,
+## pierre et métal céleste) ; les récolteurs déposent au dépôt le plus proche qui accepte
 ## leur charge ; clic droit sur un camp pour y déposer ; conseil du
 ## narrateur quand les trajets s'allongent.
 
@@ -28,8 +28,9 @@ func _check_catalog() -> void:
 	check(BuildingCatalog.footprint_tiles("camp_bucheron") == 3 and BuildingCatalog.materials("camp_mineur") == ["bois"],
 		"emprise de 3 tuiles (9 m), en bois seulement")
 	check(BuildingCatalog.depot_types("camp_bucheron") == [ResourceNode.Type.WOOD]
-		and BuildingCatalog.depot_types("camp_mineur") == [ResourceNode.Type.GOLD, ResourceNode.Type.STONE],
-		"bûcheron : le bois ; mineur : l'or et la pierre (%s)" % BuildingCatalog.depot_text("camp_mineur"))
+		and BuildingCatalog.depot_types("camp_mineur") == [ResourceNode.Type.GOLD, ResourceNode.Type.STONE, ResourceNode.Type.METAL]
+		and BuildingCatalog.depot_text("camp_mineur") == "or, pierre et métal céleste",
+		"bûcheron : le bois ; mineur : l'or, la pierre et le métal céleste (%s)" % BuildingCatalog.depot_text("camp_mineur"))
 	check(game._build_menu.get_button("camp_bucheron") != null and game._build_menu.get_button("camp_mineur") != null,
 		"leurs boutons dans le menu « Construire »")
 
@@ -100,12 +101,14 @@ func _check_mining_camp() -> void:
 	camp.add_work(null, camp.work_needed, 0.8)
 	await frames(2)
 	check(camp.accepts(ResourceNode.Type.GOLD) and camp.accepts(ResourceNode.Type.STONE)
-		and not camp.accepts(ResourceNode.Type.WOOD), "le camp de mineur accepte l'or et la pierre, pas le bois")
+		and camp.accepts(ResourceNode.Type.METAL) and not camp.accepts(ResourceNode.Type.WOOD),
+		"le camp de mineur accepte l'or, la pierre et le métal céleste, pas le bois")
 	await shot("mineur", camp.position + Vector2(0.0, -60.0), 1.0)
 	var near: Vector2 = camp.position + Vector2(160.0, 90.0)
 	check(Building.nearest_depot(get_tree(), near, ResourceNode.Type.STONE) == camp
-		and Building.nearest_depot(get_tree(), near, ResourceNode.Type.GOLD) == camp,
-		"près de lui, c'est le dépôt le plus proche pour l'or et la pierre")
+		and Building.nearest_depot(get_tree(), near, ResourceNode.Type.GOLD) == camp
+		and Building.nearest_depot(get_tree(), near, ResourceNode.Type.METAL) == camp,
+		"près de lui, c'est le dépôt le plus proche pour l'or, la pierre et le métal céleste")
 	var bucheron: Building = Building.nearest_depot(get_tree(), near, ResourceNode.Type.WOOD)
 	check(bucheron != camp, "mais pas pour le bois")
 

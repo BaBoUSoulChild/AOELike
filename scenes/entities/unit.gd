@@ -194,6 +194,10 @@ var impact_points: Array[Vector2] = []
 var tool: StringName = &""
 var _spark: HitSpark = null
 var _spark_in: float = 0.0
+var _spark_tool: StringName = &""
+## Le dessin du coup en cours : il garde son outil jusqu'au bout, même si le
+## travail vient de finir.
+var _swing_name: StringName = UnitAnimations.ATTACK
 var _spark_at: Vector2 = Vector2.ZERO
 ## La fente : de combien le dessin avance vers la cible pendant le coup, pour
 ## que l'outil la touche (le bûcheron se tient à deux pas du tronc).
@@ -850,7 +854,8 @@ func _start_swing(to: Vector2, step: float = 0.0) -> void:
 	_clip_name = &""
 	_winding = false
 	_step = Vector2.ZERO
-	var clip: UnitAnimations.Clip = anims.get_clip(_swing_clip()) if anims != null else null
+	_swing_name = _work_clip()
+	var clip: UnitAnimations.Clip = anims.get_clip(_swing_name) if anims != null else null
 	if clip == null or clip.lead == 0:
 		return
 	_swing = clip.strike_time()
@@ -858,12 +863,18 @@ func _start_swing(to: Vector2, step: float = 0.0) -> void:
 	if clip.impact >= 0 and not impact_points.is_empty():
 		var view: Array = UnitAnimations.MIRROR_5[_sector]
 		var at: Vector2 = impact_points[view[0]]
+		_spark_tool = _swing_tool()
 		_spark_at = position + _step + (Vector2(-at.x, at.y) if view[1] else at)
 		# le dessin ne commence à avancer qu'à l'image suivante
 		_spark_in = clip.start_of(clip.impact) - clip.lead_time() + get_process_delta_time()
 
-## Le dessin du coup : l'attaque ; la pioche pour les mineurs (Human).
+## Le dessin du coup : celui du coup en cours, sinon celui du prochain.
 func _swing_clip() -> StringName:
+	return _swing_name if _swing > 0.0 else _work_clip()
+
+## Le dessin de coup de ce qu'il fait : l'attaque ; la pioche pour les
+## mineurs, le marteau pour les bâtisseurs (Human).
+func _work_clip() -> StringName:
 	return UnitAnimations.ATTACK
 
 ## L'outil en main, pour la couleur de l'éclat.
@@ -900,7 +911,7 @@ func _update_spark(delta: float) -> void:
 	if _spark == null:
 		_spark = HitSpark.new()
 		add_child(_spark)
-	_spark.play(_swing_tool(), (get_parent() as Node2D).to_global(_spark_at))
+	_spark.play(_spark_tool, (get_parent() as Node2D).to_global(_spark_at))
 
 func _end_attack() -> void:
 	_attack_target = null

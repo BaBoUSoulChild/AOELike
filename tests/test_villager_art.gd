@@ -7,6 +7,7 @@ func run() -> void:
 	_check_clips()
 	await _check_swing_and_guard()
 	await _check_mining()
+	await _check_hammer()
 	await _check_death_drawing()
 
 func _check_clips() -> void:
@@ -91,6 +92,29 @@ func _check_mining() -> void:
 	check(arrived and always[0] and seen.size() == 6 and sparked[0],
 		"à la pierre, il donne de vrais coups de pioche, avec leur éclat (images %s)" % [seen.keys()])
 	v.stop()
+
+## Le marteau (22/12) : le villageois et le soldat bâtissent au marteau, pas
+## à la hache ni à l'épée ; le dernier coup garde son marteau.
+func _check_hammer() -> void:
+	game._wood = 500
+	var v: Villager = game._villagers[2]
+	var s: Soldier = Soldier.new()
+	s.position = v.position
+	game._units_container.add_child(s)
+	await frames(1)
+	var tile: Vector2i = free_site("maison", Vector2i(IsoUtils.screen_to_tile(v.position)))
+	var site: Building = game.place_building("maison", tile)
+	for h: Human in [v, s]:
+		h.go_build(site)
+		await wait_until(func() -> bool: return h.is_building() and h._swing > 0.0, 60.0)
+		var hammer: bool = h._current_clip() == UnitAnimations.BUILD
+		var lit: bool = await wait_until(func() -> bool: return h._spark != null and h._spark.is_playing() and h._spark.texture == HitSpark.TEXTURES[&"hammer"], 1.5)
+		await wait_until(func() -> bool: return h._swing > 0.2, 1.5)
+		h.stop_build()
+		check(hammer and lit and h._current_clip() == UnitAnimations.BUILD,
+			"%s : il bâtit au marteau, jusqu'au bout du dernier coup" % h.class_id)
+	s.queue_free()
+	await frames(1)
 
 func _check_death_drawing() -> void:
 	var v: Villager = game._villagers[1]

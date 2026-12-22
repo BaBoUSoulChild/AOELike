@@ -105,7 +105,7 @@ func _check_repair_order() -> void:
 	var hp0: float = tc.health.hp
 	var swung: Array[bool] = [false]
 	await wait_until(func() -> bool:
-		if v._current_clip() == UnitAnimations.ATTACK:
+		if v._current_clip() == UnitAnimations.BUILD:
 			swung[0] = true
 		return false, 4.05)
 	var gained: float = tc.health.hp - hp0

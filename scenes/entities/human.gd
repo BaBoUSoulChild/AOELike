@@ -1246,13 +1246,23 @@ func _gathers_with_tool() -> bool:
 func _is_mining() -> bool:
 	return _gather_type in [ResourceNode.Type.STONE, ResourceNode.Type.GOLD, ResourceNode.Type.METAL]
 
-func _swing_clip() -> StringName:
-	if _state == State.COLLECTING and _is_mining() and anims.has_clip(UnitAnimations.MINE):
-		return UnitAnimations.MINE
-	return super._swing_clip()
+func _work_clip() -> StringName:
+	var wanted: StringName = UnitAnimations.ATTACK
+	match _state:
+		State.COLLECTING:
+			if _is_mining():
+				wanted = UnitAnimations.MINE
+		State.BUILDING, State.REPAIRING:
+			wanted = UnitAnimations.BUILD
+	return wanted if anims != null and anims.has_clip(wanted) else super._work_clip()
 
 func _swing_tool() -> StringName:
-	return &"pick" if _swing_clip() == UnitAnimations.MINE else super._swing_tool()
+	match _swing_name:
+		UnitAnimations.MINE:
+			return &"pick"
+		UnitAnimations.BUILD:
+			return &"hammer"
+	return super._swing_tool()
 
 ## Au travail aussi, il reste tourné vers l'ouvrage entre deux coups.
 func _is_striking() -> bool:

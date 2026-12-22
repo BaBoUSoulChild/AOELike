@@ -104,6 +104,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Marche | `villager_walk_<direction>.png`, 8 directions (e, se, s, sw, w, nw, n, ne) | bandes de 4 images, 256 × 92, 8 images par seconde |
 | Coup de hache (#40, refait le 21/12) | `villager_attack_<direction>.png`, 8 directions : élan, hache levée qui brille, coup lancé avec sa traînée, impact, rebond, garde | bandes de 6 images de 96 × 92 (576 × 92), une durée par image (`Villager.ATTACK_TIMES`) ; la garde reste affichée entre deux coups |
 | Coup de pioche (21/12) | `villager_mine_<direction>.png`, 5 directions, le jeu retourne les 3 autres | bandes de 6 images de 96 × 92, sur la pierre, l'or et le métal céleste |
+| Coup de marteau (22/12) | `villager_build_<direction>.png`, 5 directions, le jeu retourne les 3 autres | bandes de 6 images de 96 × 92, pour bâtir et réparer |
 | Éclat du coup (21/12) | `assets/shared/fx/hit_axe.png`, `hit_hammer.png` (marteau et pioche), `hit_sword.png` | bandes de 6 images de 64 × 64 |
 | Mort (#40) | `villager_death.png`, de profil, retourné quand il regarde à gauche : il recule, bascule en arrière, reste allongé, la hache tombée devant lui | bande de 4 images, 256 × 92, 8 images par seconde ; la dernière reste affichée |
 | Anneau de sélection | `assets/shared/ui/selection_ring.png` | 56 × 28 |
@@ -173,7 +174,7 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 |---|---|---|
 | Repos | `assets/shared/units/soldier.png` | 64 × 92 |
 | Marche, 8 directions | `soldier_walk_<direction>.png` | bandes de 4 images, comme le villageois |
-| Coup d'épée, 8 directions | `soldier_attack_<direction>.png` (et la pioche, `soldier_mine_<direction>.png`) | bandes de 6 images de 96 × 92, comme le villageois |
+| Coup d'épée, 8 directions | `soldier_attack_<direction>.png` (et la pioche, `soldier_mine_<direction>.png` ; le marteau des chantiers, `soldier_build_<direction>.png`) | bandes de 6 images de 96 × 92, comme le villageois |
 | Mort | `soldier_death.png` | bande de 4 images |
 | Charges | `soldier_carry_<ressource>.png` (bois, or, pierre, viande, baies) | 64 × 92 |
 | Portrait | `assets/shared/ui/portrait_soldier.png` | 64 × 64 |

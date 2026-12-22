@@ -48,6 +48,15 @@ const MINE_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/shared/units/soldier_mine_ne.png"),
 	preload("res://assets/shared/units/soldier_mine_n.png"),
 ]
+## Coup de marteau (22/12), pour bâtir et réparer : 5
+## directions dessinées, le jeu retourne les 3 autres.
+const BUILD_TEXTURES: Array[Texture2D] = [
+	preload("res://assets/shared/units/soldier_build_e.png"),
+	preload("res://assets/shared/units/soldier_build_se.png"),
+	preload("res://assets/shared/units/soldier_build_s.png"),
+	preload("res://assets/shared/units/soldier_build_ne.png"),
+	preload("res://assets/shared/units/soldier_build_n.png"),
+]
 const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/soldier_death.png")
 ## Coucou de la main, de face (21/12).
 const WAVE_TEXTURE: Texture2D = preload("res://assets/shared/units/soldier_wave.png")
@@ -79,6 +88,7 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims.add_clip(UnitAnimations.WALK, WALK_TEXTURES, Villager.WALK_FRAMES, Villager.WALK_FPS)
 		_shared_anims.add_swing(UnitAnimations.ATTACK, ATTACK_TEXTURES, Villager.ATTACK_TIMES, Villager.ATTACK_LEAD, Villager.ATTACK_IMPACT)
 		_shared_anims.add_swing(UnitAnimations.MINE, MINE_TEXTURES, Villager.ATTACK_TIMES, Villager.ATTACK_LEAD, Villager.ATTACK_IMPACT)
+		_shared_anims.add_swing(UnitAnimations.BUILD, BUILD_TEXTURES, Villager.ATTACK_TIMES, Villager.ATTACK_LEAD, Villager.ATTACK_IMPACT)
 		_shared_anims.add_clip(UnitAnimations.DEATH, [DEATH_TEXTURE], Villager.DEATH_FRAMES, Villager.DEATH_FPS, false)
 		_shared_anims.add_clip(UnitAnimations.WAVE, [WAVE_TEXTURE], Villager.WAVE_FRAMES, Villager.WAVE_FPS)
 	return _shared_anims

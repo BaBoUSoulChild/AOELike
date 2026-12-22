@@ -352,7 +352,7 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 ## Les coups d'outils (22/12, décision 94)
 - A : `villager_art` (élan, coup, éclat, garde, pioche), `tree_cut`, `building_damage`.
 - B1 : envoyer un villageois couper un arbre, zoomer : il lève sa hache, frappe avec une traînée, une étoile éclate sur le tronc et des étincelles scintillent ; l'arbre tremble au même moment.
-- B2 : même chose sur la pierre ou l'or, à la pioche ; et sur un chantier avec un artisan, au marteau.
+- B2 : même chose sur la pierre ou l'or, à la pioche ; et sur un chantier ou une réparation, au marteau, avec un artisan, un villageois et un soldat.
 - B3 : un soldat et un chevalier contre un sanglier ou un pillard : traînée et éclat bleus.
 - Aperçu du 22/12 : `/mnt/project-files/coups-outils/`.
 

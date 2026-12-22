@@ -3,13 +3,14 @@
 ![Un pillard, aux couleurs de son camp](res://assets/shared/units/soldier.png)
 
 ## Ce que c'est
-D'autres camps veulent la perte de votre village. Ils suivent les mêmes règles que vous, et leurs combattants portent la couleur de leur camp : le rouge. Les vagues envoient surtout des **pillards**, et des chevaliers, les mêmes que les vôtres.
+D'autres camps veulent la perte de votre village. Ils suivent les mêmes règles que vous, et leurs combattants portent la couleur de leur camp : le rouge. Les vagues envoient surtout des **pillards**, des chevaliers et, plus tard dans la partie, quelques [archers](archer), les mêmes que les vôtres.
 
 ## Comment ça marche
 - Le pillard : {pillard.pv} points de vie, une attaque de {pillard.attaque}, une défense de {pillard.defense}, un coup toutes les {pillard.cadence} secondes. Plus faible que votre [soldat](soldat), qui le bat seul : trois villageois en viennent à bout, deux seulement une fois sur deux ou trois.
 - Un ennemi attaque vos personnages et vos bâtiments, chantiers compris. Les sangliers, eux, ne s'en prennent jamais aux bâtiments.
 - Contre un mur, une épée porte mal : un coup ne retire que {ennemis.degats_batiments} % de ses dégâts habituels. Un pillard retire {ennemis.pillard_batiment} point de vie au bâtiment à chaque coup, un soldat {ennemis.soldat_batiment}, un chevalier {ennemis.chevalier_batiment}. La Maison commune en a {ennemis.town_center_pv}.
-- Vos soldats et vos chevaliers sont **vigilants** : arrêtés, ils attaquent d'eux-mêmes tout ennemi qu'ils voient, jamais la faune.
+- Leurs archers tirent par-dessus vos digues : envoyez un soldat ou un chevalier les prendre au contact.
+- Vos soldats, vos archers et vos chevaliers sont **vigilants** : arrêtés, ils attaquent d'eux-mêmes tout ennemi qu'ils voient, jamais la faune.
 - Un villageois attaqué réagit selon son [courage](courage) : il riposte ou court s'abriter dans la Maison commune.
 - Un bâtiment attaqué vous est signalé par une alerte ; la mini-carte montre les ennemis en rouge.
 - En mode Survie, ils arrivent par [vagues](vagues). En mode Conquête, ils sortent de leur [camp](camp-ennemi), qu'il faut détruire. Si la Maison commune tombe, la partie est perdue.

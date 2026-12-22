@@ -377,6 +377,15 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : bâtir un marché (175 bois), échanger du bois puis de la nourriture : +20 or à chaque fois, les deux prix montent ; attendre 2 minutes, ils baissent d'un cran.
 - B3 : poser un camp de mineur près d'un gisement lointain : les mineurs y déposent.
 
+## Les archers (22/12, décision 102)
+- A : `volley` (cloche, dégâts à l'arrivée, cible morte en route), `archer` (production, tir, couteau, digue, bâtiment, vagues, sauvegarde), `archer_sea` (plage, navire de guerre) ; `ships` inchangé.
+- B1 : caserne : « Produire archer (50 nourriture et 40 bois) » ; un archer sort, le narrateur le présente, il a sa ligne dans les jumelles.
+- B2 : l'archer contre un pillard immobile, dans plusieurs directions : il bande, lâche, la flèche part de l'arc et vole en cloche ; le pillard ne perd de la vie qu'à l'arrivée.
+- B3 : un pillard au contact : l'archer sort son couteau.
+- B4 : une ligne d'archers derrière une digue, des pillards devant : les flèches passent par-dessus.
+- B5 : des archers sur la plage et un navire de guerre armé d'archers : ils se tirent dessus par-dessus l'eau.
+- Aperçu du 22/12 : `/mnt/project-files/archers/`.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

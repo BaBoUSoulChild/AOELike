@@ -1232,7 +1232,7 @@ func _check_boat() -> void:
 # L'équipement en métal céleste (#86)
 # -------------------------------------------------------------------------------
 ## Arme et armure en métal céleste : +30 % d'attaque, +30 % de défense
-## (resources/batiments.cfg, [forge]). Seuls les soldats et les chevaliers
+## (resources/batiments.cfg, [forge]). Seuls les soldats, les archers et les chevaliers
 ## en portent.
 var sky_weapon: bool = false
 var sky_armor: bool = false

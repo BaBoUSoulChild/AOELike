@@ -10,6 +10,7 @@ Le mode **Survie** : il n'y a pas de village ennemi, mais des vagues de pillards
 - En Normale, {vagues.normale_nombre} vagues ; en Difficile, {vagues.difficile_nombre}, qui arrivent plus tôt et plus souvent.
 - Chaque vague est annoncée {vagues.annonce} secondes avant son arrivée, avec le côté d'où elle vient : nord, est, sud ou ouest, tels qu'on les voit à l'écran.
 - Les pillards marchent sur la Maison commune. En chemin, ils attaquent les personnages et les bâtiments qu'ils voient ; arrivés, ils s'en prennent au bâtiment le plus proche.
+- En Normale et en Difficile, des [archers](archer) se glissent dans les dernières vagues : ils tirent de loin, par-dessus les murs.
 - Une vague est repoussée quand son dernier pillard tombe : le village fait la fête.
 - En haut de l'écran, l'objectif montre la vague suivante, le temps qui reste avant elle et les ennemis encore sur la carte.
 

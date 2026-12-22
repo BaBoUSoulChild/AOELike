@@ -49,7 +49,8 @@ La couleur la plus sombre du décor est le prune #5a4250 : l'intérieur d'un tro
 Le jeu réduisait ses grands dessins à l'affichage (× 0,7 pour les humains, × 0,6 pour les bâtiments). Avec un filtrage au plus proche, ces échelles non entières donnent des pixels de tailles inégales, qui scintillent quand le personnage bouge. Au nouveau style, **un dessin est fait à sa taille d'affichage et montré à l'échelle 1** : sur un écran 1080p (fenêtre de 960 × 540 doublée), chaque pixel du dessin fait 2 × 2 pixels de l'écran.
 
 - Le villageois est montré à l'échelle 1 (`Villager.SPRITE_SCALE`), dans les mêmes images de 64 × 92, pieds à la ligne 89 : il occupe la même place qu'avant (environ 46 pixels de haut).
-- L'artisan, le soldat, le pillard et la sorcière reprennent le cadrage du villageois (`Villager.SPRITE_SCALE`, `SPRITE_OFFSET`).
+- L'artisan, le soldat, l'archer, le pillard et la sorcière reprennent le cadrage du villageois (`Villager.SPRITE_SCALE`, `SPRITE_OFFSET`).
+- La flèche de l'archer n'est jamais tournée par le jeu : elle est dessinée dans 32 directions (`make_arrow.py`), sur la grille de pixels des personnages.
 - Le chevalier garde ses images de 96 × 100, à l'échelle 1, l'ombre des sabots au même endroit que celle du villageois. Son cheval est dessiné × 1,2 pour garder 2,4 m du sabot au casque (#127).
 - Les animaux sont montrés à l'échelle 1 : sanglier en 64 × 48, lapin en 16 × 14, cerf en 80 × 60, aux tailles d'avant (#127). Leurs petits grandissent de 60 % à 100 % : leur échelle n'est pas entière pendant ce temps.
 - Les bâtiments sont dessinés à la taille de leur emprise (6 tuiles pour la Maison commune, 5 pour la caserne, 3 pour la maison…) et montrés à l'échelle 1 : fini l'ancien dessin d'une tuile agrandi × 3,6, aux pixels flous. Le chantier a un dessin par taille d'emprise (`site_foundation_N.png`, `site_scaffold_N.png`).

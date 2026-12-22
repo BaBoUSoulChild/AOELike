@@ -3,12 +3,12 @@ extends Workshop
 class_name Forge
 
 ## La forge (#86) : on y forge des armes et des armures en métal céleste
-## pour les soldats et les chevaliers. Elle se débloque par la technique
+## pour les soldats, les archers et les chevaliers. Elle se débloque par la technique
 ## « Forge du métal céleste » de la bibliothèque (#85). Un forgeron y entre
 ## (clic droit) ; il travaille selon sa force de construction (#62). Chaque
 ## pièce commandée (fiche de la forge) est payée tout de suite, en métal
 ## céleste et en or, puis forgée à son tour. Les pièces finies attendent à la
-## forge : un soldat ou un chevalier vient prendre ce qui lui manque (clic
+## forge : un soldat, un archer ou un chevalier vient prendre ce qui lui manque (clic
 ## droit sur la forge). Prix, travail, bonus : [forge] de batiments.cfg.
 
 signal item_forged(forge: Forge, kind: String)
@@ -16,7 +16,7 @@ signal item_forged(forge: Forge, kind: String)
 ## Les pièces : l'arme et l'armure.
 const KINDS: Array[String] = ["arme", "armure"]
 ## Ceux qui portent l'équipement de la forge.
-const WEARERS: Array[String] = ["soldat", "chevalier"]
+const WEARERS: Array[String] = ["soldat", "archer", "chevalier"]
 const NAMES: Dictionary = {"arme": "arme", "armure": "armure"}
 
 ## Dessins au nouveau style, tirés par tools/pixel-art/make_forge_v2.py, à la

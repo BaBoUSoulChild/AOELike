@@ -131,6 +131,11 @@ func _check_panel() -> void:
 	game._select_building(null)
 	check("Conquête : 2 bâtiments à abattre" in _plain(game.goal_text()),
 		"l'objectif : « %s »" % _plain(game.goal_text()))
+	# les archers (#248) ne viennent pas en Facile : la fiche ne les annonce que là où ils viennent
+	var kept: Array[Dictionary] = camp.compositions
+	camp.compositions = EnemyCamp.attacks_of("normale")
+	check(camp.forms_text(barracks) == "pillards et archers", "en Normale, sa caserne forme aussi des archers")
+	camp.compositions = kept
 
 # --- Les attaques -----------------------------------------------------------------
 func _check_attacks() -> void:

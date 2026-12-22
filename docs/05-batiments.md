@@ -153,7 +153,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 **Zone de clic** 🟢 (#33) : l'emprise au sol et tout le dessin. Un villageois ou une ressource dessiné derrière le bâtiment est caché : un clic à cet endroit va à la Maison commune. Devant elle, c'est l'objet de devant qui est choisi.
 
 ### Caserne
-🟢 **En jeu** (#46, #53). Produit le soldat. Classe `Barracks` (`scenes/entities/barracks.gd`), fiche `[caserne]` de `resources/batiments.cfg`.
+🟢 **En jeu** (#46, #53). Produit le soldat et l'archer (#248). Classe `Barracks` (`scenes/entities/barracks.gd`), fiche `[caserne]` de `resources/batiments.cfg`.
 
 | Caractéristique | En jeu |
 |---|---|
@@ -162,7 +162,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Points de vie | 450 en bois, 675 en pierre 🟢 |
 | Emprise | 5 × 5 tuiles, 15 m (#125) ; dessin d'origine agrandi 2,5 fois, à redessiner 🟡 |
 | Chantier | 400 de travail 🟢 : un artisan seul en 40 s, un villageois seul en 6 min 40 ; en pierre ×1,5 |
-| Produit | Soldat : 40 nourriture et 20 or, 10 s, 1 place 🟢. Bouton « Produire soldat » sous sa fiche ; clé `produit` de sa fiche |
+| Produit | Soldat : 40 nourriture et 20 or, 10 s, 1 place 🟢. Archer : 50 nourriture et 40 bois, 12 s, 1 place 🟢 🟡. Bouton « Produire soldat » sous sa fiche ; clé `produit` de sa fiche |
 | Places de population | aucune 🟢 |
 | Apparence | Nouveau style 🟢 : longue salle au toit à deux pans, étendard bleu aux épées croisées, cour d'entraînement (mannequins de paille, râtelier de lances et de boucliers, cibles, tonneaux, clôture basse) ; en bois (colombages, toit rose) et en pierre (pierres rondes, toit lilas), avec les états de dégâts. Emprise de 5 tuiles, échelle 1, `tools/pixel-art/make_barracks_v2.py` |
 | Récit | Toast « La caserne est terminée », le narrateur explique qu'elle produit des soldats 🟢 |
@@ -206,7 +206,7 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Accès | Grisée au menu « Construire » tant que la technique « Forge du métal céleste » (#85) n'est pas découverte ; le chantier est refusé 🟢. Le métal vient des cratères de météorite (#77) 🟢 |
 | Forgeron | Clic droit avec un personnage sélectionné : il entre (1 place 🟡), invisible et hors d'atteinte. Il forge selon sa force de construction (#62) : villageois 1, artisan 10 par seconde, freinée comme son rendement 🟢. Forger compte comme construire (expérience, fatigue) 🟢 |
 | Produit | Depuis la fiche : « Forger une arme » (15 métal céleste, 20 or 🟡, travail 120 🟡) et « Forger une armure » (20 métal, 30 or 🟡, travail 160 🟡), payées tout de suite et forgées dans l'ordre 🟢 |
-| S'équiper | Les pièces finies attendent à la forge (« Prêt à porter ») ; un soldat ou un chevalier, clic droit sur la forge, va prendre ce qui lui manque : arme +30 % d'attaque, armure +30 % de défense 🔵. Les autres classes n'en portent pas 🟡 |
+| S'équiper | Les pièces finies attendent à la forge (« Prêt à porter ») ; un soldat, un archer ou un chevalier, clic droit sur la forge, va prendre ce qui lui manque : arme +30 % d'attaque, armure +30 % de défense 🔵. Les autres classes n'en portent pas 🟡 |
 | Apparence | Atelier de pierre et de bois, toit de tuiles, cheminée, foyer rougeoyant, enclume, lingots bleus ; lueur bleutée et étoile sur les soldats équipés 🟢 |
 | Si elle est détruite | Le forgeron sort ; la commande en cours attend une forge debout 🟢 |
 

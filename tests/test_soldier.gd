@@ -50,8 +50,8 @@ func _check_catalog() -> void:
 		and BuildingCatalog.max_hp("caserne", "pierre") == 675.0,
 		"en pierre : 95 bois, 185 pierre et 50 or, 675 PV (docs/05)")
 	check(BuildingCatalog.footprint_tiles("caserne") == 5, "elle occupe cinq tuiles de côté, 15 m (#125)")
-	check(BuildingCatalog.products("caserne") == ["soldat"] and BuildingCatalog.producer_of("soldat") == "caserne",
-		"elle produit le soldat")
+	check(BuildingCatalog.products("caserne") == ["soldat", "archer"] and BuildingCatalog.producer_of("soldat") == "caserne",
+		"elle produit le soldat, et l'archer (#248)")
 	check(is_equal_approx(BuildingCatalog.work("caserne") / 10.0, 40.0), "un artisan seul la bâtit en 40 s")
 	check(UnitStats.production_cost("soldat") == {"nourriture": 40, "or": 20}
 		and is_equal_approx(UnitStats.production_time("soldat"), 10.0) and UnitStats.production_places("soldat") == 1,

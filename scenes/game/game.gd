@@ -1436,6 +1436,8 @@ func _portrait(class_id: String) -> Texture2D:
 			return Artisan.PORTRAIT
 		"soldat":
 			return Soldier.PORTRAIT
+		"archer":
+			return Archer.PORTRAIT
 		"chevalier":
 			return Knight.PORTRAIT
 		"sorciere":
@@ -2901,7 +2903,7 @@ func forges() -> Array[Forge]:
 			out.append(b as Forge)
 	return out
 
-## Clic droit sur la forge : les soldats et les chevaliers à qui il manque
+## Clic droit sur la forge : les soldats, les archers et les chevaliers à qui il manque
 ## quelque chose viennent le prendre ; les autres y entrent forger, dans la
 ## limite des places. Renvoie ceux qui y vont.
 func order_forge(forge: Forge, chosen: Array[Human] = []) -> Array[Human]:
@@ -2998,7 +3000,7 @@ func trade_gold(market: Market, res: String) -> bool:
 	_update_resource_label()
 	return true
 
-## Un soldat ou un chevalier s'est équipé : le narrateur et sa bulle.
+## Un soldat, un archer ou un chevalier s'est équipé : le narrateur et sa bulle.
 func _on_equipped(h: Human, weapon: bool, armor: bool) -> void:
 	if _loading:
 		return
@@ -3808,7 +3810,7 @@ var _foes: Array[Human] = []
 const BUILDING_ALERT_COOLDOWN: float = 20.0
 var _building_alerts: Dictionary = {}
 
-## Un humain d'un autre camp, à cette position : soldat ou chevalier aux
+## Un humain d'un autre camp, à cette position : pillard, archer ou chevalier aux
 ## couleurs de son camp, sans vie au village (ni âge, ni faim, ni fatigue).
 func spawn_foe(class_id: String, pos: Vector2, camp: int = Unit.Faction.ENEMY) -> Human:
 	var u: Human = _make_human(class_id)
@@ -3818,11 +3820,16 @@ func spawn_foe(class_id: String, pos: Vector2, camp: int = Unit.Faction.ENEMY) -
 	_units_container.add_child(u)
 	u.died.connect(_on_foe_died)
 	# un des vôtres le frappe : l'acier, et la musique du combat
-	u.attacked.connect(func(foe: Unit, _by: Unit) -> void:
+	u.attacked.connect(func(foe: Unit, by: Unit) -> void:
 		_music_fight()
-		play_sfx("epee", foe.global_position))
+		if not _shot_by_archer(foe, by):
+			play_sfx("epee", foe.global_position))
 	_foes.append(u)
 	return u
+
+## Une flèche a son propre bruit, à l'arrivée (#248) : pas d'acier.
+func _shot_by_archer(u: Unit, by: Unit) -> bool:
+	return by is Archer and not (by as Archer).is_close_to(u)
 
 ## Les personnages vivants des autres camps.
 func foes() -> Array[Human]:
@@ -3850,14 +3857,20 @@ func _on_building_attacked(b: Building, attacker: Node) -> void:
 	notify(ToastStack.Category.ALERT, "%s est attaqué%s" % [b.the_name(true), b.e()], b.position)
 	narrate("batiment_attaque", {"batiment": b.the_name(), "Batiment": b.the_name(true), "be": b.e()})
 
-## Un humain de cette classe (#54, #46, #47) : villageois, artisan, soldat
-## ou chevalier.
+## Un humain de cette classe (#54, #46, #47, #248) : villageois, artisan,
+## soldat, archer ou chevalier.
 func _make_human(class_id: String) -> Human:
 	match class_id:
 		"artisan":
 			return Artisan.new()
 		"soldat":
 			return Soldier.new()
+		"archer":
+			var bow := Archer.new()
+			bow.loosed.connect(func(a: Archer) -> void: play_sfx("arc", a.global_position, -4.0))
+			bow.arrow_landed.connect(func(at: Vector2, hit: bool) -> void:
+				play_sfx("fleche", _units_container.to_global(at), 0.0 if hit else -8.0))
+			return bow
 		"pillard":
 			return Raider.new()
 		"chevalier":
@@ -3885,7 +3898,8 @@ func _on_villager_attacked(unit: Unit, attacker: Unit) -> void:
 	# contre une bête, un coup sourd
 	if attacker is Human:
 		_music_fight()
-		play_sfx("epee", unit.global_position)
+		if not _shot_by_archer(unit, attacker):
+			play_sfx("epee", unit.global_position)
 	else:
 		play_sfx("coup", unit.global_position)
 	narrate("attaque", {}, unit)
@@ -3906,7 +3920,7 @@ func _on_villager_attacked(unit: Unit, attacker: Unit) -> void:
 ## la faune, chacun se défend seul, comme avant. Renvoie ceux qui viennent.
 var HELP_DISTANCE: float = Distances.metres("village", "entraide", 10.0)
 
-## Les soldats et les chevaliers (les vigilants, classes.cfg) viennent de
+## Les soldats, les archers et les chevaliers (les vigilants, classes.cfg) viennent de
 ## plus loin : DEFENSE_DISTANCE (demande du PO du 19/12, voir call_defenders).
 func call_for_help(victim: Unit, attacker: Unit) -> Array[Human]:
 	var helpers: Array[Human] = []
@@ -3932,7 +3946,7 @@ func call_for_help(victim: Unit, attacker: Unit) -> Array[Human]:
 	return helpers
 
 ## Défense des bâtiments (demande du PO du 19/12) : un ennemi frappe un de
-## vos bâtiments ; les soldats et les chevaliers (les vigilants) à
+## vos bâtiments ; les soldats, les archers et les chevaliers (les vigilants) à
 ## DEFENSE_DISTANCE mètres ou moins de lui lâchent ce qu'ils font et
 ## viennent le frapper, puis reprennent leur tâche. Un ennemi tout proche
 ## passe avant : celui qui se bat déjà continue. L'ordre de déplacement passe
@@ -4623,13 +4637,13 @@ func _build_idle_button(bar: HBoxContainer) -> void:
 # -------------------------------------------------------------------------------
 ## Le bouton jumelles, au bout du bandeau des ressources, donne le nombre
 ## total de personnages (21/12 ; il donnait celui des inactifs). Un clic déroule en dessous une ligne par métier (les inactifs
-## d'abord, puis villageois, artisans, soldats, chevaliers), chacune avec
+## d'abord, puis villageois, artisans, soldats, archers, chevaliers), chacune avec
 ## son portrait et son nombre, grisée à 0 (la liste ne saute pas). Un
 ## clic sur une ligne sélectionne le personnage suivant de ce métier et
 ## centre la vue sur lui ; les clics suivants passent au suivant, puis
 ## reviennent au premier. La liste reste ouverte pour défiler ; un nouveau
 ## clic sur les jumelles (ou Échap) la referme.
-const SCOUT_CLASSES: Array[String] = ["villageois", "artisan", "soldat", "chevalier"]
+const SCOUT_CLASSES: Array[String] = ["villageois", "artisan", "soldat", "archer", "chevalier"]
 ## La ligne des inactifs dans la liste des jumelles.
 const SCOUT_IDLE: String = "inactifs"
 var _scout_button: Button = null
@@ -5644,7 +5658,7 @@ func _do_right_action(world_pos: Vector2) -> void:
 	if b is Library and (b as Library).is_open() and b.is_own() and b.health.hp >= b.health.max_hp - 0.01:
 		order_library(b as Library)
 		return
-	# la forge (#86) : les soldats et les chevaliers viennent s'équiper ; les
+	# la forge (#86) : les gens d'armes viennent s'équiper ; les
 	# autres y entrent forger
 	if b is Forge and (b as Forge).is_open() and b.is_own() and b.health.hp >= b.health.max_hp - 0.01:
 		order_forge(b as Forge)
@@ -8208,12 +8222,8 @@ func _on_camp_producer_lost(b: Building) -> void:
 		return  # une partie reprise (#152) : rien à raconter
 	if game_over or enemy_camp.producers_left() == 0:
 		return
-	var classes: Array[String] = []
-	for k: String in (EnemyCamp.cfg().get_value("general", "production", {}) as Dictionary):
-		if str(EnemyCamp.cfg().get_value("general", "production", {})[k]) == b.type_id:
-			classes.append(str(UnitStats.class_sheet(k).get("nom", k)).to_lower() + "s")
 	narrate("camp_batiment_detruit", {"Batiment": b.the_name(true), "be": b.e(),
-		"classe": " ni ".join(classes), "reste": enemy_camp.producers_left()})
+		"classe": enemy_camp.forms_text(b, " ni d'"), "reste": enemy_camp.producers_left()})
 
 func _on_camp_fallen() -> void:
 	end_game(true, "La caserne et l'écurie ennemies sont détruites : le camp ne lancera plus d'attaque.")

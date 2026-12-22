@@ -2,8 +2,8 @@ extends Boat
 
 class_name WarShip
 
-## Le navire de guerre (#227). Son équipage, des soldats, fait sa force : sans
-## personne, il ne se bat pas ; chaque soldat ajoute l'attaque de la fiche. Il
+## Le navire de guerre (#227). Son équipage, des soldats et des archers, fait sa force : sans
+## personne, il ne se bat pas ; chacun ajoute l'attaque de la fiche. Il
 ## tire des volées à distance sur les ennemis, leurs bâtiments et leurs
 ## bateaux, sans jamais quitter l'eau : une cible trop loin dans les terres,
 ## il l'abandonne.
@@ -11,30 +11,37 @@ class_name WarShip
 ## Une volée part vers ce point (Marine la montre, le jeu fait le bruit).
 signal fired(ship: WarShip, to: Vector2)
 
-const FLIGHT_TIME: float = 0.7
-## Entre deux flèches d'une même volée, en secondes.
-const STAGGER: float = 0.09
-const ARROW: Color = Color(0.42, 0.26, 0.2)
-const FLAME: Color = Color(1.0, 0.66, 0.24)
-const GLOW: Color = Color(1.0, 0.9, 0.55)
+## Le pont d'où partent les flèches, en pixels au-dessus de l'eau.
+const DECK: float = 46.0
 
-## Les volées en l'air : {de, vers, cible, degats, temps, fleches}.
-var _volleys: Array[Dictionary] = []
+## Ses volées en l'air (Volley, #247).
+var _volleys: Array[Volley] = []
 
 func _init() -> void:
 	super._init("guerre")
 
+## Un archer à bord tire mieux qu'un soldat (« tir_archer », classes.cfg).
 func get_attack() -> float:
-	return super.get_attack() * passengers.size()
+	var hands: float = 0.0
+	for h: Human in passengers:
+		hands += sheet_value("tir_archer", 1.0) if h is Archer else 1.0
+	return super.get_attack() * hands
+
+## Sur le pont, on voit qui est à bord : des soldats, des archers, ou les deux.
+func _look_state() -> String:
+	var bows: int = passengers.filter(func(h: Human) -> bool: return h is Archer).size()
+	if bows == 0:
+		return super._look_state()
+	return "archers" if bows == passengers.size() else "melange"
 
 func can_attack() -> bool:
 	return has_crew() and not aground and super.can_attack()
 
 func refusal_text() -> String:
-	return "Un navire de guerre n'embarque que des soldats"
+	return "Un navire de guerre n'embarque que des soldats et des archers"
 
 func empty_hint() -> String:
-	return "Sans équipage, il ne se bat pas : sélectionnez des soldats, puis visez le navire."
+	return "Sans équipage, il ne se bat pas : sélectionnez des soldats ou des archers, puis visez le navire."
 
 func shot_reach() -> Vector2:
 	return TILE_DIAMOND * Echelle.tiles(sheet_value("portee", 18.0))
@@ -88,55 +95,12 @@ func _strike_building(b: Node2D) -> void:
 	_shoot(b, b.position, building_damage())
 
 func _shoot(target: Node2D, to: Vector2, damage: float) -> void:
-	_volleys.append({"de": position, "vers": to, "cible": target, "degats": damage, "temps": 0.0,
-		"fleches": maxi(1, passengers.size()) * 2})
+	var v: Volley = Volley.make(self, target, damage, position, passengers.size() * 2)
+	v.fire = true
+	v.from_lift = DECK
+	_volleys.append(v.launch(get_parent()))
 	fired.emit(self, to)
 
-func _process(delta: float) -> void:
-	super._process(delta)
-	for v: Dictionary in _volleys.duplicate():
-		v["temps"] = float(v["temps"]) + delta
-		var target: Variant = v["cible"]
-		if is_instance_valid(target) and target is Unit:
-			v["vers"] = (target as Unit).position
-		if float(v["temps"]) >= FLIGHT_TIME and not v.has("fini"):
-			v["fini"] = true
-			_land_volley(target, float(v["degats"]))
-		if float(v["temps"]) >= FLIGHT_TIME + STAGGER * int(v["fleches"]):
-			_volleys.erase(v)
-	if not _volleys.is_empty():
-		queue_redraw()
-
-func _land_volley(target: Variant, damage: float) -> void:
-	if not is_instance_valid(target):
-		return
-	if target is Unit and not (target as Unit).is_dead():
-		(target as Unit).take_damage(damage, self)
-	elif target is Building and not (target as Building).is_ruined():
-		(target as Building).take_damage(damage, self)
-
 func is_shooting() -> bool:
+	_volleys.assign(_volleys.filter(func(v: Variant) -> bool: return is_instance_valid(v) and v.is_flying()))
 	return not _volleys.is_empty()
-
-func _draw() -> void:
-	super._draw()
-	for v: Dictionary in _volleys:
-		var from: Vector2 = (v["de"] as Vector2) + Vector2(0.0, -46.0) - position
-		var to: Vector2 = (v["vers"] as Vector2) + Vector2(0.0, -16.0) - position
-		var high: float = 30.0 + from.distance_to(to) * 0.22
-		for i in int(v["fleches"]):
-			var f: float = (float(v["temps"]) - STAGGER * i) / FLIGHT_TIME
-			if f <= 0.0 or f >= 1.0:
-				continue
-			var aside := Vector2((i % 3 - 1) * 12.0, (i % 2) * 8.0 - 4.0)
-			var at: Vector2 = _arc(from, to + aside, high, f)
-			var tail: Vector2 = _arc(from, to + aside, high, maxf(0.0, f - 0.05))
-			var dir: Vector2 = (at - tail).normalized()
-			draw_line(at - dir * 13.0, at, ARROW, 2.0)
-			draw_circle(at, 4.0, Color(FLAME, 0.75))
-			draw_circle(at, 2.0, GLOW)
-			for k in range(1, 4):
-				draw_circle(_arc(from, to + aside, high, maxf(0.0, f - 0.05 * k)), 3.0 - 0.7 * k, Color(FLAME, 0.4 - 0.1 * k))
-
-static func _arc(a: Vector2, b: Vector2, high: float, f: float) -> Vector2:
-	return a.lerp(b, f) - Vector2(0.0, high * 4.0 * f * (1.0 - f))

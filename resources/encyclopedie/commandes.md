@@ -44,7 +44,7 @@ Tout se joue à la souris ou au doigt. Le jeu passe aux commandes au doigt dès 
 
 **La fiche et ses tâches**
 - La fiche d'un personnage montre l'essentiel : ses points de vie, ce qu'il fait en ce moment (« coupe du bois », « récolte », « se repose »…) et son humeur. « Détails ▸ » déroule toutes ses [caractéristiques](caracteristiques) ; le jeu retient votre choix.
-- La fiche d'un personnage met en avant les tâches de son métier : « Construire » pour les villageois et les artisans, « S'entraîner » pour les soldats et les chevaliers.
+- La fiche d'un personnage met en avant les tâches de son métier : « Construire » pour les villageois et les artisans, « S'entraîner » pour les soldats, les archers et les chevaliers.
 - Les tâches des autres métiers sont rangées sous « Autres tâches ▸ ». Il les fait, mais moins bien : un soldat bâtit lentement. Utile quand on n'a que lui sous la main.
 - Un clic droit qui donne à quelqu'un une tâche hors de son métier (un chevalier sur un arbre, un soldat sur un chantier, un artisan aux champs) pose d'abord la question : « Oui, quand même » l'envoie, « Non » le laisse où il est. Dans un groupe, ceux dont c'est le métier partent tout de suite.
 - Un groupe mêlé, un artisan et un soldat par exemple, a les tâches de chacun en avant.

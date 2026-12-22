@@ -1,9 +1,9 @@
 """Les humains au nouveau style (Pop'n TwinBee pour les décors, Chrono
-Trigger pour les personnages) : villageois, artisan, soldat et sorcière
+Trigger pour les personnages) : villageois, artisan, soldat, archer et sorcière
 (LOOKS : couleurs, outil, accessoires ; le villageois est la base) : repos, marche et coup de hache dans les
 8 directions, les six charges (bois, or, pierre, métal céleste, viande, baies) et la chute.
 
-    python3 -B tools/pixel-art/make_humans_v2.py [villager artisan soldier witch] [--sheet APERCU.png]
+    python3 -B tools/pixel-art/make_humans_v2.py [villager artisan soldier archer witch] [--sheet APERCU.png]
     python3 -B tools/pixel-art/make_humans_v2.py --coups    # seulement les coups d'outil (_attack_, _mine_, _build_, _reap_, _gather_)
     python3 -B tools/pixel-art/make_humans_v2.py --wave     # seulement le coucou (<qui>_wave.png)
     python3 -B tools/pixel-art/make_humans_v2.py --metal    # seulement le métal céleste porté (<qui>_carry_metal.png)
@@ -418,12 +418,12 @@ def use_gesture(tool):
     GESTURE = GESTURES.get(tool, (SWINGS, SWING_AT, SWING_LEAN, SWING_DROP))
 
 ## Longueur de l'outil en action, un peu exagérée (façon BD).
-SWING_LENGTH = {'axe': 20, 'hammer': 18, 'sword': 27, 'pick': 19, 'sickle': 20, 'berry': 0, 'knife': 13, 'rod': 37}
+SWING_LENGTH = {'bow': 0, 'dagger': 15, 'axe': 20, 'hammer': 18, 'sword': 27, 'pick': 19, 'sickle': 20, 'berry': 0, 'knife': 13, 'rod': 37}
 ## Teintes de la traînée, bord puis cœur : assez colorées pour ne pas prendre
 ## la couleur du camp (team_color.gdshader ne teinte que les gris).
 TRAIL = {'axe': ('#ffd98a', '#fff3c4'), 'pick': ('#ffd98a', '#fff3c4'),
          'hammer': ('#ffc27a', '#ffeab8'), 'sword': ('#8fd4ff', '#ccefff'),
-         'sickle': ('#e6cf5a', '#fbf2a8')}
+         'sickle': ('#e6cf5a', '#fbf2a8'), 'dagger': ('#8fd4ff', '#ccefff')}
 
 def swing_pose(view, at, tool):
     """La main, l'angle de l'outil et son bout, au moment `at` du geste."""
@@ -560,6 +560,86 @@ def swing_image(view, f, tool):
         glint(im, *_to_px(*_lean(view, f, *tip)))
     return im
 
+## Le tir à l'arc (#248), par vue : la visée (degrés, un peu vers le ciel : la
+## flèche part en cloche), l'épaule et la longueur du bras qui tient l'arc,
+## l'épaule de celui qui tire la corde. De face et de dos, tout est raccourci.
+SHOOT = {
+    'e':  {'aim': -22, 'hold': (23, 32), 'reach': 21, 'draw': (18, 31), 'pull': 17},
+    'se': {'aim': 6, 'hold': (28, 31), 'reach': 14, 'draw': (12, 32), 'pull': 15},
+    's':  {'aim': 52, 'hold': (28, 30), 'reach': 10, 'draw': (12, 32), 'pull': 9},
+    'ne': {'aim': -36, 'hold': (28, 30), 'reach': 17, 'draw': (13, 31), 'pull': 14},
+    'n':  {'aim': -58, 'hold': (28, 30), 'reach': 18, 'draw': (13, 31), 'pull': 11},
+}
+## Par image : la corde tirée (part), la flèche encochée, l'arc abaissé
+## (degrés), le corps (pixels à la tête : il ne bouge que d'un pixel).
+SHOOT_PULL = [0.35, 1.0, 0.0, 0.0, 0.0, 0.0]
+SHOOT_ARROW = [True, True, False, False, False, False]
+SHOOT_DROP = [8, 0, 0, 2, 8, 16]
+SHOOT_LEAN = [0, -1.5, 1.5, 1.5, 0, 0]
+
+def shoot_pose(view, f):
+    s = SHOOT[view]
+    aim = s['aim'] + SHOOT_DROP[f] * (0.4 if view in ('s', 'n') else 1.0)
+    ux, uy = _m.cos(_m.radians(aim)), _m.sin(_m.radians(aim))
+    return (s['hold'][0] + ux * s['reach'], s['hold'][1] + uy * s['reach']), aim
+
+def shoot_image(view, f):
+    """Une image du tir : il encoche, il bande l'arc (la pointe brille), la
+    flèche part (la corde claque), puis il se remet en garde."""
+    global HOLDING, GESTURE
+    HOLDING = False
+    low, up = _body(view)
+    HOLDING = True
+    if view == 'e':
+        low = G()
+        leg_side(low, 16, 13, 0, True); leg_side(low, 18, 21, 0, False)
+    else:
+        _clear(up, -2, 11, 32, 42)           # le bras gauche : redessiné sur la corde
+        for y in range(32, 40):
+            up.put(12, y, 'G')
+    s = SHOOT[view]
+    hand, aim = shoot_pose(view, f)
+    act, front = G(), G()
+    behind = view in ('n', 'ne')
+    arm(act, s['hold'], hand)
+    nock = bow(act, hand, aim, s['pull'] * SHOOT_PULL[f], arrow=SHOOT_ARROW[f])
+    for dy in range(-1, 2):
+        for dx in range(-1, 2):
+            act.put(round(hand[0] + dx), round(hand[1] + dy), 't' if dx + dy < 1 else 's')
+    if not SHOOT_ARROW[f]:                   # la main vient de lâcher, près de la joue
+        back = {2: 1.0, 3: 1.05, 4: 0.7, 5: 0.35}[f] * s['pull'] + 6
+        ux, uy = _m.cos(_m.radians(aim)), _m.sin(_m.radians(aim))
+        nock = (hand[0] - ux * back, hand[1] - uy * back + (5 if f == 5 else 0))
+    arm(act if behind else front, s['draw'], nock)
+    GESTURE = (SWINGS, SWING_AT, SHOOT_LEAN, [0] * 6)
+    act.over(front)
+    im = Image.new('RGBA', (FRAME_W, FRAME_H))
+    body = render((low, _leaned(up, view, f), 0))
+    arms = render((G(), _leaned(act, view, f), 0), shadow=False)
+    for layer in ((arms, body) if behind else (body, arms)):
+        im.alpha_composite(layer)
+    ux, uy = _m.cos(_m.radians(aim)), _m.sin(_m.radians(aim))
+    if f == 1:
+        glint(im, *_to_px(hand[0] + ux * 9, hand[1] + uy * 9))
+    if f in (2, 3):                          # la corde claque : trois traits de vitesse
+        px = im.load()
+        a, n = ((8, 9), (15, 5))[f - 2]
+        for k, long in ((-7, n - 3), (0, n), (7, n - 3)):
+            for d in range(long * 2):
+                x, y = _to_px(hand[0] + ux * (a + d / 1.4) - uy * k, hand[1] + uy * (a + d / 1.4) + ux * k)
+                if 0 <= int(x) < im.width and 0 <= int(y) < im.height:
+                    px[int(x), int(y)] = hx('#fff3c4' if d > 3 else '#ffd98a')
+    use_gesture(LOOK['tool'])
+    return im
+
+def shot_points():
+    """D'où part la flèche, par vue, en pixels depuis le pied (Archer.SHOT_POINTS)."""
+    out = {}
+    for v in SHOOT:
+        x, y = _to_px(*shoot_pose(v, 2)[0])
+        out[v] = (round(x - FRAME_W / 2), round(y - FEET_Y) + 2)
+    return out
+
 def swing_strip(view, tool):
     global FRAME_W, OX
     use_gesture(tool)
@@ -567,7 +647,8 @@ def swing_strip(view, tool):
     FRAME_W, OX = SWING_W, OX + (SWING_W - FRAME_W) // 2
     out = Image.new('RGBA', (FRAME_W * SWING_FRAMES, FRAME_H))
     for f in range(SWING_FRAMES):
-        out.alpha_composite(swing_image(view, f, tool), (FRAME_W * f, 0))
+        im = shoot_image(view, f) if tool == 'bow' else swing_image(view, f, tool)
+        out.alpha_composite(im, (FRAME_W * f, 0))
     FRAME_W, OX = old
     use_gesture(LOOK['tool'])
     return out
@@ -593,6 +674,8 @@ def make_swings(who):
         swing_strip(v, 'berry').save(OUT / f"{who}_gather_{v}.png")
         swing_strip(v, 'knife').save(OUT / f"{who}_butcher_{v}.png")
         swing_strip(v, 'rod').save(OUT / f"{who}_fish_{v}.png")
+        if LOOK['tool'] == 'bow':                # au contact : le couteau
+            swing_strip(v, 'dagger').save(OUT / f"{who}_knife_{v}.png")
         if LOOK['tool'] != 'hammer':
             swing_strip(v, 'hammer').save(OUT / f"{who}_build_{v}.png")
 
@@ -784,6 +867,11 @@ LOOKS = {
     'soldier': {'pal': {'G': '#6a6a78', 'g': '#c4c4cc', 'f': '#ececf0',
                         'H': '#3f4a5a', 'h': '#7a8494', 'j': '#a8b0bc', 'k': '#d0d6de'},
                 'tool': 'sword', 'helmet': True},
+    # le même tissu clair, aux couleurs du camp, sous un capuchon vert à plume ;
+    # un arc, un carquois dans le dos (#248)
+    'archer': {'pal': {'G': '#6a6a78', 'g': '#c4c4cc', 'f': '#ececf0',
+                       'H': '#2f4f45', 'h': '#4a8060', 'j': '#6fa678', 'k': '#9ac890'},
+               'tool': 'bow', 'hood': True},
     # robe violette, grand chapeau, cheveux longs, bâton à la pierre verte (#78)
     'witch': {'pal': {'G': '#3a2a5a', 'g': '#5f4590', 'f': '#8a6ac0',
                       'H': '#3a2a30', 'h': '#5a4038', 'j': '#7a5a48', 'k': '#9a7a5a'},
@@ -823,6 +911,9 @@ def tool_front(g):
         for y in range(40, 45): g.R(y, (32, "LW"))
         g.R(45, (32, "yy"))
         return
+    if t == 'bow':
+        bow(g, (35, 37), 0, 0)
+        return
     if t == 'staff':
         for y in range(10, 60): g.R(y, (32, "lL"))
         for y, (x, st) in {3: (31, "AAA"), 4: (30, "AcCcA"), 5: (29, "AcCCccA"), 6: (29, "AcCcccA"),
@@ -844,6 +935,9 @@ def tool_profile(g, hx_):
         g.R(38, (hx_ + 1, "yyyyyy"))
         for y in range(39, 58): g.R(y, (hx_ + 3, "nm"))
         g.R(58, (hx_ + 3, "n"))
+    elif t == 'bow':
+        bow(g, (hx_ + 5, 40), 0, 0)
+        g.R(40, (hx_, "ttts")); g.R(41, (hx_, "tssS"))
     elif t == 'staff':
         for y in range(10, 62): g.R(y, (hx_ + 3, "lL"))
         for y, (x, st) in {4: (2, "AAA"), 5: (1, "AcCcA"), 6: (0, "AcCCccA"), 7: (0, "AcCcccA"),
@@ -904,7 +998,7 @@ def tool_swing(g, hand, ang, flip, big=False, tool=None):
                 for q in (0, 0.5, 1):        # assez large pour ne pas se rompre à la réduction
                     g.put(round(x - uy * q), round(y + ux * q), 'L' if k < 44 else 'o' if k < 110 else 'O')
             return
-        if t == 'knife':                     # une lame large et courte
+        if t in ('knife', 'dagger'):                     # une lame large et courte
             _thick(g, (hand[0] - ux * 3, hand[1] - uy * 3), hand, 1, 'L')
             for k in range(2 * n - 3):
                 d = 2 + k / 2
@@ -953,8 +1047,86 @@ def tool_swing(g, hand, ang, flip, big=False, tool=None):
                     c = 'A' if d2 > 6 else ('C' if dx + dy < -1 else 'c')
                     g.put(round(b[0] + dx), round(b[1] + dy), c)
 
+def bow(g, hand, aim, pull, half=19, depth=6, arrow=False):
+    """L'arc (#248), la poignée en `hand`, tourné vers `aim` (degrés) ; la
+    corde tirée de `pull` ; `arrow` : une flèche encochée. Rend l'encoche."""
+    ux, uy = _m.cos(_m.radians(aim)), _m.sin(_m.radians(aim))
+    bend = depth + pull * 0.28               # tendu, il se courbe et se resserre
+    half = half - pull * 0.16
+    def at(s):
+        back = bend * abs(s) ** 1.7
+        return (hand[0] - uy * half * s - ux * back, hand[1] + ux * half * s - uy * back)
+    nock = (hand[0] - ux * (bend + pull), hand[1] - uy * (bend + pull))
+    for tip in (at(-1), at(1)):              # la corde, claire et un peu dorée
+        _thick(g, tip, nock, 0, 'i')
+        _thick(g, (tip[0] + 0.5, tip[1] + 0.5), (nock[0] + 0.5, nock[1] + 0.5), 0, 'i')
+    pts = [at(-1 + k / 12) for k in range(25)]
+    for a, b in zip(pts, pts[1:]):
+        _thick(g, a, b, 1, 'L')
+    for a, b in zip(pts[1:], pts[2:-1]):
+        _thick(g, (a[0] - 0.4, a[1] - 0.4), (b[0] - 0.4, b[1] - 0.4), 0, 'o')
+    if arrow:
+        end = (hand[0] + ux * 6, hand[1] + uy * 6)
+        _thick(g, nock, end, 0, 'O')
+        _thick(g, (nock[0] + 0.6, nock[1] + 0.6), (end[0] + 0.6, end[1] + 0.6), 0, 'W')
+        _thick(g, end, (end[0] + ux * 3, end[1] + uy * 3), 1, 'n')
+        for d in (0, 2):                     # l'empennage
+            for k in (-2, 2):
+                g.put(round(nock[0] + ux * d - uy * k), round(nock[1] + uy * d + ux * k), 'u')
+    return nock
+
+def _hood(g, side, view):
+    """Le capuchon et sa plume, et le carquois dans le dos."""
+    sh = 2 if view == 'se' else 0
+    if side == 'front':
+        # la pèlerine, sur les épaules
+        g.R(25, (13, "Hhhh"), (24, "hhhH"))
+        g.R(26, (10, "Hjjhhhhh"), (23, "hhhhhhH"))
+        g.R(27, (8, "Hjjjhhhhhhhh"), (20, "hhhhhhhhhhH"))
+        g.R(28, (7, "Hjjhhhhhhhhhh"), (20, "hhhhhhhhhhhH"))
+        g.R(29, (7, "Hhhhhhhhhhhhh"), (20, "hhhhhhhhhhhH"))
+        g.R(30, (8, "HHHHhhhhhhhhh"), (21, "hhhhhhHHHH"))
+        g.R(31, (12, "HHHHhhhhhhhHHHH"))
+        # les empennages dépassent de l'épaule
+        for y, st in {16: "uu.nn", 17: "Uu.nn", 18: "UuUnn", 19: "uuUuu", 20: "WWUuu", 21: ".WoWW", 22: ".WooW", 23: "..WoW"}.items():
+            for i, c in enumerate(st):
+                if c != '.' and HOLDING is not None and g.get(3 + i, y) == '.':
+                    g.put(3 + i, y, c)
+    elif side == 'back':
+        for y, (x, st) in {25: (12, "HhhhhhhhhhhhhhhH"), 26: (10, "HjhhhhhhhhhhhhhhhhhH"), 27: (8, "HjjhhhhhhhhhhhhhhhhhhhhH"),
+                           28: (7, "HjjhhhhhhhhhhhhhhhhhhhhhhH"), 29: (7, "HHhhhhhhhhhhhhhhhhhhhhhhHH"), 30: (9, "HHHHhhhhhhhhhhhhhhHHHH"),
+                           31: (13, "HHHHHHHHHHHHHH")}.items():
+            g.R(y, (x, st))
+        for k in range(18):                  # le carquois de cuir, en travers
+            x = 10 + k * 10 // 18
+            g.R(26 + k, (x, "WoooOW" if k not in (3, 13) else "WyyyyW"))
+        g.R(44, (20, "WWWWW"))
+        for y, st in {20: "uu.nn", 21: "Uu.nnuu", 22: "UuUnnUu", 23: "uuUuuUu", 24: ".UuuUuu", 25: ".uuUuu"}.items():
+            for i, c in enumerate(st):
+                if c != '.':
+                    g.put(7 + i, y, c)
+    else:
+        for k in range(17):                  # derrière l'épaule, de profil
+            x = 7 + k * 5 // 17
+            g.R(26 + k, (x, "WoooW" if k not in (3, 12) else "WyyyW"))
+        g.R(43, (12, "WWWW"))
+        for y, st in {20: "uu.nn", 21: "Uu.nn", 22: "UuUnn", 23: "uuUuu", 24: "UuUuu", 25: "uuUuu"}.items():
+            g.R(y, (4, st))
+        for y, (x, st) in {25: (16, "HhhhhhhH"), 26: (14, "HjhhhhhhhH"), 27: (13, "HjjhhhhhhhhH"), 28: (12, "HjjhhhhhhhhhH"),
+                           29: (12, "HhhhhhhhhhhhH"), 30: (13, "HHHhhhhhHHH"), 31: (16, "HHHHH")}.items():
+            g.R(y, (x, st))
+    # la plume, piquée sur le côté du capuchon et couchée vers l'arrière
+    x0 = {'front': 25 + sh, 'back': 12, 'profile': 20}[side]
+    d = 1 if side == 'front' else -1
+    for k, w in enumerate((2, 3, 3, 3, 3, 2, 2, 1)):
+        for i in range(w):
+            g.put(x0 + d * (k + i), 5 - k, 'U' if i == 0 else 'u')
+    g.put(x0, 6, 'y'); g.put(x0 + d, 6, 'y')
+
 def extras(g, side, view):
     """Accessoires du personnage par-dessus le corps : tablier, robe, chapeau."""
+    if LOOK.get('hood'):
+        _hood(g, side, view)
     if LOOK.get('apron'):
         if side == 'front':
             sh = 2 if view == 'se' else 0
@@ -1107,12 +1279,14 @@ def portrait():
     global HOLDING
     HOLDING = False
     low, up = _body('s')
+    if LOOK.get('hood'):
+        _clear(up, 0, 7, 14, 24)
     HOLDING = True
     face_front(up)
     torso_front(up)
     hair_dome(up)
     face_front(up)
-    HOLDING = False
+    HOLDING = None                       # le carquois, coupé par le cadre, ne se lirait pas
     extras(up, 'front', 's')
     HOLDING = True
     im = Image.new('RGBA', (64, 64))
@@ -1202,7 +1376,9 @@ def main():
             use(w)
             if LOOK['tool'] in SWING_LENGTH:
                 make_swings(w)
-                for t in (LOOK['tool'], 'sickle', 'berry', 'knife', 'rod'):
+                if LOOK['tool'] == 'bow':
+                    print(w, 'départ de la flèche', shot_points())
+                for t in ('dagger' if LOOK['tool'] == 'bow' else LOOK['tool'], 'sickle', 'berry', 'knife', 'rod'):
                     print(w, t, impact_points(t))
                 print(w, 'bout de la canne', rod_tips())
             continue

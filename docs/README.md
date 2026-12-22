@@ -19,7 +19,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 ## Sommaire
 1. [Cadre et principes](01-cadre-et-principes.md) : le jeu, l'époque, les principes du PO, les unités, le glossaire.
 2. [Caractéristiques, jauges et formules](02-caracteristiques.md) : la fiche commune, les valeurs par classe, la fatigue, la santé, l'humeur, l'âge, l'entraînement.
-3. [Les humains](03-humains.md) : villageois, artisan, soldat, chevalier, sorcière, recrues et retraités, unités ennemies.
+3. [Les humains](03-humains.md) : villageois, artisan, soldat, archer, chevalier, sorcière, recrues et retraités, unités ennemies.
 4. [Les animaux et la petite faune](04-animaux.md) : sanglier, lapin, cerf, leurs petits, oiseaux et papillons.
 5. [Les bâtiments](05-batiments.md) : règles communes, bois ou pierre, usure, puis chaque bâtiment.
 6. [Les ressources](06-ressources.md) : les stocks du village et chaque point de ressource.
@@ -38,6 +38,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Villageois | Humain | 🟢 en jeu | — (évolue dès le Sprint 5) | [Humains](03-humains.md#32-villageois--en-jeu) |
 | Artisan | Humain | 🟢 en jeu (#54) | Sprint 10 | [Humains](03-humains.md#33-artisan---en-jeu-54) |
 | Soldat | Humain | 🟢 en jeu (#46) | Sprint 11 | [Humains](03-humains.md#34-soldat--sprint-11-46) |
+| Archer | Humain | 🟢 en jeu (#247, #248 ; valeurs 🟡) | Après le sprint 23 | [Humains](03-humains.md#larcher-248-décision-102) |
 | Chevalier | Humain | 🟢 en jeu (#47) | Sprint 11 | [Humains](03-humains.md#35-chevalier--sprint-11-47) |
 | Sorcière de la forêt | Humain (camp sauvage) | 🟢 en jeu (#78, #183) | Sprints 19 et 21 | [Humains](03-humains.md#36-sorcière-de-la-forêt---en-jeu-78-au-sprint-19-refondue-par-183) |
 | Recrue, retraité | Humain | 🟢 en jeu (#89) | Sprint 13 | [Humains](03-humains.md#38-recrues-et-retraités---en-jeu-89) |

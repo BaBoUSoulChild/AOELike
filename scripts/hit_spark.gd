@@ -15,6 +15,7 @@ const TEXTURES: Dictionary = {
 	&"sickle": preload("res://assets/shared/fx/hit_sickle.png"),
 	&"berry": preload("res://assets/shared/fx/hit_berry.png"),
 	&"knife": preload("res://assets/shared/fx/hit_knife.png"),
+	&"arrow": preload("res://assets/shared/fx/hit_arrow.png"),
 }
 ## Durée de chaque image, en secondes.
 const TIMES: Array[float] = [0.04, 0.09, 0.08, 0.09, 0.09, 0.09]

@@ -138,11 +138,11 @@ Règles 🔵 : le décor ne bloque rien, ne passe pas au-dessus de l'interface, 
 | Règle | Valeur | Statut |
 |---|---|---|
 | Équipage | Un bateau n'avance qu'avec un habitant du village à bord. Il ne prend pas de place de population ; ses occupants, si | 🔵 (PO, 21/12) |
-| Places | Barque 1, navire de transport 8, navire de guerre 4 (des soldats seulement) | 🟢 🟡 |
+| Places | Barque 1, navire de transport 8, navire de guerre 4 (des soldats et des archers) | 🟢 🟡 |
 | Naviguer | Les bateaux cherchent leur chemin sur une grille de l'eau, à une case de la plage ; chacun reste sur son plan d'eau (la mer ou son lac) | 🟢 |
 | Monter à bord | Des personnages sélectionnés, clic droit (ou tap) sur le bateau : ils vont à la rive, il vient les chercher s'il a déjà quelqu'un à bord | 🟢 |
 | Débarquer | Le bateau sélectionné, clic droit sur la terre : il va à la rive la plus proche, tout le monde descend et marche jusqu'au point visé ; ou le bouton « Débarquer » de sa fiche | 🟢 🟡 |
-| Navire de guerre | Volées de flèches enflammées à 18 m, 6 de dégâts par soldat à bord, × 2 contre les bateaux ; il ne quitte jamais l'eau et abandonne une cible hors de portée | 🟢 🟡 |
+| Navire de guerre | Volées de flèches enflammées à 18 m, 6 de dégâts par soldat à bord, 9 par archer (#248), × 2 contre les bateaux ; il ne quitte jamais l'eau et abandonne une cible hors de portée | 🟢 🟡 |
 | Naufrage | À 15 m de la rive ou moins, les occupants nagent jusqu'à elle ; plus loin, ils se noient | 🟢 🟡 |
 | Orage | En mer, un bateau hors d'un quai perd 1 PV toutes les 5 s | 🟢 🟡 |
 | Sauvegarde | Bateaux, occupants, ordres, bancs | 🟢 |

@@ -62,7 +62,7 @@ func time_of(i: int) -> float:
 	return first + interval * float(i)
 
 ## Les classes d'une vague, dans l'ordre où on les écrit.
-const CLASSES: Array[String] = ["pillard", "soldat", "chevalier"]
+const CLASSES: Array[String] = ["pillard", "soldat", "archer", "chevalier"]
 
 ## Qui compose la vague i : {"pillard": 3, "chevalier": 1}.
 func composition(i: int) -> Dictionary:

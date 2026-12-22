@@ -12,7 +12,7 @@ Le buste est celui du dessin en jeu, vu de face, au repos, mais sans l'outil
 make_knight_v2.py, rejouées sans outil, puis la tête et le haut des épaules
 découpés. On reconnaît ainsi chacun à sa coiffe et à ses habits : cheveux
 roux et tunique verte du villageois, tunique bleue de l'artisan, casque du
-soldat, chapeau de la sorcière ; le chevalier garde la tête de son cheval
+soldat, capuchon vert à plume de l'archer, chapeau de la sorcière ; le chevalier garde la tête de son cheval
 sous lui et porte un plumet rouge sur son casque (demande du PO du 19/12 :
 sans lui, il ressemblait trop au soldat). Le dessin garde son contour coloré, jamais noir.
 
@@ -175,7 +175,7 @@ def animal(name):
 
 
 def heads():
-    out = {who: walker(who) for who in ('villager', 'artisan', 'soldier', 'witch')}
+    out = {who: walker(who) for who in ('villager', 'artisan', 'soldier', 'archer', 'witch')}
     out['knight'] = knight()
     made = {who: medal(b) for who, b in out.items()}
     made['knight'] = plume(made['knight'])
@@ -200,7 +200,7 @@ def main():
         for i, im in enumerate(made.values()):
             cx, cy = x + CENTER[0], CENTER[1]
             ring = [(90, 150, 230, 255)] * 5 + [(220, 80, 70, 255)] * 2 + [(184, 140, 77, 255)] * 4
-            ring = ring[i] if i != 2 else (220, 80, 70, 255)
+            ring = ring[i % len(ring)] if i != 2 else (220, 80, 70, 255)
             d.ellipse([cx - RADIUS - 1.5, cy - RADIUS - 1.5, cx + RADIUS + 0.5, cy + RADIUS + 0.5], fill=ring)
             d.ellipse([cx - RADIUS, cy - RADIUS, cx + RADIUS - 1, cy + RADIUS - 1], fill=(250, 243, 228, 255))
             sheet.alpha_composite(im, (x, h - im.height))

@@ -103,6 +103,20 @@ const LOOKS: Dictionary = {
 			preload("res://assets/shared/boats/guerre_monte_ne.png"),
 			preload("res://assets/shared/boats/guerre_monte_n.png"),
 		],
+		"archers": [
+			preload("res://assets/shared/boats/guerre_archers_e.png"),
+			preload("res://assets/shared/boats/guerre_archers_se.png"),
+			preload("res://assets/shared/boats/guerre_archers_s.png"),
+			preload("res://assets/shared/boats/guerre_archers_ne.png"),
+			preload("res://assets/shared/boats/guerre_archers_n.png"),
+		],
+		"melange": [
+			preload("res://assets/shared/boats/guerre_melange_e.png"),
+			preload("res://assets/shared/boats/guerre_melange_se.png"),
+			preload("res://assets/shared/boats/guerre_melange_s.png"),
+			preload("res://assets/shared/boats/guerre_melange_ne.png"),
+			preload("res://assets/shared/boats/guerre_melange_n.png"),
+		],
 	},
 }
 

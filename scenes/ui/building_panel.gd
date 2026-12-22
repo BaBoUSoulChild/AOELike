@@ -364,7 +364,7 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 				reset_size()
 			var ok: bool = affordable.call(cost)
 			fb.disabled = not ok
-			fb.tooltip_text = ("Une %s en métal céleste : %s %d %% pour un soldat ou un chevalier" % [Forge.NAMES[kind],
+			fb.tooltip_text = ("Une %s en métal céleste : %s %d %% pour un soldat, un archer ou un chevalier" % [Forge.NAMES[kind],
 				"attaque" if kind == "arme" else "défense", roundi((Forge.bonus(kind) - 1.0) * 100.0)]) if ok \
 				else "Pas assez de ressources : %s" % Costs.text(cost)
 		if fb.visible != forge_open:

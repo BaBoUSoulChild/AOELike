@@ -185,6 +185,23 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 - Au nouveau style, tirés de `tools/pixel-art/make_humans_v2.py` (le villageois habillé en soldat) 🟢. Le pillard reprend ses dessins, recolorés au rouge de son camp.
 - **Coup reçu** : comme le villageois, il clignote en rouge et recule.
 
+### L'archer (#248, décision 102)
+**Rôle** : la première unité à pied qui frappe de loin. 🟢 En jeu.
+
+| Caractéristique | Valeur | Statut |
+|---|---|---|
+| Valeurs de départ | 30 PV · attaque 5 · défense 0 · construction 1 · intelligence 3 · récolte 3 · endurance 7 · 3,8 m/s · vision 21 m | 🟢 🟡 |
+| Production | Caserne · 50 nourriture et 40 bois · 12 s · 1 place | 🟢 🟡 |
+| Tir | 18 m, une flèche toutes les 1,8 s ; il bande son arc avant la première. Il s'arrête à portée et ne va pas au contact de lui-même | 🟢 🟡 |
+| La flèche (#247) | En cloche, dessinée dans 32 directions ; dégâts à l'arrivée seulement ; elle suit une cible qui marche ; cible morte en route, elle se plante au sol 2,5 s. Rangée par profondeur avec les arbres et les bâtiments (`Volley`, `scripts/volley.gd`, commune au navire de guerre) | 🟢 |
+| Murs et eau | Elle passe par-dessus la digue, la palissade, les bâtiments et l'eau ; un bateau se vise s'il est à portée de la rive | 🟢 |
+| Au contact | Le couteau, à 40 % de son attaque (`couteau`, `classes.cfg`). Frappé au contact pendant qu'il tire de lui-même au loin, il se retourne ; un ordre du joueur est tenu | 🟢 🟡 |
+| Bâtiments | Il tire de loin, un quart de son attaque comme les autres | 🟢 |
+| Comme le soldat | Riposte toujours, vigilant, défend les bâtiments, entraide, forge (+30 %), entraînement, sauvegarde | 🟢 |
+| À bord du navire de guerre | Admis ; il compte pour 1,5 soldat (`tir_archer`, fiche `[guerre]`) | 🟢 🟡 |
+
+Dessins : `archer*.png`, tirés de `make_humans_v2.py` : tunique claire qui prend la couleur du camp, capuchon vert, carquois. Le tir : `archer_attack_<direction>.png`, 8 directions, 6 images ; le couteau : `archer_knife_<direction>.png`, 5 directions. La flèche : `fx/arrow.png` (`make_arrow.py`), l'éclat `fx/hit_arrow.png`. Bruitages `arc` et `fleche`.
+
 ## 3.5 Chevalier — Sprint 11 (#47)
 **Rôle** : l'unité à cheval, plus rapide et plus solide que le soldat.
 
@@ -239,7 +256,7 @@ Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec p
 | Astronome | Observatoire | Un personnage intelligent tient l'observatoire. | #78 |
 | Fermier | Ferme | Il cultive le champ. | #71 |
 | Pêcheur 🟢 | Plage, ou barque | Force de récolte et intelligence. À la ligne depuis la plage, ou au filet dans une barque ; il gagne l'expérience de la récolte. | #224, #225 |
-| Équipage 🟢 | Bateau | Un bateau n'avance qu'avec quelqu'un à bord ; un navire de guerre ne prend que des soldats. À bord, on compte toujours dans la population. | #223, #227 |
+| Équipage 🟢 | Bateau | Un bateau n'avance qu'avec quelqu'un à bord ; un navire de guerre ne prend que des soldats et des archers. À bord, on compte toujours dans la population. | #223, #227 |
 | Bâtisseur 🟢 | Chantier | Force de construction et intelligence : vitesse et qualité des fondations. Il gagne déjà du travail fourni, compté pour sa future expérience. | #53, #55 |
 
 ## 3.8 Recrues et retraités — 🟢 en jeu (#89)
@@ -263,5 +280,5 @@ Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec p
 - 🟢 Recolorés automatiquement à la couleur de leur camp (rouge), pour ne pas tout redessiner ; les soldats et chevaliers du joueur portent son bleu (décision 55).
 - 🟢 Ils attaquent les personnages et les bâtiments du joueur, chantiers compris ; un coup sur un mur ne retire que 25 % des dégâts 🔵. Viser la bibliothèque en priorité 🔵 viendra avec elle (#85).
 - 🟢 Pour le MVP, ils n'ont pas de vie au village : ni âge, ni faim, ni fatigue. Les mêmes règles que le joueur (âge, fatigue, santé, renouvellement) viendront avec la vraie IA 🔵 (#81, #89).
-- 🟢 Vigilance (#56) : les soldats et chevaliers, du joueur comme de l'ennemi, attaquent d'eux-mêmes l'ennemi qu'ils voient quand ils sont arrêtés, jamais la faune.
+- 🟢 Vigilance (#56) : les soldats, archers et chevaliers, du joueur comme de l'ennemi, attaquent d'eux-mêmes l'ennemi qu'ils voient quand ils sont arrêtés, jamais la faune.
 - Voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md).

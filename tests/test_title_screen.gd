@@ -14,6 +14,7 @@ func run() -> void:
 	_check_showcase()
 	_check_village()
 	_check_globals()
+	_check_colors()
 	await _check_shots()
 	_check_menu_style()
 	await _check_layout()
@@ -55,6 +56,16 @@ func _check_showcase() -> void:
 	check(not g.is_processing_input() and not g.is_processing_unhandled_input(), "la vitrine n'écoute pas le clavier ni la souris")
 	check(title.music != null and title.music.current == "titre" and g.music == null,
 		"l'écran titre joue le thème sans la basse ; la vitrine reste muette")
+
+## Le réglage « Couleurs » se voit aussitôt sur la carte derrière le menu.
+func _check_colors() -> void:
+	var keep: bool = Settings.vivid_colors
+	title._colors_choice.item_selected.emit(1)
+	check(not bd.game.color_grade.visible, "« D'origine » : la carte derrière le menu change tout de suite")
+	title._colors_choice.item_selected.emit(0)
+	check(bd.game.color_grade.visible, "« Vives » : la carte derrière le menu change tout de suite")
+	Settings.set_vivid_colors(keep)
+	bd.game.apply_colors()
 
 func _check_village() -> void:
 	var g: Node = bd.game

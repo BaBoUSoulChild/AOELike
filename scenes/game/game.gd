@@ -479,12 +479,12 @@ func _exit_tree() -> void:
 # -------------------------------------------------------------------------------
 ## Couleurs vives (retour du test de la V1) : une passe sur l'image du monde,
 ## entre le monde et l'interface ; « D'origine » dans les réglages la coupe.
-## Nouveau style : elle avive surtout les couleurs passées (vibrance) et garde
-## les pastels ; l'ancienne passe (saturation × 1,25, contraste × 1,08) les
-## rendait criards.
-const COLOR_VIBRANCE: float = 0.2
-const COLOR_SATURATION: float = 1.0
-const COLOR_CONTRAST: float = 1.03
+## Nouveau style : elle avive surtout les couleurs passées (vibrance).
+## Dosage franc : à 0,2 / 1 / 1,03 l'écart avec les dessins d'origine était
+## de 1,5 %, et le PO ne voyait pas la différence.
+const COLOR_VIBRANCE: float = 0.6
+const COLOR_SATURATION: float = 1.1
+const COLOR_CONTRAST: float = 1.06
 var color_grade: ColorRect = null
 
 func _build_color_grade() -> void:

@@ -2,9 +2,9 @@ shader_type canvas_item;
 
 // Couleurs vives (retour du test de la V1 : « les couleurs sont un
 // peu ternes ») : une passe sur l'image du monde, sous l'interface.
-// Nouveau style : elle respecte les pastels. Au lieu de relever toutes les
-// couleurs d'un coup (saturation × 1,25), elle avive surtout les couleurs
-// passées (« vibrance ») et laisse les teintes déjà franches ; le contraste
+// Nouveau style : au lieu de relever toutes les couleurs d'un coup
+// (saturation × 1,25), elle avive surtout les couleurs passées
+// (« vibrance ») et ménage les teintes déjà franches ; le contraste
 // reste doux pour ne pas pousser les ombres prune vers le noir.
 // vibrance 0, saturation 1 et contraste 1 : l'image d'origine.
 

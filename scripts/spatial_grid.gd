@@ -18,6 +18,11 @@ const CELL_TILES: float = 8.0
 var _cells: Dictionary = {}
 ## Case de chaque objet rangé, pour le retirer ou le déplacer.
 var _where: Dictionary = {}
+## Prévenu quand un objet entre dans une case (OffscreenCuller).
+var on_add: Callable = Callable()
+## Change dès qu'un objet arrive, part ou se déplace : ce qu'on a calculé sur
+## l'index reste vrai tant que ce nombre est le même.
+var version: int = 0
 
 ## Case qui contient ce point de l'écran.
 static func cell_of(world_pos: Vector2) -> Vector2i:
@@ -32,6 +37,7 @@ func has(obj: Object) -> bool:
 
 ## Range l'objet à sa position (ou le déplace s'il y est déjà).
 func add(obj: Node2D) -> void:
+	version += 1
 	var c: Vector2i = cell_of(obj.position)
 	if _where.has(obj):
 		if _where[obj] == c:
@@ -41,12 +47,15 @@ func add(obj: Node2D) -> void:
 		_cells[c] = []
 	(_cells[c] as Array).append(obj)
 	_where[obj] = c
+	if on_add.is_valid():
+		on_add.call(obj)
 
 ## Un objet qui bouge : il change de case s'il le faut.
 func update(obj: Node2D) -> void:
 	add(obj)
 
 func remove(obj: Object) -> void:
+	version += 1
 	if not _where.has(obj):
 		return
 	var c: Vector2i = _where[obj]
@@ -57,6 +66,7 @@ func remove(obj: Object) -> void:
 		_cells.erase(c)
 
 func clear() -> void:
+	version += 1
 	_cells.clear()
 	_where.clear()
 
@@ -72,6 +82,12 @@ func near(world_pos: Vector2, radius_tiles: float) -> Array:
 ## Les objets des cases qui touchent ce rectangle de l'écran (la vue de la
 ## caméra, par exemple). Un losange de tuiles couvre le rectangle.
 func in_rect(rect: Rect2) -> Array:
+	var r: Rect2i = cell_range(rect)
+	return _collect(r.position, r.end)
+
+## Les cases (de la première à la dernière, comprises) du losange de tuiles qui
+## couvre ce rectangle de l'écran.
+static func cell_range(rect: Rect2) -> Rect2i:
 	var corners: Array[Vector2] = [rect.position, rect.end,
 		Vector2(rect.position.x, rect.end.y), Vector2(rect.end.x, rect.position.y)]
 	var lo := Vector2(INF, INF)
@@ -80,11 +96,26 @@ func in_rect(rect: Rect2) -> Array:
 		var t: Vector2 = IsoUtils.screen_to_tile(p) + Vector2(0.5, 0.5)
 		lo = Vector2(minf(lo.x, t.x), minf(lo.y, t.y))
 		hi = Vector2(maxf(hi.x, t.x), maxf(hi.y, t.y))
-	var out: Array = []
-	for obj: Variant in _collect(Vector2i(floori(lo.x / CELL_TILES), floori(lo.y / CELL_TILES)),
-			Vector2i(floori(hi.x / CELL_TILES), floori(hi.y / CELL_TILES))):
-		out.append(obj)
-	return out
+	var first := Vector2i(floori(lo.x / CELL_TILES), floori(lo.y / CELL_TILES))
+	var last := Vector2i(floori(hi.x / CELL_TILES), floori(hi.y / CELL_TILES))
+	return Rect2i(first, last - first)
+
+## Le rectangle de l'écran qui contient toute la case (un losange).
+static func cell_rect(c: Vector2i) -> Rect2:
+	var a: Vector2 = Vector2(c) * CELL_TILES - Vector2(0.5, 0.5)
+	var b: Vector2 = a + Vector2(CELL_TILES, CELL_TILES)
+	var top: Vector2 = IsoUtils.tile_to_screen(a.x, a.y)
+	var bottom: Vector2 = IsoUtils.tile_to_screen(b.x, b.y)
+	var left: float = IsoUtils.tile_to_screen(a.x, b.y).x
+	var right: float = IsoUtils.tile_to_screen(b.x, a.y).x
+	return Rect2(left, top.y, right - left, bottom.y - top.y)
+
+## Les cases occupées, et ce que contient une case.
+func cells() -> Array:
+	return _cells.keys()
+
+func objects_in(cell: Vector2i) -> Array:
+	return _cells.get(cell, [])
 
 ## L'objet le plus proche de `world_pos` (distance au sol, en tuiles) qui
 ## passe le filtre, à `max_tiles` au plus ; null sinon. On fouille les cases

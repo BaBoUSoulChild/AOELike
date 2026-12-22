@@ -59,9 +59,10 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 22 — Recherche et développement | #85 bibliothèque et techniques (PR #219) ; #86 forge (PR #220) ; #77 livré | livré, ✅ fusionné (PR #233) |
 | **23 — Pêche et marine** | #223 bateaux et rive, #224 pêche à la ligne, #225 port de pêche et barque, #226 chantier naval et transport, #227 navire de guerre, #229 tempête et tsunami en mer, #228 deux îlots au large | livré (PR #245), regroupement du soir du 22/12 |
 | **Les archers** | #247 flèches en cloche communes, #248 l'archer (décision 102) | ✅ fusionné (PR #253) |
-| **Le mode Histoire** | une ville déjà bâtie, et l'aventure d'Ewen, « le jeune guerrier », en dix quêtes (décisions 103 et 104) | livré, PR #257 (commune) à fusionner |
-| **Le raid par la mer** | #230 vagues en barques, port du camp ennemi (décision 105) ; tous les bateaux s'évitent (décision 106) | livré, PR #257 (commune) à fusionner |
-| **La flèche du tutoriel en rouge** | une flèche rouge bordée d'or, en pixel art, avec un reflet qui passe (demande du PO du 22/12, sans ticket) | livré, PR #257 (commune) à fusionner |
+| **Le mode Histoire** | une ville déjà bâtie, et l'aventure d'Ewen, « le jeune guerrier », en dix quêtes (décisions 103 et 104) | ✅ fusionné (PR #257) |
+| **Le raid par la mer** | #230 vagues en barques, port du camp ennemi (décision 105) ; tous les bateaux s'évitent (décision 106) | ✅ fusionné (PR #257) |
+| **La flèche du tutoriel en rouge** | une flèche rouge bordée d'or, en pixel art, avec un reflet qui passe (demande du PO du 22/12, sans ticket) | ✅ fusionné (PR #257) |
+| **La fluidité d'une grande ville** | #259 le mode Histoire saccadait sur le téléphone du PO : trois calculs allégés, rien ne change à l'écran | livré, PR à fusionner |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
@@ -917,6 +918,23 @@ Barque : 300 PV, 2,8 m/s. Elle paraît à 75 m de sa plage, jamais à moins de 4
 - Les navires de guerre ennemis n'existent pas : les barques ne se défendent pas.
 - Pas joué dans le navigateur ni sur téléphone. Atelier pixel art régénéré : à republier après la fusion.
 - Tests : `test_sea_raid`, `test_enemy_port`, `test_boat_traffic`. Images et film : `/mnt/project-files/raid-par-la-mer/`.
+
+## La fluidité d'une grande ville (#259, 22/12)
+
+Le PO a vu des saccades sur son téléphone en mode Histoire. Dans son Chrome (Radeon 780M, 1902 × 1061), 7 images par seconde quand le processeur tourne au ralenti. Ce n'est pas la carte graphique : c'est le calcul, et il pèse d'autant plus que le processeur est lent.
+
+### Ce qui coûtait, et ce qui a changé
+- **Qui est caché derrière quoi** (`find_covers`, #128, #168), dix fois par seconde : 26 ms pour les 80 personnages de la ville, 1,8 ms maintenant. Les zones de clic à l'échelle sont calculées une fois (`Building.scaled_polygon`, `ResourceNode._tree_shape`) : **ne pas modifier le tableau rendu**. Chaque personnage ne regarde que les bâtiments de sa colonne et les arbres de son carré, puis un rectangle avant le contour exact. La liste des arbres d'un carré sert tant que `SpatialGrid.version` ne change pas.
+- **Les arbres hors de l'écran** : le moteur les triait tous à chaque image. `OffscreenCuller` (`scenes/world/offscreen_culler.gd`) les cache case par case auprès du serveur de rendu ; `visible` ne change pas, le jeu ne voit aucune différence. Coupé avec `sleep_offscreen`, comme le reste du sommeil hors de l'écran.
+- **Les bancs de poissons** hors de l'écran ne sont plus retracés à chaque image.
+
+### Mesures
+Export Web, Chromium, première quête, calcul par image (médiane) : 64 ms avant, 22 ms après ; processeur ralenti trois fois : 203 ms avant, 72 ms après.
+
+### Points à surveiller
+- À mesurer de nouveau sur le téléphone et l'ordinateur du PO une fois en ligne (F9 sur ordinateur). Le rendu graphique du téléphone n'est pas mesuré ici.
+- Un dessin de ressource qui dépasserait son pied de plus de 700 pixels disparaîtrait au bord de l'écran (`OffscreenCuller.MARGIN`).
+- Test : `test_offscreen` compare le calcul rapide au calcul complet et vérifie que tout ce qui touche l'écran est dessiné.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

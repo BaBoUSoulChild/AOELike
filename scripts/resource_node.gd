@@ -591,16 +591,35 @@ func is_depleted_at(world_pos: Vector2) -> bool:
 func _on_tile(local: Vector2) -> bool:
 	return (absf(local.x) / 64.0 + absf(local.y) / 32.0) <= 1.0
 
+## La zone de clic de chaque arbre, à son échelle, et le rectangle qui la
+## contient (un pixel de marge) : calculés une fois par espèce et par taille.
+static var _tree_shapes: Dictionary = {}
+
+func _tree_shape() -> Array:
+	var w: float = wood_scale()
+	var raw: PackedVector2Array = TreeSizes.hit_shape(tree_species, tree_size)
+	var key: String = tree_species + "/" + tree_size
+	var known: Variant = _tree_shapes.get(key)
+	if known != null and known[2] == w and known[3] == raw:
+		return known
+	var out := PackedVector2Array()
+	var r := Rect2()
+	for p: Vector2 in raw:
+		out.append(p * w)
+		r = r.expand(p * w)
+	_tree_shapes[key] = [out, r.grow(1.0), w, raw]
+	return _tree_shapes[key]
+
+## Le rectangle, en coordonnées locales, hors duquel l'arbre ne cache rien.
+func tree_bounds() -> Rect2:
+	return _tree_shape()[1]
+
 func get_hit_shape() -> PackedVector2Array:
 	if debris:
 		return PackedVector2Array(HIT_DEBRIS)
 	match resource_type:
 		Type.WOOD:
-			var out := PackedVector2Array()
-			var w: float = wood_scale()
-			for p: Vector2 in TreeSizes.hit_shape(tree_species, tree_size):
-				out.append(p * w)
-			return out
+			return _tree_shape()[0]
 		Type.GOLD, Type.STONE, Type.METAL:
 			var rock := PackedVector2Array()
 			for p: Vector2 in HIT_GOLD:

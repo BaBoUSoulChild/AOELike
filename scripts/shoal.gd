@@ -55,7 +55,9 @@ func _build_visual() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
-	queue_redraw()
+	# hors de l'écran, inutile de retracer chaque poisson (22/12)
+	if Unit.awake_rect.size == Vector2.ZERO or Unit.awake_rect.has_point(position):
+		queue_redraw()
 
 ## Le banc se refait (appelé par Marine, une fois par seconde de jeu).
 func grow(seconds: float) -> void:

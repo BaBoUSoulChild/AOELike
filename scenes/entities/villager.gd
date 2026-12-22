@@ -50,6 +50,15 @@ const MINE_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/shared/units/villager_mine_ne.png"),
 	preload("res://assets/shared/units/villager_mine_n.png"),
 ]
+## Coup de marteau (22/12), pour bâtir et réparer : 5
+## directions dessinées, le jeu retourne les 3 autres.
+const BUILD_TEXTURES: Array[Texture2D] = [
+	preload("res://assets/shared/units/villager_build_e.png"),
+	preload("res://assets/shared/units/villager_build_se.png"),
+	preload("res://assets/shared/units/villager_build_s.png"),
+	preload("res://assets/shared/units/villager_build_ne.png"),
+	preload("res://assets/shared/units/villager_build_n.png"),
+]
 const ATTACK_FRAMES: int = 6
 ## Durée de chaque image : l'impact dure le plus, pour qu'on le voie.
 const ATTACK_TIMES: Array[float] = [0.12, 0.14, 0.06, 0.16, 0.12, 0.1]
@@ -105,6 +114,7 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims.add_clip(UnitAnimations.WALK, WALK_TEXTURES, WALK_FRAMES, WALK_FPS)
 		_shared_anims.add_swing(UnitAnimations.ATTACK, ATTACK_TEXTURES, ATTACK_TIMES, ATTACK_LEAD, ATTACK_IMPACT)
 		_shared_anims.add_swing(UnitAnimations.MINE, MINE_TEXTURES, ATTACK_TIMES, ATTACK_LEAD, ATTACK_IMPACT)
+		_shared_anims.add_swing(UnitAnimations.BUILD, BUILD_TEXTURES, ATTACK_TIMES, ATTACK_LEAD, ATTACK_IMPACT)
 		_shared_anims.add_clip(UnitAnimations.DEATH, [DEATH_TEXTURE], DEATH_FRAMES, DEATH_FPS, false)
 		_shared_anims.add_clip(UnitAnimations.WAVE, [WAVE_TEXTURE], WAVE_FRAMES, WAVE_FPS)
 	return _shared_anims

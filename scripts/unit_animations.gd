@@ -14,6 +14,8 @@ const WALK: StringName = &"walk"
 const ATTACK: StringName = &"attack"
 ## La pioche, pour la pierre et le métal ; sans ce dessin, celui d'attaque.
 const MINE: StringName = &"mine"
+## Le marteau, pour bâtir et réparer ; sans ce dessin, celui d'attaque.
+const BUILD: StringName = &"build"
 const HURT: StringName = &"hurt"
 const DEATH: StringName = &"death"
 ## Coucou de la main, de face (demande du PO, 21/12).

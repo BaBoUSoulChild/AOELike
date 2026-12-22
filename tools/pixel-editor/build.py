@@ -71,6 +71,9 @@ SPRITES = (
     + [{"key": f"villager_mine_{d}", "label": f"Villageois pioche {lbl}", "png": UNITS + f"villager_mine_{d}.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
        for d, lbl in BOAR_DIRS]
+    + [{"key": f"villager_build_{d}", "label": f"Villageois marteau {lbl}", "png": UNITS + f"villager_build_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for d, lbl in BOAR_DIRS]
     + [{"key": "death", "label": "Mort", "png": UNITS + "villager_death.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
     + [{"key": "wave", "label": "Coucou", "png": UNITS + "villager_wave.png",
@@ -102,6 +105,9 @@ SPRITES = (
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
        for d, lbl in WALK]
     + [{"key": f"soldier_mine_{d}", "label": f"Soldat pioche {lbl}", "png": UNITS + f"soldier_mine_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for d, lbl in BOAR_DIRS]
+    + [{"key": f"soldier_build_{d}", "label": f"Soldat marteau {lbl}", "png": UNITS + f"soldier_build_{d}.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
        for d, lbl in BOAR_DIRS]
     + [{"key": "soldier_death", "label": "Soldat mort", "png": UNITS + "soldier_death.png",

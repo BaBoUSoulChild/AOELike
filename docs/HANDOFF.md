@@ -801,7 +801,8 @@ Demande du PO du 21/12, capture de l'écran « Victoire ! » à l'appui : « res
 - `IMPACT_POINTS` (Villager, Knight) dit où tombe le coup : le script affiche les points calculés ; à recopier si les poses changent (+2 en y ; ceux du chevalier sont avancés jusqu'à l'adversaire).
 - L'arbre tremble à 0,06 s (au moment de l'impact), un peu plus fort et plus longtemps.
 - Aperçu : `/mnt/project-files/coups-outils/`. L'atelier est à republier après la fusion.
-- Reste possible : la cueillette et la moisson n'ont pas de geste (#49) ; un villageois bâtit encore à la hache, un soldat à l'épée.
+- Reste possible : la cueillette et la moisson n'ont pas de geste (#49).
+- Le marteau des chantiers (22/12, décision 95, PR à fusionner) : le villageois et le soldat bâtissent et réparent au marteau (`UnitAnimations.BUILD`, `<qui>_build_<direction>.png`). Le chevalier, en selle, et la sorcière gardent leur arme. Un coup commencé garde son outil jusqu'au bout (`Unit._swing_name`). L'atelier est à republier après la fusion.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

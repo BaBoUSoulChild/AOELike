@@ -4,7 +4,7 @@ Trigger pour les personnages) : villageois, artisan, soldat et sorcière
 8 directions, les cinq charges (bois, or, pierre, viande, baies) et la chute.
 
     python3 -B tools/pixel-art/make_humans_v2.py [villager artisan soldier witch] [--sheet APERCU.png]
-    python3 -B tools/pixel-art/make_humans_v2.py --coups    # seulement les coups d'outil (_attack_, _mine_)
+    python3 -B tools/pixel-art/make_humans_v2.py --coups    # seulement les coups d'outil (_attack_, _mine_, _build_)
     python3 -B tools/pixel-art/make_humans_v2.py --wave     # seulement le coucou (<qui>_wave.png)
 
 Le dessin est écrit pixel par pixel, sous forme de grilles de lettres (une
@@ -23,7 +23,8 @@ gauche) ; pas de noir.
 Écrit dans assets/shared/units/, pour chaque personnage <qui> :
 <qui>.png (repos, de face), <qui>_walk_<direction>.png
 (bandes de 4 images 64 × 92),
-<qui>_attack_<direction>.png et <qui>_mine_<direction>.png, la pioche
+<qui>_attack_<direction>.png, <qui>_mine_<direction>.png, la pioche, et
+<qui>_build_<direction>.png, le marteau (l'artisan l'a déjà en main)
 (bandes de 6 images 96 × 92 : élan, outil levé qui brille, coup lancé avec sa
 traînée, impact, rebond, garde ; la sorcière garde 4 images de 64 × 92),
 <qui>_carry_<charge>.png (de face, la charge devant lui ou sur l'épaule)
@@ -499,8 +500,9 @@ def swing_strip(view, tool):
 
 def make_swings(who):
     """Les coups d'outil : <qui>_attack_<direction>.png, son outil à lui, dans
-    les 8 directions ; <qui>_mine_<direction>.png, la pioche, dans 5
-    directions (le jeu retourne les 3 autres)."""
+    les 8 directions ; <qui>_mine_<direction>.png, la pioche, et
+    <qui>_build_<direction>.png, le marteau des chantiers, dans 5 directions
+    (le jeu retourne les 3 autres)."""
     use(who)
     flipped = {'se': 'sw', 'e': 'w', 'ne': 'nw'}
     for v in SWINGS:
@@ -509,6 +511,8 @@ def make_swings(who):
         if v in flipped:
             mirror(st, SWING_FRAMES).save(OUT / f"{who}_attack_{flipped[v]}.png")
         swing_strip(v, 'pick').save(OUT / f"{who}_mine_{v}.png")
+        if LOOK['tool'] != 'hammer':
+            swing_strip(v, 'hammer').save(OUT / f"{who}_build_{v}.png")
 
 def impact_points(tool):
     """Où tombe le coup, en pixels depuis le milieu des pieds, par vue : à

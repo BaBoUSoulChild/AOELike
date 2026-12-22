@@ -386,6 +386,14 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B5 : des archers sur la plage et un navire de guerre armé d'archers : ils se tirent dessus par-dessus l'eau.
 - Aperçu du 22/12 : `/mnt/project-files/archers/`.
 
+## Le raid par la mer (#230, 22/12, décision 103)
+- A : `sea_raid` (plage, barque, débarquement, naufrage, interception, sauvegarde), `enemy_port` (port du camp, attaques par la mer, destruction, anciennes parties).
+- B1 : Survie en Facile, vague 3 (F10) : l'annonce dit « par la mer », la plage clignote sur la mini-carte.
+- B2 : les barques rament vers la plage ; un navire de guerre posté devant en coule une.
+- B3 : l'autre débarque son monde sur la plage et repart vide ; les soldats et archers repoussent la vague.
+- B4 : Conquête : le port des pillards sur la côte ; deux barques en partent ; détruit, les attaques viennent à pied.
+- Aperçu du 22/12 : `/mnt/project-files/raid-par-la-mer/`.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

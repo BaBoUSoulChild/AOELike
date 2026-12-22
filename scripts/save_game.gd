@@ -162,6 +162,9 @@ static func capture(game: Node) -> Dictionary:
 			"qualite": b.compute_quality(), "file": Array(b.get_queue()), "reste": b._time_left,
 			"reprise": [b.rework_needed, b.rework_done], "tc": b == game._town_center,
 			"renfort": b.reinforced, "reprise_type": b.rework_kind}
+		# la forge (#86) : ses commandes, la pièce en cours, ses pièces finies
+		if b is Forge:
+			e["forge"] = (b as Forge).to_dict()
 		if b is Farm and (b as Farm).field != null and is_instance_valid((b as Farm).field):
 			e["champ"] = (b as Farm).field.quantity if not (b as Farm).field.is_depleted() else 0
 		bs.append(e)
@@ -249,6 +252,11 @@ static func _human(game: Node, h: Human) -> Dictionary:
 	# chercheur à la bibliothèque (#85)
 	if h.is_in_library() and not h.get_library().tiles.is_empty():
 		e["bibliotheque"] = vi(h.get_library().tiles[0])
+	# forgeron (#86), et l'équipement en métal céleste
+	if h.is_in_forge() and not h.get_forge().tiles.is_empty():
+		e["forge"] = vi(h.get_forge().tiles[0])
+	if h.sky_weapon or h.sky_armor:
+		e["equipement"] = [h.sky_weapon, h.sky_armor]
 	# son travail : récolter, bâtir, réparer
 	match h._state:
 		Unit.State.GOING_TO_RES, Unit.State.COLLECTING, Unit.State.GOING_TO_DEPOT:
@@ -429,6 +437,8 @@ static func _apply_buildings(game: Node, saved: Array) -> void:
 		if not b._queue.is_empty():
 			b._time_left = float(e.get("reste", UnitStats.production_time(b._queue[0])))
 		b._refresh_look()
+		if b is Forge and e.has("forge"):
+			(b as Forge).load_dict(e["forge"])
 		if b is Farm and e.has("champ") and (b as Farm).field != null:
 			var q: int = int(e["champ"])
 			var field: ResourceNode = (b as Farm).field
@@ -460,6 +470,13 @@ static func _apply_humans(game: Node, saved: Array) -> void:
 			var library := _building_at(game, to_vi(e.get("bibliotheque"))) as Library
 			if library != null and library.is_open():
 				h.enter_library(library)
+		if e.has("forge"):
+			var forge := _building_at(game, to_vi(e.get("forge"))) as Forge
+			if forge != null and forge.is_open():
+				h.enter_workshop(forge)
+		var gear: Array = e.get("equipement", [])
+		if gear.size() == 2:
+			h.wear(bool(gear[0]), bool(gear[1]))
 		var job: Dictionary = e.get("travail", {})
 		var t: Vector2i = to_vi(job.get("t"))
 		match str(job.get("genre", "")):

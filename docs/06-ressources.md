@@ -124,7 +124,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 **En jeu** (#75). La tornade disperse du bois déjà coupé le long de son passage : il n'y a plus qu'à le ramasser, sans abattre d'arbre 🔵. 60 % 🟡 du bois des arbres arrachés retombe en tas de 40 🟡 au plus.
 
 ### Cratère de métal céleste
-🟢 **En jeu** (#77). Les météorites laissent du métal céleste dans les cratères 🔵 : un gisement au fond de 15 % 🟡 des cratères, au moins un par pluie, de 60 à 120 🟡 unités. Il se récolte comme l'or, à la pioche, mais il est rare 🔵. Apparence : roche aux éclats bleu glacier, icône assortie ; il apparaît dans la barre des réserves au premier gisement. Il ne sert encore à rien : armes et armures (#86), monnaie (#87).
+🟢 **En jeu** (#77). Les météorites laissent du métal céleste dans les cratères 🔵 : un gisement au fond de 15 % 🟡 des cratères, au moins un par pluie, de 60 à 120 🟡 unités. Il se récolte comme l'or, à la pioche, mais il est rare 🔵. Apparence : roche aux éclats bleu glacier, icône assortie ; il apparaît dans la barre des réserves au premier gisement. Depuis le 21/12, il sert à la forge : armes et armures (#86) ; la monnaie (#87) suivra.
 
 ### Opportunités du tsunami
 🟢 **En jeu** (#76). Quand l'eau se retire, la mer laisse sur les tuiles libres du rivage du **bois flotté** (1 + 1 🟡 tas par point de force, 30 bois 🟡 chacun) et des **poissons** échoués (1 + 0,5 🟡 tas par point de force, 40 nourriture 🟡 chacun) 🔵. Ce sont des tas de débris : un villageois les ramasse comme du bois ou de la nourriture (`debris_fish.png`, `make_fish.py`). Pas encore : coquillages, limon fertile qui rend les fermes plus productives un temps 🔵.

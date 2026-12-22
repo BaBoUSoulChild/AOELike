@@ -50,6 +50,15 @@ static func buildable() -> Array[String]:
 			out.append(id)
 	return out
 
+## La technique qu'il faut avoir découverte pour le bâtir (#85), ou « ».
+static func required_technique(id: String) -> String:
+	return str(sheet(id).get("technique", ""))
+
+## Peut-on le bâtir maintenant : sa technique est-elle découverte ?
+static func is_unlocked(id: String) -> bool:
+	var t: String = required_technique(id)
+	return t == "" or Techniques.is_known(t)
+
 static func display_name(id: String) -> String:
 	return str(sheet(id).get("nom", id))
 
@@ -171,6 +180,8 @@ static func instantiate(id: String, _material: String = "bois") -> Building:
 			return Hospital.new()
 		"bibliotheque":
 			return Library.new()
+		"forge":
+			return Forge.new()
 		"abri":
 			return Shelter.new()
 		"hutte_sorciere":

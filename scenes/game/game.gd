@@ -1736,6 +1736,10 @@ func can_place(type_id: String, tile: Vector2i) -> bool:
 func start_placement(type_id: String, material: String = "bois") -> void:
 	if _multi_select:
 		end_multi_select(true)
+	# un bâtiment qu'une technique débloque (#85) : pas avant de l'avoir découverte
+	if not BuildingCatalog.is_unlocked(type_id):
+		notify(ToastStack.Category.REFUSAL, MSG_LOCKED % Techniques.display_name(BuildingCatalog.required_technique(type_id)))
+		return
 	var cost: Dictionary = BuildingCatalog.cost(type_id, material)
 	if not can_afford(cost):
 		notify(ToastStack.Category.REFUSAL, _missing_text(cost))
@@ -1977,8 +1981,11 @@ func _build_construction_ui() -> void:
 	_building_panel.maintain_requested.connect(func() -> void: maintain_building(_selected_building))
 	_building_panel.renew_requested.connect(func() -> void: renew_elders())
 	_building_panel.discharge_requested.connect(func() -> void: discharge_patients(_selected_building as Hospital))
+	_building_panel.affordable = can_afford
 	_building_panel.research_requested.connect(open_research_panel)
 	_building_panel.release_researchers_requested.connect(func() -> void: release_researchers(_selected_building as Library))
+	_building_panel.forge_requested.connect(func(kind: String) -> void: forge_item(_selected_building as Forge, kind))
+	_building_panel.release_smith_requested.connect(func() -> void: release_smith(_selected_building as Forge))
 	_building_panel.auto_renew_toggled.connect(func(on: bool) -> void:
 		auto_renew = on
 		if on:
@@ -2625,7 +2632,7 @@ func order_library(library: Library, chosen: Array[Human] = []) -> Array[Human]:
 	var room: int = library.capacity() - library.researchers.size() - _walking_to_library(library)
 	var refused: bool = false
 	for v: Human in units:
-		if v.is_dead() or v.is_in_library() or v.get_library_target() == library:
+		if v.is_dead() or v.is_in_workshop() or v.get_library_target() == library:
 			continue
 		if going.size() >= room:
 			refused = true
@@ -2650,6 +2657,14 @@ func release_researchers(library: Library) -> int:
 	if library == null or not is_instance_valid(library):
 		return 0
 	var n: int = library.release_all()
+	_layout_left_panels()
+	return n
+
+## « Faire sortir le forgeron » : il sort devant la porte.
+func release_smith(forge: Forge) -> int:
+	if forge == null or not is_instance_valid(forge):
+		return 0
+	var n: int = forge.release_all()
 	_layout_left_panels()
 	return n
 
@@ -2729,6 +2744,109 @@ func _on_library_lost() -> void:
 	narrate("recherche_arretee", {"technique": Techniques.display_name(Techniques.current),
 		"part": floori(Techniques.ratio() * 100.0)})
 
+# -------------------------------------------------------------------------------
+# La forge : armes et armures en métal céleste (#86)
+# -------------------------------------------------------------------------------
+const MSG_FORGE_FULL: String = "La forge a déjà son forgeron (%d place)"
+const MSG_LOCKED: String = "Il faut d'abord découvrir « %s » à la bibliothèque"
+const MSG_NO_GEAR: String = "Rien à prendre à la forge : forgez d'abord des armes ou des armures"
+const MSG_NO_SMITH_ROOM: String = "Personne ne peut forger : la forge a déjà son forgeron"
+
+## Les forges ouvertes du village.
+func forges() -> Array[Forge]:
+	var out: Array[Forge] = []
+	for b: Building in _buildings:
+		if b is Forge and b.is_own() and (b as Forge).is_open():
+			out.append(b as Forge)
+	return out
+
+## Clic droit sur la forge : les soldats et les chevaliers à qui il manque
+## quelque chose viennent le prendre ; les autres y entrent forger, dans la
+## limite des places. Renvoie ceux qui y vont.
+func order_forge(forge: Forge, chosen: Array[Human] = []) -> Array[Human]:
+	var units: Array[Human] = chosen if not chosen.is_empty() else _selected_units
+	var going: Array[Human] = []
+	if forge == null or not forge.is_open():
+		return going
+	var wearers: Array[Human] = []
+	var smiths: Array[Human] = []
+	for v: Human in units:
+		if v.is_dead() or v.is_in_workshop():
+			continue
+		if v.can_wear_gear():
+			if v.lacks_gear():
+				wearers.append(v)
+		else:
+			smiths.append(v)
+	if not wearers.is_empty():
+		if not forge.has_stock():
+			notify(ToastStack.Category.REFUSAL, MSG_NO_GEAR, forge.position)
+		else:
+			var equipping: Array[Human] = []
+			for v: Human in wearers:
+				if v.go_equip(forge):
+					equipping.append(v)
+			going.append_array(equipping)
+			if not equipping.is_empty():
+				_order_reply("ordre_equipement", equipping)
+	if not smiths.is_empty():
+		var room: int = forge.capacity() - forge.workers.size() - _walking_to_workshop(forge)
+		var sent: Array[Human] = []
+		for v: Human in smiths:
+			if sent.size() >= room:
+				break
+			if v.go_workshop(forge):
+				sent.append(v)
+		if sent.is_empty():
+			notify(ToastStack.Category.REFUSAL, MSG_NO_SMITH_ROOM, forge.position)
+		else:
+			going.append_array(sent)
+			_order_reply("ordre_forge", sent)
+	return going
+
+func _walking_to_workshop(w: Workshop) -> int:
+	var n: int = 0
+	for v: Human in _villagers:
+		if v.get_workshop_target() == w:
+			n += 1
+	return n
+
+## Commande une pièce à la forge : payée tout de suite (métal céleste et or).
+func forge_item(forge: Forge, kind: String) -> bool:
+	if forge == null or not forge.is_open() or not kind in Forge.KINDS:
+		return false
+	var price: Dictionary = Forge.item_cost(kind)
+	if not can_afford(price):
+		notify(ToastStack.Category.REFUSAL, _missing_text(price), forge.position)
+		return false
+	pay(price)
+	forge.order(kind)
+	if forge.workers.is_empty():
+		narrate("forge_sans_forgeron", {"piece": Forge.NAMES[kind]})
+	_update_resource_label()
+	return true
+
+## Chaque image : les forgerons travaillent à la pièce en cours.
+func _forge_tick(delta: float) -> void:
+	for forge: Forge in forges():
+		var kind: String = forge.advance(delta)
+		if kind == "":
+			continue
+		var name: String = Forge.NAMES[kind]
+		notify(ToastStack.Category.PRODUCTION, "Forgée : une %s en métal céleste" % name, forge.position)
+		narrate("piece_forgee", {"piece": name, "bonus": roundi((Forge.bonus(kind) - 1.0) * 100.0),
+			"carac": "d'attaque" if kind == "arme" else "de défense"})
+		play_sfx("enclume", forge.global_position)
+
+## Un soldat ou un chevalier s'est équipé : le narrateur et sa bulle.
+func _on_equipped(h: Human, weapon: bool, armor: bool) -> void:
+	if _loading:
+		return
+	var what: String = "une arme et une armure" if weapon and armor else ("une arme" if weapon else "une armure")
+	narrate("equipe", {"piece": what}, h)
+	speak(h, "equipe")
+	_layout_left_panels()
+
 ## Remis sur pied (#119) : le narrateur et une bulle.
 func _on_healed(u: Unit) -> void:
 	var h := u as Human
@@ -2767,6 +2885,10 @@ func _on_sheltered(u: Unit) -> void:
 		_selected_units.erase(h)
 		narrate("hopital_entree", {"places": h.get_hospital().capacity(),
 			"soin": LifeRules.num("sante", "guerison_hopital", 5.0)}, h)
+		_layout_left_panels()
+	elif h != null and h.is_in_forge():
+		_selected_units.erase(h)
+		narrate("forge_entree", {"construction": roundi(h.stats.get_stat("construction"))}, h)
 		_layout_left_panels()
 	elif h != null and h.is_in_library():
 		_selected_units.erase(h)
@@ -3426,9 +3548,12 @@ func _adopt_human(v: Human, pos: Vector2) -> Human:
 	v.suffering_started.connect(_on_suffering)
 	v.healed.connect(_on_healed)
 	v.trained.connect(_on_trained)
-	v.library_full.connect(func(u: Human, lib: Library) -> void:
-		notify(ToastStack.Category.REFUSAL, MSG_LIBRARY_FULL % lib.capacity(), lib.position)
-		speak(u, "refus_bibliotheque"))
+	v.workshop_full.connect(func(u: Human, w: Workshop) -> void:
+		var msg: String = MSG_LIBRARY_FULL if w is Library else MSG_FORGE_FULL
+		notify(ToastStack.Category.REFUSAL, msg % w.capacity(), w.position)
+		speak(u, "refus_bibliotheque" if w is Library else "refus_forge"))
+	# la forge (#86) : il a pris une arme ou une armure en métal céleste
+	v.equipped.connect(_on_equipped)
 	v.exhausted.connect(func(u: Unit) -> void:
 		narrate("epuise", {}, u)
 		speak(u, "epuise"))
@@ -4609,6 +4734,7 @@ func _process(delta: float) -> void:
 	_update_idle(delta)
 	_update_village_mood(delta)
 	_research_tick(delta)
+	_forge_tick(delta)
 	_layout_left_panels()
 	_reveal_selection(delta / maxf(0.01, Engine.time_scale))
 	_refresh_multi_bar()
@@ -5124,6 +5250,11 @@ func _do_right_action(world_pos: Vector2) -> void:
 	# n'est pas abîmée (sinon, on la répare d'abord)
 	if b is Library and (b as Library).is_open() and b.is_own() and b.health.hp >= b.health.max_hp - 0.01:
 		order_library(b as Library)
+		return
+	# la forge (#86) : les soldats et les chevaliers viennent s'équiper ; les
+	# autres y entrent forger
+	if b is Forge and (b as Forge).is_open() and b.is_own() and b.health.hp >= b.health.max_hp - 0.01:
+		order_forge(b as Forge)
 		return
 	# un bâtiment abîmé : on le répare (#45) ; ceux qui portent quelque
 	# chose le déposent en arrivant à la Maison commune. Un bâtiment intact mais
@@ -6215,7 +6346,7 @@ func sound_alarm() -> int:
 	for v: Human in _villagers:
 		if not is_instance_valid(v) or v.is_dead() or v.faction != Unit.Faction.PLAYER:
 			continue
-		if v.is_in_hospital() or v.is_in_cave() or v.is_in_library():
+		if v.is_in_hospital() or v.is_in_cave() or v.is_in_workshop():
 			continue
 		var best: Building = null
 		var best_d: float = INF

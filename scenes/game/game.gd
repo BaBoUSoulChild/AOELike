@@ -4360,9 +4360,10 @@ func help_text() -> String:
 		if not products.is_empty():
 			var parts: Array[String] = []
 			for id: String in products:
-				# « une sorcière » : la classe qui n'a qu'un nom féminin (#78)
+				# « une sorcière » : la classe qui n'a qu'un nom féminin (#78),
+				# ou une barque (#225)
 				var sheet: Dictionary = UnitStats.class_sheet(id)
-				var article: String = "une" if sheet.get("nom", "") == sheet.get("nom_feminin", "") else "un"
+				var article: String = "une" if bool(sheet.get("feminin", false)) or sheet.get("nom", "") == sheet.get("nom_feminin", "") else "un"
 				parts.append("%s %s pour %s" % [article, str(sheet.get("nom", id)).to_lower(),
 					Costs.text(UnitStats.production_cost(id))])
 			return "%s · Produire : %s · %s ailleurs : désélectionner" % [b.display_name(), ", ".join(parts), tap]
@@ -7521,7 +7522,8 @@ func _on_tsunami_finished(ts: Tsunami) -> void:
 	for item: Array in [["batiments", "bâtiment touché", "bâtiments touchés"], ["detruits", "détruit", "détruits"],
 			["emportes", "habitant emporté", "habitants emportés"], ["digues_tenues", "digue a tenu", "digues ont tenu"],
 			["digues_cedees", "digue a cédé", "digues ont cédé"], ["ports", "port frappé", "ports frappés"],
-			["bateaux", "bateau touché", "bateaux touchés"], ["bateaux_perdus", "bateau brisé", "bateaux brisés"]]:
+			["bateaux", "bateau touché", "bateaux touchés"], ["bateaux_perdus", "bateau brisé", "bateaux brisés"],
+			["bateaux_echoues", "bateau jeté à terre", "bateaux jetés à terre"]]:
 		var n: int = int(b[item[0]])
 		if n > 0:
 			parts.append("%d %s" % [n, item[1] if n == 1 else item[2]])
@@ -7538,6 +7540,8 @@ func _on_tsunami_finished(ts: Tsunami) -> void:
 	narrate("tsunami_fini", vars)
 	if int(b["bateaux"]) + int(b["ports"]) > 0:
 		narrate("tsunami_marine", {"bateaux": int(b["bateaux"]), "brises": int(b["bateaux_perdus"]), "ports": int(b["ports"])})
+	if int(b["bateaux_echoues"]) > 0:
+		narrate("bateau_echoue", {"echoues": int(b["bateaux_echoues"])})
 
 ## Reprend un tsunami sauvegardé, là où il en était.
 func restore_tsunami(d: Dictionary) -> Tsunami:

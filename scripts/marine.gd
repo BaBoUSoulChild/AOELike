@@ -13,6 +13,11 @@ static var current: Marine = null
 
 const MSG_NOT_SHORE: String = "Un port se bâtit au bord de l'eau"
 const MSG_NO_CREW: String = "Personne à bord : il faut un équipage"
+## L'écart entre deux bateaux échoués, en pixels, et le nombre de places essayées.
+const BEACH_GAP: float = 190.0
+const BEACH_TRIES: int = 11
+const MSG_AGROUND: String = "La mer s'est retirée : le bateau est posé sur le sable"
+const MSG_STRANDED: String = "Bateau échoué : son équipage le pousse vers l'eau"
 const MSG_BOAT_FULL: String = "Plus de place à bord (%d)"
 const MSG_NO_WALK: String = "Le bateau est trop loin de la rive"
 const MSG_OFFSHORE: String = "Ce banc est trop loin pour une ligne : il faut une barque"
@@ -470,6 +475,7 @@ func _process(delta: float) -> void:
 		for s: Shoal in shoals:
 			s.grow(_grow_in)
 		_repair(_grow_in)
+		_refloat(_grow_in)
 		_storm(_grow_in)
 		_grow_in = 0.0
 	if panel != null:
@@ -536,7 +542,7 @@ func _check_aground() -> void:
 		var on: bool = not dry.is_empty() and dry.has(SaveGame.tile_of(b))
 		if on and not b.aground:
 			game.narrate("bateau_sable", {"bateau": b.the_name()}, null)
-		b.aground = on
+		b.aground = on or b.is_stranded()
 	# là où l'eau s'est retirée, plus de poissons à voir
 	for s: Shoal in shoals:
 		s.visible = dry.is_empty() or not dry.has(SaveGame.tile_of(s))
@@ -557,21 +563,66 @@ func tsunami_struck(ts: Tsunami) -> void:
 		else:
 			p.take_damage(dmg, null)
 	for b: Boat in boats.duplicate():
-		b.aground = false
-		if b.is_dead() or not _in_path(ts, b.position):
+		b.aground = b.is_stranded()
+		if b.is_dead() or b.is_stranded() or not _in_path(ts, b.position):
 			continue
-		var share: float = tsunami_share(b.shore_metres()) * ts.magnitude
+		var from_shore: float = b.shore_metres()
+		var share: float = tsunami_share(from_shore) * ts.magnitude
 		ts.tally["bateaux"] = int(ts.tally["bateaux"]) + 1
-		b.beached = b.shore_metres() < Tsunami.num("bateau_large_metres", 30.0)
+		b.beached = from_shore < Tsunami.num("bateau_large_metres", 30.0)
 		b.take_damage(b.health.max_hp * share, null)
 		if b.is_dead():
 			ts.tally["bateaux_perdus"] = int(ts.tally["bateaux_perdus"]) + 1
 		else:
 			b.beached = false
+			if from_shore <= Tsunami.num("bateau_cote_metres", 15.0) and _throw_ashore(b, ts.magnitude):
+				ts.tally["bateaux_echoues"] = int(ts.tally.get("bateaux_echoues", 0)) + 1
 	for s: Shoal in shoals:
 		if not s.offshore and _in_path(ts, s.position):
 			s.scatter(Tsunami.num("banc_vide", 120.0), Tsunami.num("banc_retour", 1.5),
 				Tsunami.num("banc_mois", 1.0) * GameClock.MONTH_SECONDS)
+
+## La vague porte ce bateau dans les terres, tout droit depuis la mer, plus
+## loin selon la force. Faux s'il n'y a pas de place où le poser.
+func _throw_ashore(b: Boat, force: int) -> bool:
+	var land: PathGrid = PathGrid.current
+	if land == null:
+		return false
+	var c: Vector2i = land.nearest_free(PathGrid.cell_of(b.position), 96)
+	if c.x < 0:
+		return false
+	var shore: Vector2 = PathGrid.cell_center(c)
+	var inland: Vector2 = shore - b.position
+	if inland.length_squared() < 1.0:
+		return false
+	var metres: float = Tsunami.num("bateau_jete", 2.0) + Tsunami.num("bateau_jete_par_magnitude", 2.0) * force
+	var aim: Vector2 = shore + inland.normalized() * metres * Echelle.pixels_per_ground_metre(inland)
+	var along: Vector2 = Vector2(-inland.y, inland.x).normalized()
+	var beach: Vector2 = Vector2.INF
+	for i in BEACH_TRIES:
+		# 0, puis de part et d'autre, de plus en plus loin
+		var side: float = ceilf(i / 2.0) * (1.0 if i % 2 == 1 else -1.0)
+		c = land.nearest_free(PathGrid.cell_of(aim + along * side * BEACH_GAP), 32, PathGrid.cell_space(shore))
+		if c.x >= 0 and _beach_is_free(PathGrid.cell_center(c)):
+			beach = PathGrid.cell_center(c)
+			break
+	if beach == Vector2.INF:
+		return false
+	b.strand(beach, b.position)
+	return true
+
+## Aucun autre bateau échoué trop près de cette place.
+func _beach_is_free(at: Vector2) -> bool:
+	return not boats.any(func(o: Boat) -> bool: return o.is_stranded() and o.beach_point().distance_to(at) < BEACH_GAP * 0.8)
+
+## L'eau partie, l'équipage d'un bateau échoué le pousse jusqu'à la mer.
+func _refloat(seconds: float) -> void:
+	for ts: Tsunami in game.get_tsunamis():
+		if ts.phase == Tsunami.Phase.WAVE or ts.phase == Tsunami.Phase.STAY or ts.phase == Tsunami.Phase.EBB:
+			return
+	for b: Boat in boats:
+		if not b.is_dead() and b.push_to_sea(seconds):
+			game.notify(ToastStack.Category.PRODUCTION, "%s flotte de nouveau" % b.the_name(true), b.position)
 
 ## La part de ses PV qu'un bateau perd par point de force, à cette distance
 ## de la rive.
@@ -755,6 +806,9 @@ func _able(list: Array[Boat]) -> Array[Boat]:
 		if is_instance_valid(b) and b.can_sail():
 			out.append(b)
 	if out.is_empty() and not list.is_empty():
+		if list[0].has_crew():
+			game.notify(ToastStack.Category.REFUSAL, MSG_STRANDED if list[0].is_stranded() else MSG_AGROUND, list[0].position)
+			return out
 		game.notify(ToastStack.Category.REFUSAL, MSG_NO_CREW, list[0].position)
 		game.narrate("bateau_vide", {"bateau": list[0].the_name()})
 	return out

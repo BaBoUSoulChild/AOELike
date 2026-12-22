@@ -12,6 +12,7 @@ De quoi vivre et voyager sur l'eau. Il y en a trois : la [barque de pêche](barq
 - Un bateau ne passe pas d'un lac à la mer : chaque plan d'eau est à part.
 - À bord, on se repose, à l'abri des bêtes et du froid.
 - **Coulé**, le bateau sombre. À moins de {bateaux.nage} m de la rive, ses occupants la rejoignent à la nage ; plus loin, ils se noient.
+- **Échoué**, jeté à terre par un [tsunami](tsunami), il ne navigue plus. Envoyez des habitants à bord : l'eau partie, ils le poussent jusqu'à la mer. Seule, une personne met {bateaux.pousse_barque} s pour une barque, {bateaux.pousse_transport} s pour un transport et {bateaux.pousse_guerre} s pour un navire de guerre ; à plusieurs, c'est d'autant plus rapide.
 - Pendant l'[orage](meteo), un bateau hors d'un quai perd 1 PV toutes les {bateaux.orage} secondes.
 
 ## Ce que ça change

@@ -28,6 +28,8 @@ const SWIM_METRES: float = 15.0
 const BOB_PIXELS: float = 2.0
 const BOB_TIME: float = 2.8
 ## Le temps de couler, puis l'épave disparaît.
+## La vague qui le jette à terre, en pixels par seconde.
+const STRAND_SPEED: float = 260.0
 const SINK_TIME: float = 3.5
 const SINK_DEPTH: float = 46.0
 ## Le sillage : un point toutes les tant de secondes, qui s'efface.
@@ -120,6 +122,12 @@ var fetching: bool = false
 var beached: bool = false
 ## L'eau s'est retirée sous lui (#229) : posé sur le sable, il ne bouge plus.
 var aground: bool = false
+## Jeté à terre par un tsunami (#229) : le point d'eau où il retournera quand
+## son équipage l'aura poussé ; INF s'il flotte.
+var refloat_goal: Vector2 = Vector2.INF
+## Où la vague l'a laissé, et la part du chemin déjà refaite vers l'eau (0 à 1).
+var _beach: Vector2 = Vector2.INF
+var _pushed: float = 0.0
 ## À quai d'un chantier naval, on le répare (#226) ; Marine le règle.
 var repairing: bool = false
 
@@ -201,7 +209,7 @@ func forget(h: Human) -> void:
 
 ## Le point de la terre ferme le plus proche de lui ; à quai, le pied du port.
 func shore_point(toward: Vector2 = Vector2.INF) -> Vector2:
-	var port: Port = Marine.port_beside(position)
+	var port: Port = Marine.port_beside(position) if not is_stranded() else null
 	if port != null:
 		return port.gate()
 	var land: PathGrid = PathGrid.current
@@ -211,12 +219,15 @@ func shore_point(toward: Vector2 = Vector2.INF) -> Vector2:
 		PathGrid.cell_space(toward) if toward != Vector2.INF else Vector2.INF)
 	return PathGrid.cell_center(c) if c.x >= 0 else position
 
-## Sa distance à la rive, en mètres au sol.
+## Sa distance à la rive, en mètres au sol ; nulle à quai, si grand que soit
+## le port.
 func shore_metres() -> float:
+	if not is_stranded() and Marine.port_beside(position) != null:
+		return 0.0
 	return Echelle.ground_distance(position, shore_point())
 
 func is_ashore() -> bool:
-	return Marine.port_beside(position) != null or shore_metres() <= BOARD_METRES
+	return is_stranded() or Marine.port_beside(position) != null or shore_metres() <= BOARD_METRES
 
 ## Quelqu'un peut-il monter à bord d'ici ? Il est au bord de l'eau, face au
 ## bateau (ou au pied du port), et le bateau est à la rive.
@@ -244,6 +255,8 @@ func refusal_text() -> String:
 
 ## Ce qu'il faut faire d'un bateau vide, en une phrase.
 func empty_hint() -> String:
+	if is_stranded():
+		return "Échoué : envoyez des habitants à bord, ils le pousseront à l'eau."
 	return "Personne à bord : sélectionnez des habitants, puis visez le bateau."
 
 ## Une place sur la rive pour chacun de ceux qui descendent.
@@ -349,6 +362,44 @@ func _move_towards(dest: Vector2, delta: float, reach: Vector2, _aim_offset: Vec
 		position += velocity * delta
 	return false
 
+# -------------------------------------------------------------------------------
+# Jeté à terre par un tsunami (#229)
+# -------------------------------------------------------------------------------
+func is_stranded() -> bool:
+	return refloat_goal != Vector2.INF
+
+## Où la vague l'a laissé.
+func beach_point() -> Vector2:
+	return _beach
+
+## La vague le porte jusqu'à ce point de la terre ; il repartira de `sea`.
+func strand(beach: Vector2, sea: Vector2) -> void:
+	stop()
+	refloat_goal = sea
+	aground = true
+	_beach = beach
+	_pushed = 0.0
+	velocity = Vector2.ZERO
+
+## Son équipage le pousse : plus ils sont nombreux, plus il va vite. Vrai
+## quand il flotte de nouveau.
+func push_to_sea(seconds: float) -> bool:
+	if not is_stranded() or not has_crew():
+		return false
+	_pushed = minf(1.0, _pushed + seconds * passengers.size() / maxf(1.0, sheet_value("remise_a_l_eau", 30.0)))
+	if _pushed < 1.0:
+		return false
+	position = refloat_goal
+	refloat_goal = Vector2.INF
+	aground = false
+	_pushed = 0.0
+	return true
+
+## Il glisse vers sa place : porté par la vague, puis poussé vers l'eau.
+func _slide(delta: float) -> void:
+	var at: Vector2 = _beach.lerp(refloat_goal, _pushed)
+	position = position.move_toward(at, STRAND_SPEED * delta)
+
 ## Jamais d'écart qui pousserait la coque sur le sable.
 func _separate(delta: float) -> void:
 	if not is_settled() or aground or crowd == null or _grid() == null:
@@ -375,6 +426,8 @@ func crowds_with(other: Unit) -> bool:
 	return other is Boat
 
 func _update_state(delta: float) -> void:
+	if is_stranded():
+		_slide(delta)
 	_prune()
 	for h: Human in passengers:
 		h.position = position
@@ -551,6 +604,8 @@ func _update_death(delta: float) -> void:
 # -------------------------------------------------------------------------------
 ## Ce qu'il fait en ce moment, en mots.
 func state_text() -> String:
+	if is_stranded():
+		return "échoué, remis à l'eau à %d %%" % floori(_pushed * 100.0) if has_crew() else "échoué sur la plage"
 	if aground:
 		return "posé sur le sable"
 	if repairing:
@@ -566,9 +621,15 @@ func state_text() -> String:
 	return "à l'arrêt" if has_crew() else "sans équipage"
 
 func to_dict() -> Dictionary:
-	return {"classe": class_id, "p": SaveGame.v2(position), "pv": health.hp, "cap": _sector,
+	var d: Dictionary = {"classe": class_id, "p": SaveGame.v2(position), "pv": health.hp, "cap": _sector,
 		"port": SaveGame.vi(home.tiles[0]) if is_instance_valid(home) and not home.tiles.is_empty() else []}
+	if is_stranded():
+		d["echoue"] = {"plage": SaveGame.v2(_beach), "eau": SaveGame.v2(refloat_goal), "pousse": _pushed}
+	return d
 
 func load_dict(d: Dictionary) -> void:
 	health.hp = clampf(float(d.get("pv", health.max_hp)), 1.0, health.max_hp)
 	_sector = posmod(int(d.get("cap", _sector)), 8)
+	if d.get("echoue") is Dictionary:
+		strand(SaveGame.to_v2(d["echoue"].get("plage")), SaveGame.to_v2(d["echoue"].get("eau")))
+		_pushed = clampf(float(d["echoue"].get("pousse", 0.0)), 0.0, 1.0)

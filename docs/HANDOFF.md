@@ -813,7 +813,7 @@ Ordre suivi : #223, #224, #225, #226, #227, #229. #228 (îlots) : question posé
 - **#223 Socle** : `Marine` (`scripts/marine.gd`, un seul par partie, `Marine.current`) tient les plans d'eau, les ports, les bateaux, les ordres et la fiche (`scenes/ui/boat_panel.gd`). `Boat extends Unit` (`scenes/entities/boat.gd`), fiches dans `classes.cfg` (`famille = "bateau"`). `PathGrid.sea` est la grille inverse de `PathGrid.current`. `Port extends Building` : `side` (le côté de l'eau), `quay`, `berths`. Clé `rive = true` dans `batiments.cfg` ; `Marine.site_side()` dit si une place convient, `snap_site()` cale le fantôme.
 - **#224 Pêche à la ligne** : `Shoal extends ResourceNode` (`scripts/shoal.gd`, `carte.cfg [bancs]`), dans une couche « Bancs » sous les personnages ; geste `UnitAnimations.FISH` (`make_humans_v2.py`, outil `rod`), `FishingLine` trace le fil depuis `Villager.ROD_TIPS` (à recopier si les poses changent, affiché par `--coups`).
 - **#225 Barque** : `FishingBoat` (banc, filet, port, et recommence). **#226 Chantier naval** : technique `construction_navale`, réparation à quai (`Marine._repair`). **#227 Navire de guerre** : `WarShip`, l'attaque est multipliée par les soldats à bord ; les volées sont tracées par `_draw`.
-- **#229** : `Marine._storm` (`meteo.cfg [mer]`), `Marine.tsunami_struck` (`apocalypses.cfg [tsunami]`), bateaux posés sur le sable aux signes.
+- **#229** : `Marine._storm` (`meteo.cfg [mer]`), `Marine.tsunami_struck` (`apocalypses.cfg [tsunami]`), bateaux posés sur le sable aux signes. Un bateau de la côte qui survit est jeté à terre (`Marine._throw_ashore`, `Boat.strand`) ; ses occupants le repoussent (`Boat.push_to_sea`, `remise_a_l_eau` dans `classes.cfg`).
 - **Dessins** : `make_boats.py` et `make_ports.py` ; `make_snow_v2.py` rejoue ce dernier. Zones de clic et foyers des ports affichés par le script, à recopier dans `Port.LOOKS`.
 - **Récits** : narrateur, bulles et 7 articles sous le thème « La pêche et la mer ».
 - **Menu « Construire »** : lignes resserrées quand il ne tient plus à l'écran.
@@ -828,7 +828,7 @@ Toutes celles des tickets, dans les fichiers cités. Choix de Claude à confirme
 - L'ennemi ne vient pas encore par la mer (#230) : le navire de guerre ne sert que contre ce qui s'approche de la côte, et en Conquête si le camp est près de l'eau.
 - Le transport n'a d'intérêt que pour longer la côte ou couper par un lac, tant qu'il n'y a pas d'îlots (#228).
 - L'atelier de dessin est à republier après la fusion ; les bateaux n'ont pas de tête en vue de loin (`LodLayer`), ils restent dessinés.
-- Pas joué dans le navigateur : à faire par le PO dans la version en ligne.
+- Joué dans Chromium (port, barques, ligne, tsunami, sauvegarde) ; le chantier naval et ses navires ne l'ont pas été, le téléphone non plus.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

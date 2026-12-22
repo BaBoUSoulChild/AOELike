@@ -227,6 +227,9 @@ static func values() -> Dictionary:
 		# la pêche et la marine (sprint 23) : classes.cfg, batiments.cfg, carte.cfg
 		"bateaux.marge": SelectionPanel._decimal(Echelle.metres_per_tile() / PathGrid.CELLS_PER_TILE, 1),
 		"bateaux.nage": roundi(Boat.SWIM_METRES),
+		"bateaux.pousse_barque": roundi(float(UnitStats.class_sheet("barque").get("remise_a_l_eau", 20.0))),
+		"bateaux.pousse_transport": roundi(float(UnitStats.class_sheet("transport").get("remise_a_l_eau", 60.0))),
+		"bateaux.pousse_guerre": roundi(float(UnitStats.class_sheet("guerre").get("remise_a_l_eau", 80.0))),
 		"bateaux.orage": roundi(Weather.sea_storm_seconds()),
 		"peche.ligne": roundi(Shoal.CAST_METRES),
 		"peche.prise": roundi(float(villager.get("recolte", 10)) * Shoal.CATCH_SHARE),

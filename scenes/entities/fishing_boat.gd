@@ -33,7 +33,7 @@ func fisherman() -> Human:
 	return passengers[0] if not passengers.is_empty() else null
 
 func is_fishing() -> bool:
-	return job == Job.FISHING and velocity.length_squared() <= 1.0
+	return job == Job.FISHING and not aground and velocity.length_squared() <= 1.0
 
 func _look_state() -> String:
 	if is_fishing():

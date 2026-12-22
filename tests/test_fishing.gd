@@ -134,6 +134,9 @@ func _check_offshore_refusal() -> void:
 func _check_boat_loop() -> void:
 	port = build_port("port_peche", shore_site("port_peche", true))
 	game._wood = 500
+	game._select_building(port)
+	check(game.help_text().contains("une barque de pêche"), "l'aide du port : %s" % game.help_text())
+	game._select_building(null)
 	check(game.produce("barque", port), "le port construit une barque")
 	check(game._population_total() == game.population_used(), "elle ne prend pas de place")
 	port._time_left = 0.2

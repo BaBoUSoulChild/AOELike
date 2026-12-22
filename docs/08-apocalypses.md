@@ -138,7 +138,7 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en
 | Mode Cataclysme | bouton « Tsunami » seulement s'il y a une mer ; le bouton attend que l'eau soit retirée | 🟢 |
 | Sauvegarde | un tsunami en cours reprend là où il en était (clé `tsunamis`) | 🟢 |
 | Ports et chantiers navals (#229) | touchés avant tous les autres bâtiments, dégâts × 1,5 🟡 ; aucune digue ne protège le quai | 🟢 🟡 |
-| Bateaux (#229) | aux signes, ceux du bord se posent sur le sable et ne bougent plus ; la vague leur retire 40 % 🟡 de leurs PV max par point de force à moins de 15 m de la rive, 5 % 🟡 à plus de 30 m. La parade : les envoyer au large avant les signes. Le bilan compte les bateaux touchés et coulés | 🟢 🟡 |
+| Bateaux (#229) | aux signes, ceux du bord se posent sur le sable et ne bougent plus ; la vague leur retire 40 % 🟡 de leurs PV max par point de force à moins de 15 m de la rive, 5 % 🟡 à plus de 30 m. Celui de la côte qui ne se brise pas (forces 1 et 2) est jeté à terre, de 2 m 🟡 plus 2 m 🟡 par point de force ; son équipage le pousse à l'eau (20 s 🟡 de travail pour une barque, 60 🟡 pour un transport, 80 🟡 pour un navire de guerre, divisées par le nombre à bord). La parade : les envoyer au large avant les signes. Le bilan compte les bateaux touchés, coulés et jetés à terre | 🟢 🟡 |
 | Bancs de la côte (#229) | vides pendant 2 min 🟡, puis une fois et demie plus fournis pendant un mois 🟡 | 🟢 🟡 |
 | Pas encore | coquillages et limon fertile, la technique « Digues » (#85) | ⚪ |
 

@@ -15,6 +15,7 @@ func run() -> void:
 	_check_shares()
 	await _check_signs()
 	await _check_wave()
+	await _check_stranded()
 	await _check_shoals()
 	await _check_storm()
 
@@ -54,6 +55,9 @@ func _check_signs() -> void:
 	await frames(2)
 	check(boat.aground and not boat.can_sail(), "aux signes, la barque à quai est posée sur le sable")
 	check(boat.state_text() == "posé sur le sable", "sa fiche le dit")
+	(boat as FishingBoat).job = FishingBoat.Job.FISHING
+	check(not (boat as FishingBoat).is_fishing(), "sur le sable, pas de filet à l'eau")
+	(boat as FishingBoat).job = FishingBoat.Job.NONE
 	ts.queue_free()
 	await frames(3)
 	check(not boat.aground and boat.can_sail(), "l'eau revenue, elle flotte")
@@ -87,6 +91,49 @@ func _check_wave() -> void:
 	ts.queue_free()
 	gone(far)
 	gone(sailor)
+	await frames(2)
+
+func _check_stranded() -> void:
+	var yard: Port = build_port("chantier_naval", shore_site("chantier_naval", true, 0.5))
+	var ship: Boat = marine.launch("guerre", yard)
+	check(ship.shore_metres() == 0.0, "à quai, un navire est à la rive, même au grand chantier naval")
+	gone(ship)
+	var ts: Tsunami = _tsunami(2)
+	ts.phase = Tsunami.Phase.WAVE
+	var boat: Boat = marine.add_boat("transport", marine.nearest_in_basin(marine.basin_at(port.quay), port.quay, port.quay))
+	var sea: Vector2 = boat.position
+	await frames(2)
+	marine.tsunami_struck(ts)
+	check(boat.is_stranded() and int(ts.tally["bateaux_echoues"]) == 1, "force 2 : le bateau de la côte est jeté à terre")
+	await wait_until(func() -> bool: return not game.is_water_at(boat.position), 4.0)
+	check(not game.is_water_at(boat.position) and not PathGrid.current.is_blocked_at(boat.beach_point()), "la vague l'a porté sur la terre ferme")
+	check(boat.state_text() == "échoué sur la plage", "sa fiche le dit")
+	var second: Boat = marine.add_boat("barque", sea)
+	marine.tsunami_struck(ts)
+	check(second.is_stranded() and second.beach_point().distance_to(boat.beach_point()) > 120.0, "un deuxième bateau échoue à côté, pas dessus")
+	gone(second)
+	var hands: Array[Human] = [human_at(boat.shore_point()), human_at(boat.shore_point())]
+	check(marine.order_board(boat, hands).size() == 2, "on y envoie deux habitants")
+	await wait_until(func() -> bool: return boat.passengers.size() == 2, 8.0)
+	check(boat.passengers.size() == 2, "ils le rejoignent à pied")
+	marine._refloat(100.0)
+	check(boat.is_stranded() and boat._pushed == 0.0, "tant que l'eau est là, on ne pousse pas")
+	game._on_tsunami_finished(ts)
+	ts.phase = Tsunami.Phase.DONE
+	marine.select([boat] as Array[Boat])
+	marine.order(sea)
+	check(not boat._moving, "échoué, il n'obéit pas")
+	marine._refloat(15.0)
+	check(absf(boat._pushed - 0.5) < 0.1, "à deux, la moitié du chemin en 15 s")
+	var copy := Boat.make("transport")
+	game._units_container.add_child(copy)
+	copy.load_dict(boat.to_dict())
+	check(copy.is_stranded() and is_equal_approx(copy._pushed, boat._pushed), "une sauvegarde le garde échoué, à mi-chemin")
+	copy.queue_free()
+	marine._refloat(20.0)
+	check(not boat.is_stranded() and boat.position == sea and boat.can_sail(), "poussé jusqu'au bout, il flotte et repart")
+	ts.queue_free()
+	gone(boat)
 	await frames(2)
 
 func _check_shoals() -> void:

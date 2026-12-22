@@ -1,7 +1,7 @@
 # Les camps de récolte
 
 ## Ce que c'est
-Deux petits dépôts à bâtir près des ressources : le **camp de bûcheron**, pour le bois, et le **camp de mineur**, pour l'or et la pierre. Un appentis de planches de {camp.emprise} m de côté, des rondins ou des blocs de pierre devant.
+Deux petits dépôts à bâtir près des ressources : le **camp de bûcheron**, pour le bois, et le **camp de mineur**, pour l'or, la pierre et le [métal céleste](meteorites). Un appentis de planches de {camp.emprise} m de côté, des rondins ou des blocs de pierre devant.
 
 ## Comment ça marche
 - Le camp de bûcheron coûte {camp_bucheron.cout}, le camp de mineur {camp_mineur.cout}. Chacun a {camp.pv} PV et se construit en bois, comme les autres [chantiers](construction).

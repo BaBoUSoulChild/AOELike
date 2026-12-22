@@ -135,7 +135,9 @@ static func products(id: String) -> Array[String]:
 	return out
 
 ## Les ressources qu'un camp accepte en dépôt (#135), en ResourceNode.Type.
-const DEPOT_NAMES: Dictionary = {"bois": 0, "or": 1, "nourriture": 2, "pierre": 3}
+const DEPOT_NAMES: Dictionary = {"bois": 0, "or": 1, "nourriture": 2, "pierre": 3, "metal": 4}
+## Leurs noms dans les textes du jeu.
+const DEPOT_LABELS: Dictionary = {"metal": "métal céleste"}
 
 static func depot_types(id: String) -> Array[int]:
 	var out: Array[int] = []
@@ -144,11 +146,11 @@ static func depot_types(id: String) -> Array[int]:
 			out.append(int(DEPOT_NAMES[str(name)]))
 	return out
 
-## « bois », « or et pierre » : ce qu'il accepte, en mots.
+## « bois », « or, pierre et métal céleste » : ce qu'il accepte, en mots.
 static func depot_text(id: String) -> String:
 	var names: Array[String] = []
 	for name: Variant in sheet(id).get("depot", []):
-		names.append(str(name))
+		names.append(str(DEPOT_LABELS.get(str(name), str(name))))
 	if names.size() <= 1:
 		return "".join(names)
 	return ", ".join(names.slice(0, names.size() - 1)) + " et " + names[names.size() - 1]

@@ -17,7 +17,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Règle | Valeur | Statut |
 |---|---|---|
 | Stock de départ | **200 nourriture et 200 bois**, ni or ni pierre ; réglable dans `resources/carte.cfg`, section `[reserves]` (#148, sprint 17 ; 100 bois avant) | 🔵 (décision 67) 🟢 |
-| Point de dépôt | Le dépôt le plus proche qui accepte la charge : la Maison commune (toutes les ressources), le camp de bûcheron (bois) ou le camp de mineur (or et pierre), #135. La nourriture va à la Maison commune. | 🟢 |
+| Point de dépôt | Le dépôt le plus proche qui accepte la charge : la Maison commune (toutes les ressources), le camp de bûcheron (bois) ou le camp de mineur (or, pierre et, depuis le 22/12, métal céleste), #135. La nourriture va à la Maison commune. | 🟢 |
 | Bandeau | Un compteur avec icône par ressource. En jeu : bois, pierre, or, nourriture (un jambon), population. | 🟢 |
 | Alimentation | 10 de nourriture par humain et par mois, avec le nombre de mois de réserve affiché. La consommation du bandeau (« −30/mois ») reste discrète tant que les réserves couvrent plus d'un mois, et passe en rouge sinon (#148). | 🔵 (#68) 🟢 |
 | Limite de stockage | Aucune pour l'instant. Si la Maison commune reçoit une limite, des zones de stockage par ressource prendront le relais. | 🟡 idée du PO (#94) |

@@ -322,6 +322,7 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B5 : un soldat, clic droit sur la forge : il va à la porte, prend l'arme et l'armure, une lueur bleutée l'entoure ; un second soldat reçoit « Rien à prendre à la forge ».
 - B6 : sauvegarder avec un forgeron dedans, une commande en cours et un soldat équipé, recharger : tout est au même point.
 - B7 : détruire la forge : le forgeron sort.
+- B8 : un camp de mineur près d'un cratère : le villageois qui extrait le métal céleste le dépose au camp (« +N métal céleste déposé ») au lieu de rentrer à la Maison commune.
 
 ## La faille qui touche l'eau : une gorge (demande du PO du 21/12)
 - A : `water` (10 vérifications sur la faille), `earthquake`, `encyclopedia`, `narrator`, `save`.

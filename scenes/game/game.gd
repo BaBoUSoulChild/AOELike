@@ -8301,7 +8301,7 @@ func _on_camp_sailed(i: int, _group: Array, landing: Vector2) -> void:
 		return
 	var vars: Dictionary = _camp_vars(i)
 	vars["cote"] = "la mer, %s" % direction_text(landing - _town_center.position)
-	notify(ToastStack.Category.ALERT, "Des barques quittent le port ennemi : %s" % vars["composition"], enemy_camp.port.position)
+	notify(ToastStack.Category.ALERT, "Un raid quitte le port ennemi : %s" % vars["composition"], enemy_camp.port.position)
 	_raid_in_sight(landing)
 	narrate("camp_attaque_mer", vars)
 

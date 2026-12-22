@@ -14,7 +14,7 @@ Recette en jeu par un script de capture (Godot sous écran virtuel, 1280 × 720)
 | B1 Annonce | « Une vague ennemie approche par la mer, à l'est : dans 1 min », la plage désignée | ✅ |
 | B2 Interception | Le navire de guerre coule une barque au large : 6 noyés, toast et récit | ✅ |
 | B3 Débarquement | L'autre touche la plage près du port, 6 ennemis descendent, elle repart avec un seul rameur ; soldats et archers repoussent la vague | ✅ |
-| B4 Conquête | Le port des pillards sur la côte, deux barques en partent | ✅ |
+| B4 Conquête | Le port des pillards sur la côte, une barque de 6 ennemis en part | ✅ |
 | B4 Port détruit | Les attaques suivantes viennent à pied : joué par `test_enemy_port` | ✅ niveau A |
 
 Sur 12 cartes de Conquête tirées au hasard : le port ennemi a toujours trouvé sa place (de 161 à 212 m du village), les barques aussi leur plage.
@@ -24,6 +24,7 @@ Trouvés et corrigés pendant la recette :
 - Un seul navire de guerre coulait tout le raid en 6 secondes : la barque passe de 160 à 300 PV.
 - Deux barques d'un même raid se chevauchaient : elles s'écartent davantage.
 - Le jeu s'arrêtait un cinquième de seconde au choix de la plage : il ne regarde plus que la côte.
+- Les textes annonçaient « des barques » même quand il n'y en a qu'une (jusqu'à 6 ennemis) : tournures neutres.
 
 ## Points à surveiller
 - Pas joué dans le navigateur ni sur téléphone.

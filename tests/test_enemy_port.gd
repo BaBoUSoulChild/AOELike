@@ -34,7 +34,7 @@ func run() -> void:
 	await frames(2)
 	check(marine.raid_boats.size() == 1 and camp.attackers_left() == 3, "l'attaque 3 prend la mer")
 	var boat: RaidBoat = marine.raid_boats[0]
-	check(Echelle.ground_distance(boat.position, port.quay) < 15.0 and game._toasts.find_toast("Des barques quittent le port ennemi : 3 pillards") != null,
+	check(Echelle.ground_distance(boat.position, port.quay) < 15.0 and game._toasts.find_toast("Un raid quitte le port ennemi : 3 pillards") != null,
 		"du quai de son port, et on le dit")
 	# en mer, partie enregistrée et reprise
 	var d: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.capture(game)))

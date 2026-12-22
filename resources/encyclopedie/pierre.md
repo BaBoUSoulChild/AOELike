@@ -7,7 +7,7 @@ Le granit de Bretagne, taillé dans les carrières. Il sert à bâtir en dur : u
 
 ## Comment ça marche
 - Chaque carrière contient {ressource.quantite} pierre. Il y en a {jeu.carrieres} sur la carte.
-- Clic droit sur une carrière avec des villageois sélectionnés : ils la taillent, puis rapportent la pierre à la [Maison commune](town-center). Le compteur de pierre est en haut à gauche, à côté du bois.
+- Clic droit sur une carrière avec des villageois sélectionnés : ils la taillent à la pioche, à grands coups qui font des étincelles, puis rapportent la pierre à la [Maison commune](town-center). Le compteur de pierre est en haut à gauche, à côté du bois.
 - Une carrière épuisée reste vide. Les tailleurs passent d'eux-mêmes à une carrière voisine, à {villageois.voisinage} m au plus ; sinon, ils rapportent leur pierre et attendent vos ordres.
 
 ![Une carrière épuisée](res://assets/shared/resources/stone_rock_empty.png)

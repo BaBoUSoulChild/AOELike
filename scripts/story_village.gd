@@ -1,0 +1,200 @@
+extends RefCounted
+
+class_name StoryVillage
+
+## La ville du mode Histoire (demande du PO du 22/12) : posée en dur sur une
+## carte fixe, terminée et au travail dès la première seconde. Bâtiments,
+## troupes, bateaux, récolteurs : tout vient de resources/histoire.cfg.
+## Elle ne sert qu'au départ ; ensuite, c'est une partie comme les autres.
+
+const PATH: String = "res://resources/histoire.cfg"
+## Les ressources d'un métier, dans l'ordre des tâches.
+const JOBS: Dictionary = {"bois": ResourceNode.Type.WOOD, "or": ResourceNode.Type.GOLD, "pierre": ResourceNode.Type.STONE}
+
+static var _cfg: ConfigFile = null
+
+static func cfg() -> ConfigFile:
+	if _cfg == null:
+		_cfg = ConfigFile.new()
+		var err: Error = _cfg.load(PATH)
+		if err != OK:
+			push_error("Histoire illisible (%s) : erreur %d" % [PATH, err])
+	return _cfg
+
+static func value(key: String, fallback: Variant) -> Variant:
+	return cfg().get_value("ville", key, fallback)
+
+static func seed_value() -> int:
+	return int(cfg().get_value("carte", "graine", 1))
+
+static func pop_limit() -> int:
+	return int(value("population_max", 50))
+
+static func research_factor() -> float:
+	return maxf(1.0, float(cfg().get_value("general", "recherche", 1.0)))
+
+## La tuile de la forêt où tombent les météorites.
+static func meteor_tile() -> Vector2i:
+	var t: Array = cfg().get_value("carte", "meteorite", [0, 0])
+	return Vector2i(int(t[0]), int(t[1]))
+
+## Avant de poser la carte : pas un arbre là où sera la ville.
+static func clear_plan(plan: MapGen) -> void:
+	var r: Array = cfg().get_value("carte", "clairiere", [0, 0, 0, 0])
+	for y in range(int(r[1]), int(r[1]) + int(r[3])):
+		for x in range(int(r[0]), int(r[0]) + int(r[2])):
+			var t := Vector2i(x, y)
+			if plan.in_bounds(t) and plan.thing_at(t) == MapGen.Thing.TREE:
+				plan.things[plan.index(t)] = MapGen.Thing.NONE
+				plan.tree_size.erase(t)
+				plan.tree_species.erase(t)
+
+var game: Node2D = null
+var _ports: Dictionary = {}
+
+func _init(g: Node2D) -> void:
+	game = g
+
+func build() -> void:
+	var stock: Dictionary = {}
+	for k: String in ["bois", "pierre", "or", "nourriture"]:
+		stock[k] = int(cfg().get_value("reserves", k, 0))
+	game._wood = stock["bois"]
+	game._stone = stock["pierre"]
+	game._gold = stock["or"]
+	game._food = stock["nourriture"]
+	for id: Variant in value("techniques", []):
+		Techniques.discover(str(id))
+	for e: Array in value("batiments", []):
+		_place(str(e[0]), Vector2i(int(e[1]), int(e[2])))
+	for e: Array in value("ports", []):
+		var tile: Vector2i = Vector2i(int(e[1]), int(e[2]))
+		var n: int = BuildingCatalog.footprint_tiles(str(e[0]))
+		game.clear_area(tile - Vector2i.ONE * n, Vector2i.ONE * n * 3)
+		_ports[str(e[0])] = _place(str(e[0]), game.marine.snap_site(str(e[0]), tile))
+	_enrich_mines()
+	_line_up_troops()
+	_launch_boats()
+	_send_to_work()
+	_post_volunteers()
+
+## Un bâtiment terminé, en pierre s'il existe en pierre.
+func _place(type_id: String, tile: Vector2i) -> Building:
+	var n: int = BuildingCatalog.footprint_tiles(type_id)
+	game.clear_area(tile, Vector2i(n, n))
+	if not game.can_place(type_id, tile):
+		push_error("Histoire : pas de place pour %s en %s" % [type_id, tile])
+	var material: String = "pierre" if BuildingCatalog.materials(type_id).has("pierre") else "bois"
+	return game.restore_building(type_id, tile, material, true)
+
+## L'or et la pierre autour des camps de mineur : assez pour que les mineurs
+## travaillent toute la démonstration.
+func _enrich_mines() -> void:
+	var amount: int = int(cfg().get_value("reserves", "gisement", 100))
+	for b: Building in game._buildings:
+		if b.type_id != "camp_mineur":
+			continue
+		for r: ResourceNode in game._resource_nodes:
+			if r.resource_type in [ResourceNode.Type.GOLD, ResourceNode.Type.STONE] \
+					and IsoUtils.screen_to_tile(r.position).distance_to(IsoUtils.screen_to_tile(b.position)) < 10.0:
+				r.quantity = amount
+				r._initial = amount
+
+## Les troupes en ligne, une tuile entre deux hommes.
+func _line_up_troops() -> void:
+	for e: Array in value("troupes", []):
+		for i in int(e[1]):
+			game._spawn_villager_at(int(e[2]) + i, int(e[3]), str(e[0]))
+
+func _launch_boats() -> void:
+	var waiting: bool = true
+	for e: Array in value("bateaux", []):
+		var port: Port = _ports.get(str(e[1])) as Port
+		if port == null or port.quay == Vector2.INF:
+			continue
+		var boat: Boat = game.marine.add_boat(str(e[0]), Vector2.ZERO)
+		boat.position = game.marine.berth_for(port, boat)
+		boat.home = port
+		boat._face(IsoUtils.tile_to_screen(port.side.x, port.side.y))
+		for c: Variant in e[2]:
+			var h: Human = _villager_near(port.tiles[0], str(c))
+			h.enter_boat(boat)
+		if boat is FishingBoat:
+			if waiting:
+				waiting = false  # celle de la première mission
+			else:
+				(boat as FishingBoat).go_fish(game.marine.nearest_shoal(boat.position, INF))
+
+func _villager_near(tile: Vector2i, class_id: String = "villageois") -> Human:
+	var t: Vector2i = game._find_free_tile_near(tile)
+	return game._spawn_villager_at(t.x, t.y, class_id)
+
+## Chaque métier à sa ressource la plus proche du bâtiment qui la reçoit.
+func _send_to_work() -> void:
+	var jobs: Dictionary = value("metiers", {})
+	var home: Vector2 = game._town_center.position
+	for job: String in jobs:
+		for i in int(jobs[job]):
+			match job:
+				"recherche":
+					var libs: Array[Library] = game.libraries()
+					if not libs.is_empty():
+						_villager_near(libs[0].tiles[-1]).enter_library(libs[0])
+				"ferme":
+					var farms: Array[Farm] = game.farms()
+					if not farms.is_empty():
+						_work_on(farms[i % farms.size()].field)
+				"ligne":
+					_work_on(_shoal_near_shore())
+				"baies":
+					_work_on(_nearest(home, func(r: ResourceNode) -> bool: return r.berries))
+				_:
+					var type: int = int(JOBS[job])
+					var depot: Building = _depot_for(type)
+					_work_on(_nearest(depot.position if depot != null else home,
+						func(r: ResourceNode) -> bool: return int(r.resource_type) == type and not r.berries))
+
+func _work_on(r: ResourceNode) -> void:
+	if r == null:
+		return
+	var tile: Vector2i = SaveGame.tile_of(r)
+	if r.fish:
+		tile = IsoUtils.round_tile(IsoUtils.screen_to_tile(game.land_point(r.position, game._town_center.position)))
+	_villager_near(tile).go_collect(r, game._town_center.get_deposit_position())
+
+## Le camp le plus près de sa ressource : le bois à la forêt, l'or à la mine.
+func _depot_for(type: int) -> Building:
+	var best: Building = null
+	var best_d: float = INF
+	for b: Building in game._buildings:
+		if not b is Camp or not b.accepts(type):
+			continue
+		var r: ResourceNode = _nearest(b.position, func(n: ResourceNode) -> bool: return int(n.resource_type) == type)
+		if r != null and r.position.distance_to(b.position) < best_d:
+			best_d = r.position.distance_to(b.position)
+			best = b
+	return best
+
+func _nearest(from: Vector2, kind: Callable) -> ResourceNode:
+	var best: ResourceNode = null
+	for r: ResourceNode in game._resource_nodes:
+		if is_instance_valid(r) and not r.is_depleted() and kind.call(r) \
+				and (best == null or from.distance_squared_to(r.position) < from.distance_squared_to(best.position)):
+			best = r
+	return best
+
+func _shoal_near_shore() -> Shoal:
+	var best: Shoal = null
+	var from: Vector2 = game._town_center.position
+	for s: Shoal in game.marine.shoals:
+		if not s.offshore and (best == null or from.distance_squared_to(s.position) < from.distance_squared_to(best.position)):
+			best = s
+	return best
+
+## Ceux qui attendent un ordre, devant la Maison commune.
+func _post_volunteers() -> void:
+	var at: Vector2i = game.TC_TILE + Vector2i(1, 5)
+	for i in int(value("volontaires", 0)):
+		game._spawn_villager_at(at.x + i, at.y)
+	for i in int(value("artisans", 0)):
+		game._spawn_villager_at(at.x + i, at.y + 1, "artisan")

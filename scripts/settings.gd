@@ -63,7 +63,7 @@ static var map_seed: int = 0
 ## vagues d'attaque), « conquete » (le camp ennemi à détruire) ou
 ## « paisible » (un village à faire grandir) ou « cataclysme » (les
 ## cataclysmes déclenchés à la demande, pour les voir).
-const MODES: Array[String] = ["survie", "conquete", "paisible", "cataclysme"]
+const MODES: Array[String] = ["histoire", "survie", "conquete", "paisible", "cataclysme"]
 static var mode: String = "survie"
 ## La difficulté du mode Survie (#79) : une section de resources/vagues.cfg.
 static var difficulty: String = "facile"

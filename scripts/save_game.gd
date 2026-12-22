@@ -201,6 +201,9 @@ static func capture(game: Node) -> Dictionary:
 		var ap: Dictionary = game.apocalypses.to_dict()
 		ap["frequence"] = game.apocalypses.frequency
 		d["apocalypses"] = ap
+	# le mode Histoire : la mission en cours (-1 : quittée)
+	if game.tutorial is StoryGuide:
+		d["histoire"] = game.tutorial.index if game.tutorial.active else -1
 	# la sorcière de la forêt (#183) : sa hutte, elle, ses visites
 	if game.forest_witch != null:
 		d["sorciere"] = game.forest_witch.to_dict()
@@ -226,7 +229,7 @@ static func capture(game: Node) -> Dictionary:
 ## (0 : tombé), ses gardes et les hommes de ses attaques en marche.
 static func _camp(c: EnemyCamp) -> Dictionary:
 	var hp: Array = []
-	for b: Building in c.producers + c.palisade:
+	for b: Building in c.producers + c.palisade + c.houses:
 		hp.append(0.0 if not is_instance_valid(b) or b.is_ruined() else b.health.hp)
 	var guards: Array = []
 	for g: Variant in c.guards:
@@ -368,6 +371,8 @@ static func apply(game: Node, d: Dictionary) -> void:
 	game.apply_season(false)
 	game._update_resource_label()
 	game._research_stalled = Techniques.current != "" and game.libraries().is_empty()
+	if game.tutorial is StoryGuide:
+		(game.tutorial as StoryGuide).resume(int(d.get("histoire", 0)))
 	game._loading = false
 
 static func _apply_resources(game: Node, saved: Array) -> void:
@@ -555,7 +560,7 @@ static func _apply_camp(game: Node, v: Dictionary) -> void:
 	c._warned = int(v.get("annoncee", c.next - 1))
 	c.repelled_count = int(v.get("repoussees", 0))
 	c.launched_count = int(v.get("sorties", c.repelled_count))
-	var all: Array[Building] = c.producers + c.palisade
+	var all: Array[Building] = c.producers + c.palisade + c.houses
 	var hp: Array = v.get("pv", [])
 	for i in mini(hp.size(), all.size()):
 		var b: Building = all[i]

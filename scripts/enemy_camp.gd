@@ -144,6 +144,9 @@ var sides: Array[Vector2i] = []
 ## Ses bâtiments de production (caserne, écurie) et sa palissade.
 var producers: Array[Building] = []
 var palisade: Array[Building] = []
+## Les maisons de la ville ennemie (mode Histoire) : un décor, qu'on peut
+## abattre ou laisser debout.
+var houses: Array[Building] = []
 ## Les gardes vivants et leur poste (Human → Vector2).
 var guards: Dictionary = {}
 var guards_wanted: int = 0
@@ -190,6 +193,8 @@ func build() -> void:
 		lookup[t] = true
 	for t: Vector2i in ring:
 		palisade.append(game.add_camp_building("palissade", top + t, faction, Palisade.links_of(t, lookup)))
+	for t: Variant in value(difficulty, "maisons", []):
+		houses.append(game.add_camp_building("maison", top + Vector2i(int(t[0]), int(t[1])), faction, 3, "pierre"))
 	posts.clear()
 	for t: Vector2i in post_tiles(sides):
 		var w: Vector2i = top + t

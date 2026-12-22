@@ -175,7 +175,7 @@ func _check_metal() -> void:
 		"la barre se serre : elle ne passe pas sous « Encyclopédie » (%.0f px)" % right)
 	var v: Human = game._villagers[0]
 	v.go_collect(vein, game._town_center.get_deposit_position())
-	check(v.activity() == "or", "un villageois l'extrait comme de l'or")
+	check(v.activity() == "metal", "un villageois l'extrait, sous son icône à lui")
 	v.stop()
 	_end(m)
 

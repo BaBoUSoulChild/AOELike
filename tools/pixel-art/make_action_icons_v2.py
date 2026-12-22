@@ -4,7 +4,7 @@
 
 Au-dessus de chaque humain du joueur, une pastille dit ce qu'il fait. Le PO
 a demandé de montrer ce qu'il vise plutôt que son outil : des planches pour
-le bois, des briques de pierre, des pépites d'or, le panier de baies (gardé), un poisson d'argent,
+le bois, des briques de pierre, des pépites d'or, des blocs de métal céleste, le panier de baies (gardé), un poisson d'argent,
 une gerbe de blé pour la ferme, une cuisse de gibier pour la chasse, la
 charpente d'une maison pour un chantier, une maison rapiécée pour la
 réparation et l'entretien, un écu fendu pour le combat, un mur en feu pour
@@ -41,10 +41,12 @@ PALETTE = {
     "u": "#7d7088", "T": "#9d90a4", "t": "#bdb0bc", "s": "#d8cdd2", "S": "#efe8e6",
     # or
     "p": "#a8702c", "O": "#d49a2a", "o": "#f0c040", "g": "#fbe27a", "G": "#fff6c8",
+    # métal céleste (rampe de make_celestial_metal.py et des paniers)
+    "0": "#34588e", "1": "#4a78b4", "2": "#74aee0", "3": "#a4d8f4", "4": "#d4f2ff",
     # baies et feuilles
     "x": "#b8405a", "r": "#e86a7a", "R": "#ffb0b8", "V": "#5f907a", "v": "#a9cf9c",
     # poisson (rampe « eau »)
-    "1": "#4a4468", "2": "#8fbfe0", "3": "#5f8fc8", "4": "#c4e2f0", "5": "#eef8fb",
+    "5": "#eef8fb", "6": "#4a4468", "7": "#8fbfe0", "8": "#5f8fc8", "9": "#c4e2f0",
     # osier (rampe « automne »)
     "N": "#9a5a5a", "n": "#c4734f", "B": "#e0945c", "b": "#f1b874",
     # blé
@@ -121,6 +123,25 @@ ICONS = {
         "................",
         "................",
     ],
+    # des blocs de métal céleste taillés à facettes, une étincelle
+    "metal": [
+        "............4...",
+        "...........444..",
+        ".....44.....4...",
+        "....4433........",
+        "...444332.......",
+        "...4433221......",
+        "..44332211......",
+        "..433322110.....",
+        "..333221110.44..",
+        "..3322211104433.",
+        ".442221110443321",
+        "4433211110433221",
+        "4332210.03322110",
+        "33221100.2221100",
+        ".111100...11100.",
+        "................",
+    ],
     # le panier de baies, gardé et redessiné
     "baies": [
         "................",
@@ -145,16 +166,16 @@ ICONS = {
         "................",
         "................",
         "................",
-        ".....2223.......",
-        "....222223...3..",
-        "..444222233.33..",
-        ".44445555223333.",
-        "4144555555222333",
-        "4444555555522333",
-        ".44445555223333.",
-        "..444222233.33..",
-        "....222223...3..",
-        ".....2223.......",
+        ".....7778.......",
+        "....777778...8..",
+        "..999777788.88..",
+        ".99995555778888.",
+        "9699555555777888",
+        "9999555555577888",
+        ".99995555778888.",
+        "..999777788.88..",
+        "....777778...8..",
+        ".....7778.......",
         "................",
         "................",
         "................",

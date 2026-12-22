@@ -1,11 +1,12 @@
 """Les humains au nouveau style (Pop'n TwinBee pour les décors, Chrono
 Trigger pour les personnages) : villageois, artisan, soldat et sorcière
 (LOOKS : couleurs, outil, accessoires ; le villageois est la base) : repos, marche et coup de hache dans les
-8 directions, les cinq charges (bois, or, pierre, viande, baies) et la chute.
+8 directions, les six charges (bois, or, pierre, métal céleste, viande, baies) et la chute.
 
     python3 -B tools/pixel-art/make_humans_v2.py [villager artisan soldier witch] [--sheet APERCU.png]
     python3 -B tools/pixel-art/make_humans_v2.py --coups    # seulement les coups d'outil (_attack_, _mine_, _build_, _reap_, _gather_)
     python3 -B tools/pixel-art/make_humans_v2.py --wave     # seulement le coucou (<qui>_wave.png)
+    python3 -B tools/pixel-art/make_humans_v2.py --metal    # seulement le métal céleste porté (<qui>_carry_metal.png)
 
 Le dessin est écrit pixel par pixel, sous forme de grilles de lettres (une
 lettre par couleur, voir PAL) : cinq vues dessinées (s, se, e, ne, n), les
@@ -663,6 +664,42 @@ def _pile(g, top, letters, seed):
             g.put(x, y, letters[0]); g.put(x + 1, y, letters[0])
             g.put(x, y - 1, letters[2]) if g.get(x, y - 1) != '.' else None
 
+## Le métal céleste, bleu glacier comme son gisement (make_celestial_metal.py) :
+## des blocs taillés à facettes, bien plus gros que les pépites d'or.
+METAL_CHUNKS = [
+    (12, -5, ("..34..", ".3443.", "234421", "233221", "122211")),
+    (22, -5, ("..43..", ".4432.", "344321", "233211", "122111")),
+    (16, -9, ("...44...", "..4433..", ".444332.", "34443321", "33433211", "23332211", "12222111", ".111111.")),
+]
+
+def _metal_pile(g, top):
+    """Trois blocs de métal céleste qui dépassent du panier."""
+    for x0, dy, rows in METAL_CHUNKS:
+        for k, row in enumerate(rows):       # un liseré sombre : on compte les blocs
+            for i, c in enumerate(row):
+                if c != '.':
+                    for a, b in ((-1, 0), (1, 0), (0, -1)):
+                        g.put(x0 + i + a, top + dy + k + b, '0')
+        for k, row in enumerate(rows):
+            for i, c in enumerate(row):
+                if c != '.':
+                    g.put(x0 + i, top + dy + k, c)
+
+def carry_image(kind):
+    """L'image d'une charge ; le métal céleste luit d'une petite
+    étoile (bleutée : un blanc pur prendrait la couleur du camp)."""
+    im = render(carry_frame(kind))
+    if kind == 'metal':
+        x, y = (int(v) for v in _to_px(23, 28))
+        px = im.load()
+        for d in (-2, -1, 1, 2):
+            for a, b in ((x + d, y), (x, y + d)):
+                px[a, b] = hx('#d6f4ff' if abs(d) == 1 else '#b8e4f8')
+        px[x, y] = hx('#d6f4ff')
+    return im
+
+CARRIES = ('wood', 'gold', 'stone', 'metal', 'meat', 'berries', 'fish')
+
 def carry_frame(kind):
     global HOLDING
     HOLDING = False
@@ -705,6 +742,8 @@ def carry_frame(kind):
         _pile(up, top, "yOY", 3)
     elif kind == 'stone':
         _pile(up, top, "mMn", 5)
+    elif kind == 'metal':
+        _metal_pile(up, top)
     elif kind == 'berries':
         _pile(up, top, "Ruc", 7)
     return low, up, 0
@@ -761,6 +800,9 @@ def use(who):
     PAL.clear(); PAL.update(BASE_PAL); PAL.update(LOOK['pal'])
 
 PAL.update({'K': '#2a1f40', 'Z': '#4a3570', 'X': '#6a50a0', 'C': '#a8f0b0', 'c': '#3f9a5a', 'A': '#1f5a3a'})
+# le métal céleste, de l'ombre au reflet (assez bleu pour ne pas prendre la
+# couleur du camp)
+PAL.update({'0': '#34588e', '1': '#4a78b4', '2': '#74aee0', '3': '#a4d8f4', '4': '#d4f2ff'})
 BASE_PAL.update(PAL)
 
 def tool_front(g):
@@ -1132,8 +1174,8 @@ def make(who, sheet=None):
     if swings:
         make_swings(who)
     render(frame('s', 0)).save(OUT / f"{who}.png")
-    for kind in ('wood', 'gold', 'stone', 'meat', 'berries', 'fish'):
-        render(carry_frame(kind)).save(OUT / f"{who}_carry_{kind}.png")
+    for kind in CARRIES:
+        carry_image(kind).save(OUT / f"{who}_carry_{kind}.png")
     death = Image.new('RGBA', (FRAME_W * 4, FRAME_H))
     for f in range(4):
         death.alpha_composite(render(death_frame(f)), (FRAME_W * f, 0))
@@ -1141,14 +1183,14 @@ def make(who, sheet=None):
     portrait().save(ROOT / "assets" / "shared" / "ui" / f"portrait_{who}.png")
     if sheet:
         order = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw']
-        out = Image.new('RGBA', (FRAME_W * 5, FRAME_H * 18), (246, 220, 170, 255))
+        out = Image.new('RGBA', (FRAME_W * 7, FRAME_H * 18), (246, 220, 170, 255))
         for i, d in enumerate(order):
             out.alpha_composite(strips[d], (0, FRAME_H * i))
             if not swings:
                 out.alpha_composite(attacks[d], (0, FRAME_H * (8 + i)))
         out.alpha_composite(death, (0, FRAME_H * 16))
-        for i, kind in enumerate(('wood', 'gold', 'stone', 'meat', 'berries', 'fish')):
-            out.alpha_composite(render(carry_frame(kind)), (FRAME_W * i, FRAME_H * 17))
+        for i, kind in enumerate(CARRIES):
+            out.alpha_composite(carry_image(kind), (FRAME_W * i, FRAME_H * 17))
         out.alpha_composite(portrait(), (FRAME_W * 4, FRAME_H * 16 + 14))
         out.resize((out.width * 3, out.height * 3), Image.NEAREST).save(sheet)
 
@@ -1166,6 +1208,10 @@ def main():
             continue
         if "--wave" in sys.argv:
             make_wave(w)
+            continue
+        if "--metal" in sys.argv:
+            use(w)
+            carry_image('metal').save(OUT / f"{w}_carry_metal.png")
             continue
         make(w, sheet.replace(".png", f"_{w}.png") if sheet else None)
 

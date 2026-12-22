@@ -112,7 +112,7 @@ SPRITES = (
     + [{"key": "artisan_wave", "label": "Artisan coucou", "png": UNITS + "artisan_wave.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "WAVE_FRAMES")}]
     + [{"key": f"artisan_{r}", "label": f"Artisan + {lbl}", "png": UNITS + f"artisan_carry_{f}.png", "anchor": VILLAGER}
-       for r, f, lbl in [("wood", "wood", "bois"), ("gold", "gold", "or"), ("stone", "stone", "pierre"),
+       for r, f, lbl in [("wood", "wood", "bois"), ("gold", "gold", "or"), ("metal", "metal", "métal céleste"), ("stone", "stone", "pierre"),
                          ("meat", "meat", "viande"), ("berries", "berries", "baies")]]
     # soldat (#46) : mêmes cadrage et bandes que le villageois
     + [{"key": "soldier", "label": "Soldat", "png": UNITS + "soldier.png", "anchor": VILLAGER}]
@@ -142,7 +142,7 @@ SPRITES = (
     + [{"key": "soldier_wave", "label": "Soldat coucou", "png": UNITS + "soldier_wave.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "WAVE_FRAMES")}]
     + [{"key": f"soldier_{r}", "label": f"Soldat + {lbl}", "png": UNITS + f"soldier_carry_{r}.png", "anchor": VILLAGER}
-       for r, lbl in [("wood", "bois"), ("gold", "or"), ("stone", "pierre"), ("meat", "viande"), ("berries", "baies")]]
+       for r, lbl in [("wood", "bois"), ("gold", "or"), ("metal", "métal céleste"), ("stone", "pierre"), ("meat", "viande"), ("berries", "baies")]]
     # caserne (#46)
     + [{"key": f"barracks{m}{st}", "label": f"Caserne{ml}{sl}", "png": f"assets/shared/buildings/barracks{m}{st}.png",
         "anchor": BARRACKS}
@@ -170,6 +170,8 @@ SPRITES = (
     + [{"key": f"knight_{a}_{d}", "label": f"Chevalier {al} {dl}", "png": UNITS + f"knight_{a}_{d}.png",
         "anchor": KNIGHT, "frames": ("scenes/entities/knight.gd", fr)}
        for a, al, fr in [("walk", "marche", "FRAMES"), ("attack", "épée", "ATTACK_FRAMES")] for d, dl in BOAR_DIRS]
+    + [{"key": "knight_wave", "label": "Chevalier coucou", "png": UNITS + "knight_wave.png",
+        "anchor": KNIGHT, "frames": ("scenes/entities/knight.gd", "FRAMES")}]
     # l'éclat des coups d'outil (21/12)
     + [{"key": f"hit_{k}", "label": f"Éclat {kl}", "png": f"assets/shared/fx/hit_{k}.png",
         "anchor": GROUND, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
@@ -209,6 +211,7 @@ SPRITES = (
     + [
         {"key": "villager_wood", "label": "Villageois + bois", "png": UNITS + "villager_carry_wood.png", "anchor": VILLAGER},
         {"key": "villager_gold", "label": "Villageois + or", "png": UNITS + "villager_carry_gold.png", "anchor": VILLAGER},
+        {"key": "villager_metal", "label": "Villageois + métal céleste", "png": UNITS + "villager_carry_metal.png", "anchor": VILLAGER},
         {"key": "villager_stone", "label": "Villageois + pierre", "png": UNITS + "villager_carry_stone.png", "anchor": VILLAGER},
         {"key": "villager_meat", "label": "Villageois + viande", "png": UNITS + "villager_carry_meat.png", "anchor": VILLAGER},
         {"key": "villager_berries", "label": "Villageois + baies", "png": UNITS + "villager_carry_berries.png", "anchor": VILLAGER},
@@ -273,7 +276,7 @@ SPRITES = (
     # icônes d'action au-dessus des villageois (#151) : ce qu'il vise
     + [{"key": f"action_{a}", "label": f"Icône d'action : {al}", "png": UI + f"action_{a}.png",
         "ui": ("scenes/world/action_icons.gd", "ICON_SIZE")} for a, al in [
-            ("bois", "bois"), ("pierre", "pierre"), ("or", "or"), ("baies", "baies"),
+            ("bois", "bois"), ("pierre", "pierre"), ("or", "or"), ("metal", "métal céleste"), ("baies", "baies"),
             ("ble", "blé"), ("viande", "viande"), ("chantier", "chantier"),
             ("reparation", "réparation"), ("ennemi", "ennemi"), ("siege", "assaut"),
             ("entrainement", "entraînement"), ("repos", "repos")]]

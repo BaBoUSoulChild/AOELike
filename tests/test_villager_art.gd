@@ -9,6 +9,8 @@ func run() -> void:
 	await _check_mining()
 	await _check_hammer()
 	await _check_food_gestures()
+	await _check_metal_load()
+	await _check_knight_wave()
 	await _check_death_drawing()
 
 func _check_clips() -> void:
@@ -154,6 +156,42 @@ func _check_food_gestures() -> void:
 	bush.free()
 	field.free()
 	meat.free()
+	await frames(1)
+
+## Le métal céleste porté (22/12) : son panier de blocs bleutés, et non plus
+## celui de l'or, pour tous les humains à pied.
+func _check_metal_load() -> void:
+	var v: Villager = game._villagers[2]
+	v._carry_type = ResourceNode.Type.METAL
+	v._carry_look = ResourceNode.Type.METAL
+	v._carry_amount = 10
+	await frames(2)
+	check(v._sprite.texture == Villager.TEX_CARRY_METAL, "il porte du métal céleste : son dessin à lui")
+	await shot("metal", v.position, 2.5)
+	v._carry_amount = 0
+	for h: Human in [v, Artisan.new(), Soldier.new(), Witch.new()]:
+		var metal: Texture2D = h.carry_textures.get(ResourceNode.Type.METAL)
+		check(metal != null and metal != h.carry_textures[ResourceNode.Type.GOLD] and metal.get_size() == Vector2(64, 92),
+			"%s : le métal céleste ne se confond pas avec l'or" % h.class_id)
+		if h != v:
+			h.free()
+
+## Le coucou du chevalier (22/12) : dessiné, en selle, au lieu des petits sauts.
+func _check_knight_wave() -> void:
+	var k := Knight.new()
+	k.position = game._villagers[2].position + Vector2(80, 0)
+	game._units_container.add_child(k)
+	await frames(1)
+	k.wave()
+	await frames(2)
+	check(k._sprite.texture == Knight.WAVE_TEXTURE and k._sprite.hframes == 4
+		and Knight.WAVE_TEXTURE.get_size() == Vector2(96 * 4, 100), "le chevalier fait coucou de la main, en selle")
+	check(k._sprite.position == Vector2.ZERO, "sans petits sauts : le cheval reste en place")
+	await shot("coucou_chevalier", k.position, 2.5)
+	k.wave_left = 0.0
+	await frames(2)
+	check(k._sprite.texture != Knight.WAVE_TEXTURE, "le coucou fini, il reprend sa pose")
+	k.queue_free()
 	await frames(1)
 
 func _check_death_drawing() -> void:

@@ -39,6 +39,7 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
 | 103 | Faire venir l'ennemi par la mer ? | « Oui […] Que tu fasses le raid ennemi » : des vagues en barques en Survie, un port pour le camp ennemi en Conquête, que les navires de guerre du joueur interceptent. | [Ennemi](10-ennemi-savoir-commerce.md#le-raid-par-la-mer-230), #230 |
+| 104 | Le film du raid convient-il ? | « Top la vidéo mais attention les bateaux se passent à travers, pas de manœuvre d'évitement ou blocage » : tous les bateaux, de tous les camps, s'évitent ou se bloquent. | [Monde](07-carte-temps-monde.md#78-les-bateaux-sprint-23-223-à-229) |
 
 ### 22 décembre 2026, les archers
 | # | Question | Décision | Où c'est reporté |

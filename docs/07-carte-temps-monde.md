@@ -140,6 +140,7 @@ Règles 🔵 : le décor ne bloque rien, ne passe pas au-dessus de l'interface, 
 | Équipage | Un bateau n'avance qu'avec un habitant du village à bord. Il ne prend pas de place de population ; ses occupants, si | 🔵 (PO, 21/12) |
 | Places | Barque 1, navire de transport 8, navire de guerre 4 (des soldats et des archers) | 🟢 🟡 |
 | Naviguer | Les bateaux cherchent leur chemin sur une grille de l'eau, à une case de la plage ; chacun reste sur son plan d'eau (la mer ou son lac) | 🟢 |
+| Ne pas se traverser | Deux coques ne se chevauchent jamais, quel que soit leur camp : un bateau regarde 4 s 🟡 devant lui, contourne (sur sa droite de préférence) en laissant environ 2 m 🟡, ralentit ou attend ; un bateau du même camp à l'arrêt qui bloque le passage se range. Au port, on se serre jusqu'à 0,8 m 🟡. Envoyés au même endroit, ils se rangent côte à côte (`scripts/helm.gd`, retour du PO du 22/12) | 🔵 🟢 |
 | Monter à bord | Des personnages sélectionnés, clic droit (ou tap) sur le bateau : ils vont à la rive, il vient les chercher s'il a déjà quelqu'un à bord | 🟢 |
 | Débarquer | Le bateau sélectionné, clic droit sur la terre : il va à la rive la plus proche, tout le monde descend et marche jusqu'au point visé ; ou le bouton « Débarquer » de sa fiche | 🟢 🟡 |
 | Navire de guerre | Volées de flèches enflammées à 18 m, 6 de dégâts par soldat à bord, 9 par archer (#248), × 2 contre les bateaux ; il ne quitte jamais l'eau et abandonne une cible hors de portée | 🟢 🟡 |

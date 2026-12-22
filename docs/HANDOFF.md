@@ -59,7 +59,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 22 — Recherche et développement | #85 bibliothèque et techniques (PR #219) ; #86 forge (PR #220) ; #77 livré | livré, ✅ fusionné (PR #233) |
 | **23 — Pêche et marine** | #223 bateaux et rive, #224 pêche à la ligne, #225 port de pêche et barque, #226 chantier naval et transport, #227 navire de guerre, #229 tempête et tsunami en mer, #228 deux îlots au large | livré (PR #245), regroupement du soir du 22/12 |
 | **Les archers** | #247 flèches en cloche communes, #248 l'archer (décision 102) | ✅ fusionné (PR #253) |
-| **Le raid par la mer** | #230 vagues en barques, port du camp ennemi (décision 103) | livré, PR à fusionner |
+| **Le raid par la mer** | #230 vagues en barques, port du camp ennemi (décision 103) ; tous les bateaux s'évitent (décision 104) | livré, PR #256 à fusionner |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
@@ -890,6 +890,9 @@ Les quatre PR intégrées dans cet ordre sur une branche partie de `main`. Les P
 - Annonce, toasts, signal sur la mini-carte, récits, article d'encyclopédie, bilan de fin (« Barques ennemies coulées »), sauvegarde. Une partie de Conquête enregistrée avant n'a pas de port ennemi.
 - Dessins : la barque (5 vues, 4 temps de rame, pleine et vide), le port des pillards (2 vues et leurs états).
 
+### Les bateaux s'évitent (décision 104)
+`Helm` (`scripts/helm.gd`), un barreur par bateau (`Boat.helm`), pour tous les camps : `Boat._move_towards` lui confie chaque pas. Une coque est une gélule (demi-longueur `coque` / 2, largeur `RING_BEAM`). Il essaie onze caps et l'attente, note le risque de chacun sur 4 s, et refuse tout pas qui mettrait une coque dans une autre. Bloqué, il demande aux bateaux arrêtés de son camp de se ranger, puis tente un détour ; près d'un but encombré, il prend la place libre voisine (`free_place`). Deux bateaux superposés (vieille sauvegarde) s'écartent. Une grande voile peut toujours cacher un bateau qui passe derrière : c'est la perspective. Test : `test_boat_traffic`.
+
 ### Valeurs 🟡 (choix de Claude, à valider en jouant)
 Barque : 300 PV, 2,8 m/s. Elle paraît à 75 m de sa plage, jamais à moins de 40 m de la Maison commune, de 18 à 45 m d'un port. Vagues par la mer : 3 et 5 en Facile ; 3, 5, 7, 9 en Normale ; 3, 5, 6, 8, 10 en Difficile. Attaques du camp par la mer : 3 et 5 en Facile, 2, 4, 6 en Normale, 2 et 4 en Difficile, puis une sur deux. Port ennemi à 110 m au moins du village.
 
@@ -898,7 +901,7 @@ Barque : 300 PV, 2,8 m/s. Elle paraît à 75 m de sa plage, jamais à moins de 4
 - Un seul navire de guerre plein coulait tout un raid en 6 secondes avec 160 PV : d'où les 300 PV.
 - Les navires de guerre ennemis n'existent pas : les barques ne se défendent pas.
 - Pas joué dans le navigateur ni sur téléphone. Atelier pixel art régénéré : à republier après la fusion.
-- Tests : `test_sea_raid`, `test_enemy_port`. Images et film : `/mnt/project-files/raid-par-la-mer/`.
+- Tests : `test_sea_raid`, `test_enemy_port`, `test_boat_traffic`. Images et film : `/mnt/project-files/raid-par-la-mer/`.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

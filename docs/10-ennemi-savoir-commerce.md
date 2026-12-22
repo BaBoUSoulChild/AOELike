@@ -106,6 +106,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Sans mer, ou sans port ennemi | Tout vient à pied | 🟢 |
 | La plage | Libre, d'où l'on marche jusqu'à la Maison commune, à 40 m au moins d'elle ; de 18 à 45 m d'un port du joueur sur la mer s'il en a un, sinon la côte la plus proche du village | 🟢 🟡 |
 | La barque | 6 ennemis, 300 PV, 2,8 m/s, pas d'arme ; en Survie, elle paraît à 75 m de sa plage | 🟢 🟡 |
+| Manœuvre | Les barques contournent les navires en travers de leur route, et ne se traversent pas entre elles (§ 7.8 du Monde) | 🔵 🟢 |
 | Interception | Navires de guerre et archers tirent sur elle ; coulée à plus de 15 m de la rive, tous se noient, plus près ils nagent | 🟢 |
 | Débarquement | Tout le monde descend et marche sur la Maison commune ; la barque repart vide et n'est plus une cible | 🟢 |
 | Annonce | 60 s avant, avec le côté de la plage, qui clignote sur la mini-carte | 🟢 |

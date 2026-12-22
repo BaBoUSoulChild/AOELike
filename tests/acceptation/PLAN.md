@@ -392,6 +392,8 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : les barques rament vers la plage ; un navire de guerre posté devant en coule une.
 - B3 : l'autre débarque son monde sur la plage et repart vide ; les soldats et archers repoussent la vague.
 - B4 : Conquête : le port des pillards sur la côte ; une barque pour 6 ennemis en part ; détruit, les attaques viennent à pied.
+- A : `boat_traffic` (face à face, croisement, couloir, même destination, port plein, raid de trois barques : jamais une coque dans une autre, et tous arrivent).
+- B5 : deux navires face à face et une barque en travers ; trois bateaux rentrent au port ; trois barques de pillards contournent un navire.
 - Aperçu du 22/12 : `/mnt/project-files/raid-par-la-mer/`.
 
 ## Relancer

@@ -36,6 +36,10 @@ const SINK_DEPTH: float = 46.0
 const WAKE_EVERY: float = 0.12
 const WAKE_LIFE: float = 1.6
 const FOAM: Color = Color(0.95, 0.99, 1.0)
+## L'anneau de sélection épouse la coque et tourne avec elle : sa largeur pour
+## une longueur de 1, et l'eau laissée tout autour, en pixels.
+const RING_BEAM: float = 0.44
+const RING_MARGIN: float = 12.0
 ## Deux coques plus proches que ce losange s'écartent, à l'arrêt.
 const BERTH: Vector2 = Vector2(150.0, 75.0)
 
@@ -514,7 +518,10 @@ func _build_visuals() -> void:
 		_sprite.offset = LOOKS[class_id]["offset"]
 		_sprite.scale = Vector2.ONE
 	_hp_bar.position = Vector2(0.0, bar_height())
-	_ring.scale = Vector2.ONE * (half.x * 2.0 / maxf(1.0, float(TEX_RING.get_width())))
+	# la demi-coque vue de dessus : un losange de tuile est mesuré en diagonale
+	var length: float = half.x / sqrt(2.0)
+	_ring.radii = Vector2(length, length * RING_BEAM) + Vector2(RING_MARGIN, RING_MARGIN)
+	_ring.band = SelectionRing.THICK
 	if _placeholder != null:
 		_placeholder.visible = false
 
@@ -532,6 +539,7 @@ func _update_sprite(delta: float) -> void:
 	var pick: Array = UnitAnimations.MIRROR_5[_sector]
 	_sprite.modulate = Color.WHITE.lerp(FLASH_COLOR, _flash / FLASH_TIME)
 	_sprite.position = Vector2(0.0, 0.0 if aground else bob_height())
+	_ring.heading = _sector * PI / 4.0
 	_sprite.rotation = 0.05 if aground else sin(_bob / BOB_TIME * TAU) * 0.012
 	_show(views[pick[0]], 1, 0, pick[1])
 

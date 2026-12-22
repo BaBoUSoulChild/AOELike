@@ -54,6 +54,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Zoom et coucou sur le personnage choisi** | un clic ou un tap sur un seul personnage : la vue zoome sur lui, il fait coucou de la main (décision 93, sans ticket) | livré (PR #232), ✅ fusionné (PR #233) ; babil et dézoom centré (PR #234), PR de regroupement du 22/12 |
 | **Des coups d'outils expressifs** | hache, marteau, épée et pioche : élan, traînée, impact et éclat de bande dessinée (décision 94, sans ticket) | livré (PR #237), PR de regroupement du 22/12 |
 | **Les dessins qui manquaient** | le chevalier fait coucou depuis sa selle ; le métal céleste porté et sa pastille ont leurs dessins, au lieu de ceux de l'or (22/12, sans ticket) | livré, PR à fusionner |
+| **L'anneau de sélection affiné** | un trait d'or en pixel art, aux pixels de la même taille que ceux des dessins ; il épouse la coque des bateaux et tourne avec elle (retour du PO du 22/12, sans ticket) | livré, PR à fusionner après la #245 |
 | 22 — Recherche et développement | #85 bibliothèque et techniques (PR #219) ; #86 forge (PR #220) ; #77 livré | livré, ✅ fusionné (PR #233) |
 | **23 — Pêche et marine** | #223 bateaux et rive, #224 pêche à la ligne, #225 port de pêche et barque, #226 chantier naval et transport, #227 navire de guerre, #229 tempête et tsunami en mer, #228 deux îlots au large | livré, PR à fusionner |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
@@ -832,6 +833,14 @@ Toutes celles des tickets, dans les fichiers cités. Choix de Claude à confirme
 - Idées posées dans la backlog à la demande du PO : flèches en cloche (#247), archers (#248).
 - L'atelier de dessin est à republier après la fusion ; les bateaux n'ont pas de tête en vue de loin (`LodLayer`), ils restent dessinés.
 - Joué dans Chromium (port, barques, ligne, tsunami, sauvegarde) ; le chantier naval et ses navires ne l'ont pas été, le téléphone non plus.
+
+## L'anneau de sélection (22/12)
+- Retour du PO, capture d'un navire à l'appui : l'anneau est grossier à côté du dessin. C'était une petite image agrandie (jusqu'à 7 fois sous un bateau).
+- Premier essai, un trait lissé : refusé par le PO (« ne pas casser la règle d'or du pixel art »). **Règle** : le crantage se voit à l'œil nu, et les pixels ont la taille de ceux des dessins ; jamais de trait lissé ni d'image agrandie.
+- `SelectionRing` (`scenes/entities/selection_ring.gd` et `.gdshader`) calcule l'anneau pixel par pixel à sa vraie taille : trois tons d'or de la charte, bordure prune d'un pixel. Épaisseur de l'or 🟡 : `THIN` 3 pixels sous un personnage, `THICK` 5 sous un bateau ou un bâtiment. Il se resserre à l'apparition (0,18 s), même en pause, et ne calcule plus rien une fois posé.
+- Tailles : `Unit.RING_RADIUS`, `Knight.RING_SCALE`, `Building.RING_RADIUS` (par tuile), `Boat.RING_BEAM` et `RING_MARGIN` (la coque vient de `coque`, `classes.cfg`). Les deux images et leur script ont disparu, de l'atelier aussi (à republier après la fusion).
+- Le rouge d'une cible, l'effacement après un ordre au doigt et la couleur gardée la nuit n'ont pas changé.
+- Tests : `test_selection_ring`. Images et film : `/mnt/project-files/anneau-selection/`.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

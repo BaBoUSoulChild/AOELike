@@ -110,7 +110,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Découpe de la viande, au couteau (22/12) | `villager_butcher_<direction>.png`, 5 directions ; l'artisan et le soldat aussi | bandes de 6 images de 96 × 92 |
 | Éclat du coup (21/12) | `assets/shared/fx/hit_axe.png`, `hit_hammer.png` (marteau et pioche), `hit_sword.png`, `hit_sickle.png` (faucille), `hit_berry.png` (baies), `hit_knife.png` (couteau) | bandes de 6 images de 64 × 64 |
 | Mort (#40) | `villager_death.png`, de profil, retourné quand il regarde à gauche : il recule, bascule en arrière, reste allongé, la hache tombée devant lui | bande de 4 images, 256 × 92, 8 images par seconde ; la dernière reste affichée |
-| Anneau de sélection | `assets/shared/ui/selection_ring.png` | 56 × 28 |
+| Anneau de sélection | tracé par le jeu (`scenes/entities/selection_ring.gd`) : un trait d'or bordé de prune, en pixel art | 50 × 25 |
 | Portrait, en icône du bouton de production | `assets/shared/ui/portrait_villager.png` | 64 × 64 |
 
 - Au nouveau style ([direction artistique](12-direction-artistique.md)) : dessiné à sa taille d'affichage et montré à l'échelle 1.
@@ -202,7 +202,7 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 ### Apparence 🟢 (brouillon 🟡)
 | Image | Fichier | Format |
 |---|---|---|
-| Repos | `assets/shared/units/knight_idle_<direction>.png` (et `knight.png`, vu de profil) | 96 × 100, échelle 1 : 2,4 m du sabot au casque (#127) ; anneau de sélection 2 fois plus large ; le repos est une seule image |
+| Repos | `assets/shared/units/knight_idle_<direction>.png` (et `knight.png`, vu de profil) | 96 × 100, échelle 1 : 2,4 m du sabot au casque (#127) ; anneau de sélection 1,8 fois plus large ; le repos est une seule image |
 | Marche | `knight_walk_<direction>.png` | bandes de 4 images |
 | Coup d'épée | `knight_attack_<direction>.png` | bandes de 6 images de 128 × 100, le même geste que le soldat |
 | Mort | `knight_death.png` : le cheval s'affaisse, jambes pliées, le cavalier avec lui | bande de 4 images |
@@ -210,7 +210,7 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 
 - 5 directions dessinées (e, se, s, ne, n), les 3 autres en miroir, comme le sanglier. Le soldat redessiné, assis sur un cheval bai aux tons doux, sous un caparaçon clair qui prend la couleur du camp.
 - Au nouveau style, tirés de `tools/pixel-art/make_knight_v2.py` 🟢 (le cheval y est dessiné × 1,2 pour garder la hauteur de 2,4 m). Ils se retouchent dans l'atelier.
-- Anneau de sélection 1,5 fois plus large ; **coup reçu** : il clignote en rouge et recule, comme les autres.
+- Anneau de sélection 1,8 fois plus large ; **coup reçu** : il clignote en rouge et recule, comme les autres.
 
 ## 3.6 Sorcière de la forêt — 🟢 en jeu (#78 au sprint 19, refondue par #183)
 **Rôle** : une entité indépendante du village, voulue par le PO (18 et 19/12, #183) : on ne la produit pas ; elle vit dans une hutte au milieu d'une forêt, comme la faune, amadoue les habitants et « crie à l'apocalypse ». Son but : renverser le village en manipulant les esprits. Classe `Witch` (`scenes/entities/witch.gd`), comportement `ForestWitch` (`scripts/forest_witch.gd`), réglages dans `resources/sorciere.cfg`, fiche `[sorciere]` de `resources/classes.cfg`.

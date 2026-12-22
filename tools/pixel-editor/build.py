@@ -241,8 +241,6 @@ SPRITES = (
         {"key": "town_center_lights", "label": "Town Center : fenêtres éclairées (nuit)", "png": "assets/shared/buildings/town_center_lights.png", "anchor": TOWN_CENTER},
         {"key": "fire", "label": "Flammes (bâtiment en feu)", "png": "assets/shared/buildings/fire.png", "anchor": FIRE,
          "frames": ("scenes/entities/flames.gd", "FRAMES")},
-        {"key": "ring", "label": "Anneau de sélection", "png": UI + "selection_ring.png", "anchor": GROUND},
-        {"key": "ring_building", "label": "Anneau de sélection (bâtiment)", "png": UI + "selection_ring_building.png", "anchor": GROUND},
         {"key": "icon_wood", "label": "Icône bois", "png": UI + "icon_wood.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
         {"key": "icon_gold", "label": "Icône or", "png": UI + "icon_gold.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},
         {"key": "icon_stone", "label": "Icône pierre", "png": UI + "icon_stone.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},

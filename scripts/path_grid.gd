@@ -108,6 +108,28 @@ func add_wall(tile: Vector2i, wall: Object) -> void:
 func remove_wall(tile: Vector2i) -> void:
 	_walls.erase(tile)
 
+## Les portes (tuile -> bâtiment) : le village passe ; pour les autres
+## (`shut` : animaux, ennemis), ce sont des murs. La grille les laisse
+## ouvertes ; find_path les ferme le temps d'une demande.
+var _gates: Dictionary = {}
+var _shut: bool = false
+
+func add_gate(tile: Vector2i, gate: Object) -> void:
+	_gates[tile] = gate
+	version += 1
+	blocked_version += 1
+
+func remove_gate(tile: Vector2i) -> void:
+	if _gates.erase(tile):
+		version += 1
+
+func _set_shut(on: bool) -> void:
+	_shut = on
+	for t: Vector2i in _gates:
+		for c: Vector2i in tile_cells(t):
+			if in_bounds(c):
+				astar.set_point_solid(c, on or _count[c.y * size.x + c.x] > 0)
+
 func is_wall_at(world_pos: Vector2) -> bool:
 	return not _walls.is_empty() and _walls.has(_tile_of(cell_space(world_pos)))
 
@@ -117,21 +139,26 @@ static func _tile_of(p: Vector2) -> Vector2i:
 
 ## Le premier mur touché en allant tout droit de a à b (dans l'espace des
 ## cases), ou null. La tuile `except` ne compte pas (celle que l'on vise, ou
-## d'où l'on sort).
-func wall_between(a: Vector2, b: Vector2, except: Vector2i = NO_TILE) -> Object:
-	if _walls.is_empty():
+## d'où l'on sort). Avec `shut`, les portes sont des murs.
+func wall_between(a: Vector2, b: Vector2, except: Vector2i = NO_TILE, shut: bool = _shut) -> Object:
+	shut = shut and not _gates.is_empty()
+	if _walls.is_empty() and not shut:
 		return null
 	var steps: int = maxi(1, ceili(a.distance_to(b) / 0.25))
 	for k in steps + 1:
 		var t: Vector2i = _tile_of(a.lerp(b, float(k) / steps))
-		if t != except and _walls.has(t):
+		if t == except:
+			continue
+		if _walls.has(t):
 			return _walls[t]
+		if shut and _gates.has(t):
+			return _gates[t]
 	return null
 
 ## Vrai si un mur sépare a de b, avec la marge d'un corps : passer juste par
 ## le coin d'un mur ne compte pas comme un passage.
 func _walled_off(a: Vector2, b: Vector2, except: Vector2i) -> bool:
-	if _walls.is_empty():
+	if _walls.is_empty() and not _shut:
 		return false
 	var side: Vector2 = (b - a).orthogonal().normalized() * CLEARANCE
 	return [Vector2.ZERO, side, -side].any(func(o: Vector2) -> bool: return wall_between(a + o, b + o, except) != null)
@@ -244,12 +271,21 @@ func nearest_free(c: Vector2i, radius: int = SNAP_RADIUS, toward: Vector2 = Vect
 ## Le chemin de `from` à `to`, en points de l'écran : les virages seulement,
 ## le dernier point étant `to` lui-même. Vide si la ligne droite est libre
 ## (ou s'il n'y a pas de chemin : on tente alors la ligne droite).
-func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
+## `shut` : pour qui les portes sont fermées.
+func find_path(from: Vector2, to: Vector2, shut: bool = false) -> PackedVector2Array:
+	if not shut or _gates.is_empty():
+		return _find_path(from, to)
+	_set_shut(true)
+	var path: PackedVector2Array = _find_path(from, to)
+	_set_shut(false)
+	return path
+
+func _find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	last_failed = false
 	var a: Vector2i = nearest_free(cell_of(from), SNAP_RADIUS, cell_space(to))
 	var b: Vector2i = nearest_free(cell_of(to), SNAP_RADIUS, cell_space(from))
 	if a.x < 0 or b.x < 0:
-		last_failed = not _walls.is_empty()  # emmuré : pas de ligne droite à tenter
+		last_failed = _shut or not _walls.is_empty()  # emmuré : pas de ligne droite à tenter
 		return PackedVector2Array()
 	if a == b:
 		return PackedVector2Array()
@@ -267,7 +303,8 @@ func find_path(from: Vector2, to: Vector2) -> PackedVector2Array:
 	if _cache_version != blocked_version:
 		_cache.clear()
 		_cache_version = blocked_version
-	var key := Vector4i(a.x, a.y, b.x, b.y)
+	# portes fermées : d'autres chemins, gardés à part
+	var key := Vector4i(a.x + (size.x if _shut else 0), a.y, b.x, b.y)
 	var cells: PackedVector2Array
 	if _failed.has(key):
 		cached += 1

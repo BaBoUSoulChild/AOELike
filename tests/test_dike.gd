@@ -3,7 +3,9 @@ extends "res://tests/base_test.gd"
 ## La digue est un mur (demande du PO, 22/12) : personne ne la traverse, ni
 ## en marchant, ni pour récolter juste derrière, ni faute de chemin. Une
 ## ligne ouverte se contourne ; un enclos fermé fait refuser l'ordre ; un
-## ennemi bloqué attaque la digue ; en ruine, elle laisse passer.
+## ennemi bloqué attaque la digue ; en ruine, elle laisse passer. La pose
+## s'enchaîne d'un tronçon à l'autre, les bâtisseurs suivent ; la porte
+## laisse passer le village, pas les animaux ni les ennemis.
 
 var grid: PathGrid
 var base: Vector2i
@@ -19,6 +21,10 @@ func run() -> void:
 	await _check_build_line()
 	await _check_closed()
 	await _check_foe()
+	await _check_chain()
+	await _check_chain_touch()
+	await _check_gate()
+	await _check_gate_first()
 	Engine.time_scale = 1.0
 
 func _at(dx: float, dy: float) -> Vector2:
@@ -167,3 +173,148 @@ func _check_foe() -> void:
 	check(r[0] and r[1], "un pillard qui ne peut pas passer s'en prend à la digue")
 	foe.health.kill()
 	_remove_dikes()
+
+func _sites() -> Array[Dike]:
+	var out: Array[Dike] = []
+	for b: Building in game._buildings:
+		if b is Dike:
+			out.append(b as Dike)
+	return out
+
+func _select(v: Human) -> void:
+	game._deselect_all()
+	v.set_selected(true)
+	game._selected_units.assign([v])
+
+func _click(at: Vector2) -> void:
+	game.move_ghost(at)
+	game.confirm_placement()
+
+## À la souris : un clic par tronçon, sans repasser par le menu.
+func _check_chain() -> void:
+	var v: Human = _ready_villager(0, 0)
+	_select(v)
+	game._touch_mode = false
+	game._stone = 120
+	game.start_placement("digue", "pierre")
+	for dy in range(-1, 2):
+		_click(_at(2, dy))
+		check(game.is_placing() and game._placing == "digue", "tronçon posé : le suivant est prêt à placer (%d)" % dy)
+	check(game._stone == 30 and _sites().size() == 3, "trois clics, trois chantiers payés")
+	check(v.get_build_target() == game.dike_at(base + Vector2i(2, -1)), "le bâtisseur garde son premier tronçon")
+	_click(_at(2, 2))
+	check(not game.is_placing() and game._toasts.get_toasts().any(func(t: Variant) -> bool: return t.text.begins_with("Fin de la ligne")),
+		"plus de pierre : la ligne s'arrête, un toast le dit")
+	dikes.assign(_sites())
+	check(await wait_until(func() -> bool: return dikes.all(func(d: Dike) -> bool: return d.built), 120.0),
+		"il bâtit toute la ligne, un tronçon après l'autre")
+	_remove_dikes()
+
+## Au doigt : après « Poser », le fantôme attend au tronçon suivant.
+func _check_chain_touch() -> void:
+	var v: Human = _ready_villager(0, 0)
+	_select(v)
+	game._touch_mode = true
+	game._stone = 200
+	game.start_placement("digue", "pierre")
+	_click(_at(2, -1))
+	_click(_at(2, 0))
+	check(game.is_placing() and game._ghost_tile == base + Vector2i(2, 1) and game._ghost.valid,
+		"au doigt, le fantôme se place au tronçon suivant, dans la même direction")
+	game._on_place_cancel()
+	check(not game.is_placing() and game._selected_units.is_empty(), "« Annuler » termine la ligne et vide la sélection")
+	game._touch_mode = false
+	dikes.assign(_sites())
+	v.stop()
+	_remove_dikes()
+
+func _check_gate() -> void:
+	_ring()
+	await frames(2)
+	var v: Human = _ready_villager(-4, 0)
+	var who: Array[Human] = [v]
+	var old: Dike = game.dike_at(base + Vector2i(-2, 0))
+	check(not game.can_place("digue", base + Vector2i(-2, 0)) and game.can_place("porte_digue", base + Vector2i(-2, 0)),
+		"une porte se pose à la place d'un tronçon")
+	dikes.erase(old)
+	var gate := game.place_building("porte_digue", base + Vector2i(-2, 0), who, "pierre") as DikeGate
+	dikes.append(gate)
+	check(gate != null and game.dike_at(base + Vector2i(-2, 0)) == gate and not game._buildings.has(old), "elle le remplace")
+	check(grid.is_wall_at(gate.position), "en chantier, la porte est un mur")
+	check(await wait_until(func() -> bool: return gate.built, 90.0), "le villageois la bâtit")
+	check(gate.along_y() and gate.holds_water() and not grid.is_blocked_at(gate.position), "bâtie : dans la ligne, elle arrête l'eau et s'ouvre au village")
+	v.stop()
+	v.position = _at(-5, 0)
+	check(game._handle_move(_at(0, 0), who), "par la porte, l'ordre d'entrer est accepté")
+	var opened: Array[bool] = [false]
+	var through: Array[bool] = [false]
+	await wait_until(func() -> bool:
+		opened[0] = opened[0] or gate.is_open
+		if not through[0] and v.position.distance_to(gate.position) < 30.0:
+			through[0] = true
+		return through[0] or not v._moving, 30.0)
+	await shot("porte-ouverte", gate.position, 1.6)
+	await wait_until(func() -> bool: return not v._moving, 30.0)
+	check(through[0] and opened[0] and v.position.distance_to(_at(0, 0)) < 40.0, "il passe par la porte, qui s'ouvre")
+	await frames(30)
+	check(await wait_until(func() -> bool: return not gate.is_open, 5.0), "puis elle se referme")
+	await shot("porte-fermee", gate.position, 1.6)
+	check(grid.find_path(_at(-5, 0), _at(0, 0), true).is_empty() and grid.last_failed, "pour un ennemi ou un animal, pas de chemin")
+	check(not grid.is_blocked_at(gate.position) and grid.find_path(_at(-5, 1), _at(0, 0)).size() >= 1, "la porte reste ouverte au village")
+	var foe: Human = game.spawn_foe("pillard", _at(-4, 0))
+	foe.attack(v, false)
+	var crossed: Array[bool] = [false]
+	var sieged: bool = await wait_until(func() -> bool:
+		if IsoUtils.round_tile(IsoUtils.screen_to_tile(foe.position)) == gate.tiles[0]:
+			crossed[0] = true
+		return foe.get_siege_target() is Dike, 30.0)
+	check(sieged and not crossed[0], "un pillard ne passe pas la porte : il l'attaque")
+	foe.health.kill()
+	# enregistrée ; reprise terminée (restore_building), elle est ouverte au village
+	var saved: Dictionary = SaveGame.capture(game)
+	check((saved["batiments"] as Array).any(func(e: Dictionary) -> bool: return str(e["id"]) == "porte_digue"), "la sauvegarde garde la porte")
+	var again := game.restore_building("porte_digue", base + Vector2i(5, 5), "pierre", true) as DikeGate
+	dikes.append(again)
+	check(again != null and not grid.is_blocked_at(again.position) and not grid.is_wall_at(again.position), "reprise, elle laisse passer")
+	gate.health.kill()
+	await frames(2)
+	check(not grid.find_path(_at(-5, 1), _at(0, 0), true).is_empty() or not grid.last_failed, "la porte en ruine laisse passer tout le monde")
+	_remove_dikes()
+
+## L'autre façon : la porte d'abord, puis les tronçons de chaque côté, dans
+## un sens ou dans l'autre.
+func _check_gate_first() -> void:
+	for dir: Vector2i in [Vector2i(0, 1), Vector2i(1, 0)]:
+		var name_dir: String = "selon y" if dir.y == 1 else "selon x"
+		var across := Vector2(dir.y, dir.x)
+		var v: Human = _ready_villager(-across.x * 3.0, -across.y * 3.0)
+		_select(v)
+		game._wood = 100
+		game._stone = 300
+		game.start_placement("porte_digue", "pierre")
+		_click(_at(0, 0))
+		var gate := game.dike_at(base) as DikeGate
+		check(gate != null and not game.is_placing(), "la porte d'abord, sur un emplacement libre (%s)" % name_dir)
+		game.start_placement("digue", "pierre")
+		for i: int in [-1, -2, 1, 2]:
+			_click(_at(dir.x * i, dir.y * i))
+		game.cancel_placement()
+		dikes.assign(_sites())
+		check(dikes.size() == 5 and gate.along_y() == (dir.y == 1) and gate.links == (12 if dir.y == 1 else 3),
+			"les tronçons se raccordent des deux côtés, la porte se tourne dans leur sens (%s)" % name_dir)
+		check(await wait_until(func() -> bool: return dikes.all(func(d: Dike) -> bool: return d.built), 200.0),
+			"le villageois bâtit la porte et toute la ligne (%s)" % name_dir)
+		v.stop()
+		v.position = _at(-across.x * 3.0, -across.y * 3.0)
+		var who: Array[Human] = [v]
+		game._handle_move(_at(across.x * 3.0, across.y * 3.0), who)
+		var used: Array[bool] = [false]
+		await wait_until(func() -> bool:
+			if IsoUtils.round_tile(IsoUtils.screen_to_tile(v.position)) == base:
+				used[0] = true
+			return not v._moving, 30.0)
+		check(used[0] and v.position.distance_to(_at(across.x * 3.0, across.y * 3.0)) < 30.0, "et il traverse par la porte (%s)" % name_dir)
+		game._deselect_all()
+		await shot("porte-d-abord-" + ("y" if dir.y == 1 else "x"), gate.position, 1.4)
+		_remove_dikes()
+		await frames(2)

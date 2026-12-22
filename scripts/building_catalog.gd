@@ -190,6 +190,8 @@ static func instantiate(id: String, _material: String = "bois") -> Building:
 			return Palisade.new()
 		"digue":
 			return Dike.new()
+		"porte_digue":
+			return DikeGate.new()
 	return Building.new()
 
 static func color(id: String) -> Color:

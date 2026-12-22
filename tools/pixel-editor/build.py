@@ -77,6 +77,9 @@ SPRITES = (
     + [{"key": f"villager_gather_{d}", "label": f"Villageois cueillette {lbl}", "png": UNITS + f"villager_gather_{d}.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
        for d, lbl in BOAR_DIRS]
+    + [{"key": f"villager_butcher_{d}", "label": f"Villageois couteau {lbl}", "png": UNITS + f"villager_butcher_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for d, lbl in BOAR_DIRS]
     + [{"key": f"villager_build_{d}", "label": f"Villageois marteau {lbl}", "png": UNITS + f"villager_build_{d}.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
        for d, lbl in BOAR_DIRS]
@@ -101,6 +104,9 @@ SPRITES = (
     + [{"key": f"artisan_gather_{d}", "label": f"Artisan cueillette {lbl}", "png": UNITS + f"artisan_gather_{d}.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
        for d, lbl in BOAR_DIRS]
+    + [{"key": f"artisan_butcher_{d}", "label": f"Artisan couteau {lbl}", "png": UNITS + f"artisan_butcher_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for d, lbl in BOAR_DIRS]
     + [{"key": "artisan_death", "label": "Artisan mort", "png": UNITS + "artisan_death.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
     + [{"key": "artisan_wave", "label": "Artisan coucou", "png": UNITS + "artisan_wave.png",
@@ -123,6 +129,9 @@ SPRITES = (
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
        for d, lbl in BOAR_DIRS]
     + [{"key": f"soldier_gather_{d}", "label": f"Soldat cueillette {lbl}", "png": UNITS + f"soldier_gather_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for d, lbl in BOAR_DIRS]
+    + [{"key": f"soldier_butcher_{d}", "label": f"Soldat couteau {lbl}", "png": UNITS + f"soldier_butcher_{d}.png",
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
        for d, lbl in BOAR_DIRS]
     + [{"key": f"soldier_build_{d}", "label": f"Soldat marteau {lbl}", "png": UNITS + f"soldier_build_{d}.png",
@@ -165,7 +174,7 @@ SPRITES = (
     + [{"key": f"hit_{k}", "label": f"Éclat {kl}", "png": f"assets/shared/fx/hit_{k}.png",
         "anchor": GROUND, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
        for k, kl in [("axe", "hache"), ("hammer", "marteau et pioche"), ("sword", "épée"),
-                     ("sickle", "faucille"), ("berry", "cueillette")]]
+                     ("sickle", "faucille"), ("berry", "cueillette"), ("knife", "couteau")]]
     + [{"key": "knight_death", "label": "Chevalier mort", "png": UNITS + "knight_death.png",
         "anchor": KNIGHT, "frames": ("scenes/entities/knight.gd", "FRAMES")}]
     + [dict({"key": f"boar_{a}_{d}", "label": f"Sanglier {lbl} {dl}",

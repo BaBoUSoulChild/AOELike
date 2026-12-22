@@ -129,7 +129,10 @@ func _check_food_gestures() -> void:
 	var field := ResourceNode.new()
 	field.resource_type = ResourceNode.Type.FOOD
 	field.farm = game._town_center
-	for work: Array in [[bush, UnitAnimations.GATHER, &"berry"], [field, UnitAnimations.REAP, &"sickle"]]:
+	var meat := ResourceNode.new()
+	meat.resource_type = ResourceNode.Type.FOOD
+	for work: Array in [[bush, UnitAnimations.GATHER, &"berry"], [field, UnitAnimations.REAP, &"sickle"],
+			[meat, UnitAnimations.BUTCHER, &"knife"]]:
 		var res: ResourceNode = work[0]
 		v._target_resource = res
 		v._gather_type = ResourceNode.Type.FOOD
@@ -150,6 +153,7 @@ func _check_food_gestures() -> void:
 	k.queue_free()
 	bush.free()
 	field.free()
+	meat.free()
 	await frames(1)
 
 func _check_death_drawing() -> void:

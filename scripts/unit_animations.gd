@@ -16,10 +16,11 @@ const ATTACK: StringName = &"attack"
 const MINE: StringName = &"mine"
 ## Le marteau, pour bâtir et réparer ; sans ce dessin, celui d'attaque.
 const BUILD: StringName = &"build"
-## La faucille, au champ, et la cueillette des baies ; sans ces dessins, il
-## récolte sans geste.
+## La faucille, au champ, la cueillette des baies et le couteau, à la carcasse ;
+## sans ces dessins, il récolte sans geste.
 const REAP: StringName = &"reap"
 const GATHER: StringName = &"gather"
+const BUTCHER: StringName = &"butcher"
 const HURT: StringName = &"hurt"
 const DEATH: StringName = &"death"
 ## Coucou de la main, de face (demande du PO, 21/12).

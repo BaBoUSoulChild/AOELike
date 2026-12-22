@@ -384,11 +384,20 @@ GATHER = {
     'ne': {'shoulder': (28, 30), 'from': (12, 100, 0), 'to': (22, -12, 0)},
     'n':  {'shoulder': (28, 30), 'from': (12, 100, 0), 'to': (22, -45, 0)},
 }
+## La découpe de la viande : penché sur la carcasse, les genoux pliés, il tranche au couteau.
+BUTCHER = {
+    'e':  {'shoulder': (19, 29), 'from': (17, 12, 0), 'to': (20, 34, 32)},
+    'se': {'shoulder': (28, 30), 'from': (15, 25, 10), 'to': (17, 48, 44)},
+    's':  {'shoulder': (28, 30), 'from': (13, 45, 45), 'to': (14, 85, 92)},
+    'ne': {'shoulder': (28, 30), 'from': (15, -45, -45), 'to': (16, 8, 12)},
+    'n':  {'shoulder': (28, 30), 'from': (15, -55, -65), 'to': (15, -12, -22)},
+}
 ## Les gestes qui ont leur propre allure : poses, avancée, buste penché, abaissé.
 GESTURES = {
     'sickle': (REAP, SWING_AT, [1, 0, 6, 9, 7, 3], [1, 0, 3, 4, 3, 2]),
     # le corps ne fait que trembler, d'un pixel à la tête (demande du PO, 22/12)
     'berry': (GATHER, [0.45, 0.85, 1.0, 0.8, 0.3, 0.0], [3, 3, 4.5, 4.5, 3, 3], [1, 1, 1, 1, 1, 1]),
+    'knife': (BUTCHER, SWING_AT, [9, 9, 10.5, 10.5, 9, 9], [7, 7, 7, 7, 7, 7]),
 }
 ## Le geste en cours de dessin (use_gesture).
 GESTURE = (SWINGS, SWING_AT, SWING_LEAN, SWING_DROP)
@@ -398,7 +407,7 @@ def use_gesture(tool):
     GESTURE = GESTURES.get(tool, (SWINGS, SWING_AT, SWING_LEAN, SWING_DROP))
 
 ## Longueur de l'outil en action, un peu exagérée (façon BD).
-SWING_LENGTH = {'axe': 20, 'hammer': 18, 'sword': 27, 'pick': 19, 'sickle': 20, 'berry': 0}
+SWING_LENGTH = {'axe': 20, 'hammer': 18, 'sword': 27, 'pick': 19, 'sickle': 20, 'berry': 0, 'knife': 13}
 ## Teintes de la traînée, bord puis cœur : assez colorées pour ne pas prendre
 ## la couleur du camp (team_color.gdshader ne teinte que les gris).
 TRAIL = {'axe': ('#ffd98a', '#fff3c4'), 'pick': ('#ffd98a', '#fff3c4'),
@@ -556,8 +565,9 @@ def make_swings(who):
     """Les coups d'outil : <qui>_attack_<direction>.png, son outil à lui, dans
     les 8 directions ; <qui>_mine_<direction>.png, la pioche, et
     <qui>_build_<direction>.png, le marteau des chantiers,
-    <qui>_reap_<direction>.png, la faucille, et
-    <qui>_gather_<direction>.png, la cueillette, dans 5 directions
+    <qui>_reap_<direction>.png, la faucille,
+    <qui>_gather_<direction>.png, la cueillette, et
+    <qui>_butcher_<direction>.png, le couteau, dans 5 directions
     (le jeu retourne les 3 autres)."""
     use(who)
     flipped = {'se': 'sw', 'e': 'w', 'ne': 'nw'}
@@ -569,6 +579,7 @@ def make_swings(who):
         swing_strip(v, 'pick').save(OUT / f"{who}_mine_{v}.png")
         swing_strip(v, 'sickle').save(OUT / f"{who}_reap_{v}.png")
         swing_strip(v, 'berry').save(OUT / f"{who}_gather_{v}.png")
+        swing_strip(v, 'knife').save(OUT / f"{who}_butcher_{v}.png")
         if LOOK['tool'] != 'hammer':
             swing_strip(v, 'hammer').save(OUT / f"{who}_build_{v}.png")
 
@@ -808,6 +819,14 @@ def tool_swing(g, hand, ang, flip, big=False, tool=None):
                     x = cx_ - r * _m.cos(ph) * ux + r * _m.sin(ph) * uy
                     y = cy_ - r * _m.cos(ph) * uy - r * _m.sin(ph) * ux
                     g.put(round(x), round(y), c)
+            return
+        if t == 'knife':                     # une lame large et courte
+            _thick(g, (hand[0] - ux * 3, hand[1] - uy * 3), hand, 1, 'L')
+            for k in range(2 * n - 3):
+                d = 2 + k / 2
+                for j in range(-2, 2 if d < n - 3 else 1 if d < n - 1 else 0):
+                    g.put(round(hand[0] + ux * d + uy * j), round(hand[1] + uy * d - ux * j),
+                          'n' if j < 0 else 'm')
             return
         if t == 'sword':
             _thick(g, a, hand, 1, 'L')
@@ -1099,7 +1118,7 @@ def main():
             use(w)
             if LOOK['tool'] in SWING_LENGTH:
                 make_swings(w)
-                for t in (LOOK['tool'], 'sickle', 'berry'):
+                for t in (LOOK['tool'], 'sickle', 'berry', 'knife'):
                     print(w, t, impact_points(t))
             continue
         if "--wave" in sys.argv:

@@ -107,7 +107,8 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Coup de marteau (22/12) | `villager_build_<direction>.png`, 5 directions, le jeu retourne les 3 autres | bandes de 6 images de 96 × 92, pour bâtir et réparer |
 | Moisson, à la faucille (22/12) | `villager_reap_<direction>.png`, 5 directions ; l'artisan et le soldat aussi | bandes de 6 images de 96 × 92 |
 | Cueillette des baies, à la main, le panier au bras (22/12) | `villager_gather_<direction>.png`, 5 directions ; l'artisan et le soldat aussi | bandes de 6 images de 96 × 92 |
-| Éclat du coup (21/12) | `assets/shared/fx/hit_axe.png`, `hit_hammer.png` (marteau et pioche), `hit_sword.png`, `hit_sickle.png` (faucille), `hit_berry.png` (baies) | bandes de 6 images de 64 × 64 |
+| Découpe de la viande, au couteau (22/12) | `villager_butcher_<direction>.png`, 5 directions ; l'artisan et le soldat aussi | bandes de 6 images de 96 × 92 |
+| Éclat du coup (21/12) | `assets/shared/fx/hit_axe.png`, `hit_hammer.png` (marteau et pioche), `hit_sword.png`, `hit_sickle.png` (faucille), `hit_berry.png` (baies), `hit_knife.png` (couteau) | bandes de 6 images de 64 × 64 |
 | Mort (#40) | `villager_death.png`, de profil, retourné quand il regarde à gauche : il recule, bascule en arrière, reste allongé, la hache tombée devant lui | bande de 4 images, 256 × 92, 8 images par seconde ; la dernière reste affichée |
 | Anneau de sélection | `assets/shared/ui/selection_ring.png` | 56 × 28 |
 | Portrait, en icône du bouton de production | `assets/shared/ui/portrait_villager.png` | 64 × 64 |

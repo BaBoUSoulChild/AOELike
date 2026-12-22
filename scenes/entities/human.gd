@@ -1228,8 +1228,8 @@ func stop() -> void:
 func _chop(resource: ResourceNode) -> void:
 	var to: Vector2 = resource.position - position
 	_face(to)
-	# un tronc est mince : il fait un pas vers lui pour l'atteindre. Au buisson,
-	# il se tient déjà à portée (ResourceNode.BUSH_SLOT_RADIUS) et ne bouge pas
+	# un tronc est mince : il fait un pas vers lui pour l'atteindre. Au buisson
+	# et à la carcasse, il se tient déjà à portée (ResourceNode._slot) et ne bouge pas
 	_start_swing(to, clampf(to.length() - CHOP_REACH, 0.0, CHOP_STEP) if resource.is_tree() else 0.0)
 
 ## Arrivé, il se tourne vers l'ouvrage avant son premier coup.
@@ -1240,8 +1240,8 @@ func _face_work(work: Node2D) -> void:
 		_strike_dir = to.normalized()
 
 ## Il récolte avec un geste : le bois à la hache, la pierre, l'or et le métal
-## céleste à la pioche, le blé à la faucille, les baies à la main (22/12). Sans
-## dessin (la viande, le chevalier au champ), il récolte sans geste.
+## céleste à la pioche, le blé à la faucille, les baies à la main, la viande au
+## couteau (22/12). Sans dessin (le chevalier), il récolte sans geste.
 func _gathers_with_gesture() -> bool:
 	return _gather_type == ResourceNode.Type.WOOD or _is_mining() or _food_clip() != &""
 
@@ -1254,6 +1254,8 @@ func _food_clip() -> StringName:
 		clip = UnitAnimations.REAP
 	elif _target_resource.berries:
 		clip = UnitAnimations.GATHER
+	else:
+		clip = UnitAnimations.BUTCHER
 	return clip if anims.has_clip(clip) else &""
 
 func _is_mining() -> bool:
@@ -1281,6 +1283,8 @@ func _swing_tool() -> StringName:
 			return &"sickle"
 		UnitAnimations.GATHER:
 			return &"berry"
+		UnitAnimations.BUTCHER:
+			return &"knife"
 	return super._swing_tool()
 
 func _impact_points() -> Array[Vector2]:
@@ -1289,6 +1293,8 @@ func _impact_points() -> Array[Vector2]:
 			return Villager.REAP_POINTS
 		UnitAnimations.GATHER:
 			return Villager.GATHER_POINTS
+		UnitAnimations.BUTCHER:
+			return Villager.BUTCHER_POINTS
 	return super._impact_points()
 
 ## Au travail aussi, il reste tourné vers l'ouvrage entre deux coups.

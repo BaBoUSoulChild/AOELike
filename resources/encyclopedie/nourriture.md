@@ -8,7 +8,7 @@ La troisième ressource du village, après le bois et l'or. Elle vient des buiss
 ## Comment ça marche
 - Un bosquet de {jeu.buissons} buissons de baies pousse à {baies.distance} m au plus de la [Maison commune](town-center), loin des meutes. Chaque buisson donne {baies.nourriture} de nourriture.
 - Clic droit sur un buisson avec des villageois sélectionnés : ils cueillent, puis rapportent leur panier à la Maison commune, {villageois.charge} par voyage. Cueilli, le buisson reste là, sans baies.
-- Un sanglier abattu laisse une carcasse de {sanglier.nourriture} de nourriture. Les villageois la découpent et rapportent la viande de la même façon.
+- Un sanglier abattu laisse une carcasse de {sanglier.nourriture} de nourriture. Les villageois la découpent au couteau et rapportent la viande de la même façon.
 - Sous la moitié, la carcasse est entamée : on voit ses côtes. Vide, elle disparaît.
 - Une nourriture épuisée : les récolteurs passent d'eux-mêmes à une nourriture voisine, à {villageois.voisinage} m au plus ; sinon, ils rapportent ce qu'ils portent et attendent.
 - Le compteur de nourriture est en haut à gauche, à côté du bois et de l'or.

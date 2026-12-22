@@ -70,6 +70,7 @@ const IMPACT_POINTS: Array[Vector2] = [Vector2(25, -12), Vector2(24, -4), Vector
 ## Les mêmes pour la faucille et la cueillette, communs aux humains à pied.
 const REAP_POINTS: Array[Vector2] = [Vector2(14, 2), Vector2(17, 3), Vector2(3, 3), Vector2(33, -16), Vector2(30, -30)]
 const GATHER_POINTS: Array[Vector2] = [Vector2(17, -21), Vector2(20, -14), Vector2(12, -10), Vector2(22, -26), Vector2(17, -34)]
+const BUTCHER_POINTS: Array[Vector2] = [Vector2(19, -6), Vector2(20, -3), Vector2(6, 1), Vector2(27, -15), Vector2(25, -25)]
 ## Mort : une bande de 4 images vue de profil, regard à droite (retournée
 ## quand il regarde à gauche) ; la dernière, le corps au sol, reste affichée.
 const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/villager_death.png")
@@ -111,9 +112,10 @@ func _init() -> void:
 	}
 
 ## Les gestes de la nourriture (22/12) : la faucille au champ, la main et le
-## panier aux baies ; <qui>_reap_<d>.png et <qui>_gather_<d>.png, 5 directions.
+## panier aux baies, le couteau à la carcasse ; <qui>_reap_<d>.png,
+## <qui>_gather_<d>.png et <qui>_butcher_<d>.png, 5 directions.
 static func add_food_swings(to: UnitAnimations, who: String) -> void:
-	for clip: StringName in [UnitAnimations.REAP, UnitAnimations.GATHER]:
+	for clip: StringName in [UnitAnimations.REAP, UnitAnimations.GATHER, UnitAnimations.BUTCHER]:
 		var textures: Array[Texture2D] = []
 		for d: String in ["e", "se", "s", "ne", "n"]:
 			textures.append(load("res://assets/shared/units/%s_%s_%s.png" % [who, clip, d]) as Texture2D)

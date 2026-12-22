@@ -2,10 +2,18 @@ extends Control
 
 class_name TutorialPointer
 
-## Ce que le tutoriel montre (#149) : une flèche dorée qui rebondit au-dessus
-## d'un objet de la carte (un villageois, un buisson, la Maison commune…), ou un
+## Ce que le tutoriel montre (#149) : une flèche rouge bordée d'or qui rebondit
+## au-dessus d'un objet de la carte (un villageois, un buisson, la Maison commune…), ou un
 ## cadre doré qui pulse autour d'un bouton de l'interface.
 
+## Dessin : tools/pixel-art/make_tutorial_arrow.py, montré à l'échelle 1. La
+## première image est au repos ; sur les suivantes, un reflet descend.
+const ARROW: Texture2D = preload("res://assets/shared/ui/tutorial_arrow.png")
+const ARROW_FRAMES: int = 8
+const SHINE_FPS: float = 14.0
+## Secondes d'un reflet au suivant.
+const SHINE_EVERY: float = 2.4
+## La couleur du cadre autour d'un bouton.
 const COLOR: Color = Charte.OR
 const OUTLINE: Color = Charte.VOILE
 ## Écart entre la pointe et le haut du dessin visé, en pixels d'écran.
@@ -130,13 +138,11 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	match kind:
 		Kind.WORLD:
-			var y: float = tip.y - absf(sin(_t * 4.0)) * BOUNCE
-			var p := Vector2(tip.x, y)
-			var arrow := PackedVector2Array([p, p + Vector2(-16, -22), p + Vector2(-6, -22),
-				p + Vector2(-6, -46), p + Vector2(6, -46), p + Vector2(6, -22), p + Vector2(16, -22)])
-			draw_colored_polygon(arrow, COLOR)
-			arrow.append(p)
-			draw_polyline(arrow, OUTLINE, 2.0)
+			var size: Vector2 = arrow_size()
+			var top_left := Vector2(tip.x - size.x * 0.5, tip.y - size.y - absf(sin(_t * 4.0)) * BOUNCE)
+			# sur des pixels entiers : le dessin reste net pendant le rebond
+			draw_texture_rect_region(ARROW, Rect2(top_left.round(), size),
+				Rect2(Vector2(size.x * arrow_frame(_t), 0.0), size))
 		Kind.UI:
 			if ui_target == null or not is_instance_valid(ui_target) or not ui_target.is_visible_in_tree():
 				return
@@ -144,6 +150,14 @@ func _draw() -> void:
 			r.position -= get_global_rect().position
 			draw_rect(r, OUTLINE, false, 5.0)
 			draw_rect(r, COLOR, false, 3.0)
+
+static func arrow_size() -> Vector2:
+	return Vector2(ARROW.get_width() / float(ARROW_FRAMES), ARROW.get_height())
+
+## L'image de la flèche à cet instant : au repos, puis le reflet qui passe.
+static func arrow_frame(t: float) -> int:
+	var i: int = int(fmod(t, SHINE_EVERY) * SHINE_FPS)
+	return i if i < ARROW_FRAMES else 0
 
 ## Pour les tests : la pointe de la flèche, ou le bouton encadré.
 func is_pointing() -> bool:

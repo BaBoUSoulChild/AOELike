@@ -59,6 +59,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | 22 — Recherche et développement | #85 bibliothèque et techniques (PR #219) ; #86 forge (PR #220) ; #77 livré | livré, ✅ fusionné (PR #233) |
 | **23 — Pêche et marine** | #223 bateaux et rive, #224 pêche à la ligne, #225 port de pêche et barque, #226 chantier naval et transport, #227 navire de guerre, #229 tempête et tsunami en mer, #228 deux îlots au large | livré (PR #245), regroupement du soir du 22/12 |
 | **Les archers** | #247 flèches en cloche communes, #248 l'archer (décision 102) | livré, PR à fusionner |
+| **La flèche du tutoriel en rouge** | une flèche rouge bordée d'or, en pixel art, avec un reflet qui passe (demande du PO du 22/12, sans ticket) | livré, PR à fusionner |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
@@ -297,7 +298,7 @@ Le 17/12, le PO a demandé un regard extérieur sur la V1 en ligne : Claude l'a 
 - **#166 Zoom de départ et clic** : `START_ZOOM` 0,45 (le village et ses abords) ; à la souris, un personnage se prend à 24 pixels d'écran près (`MOUSE_MIN_PX`, `Unit.touch_test`), même dézoomé. Tests : `test_action_icons`.
 - **#167 Départ sans grand arbre** : `MapGen._narrow_start_trees` : à 11 tuiles ou moins de la Maison commune (`carte.cfg [depart] zone_sans_grand_arbre`), un saule devient bouleau et un grand arbre devient adulte. Tests : `test_map_gen`.
 - **#169 Tutoriel plus court** : 100 bois en plus (`tutoriel.cfg`, `bois`), chantiers ×3 (`chantier`), avancement dans le cadre (« Chantier : 40 % », `avancement`) ; la consigne de la maison demande « un autre villageois ». `Tutorial.bonus_wood`, `build_factor`, `site_progress`. Tests : `test_tutorial`.
-- **#170 Toasts du tutoriel** : `ToastStack.max_visible` (3 pendant le tutoriel) et `yield_rect` : un toast sur la flèche dorée passe à 12 % d'opacité et laisse passer les clics ; les textes `narrateur.tutoriel_*` se remplacent (`remplace` dans `recits.cfg`). Tests : `test_notifications`, `test_tutorial`.
+- **#170 Toasts du tutoriel** : `ToastStack.max_visible` (3 pendant le tutoriel) et `yield_rect` : un toast sur la flèche passe à 12 % d'opacité et laisse passer les clics ; les textes `narrateur.tutoriel_*` se remplacent (`remplace` dans `recits.cfg`). Tests : `test_notifications`, `test_tutorial`.
 - **#171 Glissement de caméra** : `Game.glide_camera` (0,6 s, interrompu si le joueur reprend la caméra) pour la touche virgule, les clics sur un toast et le tutoriel ; `camera_goal()` donne la destination. La mini-carte reste instantanée. Tests : `test_idle` (et attentes dans les tests du tutoriel et des toasts).
 - **#172 Baies signalées** : `Game._announce_berries` : le premier texte du narrateur (`{baies}` de `debut`) et un toast disent la direction (`direction_text`, 8 directions) ; `MiniMap.ping` fait clignoter un cercle doré 5 s. Pas en tutoriel. Tests : `test_berries`.
 - **#173 Fiche courte** : PV, tâche en mots (`SelectionPanel.task_text`), humeur ; « Détails ▸ » pour le reste ; `Settings.sheet_detailed` (gardé, courte par défaut). Tests : `test_unit_stats`.

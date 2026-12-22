@@ -106,6 +106,12 @@ func _check_berries() -> void:
 	check(bush is ResourceNode and (bush as ResourceNode).berries, "un villageois sélectionné : la flèche montre un buisson")
 	await frames(2)
 	check(tuto.pointer.kind == TutorialPointer.Kind.WORLD, "la flèche est sur la carte")
+	var size: Vector2 = TutorialPointer.arrow_size()
+	check(size == size.floor() and size.y + TutorialPointer.BOUNCE <= TutorialPointer.LENGTH,
+		"le dessin de la flèche, rebond compris, tient dans sa hauteur (%s)" % size)
+	check(TutorialPointer.arrow_frame(0.0) == 0 and TutorialPointer.arrow_frame(3.5 / TutorialPointer.SHINE_FPS) == 3
+		and TutorialPointer.arrow_frame(TutorialPointer.SHINE_EVERY - 0.1) == 0,
+		"la flèche est au repos, un reflet passe, puis elle revient au repos")
 	# recette : la flèche sur le haut du buisson dessiné, pas sur le vide
 	# transparent de son image (elle montrait l'arbre d'à côté)
 	var sprite: Sprite2D = (bush as ResourceNode)._sprite

@@ -110,7 +110,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Découpe de la viande, au couteau (22/12) | `villager_butcher_<direction>.png`, 5 directions ; l'artisan et le soldat aussi | bandes de 6 images de 96 × 92 |
 | Éclat du coup (21/12) | `assets/shared/fx/hit_axe.png`, `hit_hammer.png` (marteau et pioche), `hit_sword.png`, `hit_sickle.png` (faucille), `hit_berry.png` (baies), `hit_knife.png` (couteau) | bandes de 6 images de 64 × 64 |
 | Mort (#40) | `villager_death.png`, de profil, retourné quand il regarde à gauche : il recule, bascule en arrière, reste allongé, la hache tombée devant lui | bande de 4 images, 256 × 92, 8 images par seconde ; la dernière reste affichée |
-| Anneau de sélection | tracé par le jeu (`scenes/entities/selection_ring.gd`) : un filet d'or bordé de prune | 50 × 25 |
+| Anneau de sélection | tracé par le jeu (`scenes/entities/selection_ring.gd`) : un trait d'or bordé de prune, en pixel art | 50 × 25 |
 | Portrait, en icône du bouton de production | `assets/shared/ui/portrait_villager.png` | 64 × 64 |
 
 - Au nouveau style ([direction artistique](12-direction-artistique.md)) : dessiné à sa taille d'affichage et montré à l'échelle 1.

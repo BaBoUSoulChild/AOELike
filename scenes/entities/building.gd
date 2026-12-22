@@ -381,6 +381,7 @@ func _build_visual() -> void:
 	var tiles: float = float(get_footprint_tiles())
 	_ring = SelectionRing.new()
 	_ring.radii = Vector2(RING_RADIUS, RING_RADIUS) * tiles
+	_ring.band = SelectionRing.THICK
 	add_child(_ring)
 	_sprite = Sprite2D.new()
 	add_child(_sprite)

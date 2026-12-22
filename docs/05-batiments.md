@@ -148,7 +148,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 
 **Apparence** 🟢 (nouveau style) : un manoir au toit rose en écailles, murs crème à colombages, fenêtres en arc et jardinières, grande porte en arc, lanterne lilas et fanion. `assets/shared/buildings/town_center.png`, 800 × 780, dessiné à la taille de son emprise (6 tuiles) et montré à l'échelle 1, tiré par `tools/pixel-art/make_town_center_v2.py`. La caméra démarre centrée sur lui. États (#45, #55), à la même taille : `town_center_neglected.png`, `town_center_damaged.png`, `town_center_burning.png`, `town_center_ruin.png`, et les vitres allumées du soir `town_center_lights.png` ; flammes : `fire.png`, une bande de 6 images de 64 × 104 au nouveau style (`make_fire_v2.py`).
 
-**Anneau de sélection** 🟢 : un filet d'or fin, tracé au sol juste au large des coins du bâtiment (`SelectionRing`, comme celui des personnages). Il remplace la teinte jaune (#33).
+**Anneau de sélection** 🟢 : un trait d'or en pixel art, tracé au sol juste au large des coins du bâtiment (`SelectionRing`, comme celui des personnages). Il remplace la teinte jaune (#33).
 
 **Zone de clic** 🟢 (#33) : l'emprise au sol et tout le dessin. Un villageois ou une ressource dessiné derrière le bâtiment est caché : un clic à cet endroit va à la Maison commune. Devant elle, c'est l'objet de devant qui est choisi.
 

@@ -521,6 +521,7 @@ func _build_visuals() -> void:
 	# la demi-coque vue de dessus : un losange de tuile est mesuré en diagonale
 	var length: float = half.x / sqrt(2.0)
 	_ring.radii = Vector2(length, length * RING_BEAM) + Vector2(RING_MARGIN, RING_MARGIN)
+	_ring.band = SelectionRing.THICK
 	if _placeholder != null:
 		_placeholder.visible = false
 

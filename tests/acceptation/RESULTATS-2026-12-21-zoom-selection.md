@@ -16,6 +16,7 @@ Recette dans Chromium (Playwright, 1280 × 720), mode Survie, nouvelle partie. C
 | B1b Coucou | Il lève la main et la fait aller et venir pendant le zoom ; sa bulle « Je vais bien ! » reste au-dessus de sa tête (`coucou-en-jeu.png`, `coucou-planche.png`) | ✅ |
 | B1c Babil (22/12) | Une syllabe aiguë par image du geste, 8 en 1,3 s : `coucou-babil.mp4` (le geste et le son ensemble), `babil.ogg` ; joué au zoom par `test_zoom_on_select` | ✅ (à écouter par le PO) |
 | B1d Dézoom (22/12) | Le coucou fini, la vue revient au zoom du départ, la villageoise toujours au milieu de la place à droite du menu (`apres-dezoom.png`) | ✅ |
+| B1e Plus rapide (22/12) | Zoom en 0,4 s, coucou et babil finis 1,3 s après le clic, dézoom aussitôt : 1,8 s en tout (`rapide-avant-zoom-dezoom.png` : avant, pendant le coucou, après) ; 98 fichiers, 2 684 vérifications vertes | ✅ |
 | B2 Tap | Joué par `test_zoom_on_select` | ✅ niveau A |
 | B3 Rectangle, reprise de la caméra | Joué par `test_zoom_on_select` : pas de zoom au rectangle ; glisser arrête le zoom | ✅ niveau A |
 

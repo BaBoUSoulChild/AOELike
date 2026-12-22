@@ -182,8 +182,10 @@ var _chase_limit: float = 1.0
 var _cooldown: float = 0.0
 var _swing: float = 0.0
 ## Coucou de la main (demande du PO, 21/12) : le temps qu'il reste à le faire.
-## Choisi seul d'un clic ou d'un tap, il fait coucou pendant le zoom.
-const WAVE_TIME: float = 1.8
+## Choisi seul d'un clic ou d'un tap, il fait coucou pendant le zoom : 8
+## images du geste (6 par seconde), autant que les 8 syllabes du babil ; plus
+## court depuis le 22/12, pour ne pas gêner le jeu.
+const WAVE_TIME: float = 8.0 / 6.0
 ## Sans dessin du coucou : de petits sauts, de cette hauteur en pixels.
 const WAVE_HOP: float = 4.0
 var wave_left: float = 0.0

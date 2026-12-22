@@ -368,6 +368,7 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B5 : navire de guerre avec 2 à 4 soldats : il tire sur un pillard de la plage, et ses soldats restent à bord ; vide, il ne tire pas. Un bateau abîmé à quai se répare.
 - B6 : mode Cataclysme, tsunami : aux signes, les bateaux à quai se posent sur le sable ; au large, la vague passe sous eux ; les ports sont frappés d'abord. À la force 1 ou 2, les bateaux de la côte sont jetés à terre : y envoyer un habitant, il pousse la barque à l'eau en 20 s environ. Tempête : la pêche s'arrête, les bateaux en mer s'abîment.
 - B7 : enregistrer, recharger la page, continuer : bateaux, occupants, bancs et ports sont à leur place.
+- B8 (#228) : sur la grande carte, aller à la mini-carte sur un îlot : le narrateur les présente. Un ordre à pied vers lui est refusé (« il faut un bateau »). Y débarquer avec un transport, bâtir un camp de mineur, extraire : l'or rejoint les réserves ; remonter à bord et rentrer.
 - Aperçu du 22/12 : `/mnt/project-files/recette-marine/`.
 
 ## Relancer

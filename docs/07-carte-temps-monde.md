@@ -17,7 +17,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Distances | Toutes en mètres dans `resources/distances.cfg` (#129) : baies entre 15 et 21 m du centre de la Maison commune, arbres des meutes à 27 m au moins, gibier à 21 m au moins ; alerte des meutes 9 m, laisse 18 m ; le gibier s'inquiète à 6 m et fuit sur 9 m ; à l'abri du froid à 9 m d'un bâtiment ; ressource voisine à 12 m ; deuil et joie à 15 m 🟡 valeurs proposées au PO | | #129 |
 | Contenu au départ | Maison commune de 6 × 6 tuiles centrée sur (5, 10) (#125) ; 3 villageois autour d'elle ; 15 arbres, 8 rochers d'or et 8 carrières de pierre (#70), hors de la zone libre de la Maison commune (2 tuiles tout autour de son emprise, pour en faire le tour) | meutes de sangliers, lapins, cerfs, baies | #36, #42, #51, #70, #71 |
 | Obstacles | Recherche de chemin (#131) : arbres, rochers et bâtiments se contournent, sur une grille de cases de 1,5 m (voir [Humains](03-humains.md)) 🟢 | la mer et les lacs se contournent 🟢 (#73) ; rivière, gués et ponts plus tard 🔵 (décision 33) | #73, #131 |
-| Eau 🟢 | La mer sur le bord le plus proche de la Maison commune (en Conquête, jamais du côté du camp ennemi), large de 8 % 🟡 du côté (46 m), sa côte ondule de 5 tuiles 🟡 ; 3 lacs 🟡 sur la grande carte, de 18 à 36 m 🟡 de large, à 78 m 🟡 au moins du village. Une plage de sable la borde, l'écume va et vient, des reflets courent sur l'eau. Personne n'y passe, on n'y bâtit pas, rien n'y pousse ; un ordre dans l'eau s'arrête sur la rive ; depuis le sprint 23, les bateaux y naviguent et deux bâtiments se posent sur la rive (§ 7.8) ; ennemis et bêtes n'arrivent pas par la mer. Le narrateur la présente la première fois que la caméra s'en approche (décision 90) | rivière et gués (décision 33) ; des îlots au large (#228) attendent la décision du PO. La côte est frappée par le tsunami (#76, 🟢 depuis le 21/12, docs/08 § 8.8) | #73 |
+| Eau 🟢 | La mer sur le bord le plus proche de la Maison commune (en Conquête, jamais du côté du camp ennemi), large de 8 % 🟡 du côté (46 m), sa côte ondule de 5 tuiles 🟡 ; 3 lacs 🟡 sur la grande carte, de 18 à 36 m 🟡 de large, à 78 m 🟡 au moins du village. Une plage de sable la borde, l'écume va et vient, des reflets courent sur l'eau. Personne n'y passe, on n'y bâtit pas, rien n'y pousse ; un ordre dans l'eau s'arrête sur la rive ; depuis le sprint 23, les bateaux y naviguent et deux bâtiments se posent sur la rive (§ 7.8) ; ennemis et bêtes n'arrivent pas par la mer. Le narrateur la présente la première fois que la caméra s'en approche (décision 90) | rivière et gués (décision 33) ; des îlots au large depuis le 22/12 (#228, § 7.8). La côte est frappée par le tsunami (#76, 🟢 depuis le 21/12, docs/08 § 8.8) | #73 |
 | Traces | — | cratères, débris, arbres couchés, qui s'effacent avec le temps 🔵 | #60 |
 | Sentiers | L'herbe s'use là où les personnages (humains et animaux) passent souvent : herbe foulée, sentier avec quelques cailloux, puis terre battue, avec des bords irréguliers qui ne dessinent pas les tuiles. Elle repousse d'un état par mois sans passage (`scripts/trails.gd`, dessin par le shader du sol). Seuils 10, 33, 83 passages et repousse d'un état par mois (décision du PO, 15/12) ; un passage = un personnage qui entre sur la tuile 🟡. Sur un sentier ou de la terre battue, on marche 10 % plus vite (décision du PO) | — | #97 |
 
@@ -147,4 +147,16 @@ Règles 🔵 : le décor ne bloque rien, ne passe pas au-dessus de l'interface, 
 | Orage | En mer, un bateau hors d'un quai perd 1 PV toutes les 5 s | 🟢 🟡 |
 | Sauvegarde | Bateaux, occupants, ordres, bancs | 🟢 |
 
-Pas encore : les îlots (#228, à valider), le transport de ressources (avec le commerce, #87), l'ennemi par la mer (#230).
+### Les îlots (#228, décision 99)
+
+| Élément | Règle | État |
+|---|---|---|
+| Nombre | 2 au large sur la grande carte (bord de mer de 160 tuiles ou plus), aucun sur une petite | 🟢 |
+| Taille et place | de 24 à 30 m 🟡 de large, à 42 m 🟡 au moins de toute autre terre ; la mer s'élargit face à eux et reste à plus de 66 m du village | 🟢 🟡 |
+| Richesses | 500 d'or sur chacun (5 rochers de 100, oui du PO le 22/12) ; le premier a aussi 5 rochers de pierre 🟡 et 2 lapins 🟡, le deuxième 3 rochers de métal céleste de 60 unités 🟡 ; 3 arbres au plus 🟡 sur chacun | 🟢 🟡 |
+| À pied | Personne ne traverse : un ordre est refusé (« il faut un bateau »), une tâche s'arrête, on n'attaque pas à travers la mer. Un retraité qui s'y trouve part sur une barque de passage | 🟢 |
+| Dépôt | Le dépôt le plus proche du même côté de la mer ; sans dépôt sur l'îlot, on garde sa charge et on peut la ramener en bateau | 🟢 |
+| Tsunami | Il frappe l'îlot, côté large, et la côte derrière lui | 🟢 |
+| Anciennes parties | Une partie enregistrée avant les îlots garde sa carte, sans eux | 🟢 |
+
+Pas encore : le transport de ressources (avec le commerce, #87), l'ennemi par la mer (#230).

@@ -82,7 +82,7 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 | Saisons, climats, météo | Monde | 🟢 en jeu : météo (#58), climat tempéré et saisons (#72) | Sprint 12 | [Monde](07-carte-temps-monde.md#74-les-saisons-et-les-climats-72) |
 | Eau : la mer sur un bord et des lacs | Monde | 🟢 en jeu (#73, décision 90) | 21/12 | [Monde](07-carte-temps-monde.md#71-la-carte) |
 | Barque de pêche, navire de transport, navire de guerre | Bateau | 🟢 en jeu (#223, #225 à #227) | Sprint 23 | [Monde](07-carte-temps-monde.md#78-les-bateaux-sprint-23-223-à-229) |
-| Îlots au large | Monde | à valider par le PO (#228) | — | [Décisions](11-points-a-clarifier.md) |
+| Îlots au large | Monde | fait (#228, sprint 23) | — | [Monde](07-carte-temps-monde.md#les-îlots-228-décision-99) |
 | Séisme | Apocalypse | 🟢 en jeu (#74) | Sprint 19 | [Apocalypses](08-apocalypses.md#84-le-séisme-dans-le-jeu-sprint-19) |
 | Pluie de météorites | Apocalypse | 🟢 en jeu (#77, décision 89) | 20/12 | [Apocalypses](08-apocalypses.md#87-la-pluie-de-météorites-dans-le-jeu-77) |
 | Tornade | Apocalypse | 🟢 en jeu (#75, décision 89) | 20/12 | [Apocalypses](08-apocalypses.md#86-la-tornade-dans-le-jeu-75) |

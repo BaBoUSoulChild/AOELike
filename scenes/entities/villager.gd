@@ -67,6 +67,9 @@ const ATTACK_IMPACT: int = 3
 ## Où tombe le coup, depuis le pied, par vue (e, se, s, ne, n) : donné par
 ## make_humans_v2.py --coups.
 const IMPACT_POINTS: Array[Vector2] = [Vector2(25, -12), Vector2(24, -4), Vector2(17, -3), Vector2(31, -33), Vector2(19, -46)]
+## Les mêmes pour la faucille et la cueillette, communs aux humains à pied.
+const REAP_POINTS: Array[Vector2] = [Vector2(14, 2), Vector2(17, 3), Vector2(3, 3), Vector2(33, -16), Vector2(30, -30)]
+const GATHER_POINTS: Array[Vector2] = [Vector2(17, -18), Vector2(20, -12), Vector2(12, -8), Vector2(22, -23), Vector2(17, -31)]
 ## Mort : une bande de 4 images vue de profil, regard à droite (retournée
 ## quand il regarde à gauche) ; la dernière, le corps au sol, reste affichée.
 const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/villager_death.png")
@@ -107,6 +110,15 @@ func _init() -> void:
 		ResourceNode.CARRY_BERRIES: TEX_CARRY_BERRIES,
 	}
 
+## Les gestes de la nourriture (22/12) : la faucille au champ, la main et le
+## panier aux baies ; <qui>_reap_<d>.png et <qui>_gather_<d>.png, 5 directions.
+static func add_food_swings(to: UnitAnimations, who: String) -> void:
+	for clip: StringName in [UnitAnimations.REAP, UnitAnimations.GATHER]:
+		var textures: Array[Texture2D] = []
+		for d: String in ["e", "se", "s", "ne", "n"]:
+			textures.append(load("res://assets/shared/units/%s_%s_%s.png" % [who, clip, d]) as Texture2D)
+		to.add_swing(clip, textures, ATTACK_TIMES, ATTACK_LEAD, ATTACK_IMPACT)
+
 func _make_animations() -> UnitAnimations:
 	if _shared_anims == null:
 		_shared_anims = UnitAnimations.new()
@@ -114,6 +126,7 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims.add_clip(UnitAnimations.WALK, WALK_TEXTURES, WALK_FRAMES, WALK_FPS)
 		_shared_anims.add_swing(UnitAnimations.ATTACK, ATTACK_TEXTURES, ATTACK_TIMES, ATTACK_LEAD, ATTACK_IMPACT)
 		_shared_anims.add_swing(UnitAnimations.MINE, MINE_TEXTURES, ATTACK_TIMES, ATTACK_LEAD, ATTACK_IMPACT)
+		add_food_swings(_shared_anims, "villager")
 		_shared_anims.add_swing(UnitAnimations.BUILD, BUILD_TEXTURES, ATTACK_TIMES, ATTACK_LEAD, ATTACK_IMPACT)
 		_shared_anims.add_clip(UnitAnimations.DEATH, [DEATH_TEXTURE], DEATH_FRAMES, DEATH_FPS, false)
 		_shared_anims.add_clip(UnitAnimations.WAVE, [WAVE_TEXTURE], WAVE_FRAMES, WAVE_FPS)

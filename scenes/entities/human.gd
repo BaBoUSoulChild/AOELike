@@ -410,7 +410,7 @@ func _update_state(delta: float) -> void:
 				if _carry_type != _gather_type:
 					_carry_amount = 0
 				_state = State.COLLECTING
-				if _gathers_with_tool():
+				if _gathers_with_gesture():
 					_face_work(_target_resource)
 				emit_signal("collecting_started")
 		State.COLLECTING:
@@ -427,7 +427,7 @@ func _update_state(delta: float) -> void:
 				_carry_amount += _target_resource.collect(mini(harvest_per_tick(), room))
 				_carry_type = _gather_type
 				_carry_look = _target_resource.carry_look()
-				if _gathers_with_tool():
+				if _gathers_with_gesture():
 					_chop(_target_resource)
 				if _carry_amount >= carry_capacity:
 					_head_to_depot()
@@ -1223,13 +1223,14 @@ func stop() -> void:
 	_build_target = null
 	super.stop()
 
-## Un coup de hache sur l'arbre (#44), qui tremble à l'impact, ou de pioche
-## sur la roche (21/12) : le dessin du coup, tourné vers la ressource.
+## Le geste de récolte, tourné vers la ressource : la hache sur l'arbre (#44),
+## qui tremble à l'impact, la pioche, la faucille ou la main.
 func _chop(resource: ResourceNode) -> void:
 	var to: Vector2 = resource.position - position
 	_face(to)
-	# un tronc est mince : il fait un pas vers lui pour que la hache le touche
-	_start_swing(to, clampf(to.length() - CHOP_REACH, 0.0, CHOP_STEP) if resource.is_tree() else 0.0)
+	# un tronc ou un buisson est mince : il fait un pas vers lui pour l'atteindre
+	var thin: bool = resource.is_tree() or (resource.berries and resource.farm == null)
+	_start_swing(to, clampf(to.length() - CHOP_REACH, 0.0, CHOP_STEP) if thin else 0.0)
 
 ## Arrivé, il se tourne vers l'ouvrage avant son premier coup.
 func _face_work(work: Node2D) -> void:
@@ -1238,10 +1239,22 @@ func _face_work(work: Node2D) -> void:
 	if to.length_squared() > 0.01:
 		_strike_dir = to.normalized()
 
-## Il récolte à coups d'outil : le bois à la hache, la pierre, l'or et le
-## métal céleste à la pioche. La nourriture se cueille, sans coup.
-func _gathers_with_tool() -> bool:
-	return _gather_type == ResourceNode.Type.WOOD or _is_mining()
+## Il récolte avec un geste : le bois à la hache, la pierre, l'or et le métal
+## céleste à la pioche, le blé à la faucille, les baies à la main (22/12). Sans
+## dessin (la viande, le chevalier au champ), il récolte sans geste.
+func _gathers_with_gesture() -> bool:
+	return _gather_type == ResourceNode.Type.WOOD or _is_mining() or _food_clip() != &""
+
+## Le geste pour la nourriture visée, ou "".
+func _food_clip() -> StringName:
+	if _gather_type != ResourceNode.Type.FOOD or not is_instance_valid(_target_resource) or anims == null:
+		return &""
+	var clip: StringName = &""
+	if _target_resource.farm != null:
+		clip = UnitAnimations.REAP
+	elif _target_resource.berries:
+		clip = UnitAnimations.GATHER
+	return clip if anims.has_clip(clip) else &""
 
 func _is_mining() -> bool:
 	return _gather_type in [ResourceNode.Type.STONE, ResourceNode.Type.GOLD, ResourceNode.Type.METAL]
@@ -1252,6 +1265,8 @@ func _work_clip() -> StringName:
 		State.COLLECTING:
 			if _is_mining():
 				wanted = UnitAnimations.MINE
+			elif _food_clip() != &"":
+				wanted = _food_clip()
 		State.BUILDING, State.REPAIRING:
 			wanted = UnitAnimations.BUILD
 	return wanted if anims != null and anims.has_clip(wanted) else super._work_clip()
@@ -1262,13 +1277,25 @@ func _swing_tool() -> StringName:
 			return &"pick"
 		UnitAnimations.BUILD:
 			return &"hammer"
+		UnitAnimations.REAP:
+			return &"sickle"
+		UnitAnimations.GATHER:
+			return &"berry"
 	return super._swing_tool()
+
+func _impact_points() -> Array[Vector2]:
+	match _swing_name:
+		UnitAnimations.REAP:
+			return Villager.REAP_POINTS
+		UnitAnimations.GATHER:
+			return Villager.GATHER_POINTS
+	return super._impact_points()
 
 ## Au travail aussi, il reste tourné vers l'ouvrage entre deux coups.
 func _is_striking() -> bool:
 	match _state:
 		State.COLLECTING:
-			return _gathers_with_tool()
+			return _gathers_with_gesture()
 		State.BUILDING, State.REPAIRING:
 			return true
 	return super._is_striking()

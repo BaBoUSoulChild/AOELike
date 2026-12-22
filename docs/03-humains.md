@@ -105,7 +105,9 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Coup de hache (#40, refait le 21/12) | `villager_attack_<direction>.png`, 8 directions : élan, hache levée qui brille, coup lancé avec sa traînée, impact, rebond, garde | bandes de 6 images de 96 × 92 (576 × 92), une durée par image (`Villager.ATTACK_TIMES`) ; la garde reste affichée entre deux coups |
 | Coup de pioche (21/12) | `villager_mine_<direction>.png`, 5 directions, le jeu retourne les 3 autres | bandes de 6 images de 96 × 92, sur la pierre, l'or et le métal céleste |
 | Coup de marteau (22/12) | `villager_build_<direction>.png`, 5 directions, le jeu retourne les 3 autres | bandes de 6 images de 96 × 92, pour bâtir et réparer |
-| Éclat du coup (21/12) | `assets/shared/fx/hit_axe.png`, `hit_hammer.png` (marteau et pioche), `hit_sword.png` | bandes de 6 images de 64 × 64 |
+| Moisson, à la faucille (22/12) | `villager_reap_<direction>.png`, 5 directions ; l'artisan et le soldat aussi | bandes de 6 images de 96 × 92 |
+| Cueillette des baies, à la main, le panier au bras (22/12) | `villager_gather_<direction>.png`, 5 directions ; l'artisan et le soldat aussi | bandes de 6 images de 96 × 92 |
+| Éclat du coup (21/12) | `assets/shared/fx/hit_axe.png`, `hit_hammer.png` (marteau et pioche), `hit_sword.png`, `hit_sickle.png` (faucille), `hit_berry.png` (baies) | bandes de 6 images de 64 × 64 |
 | Mort (#40) | `villager_death.png`, de profil, retourné quand il regarde à gauche : il recule, bascule en arrière, reste allongé, la hache tombée devant lui | bande de 4 images, 256 × 92, 8 images par seconde ; la dernière reste affichée |
 | Anneau de sélection | `assets/shared/ui/selection_ring.png` | 56 × 28 |
 | Portrait, en icône du bouton de production | `assets/shared/ui/portrait_villager.png` | 64 × 64 |
@@ -121,7 +123,6 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Quoi | Ticket | Sprint |
 |---|---|---|
 | Marche animée avec une charge | #48 | Backlog |
-| Animations de récolte : hache et pioche faites 🟢 (21/12) ; reste la cueillette et la moisson | #49 | Backlog |
 
 ## 3.3 Artisan — 🟢 en jeu (#54)
 **Rôle** : le bâtisseur de métier. Il construit vite et solide, répare et entretient 10 fois plus vite qu'un villageois, et reprend les fondations (#55).

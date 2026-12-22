@@ -862,7 +862,7 @@ func _start_swing(to: Vector2, step: float = 0.0) -> void:
 	_step = _strike_dir * step
 	if clip.impact >= 0 and not impact_points.is_empty():
 		var view: Array = UnitAnimations.MIRROR_5[_sector]
-		var at: Vector2 = impact_points[view[0]]
+		var at: Vector2 = _impact_points()[view[0]]
 		_spark_tool = _swing_tool()
 		_spark_at = position + _step + (Vector2(-at.x, at.y) if view[1] else at)
 		# le dessin ne commence à avancer qu'à l'image suivante
@@ -876,6 +876,10 @@ func _swing_clip() -> StringName:
 ## mineurs, le marteau pour les bâtisseurs (Human).
 func _work_clip() -> StringName:
 	return UnitAnimations.ATTACK
+
+## Où tombe le coup en cours, par vue.
+func _impact_points() -> Array[Vector2]:
+	return impact_points
 
 ## L'outil en main, pour la couleur de l'éclat.
 func _swing_tool() -> StringName:

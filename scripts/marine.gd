@@ -401,7 +401,8 @@ func berth_for(port: Port, boat: Boat) -> Vector2:
 			if o == boat or not is_instance_valid(o) or o.is_dead():
 				continue
 			var at: Vector2 = o._target if o._moving else o.position
-			if Unit._diamond_norm(at - p, Boat.BERTH) < 0.95:
+			var own: float = boat.half_length() if boat != null else 2.0
+			if Echelle.ground_distance(at, p) < own + o.half_length() + Helm.GAP:
 				free = false
 				break
 		if free:
@@ -472,8 +473,9 @@ func _on_raid_sunk(boat: Boat, saved: Array[Human], drowned: Array[Human]) -> vo
 		return
 	game.raid_boat_sunk(boat.position, saved.size(), drowned.size())
 
-## Les bateaux de tous les camps, pour la mer elle-même (tsunami, orage).
-func _afloat() -> Array[Boat]:
+## Les bateaux de tous les camps, pour la mer elle-même (tsunami, orage) et
+## pour le barreur (Helm).
+func all_boats() -> Array[Boat]:
 	var out: Array[Boat] = boats.duplicate()
 	out.append_array(raid_boats)
 	return out
@@ -589,7 +591,7 @@ func _check_aground() -> void:
 		if ts.phase == Tsunami.Phase.SIGNS:
 			for t: Vector2i in ts.bared:
 				dry[t] = true
-	for b: Boat in _afloat():
+	for b: Boat in all_boats():
 		var on: bool = not dry.is_empty() and dry.has(SaveGame.tile_of(b))
 		if on and not b.aground and not b is RaidBoat:
 			game.narrate("bateau_sable", {"bateau": b.the_name()}, null)
@@ -616,7 +618,7 @@ func tsunami_struck(ts: Tsunami) -> void:
 			ts.tally["detruits"] = int(ts.tally["detruits"]) + 1
 		else:
 			p.take_damage(dmg, null)
-	for b: Boat in _afloat():
+	for b: Boat in all_boats():
 		var own: bool = not b is RaidBoat
 		b.aground = b.is_stranded()
 		if b.is_dead() or b.is_stranded() or not _in_path(ts, b.position):
@@ -707,7 +709,7 @@ func _storm(seconds: float) -> void:
 		_storm_told = false
 		_storm_time = 0.0
 		return
-	var out: Array[Boat] = _afloat().filter(func(b: Boat) -> bool: return not b.is_dead() and b._quay_port() == null)
+	var out: Array[Boat] = all_boats().filter(func(b: Boat) -> bool: return not b.is_dead() and b._quay_port() == null)
 	if out.is_empty():
 		return
 	var own: Array[Boat] = out.filter(func(b: Boat) -> bool: return not b is RaidBoat)

@@ -59,7 +59,8 @@ const AVOID_MARGIN: Vector2 = Vector2(4.0, 2.0)
 const LAYER_OBSTACLES: int = 1
 const LAYER_UNITS: int = 2
 
-const TEX_RING: Texture2D = preload("res://assets/shared/ui/selection_ring.png")
+## Rayon au sol de l'anneau de sélection, en pixels.
+const RING_RADIUS: float = 25.0
 const TEAM_SHADER: Shader = preload("res://scenes/entities/team_color.gdshader")
 ## Silhouette (#168) : caché par un arbre ou un bâtiment, le personnage se
 ## redessine par-dessus, en couleur unie de son camp, à 60 % d'opacité.
@@ -94,7 +95,7 @@ const LUNGE: float = 6.0
 const MARK_TIME: float = 0.6
 const MARK_COLOR: Color = Color(1.0, 0.3, 0.25)
 ## Au doigt, il a reçu un ordre et n'est plus sélectionné (20/12) : son
-## anneau blanc s'efface en ce temps, pour confirmer l'ordre.
+## anneau s'efface en ce temps, pour confirmer l'ordre.
 const ORDER_FADE_TIME: float = 0.7
 ## Peureux à l'abri : il ressort après ce temps sans danger.
 const CALM_TIME: float = 2.0
@@ -152,7 +153,7 @@ var _spread: Vector2 = Vector2.ZERO
 var _sprite: Sprite2D
 ## La silhouette (#168), créée la première fois qu'il est caché.
 var _ghost: Sprite2D = null
-var _ring: Sprite2D
+var _ring: SelectionRing
 var _placeholder: Polygon2D = null
 var _clip_name: StringName = &""
 var _anim_time: float = 0.0
@@ -319,9 +320,8 @@ func _make_animations() -> UnitAnimations:
 	return null
 
 func _build_visuals() -> void:
-	_ring = Sprite2D.new()
-	_ring.texture = TEX_RING
-	_ring.visible = false
+	_ring = SelectionRing.new()
+	_ring.radii = Vector2(RING_RADIUS, RING_RADIUS)
 	add_child(_ring)
 
 	_sprite = Sprite2D.new()
@@ -616,7 +616,7 @@ func _on_died(_source: Node) -> void:
 	_suffer_mark.visible = false
 	died.emit(self)
 
-## Barre de vie (quand il est sélectionné ou blessé) et anneau : blanc
+## Barre de vie (quand il est sélectionné ou blessé) et anneau : doré
 ## s'il est sélectionné, rouge un instant s'il est la cible d'un ordre.
 func _update_overlays() -> void:
 	_hp_bar.visible = is_selected or health.is_wounded()

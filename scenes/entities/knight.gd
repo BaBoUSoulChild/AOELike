@@ -56,7 +56,7 @@ const SPRITE_OFFSET: Vector2 = Vector2(0.0, -45.0)
 ## Zone de clic sur le cheval et son cavalier (en plus du losange au sol).
 const HIT_RECT: Rect2 = Rect2(-32.0, -70.0, 64.0, 74.0)
 ## L'anneau de sélection est plus large : un cheval tient plus de place.
-const RING_SCALE: float = 2.0
+const RING_SCALE: float = 1.8
 
 static var _shared_anims: UnitAnimations = null
 
@@ -70,7 +70,7 @@ func _init() -> void:
 
 func _ready() -> void:
 	super._ready()
-	_ring.scale = Vector2(RING_SCALE, RING_SCALE)
+	_ring.radii *= RING_SCALE
 
 func _make_animations() -> UnitAnimations:
 	if _shared_anims == null:

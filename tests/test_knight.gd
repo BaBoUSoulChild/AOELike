@@ -141,7 +141,7 @@ func _check_values(k: Knight) -> void:
 # --- Son dessin ----------------------------------------------------------------
 func _check_look(k: Knight) -> void:
 	check(k._sprite.texture.get_size() == Vector2(96.0, 100.0), "un dessin plus grand : 96 × 100")
-	check(k._ring.scale.x > 1.0, "un anneau de sélection plus large")
+	check(k._ring.radii.x > Unit.RING_RADIUS, "un anneau de sélection plus large")
 	# en terrain dégagé : un bâtiment sur le chemin le ferait obliquer (#125)
 	var open: Vector2i = free_site("caserne", game.TC_TILE + Vector2i(9, 6))
 	k.position = game._tile_to_screen(open.x + 2, open.y + 2)

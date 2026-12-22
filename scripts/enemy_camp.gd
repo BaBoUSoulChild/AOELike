@@ -242,14 +242,16 @@ func producer_for(class_id: String) -> Building:
 			return b
 	return null
 
-## Ce que ce bâtiment forme pour le camp, en mots : « pillards ».
-func forms_text(b: Building) -> String:
+## Ce que ce bâtiment forme pour le camp, en mots : « pillards ». Une classe
+## qu'aucune attaque de cette difficulté n'envoie n'est pas annoncée (les
+## archers en Facile, #248).
+func forms_text(b: Building, link: String = " et ") -> String:
 	var names: Array[String] = []
 	var table: Dictionary = cfg().get_value("general", "production", {})
 	for k: Variant in table:
-		if str(table[k]) == b.type_id:
+		if str(table[k]) == b.type_id and compositions.any(func(c: Dictionary) -> bool: return int(c.get(str(k), 0)) > 0):
 			names.append(str(UnitStats.class_sheet(str(k)).get("nom", k)).to_lower() + "s")
-	return " et ".join(names)
+	return link.join(names)
 
 ## Les bâtiments de production encore debout.
 func producers_left() -> int:
@@ -299,8 +301,8 @@ func _launch(i: int) -> void:
 	var group: Array = []
 	var tc: Node2D = game._town_center
 	var comp: Dictionary = ready_composition(i)
-	# les plus rapides devant
-	for class_id: String in ["chevalier", "soldat", "pillard"]:
+	# les plus rapides devant, les archers derrière
+	for class_id: String in ["chevalier", "soldat", "pillard", "archer"]:
 		var from: Building = producer_for(class_id)
 		for n in int(comp.get(class_id, 0)):
 			var u: Human = _spawn_from(from, class_id)

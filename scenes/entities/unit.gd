@@ -227,7 +227,7 @@ var _saved_siege: Node2D = null
 ## Bâtiment qu'il attaque (#56).
 var _siege_target: Node2D = null
 ## Vigilant (#56) : arrêté, il attaque de lui-même un ennemi qu'il voit
-## (jamais la faune). Les soldats et les chevaliers (classes.cfg).
+## (jamais la faune). Les soldats, les archers et les chevaliers (classes.cfg).
 var vigilant: bool = false
 var _watch_timer: float = 0.0
 ## Assaut (#56, #79) : il marche sur ce point et attaque en chemin les

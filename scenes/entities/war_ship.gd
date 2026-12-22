@@ -2,8 +2,8 @@ extends Boat
 
 class_name WarShip
 
-## Le navire de guerre (#227). Son équipage, des soldats, fait sa force : sans
-## personne, il ne se bat pas ; chaque soldat ajoute l'attaque de la fiche. Il
+## Le navire de guerre (#227). Son équipage, des soldats et des archers, fait sa force : sans
+## personne, il ne se bat pas ; chacun ajoute l'attaque de la fiche. Il
 ## tire des volées à distance sur les ennemis, leurs bâtiments et leurs
 ## bateaux, sans jamais quitter l'eau : une cible trop loin dans les terres,
 ## il l'abandonne.
@@ -20,17 +20,28 @@ var _volleys: Array[Volley] = []
 func _init() -> void:
 	super._init("guerre")
 
+## Un archer à bord tire mieux qu'un soldat (« tir_archer », classes.cfg).
 func get_attack() -> float:
-	return super.get_attack() * passengers.size()
+	var hands: float = 0.0
+	for h: Human in passengers:
+		hands += sheet_value("tir_archer", 1.0) if h is Archer else 1.0
+	return super.get_attack() * hands
+
+## Sur le pont, on voit qui est à bord : des soldats, des archers, ou les deux.
+func _look_state() -> String:
+	var bows: int = passengers.filter(func(h: Human) -> bool: return h is Archer).size()
+	if bows == 0:
+		return super._look_state()
+	return "archers" if bows == passengers.size() else "melange"
 
 func can_attack() -> bool:
 	return has_crew() and not aground and super.can_attack()
 
 func refusal_text() -> String:
-	return "Un navire de guerre n'embarque que des soldats"
+	return "Un navire de guerre n'embarque que des soldats et des archers"
 
 func empty_hint() -> String:
-	return "Sans équipage, il ne se bat pas : sélectionnez des soldats, puis visez le navire."
+	return "Sans équipage, il ne se bat pas : sélectionnez des soldats ou des archers, puis visez le navire."
 
 func shot_reach() -> Vector2:
 	return TILE_DIAMOND * Echelle.tiles(sheet_value("portee", 18.0))

@@ -23,6 +23,8 @@ const GATHER: StringName = &"gather"
 const BUTCHER: StringName = &"butcher"
 ## La canne à pêche (#224) : tenue au-dessus de l'eau, relevée à chaque prise.
 const FISH: StringName = &"fish"
+## Le couteau de l'archer, quand un ennemi est au contact (#248).
+const KNIFE: StringName = &"knife"
 const HURT: StringName = &"hurt"
 const DEATH: StringName = &"death"
 ## Coucou de la main, de face (demande du PO, 21/12).

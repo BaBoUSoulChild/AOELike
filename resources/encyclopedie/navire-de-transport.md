@@ -5,7 +5,7 @@ Un large bateau à voile qui emmène {transport.a_bord} personnes. Il sort du [c
 
 ## Comment ça marche
 - Il coûte {transport.cout}, se construit en {transport.duree} s, a {transport.pv} PV et avance à {transport.vitesse} m/s.
-- Il prend tout le monde : villageois, artisans, soldats, chevaliers. Une seule personne suffit pour le mener.
+- Il prend tout le monde : villageois, artisans, soldats, archers, chevaliers. Une seule personne suffit pour le mener.
 - Sélectionnez vos habitants, puis clic droit sur le navire : ils embarquent depuis la rive. La fiche du navire montre qui est à bord.
 - Visez une terre : il accoste au plus près et tout le monde débarque, puis marche jusqu'à l'endroit visé.
 - Il n'est pas armé et ne transporte pas de ressources.

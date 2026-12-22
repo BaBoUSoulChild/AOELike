@@ -17,4 +17,5 @@ La nourriture et l'or deviennent des armes : chaque soldat se paie en nourriture
 
 ## Comment en tirer parti
 - Construisez une caserne, sélectionnez-la, puis « Produire soldat ».
+- Placez-le devant vos [archers](archer) : il retient l'ennemi pendant qu'ils tirent.
 - Envoyez vos soldats contre les sangliers : clic droit sur l'animal. Laissez la récolte aux villageois.

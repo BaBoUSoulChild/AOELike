@@ -143,6 +143,38 @@ SPRITES = (
         "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "WAVE_FRAMES")}]
     + [{"key": f"soldier_{r}", "label": f"Soldat + {lbl}", "png": UNITS + f"soldier_carry_{r}.png", "anchor": VILLAGER}
        for r, lbl in [("wood", "bois"), ("gold", "or"), ("metal", "métal céleste"), ("stone", "pierre"), ("meat", "viande"), ("berries", "baies")]]
+    # archer (#248) : mêmes cadrage et bandes que le villageois
+    + [{"key": "archer", "label": "Archer", "png": UNITS + "archer.png", "anchor": VILLAGER}]
+    + [{"key": f"archer_walk_{d}", "label": f"Archer marche {lbl}", "png": UNITS + f"archer_walk_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "WALK_FRAMES")}
+       for d, lbl in WALK]
+    + [{"key": f"archer_attack_{d}", "label": f"Archer tir {lbl}", "png": UNITS + f"archer_attack_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for d, lbl in WALK]
+    + [{"key": f"archer_knife_{d}", "label": f"Archer couteau au contact {lbl}", "png": UNITS + f"archer_knife_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for d, lbl in BOAR_DIRS]
+    + [{"key": f"archer_mine_{d}", "label": f"Archer pioche {lbl}", "png": UNITS + f"archer_mine_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for d, lbl in BOAR_DIRS]
+    + [{"key": f"archer_reap_{d}", "label": f"Archer faucille {lbl}", "png": UNITS + f"archer_reap_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for d, lbl in BOAR_DIRS]
+    + [{"key": f"archer_gather_{d}", "label": f"Archer cueillette {lbl}", "png": UNITS + f"archer_gather_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for d, lbl in BOAR_DIRS]
+    + [{"key": f"archer_butcher_{d}", "label": f"Archer couteau {lbl}", "png": UNITS + f"archer_butcher_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for d, lbl in BOAR_DIRS]
+    + [{"key": f"archer_build_{d}", "label": f"Archer marteau {lbl}", "png": UNITS + f"archer_build_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for d, lbl in BOAR_DIRS]
+    + [{"key": "archer_death", "label": "Archer mort", "png": UNITS + "archer_death.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "DEATH_FRAMES")}]
+    + [{"key": "archer_wave", "label": "Archer coucou", "png": UNITS + "archer_wave.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "WAVE_FRAMES")}]
+    + [{"key": f"archer_{r}", "label": f"Archer + {lbl}", "png": UNITS + f"archer_carry_{r}.png", "anchor": VILLAGER}
+       for r, lbl in [("wood", "bois"), ("gold", "or"), ("metal", "métal céleste"), ("stone", "pierre"), ("meat", "viande"), ("berries", "baies")]]
     # caserne (#46)
     + [{"key": f"barracks{m}{st}", "label": f"Caserne{ml}{sl}", "png": f"assets/shared/buildings/barracks{m}{st}.png",
         "anchor": BARRACKS}
@@ -250,6 +282,7 @@ SPRITES = (
         {"key": "portrait", "label": "Portrait villageois", "png": UI + "portrait_villager.png", "ui": 44},
         {"key": "portrait_artisan", "label": "Portrait artisan", "png": UI + "portrait_artisan.png", "ui": 44},
         {"key": "portrait_soldier", "label": "Portrait soldat", "png": UI + "portrait_soldier.png", "ui": 44},
+        {"key": "portrait_archer", "label": "Portrait archer", "png": UI + "portrait_archer.png", "ui": 44},
         {"key": "portrait_knight", "label": "Portrait chevalier", "png": UI + "portrait_knight.png", "ui": 44},
         # monde vivant (#51) : posés au sol ou dans le ciel, à l'échelle 1
         {"key": "amb_bird_fly", "label": "Oiseau en vol", "png": AMB + "bird_fly.png", "anchor": GROUND,
@@ -280,7 +313,7 @@ SPRITES = (
             ("entrainement", "entraînement"), ("repos", "repos")]]
     # têtes de la vue de loin (#128), montrées à l'échelle 1
     + [{"key": f"far_{w}", "label": f"Tête vue de loin : {wl}", "png": UI + f"far_{w}.png", "ui": 38}
-       for w, wl in [("villager", "villageois"), ("artisan", "artisan"), ("soldier", "soldat et pillard"),
+       for w, wl in [("villager", "villageois"), ("artisan", "artisan"), ("soldier", "soldat et pillard"), ("archer", "archer"),
                      ("knight", "chevalier"), ("witch", "sorcière"), ("boar", "sanglier"),
                      ("boarlet", "marcassin"), ("deer", "cerf"), ("fawn", "faon"), ("rabbit", "lapin"),
                      ("kit", "lapereau")]]

@@ -31,7 +31,7 @@ const SFX_VOICES: int = 8
 ## Un même bruitage ne repart pas avant ce délai (secondes) : dix villageois
 ## qui coupent du bois ne font pas un mur de bruit.
 const SFX_COOLDOWN: Dictionary = {
-	"hache": 0.12, "pioche": 0.12, "marteau": 0.15, "epee": 0.1, "coup": 0.15,
+	"hache": 0.12, "pioche": 0.12, "marteau": 0.15, "epee": 0.1, "coup": 0.15, "arc": 0.08, "fleche": 0.08,
 	"piece": 0.3, "foudre": 1.0, "ecroulement": 0.5, "grondement": 0.5, "fracas": 0.8, "meteorite": 0.15,
 }
 ## Après le choc d'un séisme, sa musique dure ce nombre de secondes, puis le

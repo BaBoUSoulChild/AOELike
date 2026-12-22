@@ -164,6 +164,22 @@ def epee() -> np.ndarray:
     return ring + osc_noise(20000, n) * envelope(n, 1, 0) * 0.3
 
 
+def arc() -> np.ndarray:
+    """La corde d'un arc qui claque, puis le souffle de la flèche (#248)."""
+    n = _n(0.26)
+    twang = osc_triangle(np.linspace(330, 185, n), n) * envelope(n, 0.45, 0) * 0.42
+    snap = osc_pulse(np.linspace(900, 420, n), n, 0.25) * envelope(n, 0.12, 0) * 0.16
+    rush = osc_noise(9000, n) * envelope(n, 1, 0) * 0.1
+    return (twang + snap + rush).astype(np.float32)
+
+
+def fleche() -> np.ndarray:
+    """La flèche qui se plante : un « toc » mat et bref."""
+    n = _n(0.09)
+    return (osc_triangle(np.linspace(420, 150, n), n) * envelope(n, 0.8, 0) * 0.5
+            + osc_noise(14000, n) * envelope(n, 0.3, 0) * 0.22).astype(np.float32)
+
+
 def coup() -> np.ndarray:
     """Un coup qui porte : sourd, sans métal (bêtes, bâtiments)."""
     n = _n(0.12)
@@ -331,5 +347,5 @@ BRUITAGES = {
     "epee": epee, "coup": coup, "foudre": foudre, "ecroulement": ecroulement,
     "grondement": grondement, "fracas": fracas, "tourbillon": tourbillon,
     "meteorite": meteorite, "vague": vague, "decouverte": decouverte,
-    "enclume": enclume, "babil": babil,
+    "enclume": enclume, "babil": babil, "arc": arc, "fleche": fleche,
 }

@@ -107,8 +107,8 @@ func _start(i: int) -> void:
 	var group: Array = []
 	var k: int = 0
 	var tc: Node2D = game._town_center
-	# les plus rapides devant
-	for class_id: String in ["chevalier", "soldat", "pillard"]:
+	# les plus rapides devant, les archers derrière
+	for class_id: String in ["chevalier", "soldat", "pillard", "archer"]:
 		for n in int(waves.composition(i).get(class_id, 0)):
 			# en rangs serrés, de la pointe vers le village
 			@warning_ignore("integer_division")

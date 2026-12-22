@@ -363,8 +363,10 @@ def guerre(d, variant):
     else:
         for dz, r, ramp, s in ((1.3, 0.24, "automne", 0), (1.5, 0.17, "automne", 2)):
             b.sc.ellipsoid(b.w(1.95, 0, dz), r, r, r * 1.2, tr.ramp_shade(ramp, s))
-        for a, s in ((-1.35, 0.5), (-1.45, -0.5), (1.1, 0.5), (1.15, -0.5)):
-            b.person("soldier", a, s, 0.7)
+        for i, (a, s) in enumerate(((-1.35, 0.5), (-1.45, -0.5), (1.1, 0.5), (1.15, -0.5))):
+            # les archers (#248) : tout l'équipage, ou la moitié
+            archer = variant == "archers" or (variant == "melange" and i in (1, 2))
+            b.person("archer" if archer else "soldier", a, s, 0.7)
         b.square_sail(0.1, 3.0, 5.75, 1.7, "rose", emblem=True)
     b.beam((-3.6, 0.15, 2.2), (-4.05, 0.15, 0.1), 0.09, -1)
     # le fanion
@@ -377,7 +379,7 @@ def guerre(d, variant):
 
 
 VARIANTS = {"barque": (barque, ("vide", "peche", "filet")), "transport": (transport, ("vide", "monte")),
-            "guerre": (guerre, ("vide", "monte"))}
+            "guerre": (guerre, ("vide", "monte", "archers", "melange"))}
 
 
 def portrait(im, box):

@@ -3,13 +3,13 @@
 ![La caserne ennemie](res://assets/shared/buildings/enemy_barracks.png)
 
 ## Ce que c'est
-Le mode **Conquête** : des pillards ont dressé leur camp à l'autre bout de la carte, à environ {camp.distance} m du village. Leur **caserne** forme des pillards, leur **écurie** des chevaliers, et de là partent leurs attaques. Détruisez ces deux bâtiments pour gagner. Si la Maison commune tombe, la partie est perdue.
+Le mode **Conquête** : des pillards ont dressé leur camp à l'autre bout de la carte, à environ {camp.distance} m du village. Leur **caserne** forme des pillards et, en Normale et en Difficile, quelques [archers](archer), leur **écurie** des chevaliers, et de là partent leurs attaques. Détruisez ces deux bâtiments pour gagner. Si la Maison commune tombe, la partie est perdue.
 
 ## Comment ça marche
 - Au début de la partie, un message dit dans quelle direction se trouve le camp ; la mini-carte le montre en rouge.
 - Le camp n'a pas besoin de ressources : il lance une attaque à intervalles réguliers. En Facile, la première part après {camp.premiere} minutes, puis une toutes les {camp.intervalle} minutes, de plus en plus fortes : {camp.premiere_compo} d'abord, puis jusqu'à {camp.derniere_compo}, et ainsi de suite tant que le camp tient.
 - Chaque attaque est annoncée {camp.annonce} secondes avant son départ. Ses pillards marchent sur la Maison commune et frappent ce qu'ils croisent.
-- Un bâtiment détruit ne forme plus sa classe : sans écurie, plus de chevaliers ; sans caserne, plus de pillards.
+- Un bâtiment détruit ne forme plus sa classe : sans écurie, plus de chevaliers ; sans caserne, plus de pillards ni d'archers.
 - Une **palissade** fait le tour du camp, avec deux portes du côté du village. Chaque pieu a {camp.palissade_pv} PV : on peut l'abattre, mais il est plus rapide d'entrer par une porte.
 - Des **gardes** surveillent le camp : {camp.gardes_facile} en Facile, jusqu'à {camp.gardes_difficile} en Difficile. Ils attaquent tout ennemi qu'ils voient, mais ne s'éloignent pas à plus de {camp.laisse} m de leur poste. Tant que la caserne tient, elle remplace un garde tombé au bout de {camp.releve} secondes.
 - La caserne ennemie a {camp.caserne_pv} PV, l'écurie {camp.ecurie_pv}. Un soldat leur retire {ennemis.soldat_batiment} PV par coup : à plusieurs, ça va vite.

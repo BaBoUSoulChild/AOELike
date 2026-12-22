@@ -36,6 +36,7 @@ const HEADS: Dictionary = {
 	"villageois": preload("res://assets/shared/ui/far_villager.png"),
 	"artisan": preload("res://assets/shared/ui/far_artisan.png"),
 	"soldat": preload("res://assets/shared/ui/far_soldier.png"),
+	"archer": preload("res://assets/shared/ui/far_archer.png"),
 	"pillard": preload("res://assets/shared/ui/far_soldier.png"),
 	"chevalier": preload("res://assets/shared/ui/far_knight.png"),
 	"sorciere": preload("res://assets/shared/ui/far_witch.png"),

@@ -188,6 +188,18 @@ const WAVE_TIME: float = 1.8
 const WAVE_HOP: float = 4.0
 var wave_left: float = 0.0
 var _strike_dir: Vector2 = Vector2.RIGHT
+## L'éclat des coups d'outil (21/12) : où tombe le coup, depuis son pied, par
+## vue dessinée (e, se, s, ne, n) ; vide : pas d'éclat (animaux, sorcière).
+var impact_points: Array[Vector2] = []
+var tool: StringName = &""
+var _spark: HitSpark = null
+var _spark_in: float = 0.0
+var _spark_at: Vector2 = Vector2.ZERO
+## La fente : de combien le dessin avance vers la cible pendant le coup, pour
+## que l'outil la touche (le bûcheron se tient à deux pas du tronc).
+var _step: Vector2 = Vector2.ZERO
+## Vrai pendant l'élan, juste avant le coup.
+var _winding: bool = false
 var _mark: float = 0.0
 ## L'anneau qui s'efface après un ordre au doigt (20/12).
 var _order_fade: float = 0.0
@@ -821,10 +833,69 @@ func _update_attack(delta: float) -> void:
 
 ## Un coup : attaque moins défense, au moins 1.
 func _strike(target: Unit) -> void:
-	_swing = SWING_TIME
-	_clip_name = &""  # le dessin d'attaque repart de la première image
-	_strike_dir = (target.position - position).normalized()
+	_start_swing(target.position - position)
 	target.take_damage(UnitStats.damage(get_attack(), target.get_defense()), self)
+
+## Le geste d'un coup vers `to` : le dessin repart du coup lancé (l'élan
+## vient d'être montré), et l'éclat est prévu pour l'image de l'impact.
+## `step` : la fente, en pixels.
+func _start_swing(to: Vector2, step: float = 0.0) -> void:
+	_strike_dir = to.normalized() if to.length_squared() > 0.01 else Vector2.RIGHT
+	_swing = SWING_TIME
+	_clip_name = &""
+	_winding = false
+	_step = Vector2.ZERO
+	var clip: UnitAnimations.Clip = anims.get_clip(_swing_clip()) if anims != null else null
+	if clip == null or clip.lead == 0:
+		return
+	_swing = clip.strike_time()
+	_step = _strike_dir * step
+	if clip.impact >= 0 and not impact_points.is_empty():
+		var view: Array = UnitAnimations.MIRROR_5[_sector]
+		var at: Vector2 = impact_points[view[0]]
+		_spark_at = position + _step + (Vector2(-at.x, at.y) if view[1] else at)
+		# le dessin ne commence à avancer qu'à l'image suivante
+		_spark_in = clip.start_of(clip.impact) - clip.lead_time() + get_process_delta_time()
+
+## Le dessin du coup : l'attaque ; la pioche pour les mineurs (Human).
+func _swing_clip() -> StringName:
+	return UnitAnimations.ATTACK
+
+## L'outil en main, pour la couleur de l'éclat.
+func _swing_tool() -> StringName:
+	return tool
+
+## Au contact, il frappe à son rythme : en garde entre deux coups.
+func _is_striking() -> bool:
+	return (_state == State.ATTACKING or _state == State.SIEGING) and velocity.length_squared() <= 1.0
+
+## Secondes avant le prochain coup, tant qu'il frappe.
+func _next_blow_in() -> float:
+	return _cooldown
+
+## La fente au cours du coup : il s'avance, tient le temps de l'impact, puis
+## revient.
+func _step_ratio() -> float:
+	var clip: UnitAnimations.Clip = anims.get_clip(_swing_clip())
+	if clip == null or clip.impact < 0:
+		return 0.0
+	var t: float = clip.lead_time() + clip.strike_time() - _swing
+	var hit: float = clip.start_of(clip.impact)
+	var back: float = clip.start_of(clip.impact + 1)
+	if t < hit:
+		return (t - clip.lead_time()) / (hit - clip.lead_time())
+	return 1.0 - clampf((t - back) / (clip.start_of(clip.frames - 1) - back), 0.0, 1.0)
+
+func _update_spark(delta: float) -> void:
+	if _spark_in <= 0.0:
+		return
+	_spark_in -= delta
+	if _spark_in > 0.0:
+		return
+	if _spark == null:
+		_spark = HitSpark.new()
+		add_child(_spark)
+	_spark.play(_swing_tool(), (get_parent() as Node2D).to_global(_spark_at))
 
 func _end_attack() -> void:
 	_attack_target = null
@@ -1140,9 +1211,7 @@ func _update_siege(delta: float) -> void:
 
 ## Un coup sur un mur : une part seulement de son attaque (factions.cfg).
 func _strike_building(b: Node2D) -> void:
-	_swing = SWING_TIME
-	_clip_name = &""
-	_strike_dir = (b.position - position).normalized()
+	_start_swing(b.position - position)
 	(b as Building).take_damage(building_damage(), self)
 
 ## Dégâts d'un de ses coups sur un bâtiment.
@@ -1496,9 +1565,8 @@ func _outside_buildings(dest: Vector2) -> Vector2:
 func _current_clip() -> StringName:
 	if wave_left > 0.0 and anims.has_clip(UnitAnimations.WAVE):
 		return UnitAnimations.WAVE
-	var fighting: bool = (_state == State.ATTACKING or _state == State.SIEGING) and velocity.length_squared() <= 1.0
-	if (_swing > 0.0 or fighting) and anims.has_clip(UnitAnimations.ATTACK):
-		return UnitAnimations.ATTACK
+	if (_swing > 0.0 or _is_striking()) and anims.has_clip(_swing_clip()):
+		return _swing_clip()
 	if _flash > 0.0 and anims.has_clip(UnitAnimations.HURT):
 		return UnitAnimations.HURT
 	return UnitAnimations.WALK if velocity.length_squared() > 1.0 else UnitAnimations.IDLE
@@ -1515,11 +1583,14 @@ func _static_override() -> Texture2D:
 	return null
 
 func _update_sprite(delta: float) -> void:
+	_update_spark(delta)
 	var tint: Color = Color.WHITE.lerp(FLASH_COLOR, _flash / FLASH_TIME)
 	# élan du corps vers la cible, sans dessin d'attaque
 	var lunge: Vector2 = Vector2.ZERO
 	if _swing > 0.0 and (_placeholder != null or not anims.has_clip(UnitAnimations.ATTACK)):
 		lunge = _strike_dir * LUNGE * sin(PI * (1.0 - _swing / SWING_TIME))
+	elif _swing > 0.0 and _step != Vector2.ZERO:
+		lunge = _step * _step_ratio()
 	# recul quand il est touché, sans dessin de coup reçu
 	if _flash > 0.0 and (_placeholder != null or not anims.has_clip(UnitAnimations.HURT)):
 		lunge += _recoil_dir * RECOIL * (_flash / FLASH_TIME)
@@ -1552,14 +1623,31 @@ func _update_sprite(delta: float) -> void:
 	if clip_name != _clip_name:
 		_clip_name = clip_name
 		_anim_time = 0.0
-		# en garde sans avoir encore frappé : directement la dernière image
-		if clip_name == UnitAnimations.ATTACK and _swing <= 0.0:
-			_anim_time = anims.get_clip(clip_name).duration()
+		_winding = false
+		if clip_name == _swing_clip():
+			# le coup part ; ou en garde sans avoir encore frappé : directement
+			# la dernière image
+			var c: UnitAnimations.Clip = anims.get_clip(clip_name)
+			_anim_time = c.lead_time() if _swing > 0.0 else c.duration()
 	else:
 		_anim_time += delta
 	var clip: UnitAnimations.Clip = anims.get_clip(clip_name)
+	if clip.lead > 0:
+		_update_windup(clip)
 	var picked: Array = UnitAnimations.pick(clip, _sector, _facing_left)
 	_show(picked[0], clip.frames, UnitAnimations.frame_at(clip, _anim_time), picked[1])
+
+## L'élan : les premières images du coup, juste avant qu'il parte. Coup
+## annulé (cible partie) : il revient en garde.
+func _update_windup(clip: UnitAnimations.Clip) -> void:
+	var winding: bool = _swing <= 0.0 and _is_striking() and _next_blow_in() <= clip.lead_time()
+	if winding and not _winding:
+		_anim_time = 0.0
+	elif _winding and not winding and _swing <= 0.0:
+		_anim_time = clip.duration()
+	_winding = winding
+	if winding:
+		_anim_time = minf(_anim_time, clip.lead_time() - 0.001)
 
 ## Repli : une activité sans dessin prend l'image de repos.
 func _available_clip(wanted: StringName) -> StringName:

@@ -37,6 +37,8 @@ const ATTACK_TEXTURES: Array[Texture2D] = [
 	preload("res://assets/shared/units/witch_attack_n.png"),
 	preload("res://assets/shared/units/witch_attack_ne.png"),
 ]
+const ATTACK_FRAMES: int = 4
+const ATTACK_FPS: float = 12.0
 const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/witch_death.png")
 ## Coucou de la main, de face (21/12).
 const WAVE_TEXTURE: Texture2D = preload("res://assets/shared/units/witch_wave.png")
@@ -77,7 +79,7 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims = UnitAnimations.new()
 		_shared_anims.add_clip(UnitAnimations.IDLE, [TEXTURE])
 		_shared_anims.add_clip(UnitAnimations.WALK, WALK_TEXTURES, Villager.WALK_FRAMES, Villager.WALK_FPS)
-		_shared_anims.add_clip(UnitAnimations.ATTACK, ATTACK_TEXTURES, Villager.ATTACK_FRAMES, Villager.ATTACK_FPS, false)
+		_shared_anims.add_clip(UnitAnimations.ATTACK, ATTACK_TEXTURES, ATTACK_FRAMES, ATTACK_FPS, false)
 		_shared_anims.add_clip(UnitAnimations.DEATH, [DEATH_TEXTURE], Villager.DEATH_FRAMES, Villager.DEATH_FPS, false)
 		_shared_anims.add_clip(UnitAnimations.WAVE, [WAVE_TEXTURE], Villager.WAVE_FRAMES, Villager.WAVE_FPS)
 	return _shared_anims

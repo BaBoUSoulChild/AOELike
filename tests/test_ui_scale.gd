@@ -31,13 +31,13 @@ func run() -> void:
 	check(game.color_grade.visible and layer.layer < game.get_node("UILayer").layer
 		and game.color_grade.mouse_filter == Control.MOUSE_FILTER_IGNORE,
 		"couleurs vives : une passe entre le monde et l'interface, qui ne prend pas les clics")
-	# nouveau style : la passe garde les pastels (pas de saturation ni de
-	# contraste forts, qui rendaient les pastels criards et les ombres noires)
+	# la différence se voit (le PO ne la voyait pas à 0,2 de vibrance), sans la
+	# saturation ni le contraste forts qui noircissaient les ombres
 	var mat: ShaderMaterial = game.color_grade.material as ShaderMaterial
-	check(float(mat.get_shader_parameter("vibrance")) > 0.0
-		and float(mat.get_shader_parameter("saturation")) <= 1.05
-		and float(mat.get_shader_parameter("contrast")) <= 1.05,
-		"couleurs vives : elles avivent les couleurs passées sans rendre les pastels criards")
+	check(float(mat.get_shader_parameter("vibrance")) >= 0.5
+		and float(mat.get_shader_parameter("saturation")) <= 1.15
+		and float(mat.get_shader_parameter("contrast")) <= 1.07,
+		"couleurs vives : une différence visible, sans saturation ni contraste forts")
 	Settings.vivid_colors = false
 	game.apply_colors()
 	check(not game.color_grade.visible, "« D'origine » : la passe est coupée")

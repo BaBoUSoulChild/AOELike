@@ -36,7 +36,7 @@ var _encyclopedia: EncyclopediaPanel
 
 const NARRATION_HELP: String = "Complète : le narrateur raconte tout.\nRéduite : seulement les premières fois et les grands événements.\nCoupée : il se tait. La chronique garde tout, quel que soit le choix."
 const SETTINGS_WIDTH: float = 680.0
-const COLORS_HELP: String = "« Vives » avive un peu les couleurs passées du monde, sans toucher aux pastels ; « D'origine » montre les dessins tels quels, et soulage un ordinateur qui peine."
+const COLORS_HELP: String = "« Vives » rend l'herbe, les toits et les arbres plus colorés ; « D'origine » montre les pastels des dessins tels quels, et soulage un ordinateur qui peine. La carte derrière ce panneau change tout de suite."
 const UI_HELP: String = "La taille des textes et des panneaux sur un grand écran. « Moyenne » garde l'écran de 1280 × 720 tel quel et montre plus de carte sur un écran Full HD ou 2K ; « Grande » agrandit tout comme l'écran."
 const EDGE_HELP: String = "Sur ordinateur, la souris posée contre un bord de l'écran fait glisser la caméra de ce côté. Les flèches, ZQSD et le bouton du milieu marchent toujours."
 const ICONS_HELP: String = "Une petite icône au-dessus de chaque villageois dit ce qu'il fait, en montrant ce qu'il vise : planches, pierres, or, baies, blé, gibier, chantier, réparation, combat, repos."
@@ -409,7 +409,10 @@ func _build_settings_panel() -> void:
 	# les couleurs du monde : vives (par défaut) ou d'origine
 	_colors_choice = _add_choice(box, "Couleurs", ["Vives", "D'origine"] as Array[String], 0 if Settings.vivid_colors else 1, COLORS_HELP)
 	_colors_choice.item_selected.connect(func(i: int) -> void:
-		Settings.set_vivid_colors(i == 0))
+		Settings.set_vivid_colors(i == 0)
+		# la carte derrière le menu montre le choix tout de suite
+		if backdrop != null and backdrop.game != null:
+			backdrop.game.apply_colors())
 	# la souris contre un bord de l'écran fait glisser la caméra
 	_edge_choice = _add_choice(box, "Bords de l'écran", ["Font défiler", "Inactifs"] as Array[String], 0 if Settings.edge_scroll else 1, EDGE_HELP)
 	_edge_choice.item_selected.connect(func(i: int) -> void:

@@ -42,13 +42,16 @@ RABBIT = ("scenes/entities/rabbit.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 DEER = ("scenes/entities/deer.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 FARM = ("scenes/entities/farm.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 AMB = "assets/shared/ambience/"
+BOATS = "assets/shared/boats/"
+BUILDINGS = "assets/shared/buildings/"
 GAME_ANIMS = [("idle", "repos", "IDLE_FRAMES"), ("walk", "marche", "WALK_FRAMES"),
               ("death", "mort", "DEATH_FRAMES"), ("carcass", "carcasse", None),
               ("carcass_eaten", "carcasse entamée", None)]
+BUILDING_STATES = [("", ""), ("_damaged", " endommagé"), ("_burning", " en feu (sans flammes)"), ("_ruin", " : ruine")]
 SEASONS = [("autumn", "en automne"), ("winter", "en hiver")]
 WEATHERS = [("clear", "soleil"), ("cloudy", "nuageux"), ("fog", "brouillard"), ("rain", "pluie"),
             ("storm", "orage"), ("snow", "neige"), ("heat", "canicule"), ("wind", "vent")]
-GROUND = None  # posé au sol à l'échelle 1, sans décalage (anneau de sélection)
+GROUND = None  # posé au sol à l'échelle 1, sans décalage
 
 # Les clés restent stables : les brouillons sont rangés sous ce nom dans le
 # navigateur. Pour les icônes, ui = taille affichée à l'écran en pixels.
@@ -232,6 +235,30 @@ SPRITES = (
     # ferme (#71) : le champ à ses quatre stades
     + [{"key": f"farm_{st}", "label": f"Ferme : {sl}", "png": f"assets/shared/buildings/farm_{st}.png", "anchor": FARM}
        for st, sl in [("sown", "semée"), ("growing", "en pousse"), ("ripe", "mûre"), ("fallow", "en chaume")]]
+    # marché (#249), bateaux et ports (sprint 23) ; les ports enneigés sont
+    # tirés des autres par make_snow_v2.py, ils n'ont pas à être retouchés
+    + [{"key": f"market{st}", "label": f"Marché{sl}", "png": BUILDINGS + f"market{st}.png",
+        "canvas": "scenes/entities/market.gd"}
+       for st, sl in BUILDING_STATES]
+    + [{"key": f"boat_{b}_{st}_{d}", "label": f"{bl} {sl} {lbl}", "png": BOATS + f"{b}_{st}_{d}.png",
+        "look": ("scenes/entities/boat.gd", b)}
+       for b, bl, states in [("barque", "Barque", [("vide", "vide"), ("peche", "en mer"), ("filet", "au filet")]),
+                             ("transport", "Navire de transport", [("vide", "vide"), ("monte", "équipage à bord")]),
+                             ("guerre", "Navire de guerre", [("vide", "vide"), ("monte", "soldats à bord"),
+                                                             ("archers", "archers à bord"), ("melange", "soldats et archers à bord")])]
+       for st, sl in states for d, lbl in BOAR_DIRS]
+    + [{"key": f"{p}{m}_{side}{st}", "label": f"{pl}{ml}, {sidel}{sl}", "png": BUILDINGS + f"{p}{m}_{side}{st}.png",
+        "look": ("scenes/entities/port.gd", look)}
+       for p, pl, look in [("fishing_port", "Port de pêche", "port_peche"), ("shipyard", "Chantier naval", "chantier_naval")]
+       for m, ml in [("", " (bois)"), ("_stone", " (pierre)")]
+       for side, sidel in [("front", "de face"), ("back", "de dos")]
+       for st, sl in BUILDING_STATES]
+    # pêche à la ligne (#224)
+    + [{"key": f"{k}_fish_{d}", "label": f"{kl} pêche {lbl}", "png": UNITS + f"{k}_fish_{d}.png",
+        "anchor": VILLAGER, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
+       for k, kl in [("villager", "Villageois"), ("artisan", "Artisan"), ("soldier", "Soldat"), ("archer", "Archer")] for d, lbl in BOAR_DIRS]
+    + [{"key": f"{k}_fish", "label": f"{kl} + poisson", "png": UNITS + f"{k}_carry_fish.png", "anchor": VILLAGER}
+       for k, kl in [("villager", "Villageois"), ("artisan", "Artisan"), ("soldier", "Soldat"), ("archer", "Archer")]]
     # arbres au nouveau style : chaque espèce, à chaque taille, dans les
     # trois saisons, et sa souche ; dessinés à l'échelle 1 (make_trees_v2.py)
     + [{"key": f"tree_{sp}_{sz}{suf}", "label": f"{lbl} {szl}{sl}", "png": RES + f"tree_{sp}_{sz}{suf}.png",
@@ -353,6 +380,15 @@ def tree_anchor(png: str) -> dict:
     return {"scale": 1.0, "offset": (0.0, h / 2 - (h - bottom))}
 
 
+def look_offset(script: str, look: str) -> tuple[float, float]:
+    """Bateaux et ports : dessinés à l'échelle 1, décalage dans LOOKS."""
+    text = (ROOT / script).read_text(encoding="utf-8")
+    m = re.search(rf'^\t"{look}": \{{.*?"offset": (Vector2\([^)]*\))', text, re.S | re.M)
+    if not m:
+        raise ValueError(f"LOOKS[{look}] introuvable dans {script}")
+    return parse_vector2(m.group(1))
+
+
 def main() -> None:
     config = {}
     bases = 0
@@ -367,6 +403,13 @@ def main() -> None:
             tree = tree_anchor(spec["png"])
             entry["scale"] = tree["scale"]
             entry["offsetX"], entry["offsetY"] = tree["offset"]
+        elif "canvas" in spec:
+            # échelle 1 ; ANCHOR : le point de l'image posé au sol
+            cw, ch = parse_vector2(read_const(spec["canvas"], "CANVAS"))
+            ax, ay = parse_vector2(read_const(spec["canvas"], "ANCHOR"))
+            entry["offsetX"], entry["offsetY"] = cw / 2 - ax, ch / 2 - ay
+        elif "look" in spec:
+            entry["offsetX"], entry["offsetY"] = look_offset(*spec["look"])
         elif anchor:
             script, scale_name, offset_name = anchor
             entry["scale"] = float(read_const(script, scale_name))

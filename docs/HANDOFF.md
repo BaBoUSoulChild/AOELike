@@ -833,14 +833,14 @@ Toutes celles des tickets, dans les fichiers cités. Choix de Claude à confirme
 - L'ennemi ne vient pas encore par la mer (#230) : le navire de guerre ne sert que contre ce qui s'approche de la côte, et en Conquête si le camp est près de l'eau.
 - Les îlots ne sont que sur la grande carte ; les tests de la marine jouent sur 128 × 128, sans eux (`test_islands` joue sur 192 × 192).
 - Idées posées dans la backlog à la demande du PO : flèches en cloche (#247), archers (#248).
-- L'atelier de dessin est à republier après la fusion ; les bateaux n'ont pas de tête en vue de loin (`LodLayer`), ils restent dessinés.
+- Les bateaux, les ports, la pêche et le marché sont dans l'atelier de dessin (22/12) ; les bateaux n'ont pas de tête en vue de loin (`LodLayer`), ils restent dessinés.
 - Joué dans Chromium (port, barques, ligne, tsunami, sauvegarde) ; le chantier naval et ses navires ne l'ont pas été, le téléphone non plus.
 
 ## L'anneau de sélection (22/12)
 - Retour du PO, capture d'un navire à l'appui : l'anneau est grossier à côté du dessin. C'était une petite image agrandie (jusqu'à 7 fois sous un bateau).
 - Premier essai, un trait lissé : refusé par le PO (« ne pas casser la règle d'or du pixel art »). **Règle** : le crantage se voit à l'œil nu, et les pixels ont la taille de ceux des dessins ; jamais de trait lissé ni d'image agrandie.
 - `SelectionRing` (`scenes/entities/selection_ring.gd` et `.gdshader`) calcule l'anneau pixel par pixel à sa vraie taille : trois tons d'or de la charte, bordure prune d'un pixel. Épaisseur de l'or 🟡 : `THIN` 3 pixels sous un personnage, `THICK` 5 sous un bateau ou un bâtiment. Il se resserre à l'apparition (0,18 s), même en pause, et ne calcule plus rien une fois posé.
-- Tailles : `Unit.RING_RADIUS`, `Knight.RING_SCALE`, `Building.RING_RADIUS` (par tuile), `Boat.RING_BEAM` et `RING_MARGIN` (la coque vient de `coque`, `classes.cfg`). Les deux images et leur script ont disparu, de l'atelier aussi (à republier après la fusion).
+- Tailles : `Unit.RING_RADIUS`, `Knight.RING_SCALE`, `Building.RING_RADIUS` (par tuile), `Boat.RING_BEAM` et `RING_MARGIN` (la coque vient de `coque`, `classes.cfg`). Les deux images et leur script ont disparu, de l'atelier aussi.
 - Le rouge d'une cible, l'effacement après un ordre au doigt et la couleur gardée la nuit n'ont pas changé.
 - Tests : `test_selection_ring`. Images et film : `/mnt/project-files/anneau-selection/`.
 

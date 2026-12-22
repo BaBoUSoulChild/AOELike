@@ -358,6 +358,7 @@ func _ready() -> void:
 	# la recherche (#85) : une partie neuve ne sait rien (la sauvegarde la
 	# remplit ensuite)
 	Techniques.reset()
+	Trade.reset()
 	_apply_charte_theme()
 	# « Continuer » (#152) : la carte, le mode et la difficulté de la partie
 	# enregistrée, avant de poser la carte
@@ -2116,6 +2117,7 @@ func _build_construction_ui() -> void:
 	_building_panel.release_researchers_requested.connect(func() -> void: release_researchers(_selected_building as Library))
 	_building_panel.forge_requested.connect(func(kind: String) -> void: forge_item(_selected_building as Forge, kind))
 	_building_panel.release_smith_requested.connect(func() -> void: release_smith(_selected_building as Forge))
+	_building_panel.trade_requested.connect(func(res: String) -> void: trade_gold(_selected_building as Market, res))
 	_building_panel.auto_renew_toggled.connect(func(on: bool) -> void:
 		auto_renew = on
 		if on:
@@ -2977,6 +2979,25 @@ func _forge_tick(delta: float) -> void:
 			"carac": "d'attaque" if kind == "arme" else "de défense"})
 		play_sfx("enclume", forge.global_position)
 
+## Le marché : un lot d'or contre du bois ou de la nourriture, tout de suite.
+## Le prix monte à chaque achat (Trade).
+func trade_gold(market: Market, res: String) -> bool:
+	if market == null or not is_instance_valid(market) or not market.is_own() or not market.is_open() \
+			or not res in Trade.GIVEN:
+		return false
+	var price: Dictionary = Trade.price(res)
+	if not can_afford(price):
+		notify(ToastStack.Category.REFUSAL, _missing_text(price), market.position)
+		return false
+	pay(price)
+	_gold += Trade.lot()
+	Trade.bought()
+	notify(ToastStack.Category.HARVEST, "+%d or contre %s" % [Trade.lot(), Costs.text(price)], market.position)
+	narrate("echange", {"or": Trade.lot(), "prix": Costs.text(price), "suivant": Costs.text(Trade.price(res)),
+		"baisse": roundi(Trade.cooldown() / 60.0)})
+	_update_resource_label()
+	return true
+
 ## Un soldat ou un chevalier s'est équipé : le narrateur et sa bulle.
 func _on_equipped(h: Human, weapon: bool, armor: bool) -> void:
 	if _loading:
@@ -3246,7 +3267,8 @@ func _spawn_landscape() -> void:
 			if not tree_sizes:
 				size = TreeSizes.DEFAULT
 				species = TreeSizes.DEFAULT_SPECIES
-			if plan.tc_distance(t) < near_ui:
+			# les rares rochers du départ restent toujours : ils sont comptés (22/12)
+			if plan.tc_distance(t) < near_ui and type == ResourceNode.Type.WOOD:
 				var pos: Vector2 = _tile_to_screen(x, y)
 				if _is_under_start_ui(type, pos, false, size, species) or is_behind_town_center(pos):
 					continue
@@ -3318,6 +3340,8 @@ func _add_resource(type: ResourceNode.Type, tile: Vector2i, bush: bool = false,
 		node.tree_size = size
 		node.tree_species = species
 		node.quantity = TreeSizes.wood(size)
+	elif type == ResourceNode.Type.GOLD or type == ResourceNode.Type.STONE:
+		node.quantity = Carte.whole("gisements", "quantite", 100)
 	if bush:
 		node.berries = true
 		node.quantity = ResourceNode.BERRY_FOOD
@@ -4964,6 +4988,7 @@ func _process(delta: float) -> void:
 	_update_village_mood(delta)
 	_research_tick(delta)
 	_forge_tick(delta)
+	Trade.advance(delta)
 	_layout_left_panels()
 	_reveal_selection(delta / maxf(0.01, Engine.time_scale))
 	_refresh_multi_bar()

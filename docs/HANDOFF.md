@@ -55,6 +55,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Des coups d'outils expressifs** | hache, marteau, épée et pioche : élan, traînée, impact et éclat de bande dessinée (décision 94, sans ticket) | livré (PR #237), PR de regroupement du 22/12 |
 | **Les dessins qui manquaient** | le chevalier fait coucou depuis sa selle ; le métal céleste porté et sa pastille ont leurs dessins, au lieu de ceux de l'or (22/12, sans ticket) | livré, PR à fusionner |
 | **L'anneau de sélection affiné** | un trait d'or en pixel art, aux pixels de la même taille que ceux des dessins ; il épouse la coque des bateaux et tourne avec elle (retour du PO du 22/12, sans ticket) | livré, PR à fusionner après la #245 |
+| **L'or, la pierre et le marché** | rochers doublés et isolés loin de la ville (décision 100), marché simple (décision 101, sans ticket) | livré, PR à fusionner |
 | 22 — Recherche et développement | #85 bibliothèque et techniques (PR #219) ; #86 forge (PR #220) ; #77 livré | livré, ✅ fusionné (PR #233) |
 | **23 — Pêche et marine** | #223 bateaux et rive, #224 pêche à la ligne, #225 port de pêche et barque, #226 chantier naval et transport, #227 navire de guerre, #229 tempête et tsunami en mer, #228 deux îlots au large | livré, PR à fusionner |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
@@ -841,6 +842,15 @@ Toutes celles des tickets, dans les fichiers cités. Choix de Claude à confirme
 - Tailles : `Unit.RING_RADIUS`, `Knight.RING_SCALE`, `Building.RING_RADIUS` (par tuile), `Boat.RING_BEAM` et `RING_MARGIN` (la coque vient de `coque`, `classes.cfg`). Les deux images et leur script ont disparu, de l'atelier aussi (à republier après la fusion).
 - Le rouge d'une cible, l'effacement après un ordre au doigt et la couleur gardée la nuit n'ont pas changé.
 - Tests : `test_selection_ring`. Images et film : `/mnt/project-files/anneau-selection/`.
+
+## L'or, la pierre et le marché (22/12, décisions 100 et 101)
+- Constat (120 cartes, avant) : 3 200 or et 4 500 pierre par carte ; une ville, les recherches, 20 combattants et 3 navires demandent 2 165 or, 3 585 avec la forge et la moitié de l'armée à remplacer. Rien ne renouvelait l'or.
+- Rochers à 100 (`carte.cfg [gisements] quantite`), filons du séisme compris. `MapGen._deposit_spot` : 120 m au moins (`distance_min`), loin du camp ennemi (`distance_camp`) ; `_fair_start` : 3 rochers de chaque vers 50 m. Ils ne sont plus retirés sous l'interface du départ, car ils sont comptés. Sur une petite carte, la distance est réduite (30 % du côté).
+- Le départ reste jouable : trois villageois rapportent 110 or (de quoi finir une caserne et former 3 soldats) en moins d'une minute, et les 300 en moins de 2 minutes (4 cartes).
+- Une partie enregistrée avant garde ses rochers et leurs quantités (vérifié avec une vraie sauvegarde de l'ancienne version).
+- Marché : `Market`, `Trade` (cours commun, sauvegardé sous « marche »), boutons dans `BuildingPanel`, récits `marche_finie` et `echange`, article `marche`. L'atelier pixel art est à republier.
+- Le menu « Construire » (19 lignes avec le marché) débordait de l'écran en 960 × 540 : lignes plus basses quand la place manque (`BuildMenu.set_compact`, le même code que la PR 245 ; avec les ports, 23 lignes tiennent).
+- 🟡 Toutes les valeurs du marché ; 3 rochers au départ ; 120 m.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

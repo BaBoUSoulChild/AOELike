@@ -26,13 +26,15 @@ signal release_researchers_requested
 ## Forge (#86) : forger une pièce (« arme », « armure ») ; faire sortir le forgeron.
 signal forge_requested(kind: String)
 signal release_smith_requested
+## Marché : échanger du « bois » ou de la « nourriture » contre un lot d'or.
+signal trade_requested(res: String)
 
 const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
 const LABEL_COLOR: Color = Color("d2c4dc")  # brume moyenne (charte)
 const VALUE_COLOR: Color = Charte.OR_CLAIR
 ## Lignes de la fiche, dans l'ordre.
-const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "chercheurs", "recherche", "forgeron", "en_forge", "reserve", "bateaux", "apporte", "file", "forme", "sortie"]
+const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "chercheurs", "recherche", "forgeron", "en_forge", "reserve", "bateaux", "apporte", "cours", "file", "forme", "sortie"]
 const LABELS: Dictionary = {
 	"pv": "PV", "etat": "État", "avancement": "Avancement", "batisseurs": "Bâtisseurs",
 	"fondations": "Fondations", "file": "En production", "materiau": "Matériau",
@@ -40,6 +42,7 @@ const LABELS: Dictionary = {
 	"chercheurs": "Chercheurs", "recherche": "Recherche",
 	"forgeron": "Forgeron", "en_forge": "En forge", "reserve": "Prêt à porter",
 	"bateaux": "Bateaux", "apporte": "Poisson apporté",
+	"cours": "Prix de l'or",
 	"camp": "Camp", "forme": "Forme", "sortie": "Prochaine attaque",
 }
 
@@ -66,6 +69,7 @@ var _discharge: Button
 var _research: Button
 var _forge_buttons: Dictionary = {}
 var _release_smith: Button
+var _trade_buttons: Dictionary = {}
 var _release: Button
 var _auto: CheckBox
 
@@ -167,6 +171,15 @@ func _ready() -> void:
 	_release_smith.pressed.connect(func() -> void: release_smith_requested.emit())
 	_release_smith.visible = false
 	box.add_child(_release_smith)
+	# le marché : un bouton par ressource à donner
+	for res: String in Trade.GIVEN:
+		var tb := Button.new()
+		tb.focus_mode = Control.FOCUS_NONE
+		tb.add_theme_font_size_override("font_size", 13)
+		tb.pressed.connect(func() -> void: trade_requested.emit(res))
+		tb.visible = false
+		box.add_child(tb)
+		_trade_buttons[res] = tb
 	_renew = Button.new()
 	_renew.focus_mode = Control.FOCUS_NONE
 	_renew.add_theme_font_size_override("font_size", 13)
@@ -369,6 +382,27 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 	if port_open:
 		_set_value("bateaux", str(port.boats().size()))
 		_set_value("apporte", str(port.brought))
+	# le marché : le cours de l'or, et ce qu'on donne pour un lot
+	var market := b as Market
+	var market_open: bool = market != null and market.is_open() and own
+	_show_row("cours", market_open)
+	if market_open:
+		_set_value("cours", Trade.rate_text())
+	for res: String in Trade.GIVEN:
+		var tb: Button = _trade_buttons[res]
+		if market_open:
+			var cost: Dictionary = Trade.price(res)
+			var text: String = "%s contre %d or" % [Costs.text(cost), Trade.lot()]
+			if tb.text != text:
+				tb.text = text
+				reset_size()
+			var ok: bool = affordable.call(cost)
+			tb.disabled = not ok
+			tb.tooltip_text = ("Chaque achat fait monter le prix de %d %% ; il redescend avec le temps" % roundi(Trade.rise() * 100.0)) if ok \
+				else "Pas assez de ressources : %s" % Costs.text(cost)
+		if tb.visible != market_open:
+			tb.visible = market_open
+			reset_size()
 	_show_row("file", b.get_queue_size() > 0)
 	_set_value("file", str(b.get_queue_size()))
 	if _cancel.visible != site:
@@ -439,6 +473,9 @@ func get_release_button() -> Button:
 
 func get_forge_button(kind: String) -> Button:
 	return _forge_buttons.get(kind, null)
+
+func get_trade_button(res: String) -> Button:
+	return _trade_buttons.get(res, null)
 
 func get_release_smith_button() -> Button:
 	return _release_smith

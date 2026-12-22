@@ -371,6 +371,12 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B8 (#228) : sur la grande carte, aller à la mini-carte sur un îlot : le narrateur les présente. Un ordre à pied vers lui est refusé (« il faut un bateau »). Y débarquer avec un transport, bâtir un camp de mineur, extraire : l'or rejoint les réserves ; remonter à bord et rentrer.
 - Aperçu du 22/12 : `/mnt/project-files/recette-marine/`.
 
+## L'or, la pierre et le marché (22/12, décisions 100 et 101)
+- A : `map_gen` (3 rochers de chaque vers 50 m, le reste à 120 m au moins, 100 par rocher), `market` (échange, hausse, baisse, sauvegarde, ruine).
+- B1 : nouvelle partie : sur la mini-carte, un petit groupe d'or et un de pierre près du village, les autres loin. Miner l'or du départ, bâtir une caserne, former un soldat.
+- B2 : bâtir un marché (175 bois), échanger du bois puis de la nourriture : +20 or à chaque fois, les deux prix montent ; attendre 2 minutes, ils baissent d'un cran.
+- B3 : poser un camp de mineur près d'un gisement lointain : les mineurs y déposent.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

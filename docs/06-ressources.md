@@ -8,7 +8,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Ressource | Statut | D'où elle vient | À quoi elle sert | Source |
 |---|---|---|---|---|
 | **Bois** | 🟢 | arbres ; bois dispersé par la tornade 🟢, bois flotté du tsunami 🟢 | bâtiments, entretien, ressemer les fermes (les villageois se paient en nourriture depuis #148) | #53, #55, #148 |
-| **Or** | 🟢 | rochers d'or ; filons ouverts par un séisme 🟢 | artisan, soldat, chevalier, caserne, écurie, armes célestes | #46, #47, #54 |
+| **Or** | 🟢 | rochers d'or ; filons ouverts par un séisme 🟢 ; [marché](05-batiments.md#marché), contre du bois ou de la nourriture 🟢 | artisan, soldat, chevalier, caserne, écurie, armes célestes | #46, #47, #54 |
 | **Nourriture** | 🟢 (#52, #103, #71) | buissons de baies, carcasses de sanglier, fermes (#71), poissons échoués par le tsunami 🟢, pêche à la ligne et au filet 🟢 (#224, #225) ; puis lapins, cerfs | villageois (50, #148), soldat, chevalier, alimentation de chacun | #52, #68, #148 |
 | **Pierre** | 🟢 (#70) | carrières ; filons ouverts par un séisme 🟢 | bâtiments en pierre (et leur réparation) ; fondations renforcées contre les séismes 🟢 ; plus tard entretien | #70 |
 | **Métal céleste** | 🟢 (#77) | cratères de météorites | armes et armures (#86), monnaie (#87) | #77 |
@@ -27,7 +27,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 ### Placement au début de la partie
 🟢 En jeu.
 
-- 15 arbres et 8 rochers d'or, placés au hasard, un par tuile.
+- **L'or et la pierre sont loin de la ville** (décision 100, 22/12) 🔵 : sur la grande carte, 3 rochers d'or et 3 carrières entre 42 et 60 m de la Maison commune (300 de chaque : 4,8 % de l'or et 3,4 % de la pierre de la carte, en moyenne) 🟡 ; tous les autres groupes à 120 m au moins, et à 60 m au moins du centre du camp ennemi 🟡. Seule la pierre des grottes, repaires de meutes, peut être plus près : les grottes sont à 90 m au moins. Réglages : `carte.cfg`, `[gisements]` et `[depart]`.
+- En tout, environ 6 300 or et 8 700 pierre par carte (mesuré sur 60 graines).
+- Sur la petite carte des tests : 15 arbres et 8 rochers d'or, placés au hasard, un par tuile.
 - **Zone libre autour de la Maison commune** (#36) : aucune ressource à 2 tuiles ou moins d'elle, diagonales comprises. Les 2 rangées de tuiles qui l'entourent restent libres pour les villageois de départ, ceux qui sortent de la Maison commune et les dépôts.
 - **Vue de départ dégagée** (#36) : au démarrage, aucune ressource n'apparaît sous un élément d'interface (barre de ressources, bouton de production, texte d'aide, boutons Menu et Plein écran), avec une marge de 8 pixels.
 - **Jamais coincée sous l'interface** (#36) : la caméra peut centrer n'importe quelle tuile de la carte, donc toute ressource peut être dégagée. Les tests automatisés le vérifient pour chaque ressource.
@@ -70,8 +72,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu | Source |
 |---|---|---|---|
 | Donne | Or | — | |
-| Quantité | 50 | — | |
-| Nombre au départ | 8 | — | |
+| Quantité | 100 (50 avant le 22/12, décision 100) 🔵 | — | |
+| Nombre au départ | Une soixantaine, par groupes de 4 à 7 (voir plus haut) | — | |
 | Épuisé | Devient un rocher vide, non ciblable | — | |
 | Vie | immobile | scintillement discret, éclats à chaque coup 🔵 | #51 |
 
@@ -111,8 +113,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Caractéristique | En jeu |
 |---|---|
 | Donne | Pierre, récoltée comme l'or : clic droit sur une carrière (« À la carrière ! »), dépôt à la Maison commune, toast « +30 pierre déposée » 🟢 |
-| Placement | 8 carrières de granit sur la carte, placées comme les rochers d'or (hors de la zone libre de la Maison commune, jamais sous l'interface) 🟢 ; nombre 🔵 |
-| Quantité | 50 par carrière, comme un rocher d'or 🔵 |
+| Placement | Placées comme les rochers d'or, plutôt sur les collines, et autour des grottes 🟢 |
+| Quantité | 100 par carrière, comme un rocher d'or (50 avant le 22/12, décision 100) 🔵 |
 | Épuisée | Reste sur place, vide, non ciblable ; les tailleurs passent à une carrière voisine (#102) ; le narrateur l'explique la première fois 🟢 |
 | Compteur | Dans le bandeau, entre le bois et l'or, avec son icône ; 0 au départ 🟢 |
 | Apparence | Tas de blocs lilas aux faces taillées claires, puis carrière vide aux creux prune ; 2,55 m de haut, montré à l'échelle 1 (`tools/pixel-art/make_resources_v2.py`, nouveau style) ; villageois qui porte des pierres ; icône 🟢 |

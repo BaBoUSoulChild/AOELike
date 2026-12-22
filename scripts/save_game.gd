@@ -111,6 +111,8 @@ static func capture(game: Node) -> Dictionary:
 	d["bilan"] = game.tally.duplicate()
 	# la recherche (#85) : les techniques connues, celle en cours
 	d["recherche"] = Techniques.to_dict()
+	# le marché : le cours de l'or
+	d["marche"] = Trade.to_dict()
 	d["renouvellement"] = game.auto_renew
 	d["camera"] = [v2(game._camera.position), game._camera.zoom.x]
 	# ressources : arbres, rochers, baies (pas les champs, gardés avec leur
@@ -320,6 +322,7 @@ static func apply(game: Node, d: Dictionary) -> void:
 	game._metal_seen = bool(st.get("metal_vu", game._metal > 0))
 	game._food = int(st.get("nourriture", game._food))
 	Techniques.load_dict(d.get("recherche", {}))
+	Trade.load_dict(d.get("marche", {}))
 	for k: Variant in (d.get("bilan", {}) as Dictionary):
 		game.tally[str(k)] = int(d["bilan"][k])
 	game.auto_renew = bool(d.get("renouvellement", false))

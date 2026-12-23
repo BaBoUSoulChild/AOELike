@@ -241,7 +241,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **Dix quêtes**, dans le cadre et avec la flèche du tutoriel (`StoryGuide`). Ewen est sélectionné au début de chacune.
 - **La vue recule** (décision 107) : elle montre à la fois Ewen et son but, hors des panneaux, à un zoom de 0,32 à 0,75 🟡, et l'accompagne quand il marche. S'ils sont trop loin l'un de l'autre, elle montre d'abord le but, puis suit Ewen, tourné vers lui. Elle ne se rapproche d'Ewen que quelques secondes : à chaque nouvelle quête et avec « Où est Ewen ? ». Un zoom du joueur est gardé jusqu'à la quête suivante ; déplacer la vue l'arrête.
 - **Le coucou** (décision 108) : à chaque nouvelle quête, la vue revient de près sur Ewen, il fait coucou, elle recule autour de lui, puis part vers le but. Environ trois secondes 🟡, plus le temps de lire sa bulle, à toutes les vitesses de jeu. Ewen et sa bulle se placent à côté des panneaux, jamais dessous s'il y a la place.
-- **La bannière** (demande du PO du 23/12) : Ewen l'a rejointe quand il est à son pied, à 0,6 tuile 🟡 (2,6 avant) ; elle reste plantée jusque-là. La toucher n'importe où, même en haut du tissu, l'envoie à son pied. Une quête réussie a sa [musique de victoire](13-musique-et-bruitages.md#133-les-sections), 3,8 secondes, calme.
+- **La bannière** (demande du PO du 23/12) : Ewen l'a rejointe quand il est à son pied, à 0,6 tuile 🟡 (2,6 avant) ; elle reste plantée jusque-là. La toucher n'importe où, même en haut du tissu, l'envoie à son pied. Une quête réussie a sa [musique de victoire](13-musique-et-bruitages.md#133-les-sections), 3,8 secondes, vive puis calme.
 - Les dix quêtes :
 
 | Quête | Ce que fait Ewen | Réussie quand |

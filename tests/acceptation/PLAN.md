@@ -443,6 +443,12 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : film des deux quêtes, au temps de lecture réel.
 - B3 (en ligne) : le PO, au téléphone : lire les répliques à son rythme, toucher la suite, reprendre la partie après « À suivre… ».
 
+## Mode Histoire : le monde ouvert (#270, 23/12)
+
+- A : `test_world` (« Continuer librement », la carte, les compagnons, le voyage aller et retour, la ville retrouvée à l'identique, « Continuer » à Port-Héron, les parties d'avant), `test_save`, `test_story`, `test_story_kevin`.
+- B2 : film du voyage ; images de la carte et de Port-Héron.
+- B3 (en ligne) : le PO, au téléphone : ouvrir la carte, partir à Port-Héron avec quelques habitants, fermer le jeu, « Continuer », revenir.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

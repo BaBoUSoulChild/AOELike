@@ -238,18 +238,18 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **La ville** : 15 maisons en pierre, caserne, écurie, hôpital, bibliothèque, marché, abri, 2 fermes, 2 camps de mineur, 1 camp de bûcheron, port de pêche et chantier naval ; 12 soldats, 12 archers et 10 chevaliers (dont 4 à bord du navire de guerre) ; 3 barques, 1 transport, 1 navire de guerre ; bûcherons, mineurs, fermiers, cueilleurs, pêcheurs et chercheurs au travail dès la première seconde. 75 habitants, plafond de 120 dans ce mode seulement 🟡.
 - **Pas de contretemps** : ni repas, ni usure, ni meutes, ni tempête, ni apocalypse au hasard ; la recherche va 6 fois plus vite 🟡 ; les rochers près des camps contiennent 2 000 unités 🟡.
 - **Le héros : Ewen, « le jeune guerrier »** (22/12, décision 104) : brun, tunique blanche, cape rouge, son nom au-dessus de lui. Il découvre la ville et aide tour à tour soldats, pêcheurs, mineurs, savants et artisans, qui l'accueillent et le remercient. Vitesse 8 🟡 ; il ne meurt pas, ne se fatigue pas, et aucune tâche ne lui demande « pas son métier ». Son blason, un lionceau d'or sur champ rouge, est en tête du cadre et sur la bannière plantée là où aller.
-- **Ewen devient plus fort** (décision 114) : il débute à peine plus solide qu'un soldat et progresse avec ses quêtes ; une notification l'annonce. Une partie reprise retrouve la force de sa quête, même une partie d'avant cette règle. Il travaille aussi vite du début à la fin.
+- **Les niveaux d'Ewen** (décisions 114 et 116) : huit niveaux, gagnés avec les quêtes et non aux combats. Il débute à peine plus solide qu'un soldat ; sa fiche montre son niveau, et une notification annonce chaque passage. Une partie reprise retrouve la force de sa quête, même une partie d'avant cette règle. Il travaille aussi vite du début à la fin.
 
-| Moment de l'histoire | Points de vie | Attaque (sans l'épée du ciel, × 1,3) | |
-|---|---|---|---|
-| Le début | 60 | 5 | 🟢 |
-| Après l'entraînement avec les soldats | 70 | 6 | 🟢 |
-| Avant l'assaut, l'épée en main | 90 | 8 | 🟢 |
-| La fin du chapitre 2 | 130 | 10 | 🔵 avec ses dernières quêtes |
-| La fin du chapitre 3 | 160 | 11 (3 tant qu'il n'a plus d'épée) | 🔵 |
-| La fin du chapitre 4 | 190 | 12 | 🔵 |
-| La fin du chapitre 5 | 205 | 13 | 🔵 |
-| La fin de l'histoire | 220 | 14 | 🔵 |
+| Niveau | Moment de l'histoire | Points de vie | Attaque (sans l'épée du ciel, × 1,3) | |
+|---|---|---|---|---|
+| 1 | Le début | 60 | 5 | 🟢 |
+| 2 | Après l'entraînement avec les soldats | 70 | 6 | 🟢 |
+| 3 | Avant l'assaut, l'épée en main | 90 | 8 | 🟢 |
+| 4 | La fin du chapitre 2 | 130 | 10 | 🔵 avec ses dernières quêtes |
+| 5 | La fin du chapitre 3 | 160 | 11 (3 tant qu'il n'a plus d'épée) | 🔵 |
+| 6 | La fin du chapitre 4 | 190 | 12 | 🔵 |
+| 7 | La fin du chapitre 5 | 205 | 13 | 🔵 |
+| 8 | La fin de l'histoire | 220 | 14 | 🔵 |
 
 - **Dix quêtes au chapitre 1**, puis [le chapitre 2](#le-chapitre-2-de-lhistoire), dans le cadre et avec la flèche du tutoriel (`StoryGuide`). Ce chapitre sert de tutoriel et reste court : six à huit minutes (décision 115). Ewen est sélectionné au début de chacune.
 - **La vue recule** (décision 107) : elle montre à la fois Ewen et son but, hors des panneaux, à un zoom de 0,32 à 0,75 🟡, et l'accompagne quand il marche. S'ils sont trop loin l'un de l'autre, elle montre d'abord le but, puis suit Ewen, tourné vers lui. Elle ne se rapproche d'Ewen que quelques secondes : à chaque nouvelle quête et avec « Où est Ewen ? ». Un zoom du joueur est gardé jusqu'à la quête suivante ; déplacer la vue l'arrête.

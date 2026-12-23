@@ -360,22 +360,23 @@ _FULL = {
 ...####..#...
 .......##....
 ...####......""",
-    # Le héros : la boue, les hommes et le ciel, reliés par quelqu'un. La
-    # petite version, dans le texte ; la grande est EMBLEM (`heros^`).
+    # Le héros : une clé dressée, dont les trois dents (la boue, les hommes
+    # et le ciel) font un E majuscule. La petite version, dans le texte ; la
+    # grande est EMBLEM (`heros^`).
     "heros": """
-############.
-##.##.##.####
-#############
-.###........#
-.#.#.........
-.########....
-.###.#.#.#...
-.########....
-.#.#.........
-.###........#
-#############
-#.##.##.##.##
-############.""",
+.###.........
+##.##........
+.###.........
+.############
+.############
+.###.........
+.###.........
+.##########..
+.##########..
+.###.........
+.###.........
+.############
+.############""",
 }
 
 MEANING = {
@@ -411,41 +412,40 @@ for _table, _mirror in ((_HALF, True), (_FULL, False)):
 
 
 def _emblem():
-    """Le grand « E » du héros, une lettre ornée de 27 × 31 pixels, pleine,
-    aux motifs laissés en creux. Dans la barre du haut, le ciel et ses
-    étoiles ; dans celle du milieu, deux personnes ; dans celle du bas, la
-    boue et ses vagues. Le montant qui les relie porte une pierre céleste
-    entre des chevrons."""
-    w, h = 27, 31
+    """Le grand « E » du héros : une clé, 25 × 39 pixels, pleine, aux motifs
+    laissés en creux. Une barre et trois dents font un E majuscule : en haut
+    le ciel (des étoiles), au milieu les hommes, en bas la boue (des vagues).
+    Au-dessus, le manche, celui qui les relie : un anneau qui tient une pierre
+    céleste. Il est plus petit que la lettre, pour que le E se lise d'abord."""
+    w, h, top = 25, 39, 11
     y, x = np.mgrid[0:h, 0:w]
-    up = np.minimum(y, h - 1 - y)                    # la lettre est symétrique
-    out = (x >= 2) & (x <= 9)
-    out |= (up <= 6) & (x >= 1) & (x <= 24)
-    out |= (up <= 1) & (x <= 25)                     # empattements
-    out |= (up >= 5) & (up <= 6) & (x == 0)
-    out |= (up <= 1) & (x == 0)
-    out |= (x >= 23) & (x <= 26) & (up <= 4 + (x - 21)) & (up >= (x - 25) * 2)
-    mid = np.abs(y - 15)
-    out |= (mid <= 3) & (x >= 9) & (x <= 17)
-    out |= (mid + np.abs(x - 18) <= 4) & (x >= 17)   # une pointe de lame
-    out[(x == 10) & (up == 7)] = True                # angles adoucis
-    out[(x == 10) & (mid == 4)] = True
+    out = (x >= 1) & (x <= 7) & (y >= top)           # la barre
+    for row, end in ((0, 24), (11, 21), (22, 24)):   # les dents
+        t = top + row
+        out |= (y >= t) & (y <= t + 5) & (x >= 1) & (x <= end)
+        out[t, end] = out[t + 5, end] = False
+        if row < 22:                                 # l'entaille d'une clé
+            out[t + 5, end - 5:end - 3] = False
+        else:
+            out[t, end - 5:end - 3] = False
+    ring = (x - 4) ** 2 + (y - 5) ** 2               # l'anneau du manche
+    out |= ring <= 27
+    out[ring <= 10] = False
+    out |= np.abs(x - 4) + np.abs(y - 5) <= 1        # la pierre céleste
+    out |= (y == 10) & (x >= 2) & (x <= 6)
 
     def carve(rows, px, py):
         for dy, r in enumerate(rows):
             for dx, c in enumerate(r):
                 if c == "#":
                     out[py + dy, px + dx] = False
-    for px in (4, 10, 16):
-        carve([".#.", "###", ".#."], px, 2)
-    carve(["#"], 22, 3)
-    for px in (10, 14):
-        carve([".#.", "###", ".#.", "#.#"], px, 13)
-    carve(["#"], 19, 15)
-    carve([".##...##...##...##.", "#..#.#..#.#..#.#..#"], 3, 26)
-    carve(["..#..", ".#.#.", "#...#"], 3, 8)
-    carve(["..#..", ".###.", "#####", ".###.", "..#.."], 3, 13)
-    carve(["..#..", ".#.#.", "#...#"], 3, 20)
+    for px in (9, 14, 19):
+        carve([".#.", "###", ".#."], px, top + 1)
+    for px in (9, 14):
+        carve([".#.", "###", "#.#"], px, top + 12)
+    carve([".#...#...#...", "#.#.#.#.#.#.#"], 9, top + 24)
+    for py in (6, 17):                               # la barre : on monte
+        carve(["..#..", ".#.#.", "#...#"], 2, top + py + 1)
     return out
 
 

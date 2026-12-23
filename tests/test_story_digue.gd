@@ -99,11 +99,16 @@ func _check_assault() -> void:
 	check(SaveGame.capture(game)["marine"]["raids"].is_empty(), "elles ne s'enregistrent pas")
 	check(await wait_until(func() -> bool: return guide._glide_wait <= 0.0 and guide.target() is WarShip, 15.0), "la flèche montre le navire de guerre")
 	check(await wait_until(func() -> bool: return a._parties.size() > 0 or a.repulsed > 0, 60.0), "la première touche le sable, ou coule avant")
+	await _check_fisher()
 	await shot("assaut", a.beach() + Vector2(0.0, -60.0), 0.75)
 	var south: Array = game._villagers.filter(func(h: Human) -> bool:
 		return h.class_id == "archer" and not h.is_aboard() and IsoUtils.screen_to_tile(h.position).y > 157.5)
-	check(game._villagers.all(func(h: Human) -> bool: return h.is_aboard() or not DikeLine.on_the_sand(IsoUtils.screen_to_tile(h.position))),
-		"plus aucun habitant sur le sable")
+	var late: Callable = func() -> Array:
+		return game._villagers.filter(func(h: Human) -> bool:
+			return not h.is_aboard() and DikeLine.on_the_sand(IsoUtils.screen_to_tile(h.position))).map(func(h: Human) -> String:
+				return "%s %s %s" % [h.first_name, h.class_id, IsoUtils.screen_to_tile(h.position)])
+	# (le dernier rappelé passe encore la porte)
+	check(await wait_until(func() -> bool: return late.call().is_empty(), 5.0), "plus aucun habitant sur le sable %s" % str(late.call()))
 	check(south.is_empty(), "aucun archer ne passe devant le mur (%d)" % south.size())
 	check(await wait_until(func() -> bool: return a.repulsed >= 1, 90.0), "une barque est repoussée")
 	await shot("nage", a.beach(), 0.9)
@@ -112,6 +117,28 @@ func _check_assault() -> void:
 	print("première à %.0f s, Kevin part à %.0f s" % [t, a._time])
 	check(await wait_until(func() -> bool: return a.kevin_is_here(), 60.0), "sa barque touche le sable sans une flèche")
 	Engine.time_scale = 1.0
+
+## Un pêcheur d'un autre quai qui coupe par la plage est renvoyé derrière le mur.
+func _check_fisher() -> void:
+	var bank: ResourceNode = null
+	for r: Node in get_tree().get_nodes_in_group(ResourceNode.GROUP):
+		if r is ResourceNode and r.fish and not r.is_depleted() and (bank == null or r.position.distance_to(_beach()) < bank.position.distance_to(_beach())):
+			bank = r
+	var fisher: Human = null
+	for h: Human in game._villagers:
+		if h.class_id == "villageois" and h.can_be_picked() and h.is_idle() and not h.is_aboard():
+			fisher = h
+			break
+	check(bank != null and fisher != null, "un pêcheur et son banc")
+	if bank == null or fisher == null:
+		return
+	fisher.position = IsoUtils.tile_to_screen(113.0, 158.5)
+	fisher.go_collect(bank, game._town_center.get_deposit_position())
+	check(await wait_until(func() -> bool: return not fisher._is_fishing(), 3.0), "il est rappelé")
+	check(guide._fishers.any(func(f: Array) -> bool: return f[0] == fisher and f[1] == bank), "et retrouvera son banc")
+
+func _beach() -> Vector2:
+	return guide._assault.beach()
 
 func _check_wall() -> void:
 	var a: HeronAssault = guide._assault

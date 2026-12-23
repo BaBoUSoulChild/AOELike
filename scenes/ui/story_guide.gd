@@ -56,6 +56,8 @@ const METAL_TILES: float = 12.0
 const MINE_TILES: float = 6.0
 ## La vue reste sur l'ordre donné avant de partir vers la quête suivante.
 const LINGER: float = 2.5
+## Pendant le débarquement, un regard sur la plage toutes les tant de secondes.
+const BEACH_CHECK: float = 0.5
 ## La place à dégager à l'image autour du métal, en pixels : on voit le gisement
 ## et ceux qui l'exploitent.
 const OPEN_VIEW: Vector2 = Vector2(320.0, 200.0)
@@ -171,6 +173,8 @@ var _chat: int = 0
 var _crew: Array[Human] = []
 ## Les pêcheurs de la plage, le temps du débarquement : [qui, son banc].
 var _fishers: Array[Array] = []
+var _sheltered_count: int = 0
+var _beach_wait: float = 0.0
 ## Le temps qui reste avant que la flèche se montre.
 var _hold: float = 0.0
 
@@ -768,15 +772,33 @@ func _lay_line() -> void:
 ## Plus personne sur le sable avant l'assaut : tous derrière le mur.
 func _clear_beach() -> void:
 	_fishers.clear()
-	var n: int = 0
+	_sheltered_count = 0
 	for h: Human in game._villagers:
-		var t: Vector2 = IsoUtils.screen_to_tile(h.position)
-		if h is Hero or not h.can_be_picked() or h.is_aboard() or not DikeLine.on_the_sand(t):
+		if h is Hero or not h.can_be_picked() or h.is_aboard():
 			continue
-		if h._is_fishing():
-			_fishers.append([h, h._target_resource])
-		h.order_move(IsoUtils.tile_to_screen(109.0 + (n % 5) * 0.9, 153.2 - floorf(n / 5.0)))
-		n += 1
+		if DikeLine.on_the_sand(IsoUtils.screen_to_tile(h.position)):
+			_send_behind_wall(h)
+
+## Pendant l'assaut, ceux qui passent par le sable (les pêcheurs des autres
+## quais y coupent, leur poisson sur le dos) repartent derrière le mur.
+## Les soldats vont où on les envoie.
+func _keep_beach_clear(delta: float) -> void:
+	_beach_wait -= delta
+	if _beach_wait > 0.0:
+		return
+	_beach_wait = BEACH_CHECK
+	for h: Human in game._villagers:
+		if h is Hero or h.class_id in Forge.WEARERS or not h.can_be_picked() or h.is_aboard() or h.is_move_ordered():
+			continue
+		if DikeLine.on_the_sand(IsoUtils.screen_to_tile(h.position)):
+			_send_behind_wall(h)
+
+func _send_behind_wall(h: Human) -> void:
+	if is_instance_valid(h._target_resource):
+		_fishers.append([h, h._target_resource])
+	var n: int = _sheltered_count
+	_sheltered_count += 1
+	h.order_move(IsoUtils.tile_to_screen(109.0 + (n % 5) * 0.9, 153.2 - floorf((n % 20) / 5.0)))
 
 func _back_to_the_beach() -> void:
 	for f: Array in _fishers:
@@ -1058,6 +1080,7 @@ func _run_help(delta: float) -> void:
 						game.music.quest_done()
 					_play_scene("scene_ilot")
 		"debarquement":
+			_keep_beach_clear(get_process_delta_time())
 			# lui à la bannière, les archers se rangent autour
 			if not _joined and h.is_move_ordered() and h._target != _flag.position and Boar.tile_distance(h._target, _flag.position) < 4.0:
 				h.order_move(_flag.position)

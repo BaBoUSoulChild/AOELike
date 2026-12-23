@@ -10,8 +10,10 @@ n), le jeu retourne les trois autres.
 
 Écrit dans assets/shared/units/ bao_<activité>_<d>.png, images de 48 × 48,
 point au sol en (24, 38) : stand (2, la queue bat), walk (4), sit (4, la queue
-bat), sleep (2, il respire), bark (2, il jappe).
-Écrit aussi assets/shared/ui/far_bao.png, sa tête pour la vue de loin.
+bat), sleep (2, il respire), bark (2, il jappe), growl (2, il grogne, le poil
+hérissé), cower (2, tapi, il tremble).
+Écrit aussi bao_baton.png, le bâton trop long qu'il porte au retour de
+l'assaut, et assets/shared/ui/far_bao.png, sa tête pour la vue de loin.
 Relancer ce script écrase les retouches faites dans l'atelier.
 """
 
@@ -108,6 +110,39 @@ def seated(wag=0.0, turn=0.0):
     return parts
 
 
+def growling(shake=0.0):
+    """Campé sur ses pattes, la tête basse, les crocs dehors, l'échine
+    hérissée et la queue raide."""
+    parts = [
+        Part((-5.0, 0, 11.0), (6.6, 4.4, 4.5), "coat", "body"),
+        Part((2.6, 0, 9.8), (6.0, 4.9, 5.0), "coat", "body"),
+        Part((6.0, 0, 8.4), (3.2, 3.2, 3.6), "white", "body"),
+        seg((4.5, 0, 11.0), (8.0, 0, 12.6), 3.7, "coat", "neck"),
+    ]
+    parts += collar((6.8, 0, 11.6), 30)
+    snout = head((8.0, shake, 12.0), 12.0)
+    for y in (1.7, -1.7):                    # les crocs
+        snout.append(Part((15.6, y + shake, 9.6), (0.9, 0.7, 1.2), "white", "teeth"))
+    parts += snout
+    for i in range(6):                       # le poil dressé, de la nuque à la croupe
+        x = 3.0 - i * 2.4
+        parts.append(seg((x, 0, 14.2), (x - 2.0, shake * 0.8, 18.4 + 0.8 * (i % 2)), 1.0, "coat", f"hair{i}"))
+    parts += tail((-10.5, 0, 13.0), (-15.5, shake, 20.0))
+    for (x, y), a in zip(((5.0, 3.2), (5.0, -3.2), (-7.6, 3.0), (-7.6, -3.0)), (16, 16, -12, -12)):
+        r = math.radians(a)
+        foot = (x + 7.6 * math.sin(r), y, 9.0 - 7.6 * math.cos(r))
+        parts.append(seg((x, y, 9.0), foot, 1.9, "coat", f"leg{x}{y}"))
+        parts.append(Part((foot[0] + 0.7, y, foot[2]), (2.3, 1.9, 1.5), "white", f"leg{x}{y}"))
+    return parts
+
+
+def cowering(shake=0.0):
+    """Tapi au sol, les yeux grands ouverts."""
+    parts = [p for p in lying() if p.group not in ("head", "ear", "eye", "nose", "tail")]
+    parts += head((6.0, shake, 6.4), 8.0)
+    return parts + tail((-11.0, 0, 2.0), (-7.0, 5.5, 1.4))
+
+
 def lying(breath=0.0):
     parts = [
         Part((-5.0, 0, 4.6), (6.8, 5.2, 4.4 + breath), "coat", "body"),
@@ -137,6 +172,8 @@ ANIMS = {
     "sit": [seated(w, t) for w, t in ((0.0, 0), (4.0, 0), (0.0, 0), (-4.0, 0))],
     "sleep": [lying(b) for b in (0.0, 0.7)],
     "bark": [upright(wag=3.0, pitch=6.0), upright(wag=-3.0, lift=1.5, bark=True, pitch=-14.0)],
+    "growl": [growling(k) for k in (0.0, 0.7)],
+    "cower": [cowering(k) for k in (0.0, 0.6)],
 }
 
 
@@ -154,7 +191,25 @@ def far_head():
     return ma.render([p.scaled(1.15) for p in parts], -30.0, (28, 38), (12.0, 29.0), None, PAL)
 
 
+def stick():
+    """Un bâton trois fois trop long pour lui, deux feuilles au bout."""
+    rows = ["............................gGg.........",
+            ".oooooooooo...........oooooogGGgooooooo.",
+            "oiiiiiiiiiioooooooooooiiiiiiiigiiiiiiiio",
+            "ollllllllllliiiiiiiiiilllllllllllllllllo",
+            ".ooooooooooollllllllloooooooooooooooooo.",
+            "...........oooooooooo..................."]
+    ink = {"o": (90, 58, 48), "i": (200, 149, 95), "l": (154, 106, 69), "g": (79, 154, 106), "G": (124, 195, 130)}
+    im = Image.new("RGBA", (len(rows[0]), len(rows)))
+    for y, row in enumerate(rows):
+        for x, c in enumerate(row):
+            if c != ".":
+                im.putpixel((x, y), ink[c] + (255,))
+    return im
+
+
 def main():
+    stick().save(ma.UNITS / "bao_baton.png")
     rows = []
     for name, poses in ANIMS.items():
         for d, yaw in ma.BOAR_DIRS:
@@ -164,9 +219,9 @@ def main():
     far = far_head()
     far.save(ma.ROOT / "assets/shared/ui/far_bao.png")
     if "--sheet" in sys.argv:
-        out = Image.new("RGBA", (SIZE[0] * 14, SIZE[1] * 5 + 40), (122, 176, 92, 255))
+        out = Image.new("RGBA", (SIZE[0] * 18, SIZE[1] * 5 + 40), (122, 176, 92, 255))
         for i, im in enumerate(rows):
-            col = (0, 2, 6, 10, 12)[i // 5]
+            col = (0, 2, 6, 10, 12, 14, 16)[i // 5]
             out.alpha_composite(im, (col * SIZE[0], i % 5 * SIZE[1]))
         ewen = Image.open(ma.UNITS / "ewen.png").convert("RGBA")
         out.alpha_composite(far, (4, SIZE[1] * 5))

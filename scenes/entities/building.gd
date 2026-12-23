@@ -435,6 +435,10 @@ func _build_visual() -> void:
 	add_child(_progress_bar)
 	_refresh_look()
 
+## Un habillage du dessin : les toits d'ardoise de Port-Héron (#270).
+func dress(look: Material) -> void:
+	_sprite.material = look
+
 ## Le dessin du moment : chantier (fondations, échafaudage), ou bâtiment
 ## selon son état de dégâts.
 func _refresh_look() -> void:

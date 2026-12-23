@@ -10,6 +10,7 @@ Votre partie s'enregistre toute seule dans le navigateur : fermez l'onglet, reve
 - Une partie gagnée ou perdue n'est plus à reprendre : sa sauvegarde s'efface. Le tutoriel ne s'enregistre pas.
 - Sont gardés : la carte, le mode et la difficulté, le calendrier et le temps qu'il fait, vos réserves, ce qu'il reste dans chaque arbre et chaque rocher, vos bâtiments et leurs chantiers, vos humains (prénom, fiche, âge, expérience, fatigue, santé, ce qu'ils portent et leur travail), les vagues de pillards, les meutes et le gibier.
 - Repartent de zéro : l'humeur des villageois, la chronique, les bulles et les messages, la viande des bêtes abattues.
+- Dans l'[Histoire](histoire), chaque lieu de la [carte du monde](monde) est gardé à part : on retrouve la ville d'Ewen comme on l'a laissée.
 
 ## Ce que ça change
 Vous pouvez jouer par petites sessions : une partie de Survie ou de Village paisible n'a plus besoin d'être finie d'une traite.

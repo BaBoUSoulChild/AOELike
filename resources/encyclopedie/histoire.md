@@ -22,6 +22,7 @@ Une démonstration du jeu : la ville est déjà là, avec ses maisons en pierre,
 - « Quitter l'histoire » arrête les quêtes : la ville est à vous, la partie continue.
 - La carte est toujours la même. Ni repas, ni usure, ni meutes, ni tempête, et la ville ennemie n'attaque jamais : on prend son temps.
 - La partie s'enregistre comme les autres : « Continuer » reprend à la même quête.
+- Après « À suivre… », « Continuer librement » vous laisse la ville, et la [carte du monde](monde) mène à Port-Héron.
 
 ## Ce que ça change
 On voit en une dizaine de minutes ce qu'une vraie partie met des heures à bâtir.

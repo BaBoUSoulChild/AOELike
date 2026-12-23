@@ -116,6 +116,8 @@ var _arrived: bool = false
 var _greeted: bool = false
 ## Une partie reprise : muet jusqu'à la quête enregistrée (resume).
 var waiting: bool = false
+## La quête retenue quand aucune n'est en cours (saved_index).
+var _saved: int = -1
 var _boat: FishingBoat = null
 ## La sélection pour qui les panneaux ont été réduits.
 var _folded_for: Array = []
@@ -211,7 +213,9 @@ func _enter_tree() -> void:
 func resume(i: int) -> void:
 	waiting = false
 	_lines.clear()
-	if i < 0 or i >= steps.size():
+	_saved = i
+	# la quête se joue dans un autre lieu (#270) : elle y attend Ewen
+	if i < 0 or i >= steps.size() or StoryWorld.place_of_quest(steps[i]) != StoryWorld.here:
 		active = false
 		visible = false
 		game.clock.rate = 1.0
@@ -221,6 +225,15 @@ func resume(i: int) -> void:
 		return
 	index = i
 	_enter_step()
+
+## Ce que la sauvegarde retient : la quête en cours, celle qui attend ailleurs
+## ou celle qui viendra après la dernière écrite ; -1 : l'histoire est quittée.
+func saved_index() -> int:
+	return index if active else _saved
+
+## La quête qui attend Ewen dans un autre lieu, ou "".
+func quest_elsewhere() -> String:
+	return steps[_saved] if not active and _saved >= 0 and _saved < steps.size() else ""
 
 func _enter_step() -> void:
 	if waiting:
@@ -378,11 +391,13 @@ func next() -> void:
 	if _flag != null:
 		_flag.queue_free()
 		_flag = null
+	_saved = index + 1
 	super.next()
 
 ## L'histoire quittée au milieu d'une scène : Port-Héron s'en va.
 func stop() -> void:
 	_dismiss_herons()
+	_saved = -1
 	if _puppy != null:
 		_puppy_free()
 	super.stop()
@@ -635,6 +650,15 @@ func hero() -> Hero:
 ## Bao suit Ewen partout ; après une reprise, il reparaît à côté de lui.
 func puppy() -> Puppy:
 	return _puppy
+
+## Le bouton de la carte du monde (#270), quand Ewen peut partir ; les toasts
+## passent dessous.
+func _show_world_button() -> void:
+	var on: bool = game.can_travel() and not in_scene()
+	if on != game.world_button.visible:
+		game.world_button.visible = on
+		if not active:
+			game.push_toasts_below(game.world_button.get_global_rect().end.y + 4.0 if on else -1.0)
 
 func _call_puppy() -> void:
 	if _puppy == null:
@@ -899,6 +923,7 @@ func _process(delta: float) -> void:
 		if not waiting:
 			_show_name()
 			_call_puppy()
+			_show_world_button()
 			if current() == "retour" and not _seen.has("scene_place") and not in_scene() and not _puppy.has_stick():
 				_puppy.hold_stick(true)
 		if in_scene():
@@ -907,7 +932,7 @@ func _process(delta: float) -> void:
 		var real: float = delta / maxf(0.01, Engine.time_scale)
 		_run_zoom(real)
 		_run_march(delta)
-		_fallen = _fallen + delta if game.enemy_camp.finished else 0.0
+		_fallen = _fallen + delta if game.enemy_camp != null and game.enemy_camp.finished else 0.0
 		if active and not waiting:
 			_run_hello(real)
 			_run_lines(delta)

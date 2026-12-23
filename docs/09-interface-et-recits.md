@@ -263,10 +263,10 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **Boutons** : « Où est Ewen ? » (le sélectionner et le voir de près, puis la vue recule), « Objectif » (la vue va sur le but, à tout moment, et un cercle doré s'y referme), « Prendre l'armée » (dernière quête), « Passer cette quête » (la suite trouve quand même le métal, la forge ou l'épée qu'il lui faut), « Quitter l'histoire » (la partie continue, libre).
 - **Au doigt**, toucher ce que montre la flèche est toujours un ordre pour Ewen, même si quelqu'un passe devant.
 - **La ville ennemie** : section `[histoire]` de `resources/camp_ennemi.cfg` ; le camp de la Conquête avec quatre maisons, 8 gardes, et aucune attaque.
-- **Fin** : après la dernière quête en jeu, l'écran « À suivre… ». La partie est gardée : « Continuer » rouvre la ville, libre, et la quête suivante y reprendra quand elle sera livrée. La partie s'enregistre et reprend au début de la quête en cours.
+- **Fin** : après la dernière quête en jeu, l'écran « À suivre… ». « Continuer librement » laisse jouer tout de suite, et ouvre [la carte du monde](#la-carte-du-monde). La partie est gardée : la quête suivante y reprendra quand elle sera livrée. La partie s'enregistre et reprend au début de la quête en cours.
 
 ### Le chapitre 2 de l'Histoire
-« Trois coups de corne », demande du PO du 23/12 (décisions 111 à 113, #269). Onze quêtes écrites ; 🟢 les deux premières sont en jeu, 🔵 les suivantes sont à venir, avec le monde ouvert (#270).
+« Trois coups de corne », demande du PO du 23/12 (décisions 111 à 113, #269). Onze quêtes écrites ; 🟢 les deux premières sont en jeu, 🔵 les suivantes sont à venir ; [la carte du monde](#la-carte-du-monde) mène déjà à Port-Héron.
 
 | Quête | Ce que fait Ewen | Réussie quand |
 |---|---|---|
@@ -279,6 +279,16 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **Nolwenn** (soldate), **Tanguy** (artisan) et **Soizic** (villageoise) sont de vrais habitants de la ville, choisis et renommés quand la scène a besoin d'eux ; la partie les garde.
 - **Bao** (décision 112) grogne, poil hérissé, dès que Kevin est à 15 m 🟡, et le suit de près. Devant le guide, à 12 m 🟡, il se tait et se cache derrière Ewen (`resources/distances.cfg`, `[bao]`).
 - **L'alarme** de cette quête met les habitants à l'abri et laisse dehors Ewen et l'armée, qui a regagné son camp ; elle se lève à la fin de la scène.
+
+### La carte du monde
+🟢 En jeu (décision 113, #270). L'histoire se passe dans plusieurs **lieux** ; chacun a sa carte, sa ville et sa sauvegarde. Deux aujourd'hui : la ville d'Ewen et Port-Héron. Ils sont décrits dans `resources/monde.cfg`.
+
+- **Ouvrir** : le bouton « Carte du monde », en haut à droite, quand aucune quête n'est en cours. Le jeu est en pause. La carte montre les lieux, où est Ewen et où la quête l'attend.
+- **Voyager** : on touche un lieu, on choisit ceux qui partent (sept au plus 🟡, par métier), puis « Voyager ». Ewen et Bao sont toujours du voyage. Le navire traverse la carte en trois secondes 🟡.
+- **Un lieu quitté est figé** 🟡 : on le retrouve tel qu'on l'a laissé, bâtiments, habitants, réserves et forêt.
+- **Ce qui suit Ewen** : ses compagnons, son équipement, les techniques découvertes 🟡, la date et l'avancement de l'histoire. Les réserves restent sur place 🟡.
+- **Sauvegarde** : à l'arrivée. « Continuer » reprend là où est Ewen ; une partie d'avant devient la ville d'Ewen.
+- **Port-Héron** (`resources/port_heron.cfg`) : graine 54, 128 × 128 tuiles, onze maisons en bois aux toits d'ardoise, dont plusieurs abîmées, la Maison commune, une caserne, une ferme, un port de pêche, deux barques, du bois flotté, la vase sur la rive, pas une pierre. On peut le visiter avant que l'histoire n'y mène 🟡 : Kevin est encore en mer. Sa digue sera bâtie dans une quête.
 
 ### Réglages du menu
 🔵 Proposé, à régler.

@@ -52,6 +52,9 @@ var island_tiles: Dictionary = {}
 ## Combien d'îlots poser (-1 : le réglage). Une partie enregistrée avant les
 ## îlots retrouve sa carte sans eux.
 var islands_wanted: int = -1
+## La part de la carte que prend la mer, depuis son bord (-1 : le réglage) :
+## un lieu du mode Histoire peut être un port, tout près de l'eau (#270).
+var sea_share: float = -1.0
 ## Tuiles dégagées autour du camp : derrière et sur les côtés, devant (vers
 ## le bas de l'écran), et la bande devant lui sans grand arbre.
 const CAMP_MARGIN: int = 2
@@ -239,7 +242,8 @@ func edge_distance(t: Vector2i, side: int) -> int:
 ## la côte ondule.
 func coast_depth(along: int) -> float:
 	var side_len: float = float(width if sea_side % 2 == 1 else height)
-	var base: float = Carte.num("eau", "mer_profondeur", 0.08) * side_len
+	var share: float = sea_share if sea_share >= 0.0 else Carte.num("eau", "mer_profondeur", 0.08)
+	var base: float = share * side_len
 	var wave: float = Carte.num("eau", "mer_ondulation", 5.0) * _sea_noise.get_noise_1d(float(along))
 	return maxf(base + wave, _island_depth(along) + absf(wave))
 

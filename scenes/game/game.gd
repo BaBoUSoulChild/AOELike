@@ -370,6 +370,11 @@ func _ready() -> void:
 	if not showcase:
 		SaveGame.pending = {}
 	_resuming = not resume.is_empty()
+	# le lieu du mode Histoire (#270), avant sa carte
+	StoryWorld.here = str(resume.get("lieu", StoryWorld.HOME))
+	var untouched: bool = resume.is_empty() or bool(resume.get("neuf", false))
+	if resume.is_empty() and autosave and not showcase:
+		SaveGame.forget_places()
 	if _resuming:
 		SaveGame.prepare(self, resume)
 		Settings.tutorial_requested = false
@@ -388,6 +393,10 @@ func _ready() -> void:
 	# l'Histoire : une ville paisible le temps de la démonstration, ni meutes,
 	# ni usure, ni tempête, ni repas (tant de monde viderait les réserves)
 	if mode == MODE_STORY:
+		_grass_tint = Color(str(StoryWorld.map_value("herbe", "#ffffff00")))
+		var size: Vector2i = StoryWorld.map_size(Vector2i(MAP_W, MAP_H))
+		MAP_W = size.x
+		MAP_H = size.y
 		eating = false
 		wildlife = false
 		wear = false
@@ -412,7 +421,7 @@ func _ready() -> void:
 	_build_trails()
 	_spawn_town_center()
 	# le camp ennemi (#80), avant les arbres et les rochers
-	if mode == MODE_CONQUEST or mode == MODE_STORY:
+	if has_enemy_camp():
 		_spawn_enemy_camp()
 	# l'interface avant les ressources : sa place est réservée
 	_setup_produce_button()
@@ -422,7 +431,7 @@ func _ready() -> void:
 	_build_narration()
 	_spawn_resources()
 	marine.place_shoals()
-	if mode == MODE_STORY and resume.is_empty():
+	if mode == MODE_STORY and untouched:
 		StoryVillage.new(self).build()
 	else:
 		_spawn_starting_villagers()
@@ -451,7 +460,12 @@ func _ready() -> void:
 		narrate("debut", {"baies": _announce_berries() if mode != MODE_TUTORIAL else ""})
 	else:
 		SaveGame.apply(self, resume)
-		notify(ToastStack.Category.PRODUCTION, "Partie reprise : %s" % clock.date_text())
+		if resume.has("voyageurs"):
+			_arrive()
+		else:
+			notify(ToastStack.Category.PRODUCTION, "Partie reprise : %s" % clock.date_text())
+	if mode == MODE_STORY and not showcase:
+		_dress_place()
 	if not showcase:
 		_build_music()
 	_setup_autosave()
@@ -585,7 +599,7 @@ func apply_season(force: bool = true) -> void:
 	ResourceNode.berry_factor = climate.berry_factor(season)
 	Shoal.factor = climate.fish_factor(season)
 	if _ground != null:
-		_ground.set_season(climate.grass_tint_at(season, progress))
+		_ground.set_season(climate.grass_tint_at(season, progress) if _grass_tint.a <= 0.0 else _grass_tint)
 	var key := Vector2(season, progress)
 	if force or key != _season_key:
 		_season_key = key
@@ -733,14 +747,14 @@ func _build_game_menu() -> void:
 	_pause_banner.name = "Pause"
 	$UILayer.add_child(_pause_banner)
 	_pause_banner.escape_free = func() -> bool:
-		return not (_encyclopedia.visible or _chronicle.visible or (research_panel != null and research_panel.visible))
+		return not (_encyclopedia.visible or _chronicle.visible or (world_map != null and world_map.visible) or (research_panel != null and research_panel.visible))
 	_pause_banner.toggle_requested.connect(toggle_pause)
 	# au-dessus des fiches, du menu Construire et du tutoriel, pour qu'on le
 	# voie (recette du sprint 17 : il passait dessous) ; il s'efface derrière
 	# l'encyclopédie et la chronique, et n'est pas montré avec le menu ni
 	# sur l'écran de fin
 	_pause_banner.covered = func() -> bool:
-		return _encyclopedia.visible or _chronicle.visible
+		return _encyclopedia.visible or _chronicle.visible or (world_map != null and world_map.visible)
 	$UILayer.move_child.call_deferred(_pause_banner, -1)
 	# l'encyclopédie et la chronique arrêtent le jeu pendant la lecture (#84) :
 	# refermées, la pause de la joueuse reste en place
@@ -813,7 +827,8 @@ func set_paused(on: bool) -> void:
 func _apply_pause() -> void:
 	if game_over:
 		return
-	get_tree().paused = _player_paused or _encyclopedia.visible or _chronicle.visible
+	get_tree().paused = _player_paused or _encyclopedia.visible or _chronicle.visible \
+		or (world_map != null and world_map.visible)
 	_refresh_pause()
 
 ## P, Échap ou le bouton : la pause, ou la reprise. Menu ouvert, on le ferme
@@ -1262,6 +1277,8 @@ func _clear_stumps(tiles: Array[Vector2i]) -> void:
 ## sa production, ses dégâts et sa destruction.
 func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 	b.tiles = tiles
+	if mode == MODE_STORY and StoryWorld.map_value("toits", "") == "ardoise":
+		b.dress(StoryWorld.slate())
 	_clear_stumps(tiles)
 	for t: Vector2i in tiles:
 		_occupied_tiles[t] = true
@@ -3210,8 +3227,10 @@ func _plan_map() -> void:
 		return
 	plan = MapGen.new()
 	plan.islands_wanted = map_islands
+	if mode == MODE_STORY:
+		plan.sea_share = float(StoryWorld.map_value("mer", -1.0))
 	plan.generate(MAP_W, MAP_H, map_seed, TownCenter.FOOTPRINT_TILES,
-		EnemyCamp.SIZE if mode == MODE_CONQUEST or mode == MODE_STORY else Vector2i.ZERO)
+		EnemyCamp.SIZE if has_enemy_camp() else Vector2i.ZERO)
 	if mode == MODE_STORY:
 		StoryVillage.clear_plan(plan)
 	TC_TILE = plan.tc_tile
@@ -6656,6 +6675,7 @@ func _build_goal() -> void:
 	$UILayer.add_child(_end_screen)
 	_end_screen.replay_requested.connect(replay_map)
 	_end_screen.title_requested.connect(_on_back_pressed)
+	_end_screen.continue_requested.connect(play_on)
 	if mode == MODE_SURVIVAL:
 		_build_raids()
 	# les apocalypses (#60) : dans les modes avec un but, selon le réglage
@@ -6731,9 +6751,122 @@ func _build_story() -> void:
 	tutorial.quit.connect(func() -> void:
 		clock.rate = 1.0
 		notify(ToastStack.Category.PRODUCTION, "Histoire quittée : la ville est à vous, la partie continue"))
+	_build_world_map()
 	(tutorial as StoryGuide).waiting = _resuming
 	clock.rate = StoryVillage.day_rate()
 	tutorial.start(self)
+
+# -------------------------------------------------------------------------------
+# Le monde du mode Histoire (#270)
+# -------------------------------------------------------------------------------
+## La carte du monde, et le bouton qui l'ouvre.
+var world_map: WorldMap = null
+var world_button: Button = null
+## L'herbe grise d'un lieu froid (alpha 0 : celle de la saison).
+var _grass_tint: Color = Color(1.0, 1.0, 1.0, 0.0)
+## La vase du lieu, sous la boue d'un tsunami (StoryWorld.mud_texture).
+var _mud: Texture2D = null
+
+## Une ville ennemie sur cette carte : la Conquête, et le lieu du départ de
+## l'Histoire.
+func has_enemy_camp() -> bool:
+	return mode == MODE_CONQUEST or (mode == MODE_STORY and StoryWorld.is_home())
+
+func _build_world_map() -> void:
+	world_button = Button.new()
+	world_button.name = "BoutonMonde"
+	world_button.text = "Carte du monde"
+	world_button.tooltip_text = "Les lieux de l'histoire, et le voyage de l'un à l'autre"
+	world_button.focus_mode = Control.FOCUS_NONE
+	world_button.anchor_left = 1.0
+	world_button.anchor_right = 1.0
+	world_button.offset_right = -8.0
+	world_button.offset_left = -8.0
+	world_button.offset_top = _fullscreen_button.offset_bottom + 4.0 + CLOCK_HEIGHT
+	world_button.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	world_button.visible = false
+	Charte.style_hud_button(world_button)
+	$UILayer.add_child(world_button)
+	world_map = WorldMap.new()
+	world_map.game = self
+	$UILayer.add_child(world_map)
+	world_map.closed.connect(_apply_pause)
+	world_map.travel_requested.connect(travel)
+	world_button.pressed.connect(open_world_map)
+
+func open_world_map() -> void:
+	if world_map == null or game_over or world_map.visible:
+		return
+	world_map.open()
+	_apply_pause()
+
+## Ewen peut partir : aucune quête en cours ici, et pas d'alerte.
+func can_travel() -> bool:
+	return mode == MODE_STORY and not game_over and not _loading and not alarm_on \
+		and tutorial is StoryGuide and not tutorial.active
+
+## Le voyage : ce lieu est enregistré, l'autre s'ouvre à sa place.
+func travel(to: String, companions: Array[Human]) -> void:
+	if not can_travel() or to == StoryWorld.here or not to in StoryWorld.ids():
+		return
+	var party: Array[Human] = [(tutorial as StoryGuide).hero()]
+	for h: Human in companions.slice(0, StoryWorld.party_max()):
+		if is_instance_valid(h) and not h.is_dead() and not party.has(h):
+			party.append(h)
+	var next: Dictionary = SaveGame.depart(self, to, party)
+	if next.is_empty():
+		notify(ToastStack.Category.ALERT, "Le voyage n'a pas pu être enregistré : Ewen reste ici")
+		return
+	SaveGame.pending = next
+	# l'ancien lieu ne s'enregistre plus : Ewen n'y est plus
+	autosave = false
+	get_tree().paused = false
+	Engine.time_scale = 1.0
+	leave_scene.call()
+
+## Ouvre la partie posée dans SaveGame.pending (les tests la remplacent).
+var leave_scene: Callable = func() -> void: get_tree().reload_current_scene()
+
+const LANDING_STEP: float = 330.0
+
+## Où débarquent `n` voyageurs : à terre, près du port s'il y en a un.
+func landing_spots(n: int) -> Array[Vector2]:
+	var home: Vector2 = _town_center.position
+	var from: Vector2 = home + IsoUtils.tile_to_screen(1.0, 5.0)
+	for b: Building in _buildings:
+		if b is Port and b.built and (b as Port).quay != Vector2.INF:
+			# à quelques pas du port, pour qu'il ne les cache pas
+			from = b.position + (home - b.position).normalized() * LANDING_STEP
+			break
+	var middle: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(from))
+	var tiles: Array[Vector2i] = []
+	for dx in range(-7, 8):
+		for dy in range(-7, 8):
+			var t: Vector2i = middle + Vector2i(dx, dy)
+			if IsoUtils.in_bounds(t, Vector2i(MAP_W, MAP_H)) and not _occupied_tiles.has(t) and not is_water_tile(t) \
+					and not path_grid.is_blocked_at(_tile_to_screen(t.x, t.y)):
+				tiles.append(t)
+	tiles.sort_custom(func(a: Vector2i, b: Vector2i) -> bool:
+		return (a - middle).length_squared() < (b - middle).length_squared())
+	var out: Array[Vector2] = []
+	for i in n:
+		out.append(_tile_to_screen(tiles[i].x, tiles[i].y) if i < tiles.size() else from)
+	return out
+
+## Ewen vient d'arriver : la vue sur lui, le mot du narrateur, et la partie
+## enregistrée ici.
+func _arrive() -> void:
+	_focus_camera((tutorial as StoryGuide).hero().position)
+	notify(ToastStack.Category.PRODUCTION, "Arrivée : %s" % StoryWorld.name_of(StoryWorld.here))
+	narrate("lieu_" + StoryWorld.here)
+	save_now()
+
+## Ce qui n'est pas dans la sauvegarde du lieu : la vase et les guetteurs.
+func _dress_place() -> void:
+	_mud = StoryWorld.mud_texture(plan)
+	if _mud != null and _flood_owner == null:
+		_ground.set_flood(_mud)
+	StoryVillage.post_sentries(self)
 
 ## Sélectionne tous les combattants à terre (le bouton « Prendre l'armée »).
 func select_army() -> int:
@@ -7650,7 +7783,7 @@ func tsunami_ground(tex: Texture2D, who: Tsunami = null) -> void:
 		return
 	if tex == null:
 		if who == null or _flood_owner == who:
-			_ground.set_flood(null)
+			_ground.set_flood(_mud)
 			_flood_owner = null
 		return
 	_flood_owner = who
@@ -8595,8 +8728,17 @@ func end_game(won: bool, reason: String, title: String = "", keep: bool = false)
 	var lines: Array[String] = summary_lines()
 	narrate("victoire" if won else "defaite", {"duree": EndScreen.duration_text(_clock)})
 	_update_goal()
-	_end_screen.show_end(won, reason, lines, title)
+	_end_screen.show_end(won, reason, lines, title, keep)
 	get_tree().paused = true
+
+## « Continuer librement » : la partie gardée reprend derrière l'écran de fin.
+func play_on() -> void:
+	game_over = false
+	_end_screen.visible = false
+	clock.rate = 1.0
+	if music != null:
+		music.play("calme")
+	_apply_pause()
 
 ## Le bilan : durée, mode, puis ce que la partie a laissé dans la chronique.
 func summary_lines() -> Array[String]:

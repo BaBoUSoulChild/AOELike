@@ -17,6 +17,7 @@ make_ancient_ruins.py les grave dans la pierre.
 """
 
 import numpy as np
+from PIL import Image, ImageDraw
 
 SIZE = 13
 
@@ -364,19 +365,19 @@ _FULL = {
     # et le ciel) font un E majuscule. La petite version, dans le texte ; la
     # grande est EMBLEM (`heros^`).
     "heros": """
-.###.........
-##.##........
-.###.........
-.############
-.############
-.###.........
-.###.........
-.##########..
-.##########..
-.###.........
-.###.........
-.############
-.############""",
+############.
+..#######....
+..###........
+..##.........
+..##..#......
+#########....
+..##..#......
+..##.........
+..###........
+..#######....
+############.
+.####........
+.####........""",
 }
 
 MEANING = {
@@ -412,40 +413,40 @@ for _table, _mirror in ((_HALF, True), (_FULL, False)):
 
 
 def _emblem():
-    """Le grand « E » du héros : une clé, 25 × 39 pixels, pleine, aux motifs
-    laissés en creux. Une barre et trois dents font un E majuscule : en haut
-    le ciel (des étoiles), au milieu les hommes, en bas la boue (des vagues).
-    Au-dessus, le manche, celui qui les relie : un anneau qui tient une pierre
-    céleste. Il est plus petit que la lettre, pour que le E se lise d'abord."""
-    w, h, top = 25, 39, 11
-    y, x = np.mgrid[0:h, 0:w]
-    out = (x >= 1) & (x <= 7) & (y >= top)           # la barre
-    for row, end in ((0, 24), (11, 21), (22, 24)):   # les dents
-        t = top + row
-        out |= (y >= t) & (y <= t + 5) & (x >= 1) & (x <= end)
-        out[t, end] = out[t + 5, end] = False
-        if row < 22:                                 # l'entaille d'une clé
-            out[t + 5, end - 5:end - 3] = False
-        else:
-            out[t, end - 5:end - 3] = False
-    ring = (x - 4) ** 2 + (y - 5) ** 2               # l'anneau du manche
-    out |= ring <= 27
-    out[ring <= 10] = False
-    out |= np.abs(x - 4) + np.abs(y - 5) <= 1        # la pierre céleste
-    out |= (y == 10) & (x >= 2) & (x <= 6)
+    """Le grand « E » du héros, d'après un croquis du PO (23/12) : une clé
+    dressée, 28 × 52 pixels, pleine, aux motifs laissés en creux. Une barre et
+    trois dents en pointes font un E majuscule : en haut le ciel (une étoile),
+    au milieu les hommes, plus courte et à trois pointes, en bas la boue (des
+    vagues). Chaque dent traverse la barre et dépasse à gauche en ergots. La
+    barre se prolonge vers le bas en un long manche, plus épais, qui porte une
+    pierre céleste."""
+    w, h, k = 28, 52, 8
+    big = Image.new("L", (w * k, h * k), 0)
+    d = ImageDraw.Draw(big)
+
+    def poly(*pts):
+        d.polygon([(px * k, py * k) for px, py in pts], fill=255)
+    poly((5, 0), (9, 0), (9, 34), (5, 34))                          # la barre
+    poly((8, 0), (28, 0), (28, 1), (8, 8))                          # le ciel
+    poly((8, 14), (13, 14), (19, 10.5), (17, 15), (22.5, 17), (17, 19), (19, 23.5), (13, 20), (8, 20))   # les hommes
+    poly((8, 26), (28, 33), (28, 34), (8, 34))                      # la boue
+    poly((4, 34), (10, 34), (10, 51), (9, 52), (5, 52), (4, 51))    # le manche
+    out = np.array(big.resize((w, h), Image.BOX)) >= 118
+    for row, x0 in ((0, 0), (7, 2), (14, 2), (19, 2), (26, 2), (33, 0)):   # les ergots
+        out[row, x0:6] = True
 
     def carve(rows, px, py):
         for dy, r in enumerate(rows):
             for dx, c in enumerate(r):
                 if c == "#":
                     out[py + dy, px + dx] = False
-    for px in (9, 14, 19):
-        carve([".#.", "###", ".#."], px, top + 1)
-    for px in (9, 14):
-        carve([".#.", "###", "#.#"], px, top + 12)
-    carve([".#...#...#...", "#.#.#.#.#.#.#"], 9, top + 24)
-    for py in (6, 17):                               # la barre : on monte
-        carve(["..#..", ".#.#.", "#...#"], 2, top + py + 1)
+    carve([".#.", "###", ".#."], 9, 2)
+    carve(["#"], 14, 3)
+    carve([".#.", "###", ".#.", "#.#"], 10, 15)
+    carve([".#...#..", "#.#.#.#."], 8, 30)
+    carve(["..##..", ".####.", ".####.", "..##.."], 4, 37)    # la pierre céleste
+    for py in (43, 46):
+        carve(["..##..", ".#..#."], 4, py)
     return out
 
 

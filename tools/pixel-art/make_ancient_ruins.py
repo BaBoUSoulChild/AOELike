@@ -690,7 +690,7 @@ def calendar():
     R = 4.5
 
     def motif(t, rr):
-        idx = np.where(rr < 1.95, 4, np.where(rr < 3.75, 3, 2))
+        idx = np.where(rr < 1.95, 3, np.where(rr < 3.75, 3, 2))
         idx[(rr > 3.9) & ((t * 36 / math.pi) % 1.0 < 0.16)] = 1
         idx[(rr > 1.95) & (rr < 3.75) & (((t + math.pi / 8) * 4 / math.pi) % 1.0 < 0.035)] = 2
         out = weather(idx, rr * np.cos(t), rr * np.sin(t), 27, np.full(len(t), 0.17))
@@ -709,7 +709,7 @@ def calendar():
         a = -math.pi / 2 + i * math.pi / 4                 # à l'écran, en partant du haut
         rad = 2.86 * math.sqrt(2) * tb.TW / tb.M_PER_TILE
         r.engrave(signs.sign(word), 165 - 13 + rad * math.cos(a), 100 - 5 - 6 + rad / 2 * math.sin(a), 0.0, oid, 2)
-    r.engrave(signs.EMBLEM, 165 - 25, 100 - 5 - 21, 0.0, oid, 2)
+    r.engrave(signs.EMBLEM, 165 - 28, 100 - 5 - 26, 0.0, oid, 2)
     fallen(sc, [(4.6, 1.3, 0.6), (-1.2, 4.7, 0.5)], rng)
     tufts(sc, [(3.4, 3.4, 0.4), (0.6, 4.6, 0.35), (4.5, -1.6, 0.35), (-3.2, 3.4, 0.4)], rng)
     r.words = ws + ["heros^"]

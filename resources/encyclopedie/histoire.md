@@ -7,11 +7,12 @@ Une démonstration du jeu : la ville est déjà là, avec ses maisons en pierre,
 
 ## Comment ça marche
 - Dix quêtes pour le premier chapitre, dans l'ordre : entrer en ville, s'entraîner avec les soldats, [pêcher](peche) en mer, aider les mineurs, voir une [pluie de météorites](meteorites) tomber sur la forêt, rapporter le métal céleste, mener une [recherche](recherche) avec les savants, bâtir la [forge](forge), recevoir une épée en métal céleste, puis mener l'armée contre la ville ennemie.
-- **Le chapitre 2** commence au retour de l'armée : six voiles grises, quarante lances, et **Kevin**, chef de Port-Héron, qui veut l'épée du ciel. Deux quêtes pour l'instant ; la suite viendra, et votre partie est gardée pour elle.
+- **Le chapitre 2** commence au retour de l'armée : six voiles grises, quarante lances, et **Kevin**, chef de Port-Héron, qui veut l'épée du ciel. Il faut ensuite bâtir une [digue](digue) d'un quai à l'autre, puis repousser ses six barques avec les archers et le navire de guerre. Quatre quêtes pour l'instant ; la suite viendra, et votre partie est gardée pour elle.
 - Ewen fait tous les métiers, ne se fatigue pas et ne meurt pas. Sa bannière rouge, au lionceau d'or, montre où l'envoyer : il doit aller jusqu'à son pied. Chaque quête réussie a droit à sa petite musique de victoire.
 - **Bao**, son chiot, un croisé labrador noir au collier bleu, le suit partout : il trotte dans ses pas, monte à la proue de sa barque, l'attend à la porte des bâtiments, et s'endort si Ewen ne bouge plus. Rien ne peut lui arriver.
 - Bao est joueur : quand Ewen s'arrête, il saute sur le personnage à moins de deux mètres, ami ou ennemi, et lui enlève 1 % de sa vie à chaque saut, jamais le dernier point. Éloignez Ewen : Bao le suit, et cela s'arrête.
-- Bao n'aime pas Kevin : il grogne dès que Kevin approche.
+- Bao n'aime pas Kevin : il grogne dès que Kevin approche, même de l'autre côté d'un mur.
+- La digue se pose d'un coup : touchez le tracé à la craie, Ewen sélectionné. Le débarquement attend qu'Ewen soit derrière elle, et personne ne s'y noie.
 - Dans les **scènes**, touchez l'écran (ou Espace) pour la réplique suivante ; sans rien faire, elle vient seule. « Passer la scène » va à la fin.
 - À chaque nouvelle quête, la vue revient sur Ewen, qui vous fait coucou (et Bao jappe), puis repart vers son but.
 - La vue prend du recul pour montrer Ewen et son but ensemble, et le suit quand il marche. Zoomez : votre zoom est gardé jusqu'à la quête suivante.

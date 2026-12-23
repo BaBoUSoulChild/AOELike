@@ -68,7 +68,8 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Mode Histoire : Bao, le chiot d'Ewen** | #266 il suit Ewen partout, dans les récits aussi (décision 109) | ✅ fusionné (PR #265) |
 | **Mode Histoire : bannières et victoire** | #267 la bannière n'est prise qu'à son pied, une musique à chaque quête réussie, Bao saute sur les gens (décision 110) | ✅ fusionné (PR #268) |
 | **Mode Histoire : chapitre 2, quêtes 1 et 2** | #269 le retour de l'armée, l'arrivée de Kevin, le refus d'Ewen (décisions 111 et 112) | ✅ fusionné (PR #272) |
-| **Mode Histoire : le monde ouvert** | #270 un lieu, une carte et une sauvegarde ; la carte du monde ; Port-Héron (décision 113) ; suite : les quêtes 3 à 11 (#269) | à relire |
+| **Mode Histoire : le monde ouvert** | #270 un lieu, une carte et une sauvegarde ; la carte du monde ; Port-Héron (décision 113) ; suite : les quêtes 3 à 11 (#269) | ✅ fusionné (PR #274) |
+| **Mode Histoire : chapitre 2, quêtes 3 et 4** | #269 la digue sur la plage, le débarquement ; suite : les quêtes 5 à 8 | à relire |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
@@ -961,13 +962,17 @@ La vue du mode Histoire (`StoryGuide`, « La vue d'ensemble ») : `_plan_wide` c
 
 **Bao joue (décision 110).** `Puppy._play` : Ewen arrêté, il bondit sur `_nearest()` (groupe des unités, humains seulement), mord (`_bite`, 1 %, plancher d'un point de vie) et revient à sa place. Le coup vient du chiot, qui n'est pas une `Unit` : ni fuite, ni riposte, ni musique de combat. Un personnage mordu ne guérit pas tant que cela dure (`guerison_calme`).
 
-**Le chapitre 2 (#269, décisions 111 à 113).** Le texte des onze quêtes, avec leurs dialogues, est le document « Trois coups de corne », lié au ticket #269. En jeu : `retour` et `kevin`.
+**Le chapitre 2 (#269, décisions 111 à 113).** Le texte des onze quêtes, avec leurs dialogues, est le document « Trois coups de corne », lié au ticket #269. En jeu : `retour`, `kevin`, `digue` et `debarquement`.
 - `StoryScene` (`scenes/ui/story_scene.gd`) joue une liste de répliques de `resources/histoire.cfg` : `["kevin", "Non."]`, ou un geste `["*", "corne"]`. Les gestes sont dans `StoryGuide._gesture`, qui rend de quoi savoir s'ils sont finis ; `_hurry` les finit d'un coup (tap, « Passer la scène »). Un nouveau geste doit donc avoir ses deux côtés.
 - `Extra` : un figurant, qui marche où on l'envoie ; `HeronLanding` : les navires et la colonne, sur une route droite entre l'hôpital et la bibliothèque (`[kevin]`). Changer la ville oblige à revoir ces places.
 - `StoryGuide._cast` choisit et renomme Nolwenn, Tanguy et Soizic : le nom, la classe et le sexe les désignent (un autre habitant peut porter le même prénom).
 - `StoryGuide.stays_out` : qui l'alarme laisse dehors. `Puppy._feel` : ce que Bao sent ; `Puppy.act` impose une humeur le temps d'un geste.
 - `Game.end_game(…, keep)` : l'écran « À suivre… » garde la sauvegarde, avec `histoire` = le nombre de quêtes. Quand la quête suivante sera ajoutée à `etapes`, ces parties y reprendront.
-- Suite : les quêtes 3 à 11, sur le monde ouvert ci-dessous.
+- `DikeLine` : le tracé de la digue ; il lit l'état sur la carte, donc une partie reprise en plein chantier continue. `StoryGuide.takes_order` exécute le tap sur le tracé avant l'ordre habituel.
+- `HeronAssault` : le débarquement. Ses barques (`HeronBoat`) sont de vraies cibles, dans `Marine.raid_boats`, mais ne s'enregistrent pas ; ses lances sont des figurants. `hold_fire` arrête le combat, `retreat` fait tout repartir ; `settle` et `finish_retreat` sont les raccourcis de la scène passée. `HeronCamp` : le camp de l'îlot.
+- `Puppy.pacing` : Bao suit Kevin de l'autre côté du mur ; `Puppy.fetch` : il va chercher quelque chose et le rapporte.
+- Une partie enregistrée après la quête 2 reprend d'elle-même à la quête 3.
+- Suite : les quêtes 5 à 8. Corentin blessé est un figurant, absent d'une partie reprise : la quête 5 devra le reposer sur la plage. L'îlot vide (quête 6) devient un lieu de la carte du monde (choix du PO du 23/12).
 
 **Le monde ouvert (#270, décision 113).** `StoryWorld` (`scripts/story_world.gd`) lit `resources/monde.cfg` et dit où est Ewen (`here`). Un lieu est une partie entière : voyager, c'est enregistrer, puis recharger la scène de jeu ailleurs.
 - `SaveGame.place_path(id)` : un fichier par lieu quitté, à côté de `partie.json`, qui reste la partie en cours. `depart` range le lieu, ouvre l'autre (ou le crée), y pose les voyageurs et les données de `SHARED`. `apply` lit d'abord le commun, puis le lieu. `delete` efface tout.

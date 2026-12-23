@@ -72,6 +72,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Mode Histoire : chapitre 2, quêtes 3 et 4** | #269 la digue sur la plage, le débarquement | ✅ fusionné (PR #275) |
 | **Mode Histoire : chapitre 2, quêtes 5 à 8** | #269 Corentin à l'hôpital, l'îlot aux pierres (troisième lieu du monde), la ville pillée, la sorcière ; trois bulles de l'audit dans la quête 1 ; suite : les quêtes 9 à 11 | ✅ fusionné (PR #280) |
 | **Mode Histoire : Ewen devient plus fort** | huit niveaux gagnés avec les quêtes, trois au chapitre 1 (décisions 114 et 116) ; suite : les niveaux des chapitres suivants | à relire |
+| **Le vent et les chevaux** | les draps de l'hôpital et l'étendard de la caserne (village et pillards) flottent au vent, les deux chevaux de l'écurie hochent la tête, clignent des yeux et couchent l'oreille (demande du PO du 24/12, sans ticket) ; `BuildingMotion`, `make_motion.py`, `test_building_motion` | livré, PR à fusionner |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.

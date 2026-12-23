@@ -164,7 +164,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Chantier | 400 de travail 🟢 : un artisan seul en 40 s, un villageois seul en 6 min 40 ; en pierre ×1,5 |
 | Produit | Soldat : 40 nourriture et 20 or, 10 s, 1 place 🟢. Archer : 50 nourriture et 40 bois, 12 s, 1 place 🟢 🟡. Bouton « Produire soldat » sous sa fiche ; clé `produit` de sa fiche |
 | Places de population | aucune 🟢 |
-| Apparence | Nouveau style 🟢 : longue salle au toit à deux pans, étendard bleu aux épées croisées, cour d'entraînement (mannequins de paille, râtelier de lances et de boucliers, cibles, tonneaux, clôture basse) ; en bois (colombages, toit rose) et en pierre (pierres rondes, toit lilas), avec les états de dégâts. Emprise de 5 tuiles, échelle 1, `tools/pixel-art/make_barracks_v2.py` |
+| Apparence | Nouveau style 🟢 : longue salle au toit à deux pans, étendard bleu aux épées croisées qui flotte au vent, cour d'entraînement (mannequins de paille, râtelier de lances et de boucliers, cibles, tonneaux, clôture basse) ; en bois (colombages, toit rose) et en pierre (pierres rondes, toit lilas), avec les états de dégâts. Emprise de 5 tuiles, échelle 1, `tools/pixel-art/make_barracks_v2.py` |
 | Récit | Toast « La caserne est terminée », le narrateur explique qu'elle produit des soldats 🟢 |
 
 ### Écurie
@@ -179,7 +179,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Chantier | 450 de travail 🟡 : un artisan seul en 45 s, un villageois seul en 7 min 30 ; en pierre ×1,5 |
 | Produit | Chevalier : 60 nourriture et 75 or, 14 s, 2 places 🟢 |
 | Places de population | aucune 🟢 |
-| Apparence | Nouveau style 🟢 : grange basse et longue, grandes portes, porte du fenil et sa poulie, quatre box (deux têtes de chevaux), lanterneau et girouette ; devant, un paddock avec abreuvoir, bottes de foin, selle et clôture ; en bois et en pierre, avec les états de dégâts. Emprise de 5 tuiles, échelle 1, `tools/pixel-art/make_stable_v2.py` |
+| Apparence | Nouveau style 🟢 : grange basse et longue, grandes portes, porte du fenil et sa poulie, quatre box (deux chevaux qui hochent la tête et clignent des yeux ; ils ont fui quand elle brûle), lanterneau et girouette ; devant, un paddock avec abreuvoir, bottes de foin, selle et clôture ; en bois et en pierre, avec les états de dégâts. Emprise de 5 tuiles, échelle 1, `tools/pixel-art/make_stable_v2.py` |
 | Récit | Toast « L'écurie est terminée », le narrateur explique qu'elle produit des chevaliers 🟢 |
 
 ### Bibliothèque
@@ -359,7 +359,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Fiche | Ligne « Patients 2 / 4 » et bouton « Faire sortir les patients » 🟢 |
 | Sauvegarde | Les patients reprennent leur place à l'hôpital 🟢 |
 | Médecine | La technique « Médecine » (#85) : guérison ×1,5 en plus, partout, hôpital compris 🟢 (valeur 🟡) |
-| Apparence | Nouveau style : longue salle à colombages, toit lilas à deux pans, porte en arc, enseigne à croix verte douce, jardin de simples, banc et linge ; endommagé, en feu, en ruine. `hospital*.png` (560 × 460), tirés par `tools/pixel-art/make_hospital_v2.py` 🟢 |
+| Apparence | Nouveau style : longue salle à colombages, toit lilas à deux pans, porte en arc, enseigne à croix verte douce, jardin de simples, banc et draps qui flottent au vent ; endommagé, en feu, en ruine. `hospital*.png` (560 × 460), tirés par `tools/pixel-art/make_hospital_v2.py` 🟢 |
 | Récits | Narrateur à la fin du chantier (`hopital_finie`), à l'entrée d'un patient (`hopital_entree`), à sa sortie guéri (`gueri_hopital`) ; article « L'hôpital » 🟢 |
 
 ### Autres idées, moins prioritaires

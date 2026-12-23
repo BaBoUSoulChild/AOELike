@@ -32,6 +32,7 @@ Le volume de chaque note se règle sur 16 niveaux, comme un registre de 4 bits. 
 | Séisme | le choc d'un séisme ou d'une réplique (demande du PO du 20/12) | ré phrygien et le triton (sol dièse) : Dm Eb Dm A ; tambour grave qui roule, arpèges serrés | 132 | boucle de 4 mesures (7,3 s) |
 | Combat | une vague, ou un coup échangé avec un autre camp | ré mineur harmonique : Dm Bb C A | 150 | boucle de 4 mesures (6,4 s) |
 | Victoire | une vague repoussée, la partie gagnée | ré majeur, fanfare | 150 | deux mesures, puis le calme |
+| Quête | une quête du mode Histoire réussie (demande du PO du 23/12) | ré majeur : un appel de trompette qui monte, la note tenue, un roulement de caisse claire | 140 | deux mesures (3,4 s), puis le calme |
 | Défaite | la partie perdue | une phrase qui descend : Gm A Dm | 70 | trois mesures, puis le silence |
 
 « Le calme », c'est la paix le jour et la nuit la nuit.
@@ -50,6 +51,7 @@ Le volume de chaque note se règle sur 16 niveaux, comme un registre de 4 bits. 
 | Le choc d'un séisme, une réplique | séisme | **brutal** ; une réplique la relance |
 | 20 s 🟡 après le dernier choc | le calme (la tension si une vague est annoncée) | à la mesure |
 | La vague est repoussée | victoire, puis le calme | à la mesure |
+| Une quête du mode Histoire est réussie (pas passée ; la dernière a la musique de fin de partie) | quête, puis le calme | **brutal** |
 | Fin de partie | victoire ou défaite | **brutal** ; plus de combat ensuite |
 
 Un sanglier qui charge ne lance pas la musique du combat : seuls les humains des autres camps la lancent. Pendant une vague ou un combat, un séisme ne change pas la musique : celle du combat reste.

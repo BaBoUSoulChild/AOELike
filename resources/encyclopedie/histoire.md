@@ -13,6 +13,7 @@ Une démonstration du jeu : la ville est déjà là, avec ses maisons en pierre,
 - Bao est joueur : quand Ewen s'arrête, il saute sur le personnage à moins de deux mètres, ami ou ennemi, et lui enlève 1 % de sa vie à chaque saut, jamais le dernier point. Éloignez Ewen : Bao le suit, et cela s'arrête.
 - Bao n'aime pas Kevin : il grogne dès que Kevin approche, même de l'autre côté d'un mur.
 - La digue se pose d'un coup : touchez le tracé à la craie, Ewen sélectionné. Le débarquement attend qu'Ewen soit derrière elle, et personne ne s'y noie.
+- Les lances de Kevin percent la digue et volent de la pierre : coulez leurs barques avant qu'elles repartent, le navire de guerre aide beaucoup.
 - Dans les **scènes**, touchez l'écran (ou Espace) pour la réplique suivante ; sans rien faire, elle vient seule. « Passer la scène » va à la fin.
 - À chaque nouvelle quête, la vue revient sur Ewen, qui vous fait coucou (et Bao jappe), puis repart vers son but.
 - La vue prend du recul pour montrer Ewen et son but ensemble, et le suit quand il marche. Zoomez : votre zoom est gardé jusqu'à la quête suivante.

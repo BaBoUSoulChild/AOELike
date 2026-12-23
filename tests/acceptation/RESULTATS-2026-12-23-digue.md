@@ -2,7 +2,7 @@
 
 | Contrôle | Résultat |
 |---|---|
-| `test_story_digue` : la digue d'un tap, le chantier, l'îlot, les archers, les barques, Kevin au mur, Corentin, la bannière, reprise, quête passée | 62 sur 62, de 12 à 60 images par seconde |
+| `test_story_digue` : la digue d'un tap, le chantier, l'îlot, les archers, les barques, Kevin au mur, Corentin, la bannière, reprise, quête passée | 65 sur 65, de 12 à 60 images par seconde |
 | `test_story` : les dix quêtes du chapitre 1 | 171 sur 171 |
 | `test_story_kevin` : les quêtes 1 et 2 du chapitre 2 | 53 sur 53 |
 | `test_world` : la carte du monde, les parties d'avant | 43 sur 43 |
@@ -15,5 +15,7 @@ Défauts trouvés et corrigés pendant la recette :
 - une partie reprise au début d'une quête à scène provoquait une erreur ;
 - des pêcheurs des autres quais coupaient par le sable pendant l'assaut (trouvé par les tests de GitHub) ;
 - Tanguy, parti travailler loin, parlait hors champ devant le mur : il est appelé dès l'aube.
+
+Un peu plus dur (demande du PO, 23/12) : mesuré deux fois chacun, trois brèches et 240 à 320 pierres volées avec les seuls archers, trois brèches et 160 pierres avec le navire de guerre.
 
 À faire en ligne (B3) : le PO, sur son téléphone.

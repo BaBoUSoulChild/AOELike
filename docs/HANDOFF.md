@@ -969,7 +969,7 @@ La vue du mode Histoire (`StoryGuide`, « La vue d'ensemble ») : `_plan_wide` c
 - `StoryGuide.stays_out` : qui l'alarme laisse dehors. `Puppy._feel` : ce que Bao sent ; `Puppy.act` impose une humeur le temps d'un geste.
 - `Game.end_game(…, keep)` : l'écran « À suivre… » garde la sauvegarde, avec `histoire` = le nombre de quêtes. Quand la quête suivante sera ajoutée à `etapes`, ces parties y reprendront.
 - `DikeLine` : le tracé de la digue ; il lit l'état sur la carte, donc une partie reprise en plein chantier continue. `StoryGuide.takes_order` exécute le tap sur le tracé avant l'ordre habituel.
-- `HeronAssault` : le débarquement. Ses barques (`HeronBoat`) sont de vraies cibles, dans `Marine.raid_boats`, mais ne s'enregistrent pas ; ses lances sont des figurants. `hold_fire` arrête le combat, `retreat` fait tout repartir ; `settle` et `finish_retreat` sont les raccourcis de la scène passée. `HeronCamp` : le camp de l'îlot.
+- `HeronAssault` : le débarquement. Ses barques (`HeronBoat`) sont de vraies cibles, dans `Marine.raid_boats`, mais ne s'enregistrent pas ; ses lances sont des figurants, mais elles percent la digue (`breaches`) et volent de la pierre (`stolen`). `hold_fire` arrête le combat, `retreat` fait tout repartir ; `settle` et `finish_retreat` sont les raccourcis de la scène passée. `HeronCamp` : le camp de l'îlot.
 - `Puppy.pacing` : Bao suit Kevin de l'autre côté du mur ; `Puppy.fetch` : il va chercher quelque chose et le rapporte.
 - Une partie enregistrée après la quête 2 reprend d'elle-même à la quête 3.
 - Suite : les quêtes 5 à 8. Corentin blessé est un figurant, absent d'une partie reprise : la quête 5 devra le reposer sur la plage. L'îlot vide (quête 6) devient un lieu de la carte du monde (choix du PO du 23/12).

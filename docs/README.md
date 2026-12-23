@@ -31,6 +31,8 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 12. [Direction artistique](12-direction-artistique.md) : le nouveau style (décors façon Pop'n TwinBee, personnages façon Chrono Trigger), la palette, la taille d'affichage et la façon de dessiner.
 13. [La musique et les bruitages](13-musique-et-bruitages.md) : le son 8 bits fabriqué par du code, les sections, ce qui change la musique, les bruitages, le format des mélodies.
 
+Chaque mois, une [lettre](newsletter/README.md) résume les nouveautés, les choix pris et ce qui attend le PO.
+
 ## Index des objets
 | Objet | Famille | État | Arrive au | Fiche |
 |---|---|---|---|---|

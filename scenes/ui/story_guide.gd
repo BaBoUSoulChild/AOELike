@@ -38,6 +38,16 @@ const REPLAN: float = 0.5
 ## « Où est Ewen ? » : de près quelques secondes, puis la vue recule.
 const CLOSE_ZOOM: float = 1.3
 const CLOSE_TIME: float = 2.5
+## À chaque nouvelle quête (demande du PO, 23/12), la vue revient de près sur
+## Ewen, qui fait coucou, puis recule vers le but : on sait toujours où il est.
+## Le coucou attend que la vue soit arrivée. Ces durées sont en secondes
+## réelles : en vitesse rapide, on a le même temps pour le voir.
+const HELLO_DELAY: float = 0.8
+## Après le coucou, la vue recule autour de lui, le temps de voir où il est,
+## avant de partir vers le but.
+const HELLO_BACK: float = 1.2
+## La place de sa bulle à côté de sa tête, en pixels d'écran depuis ses pieds.
+const BUBBLE: Vector2 = Vector2(60.0, 170.0)
 ## Le métal de la quête tombe à tant de tuiles au plus du centre.
 const METAL_TILES: float = 12.0
 ## La mine d'or du village : à tant de tuiles au plus de son milieu.
@@ -125,6 +135,12 @@ var _zoom_last: float = 0.0
 var _own_zoom: bool = false
 ## Le temps qui reste de tout près d'Ewen, avant que la vue recule.
 var _close: float = 0.0
+## Le temps qui reste avant le coucou d'Ewen (0 : pas de coucou à venir).
+var _hello: float = 0.0
+## Bao, le chiot d'Ewen.
+var _puppy: Puppy = null
+## Le temps qui reste avant que la vue recule autour de lui.
+var _hello_back: float = 0.0
 ## La vue d'ensemble choisie : son zoom, et où tombe son milieu à l'écran.
 var _wide_zoom: float = WIDE_NEAR
 var _wide_at: Vector2 = Vector2.ZERO
@@ -192,6 +208,8 @@ func _enter_step() -> void:
 	pointer.z_index = 1 if current() == "recherche" else 0
 	_hold = 0.0
 	_close = 0.0
+	_hello = 0.0
+	_hello_back = 0.0
 	_own_zoom = false
 	_glide_wait = LINGER
 	_delivered = false
@@ -216,7 +234,7 @@ func _enter_step() -> void:
 			_boat = _free_boat()
 		"meteorite":
 			_sky = 2 if _vein() != null else 0
-			_sky_time = LINGER + SKY_DELAY
+			_sky_time = SKY_DELAY
 		"metal":
 			if _vein() == null and game._metal < _metal_wanted():
 				game._drop_metal(_impact(), game.map_rng("histoire"))
@@ -231,6 +249,8 @@ func _enter_step() -> void:
 		"assaut":
 			_joined = false
 			_to_fell = game.enemy_camp.producers_left()
+	if current() != "arrivee":
+		_greet_player()
 	_say(hero(), "ewen")
 	_shown_phase = phase()
 	super._enter_step()
@@ -239,6 +259,32 @@ func _enter_step() -> void:
 	for i in 2:
 		await get_tree().process_frame
 	_panel.reset_size()
+	# le cadre a sa vraie taille : Ewen se place à côté, pas dessous
+	if not _own_zoom and (_hold > 0.0 or _hello > 0.0):
+		game.glide_camera(_hero_center(CLOSE_ZOOM))
+		_march_last = Vector2.INF
+
+## Une nouvelle quête : la vue se pose de près sur Ewen, qui fera coucou ;
+## _travel la fera reculer.
+func _greet_player() -> void:
+	take_hero()
+	_following = false
+	_hello = HELLO_DELAY
+
+func _run_hello(delta: float) -> void:
+	if _hello > 0.0:
+		_hello -= delta
+		if _hello <= 0.0:
+			_hello_back = Unit.WAVE_TIME
+			if hero().is_visible_in_tree():
+				hero().wave(Unit.WAVE_TIME * Engine.time_scale)
+				game.play_sfx("babil", hero().position)
+	elif _hello_back > 0.0:
+		_hello_back -= delta
+		if _hello_back <= 0.0 and not _own_zoom:
+			_glide_wait = maxf(_glide_wait, HELLO_BACK)
+			_zoom_to = WIDE_NEAR
+			game.glide_camera(_hero_center(WIDE_NEAR))
 
 ## Fin d'une quête, faite ou passée : Ewen est libre, et la suivante trouve ce
 ## qu'il lui faut.
@@ -297,6 +343,17 @@ func hero() -> Hero:
 		_hero.collected.connect(_on_hero_brought)
 	return _hero
 
+## Bao suit Ewen partout ; après une reprise, il reparaît à côté de lui.
+func puppy() -> Puppy:
+	return _puppy
+
+func _call_puppy() -> void:
+	if _puppy == null:
+		_puppy = Puppy.new()
+		game._units_container.add_child(_puppy)
+	if _puppy.master != hero():
+		_puppy.join(hero(), game)
+
 func _on_hero_brought(type: int, _amount: int) -> void:
 	if current() == "or" and type == ResourceNode.Type.GOLD:
 		_delivered = true
@@ -307,7 +364,7 @@ func take_hero() -> void:
 	if _shown_phase == ASK_HERO and current() != "epee":
 		_glide_wait = LINGER
 	_select_hero()
-	game.glide_camera(_hero_place())
+	game.glide_camera(_hero_center(CLOSE_ZOOM))
 	_own_zoom = false
 	_zoom_last = 0.0
 	_zoom_to = CLOSE_ZOOM
@@ -328,6 +385,19 @@ func _select_hero() -> void:
 
 func _hero_place() -> Vector2:
 	return hero().get_boat().position if hero().is_aboard() else hero().outside_position()
+
+## Où poser la caméra pour voir Ewen à ce zoom, le plus près possible du
+## centre : lui et sa bulle hors des panneaux, sinon lui seul.
+func _hero_center(zoom: float) -> Vector2:
+	var middle: Vector2 = get_viewport_rect().size * 0.5
+	var covers: Array[Rect2] = _covers()
+	var spots: Array[Vector2] = _spots()
+	var head := Vector2(0.0, -ActionIcons.HEAD * zoom)
+	for parts: Array in [[Vector2.ZERO, head, -BUBBLE, Vector2(BUBBLE.x, -BUBBLE.y)], [Vector2.ZERO, head]]:
+		for at: Vector2 in spots:
+			if parts.all(func(p: Vector2) -> bool: return _free_on_screen(at + p, covers)):
+				return game.clamp_camera(_hero_place() - (at - middle) / zoom)
+	return game.clamp_camera(_hero_place())
 
 func _has_hero() -> bool:
 	return game._selected_units.has(hero())
@@ -503,13 +573,16 @@ func _send_smith() -> void:
 func _process(delta: float) -> void:
 	if game != null and not game.get_tree().paused:
 		if _hold > 0.0:
-			_hold = maxf(0.0, _hold - delta)
+			_hold = maxf(0.0, _hold - delta / maxf(0.01, Engine.time_scale))
 		if not waiting:
 			_show_name()
-		_run_zoom(delta)
+			_call_puppy()
+		var real: float = delta / maxf(0.01, Engine.time_scale)
+		_run_zoom(real)
 		_run_march(delta)
 		_fallen = _fallen + delta if game.enemy_camp.finished else 0.0
 		if active and not waiting:
+			_run_hello(real)
 			_run_lines(delta)
 			_run_help(delta)
 			if phase() != _shown_phase or _count() != _shown_count:
@@ -519,12 +592,12 @@ func _process(delta: float) -> void:
 			_next_assault()
 		_clear_view()
 		if active and _glide_wait > 0.0:
-			_glide_wait -= delta
+			_glide_wait -= real
 			if not _lines.is_empty():
 				_glide_wait = maxf(_glide_wait, LINGER)  # le temps de lire les bulles
 			if _glide_wait <= 0.0:
 				_travel()
-		if active and current() == "meteorite":
+		if active and current() == "meteorite" and _glide_wait <= 0.0:
 			_run_sky(delta)
 	super._process(delta)
 
@@ -731,7 +804,7 @@ func _run_march(delta: float) -> void:
 		_close = 0.0
 		return
 	if _close > 0.0:
-		_close -= delta
+		_close -= delta / maxf(0.01, Engine.time_scale)
 		if _close > 0.0:
 			_march_last = cam.position
 			return

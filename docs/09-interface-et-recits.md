@@ -239,7 +239,8 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **Pas de contretemps** : ni repas, ni usure, ni meutes, ni tempête, ni apocalypse au hasard ; la recherche va 6 fois plus vite 🟡 ; les rochers près des camps contiennent 2 000 unités 🟡.
 - **Le héros : Ewen, « le jeune guerrier »** (22/12, décision 104) : brun, tunique blanche, cape rouge, son nom au-dessus de lui. Il découvre la ville et aide tour à tour soldats, pêcheurs, mineurs, savants et artisans, qui l'accueillent et le remercient. 220 PV, attaque 14, vitesse 8 🟡 ; il ne meurt pas, ne se fatigue pas, et aucune tâche ne lui demande « pas son métier ». Son blason, un lionceau d'or sur champ rouge, est en tête du cadre et sur la bannière plantée là où aller.
 - **Dix quêtes**, dans le cadre et avec la flèche du tutoriel (`StoryGuide`). Ewen est sélectionné au début de chacune.
-- **La vue recule** (décision 107) : elle montre à la fois Ewen et son but, hors des panneaux, à un zoom de 0,32 à 0,75 🟡, et l'accompagne quand il marche. S'ils sont trop loin l'un de l'autre, elle montre d'abord le but, puis suit Ewen, tourné vers lui. Elle ne se rapproche d'Ewen que quelques secondes : à son arrivée et avec « Où est Ewen ? ». Un zoom du joueur est gardé jusqu'à la quête suivante ; déplacer la vue l'arrête.
+- **La vue recule** (décision 107) : elle montre à la fois Ewen et son but, hors des panneaux, à un zoom de 0,32 à 0,75 🟡, et l'accompagne quand il marche. S'ils sont trop loin l'un de l'autre, elle montre d'abord le but, puis suit Ewen, tourné vers lui. Elle ne se rapproche d'Ewen que quelques secondes : à chaque nouvelle quête et avec « Où est Ewen ? ». Un zoom du joueur est gardé jusqu'à la quête suivante ; déplacer la vue l'arrête.
+- **Le coucou** (décision 108) : à chaque nouvelle quête, la vue revient de près sur Ewen, il fait coucou, elle recule autour de lui, puis part vers le but. Environ trois secondes 🟡, plus le temps de lire sa bulle, à toutes les vitesses de jeu. Ewen et sa bulle se placent à côté des panneaux, jamais dessous s'il y a la place.
 - Les dix quêtes :
 
 | Quête | Ce que fait Ewen | Réussie quand |
@@ -255,6 +256,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 | L'épée du ciel | la forge, « Forger une arme », puis il vient la prendre | il porte l'épée |
 | Mener l'armée | il rejoint la tête des troupes, « Prendre l'armée », puis le bâtiment montré ; celui-ci tombé, la vue et la flèche passent au suivant | la caserne et l'écurie ennemies sont détruites |
 
+- **Bao, le chiot d'Ewen** (décision 109) : un croisé labrador noir, poitrail et bouts de pattes blancs, collier bleu. Il suit Ewen partout : il marche dans ses pas (à 46 pixels 🟡), saute à la proue de sa barque, l'attend assis à la porte des bâtiments, s'assied quand Ewen s'arrête, s'endort après 14 secondes 🟡, et jappe quand Ewen fait coucou. Rien ne le vise, il ne se sélectionne pas et ne compte pas dans la population. Le narrateur parle de lui à chaque quête, Ewen dans la plupart.
 - **Le jour** passe cinq fois plus lentement 🟡 : il fait jour tout au long des quêtes.
 - **Boutons** : « Où est Ewen ? » (le sélectionner et le voir de près, puis la vue recule), « Objectif » (la vue va sur le but, à tout moment, et un cercle doré s'y referme), « Prendre l'armée » (dernière quête), « Passer cette quête » (la suite trouve quand même le métal, la forge ou l'épée qu'il lui faut), « Quitter l'histoire » (la partie continue, libre).
 - **Au doigt**, toucher ce que montre la flèche est toujours un ordre pour Ewen, même si quelqu'un passe devant.

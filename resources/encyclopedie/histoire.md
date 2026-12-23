@@ -8,6 +8,8 @@ Une démonstration du jeu : la ville est déjà là, avec ses maisons en pierre,
 ## Comment ça marche
 - Dix quêtes, dans l'ordre : entrer en ville, s'entraîner avec les soldats, [pêcher](peche) en mer, aider les mineurs, voir une [pluie de météorites](meteorites) tomber sur la forêt, rapporter le métal céleste, mener une [recherche](recherche) avec les savants, bâtir la [forge](forge), recevoir une épée en métal céleste, puis mener l'armée contre la ville ennemie.
 - Ewen fait tous les métiers, ne se fatigue pas et ne meurt pas. Sa bannière rouge, au lionceau d'or, montre où l'envoyer.
+- **Bao**, son chiot, un croisé labrador noir au collier bleu, le suit partout : il trotte dans ses pas, monte à la proue de sa barque, l'attend à la porte des bâtiments, et s'endort si Ewen ne bouge plus. Rien ne peut lui arriver.
+- À chaque nouvelle quête, la vue revient sur Ewen, qui vous fait coucou (et Bao jappe), puis repart vers son but.
 - La vue prend du recul pour montrer Ewen et son but ensemble, et le suit quand il marche. Zoomez : votre zoom est gardé jusqu'à la quête suivante.
 - « Où est Ewen ? » le sélectionne et le montre de près, puis la vue recule.
 - En haut de l'écran, un cadre donne la quête en cours et dit quoi faire, à la souris ou au doigt. Une flèche rouge montre ce qu'il faut toucher, et la vue s'y rend toute seule.

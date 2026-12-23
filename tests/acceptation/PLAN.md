@@ -418,6 +418,18 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : à l'œil, les pastilles d'action et la mini-carte ont le même aspect ; les quêtes 1 à 4 cadrent Ewen et son but.
 - B3 (en ligne) : le téléphone du PO, en vitesse rapide.
 
+## Mode Histoire : le coucou à chaque quête (#264, 23/12)
+
+- A : `test_story` (à chaque nouvelle quête, Ewen fait coucou, de près, hors des panneaux ; « Où est Ewen ? » aussi).
+- B2 : export Web, passage aux quêtes 2 et 3, vitesse normale et rapide, ordinateur et format téléphone : de près, coucou, recul, puis le but.
+- B3 (en ligne) : le téléphone du PO.
+
+## Mode Histoire : Bao, le chiot d'Ewen (#266, 23/12)
+
+- A : `test_story` (il trotte derrière Ewen, est à côté de lui à chaque quête, s'assied à la proue, attend à la porte de la bibliothèque, ne compte pas dans la population).
+- B2 : export Web, à l'œil : à pied, assis, au coucou, en barque ; le narrateur parle de lui à chaque quête.
+- B3 (en ligne) : le téléphone du PO, et sa ressemblance.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

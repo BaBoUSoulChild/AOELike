@@ -39,6 +39,8 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 ### 22 décembre 2026, la vue du mode Histoire
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
+| 109 | Qui accompagne Ewen ? | « Bao, le chiot de Ewen, croisé labrador. Il le suit partout avec son collier bleu. À intégrer dans l'histoire, la narration. Pour l'instant il ne fait que suivre partout. » | [Interface](09-interface-et-recits.md#le-mode-histoire), #266 |
+| 108 | Comment retrouver Ewen quand on change de quête ? | « Refaire un zoom sur lui, un coucou et un dézoom qui va permettre de le recentrer à chaque fois. » : à chaque nouvelle quête, de près, coucou, recul, puis le but. | [Interface](09-interface-et-recits.md#le-mode-histoire), #264 |
 | 107 | À quelle distance suivre Ewen ? | « Il faudrait prévoir des dézooms en arrière, histoire de voir Ewen se déplacer et ses objectifs. Juste le zoom est fait quand on se focus sur Ewen (temporairement). » : la vue recule pour montrer Ewen et son but, et ne se rapproche que quelques secondes. | [Interface](09-interface-et-recits.md#le-mode-histoire), #261 |
 
 ### 22 décembre 2026, le raid par la mer

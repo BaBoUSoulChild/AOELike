@@ -627,24 +627,32 @@ func _hidden_behind_tree(node: Node2D) -> bool:
 			return true
 	return false
 
-## Vrai si ce point de l'écran est visible, hors de l'interface.
-func _free_on_screen(p: Vector2) -> bool:
+## Vrai si ce point de l'écran est visible, hors de l'interface. `covers` : à
+## donner pour juger beaucoup de points d'affilée.
+func _free_on_screen(p: Vector2, covers: Array[Rect2] = _covers()) -> bool:
 	var view: Rect2 = get_viewport_rect().grow(-24.0)
 	# sous le bandeau des ressources ou sous la barre d'aide, rien à toucher
 	if not view.has_point(p) or p.y < 60.0 or p.y > get_viewport_rect().size.y - 60.0:
 		return false
+	for r: Rect2 in covers:
+		if r.has_point(p):
+			return false
+	return true
+
+## Ce que l'interface cache de l'écran en ce moment.
+func _covers() -> Array[Rect2]:
+	var out: Array[Rect2] = [_panel.get_global_rect().grow(16.0)]
 	for key: String in ["_mini_map", "_selection_panel", "_building_panel", "_build_menu", "_narrator_box"]:
 		var c: Variant = game.get(key)
 		# la mini-carte rangée (touche M) garde son cadre, mais ne cache rien
 		if c != null and (c as Object).has_method("is_shown") and not c.is_shown():
 			continue
-		if c != null and (c as Control).is_visible_in_tree() and (c as Control).get_global_rect().grow(16.0).has_point(p):
-			return false
+		if c != null and (c as Control).is_visible_in_tree():
+			out.append((c as Control).get_global_rect().grow(16.0))
 	# la fiche du bateau choisi
 	var marine: Variant = game.get("marine")
-	if marine != null and marine.panel != null and marine.panel.is_visible_in_tree() \
-			and marine.panel.get_global_rect().grow(16.0).has_point(p):
-		return false
+	if marine != null and marine.panel != null and marine.panel.is_visible_in_tree():
+		out.append(marine.panel.get_global_rect().grow(16.0))
 	# les toasts du moment (« Étape réussie… »), à leur place finale : ils
 	# glissent depuis la droite de l'écran
 	var toasts: Variant = game.get("_toasts")
@@ -652,15 +660,14 @@ func _free_on_screen(p: Vector2) -> bool:
 		var right: float = (toasts as Control).get_global_rect().end.x
 		for t: Node in (toasts as Node).get_children():
 			var c := t as Control
-			if c != null and c.is_visible_in_tree() \
-					and Rect2(right - c.size.x, c.global_position.y, c.size.x, c.size.y).grow(8.0).has_point(p):
-				return false
+			if c != null and c.is_visible_in_tree():
+				out.append(Rect2(right - c.size.x, c.global_position.y, c.size.x, c.size.y).grow(8.0))
 	# le bouton « Carte ▾ », posé hors du cadre de la mini-carte
 	var mini: Variant = game.get("_mini_map")
 	var toggle: Variant = (mini as Node).get("_toggle") if mini != null else null
-	if toggle != null and (toggle as Control).is_visible_in_tree() and (toggle as Control).get_global_rect().grow(16.0).has_point(p):
-		return false
-	return not _panel.get_global_rect().grow(16.0).has_point(p)
+	if toggle != null and (toggle as Control).is_visible_in_tree():
+		out.append((toggle as Control).get_global_rect().grow(16.0))
+	return out
 
 ## Un villageois à sélectionner : un inactif d'abord, et de préférence un
 ## qu'on voit, hors de l'interface.

@@ -90,6 +90,15 @@ func _check_birds() -> void:
 	tree2._show_cut_stage()
 	await wait_until(func() -> bool: return not a.is_perched_on(tree2), 1.0)
 	check(not a.is_perched_on(tree2), "on coupe son arbre : il s'envole aussi")
+	# un arbre tranquille au hasard : jamais une souche, jamais près de quelqu'un
+	var calm: bool = true
+	for i in 200:
+		var t: ResourceNode = a._calm_tree(a._trees)
+		calm = calm and t != null and not t.is_depleted() and not a._human_near(t.position)
+	check(calm, "l'oiseau choisit toujours un arbre debout et tranquille")
+	var taken: Array[ResourceNode] = [a._calm_tree(a._trees)]
+	a.perch_now(taken[0])
+	check(a._calm_tree(taken) == null, "un seul arbre, déjà pris : il ne se pose pas")
 	v.position = game._town_center.position + Vector2(120, 60)
 
 func _far_tree(other: ResourceNode = null) -> ResourceNode:

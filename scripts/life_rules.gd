@@ -23,7 +23,7 @@ static func value(section: String, key: String, default: Variant = 0.0) -> Varia
 	return cfg().get_value(section, key, default)
 
 static func num(section: String, key: String, default: float = 0.0) -> float:
-	return float(value(section, key, default))
+	return float((_cfg if _cfg != null else cfg()).get_value(section, key, default))
 
 ## Les caractéristiques qu'une activité fait progresser (#64).
 static func trained_by(activity: String) -> Array[String]:

@@ -341,7 +341,7 @@ func show_unit(u: Unit) -> void:
 		var level: Mood.Level = human.mood.level()
 		_face.level = level
 		_set_value("humeur", gendered(MOOD_WORDS[level], human.female))
-		(_values["humeur"] as Label).add_theme_color_override("font_color", MoodFace.COLORS[level])
+		_set_color("humeur", MoodFace.COLORS[level])
 	for key: String in UnitStats.KEYS:
 		# une petite flèche si elle a monté ou baissé depuis sa création (#64)
 		var arrow: String = ""
@@ -359,18 +359,16 @@ func show_unit(u: Unit) -> void:
 	if u.life != null:
 		_set_value("potentiel", "%s %s" % [_decimal(u.stats.potential, 2), stars_text(u.life.stars())])
 		_set_value("age", age_text(u.life, u.is_female()))
-		(_values["age"] as Label).add_theme_color_override("font_color", OLD_COLOR if u.life.is_old() else VALUE_COLOR)
+		_set_color("age", OLD_COLOR if u.life.is_old() else VALUE_COLOR)
 		# la fatigue (#65) : en orange au-dessus de 50, « au repos » s'il souffle
 		_set_value("fatigue", fatigue_text(u))
 		# la santé (#68) : un cœur, le pourcentage, une flèche selon sa pente
 		_set_value("sante", health_text(u.life))
-		(_values["sante"] as Label).add_theme_color_override("font_color",
-			Unit.SUFFER_COLOR if u.life.is_unhealthy() and Life.gauges else VALUE_COLOR)
-		(_values["fatigue"] as Label).add_theme_color_override("font_color",
-			OLD_COLOR if u.life.fatigue_factor() < 1.0 else VALUE_COLOR)
+		_set_color("sante", Unit.SUFFER_COLOR if u.life.is_unhealthy() and Life.gauges else VALUE_COLOR)
+		_set_color("fatigue", OLD_COLOR if u.life.fatigue_factor() < 1.0 else VALUE_COLOR)
 	# tempérament (#39) : il riposte ou il fuit
 	_set_value("courage", gendered("courageux" if u.stats.brave else "peureux", u.is_female()))
-	(_values["courage"] as Label).add_theme_color_override("font_color", BRAVE_COLOR if u.stats.brave else FEARFUL_COLOR)
+	_set_color("courage", BRAVE_COLOR if u.stats.brave else FEARFUL_COLOR)
 
 ## « coupe du bois », « bâtit », « attend » (#173).
 static func task_text(h: Human) -> String:
@@ -413,6 +411,13 @@ static func suffering_text(u: Unit) -> String:
 ## Le potentiel en étoiles pleines et vides, sur 5 (#64).
 static func stars_text(n: int) -> String:
 	return "★".repeat(n) + "☆".repeat(5 - n)
+
+## La couleur d'une valeur, seulement si elle change : la reposer à chaque
+## image referait tout le texte pour rien (22/12).
+func _set_color(key: String, color: Color) -> void:
+	var label: Label = _values[key]
+	if not label.has_theme_color_override("font_color") or label.get_theme_color("font_color") != color:
+		label.add_theme_color_override("font_color", color)
 
 func _set_value(key: String, text: String) -> void:
 	var label: Label = _values[key]

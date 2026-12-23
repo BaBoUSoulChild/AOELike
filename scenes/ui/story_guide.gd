@@ -26,6 +26,18 @@ const CLEARING: float = 3.0
 const WELCOME: float = 4.0
 ## Ewen de tout près, puis la vue recule sur la ville.
 const HELLO_ZOOM: float = 1.6
+## La vue d'ensemble (demande du PO, 22/12) : assez loin pour voir à la fois
+## Ewen et son but, entre ces deux zooms ; tous deux tiennent dans cette part
+## de l'écran, loin des panneaux. Le zoom ne se corrige que d'un vrai écart.
+const WIDE_NEAR: float = 0.75
+const WIDE_FAR: float = 0.32
+const WIDE_PART: Vector2 = Vector2(0.6, 0.55)
+const WIDE_STEP: float = 0.08
+## Elle est revue au plus toutes les tant de secondes pendant qu'il marche.
+const REPLAN: float = 0.5
+## « Où est Ewen ? » : de près quelques secondes, puis la vue recule.
+const CLOSE_ZOOM: float = 1.3
+const CLOSE_TIME: float = 2.5
 ## Le métal de la quête tombe à tant de tuiles au plus du centre.
 const METAL_TILES: float = 12.0
 ## La mine d'or du village : à tant de tuiles au plus de son milieu.
@@ -77,6 +89,8 @@ var _trained: float = 0.0
 var _mates: Array[Human] = []
 ## La quête est faite (l'or déposé, la pêche au port).
 var _delivered: bool = false
+## Les bâtiments ennemis encore debout quand la vue a montré le dernier but.
+var _to_fell: int = 0
 ## Ewen a rejoint l'armée avant l'assaut.
 var _joined: bool = false
 ## Ewen est arrivé à l'entraînement.
@@ -107,8 +121,14 @@ var _fallen: float = 0.0
 ## Le zoom visé (0 : aucun) et le dernier posé.
 var _zoom_to: float = 0.0
 var _zoom_last: float = 0.0
-## Le zoom d'avant les météorites, où la vue revient ensuite.
-var _zoom_home: float = 0.0
+## Le joueur a zoomé lui-même : son zoom reste jusqu'à la quête suivante.
+var _own_zoom: bool = false
+## Le temps qui reste de tout près d'Ewen, avant que la vue recule.
+var _close: float = 0.0
+## La vue d'ensemble choisie : son zoom, et où tombe son milieu à l'écran.
+var _wide_zoom: float = WIDE_NEAR
+var _wide_at: Vector2 = Vector2.ZERO
+var _replan: float = 0.0
 ## Le temps qui reste avant que la flèche se montre.
 var _hold: float = 0.0
 
@@ -171,6 +191,8 @@ func _enter_step() -> void:
 	# la flèche passe devant le panneau des recherches
 	pointer.z_index = 1 if current() == "recherche" else 0
 	_hold = 0.0
+	_close = 0.0
+	_own_zoom = false
 	_glide_wait = LINGER
 	_delivered = false
 	_greeted = false
@@ -186,6 +208,9 @@ func _enter_step() -> void:
 			game._focus_camera(hero().outside_position())
 			game._camera.zoom = Vector2.ONE * HELLO_ZOOM
 			take_hero()
+			_zoom_to = 0.0
+			_zoom_last = HELLO_ZOOM
+			_close = WELCOME
 			hero().wave(Unit.WAVE_TIME)
 		"peche":
 			_boat = _free_boat()
@@ -193,8 +218,6 @@ func _enter_step() -> void:
 			_sky = 2 if _vein() != null else 0
 			_sky_time = LINGER + SKY_DELAY
 		"metal":
-			_zoom_to = _zoom_home
-			_zoom_home = 0.0
 			if _vein() == null and game._metal < _metal_wanted():
 				game._drop_metal(_impact(), game.map_rng("histoire"))
 			_open_way()
@@ -207,6 +230,7 @@ func _enter_step() -> void:
 			_send_smith()
 		"assaut":
 			_joined = false
+			_to_fell = game.enemy_camp.producers_left()
 	_say(hero(), "ewen")
 	_shown_phase = phase()
 	super._enter_step()
@@ -277,14 +301,20 @@ func _on_hero_brought(type: int, _amount: int) -> void:
 	if current() == "or" and type == ResourceNode.Type.GOLD:
 		_delivered = true
 
-## Le bouton « Où est Ewen ? » : sélectionné, sa fiche réduite, et la vue sur lui ; si
-## la quête l'attendait, elle repart ensuite vers le but.
+## Le bouton « Où est Ewen ? » : sélectionné, sa fiche réduite, et la vue sur
+## lui, de près ; elle recule ensuite d'elle-même pour montrer aussi le but.
 func take_hero() -> void:
 	if _shown_phase == ASK_HERO and current() != "epee":
 		_glide_wait = LINGER
 	_select_hero()
 	game.glide_camera(_hero_place())
+	_own_zoom = false
+	_zoom_last = 0.0
+	_zoom_to = CLOSE_ZOOM
+	_close = CLOSE_TIME
 	_following = true
+	_march_wait = 0.0
+	_march_joining = false
 	_march_last = Vector2.INF
 
 func _select_hero() -> void:
@@ -474,8 +504,6 @@ func _process(delta: float) -> void:
 	if game != null and not game.get_tree().paused:
 		if _hold > 0.0:
 			_hold = maxf(0.0, _hold - delta)
-			if _hold <= 0.0:
-				_zoom_to = 1.0
 		if not waiting:
 			_show_name()
 		_run_zoom(delta)
@@ -488,6 +516,7 @@ func _process(delta: float) -> void:
 				_shown_phase = phase()
 				_shown_count = _count()
 				_refresh_text()
+			_next_assault()
 		_clear_view()
 		if active and _glide_wait > 0.0:
 			_glide_wait -= delta
@@ -547,13 +576,133 @@ func _run_sky(delta: float) -> void:
 func _travel() -> void:
 	if current() == "meteorite":
 		game._deselect_all()
-		_zoom_home = game._camera.zoom.x
+		show_goal()
 		_zoom_to = SKY_ZOOM
-	else:
-		_select_hero()
+		return
+	_select_hero()
 	if current() == "epee":
 		game._deselect_all()
 	show_goal()
+	# d'un coup d'œil : le but, et Ewen s'il n'est pas trop loin
+	if not _plan_wide(false) or not _fits(_wide_zoom):
+		# trop loin pour tenir ensemble hors des panneaux : le but, au large ;
+		# en route, la vue suivra Ewen vers lui
+		if not _own_zoom:
+			_zoom_to = lerpf(WIDE_FAR, WIDE_NEAR, 0.5)
+		return
+	# le but est déjà bien placé : la flèche n'a pas à recentrer la vue pendant
+	# qu'elle recule
+	var goal: Variant = _goal(maxi(0, phase()))
+	if goal is Node2D:
+		_framed.append(goal as Node2D)
+		_framed_cam = Vector2.INF
+	if not _own_zoom:
+		_zoom_to = _wide_zoom
+	game.glide_camera(_wide_center(false))
+
+# --- La vue d'ensemble -------------------------------------------------------------
+## Choisit la vue d'ensemble : _wide_zoom (celui du joueur, s'il en a choisi
+## un) et _wide_at, où tombe le milieu à l'écran : Ewen et son but hors des
+## panneaux, le plus près possible du centre, quitte à reculer un peu. Faux
+## s'il n'y a pas de place.
+func _plan_wide(keep_hero: bool) -> bool:
+	_replan = REPLAN
+	var own: float = game._camera.zoom.x
+	var gap: Vector2 = (_view_goal() - _hero_place()).abs()
+	var part: Vector2 = get_viewport_rect().size * WIDE_PART
+	_wide_zoom = own if _own_zoom \
+		else clampf(minf(part.x / maxf(gap.x, 1.0), part.y / maxf(gap.y, 1.0)), WIDE_FAR, WIDE_NEAR)
+	if keep_hero and _wide_at != Vector2.ZERO and _plan_holds(true):
+		return true  # la même place convient encore : la vue ne saute pas
+	var covers: Array[Rect2] = _covers()
+	# à défaut de place pour tout, Ewen peut passer sous un panneau, pas le but
+	for relaxed: bool in [false, true]:
+		var zoom: float = _wide_zoom
+		while true:
+			if _place_wide(zoom, keep_hero, covers, relaxed):
+				return true
+			if _own_zoom or zoom <= WIDE_FAR:
+				break
+			zoom = maxf(WIDE_FAR, zoom * 0.85)
+		_replan = REPLAN * 4.0
+	_wide_at = get_viewport_rect().size * 0.5  # pas de place : au centre
+	return false
+
+## Cherche où poser le milieu de la vue à ce zoom.
+func _place_wide(zoom: float, keep_hero: bool, covers: Array[Rect2], relaxed: bool) -> bool:
+	var spots: Array[Vector2] = _spots()
+	var goal: Array[Vector2] = _shown_goal(zoom, keep_hero)
+	var ewen: Array[Vector2] = _shown_hero(zoom, keep_hero)
+	var over: Array[Rect2] = []
+	if not relaxed:
+		over = covers
+	for i in range(0, spots.size(), 3):
+		var at: Vector2 = spots[i]
+		if goal.all(func(p: Vector2) -> bool: return _free_on_screen(at + p, covers)) \
+				and ewen.all(func(p: Vector2) -> bool: return _free_on_screen(at + p, over)):
+			_wide_zoom = zoom
+			_wide_at = at
+			return true
+	return false
+
+## La vue choisie montre-t-elle encore tout ?
+func _plan_holds(keep_hero: bool) -> bool:
+	var covers: Array[Rect2] = _covers()
+	return (_shown_goal(_wide_zoom, keep_hero) + _shown_hero(_wide_zoom, keep_hero)).all(func(p: Vector2) -> bool:
+		return _free_on_screen(_wide_at + p, covers))
+
+## Ce qui doit se voir, en pixels d'écran depuis le milieu de la vue : le but et
+## la flèche au-dessus, Ewen des pieds à la tête ; rien pour celui des deux qui
+## est trop loin.
+func _shown_goal(zoom: float, keep_hero: bool) -> Array[Vector2]:
+	var none: Array[Vector2] = []
+	if keep_hero and not _fits(zoom):
+		return none
+	return _shown(_view_goal(), StoryFlag.POLE, zoom, keep_hero)
+
+func _shown_hero(zoom: float, keep_hero: bool) -> Array[Vector2]:
+	var none: Array[Vector2] = []
+	if not keep_hero and not _fits(zoom):
+		return none
+	return _shown(_hero_place(), ActionIcons.HEAD, zoom, keep_hero)
+
+func _shown(at: Vector2, height: float, zoom: float, keep_hero: bool) -> Array[Vector2]:
+	var foot: Vector2 = (at - _wide_middle(zoom, keep_hero)) * zoom
+	return [foot, foot - Vector2(0.0, height * zoom)]
+
+func _fits(zoom: float) -> bool:
+	var gap: Vector2 = (_view_goal() - _hero_place()).abs() * zoom
+	var part: Vector2 = get_viewport_rect().size * WIDE_PART
+	return gap.x <= part.x + 1.0 and gap.y <= part.y + 1.0
+
+## Le milieu de ce que montre la vue. S'ils sont trop loin l'un de l'autre pour
+## ce zoom : Ewen au bord, tourné vers son but (keep_hero), ou le but.
+func _wide_middle(zoom: float, keep_hero: bool) -> Vector2:
+	var from: Vector2 = _hero_place()
+	var goal: Vector2 = _view_goal()
+	if _fits(zoom):
+		return (from + goal) * 0.5
+	var half: Vector2 = get_viewport_rect().size * WIDE_PART * 0.5 / zoom
+	return goal.clamp(from - half, from + half) if keep_hero else goal
+
+## Où poser la caméra pour cette vue.
+func _wide_center(keep_hero: bool) -> Vector2:
+	return game.clamp_camera(_wide_middle(_wide_zoom, keep_hero) - (_wide_at - get_viewport_rect().size * 0.5) / _wide_zoom)
+
+## Tant que la vue suit Ewen, c'est elle qui cadre le but.
+func _bring_into_view(t: Node2D) -> void:
+	if not _following and _close <= 0.0:
+		super._bring_into_view(t)
+
+## Ce que la vue montre avec Ewen : le but de la quête ; en mer, le banc où va
+## sa barque, puis le port.
+func _view_goal() -> Vector2:
+	if current() == "peche" and _is_busy() and hero().is_aboard():
+		if _boat.job == FishingBoat.Job.TO_PORT:
+			return _hero_place()
+		if is_instance_valid(_boat.shoal):
+			return _boat.shoal.position
+	return goal_place()
 
 ## Ewen ou l'armée en route, la vue les accompagne, tant que le joueur ne la
 ## reprend pas.
@@ -565,6 +714,8 @@ func _run_march(delta: float) -> void:
 		_march_wait = LINGER if _is_marching() else HERO_LINGER
 		_march_last = Vector2.INF
 		_following = marching
+		if marching:
+			_close = 0.0
 	if not _following or game.is_gliding():
 		return
 	_march_wait -= delta
@@ -577,8 +728,20 @@ func _run_march(delta: float) -> void:
 		_march_last = cam.position
 	if cam.call("is_held") or (_march_last != Vector2.INF and not cam.position.is_equal_approx(_march_last)):
 		_following = false
+		_close = 0.0
 		return
-	var goal: Vector2 = game.clamp_camera(_hero_place())
+	if _close > 0.0:
+		_close -= delta
+		if _close > 0.0:
+			_march_last = cam.position
+			return
+		_march_last = Vector2.INF  # de loin, la vue repart d'un glissement
+	_replan -= delta
+	if _march_last == Vector2.INF or (_replan <= 0.0 and (_own_zoom or _wide_zoom < WIDE_NEAR or not _plan_holds(true))):
+		_plan_wide(true)
+	if not _own_zoom and absf(_wide_zoom / (_zoom_to if _zoom_to > 0.0 else cam.zoom.x) - 1.0) > WIDE_STEP:
+		_zoom_to = _wide_zoom
+	var goal: Vector2 = _wide_center(true)
 	if _march_last == Vector2.INF and cam.position.distance_to(goal) > FAR:
 		game.glide_camera(goal)
 		_march_wait = 0.0
@@ -594,21 +757,22 @@ func _attackers() -> Array[Human]:
 
 ## La vue recule ou se rapproche en douceur, tant que le joueur n'y touche pas.
 func _run_zoom(delta: float) -> void:
-	if _zoom_to <= 0.0:
-		return
-	var z: float = game._camera.zoom.x
-	if game.is_zooming_on() or (_zoom_last > 0.0 and not is_equal_approx(z, _zoom_last)):
+	var cam: Camera2D = game._camera
+	if game.is_zooming_on():
 		_zoom_to = 0.0
-		_zoom_last = 0.0
+		_zoom_last = 0.0  # un clic sur quelqu'un : le jeu mène la vue
 		return
-	z = lerpf(z, _zoom_to, 1.0 - exp(-ZOOM_RATE * delta))
-	if absf(z - _zoom_to) < 0.005:
-		z = _zoom_to
-	game._camera.zoom = Vector2(z, z)
-	_zoom_last = z
-	if z == _zoom_to:
+	if _zoom_last > 0.0 and not is_equal_approx(cam.zoom.x, _zoom_last):
+		_own_zoom = true
 		_zoom_to = 0.0
-		_zoom_last = 0.0
+		_close = 0.0
+	if _zoom_to > 0.0:
+		var z: float = lerpf(cam.zoom.x, _zoom_to, 1.0 - exp(-ZOOM_RATE * delta))
+		if absf(z - _zoom_to) < 0.005:
+			z = _zoom_to
+			_zoom_to = 0.0
+		cam.zoom = Vector2(z, z)
+	_zoom_last = cam.zoom.x
 
 func _metal_wanted() -> int:
 	return int(texts().get_value("general", "metal", 20))
@@ -875,6 +1039,16 @@ func _next_producer() -> Building:
 func _is_marching() -> bool:
 	return _attackers().size() >= 3
 
+## Un bâtiment ennemi est tombé et l'armée attend : la vue va d'elle-même sur
+## le suivant.
+func _next_assault() -> void:
+	if current() != "assaut" or phase() != 2:
+		return
+	var left: int = game.enemy_camp.producers_left()
+	if left < _to_fell and left > 0:
+		show_goal()
+	_to_fell = left
+
 func _take_army() -> void:
 	game.select_army()
 	show_goal()
@@ -883,8 +1057,11 @@ func _take_army() -> void:
 ## s'y referme, pour qu'on le voie même quand la vue y est déjà.
 func show_goal() -> void:
 	_hold = 0.0
+	_close = 0.0
 	_following = false
 	_march_joining = false
+	if not _own_zoom and game._camera.zoom.x > WIDE_NEAR:
+		_zoom_to = WIDE_NEAR
 	var at: Vector2 = goal_place()
 	game.glide_camera(at)
 	var ping := StoryPing.new()

@@ -16,6 +16,7 @@ func run() -> void:
 	grid = game.path_grid
 	tc = game._town_center
 	_check_grid()
+	_check_lines()
 	await _check_obstacles()
 	await _check_wall()
 	await _check_group()
@@ -36,6 +37,40 @@ func _check_grid() -> void:
 			if grid.is_solid(k):
 				tc_cells += 1
 	check(tc_cells == tc.tiles.size() * 4, "la Maison commune bouche toute son emprise (%d cases)" % tc_cells)
+
+## La ligne de vue ne regarde chaque case qu'en y entrant (22/12) : même réponse
+## que si on l'examinait à chaque pas.
+func _check_lines() -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 42
+	var wrong: int = 0
+	var clear: int = 0
+	for i in 4000:
+		var a := Vector2(rng.randf_range(-3.0, grid.size.x + 3.0), rng.randf_range(-3.0, grid.size.y + 3.0))
+		var b: Vector2 = a + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, 30.0)
+		if i % 3 == 0:
+			a = a.floor() + Vector2(0.5, 0.5)
+			b = b.floor() + Vector2(0.5, 0.5)
+		var leaving: bool = i % 4 == 0
+		var seen: bool = grid.line_clear(a, b, leaving)
+		clear += 1 if seen else 0
+		wrong += 1 if seen != _slow_line_clear(a, b, leaving) else 0
+	check(wrong == 0 and clear > 500 and clear < 3500, "la ligne de vue rapide répond comme la complète (%d libres sur 4000)" % clear)
+
+func _slow_line_clear(a: Vector2, b: Vector2, leaving: bool) -> bool:
+	var d: Vector2 = b - a
+	if d.length() < 0.001:
+		return leaving or not grid.is_solid(Vector2i(a.floor()))
+	var side: Vector2 = Vector2(-d.y, d.x) / d.length() * PathGrid.CLEARANCE
+	var steps: int = ceili(d.length() / 0.25)
+	var outside: bool = not leaving
+	for k in steps + 1:
+		var p: Vector2 = a + d * (float(k) / steps)
+		var hit: bool = [p, p + side, p - side].any(func(q: Vector2) -> bool: return grid.is_solid(Vector2i(q.floor())))
+		if hit and outside:
+			return false
+		outside = outside or not hit
+	return true
 
 func _check_obstacles() -> void:
 	var tree: ResourceNode = nearest_resource(ResourceNode.Type.WOOD, tc.position)

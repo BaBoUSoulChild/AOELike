@@ -1344,10 +1344,13 @@ func _separate(delta: float) -> void:
 	for node: Variant in near:
 		if not is_instance_valid(node):
 			continue
+		# la distance d'abord : presque tous les voisins sont trop loin (22/12)
+		var d: Vector2 = position - (node as Node2D).position
+		if absf(d.x) >= PERSONAL_SPACE.x or absf(d.y) >= PERSONAL_SPACE.y:
+			continue
 		var other := node as Unit
 		if other == null or other == self or not other.is_settled() or not crowds_with(other):
 			continue
-		var d: Vector2 = position - other.position
 		var norm: float = _diamond_norm(d, PERSONAL_SPACE)
 		if norm >= 1.0:
 			continue

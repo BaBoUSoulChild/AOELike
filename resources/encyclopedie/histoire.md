@@ -8,7 +8,8 @@ Une démonstration du jeu : la ville est déjà là, avec ses maisons en pierre,
 ## Comment ça marche
 - Dix quêtes, dans l'ordre : entrer en ville, s'entraîner avec les soldats, [pêcher](peche) en mer, aider les mineurs, voir une [pluie de météorites](meteorites) tomber sur la forêt, rapporter le métal céleste, mener une [recherche](recherche) avec les savants, bâtir la [forge](forge), recevoir une épée en métal céleste, puis mener l'armée contre la ville ennemie.
 - Ewen fait tous les métiers, ne se fatigue pas et ne meurt pas. Sa bannière rouge, au lionceau d'or, montre où l'envoyer.
-- « Où est Ewen ? » le sélectionne et ramène la vue sur lui.
+- La vue prend du recul pour montrer Ewen et son but ensemble, et le suit quand il marche. Zoomez : votre zoom est gardé jusqu'à la quête suivante.
+- « Où est Ewen ? » le sélectionne et le montre de près, puis la vue recule.
 - En haut de l'écran, un cadre donne la quête en cours et dit quoi faire, à la souris ou au doigt. Une flèche rouge montre ce qu'il faut toucher, et la vue s'y rend toute seule.
 - « Objectif » amène la vue sur le but de la quête. « Passer cette quête » va à la suivante.
 - À la dernière quête, « Prendre l'armée » sélectionne Ewen et tous vos combattants à terre ; la vue les accompagne jusqu'à la ville ennemie. Bougez la carte pour la reprendre en main.

@@ -70,4 +70,5 @@ func _draw() -> void:
 			var s: Vector2 = p.region.size * p.size
 			draw_texture_rect_region(p.texture, Rect2(p.pos - s * 0.5, s), p.region, c)
 		else:
-			draw_circle(p.pos, p.size, c)
+			var r: float = absf(p.size)
+			draw_texture_rect(Disc.white(), Rect2(p.pos - Vector2(r, r), Vector2(r, r) * 2.0), false, c)

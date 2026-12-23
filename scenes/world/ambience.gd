@@ -431,17 +431,36 @@ func _landing_count() -> int:
 
 ## Un oiseau arrive d'un bord et vient se poser sur un arbre tranquille.
 func _send_bird_to_tree() -> void:
-	var calm: Array[ResourceNode] = []
 	# un arbre à l'écran : ailleurs, personne ne le verrait se poser (#130)
-	for t: ResourceNode in (_awake_trees if not _awake_trees.is_empty() else _trees):
-		if is_instance_valid(t) and not t.is_depleted() and not _perched.has(t) and not _human_near(t.position):
-			calm.append(t)
-	if calm.is_empty():
+	var tree: ResourceNode = _calm_tree(_awake_trees if not _awake_trees.is_empty() else _trees)
+	if tree == null:
 		return
-	var tree: ResourceNode = calm[_rng.randi() % calm.size()]
 	var from: Vector2 = tree.position + Vector2(_rng.randf_range(-1.0, 1.0), _rng.randf_range(-0.4, 0.4)).normalized() * 700.0
 	var b: Bird = _make_bird(from, Vector2.ZERO, BIRD_ALTITUDE)
 	b.land_on = tree
+
+## Un arbre tranquille au hasard. On en tire quelques-uns au sort au lieu de
+## tous les examiner : des milliers d'arbres, comparés à chaque habitant,
+## figeaient le jeu une demi-seconde (22/12). Peu d'arbres : on les voit tous.
+const CALM_TRIES: int = 40
+
+func _calm_tree(pool: Array[ResourceNode]) -> ResourceNode:
+	var some: Array[ResourceNode] = pool
+	if pool.size() > CALM_TRIES:
+		some = []
+		for i in CALM_TRIES:
+			some.append(pool[_rng.randi() % pool.size()])
+	else:
+		some = pool.duplicate()
+		for i in range(some.size() - 1, 0, -1):
+			var k: int = _rng.randi() % (i + 1)
+			var t: ResourceNode = some[i]
+			some[i] = some[k]
+			some[k] = t
+	for t: ResourceNode in some:
+		if is_instance_valid(t) and not t.is_depleted() and not _perched.has(t) and not _human_near(t.position):
+			return t
+	return null
 
 ## Un oiseau posé sur cet arbre, en haut du feuillage.
 func _perch(tree: ResourceNode) -> void:

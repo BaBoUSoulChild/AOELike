@@ -17,8 +17,19 @@ const WIDEST_DATE: String = "Printemps · Jour 3 · Mois 12 · An 99"
 class Dial extends Control:
 	var clock: GameClock = null
 
+	## L'astre avance d'une fraction de pixel par seconde : on ne le redessine
+	## que quand il a bougé d'un dixième de pixel (22/12).
+	const FINE: float = 10.0
+	var _drawn: Vector2i = Vector2i(-1, -1)
+
 	func _process(_delta: float) -> void:
-		queue_redraw()
+		if clock == null:
+			return
+		var t: float = clock.time_of_day()
+		var now := Vector2i(floori(t * (size.x + size.y) * 2.0 * FINE), 1 if t >= GameClock.NIGHT_START else 0)
+		if now != _drawn:
+			_drawn = now
+			queue_redraw()
 
 	func _draw() -> void:
 		if clock == null:

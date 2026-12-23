@@ -36,6 +36,11 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 ## Journal des décisions
 
+### 22 décembre 2026, la vue du mode Histoire
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 107 | À quelle distance suivre Ewen ? | « Il faudrait prévoir des dézooms en arrière, histoire de voir Ewen se déplacer et ses objectifs. Juste le zoom est fait quand on se focus sur Ewen (temporairement). » : la vue recule pour montrer Ewen et son but, et ne se rapproche que quelques secondes. | [Interface](09-interface-et-recits.md#le-mode-histoire), #261 |
+
 ### 22 décembre 2026, le raid par la mer
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|

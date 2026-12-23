@@ -67,9 +67,17 @@ var _toggle: Button = null
 var buildings_source: Callable = Callable()
 var units_source: Callable = Callable()
 var view_source: Callable = Callable()
+## Ce qui bouge (personnages, cadre de la vue, signal) se dessine à part, par
+## dessus : le fond et les bâtiments ne sont refaits que s'ils changent (22/12).
+var _moving_layer: Control = null
+var _buildings: Array = []
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
+	_moving_layer = Control.new()
+	_moving_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_moving_layer.draw.connect(_draw_moving)
+	add_child(_moving_layer)
 	_toggle = Button.new()
 	_toggle.focus_mode = Control.FOCUS_NONE
 	Charte.style_hud_button(_toggle, 12)
@@ -96,6 +104,8 @@ func set_width(w: float) -> void:
 	_k = w / float(maxi(1, map_size.x + map_size.y))
 	custom_minimum_size = Vector2(w, w / 2.0 + BUTTON_HEIGHT + 4.0)
 	size = custom_minimum_size
+	_moving_layer.size = size
+	_moving_layer.queue_redraw()
 	_toggle.position = Vector2(w - 64.0, 0.0)
 	_toggle.size = Vector2(64.0, BUTTON_HEIGHT)
 	queue_redraw()
@@ -156,6 +166,7 @@ func _apply_shown() -> void:
 	_toggle.text = "Carte ▾" if is_shown() else "Carte ▴"
 	_toggle.tooltip_text = "Cacher la mini-carte (M)" if is_shown() else "Montrer la mini-carte (M)"
 	queue_redraw()
+	_moving_layer.queue_redraw()
 
 # --- Repères ---------------------------------------------------------------------------
 ## Le coin du haut du losange (la tuile 0, 0), en coordonnées locales.
@@ -198,7 +209,7 @@ var ping_left: float = 0.0
 func ping(world_pos: Vector2, seconds: float = 5.0) -> void:
 	ping_world = world_pos
 	ping_left = seconds
-	queue_redraw()
+	_moving_layer.queue_redraw()
 
 func is_pinging() -> bool:
 	return ping_left > 0.0
@@ -207,7 +218,7 @@ func is_pinging() -> bool:
 func _process(delta: float) -> void:
 	if ping_left > 0.0:
 		ping_left = maxf(0.0, ping_left - delta)
-		queue_redraw()
+		_moving_layer.queue_redraw()
 	if not visible or not is_shown():
 		return
 	_timer -= delta
@@ -217,7 +228,12 @@ func _process(delta: float) -> void:
 	if _dirty and _texture != null:
 		_texture.update(_base)
 		_dirty = false
-	queue_redraw()
+	_moving_layer.queue_redraw()
+	if buildings_source.is_valid():
+		var now: Array = buildings_source.call()
+		if now != _buildings:
+			_buildings = now
+			queue_redraw()
 
 func _draw() -> void:
 	if not is_shown() or _texture == null:
@@ -233,14 +249,17 @@ func _draw() -> void:
 	draw_set_transform_matrix(Transform2D(Vector2(_k, _k / 2.0), Vector2(-_k, _k / 2.0), _origin()))
 	draw_texture(_texture, Vector2.ZERO)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
-	if buildings_source.is_valid():
-		for item: Array in buildings_source.call():
-			_draw_footprint(item[0], item[1], item[2])
+	for item: Array in _buildings:
+		_draw_footprint(item[0], item[1], item[2])
+
+func _draw_moving() -> void:
+	if not is_shown() or _texture == null:
+		return
 	if units_source.is_valid():
 		for item: Array in units_source.call():
 			var p: Vector2 = world_to_local(item[0])
 			var r: float = maxf(1.5, _k * 0.9)
-			draw_rect(Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), item[1])
+			_moving_layer.draw_rect(Rect2(p - Vector2(r, r), Vector2(r, r) * 2.0), item[1])
 	if view_source.is_valid():
 		var view: Rect2 = view_source.call()
 		var pts := PackedVector2Array([world_to_local(view.position), world_to_local(Vector2(view.end.x, view.position.y)),
@@ -248,12 +267,12 @@ func _draw() -> void:
 		# le cadre reste dans le losange
 		for i in pts.size():
 			pts[i] = _clamp_to_map(pts[i])
-		draw_polyline(pts, COLOR_VIEW, 1.5)
+		_moving_layer.draw_polyline(pts, COLOR_VIEW, 1.5)
 	if ping_left > 0.0 and fmod(ping_left, PING_BLINK) > PING_BLINK * 0.35:
 		var at: Vector2 = _clamp_to_map(world_to_local(ping_world))
 		var grow: float = 1.0 - fmod(ping_left, PING_BLINK) / PING_BLINK
-		draw_circle(at, 3.0, PING_COLOR)
-		draw_arc(at, 6.0 + 6.0 * grow, 0.0, TAU, 24, PING_COLOR, 2.0)
+		_moving_layer.draw_circle(at, 3.0, PING_COLOR)
+		_moving_layer.draw_arc(at, 6.0 + 6.0 * grow, 0.0, TAU, 24, PING_COLOR, 2.0)
 
 ## Une emprise de bâtiment : coin du haut, côté en tuiles, couleur.
 func _draw_footprint(top: Vector2i, side: int, color: Color) -> void:

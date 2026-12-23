@@ -139,6 +139,12 @@ func _goal_shown(at: Vector2, what: String) -> void:
 	var off: float = game._camera.position.distance_to(game.clamp_camera(at))
 	check(off < 90.0, "« Objectif » montre %s (à %d px)" % [what, roundi(off)])
 
+## Ewen et son but sont tous deux à l'écran, loin des bords.
+func _both_shown(at: Vector2, what: String) -> void:
+	await wait_until(func() -> bool: return not game.is_gliding() and guide._zoom_to <= 0.0, 6.0)
+	var view: Rect2 = game.view_rect(-40.0)
+	check(view.has_point(hero.position) and view.has_point(at), "on voit à la fois Ewen et %s (zoom %.2f)" % [what, cam.zoom.x])
+
 func _order_at(node: Node2D) -> void:
 	# au doigt, comme au téléphone : l'ordre passe aussi par le clic droit
 	game._handle_tap(node.position)
@@ -151,13 +157,26 @@ func _check_arrival() -> void:
 	check(guide.target() == hero and guide.phase() == StoryGuide.ASK_HERO, "désélectionné : la flèche montre Ewen")
 	guide.hero_button.pressed.emit()
 	check(guide._has_hero(), "« Où est Ewen ? » le reprend")
+	check(await wait_until(func() -> bool: return cam.zoom.x > 1.2, 3.0) and cam.position.distance_to(hero.position) < 90.0,
+		"la vue se rapproche de lui")
+	check(await wait_until(func() -> bool: return cam.zoom.x <= StoryGuide.WIDE_NEAR + 0.01, 8.0), "puis elle recule d'elle-même")
+	await _both_shown(guide._flag.position, "la bannière")
+	# le joueur zoome : son zoom reste
+	cam._apply_zoom(0.35, get_viewport().get_visible_rect().size * 0.5)
+	var own: float = cam.zoom.x
+	await wait_until(func() -> bool: return false, 1.5)
+	check(is_equal_approx(cam.zoom.x, own), "un zoom du joueur est gardé")
 	await _goal_shown(guide._flag.position, "la bannière")
 	await _order_at(guide._flag)
 	check(guide.target() == null and guide.phase() == 1, "il marche : la flèche s'efface")
+	await wait_until(func() -> bool: return false, 1.0)
+	check(is_equal_approx(cam.zoom.x, own), "même quand la vue le suit")
 	check(await wait_until(func() -> bool: return _done("arrivee"), 20.0), "il rejoint la bannière")
 
 func _check_training() -> void:
 	await _ready_for("entrainement")
+	check(not guide._own_zoom and await wait_until(func() -> bool: return cam.zoom.x <= StoryGuide.WIDE_NEAR + 0.01, 6.0),
+		"à la quête suivante, la vue recule de nouveau")
 	await _order_at(guide.target())
 	check(await wait_until(func() -> bool: return guide.phase() == 1 and guide.target() is Button, 25.0), "arrivé, la flèche montre « S'entraîner »")
 	check(guide.target() == game._selection_panel._train and (guide.target() as Button).is_visible_in_tree(), "le bouton est à l'écran")
@@ -191,7 +210,7 @@ func _check_fishing() -> void:
 	await frames(2)
 	guide.hero_button.pressed.emit()
 	check(await wait_until(func() -> bool: return guide._glide_wait <= 0.0 and not game.is_gliding() \
-		and game._camera.position.distance_to(game.clamp_camera(boat.position)) < 150.0, 12.0), "la vue repart vers la barque")
+		and game.view_rect(-40.0).has_point(boat.position), 12.0), "la vue repart vers la barque")
 	check(guide._has_hero(), "Ewen est sélectionné")
 	await _order_at(boat)
 	Engine.time_scale = 3.0
@@ -218,6 +237,8 @@ func _check_gold() -> void:
 	await _order_at(rock)
 	check(hero._target_resource == rock, "Ewen y va, sans question")
 	Engine.time_scale = 3.0
+	await wait_until(func() -> bool: return hero._state == Unit.State.COLLECTING, 60.0)
+	await _both_shown(rock.position, "l'or qu'il récolte")
 	check(await wait_until(func() -> bool: return _done("or"), 90.0), "il rapporte son or")
 	Engine.time_scale = 1.0
 
@@ -342,11 +363,14 @@ func _check_assault() -> void:
 		if i == 0:
 			check(hero.get_siege_target() != null, "Ewen est de l'assaut")
 			await wait_until(func() -> bool: return guide._march_last != Vector2.INF and not game.is_gliding(), 20.0)
-			check(guide._following and cam.position.distance_to(hero.position) < 900.0, "la vue accompagne Ewen")
+			check(guide._following and game.view_rect(-40.0).has_point(hero.position), "la vue accompagne Ewen")
 		var left: int = game.enemy_camp.producers_left()
 		await wait_until(func() -> bool: return game.enemy_camp.producers_left() < left, 400.0)
 		if i == 0:
-			await _goal_shown(guide._next_producer().position, "l'écurie, la caserne tombée")
+			var stable: Vector2 = guide._next_producer().position
+			check(await wait_until(func() -> bool: return cam.position.distance_to(game.clamp_camera(stable)) < 90.0, 60.0)
+				and guide.target() == guide._next_producer(), "la caserne tombée, la vue et la flèche vont d'elles-mêmes sur l'écurie")
+			await _goal_shown(stable, "l'écurie")
 	Engine.time_scale = 1.0
 	check(game.enemy_camp.finished, "l'armée abat la caserne et l'écurie en %d s, %d combattants debout" % [roundi(game._clock - t0),
 		game._villagers.filter(func(h: Human) -> bool: return h.class_id in Forge.WEARERS).size()])

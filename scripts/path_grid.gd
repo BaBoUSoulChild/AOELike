@@ -464,15 +464,34 @@ func line_clear(a: Vector2, b: Vector2, leaving: bool = false) -> bool:
 	var side: Vector2 = Vector2(-d.y, d.x) / length * CLEARANCE
 	var steps: int = ceili(length / 0.25)
 	var outside: bool = not leaving
+	# trois lignes à suivre ; une case n'est regardée qu'en y entrant : un pas
+	# fait un quart de case, et un long trajet en compte des milliers (22/12)
+	var mid := Vector2i(-9, -9)
+	var left := mid
+	var right := mid
+	var mid_hit: bool = true
+	var left_hit: bool = true
+	var right_hit: bool = true
 	for k in steps + 1:
 		var p: Vector2 = a + d * (float(k) / steps)
-		var hit: bool = false
-		for q: Vector2 in [p, p + side, p - side]:
-			if is_solid(Vector2i(floori(q.x), floori(q.y))):
-				hit = true
-				break
-		if hit and outside:
+		var c := Vector2i(p.floor())
+		if c != mid:
+			mid = c
+			mid_hit = c.x < 0 or c.y < 0 or c.x >= size.x or c.y >= size.y or astar.is_point_solid(c)
+		if mid_hit and outside:
 			return false
-		if not hit:
+		c = Vector2i((p + side).floor())
+		if c != left:
+			left = c
+			left_hit = c.x < 0 or c.y < 0 or c.x >= size.x or c.y >= size.y or astar.is_point_solid(c)
+		if left_hit and outside:
+			return false
+		c = Vector2i((p - side).floor())
+		if c != right:
+			right = c
+			right_hit = c.x < 0 or c.y < 0 or c.x >= size.x or c.y >= size.y or astar.is_point_solid(c)
+		if right_hit and outside:
+			return false
+		if not (mid_hit or left_hit or right_hit):
 			outside = true
 	return true

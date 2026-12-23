@@ -411,6 +411,13 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : à l'œil, la ville, les champs et la forêt ont le même aspect ; rien n'apparaît ni ne disparaît au bord de l'écran quand la vue glisse.
 - B3 (en ligne) : le téléphone et l'ordinateur du PO.
 
+## Mode Histoire : vue reculée et vitesse rapide (#261, 23/12)
+
+- A : `test_story` (Ewen et son but ensemble à l'écran, zoom du joueur gardé, « Où est Ewen ? » de près puis de loin, assaut qui passe au second bâtiment), `test_pathfinding` (la ligne de vue rapide répond comme la complète), `test_living_world` (l'arbre de l'oiseau), `test_mini_map`, `test_action_icons`.
+- B1 : export Web, première quête, vitesse normale et rapide, vue proche et reculée, avant et après, processeur normal puis ralenti trois fois : calcul médian et pire image.
+- B2 : à l'œil, les pastilles d'action et la mini-carte ont le même aspect ; les quêtes 1 à 4 cadrent Ewen et son but.
+- B3 (en ligne) : le téléphone du PO, en vitesse rapide.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

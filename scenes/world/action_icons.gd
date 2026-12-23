@@ -42,9 +42,16 @@ const TEXTURES: Dictionary = {
 	"repos": preload("res://assets/shared/ui/action_repos.png"),
 }
 
+## Le bord de la pastille, en pixels de la fenêtre de jeu.
+const BORDER: float = 1.5
+## La pastille toute faite (Disc) : redessinée à chaque image.
+static var _badge: ImageTexture = null
+
 var game: Node = null
 
 func _ready() -> void:
+	if _badge == null:
+		_badge = Disc.ringed(BADGE_RADIUS / (BADGE_RADIUS + BORDER), BADGE_COLOR, BADGE_BORDER)
 	z_index = 60  # au-dessus de la vue de loin (50)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 
@@ -82,7 +89,7 @@ func _draw() -> void:
 		if tex == null:
 			continue
 		var at: Vector2 = badge_center(h, cam.zoom.x)
-		draw_circle(at, (BADGE_RADIUS + 1.5) * k, BADGE_BORDER)
-		draw_circle(at, BADGE_RADIUS * k, BADGE_COLOR)
+		var disc: Vector2 = Vector2.ONE * (BADGE_RADIUS + BORDER) * 2.0 * k
+		draw_texture_rect(_badge, Rect2(at - disc * 0.5, disc), false)
 		var size: Vector2 = Vector2(ICON_SIZE, ICON_SIZE) * k
 		draw_texture_rect(tex, Rect2(at - size * 0.5, size), false)

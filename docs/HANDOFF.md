@@ -63,7 +63,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Le raid par la mer** | #230 vagues en barques, port du camp ennemi (décision 105) ; tous les bateaux s'évitent (décision 106) | ✅ fusionné (PR #257) |
 | **La flèche du tutoriel en rouge** | une flèche rouge bordée d'or, en pixel art, avec un reflet qui passe (demande du PO du 22/12, sans ticket) | ✅ fusionné (PR #257) |
 | **La fluidité d'une grande ville** | #259 le mode Histoire saccadait sur le téléphone du PO : trois calculs allégés, rien ne change à l'écran | ✅ fusionné (PR #260) |
-| **Mode Histoire : vue reculée et vitesse rapide** | #261 la vue montre Ewen et son but (décision 107), l'assaut passe seul au bâtiment suivant, plus d'arrêt d'une demi-seconde | livré, PR à fusionner |
+| **Mode Histoire : vue reculée et vitesse rapide** | #261 la vue montre Ewen et son but (décision 107), l'assaut passe seul au bâtiment suivant, plus d'arrêt d'une demi-seconde | ✅ fusionné (PR #262) |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.

@@ -19,6 +19,13 @@ static var _looks: Dictionary = {}
 ## Kevin parle, ou c'est la sienne : plus personne ne tire dessus.
 var truce: bool = false
 var landed_here: bool = false
+## Au mouillage, tout l'équipage à bord : elle garde l'îlot (quête 9).
+var moored: bool = false
+
+func _update_state(delta: float) -> void:
+	if moored and not leaving:
+		_waited = 0.0  # elle n'attend pas de débarquer
+	super._update_state(delta)
 
 func has_crew() -> bool:
 	return not leaving

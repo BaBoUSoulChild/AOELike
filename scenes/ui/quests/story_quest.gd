@@ -25,6 +25,12 @@ static func of(quest: String, g: StoryGuide) -> StoryQuest:
 			q = QuestLooted.new()
 		"sorciere":
 			q = QuestWitch.new()
+		"duel":
+			q = QuestDuel.new()
+		"digue_ronde":
+			q = QuestRing.new()
+		"sil_te_plait":
+			q = QuestPlease.new()
 	if q != null:
 		q.id = quest
 		q.guide = g
@@ -43,6 +49,21 @@ func hero() -> Hero:
 ## Ewen est arrivé là, et ne marche plus.
 func is_at(place: Vector2, tiles: float = 0.7) -> bool:
 	return not hero()._moving and Boar.tile_distance(hero().position, place) < tiles
+
+# --- Une coupe au noir -----------------------------------------------------------------
+var _change: Callable = Callable()
+
+## Un geste fait dans le noir ; coupé court (hurry) ou passé, il est fait quand
+## même, une seule fois.
+func cut(change: Callable) -> Callable:
+	_change = change
+	return guide.scene.cut(make_the_cut)
+
+func make_the_cut() -> void:
+	if _change.is_valid():
+		var todo: Callable = _change
+		_change = Callable()
+		todo.call()
 
 # --- Ce que StoryGuide demande --------------------------------------------------------
 func enter() -> void:
@@ -71,6 +92,7 @@ func gesture(_what: String) -> Callable:
 	return Callable()
 
 func hurry(_what: String) -> void:
+	make_the_cut()
 	guide.scene._shown = 60.0
 
 func phase() -> int:
@@ -84,6 +106,18 @@ func count() -> int:
 
 func total() -> int:
 	return 0
+
+## Un compte à rebours dans la consigne ({temps}), en secondes.
+func seconds_left() -> int:
+	return 0
+
+## La bannière est-elle déjà plantée ?
+func shows_flag() -> bool:
+	return true
+
+## L'alarme laisse celui-là dehors.
+func stays_out(_h: Human) -> bool:
+	return false
 
 func is_done() -> bool:
 	return false

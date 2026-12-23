@@ -611,6 +611,7 @@ func tsunami_struck(ts: Tsunami) -> void:
 		if p.is_own():
 			ts.tally["ports"] = int(ts.tally["ports"]) + 1
 		var dmg: float = game.tsunami_damage(p, ts.magnitude, 1.0) * Tsunami.num("rive", 1.5)
+		dmg = ts.blow(dmg, p.health.hp)
 		if dmg * p.destruction_coefficient() >= p.health.hp:
 			p.collapse()
 			if not p.is_own():
@@ -628,13 +629,13 @@ func tsunami_struck(ts: Tsunami) -> void:
 		if own:
 			ts.tally["bateaux"] = int(ts.tally["bateaux"]) + 1
 		b.beached = from_shore < Tsunami.num("bateau_large_metres", 30.0)
-		b.take_damage(b.health.max_hp * share, null)
+		b.take_damage(ts.blow(b.health.max_hp * share, b.health.hp), null)
 		if b.is_dead():
 			if own:
 				ts.tally["bateaux_perdus"] = int(ts.tally["bateaux_perdus"]) + 1
 		else:
 			b.beached = false
-			if from_shore <= Tsunami.num("bateau_cote_metres", 15.0) and _throw_ashore(b, ts.magnitude) and own:
+			if not ts.gentle and from_shore <= Tsunami.num("bateau_cote_metres", 15.0) and _throw_ashore(b, ts.magnitude) and own:
 				ts.tally["bateaux_echoues"] = int(ts.tally.get("bateaux_echoues", 0)) + 1
 	for s: Shoal in shoals:
 		if not s.offshore and _in_path(ts, s.position):

@@ -99,6 +99,7 @@ var _hero: Hero = null
 ## La consigne affichée correspond à cette phase.
 var _shown_phase: int = 0
 var _shown_count: int = 0
+var _shown_seconds: int = 0
 ## Ce qui reste à dire : {"qui", "texte", "attente", "patience"}.
 var _lines: Array[Dictionary] = []
 var _flag: StoryFlag = null
@@ -184,6 +185,8 @@ var quest: StoryQuest = null
 var _corentin: Extra = null
 var _islet: HeronIslet = null
 var _cabin: WitchCabin = null
+## Le second îlot et ceux qui s'y trouvent (quêtes 9 et 10).
+var _sky_islet: SkyIslet = null
 
 func texts() -> ConfigFile:
 	return StoryVillage.cfg()
@@ -487,6 +490,7 @@ func stop() -> void:
 		quest = null
 	if _camp != null and is_instance_valid(_camp):
 		_camp.clear()
+	leave_sky_islet()
 	if _line != null:
 		_line.queue_free()
 		_line = null
@@ -500,6 +504,9 @@ func stop() -> void:
 ## le narrateur a déjà dit.
 func mark(what: String) -> void:
 	game._narrator._seen[what] = true
+
+func forget(what: String) -> void:
+	game._narrator._seen.erase(what)
 
 func has_mark(what: String) -> bool:
 	return game._narrator._seen.has(what)
@@ -530,6 +537,17 @@ func islet() -> HeronIslet:
 		game.add_child(_islet)
 		_islet.setup(game, has_mark(QuestIslet.TAKEN))
 	return _islet
+
+func sky_islet() -> SkyIslet:
+	if _sky_islet == null:
+		_sky_islet = SkyIslet.new()
+		_sky_islet.setup(self)
+	return _sky_islet
+
+func leave_sky_islet() -> void:
+	if _sky_islet != null:
+		_sky_islet.clear()
+		_sky_islet = null
 
 func cabin() -> WitchCabin:
 	if _cabin == null:
@@ -587,8 +605,8 @@ func _on_scene_ended() -> void:
 ## reprise (on le retrouve à son prénom).
 func _cast(role: String) -> Human:
 	var part: Array = (texts().get_value("voix", "roles", {}) as Dictionary).get(role, [])
-	if part.is_empty() or (role == "tanguy" and has_mark(QuestLooted.LOOTED)):
-		return null  # Tanguy est chez Kevin : personne ne prend sa place
+	if part.is_empty() or (role == "tanguy" and has_mark(QuestLooted.LOOTED) and not has_mark(SkyIslet.FOUND)):
+		return null  # Tanguy est chez Kevin, jusqu'à l'îlot du ciel : personne ne prend sa place
 	var called: String = str(texts().get_value("voix", role, role))
 	for h: Human in game._villagers:
 		# (un autre habitant peut porter ce nom, tiré au sort : la classe tranche)
@@ -944,7 +962,7 @@ func _gather(roles: Array) -> void:
 ## L'alarme les laisse dehors : Ewen reçoit les visiteurs, Nolwenn est avec
 ## lui, et l'armée reste à son camp, sans traverser la scène.
 func stays_out(h: Human) -> bool:
-	return active and not waiting and current() == "kevin" and h.class_id in Forge.WEARERS
+	return active and not waiting and ((current() == "kevin" and h.class_id in Forge.WEARERS) or (quest != null and quest.stays_out(h)))
 
 # --- Ewen et ceux qu'il aide -------------------------------------------------------------
 ## Ewen ; une partie d'avant lui, ou s'il a disparu : il arrive en ville.
@@ -1054,7 +1072,7 @@ func _show_name() -> void:
 	_tag.position = body.position + Vector2(0.0, body.hit_rect.position.y - TAG_GAP)
 	_tag.visible = body.is_visible_in_tree() and game._bubbles.bubble_of(hero()) == null
 	if _flag != null:
-		_flag.visible = not _at_flag()
+		_flag.visible = not _at_flag() and (quest == null or quest.shows_flag())
 
 func _run_lines(delta: float) -> void:
 	if _lines.is_empty():
@@ -1276,8 +1294,10 @@ func _process(delta: float) -> void:
 			_run_hello(real)
 			_run_lines(delta)
 			_run_help(delta)
-			if phase() != _shown_phase or _count() != _shown_count:
+			var left: int = quest.seconds_left() if quest != null else 0
+			if phase() != _shown_phase or _count() != _shown_count or left != _shown_seconds:
 				_shown_phase = phase()
+				_shown_seconds = left
 				_shown_count = _count()
 				_refresh_text()
 			_next_assault()
@@ -1704,7 +1724,8 @@ func instruction_text(id: String) -> String:
 		return str(texts().get_value("general", "reprendre_doigt" if touch else "reprendre", ""))
 	var all: Variant = texts().get_value(id, key, "")
 	return str((all as Array)[clampi(p, 0, (all as Array).size() - 1)] if all is Array else all) \
-		.replace("{nombre}", str(_count())).replace("{total}", str(_total(id)))
+		.replace("{nombre}", str(_count())).replace("{total}", str(_total(id))) \
+		.replace("{temps}", str(quest.seconds_left() if quest != null else 0))
 
 func _total(id: String) -> int:
 	if quest != null:

@@ -69,7 +69,8 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Mode Histoire : bannières et victoire** | #267 la bannière n'est prise qu'à son pied, une musique à chaque quête réussie, Bao saute sur les gens (décision 110) | ✅ fusionné (PR #268) |
 | **Mode Histoire : chapitre 2, quêtes 1 et 2** | #269 le retour de l'armée, l'arrivée de Kevin, le refus d'Ewen (décisions 111 et 112) | ✅ fusionné (PR #272) |
 | **Mode Histoire : le monde ouvert** | #270 un lieu, une carte et une sauvegarde ; la carte du monde ; Port-Héron (décision 113) ; suite : les quêtes 3 à 11 (#269) | ✅ fusionné (PR #274) |
-| **Mode Histoire : chapitre 2, quêtes 3 et 4** | #269 la digue sur la plage, le débarquement ; suite : les quêtes 5 à 8 | à relire (PR #275) |
+| **Mode Histoire : chapitre 2, quêtes 3 et 4** | #269 la digue sur la plage, le débarquement ; suite : les quêtes 5 à 8 | ✅ fusionné (PR #275) |
+| **Mode Histoire : Ewen devient plus fort** | il débute à 60 PV et 5 d'attaque, et progresse avec ses quêtes (décision 114) ; suite : les paliers des chapitres suivants | à relire |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
@@ -973,6 +974,8 @@ La vue du mode Histoire (`StoryGuide`, « La vue d'ensemble ») : `_plan_wide` c
 - `Puppy.pacing` : Bao suit Kevin de l'autre côté du mur ; `Puppy.fetch` : il va chercher quelque chose et le rapporte.
 - Une partie enregistrée après la quête 2 reprend d'elle-même à la quête 3.
 - Suite : les quêtes 5 à 8. Corentin blessé est un figurant, absent d'une partie reprise : la quête 5 devra le reposer sur la plage. L'îlot vide (quête 6) devient un lieu de la carte du monde (choix du PO du 23/12).
+
+**La force d'Ewen (décision 114).** `progres`, dans `[heros]` de `resources/histoire.cfg`, donne ses nouvelles valeurs à partir d'une quête. `Hero.strength_after` les calcule d'après les quêtes passées, `Hero.grow` les pose (fiche, points de vie, `Life.base`), `StoryGuide._grow_hero` l'appelle au début de chaque quête et à la reprise : la quête en cours décide, pas la sauvegarde. Un nouveau chapitre ajoute ses paliers à `progres` : 130 PV et 10 d'attaque avec les dernières quêtes du chapitre 2.
 
 **Le monde ouvert (#270, décision 113).** `StoryWorld` (`scripts/story_world.gd`) lit `resources/monde.cfg` et dit où est Ewen (`here`). Un lieu est une partie entière : voyager, c'est enregistrer, puis recharger la scène de jeu ailleurs.
 - `SaveGame.place_path(id)` : un fichier par lieu quitté, à côté de `partie.json`, qui reste la partie en cours. `depart` range le lieu, ouvre l'autre (ou le crée), y pose les voyageurs et les données de `SHARED`. `apply` lit d'abord le commun, puis le lieu. `delete` efface tout.

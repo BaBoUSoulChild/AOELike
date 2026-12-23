@@ -455,6 +455,11 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : film des deux quêtes, au temps de lecture réel.
 - B3 (en ligne) : le PO, au téléphone : poser la digue du doigt, poster les archers, mener le navire de guerre.
 
+## Mode Histoire : Ewen devient plus fort (décision 114, 23/12)
+
+- A : `test_story` (60 PV et 5 d'attaque au début, 70 et 6 après l'entraînement, 90 et 8 avant l'assaut, la notification, une partie d'avant ramenée au niveau de sa quête), `test_story_kevin`, `test_story_digue`, `test_world`, `test_save`.
+- B3 (en ligne) : le PO, au téléphone : l'assaut paraît-il plus tendu, sans être plus long ?
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

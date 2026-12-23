@@ -35,7 +35,7 @@ func enter() -> void:
 	guide.forget(SkyIslet.STOLEN)  # reprise avant la fin du duel : le guide est encore là
 	islet().find_tanguy()
 	ship = _ready_ship()
-	life = float(value("duel_pv", 240))
+	life = float(value("duel_pv", 110))
 	var here: Vector2 = hero().get_boat().position if hero().is_aboard() else hero().position
 	if SkyIslet.holds(here) and not hero().is_aboard():
 		return  # une partie reprise sur l'îlot : les gardes sont déjà partis
@@ -256,7 +256,7 @@ func _run_fight(delta: float) -> void:
 	hero()._start_swing(kevin.position - hero().position)
 	game.play_sfx("epee", hero().position)
 	life -= UnitStats.damage(hero().get_attack(), float(value("duel_defense", 4.0)))
-	var full: float = float(value("duel_pv", 240))
+	var full: float = float(value("duel_pv", 110))
 	_bar.set_ratio(life / full)
 	if life <= full * 0.5:
 		_end_fight()

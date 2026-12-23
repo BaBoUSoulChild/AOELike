@@ -88,6 +88,32 @@ func _process(delta: float) -> void:
 	super._process(delta)
 	life.fatigue = 0.0
 
+## Ses forces à la dernière de ces quêtes (progres, dans [heros]) : celles du
+## départ, puis ce que chaque quête passée lui a appris.
+static func strength_after(quests: Array) -> Dictionary:
+	var start: Dictionary = value("valeurs", {})
+	var gains: Dictionary = value("progres", {})
+	var out: Dictionary = {}
+	for quest: String in gains:
+		for key: String in gains[quest]:
+			out[key] = float(start.get(key, 0.0))
+	for quest: String in quests:
+		out.merge(gains.get(quest, {}), true)
+	return out
+
+## Il a grandi : ses forces changent, sur sa fiche et au combat. Vrai s'il est
+## plus fort qu'avant. Une partie d'avant peut au contraire le ramener à son
+## niveau.
+func grow(strength: Dictionary) -> bool:
+	var stronger: bool = false
+	for key: String in strength:
+		stronger = stronger or float(strength[key]) > stats.get_stat(key)
+		stats.values[key] = float(strength[key])
+		life.base[key] = float(strength[key])
+	health.max_hp = maxf(1.0, stats.get_stat("pv"))
+	health.hp = minf(health.hp, health.max_hp)
+	return stronger
+
 ## « Jeune guerrier » : son surnom, sur sa fiche.
 func get_class_label() -> String:
 	return str(value("surnom", super.get_class_label()))

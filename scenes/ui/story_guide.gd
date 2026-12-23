@@ -232,6 +232,8 @@ func resume(i: int) -> void:
 	waiting = false
 	_lines.clear()
 	_saved = i
+	if i >= 0:
+		_grow_hero(i)
 	# la quête se joue dans un autre lieu (#270) : elle y attend Ewen
 	if i < 0 or i >= steps.size() or StoryWorld.place_of_quest(steps[i]) != StoryWorld.here:
 		active = false
@@ -274,6 +276,7 @@ func _enter_step() -> void:
 	_greeted = false
 	_arrived = false
 	_trained = 0.0
+	_grow_hero(index)
 	hero().health.heal(INF)
 	hero().move_speed = hero().stats.get_stat("vitesse")
 	_plant_flag()
@@ -356,6 +359,13 @@ func _enter_step() -> void:
 	if not _own_zoom and (_hold > 0.0 or _hello > 0.0):
 		game.glide_camera(_hero_center(CLOSE_ZOOM))
 		_march_last = Vector2.INF
+
+## Ewen a la force de son histoire (décision 114) : celle de la quête i. S'il vient d'en
+## gagner, une notification le dit.
+func _grow_hero(i: int) -> void:
+	if hero().grow(Hero.strength_after(steps.slice(0, i + 1))):
+		game.notify(ToastStack.Category.PRODUCTION, "%s devient plus fort : %d points de vie, %d d'attaque." % [
+			hero().get_display_name(), roundi(hero().health.max_hp), roundi(hero().stats.get_stat("attaque"))], hero().position)
 
 ## Une nouvelle quête : la vue se pose de près sur Ewen, qui fera coucou ;
 ## _travel la fera reculer.

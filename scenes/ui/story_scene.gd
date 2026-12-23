@@ -185,6 +185,30 @@ func current_text() -> String:
 func current_name() -> String:
 	return _name.text if _box.visible else ""
 
+## Un fondu au noir ; `change` est appelé dans le noir. Rend de quoi savoir
+## quand la vue est revenue.
+const CUT_TIME: float = 0.5
+var _black: ColorRect = null
+
+func cut(change: Callable) -> Callable:
+	if _black == null:
+		_black = ColorRect.new()
+		_black.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		add_child(_black)
+		_black.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_black.color = Color(0.0, 0.0, 0.0, 0.0)
+	_black.show()
+	var state: Array[bool] = [false]
+	var t: Tween = create_tween().set_speed_scale(1.0 / maxf(0.01, Engine.time_scale))
+	t.tween_property(_black, "color:a", 1.0, CUT_TIME)
+	t.tween_callback(change)
+	t.tween_interval(0.25)
+	t.tween_property(_black, "color:a", 0.0, CUT_TIME)
+	t.tween_callback(func() -> void:
+		_black.hide()
+		state[0] = true)
+	return func() -> bool: return state[0]
+
 ## Un tap : le texte s'affiche en entier, puis la suite. Pendant un geste,
 ## on va à sa fin.
 func tap() -> void:

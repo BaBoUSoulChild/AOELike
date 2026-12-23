@@ -50,6 +50,7 @@ static func clear_plan(plan: MapGen) -> void:
 		for i in plan.things.size():
 			if plan.things[i] == MapGen.Thing.STONE:
 				plan.things[i] = MapGen.Thing.NONE
+	_carve_islet(plan)
 	var r: Array = StoryWorld.map_value("clairiere", [0, 0, 0, 0])
 	for y in range(int(r[1]), int(r[1]) + int(r[3])):
 		for x in range(int(r[0]), int(r[0]) + int(r[2])):
@@ -58,6 +59,34 @@ static func clear_plan(plan: MapGen) -> void:
 				plan.things[plan.index(t)] = MapGen.Thing.NONE
 				plan.tree_size.erase(t)
 				plan.tree_species.erase(t)
+
+## Un lieu qui est une île (clé ile : le milieu et le rayon, en tuiles) : la mer
+## tout autour, jusqu'au bord de la carte ; dessus, rien que de l'herbe et les
+## arbres.
+static func _carve_islet(plan: MapGen) -> void:
+	var isle: Array = StoryWorld.map_value("ile", [])
+	if isle.size() != 3:
+		return
+	var middle := Vector2(float(isle[0]), float(isle[1]))
+	plan.caves.clear()
+	plan.tc_tile = Vector2i(int(isle[0]), int(isle[1]))
+	for y in plan.height:
+		for x in plan.width:
+			var t := Vector2i(x, y)
+			var way: Vector2 = Vector2(t) - middle
+			# une côte qui ondule, toujours la même
+			var shore: float = float(isle[2]) * (1.0 + 0.07 * sin(way.angle() * 3.0 + 0.8) + 0.05 * sin(way.angle() * 7.0))
+			var i: int = plan.index(t)
+			if way.length() > shore:
+				plan.things[i] = MapGen.Thing.WATER
+				plan.ground[i] = MapGen.Ground.WATER
+				plan.tree_size.erase(t)
+				plan.tree_species.erase(t)
+			else:
+				if plan.things[i] != MapGen.Thing.TREE:
+					plan.things[i] = MapGen.Thing.NONE
+				if plan.ground[i] == MapGen.Ground.WATER:
+					plan.ground[i] = MapGen.Ground.GRASS
 
 var game: Node2D = null
 var _ports: Dictionary = {}

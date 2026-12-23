@@ -119,7 +119,8 @@ func _check_approach() -> void:
 	a.attack(foe)
 	await wait_until(func() -> bool: return foe.is_dead(), 60.0)
 	var d: float = _metres(a, foe) if is_instance_valid(foe) else 99.0
-	check(d > 14.0 and d < 21.0, "hors de portée, il s'approche, s'arrête à %d m et vient à bout du pillard" % roundi(d))
+	# sa portée est un losange : en mètres, la limite dépend de la direction
+	check(d > 14.0 and is_instance_valid(foe) and a._in_reach(foe.position), "hors de portée, il s'approche, s'arrête à %d m et vient à bout du pillard" % roundi(d))
 	await _away([a, foe])
 
 func _check_vigilant() -> void:

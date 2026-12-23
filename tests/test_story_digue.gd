@@ -164,14 +164,16 @@ func _check_wall() -> void:
 	check(bao.has_stick() and Boar.tile_distance(hero.position, a.corentin.position) < 2.5, "Bao rapporte la bannière, Ewen est près de Corentin")
 	await shot("banniere", a.corentin.position, 1.2)
 
+var _sunk: int = 0
+
 func _check_after() -> void:
+	var assault: HeronAssault = guide._assault
+	guide.step_done.connect(func(_i: int) -> void: _sunk = assault.repulsed, CONNECT_ONE_SHOT)
 	await _end_scene()
-	check(await wait_until(func() -> bool: return game.game_over, 8.0) and guide._assault.repulsed == 6, "six barques repoussées, « À suivre… » (%d)" % guide._assault.repulsed)
-	check(game.victory and game.get_end_screen().title_label.text == "À suivre…", "l'écran « À suivre… »")
-	get_tree().paused = false
+	check(await wait_until(func() -> bool: return guide.current() == "porte_banniere", 8.0) and _sunk == 6, "six barques repoussées, la quête suivante commence (%d)" % _sunk)
+	check(guide._corentin != null and guide._corentin.is_seated(), "Corentin attend, assis sur le sable")
 	# les deux quêtes passées sans y toucher : la digue est là, et tout se range
 	guide._dismiss_assault()
-	guide.active = true
 	guide.resume(guide.steps.find("debarquement"))
 	await frames(3)
 	check(guide.in_scene() and guide._line.is_closed(), "reprise au débarquement")

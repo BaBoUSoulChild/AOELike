@@ -455,6 +455,12 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : film des deux quêtes, au temps de lecture réel.
 - B3 (en ligne) : le PO, au téléphone : poser la digue du doigt, poster les archers, mener le navire de guerre.
 
+## Mode Histoire : chapitre 2, quêtes 5 à 8 (#269, 23/12)
+
+- A : `test_story_fumee` (les quatre quêtes de bout en bout, avec les voyages vers l'îlot et retour, puis une visite de l'îlot vide), `test_story_passer` (chaque quête passée sans y toucher ; reprises sur l'îlot et la nuit du pillage), `test_story_digue`, `test_story_kevin`, `test_story`, `test_world`.
+- B2 : film des quatre quêtes, au temps de lecture réel.
+- B3 (en ligne) : le PO, au téléphone : soutenir Corentin jusqu'à l'hôpital, embarquer l'armée, abattre les tentes, éteindre les trois feux, trouver la cabane.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

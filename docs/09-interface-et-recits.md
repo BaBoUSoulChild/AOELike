@@ -266,7 +266,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **Fin** : après la dernière quête en jeu, l'écran « À suivre… ». « Continuer librement » laisse jouer tout de suite, et ouvre [la carte du monde](#la-carte-du-monde). La partie est gardée : la quête suivante y reprendra quand elle sera livrée. La partie s'enregistre et reprend au début de la quête en cours.
 
 ### Le chapitre 2 de l'Histoire
-« Trois coups de corne », demande du PO du 23/12 (décisions 111 à 113, #269). Onze quêtes écrites ; 🟢 les quatre premières sont en jeu, 🔵 les suivantes sont à venir ; [la carte du monde](#la-carte-du-monde) mène déjà à Port-Héron.
+« Trois coups de corne », demande du PO du 23/12 (décisions 111 à 113, #269). Onze quêtes écrites ; 🟢 les huit premières sont en jeu, 🔵 les trois dernières sont à venir ; [la carte du monde](#la-carte-du-monde) mène déjà à Port-Héron.
 
 | Quête | Ce que fait Ewen | Réussie quand |
 |---|---|---|
@@ -274,6 +274,11 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 | Six voiles grises | « Alarme », puis la bannière au bout de la grand-rue. Quarante lances débarquent ; Kevin, chef de Port-Héron, veut l'épée, la forge, le métal et mille pierres par lune. Ewen refuse : trois marées, trois excuses | la scène est finie |
 | Trois marées | la digue est tracée à la craie, d'un quai à l'autre : un tap pose les 16 tronçons et la porte (510 pierres), Ewen, les artisans et cinq villageois 🟡 la bâtissent. Trois vagues se vident dans le cadre. Puis, sur l'îlot, Kevin regarde le mur | la ligne est fermée et la scène finie |
 | Deux coups de corne | « Prendre les archers », puis la bannière derrière la digue : cinq barques grises arrivent. Le navire de guerre les prend de côté. Kevin vient toucher le mur, compte une quatrième excuse et fait sonner le repli ; Corentin reste sur le sable, Bao rapporte la bannière | les six barques sont coulées ou reparties |
+| Le porte-bannière | toucher Corentin, sur le sable : il s'appuie sur Ewen jusqu'à l'hôpital. Le médecin veut dix baies 🟡, cueillies juste derrière. Le vieux marin parle du troisième coup de corne ; Bao s'endort à côté de lui | Corentin est guéri |
+| L'îlot aux pierres | « Prendre l'armée », puis la bannière du port, malgré Nolwenn. La carte du monde s'ouvre : toute l'armée part | on arrive sur l'îlot |
+| Le camp de Kevin | sur l'îlot : six gardes se sauvent, l'armée abat quatre tentes (420 PV 🟡). Dans le camp, des pierres taillées et numérotées, la maquette d'un mur devant des maisons ; puis de la fumée, du côté de la ville | les tentes sont tombées et la scène finie |
+| La ville sans soldats | la nuit : Kevin est entré par le nord. Plus de pierre, plus de métal céleste, plus de Tanguy ; l'or est là. Ewen et cinq habitants 🟡 réparent la forge, une maison et le camp des mineurs, avec Corentin et son seau. À l'aube, sur la digue, il dit pourquoi Kevin veut de la pierre | les trois bâtiments sont réparés |
+| La cabane dans la fumée | la nuit suivante, une fumée violette mène à la sorcière, dans la forêt de l'est. Elle dit où est Kevin, et trois choses dont une fausse. Au retour, la terre tremble un instant et Bao grogne vers la mer | Ewen est à la porte de la ville |
 
 - **Les scènes de dialogue** (`StoryScene`) : deux bandes de cinéma, la vue sur celui qui parle, et en bas son portrait, son nom et sa réplique. Un tap (ou Espace) affiche toute la réplique, le suivant passe à la suite ; sans rien faire, elle vient seule, le temps de lire, à toutes les vitesses de jeu. « Passer la scène » va à la fin. Le reste de l'interface s'efface et la carte ne répond plus ; Échap met en pause.
 - **Le ton** : Ewen plaisante au second degré et change de sujet ; Kevin prend tout au mot et réclame des excuses, qu'il compte. Aucune réplique ne dépasse 60 lettres.
@@ -284,9 +289,11 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 
 - **Le débarquement** ne peut pas être perdu : les barques attendent qu'Ewen soit à la bannière ; celle qui touche le sable débarque quatre lances, qui cognent 16 secondes 🟡 sur le même tronçon. Un peu plus dur (demande du PO, 23/12) : s'il cède, elles passent par la brèche et leur barque repart avec 80 pierres 🟡. Coulée avant, elle ne rapporte rien et son équipage rentre à la nage. La digue percée se rebâtit ; Kevin se vante du trou. Après trois barques repoussées 🟡, Kevin arrive et plus personne ne tire.
 - **Les habitants** quittent la plage avant l'assaut ; les pêcheurs y retournent ensuite.
+- **La ville pillée** l'est une seule fois, même si l'on reprend la partie. Les réparations de cette quête ne coûtent rien : la réserve de pierre est vide, et les mineurs lâchent la pioche jusqu'à l'aube. Le village ne fait pas la fête cette nuit-là.
+- **Corentin**, guéri, reste en ville, devant l'hôpital. **La cabane** de la sorcière reste dans la forêt après la quête 8 : un décor, elle ne jette pas de sort.
 
 ### La carte du monde
-🟢 En jeu (décision 113, #270). L'histoire se passe dans plusieurs **lieux** ; chacun a sa carte, sa ville et sa sauvegarde. Deux aujourd'hui : la ville d'Ewen et Port-Héron. Ils sont décrits dans `resources/monde.cfg`.
+🟢 En jeu (décision 113, #270). L'histoire se passe dans plusieurs **lieux** ; chacun a sa carte, sa ville et sa sauvegarde. Trois aujourd'hui : la ville d'Ewen, Port-Héron et l'îlot aux pierres. Ils sont décrits dans `resources/monde.cfg`.
 
 - **Ouvrir** : le bouton « Carte du monde », en haut à droite, quand aucune quête n'est en cours. Le jeu est en pause. La carte montre les lieux, où est Ewen et où la quête l'attend.
 - **Voyager** : on touche un lieu, on choisit ceux qui partent (sept au plus 🟡, par métier), puis « Voyager ». Ewen et Bao sont toujours du voyage. Le navire traverse la carte en trois secondes 🟡.
@@ -294,6 +301,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **Ce qui suit Ewen** : ses compagnons, son équipement, les techniques découvertes 🟡, la date et l'avancement de l'histoire. Les réserves restent sur place 🟡.
 - **Sauvegarde** : à l'arrivée. « Continuer » reprend là où est Ewen ; une partie d'avant devient la ville d'Ewen.
 - **Port-Héron** (`resources/port_heron.cfg`) : graine 54, 128 × 128 tuiles, onze maisons en bois aux toits d'ardoise, dont plusieurs abîmées, la Maison commune, une caserne, une ferme, un port de pêche, deux barques, du bois flotté, la vase sur la rive, pas une pierre. On peut le visiter avant que l'histoire n'y mène 🟡 : Kevin est encore en mer. Sa digue sera bâtie dans une quête.
+- **L'îlot aux pierres** (`resources/ilot.cfg`) : graine 61, 80 × 80 tuiles, une île d'une trentaine de tuiles au milieu de la mer, le camp de Kevin, pas de village. Il n'est sur la carte qu'à partir de la quête 6. À l'aller, toute l'armée embarque, sans choix à faire ; au retour, personne ne reste sur place. Le camp pris reste en ruine.
 
 ### Réglages du menu
 🔵 Proposé, à régler.

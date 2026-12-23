@@ -121,9 +121,17 @@ func _check_hero() -> void:
 	hero.take_damage(100000.0)
 	check(not hero.is_dead() and hero.health.hp == 1.0, "aucun coup ne le tue")
 	hero.health.heal(INF)
+	_check_strength(1, 60.0, 5.0, "il débute")
 	check(guide.steps.size() == 19 and guide.current() == "arrivee", "dix-neuf quêtes, la première est son arrivée")
 	for id: String in guide.steps:
 		check(Recits.has_section("narrateur.histoire_" + id), "le narrateur raconte la quête « %s »" % id)
+
+func _check_strength(rank: int, pv: float, attack: float, when: String) -> void:
+	check(hero.level() == rank and is_equal_approx(hero.health.max_hp, pv) and is_equal_approx(hero.health.hp, pv) and is_equal_approx(hero.stats.get_stat("attaque"), attack),
+		"%s : niveau %d, %d PV et %d d'attaque (%d, %d et %.1f)" % [when, rank, pv, attack, hero.level(), hero.health.max_hp, hero.stats.get_stat("attaque")])
+
+func _told_level(rank: int) -> bool:
+	return game._toasts._toasts.any(func(t: ToastStack.Toast) -> bool: return t.text.contains("Ewen passe au niveau %d :" % rank))
 
 ## La quête suivante commence : Ewen est sélectionné et la flèche montre le but.
 func _ready_for(step: String) -> void:
@@ -257,6 +265,10 @@ func _check_training() -> void:
 
 func _check_fishing() -> void:
 	await _ready_for("peche")
+	_check_strength(2, 70.0, 6.0, "l'entraînement l'a rendu plus fort")
+	check(_told_level(2), "une notification le dit")
+	await frames(2)
+	check(game._selection_panel._class_label.text == "Jeune guerrier · niveau 2", "et sa fiche aussi")
 	var boat: Variant = guide.target()
 	check(boat is FishingBoat and not (boat as FishingBoat).has_crew(), "la flèche montre la barque vide")
 	game._deselect_all()
@@ -324,6 +336,13 @@ func _check_save() -> void:
 	twin.queue_free()
 	guide.resume(int(d["histoire"]))
 	check(guide.active and guide.current() == "meteorite", "on reprend à la même quête")
+	# une partie d'avant la progression : il y avait déjà toute sa force
+	hero.grow(8)
+	check(hero.level() == 8 and hero.stats.get_stat("attaque") == 14.0, "au huitième niveau, il a toute sa force")
+	hero.health.heal(INF)
+	guide.resume(int(d["histoire"]))
+	_check_strength(2, 70.0, 6.0, "une partie d'avant reprend au niveau de sa quête")
+	check(is_equal_approx(float(hero.life.base["pv"]), 70.0), "son apprentissage part de là")
 
 func _check_meteor() -> void:
 	var people: int = game._villagers.size()
@@ -411,6 +430,7 @@ func _check_sword() -> void:
 	Engine.time_scale = 1.0
 
 func _check_assault() -> void:
+	_check_strength(3, 90.0, 8.0, "l'épée en main, il est prêt pour l'assaut")
 	await _greeted_by_hero()
 	check(await wait_until(func() -> bool: return guide._glide_wait <= 0.0, 25.0), "l'assaut")
 	await frames(2)

@@ -334,6 +334,8 @@ func show_unit(u: Unit) -> void:
 	_retire.visible = not u is Hero  # l'histoire a besoin de lui
 	# un humain a un prénom : on rappelle sa classe à côté
 	_class_label.text = u.get_class_label() if u.get_display_name() != u.get_class_label() else ""
+	if u is Hero:
+		_class_label.text += " · niveau %d" % (u as Hero).level()
 	var human := u as Human
 	_face.visible = human != null
 	_set_value("humeur", "—")

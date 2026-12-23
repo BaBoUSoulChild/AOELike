@@ -22,6 +22,14 @@ func run() -> void:
 	await test_visible_trees_are_drawn()
 	await test_newcomers()
 
+## Le test du moteur se trompe parfois (un point sur deux millions) : il voit
+## dans la silhouette un point qui est hors du rectangle qui la contient.
+func _in_shape(p: Vector2, shape: PackedVector2Array) -> bool:
+	var around := Rect2(shape[0], Vector2.ZERO)
+	for corner: Vector2 in shape:
+		around = around.expand(corner)
+	return around.has_point(p) and Geometry2D.is_point_in_polygon(p, shape)
+
 ## Le calcul complet, sans aucun raccourci : chaque personnage contre chaque
 ## arbre et chaque bâtiment.
 func _slow_covers() -> Dictionary:
@@ -33,7 +41,7 @@ func _slow_covers() -> Dictionary:
 			if not n.is_tree() or n.is_depleted() or n._sprite == null or n.position.y <= h.position.y:
 				continue
 			for probe: Vector2 in game.SEE_THROUGH_PROBES:
-				if Geometry2D.is_point_in_polygon(h.position + probe - n.position, n.get_hit_shape()):
+				if _in_shape(h.position + probe - n.position, n.get_hit_shape()):
 					out[n._sprite] = true
 		for b: Building in get_tree().get_nodes_in_group(Building.GROUP):
 			if not b.built or b.is_walkable() or b._sprite == null or b.position.y <= h.position.y \

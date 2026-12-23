@@ -80,6 +80,7 @@ func _ready() -> void:
 	if stats == null:
 		stats = UnitStats.roll(class_id)
 		stats.values.merge(value("valeurs", {}), true)
+		stats.values.merge(strength_at(1), true)
 	super._ready()
 	health.floor_hp = 1.0
 	life.lifespan = LONG_LIFE
@@ -87,6 +88,38 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	super._process(delta)
 	life.fatigue = 0.0
+
+## Ses forces à ce niveau (niveaux, dans [heros]), de 1 au dernier.
+static func strength_at(rank: int) -> Dictionary:
+	var ranks: Array = value("niveaux", [])
+	return ranks[clampi(rank, 1, ranks.size()) - 1] if not ranks.is_empty() else {}
+
+## Son niveau à la dernière de ces quêtes (progres, dans [heros]).
+static func level_after(quests: Array) -> int:
+	var gains: Dictionary = value("progres", {})
+	var rank: int = 1
+	for quest: String in quests:
+		rank = maxi(rank, int(gains.get(quest, 1)))
+	return rank
+
+## Son niveau, d'après ses points de vie : rien de plus à enregistrer.
+func level() -> int:
+	var rank: int = 1
+	while rank < (value("niveaux", []) as Array).size() and stats.get_stat("pv") >= float(strength_at(rank + 1).get("pv", INF)):
+		rank += 1
+	return rank
+
+## Il passe à ce niveau : ses forces changent, sur sa fiche et au combat. Vrai
+## s'il est plus haut qu'avant. Une partie d'avant peut au contraire le ramener
+## au niveau de sa quête.
+func grow(rank: int) -> bool:
+	var before: int = level()
+	var strength: Dictionary = strength_at(rank)
+	stats.values.merge(strength, true)
+	life.base.merge(strength, true)
+	health.max_hp = maxf(1.0, stats.get_stat("pv"))
+	health.hp = minf(health.hp, health.max_hp)
+	return level() > before
 
 ## « Jeune guerrier » : son surnom, sur sa fiche.
 func get_class_label() -> String:

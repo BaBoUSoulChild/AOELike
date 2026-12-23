@@ -70,7 +70,8 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Mode Histoire : chapitre 2, quêtes 1 et 2** | #269 le retour de l'armée, l'arrivée de Kevin, le refus d'Ewen (décisions 111 et 112) | ✅ fusionné (PR #272) |
 | **Mode Histoire : le monde ouvert** | #270 un lieu, une carte et une sauvegarde ; la carte du monde ; Port-Héron (décision 113) ; suite : les quêtes 3 à 11 (#269) | ✅ fusionné (PR #274) |
 | **Mode Histoire : chapitre 2, quêtes 3 et 4** | #269 la digue sur la plage, le débarquement | ✅ fusionné (PR #275) |
-| **Mode Histoire : chapitre 2, quêtes 5 à 8** | #269 Corentin à l'hôpital, l'îlot aux pierres (troisième lieu du monde), la ville pillée, la sorcière ; trois bulles de l'audit dans la quête 1 ; suite : les quêtes 9 à 11 | à relire (PR #280) |
+| **Mode Histoire : chapitre 2, quêtes 5 à 8** | #269 Corentin à l'hôpital, l'îlot aux pierres (troisième lieu du monde), la ville pillée, la sorcière ; trois bulles de l'audit dans la quête 1 ; suite : les quêtes 9 à 11 | ✅ fusionné (PR #280) |
+| **Mode Histoire : Ewen devient plus fort** | huit niveaux gagnés avec les quêtes, trois au chapitre 1 (décisions 114 et 116) ; suite : les niveaux des chapitres suivants | à relire |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
@@ -980,6 +981,8 @@ La vue du mode Histoire (`StoryGuide`, « La vue d'ensemble ») : `_plan_wide` c
 - L'îlot n'a pas de Maison commune (`maison = false`) : elle existe, cachée et hors de `_buildings`, car le reste du jeu compte sur elle.
 - L'épée d'Ewen ne brille que portée (`GearGlow`, sur `Human.wear`) : ni la forge, ni les scènes ne la montrent posée ou dans la main d'un autre. Le chapitre 3 s'appuie dessus. Un soldat équipé à la forge par le joueur a sa propre lueur.
 - Suite : les quêtes 9 à 11 (le duel, la digue en rond et le tsunami, le départ).
+
+**Les niveaux d'Ewen (décisions 114 et 116).** Dans `[heros]` de `resources/histoire.cfg`, `niveaux` donne ses points de vie et son attaque à chaque niveau, et `progres` le niveau atteint au début d'une quête. `Hero.grow` le pose (fiche, points de vie, `Life.base`), `StoryGuide._grow_hero` l'appelle au début de chaque quête et à la reprise : la quête en cours décide, pas la sauvegarde. `Hero.level` se déduit des points de vie. Un nouveau chapitre ajoute sa quête à `progres` : niveau 4 avec les dernières quêtes du chapitre 2.
 
 **Le monde ouvert (#270, décision 113).** `StoryWorld` (`scripts/story_world.gd`) lit `resources/monde.cfg` et dit où est Ewen (`here`). Un lieu est une partie entière : voyager, c'est enregistrer, puis recharger la scène de jeu ailleurs.
 - `SaveGame.place_path(id)` : un fichier par lieu quitté, à côté de `partie.json`, qui reste la partie en cours. `depart` range le lieu, ouvre l'autre (ou le crée), y pose les voyageurs et les données de `SHARED`. `apply` lit d'abord le commun, puis le lieu. `delete` efface tout.

@@ -126,6 +126,11 @@ var _mood_left: float = 0.0
 var _growl_in: float = 0.0
 ## Il suit Kevin pas à pas, le temps d'une scène.
 var stalking: bool = false
+## Il grogne face à Kevin, de l'autre côté du mur : rend où se tenir.
+var pacing: Callable = Callable()
+## Ce qu'il court chercher, le chemin qui y mène, et ce qu'il rapporte.
+var _errand: PackedVector2Array = PackedVector2Array()
+var _prize: Texture2D = null
 var _stick: Sprite2D = null
 
 func _ready() -> void:
@@ -161,14 +166,38 @@ func act(mood_name: StringName, at: Vector2, seconds: float) -> void:
 	_mood_left = seconds
 	_growl_in = 0.0
 
-func hold_stick(on: bool) -> void:
+func hold_stick(on: bool, art: Texture2D = STICK) -> void:
 	if on and _stick == null:
 		_stick = Sprite2D.new()
-		_stick.texture = STICK
+		_stick.texture = art
 		add_child(_stick)
 	elif not on and _stick != null:
 		_stick.queue_free()
 		_stick = null
+
+## Il file chercher cela, là-bas, et le rapporte à Ewen.
+func fetch(at: Vector2, art: Texture2D) -> void:
+	hold_stick(false)
+	_mood = &""
+	_prize = art
+	_errand = PathGrid.current.find_path(position, at) if PathGrid.current != null else PackedVector2Array()
+	_errand.append(at)
+
+func _run_errand(delta: float) -> void:
+	var step: float = HIDE_SPEED * 1.5 * delta
+	var before: Vector2 = position
+	position = position.move_toward(_errand[0], step)
+	if position.is_equal_approx(_errand[0]):
+		_errand.remove_at(0)
+	_moving = true
+	_face(position - before)
+	if _errand.is_empty():
+		hold_stick(true, _prize)
+		if game != null:
+			game.play_sfx("jappe", position)
+		_last = master.outside_position()
+		_trail = PathGrid.current.find_path(position, _last) if PathGrid.current != null else PackedVector2Array()
+		_trail.append(_last)
 
 func has_stick() -> bool:
 	return _stick != null
@@ -191,8 +220,11 @@ func _process(delta: float) -> void:
 			_run_hop(position, delta)
 		else:
 			_note_steps()
-			_feel(delta)
-			if _mood == &"":
+			if not _errand.is_empty():
+				_run_errand(delta)
+			else:
+				_feel(delta)
+			if _mood == &"" and _errand.is_empty():
 				_play(delta)
 				if _prey == null:
 					_follow(delta)
@@ -294,6 +326,8 @@ func _feel(delta: float) -> void:
 		# du côté d'Ewen que le guide ne voit pas, un peu en retrait
 		var side: float = -1.0 if _mood_at.x > master.outside_position().x else 1.0
 		position = position.move_toward(master.outside_position() + BEHIND * Vector2(side, 1.0), HIDE_SPEED * delta)
+	elif pacing.is_valid():
+		position = position.move_toward(pacing.call(), HIDE_SPEED * delta)
 	elif stalking and position.distance_to(_mood_at) > STALK:
 		position = position.move_toward(_mood_at, HIDE_SPEED * delta)
 	elif not stalking and position.distance_to(_last) > START * 2.0:

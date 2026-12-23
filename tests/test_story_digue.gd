@@ -1,0 +1,150 @@
+extends "res://tests/test_story_kevin.gd"
+
+## Le mode Histoire, chapitre 2, quêtes 3 et 4 (#269) : la digue posée d'un tap
+## sur la plage, le camp de l'îlot, puis les six barques grises, Kevin devant
+## le mur, Corentin oublié sur le sable et Bao qui rapporte la bannière.
+
+func run() -> void:
+	guide = game.tutorial as StoryGuide
+	hero = guide.hero()
+	await frames(3)
+	bao = guide.puppy()
+	_stand_on_the_square()
+	await _check_plan()
+	await _check_dike()
+	await _check_islet()
+	await _check_dawn()
+	await _check_assault()
+	await _check_wall()
+	await _check_after()
+
+func _stand_on_the_square() -> void:
+	hero.stop()
+	hero.position = IsoUtils.tile_to_screen(116.0, 137.0)
+	bao._reappear()
+	guide.index = guide.steps.find("digue")
+	guide._enter_step()
+
+func _end_scene() -> void:
+	await wait_until(func() -> bool:
+		guide.scene.tap()
+		return not guide.scene.playing, 60.0)
+
+func _check_plan() -> void:
+	check(await _play_to("Un mur bas") and guide.scene.current_name() == "Tanguy", "Tanguy propose un mur bas")
+	await _end_scene()
+	var line: DikeLine = guide._line
+	check(line.total() == 17 and line.built() == 0 and not line.is_laid(), "le tracé est à la craie (%d tuiles)" % line.total())
+	check(line.tiles.all(func(t: Vector2i) -> bool: return not game.is_water_tile(t)), "tout entier sur la terre")
+	check(await wait_until(func() -> bool: return guide._glide_wait <= 0.0 and guide.target() == line, 20.0), "la flèche le montre")
+	await shot("trace", line.position, 0.75)
+
+func _check_dike() -> void:
+	var line: DikeLine = guide._line
+	var stone: int = game._stone
+	guide._select_hero()
+	await frames(3)
+	game._handle_tap(IsoUtils.tile_to_screen(110.0, 157.0))
+	await frames(3)
+	check(line.is_laid() and stone - game._stone == 510, "un tap pose toute la ligne (%d pierres)" % (stone - game._stone))
+	check(game.dike_at(line.gate) is DikeGate, "et sa porte")
+	var crew: int = game._villagers.filter(func(h: Human) -> bool: return h.get_build_target() is Dike).size()
+	check(crew >= 7 and hero.get_build_target() is Dike, "Ewen, les artisans et des volontaires s'y mettent (%d)" % crew)
+	# une partie reprise en plein chantier
+	var d: Dictionary = JSON.parse_string(JSON.stringify(SaveGame.capture(game)))
+	check(int(d["histoire"]) == guide.steps.find("digue"), "la sauvegarde garde la quête")
+	Engine.time_scale = 4.0
+	check(await wait_until(func() -> bool: return line.built() >= 7, 60.0), "les tronçons montent (%d)" % line.built())
+	await shot("chantier", line.position, 0.75)
+	check(guide.get_text().contains("/ 17"), "le cadre compte les tronçons")
+	check(guide._tides.visible and guide._tides.gone > 0.0, "les marées descendent")
+	var began: float = guide._tides.gone
+	check(await wait_until(func() -> bool: return guide.in_scene(), 120.0) and line.is_closed(), "la digue est fermée")
+	print("marées passées : %.2f puis %.2f" % [began, guide._tides.gone])
+	check(guide._chat == 4, "on a plaisanté au chantier (%d bulles)" % guide._chat)
+	Engine.time_scale = 1.0
+
+func _check_islet() -> void:
+	check(await _play_to("Avec ma pierre") and guide.scene.current_name() == "Kevin", "sur l'îlot, Kevin regarde le mur")
+	await wait_until(func() -> bool: return false, 1.5)
+	check(game.view_rect(0.0).has_point(guide._camp.talkers[0].position), "la vue a traversé la mer")
+	await shot("ilot", guide._camp.talkers[0].position, 1.0)
+	for t: Extra in guide._camp.talkers + guide._camp.sentries:
+		check(not game.is_water_at(t.position), "%s a les pieds au sec" % t.who)
+	for s: Node2D in guide._camp.ships:
+		check(game.is_water_at(s.position), "un navire au mouillage")
+	await _end_scene()
+
+func _check_dawn() -> void:
+	check(await wait_until(func() -> bool: return guide.current() == "debarquement" and guide.in_scene(), 5.0), "« Deux coups de corne »")
+	check(await _play_to("Personne devant"), "Nolwenn place les archers")
+	await _end_scene()
+	check(await wait_until(func() -> bool: return guide._glide_wait <= 0.0 and guide.target() == guide.army_button, 20.0) \
+		and guide.army_button.text == "Prendre les archers", "la flèche montre « Prendre les archers »")
+	guide.army_button.pressed.emit()
+	await frames(3)
+	check(game._selected_units.size() == 11 and game._selected_units.all(func(h: Human) -> bool: return h is Hero or h.class_id == "archer"),
+		"Ewen et les dix archers (%d)" % game._selected_units.size())
+	check(guide.target() == guide._flag, "puis la bannière")
+	check(not guide._assault.started, "Kevin attend : on prend son temps")
+	game._handle_tap(guide._flag.position)
+	Engine.time_scale = 4.0
+	check(await wait_until(func() -> bool: return guide._joined, 60.0), "Ewen y est, les barques partent")
+	Engine.time_scale = 1.0
+
+func _check_assault() -> void:
+	var a: HeronAssault = guide._assault
+	Engine.time_scale = 2.0
+	check(await wait_until(func() -> bool: return a.boats.size() >= 2, 20.0), "les barques grises arrivent")
+	check(SaveGame.capture(game)["marine"]["raids"].is_empty(), "elles ne s'enregistrent pas")
+	check(await wait_until(func() -> bool: return guide._glide_wait <= 0.0 and guide.target() is WarShip, 15.0), "la flèche montre le navire de guerre")
+	check(await wait_until(func() -> bool: return a._parties.size() > 0 or a.repulsed > 0, 60.0), "la première touche le sable, ou coule avant")
+	await shot("assaut", a.beach() + Vector2(0.0, -60.0), 0.75)
+	var south: Array = game._villagers.filter(func(h: Human) -> bool:
+		return h.class_id == "archer" and not h.is_aboard() and IsoUtils.screen_to_tile(h.position).y > 157.5)
+	check(game._villagers.all(func(h: Human) -> bool: return h.is_aboard() or not DikeLine.on_the_sand(IsoUtils.screen_to_tile(h.position))),
+		"plus aucun habitant sur le sable")
+	check(south.is_empty(), "aucun archer ne passe devant le mur (%d)" % south.size())
+	check(await wait_until(func() -> bool: return a.repulsed >= 1, 90.0), "une barque est repoussée")
+	await shot("nage", a.beach(), 0.9)
+	var t: float = a._time
+	check(await wait_until(func() -> bool: return a.kevin_boat != null, 120.0), "trois repoussées : Kevin vient (%.0f s)" % a._time)
+	print("première à %.0f s, Kevin part à %.0f s" % [t, a._time])
+	check(await wait_until(func() -> bool: return a.kevin_is_here(), 60.0), "sa barque touche le sable sans une flèche")
+	Engine.time_scale = 1.0
+
+func _check_wall() -> void:
+	var a: HeronAssault = guide._assault
+	check(await wait_until(func() -> bool: return guide.in_scene(), 2.0) and a.nearest() == null, "plus personne ne tire")
+	check(await _play_to("Qui a posé ces pierres"), "Kevin s'arrête au pied du mur")
+	check(Boar.tile_distance(a.kevin.position, hero.position) < 3.2, "Ewen est de l'autre côté (%.1f)" % Boar.tile_distance(a.kevin.position, hero.position))
+	check(bao.mood() == &"growl" and IsoUtils.screen_to_tile(bao.position).y < 157.0, "Bao grogne, à l'abri du mur")
+	var smith: Human = guide._cast("tanguy")
+	check(smith != null and Boar.tile_distance(smith.position, hero.position) < 4.0, "Tanguy est là")
+	await shot("mur", a.kevin.position, 1.1)
+	check(guide._line.is_closed(), "le mur a tenu")
+	check(await _play_to("repli"), "Kevin fait sonner le repli")
+	check(await _play_to("oublie"), "on a oublié quelqu'un")
+	check(not a.kevin_is_here() and Extra.find(get_tree(), "corentin") == a.corentin, "Kevin est parti, Corentin reste")
+	check(await _play_to("secours"), "Ewen va le chercher")
+	check(await _play_to("une bannière"), "il plaisante encore")
+	check(bao.has_stick() and Boar.tile_distance(hero.position, a.corentin.position) < 2.5, "Bao rapporte la bannière, Ewen est près de Corentin")
+	await shot("banniere", a.corentin.position, 1.2)
+
+func _check_after() -> void:
+	await _end_scene()
+	check(await wait_until(func() -> bool: return game.game_over, 8.0) and guide._assault.repulsed == 6, "six barques repoussées, « À suivre… » (%d)" % guide._assault.repulsed)
+	check(game.victory and game.get_end_screen().title_label.text == "À suivre…", "l'écran « À suivre… »")
+	get_tree().paused = false
+	# les deux quêtes passées sans y toucher : la digue est là, et tout se range
+	guide._dismiss_assault()
+	guide.active = true
+	guide.resume(guide.steps.find("debarquement"))
+	await frames(3)
+	check(guide.in_scene() and guide._line.is_closed(), "reprise au débarquement")
+	guide.scene.skip()
+	await frames(3)
+	guide.skip()
+	await frames(5)
+	check(game.marine.raid_boats.is_empty() and guide._assault == null, "la quête passée, plus une barque")
+	get_tree().paused = false

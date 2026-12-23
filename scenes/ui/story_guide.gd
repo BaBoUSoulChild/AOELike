@@ -160,6 +160,17 @@ var _seen: Array[String] = []
 var _herons: HeronLanding = null
 ## Le guide au capuchon, aperçu dans les ruines.
 var _spy: Extra = null
+## Le tracé de la digue et ses marées, le camp de l'îlot, et le débarquement.
+var _line: DikeLine = null
+var _tides: TideGauge = null
+var _camp: HeronCamp = null
+var _assault: HeronAssault = null
+## Ce qui se dit au chantier : la bulle suivante.
+var _chat: int = 0
+## Ceux qui bâtissent la digue : ils passent d'un bout à l'autre.
+var _crew: Array[Human] = []
+## Les pêcheurs de la plage, le temps du débarquement : [qui, son banc].
+var _fishers: Array[Array] = []
 ## Le temps qui reste avant que la flèche se montre.
 var _hold: float = 0.0
 
@@ -184,6 +195,9 @@ func _ready() -> void:
 	crest.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	_progress.get_parent().add_child(crest)
 	_progress.get_parent().move_child(crest, 0)
+	_tides = TideGauge.new()
+	_tides.visible = false
+	_progress.get_parent().add_child(_tides)
 	show_button = _add_button("Objectif", "Amener la vue sur ce que montre la flèche", show_goal)
 	army_button = _add_button("Prendre l'armée", "Sélectionner Ewen et tous vos soldats, archers et chevaliers", _take_army)
 	hero_button = _add_button("Où est %s ?" % Hero.value("nom", "Ewen"), "Sélectionner Ewen et ramener la vue sur lui", take_hero)
@@ -239,7 +253,10 @@ func _enter_step() -> void:
 	if waiting:
 		return  # une partie reprise : la ville n'est pas encore là
 	show_button.visible = true
-	army_button.visible = current() in ["assaut", "retour"]
+	army_button.visible = current() in ["assaut", "retour", "debarquement"]
+	army_button.text = "Prendre les archers" if current() == "debarquement" else "Prendre l'armée"
+	army_button.tooltip_text = "Sélectionner Ewen et tous vos archers" if current() == "debarquement" else "Sélectionner Ewen et tous vos soldats, archers et chevaliers"
+	_tides.visible = current() == "digue"
 	_seen.clear()
 	# la flèche passe devant le panneau des recherches
 	pointer.z_index = 1 if current() == "recherche" else 0
@@ -297,13 +314,35 @@ func _enter_step() -> void:
 			_herons.sailing = true
 			if game.music != null:
 				game.music.play("tension")
+		"digue":
+			_chat = 0
+			_crew.clear()
+			_tides.gone = 0.0
+			_draw_line()
+			_provide(_line.cost())
+			_gather(["tanguy", "nolwenn", "soizic"])
+		"debarquement":
+			_joined = false
+			_draw_line()
+			_line.finish()
+			_dismiss_herons()
+			_call_camp()
+			_camp.show_people(false)
+			_assault = HeronAssault.new()
+			game.add_child(_assault)
+			_assault.setup(game)
+			_clear_beach()
+			_gather(["nolwenn"])
+			if game.music != null:
+				game.music.play("tension")
 	if current() != "arrivee":
 		_greet_player()
 	_say(hero(), "ewen")
 	_shown_phase = phase()
 	super._enter_step()
-	if current() == "retour":
-		_play_scene("scene_ruines", str(Recits.value("narrateur.histoire_retour", "premiere", "")))
+	var opening: String = {"retour": "scene_ruines", "digue": "scene_plan", "debarquement": "scene_aube"}.get(current(), "")
+	if opening != "":
+		_play_scene(opening, str(Recits.value("narrateur.histoire_" + current(), "premiere", "")))
 	# les boutons de la quête changent la largeur du cadre ; sa hauteur suit,
 	# une fois le texte replié à cette largeur
 	for i in 2:
@@ -386,6 +425,13 @@ func next() -> void:
 				_dismiss_herons()
 			if game.alarm_on:
 				game.end_alarm()
+		"digue":
+			_line.finish()
+		"debarquement":
+			_puppy_free()
+			_back_to_the_beach()
+			if not is_step_done("debarquement"):
+				_dismiss_assault()
 	if current() != "assaut" and not hero().is_aboard():
 		hero().stop()
 	if _flag != null:
@@ -397,6 +443,12 @@ func next() -> void:
 ## L'histoire quittée au milieu d'une scène : Port-Héron s'en va.
 func stop() -> void:
 	_dismiss_herons()
+	_dismiss_assault()
+	if _camp != null and is_instance_valid(_camp):
+		_camp.clear()
+	if _line != null:
+		_line.queue_free()
+		_line = null
 	_saved = -1
 	if _puppy != null:
 		_puppy_free()
@@ -418,6 +470,8 @@ func _play_scene(key: String, tale: String = "") -> void:
 	game.let_go_of_view()
 	_lines.clear()
 	pointer.clear()
+	if not scene.is_node_ready():
+		await scene.ready  # une partie reprise au début d'une quête à scène
 	scene.game = game
 	scene.move_to_front()
 	scene.play(lines)
@@ -426,6 +480,7 @@ func _play_scene(key: String, tale: String = "") -> void:
 
 ## La vue est rendue au joueur ; la quête reprend là où elle en est.
 func _on_scene_ended() -> void:
+	_folded_for = []  # sa fiche se rouvre avec lui : à réduire de nouveau
 	_zoom_last = 0.0
 	_zoom_to = 0.0
 	_own_zoom = false
@@ -539,11 +594,72 @@ func _gesture(what: String) -> Callable:
 			_gather(["nolwenn", "soizic"])
 			scene.look = _hero_place
 			return _after(2.2)
+		"ilot":
+			_dismiss_herons()
+			_call_camp()
+			_camp.show_people(true)
+			# pendant ce temps, Ewen quitte le chantier : l'aube le trouvera là
+			hero().order_move(IsoUtils.tile_to_screen(112.5, 153.0))
+			scene.zoom = 1.0
+			scene.look = func() -> Vector2: return _camp.talkers[0].position
+			return _after(2.0)
+		"deux_cornes":
+			bao.act(&"growl", _assault.beach(), 5.0)
+			_call_smith()  # dès l'aube : il travaille parfois loin de la plage
+			game.play_sfx("corne")
+			get_tree().create_timer(1.3, true, false, true).timeout.connect(func() -> void: game.play_sfx("corne"))
+			scene.zoom = 0.8
+			scene.look = _assault.beach
+			return _after(3.4)
+		"au_mur":
+			_assault.walk_to_wall()
+			hero().order_move(HeronAssault.spot("ewen_mur"))
+			var smith: Human = _call_smith()
+			# Bao le suit pas à pas, de l'autre côté du mur
+			bao.pacing = func() -> Vector2:
+				var foot: Vector2 = IsoUtils.screen_to_tile(_assault.kevin.position) if _assault.kevin_is_here() else Vector2(114.0, 0.0)
+				var row: Vector2 = IsoUtils.screen_to_tile(HeronAssault.spot("ewen_mur"))
+				return IsoUtils.tile_to_screen(foot.x - 0.9, row.y + 0.4)
+			scene.zoom = 1.1
+			scene.look = func() -> Vector2: return _assault.kevin.position
+			return func() -> bool:
+				if scene._shown < 14.0 and (not _assault.kevin.is_there() or hero()._moving or (smith != null and smith._moving)):
+					return false
+				_assault.kevin.face(hero().position)
+				_face(hero(), _assault.kevin.position)
+				_face(_cast("tanguy"), _assault.kevin.position)
+				return true
+		"repli":
+			game.play_sfx("corne")
+			_assault.retreat()
+			scene.zoom = 0.9
+			scene.look = func() -> Vector2: return _assault.kevin.position if _assault.kevin_is_here() else _assault.beach()
+			return func() -> bool: return _assault.kevin_left() or scene._shown > 12.0
+		"oublie":
+			bao.pacing = Callable()
+			_gather(["nolwenn"])
+			scene.zoom = 1.3
+			scene.look = func() -> Vector2: return _assault.corentin.position
+			return _after(2.2)
+		"secours":
+			hero().order_move(HeronAssault.spot("secours"))
+			bao.fetch(HeronAssault.spot("banniere_eau"), load("res://assets/shared/units/bao_banniere.png"))
+			scene.zoom = 1.1
+			scene.look = func() -> Vector2: return (hero().position + _assault.corentin.position) * 0.5
+			return func() -> bool:
+				if scene._shown < 16.0 and (hero()._moving or not bao.has_stick() or bao.is_walking()):
+					return false
+				_face(hero(), bao.position)
+				return true
 	return Callable()
 
 ## Le geste en cours, tout de suite à sa fin.
 func _hurry(what: String) -> void:
 	match what:
+		"au_mur":
+			_assault.settle()
+		"repli":
+			_assault.finish_retreat()
 		"colonne":
 			_herons.settle()
 		"forge":
@@ -553,6 +669,13 @@ func _hurry(what: String) -> void:
 				_herons.guide.arrive()
 		_:
 			scene._shown = 60.0
+
+## Tanguy vient à sa place, derrière la digue.
+func _call_smith() -> Human:
+	var smith: Human = _cast("tanguy")
+	if smith != null and Boar.tile_distance(smith.position, HeronAssault.spot("tanguy_mur")) > 0.5:
+		smith.order_move(HeronAssault.spot("tanguy_mur"))
+	return smith
 
 func _after(seconds: float) -> Callable:
 	return func() -> bool: return scene._shown >= seconds
@@ -601,8 +724,78 @@ func _dismiss_herons() -> void:
 		_herons.clear()
 	_herons = null
 
+## La craie de la digue, sur la plage.
+func _draw_line() -> void:
+	if _line == null or not is_instance_valid(_line):
+		_line = DikeLine.new()
+		_line.setup(game)
+		game._units_container.add_child(_line)
+		game._units_container.move_child(_line, 0)
+
+func _call_camp() -> void:
+	if _camp == null or not is_instance_valid(_camp):
+		_camp = HeronCamp.new()
+		game.add_child(_camp)
+		_camp.setup(game)
+
+func _dismiss_assault() -> void:
+	if _assault != null and is_instance_valid(_assault):
+		_assault.clear()
+	_assault = null
+
+## Ewen, les artisans et quelques volontaires posent la digue et s'y mettent.
+func _lay_line() -> void:
+	_provide(_line.cost())
+	var crew: Array[Human] = [hero()]
+	crew.append_array(_artisans())
+	var help: Array[Human] = game._villagers.filter(func(h: Human) -> bool:
+		return h.class_id == "villageois" and h.can_be_picked() and not h.is_aboard())
+	var at: Vector2 = _line.position
+	help.sort_custom(func(a: Human, b: Human) -> bool:
+		if a.is_idle() != b.is_idle():
+			return a.is_idle()
+		return a.position.distance_squared_to(at) < b.position.distance_squared_to(at))
+	var digger: Human = _cast("mineur")
+	if digger != null and help.has(digger):
+		help.erase(digger)
+		help.push_front(digger)
+	for h: Human in help.slice(0, int(texts().get_value("digue", "batisseurs", 5))):
+		crew.append(h)
+	_line.lay(crew)
+	_crew = crew
+	_glide_wait = LINGER
+
+## Plus personne sur le sable avant l'assaut : tous derrière le mur.
+func _clear_beach() -> void:
+	_fishers.clear()
+	var n: int = 0
+	for h: Human in game._villagers:
+		var t: Vector2 = IsoUtils.screen_to_tile(h.position)
+		if h is Hero or not h.can_be_picked() or h.is_aboard() or not DikeLine.on_the_sand(t):
+			continue
+		if h._is_fishing():
+			_fishers.append([h, h._target_resource])
+		h.order_move(IsoUtils.tile_to_screen(109.0 + (n % 5) * 0.9, 153.2 - floorf(n / 5.0)))
+		n += 1
+
+func _back_to_the_beach() -> void:
+	for f: Array in _fishers:
+		if is_instance_valid(f[0]) and is_instance_valid(f[1]) and (f[0] as Human).is_idle():
+			(f[0] as Human).go_collect(f[1], game._town_center.get_deposit_position())
+	_fishers.clear()
+
+## Au chantier, une bulle quand la digue avance.
+func _run_chat() -> void:
+	var said: Array = texts().get_value("digue", "bulles", [])
+	if _chat < said.size() and _lines.is_empty() and _line.built() >= 1 + _chat * 2:
+		var who: String = str(said[_chat][0])
+		_lines.append({"qui": hero() if who == "ewen" else _cast(who), "texte": Encyclopedia.french_spacing(str(said[_chat][1])),
+			"attente": 0.4 if _chat == 0 else 1.5, "patience": LINE_PATIENCE})
+		_chat += 1
+
 func _puppy_free() -> void:
 	_puppy.stalking = false
+	_puppy.pacing = Callable()
 	_puppy.hold_stick(false)
 	_puppy.act(&"", _puppy.position, 0.0)
 
@@ -851,6 +1044,29 @@ func _run_help(delta: float) -> void:
 					_herons.advance(float(texts().get_value("kevin", "attente", 11.0)))
 				if _joined and _near_flag() and not h._moving:
 					_play_scene("scene_rencontre")
+		"digue":
+			if _line.is_laid():
+				_tides.gone += 3.0 * delta / float(texts().get_value("digue", "marees", 150.0))
+				_run_chat()
+				for v: Human in _crew:
+					if is_instance_valid(v) and v.is_idle() and v.can_be_picked():
+						var left: Dike = _line.next_site(v.position)
+						if left != null:
+							v.go_build(left)
+				if _line.is_closed():
+					if game.music != null:
+						game.music.quest_done()
+					_play_scene("scene_ilot")
+		"debarquement":
+			# lui à la bannière, les archers se rangent autour
+			if not _joined and h.is_move_ordered() and h._target != _flag.position and Boar.tile_distance(h._target, _flag.position) < 4.0:
+				h.order_move(_flag.position)
+			if not _joined and _near_flag() and not h._moving:
+				_joined = true
+				_assault.start()
+				_glide_wait = LINGER
+			if _assault.kevin_is_here() and not _seen.has("scene_mur"):
+				_play_scene("scene_mur")
 
 func _greet(class_id: String) -> void:
 	_greeted = true
@@ -1264,6 +1480,10 @@ func _is_busy() -> bool:
 			return h._moving and not _joined
 		"retour", "kevin":
 			return h._moving and (_joined or current() == "retour")
+		"digue":
+			return h.is_building() or h.get_build_target() != null
+		"debarquement":
+			return h._moving and not _joined
 		"entrainement":
 			return h._moving or h.is_training()
 		"peche":
@@ -1325,7 +1545,26 @@ func phase() -> int:
 			if not _joined:
 				return 0
 			return 2 if _near_flag() else (1 if busy else (1 if ask == 0 else ask))
+		"digue":
+			if _line.is_laid():
+				return 1 if busy or ask == 0 else ask
+			return ask
+		"debarquement":
+			if _joined:
+				return 2 if _idle_ship() != null else 3
+			if busy:
+				return 1
+			return 1 if _has_hero() and game._selected_units.size() >= SQUAD else 0
 	return 0
+
+## Le navire de guerre, s'il a un équipage et qu'il ne se bat pas encore.
+func _idle_ship() -> WarShip:
+	if _assault == null or _assault.nearest() == null:
+		return null
+	for b: Boat in game.marine.boats:
+		if b is WarShip and is_instance_valid(b) and not b.is_dead() and b.has_crew():
+			return b as WarShip if (b as WarShip).get_attack_target() == null else null
+	return null
 
 func instruction_text(id: String) -> String:
 	var key: String = "doigt" if touch else "souris"
@@ -1334,7 +1573,17 @@ func instruction_text(id: String) -> String:
 		return str(texts().get_value("general", "reprendre_doigt" if touch else "reprendre", ""))
 	var all: Variant = texts().get_value(id, key, "")
 	return str((all as Array)[clampi(p, 0, (all as Array).size() - 1)] if all is Array else all) \
-		.replace("{nombre}", str(_count())).replace("{total}", str(_metal_wanted() if id == "metal" else _fish_wanted()))
+		.replace("{nombre}", str(_count())).replace("{total}", str(_total(id)))
+
+func _total(id: String) -> int:
+	match id:
+		"metal":
+			return _metal_wanted()
+		"digue":
+			return _line.total() if _line != null else 0
+		"debarquement":
+			return _assault.total() if _assault != null else 0
+	return _fish_wanted()
 
 ## Le nombre de la consigne ; quand il change, le cadre se met à jour.
 func _count() -> int:
@@ -1355,6 +1604,10 @@ func _count() -> int:
 			return floori(f.ratio() * 100.0) if f != null else 0
 		"assaut":
 			return game.enemy_camp.producers_left()
+		"digue":
+			return _line.built()
+		"debarquement":
+			return _assault.repulsed if _assault != null else 0
 	return 0
 
 func _training_time() -> float:
@@ -1388,6 +1641,10 @@ func is_step_done(id: String) -> bool:
 			return _seen.has("scene_place") and not in_scene()
 		"kevin":
 			return _seen.has("scene_rencontre") and not in_scene()
+		"digue":
+			return _seen.has("scene_ilot") and not in_scene()
+		"debarquement":
+			return _seen.has("scene_mur") and not in_scene() and _assault != null and _assault.is_over()
 	return false
 
 # --- Ce qu'il faut toucher ------------------------------------------------------------
@@ -1413,7 +1670,17 @@ func sends_to(world_pos: Vector2) -> bool:
 		return game._find_resource_at(world_pos) == goal
 	if goal is Boat:
 		return game.marine.boat_at(world_pos, true) == goal
+	if goal is DikeLine:
+		return (goal as DikeLine).touch_test(world_pos)
 	return goal is StoryFlag and (goal as StoryFlag).touch_test(world_pos)
+
+## Un ordre que la quête exécute elle-même : toucher le tracé pose la digue.
+func takes_order(world_pos: Vector2) -> bool:
+	if not active or waiting or in_scene() or current() != "digue" or not _has_hero() \
+			or _line.is_laid() or not _line.touch_test(world_pos):
+		return false
+	_lay_line()
+	return true
 
 ## Où va l'ordre donné ici : toucher la bannière, même en haut du tissu,
 ## envoie Ewen à son pied.
@@ -1460,6 +1727,15 @@ func _goal(p: int) -> Variant:
 			return [army_button, _flag][clampi(p, 0, 1)]
 		"kevin":
 			return [game.get_alarm_button(), _flag, null][clampi(p, 0, 2)]
+		"digue":
+			return _line if not _line.is_laid() else _line.next_site(hero().position)
+		"debarquement":
+			if p < 2:
+				return [army_button, _flag][maxi(0, p)]
+			var ship: WarShip = _idle_ship()
+			if ship == null:
+				return null
+			return _assault.nearest() if game.marine.selected.has(ship) else ship
 	return null
 
 func _research_target() -> Variant:
@@ -1500,7 +1776,10 @@ func _next_assault() -> void:
 	_to_fell = left
 
 func _take_army() -> void:
-	game.select_army()
+	if current() == "debarquement":
+		game.select_army(["archer"])
+	else:
+		game.select_army()
 	show_goal()
 
 ## « Objectif » : la vue va sur le but de la quête, à tout moment ; un cercle
@@ -1542,6 +1821,13 @@ func goal_place() -> Vector2:
 		"kevin":
 			if not _joined and _herons != null:
 				return _herons.fleet_place()
+			place = _flag
+		"digue":
+			place = _line
+		"debarquement":
+			if _joined:
+				var ship: WarShip = _idle_ship()
+				return ship.position if ship != null and not game.marine.selected.has(ship) else _assault.beach()
 			place = _flag
 		_:
 			var goal: Variant = _goal(maxi(0, phase()))

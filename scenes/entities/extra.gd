@@ -17,11 +17,17 @@ const FPS: float = 7.0
 ## L'image de la marche où les pieds sont joints : arrêté.
 const REST: int = 1
 const FADE_TIME: float = 0.6
+const JAB: float = 9.0
+const JAB_RATE: float = 5.2
 
 static var _art: Dictionary = {}
 
 var who: String = ""
 var walking: bool = false
+## Il donne des coups de lance devant lui.
+var jabbing: bool = false
+## Assis ou blessé : ce dessin-là, et plus de marche.
+var _seat: Texture2D = null
 var _sector: int = 6
 var _time: float = 0.0
 var _path: PackedVector2Array = PackedVector2Array()
@@ -63,6 +69,10 @@ func walk(path: PackedVector2Array, speed: float) -> void:
 	_path = path
 	_speed = speed
 	walking = not path.is_empty()
+
+func sit_down(art: Texture2D) -> void:
+	_seat = art
+	jabbing = false
 
 func is_there() -> bool:
 	return _path.is_empty()
@@ -114,6 +124,12 @@ func _process(delta: float) -> void:
 	_show()
 
 func _show() -> void:
+	if _seat != null:
+		_sprite.texture = _seat
+		_sprite.region_rect = Rect2(Vector2.ZERO, FRAME)
+		_sprite.flip_h = false
+		_sprite.offset = -FOOT
+		return
 	var pick: Array = UnitAnimations.MIRROR_5[_sector]
 	_sprite.texture = strips(who)[pick[0]]
 	var f: int = int(_time * FPS) % 4 if walking else REST
@@ -121,3 +137,4 @@ func _show() -> void:
 	_sprite.flip_h = pick[1]
 	# retourné, le dessin garde son pied au même point
 	_sprite.offset.x = -FOOT.x if not pick[1] else FOOT.x - FRAME.x
+	_sprite.position = Vector2.RIGHT.rotated(_sector * PI / 4.0) * JAB * maxf(0.0, sin(_time * JAB_RATE)) if jabbing else Vector2.ZERO

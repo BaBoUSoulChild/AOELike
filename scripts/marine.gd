@@ -1005,7 +1005,7 @@ func to_dict() -> Dictionary:
 
 ## Les barques de pillards encore à flot, dans l'ordre de la sauvegarde.
 func sailing_raid_boats() -> Array[RaidBoat]:
-	return raid_boats.filter(func(b: Variant) -> bool: return is_instance_valid(b) and not (b as RaidBoat).is_dead())
+	return raid_boats.filter(func(b: Variant) -> bool: return is_instance_valid(b) and not b is HeronBoat and not (b as RaidBoat).is_dead())
 
 ## Le rang de ce bateau dans la sauvegarde, pour y remettre ses occupants.
 func index_of(boat: Boat) -> int:

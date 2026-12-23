@@ -31,6 +31,7 @@ const MEDAL_PIXEL: Vector2 = Vector2(14.0, 26.0)
 ## Le fond du médaillon, crème, et l'épaisseur de son bord.
 const MEDAL_FILL: Color = Color(0.98, 0.95, 0.89)
 const MEDAL_RIM: float = 1.5
+const PUPPY_SIZE: float = 0.75
 ## La tête de chaque classe (class_id) ; le pillard a celle du soldat.
 const HEADS: Dictionary = {
 	"villageois": preload("res://assets/shared/ui/far_villager.png"),
@@ -134,6 +135,12 @@ func _draw() -> void:
 		if u != null and not u.is_dead() and u.visible and view.has_point(u.position):
 			units.append(u)
 	units.sort_custom(func(a: Unit, b: Unit) -> bool: return a.position.y < b.position.y)
+	# Bao, le chiot d'Ewen : le même médaillon, un peu plus petit, derrière son maître
+	for node: Node in get_tree().get_nodes_in_group(Puppy.GROUP):
+		var at: Vector2 = (node as Node2D).position - Vector2(0.0, MEDAL_RADIUS * PUPPY_SIZE * k)
+		draw_circle(at, (MEDAL_RADIUS * PUPPY_SIZE + MEDAL_RIM) * k, COLOR_OWN)
+		draw_circle(at, MEDAL_RADIUS * PUPPY_SIZE * k, MEDAL_FILL)
+		draw_texture_rect(Puppy.FAR_HEAD, Rect2(at - MEDAL_PIXEL * PUPPY_SIZE * k, Puppy.FAR_HEAD.get_size() * PUPPY_SIZE * k), false)
 	for u: Unit in units:
 		var head: Texture2D = head_for(u)
 		if head != null:

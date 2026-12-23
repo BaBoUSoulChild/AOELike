@@ -137,6 +137,8 @@ var _own_zoom: bool = false
 var _close: float = 0.0
 ## Le temps qui reste avant le coucou d'Ewen (0 : pas de coucou à venir).
 var _hello: float = 0.0
+## Bao, le chiot d'Ewen.
+var _puppy: Puppy = null
 ## Le temps qui reste avant que la vue recule autour de lui.
 var _hello_back: float = 0.0
 ## La vue d'ensemble choisie : son zoom, et où tombe son milieu à l'écran.
@@ -340,6 +342,17 @@ func hero() -> Hero:
 			_hero = StoryVillage.add_hero(game)
 		_hero.collected.connect(_on_hero_brought)
 	return _hero
+
+## Bao suit Ewen partout ; après une reprise, il reparaît à côté de lui.
+func puppy() -> Puppy:
+	return _puppy
+
+func _call_puppy() -> void:
+	if _puppy == null:
+		_puppy = Puppy.new()
+		game._units_container.add_child(_puppy)
+	if _puppy.master != hero():
+		_puppy.join(hero(), game)
 
 func _on_hero_brought(type: int, _amount: int) -> void:
 	if current() == "or" and type == ResourceNode.Type.GOLD:
@@ -563,6 +576,7 @@ func _process(delta: float) -> void:
 			_hold = maxf(0.0, _hold - delta / maxf(0.01, Engine.time_scale))
 		if not waiting:
 			_show_name()
+			_call_puppy()
 		var real: float = delta / maxf(0.01, Engine.time_scale)
 		_run_zoom(real)
 		_run_march(delta)

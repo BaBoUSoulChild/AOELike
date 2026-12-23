@@ -1,0 +1,257 @@
+extends Node2D
+
+class_name Puppy
+
+## Bao, le chiot d'Ewen (mode Histoire, demande du PO du 23/12) : un croisé
+## labrador noir au collier bleu, qui suit son maître partout. Il marche dans
+## ses pas, monte à la proue de sa barque, l'attend à la porte des bâtiments,
+## s'assied quand il s'arrête, s'endort si cela dure, et jappe quand Ewen fait
+## coucou.
+##
+## Ce n'est pas une unité : rien ne le vise, il ne compte pas dans la
+## population, ne se sélectionne pas et ne s'enregistre pas (il reparaît à
+## côté d'Ewen à la reprise). Dessins : tools/pixel-art/make_bao.py.
+
+const GROUP: StringName = &"puppies"
+const FAR_HEAD: Texture2D = preload("res://assets/shared/ui/far_bao.png")
+const FRAME: Vector2 = Vector2(48.0, 48.0)
+## Le point au sol, dans une image.
+const FOOT: Vector2 = Vector2(24.0, 38.0)
+## Ses dessins : 5 directions, les 3 autres en miroir.
+const ART: Dictionary = {
+	&"stand": [preload("res://assets/shared/units/bao_stand_e.png"), preload("res://assets/shared/units/bao_stand_se.png"), preload("res://assets/shared/units/bao_stand_s.png"), preload("res://assets/shared/units/bao_stand_ne.png"), preload("res://assets/shared/units/bao_stand_n.png")],
+	&"walk": [preload("res://assets/shared/units/bao_walk_e.png"), preload("res://assets/shared/units/bao_walk_se.png"), preload("res://assets/shared/units/bao_walk_s.png"), preload("res://assets/shared/units/bao_walk_ne.png"), preload("res://assets/shared/units/bao_walk_n.png")],
+	&"sit": [preload("res://assets/shared/units/bao_sit_e.png"), preload("res://assets/shared/units/bao_sit_se.png"), preload("res://assets/shared/units/bao_sit_s.png"), preload("res://assets/shared/units/bao_sit_ne.png"), preload("res://assets/shared/units/bao_sit_n.png")],
+	&"sleep": [preload("res://assets/shared/units/bao_sleep_e.png"), preload("res://assets/shared/units/bao_sleep_se.png"), preload("res://assets/shared/units/bao_sleep_s.png"), preload("res://assets/shared/units/bao_sleep_ne.png"), preload("res://assets/shared/units/bao_sleep_n.png")],
+	&"bark": [preload("res://assets/shared/units/bao_bark_e.png"), preload("res://assets/shared/units/bao_bark_se.png"), preload("res://assets/shared/units/bao_bark_s.png"), preload("res://assets/shared/units/bao_bark_ne.png"), preload("res://assets/shared/units/bao_bark_n.png")],
+}
+const FPS: Dictionary = {&"stand": 6.0, &"walk": 9.0, &"sit": 5.0, &"sleep": 1.0, &"bark": 5.0}
+## Sa place à la proue d'une barque, par direction dessinée, depuis le milieu
+## du bateau.
+const BOW: Array[Vector2] = [Vector2(38.0, -9.0), Vector2(20.0, 0.0), Vector2(0.0, 9.0), Vector2(26.0, -26.0), Vector2(0.0, -42.0)]
+
+## Il s'arrête à cette distance d'Ewen, comptée sur ses pas, et repart quand
+## elle dépasse START : en pixels.
+const STOP: float = 46.0
+const START: float = 72.0
+## Où il reparaît, autour d'Ewen, du mieux au moins bien.
+const SIDES: Array[Vector2] = [Vector2(-0.9, 0.3), Vector2(0.9, 0.3), Vector2(-0.7, -0.4), Vector2(0.7, -0.4), Vector2(0.0, -0.6), Vector2(0.0, 0.6)]
+## Un pas d'Ewen retenu tous les tant de pixels.
+const STEP: float = 10.0
+## Plus il est loin, plus il court : tant de fois son retard par seconde,
+## entre ces deux vitesses.
+const CATCH_UP: float = 4.0
+const MIN_SPEED: float = 70.0
+const MAX_SPEED: float = 700.0
+## Ewen a changé de place d'un coup (il descend de barque, sort d'un
+## bâtiment) : le chiot cherche son propre chemin ; de trop loin, il reparaît
+## à côté de lui.
+const JUMP: float = 120.0
+const LOST: float = 1500.0
+## Arrêté, il s'assied, puis s'endort, après tant de secondes.
+const SIT_AFTER: float = 0.8
+const SLEEP_AFTER: float = 14.0
+## Le bond pour monter à bord ou en descendre.
+const HOP_TIME: float = 0.35
+const HOP_HEIGHT: float = 26.0
+
+var master: Hero = null
+var game: Node = null
+
+## Les pas d'Ewen qu'il n'a pas encore suivis, du plus vieux au plus récent.
+var _trail: PackedVector2Array = PackedVector2Array()
+var _last: Vector2 = Vector2.INF
+var _moving: bool = false
+var _still: float = 0.0
+var _sector: int = 1
+var _clip: StringName = &"sit"
+var _time: float = 0.0
+var _aboard: bool = false
+var _barked: bool = false
+var _hop: float = 0.0
+var _hop_from: Vector2 = Vector2.ZERO
+## La hauteur de son dessin au-dessus de son pied : à bord, en plein bond.
+var _lift: float = 0.0
+var _sprite: Sprite2D = null
+
+func _ready() -> void:
+	add_to_group(GROUP)
+	_sprite = Sprite2D.new()
+	_sprite.centered = false
+	_sprite.region_enabled = true
+	add_child(_sprite)
+	_show()
+
+## Il attend au pied d'Ewen.
+func join(hero: Hero, the_game: Node) -> void:
+	master = hero
+	game = the_game
+	_reappear()
+
+func is_aboard() -> bool:
+	return _aboard
+
+func is_walking() -> bool:
+	return _moving
+
+func clip() -> StringName:
+	return _clip
+
+func _process(delta: float) -> void:
+	if master == null or not is_instance_valid(master):
+		return
+	_time += delta
+	_lift = 0.0
+	if master.is_aboard():
+		_ride(master.get_boat(), delta)
+	else:
+		if _aboard:
+			_land()
+		if _hop > 0.0:
+			_run_hop(position, delta)
+		else:
+			_note_steps()
+			_follow(delta)
+	_pick_clip(delta)
+	_show()
+
+# --- À pied --------------------------------------------------------------------
+func _reappear() -> void:
+	_trail.clear()
+	_last = master.outside_position()
+	position = _place_beside()
+	_moving = false
+	_still = 0.0
+
+## À côté d'Ewen, là où ni un mur ni l'eau ne gêne ; à défaut, à ses pieds.
+func _place_beside() -> Vector2:
+	var grid: PathGrid = PathGrid.current
+	for side: Vector2 in SIDES:
+		var p: Vector2 = _last + side * STOP
+		if grid == null or not grid.is_blocked_at(p):
+			return p
+	return _last
+
+func _note_steps() -> void:
+	var at: Vector2 = master.outside_position()
+	var gap: float = at.distance_to(_last)
+	if gap < STEP:
+		return
+	if gap > JUMP:
+		_trail.clear()
+		if position.distance_to(at) > LOST:
+			_last = at
+			_reappear()
+			return
+		if PathGrid.current != null:
+			_trail = PathGrid.current.find_path(position, at)
+	_last = at
+	_trail.append(at)
+
+## Ce qui lui reste à courir, en suivant les pas d'Ewen.
+func _way_left() -> float:
+	var out: float = 0.0
+	var from: Vector2 = position
+	for p: Vector2 in _trail:
+		out += from.distance_to(p)
+		from = p
+	return out
+
+func _follow(delta: float) -> void:
+	var left: float = _way_left()
+	# tout près à vol d'oiseau (Ewen revient sur ses pas) : inutile de faire le tour
+	if not _moving and left > START and position.distance_to(_last) < STOP:
+		_trail = PackedVector2Array([_last])
+		left = position.distance_to(_last)
+	if left > START:
+		_moving = true
+	elif left <= STOP + 0.5:
+		_moving = false
+	if not _moving:
+		return
+	var step: float = minf(clampf((left - STOP) * CATCH_UP, MIN_SPEED, MAX_SPEED) * delta, left - STOP)
+	var before: Vector2 = position
+	while step > 0.0 and not _trail.is_empty():
+		var d: float = position.distance_to(_trail[0])
+		if d > step:
+			position = position.move_toward(_trail[0], step)
+			break
+		position = _trail[0]
+		_trail.remove_at(0)
+		step -= d
+	_face(position - before)
+
+func _face(dir: Vector2) -> void:
+	if dir.length_squared() > 0.01:
+		_sector = posmod(roundi(dir.angle() / (PI / 4.0)), 8)
+
+# --- En barque --------------------------------------------------------------------
+## Assis à la proue, tourné comme le bateau. Son pied est posé juste devant
+## celui du bateau, pour être dessiné par-dessus.
+func _ride(boat: Boat, delta: float) -> void:
+	if not _aboard:
+		_aboard = true
+		_trail.clear()
+		_moving = false
+		_start_hop(position)
+	_sector = posmod(roundi((boat.heading() * Vector2(1.0, 2.0)).angle() / (PI / 4.0)), 8)
+	var pick: Array = UnitAnimations.MIRROR_5[_sector]
+	var bow: Vector2 = BOW[pick[0]] * Vector2(-1.0 if pick[1] else 1.0, 1.0)
+	var foot: Vector2 = boat.position + Vector2(bow.x, 1.0)
+	if _hop > 0.0:
+		_run_hop(foot, delta)
+	else:
+		position = foot
+	_lift += (1.0 - bow.y) - (0.0 if boat.aground else boat.bob_height())
+
+func _land() -> void:
+	_aboard = false
+	var from: Vector2 = position
+	_reappear()
+	if from.distance_to(position) < LOST:
+		_start_hop(from)
+
+func _start_hop(from: Vector2) -> void:
+	_hop = HOP_TIME
+	_hop_from = from
+
+func _run_hop(to: Vector2, delta: float) -> void:
+	_hop = maxf(0.0, _hop - delta)
+	var t: float = 1.0 - _hop / HOP_TIME
+	_lift += sin(t * PI) * HOP_HEIGHT
+	_sprite.position = Vector2.ZERO
+	if _aboard:
+		position = _hop_from.lerp(to, t)
+	else:
+		_sprite.position = (_hop_from - position) * (1.0 - t)
+
+# --- Ce qu'il fait -------------------------------------------------------------------
+func _pick_clip(delta: float) -> void:
+	var waving: bool = master.is_waving() and master.is_visible_in_tree()
+	if waving and not _barked and game != null:
+		game.play_sfx("jappe", position)
+	_barked = waving
+	_still = 0.0 if _moving or waving or _hop > 0.0 else _still + delta
+	var wanted: StringName = &"sit"
+	if _hop > 0.0 or _moving:
+		wanted = &"walk"
+	elif waving:
+		wanted = &"bark"
+	elif _aboard:
+		wanted = &"sit"
+	elif _still < SIT_AFTER:
+		wanted = &"stand"
+	elif _still > SLEEP_AFTER:
+		wanted = &"sleep"
+	if wanted != _clip:
+		_clip = wanted
+		_time = 0.0
+
+func _show() -> void:
+	var pick: Array = UnitAnimations.MIRROR_5[_sector]
+	var tex: Texture2D = ART[_clip][pick[0]]
+	var frames: int = roundi(tex.get_width() / FRAME.x)
+	_sprite.texture = tex
+	_sprite.region_rect = Rect2(Vector2(FRAME.x * (int(_time * FPS[_clip]) % frames), 0.0), FRAME)
+	_sprite.flip_h = pick[1]
+	_sprite.offset = Vector2(-FOOT.x, -FOOT.y - _lift)

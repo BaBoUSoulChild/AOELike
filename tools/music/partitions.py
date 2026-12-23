@@ -342,10 +342,26 @@ def babil() -> np.ndarray:
     return out
 
 
+def jappe() -> np.ndarray:
+    """Bao, le chiot d'Ewen : deux petits « ouaf » clairs. La voix monte d'un
+    coup puis retombe, avec un peu de souffle à l'attaque."""
+    out = np.zeros(_n(0.42), dtype=np.float32)
+    for at, note in ((0.0, 74), (0.2, 77)):
+        n = _n(0.13)
+        x = np.linspace(0, 1, n)
+        freq = hz(note) * (0.8 + 0.45 * np.sin(np.pi * np.minimum(1.0, x * 1.25)) ** 0.7)
+        voice = osc_pulse(freq, n, 0.35) * 0.2 + osc_triangle(freq * 0.5, n) * 0.22
+        breath = osc_noise(5200, n) * envelope(n, 0.3, 0) * 0.1
+        start = _n(at)
+        out[start:start + n] += ((voice + breath) * envelope(n, 0.8, 0)).astype(np.float32)
+    return out
+
+
 BRUITAGES = {
     "hache": hache, "pioche": pioche, "marteau": marteau, "piece": piece,
     "epee": epee, "coup": coup, "foudre": foudre, "ecroulement": ecroulement,
     "grondement": grondement, "fracas": fracas, "tourbillon": tourbillon,
     "meteorite": meteorite, "vague": vague, "decouverte": decouverte,
     "enclume": enclume, "babil": babil, "arc": arc, "fleche": fleche,
+    "jappe": jappe,
 }

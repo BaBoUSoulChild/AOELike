@@ -111,6 +111,7 @@ func _check_life() -> void:
 func _check_hero() -> void:
 	hero = guide.hero()
 	var others: Array = game._villagers.filter(func(h: Human) -> bool: return h is Hero)
+	check(guide.puppy() != null and not game._villagers.has(guide.puppy()), "son chiot est là, et ne compte pas dans la population")
 	check(others.size() == 1 and hero.get_display_name() == "Ewen" and hero.get_class_label() == "Jeune guerrier" and not hero.is_female(),
 		"Ewen, jeune guerrier, est seul de son espèce")
 	check(LodLayer.head_for(hero) == LodLayer.HERO_HEAD, "on le reconnaît aussi de loin")
@@ -127,6 +128,7 @@ func _check_hero() -> void:
 func _ready_for(step: String) -> void:
 	check(guide.current() == step, "quête « %s »" % step)
 	await _greeted_by_hero()
+	await _puppy_near()
 	check(await wait_until(func() -> bool: return guide._glide_wait <= 0.0 and not game.is_gliding(), 25.0), "la vue part vers le but")
 	await frames(2)
 
@@ -134,6 +136,14 @@ func _ready_for(step: String) -> void:
 func _hero_clear() -> bool:
 	var foot: Vector2 = game.get_canvas_transform() * guide._hero_place()
 	return guide._free_on_screen(foot) and guide._free_on_screen(foot - Vector2(0.0, ActionIcons.HEAD * cam.zoom.x))
+
+## Bao a suivi Ewen : il est à ses pieds, et pas dans un mur.
+func _puppy_near() -> void:
+	var bao: Puppy = guide.puppy()
+	check(await wait_until(func() -> bool: return not bao.is_walking() and not bao.is_aboard() \
+		and bao.position.distance_to(hero.position) < Puppy.START + Puppy.STEP, 6.0) \
+		and not game._buildings.any(func(b: Building) -> bool: return not b.is_walkable() and b.tiles.has(PathGrid._tile_of(bao.position))),
+		"Bao est à côté de lui (à %d px, %s)" % [roundi(bao.position.distance_to(hero.position)), bao.clip()])
 
 ## La vue se pose de près sur Ewen, qui fait coucou, avant de repartir.
 func _greeted_by_hero() -> void:
@@ -185,6 +195,8 @@ func _check_arrival() -> void:
 	check(guide.target() == null and guide.phase() == 1, "il marche : la flèche s'efface")
 	await wait_until(func() -> bool: return false, 1.0)
 	check(is_equal_approx(cam.zoom.x, own), "même quand la vue le suit")
+	var bao: Puppy = guide.puppy()
+	check(bao.is_walking() and bao.clip() == &"walk", "Bao, son chiot, trotte derrière lui")
 	check(await wait_until(func() -> bool: return _done("arrivee"), 20.0), "il rejoint la bannière")
 
 func _check_training() -> void:
@@ -232,6 +244,9 @@ func _check_fishing() -> void:
 	Engine.time_scale = 1.0
 	await frames(3)
 	check(game.marine.selected.has(boat), "la barque est aussitôt sélectionnée")
+	await wait_until(func() -> bool: return false, 0.6)
+	var bao: Puppy = guide.puppy()
+	check(bao.is_aboard() and bao.clip() == &"sit" and bao.position.distance_to(boat.position) < 50.0, "Bao s'assied à la proue")
 	var shoal: ResourceNode = guide.target() as ResourceNode
 	check(shoal != null and shoal.fish, "la flèche montre un banc")
 	await _goal_shown(shoal.position, "le banc de poissons")
@@ -299,6 +314,8 @@ func _check_research() -> void:
 	await _order_at(lib)
 	Engine.time_scale = 3.0
 	check(await wait_until(func() -> bool: return hero.is_in_library(), 60.0), "Ewen rejoint les savants")
+	check(await wait_until(func() -> bool: return not guide.puppy().is_walking() and guide.puppy().clip() == &"sit", 6.0) and guide.puppy().visible,
+		"Bao l'attend assis à la porte")
 	Engine.time_scale = 1.0
 	await frames(2)
 	check(guide.target() == lib, "la flèche montre encore la bibliothèque")

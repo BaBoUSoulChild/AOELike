@@ -2,7 +2,8 @@ extends "res://tests/base_test.gd"
 
 ## Le mode Histoire (demande du PO du 22/12) : la ville posée en dur sur sa
 ## carte, son armée, ses bateaux et ses récolteurs au travail, puis les dix
-## quêtes d'Ewen jouées l'une après l'autre jusqu'à l'écran de fin.
+## quêtes du premier chapitre jouées l'une après l'autre, jusqu'à la prise de la
+## ville ennemie. La suite : test_story_kevin.gd.
 
 func wants_mode() -> String:
 	return "histoire"
@@ -120,7 +121,7 @@ func _check_hero() -> void:
 	hero.take_damage(100000.0)
 	check(not hero.is_dead() and hero.health.hp == 1.0, "aucun coup ne le tue")
 	hero.health.heal(INF)
-	check(guide.steps.size() == 10 and guide.current() == "arrivee", "dix quêtes, la première est son arrivée")
+	check(guide.steps.size() == 12 and guide.current() == "arrivee", "douze quêtes, la première est son arrivée")
 	for id: String in guide.steps:
 		check(Recits.has_section("narrateur.histoire_" + id), "le narrateur raconte la quête « %s »" % id)
 
@@ -411,7 +412,7 @@ func _check_sword() -> void:
 
 func _check_assault() -> void:
 	await _greeted_by_hero()
-	check(await wait_until(func() -> bool: return guide._glide_wait <= 0.0, 25.0), "dernière quête")
+	check(await wait_until(func() -> bool: return guide._glide_wait <= 0.0, 25.0), "l'assaut")
 	await frames(2)
 	check(guide.target() == guide._flag, "la flèche montre la bannière, devant l'armée")
 	await _goal_shown(guide._flag.position, "la bannière de l'armée")
@@ -446,9 +447,7 @@ func _check_assault() -> void:
 	Engine.time_scale = 1.0
 	check(game.enemy_camp.finished, "l'armée abat la caserne et l'écurie en %d s, %d combattants debout" % [roundi(game._clock - t0),
 		game._villagers.filter(func(h: Human) -> bool: return h.class_id in Forge.WEARERS).size()])
-	await wait_until(func() -> bool: return game.game_over, 8.0)
-	await get_tree().create_timer(1.0).timeout
+	check(await wait_until(func() -> bool: return _done("assaut"), 12.0) and guide.current() == "retour" and not game.game_over,
+		"l'histoire continue : il faut rentrer")
 	check(not hero.is_dead(), "Ewen est debout")
-	check(game.game_over and game.victory and game.get_end_screen().visible and game.get_end_screen().title_label.text == "Fin de l'histoire",
-		"l'écran « Fin de l'histoire »")
-	get_tree().paused = false
+	check(guide.in_scene(), "dans les ruines, une scène commence")

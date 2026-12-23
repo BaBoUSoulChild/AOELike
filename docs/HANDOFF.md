@@ -66,7 +66,8 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Mode Histoire : vue reculée et vitesse rapide** | #261 la vue montre Ewen et son but (décision 107), l'assaut passe seul au bâtiment suivant, plus d'arrêt d'une demi-seconde | ✅ fusionné (PR #262) |
 | **Mode Histoire : le coucou d'Ewen** | #264 à chaque nouvelle quête, la vue revient sur Ewen, qui fait coucou, puis recule (décision 108) | ✅ fusionné (PR #265) |
 | **Mode Histoire : Bao, le chiot d'Ewen** | #266 il suit Ewen partout, dans les récits aussi (décision 109) | ✅ fusionné (PR #265) |
-| **Mode Histoire : bannières et victoire** | #267 la bannière n'est prise qu'à son pied, une musique à chaque quête réussie, Bao saute sur les gens (décision 110) | à relire |
+| **Mode Histoire : bannières et victoire** | #267 la bannière n'est prise qu'à son pied, une musique à chaque quête réussie, Bao saute sur les gens (décision 110) | ✅ fusionné (PR #268) |
+| **Mode Histoire : chapitre 2, quêtes 1 et 2** | #269 le retour de l'armée, l'arrivée de Kevin, le refus d'Ewen (décisions 111 et 112) ; suite : le monde ouvert (#270, décision 113) | à relire |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
@@ -958,6 +959,14 @@ La vue du mode Histoire (`StoryGuide`, « La vue d'ensemble ») : `_plan_wide` c
 **Les bannières (#267).** `FLAG_TILES` (0,6) dit quand Ewen est arrivé ; à l'entraînement, il peut ensuite s'écarter jusqu'à `STAY_TILES`. `StoryGuide.order_spot` ramène au pied de la bannière un ordre donné sur son tissu. `Music.quest_done` joue la section « quete » quand une quête est réussie, pas quand on la passe.
 
 **Bao joue (décision 110).** `Puppy._play` : Ewen arrêté, il bondit sur `_nearest()` (groupe des unités, humains seulement), mord (`_bite`, 1 %, plancher d'un point de vie) et revient à sa place. Le coup vient du chiot, qui n'est pas une `Unit` : ni fuite, ni riposte, ni musique de combat. Un personnage mordu ne guérit pas tant que cela dure (`guerison_calme`).
+
+**Le chapitre 2 (#269, décisions 111 à 113).** Le texte des onze quêtes, avec leurs dialogues, est le document « Trois coups de corne », lié au ticket #269. En jeu : `retour` et `kevin`.
+- `StoryScene` (`scenes/ui/story_scene.gd`) joue une liste de répliques de `resources/histoire.cfg` : `["kevin", "Non."]`, ou un geste `["*", "corne"]`. Les gestes sont dans `StoryGuide._gesture`, qui rend de quoi savoir s'ils sont finis ; `_hurry` les finit d'un coup (tap, « Passer la scène »). Un nouveau geste doit donc avoir ses deux côtés.
+- `Extra` : un figurant, qui marche où on l'envoie ; `HeronLanding` : les navires et la colonne, sur une route droite entre l'hôpital et la bibliothèque (`[kevin]`). Changer la ville oblige à revoir ces places.
+- `StoryGuide._cast` choisit et renomme Nolwenn, Tanguy et Soizic : le nom, la classe et le sexe les désignent (un autre habitant peut porter le même prénom).
+- `StoryGuide.stays_out` : qui l'alarme laisse dehors. `Puppy._feel` : ce que Bao sent ; `Puppy.act` impose une humeur le temps d'un geste.
+- `Game.end_game(…, keep)` : l'écran « À suivre… » garde la sauvegarde, avec `histoire` = le nombre de quêtes. Quand la quête suivante sera ajoutée à `etapes`, ces parties y reprendront.
+- Suite : lieux enregistrés séparément et carte du monde (#270) avant le départ pour Port-Héron, puis les quêtes 3 à 11.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

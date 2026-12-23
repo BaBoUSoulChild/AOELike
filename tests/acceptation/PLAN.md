@@ -437,6 +437,12 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : film image par image : le saut, la bulle, le retour.
 - B3 (en ligne) : le PO écoute la musique et rejoint les bannières.
 
+## Mode Histoire : chapitre 2, quêtes 1 et 2 (#269, 23/12)
+
+- A : `test_story` (les dix quêtes du chapitre 1, puis la première scène du chapitre 2), `test_story_kevin` (les deux quêtes de bout en bout : répliques de 60 lettres au plus, portraits, taps, « Passer la scène », alarme qui laisse Ewen dehors, 43 figurants, Bao qui grogne puis se cache, sauvegarde, « À suivre… »).
+- B2 : film des deux quêtes, au temps de lecture réel.
+- B3 (en ligne) : le PO, au téléphone : lire les répliques à son rythme, toucher la suite, reprendre la partie après « À suivre… ».
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

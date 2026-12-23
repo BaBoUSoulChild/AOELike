@@ -2,7 +2,7 @@
 
 ## Ce que c'est
 Avant de jouer, l'écran titre propose cinq modes. Le premier fait découvrir le jeu :
-- **[Histoire](histoire)** : une ville déjà bâtie, son armée et ses bateaux, que vous découvrez avec Ewen, « le jeune guerrier », en dix quêtes.
+- **[Histoire](histoire)** : une ville déjà bâtie, son armée et ses bateaux, que vous découvrez avec Ewen, « le jeune guerrier », en dix quêtes, puis le début d'un second chapitre.
 
 Les trois suivants ont un but et une fin :
 - **Survie** : des [vagues](vagues) de pillards attaquent le village. Repoussez-les toutes pour gagner.

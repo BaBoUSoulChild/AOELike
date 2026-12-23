@@ -903,6 +903,8 @@ BASE_PAL.update(PAL)
 def tool_front(g):
     """L'outil tenu droit, main droite (vue de face ou de dos)."""
     t = LOOK['tool']
+    if callable(t):
+        t(g, 32); return
     if t == 'axe':
         axe_front(g); return
     if t == 'hammer':
@@ -930,6 +932,8 @@ def tool_front(g):
 def tool_profile(g, hx_):
     """L'outil dans la main du bras proche, de profil."""
     t = LOOK['tool']
+    if callable(t):
+        t(g, hx_ + 3); return
     if t == 'axe':
         for y in range(36, 56): g.R(y, (hx_ + 3, "lL"))
         for y, (x, st) in {53: (5, "MM"), 54: (5, "mmM"), 55: (5, "nmmM"), 56: (4, "lnnmM"), 57: (5, "nnmM"),
@@ -1163,6 +1167,8 @@ def extras(g, side, view):
         _hood(g, side, view)
     if LOOK.get('cape'):
         _cape(g, side, view)
+    if LOOK.get('extra'):                    # les gens de l'histoire : make_herons.py
+        LOOK['extra'](g, side, view)
     if LOOK.get('apron'):
         if side == 'front':
             sh = 2 if view == 'se' else 0

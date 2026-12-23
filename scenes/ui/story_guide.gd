@@ -8,6 +8,8 @@ class_name StoryGuide
 ## montrer où aller ; la vue l'accompagne. Trois boutons de plus : « Où est
 ## Ewen ? », « Objectif » (la vue sur le but) et « Prendre l'armée ».
 ## Une quête avance par moments (phase) : à chacun sa consigne et sa flèche.
+## Le chapitre 2 se joue aussi en scènes de dialogue (StoryScene) ; leurs
+## gestes sont ici (_gesture), et Port-Héron débarque avec HeronLanding.
 ## Textes et réglages : resources/histoire.cfg. Une quête passée laisse de
 ## quoi faire la suivante (le métal, la forge, l'épée).
 
@@ -82,6 +84,9 @@ const LINE_TIME: float = 3.5
 const ASK_HERO: int = -1
 ## À partir de tant de combattants, c'est une armée.
 const SQUAD: int = 5
+## Dans une scène : la vue ne va pas chercher quelqu'un à plus de tant de
+## tuiles d'Ewen.
+const EARSHOT: float = 9.0
 ## Ce que raconte quand même le narrateur.
 const TALES: Array[String] = ["victoire", "decouverte"]
 
@@ -147,6 +152,12 @@ var _hello_back: float = 0.0
 var _wide_zoom: float = WIDE_NEAR
 var _wide_at: Vector2 = Vector2.ZERO
 var _replan: float = 0.0
+## La scène de dialogue, celles déjà vues dans cette quête, et Port-Héron.
+var scene: StoryScene = null
+var _seen: Array[String] = []
+var _herons: HeronLanding = null
+## Le guide au capuchon, aperçu dans les ruines.
+var _spy: Extra = null
 ## Le temps qui reste avant que la flèche se montre.
 var _hold: float = 0.0
 
@@ -186,6 +197,16 @@ func _add_button(text: String, tip: String, action: Callable) -> Button:
 	_buttons.move_child(b, 0)
 	return b
 
+func _enter_tree() -> void:
+	if scene == null and get_parent() != null:
+		scene = StoryScene.new()
+		scene.stage = _gesture
+		scene.hurry = _hurry
+		scene.place_of = _voice_place
+		scene.name_of = func(who: String) -> String: return str(texts().get_value("voix", who, who))
+		scene.ended.connect(_on_scene_ended)
+		get_parent().add_child.call_deferred(scene)
+
 ## Une partie reprise : à la même quête ; -1 : l'histoire était quittée.
 func resume(i: int) -> void:
 	waiting = false
@@ -205,7 +226,8 @@ func _enter_step() -> void:
 	if waiting:
 		return  # une partie reprise : la ville n'est pas encore là
 	show_button.visible = true
-	army_button.visible = current() == "assaut"
+	army_button.visible = current() in ["assaut", "retour"]
+	_seen.clear()
 	# la flèche passe devant le panneau des recherches
 	pointer.z_index = 1 if current() == "recherche" else 0
 	_hold = 0.0
@@ -251,11 +273,24 @@ func _enter_step() -> void:
 		"assaut":
 			_joined = false
 			_to_fell = game.enemy_camp.producers_left()
+		"retour":
+			_joined = false
+			if _puppy != null:
+				_puppy.hold_stick(true)
+		"kevin":
+			game._build_alarm_button()
+			_joined = game.alarm_on
+			_call_herons()
+			_herons.sailing = true
+			if game.music != null:
+				game.music.play("tension")
 	if current() != "arrivee":
 		_greet_player()
 	_say(hero(), "ewen")
 	_shown_phase = phase()
 	super._enter_step()
+	if current() == "retour":
+		_play_scene("scene_ruines", str(Recits.value("narrateur.histoire_retour", "premiere", "")))
 	# les boutons de la quête changent la largeur du cadre ; sa hauteur suit,
 	# une fois le texte replié à cette largeur
 	for i in 2:
@@ -292,7 +327,7 @@ func _run_hello(delta: float) -> void:
 ## qu'il lui faut.
 func next() -> void:
 	# réussie, pas passée : sa musique ; la dernière a celle de la fin de partie
-	if active and index < steps.size() - 1 and is_step_done(current()) and game.music != null:
+	if active and index < steps.size() - 1 and current() != "retour" and is_step_done(current()) and game.music != null:
 		game.music.quest_done()
 	match current():
 		"entrainement":
@@ -328,12 +363,261 @@ func next() -> void:
 			if not hero().sky_weapon:
 				hero().wear(true, hero().sky_armor)
 			_say(hero(), "merci")
+		"retour":
+			_puppy_free()
+			if _spy != null and is_instance_valid(_spy):
+				_spy.vanish()
+		"kevin":
+			_puppy_free()
+			if not is_step_done("kevin"):
+				_dismiss_herons()
+			if game.alarm_on:
+				game.end_alarm()
 	if current() != "assaut" and not hero().is_aboard():
 		hero().stop()
 	if _flag != null:
 		_flag.queue_free()
 		_flag = null
 	super.next()
+
+## L'histoire quittée au milieu d'une scène : Port-Héron s'en va.
+func stop() -> void:
+	_dismiss_herons()
+	if _puppy != null:
+		_puppy_free()
+	super.stop()
+
+# --- Les scènes du chapitre 2 --------------------------------------------------------------
+func in_scene() -> bool:
+	return scene != null and scene.playing
+
+func _play_scene(key: String, tale: String = "") -> void:
+	if _seen.has(key):
+		return
+	_seen.append(key)
+	var lines: Array = (texts().get_value(current(), key, []) as Array).duplicate()
+	if tale != "":
+		lines.push_front(["narrateur", tale])
+	game._deselect_all()
+	game._select_building(null)
+	game.let_go_of_view()
+	_lines.clear()
+	pointer.clear()
+	scene.game = game
+	scene.move_to_front()
+	scene.play(lines)
+	if not tale.is_empty():
+		scene.look = _hero_place
+
+## La vue est rendue au joueur ; la quête reprend là où elle en est.
+func _on_scene_ended() -> void:
+	_zoom_last = 0.0
+	_zoom_to = 0.0
+	_own_zoom = false
+	_march_last = Vector2.INF
+	_following = false
+	_glide_wait = LINGER
+	_greet_player()
+
+## Celui qui tient ce rôle : le même d'une scène à l'autre, et après une
+## reprise (on le retrouve à son prénom).
+func _cast(role: String) -> Human:
+	var part: Array = (texts().get_value("voix", "roles", {}) as Dictionary).get(role, [])
+	if part.is_empty():
+		return null
+	var called: String = str(texts().get_value("voix", role, role))
+	for h: Human in game._villagers:
+		# (un autre habitant peut porter ce nom, tiré au sort : la classe tranche)
+		if h.first_name == called and h.class_id == str(part[0]) and h.female == bool(part[1]) and h != hero() and not h.is_dead():
+			return h
+	var h: Human = _friend(str(part[0]))
+	if h != null:
+		h.first_name = called
+		h.female = bool(part[1])
+	return h
+
+## Où est celui qui parle ; INF : on ne le voit pas, la vue reste où elle est.
+func _voice_place(who: String) -> Vector2:
+	if who == "ewen":
+		return _hero_place()
+	var e: Extra = _extra(who)
+	if e != null:
+		return e.position
+	var h: Human = _cast(who)
+	if h == null or not h.is_visible_in_tree() or Boar.tile_distance(h.position, _hero_place()) > EARSHOT:
+		return Vector2.INF
+	return h.position
+
+func _extra(who: String) -> Extra:
+	return Extra.find(get_tree(), who)
+
+## Le geste d'une scène ; rend de quoi savoir s'il est fini.
+func _gesture(what: String) -> Callable:
+	var bao: Puppy = _puppy
+	match what:
+		"grogne_mur":
+			var at: Vector2 = _show_spy()
+			bao.hold_stick(false)
+			bao.act(&"growl", at, 20.0)
+			scene.look = func() -> Vector2: return (at + bao.position) * 0.5
+			return _after(3.4)
+		"reprend_baton":
+			bao.act(&"", bao.position, 0.0)
+			bao.hold_stick(true)
+			return _after(0.2)
+		"corne":
+			bao.hold_stick(false)
+			bao.act(&"growl", _hero_place() + IsoUtils.tile_to_screen(0.0, 10.0), 12.0)
+			game.play_sfx("corne")
+			return _after(2.4)
+		"voiles":
+			_call_herons()
+			scene.look = _herons.fleet_place
+			scene.zoom = 0.6
+			if game.music != null:
+				game.music.play("tension")
+			return _after(2.0)
+		"colonne":
+			_call_herons()
+			if not _herons.has_landed():
+				_herons.land_now()
+			_herons.advance(0.0)
+			_herons.send_kevin()
+			_face(hero(), _herons.kevin.position)
+			scene.zoom = 0.9
+			scene.look = func() -> Vector2:
+				return _herons.corentin.position if scene._shown < 4.5 else _herons.kevin.position
+			return func() -> bool: return _herons.is_halted() and _herons.kevin_in_front()
+		"bao_aboie":
+			bao.act(&"bark", _herons.kevin.position, 2.2)
+			scene.zoom = 1.4
+			scene.look = func() -> Vector2: return bao.position
+			return _after(1.6)
+		"forge":
+			bao.stalking = true
+			_herons.lead(_herons.kevin, _spots_of("forge"), 1.7)
+			_herons.lead(_herons.guide, _spots_of("guet"), 1.6)
+			var beside: Array = texts().get_value("kevin", "ewen_forge", [0, 0])
+			hero().order_move(IsoUtils.tile_to_screen(float(beside[0]), float(beside[1])))
+			scene.look = func() -> Vector2: return _herons.kevin.position
+			return func() -> bool:
+				if not _herons.kevin.is_there() or hero()._moving:
+					return false
+				_herons.kevin.face(hero().position)
+				_face(hero(), _herons.kevin.position)
+				return true
+		"repart":
+			bao.stalking = false
+			bao.act(&"", bao.position, 0.0)
+			_herons.guide.arrive()
+			_herons.leave()
+			_herons.lead(_herons.kevin, _spots_of("retour_kevin"), 1.4)
+			_herons.lead(_herons.guide, _spots_of("frole"), 1.5)
+			var him: Extra = _herons.guide
+			scene.look = func() -> Vector2: return him.position if is_instance_valid(him) else _hero_place()
+			return func() -> bool: return not is_instance_valid(him) or him.is_there() or scene._shown > 12.0
+		"approchent":
+			# les autres restent à l'abri jusqu'à la fin de la scène
+			var learned: Human = _cast("soizic")
+			if learned != null and learned.alarmed:
+				learned.end_alarm()
+			_gather(["nolwenn", "soizic"])
+			scene.look = _hero_place
+			return _after(2.2)
+	return Callable()
+
+## Le geste en cours, tout de suite à sa fin.
+func _hurry(what: String) -> void:
+	match what:
+		"colonne":
+			_herons.settle()
+		"forge":
+			_herons.kevin.arrive()
+		"repart":
+			if is_instance_valid(_herons.guide):
+				_herons.guide.arrive()
+		_:
+			scene._shown = 60.0
+
+func _after(seconds: float) -> Callable:
+	return func() -> bool: return scene._shown >= seconds
+
+func _spots_of(key: String) -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for t: Array in texts().get_value(current(), key, []):
+		out.append(Vector2(float(t[0]), float(t[1])))
+	return out
+
+func _face(h: Human, at: Vector2) -> void:
+	if h != null and not h._moving:
+		h._face(at - h.position)
+
+## Le guide, au coin d'un mur en ruine : il regarde, puis s'en va. Rend
+## l'endroit que Bao fixe.
+func _show_spy() -> Vector2:
+	var ruin: Building = null
+	for b: Building in game.enemy_camp.producers + game.enemy_camp.houses:
+		if is_instance_valid(b) and (ruin == null or b.position.distance_squared_to(_hero_place()) < ruin.position.distance_squared_to(_hero_place())):
+			ruin = b
+	var at: Vector2 = _hero_place() + Vector2(260.0, -120.0)
+	if ruin != null:
+		at = ruin.position + Vector2(ruin.get_footprint_half().x + 14.0, -18.0)
+	_spy = Extra.new("guide")
+	_spy.position = at
+	game._units_container.add_child(_spy)
+	_spy.face(_hero_place())
+	var away: Vector2 = Vector2(260.0, -130.0)
+	var him: Extra = _spy
+	get_tree().create_timer(1.8, false).timeout.connect(func() -> void:
+		if is_instance_valid(him):
+			him.walk(PackedVector2Array([at + away]), 95.0)
+			him.vanish_after(2.4))
+	return at
+
+## Port-Héron, au large ; une seule fois.
+func _call_herons() -> void:
+	if _herons == null or not is_instance_valid(_herons):
+		_herons = HeronLanding.new()
+		game.add_child(_herons)
+		_herons.setup(game)
+
+func _dismiss_herons() -> void:
+	if _herons != null and is_instance_valid(_herons):
+		_herons.clear()
+	_herons = null
+
+func _puppy_free() -> void:
+	_puppy.stalking = false
+	_puppy.hold_stick(false)
+	_puppy.act(&"", _puppy.position, 0.0)
+
+## L'armée rompt les rangs et regagne son camp, où elle était au départ : on
+## voit Ewen et ceux qui lui parlent.
+func _break_ranks() -> void:
+	var talking: Array[Human] = [hero(), _cast("nolwenn"), _cast("tanguy"), _cast("soizic")]
+	var taken: Dictionary = {}
+	for h: Human in game._villagers:
+		if talking.has(h) or not h.can_be_picked() or h.class_id not in Forge.WEARERS:
+			continue
+		for row: Array in StoryVillage.cfg().get_value("ville", "troupes", []):
+			if str(row[0]) == h.class_id:
+				var k: int = taken.get(h.class_id, 0)
+				taken[h.class_id] = k + 1
+				h.order_move(IsoUtils.tile_to_screen(int(row[2]) + k % int(row[1]), int(row[3])))
+
+## Ceux-là s'approchent d'Ewen.
+func _gather(roles: Array) -> void:
+	var spots: Array[Vector2] = [Vector2(-1.3, -0.5), Vector2(-0.5, -1.4), Vector2(1.0, -1.2)]
+	for i in roles.size():
+		var h: Human = _cast(str(roles[i]))
+		if h != null and h.can_be_picked():
+			var goal: Vector2 = IsoUtils.tile_to_screen(spots[i].x, spots[i].y) + (_flag.position if _flag != null and not in_scene() else _hero_place())
+			h.order_move(goal)
+
+## L'alarme les laisse dehors : Ewen reçoit les visiteurs, Nolwenn est avec
+## lui, et l'armée reste à son camp, sans traverser la scène.
+func stays_out(h: Human) -> bool:
+	return active and not waiting and current() == "kevin" and h.class_id in Forge.WEARERS
 
 # --- Ewen et ceux qu'il aide -------------------------------------------------------------
 ## Ewen ; une partie d'avant lui, ou s'il a disparu : il arrive en ville.
@@ -514,6 +798,35 @@ func _run_help(delta: float) -> void:
 				_greet("soldat")
 				# en tête des chevaliers, pas à une lieue devant
 				h.move_speed = float(Hero.value("pas", h.move_speed))
+		"retour":
+			if game._selected_units.size() >= SQUAD:
+				_joined = true
+			# l'armée se range autour de la bannière ; lui, il va à son pied
+			if h.is_move_ordered() and h._target != _flag.position and Boar.tile_distance(h._target, _flag.position) < FRIENDS_TILES:
+				h.order_move(_flag.position)
+			# ils sortent l'accueillir pendant qu'il approche
+			if not _greeted and _near_flag(16.0):
+				_greeted = true
+				_gather(["tanguy", "soizic"])
+			if _near_flag() and not h._moving:
+				if game.music != null:
+					game.music.quest_done()
+				_break_ranks()
+				_gather(["tanguy", "soizic"])
+				_play_scene("scene_place")
+		"kevin":
+			if not _joined and game.alarm_on:
+				_joined = true
+				_select_hero()
+				game.fold_panels()
+				_gather(["nolwenn"])
+				_glide_wait = LINGER
+			if _herons != null and _herons.has_landed():
+				if not _greeted:
+					_greeted = true
+					_herons.advance(float(texts().get_value("kevin", "attente", 11.0)))
+				if _joined and _near_flag() and not h._moving:
+					_play_scene("scene_rencontre")
 
 func _greet(class_id: String) -> void:
 	_greeted = true
@@ -527,7 +840,7 @@ func _plant_flag() -> void:
 	var at: Array = texts().get_value(current(), "banniere", [])
 	if at.size() == 2:
 		_flag = StoryFlag.new()
-		_flag.position = IsoUtils.tile_to_screen(int(at[0]), int(at[1]))
+		_flag.position = IsoUtils.tile_to_screen(float(at[0]), float(at[1]))
 		game._units_container.add_child(_flag)
 
 ## Il a rejoint la bannière et n'en est pas reparti.
@@ -586,6 +899,11 @@ func _process(delta: float) -> void:
 		if not waiting:
 			_show_name()
 			_call_puppy()
+			if current() == "retour" and not _seen.has("scene_place") and not in_scene() and not _puppy.has_stick():
+				_puppy.hold_stick(true)
+		if in_scene():
+			_tag.visible = false
+			return  # la scène mène la vue et le jeu attend
 		var real: float = delta / maxf(0.01, Engine.time_scale)
 		_run_zoom(real)
 		_run_march(delta)
@@ -919,6 +1237,8 @@ func _is_busy() -> bool:
 			return h._moving
 		"assaut":
 			return h._moving and not _joined
+		"retour", "kevin":
+			return h._moving and (_joined or current() == "retour")
 		"entrainement":
 			return h._moving or h.is_training()
 		"peche":
@@ -972,6 +1292,14 @@ func phase() -> int:
 			if not _joined:
 				return 0 if busy else ask
 			return 1 if game._selected_units.size() < SQUAD else 2
+		"retour":
+			if busy:
+				return 1
+			return 0 if not _joined else (1 if ask == 0 else ask)
+		"kevin":
+			if not _joined:
+				return 0
+			return 2 if _near_flag() else (1 if busy else (1 if ask == 0 else ask))
 	return 0
 
 func instruction_text(id: String) -> String:
@@ -1031,6 +1359,10 @@ func is_step_done(id: String) -> bool:
 			return hero().sky_weapon
 		"assaut":
 			return game.enemy_camp.finished and _fallen >= VICTORY_REST
+		"retour":
+			return _seen.has("scene_place") and not in_scene()
+		"kevin":
+			return _seen.has("scene_rencontre") and not in_scene()
 	return false
 
 # --- Ce qu'il faut toucher ------------------------------------------------------------
@@ -1099,6 +1431,10 @@ func _goal(p: int) -> Variant:
 			return f
 		"assaut":
 			return [_flag, army_button, _next_producer(), null][clampi(p, 0, 3)]
+		"retour":
+			return [army_button, _flag][clampi(p, 0, 1)]
+		"kevin":
+			return [game.get_alarm_button(), _flag, null][clampi(p, 0, 2)]
 	return null
 
 func _research_target() -> Variant:
@@ -1178,6 +1514,10 @@ func goal_place() -> Vector2:
 			place = _the_forge()
 		"assaut":
 			place = _next_producer() if _joined else _flag
+		"kevin":
+			if not _joined and _herons != null:
+				return _herons.fleet_place()
+			place = _flag
 		_:
 			var goal: Variant = _goal(maxi(0, phase()))
 			place = goal as Node2D if goal is Node2D else null

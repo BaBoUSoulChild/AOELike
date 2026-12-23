@@ -6,16 +6,19 @@
 Une démonstration du jeu : la ville est déjà là, avec ses maisons en pierre, son armée, son port et ses bateaux, et tout le monde est au travail. Vous suivez **Ewen, « le jeune guerrier »** : de quête en quête, il découvre la ville et aide ceux qu'il rencontre. Le mode se choisit sur l'écran titre, au-dessus de « Jouer ».
 
 ## Comment ça marche
-- Dix quêtes, dans l'ordre : entrer en ville, s'entraîner avec les soldats, [pêcher](peche) en mer, aider les mineurs, voir une [pluie de météorites](meteorites) tomber sur la forêt, rapporter le métal céleste, mener une [recherche](recherche) avec les savants, bâtir la [forge](forge), recevoir une épée en métal céleste, puis mener l'armée contre la ville ennemie.
+- Dix quêtes pour le premier chapitre, dans l'ordre : entrer en ville, s'entraîner avec les soldats, [pêcher](peche) en mer, aider les mineurs, voir une [pluie de météorites](meteorites) tomber sur la forêt, rapporter le métal céleste, mener une [recherche](recherche) avec les savants, bâtir la [forge](forge), recevoir une épée en métal céleste, puis mener l'armée contre la ville ennemie.
+- **Le chapitre 2** commence au retour de l'armée : six voiles grises, quarante lances, et **Kevin**, chef de Port-Héron, qui veut l'épée du ciel. Deux quêtes pour l'instant ; la suite viendra, et votre partie est gardée pour elle.
 - Ewen fait tous les métiers, ne se fatigue pas et ne meurt pas. Sa bannière rouge, au lionceau d'or, montre où l'envoyer : il doit aller jusqu'à son pied. Chaque quête réussie a droit à sa petite musique de victoire.
 - **Bao**, son chiot, un croisé labrador noir au collier bleu, le suit partout : il trotte dans ses pas, monte à la proue de sa barque, l'attend à la porte des bâtiments, et s'endort si Ewen ne bouge plus. Rien ne peut lui arriver.
 - Bao est joueur : quand Ewen s'arrête, il saute sur le personnage à moins de deux mètres, ami ou ennemi, et lui enlève 1 % de sa vie à chaque saut, jamais le dernier point. Éloignez Ewen : Bao le suit, et cela s'arrête.
+- Bao n'aime pas Kevin : il grogne dès que Kevin approche.
+- Dans les **scènes**, touchez l'écran (ou Espace) pour la réplique suivante ; sans rien faire, elle vient seule. « Passer la scène » va à la fin.
 - À chaque nouvelle quête, la vue revient sur Ewen, qui vous fait coucou (et Bao jappe), puis repart vers son but.
 - La vue prend du recul pour montrer Ewen et son but ensemble, et le suit quand il marche. Zoomez : votre zoom est gardé jusqu'à la quête suivante.
 - « Où est Ewen ? » le sélectionne et le montre de près, puis la vue recule.
 - En haut de l'écran, un cadre donne la quête en cours et dit quoi faire, à la souris ou au doigt. Une flèche rouge montre ce qu'il faut toucher, et la vue s'y rend toute seule.
 - « Objectif » amène la vue sur le but de la quête. « Passer cette quête » va à la suivante.
-- À la dernière quête, « Prendre l'armée » sélectionne Ewen et tous vos combattants à terre ; la vue les accompagne jusqu'à la ville ennemie. Bougez la carte pour la reprendre en main.
+- Contre la ville ennemie, « Prendre l'armée » sélectionne Ewen et tous vos combattants à terre ; la vue les accompagne jusqu'à la ville ennemie. Bougez la carte pour la reprendre en main.
 - « Quitter l'histoire » arrête les quêtes : la ville est à vous, la partie continue.
 - La carte est toujours la même. Ni repas, ni usure, ni meutes, ni tempête, et la ville ennemie n'attaque jamais : on prend son temps.
 - La partie s'enregistre comme les autres : « Continuer » reprend à la même quête.

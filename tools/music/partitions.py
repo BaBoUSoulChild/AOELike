@@ -369,11 +369,34 @@ def jappe() -> np.ndarray:
     return out
 
 
+def corne() -> np.ndarray:
+    """La corne de mer des Hérons : un seul long souffle grave, qui monte
+    d'un ton puis s'éteint, comme dans la brume."""
+    n = _n(2.6)
+    x = np.linspace(0, 1, n)
+    rise = np.minimum(1.0, x * 9.0)
+    freq = hz(45) * (0.94 + 0.06 * rise) * (1.0 + 0.004 * np.sin(2 * np.pi * 5.0 * 2.6 * x) * rise)
+    body = osc_pulse(freq, n, 0.4) * 0.16 + osc_triangle(freq, n) * 0.4 + osc_triangle(freq * 1.5, n) * 0.12
+    shape = np.minimum(1.0, x * 12.0) * np.minimum(1.0, (1.0 - x) * 3.2)
+    breath = osc_noise(1400, n) * 0.04
+    return ((body + breath) * shape).astype(np.float32)
+
+
+def grognement() -> np.ndarray:
+    """Bao grogne : une voix basse et râpeuse, qui roule et enfle."""
+    n = _n(1.1)
+    x = np.linspace(0, 1, n)
+    freq = hz(43) * (0.92 + 0.12 * np.sin(np.pi * x))
+    roll = 0.55 + 0.45 * np.sin(2 * np.pi * 27.0 * 1.1 * x)
+    voice = osc_pulse(freq, n, 0.22) * 0.34 + osc_triangle(freq * 2.0, n) * 0.14 + osc_noise(900, n) * 0.1
+    return (voice * roll * np.sin(np.pi * x) ** 0.6).astype(np.float32)
+
+
 BRUITAGES = {
     "hache": hache, "pioche": pioche, "marteau": marteau, "piece": piece,
     "epee": epee, "coup": coup, "foudre": foudre, "ecroulement": ecroulement,
     "grondement": grondement, "fracas": fracas, "tourbillon": tourbillon,
     "meteorite": meteorite, "vague": vague, "decouverte": decouverte,
     "enclume": enclume, "babil": babil, "arc": arc, "fleche": fleche,
-    "jappe": jappe,
+    "jappe": jappe, "corne": corne, "grognement": grognement,
 }

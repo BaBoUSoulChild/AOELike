@@ -4527,6 +4527,16 @@ func glide_camera(world_pos: Vector2) -> void:
 	_glide_t = 0.0
 	_glide_last = _camera.position
 
+## Une scène de l'histoire prend la vue : plus de glissement, de doigt posé ni
+## de rectangle de sélection en cours.
+func let_go_of_view() -> void:
+	_glide_to = Vector2.INF
+	_camera.call("let_go")
+	_zoom_unit = null
+	_zoom_pick = null
+	_drag_select_active = false
+	_select_rect.visible = false
+
 ## Vrai pendant un glissement de la caméra.
 func is_gliding() -> bool:
 	return _glide_to != Vector2.INF
@@ -6715,8 +6725,9 @@ func _build_story() -> void:
 	tutorial.step_done.connect(func(i: int) -> void:
 		notify(ToastStack.Category.PRODUCTION, "Quête accomplie : %s" % tutorial.step_title(tutorial.steps[i]).to_lower()))
 	tutorial.finished.connect(func() -> void:
-		end_game(true, "La ville des pillards est tombée. Ewen s'est entraîné, a pêché, miné l'or, rapporté le métal du ciel, bâti la forge et mené l'armée à la victoire. Le jeune guerrier est devenu un héros.",
-			"Fin de l'histoire"))
+		# la partie reste enregistrée : la suite reprendra ici
+		save_now()
+		end_game(true, str(StoryVillage.cfg().get_value("general", "a_suivre", "")), "À suivre…", true))
 	tutorial.quit.connect(func() -> void:
 		clock.rate = 1.0
 		notify(ToastStack.Category.PRODUCTION, "Histoire quittée : la ville est à vous, la partie continue"))
@@ -6912,6 +6923,9 @@ func sound_alarm() -> int:
 		if not is_instance_valid(v) or v.is_dead() or v.faction != Unit.Faction.PLAYER:
 			continue
 		if v.is_in_hospital() or v.is_in_cave() or v.is_in_workshop() or v.is_aboard():
+			continue
+		# le mode Histoire : Ewen reste dehors, il attend quelqu'un
+		if tutorial is StoryGuide and (tutorial as StoryGuide).stays_out(v):
 			continue
 		var best: Building = null
 		var best_d: float = INF
@@ -8567,7 +8581,8 @@ func _check_village_gone() -> void:
 	else:
 		end_game(false, "Plus un habitant, et plus de quoi en faire venir : le village s'est éteint.")
 
-func end_game(won: bool, reason: String, title: String = "") -> void:
+## `keep` : la partie enregistrée reste (le mode Histoire attend sa suite).
+func end_game(won: bool, reason: String, title: String = "", keep: bool = false) -> void:
 	if game_over:
 		return
 	game_over = true
@@ -8575,7 +8590,7 @@ func end_game(won: bool, reason: String, title: String = "") -> void:
 	if music != null:
 		music.game_over(won)
 	# la partie est finie : plus rien à reprendre (#152)
-	if autosave:
+	if autosave and not keep:
 		SaveGame.delete()
 	var lines: Array[String] = summary_lines()
 	narrate("victoire" if won else "defaite", {"duree": EndScreen.duration_text(_clock)})
@@ -8608,7 +8623,7 @@ func summary_lines() -> Array[String]:
 	# le dernier grand moment de la chronique
 	for k in range(_narrator.chronicle.size() - 1, -1, -1):
 		var e: Narrator.Entry = _narrator.chronicle[k]
-		if e.event in ["town_center_detruit", "victoire", "defaite", "histoire_assaut"]:
+		if e.event in ["town_center_detruit", "victoire", "defaite", "histoire_kevin"]:
 			continue  # l'écran de fin le dit déjà
 		if e.first or Recits.value("narrateur." + e.event, "important", false):
 			lines.append("")

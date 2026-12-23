@@ -12,6 +12,10 @@ class_name Puppy
 ## personnage à moins de deux mètres, ami ou ennemi ; chaque saut lui enlève
 ## 1 % de sa vie, jamais le dernier point. Qu'Ewen s'éloigne, et il le suit.
 ##
+## Il sent les gens (chapitre 2, demande du PO du 23/12) : dès que Kevin
+## s'approche, il se hérisse et grogne vers lui, sans plus jouer ; quand passe
+## le guide au capuchon, il se tait et se tapit derrière Ewen.
+##
 ## Ce n'est pas une unité : rien ne le vise, il ne compte pas dans la
 ## population, ne se sélectionne pas et ne s'enregistre pas (il reparaît à
 ## côté d'Ewen à la reprise). Dessins : tools/pixel-art/make_bao.py.
@@ -28,8 +32,13 @@ const ART: Dictionary = {
 	&"sit": [preload("res://assets/shared/units/bao_sit_e.png"), preload("res://assets/shared/units/bao_sit_se.png"), preload("res://assets/shared/units/bao_sit_s.png"), preload("res://assets/shared/units/bao_sit_ne.png"), preload("res://assets/shared/units/bao_sit_n.png")],
 	&"sleep": [preload("res://assets/shared/units/bao_sleep_e.png"), preload("res://assets/shared/units/bao_sleep_se.png"), preload("res://assets/shared/units/bao_sleep_s.png"), preload("res://assets/shared/units/bao_sleep_ne.png"), preload("res://assets/shared/units/bao_sleep_n.png")],
 	&"bark": [preload("res://assets/shared/units/bao_bark_e.png"), preload("res://assets/shared/units/bao_bark_se.png"), preload("res://assets/shared/units/bao_bark_s.png"), preload("res://assets/shared/units/bao_bark_ne.png"), preload("res://assets/shared/units/bao_bark_n.png")],
+	&"growl": [preload("res://assets/shared/units/bao_growl_e.png"), preload("res://assets/shared/units/bao_growl_se.png"), preload("res://assets/shared/units/bao_growl_s.png"), preload("res://assets/shared/units/bao_growl_ne.png"), preload("res://assets/shared/units/bao_growl_n.png")],
+	&"cower": [preload("res://assets/shared/units/bao_cower_e.png"), preload("res://assets/shared/units/bao_cower_se.png"), preload("res://assets/shared/units/bao_cower_s.png"), preload("res://assets/shared/units/bao_cower_ne.png"), preload("res://assets/shared/units/bao_cower_n.png")],
 }
-const FPS: Dictionary = {&"stand": 6.0, &"walk": 9.0, &"sit": 5.0, &"sleep": 1.0, &"bark": 5.0}
+const STICK: Texture2D = preload("res://assets/shared/units/bao_baton.png")
+## Le bâton dans sa gueule, par direction dessinée, depuis son pied.
+const MOUTH: Array[Vector2] = [Vector2(15.0, -12.0), Vector2(10.0, -9.0), Vector2(0.0, -8.0), Vector2(9.0, -19.0), Vector2(0.0, -20.0)]
+const FPS: Dictionary = {&"growl": 9.0, &"cower": 10.0, &"stand": 6.0, &"walk": 9.0, &"sit": 5.0, &"sleep": 1.0, &"bark": 5.0}
 ## Sa place à la proue d'une barque, par direction dessinée, depuis le milieu
 ## du bateau.
 const BOW: Array[Vector2] = [Vector2(38.0, -9.0), Vector2(20.0, 0.0), Vector2(0.0, 9.0), Vector2(26.0, -26.0), Vector2(0.0, -42.0)]
@@ -72,6 +81,19 @@ const POUNCE_HOLD: float = 0.5
 ## Debout contre lui, les pattes sur ses jambes : en pixels.
 const POUNCE_REST: Vector2 = Vector2(14.0, 9.0)
 
+## Kevin et le guide : qui le fait grogner, qui lui fait peur, et à quelle
+## distance (resources/distances.cfg, [bao]).
+const FOE: String = "kevin"
+const DREAD: String = "guide"
+static var GROWL_TILES: float = Distances.tiles("bao", "grogne", 15.0)
+static var DREAD_TILES: float = Distances.tiles("bao", "crainte", 12.0)
+## Un grognement toutes les tant de secondes.
+const GROWL_EVERY: float = 2.4
+## Il suit Kevin à cette distance, et se cache à celle-ci derrière Ewen.
+const STALK: float = 70.0
+const BEHIND: Vector2 = Vector2(27.0, -7.0)
+const HIDE_SPEED: float = 170.0
+
 var master: Hero = null
 var game: Node = null
 
@@ -96,6 +118,15 @@ var _home: Vector2 = Vector2.ZERO
 ## La hauteur de son dessin au-dessus de son pied : à bord, en plein bond.
 var _lift: float = 0.0
 var _sprite: Sprite2D = null
+## Ce qu'il ressent : &"" (rien), &"growl", &"bark" ou &"cower" ; envers quel
+## point ; et combien de temps encore si la mise en scène l'a voulu.
+var _mood: StringName = &""
+var _mood_at: Vector2 = Vector2.ZERO
+var _mood_left: float = 0.0
+var _growl_in: float = 0.0
+## Il suit Kevin pas à pas, le temps d'une scène.
+var stalking: bool = false
+var _stick: Sprite2D = null
 
 func _ready() -> void:
 	add_to_group(GROUP)
@@ -120,6 +151,28 @@ func is_playing() -> bool:
 func is_walking() -> bool:
 	return _moving
 
+func mood() -> StringName:
+	return _mood
+
+## La mise en scène : il grogne ou aboie vers ce point, tant de secondes.
+func act(mood_name: StringName, at: Vector2, seconds: float) -> void:
+	_mood = mood_name
+	_mood_at = at
+	_mood_left = seconds
+	_growl_in = 0.0
+
+func hold_stick(on: bool) -> void:
+	if on and _stick == null:
+		_stick = Sprite2D.new()
+		_stick.texture = STICK
+		add_child(_stick)
+	elif not on and _stick != null:
+		_stick.queue_free()
+		_stick = null
+
+func has_stick() -> bool:
+	return _stick != null
+
 func clip() -> StringName:
 	return _clip
 
@@ -138,9 +191,11 @@ func _process(delta: float) -> void:
 			_run_hop(position, delta)
 		else:
 			_note_steps()
-			_play(delta)
-			if _prey == null:
-				_follow(delta)
+			_feel(delta)
+			if _mood == &"":
+				_play(delta)
+				if _prey == null:
+					_follow(delta)
 	_pick_clip(delta)
 	_show()
 
@@ -213,6 +268,45 @@ func _follow(delta: float) -> void:
 func _face(dir: Vector2) -> void:
 	if dir.length_squared() > 0.01:
 		_sector = posmod(roundi(dir.angle() / (PI / 4.0)), 8)
+
+# --- Il sent les gens ---------------------------------------------------------------
+func _feel(delta: float) -> void:
+	_mood_left -= delta
+	if _mood_left <= 0.0:
+		_mood = &""
+		var dread: Extra = Extra.find(get_tree(), DREAD)
+		var foe: Extra = Extra.find(get_tree(), FOE)
+		if dread != null and Boar.tile_distance(position, dread.position) < DREAD_TILES:
+			_mood = &"cower"
+			_mood_at = dread.position
+		elif foe != null and Boar.tile_distance(position, foe.position) < GROWL_TILES:
+			_mood = &"growl"
+			_mood_at = foe.position
+	if _mood == &"":
+		_growl_in = 0.0
+		return
+	if _prey != null:
+		position = _home
+		_prey = null
+	_pounce_in = POUNCE_EVERY
+	var before: Vector2 = position
+	if _mood == &"cower":
+		# du côté d'Ewen que le guide ne voit pas, un peu en retrait
+		var side: float = -1.0 if _mood_at.x > master.outside_position().x else 1.0
+		position = position.move_toward(master.outside_position() + BEHIND * Vector2(side, 1.0), HIDE_SPEED * delta)
+	elif stalking and position.distance_to(_mood_at) > STALK:
+		position = position.move_toward(_mood_at, HIDE_SPEED * delta)
+	elif not stalking and position.distance_to(_last) > START * 2.0:
+		# Ewen est parti : il le rejoint, sans cesser de grogner
+		position = position.move_toward(_last, HIDE_SPEED * delta)
+	_moving = position.distance_to(before) > 0.05
+	if not _moving:
+		_trail.clear()
+	_face(position - before if _moving else _mood_at - position)
+	_growl_in -= delta / maxf(0.01, Engine.time_scale)
+	if _growl_in <= 0.0 and _mood != &"cower" and game != null:
+		_growl_in = GROWL_EVERY if _mood == &"growl" else 0.7
+		game.play_sfx("grognement" if _mood == &"growl" else "jappe", position)
 
 # --- Il joue -----------------------------------------------------------------------
 func _play(delta: float) -> void:
@@ -334,6 +428,8 @@ func _pick_clip(delta: float) -> void:
 	var wanted: StringName = &"sit"
 	if _hop > 0.0 or _moving:
 		wanted = &"walk"
+	elif _mood != &"" and not _aboard:
+		wanted = _mood
 	elif waving or _prey != null:
 		wanted = &"bark"
 	elif _aboard:
@@ -354,3 +450,7 @@ func _show() -> void:
 	_sprite.region_rect = Rect2(Vector2(FRAME.x * (int(_time * FPS[_clip]) % frames), 0.0), FRAME)
 	_sprite.flip_h = pick[1]
 	_sprite.offset = Vector2(-FOOT.x, -FOOT.y - _lift)
+	if _stick != null:
+		_stick.position = MOUTH[pick[0]] * Vector2(-1.0 if pick[1] else 1.0, 1.0) - Vector2(0.0, _lift)
+		_stick.rotation = 0.12 * sin(_time * 7.0) if _moving else 0.0
+		_stick.show_behind_parent = pick[0] >= 3

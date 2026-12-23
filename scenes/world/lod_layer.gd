@@ -20,6 +20,7 @@ const DOT_RADIUS: float = 5.0
 const ICON_SIZE: float = 16.0
 const COLOR_OWN: Color = Color(0.3, 0.6, 1.0)
 const COLOR_SELECTED: Color = Color(0.85, 0.95, 1.0)
+const COLOR_HERON: Color = Color(0.36, 0.42, 0.55)
 const COLOR_GAME: Color = Color(0.72, 0.55, 0.3)
 const COLOR_HOSTILE: Color = Color(0.95, 0.25, 0.2)
 ## Le bord des pastilles des animaux : prune, jamais noir (nouveau style).
@@ -141,6 +142,16 @@ func _draw() -> void:
 		draw_circle(at, (MEDAL_RADIUS * PUPPY_SIZE + MEDAL_RIM) * k, COLOR_OWN)
 		draw_circle(at, MEDAL_RADIUS * PUPPY_SIZE * k, MEDAL_FILL)
 		draw_texture_rect(Puppy.FAR_HEAD, Rect2(at - MEDAL_PIXEL * PUPPY_SIZE * k, Puppy.FAR_HEAD.get_size() * PUPPY_SIZE * k), false)
+	# Kevin et les siens (mode Histoire) : un bord ardoise
+	for node: Node in get_tree().get_nodes_in_group(Extra.GROUP):
+		var e := node as Extra
+		if not e.visible or not view.has_point(e.position):
+			continue
+		var c: Vector2 = e.position - Vector2(0.0, (MEDAL_RADIUS + MEDAL_RIM) * k)
+		draw_circle(c, (MEDAL_RADIUS + MEDAL_RIM) * k, COLOR_HERON)
+		draw_circle(c, MEDAL_RADIUS * k, MEDAL_FILL)
+		var face: Texture2D = Extra.far_head(e.who)
+		draw_texture_rect(face, Rect2(c - MEDAL_PIXEL * k, face.get_size() * k), false)
 	for u: Unit in units:
 		var head: Texture2D = head_for(u)
 		if head != null:

@@ -128,6 +128,11 @@ var ui_blockers: Array[Control] = []
 func is_held() -> bool:
 	return _is_dragging or not _touch_points.is_empty()
 
+## On la lui reprend.
+func let_go() -> void:
+	_is_dragging = false
+	_touch_points.clear()
+
 func _blocked(screen_pos: Vector2) -> bool:
 	for c: Control in ui_blockers:
 		if is_instance_valid(c) and c.call("covers_screen_point", screen_pos):

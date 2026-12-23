@@ -1,5 +1,4 @@
-"""Le camp de Kevin sur l'îlot aux pierres (mode Histoire, quête 6), et la
-vieille clé de la sorcière (quête 8).
+"""Le camp de Kevin sur l'îlot aux pierres (mode Histoire, quête 6).
 
     python3 -B tools/pixel-art/make_heron_camp.py [--sheet APERCU.png]
 
@@ -188,43 +187,6 @@ def model():
     return sc.image(), anchor
 
 
-# La vieille clé (croquis du PO, 23/12) : une barre et trois pointes, celle du
-# milieu plus courte, on y lit un E ; la barre finit en un manche plus épais.
-KEY = [
-    ".kkkkkkkkkk.",
-    ".kYYYYYYYYyk",
-    ".kYyyyykkkk.",
-    ".kYyokk.....",
-    ".kYyk.......",
-    ".kYykkk.....",
-    ".kYyyyyk....",
-    ".kYyookk....",
-    ".kYykk......",
-    ".kYyk.......",
-    ".kYyykk.....",
-    ".kYyyyykkkk.",
-    ".kYyyyyyyyok",
-    "kkyookkkkkk.",
-    "kYyyyok.....",
-    "kYkkyok.....",
-    "kYyyyok.....",
-    "kYkkyok.....",
-    "kYyyyok.....",
-    "kyooook.....",
-    ".kkkkk......",
-]
-KEY_COLORS = {"k": "#5a4250", "Y": "#f9d79a", "y": "#e0945c", "o": "#c4734f"}
-
-
-def old_key():
-    im = Image.new("RGBA", (len(KEY[0]), len(KEY)))
-    for y, row in enumerate(KEY):
-        for x, c in enumerate(row):
-            if c != ".":
-                im.putpixel((x, y), tb.hx(KEY_COLORS[c]))
-    return im
-
-
 def main():
     imgs, fires = {}, []
     for state in ("intact", "damaged", "burning"):
@@ -238,7 +200,6 @@ def main():
     for i, (im, _) in enumerate(stacks):
         im.save(DECOR / f"carved_blocks_{i}.png")
     table.save(DECOR / "dike_model.png")
-    old_key().save(DECOR / "old_key.png")
     fmt = lambda pts: ", ".join("Vector2(%.1f, %.1f)" % q for q in pts)
     for name, states in (("HIT_SPRITE", ("intact", "damaged", "burning")), ("HIT_RUIN", ("ruin",))):
         print("%s = [%s]" % (name, fmt(tb.simplify_hull(tb.opaque_hull([imgs[s] for s in states], 1.0, ANCHOR, CANVAS), 10))))

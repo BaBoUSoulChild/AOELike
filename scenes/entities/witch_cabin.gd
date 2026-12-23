@@ -8,7 +8,6 @@ class_name WitchCabin
 
 const HUT: Vector2i = Vector2i(2, 2)
 const CLEAR: int = 7
-const KEY: Vector2 = Vector2(6.0, -19.0)
 const PURPLE: Color = Color(0.5, 0.32, 0.62)
 
 var game: Node2D = null
@@ -24,11 +23,6 @@ func setup(g: Node2D, top: Vector2i) -> void:
 	hut.texture = WitchHut.TEXTURES[0]
 	hut.offset = WitchHut.CANVAS / 2.0 - WitchHut.ANCHOR
 	add_child(hut)
-	# une vieille clé pend près de la porte ; personne n'en parle
-	var key := Sprite2D.new()
-	key.texture = preload("res://assets/shared/resources/old_key.png")
-	key.position = KEY
-	add_child(key)
 	smoke = SmokeColumn.new(PURPLE, 360.0)
 	smoke.position = Vector2(10.0, -128.0)
 	add_child(smoke)

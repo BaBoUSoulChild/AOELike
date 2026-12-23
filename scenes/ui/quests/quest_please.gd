@@ -98,7 +98,7 @@ func _settle() -> void:
 		game.clock.skip_to(QuestLooted.DAWN)
 	var row: int = 0
 	for h: Human in game._villagers:
-		if not h is Hero and not h.is_dead() and not h.is_aboard() and SkyIslet.holds(h.position):
+		if not h is Hero and not h.is_dead() and not h.is_aboard() and Boar.tile_distance(h.position, SkyIslet.spot("milieu")) < 9.0:
 			SkyIslet.place(h, spot("nolwenn") + Vector2(-60.0 - 34.0 * row, -46.0))
 			row += 1
 	for b: Boat in game.marine.boats:

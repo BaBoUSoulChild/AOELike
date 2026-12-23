@@ -26,6 +26,7 @@ func enter() -> void:
 	if not SkyIslet.holds(hero().position):
 		SkyIslet.place(hero(), SkyIslet.spot("ewen"))
 		guide._puppy._reappear()
+	guide._cast("nolwenn")  # avant les soldats : son rôle n'ira pas à l'un d'eux
 	islet().soldiers()
 	_wave = islet().wave()
 	line = DikeLine.new()
@@ -58,8 +59,9 @@ func _wave_over() -> void:
 func opening() -> String:
 	return "scene_pierre"
 
+## (un bâtisseur debout sur un tronçon n'est plus sur une case libre)
 func stays_out(h: Human) -> bool:
-	return h.first_name == "Nolwenn" or SkyIslet.holds(h.position)
+	return h.first_name == "Nolwenn" or _crew.has(h) or SkyIslet.holds(h.position)
 
 func total() -> int:
 	return line.total() if line != null else 0
@@ -239,7 +241,8 @@ func _huddle() -> void:
 	SkyIslet.place(hero(), mid + Vector2(-30, 0))
 	SkyIslet.place(islet().find_tanguy(), mid + close[0])
 	var k: int = 1
-	for h: Human in islet().soldiers():
+	# les bâtisseurs, même debout sur le mur ; pas d'autres venus de la ville
+	for h: Human in _crew.filter(func(b: Variant) -> bool: return is_instance_valid(b) and b != hero() and b != islet().tanguy):
 		SkyIslet.place(h, mid + close[k % close.size()])
 		k += 1
 	for e: Extra in islet().herons:

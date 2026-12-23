@@ -14,6 +14,7 @@ func run() -> void:
 	await _check_resumed_quay()
 	guide.scene.skip()
 	await frames(3)
+	check(not game._villagers.any(func(h: Human) -> bool: return Boar.tile_distance(h.position, SkyIslet.spot("milieu")) < 9.0), "personne n'est oublié sur l'îlot, même debout sur le mur")
 	guide.skip()
 	await frames(3)
 	check(game.game_over and guide.saved_index() == guide.steps.size() and not hero.is_aboard(), "« À suivre… », Ewen à terre")

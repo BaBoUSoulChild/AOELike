@@ -25,6 +25,11 @@ func _check_ring() -> void:
 	check(guide.get_text().contains("secondes") and not guide.get_text().contains("{"), "le cadre compte : %s" % guide.get_text().replace("\n", " "))
 	check(await wait_until(func() -> bool: return guide.in_scene(), 80.0) and q.count() >= 8, "en plein chantier, Kevin parle")
 	Engine.time_scale = 1.0
+	var builder: Human = q._crew[2]
+	var stood: Vector2 = builder.position
+	builder.position = _on_the_wall(q.line)
+	check(q.stays_out(builder) and not q._crew.any(func(h: Human) -> bool: return h.first_name == "Nolwenn"), "un bâtisseur debout sur le mur reste à l'ouvrage, et Nolwenn est en ville")
+	builder.position = stood
 	check(await _play_to("pas sonné"), "il n'avait pas sonné")
 	check(await _play_to("Trois coups") and guide.scene.current_name() == "Corentin", "en ville, on entend la corne")
 	await _pause(1.2)
@@ -59,3 +64,9 @@ func _check_wave() -> void:
 	check(inside == 0 and q._wave.flooded.has(Vector2i(124, 186)), "l'eau passe autour, pas dedans (%d)" % inside)
 	await _end_scene()
 	check(await wait_until(func() -> bool: return guide.current() == "sil_te_plait", 5.0) and not game.alarm_on, "la quête suivante")
+
+func _on_the_wall(line: DikeLine) -> Vector2:
+	for t: Vector2i in line.tiles:
+		if game.dike_at(t) != null and game.dike_at(t).built:
+			return IsoUtils.tile_to_screen(t.x, t.y)
+	return line.position

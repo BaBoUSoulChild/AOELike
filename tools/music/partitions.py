@@ -102,6 +102,16 @@ SECTIONS: dict[str, Section] = {
         batterie=["t...t.t.t...t.t.", "t..............."],
         suite="calme",
     ),
+    # La première ruine du peuple ancien (demande du PO du 23/12) : l'étonnement
+    # et les questions, sans menace. Fa lydien (le si naturel qui ne retombe
+    # pas), des phrases qui montent et s'arrêtent en l'air, beaucoup de
+    # silence, une basse tenue, pas de batterie.
+    "mystere": Section(
+        "mystere", tempo=80, duty=0.5, volume_melodie=0.34, basse="bourdon",
+        melodie="F2 c2 B4 | A2 G2 d4 | z2 A2 B2 e2 | d6 z2 |"
+                "F2 c2 B4 | e2 d2 B2 G2 | A2 B2 c2 e2 | b4 z4",
+        accords="F G Em G F Em F G",
+    ),
     # La défaite : une phrase qui descend, puis le silence.
     "defaite": Section(
         "defaite", tempo=70, duty=0.5, boucle=False, basse="bourdon", arpege=False,

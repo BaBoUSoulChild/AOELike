@@ -29,6 +29,7 @@ Le volume de chaque note se règle sur 16 niveaux, comme un registre de 4 bits. 
 | Nuit | la nuit, au calme | ré dorien, berceuse sans batterie : Dm Am F G Dm C C Dm | 76 | boucle de 8 mesures (25 s) |
 | Alerte | une vague est annoncée | sirène : la et sol dièse qui se battent, sur la | 150 | une mesure (1,6 s), puis la tension |
 | Tension | l'attente de la vague | ré phrygien (mi bémol), tambour grave : Dm Dm Dm Eb | 120 | boucle de 4 mesures (8 s) |
+| Mystère | la première ruine du peuple ancien (mode Histoire, 23/12) ; prête, pas encore jouée par le jeu, à valider par le PO | fa lydien : F G Em G F Em F G ; des phrases qui montent et restent en suspens, basse tenue, sans batterie | 80 | boucle de 8 mesures (24 s) |
 | Séisme | le choc d'un séisme ou d'une réplique (demande du PO du 20/12) | ré phrygien et le triton (sol dièse) : Dm Eb Dm A ; tambour grave qui roule, arpèges serrés | 132 | boucle de 4 mesures (7,3 s) |
 | Combat | une vague, ou un coup échangé avec un autre camp | ré mineur harmonique : Dm Bb C A | 150 | boucle de 4 mesures (6,4 s) |
 | Victoire | une vague repoussée, la partie gagnée | ré majeur, fanfare | 150 | deux mesures, puis le calme |

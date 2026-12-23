@@ -430,6 +430,13 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : export Web, à l'œil : à pied, assis, au coucou, en barque ; le narrateur parle de lui à chaque quête.
 - B3 (en ligne) : le téléphone du PO, et sa ressemblance.
 
+## Mode Histoire : bannières et musique de victoire (#267, 23/12)
+
+- A : `test_story` (à une tuile et demie, la bannière est toujours là ; Ewen la rejoint à son pied, même si on touche le haut du tissu ; quête réussie, sa musique), `test_music` (3 à 4 secondes, puis le calme).
+- A : `test_story` (Ewen arrêté, Bao saute à moins de deux mètres, pas à trois ; 1 % par saut, jamais le dernier point ; il s'arrête dès qu'Ewen part).
+- B2 : film image par image : le saut, la bulle, le retour.
+- B3 (en ligne) : le PO écoute la musique et rejoint les bannières.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

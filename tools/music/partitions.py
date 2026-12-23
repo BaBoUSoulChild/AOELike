@@ -90,6 +90,18 @@ SECTIONS: dict[str, Section] = {
         batterie=["k...k...k.k.k.k.", "k..............."],
         suite="calme",
     ),
+    # Une quête du mode Histoire est réussie (demandes du PO du 23/12) : un
+    # début vif et médiéval, en croches et doubles croches, comme une danse
+    # au tambourin (ré mixolydien, le do naturel) ; puis le calme, qui tranche
+    # avec la musique de fond : la note la plus aiguë, tenue. Mélodie
+    # originale, dans l'esprit des fins de combat des jeux au tour par tour.
+    "quete": Section(
+        "quete", tempo=126, duty=0.5, volume_melodie=0.42, boucle=False, basse="bourdon", arpege=False,
+        melodie="A d/ e/ ^f d g/ ^f/ e c d | e2 a6",
+        accords="D D",
+        batterie=["t...t.t.t...t.t.", "t..............."],
+        suite="calme",
+    ),
     # La défaite : une phrase qui descend, puis le silence.
     "defaite": Section(
         "defaite", tempo=70, duty=0.5, boucle=False, basse="bourdon", arpege=False,

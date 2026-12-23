@@ -30,10 +30,10 @@ func _advance(seconds: float) -> void:
 
 func _check_files() -> void:
 	var all_ok: bool = true
-	for s: String in ["titre", "paix", "nuit", "alerte", "tension", "seisme", "combat", "victoire", "defaite"]:
+	for s: String in ["titre", "paix", "nuit", "alerte", "tension", "seisme", "combat", "victoire", "quete", "defaite"]:
 		var path: String = str(Music.cfg().get_value(s, "fichier", ""))
 		all_ok = all_ok and Music.has_section(s) and ResourceLoader.exists(path) and load(path) is AudioStream
-	check(all_ok, "les neuf sections existent, chacune avec son fichier son")
+	check(all_ok, "les dix sections existent, chacune avec son fichier son")
 	check(is_equal_approx(float(Music.cfg().get_value("titre", "longueur", 0.0)), float(Music.cfg().get_value("paix", "longueur", 1.0))),
 		"l'écran titre joue le même thème que la partie, de la même longueur")
 	var sfx_ok: bool = true
@@ -45,6 +45,8 @@ func _check_files() -> void:
 		"la paix tourne en boucle, l'alerte se joue une fois")
 	check(str(Music.cfg().get_value("alerte", "suite", "")) == "tension" and str(Music.cfg().get_value("victoire", "suite", "")) == Music.CALM,
 		"après l'alerte vient la tension ; après la victoire, le calme")
+	var quest: float = float(Music.cfg().get_value("quete", "longueur", 0.0))
+	check(quest >= 3.0 and quest <= 4.0 and str(Music.cfg().get_value("quete", "suite", "")) == Music.CALM, "une quête réussie : 3 à 4 secondes, puis le calme")
 	check(is_equal_approx(Music.bar_of("paix"), 2.5) and is_equal_approx(Music.bar_of("combat"), 1.6),
 		"une mesure dure 2,5 s en paix (96 à la noire), 1,6 s au combat (150)")
 	check(AudioServer.get_bus_index(Music.MUSIC_BUS) != -1 and AudioServer.get_bus_index(Music.SFX_BUS) != -1,
@@ -158,6 +160,10 @@ func _check_volumes() -> void:
 		"quatre volumes : coupé, doux, normal, fort")
 
 func _check_game_over() -> void:
+	m.quest_done()
+	check(m.current == "quete", "une quête réussie : sa musique, tout de suite")
+	await _advance(float(Music.cfg().get_value("quete", "longueur", 0.0)) + 0.01)
+	check(m.current == m.calm_section(), "puis le calme revient")
 	m.game_over(false)
 	check(m.current == "defaite", "la partie perdue : la défaite, tout de suite")
 	m.fight()

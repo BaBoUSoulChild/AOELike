@@ -64,8 +64,9 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **La flèche du tutoriel en rouge** | une flèche rouge bordée d'or, en pixel art, avec un reflet qui passe (demande du PO du 22/12, sans ticket) | ✅ fusionné (PR #257) |
 | **La fluidité d'une grande ville** | #259 le mode Histoire saccadait sur le téléphone du PO : trois calculs allégés, rien ne change à l'écran | ✅ fusionné (PR #260) |
 | **Mode Histoire : vue reculée et vitesse rapide** | #261 la vue montre Ewen et son but (décision 107), l'assaut passe seul au bâtiment suivant, plus d'arrêt d'une demi-seconde | ✅ fusionné (PR #262) |
-| **Mode Histoire : le coucou d'Ewen** | #264 à chaque nouvelle quête, la vue revient sur Ewen, qui fait coucou, puis recule (décision 108) | à relire (PR #265) |
-| **Mode Histoire : Bao, le chiot d'Ewen** | #266 il suit Ewen partout, dans les récits aussi (décision 109) | à relire |
+| **Mode Histoire : le coucou d'Ewen** | #264 à chaque nouvelle quête, la vue revient sur Ewen, qui fait coucou, puis recule (décision 108) | ✅ fusionné (PR #265) |
+| **Mode Histoire : Bao, le chiot d'Ewen** | #266 il suit Ewen partout, dans les récits aussi (décision 109) | ✅ fusionné (PR #265) |
+| **Mode Histoire : bannières et victoire** | #267 la bannière n'est prise qu'à son pied, une musique à chaque quête réussie, Bao saute sur les gens (décision 110) | à relire |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
@@ -953,6 +954,10 @@ La vue du mode Histoire (`StoryGuide`, « La vue d'ensemble ») : `_plan_wide` c
 **Le coucou à chaque quête (#264, décision 108).** `_enter_step` appelle `_greet_player` : la vue se pose de près (`CLOSE_ZOOM`), `_run_hello` fait saluer Ewen après `HELLO_DELAY`, puis la vue recule autour de lui (`WIDE_NEAR`) au moins `HELLO_BACK` secondes, et `_travel` part vers le but. `_hero_center` place Ewen et sa bulle hors des panneaux, aussi pour « Où est Ewen ? ». Les durées de la vue (`_glide_wait`, `_close`, `_hold`, `_hello`, le zoom) sont en **secondes réelles** : en vitesse rapide, on a le même temps pour voir le coucou.
 
 **Bao, le chiot d'Ewen (#266, décision 109).** `Puppy` (`scenes/entities/puppy.gd`) est un simple `Node2D`, pas une `Unit` : ni population, ni cible, ni sélection, ni sauvegarde. `StoryGuide._call_puppy` le crée et le rattache à Ewen ; `puppy()` le donne aux tests. Il retient les pas d'Ewen et les suit, donc il ne traverse rien ; si Ewen change de place d'un coup, il cherche son chemin (`PathGrid.find_path`), et de trop loin il reparaît à côté de lui. En barque, il est dessiné par-dessus le bateau (`BOW` : sa place à la proue par direction). Dessins : `tools/pixel-art/make_bao.py` ; jappement : `jappe()` dans `tools/music/partitions.py` ; textes : `resources/histoire.cfg` et `[narrateur.histoire_…]` de `resources/recits.cfg` (l'encadré n'affiche que les premières phrases, 150 caractères : Bao doit y être). Pas de silhouette quand un bâtiment le cache.
+
+**Les bannières (#267).** `FLAG_TILES` (0,6) dit quand Ewen est arrivé ; à l'entraînement, il peut ensuite s'écarter jusqu'à `STAY_TILES`. `StoryGuide.order_spot` ramène au pied de la bannière un ordre donné sur son tissu. `Music.quest_done` joue la section « quete » quand une quête est réussie, pas quand on la passe.
+
+**Bao joue (décision 110).** `Puppy._play` : Ewen arrêté, il bondit sur `_nearest()` (groupe des unités, humains seulement), mord (`_bite`, 1 %, plancher d'un point de vie) et revient à sa place. Le coup vient du chiot, qui n'est pas une `Unit` : ni fuite, ni riposte, ni musique de combat. Un personnage mordu ne guérit pas tant que cela dure (`guerison_calme`).
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

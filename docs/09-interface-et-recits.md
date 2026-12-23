@@ -241,6 +241,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **Dix quêtes**, dans le cadre et avec la flèche du tutoriel (`StoryGuide`). Ewen est sélectionné au début de chacune.
 - **La vue recule** (décision 107) : elle montre à la fois Ewen et son but, hors des panneaux, à un zoom de 0,32 à 0,75 🟡, et l'accompagne quand il marche. S'ils sont trop loin l'un de l'autre, elle montre d'abord le but, puis suit Ewen, tourné vers lui. Elle ne se rapproche d'Ewen que quelques secondes : à chaque nouvelle quête et avec « Où est Ewen ? ». Un zoom du joueur est gardé jusqu'à la quête suivante ; déplacer la vue l'arrête.
 - **Le coucou** (décision 108) : à chaque nouvelle quête, la vue revient de près sur Ewen, il fait coucou, elle recule autour de lui, puis part vers le but. Environ trois secondes 🟡, plus le temps de lire sa bulle, à toutes les vitesses de jeu. Ewen et sa bulle se placent à côté des panneaux, jamais dessous s'il y a la place.
+- **La bannière** (demande du PO du 23/12) : Ewen l'a rejointe quand il est à son pied, à 0,6 tuile 🟡 (2,6 avant) ; elle reste plantée jusque-là. La toucher n'importe où, même en haut du tissu, l'envoie à son pied. Une quête réussie a sa [musique de victoire](13-musique-et-bruitages.md#133-les-sections), 3,8 secondes, vive puis calme.
 - Les dix quêtes :
 
 | Quête | Ce que fait Ewen | Réussie quand |
@@ -257,6 +258,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 | Mener l'armée | il rejoint la tête des troupes, « Prendre l'armée », puis le bâtiment montré ; celui-ci tombé, la vue et la flèche passent au suivant | la caserne et l'écurie ennemies sont détruites |
 
 - **Bao, le chiot d'Ewen** (décision 109) : un croisé labrador noir, poitrail et bouts de pattes blancs, collier bleu. Il suit Ewen partout : il marche dans ses pas (à 46 pixels 🟡), saute à la proue de sa barque, l'attend assis à la porte des bâtiments, s'assied quand Ewen s'arrête, s'endort après 14 secondes 🟡, et jappe quand Ewen fait coucou. Rien ne le vise, il ne se sélectionne pas et ne compte pas dans la population. Le narrateur parle de lui à chaque quête, Ewen dans la plupart.
+- **Bao joue** (décision 110) : quand Ewen ne bouge plus (même s'il travaille), Bao saute sur le personnage le plus proche à moins de 2 mètres (`resources/distances.cfg`, `[bao]`), ami ou ennemi. Chaque saut lui enlève 1 % de sa vie, un saut toutes les 3 secondes environ 🟡, jamais le dernier point. Personne ne s'enfuit ni ne riposte ; les vôtres râlent un peu (`[bulles.bao]`). Dès qu'Ewen repart, Bao le suit.
 - **Le jour** passe cinq fois plus lentement 🟡 : il fait jour tout au long des quêtes.
 - **Boutons** : « Où est Ewen ? » (le sélectionner et le voir de près, puis la vue recule), « Objectif » (la vue va sur le but, à tout moment, et un cercle doré s'y referme), « Prendre l'armée » (dernière quête), « Passer cette quête » (la suite trouve quand même le métal, la forge ou l'épée qu'il lui faut), « Quitter l'histoire » (la partie continue, libre).
 - **Au doigt**, toucher ce que montre la flèche est toujours un ordre pour Ewen, même si quelqu'un passe devant.

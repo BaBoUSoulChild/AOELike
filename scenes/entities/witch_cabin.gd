@@ -8,7 +8,7 @@ class_name WitchCabin
 
 const HUT: Vector2i = Vector2i(2, 2)
 const CLEAR: int = 7
-const KEY: Vector2 = Vector2(6.0, -26.0)
+const KEY: Vector2 = Vector2(6.0, -19.0)
 const PURPLE: Color = Color(0.5, 0.32, 0.62)
 
 var game: Node2D = null

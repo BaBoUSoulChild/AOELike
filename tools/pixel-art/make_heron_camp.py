@@ -188,25 +188,30 @@ def model():
     return sc.image(), anchor
 
 
+# La vieille clé (croquis du PO, 23/12) : une barre et trois pointes, celle du
+# milieu plus courte, on y lit un E ; la barre finit en un manche plus épais.
 KEY = [
-    ".kkkk....",
-    "kyYYyk...",
-    "kYkkyk...",
-    "kykkok...",
-    ".kyok....",
-    ".kYyk....",
-    ".kYykkkk.",
-    ".kYyyyyyk",
-    ".kYyooook",
-    ".kYykkkk.",
-    ".kYykkkk.",
-    ".kYyyyyyk",
-    ".kYyooook",
-    ".kYykkkk.",
-    ".kYykkkk.",
-    ".kYyyyyyk",
-    ".kyoooook",
-    "..kkkkkk.",
+    ".kkkkkkkkkk.",
+    ".kYYYYYYYYyk",
+    ".kYyyyykkkk.",
+    ".kYyokk.....",
+    ".kYyk.......",
+    ".kYykkk.....",
+    ".kYyyyyk....",
+    ".kYyookk....",
+    ".kYykk......",
+    ".kYyk.......",
+    ".kYyykk.....",
+    ".kYyyyykkkk.",
+    ".kYyyyyyyyok",
+    "kkyookkkkkk.",
+    "kYyyyok.....",
+    "kYkkyok.....",
+    "kYyyyok.....",
+    "kYkkyok.....",
+    "kYyyyok.....",
+    "kyooook.....",
+    ".kkkkk......",
 ]
 KEY_COLORS = {"k": "#5a4250", "Y": "#f9d79a", "y": "#e0945c", "o": "#c4734f"}
 

@@ -1,6 +1,6 @@
 # Le camp ennemi
 
-![La caserne ennemie](res://assets/shared/buildings/enemy_barracks.png)
+![La caserne ennemie](res://assets/shared/buildings/enemy_barracks_article.png)
 
 ## Ce que c'est
 Le mode **Conquête** : des pillards ont dressé leur camp à l'autre bout de la carte, à environ {camp.distance} m du village. Leur **caserne** forme des pillards et, en Normale et en Difficile, quelques [archers](archer), leur **écurie** des chevaliers, et de là partent leurs attaques. Détruisez ces deux bâtiments pour gagner. Si la Maison commune tombe, la partie est perdue.

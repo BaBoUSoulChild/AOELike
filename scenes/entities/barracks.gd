@@ -29,6 +29,13 @@ const TEX_ENEMY: Array[Texture2D] = [
 	preload("res://assets/shared/buildings/enemy_barracks_burning.png"),
 	preload("res://assets/shared/buildings/enemy_barracks_ruin.png"),
 ]
+## La bannière de l'étendard, au vent, et sa place dans le dessin (tirée par
+## make_motion.py) : celle du village, celle des pillards.
+const TEX_FLAG: Texture2D = preload("res://assets/shared/buildings/motion_flag.png")
+const TEX_FLAG_BURNING: Texture2D = preload("res://assets/shared/buildings/motion_flag_burning.png")
+const TEX_FLAG_ENEMY: Texture2D = preload("res://assets/shared/buildings/motion_flag_enemy.png")
+const TEX_FLAG_ENEMY_BURNING: Texture2D = preload("res://assets/shared/buildings/motion_flag_enemy_burning.png")
+const FLAG_AT: Vector2 = Vector2(212.0, 118.0)
 const SPRITE_SCALE: float = 1.0
 const SPRITE_OFFSET: Vector2 = Vector2(0.0, -110.0)
 ## En feu : les flammes sortent de ces trous du toit (pixels du dessin).
@@ -112,6 +119,11 @@ func _sprite_scale() -> float:
 
 func _sprite_offset() -> Vector2:
 	return SPRITE_OFFSET
+
+func _make_motions() -> Array[BuildingMotion]:
+	if faction != Unit.Faction.PLAYER:
+		return [BuildingMotion.wind(TEX_FLAG_ENEMY, TEX_FLAG_ENEMY_BURNING, FLAG_AT)]
+	return [BuildingMotion.wind(TEX_FLAG, TEX_FLAG_BURNING, FLAG_AT)]
 
 func _fire_spots() -> Array[Vector2]:
 	return FIRE_SPOTS

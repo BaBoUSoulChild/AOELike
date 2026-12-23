@@ -1,9 +1,9 @@
 # L'hôpital
 
-![](res://assets/shared/buildings/hospital.png)
+![](res://assets/shared/buildings/hospital_article.png)
 
 ## Ce que c'est
-Une longue salle à colombages, sous un toit lilas, avec son enseigne à croix verte et son jardin de plantes qui soignent. On y [guérit](guerison) bien plus vite qu'ailleurs. Disponible dès le début, mais cher.
+Une longue salle à colombages, sous un toit lilas, avec son enseigne à croix verte et son jardin de plantes qui soignent et ses draps qui sèchent au vent. On y [guérit](guerison) bien plus vite qu'ailleurs. Disponible dès le début, mais cher.
 
 ## Comment ça marche
 - Il coûte {hopital.cout}, a {hopital.pv} PV et occupe {hopital.emprise} m de côté. Il se construit comme les autres [chantiers](construction), en bois ; un [artisan](artisan) le bâtit bien plus vite.

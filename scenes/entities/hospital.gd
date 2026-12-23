@@ -21,6 +21,11 @@ const TEXTURES: Array[Texture2D] = [
 	preload("res://assets/shared/buildings/hospital_burning.png"),
 	preload("res://assets/shared/buildings/hospital_ruin.png"),
 ]
+## Les draps du fil à linge, au vent, et leur place dans le dessin (tirés par
+## make_motion.py).
+const TEX_SHEETS: Texture2D = preload("res://assets/shared/buildings/motion_sheets.png")
+const TEX_SHEETS_BURNING: Texture2D = preload("res://assets/shared/buildings/motion_sheets_burning.png")
+const SHEETS_AT: Vector2 = Vector2(301.0, 333.0)
 const CANVAS: Vector2 = Vector2(560, 460)
 const ANCHOR: Vector2 = Vector2(280, 320)
 ## En feu : les trous du toit (pixels du dessin), tirés par make_hospital_v2.py.
@@ -69,6 +74,9 @@ func _sprite_scale() -> float:
 
 func _sprite_offset() -> Vector2:
 	return CANVAS / 2.0 - ANCHOR
+
+func _make_motions() -> Array[BuildingMotion]:
+	return [BuildingMotion.wind(TEX_SHEETS, TEX_SHEETS_BURNING, SHEETS_AT)]
 
 func _fire_spots() -> Array[Vector2]:
 	return FIRE_SPOTS

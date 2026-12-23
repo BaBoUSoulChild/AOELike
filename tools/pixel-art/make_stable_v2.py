@@ -7,7 +7,8 @@ Une grange basse et longue, au toit à deux pans dont le faîte court dans le
 sens de la longueur, posée sur le côté gauche de l'emprise : son pignon
 éclairé porte les grandes portes de la grange et, au-dessus, la porte du
 fenil avec sa poulie ; son long côté à l'ombre aligne les box, portes
-coupées en deux dont le haut est ouvert (deux chevaux passent la tête). Sur
+coupées en deux dont le haut est ouvert (deux chevaux passent la tête : ils
+bougent, make_motion.py les tire à part). Sur
 le faîte, un petit lanterneau d'aération et sa girouette. Devant, à droite,
 le paddock de terre battue : abreuvoir, bottes de foin, barre d'attache,
 seau, clôture basse.
@@ -58,6 +59,7 @@ STALLS = (1.72, 4.78, 7.82, 10.88)
 BEAMS = ((PLINTH, PLINTH + 0.2), (WALL - 0.2, WALL))
 YARD = (0.2, 6.6, -6.4, 6.4)
 BANNER = (6.1, -5.9)
+POLE = 7.2                 # hauteur du mât de l'étendard ennemi
 HOLES = {"damaged": [(-2.6, 2.4, 0.6), (-2.2, -3.6, 0.5)],
          "burning": [(-2.4, 2.6, 0.9), (-2.0, -3.4, 0.9), (-3.0, -0.4, 0.7)]}
 CUPOLA = 0.75                 # demi-côté du lanterneau
@@ -152,14 +154,25 @@ HORSE = [
 ]
 
 
-def horse_head(cv, x, y, z, coat):
+# Les robes des deux chevaux (sombre, robe, ombre, crinière) et leur box.
+COATS = ((COL["bois"][1], COL["automne"][2], COL["automne"][1], COL["bois"][0]),
+         (COL["pierre"][1], COL["mur"][3], COL["mur"][4], COL["brume"][1]))
+HORSE_STALLS = (STALLS[0], STALLS[2])
+HORSE_OX, HORSE_OY = 4, 11                      # le pied du dessin dans sa grille
+
+
+def horse_foot(stall):
+    """Le point (x, y, z) où le cou du cheval passe la porte de son box."""
+    return X1 + 0.05, Y1 - stall + 0.05, 1.74
+
+
+def horse_head(lay, x, y, z, coat, rows=HORSE, ox=HORSE_OX):
     """Une tête de cheval qui passe par le haut d'une porte de box, tournée
     vers la cour (vers +x, en bas à droite de l'écran)."""
-    lay = layer(cv)
     cols = {"B": coat[1], "b": coat[2], "o": coat[0], "m": coat[3], "M": COL["mur"][3],
             "e": tb.INSIDE, "n": COL["bois"][1]}
-    mb.grid_sprite(lay, HORSE, cols, x, y, z, ox=4, oy=11)
-    stamp(cv, lay)
+    mb.grid_sprite(lay, rows, cols, x, y, z, ox=ox, oy=HORSE_OY)
+    tb.outline(lay)
 
 
 def gable_motif(pal, plinth, wall, width):
@@ -299,12 +312,6 @@ def barn(cv, pal, state, rng):
     soot_spots = [(x, y, r + 1.3) for x, y, r in holes] if state == "burning" else []
     mb.gable_roof(lay, "y", X0 - OVER, X1 + OVER, Y0 - OVER, Y1 + OVER, EAVE - 0.15, RIDGE, pal["roof"],
                   holes=holes, soot=soot_spots)
-    # les chevaux, par-dessus le bas des portes de box (pas dans la ruine)
-    coats = [(COL["bois"][1], COL["automne"][2], COL["automne"][1], COL["bois"][0]),
-             (COL["pierre"][1], COL["mur"][3], COL["mur"][4], COL["brume"][1])]
-    if state != "burning":
-        for c, coat in zip((STALLS[0], STALLS[2]), coats):
-            horse_head(lay, X1 + 0.05, Y1 - c - 0.15, 1.95, coat)
     hoist(lay, state)
     cupola(lay, pal, state)
     wallmask = wr | gm
@@ -457,7 +464,7 @@ def paddock(cv, pal, state, pad):
         (3.6 - 1.2, lambda: bucket(cv, 3.6, -1.2)),
     ]
     if enemy:
-        items.append((BANNER[0] + BANNER[1], lambda: mb.standard(cv, *BANNER, 7.2, pal, state, mb.SKULL)))
+        items.append((BANNER[0] + BANNER[1], lambda: mb.standard(cv, *BANNER, POLE, pal, state)))
     for _, draw in sorted(items, key=lambda t: t[0]):
         draw()
     if enemy:

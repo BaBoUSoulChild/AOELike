@@ -73,6 +73,8 @@ La musique compte le temps réel : elle continue pendant la pause et les menus, 
 | Fracas | la faille avale un bâtiment ou des arbres | craquement, chute grave, puis des pierres qui roulent |
 | Babil | un personnage choisi seul d'un clic ou d'un tap fait coucou (demande du PO du 22/12) | une petite voix aiguë qui babille : 8 syllabes (carré fin et triangle, léger vibrato), une par image du geste de la main (6 par seconde), la dernière qui monte comme un « coucou ! », 1,3 s (`babil()`) |
 | Jappement | Bao, le chiot d'Ewen, quand Ewen fait coucou (mode Histoire) | deux petits « ouaf » clairs (carré et triangle, un souffle à l'attaque), 0,4 s (`jappe()`) |
+| Corne | les navires de Port-Héron arrivent (mode Histoire, #269) | un long appel grave (`corne()`) |
+| Grognement | Bao, quand Kevin approche (décision 112) | un roulement grave et râpeux (`grognement()`) |
 | Vague | le tsunami touche la côte (#76) | grondement de l'eau qui monte, fracas d'écume, puis le ressac qui racle les galets, 5 s (`vague()`) |
 
 - Les bruitages placés dans le monde s'entendent selon la distance au centre de l'écran, jusqu'à environ 1 400 pixels (un peu plus que l'écran) 🟡 ; plus loin, rien. La pièce, la foudre, le grondement et le fracas s'entendent partout.

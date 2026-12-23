@@ -238,11 +238,11 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **La ville** : 15 maisons en pierre, caserne, écurie, hôpital, bibliothèque, marché, abri, 2 fermes, 2 camps de mineur, 1 camp de bûcheron, port de pêche et chantier naval ; 12 soldats, 12 archers et 10 chevaliers (dont 4 à bord du navire de guerre) ; 3 barques, 1 transport, 1 navire de guerre ; bûcherons, mineurs, fermiers, cueilleurs, pêcheurs et chercheurs au travail dès la première seconde. 75 habitants, plafond de 120 dans ce mode seulement 🟡.
 - **Pas de contretemps** : ni repas, ni usure, ni meutes, ni tempête, ni apocalypse au hasard ; la recherche va 6 fois plus vite 🟡 ; les rochers près des camps contiennent 2 000 unités 🟡.
 - **Le héros : Ewen, « le jeune guerrier »** (22/12, décision 104) : brun, tunique blanche, cape rouge, son nom au-dessus de lui. Il découvre la ville et aide tour à tour soldats, pêcheurs, mineurs, savants et artisans, qui l'accueillent et le remercient. 220 PV, attaque 14, vitesse 8 🟡 ; il ne meurt pas, ne se fatigue pas, et aucune tâche ne lui demande « pas son métier ». Son blason, un lionceau d'or sur champ rouge, est en tête du cadre et sur la bannière plantée là où aller.
-- **Dix quêtes**, dans le cadre et avec la flèche du tutoriel (`StoryGuide`). Ewen est sélectionné au début de chacune.
+- **Dix quêtes au chapitre 1**, puis [le chapitre 2](#le-chapitre-2-de-lhistoire), dans le cadre et avec la flèche du tutoriel (`StoryGuide`). Ewen est sélectionné au début de chacune.
 - **La vue recule** (décision 107) : elle montre à la fois Ewen et son but, hors des panneaux, à un zoom de 0,32 à 0,75 🟡, et l'accompagne quand il marche. S'ils sont trop loin l'un de l'autre, elle montre d'abord le but, puis suit Ewen, tourné vers lui. Elle ne se rapproche d'Ewen que quelques secondes : à chaque nouvelle quête et avec « Où est Ewen ? ». Un zoom du joueur est gardé jusqu'à la quête suivante ; déplacer la vue l'arrête.
 - **Le coucou** (décision 108) : à chaque nouvelle quête, la vue revient de près sur Ewen, il fait coucou, elle recule autour de lui, puis part vers le but. Environ trois secondes 🟡, plus le temps de lire sa bulle, à toutes les vitesses de jeu. Ewen et sa bulle se placent à côté des panneaux, jamais dessous s'il y a la place.
 - **La bannière** (demande du PO du 23/12) : Ewen l'a rejointe quand il est à son pied, à 0,6 tuile 🟡 (2,6 avant) ; elle reste plantée jusque-là. La toucher n'importe où, même en haut du tissu, l'envoie à son pied. Une quête réussie a sa [musique de victoire](13-musique-et-bruitages.md#133-les-sections), 3,8 secondes, vive puis calme.
-- Les dix quêtes :
+- Les dix quêtes du chapitre 1 :
 
 | Quête | Ce que fait Ewen | Réussie quand |
 |---|---|---|
@@ -263,7 +263,22 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **Boutons** : « Où est Ewen ? » (le sélectionner et le voir de près, puis la vue recule), « Objectif » (la vue va sur le but, à tout moment, et un cercle doré s'y referme), « Prendre l'armée » (dernière quête), « Passer cette quête » (la suite trouve quand même le métal, la forge ou l'épée qu'il lui faut), « Quitter l'histoire » (la partie continue, libre).
 - **Au doigt**, toucher ce que montre la flèche est toujours un ordre pour Ewen, même si quelqu'un passe devant.
 - **La ville ennemie** : section `[histoire]` de `resources/camp_ennemi.cfg` ; le camp de la Conquête avec quatre maisons, 8 gardes, et aucune attaque.
-- **Fin** : l'écran « Fin de l'histoire ». La partie s'enregistre et reprend à la même quête.
+- **Fin** : après la dernière quête en jeu, l'écran « À suivre… ». La partie est gardée : « Continuer » rouvre la ville, libre, et la quête suivante y reprendra quand elle sera livrée. La partie s'enregistre et reprend au début de la quête en cours.
+
+### Le chapitre 2 de l'Histoire
+« Trois coups de corne », demande du PO du 23/12 (décisions 111 à 113, #269). Onze quêtes écrites ; 🟢 les deux premières sont en jeu, 🔵 les suivantes sont à venir, avec le monde ouvert (#270).
+
+| Quête | Ce que fait Ewen | Réussie quand |
+|---|---|---|
+| Le retour des vainqueurs | dans les ruines, Bao grogne contre un mur : quelqu'un regardait ; « Prendre l'armée », puis la bannière de la place. La ville fête Ewen ; un coup de corne : six voiles grises au large | les voiles sont vues |
+| Six voiles grises | « Alarme », puis la bannière au bout de la grand-rue. Quarante lances débarquent ; Kevin, chef de Port-Héron, veut l'épée, la forge, le métal et mille pierres par lune. Ewen refuse : trois marées, trois excuses | la scène est finie |
+
+- **Les scènes de dialogue** (`StoryScene`) : deux bandes de cinéma, la vue sur celui qui parle, et en bas son portrait, son nom et sa réplique. Un tap (ou Espace) affiche toute la réplique, le suivant passe à la suite ; sans rien faire, elle vient seule, le temps de lire, à toutes les vitesses de jeu. « Passer la scène » va à la fin. Le reste de l'interface s'efface et la carte ne répond plus ; Échap met en pause.
+- **Le ton** : Ewen plaisante au second degré et change de sujet ; Kevin prend tout au mot et réclame des excuses, qu'il compte. Aucune réplique ne dépasse 60 lettres.
+- **Kevin et les Hérons** : Kevin (blond, coupe au bol, cape grise au héron blanc), Corentin et sa bannière, quarante lanciers, un guide masqué, six navires. Ce sont des figurants : rien ne les vise, ils ne comptent pas et ne s'enregistrent pas.
+- **Nolwenn** (soldate), **Tanguy** (artisan) et **Soizic** (villageoise) sont de vrais habitants de la ville, choisis et renommés quand la scène a besoin d'eux ; la partie les garde.
+- **Bao** (décision 112) grogne, poil hérissé, dès que Kevin est à 15 m 🟡, et le suit de près. Devant le guide, à 12 m 🟡, il se tait et se cache derrière Ewen (`resources/distances.cfg`, `[bao]`).
+- **L'alarme** de cette quête met les habitants à l'abri et laisse dehors Ewen et l'armée, qui a regagné son camp ; elle se lève à la fin de la scène.
 
 ### Réglages du menu
 🔵 Proposé, à régler.

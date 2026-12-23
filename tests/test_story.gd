@@ -362,7 +362,8 @@ func _check_assault() -> void:
 		game.order_siege(guide._next_producer())
 		if i == 0:
 			check(hero.get_siege_target() != null, "Ewen est de l'assaut")
-			await wait_until(func() -> bool: return guide._march_last != Vector2.INF and not game.is_gliding(), 20.0)
+			# la vue glisse plus vite qu'elle ne recule : on juge une fois le zoom posé
+			await wait_until(func() -> bool: return guide._march_last != Vector2.INF and not game.is_gliding() and guide._zoom_to <= 0.0, 20.0)
 			check(guide._following and game.view_rect(-40.0).has_point(hero.position), "la vue accompagne Ewen")
 		var left: int = game.enemy_camp.producers_left()
 		await wait_until(func() -> bool: return game.enemy_camp.producers_left() < left, 400.0)

@@ -306,7 +306,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **Le débarquement** ne peut pas être perdu : les barques attendent qu'Ewen soit à la bannière ; celle qui touche le sable débarque quatre lances, qui cognent 16 secondes 🟡 sur le même tronçon. Un peu plus dur (demande du PO, 23/12) : s'il cède, elles passent par la brèche et leur barque repart avec 80 pierres 🟡. Coulée avant, elle ne rapporte rien et son équipage rentre à la nage. La digue percée se rebâtit ; Kevin se vante du trou. Après trois barques repoussées 🟡, Kevin arrive et plus personne ne tire.
 - **Les habitants** quittent la plage avant l'assaut ; les pêcheurs y retournent ensuite.
 - **La ville pillée** l'est une seule fois, même si l'on reprend la partie. Les réparations de cette quête ne coûtent rien : la réserve de pierre est vide, et les mineurs lâchent la pioche jusqu'à l'aube. Le village ne fait pas la fête cette nuit-là.
-- **Le duel** 🟡 dure une quinzaine de secondes : Ewen frappe de lui-même, l'épée compte, et l'on se parle au milieu. On ne le perd pas et on ne le quitte pas.
+- **Le duel** 🟡 dure un peu moins de vingt secondes : Ewen frappe de lui-même, l'épée compte, et l'on se parle au milieu. On ne le perd pas et on ne le quitte pas.
 - **La digue en rond** ne peut pas être perdue : au bout du temps, la mer laisse encore une minute 🟡.
 - **La vague de l'histoire** est un vrai tsunami de force 3, en plus doux : elle abîme le port et les digues, ne blesse personne, ne coule aucun bateau. Le quai est réparé à la quête suivante.
 - **Corentin**, guéri, reste en ville, devant l'hôpital. **La cabane** de la sorcière reste dans la forêt après la quête 8 : un décor, elle ne jette pas de sort.

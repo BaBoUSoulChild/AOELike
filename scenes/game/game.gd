@@ -1207,6 +1207,11 @@ func _spawn_town_center() -> void:
 	var origin: Vector2i = tc_origin()
 	_town_center.position = footprint_center(origin, TownCenter.FOOTPRINT_TILES)
 	_units_container.add_child(_town_center)
+	if mode == MODE_STORY and not bool(StoryWorld.map_value("maison", true)):
+		# un lieu sans village (l'îlot) : elle n'est là que pour le reste du jeu,
+		# qui compte sur elle ; ni vue, ni touchée, ni enregistrée
+		_town_center.visible = false
+		return
 	_register_building(_town_center, footprint_tiles(origin, TownCenter.FOOTPRINT_TILES))
 	# on guérit plus vite près d'elle (#119)
 	Unit.care_point = _town_center.position
@@ -2365,6 +2370,8 @@ func _on_town_center_destroyed() -> void:
 ## Places de population (#90) : celles de la Maison commune et des maisons
 ## terminées et debout, jamais plus de pop_limit.
 func pop_capacity() -> int:
+	if mode == MODE_STORY and not bool(StoryWorld.map_value("maison", true)):
+		return pop_limit  # l'îlot : on y passe, on n'y loge pas
 	var n: int = 0
 	for b: Building in _buildings:
 		if b.is_own():
@@ -6306,7 +6313,7 @@ func _covering_buildings() -> Dictionary:
 	var out: Dictionary = {}
 	for node: Node in get_tree().get_nodes_in_group(Building.GROUP):
 		var b := node as Building
-		if b == null or not b.built or b.is_walkable() or b._sprite == null:
+		if b == null or not b.visible or not b.built or b.is_walkable() or b._sprite == null:
 			continue
 		var r: Rect2 = b.hit_bounds()
 		r.position += b.global_position
@@ -6582,6 +6589,10 @@ func check_departures() -> void:
 func celebrate_village(reason: String) -> void:
 	if _villagers.is_empty():
 		return
+	# la ville brûle, dans l'histoire : pas de fête cette nuit-là (#269)
+	var tale: StoryGuide = tutorial as StoryGuide
+	if tale != null and tale.active and tale.quest != null and not tale.quest.is_festive():
+		return
 	# pas plus d'une fête par mois pour la même raison (une ferme moissonnée
 	# toutes les quelques minutes ne fait pas une fête permanente)
 	if _clock - float(_last_party.get(reason, -INF)) < Life.month_seconds():
@@ -6812,7 +6823,8 @@ func travel(to: String, companions: Array[Human]) -> void:
 	if not can_travel() or to == StoryWorld.here or not to in StoryWorld.ids():
 		return
 	var party: Array[Human] = [(tutorial as StoryGuide).hero()]
-	for h: Human in companions.slice(0, StoryWorld.party_max()):
+	var many: bool = StoryWorld.all_aboard(to, (tutorial as StoryGuide).quest_elsewhere())
+	for h: Human in companions.slice(0, companions.size() if many else StoryWorld.party_max()):
 		if is_instance_valid(h) and not h.is_dead() and not party.has(h):
 			party.append(h)
 	var next: Dictionary = SaveGame.depart(self, to, party)
@@ -6841,6 +6853,9 @@ func landing_spots(n: int) -> Array[Vector2]:
 			from = b.position + (home - b.position).normalized() * LANDING_STEP
 			break
 	var middle: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(from))
+	var beach: Array = StoryWorld.map_value("debarque", []) if mode == MODE_STORY else []
+	if beach.size() == 2:
+		middle = Vector2i(int(beach[0]), int(beach[1]))
 	var tiles: Array[Vector2i] = []
 	for dx in range(-7, 8):
 		for dy in range(-7, 8):
@@ -6869,6 +6884,8 @@ func _dress_place() -> void:
 	if _mud != null and _flood_owner == null:
 		_ground.set_flood(_mud)
 	StoryVillage.post_sentries(self)
+	if tutorial is StoryGuide:
+		(tutorial as StoryGuide).dress_place()
 
 ## Sélectionne tous les combattants à terre (le bouton « Prendre l'armée »).
 func select_army(classes: Array = Forge.WEARERS) -> int:

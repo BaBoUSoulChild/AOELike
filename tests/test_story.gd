@@ -121,7 +121,7 @@ func _check_hero() -> void:
 	hero.take_damage(100000.0)
 	check(not hero.is_dead() and hero.health.hp == 1.0, "aucun coup ne le tue")
 	hero.health.heal(INF)
-	check(guide.steps.size() == 14 and guide.current() == "arrivee", "quatorze quêtes, la première est son arrivée")
+	check(guide.steps.size() == 19 and guide.current() == "arrivee", "dix-neuf quêtes, la première est son arrivée")
 	for id: String in guide.steps:
 		check(Recits.has_section("narrateur.histoire_" + id), "le narrateur raconte la quête « %s »" % id)
 

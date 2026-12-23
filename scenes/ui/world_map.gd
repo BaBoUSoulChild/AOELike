@@ -151,9 +151,14 @@ func open() -> void:
 	var quest: String = game.tutorial.quest_elsewhere()
 	var first: String = StoryWorld.place_of_quest(quest) if quest != "" else ""
 	for id: String in StoryWorld.ids():
-		if first == "" and id != StoryWorld.here:
+		if first == "" and id != StoryWorld.here and _is_known(id):
 			first = id
+	for id: String in place_buttons:
+		(place_buttons[id] as Button).visible = _is_known(id)
 	choose(first)
+
+func _is_known(id: String) -> bool:
+	return id == StoryWorld.here or StoryWorld.is_known(id, game.tutorial.saved_index())
 
 func close() -> void:
 	if not visible or _sail >= 0.0:
@@ -176,10 +181,17 @@ func _refresh() -> void:
 	var ready: bool = game.can_travel()
 	_note.visible = not away or not ready
 	_note.text = Encyclopedia.french_spacing("Ewen est ici." if not away else str(StoryWorld.value("monde", "attente", "")))
-	_rows.visible = away and ready
+	var many: bool = _is_everyone()
+	if many:
+		for class_id: String in CLASSES:
+			party[class_id] = _candidates(class_id).size() if class_id in Forge.WEARERS or bool(StoryWorld.value(StoryWorld.here, "armee", false)) else 0
+	elif party_size() > StoryWorld.party_max():
+		party.clear()  # il vient de regarder l'îlot
+	_rows.visible = away and ready and not many
 	_count.visible = away and ready
 	travel_button.visible = away and ready
-	_count.text = "Avec Ewen et Bao : %d sur %d" % [party_size(), StoryWorld.party_max()]
+	_count.text = "Avec Ewen et Bao : toute l'armée (%d)" % party_size() if many \
+		else "Avec Ewen et Bao : %d sur %d" % [party_size(), StoryWorld.party_max()]
 	for c: Node in _rows.get_children():
 		_rows.remove_child(c)
 		c.queue_free()
@@ -226,6 +238,10 @@ func take(class_id: String, step: int) -> void:
 		return
 	party[class_id] = n
 	_refresh()
+
+## Toute l'armée part : rien à choisir.
+func _is_everyone() -> bool:
+	return StoryWorld.all_aboard(chosen, game.tutorial.quest_elsewhere())
 
 func party_size() -> int:
 	var out: int = 0

@@ -23,6 +23,8 @@ const JAB_RATE: float = 5.2
 static var _art: Dictionary = {}
 
 var who: String = ""
+## Le dessin de sa marche, s'il change de tenue en gardant son rôle.
+var look: String = ""
 var walking: bool = false
 ## Il donne des coups de lance devant lui.
 var jabbing: bool = false
@@ -73,6 +75,16 @@ func walk(path: PackedVector2Array, speed: float) -> void:
 func sit_down(art: Texture2D) -> void:
 	_seat = art
 	jabbing = false
+
+func stand_up() -> void:
+	_seat = null
+
+func is_seated() -> bool:
+	return _seat != null
+
+## Vrai si ce point de la carte touche son dessin.
+func touch_test(world_pos: Vector2) -> bool:
+	return Rect2(position - Vector2(34.0, 74.0), Vector2(68.0, 88.0)).has_point(world_pos)
 
 func is_there() -> bool:
 	return _path.is_empty()
@@ -131,7 +143,7 @@ func _show() -> void:
 		_sprite.offset = -FOOT
 		return
 	var pick: Array = UnitAnimations.MIRROR_5[_sector]
-	_sprite.texture = strips(who)[pick[0]]
+	_sprite.texture = strips(who if look == "" else look)[pick[0]]
 	var f: int = int(_time * FPS) % 4 if walking else REST
 	_sprite.region_rect = Rect2(Vector2(FRAME.x * f, 0.0), FRAME)
 	_sprite.flip_h = pick[1]

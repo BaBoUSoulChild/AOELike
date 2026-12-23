@@ -112,6 +112,9 @@ func _check_assault() -> void:
 	check(south.is_empty(), "aucun archer ne passe devant le mur (%d)" % south.size())
 	check(await wait_until(func() -> bool: return a.repulsed >= 1, 90.0), "une barque est repoussée")
 	await shot("nage", a.beach(), 0.9)
+	check(await wait_until(func() -> bool: return a._parties.values().any(func(p: Dictionary) -> bool: return p["pille"] >= 0.0), 60.0), "des lances passent par une brèche")
+	await wait_until(func() -> bool: return a.stolen > 0, 1.0)
+	await shot("breche", _beach() + Vector2(0.0, -110.0), 1.0)
 	var t: float = a._time
 	check(await wait_until(func() -> bool: return a.kevin_boat != null, 120.0), "trois repoussées : Kevin vient (%.0f s)" % a._time)
 	print("première à %.0f s, Kevin part à %.0f s" % [t, a._time])
@@ -149,7 +152,10 @@ func _check_wall() -> void:
 	var smith: Human = guide._cast("tanguy")
 	check(smith != null and Boar.tile_distance(smith.position, hero.position) < 4.0, "Tanguy est là")
 	await shot("mur", a.kevin.position, 1.1)
-	check(guide._line.is_closed(), "le mur a tenu")
+	# un peu plus dur (demande du PO, 23/12) : les lances percent, et volent
+	check(a.breaches > 0 and guide._line.built() == guide._line.total() - a.breaches, "les lances ont percé la digue (%d)" % a.breaches)
+	check(a.stolen > 0 and a.stolen <= 5 * int(HeronAssault.value("butin", 0)), "et emporté de la pierre (%d)" % a.stolen)
+	check(guide.scene.lines.any(func(l: Array) -> bool: return str(l[1]).contains("un trou")), "Kevin s'en vante")
 	check(await _play_to("repli"), "Kevin fait sonner le repli")
 	check(await _play_to("oublie"), "on a oublié quelqu'un")
 	check(not a.kevin_is_here() and Extra.find(get_tree(), "corentin") == a.corentin, "Kevin est parti, Corentin reste")

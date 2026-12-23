@@ -467,6 +467,9 @@ func _play_scene(key: String, tale: String = "") -> void:
 		return
 	_seen.append(key)
 	var lines: Array = (texts().get_value(current(), key, []) as Array).duplicate()
+	if _assault != null and _assault.breaches > 0:
+		var other: Dictionary = texts().get_value(current(), "si_perce", {})
+		lines = lines.map(func(l: Array) -> Array: return [l[0], other.get(l[1], l[1])])
 	if tale != "":
 		lines.push_front(["narrateur", tale])
 	game._deselect_all()

@@ -4,18 +4,21 @@ class_name HeronAssault
 
 ## Le débarquement de Kevin (mode Histoire, quête 4) : cinq barques grises, puis
 ## la sienne. Une barque qui touche le sable débarque quatre lances : elles
-## cognent sur la digue, sans jamais l'abattre, puis rembarquent. Coulée, son
-## équipage rentre à la nage. Quand trois barques sont repoussées, Kevin vient
-## voir le mur de près. Rien ici ne blesse personne et rien ne peut être perdu :
-## le joueur choisit seulement le temps que cela prend.
+## cognent toutes sur le même tronçon de la digue. S'il cède, elles passent par
+## la brèche et repartent avec de la pierre, perdue si la barque prend le large.
+## Coulée avant, elle ne rapporte rien : son équipage rentre à la nage, les
+## mains vides. Quand trois barques sont repoussées, Kevin vient voir le mur de
+## près. Personne n'est blessé et la quête ne peut pas être perdue : l'enjeu,
+## c'est la digue et la réserve de pierre.
 ## Les places et les durées : resources/histoire.cfg, [debarquement].
 
 const KEVIN_STEP: float = 1.7
 const LANCE_STEP: float = 2.4
-## Un coup de lance toutes les tant de secondes ; le mur garde toujours cette
-## part de ses points de vie.
+## Un coup de lance toutes les tant de secondes.
 const HIT_EVERY: float = 1.2
-const WALL_KEEPS: float = 0.35
+## Par la brèche, elles s'avancent de tant de tuiles et ramassent un moment.
+const RAID_TILES: float = 2.3
+const LOOT_TIME: float = 1.5
 const SWIMMERS: int = 3
 
 ## Un rameur qui rentre à la nage : la tête et les épaules, un peu d'écume.
@@ -48,11 +51,14 @@ var kevin: Extra = null
 var corentin: Extra = null
 ## Coulées ou reparties.
 var repulsed: int = 0
+## Les tronçons que ses lances ont abattus, et la pierre emportée.
+var breaches: int = 0
+var stolen: int = 0
 var started: bool = false
 var retreating: bool = false
 var _time: float = 0.0
 var _sent: int = 0
-## barque -> {"lances", "reste", "coup"}
+## barque -> {"lances", "reste", "coup", "troncon", "pille", "butin", "retour"}
 var _parties: Dictionary = {}
 var _kevin_aboard: bool = false
 
@@ -149,15 +155,21 @@ func _on_ashore(b: HeronBoat) -> void:
 		var row: float = float(value("pied_du_mur", 158.0))
 		_walk(e, [Vector2(feet.x + (i - 1.5) * 0.55, row)], LANCE_STEP)
 		party.append(e)
-	_parties[b] = {"lances": party, "reste": float(value("coups", 14.0)), "coup": HIT_EVERY, "retour": false}
+	_parties[b] = {"lances": party, "reste": float(value("coups", 14.0)), "coup": HIT_EVERY,
+		"troncon": Vector2i(roundi(feet.x), 0), "pille": -1.0, "butin": false, "retour": false}
 
 func _run_party(b: HeronBoat, delta: float) -> void:
 	var p: Dictionary = _parties[b]
 	var lances: Array[Extra] = p["lances"]
 	if p["retour"]:
 		if lances.all(func(e: Extra) -> bool: return e.is_there()):
+			if p["butin"] and not b.is_dead():
+				_carry_off()
 			_clear_lances(b)
 			_go_home(b)
+		return
+	if p["pille"] >= 0.0:
+		_run_looting(b, delta)
 		return
 	var there: bool = lances.all(func(e: Extra) -> bool: return e.is_there())
 	for e: Extra in lances:
@@ -166,33 +178,85 @@ func _run_party(b: HeronBoat, delta: float) -> void:
 			e.jabbing = there and not b.truce
 	if not there or (b.truce and not retreating):
 		return
+	if retreating:
+		_recall(b)
+		return
 	p["reste"] -= delta
 	p["coup"] -= delta
-	if p["coup"] <= 0.0 and not retreating:
+	if p["coup"] <= 0.0:
 		p["coup"] = HIT_EVERY
-		_hit_wall(lances)
-	if p["reste"] <= 0.0 or retreating:
+		if _hit_wall(lances, int((p["troncon"] as Vector2i).x)):
+			_enter_town(b)
+			return
+	if p["reste"] <= 0.0:
 		_recall(b)
 
-func _hit_wall(lances: Array[Extra]) -> void:
+## Un coup de chacune sur le tronçon d'en face. Vrai s'il est à terre.
+func _hit_wall(lances: Array[Extra], x: int) -> bool:
+	var d: Dike = wall_at(x)
+	if d == null or not d.holds_water():
+		return true
 	game.play_sfx("pioche", lances[0].position, -4.0)
-	for e: Extra in lances:
-		var t: Vector2i = IsoUtils.round_tile(IsoUtils.screen_to_tile(e.position))
-		for dy in range(0, 3):
-			var d: Dike = game.dike_at(t - Vector2i(0, dy))
-			if d == null:
-				continue
-			if d.built and d.health.hp > d.health.max_hp * WALL_KEEPS:
-				d.health.take_damage(float(value("degats", 3.0)))
-			break
+	d.health.take_damage(float(value("degats", 3.0)) * lances.size())
+	if d.holds_water():
+		return false
+	breaches += 1
+	game.notify(ToastStack.Category.ALERT, str(value("breche", "")), d.position)
+	return true
+
+## Le tronçon devant lequel elles s'arrêtent, à la colonne `x`.
+func wall_at(x: int) -> Dike:
+	var row: int = roundi(float(value("pied_du_mur", 158.0)))
+	for dy in range(0, 3):
+		var d: Dike = game.dike_at(Vector2i(x, row - dy))
+		if d != null:
+			return d
+	return null
+
+## La brèche est ouverte : elles y passent à la file.
+func _enter_town(b: HeronBoat) -> void:
+	var p: Dictionary = _parties[b]
+	p["pille"] = LOOT_TIME
+	var x: float = float((p["troncon"] as Vector2i).x)
+	var row: float = float(value("pied_du_mur", 158.0))
+	for i in (p["lances"] as Array).size():
+		var e: Extra = p["lances"][i]
+		e.jabbing = false
+		_walk(e, [Vector2(x, row), Vector2(x + (i - 1.5) * 0.5, row - RAID_TILES)], LANCE_STEP)
+
+func _run_looting(b: HeronBoat, delta: float) -> void:
+	var p: Dictionary = _parties[b]
+	if b.truce or retreating:
+		_recall(b)  # Kevin parle : elles lâchent tout
+		return
+	if not (p["lances"] as Array).all(func(e: Extra) -> bool: return e.is_there()):
+		return
+	p["pille"] -= delta
+	if p["pille"] <= 0.0:
+		p["butin"] = true
+		_recall(b)
+
+## La barque emporte sa pierre.
+func _carry_off() -> void:
+	var n: int = mini(int(value("butin", 120)), game.stock("pierre"))
+	if n <= 0:
+		return
+	stolen += n
+	game.pay({"pierre": n})
+	game.notify(ToastStack.Category.ALERT, str(value("vol", "")).format({"nombre": n}), beach())
 
 ## Elles retournent à leur barque.
 func _recall(b: HeronBoat) -> void:
 	var p: Dictionary = _parties[b]
 	p["retour"] = true
+	var x: float = float((p["troncon"] as Vector2i).x)
+	var row: float = float(value("pied_du_mur", 158.0))
 	for e: Extra in p["lances"]:
 		e.jabbing = false
-		_walk(e, [IsoUtils.screen_to_tile(game.land_point(b.position, e.position))], LANCE_STEP)
+		var way: Array[Vector2] = [IsoUtils.screen_to_tile(game.land_point(b.position, spot("mur")))]
+		if IsoUtils.screen_to_tile(e.position).y < row - 0.6:
+			way = [Vector2(x, row - 1.0), Vector2(x, row), way[0]]  # par la brèche
+		_walk(e, way, LANCE_STEP)
 
 func _clear_lances(b: HeronBoat) -> void:
 	for e: Extra in (_parties[b] as Dictionary)["lances"]:

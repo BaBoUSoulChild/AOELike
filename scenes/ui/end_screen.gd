@@ -9,6 +9,8 @@ class_name EndScreen
 
 signal replay_requested
 signal title_requested
+## « Continuer librement » : la partie est gardée (« À suivre… »).
+signal continue_requested
 
 ## La charte (§ 12.7) : un parchemin, comme les Réglages de l'écran titre ;
 ## le titre en Cinzel, or pour une victoire, brique pour une défaite.
@@ -21,6 +23,7 @@ var reason_label: Label
 var summary_label: Label
 var replay_button: Button
 var title_button: Button
+var continue_button: Button
 var victory: bool = false
 
 func _ready() -> void:
@@ -52,6 +55,12 @@ func _ready() -> void:
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_theme_constant_override("separation", 16)
 	box.add_child(buttons)
+	continue_button = Button.new()
+	continue_button.text = "Continuer librement"
+	continue_button.custom_minimum_size = Vector2(200, 46)
+	Charte.style_button(continue_button, Charte.Kind.MAIN, Charte.SIZE_BUTTON + 1)
+	continue_button.pressed.connect(func() -> void: continue_requested.emit())
+	buttons.add_child(continue_button)
 	replay_button = Button.new()
 	replay_button.text = "Rejouer cette carte"
 	replay_button.custom_minimum_size = Vector2(210, 46)
@@ -65,8 +74,13 @@ func _ready() -> void:
 	title_button.pressed.connect(func() -> void: title_requested.emit())
 	buttons.add_child(title_button)
 
-## Affiche la fin : `lines`, les lignes du bilan.
-func show_end(won: bool, reason: String, lines: Array[String], title: String = "") -> void:
+## Affiche la fin : `lines`, les lignes du bilan ; `going_on` : on peut
+## continuer la partie, et rejouer n'est plus le premier choix.
+func show_end(won: bool, reason: String, lines: Array[String], title: String = "", going_on: bool = false) -> void:
+	continue_button.visible = going_on
+	for b: Button in [replay_button, title_button]:
+		b.custom_minimum_size.x = 150.0 if going_on else 210.0
+	Charte.style_button(replay_button, Charte.Kind.NORMAL if going_on else Charte.Kind.MAIN, Charte.SIZE_BUTTON + 1)
 	victory = won
 	title_label.text = title if title != "" else ("Victoire !" if won else "Défaite")
 	title_label.add_theme_color_override("font_color", VICTORY_COLOR if won else DEFEAT_COLOR)

@@ -6,6 +6,8 @@ class_name StoryVillage
 ## carte fixe, terminée et au travail dès la première seconde. Bâtiments,
 ## troupes, bateaux, récolteurs : tout vient de resources/histoire.cfg.
 ## Elle ne sert qu'au départ ; ensuite, c'est une partie comme les autres.
+## Les autres lieux du monde (#270) se posent de la même façon, chacun depuis
+## son fichier (StoryWorld.place_cfg).
 
 const PATH: String = "res://resources/histoire.cfg"
 ## Les ressources d'un métier, dans l'ordre des tâches.
@@ -22,10 +24,10 @@ static func cfg() -> ConfigFile:
 	return _cfg
 
 static func value(key: String, fallback: Variant) -> Variant:
-	return cfg().get_value("ville", key, fallback)
+	return StoryWorld.place_cfg().get_value("ville", key, fallback)
 
 static func seed_value() -> int:
-	return int(cfg().get_value("carte", "graine", 1))
+	return int(StoryWorld.map_value("graine", 1))
 
 static func pop_limit() -> int:
 	return int(value("population_max", 50))
@@ -41,9 +43,14 @@ static func meteor_tile() -> Vector2i:
 	var t: Array = cfg().get_value("carte", "meteorite", [0, 0])
 	return Vector2i(int(t[0]), int(t[1]))
 
-## Avant de poser la carte : pas un arbre là où sera la ville.
+## Avant de poser la carte : pas un arbre là où sera la ville, et pas un
+## rocher de pierre là où il n'y en a pas.
 static func clear_plan(plan: MapGen) -> void:
-	var r: Array = cfg().get_value("carte", "clairiere", [0, 0, 0, 0])
+	if bool(StoryWorld.map_value("sans_pierre", false)):
+		for i in plan.things.size():
+			if plan.things[i] == MapGen.Thing.STONE:
+				plan.things[i] = MapGen.Thing.NONE
+	var r: Array = StoryWorld.map_value("clairiere", [0, 0, 0, 0])
 	for y in range(int(r[1]), int(r[1]) + int(r[3])):
 		for x in range(int(r[0]), int(r[0]) + int(r[2])):
 			var t := Vector2i(x, y)
@@ -68,7 +75,7 @@ func _init(g: Node2D) -> void:
 func build() -> void:
 	var stock: Dictionary = {}
 	for k: String in ["bois", "pierre", "or", "nourriture"]:
-		stock[k] = int(cfg().get_value("reserves", k, 0))
+		stock[k] = int(StoryWorld.place_cfg().get_value("reserves", k, 0))
 	game._wood = stock["bois"]
 	game._stone = stock["pierre"]
 	game._gold = stock["or"]
@@ -76,15 +83,20 @@ func build() -> void:
 	for id: Variant in value("techniques", []):
 		Techniques.discover(str(id))
 	for e: Array in value("batiments", []):
-		_place(str(e[0]), Vector2i(int(e[1]), int(e[2])))
+		var b: Building = _place(str(e[0]), Vector2i(int(e[1]), int(e[2])))
+		if e.size() > 3:
+			b.health.hp = b.health.max_hp * float(e[3])
+			b._update_damage_state()
 	for e: Array in value("ports", []):
 		var tile: Vector2i = Vector2i(int(e[1]), int(e[2]))
 		var n: int = BuildingCatalog.footprint_tiles(str(e[0]))
 		game.clear_area(tile - Vector2i.ONE * n, Vector2i.ONE * n * 3)
 		_ports[str(e[0])] = _place(str(e[0]), game.marine.snap_site(str(e[0]), tile))
+	_scatter_debris()
 	_enrich_mines()
 	_line_up_troops()
-	add_hero(game)
+	if StoryWorld.is_home():
+		add_hero(game)  # ailleurs, il arrive par la mer
 	_launch_boats()
 	_send_to_work()
 	_post_volunteers()
@@ -95,13 +107,13 @@ func _place(type_id: String, tile: Vector2i) -> Building:
 	game.clear_area(tile, Vector2i(n, n))
 	if not game.can_place(type_id, tile):
 		push_error("Histoire : pas de place pour %s en %s" % [type_id, tile])
-	var material: String = "pierre" if BuildingCatalog.materials(type_id).has("pierre") else "bois"
+	var material: String = "pierre" if BuildingCatalog.materials(type_id).has("pierre") and value("materiau", "pierre") == "pierre" else "bois"
 	return game.restore_building(type_id, tile, material, true)
 
 ## L'or et la pierre autour des camps de mineur : assez pour que les mineurs
 ## travaillent toute la démonstration.
 func _enrich_mines() -> void:
-	var amount: int = int(cfg().get_value("reserves", "gisement", 100))
+	var amount: int = int(StoryWorld.place_cfg().get_value("reserves", "gisement", 100))
 	for b: Building in game._buildings:
 		if b.type_id != "camp_mineur":
 			continue
@@ -110,6 +122,23 @@ func _enrich_mines() -> void:
 					and IsoUtils.screen_to_tile(r.position).distance_to(IsoUtils.screen_to_tile(b.position)) < 10.0:
 				r.quantity = amount
 				r._initial = amount
+
+## Ce qui reste des maisons que la mer a prises : des planches.
+func _scatter_debris() -> void:
+	for t: Array in value("debris", []):
+		var tile := Vector2i(int(t[0]), int(t[1]))
+		if not game.is_water_tile(tile):
+			game.clear_area(tile, Vector2i.ONE)
+			game._add_resource(ResourceNode.Type.WOOD, tile, false, TreeSizes.DEFAULT, TreeSizes.DEFAULT_SPECIES, 20)
+
+## Les guetteurs : des figurants, tournés vers la mer. Ils ne s'enregistrent
+## pas : chaque arrivée les repose.
+static func post_sentries(g: Node2D) -> void:
+	for t: Array in value("guetteurs", []):
+		var e := Extra.new("lancier")
+		e.position = IsoUtils.tile_to_screen(float(t[0]), float(t[1]))
+		g._units_container.add_child(e)
+		e.face_along(IsoUtils.tile_to_screen(0.0, 1.0))
 
 ## Les troupes en ligne, une tuile entre deux hommes.
 func _line_up_troops() -> void:
@@ -199,7 +228,7 @@ func _depot_for(type: int) -> Building:
 func _nearest(from: Vector2, kind: Callable) -> ResourceNode:
 	var best: ResourceNode = null
 	for r: ResourceNode in game._resource_nodes:
-		if is_instance_valid(r) and not r.is_depleted() and kind.call(r) \
+		if is_instance_valid(r) and not r.is_depleted() and not r.debris and kind.call(r) \
 				and (best == null or from.distance_squared_to(r.position) < from.distance_squared_to(best.position)):
 			best = r
 	return best

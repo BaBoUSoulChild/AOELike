@@ -42,22 +42,44 @@ static func status() -> String:
 		return "aucune"
 	return "ok" if int(data.get("version", 0)) == VERSION else "ancienne"
 
+# --- Les lieux du mode Histoire (#270) ---------------------------------------------
+## La partie en cours est dans `path`, avec le lieu où est Ewen ; chaque autre
+## lieu déjà visité attend dans son fichier.
+static func place_path(id: String) -> String:
+	return "%s.%s.json" % [path.get_basename(), id]
+
+static func read_place(id: String) -> Dictionary:
+	var d: Dictionary = _read_file(place_path(id))
+	return d if int(d.get("version", 0)) == VERSION else {}
+
+## Une nouvelle partie commence : le monde d'avant n'existe plus.
+static func forget_places() -> void:
+	for id: String in StoryWorld.ids():
+		_remove(place_path(id))
+
 static func exists() -> bool:
 	return status() == "ok"
 
 static func read() -> Dictionary:
-	if not FileAccess.file_exists(path):
+	return _read_file(path)
+
+static func _read_file(file: String) -> Dictionary:
+	if not FileAccess.file_exists(file):
 		return {}
-	var text: String = FileAccess.get_file_as_string(path)
+	var text: String = FileAccess.get_file_as_string(file)
 	var parsed: Variant = JSON.parse_string(text)
 	return parsed if parsed is Dictionary else {}
 
 static func delete() -> void:
-	if FileAccess.file_exists(path):
-		DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+	_remove(path)
+	forget_places()
 
-static func write_data(data: Dictionary) -> bool:
-	var f := FileAccess.open(path, FileAccess.WRITE)
+static func _remove(file: String) -> void:
+	if FileAccess.file_exists(file):
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(file))
+
+static func write_data(data: Dictionary, file: String = "") -> bool:
+	var f := FileAccess.open(file if file != "" else path, FileAccess.WRITE)
 	if f == null:
 		return false
 	f.store_string(JSON.stringify(data, "", true, true))
@@ -68,6 +90,8 @@ static func write_data(data: Dictionary) -> bool:
 static func summary(data: Dictionary) -> String:
 	var m: String = str(data.get("mode", ""))
 	var name: String = str(GameModes.name_of(m)) if m in GameModes.ids() else m
+	if str(data.get("lieu", StoryWorld.HOME)) != StoryWorld.HOME:
+		name += " · " + StoryWorld.name_of(str(data["lieu"]))
 	return "%s · %s · %d habitant%s" % [name, str(data.get("date", "")), int(data.get("habitants", 0)),
 		"s" if int(data.get("habitants", 0)) > 1 else ""]
 
@@ -89,14 +113,17 @@ static func to_vi(a: Variant) -> Vector2i:
 static func tile_of(n: Node2D) -> Vector2i:
 	return IsoUtils.round_tile(IsoUtils.screen_to_tile(n.position))
 
-## Tout ce qu'il faut pour reprendre la partie.
-static func capture(game: Node) -> Dictionary:
+## Tout ce qu'il faut pour reprendre la partie. `gone` : ceux qui partent en
+## voyage, et ne sont plus de ce lieu.
+static func capture(game: Node, gone: Array[Human] = []) -> Dictionary:
 	var d: Dictionary = {}
 	d["version"] = VERSION
 	d["graine"] = game.map_seed
 	# les îlots (#228) : une partie d'avant eux garde sa carte sans îlots
 	d["ilots"] = game.plan.island_count() if game.plan != null else 0
 	d["mode"] = game.mode
+	if game.mode == game.MODE_STORY:
+		d["lieu"] = StoryWorld.here
 	d["difficulte"] = game.difficulty
 	d["climat"] = game.climate.id if game.climate != null else Settings.climate
 	d["date"] = game.clock.date_text() if game.clock != null else ""
@@ -178,7 +205,7 @@ static func capture(game: Node) -> Dictionary:
 	# humains du joueur
 	var hs: Array = []
 	for h: Human in game._villagers:
-		if is_instance_valid(h) and not h.is_dead() and not h.retired:
+		if is_instance_valid(h) and not h.is_dead() and not h.retired and not gone.has(h):
 			hs.append(_human(game, h))
 	d["humains"] = hs
 	# les bateaux (#223) ; leurs occupants sont parmi les humains
@@ -207,7 +234,7 @@ static func capture(game: Node) -> Dictionary:
 		d["apocalypses"] = ap
 	# le mode Histoire : la mission en cours (-1 : quittée)
 	if game.tutorial is StoryGuide:
-		d["histoire"] = game.tutorial.index if game.tutorial.active else -1
+		d["histoire"] = (game.tutorial as StoryGuide).saved_index()
 	# la sorcière de la forêt (#183) : sa hutte, elle, ses visites
 	if game.forest_witch != null:
 		d["sorciere"] = game.forest_witch.to_dict()
@@ -313,6 +340,50 @@ static func save(game: Node) -> bool:
 	return write_data(capture(game))
 
 # -------------------------------------------------------------------------------
+# Voyager (#270)
+# -------------------------------------------------------------------------------
+## Ce qui suit Ewen d'un lieu à l'autre : le temps, ce que le narrateur a dit,
+## ce qu'il a appris, le bilan, et l'histoire.
+const SHARED: Array[String] = ["temps", "horloge", "narrateur_temps", "deja_dit", "bilan", "recherche", "histoire", "meteo"]
+
+## Ewen et les siens s'en vont : le lieu est écrit sans eux. Rend de quoi
+## ouvrir l'autre (`pending`) : tel qu'on l'a laissé, ou tout neuf. La partie
+## en cours ne change qu'à l'arrivée : si le voyage est coupé, on la retrouve
+## au moment du départ.
+static func depart(game: Node, to: String, party: Array[Human]) -> Dictionary:
+	var left: Dictionary = capture(game, party)
+	var people: Array = []
+	for h: Human in party:
+		var e: Dictionary = _human(game, h)
+		for tied: String in ["travail", "bateau", "hopital", "bibliotheque", "forge", "emprise"]:
+			e.erase(tied)
+		people.append(e)
+	left["habitants"] = int(left["habitants"]) - party.size()
+	if not write_data(left, place_path(StoryWorld.here)):
+		return {}
+	var next: Dictionary = read_place(to)
+	if next.is_empty():
+		next = {"version": VERSION, "neuf": true, "mode": game.mode, "difficulte": game.difficulty,
+			"climat": left["climat"], "graine": 0, "ilots": 0}
+	next["lieu"] = to
+	for key: String in SHARED:
+		if left.has(key):
+			next[key] = left[key]
+	next["voyageurs"] = people
+	return next
+
+## Les voyageurs débarquent, Ewen le premier.
+static func _land(game: Node, people: Array) -> void:
+	var spots: Array[Vector2] = game.landing_spots(people.size())
+	for i in people.size():
+		var e: Dictionary = (people[i] as Dictionary).duplicate()
+		e["p"] = v2(spots[i])
+		var h: Human = game.restore_human(e)
+		var gear: Array = e.get("equipement", [])
+		if gear.size() == 2:
+			h.wear(bool(gear[0]), bool(gear[1]))
+
+# -------------------------------------------------------------------------------
 # Reprendre
 # -------------------------------------------------------------------------------
 ## Avant la carte : sa graine, son mode, sa difficulté et son climat.
@@ -323,9 +394,30 @@ static func prepare(game: Node, d: Dictionary) -> void:
 	game.difficulty = str(d.get("difficulte", Settings.difficulty))
 	Settings.climate = str(d.get("climat", Settings.climate))
 
-## Une fois la carte posée : tout le reste.
+## Une fois la carte posée : tout le reste. Un lieu neuf (#270) vient d'être
+## posé par StoryVillage : il n'y a que les voyageurs à y mettre.
 static func apply(game: Node, d: Dictionary) -> void:
 	game._loading = true
+	_apply_shared(game, d)
+	if not bool(d.get("neuf", false)):
+		_apply_place(game, d)
+	_land(game, d.get("voyageurs", []))
+	game.apply_season(false)
+	game._update_resource_label()
+	game._research_stalled = Techniques.current != "" and game.libraries().is_empty()
+	if game.tutorial is StoryGuide:
+		(game.tutorial as StoryGuide).resume(_story_index(game, d))
+	game._loading = false
+
+## La quête en cours. Avant #270, la partie reprise après « À suivre… »
+## s'enregistrait comme une histoire quittée (-1) : elle retrouve sa place.
+static func _story_index(game: Node, d: Dictionary) -> int:
+	var i: int = int(d.get("histoire", 0))
+	if i == -1 and not d.has("lieu") and game._narrator._seen.has("histoire_kevin"):
+		return StoryVillage.cfg().get_value("general", "etapes", []).find("kevin") + 1
+	return i
+
+static func _apply_shared(game: Node, d: Dictionary) -> void:
 	game._clock = float(d.get("temps", 0.0))
 	if game.clock != null:
 		game.clock.elapsed = float(d.get("horloge", game.clock.elapsed))
@@ -336,6 +428,11 @@ static func apply(game: Node, d: Dictionary) -> void:
 	if game.weather != null and w.size() == 2:
 		game.weather.set_now(int(w[0]) as Weather.Kind)
 		game.weather.time_left = float(w[1])
+	Techniques.load_dict(d.get("recherche", {}))
+	for k: Variant in (d.get("bilan", {}) as Dictionary):
+		game.tally[str(k)] = int(d["bilan"][k])
+
+static func _apply_place(game: Node, d: Dictionary) -> void:
 	var st: Dictionary = d.get("reserves", {})
 	game._wood = int(st.get("bois", game._wood))
 	game._stone = int(st.get("pierre", game._stone))
@@ -343,10 +440,7 @@ static func apply(game: Node, d: Dictionary) -> void:
 	game._metal = int(st.get("metal", 0))
 	game._metal_seen = bool(st.get("metal_vu", game._metal > 0))
 	game._food = int(st.get("nourriture", game._food))
-	Techniques.load_dict(d.get("recherche", {}))
 	Trade.load_dict(d.get("marche", {}))
-	for k: Variant in (d.get("bilan", {}) as Dictionary):
-		game.tally[str(k)] = int(d["bilan"][k])
 	game.auto_renew = bool(d.get("renouvellement", false))
 	_apply_resources(game, d.get("ressources", []))
 	_apply_buildings(game, d.get("batiments", []))
@@ -387,12 +481,6 @@ static func apply(game: Node, d: Dictionary) -> void:
 	if cam.size() == 2:
 		game._camera.zoom = Vector2.ONE * float(cam[1])
 		game._focus_camera(to_v2(cam[0]))
-	game.apply_season(false)
-	game._update_resource_label()
-	game._research_stalled = Techniques.current != "" and game.libraries().is_empty()
-	if game.tutorial is StoryGuide:
-		(game.tutorial as StoryGuide).resume(int(d.get("histoire", 0)))
-	game._loading = false
 
 static func _apply_resources(game: Node, saved: Array) -> void:
 	var by_tile: Dictionary = {}

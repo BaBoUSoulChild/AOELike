@@ -87,17 +87,17 @@
  "stele_heros": {
   "ancre": [
    70,
-   163
+   181
   ],
   "mots": [
-   "heros",
+   "heros^",
    "bouclier",
    "personne+"
   ],
   "places": [
    [
     127,
-    158
+    176
    ],
    [
     110,
@@ -204,7 +204,7 @@
    "personne",
    "soleil",
    "revenir",
-   "heros"
+   "heros^"
   ]
  },
  "pierre_celeste": {

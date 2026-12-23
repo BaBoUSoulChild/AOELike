@@ -360,21 +360,22 @@ _FULL = {
 ...####..#...
 .......##....
 ...####......""",
-    # Le héros : la boue, les hommes et le ciel, reliés par quelqu'un.
+    # Le héros : la boue, les hommes et le ciel, reliés par quelqu'un. La
+    # petite version, dans le texte ; la grande est EMBLEM (`heros^`).
     "heros": """
-.############
-.############
-.##..........
-.##..........
-.##..........
-.#########...
-.#########...
-.##..........
-.##..........
-.##..........
-.############
-.############
-.............""",
+############.
+##.##.##.####
+#############
+.###........#
+.#.#.........
+.########....
+.###.#.#.#...
+.########....
+.#.#.........
+.###........#
+#############
+#.##.##.##.##
+############.""",
 }
 
 MEANING = {
@@ -409,6 +410,48 @@ for _table, _mirror in ((_HALF, True), (_FULL, False)):
             raise ValueError("signe %s : %s" % (_name, err)) from None
 
 
+def _emblem():
+    """Le grand « E » du héros, une lettre ornée de 27 × 31 pixels, pleine,
+    aux motifs laissés en creux. Dans la barre du haut, le ciel et ses
+    étoiles ; dans celle du milieu, deux personnes ; dans celle du bas, la
+    boue et ses vagues. Le montant qui les relie porte une pierre céleste
+    entre des chevrons."""
+    w, h = 27, 31
+    y, x = np.mgrid[0:h, 0:w]
+    up = np.minimum(y, h - 1 - y)                    # la lettre est symétrique
+    out = (x >= 2) & (x <= 9)
+    out |= (up <= 6) & (x >= 1) & (x <= 24)
+    out |= (up <= 1) & (x <= 25)                     # empattements
+    out |= (up >= 5) & (up <= 6) & (x == 0)
+    out |= (up <= 1) & (x == 0)
+    out |= (x >= 23) & (x <= 26) & (up <= 4 + (x - 21)) & (up >= (x - 25) * 2)
+    mid = np.abs(y - 15)
+    out |= (mid <= 3) & (x >= 9) & (x <= 17)
+    out |= (mid + np.abs(x - 18) <= 4) & (x >= 17)   # une pointe de lame
+    out[(x == 10) & (up == 7)] = True                # angles adoucis
+    out[(x == 10) & (mid == 4)] = True
+
+    def carve(rows, px, py):
+        for dy, r in enumerate(rows):
+            for dx, c in enumerate(r):
+                if c == "#":
+                    out[py + dy, px + dx] = False
+    for px in (4, 10, 16):
+        carve([".#.", "###", ".#."], px, 2)
+    carve(["#"], 22, 3)
+    for px in (10, 14):
+        carve([".#.", "###", ".#.", "#.#"], px, 13)
+    carve(["#"], 19, 15)
+    carve([".##...##...##...##.", "#..#.#..#.#..#.#..#"], 3, 26)
+    carve(["..#..", ".#.#.", "#...#"], 3, 8)
+    carve(["..#..", ".###.", "#####", ".###.", "..#.."], 3, 13)
+    carve(["..#..", ".#.#.", "#...#"], 3, 20)
+    return out
+
+
+EMBLEM = _emblem()
+
+
 def number(n):
     """Un nombre : milliers (cercles pointés), centaines (cercles), dizaines
     (barres), unités (points), côte à côte."""
@@ -435,9 +478,9 @@ def sign(word):
     """Le dessin (tableau de booléens) d'un mot : nom, puis ses marques."""
     if word[0] == "n" and word[1:].isdigit():
         return number(int(word[1:]))
-    name = word.rstrip("*!+")
+    name = word.rstrip("*!+^")
     marks = word[len(name):]
-    m = SIGNS[name]
+    m = EMBLEM if "^" in marks else SIGNS[name]
     if "+" in marks:
         m = np.concatenate([m, np.zeros((SIZE, 1), bool), m], axis=1)
     w = m.shape[1]

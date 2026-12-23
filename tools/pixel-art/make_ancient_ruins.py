@@ -276,7 +276,7 @@ STELES = {
     "stele_chute": ["pierre*", "tomber", "maison+"],
     "stele_savoir": ["personne+", "main", "pierre*", "roue"],
     "stele_prophetie": ["n1000", "annee", "demon", "revenir"],
-    "stele_heros": ["heros", "bouclier", "personne+"],
+    "stele_heros": ["heros^", "bouclier", "personne+"],
     "stele_ascension": ["personne+", "monter", "lumiere", "paix"],
 }
 
@@ -307,7 +307,7 @@ def stele(name, words, seed):
             c[(hole < 0.43) & (da + (b - crest) < -0.12)] = tb.INSIDE
             # un coin parti avec le temps
             n = tb.vnoise(a, b, 2.3, seed)
-            c[(chip * da > 0.35 + 0.35 * n) & (b > crest + 0.1 + 0.3 * n)] = 0
+            c[(chip * da > 0.6 + 0.3 * n) & (b > crest + 0.1 + 0.3 * n)] = 0
             return c
         return m
     # l'épaisseur : des tranches de l'arrière vers l'avant
@@ -709,10 +709,10 @@ def calendar():
         a = -math.pi / 2 + i * math.pi / 4                 # à l'écran, en partant du haut
         rad = 2.76 * math.sqrt(2) * tb.TW / tb.M_PER_TILE
         r.engrave(signs.sign(word), 165 - 13 + rad * math.cos(a), 100 - 5 - 6 + rad / 2 * math.sin(a), 0.0, oid, 2)
-    r.engrave(np.repeat(signs.sign("heros"), 2, axis=0), 165 - 27, 100 - 5 - 12, 0.0, oid, 4)
+    r.engrave(signs.EMBLEM, 165 - 27, 100 - 5 - 16, 0.0, oid, 2)
     fallen(sc, [(4.6, 1.3, 0.6), (-1.2, 4.7, 0.5)], rng)
     tufts(sc, [(3.4, 3.4, 0.4), (0.6, 4.6, 0.35), (4.5, -1.6, 0.35), (-3.2, 3.4, 0.4)], rng)
-    r.words = ws + ["heros"]
+    r.words = ws + ["heros^"]
     return r
 
 

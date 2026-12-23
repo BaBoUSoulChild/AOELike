@@ -9,6 +9,7 @@ n'ajoute que des habits, des coiffures et des outils :
 - kevin : blond presque blanc, coupe au bol, cape ardoise au héron, un harpon ;
 - lancier : un Héron, casque de fer, une longue lance ;
 - corentin : le vieux maître d'armes, cheveux et barbe gris, la bannière ;
+- corentin_libre, corentin_seau : lui encore, sans sa bannière ;
 - guide : on ne voit pas son visage, sous un capuchon prune.
 Ce sont des figurants (scenes/entities/extra.gd) : ils marchent, rien de plus.
 
@@ -89,6 +90,17 @@ def pole(g, x):
 
 def nothing(_g, _x):
     pass
+
+
+def pail(g, x):
+    """Un seau plein, au bout du bras (quête 7)."""
+    for y in range(36, 41):
+        g.R(y, (x - 4 + (40 - y) // 2, "L"), (x + 5 - (40 - y) // 2, "L"))
+    g.R(41, (x - 5, "LIIIIIIIIIIL"))
+    for y in range(42, 53):
+        k = (y - 42) // 5
+        g.R(y, (x - 5 + k, "L" + ("M" if y in (44, 50) else "l") * (10 - 2 * k) + "L"))
+    g.R(53, (x - 3, "LLLLLLLL"))
 
 
 # ---------- les têtes et les habits ----------
@@ -239,6 +251,9 @@ LOOKS = {
                       'k': '#a880ac', '5': '#3c2742', '6': '#6a4470', '7': '#8a6290', 'Z': '#38264a'},
               'tool': nothing, 'extra': cowl},
 }
+## Corentin sans sa bannière (quêtes 5 et suivantes), les mains vides ou un seau
+## au bout du bras : la marche seule.
+SPARE = {'corentin_libre': nothing, 'corentin_seau': pail}
 ## Ceux de la ville : dans le jeu, ils gardent l'habit de leur métier.
 FACES = {
     'nolwenn': {'pal': _SOLDIER, 'tool': 'sword', 'helmet': True, 'extra': braid},
@@ -338,19 +353,25 @@ def main():
             made[who, v] = walk(who, v)
             made[who, v].save(hm.OUT / f"{who}_walk_{v}.png")
         fh.medal(fh.walker(who)).save(UI / f"far_{who}.png")
+    for who, tool in SPARE.items():
+        hm.LOOKS[who] = dict(LOOKS['corentin'], tool=tool)
+        hm.use(who)
+        for v in VIEWS:
+            made[who, v] = hm.strip(v)
+            made[who, v].save(hm.OUT / f"{who}_walk_{v}.png")
     heron().save(UI / "heron.png")
     seated().save(hm.OUT / "corentin_assis.png")
     dropped().save(hm.OUT / "bao_banniere.png")
     if "--sheet" in sys.argv:
-        out = Image.new('RGBA', (64 * 4 * 5, 92 * len(LOOKS) + 70), (150, 190, 120, 255))
-        for i, who in enumerate(LOOKS):
+        out = Image.new('RGBA', (64 * 4 * 5, 92 * (len(LOOKS) + len(SPARE)) + 70), (150, 190, 120, 255))
+        for i, who in enumerate([*LOOKS, *SPARE]):
             for j, v in enumerate(VIEWS):
                 out.alpha_composite(made[who, v], (256 * j, 92 * i))
         for i, who in enumerate([*LOOKS, *FACES]):
-            out.alpha_composite(Image.open(UI / f"portrait_{who}.png"), (68 * i, 92 * len(LOOKS) + 3))
+            out.alpha_composite(Image.open(UI / f"portrait_{who}.png"), (68 * i, 92 * len(made) // 5 + 3))
         for i, who in enumerate(LOOKS):
-            out.alpha_composite(Image.open(UI / f"far_{who}.png"), (560 + 34 * i, 92 * len(LOOKS) + 16))
-        out.alpha_composite(heron(), (720, 92 * len(LOOKS) + 20))
+            out.alpha_composite(Image.open(UI / f"far_{who}.png"), (560 + 34 * i, 92 * len(made) // 5 + 16))
+        out.alpha_composite(heron(), (720, 92 * len(made) // 5 + 20))
         out.save(sys.argv[sys.argv.index("--sheet") + 1])
 
 

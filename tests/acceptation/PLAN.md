@@ -455,9 +455,15 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : film des deux quêtes, au temps de lecture réel.
 - B3 (en ligne) : le PO, au téléphone : poser la digue du doigt, poster les archers, mener le navire de guerre.
 
+## Mode Histoire : chapitre 2, quêtes 5 à 8 (#269, 23/12)
+
+- A : `test_story_fumee` (les quatre quêtes de bout en bout, avec les voyages vers l'îlot et retour, puis une visite de l'îlot vide), `test_story_passer` (chaque quête passée sans y toucher ; reprises sur l'îlot et la nuit du pillage), `test_story_digue`, `test_story_kevin`, `test_story`, `test_world`.
+- B2 : film des quatre quêtes, au temps de lecture réel.
+- B3 (en ligne) : le PO, au téléphone : soutenir Corentin jusqu'à l'hôpital, embarquer l'armée, abattre les tentes, éteindre les trois feux, trouver la cabane.
+
 ## Mode Histoire : les niveaux d'Ewen (décisions 114 et 116, 23/12)
 
-- A : `test_story` (niveau 1 au début, 2 après l'entraînement, 3 avant l'assaut, la fiche, la notification, une partie d'avant ramenée au niveau de sa quête), `test_story_kevin`, `test_story_digue`, `test_world`, `test_save`.
+- A : `test_story` (niveau 1 au début, 2 après l'entraînement, 3 avant l'assaut, la fiche, la notification, une partie d'avant ramenée au niveau de sa quête), `test_story_kevin`, `test_story_digue`, `test_story_fumee`, `test_story_passer`, `test_world`, `test_save`.
 - B3 (en ligne) : le PO, au téléphone : l'assaut paraît-il plus tendu, sans être plus long ?
 
 ## Relancer

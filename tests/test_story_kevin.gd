@@ -150,7 +150,8 @@ func _check_square() -> void:
 	Engine.time_scale = 3.0
 	check(await wait_until(func() -> bool: return scene.playing, 40.0), "arrivé, la ville l'accueille")
 	Engine.time_scale = 1.0
-	check(scene.current_name() == "Tanguy" and guide._cast("tanguy").class_id == "artisan", "Tanguy, l'artisan, parle le premier")
+	check(scene.current_name() == "Nolwenn" and await _play_to("Alors, mon épée"), "Nolwenn : « Tu es d'ici, maintenant »")
+	check(scene.current_name() == "Tanguy" and guide._cast("tanguy").class_id == "artisan", "Tanguy, l'artisan, prend la suite")
 	check(await _play_to("La lune"), "la ville plaisante avec Ewen")
 	check(await wait_until(func() -> bool: return _crowd() == 0, 12.0), "l'armée regagne son camp : on voit Ewen (%d autour)" % _crowd())
 	await shot("place", hero.position, 1.15)

@@ -159,7 +159,8 @@ func is_walking() -> bool:
 func mood() -> StringName:
 	return _mood
 
-## La mise en scène : il grogne ou aboie vers ce point, tant de secondes.
+## La mise en scène : il grogne ou aboie vers ce point (ou dort), tant de
+## secondes.
 func act(mood_name: StringName, at: Vector2, seconds: float) -> void:
 	_mood = mood_name
 	_mood_at = at
@@ -338,7 +339,7 @@ func _feel(delta: float) -> void:
 		_trail.clear()
 	_face(position - before if _moving else _mood_at - position)
 	_growl_in -= delta / maxf(0.01, Engine.time_scale)
-	if _growl_in <= 0.0 and _mood != &"cower" and game != null:
+	if _growl_in <= 0.0 and _mood in [&"growl", &"bark"] and game != null:
 		_growl_in = GROWL_EVERY if _mood == &"growl" else 0.7
 		game.play_sfx("grognement" if _mood == &"growl" else "jappe", position)
 

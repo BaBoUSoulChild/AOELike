@@ -177,6 +177,13 @@ var _sheltered_count: int = 0
 var _beach_wait: float = 0.0
 ## Le temps qui reste avant que la flèche se montre.
 var _hold: float = 0.0
+## La quête en cours, quand elle a sa propre classe (depuis la quête 5 du
+## chapitre 2) ; et ce qui reste d'une quête à l'autre : Corentin en ville,
+## l'îlot vu de près, la cabane de la sorcière.
+var quest: StoryQuest = null
+var _corentin: Extra = null
+var _islet: HeronIslet = null
+var _cabin: WitchCabin = null
 
 func texts() -> ConfigFile:
 	return StoryVillage.cfg()
@@ -238,6 +245,8 @@ func resume(i: int) -> void:
 	if i < 0 or i >= steps.size() or StoryWorld.place_of_quest(steps[i]) != StoryWorld.here:
 		active = false
 		visible = false
+		quest = null
+		house_corentin()
 		game.clock.rate = 1.0
 		pointer.clear()
 		game.push_toasts_below(-1.0)
@@ -258,8 +267,9 @@ func quest_elsewhere() -> String:
 func _enter_step() -> void:
 	if waiting:
 		return  # une partie reprise : la ville n'est pas encore là
+	quest = StoryQuest.of(current(), self)
 	show_button.visible = true
-	army_button.visible = current() in ["assaut", "retour", "debarquement"]
+	army_button.visible = current() in ["assaut", "retour", "debarquement"] or (quest != null and quest.needs_army())
 	army_button.text = "Prendre les archers" if current() == "debarquement" else "Prendre l'armée"
 	army_button.tooltip_text = "Sélectionner Ewen et tous vos archers" if current() == "debarquement" else "Sélectionner Ewen et tous vos soldats, archers et chevaliers"
 	_tides.visible = current() == "digue"
@@ -342,12 +352,16 @@ func _enter_step() -> void:
 			_gather(["nolwenn"])
 			if game.music != null:
 				game.music.play("tension")
+	if quest != null:
+		_joined = false
+		_call_puppy()
+		quest.enter()
 	if current() != "arrivee":
 		_greet_player()
 	_say(hero(), "ewen")
 	_shown_phase = phase()
 	super._enter_step()
-	var opening: String = {"retour": "scene_ruines", "digue": "scene_plan", "debarquement": "scene_aube"}.get(current(), "")
+	var opening: String = {"retour": "scene_ruines", "digue": "scene_plan", "debarquement": "scene_aube"}.get(current(), quest.opening() if quest != null else "")
 	if opening != "":
 		_play_scene(opening, str(Recits.value("narrateur.histoire_" + current(), "premiere", "")))
 	# les boutons de la quête changent la largeur du cadre ; sa hauteur suit,
@@ -446,18 +460,31 @@ func next() -> void:
 			_back_to_the_beach()
 			if not is_step_done("debarquement"):
 				_dismiss_assault()
+	if quest != null:
+		quest.leave()
+		quest = null
 	if current() != "assaut" and not hero().is_aboard():
 		hero().stop()
 	if _flag != null:
 		_flag.queue_free()
 		_flag = null
 	_saved = index + 1
+	# la suivante se joue ailleurs : le guide s'efface, et la carte du monde
+	# propose le voyage
+	if active and _saved < steps.size() and StoryWorld.place_of_quest(steps[_saved]) != StoryWorld.here:
+		step_done.emit(index)
+		resume(_saved)
+		game.open_world_map()
+		return
 	super.next()
 
 ## L'histoire quittée au milieu d'une scène : Port-Héron s'en va.
 func stop() -> void:
 	_dismiss_herons()
 	_dismiss_assault()
+	if quest != null:
+		quest.clear()
+		quest = null
 	if _camp != null and is_instance_valid(_camp):
 		_camp.clear()
 	if _line != null:
@@ -467,6 +494,56 @@ func stop() -> void:
 	if _puppy != null:
 		_puppy_free()
 	super.stop()
+
+# --- Ce qui reste d'une quête à l'autre -----------------------------------------------------
+## Ce qui est arrivé une fois pour toutes : la sauvegarde le garde avec ce que
+## le narrateur a déjà dit.
+func mark(what: String) -> void:
+	game._narrator._seen[what] = true
+
+func has_mark(what: String) -> bool:
+	return game._narrator._seen.has(what)
+
+## Corentin, sans sa bannière.
+func corentin() -> Extra:
+	if _corentin == null or not is_instance_valid(_corentin):
+		_corentin = Extra.new("corentin")
+		_corentin.look = "corentin_libre"
+		game._units_container.add_child(_corentin)
+	return _corentin
+
+## Guéri, il vit en ville : devant l'hôpital, à regarder la mer.
+func house_corentin() -> void:
+	if not StoryWorld.is_home() or maxi(_saved, index if active else -1) < steps.find("porte_banniere") + (0 if quest is QuestBearer else 1):
+		return
+	var him: Extra = corentin()
+	him.arrive()
+	him.stand_up()
+	him.look = "corentin_libre"
+	him.position = HeronCamp.place(texts().get_value("porte_banniere", "logis", [0, 0]))
+	him.face_along(IsoUtils.tile_to_screen(0.0, 1.0))
+
+## Le camp de Kevin vu de près, quand on est sur l'îlot.
+func islet() -> HeronIslet:
+	if _islet == null:
+		_islet = HeronIslet.new()
+		game.add_child(_islet)
+		_islet.setup(game, has_mark(QuestIslet.TAKEN))
+	return _islet
+
+func cabin() -> WitchCabin:
+	if _cabin == null:
+		var at: Array = texts().get_value("sorciere", "cabane", [0, 0])
+		_cabin = WitchCabin.new()
+		_cabin.setup(game, Vector2i(int(at[0]), int(at[1])))
+	return _cabin
+
+## Ce qu'un lieu montre même sans quête (Game._dress_place).
+func dress_place() -> void:
+	if StoryWorld.here == "ilot":
+		islet()
+	elif StoryWorld.is_home() and saved_index() >= steps.find("sorciere"):
+		cabin()
 
 # --- Les scènes du chapitre 2 --------------------------------------------------------------
 func in_scene() -> bool:
@@ -510,8 +587,8 @@ func _on_scene_ended() -> void:
 ## reprise (on le retrouve à son prénom).
 func _cast(role: String) -> Human:
 	var part: Array = (texts().get_value("voix", "roles", {}) as Dictionary).get(role, [])
-	if part.is_empty():
-		return null
+	if part.is_empty() or (role == "tanguy" and has_mark(QuestLooted.LOOTED)):
+		return null  # Tanguy est chez Kevin : personne ne prend sa place
 	var called: String = str(texts().get_value("voix", role, role))
 	for h: Human in game._villagers:
 		# (un autre habitant peut porter ce nom, tiré au sort : la classe tranche)
@@ -525,6 +602,8 @@ func _cast(role: String) -> Human:
 
 ## Où est celui qui parle ; INF : on ne le voit pas, la vue reste où elle est.
 func _voice_place(who: String) -> Vector2:
+	if quest != null and quest.holds_view():
+		return Vector2.INF
 	if who == "ewen":
 		return _hero_place()
 	var e: Extra = _extra(who)
@@ -541,6 +620,8 @@ func _extra(who: String) -> Extra:
 ## Le geste d'une scène ; rend de quoi savoir s'il est fini.
 func _gesture(what: String) -> Callable:
 	var bao: Puppy = _puppy
+	if quest != null:
+		return quest.gesture(what)
 	match what:
 		"grogne_mur":
 			var at: Vector2 = _show_spy()
@@ -672,6 +753,9 @@ func _gesture(what: String) -> Callable:
 
 ## Le geste en cours, tout de suite à sa fin.
 func _hurry(what: String) -> void:
+	if quest != null:
+		quest.hurry(what)
+		return
 	match what:
 		"au_mur":
 			_assault.settle()
@@ -988,6 +1072,9 @@ func _run_lines(delta: float) -> void:
 ## lui.
 func _run_help(delta: float) -> void:
 	var h: Hero = hero()
+	if quest != null:
+		quest.run(delta)
+		return
 	match current():
 		"arrivee":
 			if not _greeted and _near_flag(4.0):
@@ -1509,6 +1596,8 @@ func _in_mine(r: ResourceNode) -> bool:
 ## Ewen fait ce que demande la quête : il y va ou il y travaille.
 func _is_busy() -> bool:
 	var h: Hero = hero()
+	if quest != null:
+		return quest.is_busy()
 	match current():
 		"arrivee":
 			return h._moving
@@ -1535,12 +1624,18 @@ func _is_busy() -> bool:
 			return h.get_equip_target() != null
 	return false
 
+## 0, ou ASK_HERO si Ewen n'est pas sélectionné alors qu'il le faut.
+func ask() -> int:
+	return 0 if _has_hero() or _glide_wait > 0.0 else ASK_HERO
+
 ## Le moment de la quête : le rang de sa consigne ; ASK_HERO : Ewen n'est pas
 ## sélectionné alors qu'il le faut.
 func phase() -> int:
+	if quest != null:
+		return quest.phase()
 	var h: Hero = hero()
 	var busy: bool = _is_busy()
-	var ask: int = 0 if _has_hero() or _glide_wait > 0.0 else ASK_HERO
+	var ask: int = ask()
 	match current():
 		"arrivee", "or", "metal", "forge":
 			return 1 if busy else ask
@@ -1612,6 +1707,8 @@ func instruction_text(id: String) -> String:
 		.replace("{nombre}", str(_count())).replace("{total}", str(_total(id)))
 
 func _total(id: String) -> int:
+	if quest != null:
+		return quest.total()
 	match id:
 		"metal":
 			return _metal_wanted()
@@ -1623,6 +1720,8 @@ func _total(id: String) -> int:
 
 ## Le nombre de la consigne ; quand il change, le cadre se met à jour.
 func _count() -> int:
+	if quest != null:
+		return quest.count()
 	match current():
 		"entrainement":
 			return mini(100, floori(100.0 * _trained / _training_time()))
@@ -1652,6 +1751,8 @@ func _training_time() -> float:
 func is_step_done(id: String) -> bool:
 	if waiting:
 		return false
+	if quest != null and quest.id == id:
+		return quest.is_done()
 	match id:
 		"arrivee":
 			return _near_flag() and not hero()._moving
@@ -1708,10 +1809,14 @@ func sends_to(world_pos: Vector2) -> bool:
 		return game.marine.boat_at(world_pos, true) == goal
 	if goal is DikeLine:
 		return (goal as DikeLine).touch_test(world_pos)
+	if goal is Extra:
+		return (goal as Extra).touch_test(world_pos)
 	return goal is StoryFlag and (goal as StoryFlag).touch_test(world_pos)
 
 ## Un ordre que la quête exécute elle-même : toucher le tracé pose la digue.
 func takes_order(world_pos: Vector2) -> bool:
+	if quest != null:
+		return active and not waiting and not in_scene() and _has_hero() and quest.takes_order(world_pos)
 	if not active or waiting or in_scene() or current() != "digue" or not _has_hero() \
 			or _line.is_laid() or not _line.touch_test(world_pos):
 		return false
@@ -1727,6 +1832,8 @@ func order_spot(world_pos: Vector2) -> Vector2:
 
 ## Ce que montre la flèche à ce moment de la quête.
 func _goal(p: int) -> Variant:
+	if quest != null:
+		return quest.goal(p)
 	match current():
 		"arrivee":
 			return _flag
@@ -1838,6 +1945,8 @@ func show_goal() -> void:
 ## bibliothèque ; l'épée, la forge.
 func goal_place() -> Vector2:
 	var place: Node2D = null
+	if quest != null and quest.place() != Vector2.INF:
+		return quest.place()
 	match current():
 		"meteorite":
 			place = _vein() if _sky == 2 else null

@@ -69,7 +69,8 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Mode Histoire : bannières et victoire** | #267 la bannière n'est prise qu'à son pied, une musique à chaque quête réussie, Bao saute sur les gens (décision 110) | ✅ fusionné (PR #268) |
 | **Mode Histoire : chapitre 2, quêtes 1 et 2** | #269 le retour de l'armée, l'arrivée de Kevin, le refus d'Ewen (décisions 111 et 112) | ✅ fusionné (PR #272) |
 | **Mode Histoire : le monde ouvert** | #270 un lieu, une carte et une sauvegarde ; la carte du monde ; Port-Héron (décision 113) ; suite : les quêtes 3 à 11 (#269) | ✅ fusionné (PR #274) |
-| **Mode Histoire : chapitre 2, quêtes 3 et 4** | #269 la digue sur la plage, le débarquement ; suite : les quêtes 5 à 8 | ✅ fusionné (PR #275) |
+| **Mode Histoire : chapitre 2, quêtes 3 et 4** | #269 la digue sur la plage, le débarquement | ✅ fusionné (PR #275) |
+| **Mode Histoire : chapitre 2, quêtes 5 à 8** | #269 Corentin à l'hôpital, l'îlot aux pierres (troisième lieu du monde), la ville pillée, la sorcière ; trois bulles de l'audit dans la quête 1 ; suite : les quêtes 9 à 11 | à relire (PR #280) |
 | **Mode Histoire : Ewen devient plus fort** | huit niveaux gagnés avec les quêtes, trois au chapitre 1 (décisions 114 et 116) ; suite : les niveaux des chapitres suivants | à relire |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
@@ -963,7 +964,7 @@ La vue du mode Histoire (`StoryGuide`, « La vue d'ensemble ») : `_plan_wide` c
 
 **Bao joue (décision 110).** `Puppy._play` : Ewen arrêté, il bondit sur `_nearest()` (groupe des unités, humains seulement), mord (`_bite`, 1 %, plancher d'un point de vie) et revient à sa place. Le coup vient du chiot, qui n'est pas une `Unit` : ni fuite, ni riposte, ni musique de combat. Un personnage mordu ne guérit pas tant que cela dure (`guerison_calme`).
 
-**Le chapitre 2 (#269, décisions 111 à 113).** Le texte des onze quêtes, avec leurs dialogues, est le document « Trois coups de corne », lié au ticket #269. En jeu : `retour`, `kevin`, `digue` et `debarquement`.
+**Le chapitre 2 (#269, décisions 111 à 113).** Le texte des onze quêtes, avec leurs dialogues, est le document « Trois coups de corne », lié au ticket #269. En jeu : `retour`, `kevin`, `digue`, `debarquement`, `porte_banniere`, `embarquement`, `camp_vide`, `pillage` et `sorciere`.
 - `StoryScene` (`scenes/ui/story_scene.gd`) joue une liste de répliques de `resources/histoire.cfg` : `["kevin", "Non."]`, ou un geste `["*", "corne"]`. Les gestes sont dans `StoryGuide._gesture`, qui rend de quoi savoir s'ils sont finis ; `_hurry` les finit d'un coup (tap, « Passer la scène »). Un nouveau geste doit donc avoir ses deux côtés.
 - `Extra` : un figurant, qui marche où on l'envoie ; `HeronLanding` : les navires et la colonne, sur une route droite entre l'hôpital et la bibliothèque (`[kevin]`). Changer la ville oblige à revoir ces places.
 - `StoryGuide._cast` choisit et renomme Nolwenn, Tanguy et Soizic : le nom, la classe et le sexe les désignent (un autre habitant peut porter le même prénom).
@@ -973,7 +974,13 @@ La vue du mode Histoire (`StoryGuide`, « La vue d'ensemble ») : `_plan_wide` c
 - `HeronAssault` : le débarquement. Ses barques (`HeronBoat`) sont de vraies cibles, dans `Marine.raid_boats`, mais ne s'enregistrent pas ; ses lances sont des figurants, mais elles percent la digue (`breaches`) et volent de la pierre (`stolen`). `hold_fire` arrête le combat, `retreat` fait tout repartir ; `settle` et `finish_retreat` sont les raccourcis de la scène passée. `HeronCamp` : le camp de l'îlot.
 - `Puppy.pacing` : Bao suit Kevin de l'autre côté du mur ; `Puppy.fetch` : il va chercher quelque chose et le rapporte.
 - Une partie enregistrée après la quête 2 reprend d'elle-même à la quête 3.
-- Suite : les quêtes 5 à 8. Corentin blessé est un figurant, absent d'une partie reprise : la quête 5 devra le reposer sur la plage. L'îlot vide (quête 6) devient un lieu de la carte du monde (choix du PO du 23/12).
+- **Depuis la quête 5, une quête est une classe** : `StoryQuest` (`scenes/ui/quests/`), créée par `StoryQuest.of` à l'entrée de l'étape. `StoryGuide` garde le cadre, la flèche, la vue et les scènes, et lui demande le reste (`enter`, `leave`, `run`, `phase`, `goal`, `gesture`, `is_done`…). Les quêtes d'avant sont encore dans les `match current()` de `StoryGuide`. Une nouvelle quête : sa classe, son nom dans `StoryQuest.of` et dans `etapes`, sa section de `histoire.cfg`, son récit.
+- `lieu = "ilot"` dans la section d'une quête la fait jouer ailleurs : `next` s'efface et ouvre la carte du monde ; `resume` la reprend à l'arrivée.
+- `StoryGuide.mark` / `has_mark` : ce qui n'arrive qu'une fois (`ilot_pris`, `ville_pillee`), gardé par la sauvegarde avec ce que le narrateur a déjà dit. Tant que `ville_pillee` est posé, `_cast("tanguy")` ne rend personne : la quête 9 devra le faire revenir.
+- `HeronIslet` (le camp vu de près), `WitchCabin`, `StoryGuide.corentin` : reposés à chaque ouverture du lieu, jamais enregistrés. `StoryScene.cut` : un fondu au noir pendant une scène.
+- L'îlot n'a pas de Maison commune (`maison = false`) : elle existe, cachée et hors de `_buildings`, car le reste du jeu compte sur elle.
+- L'épée d'Ewen ne brille que portée (`GearGlow`, sur `Human.wear`) : ni la forge, ni les scènes ne la montrent posée ou dans la main d'un autre. Le chapitre 3 s'appuie dessus. Un soldat équipé à la forge par le joueur a sa propre lueur.
+- Suite : les quêtes 9 à 11 (le duel, la digue en rond et le tsunami, le départ).
 
 **Les niveaux d'Ewen (décisions 114 et 116).** Dans `[heros]` de `resources/histoire.cfg`, `niveaux` donne ses points de vie et son attaque à chaque niveau, et `progres` le niveau atteint au début d'une quête. `Hero.grow` le pose (fiche, points de vie, `Life.base`), `StoryGuide._grow_hero` l'appelle au début de chaque quête et à la reprise : la quête en cours décide, pas la sauvegarde. `Hero.level` se déduit des points de vie. Un nouveau chapitre ajoute sa quête à `progres` : niveau 4 avec les dernières quêtes du chapitre 2.
 

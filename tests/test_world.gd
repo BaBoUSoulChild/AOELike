@@ -167,7 +167,9 @@ func _check_resume() -> void:
 	old["deja_dit"].append("histoire_kevin")
 	SaveGame.pending = old
 	await _reopen()
-	check(guide.saved_index() == guide.steps.size(), "une partie finie avant cette version attend aussi la suite")
+	check(guide.active and guide.current() == "digue", "une partie finie avant cette version reprend à la quête suivante")
+	check(await wait_until(func() -> bool: return guide.in_scene(), 3.0), "et sa scène s'ouvre")
+	guide.active = false
 
 func _check_rules() -> void:
 	game.sound_alarm()

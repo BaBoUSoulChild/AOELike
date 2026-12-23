@@ -5542,6 +5542,8 @@ func _handle_right_action(world_pos: Vector2) -> void:
 		return
 	if tutorial is StoryGuide:
 		world_pos = (tutorial as StoryGuide).order_spot(world_pos)
+		if (tutorial as StoryGuide).takes_order(world_pos):
+			return
 	# une tâche hors du métier (un chevalier sur un arbre) : ceux dont c'est
 	# le métier obéissent, les autres attendent une confirmation (session de
 	# test de la V1)
@@ -6869,11 +6871,11 @@ func _dress_place() -> void:
 	StoryVillage.post_sentries(self)
 
 ## Sélectionne tous les combattants à terre (le bouton « Prendre l'armée »).
-func select_army() -> int:
+func select_army(classes: Array = Forge.WEARERS) -> int:
 	_deselect_all()
 	_select_building(null)
 	for v: Human in _villagers:
-		if v.class_id in Forge.WEARERS and v.can_be_picked() and not v.is_aboard():
+		if (v.class_id in classes or v is Hero) and v.can_be_picked() and not v.is_aboard():
 			v.set_selected(true)
 	# la fiche réduite : au doigt, le prochain tap donne l'ordre
 	fold_panels()

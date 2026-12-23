@@ -266,12 +266,14 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **Fin** : après la dernière quête en jeu, l'écran « À suivre… ». « Continuer librement » laisse jouer tout de suite, et ouvre [la carte du monde](#la-carte-du-monde). La partie est gardée : la quête suivante y reprendra quand elle sera livrée. La partie s'enregistre et reprend au début de la quête en cours.
 
 ### Le chapitre 2 de l'Histoire
-« Trois coups de corne », demande du PO du 23/12 (décisions 111 à 113, #269). Onze quêtes écrites ; 🟢 les deux premières sont en jeu, 🔵 les suivantes sont à venir ; [la carte du monde](#la-carte-du-monde) mène déjà à Port-Héron.
+« Trois coups de corne », demande du PO du 23/12 (décisions 111 à 113, #269). Onze quêtes écrites ; 🟢 les quatre premières sont en jeu, 🔵 les suivantes sont à venir ; [la carte du monde](#la-carte-du-monde) mène déjà à Port-Héron.
 
 | Quête | Ce que fait Ewen | Réussie quand |
 |---|---|---|
 | Le retour des vainqueurs | dans les ruines, Bao grogne contre un mur : quelqu'un regardait ; « Prendre l'armée », puis la bannière de la place. La ville fête Ewen ; un coup de corne : six voiles grises au large | les voiles sont vues |
 | Six voiles grises | « Alarme », puis la bannière au bout de la grand-rue. Quarante lances débarquent ; Kevin, chef de Port-Héron, veut l'épée, la forge, le métal et mille pierres par lune. Ewen refuse : trois marées, trois excuses | la scène est finie |
+| Trois marées | la digue est tracée à la craie, d'un quai à l'autre : un tap pose les 16 tronçons et la porte (510 pierres), Ewen, les artisans et cinq villageois 🟡 la bâtissent. Trois vagues se vident dans le cadre. Puis, sur l'îlot, Kevin regarde le mur | la ligne est fermée et la scène finie |
+| Deux coups de corne | « Prendre les archers », puis la bannière derrière la digue : cinq barques grises arrivent. Le navire de guerre les prend de côté. Kevin vient toucher le mur, compte une quatrième excuse et fait sonner le repli ; Corentin reste sur le sable, Bao rapporte la bannière | les six barques sont coulées ou reparties |
 
 - **Les scènes de dialogue** (`StoryScene`) : deux bandes de cinéma, la vue sur celui qui parle, et en bas son portrait, son nom et sa réplique. Un tap (ou Espace) affiche toute la réplique, le suivant passe à la suite ; sans rien faire, elle vient seule, le temps de lire, à toutes les vitesses de jeu. « Passer la scène » va à la fin. Le reste de l'interface s'efface et la carte ne répond plus ; Échap met en pause.
 - **Le ton** : Ewen plaisante au second degré et change de sujet ; Kevin prend tout au mot et réclame des excuses, qu'il compte. Aucune réplique ne dépasse 60 lettres.
@@ -279,6 +281,9 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **Nolwenn** (soldate), **Tanguy** (artisan) et **Soizic** (villageoise) sont de vrais habitants de la ville, choisis et renommés quand la scène a besoin d'eux ; la partie les garde.
 - **Bao** (décision 112) grogne, poil hérissé, dès que Kevin est à 15 m 🟡, et le suit de près. Devant le guide, à 12 m 🟡, il se tait et se cache derrière Ewen (`resources/distances.cfg`, `[bao]`).
 - **L'alarme** de cette quête met les habitants à l'abri et laisse dehors Ewen et l'armée, qui a regagné son camp ; elle se lève à la fin de la scène.
+
+- **Le débarquement** ne peut pas être perdu : les barques attendent qu'Ewen soit à la bannière ; celle qui touche le sable débarque quatre lances, qui cognent 16 secondes 🟡 sur le même tronçon. Un peu plus dur (demande du PO, 23/12) : s'il cède, elles passent par la brèche et leur barque repart avec 80 pierres 🟡. Coulée avant, elle ne rapporte rien et son équipage rentre à la nage. La digue percée se rebâtit ; Kevin se vante du trou. Après trois barques repoussées 🟡, Kevin arrive et plus personne ne tire.
+- **Les habitants** quittent la plage avant l'assaut ; les pêcheurs y retournent ensuite.
 
 ### La carte du monde
 🟢 En jeu (décision 113, #270). L'histoire se passe dans plusieurs **lieux** ; chacun a sa carte, sa ville et sa sauvegarde. Deux aujourd'hui : la ville d'Ewen et Port-Héron. Ils sont décrits dans `resources/monde.cfg`.

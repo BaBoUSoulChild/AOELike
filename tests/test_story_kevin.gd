@@ -48,7 +48,7 @@ func _check_lines() -> void:
 	var long: Array = []
 	var nobody: Array = []
 	var words: int = 0
-	for quest: String in ["retour", "kevin"]:
+	for quest: String in ["retour", "kevin", "digue", "debarquement"]:
 		for key: String in guide.texts().get_section_keys(quest):
 			if not key.begins_with("scene_"):
 				continue
@@ -227,12 +227,11 @@ func _check_offer() -> void:
 
 func _check_end() -> void:
 	guide.scene.skip()
-	check(await wait_until(func() -> bool: return game.game_over, 5.0), "la scène passée, le chapitre s'arrête là")
+	check(await wait_until(func() -> bool: return guide.current() == "digue", 5.0), "la scène passée, la quête suivante commence")
 	check(not game.alarm_on, "l'alerte est levée")
-	check(game.victory and game.get_end_screen().visible and game.get_end_screen().title_label.text == "À suivre…", "l'écran « À suivre… »")
-	await frames(2)
-	get_tree().paused = false
-	# reprise d'une partie arrivée là : la ville reste, sans quête, et la suite
-	# reprendra à ce numéro
+	check(await wait_until(func() -> bool: return guide.in_scene(), 3.0) and guide._herons.leaving, "les Hérons rembarquent pendant qu'on parle de la digue")
+	# reprise d'une partie arrivée au bout des quêtes écrites : la ville reste,
+	# sans quête, et la suite reprendra à ce numéro
+	guide.scene.skip()
 	guide.resume(guide.steps.size())
 	check(not guide.active and not guide.visible, "la partie reprise continue librement")

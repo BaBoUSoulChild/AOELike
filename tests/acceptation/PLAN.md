@@ -449,6 +449,12 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : film du voyage ; images de la carte et de Port-Héron.
 - B3 (en ligne) : le PO, au téléphone : ouvrir la carte, partir à Port-Héron avec quelques habitants, fermer le jeu, « Continuer », revenir.
 
+## Mode Histoire : chapitre 2, quêtes 3 et 4 (#269, 23/12)
+
+- A : `test_story_digue` (la digue d'un tap, le chantier jusqu'au bout, l'îlot, les archers, les barques, Kevin au mur, Corentin oublié, la bannière, reprise et quête passée), `test_story_kevin`, `test_story`, `test_world` (une partie d'avant reprend à la quête 3).
+- B2 : film des deux quêtes, au temps de lecture réel.
+- B3 (en ligne) : le PO, au téléphone : poser la digue du doigt, poster les archers, mener le navire de guerre.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

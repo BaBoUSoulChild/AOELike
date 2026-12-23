@@ -251,6 +251,45 @@ FACES = {
 
 
 # ---------- les images ----------
+def seated():
+    """Corentin sur le sable (quête 4) : assis, une jambe raide devant lui, sans
+    sa bannière. Le buste est celui de la marche, posé au sol ; une image."""
+    look = LOOKS['corentin']
+    hm.LOOKS['corentin'] = dict(look, tool=nothing)
+    hm.use('corentin')
+    body = hm.strip('s').crop((hm.FRAME_W, 0, hm.FRAME_W * 2, hm.FRAME_H))
+    hm.LOOKS['corentin'] = look
+    top = body.crop((0, 0, hm.FRAME_W, 74))
+    im = Image.new('RGBA', (hm.FRAME_W, hm.FRAME_H))
+    im.alpha_composite(top, (0, 9))
+    ink = {'o': '#2c2a3c', 'b': '#5b5468', 'l': '#7d7688', 'w': '#e9e2d6', 'W': '#c5bcb2', 'k': '#3a3142'}
+    legs = ["..oooooooooooo..............",
+            ".obllllbbllbboooooo........",
+            "obllbbbbbblwwwlbbbooooo....",
+            "obbbbbbbbbbWwwWbbbbbkkko...",
+            ".oobbbbbooobWwWbbbbbkkkko..",
+            "...ooooo..ooooobbbbbkkkko..",
+            "...............ooooookkko..",
+            ".....................ooo..."]
+    for y, row in enumerate(legs):
+        for x, c in enumerate(row):
+            if c != '.':
+                im.putpixel((21 + x, 82 + y), hm.hx(ink[c]))
+    return im
+
+
+def dropped():
+    """La bannière au héron dans la gueule de Bao : la hampe, et le tissu mouillé
+    qui pend."""
+    flag = cloth().rotate(-90, expand=True)
+    im = Image.new('RGBA', (52, 28))
+    for x in range(52):
+        for y, c in enumerate(('#c8955f', '#9a6a45', '#5a3a30')):
+            im.putpixel((x, y + 1), hm.hx(c))
+    im.alpha_composite(flag, (24, 4))
+    return im
+
+
 def cloth():
     """Le tissu de la bannière portée, à la taille du jeu."""
     w, h = 22, 27
@@ -300,6 +339,8 @@ def main():
             made[who, v].save(hm.OUT / f"{who}_walk_{v}.png")
         fh.medal(fh.walker(who)).save(UI / f"far_{who}.png")
     heron().save(UI / "heron.png")
+    seated().save(hm.OUT / "corentin_assis.png")
+    dropped().save(hm.OUT / "bao_banniere.png")
     if "--sheet" in sys.argv:
         out = Image.new('RGBA', (64 * 4 * 5, 92 * len(LOOKS) + 70), (150, 190, 120, 255))
         for i, who in enumerate(LOOKS):

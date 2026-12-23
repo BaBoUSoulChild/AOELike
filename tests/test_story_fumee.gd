@@ -126,7 +126,7 @@ func _picture(what: String) -> void:
 	if shots_dir != "":
 		await frames(2)
 		await RenderingServer.frame_post_draw
-		get_viewport().get_texture().get_image().save_png("%s/test_story_fumee_%s.png" % [shots_dir, what])
+		get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [shots_dir, (get_script() as Script).resource_path.get_file().get_basename(), what])
 
 func _reopen() -> void:
 	game.queue_free()
@@ -268,12 +268,19 @@ func _check_witch() -> void:
 	await frames(2)
 	game._handle_tap(guide._flag.position)
 	Engine.time_scale = 4.0
-	check(await wait_until(func() -> bool: return game.game_over, 60.0), "« À suivre… »")
+	check(await wait_until(func() -> bool: return guide.current() == "duel", 60.0), "la quête suivante")
 	Engine.time_scale = 1.0
-	check(guide.saved_index() == guide.steps.size(), "la suite reprendra après la sorcière")
 
-## Puis la ville est libre : on peut retourner sur l'îlot, vide.
+## L'histoire finie (les trois dernières quêtes passées : test_story_duel,
+## test_story_vague et test_story_depart les jouent), la ville est libre : on
+## peut retourner sur l'îlot, vide.
 func _check_free() -> void:
+	for i in 3:
+		guide.scene.skip()
+		await frames(3)
+		guide.skip()
+		await frames(3)
+	check(game.game_over and guide.saved_index() == guide.steps.size(), "« À suivre… »")
 	game.get_end_screen().continue_button.pressed.emit()
 	await frames(3)
 	check(game.can_travel(), "Ewen peut voyager")

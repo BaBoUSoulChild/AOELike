@@ -744,6 +744,15 @@ func select(list: Array[Boat]) -> void:
 		if is_instance_valid(b) and not b.is_dead():
 			b.set_selected(true)
 			selected.append(b)
+			if not b.tree_exiting.is_connected(_on_selected_gone):
+				b.tree_exiting.connect(_on_selected_gone.bind(b))
+
+## Un bateau retiré de la carte (celui de Kevin, à la fin d'une quête) quitte
+## la sélection : la fiche et la consigne lisaient un bateau libéré.
+func _on_selected_gone(boat: Boat) -> void:
+	selected.erase(boat)
+	if panel != null:
+		panel.show_boats(selected.duplicate())
 
 func deselect() -> void:
 	for b: Variant in selected:

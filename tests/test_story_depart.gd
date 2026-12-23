@@ -7,6 +7,7 @@ func run() -> void:
 	await _wake("sil_te_plait")
 	await _check_please()
 	await _check_departure()
+	get_tree().paused = false  # l'écran « À suivre… » arrête le jeu
 	SaveGame.delete()
 
 func _check_please() -> void:
@@ -50,3 +51,5 @@ func _check_departure() -> void:
 	await _end_scene()
 	check(await wait_until(func() -> bool: return game.game_over, 8.0) and guide.saved_index() == guide.steps.size(), "« À suivre… »")
 	check(not hero.is_aboard() and SaveGame.exists(), "Ewen n'est pas perdu en mer")
+	await frames(3)
+	check(game.marine.selected.is_empty() and game.marine.panel.boats.is_empty(), "le navire de Kevin, retiré, n'est plus sélectionné")

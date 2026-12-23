@@ -8,6 +8,10 @@ class_name Puppy
 ## s'assied quand il s'arrête, s'endort si cela dure, et jappe quand Ewen fait
 ## coucou.
 ##
+## Joueur (demande du PO du 23/12) : quand Ewen ne bouge plus, il saute sur le
+## personnage à moins de deux mètres, ami ou ennemi ; chaque saut lui enlève
+## 1 % de sa vie, jamais le dernier point. Qu'Ewen s'éloigne, et il le suit.
+##
 ## Ce n'est pas une unité : rien ne le vise, il ne compte pas dans la
 ## population, ne se sélectionne pas et ne s'enregistre pas (il reparaît à
 ## côté d'Ewen à la reprise). Dessins : tools/pixel-art/make_bao.py.
@@ -55,6 +59,19 @@ const SLEEP_AFTER: float = 14.0
 const HOP_TIME: float = 0.35
 const HOP_HEIGHT: float = 26.0
 
+## Les sauts : à quelle distance (resources/distances.cfg, [bao]), la part de
+## vie enlevée, et le point de vie qu'il laisse toujours.
+static var POUNCE_TILES: float = Distances.tiles("bao", "saut", 2.0)
+const POUNCE_BITE: float = 0.01
+const LAST_HP: float = 1.0
+## Secondes : avant le premier saut et entre deux, le bond (aller, puis
+## retour), et le temps qu'il reste sur lui.
+const POUNCE_EVERY: float = 2.0
+const POUNCE_LEAP: float = 0.3
+const POUNCE_HOLD: float = 0.5
+## Debout contre lui, les pattes sur ses jambes : en pixels.
+const POUNCE_REST: Vector2 = Vector2(14.0, 9.0)
+
 var master: Hero = null
 var game: Node = null
 
@@ -70,6 +87,12 @@ var _aboard: bool = false
 var _barked: bool = false
 var _hop: float = 0.0
 var _hop_from: Vector2 = Vector2.ZERO
+## Le jeu : sur qui il saute, depuis quand, et la place où il revient.
+var _prey: Human = null
+var _pounce: float = 0.0
+var _pounce_in: float = POUNCE_EVERY
+var _bitten: bool = false
+var _home: Vector2 = Vector2.ZERO
 ## La hauteur de son dessin au-dessus de son pied : à bord, en plein bond.
 var _lift: float = 0.0
 var _sprite: Sprite2D = null
@@ -91,6 +114,9 @@ func join(hero: Hero, the_game: Node) -> void:
 func is_aboard() -> bool:
 	return _aboard
 
+func is_playing() -> bool:
+	return _prey != null
+
 func is_walking() -> bool:
 	return _moving
 
@@ -103,6 +129,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	_lift = 0.0
 	if master.is_aboard():
+		_prey = null
 		_ride(master.get_boat(), delta)
 	else:
 		if _aboard:
@@ -111,7 +138,9 @@ func _process(delta: float) -> void:
 			_run_hop(position, delta)
 		else:
 			_note_steps()
-			_follow(delta)
+			_play(delta)
+			if _prey == null:
+				_follow(delta)
 	_pick_clip(delta)
 	_show()
 
@@ -185,6 +214,76 @@ func _face(dir: Vector2) -> void:
 	if dir.length_squared() > 0.01:
 		_sector = posmod(roundi(dir.angle() / (PI / 4.0)), 8)
 
+# --- Il joue -----------------------------------------------------------------------
+func _play(delta: float) -> void:
+	if master._moving or _moving:
+		# Ewen s'en va : il lâche tout et le suit
+		_prey = null
+		_pounce_in = POUNCE_EVERY
+		return
+	if _prey == null:
+		_pounce_in -= delta
+		if _pounce_in > 0.0:
+			return
+		_pounce_in = POUNCE_EVERY
+		_prey = _nearest()
+		if _prey == null:
+			return
+		_pounce = 0.0
+		_bitten = false
+		_home = position
+	if not _can_pounce(_prey):
+		position = _home
+		_prey = null
+		return
+	_pounce += delta
+	var side: float = -1.0 if _home.x < _prey.position.x else 1.0
+	var on: Vector2 = _prey.position + Vector2(side * POUNCE_REST.x, 1.0)
+	var back: float = _pounce - POUNCE_LEAP - POUNCE_HOLD
+	if _pounce < POUNCE_LEAP:
+		_leap(_home, on, _pounce / POUNCE_LEAP, 0.0, POUNCE_REST.y)
+	elif back < 0.0:
+		position = on
+		_lift = POUNCE_REST.y
+		if not _bitten:
+			_bitten = true
+			_bite(_prey)
+	elif back < POUNCE_LEAP:
+		_leap(on, _home, back / POUNCE_LEAP, POUNCE_REST.y, 0.0)
+	else:
+		position = _home
+		_prey = null
+		return
+	_face(_prey.position - _home)
+
+func _leap(from: Vector2, to: Vector2, t: float, low: float, high: float) -> void:
+	position = from.lerp(to, t)
+	_lift = lerpf(low, high, t) + sin(t * PI) * HOP_HEIGHT * 0.6
+
+## 1 % de sa vie, sans jamais prendre le dernier point. Il n'est pas une
+## unité : personne ne s'enfuit ni ne riposte.
+func _bite(prey: Human) -> void:
+	if game != null:
+		game.play_sfx("jappe", position)
+	prey.take_damage(minf(prey.health.max_hp * POUNCE_BITE, prey.health.hp - LAST_HP), self)
+
+func _can_pounce(h: Human) -> bool:
+	return is_instance_valid(h) and h != master and not h.is_dead() and h.is_visible_in_tree() and not h.is_aboard()
+
+## Le personnage le plus proche, à moins de deux mètres, ou null.
+func _nearest() -> Human:
+	var best: Human = null
+	var best_d: float = POUNCE_TILES
+	for node: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
+		var h := node as Human
+		if h == null or not _can_pounce(h):
+			continue
+		var d: float = Boar.tile_distance(position, h.position)
+		if d <= best_d:
+			best_d = d
+			best = h
+	return best
+
 # --- En barque --------------------------------------------------------------------
 ## Assis à la proue, tourné comme le bateau. Son pied est posé juste devant
 ## celui du bateau, pour être dessiné par-dessus.
@@ -231,11 +330,11 @@ func _pick_clip(delta: float) -> void:
 	if waving and not _barked and game != null:
 		game.play_sfx("jappe", position)
 	_barked = waving
-	_still = 0.0 if _moving or waving or _hop > 0.0 else _still + delta
+	_still = 0.0 if _moving or _prey != null or waving or _hop > 0.0 else _still + delta
 	var wanted: StringName = &"sit"
 	if _hop > 0.0 or _moving:
 		wanted = &"walk"
-	elif waving:
+	elif waving or _prey != null:
 		wanted = &"bark"
 	elif _aboard:
 		wanted = &"sit"

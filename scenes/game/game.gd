@@ -3819,9 +3819,9 @@ func _adopt_human(v: Human, pos: Vector2) -> Human:
 		narrate("epuise", {}, u)
 		speak(u, "epuise"))
 	# douleur (#83) : un coup qui ne le tue pas
-	v.health.hurt.connect(func(_amount: float, _source: Node) -> void:
+	v.health.hurt.connect(func(_amount: float, source: Node) -> void:
 		if v.health.hp > 0.0:
-			speak(v, "douleur"))
+			speak(v, "bao" if source is Puppy else "douleur"))
 	_villagers.append(v)
 	return v
 
@@ -5511,6 +5511,8 @@ func _handle_right_action(world_pos: Vector2) -> void:
 		return
 	if _selected_units.is_empty():
 		return
+	if tutorial is StoryGuide:
+		world_pos = (tutorial as StoryGuide).order_spot(world_pos)
 	# une tâche hors du métier (un chevalier sur un arbre) : ceux dont c'est
 	# le métier obéissent, les autres attendent une confirmation (session de
 	# test de la V1)

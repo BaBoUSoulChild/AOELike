@@ -13,7 +13,7 @@ class_name Music
 ##
 ## Sections : paix (le jour), nuit, alerte (une vague est annoncée, une
 ## mesure de sirène), tension (l'attente de la vague), combat, victoire
-## (une fois, puis le calme revient), défaite (une fois, puis le silence).
+## (une fois, puis le calme revient), quête réussie (de même), défaite (une fois, puis le silence).
 ##
 ## Le temps compté ici est le temps réel : la musique ne s'arrête pas avec la
 ## pause et n'accélère pas avec la vitesse de jeu.
@@ -263,6 +263,12 @@ func fight() -> void:
 	_last_fight = now()
 	if current != "combat" and current != "alerte" and pending != "combat":
 		play("combat")
+
+## Une quête du mode Histoire est réussie (demande du PO du 23/12) : sa petite
+## musique de victoire, tout de suite, puis le calme.
+func quest_done() -> void:
+	if not over:
+		play("quete")
 
 ## Fin de partie : fanfare ou défaite, tout de suite.
 func game_over(won: bool) -> void:

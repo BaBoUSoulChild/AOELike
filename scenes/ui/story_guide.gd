@@ -65,10 +65,12 @@ const FAR: float = 400.0
 const FOLLOW_RATE: float = 1.5
 ## La vue rejoint Ewen peu après l'ordre donné.
 const HERO_LINGER: float = 0.8
-## Ewen est arrivé à la bannière à tant de tuiles (on clique souvent sur le
-## tissu, plus haut que son pied) ; ceux qui l'accueillent ou
-## qui s'entraînent avec lui sont à tant de tuiles au plus.
-const FLAG_TILES: float = 2.6
+## Ewen est arrivé à la bannière quand il est à son pied, à tant de tuiles
+## (demande du PO du 23/12) ; arrivé, il peut s'en écarter jusqu'à STAY_TILES.
+## Ceux qui l'accueillent ou qui s'entraînent avec lui sont à FRIENDS_TILES au
+## plus.
+const FLAG_TILES: float = 0.6
+const STAY_TILES: float = 2.6
 const FRIENDS_TILES: float = 14.0
 ## Son nom, au-dessus de sa barre de vie et de l'icône de ce qu'il fait.
 const TAG_GAP: float = 34.0
@@ -289,6 +291,9 @@ func _run_hello(delta: float) -> void:
 ## Fin d'une quête, faite ou passée : Ewen est libre, et la suivante trouve ce
 ## qu'il lui faut.
 func next() -> void:
+	# réussie, pas passée : sa musique ; la dernière a celle de la fin de partie
+	if active and index < steps.size() - 1 and is_step_done(current()) and game.music != null:
+		game.music.quest_done()
 	match current():
 		"entrainement":
 			for h: Human in _mates:
@@ -429,7 +434,7 @@ func _show_name() -> void:
 	_tag.position = body.position + Vector2(0.0, body.hit_rect.position.y - TAG_GAP)
 	_tag.visible = body.is_visible_in_tree() and game._bubbles.bubble_of(hero()) == null
 	if _flag != null:
-		_flag.visible = not _near_flag()
+		_flag.visible = not _at_flag()
 
 func _run_lines(delta: float) -> void:
 	if _lines.is_empty():
@@ -524,6 +529,10 @@ func _plant_flag() -> void:
 		_flag = StoryFlag.new()
 		_flag.position = IsoUtils.tile_to_screen(int(at[0]), int(at[1]))
 		game._units_container.add_child(_flag)
+
+## Il a rejoint la bannière et n'en est pas reparti.
+func _at_flag() -> bool:
+	return _near_flag(STAY_TILES if _arrived else FLAG_TILES)
 
 func _near_flag(tiles: float = FLAG_TILES) -> bool:
 	return _flag != null and Boar.tile_distance(hero().position, _flag.position) < tiles
@@ -937,7 +946,7 @@ func phase() -> int:
 		"entrainement":
 			if h.is_training():
 				return 2
-			if h._moving or not _near_flag():
+			if h._moving or not _at_flag():
 				return 0 if busy else ask
 			return 1 if ask == 0 else ask
 		"peche":
@@ -1048,6 +1057,13 @@ func sends_to(world_pos: Vector2) -> bool:
 	if goal is Boat:
 		return game.marine.boat_at(world_pos, true) == goal
 	return goal is StoryFlag and (goal as StoryFlag).touch_test(world_pos)
+
+## Où va l'ordre donné ici : toucher la bannière, même en haut du tissu,
+## envoie Ewen à son pied.
+func order_spot(world_pos: Vector2) -> Vector2:
+	if active and not waiting and _flag != null and _flag.visible and _has_hero() and _flag.touch_test(world_pos):
+		return _flag.position
+	return world_pos
 
 ## Ce que montre la flèche à ce moment de la quête.
 func _goal(p: int) -> Variant:

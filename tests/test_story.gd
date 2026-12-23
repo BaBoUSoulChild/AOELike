@@ -111,7 +111,7 @@ func _check_life() -> void:
 func _check_hero() -> void:
 	hero = guide.hero()
 	var others: Array = game._villagers.filter(func(h: Human) -> bool: return h is Hero)
-	check(guide.puppy() != null and not game._villagers.has(guide.puppy()), "son chiot est là, et ne compte pas dans la population")
+	check(guide.puppy() != null and not guide.puppy().is_in_group(Unit.UNIT_GROUP), "son chiot est là, et ne compte pas dans la population")
 	check(others.size() == 1 and hero.get_display_name() == "Ewen" and hero.get_class_label() == "Jeune guerrier" and not hero.is_female(),
 		"Ewen, jeune guerrier, est seul de son espèce")
 	check(LodLayer.head_for(hero) == LodLayer.HERO_HEAD, "on le reconnaît aussi de loin")
@@ -191,16 +191,55 @@ func _check_arrival() -> void:
 	await wait_until(func() -> bool: return false, 1.5)
 	check(is_equal_approx(cam.zoom.x, own), "un zoom du joueur est gardé")
 	await _goal_shown(guide._flag.position, "la bannière")
-	await _order_at(guide._flag)
+	# touchée en haut de son tissu, la bannière envoie Ewen à son pied
+	var foot: Vector2 = guide._flag.position
+	game._handle_tap(foot - Vector2(0.0, StoryFlag.POLE - 8.0))
+	await frames(2)
 	check(guide.target() == null and guide.phase() == 1, "il marche : la flèche s'efface")
 	await wait_until(func() -> bool: return false, 1.0)
 	check(is_equal_approx(cam.zoom.x, own), "même quand la vue le suit")
 	var bao: Puppy = guide.puppy()
 	check(bao.is_walking() and bao.clip() == &"walk", "Bao, son chiot, trotte derrière lui")
-	check(await wait_until(func() -> bool: return _done("arrivee"), 20.0), "il rejoint la bannière")
+	check(await wait_until(func() -> bool: return Boar.tile_distance(hero.position, foot) < 1.5, 20.0) and not _done("arrivee") \
+		and guide._flag.visible, "à une tuile et demie, il n'est pas arrivé : la bannière est toujours là")
+	check(await wait_until(func() -> bool: return _done("arrivee"), 20.0) and hero.position.distance_to(foot) < 30.0,
+		"il rejoint la bannière, à son pied (à %d px)" % roundi(hero.position.distance_to(foot)))
+	check(game.music.current == "quete", "quête réussie : sa musique de victoire")
+
+## Ewen arrêté, Bao saute sur le personnage à moins de deux mètres : 1 % de vie
+## par saut, jamais le dernier point ; Ewen parti, il le suit.
+func _check_puppy_play() -> void:
+	var bao: Puppy = guide.puppy()
+	var v: Human = game._villagers.filter(func(h: Human) -> bool: return h.class_id == "soldat" and h != hero and h.can_be_picked())[0]
+	var from: Vector2 = v.position
+	v.stop()
+	v.position = bao.position + IsoUtils.tile_to_screen(1.0, 0.0) - IsoUtils.tile_to_screen(0.0, 0.0)
+	await wait_until(func() -> bool: return bao.is_playing(), Puppy.POUNCE_EVERY * 2.0)
+	check(not bao.is_playing() or bao._prey != v, "à trois mètres, Bao le laisse tranquille")
+	v.position = bao.position + (IsoUtils.tile_to_screen(1.0, 0.0) - IsoUtils.tile_to_screen(0.0, 0.0)) * 0.5
+	var hp: float = v.health.hp
+	var full: float = v.health.max_hp
+	check(await wait_until(func() -> bool: return v.health.hp < hp, 6.0) and bao.is_playing(), "à moins de deux mètres, il lui saute dessus")
+	check(is_equal_approx(hp - v.health.hp, full * 0.01), "un saut enlève 1 %% de la vie (%.2f sur %d)" % [hp - v.health.hp, roundi(full)])
+	check(not v._moving and v.get_attack_target() == null and not v.is_training(), "il ne s'enfuit pas et ne riposte pas")
+	v.health.hp = 1.0 + full * 0.005
+	await wait_until(func() -> bool: return v.health.hp <= 1.0, 6.0)
+	check(is_equal_approx(v.health.hp, 1.0), "il lui laisse toujours son dernier point de vie")
+	for i in 3:
+		bao._bite(v)
+	check(is_equal_approx(v.health.hp, 1.0) and not v.is_dead(), "même en insistant")
+	await wait_until(func() -> bool: return bao.is_playing(), 6.0)
+	hero.move_to(hero.position + Vector2(220.0, 0.0))
+	await frames(2)
+	check(not bao.is_playing(), "Ewen s'éloigne : il arrête aussitôt")
+	check(await wait_until(func() -> bool: return not hero._moving and not bao.is_walking(), 10.0) \
+		and bao.position.distance_to(hero.position) < Puppy.START + Puppy.STEP, "et le suit")
+	v.health.heal(INF)
+	v.position = from
 
 func _check_training() -> void:
 	await _ready_for("entrainement")
+	await _check_puppy_play()
 	check(not guide._own_zoom and await wait_until(func() -> bool: return cam.zoom.x <= StoryGuide.WIDE_NEAR + 0.01, 6.0),
 		"à la quête suivante, la vue recule de nouveau")
 	await _order_at(guide.target())

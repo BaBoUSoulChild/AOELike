@@ -126,8 +126,20 @@ func _check_hero() -> void:
 ## La quête suivante commence : Ewen est sélectionné et la flèche montre le but.
 func _ready_for(step: String) -> void:
 	check(guide.current() == step, "quête « %s »" % step)
+	await _greeted_by_hero()
 	check(await wait_until(func() -> bool: return guide._glide_wait <= 0.0 and not game.is_gliding(), 25.0), "la vue part vers le but")
 	await frames(2)
+
+## Ewen, des pieds à la tête, n'est caché par aucun panneau.
+func _hero_clear() -> bool:
+	var foot: Vector2 = game.get_canvas_transform() * guide._hero_place()
+	return guide._free_on_screen(foot) and guide._free_on_screen(foot - Vector2(0.0, ActionIcons.HEAD * cam.zoom.x))
+
+## La vue se pose de près sur Ewen, qui fait coucou, avant de repartir.
+func _greeted_by_hero() -> void:
+	var hello: bool = await wait_until(func() -> bool: return hero.is_waving(), 6.0)
+	check(hello and cam.zoom.x > 1.0 and _hero_clear() and guide._glide_wait > 0.0,
+		"une nouvelle quête : Ewen fait coucou, de près (zoom %.2f)" % cam.zoom.x)
 
 ## La vue au loin, « Objectif » la ramène sur le but, à ce moment de la quête.
 func _goal_shown(at: Vector2, what: String) -> void:
@@ -152,12 +164,14 @@ func _order_at(node: Node2D) -> void:
 
 # --- Les quêtes ------------------------------------------------------------------------
 func _check_arrival() -> void:
+	# l'accueil dure un temps réel, quelle que soit la vitesse du jeu
+	await wait_until(func() -> bool: return guide._hold <= 0.0, 10.0)
 	check(guide._has_hero() and guide.target() == guide._flag, "Ewen est sélectionné, la flèche montre la bannière")
 	game._deselect_all()
 	check(guide.target() == hero and guide.phase() == StoryGuide.ASK_HERO, "désélectionné : la flèche montre Ewen")
 	guide.hero_button.pressed.emit()
 	check(guide._has_hero(), "« Où est Ewen ? » le reprend")
-	check(await wait_until(func() -> bool: return cam.zoom.x > 1.2, 3.0) and cam.position.distance_to(hero.position) < 90.0,
+	check(await wait_until(func() -> bool: return cam.zoom.x > 1.2, 3.0) and _hero_clear(),
 		"la vue se rapproche de lui")
 	check(await wait_until(func() -> bool: return cam.zoom.x <= StoryGuide.WIDE_NEAR + 0.01, 8.0), "puis elle recule d'elle-même")
 	await _both_shown(guide._flag.position, "la bannière")
@@ -340,6 +354,7 @@ func _check_sword() -> void:
 	Engine.time_scale = 1.0
 
 func _check_assault() -> void:
+	await _greeted_by_hero()
 	check(await wait_until(func() -> bool: return guide._glide_wait <= 0.0, 25.0), "dernière quête")
 	await frames(2)
 	check(guide.target() == guide._flag, "la flèche montre la bannière, devant l'armée")

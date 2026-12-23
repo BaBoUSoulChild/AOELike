@@ -262,6 +262,7 @@ FACES = {
     'soizic': {'pal': dict(GREY, G='#5a3a5a', g='#96688e', f='#c096b4'), 'tool': 'axe', 'extra': bun},
     'pecheur': {'pal': {'G': '#33506a', 'g': '#5b86a4', 'f': '#92b8cc', 'H': '#4a3a3e', 'h': '#7a6660', 'j': '#9a867a', 'k': '#b8a498'},
                 'tool': 'axe', 'extra': cap},
+    'mineur': {'pal': {'H': '#5a2f26', 'h': '#8a4a34', 'j': '#ab6646', 'k': '#c98a5e'}, 'tool': 'axe', 'extra': moustache},
 }
 
 

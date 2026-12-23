@@ -64,6 +64,7 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **La flèche du tutoriel en rouge** | une flèche rouge bordée d'or, en pixel art, avec un reflet qui passe (demande du PO du 22/12, sans ticket) | ✅ fusionné (PR #257) |
 | **La fluidité d'une grande ville** | #259 le mode Histoire saccadait sur le téléphone du PO : trois calculs allégés, rien ne change à l'écran | ✅ fusionné (PR #260) |
 | **Mode Histoire : vue reculée et vitesse rapide** | #261 la vue montre Ewen et son but (décision 107), l'assaut passe seul au bâtiment suivant, plus d'arrêt d'une demi-seconde | ✅ fusionné (PR #262) |
+| **Mode Histoire : le coucou d'Ewen** | #264 à chaque nouvelle quête, la vue revient sur Ewen, qui fait coucou, puis recule (décision 108) | à relire |
 | Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
@@ -947,6 +948,8 @@ Sur le téléphone du PO, le jeu allait en vitesse normale et saccadait en vites
 Export Web, Chromium, première quête, processeur ralenti trois fois, calcul moyen par image (et pire image) : vitesse normale 84 ms (1 853) avant, 64 ms (154) après ; vitesse rapide 119 ms (1 864) avant, 72 ms (152) après ; vitesse rapide et vue reculée 93 ms avant, 77 ms après. Détail : `tests/acceptation/RESULTATS-2026-12-23-vitesse-rapide.md`. Reste un à-coup d'environ un dixième de seconde par minute (0,4 s processeur ralenti) : la sauvegarde.
 
 La vue du mode Histoire (`StoryGuide`, « La vue d'ensemble ») : `_plan_wide` choisit le zoom et la place du milieu à l'écran pour qu'Ewen et son but soient hors des panneaux (`Tutorial._covers`) ; `_run_march` suit ; `_run_zoom` fait glisser le zoom et note celui du joueur (`_own_zoom`). À surveiller : au doigt, sur un petit écran très chargé, il peut ne pas rester de place pour les deux ; la vue montre alors le but.
+
+**Le coucou à chaque quête (#264, décision 108).** `_enter_step` appelle `_greet_player` : la vue se pose de près (`CLOSE_ZOOM`), `_run_hello` fait saluer Ewen après `HELLO_DELAY`, puis la vue recule autour de lui (`WIDE_NEAR`) au moins `HELLO_BACK` secondes, et `_travel` part vers le but. `_hero_center` place Ewen et sa bulle hors des panneaux, aussi pour « Où est Ewen ? ». Les durées de la vue (`_glide_wait`, `_close`, `_hold`, `_hello`, le zoom) sont en **secondes réelles** : en vitesse rapide, on a le même temps pour voir le coucou.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

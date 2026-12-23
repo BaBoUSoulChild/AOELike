@@ -256,6 +256,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 | L'épée du ciel | la forge, « Forger une arme », puis il vient la prendre | il porte l'épée |
 | Mener l'armée | il rejoint la tête des troupes, « Prendre l'armée », puis le bâtiment montré ; celui-ci tombé, la vue et la flèche passent au suivant | la caserne et l'écurie ennemies sont détruites |
 
+- **Bao, le chiot d'Ewen** (décision 109) : un croisé labrador noir, poitrail et bouts de pattes blancs, collier bleu. Il suit Ewen partout : il marche dans ses pas (à 46 pixels 🟡), saute à la proue de sa barque, l'attend assis à la porte des bâtiments, s'assied quand Ewen s'arrête, s'endort après 14 secondes 🟡, et jappe quand Ewen fait coucou. Rien ne le vise, il ne se sélectionne pas et ne compte pas dans la population. Le narrateur parle de lui à chaque quête, Ewen dans la plupart.
 - **Le jour** passe cinq fois plus lentement 🟡 : il fait jour tout au long des quêtes.
 - **Boutons** : « Où est Ewen ? » (le sélectionner et le voir de près, puis la vue recule), « Objectif » (la vue va sur le but, à tout moment, et un cercle doré s'y referme), « Prendre l'armée » (dernière quête), « Passer cette quête » (la suite trouve quand même le métal, la forge ou l'épée qu'il lui faut), « Quitter l'histoire » (la partie continue, libre).
 - **Au doigt**, toucher ce que montre la flèche est toujours un ordre pour Ewen, même si quelqu'un passe devant.

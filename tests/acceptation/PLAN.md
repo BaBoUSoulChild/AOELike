@@ -466,6 +466,12 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - A : `test_story` (niveau 1 au début, 2 après l'entraînement, 3 avant l'assaut, la fiche, la notification, une partie d'avant ramenée au niveau de sa quête), `test_story_kevin`, `test_story_digue`, `test_story_fumee`, `test_story_passer`, `test_world`, `test_save`.
 - B3 (en ligne) : le PO, au téléphone : l'assaut paraît-il plus tendu, sans être plus long ?
 
+## Mode Histoire : chapitre 2, quêtes 9 à 11 (#269, 23/12)
+
+- A : `test_story_duel`, `test_story_vague`, `test_story_depart` (une quête chacun, de bout en bout, à 12, 20 et 60 images par seconde), `test_story_sauter` (quêtes passées ; reprises à bord, au chantier et sur le quai), `test_story_quitter` (l'histoire quittée, la mer au loin), puis `test_story_fumee`, `test_story_passer`, `test_story_digue`, `test_story_kevin`, `test_story`, et les tests des tsunamis, digues et bateaux.
+- B2 : film des trois quêtes, au temps de lecture réel.
+- B3 (en ligne) : le PO, au téléphone : mener le navire de guerre, le duel, la digue en rond avant la vague, l'échange au marché, le départ.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

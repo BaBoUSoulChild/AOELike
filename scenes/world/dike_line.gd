@@ -6,7 +6,8 @@ class_name DikeLine
 ## craie d'un quai à l'autre, que l'on touche pour poser tous les tronçons et
 ## la porte d'un coup. Il lit l'état de la digue sur la carte : une partie
 ## reprise retrouve ce qui est posé et ce qui est bâti.
-## Le tracé et la porte : resources/histoire.cfg, [digue].
+## Le tracé et la porte : resources/histoire.cfg, [digue] ; la digue en rond de
+## l'îlot (quête 10) a le sien, sans porte.
 
 const CHALK: Color = Color("fff6dc")
 const GATE: Color = Color("f0c65e")
@@ -16,13 +17,14 @@ const REACH: float = 1.1
 
 var game: Node2D = null
 var tiles: Array[Vector2i] = []
-var gate: Vector2i
+## Sans porte : hors de la carte.
+var gate: Vector2i = Vector2i(-1, -1)
 var _time: float = 0.0
 
 ## Les tuiles du tracé : la ligne brisée du fichier, coude après coude.
-static func path_tiles() -> Array[Vector2i]:
+static func path_tiles(section: String = "digue") -> Array[Vector2i]:
 	var out: Array[Vector2i] = []
-	var bends: Array = StoryVillage.cfg().get_value("digue", "trace", [])
+	var bends: Array = StoryVillage.cfg().get_value(section, "trace", [])
 	for i in bends.size():
 		var to := Vector2i(int(bends[i][0]), int(bends[i][1]))
 		if i == 0:
@@ -37,12 +39,14 @@ static func on_the_sand(t: Vector2) -> bool:
 	var line: Array[Vector2i] = path_tiles()
 	return t.x > line[0].x and t.x < line[-1].x and t.y > line.reduce(func(a: float, l: Vector2i) -> float: return minf(a, l.y), INF) - 0.5
 
-func setup(g: Node2D) -> void:
+func setup(g: Node2D, section: String = "digue") -> void:
 	game = g
-	tiles = path_tiles()
-	var at: Array = StoryVillage.cfg().get_value("digue", "porte", [0, 0])
-	gate = Vector2i(int(at[0]), int(at[1]))
-	position = IsoUtils.tile_to_screen(gate.x, gate.y)
+	tiles = path_tiles(section)
+	var at: Array = StoryVillage.cfg().get_value(section, "porte", [])
+	if at.size() == 2:
+		gate = Vector2i(int(at[0]), int(at[1]))
+	var foot: Vector2i = gate if tiles.has(gate) else tiles[0]
+	position = IsoUtils.tile_to_screen(foot.x, foot.y)
 
 func type_of(tile: Vector2i) -> String:
 	return "porte_digue" if tile == gate else "digue"

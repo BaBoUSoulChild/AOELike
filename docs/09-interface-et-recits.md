@@ -279,7 +279,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **Fin** : après la dernière quête en jeu, l'écran « À suivre… ». « Continuer librement » laisse jouer tout de suite, et ouvre [la carte du monde](#la-carte-du-monde). La partie est gardée : la quête suivante y reprendra quand elle sera livrée. La partie s'enregistre et reprend au début de la quête en cours.
 
 ### Le chapitre 2 de l'Histoire
-« Trois coups de corne », demande du PO du 23/12 (décisions 111 à 113, #269). Onze quêtes écrites ; 🟢 les huit premières sont en jeu, 🔵 les trois dernières sont à venir ; [la carte du monde](#la-carte-du-monde) mène déjà à Port-Héron.
+« Trois coups de corne », demande du PO du 23/12 (décisions 111 à 113, #269). 🟢 Ses onze quêtes sont en jeu ; [la carte du monde](#la-carte-du-monde) mène déjà à Port-Héron.
 
 | Quête | Ce que fait Ewen | Réussie quand |
 |---|---|---|
@@ -292,6 +292,9 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 | Le camp de Kevin | sur l'îlot : six gardes se sauvent, l'armée abat quatre tentes (420 PV 🟡). Dans le camp, des pierres taillées et numérotées, la maquette d'un mur devant des maisons ; puis de la fumée, du côté de la ville | les tentes sont tombées et la scène finie |
 | La ville sans soldats | la nuit : Kevin est entré par le nord. Plus de pierre, plus de métal céleste, plus de Tanguy ; l'or est là. Ewen et cinq habitants 🟡 réparent la forge, une maison et le camp des mineurs, avec Corentin et son seau. À l'aube, sur la digue, il dit pourquoi Kevin veut de la pierre | les trois bâtiments sont réparés |
 | La cabane dans la fumée | la nuit suivante, une fumée violette mène à la sorcière, dans la forêt de l'est. Elle dit où est Kevin, et trois choses dont une fausse. Au retour, la terre tremble un instant et Bao grogne vers la mer | Ewen est à la porte de la ville |
+| L'îlot du ciel | au quai, toucher le navire de guerre : Ewen part avec trois soldats. Deux navires gris amènent leur voile à la moitié de leur vie, puis la bannière, sur le second îlot. Tanguy est là, le guide aussi. Toucher Kevin : le duel. Pendant ce temps le guide emporte six lames du ciel ; et Bao cesse de grogner : la mer s'est retirée | Kevin est à la moitié de sa vie et la scène finie |
+| La digue en rond | toucher le tracé : tout l'îlot, Hérons compris, pose 24 tronçons avec la pierre de Kevin. Un compte à rebours de 180 secondes 🟡. En plein chantier, Kevin sonne les trois coups de corne qu'il n'avait pas sonnés ; en ville, Corentin les reconnaît et Nolwenn donne l'alarme. La vague passe autour, et la digue de la plage tient | la digue est fermée et la scène finie |
+| S'il te plaît | sur le quai, Kevin demande de la pierre, et le demande bien. Au marché, 600 or 🟡 deviennent 600 pierres 🟡 ; le soir, une forge s'allume au nord, dans les ruines. Puis la bannière, près du navire de Kevin : Ewen et Bao embarquent | les voiles sont parties |
 
 - **Les scènes de dialogue** (`StoryScene`) : deux bandes de cinéma, la vue sur celui qui parle, et en bas son portrait, son nom et sa réplique. Un tap (ou Espace) affiche toute la réplique, le suivant passe à la suite ; sans rien faire, elle vient seule, le temps de lire, à toutes les vitesses de jeu. « Passer la scène » va à la fin. Le reste de l'interface s'efface et la carte ne répond plus ; Échap met en pause.
 - **Le ton** : Ewen plaisante au second degré et change de sujet ; Kevin prend tout au mot et réclame des excuses, qu'il compte. Aucune réplique ne dépasse 60 lettres.
@@ -303,6 +306,9 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **Le débarquement** ne peut pas être perdu : les barques attendent qu'Ewen soit à la bannière ; celle qui touche le sable débarque quatre lances, qui cognent 16 secondes 🟡 sur le même tronçon. Un peu plus dur (demande du PO, 23/12) : s'il cède, elles passent par la brèche et leur barque repart avec 80 pierres 🟡. Coulée avant, elle ne rapporte rien et son équipage rentre à la nage. La digue percée se rebâtit ; Kevin se vante du trou. Après trois barques repoussées 🟡, Kevin arrive et plus personne ne tire.
 - **Les habitants** quittent la plage avant l'assaut ; les pêcheurs y retournent ensuite.
 - **La ville pillée** l'est une seule fois, même si l'on reprend la partie. Les réparations de cette quête ne coûtent rien : la réserve de pierre est vide, et les mineurs lâchent la pioche jusqu'à l'aube. Le village ne fait pas la fête cette nuit-là.
+- **Le duel** 🟡 dure un peu moins de vingt secondes : Ewen frappe de lui-même, l'épée compte, et l'on se parle au milieu. On ne le perd pas et on ne le quitte pas.
+- **La digue en rond** ne peut pas être perdue : au bout du temps, la mer laisse encore une minute 🟡.
+- **La vague de l'histoire** est un vrai tsunami de force 3, en plus doux : elle abîme le port et les digues, ne blesse personne, ne coule aucun bateau. Le quai est réparé à la quête suivante.
 - **Corentin**, guéri, reste en ville, devant l'hôpital. **La cabane** de la sorcière reste dans la forêt après la quête 8 : un décor, elle ne jette pas de sort.
 
 ### La carte du monde

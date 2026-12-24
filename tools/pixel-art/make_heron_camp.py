@@ -8,12 +8,14 @@
   et numérotées, rangées sur des cales ;
 - la maquette : une table, un petit mur de bois et, derrière, de toutes
   petites maisons ;
-- la clé, pendue près de la porte de la sorcière : une barre droite, trois
-  dents l'une au-dessus de l'autre, un anneau en haut. On y lit un E.
+- la forge de campagne, sur le second îlot (quête 9) : un foyer de pierres,
+  son soufflet, une enclume sur son billot ;
+- la caisse : six lames du ciel, bleues, sur de la paille.
 
 Dessinés à leur taille d'affichage (docs/12-direction-artistique.md) avec
 twinbee_rustique.Scene. Écrit dans assets/shared/buildings/ (heron_tent*.png)
-et assets/shared/resources/ (carved_blocks_<0 à 2>.png, dike_model.png). Affiche les
+et assets/shared/resources/ (carved_blocks_<0 à 2>.png, dike_model.png,
+field_forge.png, blade_chest.png). Affiche les
 constantes à recopier dans scenes/entities/heron_tent.gd.
 """
 
@@ -187,6 +189,51 @@ def model():
     return sc.image(), anchor
 
 
+def field_forge():
+    size, anchor = (150, 130), (70, 100)
+    sc = tr.Scene(*size, anchor)
+    rng = random.Random(5)
+    # le foyer : un anneau de pierres, des braises
+    for k in range(9):
+        a = k / 9 * math.tau
+        sc.ellipsoid((-0.55 + 0.62 * math.cos(a), -0.35 + 0.62 * math.sin(a), 0.16), 0.24, 0.22, 0.24, tr.ramp_shade("pierre", rng.choice((0, 1)), rim=False), zmin=0.0)
+    sc.ellipsoid((-0.55, -0.35, 0.12), 0.46, 0.46, 0.2, lambda *n: tr.ramp_colors("automne", np.full(len(n[0]), 1)), zmin=0.02)
+    for k in range(7):
+        a = k * 2.4
+        r = 0.09 * k ** 0.6
+        sc.ellipsoid((-0.55 + r * 2 * math.cos(a), -0.35 + r * 2 * math.sin(a), 0.3), 0.1, 0.1, 0.08, lambda *n, i=k: tr.ramp_colors("sable", np.full(len(n[0]), 2 + i % 3)), zmin=0.0)
+    # le soufflet de Kevin : court, rapiécé, une honte
+    sc.wood_box(-1.5, -1.42, -0.62, -0.1, 0.0, 0.5)
+    sc.box(-1.95, -1.3, -0.62, -0.1, 0.32, 0.4, COL["bois"][3], COL["bois"][2], COL["bois"][1])
+    sc.box(-1.85, -1.35, -0.56, -0.16, 0.4, 0.58, COL["automne"][1], COL["automne"][1], COL["automne"][0])
+    sc.box(-1.95, -1.3, -0.62, -0.1, 0.58, 0.66, COL["bois"][4], COL["bois"][2], COL["bois"][1])
+    # l'enclume sur son billot
+    sc.cylinder((0.75, 0.55, 0.0), (0.75, 0.55, 0.42), 0.3, tr.wood_side(1), tr.log_end())
+    iron = COL["pierre"]
+    sc.box(0.58, 0.92, 0.42, 0.68, 0.42, 0.56, iron[1], iron[1], iron[0])
+    sc.box(0.4, 1.12, 0.38, 0.72, 0.56, 0.74, iron[3], iron[1], iron[0])
+    sc.box(1.12, 1.34, 0.47, 0.63, 0.62, 0.74, iron[3], iron[1], iron[0])
+    sc.inner_outline()
+    tb.outline(sc.cv)
+    return sc.image(), anchor
+
+
+def blade_chest():
+    size, anchor = (90, 72), (45, 52)
+    sc = tr.Scene(*size, anchor)
+    sc.box(-0.72, 0.72, -0.36, 0.36, 0.0, 0.42, COL["sable"][3], COL["bois"][2], COL["bois"][1])
+    for x0, x1, y0, y1 in ((-0.76, 0.76, 0.32, 0.4), (-0.76, 0.76, -0.4, -0.32), (-0.76, -0.68, -0.4, 0.4), (0.68, 0.76, -0.4, 0.4)):
+        sc.wood_box(x0, x1, y0, y1, 0.0, 0.5, lit=2)
+    for k in range(6):
+        y = -0.26 + k * 0.105
+        sc.box(-0.55 + 0.05 * (k % 2), 0.36, y - 0.022, y + 0.022, 0.43, 0.49, COL["eau"][4], COL["eau"][3], COL["eau"][2])
+        sc.box(0.36, 0.42, y - 0.045, y + 0.045, 0.43, 0.52, COL["automne"][3], COL["automne"][2], COL["automne"][1])
+        sc.box(0.42, 0.6, y - 0.02, y + 0.02, 0.43, 0.49, COL["bois"][1], COL["bois"][1], COL["bois"][0])
+    sc.inner_outline()
+    tb.outline(sc.cv)
+    return sc.image(), anchor
+
+
 def main():
     imgs, fires = {}, []
     for state in ("intact", "damaged", "burning"):
@@ -200,13 +247,17 @@ def main():
     for i, (im, _) in enumerate(stacks):
         im.save(DECOR / f"carved_blocks_{i}.png")
     table.save(DECOR / "dike_model.png")
+    hearth, _ = field_forge()
+    hearth.save(DECOR / "field_forge.png")
+    chest, _ = blade_chest()
+    chest.save(DECOR / "blade_chest.png")
     fmt = lambda pts: ", ".join("Vector2(%.1f, %.1f)" % q for q in pts)
     for name, states in (("HIT_SPRITE", ("intact", "damaged", "burning")), ("HIT_RUIN", ("ruin",))):
         print("%s = [%s]" % (name, fmt(tb.simplify_hull(tb.opaque_hull([imgs[s] for s in states], 1.0, ANCHOR, CANVAS), 10))))
     print("FIRE_SPOTS = [%s]" % ", ".join("Vector2(%d.0, %d.0)" % q for q in fires))
     print("blocs", stack.size, stack_at, "maquette", table.size, table_at)
     if "--sheet" in sys.argv:
-        tb.sheet([*imgs.values(), stack, table], ["intacte", "endommagée", "en feu", "ruine", "blocs", "maquette"]).save(
+        tb.sheet([*imgs.values(), stack, table, hearth, chest], ["intacte", "endommagée", "en feu", "ruine", "blocs", "maquette", "forge de campagne", "caisse"]).save(
             sys.argv[sys.argv.index("--sheet") + 1])
 
 

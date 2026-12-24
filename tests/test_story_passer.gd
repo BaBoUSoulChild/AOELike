@@ -35,7 +35,7 @@ func run() -> void:
 	check(_burning() == 0 and guide.current() == "sorciere", "les feux passés, la ville est réparée")
 	guide.skip()
 	await frames(3)
-	check(game.game_over and guide.saved_index() == guide.steps.size(), "« À suivre… »")
+	check(guide.current() == "duel" and guide.in_scene(), "la sorcière passée, le duel commence")
 	SaveGame.delete()
 
 func _sail_to(place: String) -> void:

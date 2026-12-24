@@ -7847,7 +7847,7 @@ func tsunami_ring(ts: Tsunami, ring: Dictionary, index: int) -> void:
 			continue
 		ts.touched[id] = true
 		ts.tally["batiments"] = int(ts.tally["batiments"]) + 1
-		var dmg: float = tsunami_damage(b, ts.magnitude, f)
+		var dmg: float = ts.blow(tsunami_damage(b, ts.magnitude, f), b.health.hp)
 		if dmg * b.destruction_coefficient() >= b.health.hp:
 			b.collapse()
 			ts.tally["detruits"] = int(ts.tally["detruits"]) + 1
@@ -7855,7 +7855,7 @@ func tsunami_ring(ts: Tsunami, ring: Dictionary, index: int) -> void:
 			b.take_damage(dmg, null)
 	for node: Node in _units_container.get_children():
 		var u := node as Unit
-		if u == null or u.is_dead() or u.is_sheltered() or u is Witch or u.is_flying():
+		if ts.gentle or u == null or u.is_dead() or u.is_sheltered() or u is Witch or u.is_flying():
 			continue
 		if not ring.has(IsoUtils.round_tile(IsoUtils.screen_to_tile(u.position))):
 			continue
@@ -7893,6 +7893,7 @@ func _carry_unit(ts: Tsunami, u: Unit, f: float) -> void:
 func tsunami_dike(ts: Tsunami, d: Dike) -> bool:
 	# la technique « Digues » (#85) : des digues plus solides
 	var dmg: float = Tsunami.num("digue_choc", 60.0) * ts.magnitude * Techniques.factor("digue")
+	dmg = ts.blow(dmg, d.health.hp)
 	if dmg * d.destruction_coefficient() >= d.health.hp:
 		d.collapse()
 		return true
@@ -7955,6 +7956,7 @@ func _on_tsunami_finished(ts: Tsunami) -> void:
 func restore_tsunami(d: Dictionary) -> Tsunami:
 	var c: Array = d.get("cote", [0, 0])
 	var ts := Tsunami.new()
+	ts.gentle = bool(d.get("douce", false))
 	ts.setup(self, Vector2i(int(c[0]), int(c[1])), int(d.get("bord", 0)), int(d.get("force", 3)))
 	ts.load_dict(d)
 	_add_tsunami(ts)

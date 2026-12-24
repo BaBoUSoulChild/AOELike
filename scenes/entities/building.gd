@@ -163,6 +163,8 @@ var _time_left: float = 0.0
 var _ruined: bool = false
 var _sprite: Sprite2D = null
 var _snow: Sprite2D = null
+## Ce qui bouge sur son dessin (draps, bannière, chevaux).
+var _motions: Array[BuildingMotion] = []
 var _block: _Block = null
 var _ring: SelectionRing = null
 var _flames: Flames = null
@@ -320,6 +322,10 @@ func hit_bounds() -> Rect2:
 func _sprite_offset() -> Vector2:
 	return Vector2.ZERO
 
+## Ce qui bouge sur son dessin (le vent, les chevaux), posé par-dessus.
+func _make_motions() -> Array[BuildingMotion]:
+	return []
+
 ## Foyers des flammes quand il est en feu, en pixels du dessin.
 func _fire_spots() -> Array[Vector2]:
 	return []
@@ -411,6 +417,10 @@ func _build_visual() -> void:
 	_snow = Sprite2D.new()
 	_snow.visible = false
 	_sprite.add_child(_snow)
+	# ce qui bouge, par-dessus la neige du toit
+	_motions = _make_motions()
+	for m: BuildingMotion in _motions:
+		_sprite.add_child(m)
 	_block = _Block.new()
 	_block.half = get_footprint_half()
 	add_child(_block)
@@ -468,6 +478,8 @@ func _refresh_look() -> void:
 	_flames.visible = built and damage_state == DamageStates.State.BURNING
 	_snow.texture = snow_layer(_sprite.texture) if built and _sprite.visible else null
 	_snow.offset = _sprite.offset
+	for m: BuildingMotion in _motions:
+		m.follow(_sprite, damage_state if built and _sprite.visible else DamageStates.State.RUIN)
 	_update_snow()
 
 ## La couche de neige d'un dessin, ou null s'il n'en a pas (chantier,

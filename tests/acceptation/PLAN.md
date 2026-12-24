@@ -300,7 +300,9 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : 10 s plus tard, le fracas de la vague ; l'eau envahit la terre avec une crête d'écume, plus loin face au centre qu'aux bouts ; le panneau attend que l'eau soit retirée.
 - B3 : une maison en bois près du rivage est abîmée, une en pierre moins ; un villageois pris par l'eau est emporté vers l'intérieur et blessé ; à l'abri (« Alarme »), rien.
 - B4 : construire une ligne de digues (la pose recommence pour la tuile suivante ; les tuiles se relient) : une vague de force 2 s'arrête devant ; une vague de force 4 les fait céder, l'eau passe moins loin ; le toast dit combien ont tenu ou cédé.
-- B5 : l'eau se retire, la boue reste et sèche peu à peu ; on y marche plus lentement ; toasts du bilan et du bois flotté et des poissons, qu'un villageois ramasse.
+- B5 : l'eau se retire, la boue reste et sèche peu à peu ; on y marche plus lentement ; toasts du bilan et du bois flotté, des poissons et des coquillages, qu'un villageois ramasse.
+- B5 bis (#285) : une ferme près du rivage, inondée mais debout : toast « Limon fertile sur 1 ferme… », le narrateur l'explique, la fiche de la ferme dit « Limon fertile : +50 %, encore 10:00 » et le temps descend ; une ferme hors de l'eau n'a rien.
+- B5 ter (#286) : les tas de coquillages (rose, lilas, crème, un escargot de mer corail, sur un peu de sable) se distinguent des poissons au téléphone ; sauvegarder, recharger : les tas sont encore là, avec le même dessin.
 - B6 : sauvegarder pendant la vague, recharger : elle reprend là où elle en était.
 - Captures en jeu du 21/12 : `/mnt/project-files/recette-tsunami/`.
 
@@ -471,6 +473,13 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - A : `test_story_duel`, `test_story_vague`, `test_story_depart` (une quête chacun, de bout en bout, à 12, 20 et 60 images par seconde), `test_story_sauter` (quêtes passées ; reprises à bord, au chantier et sur le quai), `test_story_quitter` (l'histoire quittée, la mer au loin), puis `test_story_fumee`, `test_story_passer`, `test_story_digue`, `test_story_kevin`, `test_story`, et les tests des tsunamis, digues et bateaux.
 - B2 : film des trois quêtes, au temps de lecture réel.
 - B3 (en ligne) : le PO, au téléphone : mener le navire de guerre, le duel, la digue en rond avant la vague, l'échange au marché, le départ.
+
+## Sprint pilote (#207 #285 #286, 24/12)
+
+- A : `test_place_buttons`, `test_silt`, `test_shells`, puis `test_construction`, `test_fold_panels`, `test_tsunami`, `test_farm`, `test_save`, `test_encyclopedia`, `test_narrator`.
+- B1 (#207) : au doigt, « Construire », une maison, un tap sur l'herbe : « ✓ Poser » en vert et « ✕ Annuler » en rouge, en bas au centre ; ni la barre d'aide, ni la mini-carte, ni le narrateur ne les couvrent ; un tap sur un arbre ou un bâtiment : « Poser » devient gris et ne pose rien.
+- B2 (#285, #286) : le tsunami, étapes B5 bis et B5 ter de [sa section](#le-tsunami-et-la-digue-76-décision-89).
+- B3 (en ligne) : le PO, sur son téléphone : la taille des deux boutons, les coquillages et les poissons qu'on distingue du premier coup d'œil.
 
 ## Relancer
 ```

@@ -12,6 +12,7 @@ La troisième ressource du village, après le bois et l'or. Elle vient des buiss
 - Sous la moitié, la carcasse est entamée : on voit ses côtes. Vide, elle disparaît.
 - Une nourriture épuisée : les récolteurs passent d'eux-mêmes à une nourriture voisine, à {villageois.voisinage} m au plus ; sinon, ils rapportent ce qu'ils portent et attendent.
 - L'eau aussi nourrit : [la pêche](peche), à la ligne ou en barque.
+- Après un [tsunami](tsunami), des poissons et des coquillages restent sur la plage : un villageois les ramasse à la main.
 - Le compteur de nourriture est en haut à gauche, à côté du bois et de l'or.
 
 ![La carcasse entamée](res://assets/shared/units/boar_carcass_eaten_e.png)

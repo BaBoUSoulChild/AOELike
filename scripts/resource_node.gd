@@ -144,9 +144,13 @@ const TEX_DEBRIS: Dictionary = {
 	Type.STONE: preload("res://assets/shared/resources/debris_stone.png"),
 	Type.GOLD: preload("res://assets/shared/resources/debris_gold.png"),
 	Type.METAL: preload("res://assets/shared/resources/debris_metal.png"),
-	# les poissons et coquillages échoués du tsunami (#76, make_fish.py)
+	# les poissons échoués du tsunami (#76, make_fish.py)
 	Type.FOOD: preload("res://assets/shared/resources/debris_fish.png"),
 }
+## Vrai pour un tas de coquillages (#286) : un tas de débris de nourriture,
+## avec son dessin à lui (tools/pixel-art/make_shells.py).
+var shells: bool = false
+const TEX_SHELLS: Texture2D = preload("res://assets/shared/resources/debris_shells.png")
 ## Le dessin (tools/pixel-art/make_debris_v2.py, 84 × 56) posé sur sa tuile.
 const OFFSET_DEBRIS: Vector2 = Vector2(0.0, -10.0)
 const HIT_DEBRIS: Array[Vector2] = [Vector2(-36.0, -8.0), Vector2(-20.0, -24.0), Vector2(20.0, -24.0),
@@ -233,7 +237,7 @@ func _build_visual() -> void:
 	_sprite = Sprite2D.new()
 	_sprite.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE)
 	if debris:
-		_sprite.texture = TEX_DEBRIS.get(resource_type, null)
+		_sprite.texture = TEX_SHELLS if shells else TEX_DEBRIS.get(resource_type, null)
 		_sprite.offset = OFFSET_DEBRIS
 		_sprite.scale = Vector2.ONE
 		add_child(_sprite)
@@ -339,12 +343,16 @@ func collect(amount: int) -> int:
 		return 0
 	if farm != null and not crops_grow:
 		return 0  # rien ne pousse en hiver (#71)
+	var asked: int = amount
 	if farm != null and amount > 0:
 		amount = maxi(1, roundi(float(amount) * Farm.harvest_share()))
 	if berries and amount > 0:
 		amount = maxi(1, roundi(float(amount) * berry_factor))
 	var taken: int = mini(amount, quantity)
 	quantity -= taken
+	if farm != null:
+		# le limon d'un tsunami (#285) : plus de récolte, sans vider le champ
+		taken += (farm as Farm).silt_extra(taken, asked - taken)
 	if is_tree() and taken > 0:
 		_show_cut_stage()
 	if resource_type == Type.FOOD and food_textures.size() > 1 \
@@ -384,8 +392,11 @@ func collect(amount: int) -> int:
 	return taken
 
 ## Ce que porte un villageois qui en revient (clé de Human.carry_textures) :
-## le type de ressource, ou CARRY_BERRIES.
+## le type de ressource, CARRY_BERRIES, ou le panier du pêcheur pour ce que
+## la mer a laissé sur la plage.
 func carry_look() -> Variant:
+	if is_beached():
+		return Shoal.CARRY_FISH
 	return CARRY_BERRIES if berries or farm != null else int(resource_type)
 
 ## Étape de coupe de l'arbre (#44) : 0 intact, 1 entaillé, 2 penché, 3 souche.
@@ -514,6 +525,17 @@ func knock() -> bool:
 func is_tree() -> bool:
 	return resource_type == Type.WOOD and not debris and farm == null
 
+## Ce que la mer a laissé à manger sur la plage : poissons (#76) ou
+## coquillages (#286). Il se ramasse à la main.
+func is_beached() -> bool:
+	return debris and resource_type == Type.FOOD
+
+## Vrai si elle occupe sa tuile et se garde dans la sauvegarde avec elle : un
+## arbre, un rocher, un buisson, un tas. Pas un champ (gardé avec sa ferme), un
+## banc de poissons, ni une carcasse.
+func holds_tile() -> bool:
+	return farm == null and not fish and (resource_type != Type.FOOD or berries or debris)
+
 ## Quantité de départ.
 func initial_quantity() -> int:
 	return _initial
@@ -558,7 +580,7 @@ func _slot_walled(i: int) -> bool:
 func _slot(i: int) -> Vector2:
 	if resource_type in [Type.GOLD, Type.STONE, Type.METAL]:
 		return ROCK_CENTER + slot_offset(i) * ROCK_SCALE * ROCK_SLOT_FACTOR
-	if berries and farm == null:
+	if (berries and farm == null) or is_beached():
 		return slot_offset(i, BUSH_SLOT_RADIUS)
 	if not food_textures.is_empty():
 		var small: bool = food_textures[0].get_width() < SMALL_CARCASS

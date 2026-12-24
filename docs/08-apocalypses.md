@@ -38,7 +38,7 @@ Réglages : `resources/apocalypses.cfg`. Article de l'encyclopédie : « Les apo
 | **Se protéger** | bon entretien ; le **bois** résiste mieux que la pierre ; fondations renforcées par un artisan ; éloigner les gens des bâtiments fragiles | **abri** ; bâtiments en **pierre** ; haies brise-vent | **digues** 🔵 ; construire loin du rivage ; pierre plutôt que bois ; évacuer | **abri** ; évacuer la zone annoncée par l'observatoire |
 | **Opportunité** | **filons** d'or et de pierre le long des brèches 🔵 | **bois déjà coupé** dispersé, à ramasser 🔵 | bois flotté, poissons et coquillages, limon fertile 🔵 | **métal céleste** dans les cratères 🔵 |
 
-Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en jeu 🟢 depuis le sprint 19 (voir 8.4), la tornade depuis le 20/12 (voir 8.6), sans les haies brise-vent, la pluie de météorites depuis le 20/12 aussi (voir 8.7), sans l'observatoire, le tsunami depuis le 21/12 (voir 8.8), sans les coquillages ni le limon.
+Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en jeu 🟢 depuis le sprint 19 (voir 8.4), la tornade depuis le 20/12 (voir 8.6), sans les haies brise-vent, la pluie de météorites depuis le 20/12 aussi (voir 8.7), sans l'observatoire, le tsunami depuis le 21/12 (voir 8.8).
 
 ## 8.3 Prévoir les apocalypses (#78)
 🔵 Ni la sorcière ni l'observatoire ne ratent une vraie apocalypse (100 % de rappel). Les deux peuvent donner de fausses alertes.
@@ -132,15 +132,16 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en
 | Arbres | l'eau éteint ceux qui brûlent (météorites) | 🟢 |
 | Digue | 🔵 30 pierre, 200 PV par tuile ; la vague lui retire 60 PV 🟡 par point de force × entretien : une digue neuve tient jusqu'à la force 3 ; si elle cède, l'eau passe la brèche en perdant la moitié 🟡 de ce qui lui restait à parcourir | 🟢 🟡 |
 | Après | le sol reste détrempé 90 s 🟡 (marche × 0,6 🟡, `Trails.soggy`), une boue qui sèche peu à peu | 🟢 🟡 |
-| Opportunité | 🔵 du **bois flotté** (1 + 1 🟡 tas par point de force, 30 bois) et des **poissons** (1 + 0,5 🟡 par point, 40 nourriture) sur les tuiles libres du rivage | 🟢 🟡 |
-| Bilan | quand l'eau se retire, un toast : bâtiments touchés et détruits, habitants emportés (et tués), digues qui ont tenu ou cédé ; un autre : le bois flotté et les poissons ; le narrateur | 🟢 |
+| Opportunité | 🔵 du **bois flotté** (1 + 1 🟡 tas par point de force, 30 bois), des **poissons** (1 + 0,5 🟡 par point, 40 nourriture) et des **coquillages** (#286 : 1 + 0,5 🟡 par point, 20 nourriture 🟡) sur les tuiles libres du rivage | 🟢 🟡 |
+| Limon fertile (#285) | 🔵 les fermes du village atteintes par l'eau et encore debout donnent 50 % 🟡 de nourriture en plus pendant 2 mois 🟡 (10 min) ; le champ ne se vide pas plus vite ; pas de cumul d'un tsunami à l'autre ; le temps passe aussi en hiver, quand rien ne pousse | 🟢 🟡 |
+| Bilan | quand l'eau se retire, un toast : bâtiments touchés et détruits, habitants emportés (et tués), digues qui ont tenu ou cédé ; un autre : le bois flotté, les poissons et les coquillages ; un autre : les fermes enrichies par le limon ; le narrateur | 🟢 |
 | Son | le fracas de la vague (`vague.ogg`) ; la musique : alerte aux signes, musique du séisme au choc | 🟢 |
 | Mode Cataclysme | bouton « Tsunami » seulement s'il y a une mer ; le bouton attend que l'eau soit retirée | 🟢 |
-| Sauvegarde | un tsunami en cours reprend là où il en était (clé `tsunamis`) | 🟢 |
+| Sauvegarde | un tsunami en cours reprend là où il en était (clé `tsunamis`) ; le temps de limon qu'il reste est gardé avec chaque ferme (clé `limon`) ; les tas laissés sur la plage sont gardés aussi, avec leur dessin (clé `coquillages`) | 🟢 |
 | Ports et chantiers navals (#229) | touchés avant tous les autres bâtiments, dégâts × 1,5 🟡 ; aucune digue ne protège le quai | 🟢 🟡 |
 | Bateaux (#229) | aux signes, ceux du bord se posent sur le sable et ne bougent plus ; la vague leur retire 40 % 🟡 de leurs PV max par point de force à moins de 15 m de la rive, 5 % 🟡 à plus de 30 m. Celui de la côte qui ne se brise pas (forces 1 et 2) est jeté à terre, de 2 m 🟡 plus 2 m 🟡 par point de force ; son équipage le pousse à l'eau (20 s 🟡 de travail pour une barque, 60 🟡 pour un transport, 80 🟡 pour un navire de guerre, divisées par le nombre à bord). La parade : les envoyer au large avant les signes. Le bilan compte les bateaux touchés, coulés et jetés à terre | 🟢 🟡 |
 | Bancs de la côte (#229) | vides pendant 2 min 🟡, puis une fois et demie plus fournis pendant un mois 🟡 | 🟢 🟡 |
-| Pas encore | coquillages et limon fertile, la technique « Digues » (#85) | ⚪ |
+| Pas encore | la technique « Digues » (#85) | ⚪ |
 
 ## 8.9 Autres idées, à ouvrir en tickets plus tard
 Incendie de forêt qui se propage, inondation, sécheresse, blizzard, éruption volcanique, éclipse, épidémie (liée à la santé, #68), nuée de criquets (liée à la nourriture).

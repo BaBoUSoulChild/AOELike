@@ -9,7 +9,7 @@ class_name Tsunami
 ## qu'aux deux bouts de la côte frappée. Une digue debout l'arrête (#76) ;
 ## si elle cède, l'eau passe par la brèche, affaiblie. L'eau reste un
 ## moment, puis se retire et laisse un sol détrempé qui ralentit la marche,
-## du bois flotté et des poissons échoués.
+## du bois flotté, des poissons échoués et des coquillages.
 ##
 ## Le nœud est posé au sol (sous les personnages) : il dessine le sable
 ## découvert, l'eau, l'écume du front et la boue. La partie (Game) applique
@@ -53,7 +53,7 @@ var bared: Array[Vector2i] = []
 var held: Dictionary = {}
 ## Le bilan.
 var tally: Dictionary = {"tuiles": 0, "batiments": 0, "detruits": 0, "emportes": 0, "victimes": 0,
-	"digues_tenues": 0, "digues_cedees": 0, "bois": 0, "poissons": 0,
+	"digues_tenues": 0, "digues_cedees": 0, "bois": 0, "poissons": 0, "coquillages": 0, "limon": 0,
 	"bateaux": 0, "bateaux_perdus": 0, "bateaux_echoues": 0, "ports": 0}
 ## Déjà touchés (bâtiments, personnages) : une fois par vague.
 var touched: Dictionary = {}

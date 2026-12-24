@@ -32,4 +32,5 @@ relancer depuis la racine du dépôt, ou retoucher le dessin dans l'atelier (`to
 
 - Dessins : CC0 1.0 Universal — http://creativecommons.org/publicdomain/zero/1.0/
 - Polices : leurs propres licences, ci-dessus.
-- Musique et bruitages : licence à préciser par le propriétaire.
+- Musique et bruitages : tous droits réservés. Pas de réutilisation hors du jeu sans l'accord du
+  propriétaire du projet.

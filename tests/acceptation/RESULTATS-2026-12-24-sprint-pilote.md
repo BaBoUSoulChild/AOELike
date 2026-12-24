@@ -12,7 +12,7 @@
 ## À l'œil, sur les images des tests
 - « ✓ Poser » en vert et « ✕ Annuler » en rouge se repèrent tout de suite en 844 × 390, 960 × 540 et 1280 × 720 ; rien ne les couvre ; sur une place refusée, « Poser » est gris.
 - La fiche de la ferme inondée dit « Limon fertile : +50 % » et le temps qui reste ; le toast fait le compte.
-- Les coquillages roses, crème et lilas se distinguent bien des poissons gris-bleu.
+- Les coquillages, sur leur galette de sable, se distinguent bien des poissons gris-bleu. Redessinés le 24/12 au soir après le retour du PO (« un peu moche ») : des formes rondes au lieu des éventails raides et dentelés.
 
 ## Pas vérifié
 - Le jeu n'a pas été joué dans un navigateur ni sur un vrai téléphone : c'est l'étape B3, pour le PO, en ligne.

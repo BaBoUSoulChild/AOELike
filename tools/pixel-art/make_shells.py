@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Les coquillages du tsunami (#286), au nouveau style « Pop'n TwinBee »
-(docs/12-direction-artistique.md) : un tas de coquilles Saint-Jacques roses,
-crème et lilas, et deux bulots en spirale, que la vague a laissés sur la plage.
+(docs/12-direction-artistique.md) : un petit tas de coquillages ronds, à
+moitié pris dans le sable que la vague a laissé. Une grande coquille
+Saint-Jacques rose, une lilas et une crème derrière, un escargot de mer à
+spirale, et deux petites coquilles devant.
 Ils se ramassent comme un tas de débris (de la nourriture).
 
-Pas de bleu et des éventails ronds : de loin, on ne les confond pas avec les
-poissons (make_fish.py). Même format que les débris du séisme
+Des formes rondes, de grands aplats, un contour teinté seulement du côté de
+l'ombre (retour du PO du 24/12 : la première version, en éventails raides et
+dentelés, était « un peu moche »). Pas de bleu : de loin, on ne les confond pas
+avec les poissons (make_fish.py). Même format que les débris du séisme
 (make_debris_v2.py, 84 × 56), montré à l'échelle 1.
 
     python3 -B tools/pixel-art/make_shells.py [--planche APERCU.png]
@@ -29,85 +33,119 @@ h, Canvas, shadow = deb.h, deb.Canvas, deb.shadow
 
 SIZE = deb.SIZE
 # contour, sillon, moyen, clair, lumière : l'ombre vire au prune, jamais au noir
-ROSE = ["#9a5a74", "#d07f92", "#eba3a6", "#f7c6be", "#fdeade"]
-CREME = ["#9c7468", "#d3a583", "#ecc9a0", "#f8e2c0", "#fffaea"]
-LILAS = ["#6e6a96", "#9a90c4", "#bdb2e0", "#d8d0f0", "#f4f0fc"]
+ROSE = ["#a8627c", "#d98a9a", "#eeaaae", "#f8cbc6", "#fdebe2"]
+CREME = ["#a87c70", "#d9ab88", "#efcfa6", "#f9e6c6", "#fffaec"]
+LILAS = ["#746e9e", "#a49acc", "#c4b9e4", "#dcd4f2", "#f6f2fd"]
+CORAIL = ["#a85f5c", "#d98668", "#efa680", "#f8c8a0", "#fdeacb"]
+SABLE = ["#d9b98c", "#ecd0a0", "#f6e2b8", "#fbeecd"]
 
 
-def scallop(cv, x0, y0, r, turn, ramp):
-    """Une coquille en éventail : la charnière en (x0, y0), des côtes qui
-    s'ouvrent en rayons, un bord festonné, éclairée en haut à gauche."""
-    ribs = 7
-    half = math.radians(72)
-
-    def edge(a):
-        return r * (0.93 + 0.07 * math.cos(a / half * math.pi * ribs))
-
-    def inside(px, py):
-        dx, dy = px - x0, (py - y0) / 0.86  # posée presque à plat, vue d'en haut
-        d = math.hypot(dx, dy)
-        a = math.atan2(dx, -dy) - turn
-        a = (a + math.pi) % (2 * math.pi) - math.pi
-        # l'éventail, et le petit talon de la charnière
-        return (abs(a) <= half and d <= edge(a)) or d <= r * 0.2, a, d
-
-    for y in range(int(y0 - r - 2), int(y0 + r + 3)):
-        for x in range(int(x0 - r - 2), int(x0 + r + 3)):
+def paint(cv, box, inside, tone, ramp):
+    """Peint une forme : son aplat, puis un contour teinté, plus doux du côté
+    de la lumière (en haut à gauche)."""
+    x0, y0, x1, y1 = (int(v) for v in box)
+    for y in range(y0, y1 + 1):
+        for x in range(x0, x1 + 1):
             px, py = x + 0.5, y + 0.5
-            ok, a, d = inside(px, py)
-            if not ok:
+            if not inside(px, py):
                 continue
-            if not all(inside(px + i, py + j)[0] for i, j in [(1, 0), (-1, 0), (0, 1), (0, -1)]):
-                cv.put(x, y, h(ramp[0]))
-                continue
-            rib = math.cos(a / half * math.pi * ribs)
-            light = -0.55 * (px - x0) / r - 0.55 * (py - y0 + r * 0.45) / r
-            v = 0.5 * rib + light + 0.25 * d / r
-            cv.put(x, y, h(ramp[4 if v > 0.72 else 3 if v > 0.25 else 2 if v > -0.3 else 1]))
+            if not inside(px + 1, py) or not inside(px, py + 1):
+                k = 0
+            elif not inside(px - 1, py) or not inside(px, py - 1):
+                k = 1
+            else:
+                k = tone(px, py)
+            cv.put(x, y, h(ramp[k]))
 
 
-def whelk(cv, x0, y0, length, r, turn, ramp):
-    """Un bulot couché : un cône à tours renflés, de l'ouverture à la pointe."""
+def scallop(cv, x0, y0, r, turn, ramp, ribs=5):
+    """Une coquille Saint-Jacques bombée, la charnière en (x0, y0) : un disque
+    qui se resserre vers la charnière, un bord à peine festonné, des côtes en
+    fines rayures qui s'effacent vers le haut du dôme."""
     ca, sa = math.cos(turn), math.sin(turn)
-    turns = 4
+    open_ = math.radians(56)  # demi-ouverture de l'éventail
+
+    def local(px, py):
+        dx, dy = px - x0, py - y0
+        return dx * ca + dy * sa, dx * sa - dy * ca  # à droite, vers le bord
 
     def inside(px, py):
-        dx, dy = px - x0, py - y0
-        t = (dx * ca + dy * sa) / length  # 0 à l'ouverture, 1 à la pointe
-        n = -dx * sa + dy * ca
-        if t < -0.22 or t > 1.0:
-            return False, t, n
-        w = r * (1.0 - t) if t >= 0 else r * math.sqrt(max(0.0, 1.0 - (t / 0.22) ** 2))
-        bulge = 1.0 + 0.16 * math.sin(max(0.0, t) * turns * 2 * math.pi)
-        return abs(n) <= w * bulge + 0.4, t, n / max(0.5, w)
+        u, v = local(px, py)
+        if abs(u) <= r * 0.32 and -r * 0.1 <= v <= r * 0.18:
+            return True  # les deux oreilles de la charnière
+        a = math.atan2(u, v)
+        du, dv = u / 1.06, v - r * 1.0
+        rim = r * (0.97 + 0.045 * math.cos(a / open_ * math.pi * ribs))
+        return math.hypot(du, dv) <= rim and abs(a) <= open_ + 0.35 or (0 <= v <= r and abs(u) <= v * 1.05)
 
-    for y in range(int(y0 - length - r), int(y0 + length + r) + 1):
-        for x in range(int(x0 - length - r), int(x0 + length + r) + 1):
+    def tone(px, py):
+        u, v = local(px, py)
+        a, d = math.atan2(u, v), math.hypot(u, v) / (2 * r)
+        light = (-(px - x0) - (py - (y0 - r * ca))) / r  # 1 en haut à gauche
+        groove = math.cos(a / open_ * math.pi * ribs) < -0.72
+        if v < r * 0.16:
+            return 1
+        if groove and 0.25 < d < (0.9 if r > 6 else 0.8):
+            return 1 if light < (0.35 if r > 10 else -0.5) else 2
+        if r > 10 and 0.70 < d < 0.78:
+            return 2  # une strie de croissance
+        return 4 if light > 0.75 else 3 if light > (-0.35 if r > 10 else -0.9) else 2
+
+    paint(cv, (x0 - 2.3 * r, y0 - 2.3 * r, x0 + 2.3 * r, y0 + 2.3 * r), inside, tone, ramp)
+
+
+def snail(cv, x0, y0, r, ramp, flip=1):
+    """Un escargot de mer : une coquille ronde, sa spirale, et l'ouverture
+    évasée posée sur le sable."""
+    def inside(px, py):
+        dx, dy = (px - x0) * flip, py - y0
+        lip = ((dx - r * 0.75) / (r * 0.75)) ** 2 + ((dy - r * 0.48) / (r * 0.5)) ** 2 <= 1
+        return math.hypot(dx, dy) <= r or lip
+
+    def tone(px, py):
+        dx, dy = (px - x0) * flip, py - y0
+        if ((dx - r * 0.95) / (r * 0.36)) ** 2 + ((dy - r * 0.5) / (r * 0.27)) ** 2 <= 1:
+            return 0  # l'ouverture
+        ex, ey = dx + r * 0.12, dy + r * 0.12  # le cœur de la spirale
+        d = math.hypot(ex, ey) / r
+        a = (math.atan2(ey, ex) / (2 * math.pi)) % 1.0
+        # un tour et demi, qui s'ouvre vers le bord
+        if any(abs(d - 0.44 * (a + n) - 0.10) < 0.075 for n in (0, 1)) and d < 0.8:
+            return 1  # le sillon de la spirale
+        light = (-(px - x0) - dy) / r
+        return 4 if light > 0.7 else 3 if light > -0.35 else 2
+
+    paint(cv, (x0 - 2 * r, y0 - 1.2 * r, x0 + 2 * r, y0 + 1.2 * r), inside, tone, ramp)
+
+
+def sand(cv, cx, cy, rx, ry):
+    """Le sable laissé par la vague : une galette basse au bord irrégulier."""
+    def d(px, py):
+        a = math.atan2((py - cy) / ry, (px - cx) / rx)
+        return math.hypot((px - cx) / rx, (py - cy) / ry) / (1 + 0.035 * math.sin(3 * a + 1) + 0.02 * math.sin(5 * a))
+
+    for y in range(int(cy - ry - 3), int(cy + ry + 4)):
+        for x in range(int(cx - rx - 5), int(cx + rx + 6)):
             px, py = x + 0.5, y + 0.5
-            ok, t, n = inside(px, py)
-            if not ok:
+            if d(px, py) > 1:
                 continue
-            if not all(inside(px + i, py + j)[0] for i, j in [(1, 0), (-1, 0), (0, 1), (0, -1)]):
-                cv.put(x, y, h(ramp[0]))
-                continue
-            # le côté du haut est à la lumière, quel que soit son sens
-            up = -n if ca >= 0 else n
-            groove = t > 0.05 and (t * turns + 0.18 * n) % 1.0 < 0.22
-            cv.put(x, y, h(ramp[1] if groove or up < -0.55 else ramp[4] if up > 0.45 else ramp[3] if up > -0.1 else ramp[2]))
+            low = d(px, py + 1.5) > 1
+            cv.put(x, y, h(SABLE[0 if low else 1 if d(px + 2, py + 2.5) > 1 else 3 if d(px + 5, py + 4) < 0.62 else 2]))
 
 
 def pile():
     W, H = SIZE
     cv = Canvas(W, H)
     cx, cy = W / 2, H * 0.62
-    shadow(cv, cx + 3, cy + 8, 35, 10)
+    shadow(cv, cx + 4, cy + 9, 36, 10)
+    sand(cv, cx, cy + 6, 34, 10.5)
     # de l'arrière vers l'avant
-    scallop(cv, cx - 13, cy + 1, 15, -0.35, LILAS)
-    scallop(cv, cx + 13, cy + 1, 15, 0.4, CREME)
-    scallop(cv, cx, cy + 3, 18, 0.0, ROSE)
-    whelk(cv, cx - 14, cy + 7, 17, 6.0, math.pi - 0.25, CREME)
-    whelk(cv, cx + 16, cy + 8, 15, 5.5, 0.2, ROSE)
-    scallop(cv, cx + 1, cy + 14, 10, 0.15, CREME)
+    scallop(cv, cx - 10, cy + 1, 8.5, -0.6, LILAS, 4)
+    scallop(cv, cx + 13, cy + 3, 8.5, 0.6, CREME, 4)
+    scallop(cv, cx + 1, cy + 7, 11, -0.08, ROSE)
+    snail(cv, cx - 17, cy + 6, 8, CORAIL, -1)
+    scallop(cv, cx + 20, cy + 13, 5, 0.3, LILAS, 3)
+    scallop(cv, cx + 8, cy + 15, 4.5, -0.2, CREME, 3)
     return cv.im
 
 

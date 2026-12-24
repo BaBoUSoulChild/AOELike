@@ -300,7 +300,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Passage | On marche à travers champs : la ferme ne bloque pas les personnages 🟢 |
 | Saisons | Rien ne pousse en hiver en climat tempéré (`cultures = false` dans `resources/climats.cfg`) ; le narrateur le dit au premier hiver avec une ferme 🟢 |
 | Stockage | La récolte va à la Maison commune. Si son stock atteint une limite, des zones de stockage par ressource prendront le relais 🟡 (#94) |
-| Bonus | Technique « Agriculture » (#85) ; limon fertile après un tsunami (#76) 🔵 |
+| Bonus | Technique « Agriculture » (#85) ; **limon fertile** après un tsunami 🔵 (décision 51, #285) 🟢 : une ferme atteinte par l'eau et encore debout donne 50 % 🟡 de nourriture en plus pendant 2 mois 🟡 (10 min), sans vider son champ plus vite ; un second tsunami remet le temps à neuf, sans cumul ; en ruine, elle le perd. La fiche montre « Limon fertile : +50 %, encore 8:20 ». Réglages : `limon_bonus` et `limon_mois` dans `resources/apocalypses.cfg` |
 | Coût, PV | 60 bois, 100 PV, bois seulement 🟢 |
 | Rendement | Un quart de la cueillette des baies (`rendement = 0.25`) : à la recette du 16/12, un champ de 300 se vidait en 40 secondes avec deux villageois 🟡 |
 | Apparence | Champ de blé bordé d'une haie, avec un épouvantail : semé, en pousse, mûr, en chaume. `farm_*.png`, au nouveau style, à la taille de l'emprise (8 tuiles) et à l'échelle 1, tirés par `tools/pixel-art/make_farm_v2.py` 🟢 |

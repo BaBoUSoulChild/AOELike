@@ -400,6 +400,8 @@ static func values() -> Dictionary:
 		"tsunami.detrempe": roundi(Apocalypses.num("tsunami", "detrempe", 90.0)),
 		"tsunami.detrempe_vitesse": roundi(Apocalypses.num("tsunami", "detrempe_vitesse", 0.6) * 100.0),
 		"tsunami.bois_quantite": int(Apocalypses.num("tsunami", "bois_flotte_quantite", 30.0)),
+		"tsunami.limon_bonus": roundi(Farm.silt_bonus() * 100.0),
+		"tsunami.limon_minutes": roundi(Farm.silt_seconds() / 60.0),
 		"tsunami.poissons_quantite": int(Apocalypses.num("tsunami", "poissons_quantite", 40.0)),
 		"digue.cout": Costs.text(BuildingCatalog.cost("digue")),
 		"digue.porte_cout": Costs.text(BuildingCatalog.cost("porte_digue")),

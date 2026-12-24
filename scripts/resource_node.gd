@@ -339,12 +339,16 @@ func collect(amount: int) -> int:
 		return 0
 	if farm != null and not crops_grow:
 		return 0  # rien ne pousse en hiver (#71)
+	var asked: int = amount
 	if farm != null and amount > 0:
 		amount = maxi(1, roundi(float(amount) * Farm.harvest_share()))
 	if berries and amount > 0:
 		amount = maxi(1, roundi(float(amount) * berry_factor))
 	var taken: int = mini(amount, quantity)
 	quantity -= taken
+	if farm != null:
+		# le limon d'un tsunami (#285) : plus de récolte, sans vider le champ
+		taken += (farm as Farm).silt_extra(taken, asked - taken)
 	if is_tree() and taken > 0:
 		_show_cut_stage()
 	if resource_type == Type.FOOD and food_textures.size() > 1 \

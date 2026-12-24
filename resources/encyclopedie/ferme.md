@@ -12,6 +12,7 @@ Un champ de blé bordé d'une haie basse, avec un épouvantail. C'est la nourrit
 - Le champ change d'aspect à mesure qu'on le moissonne : mûr, puis plus clair, puis en chaume.
 - Moissonné, il reste en chaume : touchez-le avec des villageois sélectionnés pour le ressemer, pour {ferme.ressemer}. Ils s'y remettent aussitôt.
 - En hiver, rien ne pousse : un champ ne donne rien jusqu'au printemps.
+- Après un [tsunami](tsunami), la mer laisse un **limon fertile** sur les fermes qu'elle a atteintes et qui tiennent encore debout : la moisson y donne {tsunami.limon_bonus} % de plus pendant {tsunami.limon_minutes} minutes. La fiche de la ferme montre le bonus et le temps qu'il reste.
 - On marche à travers champs : la ferme ne bloque pas le passage.
 
 ![Le champ en chaume](res://assets/shared/buildings/farm_fallow.png)

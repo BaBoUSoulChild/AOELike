@@ -10,6 +10,7 @@ L'icône montre ce que vise le personnage, pas son outil.
 - Des pépites : il extrait de l'or.
 - Des blocs bleutés : il extrait du métal céleste, laissé par les météorites.
 - Un panier : il cueille des baies.
+- Un poisson : il pêche, ou ramasse les poissons et les coquillages échoués après un [tsunami](tsunami).
 - Une gerbe de blé : il moissonne un champ.
 - Une cuisse de gibier : il chasse une bête, ou ramasse sa viande.
 - Une charpente : il construit un bâtiment.

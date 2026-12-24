@@ -221,7 +221,7 @@ func _check_ebb() -> void:
 		int(ts.tally["bois"]), int(ts.tally["poissons"])])
 	var fish: ResourceNode = null
 	for n: ResourceNode in game._resource_nodes:
-		if is_instance_valid(n) and n.debris and n.resource_type == ResourceNode.Type.FOOD:
+		if is_instance_valid(n) and n.debris and n.resource_type == ResourceNode.Type.FOOD and not n.shells:
 			fish = n
 	check(fish != null and fish._sprite.texture != null, "un tas de poissons échoués, dessiné, sur la plage")
 	ts.advance(Tsunami.num("retrait", 6.0) + 0.01)

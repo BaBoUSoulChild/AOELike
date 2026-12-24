@@ -403,6 +403,7 @@ static func values() -> Dictionary:
 		"tsunami.limon_bonus": roundi(Farm.silt_bonus() * 100.0),
 		"tsunami.limon_minutes": roundi(Farm.silt_seconds() / 60.0),
 		"tsunami.poissons_quantite": int(Apocalypses.num("tsunami", "poissons_quantite", 40.0)),
+		"tsunami.coquillages_quantite": int(Apocalypses.num("tsunami", "coquillages_quantite", 20.0)),
 		"digue.cout": Costs.text(BuildingCatalog.cost("digue")),
 		"digue.porte_cout": Costs.text(BuildingCatalog.cost("porte_digue")),
 		"digue.pv": BuildingCatalog.max_hp("digue"),

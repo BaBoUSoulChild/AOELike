@@ -300,7 +300,8 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : 10 s plus tard, le fracas de la vague ; l'eau envahit la terre avec une crête d'écume, plus loin face au centre qu'aux bouts ; le panneau attend que l'eau soit retirée.
 - B3 : une maison en bois près du rivage est abîmée, une en pierre moins ; un villageois pris par l'eau est emporté vers l'intérieur et blessé ; à l'abri (« Alarme »), rien.
 - B4 : construire une ligne de digues (la pose recommence pour la tuile suivante ; les tuiles se relient) : une vague de force 2 s'arrête devant ; une vague de force 4 les fait céder, l'eau passe moins loin ; le toast dit combien ont tenu ou cédé.
-- B5 : l'eau se retire, la boue reste et sèche peu à peu ; on y marche plus lentement ; toasts du bilan et du bois flotté et des poissons, qu'un villageois ramasse.
+- B5 : l'eau se retire, la boue reste et sèche peu à peu ; on y marche plus lentement ; toasts du bilan et du bois flotté, des poissons et des coquillages, qu'un villageois ramasse.
+- B5 ter (#286) : les tas de coquillages (roses, crème, lilas) se distinguent des poissons au téléphone ; sauvegarder, recharger : les tas sont encore là, avec le même dessin.
 - B5 bis (#285) : une ferme près du rivage, inondée mais debout : toast « Limon fertile sur 1 ferme… », le narrateur l'explique, la fiche de la ferme dit « Limon fertile : +50 %, encore 10:00 » et le temps descend ; une ferme hors de l'eau n'a rien.
 - B6 : sauvegarder pendant la vague, recharger : elle reprend là où elle en était.
 - Captures en jeu du 21/12 : `/mnt/project-files/recette-tsunami/`.

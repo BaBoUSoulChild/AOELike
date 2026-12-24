@@ -27,6 +27,7 @@ Toutes les questions posées jusqu'au 15 décembre sont tranchées. Restent à s
 | La sorcière de la forêt (sprint 21) | Installation à 5 min et 60 m ; visites toutes les 4 à 8 min, 60 s ; emprise à 6 m (un villageois amadoué en 15 s), humeur −25, refus jusqu'à 50 % ; 4 alertes sur 10 fausses, −15 d'humeur après une fausse ; chassée, 4 min d'absence et 40 m plus loin. Pour valider : jouer une partie avec des apocalypses. | [Humains](03-humains.md#36-sorcière-de-la-forêt---en-jeu-78-au-sprint-19-refondue-par-183), `resources/sorciere.cfg`, #183 |
 | Pêche et marine (sprint 23) | Choix de Claude à confirmer en jouant : emprises carrées (port 3 × 3, chantier naval 4 × 4 au lieu de 2 × 3 et 3 × 4) ; un ordre sur la terre débarque tout le monde ; seuls des soldats (et des archers depuis #248) arment le navire de guerre ; réparation à quai automatique, à moitié prix ; bateaux posés sur le sable dès les signes du tsunami ; « Construction navale » à 300 de savoir, bien moins que les autres techniques (1 500 à 3 000). | [Bateaux](07-carte-temps-monde.md#78-les-bateaux-sprint-23-223-à-229), [Pêche](06-ressources.md#pêche) |
 | Valeurs réglées en jeu aux sprints 12 et 13 | Heure du lever et du coucher, froid et météo des saisons, plafond de la faune, santé, souffrance à l'entraînement, seuils de l'humeur, rendement de la moisson | [Caractéristiques](02-caracteristiques.md), [Animaux](04-animaux.md), [Bâtiments](05-batiments.md#ferme), [Carte](07-carte-temps-monde.md) |
+| Boutons de pose au doigt (#207) | Choix de Claude à confirmer au téléphone : « ✓ Poser » en vert et « ✕ Annuler » en rouge sourd, 60 pixels de haut, en bas au centre ; « Poser » est grisé quand l'emplacement est refusé. | [Interface](09-interface-et-recits.md) |
 | Limon fertile (décision 51, #285) | Choix de Claude à confirmer en jouant : 50 % de nourriture en plus pendant 2 mois (10 minutes), sans vider le champ plus vite ; pas de cumul ; le temps passe aussi en hiver, quand rien ne pousse. | [Bâtiments](05-batiments.md#ferme), `resources/apocalypses.cfg` |
 | Coquillages (décision 51, #286) | Choix de Claude à confirmer en jouant : 1 tas, plus 1 pour 2 points de force, de 20 nourriture chacun (moitié d'un tas de poissons). | [Ressources](06-ressources.md#opportunités-du-tsunami), `resources/apocalypses.cfg` |
 | Valeurs de l'or, de la pierre et du marché (décisions 100 et 101) | 3 rochers de chaque vers 50 m, le reste à 120 m au moins ; marché : 20 or contre 100 bois ou 80 nourriture, +15 % par achat, baisse en 2 minutes. À régler en jouant. | [Ressources](06-ressources.md), [Bâtiments](05-batiments.md#marché) |
@@ -43,6 +44,11 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 | Le mode Histoire (décisions 103 et 104) | Choix de Claude à confirmer en jouant : graine 344, place de la ville, ni repas ni usure, recherche 6 fois plus vite, jour 5 fois plus lent, 8 gardes, plafond de 120 habitants ; Ewen : cape rouge, 220 PV, attaque 14, ne meurt pas ; blason d'or sur rouge | [Interface](09-interface-et-recits.md#le-mode-histoire) |
 
 ## Journal des décisions
+
+### 24 décembre 2026, le sprint pilote
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 117 | Un sprint peut-il avancer tout seul ? | Essai choisi par le PO : une tâche planifiée passe toutes les 2 heures, traite un ticket, le fait relire par une nouvelle session, puis passe au suivant. Rien ne va dans `main` avant la PR finale, que le PO essaie et fusionne. Tickets : #207, #285, #286. | [HANDOFF](HANDOFF.md#sprint-pilote-287-2412), #287 |
 
 ### 23 décembre 2026, le chapitre 2 de l'Histoire
 | # | Question | Décision | Où c'est reporté |

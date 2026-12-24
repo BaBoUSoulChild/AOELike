@@ -7934,8 +7934,9 @@ func tsunami_dike(ts: Tsunami, d: Dike) -> bool:
 	return false
 
 ## L'eau se retire : du bois flotté et des poissons échoués sur la plage,
-## près du rivage, sur des tuiles libres.
+## près du rivage, sur des tuiles libres ; du limon sur les fermes.
 func tsunami_ebb(ts: Tsunami) -> void:
+	_leave_silt(ts)
 	var rng: RandomNumberGenerator = apocalypses.rng if apocalypses != null else RandomNumberGenerator.new()
 	var spots: Array[Vector2i] = []
 	for i in mini(3, ts.rings.size()):
@@ -7952,6 +7953,16 @@ func tsunami_ebb(ts: Tsunami) -> void:
 			var k: Vector2i = spots.pop_at(rng.randi() % spots.size())
 			_add_resource(item[0], k, false, TreeSizes.DEFAULT, TreeSizes.DEFAULT_SPECIES, int(item[2]))
 			ts.tally[item[3]] = int(ts.tally[item[3]]) + int(item[2])
+
+## Le limon fertile (#285) : les fermes du village que l'eau a atteintes, si
+## elles tiennent encore debout.
+func _leave_silt(ts: Tsunami) -> void:
+	if Farm.silt_bonus() <= 0.0 or Farm.silt_seconds() <= 0.0:
+		return
+	for farm: Farm in farms():
+		if farm.is_own() and farm.tiles.any(func(k: Vector2i) -> bool: return ts.flooded.has(k)):
+			farm.enrich()
+			ts.tally["limon"] = int(ts.tally["limon"]) + 1
 
 ## L'eau s'est retirée : le bilan.
 func _on_tsunami_finished(ts: Tsunami) -> void:
@@ -7980,6 +7991,13 @@ func _on_tsunami_finished(ts: Tsunami) -> void:
 		notify(ToastStack.Category.PRODUCTION, "Sur la plage : %d bois flotté et %d nourriture de poissons à ramasser" % [
 			int(b["bois"]), int(b["poissons"])], at)
 	narrate("tsunami_fini", vars)
+	var silted: int = int(b["limon"])
+	if silted > 0:
+		var silt: Dictionary = {"fermes": "%d ferme%s" % [silted, "s" if silted > 1 else ""],
+			"bonus": roundi(Farm.silt_bonus() * 100.0), "minutes": roundi(Farm.silt_seconds() / 60.0)}
+		notify(ToastStack.Category.PRODUCTION,
+			"Limon fertile sur {fermes} : {bonus} % de récolte en plus pendant {minutes} min".format(silt), at)
+		narrate("tsunami_limon", silt)
 	if int(b["bateaux"]) + int(b["ports"]) > 0:
 		narrate("tsunami_marine", {"bateaux": int(b["bateaux"]), "brises": int(b["bateaux_perdus"]), "ports": int(b["ports"])})
 	if int(b["bateaux_echoues"]) > 0:

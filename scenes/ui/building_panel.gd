@@ -34,7 +34,7 @@ const TITLE_SIZE: int = 15
 const LABEL_COLOR: Color = Color("d2c4dc")  # brume moyenne (charte)
 const VALUE_COLOR: Color = Charte.OR_CLAIR
 ## Lignes de la fiche, dans l'ordre.
-const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "chercheurs", "recherche", "forgeron", "en_forge", "reserve", "bateaux", "apporte", "cours", "file", "forme", "sortie"]
+const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "chercheurs", "recherche", "forgeron", "en_forge", "reserve", "bateaux", "apporte", "limon", "cours", "file", "forme", "sortie"]
 const LABELS: Dictionary = {
 	"pv": "PV", "etat": "État", "avancement": "Avancement", "batisseurs": "Bâtisseurs",
 	"fondations": "Fondations", "file": "En production", "materiau": "Matériau",
@@ -42,6 +42,7 @@ const LABELS: Dictionary = {
 	"chercheurs": "Chercheurs", "recherche": "Recherche",
 	"forgeron": "Forgeron", "en_forge": "En forge", "reserve": "Prêt à porter",
 	"bateaux": "Bateaux", "apporte": "Poisson apporté",
+	"limon": "Limon fertile",
 	"cours": "Prix de l'or",
 	"camp": "Camp", "forme": "Forme", "sortie": "Prochaine attaque",
 }
@@ -313,6 +314,14 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 	if _reinforce.visible != reinforce_on:
 		_reinforce.visible = reinforce_on
 		reset_size()
+	# la ferme : le limon d'un tsunami (#285), son bonus et le temps qu'il reste
+	var farm := b as Farm
+	var silted: bool = farm != null and farm.is_silted() and own
+	_show_row("limon", silted)
+	if silted:
+		var left: int = ceili(farm.silt_left)
+		_set_value("limon", "+%d %%, encore %d:%02d" % [roundi(Farm.silt_bonus() * 100.0), left / 60, left % 60])
+		(_values["limon"] as Label).tooltip_text = "Le tsunami a enrichi la terre : la moisson donne plus, sans vider le champ plus vite"
 	# l'hôpital (#119) : ses patients et ses places
 	var hospital := b as Hospital
 	var open: bool = hospital != null and hospital.is_open()

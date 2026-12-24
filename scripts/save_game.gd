@@ -200,6 +200,8 @@ static func capture(game: Node, gone: Array[Human] = []) -> Dictionary:
 			e["port"] = (b as Port).to_dict()
 		if b is Farm and (b as Farm).field != null and is_instance_valid((b as Farm).field):
 			e["champ"] = (b as Farm).field.quantity if not (b as Farm).field.is_depleted() else 0
+		if b is Farm and (b as Farm).is_silted():
+			e["limon"] = (b as Farm).silt_left
 		bs.append(e)
 	d["batiments"] = bs
 	# humains du joueur
@@ -575,6 +577,9 @@ static func _apply_buildings(game: Node, saved: Array) -> void:
 				field.collect(1)
 			else:
 				field.quantity = q
+		# le limon d'un tsunami (#285) : absent des anciennes sauvegardes
+		if b is Farm:
+			(b as Farm).silt_left = maxf(0.0, float(e.get("limon", 0.0)))
 
 static func _building_at(game: Node, t: Vector2i) -> Building:
 	for b: Building in game._buildings:

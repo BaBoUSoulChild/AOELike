@@ -16,7 +16,8 @@ Une vague géante qui sort de la mer et envahit la côte. C'est la quatrième de
 - **La [digue](digue)** arrête l'eau. Chaque vague lui retire {tsunami.digue_choc} PV par point de force : une digue neuve tient jusqu'à la force {tsunami.digue_tient}. Si elle cède, l'eau passe la brèche, mais va {tsunami.digue_frein} % moins loin.
 - **Après**, le sol reste détrempé {tsunami.detrempe} s : on y marche à {tsunami.detrempe_vitesse} % de sa vitesse. La boue sèche peu à peu.
 - **Ce que la mer laisse** : du bois flotté et des poissons échoués sur la plage, en tas de {tsunami.bois_quantite} bois et {tsunami.poissons_quantite} nourriture. Un villageois les ramasse comme du bois ou de la nourriture.
-- Quand l'eau se retire, un message fait le bilan : bâtiments touchés et détruits, habitants emportés, digues qui ont tenu ou cédé.
+- **Le limon fertile** : une [ferme](ferme) que l'eau a atteinte et qui tient encore debout donne {tsunami.limon_bonus} % de nourriture en plus pendant {tsunami.limon_minutes} minutes, sans que son champ se vide plus vite.
+- Quand l'eau se retire, un message fait le bilan : bâtiments touchés et détruits, habitants emportés, digues qui ont tenu ou cédé, fermes enrichies.
 - Le fracas de la vague l'accompagne, plus fort quand la caméra est près.
 
 ## Ce que ça change
@@ -28,4 +29,5 @@ La côte est le seul endroit menacé : à l'intérieur des terres, rien à crain
 - Bâtissez une ligne de [digues](digue) entre la mer et ce qui compte. Pensez à la réparer après chaque vague.
 - Préférez la pierre près de la côte, et gardez les bâtiments entretenus.
 - Après la vague, envoyez des villageois ramasser le bois flotté et les poissons. Évitez la boue tant qu'elle n'a pas séché.
+- Une ferme inondée mais debout vaut de l'or : réparez-la et moissonnez-la pendant que le limon l'enrichit.
 - Voir aussi : [les apocalypses](apocalypses), [la digue](digue), [la mer et les lacs](eau), [l'abri](abri), [l'entretien](entretien).

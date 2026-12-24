@@ -729,7 +729,7 @@ Le dernier cataclysme du mode Cataclysme ; la digue a été validée le 13/12 (3
 ### Points à surveiller
 - Les villageois paraissent bleutés sur certaines captures : c'est la silhouette derrière les arbres, pas l'eau.
 - L'eau avance par les côtés des tuiles : une ligne de digues en escalier (tuiles qui se touchent par un coin) tient aussi, mais le moindre trou laisse passer l'eau.
-- Pas encore : coquillages et limon fertile (décision 51), la technique « Digues » (#85), un tsunami sur une carte sans mer (impossible aujourd'hui : il y a toujours une mer).
+- Pas encore : coquillages (décision 51, #286 ; le limon est arrivé avec #285), la technique « Digues » (#85), un tsunami sur une carte sans mer (impossible aujourd'hui : il y a toujours une mer).
 - Suite : la recherche et développement (#85, #86).
 
 ## La bibliothèque et la recherche (#85, 21/12, décision 91)
@@ -1003,9 +1003,11 @@ Trois tickets enchaînés par une tâche planifiée, réunis dans la branche `cl
 
 ### Ce qui est livré
 - **#207, « Poser » et « Annuler » au doigt** : `Charte.style_action_button` (couleur pleine, contour crème, gris si désactivé), `Game._layout_place_buttons` (en bas au centre, au-dessus de la barre d'aide, à gauche de la mini-carte). Pendant la pose, `_update_place_buttons` passe à chaque image : au doigt, il revoit si l'emplacement est libre et grise « Poser ». Les deux boutons sont des obstacles pour le narrateur (qui passe en haut) et pour la flèche du tutoriel. Test : `test_place_buttons`. Capture : [au téléphone](captures/poser-annuler.png).
+- **#285, limon fertile après un tsunami** : `Game._leave_silt` (appelé par `tsunami_ebb`) enrichit les fermes du village dont une tuile est dans `Tsunami.flooded` et qui tiennent debout (`Farm.enrich`, `silt_left` en secondes) ; `ResourceNode.collect` ajoute `Farm.silt_extra` à la moisson sans le retirer du champ, dans la limite de ce que le villageois peut porter. Bilan `limon`, récit `tsunami_limon`, ligne « Limon fertile » de `BuildingPanel`, clé `limon` de la ferme dans la sauvegarde (absente : pas de limon). Valeurs 🟡 : `limon_bonus = 0.5`, `limon_mois = 2.0` (`resources/apocalypses.cfg`). Tests : `test_silt`.
 
 ### Points à surveiller
 - Les 60 pixels sont ceux du jeu (écran de 960 × 540) : sur un petit téléphone en paysage, les boutons font environ 43 points. À juger par le PO sur son téléphone.
+- Le limon s'use aussi en hiver, quand rien ne pousse : un tsunami au début de l'hiver ne profite pas aux fermes.
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

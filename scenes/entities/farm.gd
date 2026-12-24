@@ -25,6 +25,11 @@ const SPRITE_OFFSET: Vector2 = Vector2(0.0, -20.0)  # CANVAS / 2 - ANCHOR
 ## Le champ (#71), une fois la ferme terminée.
 var field: ResourceNode = null
 var _shown: Texture2D = null
+## Le limon fertile laissé par un tsunami (#285) : les secondes qu'il lui
+## reste (0 : pas de limon), et la part de bonus pas encore ramassée (la
+## moisson se compte en unités entières).
+var silt_left: float = 0.0
+var _silt_rest: float = 0.0
 
 func _init() -> void:
 	type_id = "ferme"
@@ -43,6 +48,38 @@ static func reseed_cost() -> Dictionary:
 ## 300 se vidait en 40 secondes).
 static func harvest_share() -> float:
 	return float(BuildingCatalog.sheet("ferme").get("rendement", 0.25))
+
+## Ce que le limon ajoute à la moisson (0,5 : 50 % de plus).
+static func silt_bonus() -> float:
+	return maxf(0.0, Tsunami.num("limon_bonus", 0.5))
+
+## Combien de temps il enrichit le champ, en secondes de jeu.
+static func silt_seconds() -> float:
+	return maxf(0.0, Tsunami.num("limon_mois", 2.0)) * GameClock.MONTH_SECONDS
+
+## La mer a laissé son limon. Un second tsunami le renouvelle, sans l'ajouter.
+func enrich() -> void:
+	silt_left = silt_seconds()
+
+func is_silted() -> bool:
+	return built and not _ruined and silt_left > 0.0
+
+## La nourriture en plus pour cette moisson, que le champ ne perd pas ;
+## jamais plus que « room », ce que le moissonneur peut encore prendre. Le
+## reste attend le coup de faucille suivant.
+func silt_extra(harvested: int, room: int) -> int:
+	if not is_silted() or harvested <= 0:
+		return 0
+	_silt_rest += float(harvested) * silt_bonus()
+	var extra: int = clampi(floori(_silt_rest + 0.0001), 0, maxi(0, room))
+	_silt_rest -= float(extra)
+	return extra
+
+## Le limon s'épuise ; une ferme en ruine le perd.
+func _wash_silt(delta: float) -> void:
+	silt_left = 0.0 if _ruined else maxf(0.0, silt_left - delta)
+	if silt_left <= 0.0:
+		_silt_rest = 0.0
 
 func is_walkable() -> bool:
 	return true
@@ -88,6 +125,8 @@ func _bar_height() -> float:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	if silt_left > 0.0:
+		_wash_silt(delta)
 	if built and not _ruined:
 		var t: Texture2D = field_texture()
 		if t != _shown:

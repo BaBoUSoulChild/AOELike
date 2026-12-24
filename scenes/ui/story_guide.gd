@@ -75,6 +75,8 @@ const HERO_LINGER: float = 0.8
 ## plus.
 const FLAG_TILES: float = 0.6
 const STAY_TILES: float = 2.6
+## On a bâti sur la bannière : s'arrêter au pied du mur suffit.
+const BLOCKED_TILES: float = 3.2
 const FRIENDS_TILES: float = 14.0
 ## Son nom, au-dessus de sa barre de vie et de l'icône de ce qu'il fait.
 const TAG_GAP: float = 34.0
@@ -1229,7 +1231,12 @@ func _at_flag() -> bool:
 	return _near_flag(STAY_TILES if _arrived else FLAG_TILES)
 
 func _near_flag(tiles: float = FLAG_TILES) -> bool:
-	return _flag != null and Boar.tile_distance(hero().position, _flag.position) < tiles
+	return _flag != null and Boar.tile_distance(hero().position, _flag.position) < reach_of(_flag.position, tiles)
+
+## À combien de tuiles de ce point Ewen y est : plus loin, s'il s'est arrêté
+## devant ce qui l'occupe.
+func reach_of(place: Vector2, tiles: float) -> float:
+	return maxf(tiles, BLOCKED_TILES) if not hero()._moving and PathGrid.current.is_blocked_at(place) else tiles
 
 ## La barque sans pêcheur ; à défaut, une neuve au port.
 func _free_boat() -> FishingBoat:
@@ -1850,6 +1857,18 @@ func order_spot(world_pos: Vector2) -> Vector2:
 	if active and not waiting and _flag != null and _flag.visible and _has_hero() and _flag.touch_test(world_pos):
 		return _flag.position
 	return world_pos
+
+## L'ordre vise la bannière : on y va, quoi qu'il y ait à son pied. Un buisson
+## qui le recouvrait prenait l'ordre à sa place, et la quête restait bloquée
+## (partie du PO du 24/12). Les autres se rangent autour, Ewen va au pied.
+func goes_to_flag(world_pos: Vector2) -> bool:
+	if not active or waiting or _flag == null or not _flag.visible or world_pos != _flag.position \
+			or not _has_hero() or hero().is_aboard() or game._hostile_unit_at(world_pos) != null:
+		return false
+	if game._handle_move(world_pos):
+		hero().order_move(world_pos)
+		game._order_reply("ordre_loin" if game.last_move_far else "ordre_deplacement", game._selected_units)
+	return true
 
 ## Ce que montre la flèche à ce moment de la quête.
 func _goal(p: int) -> Variant:

@@ -355,12 +355,18 @@ SWORDS = [
 ]
 
 
-def standard(cv, x, y, height, pal, state, emblem_rows):
-    """Un étendard : un mât, une traverse et une bannière à deux pointes,
-    dans le plan face +y (éclairé). Brûlé : la bannière déchirée et
-    roussie ; ruine : un tronçon de mât et la bannière au sol."""
+# La bannière d'un étendard, en mètres : largeur, hauteur, creux des pointes,
+# et son bord haut sous le sommet du mât.
+BAN_W, BAN_H, BAN_CUT, BAN_DROP = 1.35, 2.1, 0.45, 0.25
+
+
+def standard(cv, x, y, height, pal, state):
+    """Un étendard : un mât et sa traverse, dans le plan face +y (éclairé).
+    Sa bannière flotte au vent : elle est tirée à part (banner_cloth, par
+    make_motion.py) et le jeu la pose par-dessus. Ruine : un tronçon de mât
+    et la bannière au sol."""
     lay = layer(cv)
-    c_hi, c, c_lo = pal["banner"]
+    _, c, c_lo = pal["banner"]
     pole = (COL["bois"][2], COL["bois"][1])
     top = height if state != "ruin" else 1.3
     # le mât, deux pixels
@@ -387,9 +393,18 @@ def standard(cv, x, y, height, pal, state, emblem_rows):
     lay.put(round(b[0]), round(b[1]) - 1, COL["automne"][3])
     lay.put(round(b[0]) + 1, round(b[1]) - 1, COL["automne"][2])
     lay.put(round(b[0]), round(b[1]) - 2, COL["automne"][4])
-    W, H, cut = 1.35, 2.1, 0.45
-    zt = top - 0.25
-    burnt = state == "burning"
+    # traverse
+    zt = top - BAN_DROP
+    line3(lay, (x - 0.05, y, zt + 0.08), (x + BAN_W + 0.2, y, zt + 0.08), pole[1], 2)
+    stamp(cv, lay)
+
+
+def banner_cloth(lay, x, y, height, pal, burnt, emblem_rows):
+    """La bannière à deux pointes d'un étendard, au repos, sans contour.
+    Brûlée : déchirée et roussie."""
+    c_hi, c, c_lo = pal["banner"]
+    W, H, cut = BAN_W, BAN_H, BAN_CUT
+    zt = height - BAN_DROP
     torn = random.Random(5)
     rag = [torn.random() for _ in range(40)]
 
@@ -412,8 +427,6 @@ def standard(cv, x, y, height, pal, state, emblem_rows):
             k = m & (bb < bottom + 0.22)
             out[k] = tb.SOOT
         return out
-    # traverse
-    line3(lay, (x - 0.05, y, zt + 0.08), (x + W + 0.2, y, zt + 0.08), pole[1], 2)
     lay.face((x + 0.1, y, 0), (1, 0, 0), (0, 0, 1), [(0, zt - H - 0.1), (W, zt - H - 0.1), (W, zt), (0, zt)], ban)
     # l'emblème au milieu de la bannière, au pixel près
     if emblem_rows is not None:
@@ -427,7 +440,6 @@ def standard(cv, x, y, height, pal, state, emblem_rows):
                 lay.put(ex + ddx, ey + ddy, c_lo)
         for (ex, ey) in pts:
             lay.put(ex, ey, pal["emblem"])
-    stamp(cv, lay)
 
 
 # --- Cour : mannequin, cible, tonneaux, râtelier, pieux, clôture -----------------
@@ -774,6 +786,7 @@ BEAMS = ((PLINTH, PLINTH + 0.22), (WALL - 0.22, WALL))
 # la cour, devant le côté éclairé
 YARD = (-6.2, 6.4, -0.6, 6.4)
 BANNER = (-6.3, -0.2)
+POLE = 7.4                 # hauteur du mât de l'étendard
 HOLES = {"damaged": [(-3.2, -2.8, 0.6), (2.8, -3.4, 0.5)],
          "burning": [(-3.4, -2.8, 0.95), (2.8, -3.4, 0.9), (-0.2, -2.4, 0.7)]}
 
@@ -854,7 +867,7 @@ def yard(cv, pal, state, pad):
         (-4.6 + 5.0, lambda: archery_target(cv, -4.6, 5.0, pal, broken=ruin)),
         (-5.6 + 2.6, lambda: barrel(cv, -5.6, 2.6, lid=not ruin)),
         (-5.0 + 2.2, lambda: crate(cv, -5.0, 2.2, 0.38)),
-        (BANNER[0] + BANNER[1], lambda: standard(cv, *BANNER, 7.4, pal, state, SKULL if enemy else SWORDS)),
+        (BANNER[0] + BANNER[1], lambda: standard(cv, *BANNER, POLE, pal, state)),
     ]
     if not ruin:
         for x, y in ((-2.6, 3.4), (1.4, 2.4), (4.4, 1.6), (4.2, 4.6), (-4.6, 5.0)):

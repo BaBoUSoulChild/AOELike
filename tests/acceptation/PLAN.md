@@ -502,3 +502,8 @@ Sprint 13 : grève, départ et contagion (couverts par les tests automatiques : 
 Sprint 15 : la fluidité réelle (le rendu logiciel de la recette ne la mesure pas : à vérifier sur un vrai navigateur).
 Sprint 16 : une partie de Survie jouée en entier jusqu'à la victoire (30 minutes ; couverte par `test_waves`).
 Sprint 17 : le tutoriel au doigt (consignes et flèches vérifiées par `test_tutorial`, V1 sur ordinateur, téléphone en bêta).
+
+## Mode Histoire : la bannière sous un buisson (24/12)
+
+- A : `test_story_banniere` (un buisson plein, un buisson cueilli, une maison sur la bannière : Ewen y va et la quête avance), puis tous les `test_story_*`.
+- B3 (en ligne) : le PO, au téléphone : reprendre sa partie à « Six voiles grises » et toucher la bannière.

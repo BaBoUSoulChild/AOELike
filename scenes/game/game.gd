@@ -3414,7 +3414,7 @@ func is_behind_town_center(pos: Vector2) -> bool:
 ## plus grand que 0.
 func _add_resource(type: ResourceNode.Type, tile: Vector2i, bush: bool = false,
 		size: String = TreeSizes.DEFAULT, species: String = TreeSizes.DEFAULT_SPECIES, debris: int = 0,
-		amount: int = 0) -> ResourceNode:
+		amount: int = 0, shells: bool = false) -> ResourceNode:
 	_occupied_tiles[tile] = true
 	var node := ResourceNode.new()
 	node.resource_type = type
@@ -3429,6 +3429,7 @@ func _add_resource(type: ResourceNode.Type, tile: Vector2i, bush: bool = false,
 		node.quantity = ResourceNode.BERRY_FOOD
 	if debris > 0:
 		node.debris = true
+		node.shells = shells
 		node.quantity = debris
 	# une quantité choisie : le métal céleste d'une météorite (#77)
 	if amount > 0:
@@ -3674,7 +3675,7 @@ func _on_resource_depleted(node: ResourceNode) -> void:
 	# une souche ou une mine vide se traverse (#131), et l'on y bâtit
 	# (session de test de la V1) ; un champ moissonné reste à sa ferme
 	_unblock(node)
-	if node.farm == null and not (node.resource_type == ResourceNode.Type.FOOD and not node.berries):
+	if node.holds_tile():
 		_occupied_tiles.erase(IsoUtils.round_tile(IsoUtils.screen_to_tile(node.position)))
 	if _mini_map != null:
 		_mini_map.clear(IsoUtils.round_tile(IsoUtils.screen_to_tile(node.position)))
@@ -7933,8 +7934,8 @@ func tsunami_dike(ts: Tsunami, d: Dike) -> bool:
 	d.take_damage(dmg, null)
 	return false
 
-## L'eau se retire : du bois flotté et des poissons échoués sur la plage,
-## près du rivage, sur des tuiles libres ; du limon sur les fermes.
+## L'eau se retire : du bois flotté, des poissons échoués et des coquillages
+## (#286) sur la plage, près du rivage, sur des tuiles libres ; du limon sur les fermes.
 func tsunami_ebb(ts: Tsunami) -> void:
 	_leave_silt(ts)
 	var rng: RandomNumberGenerator = apocalypses.rng if apocalypses != null else RandomNumberGenerator.new()
@@ -7945,13 +7946,16 @@ func tsunami_ebb(ts: Tsunami) -> void:
 				spots.append(k)
 	var wood: int = int(Tsunami.num("bois_flotte", 1.0) + Tsunami.num("bois_flotte_par_magnitude", 1.0) * ts.magnitude)
 	var fish: int = int(Tsunami.num("poissons", 1.0) + Tsunami.num("poissons_par_magnitude", 0.5) * ts.magnitude)
+	var shells: int = int(Tsunami.num("coquillages", 1.0) + Tsunami.num("coquillages_par_magnitude", 0.5) * ts.magnitude)
 	for item: Array in [[ResourceNode.Type.WOOD, wood, int(Tsunami.num("bois_flotte_quantite", 30.0)), "bois"],
-			[ResourceNode.Type.FOOD, fish, int(Tsunami.num("poissons_quantite", 40.0)), "poissons"]]:
+			[ResourceNode.Type.FOOD, fish, int(Tsunami.num("poissons_quantite", 40.0)), "poissons"],
+			[ResourceNode.Type.FOOD, shells, int(Tsunami.num("coquillages_quantite", 20.0)), "coquillages"]]:
 		for i in int(item[1]):
 			if spots.is_empty():
 				return
 			var k: Vector2i = spots.pop_at(rng.randi() % spots.size())
-			_add_resource(item[0], k, false, TreeSizes.DEFAULT, TreeSizes.DEFAULT_SPECIES, int(item[2]))
+			_add_resource(item[0], k, false, TreeSizes.DEFAULT, TreeSizes.DEFAULT_SPECIES, int(item[2]),
+				0, item[3] == "coquillages")
 			ts.tally[item[3]] = int(ts.tally[item[3]]) + int(item[2])
 
 ## Le limon fertile (#285) : les fermes du village que l'eau a atteintes, si
@@ -7987,9 +7991,10 @@ func _on_tsunami_finished(ts: Tsunami) -> void:
 	if int(b["victimes"]) > 0:
 		notify(ToastStack.Category.ALERT, "%d habitant%s noyé%s par le tsunami" % [b["victimes"],
 			"s" if int(b["victimes"]) > 1 else "", "s" if int(b["victimes"]) > 1 else ""], at)
-	if int(b["bois"]) + int(b["poissons"]) > 0:
-		notify(ToastStack.Category.PRODUCTION, "Sur la plage : %d bois flotté et %d nourriture de poissons à ramasser" % [
-			int(b["bois"]), int(b["poissons"])], at)
+	if int(b["bois"]) + int(b["poissons"]) + int(b["coquillages"]) > 0:
+		notify(ToastStack.Category.PRODUCTION,
+			"À ramasser sur la plage : %d bois flotté, %d nourriture de poissons et %d de coquillages" % [
+			int(b["bois"]), int(b["poissons"]), int(b["coquillages"])], at)
 	narrate("tsunami_fini", vars)
 	var silted: int = int(b["limon"])
 	if silted > 0:

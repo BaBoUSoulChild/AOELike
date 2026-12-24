@@ -744,7 +744,7 @@ func _food_activity() -> String:
 	if is_instance_valid(_target_resource) and _target_resource.resource_type == ResourceNode.Type.FOOD:
 		if _target_resource.farm != null:
 			return "ble"
-		if _target_resource.fish:
+		if _target_resource.fish or _target_resource.is_beached():
 			return "poisson"
 		return "baies" if _target_resource.berries else "viande"
 	if _carry_look is StringName and _carry_look == Shoal.CARRY_FISH:
@@ -1374,8 +1374,8 @@ func _face_work(work: Node2D) -> void:
 		_strike_dir = to.normalized()
 
 ## Il récolte avec un geste : le bois à la hache, la pierre, l'or et le métal
-## céleste à la pioche, le blé à la faucille, les baies à la main, la viande au
-## couteau (22/12). Sans dessin (le chevalier), il récolte sans geste.
+## céleste à la pioche, le blé à la faucille, les baies et ce que la mer a laissé
+## sur la plage à la main, la viande au couteau (22/12). Sans dessin (le chevalier), il récolte sans geste.
 func _gathers_with_gesture() -> bool:
 	return _gather_type == ResourceNode.Type.WOOD or _is_mining() or _food_clip() != &""
 
@@ -1388,7 +1388,7 @@ func _food_clip() -> StringName:
 		clip = UnitAnimations.REAP
 	elif _target_resource.fish:
 		clip = UnitAnimations.FISH
-	elif _target_resource.berries:
+	elif _target_resource.berries or _target_resource.is_beached():
 		clip = UnitAnimations.GATHER
 	else:
 		clip = UnitAnimations.BUTCHER

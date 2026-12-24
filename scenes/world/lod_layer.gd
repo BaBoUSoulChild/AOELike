@@ -108,7 +108,7 @@ static func icon_for(n: ResourceNode) -> Texture2D:
 		ResourceNode.Type.STONE:
 			return preload("res://assets/shared/ui/icon_stone.png")
 		ResourceNode.Type.FOOD:
-			return preload("res://assets/shared/ui/icon_food.png") if n.berries or n.fish else null
+			return preload("res://assets/shared/ui/icon_food.png") if n.berries or n.fish or n.debris else null
 	return null
 
 func _draw() -> void:

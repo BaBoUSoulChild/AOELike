@@ -88,6 +88,7 @@ func _check_pick_up() -> void:
 	v.go_collect(pile, game._town_center.get_deposit_position())
 	check(v.activity() == "poisson" and v._food_clip() == UnitAnimations.GATHER, "il les ramasse à la main ; son icône : la mer")
 	check(game._occupied_tiles.has(tile), "le tas occupe sa tuile")
+	await _check_words(pile, v)
 	await wait_until(func() -> bool: return v._carry_amount > 0, 15.0)
 	check(v._carry_amount > 0 and v._carry_type == ResourceNode.Type.FOOD and v._carry_look == Shoal.CARRY_FISH,
 		"il rapporte de la nourriture, dans le panier du pêcheur")
@@ -95,6 +96,23 @@ func _check_pick_up() -> void:
 		pile.collect(pile.quantity)
 	await frames(2)
 	check(not is_instance_valid(pile) and not game._occupied_tiles.has(tile), "ramassé, le tas disparaît et libère sa tuile")
+
+## L'ordre se dit avec les mots de la plage, pas ceux de la chasse.
+func _check_words(pile: ResourceNode, v: Villager) -> void:
+	check(game.task_words(pile.position, "recolter") == "ramasser les coquillages"
+		and game.task_words(_piles(false)[0].position, "recolter") == "ramasser les poissons",
+		"hors de son métier, la question parle de coquillages ou de poissons, pas de gibier")
+	game._deselect_all()
+	v.set_selected(true)
+	game._camera.position = v.position
+	await frames(2)
+	game._bubbles.clear()
+	v._target_resource = null
+	game._handle_right_action(pile.position)
+	var bubble: SpeechBubble = game._bubbles.bubble_of(v)
+	check(v._target_resource == pile and bubble != null and bubble.kind == "ordre_plage", "il répond qu'il va à la plage (« %s »)" % (
+		bubble.text() if bubble != null else ""))
+	game._deselect_all()
 
 func nearest_villager(from: Vector2) -> Villager:
 	var best: Villager = null

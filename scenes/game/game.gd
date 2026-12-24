@@ -5640,6 +5640,8 @@ func task_words(world_pos: Vector2, task: String) -> String:
 		return "cueillir des baies"
 	if res.fish:
 		return "pêcher"
+	if res.is_beached():
+		return "ramasser les coquillages" if res.shells else "ramasser les poissons"
 	return ["couper du bois", "miner de l'or", "dépecer le gibier", "tailler la pierre",
 		"extraire le métal céleste"][res.resource_type]
 
@@ -5730,6 +5732,8 @@ func _do_right_action(world_pos: Vector2) -> void:
 		if res.fish:
 			reply = "ordre_peche"
 			narrate("premiere_peche")
+		elif res.is_beached():
+			reply = "ordre_plage"
 		_order_reply("ordre_moisson" if res.farm != null else ("ordre_baies" if res.berries else reply), workers)
 		return
 	# un champ en chaume : on le ressème, puis on le moissonne (#71)

@@ -998,6 +998,15 @@ La vue du mode Histoire (`StoryGuide`, « La vue d'ensemble ») : `_plan_wide` c
 - Une quête qui se passe ailleurs porte la clé `lieu` : la carte du monde montre où elle attend.
 - `_story_index` répare les parties enregistrées par la PR #272 après « À suivre… », qui avaient oublié la quête attendue.
 
+## Sprint pilote (#287, 24/12)
+Trois tickets enchaînés par une tâche planifiée, réunis dans la branche `claude/sprint-pilote` ; une seule PR finale vers `main`.
+
+### Ce qui est livré
+- **#207, « Poser » et « Annuler » au doigt** : `Charte.style_action_button` (couleur pleine, contour crème, gris si désactivé), `Game._layout_place_buttons` (en bas au centre, au-dessus de la barre d'aide, à gauche de la mini-carte). Pendant la pose, `_update_place_buttons` passe à chaque image : au doigt, il revoit si l'emplacement est libre et grise « Poser ». Les deux boutons sont des obstacles pour le narrateur (qui passe en haut) et pour la flèche du tutoriel. Test : `test_place_buttons`. Capture : [au téléphone](captures/poser-annuler.png).
+
+### Points à surveiller
+- Les 60 pixels sont ceux du jeu (écran de 960 × 540) : sur un petit téléphone en paysage, les boutons font environ 43 points. À juger par le PO sur son téléphone.
+
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :
 - Tous les humains savent tout faire ; les classes ne diffèrent que par leurs valeurs (`resources/classes.cfg`, ±10 % par individu).

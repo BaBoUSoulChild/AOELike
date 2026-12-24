@@ -1895,6 +1895,7 @@ func move_ghost(world_pos: Vector2) -> void:
 	_ghost.position = footprint_center(tile, n)
 	_ghost.set_valid(can_place(_placing, tile))
 	_ghost.visible = true
+	_update_place_buttons()
 
 ## Clic (ou bouton de validation) : le chantier est posé là où est le fantôme.
 func confirm_placement() -> void:
@@ -2131,11 +2132,33 @@ func cancel_site(b: Building) -> void:
 	narrate("chantier_annule", {"batiment": b.the_name(), "rendu": Costs.text(back) if not back.is_empty() else "rien",
 		"part": roundi((1.0 - b.progress()) * 100.0)})
 
-## Au doigt : les boutons « Poser » et « Annuler » pendant la pose.
+## Au doigt : les boutons « Poser » et « Annuler » pendant la pose (#207).
+## « Poser » est grisé quand l'emplacement est refusé (fantôme rouge).
 func _update_place_buttons() -> void:
 	var on: bool = _placing != "" and _touch_mode
 	_place_confirm.visible = on
 	_place_cancel.visible = on
+	if not on:
+		return
+	# l'emplacement a pu se libérer ou se prendre depuis le dernier tap
+	if _ghost_has_spot:
+		var free: bool = can_place(_placing, _ghost_tile)
+		if free != _ghost.valid:
+			_ghost.set_valid(free)
+	_place_confirm.disabled = not _ghost_has_spot or not _ghost.valid
+	_layout_place_buttons()
+
+## En bas au centre, près du pouce : au-dessus de la barre d'aide (même sur
+## deux lignes), à gauche de la mini-carte quand elle est ouverte.
+func _layout_place_buttons() -> void:
+	var view: Vector2 = get_viewport().get_visible_rect().size
+	var total: float = _place_confirm.size.x + PLACE_BUTTON_GAP + _place_cancel.size.x
+	var left: float = (view.x - total) / 2.0
+	if _mini_map != null and _mini_map.is_shown():
+		left = minf(left, _mini_map.position.x - PLACE_BUTTON_MARGIN - total)
+	var bottom: float = minf(view.y + _help.offset_top, _help.get_global_rect().position.y) - PLACE_BUTTON_MARGIN
+	_place_confirm.position = Vector2(left, bottom - _place_confirm.size.y)
+	_place_cancel.position = Vector2(left + _place_confirm.size.x + PLACE_BUTTON_GAP, bottom - _place_cancel.size.y)
 
 ## Le menu de construction, la fiche du bâtiment, et les boutons de pose.
 func _build_construction_ui() -> void:
@@ -2174,19 +2197,24 @@ func _build_construction_ui() -> void:
 	_ghost = PlacementGhost.new()
 	_ghost.visible = false
 	add_child(_ghost)
-	var view: Vector2 = get_viewport().get_visible_rect().size
-	_place_confirm = _make_place_button("✓ Poser", Vector2(view.x / 2.0 - 124.0, 52.0))
+	_place_confirm = _make_place_button("✓ Poser", Charte.VERT_BOUTON)
 	_place_confirm.pressed.connect(confirm_placement)
-	_place_cancel = _make_place_button("✕ Annuler", Vector2(view.x / 2.0 + 8.0, 52.0))
+	_place_cancel = _make_place_button("✕ Annuler", Charte.ROUGE_SOMBRE)
 	_place_cancel.pressed.connect(_on_place_cancel)
 
-func _make_place_button(text: String, pos: Vector2) -> Button:
+## Taille des deux boutons de pose, assez grands pour le doigt, écart entre
+## eux et marge avec la barre d'aide et la mini-carte (en pixels).
+const PLACE_BUTTON_SIZE: Vector2 = Vector2(144.0, 60.0)
+const PLACE_BUTTON_GAP: float = 16.0
+const PLACE_BUTTON_MARGIN: float = 10.0
+
+func _make_place_button(text: String, color: Color) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE
-	b.add_theme_font_size_override("font_size", 18)
-	b.position = pos
-	b.custom_minimum_size = Vector2(116.0, 44.0)
+	Charte.style_action_button(b, color)
+	b.custom_minimum_size = PLACE_BUTTON_SIZE
+	b.size = PLACE_BUTTON_SIZE
 	b.visible = false
 	# passagers : ils n'existent que pendant la pose
 	b.add_to_group(NarratorBox.TRANSIENT_GROUP)
@@ -4327,7 +4355,7 @@ func _order_reply(kind: String, units: Array[Human]) -> void:
 ## mini-carte (#150) : il se pose entre eux, ou attend.
 func _set_narrator_blockers() -> void:
 	for c: Control in [_selection_panel, _build_menu, _building_panel, _cave_panel, marine.panel, _multi_bar, _mini_map,
-			_produce_button, _artisan_button, cataclysm_panel]:
+			_produce_button, _artisan_button, cataclysm_panel, _place_confirm, _place_cancel]:
 		if c != null:
 			_narrator_box.blockers.append(c)
 	# en haut, sous l'objectif de la partie
@@ -4474,6 +4502,9 @@ func help_text() -> String:
 	if _placing != "":
 		var what: String = "%s (%s)" % [BuildingCatalog.display_name_with(_placing, _placing_material),
 			Costs.text(BuildingCatalog.cost(_placing, _placing_material))]
+		if _touch_mode and _ghost_has_spot and not _ghost.valid:
+			return "%s · %s : tapez ailleurs · ✕ Annuler" % [what,
+				Marine.MSG_NOT_SHORE if Marine.is_shore_building(_placing) else MSG_NO_ROOM]
 		if _touch_mode:
 			return "%s · Tap : choisir l'emplacement · ✓ Poser · ✕ Annuler" % what
 		if bool(BuildingCatalog.sheet(_placing).get("en_ligne", false)):
@@ -5077,6 +5108,8 @@ func _process(delta: float) -> void:
 	_forge_tick(delta)
 	Trade.advance(delta)
 	_layout_left_panels()
+	if _placing != "":
+		_update_place_buttons()
 	_reveal_selection(delta / maxf(0.01, Engine.time_scale))
 	_refresh_multi_bar()
 

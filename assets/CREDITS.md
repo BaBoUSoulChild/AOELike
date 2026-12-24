@@ -1,22 +1,27 @@
-# Crédits assets — Sprint 3 (placeholders)
+# Crédits des assets
 
-Ces assets remplacent les losanges colorés du Sprint 2. Ce sont des
-placeholders en attendant les packs pixel art dédiés à chaque civilisation
-(voir `CONTRIBUTING_ART.md`).
+Tous les dessins, musiques et bruitages du jeu sont faits maison, par des scripts rangés dans
+`tools/`. Seules les polices viennent d'ailleurs. Pour changer un asset, modifier son script puis le
+relancer depuis la racine du dépôt, ou retoucher le dessin dans l'atelier (`tools/pixel-editor/`).
 
-## Terrain — `assets/shared/terrain/`
+## Dessins — `assets/shared/`
 
-- `grass_atlas.png` : herbe pixel art maison (prairie pastel du nouveau style), générée par
-  `tools/terrain/generate_grass.py` (un pré continu découpé en 8x8 losanges
-  qui se raccordent sans couture). Aucune attribution requise. Pour changer
-  le motif, modifier le script puis le relancer depuis la racine du repo.
+| Dossier | Contenu | Scripts |
+|---|---|---|
+| `terrain/` | herbe, texture du sol | `tools/terrain/` |
+| `units/` | humains, animaux, personnages du mode Histoire | `tools/pixel-art/` |
+| `buildings/` | bâtiments, chantiers, dégâts, neige | `tools/pixel-art/` |
+| `boats/` | barques et navires | `tools/pixel-art/` |
+| `resources/` | arbres, rochers, baies, débris | `tools/pixel-art/` |
+| `world/` | grotte | `tools/pixel-art/` |
+| `ambience/` | nuages, oiseaux, papillons, feuilles, touffes d'herbe | `tools/pixel-art/` |
+| `fx/` | flèche, éclats des coups | `tools/pixel-art/` |
+| `ui/` | icônes, portraits, têtes de la vue de loin, carte du monde | `tools/pixel-art/` |
 
-## Ressources, bâtiments, unités — `assets/shared/resources/`, `buildings/`, `units/`
+## Musique et bruitages — `assets/shared/audio/`
 
-- arbres (`tree_<espèce>_<taille>.png`), `gold_rock.png`, `town_center.png`, `villager.png` :
-  pixel art généré par script (Pillow), dessins maison — aucune
-  attribution requise. À remplacer par des assets communautaires conformes
-  à `CONTRIBUTING_ART.md`.
+`musique/` et `bruitages/` : composés pour le jeu dans `tools/music/partitions.py`, joués par le moteur
+8 bits `tools/music/chiptune.py` et exportés par `tools/music/build.py`.
 
 ## Polices — `assets/fonts/`
 
@@ -25,4 +30,7 @@ placeholders en attendant les packs pixel art dédiés à chaque civilisation
 
 ## Licence
 
-CC0 1.0 Universal — http://creativecommons.org/publicdomain/zero/1.0/
+- Dessins : CC0 1.0 Universal — http://creativecommons.org/publicdomain/zero/1.0/
+- Polices : leurs propres licences, ci-dessus.
+- Musique et bruitages : tous droits réservés. Pas de réutilisation hors du jeu sans l'accord du
+  propriétaire du projet.

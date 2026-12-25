@@ -860,6 +860,12 @@ Toutes celles des tickets, dans les fichiers cités. Choix de Claude à confirme
 - Le rouge d'une cible, l'effacement après un ordre au doigt et la couleur gardée la nuit n'ont pas changé.
 - Tests : `test_selection_ring`. Images et film : `/mnt/project-files/anneau-selection/`.
 
+## Les poissons en pixel art (25/12)
+- Retour du PO, capture de « Partir en mer » à l'appui : les poissons, un losange et un triangle tracés par le jeu, ne respectaient pas le style. Même règle que pour l'anneau : des dessins à l'échelle 1, jamais tournés.
+- `make_shoal.py` écrit `fish_swim.png`, `fish_swim_small.png`, `fish_jump.png` et `fish_caught.png` (`assets/shared/fx/`), ajoutés à l'atelier. `Shoal.direction_row` choisit la ligne de la planche ; `Shoal.FLAT` doit rester égal à `FLAT` du script. Le banc tourne un peu plus large qu'avant, pour que les poissons se chevauchent moins ; la zone de clic n'a pas changé.
+- Le fil de la canne reste un trait fin tracé par le jeu.
+- Tests : `test_fishing`. Images et film : `/mnt/project-files/poissons-pixel-art/`.
+
 ## L'or, la pierre et le marché (22/12, décisions 100 et 101)
 - Constat (120 cartes, avant) : 3 200 or et 4 500 pierre par carte ; une ville, les recherches, 20 combattants et 3 navires demandent 2 165 or, 3 585 avec la forge et la moitié de l'armée à remplacer. Rien ne renouvelait l'or.
 - Rochers à 100 (`carte.cfg [gisements] quantite`), filons du séisme compris. `MapGen._deposit_spot` : 120 m au moins (`distance_min`), loin du camp ennemi (`distance_camp`) ; `_fair_start` : 3 rochers de chaque vers 50 m. Ils ne sont plus retirés sous l'interface du départ, car ils sont comptés. Sur une petite carte, la distance est réduite (30 % du côté).

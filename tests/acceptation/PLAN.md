@@ -503,6 +503,10 @@ Sprint 15 : la fluidité réelle (le rendu logiciel de la recette ne la mesure p
 Sprint 16 : une partie de Survie jouée en entier jusqu'à la victoire (30 minutes ; couverte par `test_waves`).
 Sprint 17 : le tutoriel au doigt (consignes et flèches vérifiées par `test_tutorial`, V1 sur ordinateur, téléphone en bêta).
 
+## Les poissons en pixel art (25/12)
+- A : `test_fishing` (dessins, directions).
+- B1 : quête « Partir en mer », zoom au plus près : les poissons du banc ont une tête, des nageoires et une queue qui bat, et regardent où ils nagent ; celui qui saute et celui de la ligne sont argentés.
+
 ## Mode Histoire : la bannière sous un buisson (24/12)
 
 - A : `test_story_banniere` (un buisson plein, un buisson cueilli, une maison sur la bannière : Ewen y va et la quête avance), puis tous les `test_story_*`.

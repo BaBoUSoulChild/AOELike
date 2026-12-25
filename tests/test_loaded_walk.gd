@@ -40,7 +40,10 @@ func _check_clips() -> void:
 	check(moving, "les jambes bougent d'une image à l'autre")
 
 func _check_walk() -> void:
-	var h: Human = _person("villageois", game.TC_TILE + Vector2i(4, 8))
+	# en terrain dégagé : au pied de la Maison commune, il la contournait
+	# parfois, et ne montait plus tout droit
+	var start: Vector2i = game.TC_TILE + Vector2i(12, 8)
+	var h: Human = _person("villageois", start)
 	await frames(2)
 	park_others([h])
 	h._carry_amount = 10

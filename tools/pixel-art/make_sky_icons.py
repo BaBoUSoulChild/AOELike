@@ -11,13 +11,14 @@ Premières versions, à retoucher dans l'atelier (tools/pixel-editor) :
 relancer ce script écrase les retouches.
 """
 
+import art_paths
 import math
 import pathlib
 
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-UI = ROOT / "assets/shared/ui"
+UI = art_paths.UI
 S = 32
 
 # Nouveau style (docs/12-direction-artistique.md) : palette « Pop'n soir »,

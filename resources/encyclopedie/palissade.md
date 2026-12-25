@@ -1,6 +1,6 @@
 # La palissade
 
-![Un tronçon de palissade](res://assets/shared/buildings/palisade_article.png)
+![Un tronçon de palissade](res://assets/civilizations/bretons/buildings/palisade/palisade_article.png)
 
 ## Ce que c'est
 Un mur de pieux de bois, bâti tuile par tuile, qui protège le village des [ennemis](ennemis) et des [sangliers](sanglier).

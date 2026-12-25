@@ -1,6 +1,6 @@
 # L'artisan
 
-![](res://assets/shared/units/artisan.png)
+![](res://assets/civilizations/bretons/units/artisan/artisan.png)
 
 ## Ce que c'est
 Le bâtisseur de métier. Chemise bleue, tablier de cuir, marteau à la main : il bâtit vite et solide, et répare dix fois plus vite qu'un [villageois](villageois).

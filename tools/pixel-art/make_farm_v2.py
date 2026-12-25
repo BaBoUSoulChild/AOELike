@@ -23,6 +23,7 @@ Toile CANVAS, centre de l'emprise en ANCHOR ; Farm.SPRITE_OFFSET vaut
 CANVAS / 2 - ANCHOR. Le champ est plat : sa zone de clic est son emprise.
 """
 
+import art_paths
 import pathlib
 import random
 import sys
@@ -35,7 +36,7 @@ from twinbee import COL  # noqa: E402
 from make_house_v2 import sheet_rows  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 
 TILES = 8
 HALF = TILES * 1.5          # demi-emprise (m)

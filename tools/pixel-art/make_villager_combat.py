@@ -17,7 +17,7 @@ Ce sont des ébauches : elles se retouchent ensuite dans l'atelier de dessin
 (tools/pixel-editor), comme les autres dessins.
 
 Usage (depuis la racine du repo) :
-    python3 tools/pixel-art/make_villager_combat.py          # écrit dans assets/shared/units
+    python3 tools/pixel-art/make_villager_combat.py          # écrit dans assets/ (rangement : resources/dessins.cfg)
     python3 tools/pixel-art/make_villager_combat.py --out d  # écrit dans le dossier d
 
 Dépendance : Pillow.
@@ -28,6 +28,7 @@ sont réduits à leur taille d'affichage : relancer ce script tel quel donnerait
 des personnages trop petits. Ne pas le relancer avant de le passer au nouveau
 style.
 """
+import art_paths
 import argparse
 import io
 import math
@@ -87,7 +88,7 @@ def git_png(path: str) -> Image.Image:
 
 def body_frame(d: str) -> Image.Image:
     """Première image de marche (pieds posés), sans hache."""
-    return git_png(f"assets/shared/units/villager_walk_{d}.png").crop((0, 0, FW, FH))
+    return git_png(f"assets/civilizations/bretons/units/villager/villager_walk_{d}.png").crop((0, 0, FW, FH))
 
 
 def hand_centre(im: Image.Image, left: bool) -> tuple[float, float]:
@@ -312,7 +313,7 @@ def death_strip() -> Image.Image:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--out", type=Path, default=ROOT / "assets/shared/units")
+    parser.add_argument("--out", type=Path, default=art_paths.UNITS)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     for d in DIRS:

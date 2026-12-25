@@ -1,6 +1,6 @@
 # Bien commencer
 
-![](res://assets/shared/buildings/town_center.png)
+![](res://assets/civilizations/bretons/buildings/town_center/town_center.png)
 
 ## Ce que c'est
 Votre village commence autour de sa [Maison commune](town-center), avec {jeu.villageois_depart} villageois, {jeu.nourriture_depart} nourriture et {jeu.bois_depart} bois. Tout près, un bosquet de {jeu.buissons} buissons de [baies](nourriture) ; entre {carte.bois_min} et {carte.bois_max} m, un bois ; entre {carte.gisement_min} et {carte.gisement_max} m, un petit groupe de rochers d'[or](or) et un de [pierre](pierre). Toutes les parties commencent ainsi : la [carte](carte) change, le départ reste équitable.

@@ -14,7 +14,7 @@ func enter() -> void:
 	# de quoi embarquer tout le monde
 	for t: Array in value("navires", []):
 		var s := Sprite2D.new()
-		s.texture = load("res://assets/shared/boats/transport_monte_se.png")
+		s.texture = load("res://assets/civilizations/bretons/boats/transport/transport_monte_se.png")
 		s.offset = RaidBoat.SPRITE_OFFSET
 		s.position = HeronCamp.place(t)
 		game._units_container.add_child(s)

@@ -54,6 +54,8 @@ static var intensity: Intensity = Intensity.MEDIUM
 ## Volume de la musique et des bruitages : un indice de SOUND_SCALES.
 static var music_level: int = DEFAULT_SOUND_LEVEL
 static var sfx_level: int = DEFAULT_SOUND_LEVEL
+## Les sons de la nature (#59) : oiseaux, grillons, pluie, vent.
+static var nature_level: int = DEFAULT_SOUND_LEVEL
 static var climate: String = DEFAULT_CLIMATE
 ## La graine de la prochaine carte (#132) : 0, une carte au hasard. Elle se
 ## choisit dans les réglages de l'écran titre, ou par « Rejouer cette carte »
@@ -112,6 +114,7 @@ static func ensure_loaded() -> void:
 	climate = str(cfg.get_value("jeu", "climat", DEFAULT_CLIMATE))
 	music_level = clampi(int(cfg.get_value("son", "musique", DEFAULT_SOUND_LEVEL)), 0, SOUND_SCALES.size() - 1)
 	sfx_level = clampi(int(cfg.get_value("son", "bruitages", DEFAULT_SOUND_LEVEL)), 0, SOUND_SCALES.size() - 1)
+	nature_level = clampi(int(cfg.get_value("son", "nature", DEFAULT_SOUND_LEVEL)), 0, SOUND_SCALES.size() - 1)
 	mode = str(cfg.get_value("jeu", "mode", "survie"))
 	if not mode in MODES:
 		mode = "survie"
@@ -136,6 +139,7 @@ static func save() -> void:
 	cfg.set_value("jeu", "climat", climate)
 	cfg.set_value("son", "musique", music_level)
 	cfg.set_value("son", "bruitages", sfx_level)
+	cfg.set_value("son", "nature", nature_level)
 	cfg.set_value("jeu", "mode", mode)
 	cfg.set_value("jeu", "difficulte", difficulty)
 	cfg.set_value("jeu", "apocalypses", apocalypses)
@@ -211,6 +215,11 @@ static func set_sfx_level(value: int) -> void:
 	sfx_level = clampi(value, 0, SOUND_SCALES.size() - 1)
 	save()
 
+static func set_nature_level(value: int) -> void:
+	ensure_loaded()
+	nature_level = clampi(value, 0, SOUND_SCALES.size() - 1)
+	save()
+
 ## Volume de la musique, de 0 (coupée) à 1 (forte).
 static func music_scale() -> float:
 	return SOUND_SCALES[music_level]
@@ -218,6 +227,10 @@ static func music_scale() -> float:
 ## Volume des bruitages, de 0 (coupés) à 1 (forts).
 static func sfx_scale() -> float:
 	return SOUND_SCALES[sfx_level]
+
+## Volume de la nature, de 0 (coupée) à 1 (forte).
+static func nature_scale() -> float:
+	return SOUND_SCALES[nature_level]
 
 ## Dose de l'ambiance : 0 coupée, puis 0,5, 1 ou 1,6 selon l'intensité.
 static func ambience_scale() -> float:

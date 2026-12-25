@@ -8,7 +8,7 @@ class_name TownCenter
 ## Il n'est pas constructible : il est là dès le début, avec des fondations
 ## parfaites (#55).
 
-const TEXTURE: Texture2D = preload("res://assets/shared/buildings/town_center.png")
+const TEXTURE: Texture2D = preload("res://assets/civilizations/bretons/buildings/town_center/town_center.png")
 ## Dessins au nouveau style (tools/pixel-art/make_town_center_v2.py), à la
 ## bonne taille : emprise de 6 tuiles, échelle 1. Toile 800 × 780, centre
 ## de l'emprise en (400, 570).
@@ -19,11 +19,11 @@ const MAX_HP: float = 600.0
 ## États de dégâts (#45) : un dessin par état, à la même taille et au même
 ## ancrage (tirés par
 ## tools/pixel-art/make_town_center_v2.py).
-const TEX_DAMAGED: Texture2D = preload("res://assets/shared/buildings/town_center_damaged.png")
-const TEX_BURNING: Texture2D = preload("res://assets/shared/buildings/town_center_burning.png")
-const TEX_RUIN: Texture2D = preload("res://assets/shared/buildings/town_center_ruin.png")
+const TEX_DAMAGED: Texture2D = preload("res://assets/civilizations/bretons/buildings/town_center/town_center_damaged.png")
+const TEX_BURNING: Texture2D = preload("res://assets/civilizations/bretons/buildings/town_center/town_center_burning.png")
+const TEX_RUIN: Texture2D = preload("res://assets/civilizations/bretons/buildings/town_center/town_center_ruin.png")
 ## Négligé (#55), sous 50 % d'entretien : tiré par tools/pixel-art/make_town_center_v2.py.
-const TEX_NEGLECTED: Texture2D = preload("res://assets/shared/buildings/town_center_neglected.png")
+const TEX_NEGLECTED: Texture2D = preload("res://assets/civilizations/bretons/buildings/town_center/town_center_neglected.png")
 ## En feu : les flammes sortent de ces trous du toit (pixels du dessin).
 const FIRE_SPOTS: Array[Vector2] = [Vector2(225.0, 363.0), Vector2(554.0, 374.0), Vector2(362.0, 362.0)]
 ## Coût de référence (#53) : il n'est pas constructible, mais il vaut
@@ -62,7 +62,7 @@ const FOOTPRINT_HALF: Vector2 = Vector2(64.0, 32.0) * FOOTPRINT_TILES
 
 ## La nuit (#57), ses fenêtres s'éclairent : les vitres en jaune chaud, tirées
 ## du dessin par tools/pixel-art/make_town_center_v2.py.
-const TEX_LIGHTS: Texture2D = preload("res://assets/shared/buildings/town_center_lights.png")
+const TEX_LIGHTS: Texture2D = preload("res://assets/civilizations/bretons/buildings/town_center/town_center_lights.png")
 var _lights: Sprite2D = null
 
 func _init() -> void:

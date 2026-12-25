@@ -21,6 +21,8 @@ class_name Music
 const CFG_PATH: String = "res://resources/musique.cfg"
 const MUSIC_BUS: String = "Musique"
 const SFX_BUS: String = "Bruitages"
+## Les sons de la nature (AmbientSound).
+const NATURE_BUS: String = "Nature"
 ## La section « suite » qui veut dire : paix le jour, nuit la nuit.
 const CALM: String = "calme"
 ## Sans coup porté depuis ce nombre de secondes, et sans vague en cours, le
@@ -75,10 +77,10 @@ static func cfg() -> ConfigFile:
 		_cfg.load(CFG_PATH)
 	return _cfg
 
-## Les deux bus de son (Musique, Bruitages), créés au premier besoin, avec le
+## Les trois bus de son (Musique, Bruitages, Nature), créés au premier besoin, avec le
 ## volume choisi dans les réglages.
 static func ensure_buses() -> void:
-	for bus: String in [MUSIC_BUS, SFX_BUS]:
+	for bus: String in [MUSIC_BUS, SFX_BUS, NATURE_BUS]:
 		if AudioServer.get_bus_index(bus) == -1:
 			AudioServer.add_bus()
 			var i: int = AudioServer.bus_count - 1
@@ -86,11 +88,12 @@ static func ensure_buses() -> void:
 			AudioServer.set_bus_send(i, "Master")
 	apply_volumes()
 
-## Applique les volumes des réglages aux deux bus.
+## Applique les volumes des réglages aux trois bus.
 static func apply_volumes() -> void:
 	Settings.ensure_loaded()
 	_set_bus_level(MUSIC_BUS, Settings.music_scale())
 	_set_bus_level(SFX_BUS, Settings.sfx_scale())
+	_set_bus_level(NATURE_BUS, Settings.nature_scale())
 
 static func _set_bus_level(bus: String, scale: float) -> void:
 	var i: int = AudioServer.get_bus_index(bus)

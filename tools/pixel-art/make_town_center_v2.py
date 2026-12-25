@@ -12,7 +12,7 @@ Dessiné à sa taille d'affichage (docs/12-direction-artistique.md) : emprise
 de 6 × 6 tuiles (18 m), 30 pixels par mètre en hauteur, montré à l'échelle 1.
 Toile CANVAS, centre de l'emprise en ANCHOR.
 
-Écrit dans assets/shared/buildings/ : town_center.png, _neglected (mousse,
+Écrit dans assets/ (rangement : resources/dessins.cfg) : town_center.png, _neglected (mousse,
 fleurs fanées, taches), _damaged (tuiles arrachées, fissures, vitres
 cassées), _burning (trous plus grands et suie ; le jeu ajoute les flammes),
 _ruin (pans de murs bas, poutres tombées, tas de tuiles) et _lights (les
@@ -20,6 +20,7 @@ vitres allumées le soir, seules). Affiche les constantes à recopier dans
 scenes/entities/town_center.gd (zones de clic, points du feu).
 """
 
+import art_paths
 import pathlib
 import random
 import sys
@@ -31,7 +32,7 @@ import twinbee as tb  # noqa: E402
 from twinbee import COL  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 
 CANVAS = (800, 780)
 ANCHOR = (400, 570)

@@ -10,10 +10,10 @@ class_name WitchHut
 ## à la bonne taille (emprise de 2 tuiles, échelle 1) : toile 300 × 300,
 ## centre de l'emprise en (150, 200).
 const TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/buildings/witch_hut.png"),
-	preload("res://assets/shared/buildings/witch_hut_damaged.png"),
-	preload("res://assets/shared/buildings/witch_hut_burning.png"),
-	preload("res://assets/shared/buildings/witch_hut_ruin.png"),
+	preload("res://assets/civilizations/bretons/buildings/witch_hut/witch_hut.png"),
+	preload("res://assets/civilizations/bretons/buildings/witch_hut/witch_hut_damaged.png"),
+	preload("res://assets/civilizations/bretons/buildings/witch_hut/witch_hut_burning.png"),
+	preload("res://assets/civilizations/bretons/buildings/witch_hut/witch_hut_ruin.png"),
 ]
 const CANVAS: Vector2 = Vector2(300, 300)
 const ANCHOR: Vector2 = Vector2(150, 200)

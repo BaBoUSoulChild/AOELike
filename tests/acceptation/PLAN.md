@@ -489,6 +489,14 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B3 (#48) : envoyer un villageois au bois, puis à l'or : au retour, ses jambes bougent et sa charge se voit, quelle que soit la direction.
 - B4 (en ligne) : le PO, sur ordinateur et sur son téléphone : tracer une palissade au doigt (un tap au départ, un tap plus loin), faire défiler le menu « Construire », lire la zone annoncée.
 
+## Sprint 25 : ranger et commercer (#91 #87 #59, 25/12)
+
+- A : batterie complète (881 dessins déplacés : tout le jeu est concerné), dont `test_art_paths`, `test_currency`, `test_ambient_sound`.
+- B1 (#91) : dans le navigateur, lancer une partie de Survie et le mode Histoire : aucun dessin ne manque (ni bloc de couleur, ni erreur de chargement dans la console).
+- B2 (#87) : la Monnaie découverte, fiche du marché : frapper des pièces, le trésor paraît dans le bandeau. Une minute après, le marchand et son âne viennent du bord de la carte ; acheter, vendre, le voir repartir.
+- B3 (#59) : le son sort dans le navigateur ; menu de la partie, « Nature » coupée puis forte.
+- B4 (en ligne) : le PO, à l'oreille : les oiseaux au matin, les grillons à la nuit, la pluie et le vent ; dire s'ils sont trop forts ou trop présents.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')
@@ -531,3 +539,18 @@ Sprint 17 : le tutoriel au doigt (consignes et flèches vérifiées par `test_tu
 
 - A : `test_story_bandeau` (taille du cadre sur trois quêtes et avec la plus longue consigne, blason inchangé, boutons, « ⋯ », notifications dessous).
 - B3 (en ligne) : le PO, au téléphone : lire la consigne, toucher chaque bouton, ouvrir « ⋯ ».
+
+## Les démarches et l'entraînement (25/12)
+
+- A : `test_gaits` (dessins, choix de la démarche, séance), `test_loaded_walk`, `test_training`.
+- B1 : envoyer un groupe au loin : il court, puis marche en arrivant ; l'envoyer tout près : il marche. Le chevalier galope.
+- B2 : attaquer un pillard ou un sanglier : l'arme brandie, la poussière et les traits de vitesse jusqu'au contact, puis les coups habituels.
+- B3 : « S'entraîner » sur plusieurs métiers à la fois : ils font les mêmes exercices ensemble, l'outil posé.
+- B4 : un villageois chargé garde sa charge en main quand on l'envoie au loin.
+
+## L'intellectuel (25/12)
+
+- A : `test_scholar`, puis `test_gaits`, `test_loaded_walk`, `test_far_view`, `test_binoculars`.
+- B1 : mettre `chance_intellectuel = 1.0` dans `resources/classes.cfg`, produire un villageois : le toast, le narrateur et son portrait l'annoncent.
+- B2 : l'envoyer sur un chantier, un ennemi, une forge : il refuse d'un mot et ne bouge pas. À la bibliothèque et à l'observatoire : il y entre.
+- B3 : même réglage, produire un soldat : c'est aussi un intellectuel. Le laisser une minute sans rien faire : il s'éloigne, le dit, et sa fiche montre un moral plus bas. L'envoyer à la bibliothèque : une recherche finit en quelques secondes.

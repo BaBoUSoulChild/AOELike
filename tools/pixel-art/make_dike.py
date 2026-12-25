@@ -14,11 +14,12 @@ un par combinaison de voisins (bit 1 : voisin en x + 1, 2 : x − 1, 4 :
 y + 1, 8 : y − 1 ; aucun voisin : un bout de muret selon x), en planche de
 4 × 4 cases, comme le découpe scenes/entities/dike.gd.
 
-Écrit dans assets/shared/buildings/ : dike.png, dike_damaged.png (blocs
+Écrit dans assets/ (rangement : resources/dessins.cfg) : dike.png, dike_damaged.png (blocs
 tombés, brèches ; sert aussi en feu) et dike_ruin.png (un talus de blocs
 éboulés) ; et dike_gate.png, la porte (scenes/entities/dike_gate.gd). Affiche les constantes à recopier dans dike.gd (zones de clic).
 """
 
+import art_paths
 import pathlib
 import random
 import sys
@@ -32,7 +33,7 @@ import twinbee_rustique as tr  # noqa: E402
 from twinbee import COL  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 
 CELL = 160
 ANCHOR = (80, 116)

@@ -13,11 +13,12 @@ n'ajoute que des habits, des coiffures et des outils :
 - guide : on ne voit pas son visage, sous un capuchon prune.
 Ce sont des figurants (scenes/entities/extra.gd) : ils marchent, rien de plus.
 
-Écrit <qui>_walk_<direction>.png dans assets/shared/units/ (bandes de 4 images,
-cinq directions, les autres en miroir), et dans assets/shared/ui/ :
+Écrit <qui>_walk_<direction>.png dans assets/ (rangement : resources/dessins.cfg) (bandes de 4 images,
+cinq directions, les autres en miroir), et dans assets/ (idem)  :
 portrait_<qui>.png (aussi pour Nolwenn, Tanguy, Soizic et le pêcheur),
 far_<qui>.png (la tête vue de loin) et heron.png (le héron seul, blanc).
 """
+import art_paths
 import pathlib
 import sys
 
@@ -27,7 +28,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import make_far_heads as fh  # noqa: E402
 import make_humans_v2 as hm  # noqa: E402
 
-UI = hm.ROOT / "assets" / "shared" / "ui"
+UI = art_paths.UI
 VIEWS = ('s', 'se', 'e', 'ne', 'n')
 
 ## Le héron de Port-Héron, debout sur une patte, tourné vers la droite.

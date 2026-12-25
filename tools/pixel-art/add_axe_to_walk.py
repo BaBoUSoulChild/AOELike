@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Met la hache du villageois au repos dans sa main sur les 32 images de marche.
 
-Les bandes de marche (assets/shared/units/villager_walk_*.png) ont été dessinées
+Les bandes de marche (assets/civilizations/bretons/units/villager/villager_walk_*.png) ont été dessinées
 sans outil, alors que le sprite au repos tient une hache. Ce script reprend les
 pixels de cette hache et la place dans la main, image par image :
 - vues de face, de dos et de trois quarts : hache dressée le long du corps,
@@ -23,6 +23,7 @@ sont réduits à leur taille d'affichage : relancer ce script tel quel donnerait
 des personnages trop petits. Ne pas le relancer avant de le passer au nouveau
 style.
 """
+import art_paths
 import argparse
 from pathlib import Path
 from PIL import Image
@@ -31,7 +32,7 @@ ROOT = Path(__file__).resolve().parents[2]
 parser = argparse.ArgumentParser(description="Ajoute la hache aux images de marche du villageois.")
 parser.add_argument("--out", type=Path, help="dossier de sortie (par défaut : en place)")
 args = parser.parse_args()
-units = ROOT / "assets/shared/units"
+units = art_paths.UNITS
 out = args.out or units
 out.mkdir(parents=True, exist_ok=True)
 SKIN = {(217, 162, 115), (240, 199, 154), (168, 112, 74)}

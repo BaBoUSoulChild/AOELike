@@ -13,12 +13,13 @@
 - la caisse : six lames du ciel, bleues, sur de la paille.
 
 Dessinés à leur taille d'affichage (docs/12-direction-artistique.md) avec
-twinbee_rustique.Scene. Écrit dans assets/shared/buildings/ (heron_tent*.png)
+twinbee_rustique.Scene. Écrit dans assets/ (rangement : resources/dessins.cfg) (heron_tent*.png)
 et assets/shared/resources/ (carved_blocks_<0 à 2>.png, dike_model.png,
 field_forge.png, blade_chest.png). Affiche les
 constantes à recopier dans scenes/entities/heron_tent.gd.
 """
 
+import art_paths
 import math
 import pathlib
 import random
@@ -34,8 +35,8 @@ import twinbee_rustique as tr  # noqa: E402
 from twinbee import COL  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/buildings"
-DECOR = ROOT / "assets/shared/resources"
+OUT = art_paths.BUILDINGS
+DECOR = art_paths.RESOURCES
 
 CANVAS = (260, 260)
 ANCHOR = (130, 170)

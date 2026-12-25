@@ -15,10 +15,10 @@ signal occupants_changed(shelter: Shelter)
 ## la bonne taille (emprise de 3 tuiles, échelle 1) : toile 408 × 300,
 ## centre de l'emprise en (204, 196).
 const TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/buildings/shelter.png"),
-	preload("res://assets/shared/buildings/shelter_damaged.png"),
-	preload("res://assets/shared/buildings/shelter_burning.png"),
-	preload("res://assets/shared/buildings/shelter_ruin.png"),
+	preload("res://assets/civilizations/bretons/buildings/shelter/shelter.png"),
+	preload("res://assets/civilizations/bretons/buildings/shelter/shelter_damaged.png"),
+	preload("res://assets/civilizations/bretons/buildings/shelter/shelter_burning.png"),
+	preload("res://assets/civilizations/bretons/buildings/shelter/shelter_ruin.png"),
 ]
 const CANVAS: Vector2 = Vector2(408, 300)
 const ANCHOR: Vector2 = Vector2(204, 196)

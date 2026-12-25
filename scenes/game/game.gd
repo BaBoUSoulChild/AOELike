@@ -15,12 +15,13 @@ const ICON_WOOD: Texture2D = preload("res://assets/shared/ui/icon_wood.png")
 const ICON_GOLD: Texture2D = preload("res://assets/shared/ui/icon_gold.png")
 ## Le métal céleste des météorites (#77).
 const ICON_METAL: Texture2D = preload("res://assets/shared/ui/icon_metal.png")
+const ICON_COIN: Texture2D = preload("res://assets/shared/ui/icon_coin.png")
 const ICON_STONE: Texture2D = preload("res://assets/shared/ui/icon_stone.png")
 const ICON_FOOD: Texture2D = preload("res://assets/shared/ui/icon_food.png")
 const ICON_POP: Texture2D = preload("res://assets/shared/ui/icon_population.png")
 const ICON_MOON: Texture2D = preload("res://assets/shared/ui/sky_moon.png")
 const ICON_SUN: Texture2D = preload("res://assets/shared/ui/sky_sun.png")
-const PORTRAIT_VILLAGER: Texture2D = preload("res://assets/shared/ui/portrait_villager.png")
+const PORTRAIT_VILLAGER: Texture2D = preload("res://assets/civilizations/bretons/units/villager/portrait_villager.png")
 const ICON_BINOCULARS: Texture2D = preload("res://assets/shared/ui/icon_binoculars.png")
 const HUD_ICON_SIZE: float = 32.0
 
@@ -158,6 +159,9 @@ var _stone: int = Carte.starting_stock("pierre")
 ## forger armes et armures (#86). Montré dans la barre dès qu'on en a eu.
 var _metal: int = 0
 var _metal_seen: bool = false
+## Le trésor du village (#87) : ses pièces ; montré dès qu'il en a eu.
+var _coins: int = 0
+var _coins_seen: bool = false
 ## Nourriture (#52) : baies, carcasses, gibier, fermes. Elle paie le
 ## villageois (#148), le soldat et le chevalier, et le village la mange (#68).
 var _food: int = STARTING_FOOD
@@ -209,6 +213,8 @@ var _wood_value: Label = null
 var _gold_value: Label = null
 var _metal_value: Label = null
 var _metal_icon: TextureRect = null
+var _coin_value: Label = null
+var _coin_icon: TextureRect = null
 var _stone_value: Label = null
 var _food_value: Label = null
 var _pop_value: Label = null
@@ -325,6 +331,8 @@ var weather: Weather = null
 ## La musique et les bruitages (8 bits) : le chef d'orchestre. Absent de la
 ## carte de l'écran titre (showcase), qui reste muette.
 var music: Music = null
+## Les sons de la nature (#59) : vent, pluie, oiseaux, grillons.
+var nature_sound: AmbientSound = null
 ## Le climat de la carte (#72), choisi à l'écran titre : il décide des
 ## saisons, de leur météo, de leur froid et du décor.
 var climate: Climate = null
@@ -415,6 +423,7 @@ func _ready() -> void:
 	_build_climate()
 	_plan_map()
 	_generate_tilemap()
+	_build_caravan()
 	_build_ground()
 	_build_marine()
 	_register_water()
@@ -1015,6 +1024,12 @@ func _build_music() -> void:
 	music.name = "Musique"
 	add_child(music)
 	music.start(clock.is_night())
+	nature_sound = AmbientSound.new()
+	nature_sound.name = "Nature"
+	nature_sound.clock = clock
+	nature_sound.weather = weather
+	nature_sound.music = music
+	add_child(nature_sound)
 
 ## Un bruitage à cet endroit du monde (Vector2.INF : partout).
 func play_sfx(sound: String, at: Vector2 = Vector2.INF, volume_db: float = 0.0) -> void:
@@ -1506,6 +1521,8 @@ func _portrait(class_id: String) -> Texture2D:
 	match class_id:
 		"artisan":
 			return Artisan.PORTRAIT
+		"intellectuel":
+			return Scholar.PORTRAIT
 		"soldat":
 			return Soldier.PORTRAIT
 		"archer":
@@ -1540,7 +1557,54 @@ static func death_text(v: Human) -> String:
 	var text: String = "%s est mort%s" % [v.get_display_name(), "e" if v.is_female() else ""]
 	return text + " de vieillesse" if v.died_of_age else text
 
+## Un personnage produit, quel que soit son métier, se révèle parfois être un
+## intellectuel (demande du PO, 25/12) :
+## une chance sur cent, davantage quand le village grandit
+## (UnitStats.scholar_chance). Jamais dans le tutoriel ni dans l'Histoire, qui
+## le fera venir au bon moment.
+var scholars_enabled: bool = true
+
+func scholar_chance() -> float:
+	if not scholars_enabled or mode in [MODE_TUTORIAL, MODE_STORY]:
+		return 0.0
+	return UnitStats.scholar_chance(scout_total())
+
+## Un intellectuel dont personne ne s'occupe part s'isoler, à une vingtaine de
+## mètres de là où il est. Pas dans le tutoriel ni dans l'Histoire.
+const SOLITUDE_TILES: float = 7.0
+
+func _on_scholar_withdrawing(s: Scholar) -> void:
+	if mode in [MODE_TUTORIAL, MODE_STORY]:
+		return
+	s.withdraw(_lonely_spot(s))
+	speak(s, "isolement")
+	narrate("intellectuel_isole", {}, s)
+	notify(ToastStack.Category.PRODUCTION, "%s s'isole : %s a besoin de livres" % [s.get_display_name(), "elle" if s.is_female() else "il"], s.position)
+
+## L'endroit libre le plus loin de tout le monde, parmi douze autour de lui.
+func _lonely_spot(s: Scholar) -> Vector2:
+	var here: Vector2 = IsoUtils.screen_to_tile(s.position)
+	var best: Vector2 = s.position
+	var best_room: float = -1.0
+	for i: int in 12:
+		var t: Vector2i = IsoUtils.round_tile(here + Vector2.from_angle(TAU * i / 12.0) * SOLITUDE_TILES)
+		if not IsoUtils.in_bounds(t, Vector2i(MAP_W, MAP_H)) or _occupied_tiles.has(t):
+			continue
+		var at: Vector2 = _tile_to_screen(t.x, t.y)
+		if s.is_cut_off(at):
+			continue
+		var room: float = INF
+		for node: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
+			if node != s and node is Unit and not (node as Unit).is_dead():
+				room = minf(room, Echelle.ground_distance((node as Unit).position, at))
+		if room > best_room:
+			best = at
+			best_room = room
+	return best
+
 func _on_villager_produced(from: Building = null, class_id: String = "villageois") -> void:
+	if class_id != "intellectuel" and (from == null or from.is_own()) and randf() < scholar_chance():
+		class_id = "intellectuel"
 	tally["recrues"] += 1
 	var b: Building = from if from != null and not from.tiles.is_empty() else _town_center
 	var tile: Vector2i = spawn_tile(b) if b != null else _find_free_tile_near(TC_TILE)
@@ -2305,6 +2369,9 @@ func _build_construction_ui() -> void:
 	_building_panel.release_astronomer_requested.connect(func() -> void: release_astronomer(_selected_building as Observatory))
 	_building_panel.sky_text = sky_text
 	_building_panel.trade_requested.connect(func(res: String) -> void: trade_gold(_selected_building as Market, res))
+	_building_panel.mint_requested.connect(func() -> void: mint_coins(_selected_building as Market))
+	_building_panel.offer_requested.connect(func(id: String) -> void: deal(_selected_building as Market, id))
+	_building_panel.caravan = caravan
 	_building_panel.auto_renew_toggled.connect(func(on: bool) -> void:
 		auto_renew = on
 		if on:
@@ -2390,7 +2457,9 @@ func _layout_left_panels() -> void:
 	var tasks: Array[String] = selection_tasks()
 	# « Autres tâches » : construire ou s'entraîner, si l'un des deux manque
 	# (la récolte se donne au clic droit, pas dans la fiche)
-	var others: bool = not (tasks.has("construire") and tasks.has("entrainement"))
+	# mais pas pour l'intellectuel, qui ne sait faire ni l'un ni l'autre
+	var builders: bool = _selected_units.any(func(v: Human) -> bool: return is_instance_valid(v) and v.can_do("construire"))
+	var others: bool = not (tasks.has("construire") and tasks.has("entrainement")) and builders
 	_selection_panel.set_tasks(tasks.has("entrainement"), others, others_open)
 	# une autre sélection : sa fiche s'affiche en entier (#159)
 	if _selection_panel.collapsed and _selected_units != _collapsed_for:
@@ -2400,7 +2469,7 @@ func _layout_left_panels() -> void:
 		y = _selection_panel.position.y + _selection_panel.size.y + 6.0
 	# « Construire » : une tâche principale, ou ouvert sous « Autres tâches » (#162)
 	_build_menu.visible = not _selected_units.is_empty() and _placing == "" and not _selection_panel.collapsed \
-		and (tasks.has("construire") or others_open)
+		and (tasks.has("construire") or others_open) and builders
 	if _build_menu.visible:
 		_build_menu.set_secondary(not tasks.has("construire"))
 		_build_menu.refresh(can_afford)
@@ -2569,6 +2638,8 @@ func stock(res: String) -> int:
 			return _food
 		"metal":
 			return _metal
+		"pieces":
+			return _coins
 	return 0
 
 func _add_stock(res: String, n: int) -> void:
@@ -2583,6 +2654,8 @@ func _add_stock(res: String, n: int) -> void:
 			_food += n
 		"metal":
 			_metal += n
+		"pieces":
+			_coins += n
 
 func can_afford(cost: Dictionary) -> bool:
 	for res: String in cost:
@@ -2608,7 +2681,7 @@ func _missing_text(cost: Dictionary) -> String:
 	return ""
 
 func _resource_icon(res: String) -> Texture2D:
-	return {"bois": ICON_WOOD, "pierre": ICON_STONE, "or": ICON_GOLD, "nourriture": ICON_FOOD, "metal": ICON_METAL}.get(res, null)
+	return {"bois": ICON_WOOD, "pierre": ICON_STONE, "or": ICON_GOLD, "nourriture": ICON_FOOD, "metal": ICON_METAL, "pieces": ICON_COIN}.get(res, null)
 
 ## Le prix d'un villageois (#148 : 50 nourriture), lu dans classes.cfg.
 func villager_cost() -> Dictionary:
@@ -3121,7 +3194,7 @@ func order_forge(forge: Forge, chosen: Array[Human] = []) -> Array[Human]:
 		if v.can_wear_gear():
 			if v.lacks_gear():
 				wearers.append(v)
-		else:
+		elif v.can_do("forger"):
 			smiths.append(v)
 	if not wearers.is_empty():
 		if not forge.has_stock():
@@ -3280,6 +3353,85 @@ func trade_gold(market: Market, res: String) -> bool:
 		"baisse": roundi(Trade.cooldown() / 60.0)})
 	_update_resource_label()
 	return true
+
+# -------------------------------------------------------------------------------
+# La monnaie et le marchand de passage (#87)
+# -------------------------------------------------------------------------------
+var caravan: Caravan = null
+
+func _build_caravan() -> void:
+	caravan = Caravan.new()
+	caravan.name = "Marchand"
+	caravan.setup(self)
+	add_child(caravan)
+	caravan.came.connect(func() -> void:
+		notify(ToastStack.Category.WORLD, "Un marchand arrive au loin, avec son âne", caravan.merchant.position, ICON_COIN)
+		narrate("marchand_en_route"))
+	caravan.settled.connect(func() -> void:
+		notify(ToastStack.Category.PRODUCTION, "Le marchand est au marché, pour %d minutes" % roundi(caravan.left / 60.0),
+			caravan.merchant.position, ICON_COIN)
+		narrate("marchand_arrive", {"duree": roundi(caravan.left / 60.0)})
+		play_sfx("piece", caravan.merchant.position))
+	caravan.went.connect(func() -> void: narrate("marchand_part"))
+
+func _can_deal(market: Market) -> bool:
+	return market != null and is_instance_valid(market) and market.is_own() and market.is_open()
+
+## Frapper des pièces au marché, une fois la monnaie découverte.
+func mint_coins(market: Market) -> bool:
+	if not _can_deal(market) or not Techniques.is_known(Caravan.TECHNIQUE):
+		return false
+	var cost: Dictionary = Caravan.mint_cost()
+	if not can_afford(cost):
+		notify(ToastStack.Category.REFUSAL, _missing_text(cost), market.position)
+		return false
+	pay(cost)
+	refund({"pieces": Caravan.mint_coins()})
+	notify(ToastStack.Category.HARVEST, "+%d pièces frappées" % Caravan.mint_coins(), market.position, ICON_COIN)
+	narrate("frappe", {"pieces": Caravan.mint_coins(), "cout": Costs.text(cost)})
+	play_sfx("piece", market.position)
+	return true
+
+## Une affaire avec le marchand : on lui achète (vente.…) ou on lui vend
+## (achat.…). Chaque marchandise une seule fois par passage.
+func deal(market: Market, id: String) -> bool:
+	if not _can_deal(market) or not caravan.has_offer(id):
+		return false
+	var cost: Dictionary = Caravan.price(id)
+	if not can_afford(cost):
+		notify(ToastStack.Category.REFUSAL, _missing_text(cost), market.position)
+		return false
+	pay(cost)
+	caravan.conclude(id)
+	if Caravan.is_sale(id):
+		refund(Caravan.value(id, "stock", {}))
+		_use_ware(id)
+	else:
+		refund({"pieces": int(Caravan.value(id, "pieces", 0))})
+	notify(ToastStack.Category.HARVEST, "Affaire conclue : %s" % Caravan.text(id), market.position, ICON_COIN)
+	narrate("affaire", {"affaire": Caravan.text(id)})
+	play_sfx("piece", market.position)
+	return true
+
+## Ce que change une marchandise rare.
+func _use_ware(id: String) -> void:
+	var force: float = float(Caravan.value(id, "force", 0.0))
+	match str(Caravan.value(id, "effet", "")):
+		"fete":
+			for v: Human in _villagers:
+				v.mood.feel("fete")
+		"soin":
+			for v: Human in _villagers:
+				if is_instance_valid(v) and not v.is_dead():
+					v.health.heal(v.health.max_hp * force / 100.0)
+					v.life.fitness = minf(100.0, v.life.fitness + float(Caravan.value(id, "sante", 0.0)))
+		"savoir":
+			var found: String = Techniques.advance(force)
+			if found != "":
+				_on_discovery(found)
+		"arme":
+			var smithy: Forge = forges()[0]
+			smithy.stock["arme"] = int(smithy.stock.get("arme", 0)) + 1
 
 ## Un soldat, un archer ou un chevalier s'est équipé : le narrateur et sa bulle.
 func _on_equipped(h: Human, weapon: bool, armor: bool) -> void:
@@ -4070,6 +4222,8 @@ func _adopt_human(v: Human, pos: Vector2) -> Human:
 	v.suffering_started.connect(_on_suffering)
 	v.healed.connect(_on_healed)
 	v.trained.connect(_on_trained)
+	if v is Scholar:
+		(v as Scholar).withdrawing.connect(_on_scholar_withdrawing)
 	v.workshop_full.connect(func(u: Human, w: Workshop) -> void:
 		var msg: String = MSG_LIBRARY_FULL if w is Library else (MSG_OBSERVATORY_FULL if w is Observatory else MSG_FORGE_FULL)
 		notify(ToastStack.Category.REFUSAL, msg % w.capacity(), w.position)
@@ -4157,6 +4311,8 @@ func _make_human(class_id: String) -> Human:
 	match class_id:
 		"artisan":
 			return Artisan.new()
+		"intellectuel":
+			return Scholar.new()
 		"heros":
 			return Hero.new()
 		"soldat":
@@ -4850,19 +5006,24 @@ func _update_resource_label() -> void:
 		_stone_value.text = str(_stone)
 		_gold_value.text = str(_gold)
 		_food_value.text = str(_food)
-		# le métal céleste (#77) : seulement une fois qu'on en a vu
+		# le métal céleste (#77) et les pièces (#87) : seulement une fois qu'on en a eu
 		_metal_seen = _metal_seen or _metal > 0
-		if _metal_value != null:
+		_coins_seen = _coins_seen or _coins > 0
+		if _metal_value != null and _coin_value != null:
 			_metal_value.text = str(_metal)
-			if _metal_icon.visible != _metal_seen:
+			_coin_value.text = str(_coins)
+			if _metal_icon.visible != _metal_seen or _coin_icon.visible != _coins_seen:
 				_metal_value.visible = _metal_seen
 				_metal_icon.visible = _metal_seen
-				# une colonne de plus : les autres se serrent un peu, pour ne pas
+				_coin_value.visible = _coins_seen
+				_coin_icon.visible = _coins_seen
+				# des colonnes de plus : les autres se serrent un peu, pour ne pas
 				# passer sous le bouton « Encyclopédie »
+				var more: int = int(_metal_seen) + int(_coins_seen)
 				var bar := _metal_value.get_parent() as HBoxContainer
-				bar.add_theme_constant_override("separation", 4 if _metal_seen else 6)
-				for l: Label in [_wood_value, _stone_value, _gold_value, _metal_value, _food_value]:
-					l.custom_minimum_size.x = 40.0 if _metal_seen else 52.0
+				bar.add_theme_constant_override("separation", [6, 4, 3][more])
+				for l: Label in [_wood_value, _stone_value, _gold_value, _metal_value, _coin_value, _food_value]:
+					l.custom_minimum_size.x = [52.0, 40.0, 32.0][more]
 		if _food_use != null:
 			_food_use.visible = eating and food_use() > 0
 			_food_use.text = "−%d/mois" % food_use()
@@ -4899,6 +5060,10 @@ func _build_resource_bar() -> void:
 	_metal_icon = bar.get_child(_metal_value.get_index() - 1) as TextureRect
 	_metal_value.visible = false
 	_metal_icon.visible = false
+	_coin_value = _add_resource_entry(bar, ICON_COIN, "Trésor : pièces en métal céleste")
+	_coin_icon = bar.get_child(_coin_value.get_index() - 1) as TextureRect
+	_coin_value.visible = false
+	_coin_icon.visible = false
 	_food_value = _add_resource_entry(bar, ICON_FOOD, "Nourriture")
 	# ce que le village mange par mois (#68), en petit à côté
 	_food_use = Label.new()
@@ -4929,7 +5094,7 @@ func _build_resource_bar() -> void:
 ## suivant ne clignote pas dans le compte. La ligne « Inactifs » de la liste
 ## des jumelles, au bout du bandeau des ressources, donne leur nombre ; elle
 ## (ou la touche ,) sélectionne le suivant et centre la vue sur lui.
-const IDLE_CLASSES: Array[String] = ["villageois", "artisan"]
+const IDLE_CLASSES: Array[String] = ["villageois", "artisan", "intellectuel"]
 const IDLE_DELAY: float = 2.0
 const IDLE_REFRESH: float = 0.25
 ## Le narrateur l'explique la première fois qu'un villageois se retrouve sans
@@ -4968,7 +5133,7 @@ func _build_idle_button(bar: HBoxContainer) -> void:
 ## centre la vue sur lui ; les clics suivants passent au suivant, puis
 ## reviennent au premier. La liste reste ouverte pour défiler ; un nouveau
 ## clic sur les jumelles (ou Échap) la referme.
-const SCOUT_CLASSES: Array[String] = ["villageois", "artisan", "soldat", "archer", "chevalier"]
+const SCOUT_CLASSES: Array[String] = ["villageois", "artisan", "intellectuel", "soldat", "archer", "chevalier"]
 ## La ligne des inactifs dans la liste des jumelles.
 const SCOUT_IDLE: String = "inactifs"
 var _scout_button: Button = null
@@ -5825,6 +5990,8 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	# le métier obéissent, les autres attendent une confirmation (session de
 	# test de la V1)
 	var task: String = order_task_at(world_pos)
+	if _none_able(world_pos, task):
+		return
 	var off: Array[Human] = off_class(_selected_units, task)
 	if off.is_empty():
 		_do_right_action(world_pos)
@@ -5836,6 +6003,24 @@ func _handle_right_action(world_pos: Vector2) -> void:
 		_do_right_action(world_pos)
 		_selected_units = keep
 	_ask_off_class(off, world_pos, task)
+
+## L'intellectuel qu'on envoie bâtir, se battre ou forger le dit et ne bouge
+## pas ; les autres de la sélection obéissent. Vrai si personne ne sait le
+## faire : l'ordre s'arrête là, sauf s'il y a autre chose à faire sur place
+## (se soigner à l'hôpital, déposer sa charge).
+func _none_able(world_pos: Vector2, task: String) -> bool:
+	var wanted: String = task
+	var b: Building = _building_at(world_pos)
+	if _hostile_unit_at(world_pos) != null or (b != null and not b.is_own() and not b.is_ruined()):
+		wanted = "combattre"
+	elif task == "" and b is Forge:
+		wanted = "forger"
+	var unable: Array[Human] = _selected_units.filter(func(v: Human) -> bool:
+		return is_instance_valid(v) and wanted != "" and not v.can_do(wanted))
+	if unable.is_empty():
+		return false
+	speak(unable[0], "refus_intellectuel")
+	return unable.size() == _selected_units.size() and not (b is Hospital or b is Camp or b == _town_center)
 
 ## La tâche que donnerait un clic droit ici : « recolter », « construire »
 ## (bâtir ou réparer), ou "" (se déplacer, attaquer, déposer…).
@@ -5860,7 +6045,8 @@ func off_class(units: Array[Human], task: String) -> Array[Human]:
 		return out
 	for v: Human in units:
 		# Ewen aide tout le monde (mode Histoire) : on ne lui demande pas
-		if is_instance_valid(v) and v.class_id != "" and not v is Hero and not UnitStats.primary_tasks(v.class_id).has(task):
+		if is_instance_valid(v) and v.class_id != "" and not v is Hero and v.can_do(task) \
+				and not UnitStats.primary_tasks(v.class_id).has(task):
 			out.append(v)
 	return out
 

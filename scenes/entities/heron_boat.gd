@@ -10,7 +10,7 @@ class_name HeronBoat
 ## Elle a touché le sable.
 signal ashore(boat: HeronBoat)
 
-const ART: String = "res://assets/shared/boats/navire_heron_%s_%s.png"
+const ART: String = "navire_heron_%s_%s"
 ## Trois quarts de la taille des navires qui ont traversé la mer.
 const SCALE: float = 0.75
 
@@ -52,7 +52,7 @@ func disembark() -> Array[Human]:
 func _views() -> Array[Texture2D]:
 	var state: String = "vide0" if landed_here and not leaving else "monte%d" % (floori(_row / ROW_TIME * ROW_BEATS) % ROW_BEATS)
 	if not _looks.has(state):
-		_looks[state] = ["e", "se", "s", "ne", "n"].map(func(d: String) -> Texture2D: return load(ART % [state, d]))
+		_looks[state] = ["e", "se", "s", "ne", "n"].map(func(d: String) -> Texture2D: return Art.texture("boats", ART % [state, d]))
 	var out: Array[Texture2D] = []
 	out.assign(_looks[state])
 	return out

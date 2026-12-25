@@ -85,6 +85,28 @@ static func primary_tasks(id: String) -> Array[String]:
 			out.append(str(t))
 	return out
 
+## Sait-il faire cette tâche ? Non si elle est dans ses « interdits »
+## (classes.cfg) : l'intellectuel ne bâtit, ne se bat ni ne forge.
+static func can_do(id: String, task: String) -> bool:
+	return not (class_sheet(id).get("interdits", []) as Array).has(task)
+
+## Le savoir par seconde de cette classe à la bibliothèque, pour cette
+## intelligence. L'intellectuel cherche comme 100 villageois (classes.cfg, clé
+## recherche_fois) ; les autres apportent leur intelligence.
+static func knowledge(id: String, intelligence: float) -> float:
+	var times: float = float(class_sheet(id).get("recherche_fois", 0.0))
+	var usual: float = float(class_sheet(id).get("intelligence", 0.0))
+	if times <= 0.0 or usual <= 0.0:
+		return maxf(0.0, intelligence)
+	return times * float(class_sheet("villageois").get("intelligence", 4.0)) * maxf(0.0, intelligence) / usual
+
+## La chance qu'un personnage produit soit un intellectuel, dans un village
+## de ce nombre d'habitants : elle grandit avec lui (demande du PO, 25/12).
+static func scholar_chance(inhabitants: int) -> float:
+	var sheet: Dictionary = class_sheet("villageois")
+	var step: float = maxf(1.0, float(sheet.get("habitants_par_chance", 10)))
+	return clampf(float(sheet.get("chance_intellectuel", 0.0)) * maxf(1.0, inhabitants / step), 0.0, 1.0)
+
 ## Les tâches principales d'une sélection : celles d'au moins une de ses
 ## classes (un artisan et un soldat ensemble : construire et s'entraîner).
 static func primary_tasks_of(class_ids: Array) -> Array[String]:

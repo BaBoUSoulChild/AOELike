@@ -208,7 +208,7 @@ func _dawn() -> void:
 	_with_him.arrive()
 	_with_him.look = "corentin_libre"
 	_with_him.position = spot("corentin_digue")
-	_with_him.sit_down(load("res://assets/shared/units/corentin_assis.png"))
+	_with_him.sit_down(load("res://assets/story/corentin/corentin_assis.png"))
 	h._face(IsoUtils.tile_to_screen(0.0, 1.0))
 	guide.scene.zoom = 1.15
 	guide.scene.look = func() -> Vector2: return (_with_him.position + h.position) * 0.5

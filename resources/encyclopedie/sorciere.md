@@ -1,6 +1,6 @@
 # La sorcière
 
-![](res://assets/shared/ui/portrait_witch.png)
+![](res://assets/civilizations/bretons/units/witch/portrait_witch.png)
 
 ## Ce que c'est
 Une femme qui n'est pas du village. Elle vit seule dans une hutte, au milieu d'une forêt, comme les bêtes sauvages, et lit l'avenir dans la fumée de son chaudron. On ne la fait pas venir : elle s'installe d'elle-même, quelques minutes après le début d'une partie avec des [apocalypses](apocalypses). Son but : retourner les esprits des habitants pour renverser le village.

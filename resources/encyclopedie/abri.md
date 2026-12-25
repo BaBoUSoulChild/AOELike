@@ -1,6 +1,6 @@
 # L'abri
 
-![](res://assets/shared/buildings/shelter.png)
+![](res://assets/civilizations/bretons/buildings/shelter/shelter.png)
 
 ## Ce que c'est
 Une cave à demi enterrée sous un tertre d'herbe, avec une entrée de pierre. Le village s'y protège quand une [apocalypse](apocalypses) menace. Disponible dès le début.

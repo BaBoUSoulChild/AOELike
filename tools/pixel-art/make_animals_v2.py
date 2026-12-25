@@ -17,7 +17,7 @@ suit les règles du nouveau style :
 Le sanglier a 5 directions dessinées (e, se, s, ne, n), le jeu retourne les
 3 autres ; le lapin et le cerf sont de profil, tournés vers la droite.
 
-Écrit dans assets/shared/units/ :
+Écrit dans assets/ (rangement : resources/dessins.cfg) :
 - boar_<activité>_<d>.png (64 × 48, point au sol en (32, 33)) : idle (2),
   walk (4), attack (4), hurt (2), death (4), carcass et carcass_eaten (1) ;
   boarlet_<activité>_<d>.png, le marcassin roux rayé de beige (décision du
@@ -28,6 +28,7 @@ Le sanglier a 5 directions dessinées (e, se, s, ne, n), le jeu retourne les
 Relancer ce script écrase les retouches faites dans l'atelier.
 """
 
+import art_paths
 import math
 import pathlib
 import sys
@@ -40,7 +41,7 @@ import make_boar as mb  # noqa: E402  (repère, rotations, modèle du sanglier)
 
 Part, rot_x, rot_y, rot_z = mb.Part, mb.rot_x, mb.rot_y, mb.rot_z
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-UNITS = ROOT / "assets/shared/units"
+UNITS = art_paths.UNITS
 ELEVATION = math.radians(30.0)
 LIGHT = np.array([-0.55, -0.4, 0.75])
 LIGHT = LIGHT / np.linalg.norm(LIGHT)

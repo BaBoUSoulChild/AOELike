@@ -1,6 +1,6 @@
 # Le mode Histoire
 
-![](res://assets/shared/ui/portrait_ewen.png)
+![](res://assets/story/ewen/portrait_ewen.png)
 
 ## Ce que c'est
 Une démonstration du jeu : la ville est déjà là, avec ses maisons en pierre, son armée, son port et ses bateaux, et tout le monde est au travail. Vous suivez **Ewen, « le jeune guerrier »** : de quête en quête, il découvre la ville et aide ceux qu'il rencontre. Le mode se choisit sur l'écran titre, au-dessus de « Jouer ».

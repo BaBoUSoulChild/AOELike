@@ -16,6 +16,7 @@ Usage (depuis la racine du repo) :
 
 Dépendance : Pillow.
 """
+import art_paths
 import argparse
 import random
 from pathlib import Path
@@ -23,7 +24,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-BUILDINGS = ROOT / "assets/shared/buildings"
+BUILDINGS = art_paths.BUILDINGS
 NAMES = []  # la Maison commune et la maison : make_town_center_v2.py, make_house_v2.py
 MOSS = [(74, 96, 46), (96, 122, 58), (58, 78, 38), (118, 140, 70)]
 GAP = (34, 26, 20)

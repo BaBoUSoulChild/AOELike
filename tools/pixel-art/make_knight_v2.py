@@ -12,15 +12,17 @@ prend la couleur du camp (comme la cotte du soldat). Cinq vues dessinées
 (e, se, s, ne, n) : le jeu retourne les trois autres. Images de 96 × 100,
 sabots à la ligne 97.
 
-Écrit dans assets/shared/units/ : knight.png (repos, de face),
+Écrit dans assets/ (rangement : resources/dessins.cfg) : knight.png (repos, de face),
 knight_idle_<d>.png (une image : le repos, comme les autres humains),
 knight_walk_<d>.png (4 images : le pas), knight_attack_<d>.png (6 images
 de 128 × 100, le geste des humains à pied ; seules avec --coups),
-knight_wave.png (4 images de face : le coucou ; seul avec --wave), knight_death.png (de profil, le
-cheval se couche sur le flanc) ; et assets/shared/ui/portrait_knight.png.
+knight_run.png et knight_charge.png (le galop, 5 vues de 8 images de 128 × 100 ;
+seuls avec --galop), knight_wave.png (4 images de face : le coucou ; seul avec --wave), knight_death.png (de profil, le
+cheval se couche sur le flanc) ; et assets/civilizations/bretons/units/knight/portrait_knight.png.
 Relancer ce script écrase les retouches faites dans l'atelier.
 """
 
+import art_paths
 import math
 import pathlib
 import sys
@@ -94,11 +96,13 @@ def _ellipse(g, cx, cy, rx, ry, ramp, light=(-0.6, -0.8)):
             g.put(x, y, c)
 
 
-def _leg(g, hip, phase, far, length=23):
-    """Une jambe de cheval : cuisse, canon, sabot ; `phase` balance le pied."""
-    foot_dx = 7 * math.sin(phase)
-    lift = max(0.0, 3 * math.cos(phase))       # le pied levé quand il revient
-    knee = (hip[0] + foot_dx * 0.4, hip[1] + length * 0.5)
+def _leg(g, hip, phase, far, length=23, reach=7, up=3, air=0):
+    """Une jambe de cheval : cuisse, canon, sabot ; `phase` balance le pied, de
+    `reach` cases, levé de `up` quand il revient (et de `air` au galop)."""
+    foot_dx = reach * math.sin(phase)
+    lift = max(0.0, up * math.cos(phase)) + air
+    # au galop, le genou monte quand le pied revient
+    knee = (hip[0] + foot_dx * 0.4 + (3 * max(0.0, math.cos(phase)) if reach > 7 else 0), hip[1] + length * 0.5 - lift * 0.3)
     foot = (hip[0] + foot_dx, GROUND - 2 - lift)
     col = 'a' if far else 'z'
     hm._thick(g, hip, knee, 2, col)
@@ -131,18 +135,37 @@ def _caparison(g, x0, x1, y0, y1, sag=3):
                 g.put(x, y, c)
 
 
+## Le galop, 8 images : le corps du cheval, plus bas (+) ou en l'air (-).
+GALLOP_BOB = [0, 1, 1, 0, -2, -4, -3, -1]
+
+
+def _front_lifts(f):
+    """Au galop, vu de face ou de dos : (corps, sabot gauche, sabot droit)."""
+    bob = GALLOP_BOB[f]
+    a, b = (max(0.0, math.sin((f - 1 - late) * math.pi / 4)) for late in (0, 0.9))
+    return bob, round(9 * a) + max(0, -bob), round(9 * b) + max(0, -bob)
+
+
 def horse_side(g, f, L=1.0, anim='walk'):
     """Le cheval de profil, tourné vers la droite (L < 1 : vu de trois quarts)."""
     bob = 1 if (anim == 'walk' and f in (1, 3)) else 0
     nod = 1 if (anim == 'idle' and f in (1, 2)) else 0
-    swish = [0, 2, 3, 1][f] if anim == 'idle' else [0, 1, 0, -1][f]
+    swish = [0, 2, 3, 1][f] if anim == 'idle' else [0, 1, 0, -1][f % 4]
     ph = f * math.pi / 2 if anim == 'walk' else 0.0
-    # jambes du côté loin d'abord
-    _leg(g, (CX + 16 * L, 34 + bob), ph + math.pi, True)
-    _leg(g, (CX - 16 * L, 34 + bob), ph, True)
+    # jambes du côté loin d'abord : devant, derrière ; puis du côté proche
+    phases, stretch = [ph + math.pi, ph, ph, ph + math.pi], {}
+    if anim == 'gallop':
+        # les deux jambes de devant, puis les deux de derrière, presque ensemble
+        ph = f * math.pi / 4
+        bob, nod, swish = GALLOP_BOB[f], [0, 1, 2, 2, 1, 0, 0, 0][f], [7, 9, 10, 9, 7, 6, 5, 6][f]
+        phases = [ph + 0.7, ph + math.pi - 0.2, ph, ph + math.pi - 0.9]
+        stretch = {'reach': 13 * L, 'up': 8, 'air': max(0, -bob)}
+    _leg(g, (CX + 16 * L, 34 + bob), phases[0], True, **stretch)
+    _leg(g, (CX - 16 * L, 34 + bob), phases[1], True, **stretch)
     # queue
-    hm._thick(g, (CX - 26 * L, 24 + bob), (CX - 30 * L - swish, 46), 2, 'N')
-    hm._thick(g, (CX - 27 * L, 26 + bob), (CX - 31 * L - swish, 42), 0, 'V')
+    fly = 14 if anim == 'gallop' else 0                   # au galop, elle flotte derrière lui
+    hm._thick(g, (CX - 26 * L, 24 + bob), (CX - 30 * L - swish, 46 - fly), 2, 'N')
+    hm._thick(g, (CX - 27 * L, 26 + bob), (CX - 31 * L - swish, 42 - fly), 0, 'V')
     # corps
     _ellipse(g, CX, 28 + bob, 28 * L, 12, "azJT")
     # encolure et tête : la tête longue, penchée vers le bas, le bout du nez arrondi
@@ -169,8 +192,8 @@ def horse_side(g, f, L=1.0, anim='walk'):
         hm._thick(g, (x - 2, y), (x - 2, y + 2), 1, 'N')
     hm._thick(g, (hx, hy - 1), (hx + 2, hy + 1), 0, 'N')  # le toupet
     # jambes du côté proche
-    _leg(g, (CX + 16 * L, 36 + bob), ph, False)
-    _leg(g, (CX - 16 * L, 36 + bob), ph + math.pi, False)
+    _leg(g, (CX + 16 * L, 36 + bob), phases[2], False, **stretch)
+    _leg(g, (CX - 16 * L, 36 + bob), phases[3], False, **stretch)
     _caparison(g, round(CX - 22 * L), round(CX + 16 * L), 20 + bob, 36 + bob)
     return bob
 
@@ -181,6 +204,8 @@ def horse_front(g, f, anim='walk'):
     nod = 1 if (anim == 'idle' and f in (1, 2)) else 0
     lift = [0, 2, 0, 0][f] if anim == 'walk' else 0
     lift2 = [0, 0, 0, 2][f] if anim == 'walk' else 0
+    if anim == 'gallop':
+        bob, lift, lift2 = _front_lifts(f)
     _ellipse(g, CX, 28 + bob, 16, 14, "azJT")          # le poitrail et le corps derrière
     _caparison(g, CX - 16, CX + 16, 20 + bob, 38 + bob)
     for x, lf in ((CX - 8, lift), (CX + 8, lift2)):
@@ -208,9 +233,11 @@ def horse_front(g, f, anim='walk'):
 def horse_back(g, f, anim='walk'):
     """Le cheval de dos : la croupe, la queue, les jambes arrière."""
     bob = 1 if (anim == 'walk' and f in (1, 3)) else 0
-    swish = [0, 2, 3, 1][f] if anim == 'idle' else [0, 1, 0, -1][f]
+    swish = [0, 2, 3, 1][f] if anim == 'idle' else [0, 1, 0, -1][f % 4]
     lift = [0, 2, 0, 0][f] if anim == 'walk' else 0
     lift2 = [0, 0, 0, 2][f] if anim == 'walk' else 0
+    if anim == 'gallop':
+        bob, lift, lift2 = _front_lifts(f)
     for x, lf in ((CX - 9, lift), (CX + 9, lift2)):
         hm._thick(g, (x, 36 + bob), (x, GROUND - 2 - lf), 3, 'z')
         for dx in range(-2, 3):
@@ -350,6 +377,79 @@ def make_swings():
     return strips
 
 
+## L'épée pointée vers l'ennemi pendant la charge : la main et l'angle, par vue.
+POINTED = {'e': ((33, 31), -14), 'se': ((38, 27), -28), 's': ((35, 17), -76), 'ne': ((37, 25), -34), 'n': ((35, 17), -76)}
+
+
+def gallop_image(view, gait, f):
+    """Une image du galop : la course (l'épée au repos) ou la charge (l'épée
+    pointée, le cavalier penché sur l'encolure, des traits de vitesse)."""
+    import make_gaits as gaits
+    base, top, arms = G(), G(), G()
+    h = Big(base)
+    hm.use('knight')
+    side = view in ('e', 'se', 'ne')
+    if side:
+        bob = horse_side(h, f, 1.0 if view == 'e' else 0.65, 'gallop')
+    else:
+        bob = (horse_front if view == 's' else horse_back)(h, f, 'gallop')
+    dx = -4 if side else 0
+    for x in range(CX + dx - 9, CX + dx + 9):
+        h.put(x, 16 + bob, 'B'); h.put(x, 17 + bob, 'b')
+    act = G()
+    if gait == 'charge':
+        keep, hm.HOLDING = hm.HOLDING, False
+        body = hm._body(view)[1]
+        hm.HOLDING = keep
+        hand, ang = POINTED[view]
+        hand = (hand[0], hand[1] + math.sin(f * math.pi / 4))
+        hm.arm(act, (19, 30) if view == 'e' else (28, 30), hand)
+        hm.tool_swing(act, hand, ang, False, big=True)
+        for ddy in range(-1, 2):
+            for ddx in range(-1, 2):
+                act.put(round(hand[0] + ddx), round(hand[1] + ddy), 't' if ddx + ddy < 1 else 's')
+    else:
+        body = _rider(view)
+    lean = 8 if gait == 'charge' else 4
+    body, act = gaits.lean(body, view, lean), gaits.lean(act, view, lean)
+    ox = CX + dx - 20 + (2 if view == 'e' else 0)
+    oy = h.y(16 + bob) - 44
+    for x, y, c in body.cells():
+        if y <= 44:
+            top.put(x + ox, y + oy, c)
+    _legs_rider(Big(top), view, bob, dx)
+    if view == 's':
+        horse_front(Big(top), f, 'gallop')
+    for x, y, c in act.cells():
+        arms.put(x + ox, y + oy, c)
+    im = Image.new('RGBA', (hm.FRAME_W, hm.FRAME_H))
+    gaits.dust(im, view, 'charge', f, behind=22 if side else 6)
+    if gait == 'charge':
+        gaits.streaks(im, view, f, away=14 if side else 4)
+    im.alpha_composite(hm.render((G(), base, 0)))
+    layers = [hm.render((G(), top, 0), shadow=False), hm.render((G(), arms, 0), shadow=False)]
+    for layer in (reversed(layers) if view in ('n', 'ne') else layers):
+        im.alpha_composite(layer)
+    return im
+
+
+def make_gallop():
+    """knight_run.png et knight_charge.png : 5 vues de haut en bas, 8 images de
+    128 × 100."""
+    old = hm.FRAME_W, hm.OX
+    hm.FRAME_W, hm.OX = SWING_W, hm.OX + (SWING_W - hm.FRAME_W) // 2
+    sheets = []
+    for gait in ('run', 'charge'):
+        sheet = Image.new('RGBA', (SWING_W * 8, hm.FRAME_H * len(DIRS)))
+        for i, d in enumerate(DIRS):
+            for f in range(8):
+                sheet.alpha_composite(gallop_image(d, gait, f), (SWING_W * f, hm.FRAME_H * i))
+        sheet.save(OUT / f"knight_{gait}.png")
+        sheets.append(sheet)
+    hm.FRAME_W, hm.OX = old
+    return sheets
+
+
 def wave_frame(f):
     """Le coucou, de face : l'épée au fourreau, le bras levé et la main qui va
     et vient (hm.wave_frame) ; le cheval ne fait que hocher la tête, d'un
@@ -419,6 +519,9 @@ def main():
     if "--wave" in sys.argv:
         make_wave()
         return
+    if "--galop" in sys.argv:
+        make_gallop()
+        return
     for anim in ('idle', 'walk'):
         for d in DIRS:
             st = strip(d, anim)
@@ -428,6 +531,7 @@ def main():
                 st.save(OUT / f"knight_{anim}_{d}.png")
             sheet.append(st)
     make_swings()
+    make_gallop()
     sheet.append(make_wave())
     hm.render(knight_frame('s', 0, 'idle')).save(OUT / "knight.png")
     death = Image.new('RGBA', (96 * 4, 100))
@@ -438,7 +542,7 @@ def main():
     # le portrait : le cavalier, comme le soldat
     hm.FRAME_W, hm.FRAME_H, hm.FEET_Y = 64, 92, 89
     hm.use('knight')
-    hm.portrait().save(ROOT / "assets" / "shared" / "ui" / "portrait_knight.png")
+    hm.portrait().save(art_paths.UI / "portrait_knight.png")
     if "--sheet" in sys.argv:
         out = Image.new('RGBA', (384, 100 * len(sheet)), (246, 220, 170, 255))
         for i, st in enumerate(sheet):

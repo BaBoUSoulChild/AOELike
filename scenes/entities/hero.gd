@@ -9,51 +9,51 @@ class_name Hero
 ## a besoin de lui jusqu'au bout. Son nom et ses valeurs : section [heros] de
 ## resources/histoire.cfg. Dessins : tools/pixel-art/make_humans_v2.py ewen.
 
-const HERO_TEXTURE: Texture2D = preload("res://assets/shared/units/ewen.png")
-const HERO_PORTRAIT: Texture2D = preload("res://assets/shared/ui/portrait_ewen.png")
-const HERO_CARRY_WOOD: Texture2D = preload("res://assets/shared/units/ewen_carry_wood.png")
-const HERO_CARRY_GOLD: Texture2D = preload("res://assets/shared/units/ewen_carry_gold.png")
-const HERO_CARRY_METAL: Texture2D = preload("res://assets/shared/units/ewen_carry_metal.png")
-const HERO_CARRY_STONE: Texture2D = preload("res://assets/shared/units/ewen_carry_stone.png")
-const HERO_CARRY_MEAT: Texture2D = preload("res://assets/shared/units/ewen_carry_meat.png")
-const HERO_CARRY_BERRIES: Texture2D = preload("res://assets/shared/units/ewen_carry_berries.png")
-const HERO_CARRY_FISH: Texture2D = preload("res://assets/shared/units/ewen_carry_fish.png")
+const HERO_TEXTURE: Texture2D = preload("res://assets/story/ewen/ewen.png")
+const HERO_PORTRAIT: Texture2D = preload("res://assets/story/ewen/portrait_ewen.png")
+const HERO_CARRY_WOOD: Texture2D = preload("res://assets/story/ewen/ewen_carry_wood.png")
+const HERO_CARRY_GOLD: Texture2D = preload("res://assets/story/ewen/ewen_carry_gold.png")
+const HERO_CARRY_METAL: Texture2D = preload("res://assets/story/ewen/ewen_carry_metal.png")
+const HERO_CARRY_STONE: Texture2D = preload("res://assets/story/ewen/ewen_carry_stone.png")
+const HERO_CARRY_MEAT: Texture2D = preload("res://assets/story/ewen/ewen_carry_meat.png")
+const HERO_CARRY_BERRIES: Texture2D = preload("res://assets/story/ewen/ewen_carry_berries.png")
+const HERO_CARRY_FISH: Texture2D = preload("res://assets/story/ewen/ewen_carry_fish.png")
 const HERO_WALK_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/ewen_walk_e.png"),
-	preload("res://assets/shared/units/ewen_walk_se.png"),
-	preload("res://assets/shared/units/ewen_walk_s.png"),
-	preload("res://assets/shared/units/ewen_walk_sw.png"),
-	preload("res://assets/shared/units/ewen_walk_w.png"),
-	preload("res://assets/shared/units/ewen_walk_nw.png"),
-	preload("res://assets/shared/units/ewen_walk_n.png"),
-	preload("res://assets/shared/units/ewen_walk_ne.png"),
+	preload("res://assets/story/ewen/ewen_walk_e.png"),
+	preload("res://assets/story/ewen/ewen_walk_se.png"),
+	preload("res://assets/story/ewen/ewen_walk_s.png"),
+	preload("res://assets/story/ewen/ewen_walk_sw.png"),
+	preload("res://assets/story/ewen/ewen_walk_w.png"),
+	preload("res://assets/story/ewen/ewen_walk_nw.png"),
+	preload("res://assets/story/ewen/ewen_walk_n.png"),
+	preload("res://assets/story/ewen/ewen_walk_ne.png"),
 ]
 const HERO_ATTACK_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/ewen_attack_e.png"),
-	preload("res://assets/shared/units/ewen_attack_se.png"),
-	preload("res://assets/shared/units/ewen_attack_s.png"),
-	preload("res://assets/shared/units/ewen_attack_sw.png"),
-	preload("res://assets/shared/units/ewen_attack_w.png"),
-	preload("res://assets/shared/units/ewen_attack_nw.png"),
-	preload("res://assets/shared/units/ewen_attack_n.png"),
-	preload("res://assets/shared/units/ewen_attack_ne.png"),
+	preload("res://assets/story/ewen/ewen_attack_e.png"),
+	preload("res://assets/story/ewen/ewen_attack_se.png"),
+	preload("res://assets/story/ewen/ewen_attack_s.png"),
+	preload("res://assets/story/ewen/ewen_attack_sw.png"),
+	preload("res://assets/story/ewen/ewen_attack_w.png"),
+	preload("res://assets/story/ewen/ewen_attack_nw.png"),
+	preload("res://assets/story/ewen/ewen_attack_n.png"),
+	preload("res://assets/story/ewen/ewen_attack_ne.png"),
 ]
 const HERO_MINE_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/ewen_mine_e.png"),
-	preload("res://assets/shared/units/ewen_mine_se.png"),
-	preload("res://assets/shared/units/ewen_mine_s.png"),
-	preload("res://assets/shared/units/ewen_mine_ne.png"),
-	preload("res://assets/shared/units/ewen_mine_n.png"),
+	preload("res://assets/story/ewen/ewen_mine_e.png"),
+	preload("res://assets/story/ewen/ewen_mine_se.png"),
+	preload("res://assets/story/ewen/ewen_mine_s.png"),
+	preload("res://assets/story/ewen/ewen_mine_ne.png"),
+	preload("res://assets/story/ewen/ewen_mine_n.png"),
 ]
 const HERO_BUILD_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/ewen_build_e.png"),
-	preload("res://assets/shared/units/ewen_build_se.png"),
-	preload("res://assets/shared/units/ewen_build_s.png"),
-	preload("res://assets/shared/units/ewen_build_ne.png"),
-	preload("res://assets/shared/units/ewen_build_n.png"),
+	preload("res://assets/story/ewen/ewen_build_e.png"),
+	preload("res://assets/story/ewen/ewen_build_se.png"),
+	preload("res://assets/story/ewen/ewen_build_s.png"),
+	preload("res://assets/story/ewen/ewen_build_ne.png"),
+	preload("res://assets/story/ewen/ewen_build_n.png"),
 ]
-const HERO_DEATH: Texture2D = preload("res://assets/shared/units/ewen_death.png")
-const HERO_WAVE: Texture2D = preload("res://assets/shared/units/ewen_wave.png")
+const HERO_DEATH: Texture2D = preload("res://assets/story/ewen/ewen_death.png")
+const HERO_WAVE: Texture2D = preload("res://assets/story/ewen/ewen_wave.png")
 ## Une vie bien plus longue qu'une partie, en mois.
 const LONG_LIFE: float = 1000.0
 
@@ -137,6 +137,7 @@ func _make_animations() -> UnitAnimations:
 		_hero_anims.add_clip(UnitAnimations.IDLE, [HERO_TEXTURE])
 		_hero_anims.add_clip(UnitAnimations.WALK, HERO_WALK_TEXTURES, Villager.WALK_FRAMES, Villager.WALK_FPS)
 		Villager.add_carry_walks(_hero_anims, "ewen")
+		_hero_anims.add_gaits("ewen").add_training("ewen")
 		_hero_anims.add_swing(UnitAnimations.ATTACK, HERO_ATTACK_TEXTURES, Villager.ATTACK_TIMES, Villager.ATTACK_LEAD, Villager.ATTACK_IMPACT)
 		_hero_anims.add_swing(UnitAnimations.MINE, HERO_MINE_TEXTURES, Villager.ATTACK_TIMES, Villager.ATTACK_LEAD, Villager.ATTACK_IMPACT)
 		Villager.add_food_swings(_hero_anims, "ewen")

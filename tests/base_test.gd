@@ -87,6 +87,11 @@ func wants_landscape() -> bool:
 func wants_reveal() -> bool:
 	return false
 
+## À redéfinir : vrai pour une partie où un villageois produit peut être un
+## intellectuel (25/12). Sans eux par défaut : un villageois est un villageois.
+func wants_scholars() -> bool:
+	return false
+
 ## À redéfinir : le mode de jeu (#79, #145). « libre » par défaut : ni
 ## vagues, ni objectif, ni fin de partie ; rien ne vient gêner le fichier.
 func wants_mode() -> String:
@@ -136,6 +141,7 @@ func start_game() -> void:
 	game.map_seed = test_seed()
 	game.reveal_selection = wants_reveal()
 	game.mode = wants_mode()
+	game.scholars_enabled = wants_scholars()
 	game.autosave = wants_autosave()
 	game.apocalypse_frequency = wants_apocalypses()
 	Life.gauges = wants_gauges()

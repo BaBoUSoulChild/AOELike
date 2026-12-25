@@ -3,18 +3,19 @@
 rouge (demande du PO du 22/12 ; redessiné le même jour, plus cartoon, pour
 qu'on reconnaisse l'animal : grosse tête, grands yeux, courte crinière).
 Deux dessins, à la taille du jeu :
-- assets/shared/ui/blason_ewen.png : l'écu (cadre des quêtes) ;
-- assets/shared/ui/banniere_ewen.png : le tissu de la bannière à rejoindre.
+- assets/story/ewen/blason_ewen.png : l'écu (cadre des quêtes) ;
+- assets/story/ewen/banniere_ewen.png : le tissu de la bannière à rejoindre.
 
     python3 tools/pixel-art/make_crest.py [--sheet /tmp/blason.png]
 """
+import art_paths
 import math
 import sys
 from pathlib import Path
 
 from PIL import Image
 
-OUT = Path(__file__).resolve().parents[2] / "assets" / "shared" / "ui"
+OUT = art_paths.UI
 
 COLORS = {
     # le lionceau : contour, pelage, crinière, museau, yeux, truffe, oreilles, joues

@@ -304,7 +304,7 @@ static var _hulls: Dictionary = {}
 static func _ship_art(state: String, view: String = "ne") -> Texture2D:
 	var key: String = "%s_%s" % [state, view]
 	if not _hulls.has(key):
-		_hulls[key] = load("res://assets/shared/boats/navire_heron_%s.png" % key)
+		_hulls[key] = Art.texture("boats", "navire_heron_%s" % key)
 	return _hulls[key]
 
 func clear() -> void:

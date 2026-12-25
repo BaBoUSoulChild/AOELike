@@ -28,6 +28,7 @@ var edge_check: CheckButton
 var intensity_choice: OptionButton
 var music_choice: OptionButton
 var sfx_choice: OptionButton
+var nature_choice: OptionButton
 var resume_button: Button
 var quit_button: Button
 var seed_label: Label
@@ -80,7 +81,7 @@ func _ready() -> void:
 	intensity_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_intensity(i as Settings.Intensity)
 		ambience_changed.emit())
-	# la musique et les bruitages (8 bits), chacun son volume, sur une ligne
+	# la musique, les bruitages et la nature (8 bits), chacun son volume, sur une ligne
 	var sound := HBoxContainer.new()
 	sound.add_theme_constant_override("separation", 12)
 	box.add_child(sound)
@@ -91,6 +92,10 @@ func _ready() -> void:
 	sfx_choice = _sound_choice(sound, "Bruitages", Settings.SFX_LABELS)
 	sfx_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_sfx_level(i)
+		Music.apply_volumes())
+	nature_choice = _sound_choice(sound, "Nature", Settings.SOUND_LABELS)
+	nature_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_nature_level(i)
 		Music.apply_volumes())
 	# les icônes d'action au-dessus des villageois (#151)
 	# et le défilement par les bords de l'écran, sur la même ligne
@@ -174,6 +179,7 @@ func open() -> void:
 	intensity_choice.disabled = not Settings.ambience
 	music_choice.selected = Settings.music_level
 	sfx_choice.selected = Settings.sfx_level
+	nature_choice.selected = Settings.nature_level
 	seed_label.text = "Graine : %d" % map_seed
 	visible = true
 	reset_size()

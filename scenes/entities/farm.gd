@@ -12,10 +12,10 @@ class_name Farm
 
 ## Dessins au nouveau style, tirés par tools/pixel-art/make_farm_v2.py : le
 ## champ à ses stades, à la bonne taille (emprise de 8 tuiles, échelle 1).
-const TEX_SOWN: Texture2D = preload("res://assets/shared/buildings/farm_sown.png")
-const TEX_GROWING: Texture2D = preload("res://assets/shared/buildings/farm_growing.png")
-const TEX_RIPE: Texture2D = preload("res://assets/shared/buildings/farm_ripe.png")
-const TEX_FALLOW: Texture2D = preload("res://assets/shared/buildings/farm_fallow.png")
+const TEX_SOWN: Texture2D = preload("res://assets/civilizations/bretons/buildings/farm/farm_sown.png")
+const TEX_GROWING: Texture2D = preload("res://assets/civilizations/bretons/buildings/farm/farm_growing.png")
+const TEX_RIPE: Texture2D = preload("res://assets/civilizations/bretons/buildings/farm/farm_ripe.png")
+const TEX_FALLOW: Texture2D = preload("res://assets/civilizations/bretons/buildings/farm/farm_fallow.png")
 const SPRITE_SCALE: float = 1.0
 ## Le centre de l'emprise est au point ANCHOR du dessin de CANVAS.
 const CANVAS: Vector2 = Vector2(1040, 584)

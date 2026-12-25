@@ -134,12 +134,15 @@ static func capture(game: Node, gone: Array[Human] = []) -> Dictionary:
 	d["deja_dit"] = game._narrator._seen.keys()
 	d["meteo"] = [int(game.weather.current), game.weather.time_left] if game.weather != null else []
 	d["reserves"] = {"bois": game._wood, "pierre": game._stone, "or": game._gold, "nourriture": game._food,
-		"metal": game._metal, "metal_vu": game._metal_seen}
+		"metal": game._metal, "metal_vu": game._metal_seen,
+		"pieces": game._coins, "pieces_vues": game._coins_seen}
 	d["bilan"] = game.tally.duplicate()
 	# la recherche (#85) : les techniques connues, celle en cours
 	d["recherche"] = Techniques.to_dict()
 	# le marché : le cours de l'or
 	d["marche"] = Trade.to_dict()
+	# le marchand de passage (#87)
+	d["marchand"] = game.caravan.to_dict()
 	d["renouvellement"] = game.auto_renew
 	d["camera"] = [v2(game._camera.position), game._camera.zoom.x]
 	# ressources : arbres, rochers, baies, tas de débris (pas les champs,
@@ -444,11 +447,14 @@ static func _apply_place(game: Node, d: Dictionary) -> void:
 	game._gold = int(st.get("or", game._gold))
 	game._metal = int(st.get("metal", 0))
 	game._metal_seen = bool(st.get("metal_vu", game._metal > 0))
+	game._coins = int(st.get("pieces", 0))
+	game._coins_seen = bool(st.get("pieces_vues", game._coins > 0))
 	game._food = int(st.get("nourriture", game._food))
 	Trade.load_dict(d.get("marche", {}))
 	game.auto_renew = bool(d.get("renouvellement", false))
 	_apply_resources(game, d.get("ressources", []))
 	_apply_buildings(game, d.get("batiments", []))
+	game.caravan.load_dict(d.get("marchand", {}))
 	for f: Variant in d.get("failles", []):
 		if f is Dictionary:
 			game.restore_fault(f)

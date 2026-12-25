@@ -43,7 +43,8 @@ const FEELINGS: Dictionary = {
 const TUNED_FEELINGS: Array[String] = ["fierte", "fete", "fausse_alerte"]
 ## États qui durent tant que la cause dure (#88), effet dans vie.cfg.
 ## « amadoue » : sous l'emprise de la sorcière de la forêt (#183).
-const CONDITIONS: Array[String] = ["faim", "epuisement", "froid", "maladie", "surmenage", "chaleur", "amadoue"]
+## « isolement » : un intellectuel dont personne ne s'occupe (25/12).
+const CONDITIONS: Array[String] = ["faim", "epuisement", "froid", "maladie", "surmenage", "chaleur", "amadoue", "isolement"]
 const MAX_STACK: float = 2.0
 
 ## Part des PV perdus (0 = indemne, 1 = mort).

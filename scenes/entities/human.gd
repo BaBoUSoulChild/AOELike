@@ -92,7 +92,7 @@ var _resting_inside: bool = false
 ## Groupe des humains qui se reposent dans une maison (places comptées).
 const HOUSE_REST_GROUP: StringName = &"repos_maison"
 ## Entraînement (#66) : secondes depuis la dernière période complète, et
-## l'animation (pompes, abdos, sauts).
+## la séance en cours (training_clip).
 var _train_timer: float = 0.0
 var _train_time: float = 0.0
 ## Une période se termine : gain (en forme) ou blessure (en souffrance).
@@ -150,6 +150,10 @@ func get_class_label() -> String:
 	if female and stats != null and stats.display_name_f != "":
 		return stats.display_name_f
 	return super.get_class_label()
+
+## Sait-il faire cette tâche (classes.cfg, clé `interdits`) ?
+func can_do(task: String) -> bool:
+	return UnitStats.can_do(class_id, task)
 
 func is_female() -> bool:
 	return female
@@ -327,11 +331,11 @@ func _leave_shelter() -> void:
 # -------------------------------------------------------------------------------
 # Entraînement (#66)
 # -------------------------------------------------------------------------------
-## Ordre « S'entraîner » : il fait de la gym sur place (pompes, abdos,
-## sauts). Il ne récolte ni ne bâtit pendant ce temps. Tout autre ordre, ou
+## Ordre « S'entraîner » : il fait de la gym sur place (pas de
+## côté, sauts en étoile, marche, genoux hauts). Il ne récolte ni ne bâtit pendant ce temps. Tout autre ordre, ou
 ## une attaque, l'arrête. Renvoie faux s'il ne peut pas (mort).
 func start_training() -> bool:
-	if is_dead():
+	if is_dead() or not can_do("entrainement"):
 		return false
 	_leave_shelter()
 	_attack_target = null
@@ -369,9 +373,31 @@ func _update_training(delta: float) -> void:
 		life.train()
 		trained.emit(self, false)
 
-## La gym en attendant ses dessins dans l'atelier : il saute sur place,
+## Sa séance (#299) : les secondes de chaque exercice (UnitAnimations.TRAINING).
+## Un tour dure une période, 30 secondes : un tour fini, un progrès.
+const CIRCUIT: Array = [[0, 4.0], [1, 7.0], [0, 4.0], [2, 4.0], [3, 7.0], [2, 4.0]]
+
+## L'exercice du moment. En souffrance, il s'en tient aux deux plus doux.
+func training_clip() -> StringName:
+	var total: float = 0.0
+	for step: Array in CIRCUIT:
+		total += step[1]
+	var t: float = fmod(_train_time, total)
+	var now: int = 0
+	for step: Array in CIRCUIT:
+		now = step[0]
+		t -= step[1]
+		if t < 0.0:
+			break
+	if life != null and life.is_suffering():
+		now = 0 if now < 2 else 2
+	return UnitAnimations.TRAINING[now]
+
+## Sans dessins d'entraînement (le chevalier, en selle) : il saute sur place,
 ## plus lentement s'il souffre.
 func training_bounce() -> float:
+	if anims != null and anims.has_clip(training_clip()):
+		return 0.0
 	var pace: float = 4.0 if life != null and life.is_suffering() else 7.0
 	return absf(sin(_train_time * pace)) * 7.0
 
@@ -612,6 +638,8 @@ func get_build_target() -> Node2D:
 	return _build_target
 
 func _can_build(site: Node2D) -> bool:
+	if not can_do("construire"):
+		return false
 	if not (is_instance_valid(site) and site.has_method("needs_work") and site.needs_work()):
 		return false
 	# reprendre des fondations (#55) : c'est le métier de l'artisan
@@ -665,7 +693,7 @@ func get_repair_target() -> Node2D:
 	return _repair_target
 
 func _can_repair(building: Node2D) -> bool:
-	return is_instance_valid(building) and building.has_method("can_be_repaired") \
+	return can_do("construire") and is_instance_valid(building) and building.has_method("can_be_repaired") \
 		and building.can_be_repaired()
 
 ## Un coup de marteau : le même geste que le coup de hache, tourné vers le
@@ -830,7 +858,9 @@ func _loaded_walk() -> StringName:
 
 func _current_clip() -> StringName:
 	var clip: StringName = super._current_clip()
-	if clip == UnitAnimations.WALK:
+	if _state == State.TRAINING and clip == UnitAnimations.IDLE and anims.has_clip(training_clip()):
+		return training_clip()
+	if clip == UnitAnimations.WALK or clip == UnitAnimations.RUN:
 		var loaded: StringName = _loaded_walk()
 		return loaded if loaded != &"" else clip
 	return clip
@@ -1064,6 +1094,8 @@ var _workshop_resting: bool = false
 func go_workshop(w: Workshop) -> bool:
 	if is_dead() or w == null or not w.is_open() or _in_workshop == w:
 		return false
+	if w is Forge and not can_do("forger"):
+		return false
 	move_to(w.door())
 	_workshop_target = w
 	return true
@@ -1108,7 +1140,7 @@ func get_forge() -> Forge:
 func research_rate() -> float:
 	if not _in_workshop is Library or _workshop_resting or is_dead():
 		return 0.0
-	return maxf(0.0, stats.get_stat("intelligence")) * work_efficiency()
+	return UnitStats.knowledge(class_id, stats.get_stat("intelligence")) * work_efficiency()
 
 ## Le travail de forge qu'il fournit par seconde (#86) : sa force de
 ## construction (#62), freinée comme son rendement.
@@ -1198,7 +1230,7 @@ func is_aboard() -> bool:
 ## À bord, il se bat avec son navire (WarShip) : même vigilant, il ne saute
 ## pas à terre devant un ennemi.
 func can_attack() -> bool:
-	return _in_boat == null and super.can_attack()
+	return _in_boat == null and can_do("combattre") and super.can_attack()
 
 ## Monte à bord tout de suite (arrivé sur la rive, reprise d'une partie).
 func enter_boat(boat: Boat) -> bool:

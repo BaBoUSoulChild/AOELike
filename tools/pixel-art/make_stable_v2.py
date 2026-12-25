@@ -26,7 +26,7 @@ de 5 × 5 tuiles (15 m), 30 pixels par mètre en hauteur, montrée à l'échelle
 1. Toile CANVAS, centre de l'emprise en ANCHOR. Les outils communs (toit à
 deux pans, pignon, calques, étendard, ruine) viennent de make_barracks_v2.py.
 
-Écrit dans assets/shared/buildings/ : stable.png, stable_stone.png et
+Écrit dans assets/ (rangement : resources/dessins.cfg) : stable.png, stable_stone.png et
 enemy_stable.png, chacun avec _damaged, _burning (le jeu ajoute les
 flammes) et _ruin. Affiche les constantes à recopier dans
 scenes/entities/stable.gd (zones de clic, points du feu).

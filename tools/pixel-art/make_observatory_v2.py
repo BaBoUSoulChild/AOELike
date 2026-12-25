@@ -14,7 +14,7 @@ Dessiné à sa taille d'affichage (docs/12-direction-artistique.md) : emprise
 de 3 × 3 tuiles (9 m), 30 pixels par mètre en hauteur, montré à l'échelle 1.
 Toile CANVAS, centre de l'emprise en ANCHOR.
 
-Écrit dans assets/shared/buildings/ : observatory.png, _damaged (ardoises
+Écrit dans assets/ (rangement : resources/dessins.cfg) : observatory.png, _damaged (ardoises
 arrachées, fissures, vitres cassées), _burning (trous plus grands et suie ;
 le jeu ajoute les flammes) et _ruin (tour décapitée, coupole éventrée au
 sol, lunette tombée). Affiche les constantes à recopier dans
@@ -29,6 +29,7 @@ ruine, tout est figé dans le dessin. observatory_article.png est l'image
 complète de l'encyclopédie.
 """
 
+import art_paths
 import math
 import pathlib
 import random
@@ -44,7 +45,7 @@ from make_motion import write_strip  # noqa: E402
 from twinbee import COL  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 
 CANVAS = (440, 480)
 ANCHOR = (220, 350)

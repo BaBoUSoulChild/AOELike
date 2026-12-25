@@ -7,7 +7,7 @@ class_name PalisadeGate
 ## sur un emplacement libre ou à la place d'un tronçon.
 ## Fiche : [porte_palissade] dans resources/batiments.cfg.
 
-const GATE_SHEET: Texture2D = preload("res://assets/shared/buildings/palisade_gate.png")
+const GATE_SHEET: Texture2D = preload("res://assets/civilizations/bretons/buildings/palisade/palisade_gate.png")
 
 func _init() -> void:
 	type_id = "porte_palissade"

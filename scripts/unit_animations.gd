@@ -11,6 +11,13 @@ class_name UnitAnimations
 
 const IDLE: StringName = &"idle"
 const WALK: StringName = &"walk"
+## La course et la charge (#300) ; sans ces dessins, la marche.
+const RUN: StringName = &"run"
+const CHARGE: StringName = &"charge"
+## L'entraînement (#299) : pas de côté, sauts en étoile, marche sur place,
+## genoux hauts ; dans l'ordre de la planche <qui>_train.png.
+const TRAINING: Array[StringName] = [&"train_step", &"train_jack", &"train_march", &"train_knees"]
+const TRAINING_FPS: Array[float] = [6.0, 10.0, 8.0, 12.0]
 const ATTACK: StringName = &"attack"
 ## La pioche, pour la pierre et le métal ; sans ce dessin, celui d'attaque.
 const MINE: StringName = &"mine"
@@ -85,6 +92,32 @@ func add_clip(clip_name: StringName, textures: Array[Texture2D], frames: int = 1
 	clip.fps = fps
 	clip.loop = loop
 	_clips[clip_name] = clip
+	return self
+
+## Une planche découpée en `rows` bandes, de haut en bas.
+static func rows_of(sheet: Texture2D, rows: int) -> Array[Texture2D]:
+	var size: Vector2 = Vector2(sheet.get_width(), sheet.get_height() / float(rows))
+	var out: Array[Texture2D] = []
+	for i: int in rows:
+		var row := AtlasTexture.new()
+		row.atlas = sheet
+		row.region = Rect2(Vector2(0.0, size.y * i), size)
+		out.append(row)
+	return out
+
+## Les démarches (#300) : <qui>_run.png et <qui>_charge.png, 5 vues de haut en
+## bas (e, se, s, ne, n) de 8 images.
+const GAIT_FRAMES: int = 8
+func add_gaits(who: String, run_fps: float = 15.0, charge_fps: float = 18.0) -> UnitAnimations:
+	add_clip(RUN, rows_of(Art.texture("units", who + "_run"), 5), GAIT_FRAMES, run_fps)
+	add_clip(CHARGE, rows_of(Art.texture("units", who + "_charge"), 5), GAIT_FRAMES, charge_fps)
+	return self
+
+## L'entraînement (#299) : <qui>_train.png, un exercice de 8 images par ligne.
+func add_training(who: String) -> UnitAnimations:
+	var rows: Array[Texture2D] = rows_of(Art.texture("units", who + "_train"), TRAINING.size())
+	for i: int in TRAINING.size():
+		add_clip(TRAINING[i], [rows[i]], GAIT_FRAMES, TRAINING_FPS[i])
 	return self
 
 ## Un coup d'outil : une bande par direction, avec élan et impact.

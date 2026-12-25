@@ -6,7 +6,7 @@
 - assets/shared/resources/stone_rock.png : la carrière, un rocher de granit
   gris aux blocs clairs (tiré de gold_rock.png) ;
 - assets/shared/resources/stone_rock_empty.png : la carrière épuisée ;
-- assets/shared/units/villager_carry_stone.png : le villageois qui porte
+- assets/civilizations/bretons/units/villager/villager_carry_stone.png : le villageois qui porte
   des pierres (tiré de villager_carry_gold.png) ;
 - assets/shared/ui/icon_stone.png : l'icône du bandeau (tirée de icon_gold.png).
 
@@ -24,15 +24,16 @@ par make_resources_v2.py (plus grands, montrés à l'échelle 1) ; ce script les
 écraserait par les anciens.
 """
 
+import art_paths
 import pathlib
 import sys
 
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-RES = ROOT / "assets/shared/resources"
-UNITS = ROOT / "assets/shared/units"
-UI = ROOT / "assets/shared/ui"
+RES = art_paths.RESOURCES
+UNITS = art_paths.UNITS
+UI = art_paths.UI
 
 # Le rocher brun devient du granit gris-bleu.
 ROCK = {

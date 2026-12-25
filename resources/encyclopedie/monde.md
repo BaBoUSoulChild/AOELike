@@ -1,6 +1,6 @@
 # La carte du monde
 
-![](res://assets/shared/ui/far_ewen.png)
+![](res://assets/story/ewen/far_ewen.png)
 
 ## Ce que c'est
 Le [mode Histoire](histoire) se passe dans plusieurs lieux. Chacun a sa carte et sa vie : la ville d'Ewen, **Port-Héron**, le village de Kevin, et l'**îlot aux pierres**, où il a planté ses tentes.

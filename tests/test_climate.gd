@@ -180,15 +180,15 @@ func _check_roof_snow() -> void:
 	for n: String in ["town_center", "town_center_damaged", "town_center_neglected", "house", "house_stone",
 			"house_damaged", "barracks", "barracks_stone", "enemy_barracks", "stable", "stable_stone",
 			"enemy_stable", "hospital", "lumber_camp", "mining_camp", "shelter", "witch_hut"]:
-		if Building.snow_layer(load("res://assets/shared/buildings/%s.png" % n)) == null:
+		if Building.snow_layer(Art.texture("buildings", n)) == null:
 			missing.append(n)
 	check(missing.is_empty(), "chaque bâtiment a sa couche de neige (manquent : %s)" % str(missing))
 	var none: bool = true
 	for n: String in ["town_center_burning", "town_center_ruin", "house_burning", "barracks_ruin"]:
-		none = none and Building.snow_layer(load("res://assets/shared/buildings/%s.png" % n)) == null
+		none = none and Building.snow_layer(Art.texture("buildings", n)) == null
 	check(none, "pas de neige sur un bâtiment en feu ni sur une ruine")
-	var plain: Image = load("res://assets/shared/buildings/town_center.png").get_image()
-	var snow: Image = load("res://assets/shared/buildings/town_center_snow.png").get_image()
+	var plain: Image = load("res://assets/civilizations/bretons/buildings/town_center/town_center.png").get_image()
+	var snow: Image = load("res://assets/civilizations/bretons/buildings/town_center/town_center_snow.png").get_image()
 	check(snow.get_size() == plain.get_size(), "la couche de neige a la taille du dessin, posée pile dessus")
 
 ## Un arbre nu se coupe comme un autre : ses étapes de coupe restent nues.

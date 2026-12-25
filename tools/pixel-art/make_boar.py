@@ -29,7 +29,7 @@ Ce sont des ébauches : elles se retouchent ensuite dans l'atelier de dessin
 (tools/pixel-editor), comme les autres dessins.
 
 Usage (depuis la racine du repo) :
-    python3 tools/pixel-art/make_boar.py             # écrit dans assets/shared/units
+    python3 tools/pixel-art/make_boar.py             # écrit dans assets/ (rangement : resources/dessins.cfg)
     python3 tools/pixel-art/make_boar.py --out d     # écrit dans le dossier d
     python3 tools/pixel-art/make_boar.py --sheet f   # planche agrandie, pour relire
 
@@ -39,6 +39,7 @@ REMPLACÉ pour les dessins du jeu par make_animals_v2.py (nouveau style), qui
 reprend ce modèle ; gardé pour mémoire et pour make_food.py. Ne pas le
 relancer : il écraserait les dessins au nouveau style.
 """
+import art_paths
 import argparse
 import math
 from pathlib import Path
@@ -325,7 +326,7 @@ ANIMS = {
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--out", default=str(ROOT / "assets/shared/units"))
+    ap.add_argument("--out", default=art_paths.UNITS)
     ap.add_argument("--sheet", help="planche agrandie de toutes les images (PNG)")
     args = ap.parse_args()
     out = Path(args.out)

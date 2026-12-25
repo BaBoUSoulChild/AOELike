@@ -13,6 +13,7 @@ et une ruine n'a plus de toit.
     python3 tools/pixel-art/make_snow_v2.py [--sheet planche.png]
 """
 
+import art_paths
 import importlib
 import sys
 import tempfile
@@ -26,7 +27,7 @@ sys.path.insert(0, str(HERE))
 import twinbee as tb  # noqa: E402
 
 ROOT = HERE.parents[1]
-OUT = ROOT / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 SCRIPTS = ["make_town_center_v2", "make_house_v2", "make_barracks_v2", "make_stable_v2",
            "make_hospital_v2", "make_camps_v2", "make_shelter_v2", "make_witch_hut_v2",
            "make_ports"]

@@ -6,17 +6,18 @@ class_name Market
 ## pour les longues parties. On y échange du bois ou de la nourriture contre
 ## de l'or, par lots, depuis sa fiche ; chaque achat fait monter le prix, qui
 ## redescend avec le temps (Trade). Disponible dès le départ, sans or ni
-## technique : la monnaie et les marchands viendront avec #87.
+## technique. Avec la technique « Monnaie » (#87), on y frappe aussi des
+## pièces, et le marchand de passage y tient son étal (Caravan).
 ## Prix, PV, chantier et cours : [marche] de resources/batiments.cfg.
 
 ## Dessins tirés par tools/pixel-art/make_market.py, à la bonne taille
 ## (emprise de 3 tuiles, échelle 1) : toile 440 × 400, centre de l'emprise
 ## en (220, 270).
 const TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/buildings/market.png"),
-	preload("res://assets/shared/buildings/market_damaged.png"),
-	preload("res://assets/shared/buildings/market_burning.png"),
-	preload("res://assets/shared/buildings/market_ruin.png"),
+	preload("res://assets/civilizations/bretons/buildings/market/market.png"),
+	preload("res://assets/civilizations/bretons/buildings/market/market_damaged.png"),
+	preload("res://assets/civilizations/bretons/buildings/market/market_burning.png"),
+	preload("res://assets/civilizations/bretons/buildings/market/market_ruin.png"),
 ]
 const CANVAS: Vector2 = Vector2(440, 400)
 const ANCHOR: Vector2 = Vector2(220, 270)

@@ -6488,7 +6488,7 @@ func _select_unit(v: Human) -> void:
 ## plus rien : le tap prend le personnage qu'on voit au travers (#141).
 func _is_hidden_at(v: Human, world_pos: Vector2) -> bool:
 	for node: ResourceNode in resources_in(Rect2(world_pos + PICK_ZONE.position, PICK_ZONE.size)):
-		if is_instance_valid(node) and node.position.y > v.position.y \
+		if is_instance_valid(node) and node.farm == null and node.position.y > v.position.y \
 				and node.contains_point(world_pos) and not is_see_through(node._sprite):
 			return true
 	return _cover_y(world_pos) > v.position.y
@@ -6881,7 +6881,8 @@ func is_see_through(sprite: Sprite2D) -> bool:
 func _cover_y(world_pos: Vector2) -> float:
 	var depth: float = -INF
 	for b: Building in _buildings:
-		if is_instance_valid(b) and b.position.y > depth and b.contains_point(world_pos) \
+		# un champ est plat : il ne cache personne (25/12)
+		if is_instance_valid(b) and not b.is_walkable() and b.position.y > depth and b.contains_point(world_pos) \
 				and not is_see_through(b._sprite):
 			depth = b.position.y
 	return depth

@@ -11,9 +11,9 @@ class_name Dike
 
 ## Planches tirées par tools/pixel-art/make_dike.py (voir Wall).
 const SHEETS: Array[Texture2D] = [
-	preload("res://assets/shared/buildings/dike.png"),
-	preload("res://assets/shared/buildings/dike_damaged.png"),
-	preload("res://assets/shared/buildings/dike_ruin.png"),
+	preload("res://assets/civilizations/bretons/buildings/dike/dike.png"),
+	preload("res://assets/civilizations/bretons/buildings/dike/dike_damaged.png"),
+	preload("res://assets/civilizations/bretons/buildings/dike/dike_ruin.png"),
 ]
 const HIT_SPRITE: Array[Vector2] = [Vector2(-64.0, 0.0), Vector2(-48.0, -44.0), Vector2(-16.0, -60.0),
 	Vector2(17.0, -60.0), Vector2(49.0, -44.0), Vector2(64.0, 0.0), Vector2(29.7, 22.9), Vector2(-6.1, 33.9)]

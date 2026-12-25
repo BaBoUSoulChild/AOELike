@@ -107,7 +107,7 @@ static func art(state: String, beat: int) -> Array:
 	var key: String = "%s%d" % [state, beat]
 	if not _art.has(key):
 		_art[key] = ["e", "se", "s", "ne", "n"].map(func(d: String) -> Texture2D:
-			return load("res://assets/shared/boats/barque_pillards_%s_%s.png" % [key, d]))
+			return Art.texture("boats", "barque_pillards_%s_%s" % [key, d]))
 	return _art[key]
 
 func _views() -> Array[Texture2D]:

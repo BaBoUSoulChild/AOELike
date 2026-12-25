@@ -8,7 +8,7 @@ class_name Extra
 ## Dessins : tools/pixel-art/make_herons.py.
 
 const GROUP: StringName = &"extras"
-const ART: String = "res://assets/shared/units/%s_walk_%s.png"
+const ART: String = "%s_walk_%s"
 const VIEWS: Array[String] = ["e", "se", "s", "ne", "n"]
 const FRAME: Vector2 = Vector2(64.0, 92.0)
 ## Le point au sol, dans une image.
@@ -47,11 +47,11 @@ static func find(tree: SceneTree, role: String) -> Extra:
 
 static func strips(role: String) -> Array:
 	if not _art.has(role):
-		_art[role] = VIEWS.map(func(v: String) -> Texture2D: return load(ART % [role, v]))
+		_art[role] = VIEWS.map(func(v: String) -> Texture2D: return Art.texture("units", ART % [role, v]))
 	return _art[role]
 
 static func far_head(role: String) -> Texture2D:
-	return load("res://assets/shared/ui/far_%s.png" % role)
+	return Art.texture("ui", "far_%s" % role)
 
 func _init(role: String = "") -> void:
 	who = role

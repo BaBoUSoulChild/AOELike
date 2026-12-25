@@ -20,12 +20,16 @@ tous les pixels opaques.
 
 import pathlib
 import re
+import sys
 
 import numpy as np
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-B = "assets/shared/buildings/"
+sys.path.insert(0, str(ROOT / "tools/pixel-art"))
+import art_paths  # noqa: E402  (où sont rangés les dessins)
+
+B = art_paths.BUILDINGS
 EPSILON = 1.4    # écart maximal du contour simplifié, en pixels du dessin (le
 # test mesure depuis le centre des pixels, à 0,5 du bord : il reste sous sa
 # tolérance d’un pixel)

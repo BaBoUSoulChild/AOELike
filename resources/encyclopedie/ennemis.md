@@ -1,6 +1,6 @@
 # Les ennemis
 
-![Un pillard, aux couleurs de son camp](res://assets/shared/units/soldier.png)
+![Un pillard, aux couleurs de son camp](res://assets/civilizations/bretons/units/soldier/soldier.png)
 
 ## Ce que c'est
 D'autres camps veulent la perte de votre village. Ils suivent les mêmes règles que vous, et leurs combattants portent la couleur de leur camp : le rouge. Les vagues envoient surtout des **pillards**, des chevaliers et, plus tard dans la partie, quelques [archers](archer), les mêmes que les vôtres.

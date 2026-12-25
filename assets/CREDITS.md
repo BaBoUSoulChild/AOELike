@@ -4,19 +4,23 @@ Tous les dessins, musiques et bruitages du jeu sont faits maison, par des script
 `tools/`. Seules les polices viennent d'ailleurs. Pour changer un asset, modifier son script puis le
 relancer depuis la racine du dépôt, ou retoucher le dessin dans l'atelier (`tools/pixel-editor/`).
 
-## Dessins — `assets/shared/`
+## Dessins
 
-| Dossier | Contenu | Scripts |
-|---|---|---|
-| `terrain/` | herbe, texture du sol | `tools/terrain/` |
-| `units/` | humains, animaux, personnages du mode Histoire | `tools/pixel-art/` |
-| `buildings/` | bâtiments, chantiers, dégâts, neige | `tools/pixel-art/` |
-| `boats/` | barques et navires | `tools/pixel-art/` |
-| `resources/` | arbres, rochers, baies, débris | `tools/pixel-art/` |
-| `world/` | grotte | `tools/pixel-art/` |
-| `ambience/` | nuages, oiseaux, papillons, feuilles, touffes d'herbe | `tools/pixel-art/` |
-| `fx/` | flèche, éclats des coups | `tools/pixel-art/` |
-| `ui/` | icônes, portraits, têtes de la vue de loin, carte du monde | `tools/pixel-art/` |
+Tous faits pour le jeu, par les scripts de `tools/pixel-art/` (l'herbe et le sol : `tools/terrain/`).
+
+| Dossier | Contenu |
+|---|---|
+| `civilizations/bretons/units/` | humains, un dossier par métier, avec portrait et tête de la vue de loin |
+| `civilizations/bretons/buildings/` | bâtiments, dégâts, neige, animations |
+| `civilizations/bretons/boats/` | barques et navires |
+| `story/` | personnages, lieux et objets du mode Histoire |
+| `shared/animals/` | sanglier, cerf, lapin et leurs petits |
+| `shared/buildings/` | chantiers, flammes |
+| `shared/resources/` | arbres, rochers, baies, débris |
+| `shared/terrain/`, `shared/world/` | herbe, texture du sol, grotte |
+| `shared/ambience/` | nuages, oiseaux, papillons, feuilles, touffes d'herbe |
+| `shared/fx/` | flèche, éclats des coups, poissons |
+| `shared/ui/` | icônes |
 
 ## Musique et bruitages — `assets/shared/audio/`
 

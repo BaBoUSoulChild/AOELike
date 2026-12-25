@@ -16,7 +16,7 @@ x − 1, 4 : y + 1, 8 : y − 1 ; aucun voisin : un bout de mur selon x),
 rangés en planche de 4 × 4 cases (la case du masque m en colonne m % 4,
 ligne m / 4), comme le découpe scenes/entities/palisade.gd.
 
-Écrit dans assets/shared/buildings/ : palisade.png, palisade_damaged.png
+Écrit dans assets/ (rangement : resources/dessins.cfg) : palisade.png, palisade_damaged.png
 (pieux arrachés, cassés ou penchés ; sert aussi en feu, le jeu ajoute les
 flammes) et palisade_ruin.png (souches et pieux couchés). Un fanion rouille
 (le rouge des pillards, adouci) flotte aux angles de l'anneau. La palissade du
@@ -27,6 +27,7 @@ ouverte, fermée abîmée, ouverte abîmée). Affiche les
 constantes à recopier dans palisade.gd (zones de clic, point du feu).
 """
 
+import art_paths
 import math
 import pathlib
 import random
@@ -41,7 +42,7 @@ import twinbee_rustique as tr  # noqa: E402
 from twinbee import COL  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 
 CELL = 160
 ANCHOR = (80, 116)

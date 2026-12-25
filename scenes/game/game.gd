@@ -20,7 +20,7 @@ const ICON_FOOD: Texture2D = preload("res://assets/shared/ui/icon_food.png")
 const ICON_POP: Texture2D = preload("res://assets/shared/ui/icon_population.png")
 const ICON_MOON: Texture2D = preload("res://assets/shared/ui/sky_moon.png")
 const ICON_SUN: Texture2D = preload("res://assets/shared/ui/sky_sun.png")
-const PORTRAIT_VILLAGER: Texture2D = preload("res://assets/shared/ui/portrait_villager.png")
+const PORTRAIT_VILLAGER: Texture2D = preload("res://assets/civilizations/bretons/units/villager/portrait_villager.png")
 const ICON_BINOCULARS: Texture2D = preload("res://assets/shared/ui/icon_binoculars.png")
 const HUD_ICON_SIZE: float = 32.0
 

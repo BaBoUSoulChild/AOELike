@@ -1,6 +1,6 @@
 # La Maison commune
 
-![](res://assets/shared/buildings/town_center.png)
+![](res://assets/civilizations/bretons/buildings/town_center/town_center.png)
 
 ## Ce que c'est
 Le cœur du village, un manoir de {town_center.emprise} m de côté (on l'appelait autrefois le « Town Center »). Elle produit les villageois, reçoit les ressources et abrite les peureux.

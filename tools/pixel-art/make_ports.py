@@ -18,12 +18,13 @@ le dessin pour les deux autres côtés (Port.is_mirrored).
 
 En bois ou en pierre (les murs de la cabane et de l'atelier en granit ; le
 ponton reste en bois). Quatre états, comme les autres : intact, _damaged, _burning, _ruin. Pas de
-noir. Écrit dans assets/shared/buildings/ : fishing_port_front.png,
+noir. Écrit dans assets/ (rangement : resources/dessins.cfg) : fishing_port_front.png,
 fishing_port_back.png, shipyard_front.png, shipyard_back.png, leurs versions _stone_ et leurs états ;
 enemy_shipyard_front.png et enemy_shipyard_back.png ;
 affiche les constantes à recopier dans scenes/entities/port.gd.
 """
 
+import art_paths
 import math
 import pathlib
 import random
@@ -43,7 +44,7 @@ for _i, _c in enumerate(COL["prune"]):
     tb._WHERE.setdefault(_c[:3], ("prune", _i))
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 
 SPEC = {"port": dict(half=4.5, canvas=(420, 380), anchor=(210, 270), name="fishing_port"),
         "yard": dict(half=6.0, canvas=(550, 500), anchor=(275, 350), name="shipyard")}

@@ -35,25 +35,25 @@ const MEDAL_RIM: float = 2.0
 const PUPPY_SIZE: float = 0.75
 ## La tête de chaque classe (class_id) ; le pillard a celle du soldat.
 const HEADS: Dictionary = {
-	"villageois": preload("res://assets/shared/ui/far_villager.png"),
-	"artisan": preload("res://assets/shared/ui/far_artisan.png"),
-	"soldat": preload("res://assets/shared/ui/far_soldier.png"),
-	"archer": preload("res://assets/shared/ui/far_archer.png"),
-	"pillard": preload("res://assets/shared/ui/far_soldier.png"),
-	"chevalier": preload("res://assets/shared/ui/far_knight.png"),
-	"sorciere": preload("res://assets/shared/ui/far_witch.png"),
+	"villageois": preload("res://assets/civilizations/bretons/units/villager/far_villager.png"),
+	"artisan": preload("res://assets/civilizations/bretons/units/artisan/far_artisan.png"),
+	"soldat": preload("res://assets/civilizations/bretons/units/soldier/far_soldier.png"),
+	"archer": preload("res://assets/civilizations/bretons/units/archer/far_archer.png"),
+	"pillard": preload("res://assets/civilizations/bretons/units/soldier/far_soldier.png"),
+	"chevalier": preload("res://assets/civilizations/bretons/units/knight/far_knight.png"),
+	"sorciere": preload("res://assets/civilizations/bretons/units/witch/far_witch.png"),
 	# les animaux (demande du PO du 19/12/2026) : la tête de profil
-	"sanglier": preload("res://assets/shared/ui/far_boar.png"),
-	"cerf": preload("res://assets/shared/ui/far_deer.png"),
-	"lapin": preload("res://assets/shared/ui/far_rabbit.png"),
+	"sanglier": preload("res://assets/shared/animals/boar/far_boar.png"),
+	"cerf": preload("res://assets/shared/animals/deer/far_deer.png"),
+	"lapin": preload("res://assets/shared/animals/rabbit/far_rabbit.png"),
 }
 ## Ewen, le héros du mode Histoire.
-const HERO_HEAD: Texture2D = preload("res://assets/shared/ui/far_ewen.png")
+const HERO_HEAD: Texture2D = preload("res://assets/story/ewen/far_ewen.png")
 ## Les petits : marcassin, faon, lapereau.
 const YOUNG_HEADS: Dictionary = {
-	"sanglier": preload("res://assets/shared/ui/far_boarlet.png"),
-	"cerf": preload("res://assets/shared/ui/far_fawn.png"),
-	"lapin": preload("res://assets/shared/ui/far_kit.png"),
+	"sanglier": preload("res://assets/shared/animals/boar/far_boarlet.png"),
+	"cerf": preload("res://assets/shared/animals/deer/far_fawn.png"),
+	"lapin": preload("res://assets/shared/animals/rabbit/far_kit.png"),
 }
 
 var game: Node = null

@@ -1,6 +1,6 @@
 # Le sanglier
 
-![La charge, en quatre temps](res://assets/shared/units/boar_attack_e.png)
+![La charge, en quatre temps](res://assets/shared/animals/boar/boar_attack_e.png)
 
 ## Ce que c'est
 Un animal sauvage, solide et agressif, qui vit en meute. Tête massive, crinière noire sur l'échine, défenses blanches.

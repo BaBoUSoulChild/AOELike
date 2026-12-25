@@ -13,10 +13,10 @@ class_name Market
 ## (emprise de 3 tuiles, échelle 1) : toile 440 × 400, centre de l'emprise
 ## en (220, 270).
 const TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/buildings/market.png"),
-	preload("res://assets/shared/buildings/market_damaged.png"),
-	preload("res://assets/shared/buildings/market_burning.png"),
-	preload("res://assets/shared/buildings/market_ruin.png"),
+	preload("res://assets/civilizations/bretons/buildings/market/market.png"),
+	preload("res://assets/civilizations/bretons/buildings/market/market_damaged.png"),
+	preload("res://assets/civilizations/bretons/buildings/market/market_burning.png"),
+	preload("res://assets/civilizations/bretons/buildings/market/market_ruin.png"),
 ]
 const CANVAS: Vector2 = Vector2(440, 400)
 const ANCHOR: Vector2 = Vector2(220, 270)

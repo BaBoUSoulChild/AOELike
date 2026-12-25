@@ -51,10 +51,10 @@ func art_name() -> String:
 
 func _make_animations() -> UnitAnimations:
 	var a := UnitAnimations.new()
-	var base: String = "res://assets/shared/units/%s_" % (young_art_name() if is_young() else art_name())
-	a.add_clip(UnitAnimations.IDLE, [load(base + "idle.png") as Texture2D], IDLE_FRAMES, IDLE_FPS)
-	a.add_clip(UnitAnimations.WALK, [load(base + "walk.png") as Texture2D], WALK_FRAMES, WALK_FPS)
-	a.add_clip(UnitAnimations.DEATH, [load(base + "death.png") as Texture2D], DEATH_FRAMES, DEATH_FPS, false)
+	var base: String = "%s_" % (young_art_name() if is_young() else art_name())
+	a.add_clip(UnitAnimations.IDLE, [Art.texture("units", base + "idle")], IDLE_FRAMES, IDLE_FPS)
+	a.add_clip(UnitAnimations.WALK, [Art.texture("units", base + "walk")], WALK_FRAMES, WALK_FPS)
+	a.add_clip(UnitAnimations.DEATH, [Art.texture("units", base + "death")], DEATH_FRAMES, DEATH_FPS, false)
 	return a
 
 ## À redéfinir : le début du nom des dessins du petit (#69).
@@ -133,8 +133,8 @@ func carcass_food() -> int:
 
 ## Sa carcasse : entière, puis entamée.
 func carcass_textures() -> Array[Texture2D]:
-	var base: String = "res://assets/shared/units/%s_" % art_name()
-	return [load(base + "carcass.png") as Texture2D, load(base + "carcass_eaten.png") as Texture2D]
+	var base: String = "%s_" % art_name()
+	return [Art.texture("units", base + "carcass"), Art.texture("units", base + "carcass_eaten")]
 
 func _update_death(delta: float) -> void:
 	super._update_death(delta)

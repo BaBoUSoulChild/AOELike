@@ -13,11 +13,12 @@ Dessiné à sa taille d'affichage (docs/12-direction-artistique.md) : emprise
 de 3 × 3 tuiles (9 m), 30 pixels par mètre en hauteur, montré à l'échelle 1.
 Toile CANVAS, centre de l'emprise en ANCHOR.
 
-Écrit dans assets/shared/buildings/ : forge.png, _damaged, _burning (le jeu
+Écrit dans assets/ (rangement : resources/dessins.cfg) : forge.png, _damaged, _burning (le jeu
 ajoute les flammes) et _ruin. Affiche les constantes à recopier dans
 scenes/entities/forge.gd (zones de clic, points du feu).
 """
 
+import art_paths
 import math
 import pathlib
 import random
@@ -31,7 +32,7 @@ import twinbee_rustique as tr  # noqa: E402
 from twinbee import COL  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 
 CANVAS = (440, 400)
 ANCHOR = (220, 270)

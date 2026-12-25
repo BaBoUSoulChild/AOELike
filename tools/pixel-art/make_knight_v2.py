@@ -12,15 +12,16 @@ prend la couleur du camp (comme la cotte du soldat). Cinq vues dessinées
 (e, se, s, ne, n) : le jeu retourne les trois autres. Images de 96 × 100,
 sabots à la ligne 97.
 
-Écrit dans assets/shared/units/ : knight.png (repos, de face),
+Écrit dans assets/ (rangement : resources/dessins.cfg) : knight.png (repos, de face),
 knight_idle_<d>.png (une image : le repos, comme les autres humains),
 knight_walk_<d>.png (4 images : le pas), knight_attack_<d>.png (6 images
 de 128 × 100, le geste des humains à pied ; seules avec --coups),
 knight_wave.png (4 images de face : le coucou ; seul avec --wave), knight_death.png (de profil, le
-cheval se couche sur le flanc) ; et assets/shared/ui/portrait_knight.png.
+cheval se couche sur le flanc) ; et assets/civilizations/bretons/units/knight/portrait_knight.png.
 Relancer ce script écrase les retouches faites dans l'atelier.
 """
 
+import art_paths
 import math
 import pathlib
 import sys
@@ -438,7 +439,7 @@ def main():
     # le portrait : le cavalier, comme le soldat
     hm.FRAME_W, hm.FRAME_H, hm.FEET_Y = 64, 92, 89
     hm.use('knight')
-    hm.portrait().save(ROOT / "assets" / "shared" / "ui" / "portrait_knight.png")
+    hm.portrait().save(art_paths.UI / "portrait_knight.png")
     if "--sheet" in sys.argv:
         out = Image.new('RGBA', (384, 100 * len(sheet)), (246, 220, 170, 255))
         for i, st in enumerate(sheet):

@@ -13,28 +13,28 @@ class_name Stable
 ## Dessins au nouveau style (tools/pixel-art/make_stable_v2.py), à la
 ## bonne taille : emprise de 5 tuiles, échelle 1. Toile 680 × 560, centre
 ## de l'emprise en (340, 390).
-const TEXTURE: Texture2D = preload("res://assets/shared/buildings/stable.png")
-const TEX_DAMAGED: Texture2D = preload("res://assets/shared/buildings/stable_damaged.png")
-const TEX_BURNING: Texture2D = preload("res://assets/shared/buildings/stable_burning.png")
-const TEX_RUIN: Texture2D = preload("res://assets/shared/buildings/stable_ruin.png")
-const TEX_STONE: Texture2D = preload("res://assets/shared/buildings/stable_stone.png")
-const TEX_STONE_DAMAGED: Texture2D = preload("res://assets/shared/buildings/stable_stone_damaged.png")
-const TEX_STONE_BURNING: Texture2D = preload("res://assets/shared/buildings/stable_stone_burning.png")
-const TEX_STONE_RUIN: Texture2D = preload("res://assets/shared/buildings/stable_stone_ruin.png")
+const TEXTURE: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/stable.png")
+const TEX_DAMAGED: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/stable_damaged.png")
+const TEX_BURNING: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/stable_burning.png")
+const TEX_RUIN: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/stable_ruin.png")
+const TEX_STONE: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/stable_stone.png")
+const TEX_STONE_DAMAGED: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/stable_stone_damaged.png")
+const TEX_STONE_BURNING: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/stable_stone_burning.png")
+const TEX_STONE_RUIN: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/stable_stone_ruin.png")
 ## Celle du camp ennemi (#80) : mêmes formes, aux couleurs des pillards
 ## (toit prune, bois sombre, étendard rouille, pieux), en bois seulement ;
 ## tirée par le même script, elle a la même zone de clic et les mêmes foyers.
 const TEX_ENEMY: Array[Texture2D] = [
-	preload("res://assets/shared/buildings/enemy_stable.png"),
-	preload("res://assets/shared/buildings/enemy_stable_damaged.png"),
-	preload("res://assets/shared/buildings/enemy_stable_burning.png"),
-	preload("res://assets/shared/buildings/enemy_stable_ruin.png"),
+	preload("res://assets/civilizations/bretons/buildings/stable/enemy_stable.png"),
+	preload("res://assets/civilizations/bretons/buildings/stable/enemy_stable_damaged.png"),
+	preload("res://assets/civilizations/bretons/buildings/stable/enemy_stable_burning.png"),
+	preload("res://assets/civilizations/bretons/buildings/stable/enemy_stable_ruin.png"),
 ]
 ## Les deux chevaux qui passent la tête par leur box, et leur place dans le
 ## dessin (tirés par make_motion.py). Images : repos, tête qui descend, tête
 ## basse, tête levée, oreille couchée, yeux clos, yeux clos tête basse.
-const TEX_HORSE_BAY: Texture2D = preload("res://assets/shared/buildings/motion_horse_bay.png")
-const TEX_HORSE_WHITE: Texture2D = preload("res://assets/shared/buildings/motion_horse_white.png")
+const TEX_HORSE_BAY: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/motion_horse_bay.png")
+const TEX_HORSE_WHITE: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/motion_horse_white.png")
 const HORSE_BAY_AT: Vector2 = Vector2(227.0, 367.0)
 const HORSE_WHITE_AT: Vector2 = Vector2(357.0, 302.0)
 const HORSE_FRAMES: int = 7

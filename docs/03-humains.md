@@ -99,7 +99,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 
 | Élément | Fichier | Taille |
 |---|---|---|
-| Debout | `assets/shared/units/villager.png` | 64 × 92 |
+| Debout | `assets/civilizations/bretons/units/villager/villager.png` | 64 × 92 |
 | Porte du bois / de l'or | `villager_carry_wood.png`, `villager_carry_gold.png` | 64 × 92 |
 | Marche | `villager_walk_<direction>.png`, 8 directions (e, se, s, sw, w, nw, n, ne) | bandes de 4 images, 256 × 92, 8 images par seconde |
 | Coup de hache (#40, refait le 21/12) | `villager_attack_<direction>.png`, 8 directions : élan, hache levée qui brille, coup lancé avec sa traînée, impact, rebond, garde | bandes de 6 images de 96 × 92 (576 × 92), une durée par image (`Villager.ATTACK_TIMES`) ; la garde reste affichée entre deux coups |
@@ -111,7 +111,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Éclat du coup (21/12) | `assets/shared/fx/hit_axe.png`, `hit_hammer.png` (marteau et pioche), `hit_sword.png`, `hit_sickle.png` (faucille), `hit_berry.png` (baies), `hit_knife.png` (couteau) | bandes de 6 images de 64 × 64 |
 | Mort (#40) | `villager_death.png`, de profil, retourné quand il regarde à gauche : il recule, bascule en arrière, reste allongé, la hache tombée devant lui | bande de 4 images, 256 × 92, 8 images par seconde ; la dernière reste affichée |
 | Anneau de sélection | tracé par le jeu (`scenes/entities/selection_ring.gd`) : un trait d'or bordé de prune, en pixel art | 50 × 25 |
-| Portrait, en icône du bouton de production | `assets/shared/ui/portrait_villager.png` | 64 × 64 |
+| Portrait, en icône du bouton de production | `assets/civilizations/bretons/units/villager/portrait_villager.png` | 64 × 64 |
 
 - Au nouveau style ([direction artistique](12-direction-artistique.md)) : dessiné à sa taille d'affichage et montré à l'échelle 1.
 - **Zone de clic** : le losange au sol ou un rectangle de 32 × 54 pixels au-dessus des pieds. Si plusieurs villageois se superposent, celui qui est le plus en avant est choisi. Un villageois caché derrière la Maison commune ne se sélectionne pas à travers elle : le clic va au bâtiment (#33). Au doigt, un tap sur un villageois sélectionné le désélectionne seulement s'il est dessiné devant ; s'il est caché par un arbre ou un rocher, le tap donne l'ordre de récolte (#34).
@@ -145,13 +145,13 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 ### Apparence 🟢 (brouillon 🟡)
 | Image | Fichier | Format |
 |---|---|---|
-| Repos | `assets/shared/units/artisan.png` | 64 × 92 |
+| Repos | `assets/civilizations/bretons/units/artisan/artisan.png` | 64 × 92 |
 | Marche, 8 directions | `artisan_walk_<direction>.png` | bandes de 4 images, comme le villageois |
 | Coup de marteau, 8 directions | `artisan_attack_<direction>.png` (et la pioche, `artisan_mine_<direction>.png`) | bandes de 6 images de 96 × 92, comme le villageois ; joué au combat, au chantier et à la réparation |
 | Mort | `artisan_death.png` | bande de 4 images |
 | Charges | `artisan_carry_<ressource>.png` (bois, or, pierre, viande, baies) | 64 × 92 |
 | Marche avec une charge (#48) | `artisan_carry_walk_<ressource>.png` : 5 vues (e, se, s, ne, n) de haut en bas, 4 images ; le jeu retourne les 3 autres | 256 × 460 |
-| Portrait | `assets/shared/ui/portrait_artisan.png` | 64 × 64 |
+| Portrait | `assets/civilizations/bretons/units/artisan/portrait_artisan.png` | 64 × 64 |
 
 - Chemise bleu-gris, tablier de cuir sur le devant, marteau à la place de la hache. Même cadrage et même zone de clic que le villageois.
 - Au nouveau style, tirés de `tools/pixel-art/make_humans_v2.py` (le villageois habillé en artisan) 🟢. Ils se retouchent dans l'atelier de dessin.
@@ -175,12 +175,12 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 ### Apparence 🟢 (brouillon 🟡)
 | Image | Fichier | Format |
 |---|---|---|
-| Repos | `assets/shared/units/soldier.png` | 64 × 92 |
+| Repos | `assets/civilizations/bretons/units/soldier/soldier.png` | 64 × 92 |
 | Marche, 8 directions | `soldier_walk_<direction>.png` | bandes de 4 images, comme le villageois |
 | Coup d'épée, 8 directions | `soldier_attack_<direction>.png` (et la pioche, `soldier_mine_<direction>.png` ; le marteau des chantiers, `soldier_build_<direction>.png`) | bandes de 6 images de 96 × 92, comme le villageois |
 | Mort | `soldier_death.png` | bande de 4 images |
 | Charges | `soldier_carry_<ressource>.png` (bois, or, pierre, viande, baies) | 64 × 92 |
-| Portrait | `assets/shared/ui/portrait_soldier.png` | 64 × 64 |
+| Portrait | `assets/civilizations/bretons/units/soldier/portrait_soldier.png` | 64 × 64 |
 
 - Cotte claire qui prend la couleur du camp, casque d'acier, épée à la place de la hache. Même cadrage et même zone de clic que le villageois.
 - Au nouveau style, tirés de `tools/pixel-art/make_humans_v2.py` (le villageois habillé en soldat) 🟢. Le pillard reprend ses dessins, recolorés au rouge de son camp.
@@ -220,11 +220,11 @@ Dessins : `archer*.png`, tirés de `make_humans_v2.py` : tunique claire qui pren
 ### Apparence 🟢 (brouillon 🟡)
 | Image | Fichier | Format |
 |---|---|---|
-| Repos | `assets/shared/units/knight_idle_<direction>.png` (et `knight.png`, vu de profil) | 96 × 100, échelle 1 : 2,4 m du sabot au casque (#127) ; anneau de sélection 1,8 fois plus large ; le repos est une seule image |
+| Repos | `assets/civilizations/bretons/units/knight/knight_idle_<direction>.png` (et `knight.png`, vu de profil) | 96 × 100, échelle 1 : 2,4 m du sabot au casque (#127) ; anneau de sélection 1,8 fois plus large ; le repos est une seule image |
 | Marche | `knight_walk_<direction>.png` | bandes de 4 images |
 | Coup d'épée | `knight_attack_<direction>.png` | bandes de 6 images de 128 × 100, le même geste que le soldat |
 | Mort | `knight_death.png` : le cheval s'affaisse, jambes pliées, le cavalier avec lui | bande de 4 images |
-| Portrait | `assets/shared/ui/portrait_knight.png` | 64 × 64 |
+| Portrait | `assets/civilizations/bretons/units/knight/portrait_knight.png` | 64 × 64 |
 
 - 5 directions dessinées (e, se, s, ne, n), les 3 autres en miroir, comme le sanglier. Le soldat redessiné, assis sur un cheval bai aux tons doux, sous un caparaçon clair qui prend la couleur du camp.
 - Au nouveau style, tirés de `tools/pixel-art/make_knight_v2.py` 🟢 (le cheval y est dessiné × 1,2 pour garder la hauteur de 2,4 m). Ils se retouchent dans l'atelier.

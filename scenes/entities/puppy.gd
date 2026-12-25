@@ -21,21 +21,21 @@ class_name Puppy
 ## côté d'Ewen à la reprise). Dessins : tools/pixel-art/make_bao.py.
 
 const GROUP: StringName = &"puppies"
-const FAR_HEAD: Texture2D = preload("res://assets/shared/ui/far_bao.png")
+const FAR_HEAD: Texture2D = preload("res://assets/story/bao/far_bao.png")
 const FRAME: Vector2 = Vector2(48.0, 48.0)
 ## Le point au sol, dans une image.
 const FOOT: Vector2 = Vector2(24.0, 38.0)
 ## Ses dessins : 5 directions, les 3 autres en miroir.
 const ART: Dictionary = {
-	&"stand": [preload("res://assets/shared/units/bao_stand_e.png"), preload("res://assets/shared/units/bao_stand_se.png"), preload("res://assets/shared/units/bao_stand_s.png"), preload("res://assets/shared/units/bao_stand_ne.png"), preload("res://assets/shared/units/bao_stand_n.png")],
-	&"walk": [preload("res://assets/shared/units/bao_walk_e.png"), preload("res://assets/shared/units/bao_walk_se.png"), preload("res://assets/shared/units/bao_walk_s.png"), preload("res://assets/shared/units/bao_walk_ne.png"), preload("res://assets/shared/units/bao_walk_n.png")],
-	&"sit": [preload("res://assets/shared/units/bao_sit_e.png"), preload("res://assets/shared/units/bao_sit_se.png"), preload("res://assets/shared/units/bao_sit_s.png"), preload("res://assets/shared/units/bao_sit_ne.png"), preload("res://assets/shared/units/bao_sit_n.png")],
-	&"sleep": [preload("res://assets/shared/units/bao_sleep_e.png"), preload("res://assets/shared/units/bao_sleep_se.png"), preload("res://assets/shared/units/bao_sleep_s.png"), preload("res://assets/shared/units/bao_sleep_ne.png"), preload("res://assets/shared/units/bao_sleep_n.png")],
-	&"bark": [preload("res://assets/shared/units/bao_bark_e.png"), preload("res://assets/shared/units/bao_bark_se.png"), preload("res://assets/shared/units/bao_bark_s.png"), preload("res://assets/shared/units/bao_bark_ne.png"), preload("res://assets/shared/units/bao_bark_n.png")],
-	&"growl": [preload("res://assets/shared/units/bao_growl_e.png"), preload("res://assets/shared/units/bao_growl_se.png"), preload("res://assets/shared/units/bao_growl_s.png"), preload("res://assets/shared/units/bao_growl_ne.png"), preload("res://assets/shared/units/bao_growl_n.png")],
-	&"cower": [preload("res://assets/shared/units/bao_cower_e.png"), preload("res://assets/shared/units/bao_cower_se.png"), preload("res://assets/shared/units/bao_cower_s.png"), preload("res://assets/shared/units/bao_cower_ne.png"), preload("res://assets/shared/units/bao_cower_n.png")],
+	&"stand": [preload("res://assets/story/bao/bao_stand_e.png"), preload("res://assets/story/bao/bao_stand_se.png"), preload("res://assets/story/bao/bao_stand_s.png"), preload("res://assets/story/bao/bao_stand_ne.png"), preload("res://assets/story/bao/bao_stand_n.png")],
+	&"walk": [preload("res://assets/story/bao/bao_walk_e.png"), preload("res://assets/story/bao/bao_walk_se.png"), preload("res://assets/story/bao/bao_walk_s.png"), preload("res://assets/story/bao/bao_walk_ne.png"), preload("res://assets/story/bao/bao_walk_n.png")],
+	&"sit": [preload("res://assets/story/bao/bao_sit_e.png"), preload("res://assets/story/bao/bao_sit_se.png"), preload("res://assets/story/bao/bao_sit_s.png"), preload("res://assets/story/bao/bao_sit_ne.png"), preload("res://assets/story/bao/bao_sit_n.png")],
+	&"sleep": [preload("res://assets/story/bao/bao_sleep_e.png"), preload("res://assets/story/bao/bao_sleep_se.png"), preload("res://assets/story/bao/bao_sleep_s.png"), preload("res://assets/story/bao/bao_sleep_ne.png"), preload("res://assets/story/bao/bao_sleep_n.png")],
+	&"bark": [preload("res://assets/story/bao/bao_bark_e.png"), preload("res://assets/story/bao/bao_bark_se.png"), preload("res://assets/story/bao/bao_bark_s.png"), preload("res://assets/story/bao/bao_bark_ne.png"), preload("res://assets/story/bao/bao_bark_n.png")],
+	&"growl": [preload("res://assets/story/bao/bao_growl_e.png"), preload("res://assets/story/bao/bao_growl_se.png"), preload("res://assets/story/bao/bao_growl_s.png"), preload("res://assets/story/bao/bao_growl_ne.png"), preload("res://assets/story/bao/bao_growl_n.png")],
+	&"cower": [preload("res://assets/story/bao/bao_cower_e.png"), preload("res://assets/story/bao/bao_cower_se.png"), preload("res://assets/story/bao/bao_cower_s.png"), preload("res://assets/story/bao/bao_cower_ne.png"), preload("res://assets/story/bao/bao_cower_n.png")],
 }
-const STICK: Texture2D = preload("res://assets/shared/units/bao_baton.png")
+const STICK: Texture2D = preload("res://assets/story/bao/bao_baton.png")
 ## Le bâton dans sa gueule, par direction dessinée, depuis son pied.
 const MOUTH: Array[Vector2] = [Vector2(15.0, -12.0), Vector2(10.0, -9.0), Vector2(0.0, -8.0), Vector2(9.0, -19.0), Vector2(0.0, -20.0)]
 const FPS: Dictionary = {&"growl": 9.0, &"cower": 10.0, &"stand": 6.0, &"walk": 9.0, &"sit": 5.0, &"sleep": 1.0, &"bark": 5.0}

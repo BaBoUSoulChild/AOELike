@@ -22,7 +22,7 @@ dessin tombe sur un nombre entier de pixels de l'écran. Contour coloré :
 la teinte sombre de la partie voisine, plus claire côté lumière (haut et
 gauche) ; pas de noir.
 
-Écrit dans assets/shared/units/, pour chaque personnage <qui> :
+Écrit dans assets/ (rangement : resources/dessins.cfg), pour chaque personnage <qui> :
 <qui>.png (repos, de face), <qui>_walk_<direction>.png
 (bandes de 4 images 64 × 92),
 <qui>_attack_<direction>.png, <qui>_mine_<direction>.png, la pioche, et
@@ -35,17 +35,18 @@ traînée, impact, rebond, garde ; la sorcière garde 4 images de 64 × 92),
 5 vues, e, se, s, ne, n, de 4 images 64 × 92)
 <qui>_wave.png (le coucou de la main, de face, 4 images)
 et <qui>_death.png (de profil, il tombe en arrière ; la dernière image,
-couché, reste au sol). Et dans assets/shared/ui/ : portrait_<qui>.png. Relancer ce
+couché, reste au sol). Et dans assets/ (idem)  : portrait_<qui>.png. Relancer ce
 script écrase les retouches faites dans l'atelier.
 """
 
+import art_paths
 import pathlib
 import sys
 
 from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets" / "shared" / "units"
+OUT = art_paths.UNITS
 ## Facteur entre le dessin en grand et la taille d'affichage.
 K = 0.7
 FRAME_W, FRAME_H = 64, 92
@@ -1527,7 +1528,7 @@ def make(who, sheet=None):
     for f in range(4):
         death.alpha_composite(render(death_frame(f)), (FRAME_W * f, 0))
     death.save(OUT / f"{who}_death.png")
-    portrait().save(ROOT / "assets" / "shared" / "ui" / f"portrait_{who}.png")
+    portrait().save(art_paths.UI / f"portrait_{who}.png")
     if sheet:
         order = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw']
         out = Image.new('RGBA', (FRAME_W * 7, FRAME_H * 18), (246, 220, 170, 255))

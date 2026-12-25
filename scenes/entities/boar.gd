@@ -126,7 +126,7 @@ func _update_death(delta: float) -> void:
 static func textures(activity: String, art: String = "boar") -> Array[Texture2D]:
 	var out: Array[Texture2D] = []
 	for d: String in DIR_NAMES:
-		out.append(load("res://assets/shared/units/%s_%s_%s.png" % [art, activity, d]) as Texture2D)
+		out.append(Art.texture("units", "%s_%s_%s" % [art, activity, d]))
 	return out
 
 ## Un point au hasard autour de son coin, en tuiles puis à l'écran : la vue

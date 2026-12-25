@@ -5,27 +5,27 @@ class_name Villager
 ## Le villageois : ses dessins et leur cadrage. Tout son comportement vient de
 ## Human (récolte, dépôt) et de Unit (déplacement, sélection, combat).
 
-const TEXTURE: Texture2D = preload("res://assets/shared/units/villager.png")
-const TEX_CARRY_WOOD: Texture2D = preload("res://assets/shared/units/villager_carry_wood.png")
-const TEX_CARRY_GOLD: Texture2D = preload("res://assets/shared/units/villager_carry_gold.png")
-const TEX_CARRY_METAL: Texture2D = preload("res://assets/shared/units/villager_carry_metal.png")
+const TEXTURE: Texture2D = preload("res://assets/civilizations/bretons/units/villager/villager.png")
+const TEX_CARRY_WOOD: Texture2D = preload("res://assets/civilizations/bretons/units/villager/villager_carry_wood.png")
+const TEX_CARRY_GOLD: Texture2D = preload("res://assets/civilizations/bretons/units/villager/villager_carry_gold.png")
+const TEX_CARRY_METAL: Texture2D = preload("res://assets/civilizations/bretons/units/villager/villager_carry_metal.png")
 ## Des pierres (#70), tirées par tools/pixel-art/make_stone.py.
-const TEX_CARRY_STONE: Texture2D = preload("res://assets/shared/units/villager_carry_stone.png")
-const TEX_CARRY_MEAT: Texture2D = preload("res://assets/shared/units/villager_carry_meat.png")
+const TEX_CARRY_STONE: Texture2D = preload("res://assets/civilizations/bretons/units/villager/villager_carry_stone.png")
+const TEX_CARRY_MEAT: Texture2D = preload("res://assets/civilizations/bretons/units/villager/villager_carry_meat.png")
 ## Un panier de baies (#103), tiré par tools/pixel-art/make_berry_bush.py.
-const TEX_CARRY_BERRIES: Texture2D = preload("res://assets/shared/units/villager_carry_berries.png")
-const TEX_CARRY_FISH: Texture2D = preload("res://assets/shared/units/villager_carry_fish.png")
+const TEX_CARRY_BERRIES: Texture2D = preload("res://assets/civilizations/bretons/units/villager/villager_carry_berries.png")
+const TEX_CARRY_FISH: Texture2D = preload("res://assets/civilizations/bretons/units/villager/villager_carry_fish.png")
 ## Marche : une bande de 4 images 64x92 par direction, dans l'ordre des
 ## secteurs de 45° comptés depuis l'est dans le sens horaire de l'écran.
 const WALK_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/villager_walk_e.png"),
-	preload("res://assets/shared/units/villager_walk_se.png"),
-	preload("res://assets/shared/units/villager_walk_s.png"),
-	preload("res://assets/shared/units/villager_walk_sw.png"),
-	preload("res://assets/shared/units/villager_walk_w.png"),
-	preload("res://assets/shared/units/villager_walk_nw.png"),
-	preload("res://assets/shared/units/villager_walk_n.png"),
-	preload("res://assets/shared/units/villager_walk_ne.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_walk_e.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_walk_se.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_walk_s.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_walk_sw.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_walk_w.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_walk_nw.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_walk_n.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_walk_ne.png"),
 ]
 const WALK_FRAMES: int = 4
 const WALK_FPS: float = 8.0
@@ -34,32 +34,32 @@ const WALK_FPS: float = 8.0
 ## lancé avec sa traînée, impact, rebond, garde. L'élan se joue juste avant le
 ## coup ; la garde reste affichée jusqu'à l'élan suivant.
 const ATTACK_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/villager_attack_e.png"),
-	preload("res://assets/shared/units/villager_attack_se.png"),
-	preload("res://assets/shared/units/villager_attack_s.png"),
-	preload("res://assets/shared/units/villager_attack_sw.png"),
-	preload("res://assets/shared/units/villager_attack_w.png"),
-	preload("res://assets/shared/units/villager_attack_nw.png"),
-	preload("res://assets/shared/units/villager_attack_n.png"),
-	preload("res://assets/shared/units/villager_attack_ne.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_attack_e.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_attack_se.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_attack_s.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_attack_sw.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_attack_w.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_attack_nw.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_attack_n.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_attack_ne.png"),
 ]
 ## Coup de pioche (21/12), sur la pierre, l'or et le métal céleste : 5
 ## directions dessinées, le jeu retourne les 3 autres.
 const MINE_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/villager_mine_e.png"),
-	preload("res://assets/shared/units/villager_mine_se.png"),
-	preload("res://assets/shared/units/villager_mine_s.png"),
-	preload("res://assets/shared/units/villager_mine_ne.png"),
-	preload("res://assets/shared/units/villager_mine_n.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_mine_e.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_mine_se.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_mine_s.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_mine_ne.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_mine_n.png"),
 ]
 ## Coup de marteau (22/12), pour bâtir et réparer : 5
 ## directions dessinées, le jeu retourne les 3 autres.
 const BUILD_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/villager_build_e.png"),
-	preload("res://assets/shared/units/villager_build_se.png"),
-	preload("res://assets/shared/units/villager_build_s.png"),
-	preload("res://assets/shared/units/villager_build_ne.png"),
-	preload("res://assets/shared/units/villager_build_n.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_build_e.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_build_se.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_build_s.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_build_ne.png"),
+	preload("res://assets/civilizations/bretons/units/villager/villager_build_n.png"),
 ]
 const ATTACK_FRAMES: int = 6
 ## Durée de chaque image : l'impact dure le plus, pour qu'on le voie.
@@ -84,9 +84,9 @@ const ROD_TIPS: Array = [
 ]
 ## Mort : une bande de 4 images vue de profil, regard à droite (retournée
 ## quand il regarde à gauche) ; la dernière, le corps au sol, reste affichée.
-const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/villager_death.png")
+const DEATH_TEXTURE: Texture2D = preload("res://assets/civilizations/bretons/units/villager/villager_death.png")
 ## Coucou de la main, de face (21/12).
-const WAVE_TEXTURE: Texture2D = preload("res://assets/shared/units/villager_wave.png")
+const WAVE_TEXTURE: Texture2D = preload("res://assets/civilizations/bretons/units/villager/villager_wave.png")
 const DEATH_FRAMES: int = 4
 const DEATH_FPS: float = 8.0
 const WAVE_FRAMES: int = 4
@@ -130,7 +130,7 @@ static func add_food_swings(to: UnitAnimations, who: String) -> void:
 	for clip: StringName in [UnitAnimations.REAP, UnitAnimations.GATHER, UnitAnimations.BUTCHER, UnitAnimations.FISH]:
 		var textures: Array[Texture2D] = []
 		for d: String in ["e", "se", "s", "ne", "n"]:
-			textures.append(load("res://assets/shared/units/%s_%s_%s.png" % [who, clip, d]) as Texture2D)
+			textures.append(Art.texture("units", "%s_%s_%s" % [who, clip, d]))
 		to.add_swing(clip, textures, ATTACK_TIMES, ATTACK_LEAD, ATTACK_IMPACT)
 
 ## La marche avec une charge (#48) : une planche par charge,
@@ -145,7 +145,7 @@ const CARRY_VIEWS: int = 5
 
 static func add_carry_walks(to: UnitAnimations, who: String) -> void:
 	for look: Variant in CARRY_NAMES:
-		var sheet := load("res://assets/shared/units/%s_carry_walk_%s.png" % [who, CARRY_NAMES[look]]) as Texture2D
+		var sheet: Texture2D = Art.texture("units", "%s_carry_walk_%s" % [who, CARRY_NAMES[look]])
 		var row: Vector2 = Vector2(sheet.get_width(), sheet.get_height() / float(CARRY_VIEWS))
 		var views: Array[Texture2D] = []
 		for i: int in CARRY_VIEWS:

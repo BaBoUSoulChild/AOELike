@@ -15,67 +15,67 @@ signal loosed(archer: Archer)
 ## Sa flèche a touché, ou manqué.
 signal arrow_landed(at: Vector2, hit: bool)
 
-const TEXTURE: Texture2D = preload("res://assets/shared/units/archer.png")
-const TEX_CARRY_WOOD: Texture2D = preload("res://assets/shared/units/archer_carry_wood.png")
-const TEX_CARRY_GOLD: Texture2D = preload("res://assets/shared/units/archer_carry_gold.png")
-const TEX_CARRY_METAL: Texture2D = preload("res://assets/shared/units/archer_carry_metal.png")
-const TEX_CARRY_STONE: Texture2D = preload("res://assets/shared/units/archer_carry_stone.png")
-const TEX_CARRY_MEAT: Texture2D = preload("res://assets/shared/units/archer_carry_meat.png")
-const TEX_CARRY_BERRIES: Texture2D = preload("res://assets/shared/units/archer_carry_berries.png")
-const TEX_CARRY_FISH: Texture2D = preload("res://assets/shared/units/archer_carry_fish.png")
+const TEXTURE: Texture2D = preload("res://assets/civilizations/bretons/units/archer/archer.png")
+const TEX_CARRY_WOOD: Texture2D = preload("res://assets/civilizations/bretons/units/archer/archer_carry_wood.png")
+const TEX_CARRY_GOLD: Texture2D = preload("res://assets/civilizations/bretons/units/archer/archer_carry_gold.png")
+const TEX_CARRY_METAL: Texture2D = preload("res://assets/civilizations/bretons/units/archer/archer_carry_metal.png")
+const TEX_CARRY_STONE: Texture2D = preload("res://assets/civilizations/bretons/units/archer/archer_carry_stone.png")
+const TEX_CARRY_MEAT: Texture2D = preload("res://assets/civilizations/bretons/units/archer/archer_carry_meat.png")
+const TEX_CARRY_BERRIES: Texture2D = preload("res://assets/civilizations/bretons/units/archer/archer_carry_berries.png")
+const TEX_CARRY_FISH: Texture2D = preload("res://assets/civilizations/bretons/units/archer/archer_carry_fish.png")
 ## Mêmes bandes et même ordre des directions que le villageois.
 const WALK_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/archer_walk_e.png"),
-	preload("res://assets/shared/units/archer_walk_se.png"),
-	preload("res://assets/shared/units/archer_walk_s.png"),
-	preload("res://assets/shared/units/archer_walk_sw.png"),
-	preload("res://assets/shared/units/archer_walk_w.png"),
-	preload("res://assets/shared/units/archer_walk_nw.png"),
-	preload("res://assets/shared/units/archer_walk_n.png"),
-	preload("res://assets/shared/units/archer_walk_ne.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_walk_e.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_walk_se.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_walk_s.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_walk_sw.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_walk_w.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_walk_nw.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_walk_n.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_walk_ne.png"),
 ]
 ## Le tir : il bande l'arc, puis lâche la corde (tools/pixel-art/make_humans_v2.py).
 const ATTACK_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/archer_attack_e.png"),
-	preload("res://assets/shared/units/archer_attack_se.png"),
-	preload("res://assets/shared/units/archer_attack_s.png"),
-	preload("res://assets/shared/units/archer_attack_sw.png"),
-	preload("res://assets/shared/units/archer_attack_w.png"),
-	preload("res://assets/shared/units/archer_attack_nw.png"),
-	preload("res://assets/shared/units/archer_attack_n.png"),
-	preload("res://assets/shared/units/archer_attack_ne.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_attack_e.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_attack_se.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_attack_s.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_attack_sw.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_attack_w.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_attack_nw.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_attack_n.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_attack_ne.png"),
 ]
 ## Le coup de couteau, quand l'ennemi est au contact.
 const KNIFE_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/archer_knife_e.png"),
-	preload("res://assets/shared/units/archer_knife_se.png"),
-	preload("res://assets/shared/units/archer_knife_s.png"),
-	preload("res://assets/shared/units/archer_knife_ne.png"),
-	preload("res://assets/shared/units/archer_knife_n.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_knife_e.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_knife_se.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_knife_s.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_knife_ne.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_knife_n.png"),
 ]
 ## Coup de pioche (21/12), sur la pierre, l'or et le métal céleste : 5
 ## directions dessinées, le jeu retourne les 3 autres.
 const MINE_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/archer_mine_e.png"),
-	preload("res://assets/shared/units/archer_mine_se.png"),
-	preload("res://assets/shared/units/archer_mine_s.png"),
-	preload("res://assets/shared/units/archer_mine_ne.png"),
-	preload("res://assets/shared/units/archer_mine_n.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_mine_e.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_mine_se.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_mine_s.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_mine_ne.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_mine_n.png"),
 ]
 ## Coup de marteau (22/12), pour bâtir et réparer : 5
 ## directions dessinées, le jeu retourne les 3 autres.
 const BUILD_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/archer_build_e.png"),
-	preload("res://assets/shared/units/archer_build_se.png"),
-	preload("res://assets/shared/units/archer_build_s.png"),
-	preload("res://assets/shared/units/archer_build_ne.png"),
-	preload("res://assets/shared/units/archer_build_n.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_build_e.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_build_se.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_build_s.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_build_ne.png"),
+	preload("res://assets/civilizations/bretons/units/archer/archer_build_n.png"),
 ]
-const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/archer_death.png")
+const DEATH_TEXTURE: Texture2D = preload("res://assets/civilizations/bretons/units/archer/archer_death.png")
 ## Coucou de la main, de face (21/12).
-const WAVE_TEXTURE: Texture2D = preload("res://assets/shared/units/archer_wave.png")
+const WAVE_TEXTURE: Texture2D = preload("res://assets/civilizations/bretons/units/archer/archer_wave.png")
 ## Portrait : bouton de production et toast d'arrivée.
-const PORTRAIT: Texture2D = preload("res://assets/shared/ui/portrait_archer.png")
+const PORTRAIT: Texture2D = preload("res://assets/civilizations/bretons/units/archer/portrait_archer.png")
 
 ## Le tir, image par image : prise de la flèche, arc bandé, corde lâchée (là où
 ## la flèche part), puis retour en garde. Pas d'éclat : c'est la flèche qui

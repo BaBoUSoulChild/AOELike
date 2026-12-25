@@ -1,6 +1,6 @@
 # La bibliothèque
 
-![](res://assets/shared/buildings/library.png)
+![](res://assets/civilizations/bretons/buildings/library/library.png)
 
 ## Ce que c'est
 Une salle d'étude en pierre, sous un toit d'ardoises bleues, avec son enseigne au livre ouvert, son pupitre et son cadran solaire. C'est le lieu du savoir : on y fait la [recherche](recherche) qui donne au village de nouvelles techniques. Disponible dès le début.

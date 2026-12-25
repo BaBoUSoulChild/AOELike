@@ -1,6 +1,6 @@
 # Les caractéristiques
 
-![](res://assets/shared/ui/portrait_villager.png)
+![](res://assets/civilizations/bretons/units/villager/portrait_villager.png)
 
 ## Ce que c'est
 La fiche de chaque personnage, visible dans le panneau quand il est seul sélectionné. Elle s'ouvre courte : points de vie, tâche en cours, humeur. Le bouton « Détails ▸ » montre tout ce qui suit ; « Moins de détails ▴ » le range.

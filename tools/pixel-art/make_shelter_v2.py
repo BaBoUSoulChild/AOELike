@@ -13,13 +13,14 @@ de 3 × 3 tuiles (9 m), 30 pixels par mètre en hauteur, montré à l'échelle 1
 Toile CANVAS, centre de l'emprise en ANCHOR. La porte est tournée vers la
 face +y (en bas à gauche), devant Shelter.door().
 
-Écrit dans assets/shared/buildings/ : shelter.png, shelter_damaged.png
+Écrit dans assets/ (rangement : resources/dessins.cfg) : shelter.png, shelter_damaged.png
 (herbe arrachée par plaques, pierres fendues), shelter_burning.png (herbe
 roussie, trous effondrés, porte brisée ; le jeu ajoute les flammes) et
 shelter_ruin.png (le tertre affaissé dans son trou, l'entrée écroulée).
 Affiche les constantes à recopier dans scenes/entities/shelter.gd.
 """
 
+import art_paths
 import math
 import pathlib
 import random
@@ -33,7 +34,7 @@ from twinbee import COL  # noqa: E402
 from make_house_v2 import clipped, jagged, rubble, sheet_rows  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 
 CANVAS = (408, 300)
 ANCHOR = (204, 196)

@@ -10,17 +10,17 @@ class_name House
 ## Dessins au nouveau style, tirés par tools/pixel-art/make_house_v2.py, à
 ## la bonne taille : emprise de 3 tuiles, échelle 1. Toile 400 × 372, centre
 ## de l'emprise en (200, 266).
-const TEXTURE: Texture2D = preload("res://assets/shared/buildings/house.png")
-const TEX_DAMAGED: Texture2D = preload("res://assets/shared/buildings/house_damaged.png")
-const TEX_BURNING: Texture2D = preload("res://assets/shared/buildings/house_burning.png")
-const TEX_RUIN: Texture2D = preload("res://assets/shared/buildings/house_ruin.png")
-const TEX_STONE: Texture2D = preload("res://assets/shared/buildings/house_stone.png")
-const TEX_STONE_DAMAGED: Texture2D = preload("res://assets/shared/buildings/house_stone_damaged.png")
-const TEX_STONE_BURNING: Texture2D = preload("res://assets/shared/buildings/house_stone_burning.png")
-const TEX_STONE_RUIN: Texture2D = preload("res://assets/shared/buildings/house_stone_ruin.png")
+const TEXTURE: Texture2D = preload("res://assets/civilizations/bretons/buildings/house/house.png")
+const TEX_DAMAGED: Texture2D = preload("res://assets/civilizations/bretons/buildings/house/house_damaged.png")
+const TEX_BURNING: Texture2D = preload("res://assets/civilizations/bretons/buildings/house/house_burning.png")
+const TEX_RUIN: Texture2D = preload("res://assets/civilizations/bretons/buildings/house/house_ruin.png")
+const TEX_STONE: Texture2D = preload("res://assets/civilizations/bretons/buildings/house/house_stone.png")
+const TEX_STONE_DAMAGED: Texture2D = preload("res://assets/civilizations/bretons/buildings/house/house_stone_damaged.png")
+const TEX_STONE_BURNING: Texture2D = preload("res://assets/civilizations/bretons/buildings/house/house_stone_burning.png")
+const TEX_STONE_RUIN: Texture2D = preload("res://assets/civilizations/bretons/buildings/house/house_stone_ruin.png")
 ## Négligées (#55), sous 50 % d'entretien : tirées par tools/pixel-art/make_house_v2.py.
-const TEX_NEGLECTED: Texture2D = preload("res://assets/shared/buildings/house_neglected.png")
-const TEX_STONE_NEGLECTED: Texture2D = preload("res://assets/shared/buildings/house_stone_neglected.png")
+const TEX_NEGLECTED: Texture2D = preload("res://assets/civilizations/bretons/buildings/house/house_neglected.png")
+const TEX_STONE_NEGLECTED: Texture2D = preload("res://assets/civilizations/bretons/buildings/house/house_stone_neglected.png")
 const CANVAS: Vector2 = Vector2(400, 372)
 const ANCHOR: Vector2 = Vector2(200, 266)
 const SPRITE_SCALE: float = 1.0

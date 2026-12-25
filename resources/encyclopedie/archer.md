@@ -1,6 +1,6 @@
 # L'archer
 
-![](res://assets/shared/units/archer.png)
+![](res://assets/civilizations/bretons/units/archer/archer.png)
 
 ## Ce que c'est
 Un tireur en tunique et capuchon vert, l'arc à la main et le carquois au dos. Il frappe de loin, mais il encaisse mal : c'est le contraire du [soldat](soldat).

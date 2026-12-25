@@ -1,6 +1,6 @@
 # Le marché
 
-![](res://assets/shared/buildings/market.png)
+![](res://assets/civilizations/bretons/buildings/market/market.png)
 
 ## Ce que c'est
 Une petite halle de bois au toit rose, avec son étal à l'auvent rayé et la balance du changeur. On y échange du [bois](bois) ou de la [nourriture](nourriture) contre de l'[or](or). C'est la seule source d'or qui ne s'épuise pas.

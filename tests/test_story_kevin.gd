@@ -58,7 +58,7 @@ func _check_lines() -> void:
 				words += 1
 				if str(line[1]).length() > 60:
 					long.append(line[1])
-				if not guide.texts().has_section_key("voix", line[0]) or not ResourceLoader.exists(StoryScene.PORTRAIT % line[0]):
+				if not guide.texts().has_section_key("voix", line[0]) or not ResourceLoader.exists(Art.path("ui", StoryScene.PORTRAIT % line[0])):
 					nobody.append(line[0])
 	check(words >= 40 and long.is_empty(), "%d répliques, aucune de plus de 60 lettres %s" % [words, long])
 	check(nobody.is_empty(), "chacun a son nom et son portrait %s" % [nobody])

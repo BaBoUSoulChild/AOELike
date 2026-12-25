@@ -1,6 +1,6 @@
 # L'hôpital
 
-![](res://assets/shared/buildings/hospital_article.png)
+![](res://assets/civilizations/bretons/buildings/hospital/hospital_article.png)
 
 ## Ce que c'est
 Une longue salle à colombages, sous un toit lilas, avec son enseigne à croix verte et son jardin de plantes qui soignent et ses draps qui sèchent au vent. On y [guérit](guerison) bien plus vite qu'ailleurs. Disponible dès le début, mais cher.

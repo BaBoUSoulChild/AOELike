@@ -39,10 +39,10 @@ func setup(g: Node2D, taken: bool) -> void:
 			tents.append(game.add_camp_building("tente_heron", top, Unit.Faction.ENEMY))
 	var piles: Array = value("blocs")
 	for i in piles.size():
-		_stand(load("res://assets/shared/resources/carved_blocks_%d.png" % (i % 3)), Vector2(105, 110), HeronCamp.place(piles[i]), 1)
-	_stand(preload("res://assets/shared/resources/dike_model.png"), Vector2(75, 86), spot("maquette"), 0)
+		_stand(Art.texture("resources", "carved_blocks_%d" % (i % 3)), Vector2(105, 110), HeronCamp.place(piles[i]), 1)
+	_stand(preload("res://assets/story/herons/dike_model.png"), Vector2(75, 86), spot("maquette"), 0)
 	for t: Array in value("navires"):
-		_decor(load("res://assets/shared/boats/transport_monte_ne.png"), Vector2.INF, HeronCamp.place(t))
+		_decor(load("res://assets/civilizations/bretons/boats/transport/transport_monte_ne.png"), Vector2.INF, HeronCamp.place(t))
 	if taken:
 		return
 	for t: Array in value("gardes"):

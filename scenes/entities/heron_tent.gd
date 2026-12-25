@@ -9,10 +9,10 @@ class_name HeronTent
 ## Dessins : tools/pixel-art/make_heron_camp.py (toile 260 × 260, centre de
 ## l'emprise en (130, 170), échelle 1).
 const TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/buildings/heron_tent.png"),
-	preload("res://assets/shared/buildings/heron_tent_damaged.png"),
-	preload("res://assets/shared/buildings/heron_tent_burning.png"),
-	preload("res://assets/shared/buildings/heron_tent_ruin.png"),
+	preload("res://assets/story/herons/heron_tent.png"),
+	preload("res://assets/story/herons/heron_tent_damaged.png"),
+	preload("res://assets/story/herons/heron_tent_burning.png"),
+	preload("res://assets/story/herons/heron_tent_ruin.png"),
 ]
 const CANVAS: Vector2 = Vector2(260, 260)
 const ANCHOR: Vector2 = Vector2(130, 170)

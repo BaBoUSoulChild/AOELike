@@ -1015,6 +1015,13 @@ La vue du mode Histoire (`StoryGuide`, « La vue d'ensemble ») : `_plan_wide` c
 - Une quête qui se passe ailleurs porte la clé `lieu` : la carte du monde montre où elle attend.
 - `_story_index` répare les parties enregistrées par la PR #272 après « À suivre… », qui avaient oublié la quête attendue.
 
+## Le cadre de la quête, plus petit (25/12)
+Demande du PO, sur téléphone : le bandeau prenait trop de place ; la taille du blason lui convient.
+- `StoryGuide._shrink_frame` range le cadre du tutoriel autrement : blason à gauche, titre et consigne à côté, boutons dessous. 340 pixels de large au plus (652 avant, au débarquement), textes en 13 et 15, boutons de 26 pixels de haut (23 avant).
+- « Passer cette quête » et « Quitter l'histoire » passent derrière « ⋯ » (`more_button`), rangés de nouveau à chaque quête.
+- Même cadre à la souris et au doigt : l'interface garde les mêmes proportions sur tous les écrans, et la capture du PO montrait le jeu en mode souris sur son téléphone (cause non trouvée).
+- Le tutoriel garde son cadre. Test : `test_story_bandeau`.
+
 ## Sprint pilote (#287, 24/12)
 Trois tickets enchaînés par une tâche planifiée, réunis dans la branche `claude/sprint-pilote` ; une seule PR finale vers `main`, que le PO essaie et fusionne (décision 117). Chaque ticket a eu sa PR vers cette branche (#288, #289, #290), relue par un autre passage que celui qui l'a écrite. Recette : [RESULTATS-2026-12-24-sprint-pilote](../tests/acceptation/RESULTATS-2026-12-24-sprint-pilote.md).
 

@@ -91,12 +91,25 @@ const SQUAD: int = 5
 ## Dans une scène : la vue ne va pas chercher quelqu'un à plus de tant de
 ## tuiles d'Ewen.
 const EARSHOT: float = 9.0
+## Le cadre de la quête, bien plus petit que celui du tutoriel (demande du PO
+## du 25/12) : il reste affiché toute la partie. Seul le blason garde sa taille.
+const FRAME_WIDTH: float = 340.0
+const FRAME_MARGIN: float = 8.0
+const TITLE_SIZE: int = 15
+const SMALL_SIZE: int = 13
+## Assez haut pour le doigt, même quand les lettres sont petites.
+const BUTTON_HEIGHT: float = 26.0
+const BUTTON_MARGIN: float = 7.0
 ## Ce que raconte quand même le narrateur.
 const TALES: Array[String] = ["victoire", "decouverte"]
 
 var show_button: Button
 var army_button: Button
 var hero_button: Button
+## « ⋯ » montre ou range la seconde rangée : passer la quête, quitter l'histoire.
+var more_button: Button
+var _more: HBoxContainer
+var _crest: TextureRect
 var _hero: Hero = null
 ## La consigne affichée correspond à cette phase.
 var _shown_phase: int = 0
@@ -205,25 +218,70 @@ func _ready() -> void:
 	skip_button.text = "Passer cette quête"
 	skip_button.tooltip_text = "Aller à la quête suivante sans finir celle-ci"
 	quit_button.tooltip_text = "Arrêter les quêtes : la ville reste, et la partie continue librement"
-	# le blason d'Ewen en tête du cadre
-	var crest := TextureRect.new()
-	crest.texture = CREST
-	crest.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
-	_progress.get_parent().add_child(crest)
-	_progress.get_parent().move_child(crest, 0)
 	_tides = TideGauge.new()
 	_tides.visible = false
 	_progress.get_parent().add_child(_tides)
+	_shrink_frame()
 	show_button = _add_button("Objectif", "Amener la vue sur ce que montre la flèche", show_goal)
 	army_button = _add_button("Prendre l'armée", "Sélectionner Ewen et tous vos soldats, archers et chevaliers", _take_army)
 	hero_button = _add_button("Où est %s ?" % Hero.value("nom", "Ewen"), "Sélectionner Ewen et ramener la vue sur lui", take_hero)
+
+## Le blason d'Ewen à gauche, le titre et la consigne à côté, les boutons
+## dessous ; les deux qu'on touche rarement derrière « ⋯ ».
+func _shrink_frame() -> void:
+	(_panel.get_theme_stylebox("panel") as StyleBoxFlat).set_content_margin_all(FRAME_MARGIN)
+	var box: Container = _buttons.get_parent()
+	box.add_theme_constant_override("separation", 4)
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", int(FRAME_MARGIN))
+	box.add_child(top)
+	box.move_child(top, 0)
+	_crest = TextureRect.new()
+	_crest.texture = CREST
+	_crest.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
+	_crest.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	top.add_child(_crest)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 1)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(words)
+	var head: Container = _progress.get_parent()
+	head.add_theme_constant_override("separation", 6)
+	head.reparent(words, false)
+	_text.reparent(words, false)
+	_text.custom_minimum_size.x = FRAME_WIDTH - FRAME_MARGIN * 3.0 - CREST.get_width()
+	_progress.add_theme_font_size_override("font_size", SMALL_SIZE)
+	_title.add_theme_font_size_override("font_size", TITLE_SIZE)
+	_text.add_theme_font_size_override("font_size", SMALL_SIZE)
+	_buttons.add_theme_constant_override("separation", 6)
+	_more = HBoxContainer.new()
+	_more.alignment = BoxContainer.ALIGNMENT_END
+	_more.add_theme_constant_override("separation", 6)
+	_more.visible = false
+	box.add_child(_more)
+	for b: Button in [skip_button, quit_button]:
+		b.reparent(_more, false)
+		_shrink_button(b)
+	more_button = _add_button("⋯", "Passer cette quête ou quitter l'histoire", func() -> void: _show_more(not _more.visible))
+
+func _shrink_button(b: Button) -> void:
+	Charte.style_hud_button(b, SMALL_SIZE)
+	for state: String in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+		var skin: StyleBox = b.get_theme_stylebox(state)
+		skin.content_margin_left = BUTTON_MARGIN
+		skin.content_margin_right = BUTTON_MARGIN
+	b.custom_minimum_size.y = BUTTON_HEIGHT
+
+func _show_more(on: bool) -> void:
+	_more.visible = on
+	_place_panel()
 
 func _add_button(text: String, tip: String, action: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.tooltip_text = tip
 	b.focus_mode = Control.FOCUS_NONE
-	Charte.style_hud_button(b)
+	_shrink_button(b)
 	b.pressed.connect(action)
 	_buttons.add_child(b)
 	_buttons.move_child(b, 0)
@@ -273,6 +331,7 @@ func _enter_step() -> void:
 	if waiting:
 		return  # une partie reprise : la ville n'est pas encore là
 	quest = StoryQuest.of(current(), self)
+	_more.visible = false
 	show_button.visible = true
 	army_button.visible = current() in ["assaut", "retour", "debarquement"] or (quest != null and quest.needs_army())
 	army_button.text = "Prendre les archers" if current() == "debarquement" else "Prendre l'armée"

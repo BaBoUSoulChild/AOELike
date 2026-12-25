@@ -816,8 +816,28 @@ static func next_resource(tree: SceneTree, type: int, from: Vector2, fishing: bo
 	return best
 
 ## Tant qu'il porte quelque chose (hors récolte et combat), on voit sa charge.
+func _shows_load() -> bool:
+	return _carry_amount > 0 and _state != State.COLLECTING and _state != State.ATTACKING
+
+## En marche, chargé (#48) : la marche avec cette charge, si elle est dessinée.
+func _loaded_walk() -> StringName:
+	if anims == null or not _shows_load() or velocity.length_squared() <= 1.0:
+		return &""
+	for look: Variant in [_carry_look, _carry_type]:
+		if anims.has_clip(UnitAnimations.walk_with(look)):
+			return UnitAnimations.walk_with(look)
+	return &""
+
+func _current_clip() -> StringName:
+	var clip: StringName = super._current_clip()
+	if clip == UnitAnimations.WALK:
+		var loaded: StringName = _loaded_walk()
+		return loaded if loaded != &"" else clip
+	return clip
+
+## Arrêté, il se tient de face avec sa charge.
 func _static_override() -> Texture2D:
-	if _carry_amount > 0 and _state != State.COLLECTING and _state != State.ATTACKING:
+	if _shows_load() and _loaded_walk() == &"":
 		return carry_textures.get(_carry_look, carry_textures.get(_carry_type, null))
 	return null
 

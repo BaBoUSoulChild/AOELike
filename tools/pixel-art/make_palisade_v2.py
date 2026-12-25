@@ -19,7 +19,11 @@ ligne m / 4), comme le découpe scenes/entities/palisade.gd.
 Écrit dans assets/shared/buildings/ : palisade.png, palisade_damaged.png
 (pieux arrachés, cassés ou penchés ; sert aussi en feu, le jeu ajoute les
 flammes) et palisade_ruin.png (souches et pieux couchés). Un fanion rouille
-(le rouge des pillards, adouci) flotte aux angles de l'anneau. Affiche les
+(le rouge des pillards, adouci) flotte aux angles de l'anneau. La palissade du
+village (#193) est la même, au fanion bleu : palisade_own.png (abîmée ou en
+ruine, elle n'a plus de fanion). palisade_gate.png est sa porte, rangée comme
+celle de la digue : 2 colonnes (selon x, selon y) × 4 rangées (fermée,
+ouverte, fermée abîmée, ouverte abîmée). Affiche les
 constantes à recopier dans palisade.gd (zones de clic, point du feu).
 """
 
@@ -92,7 +96,7 @@ def fallen(sc, x, y, ang, length, z=0.0):
     sc.cylinder((x, y, z + R_STAKE), (x1, y1, z + R_STAKE), R_STAKE * 0.95, tr.wood_side(0), tr.log_end(), caps=(True, True))
 
 
-def pennant(sc, h):
+def pennant(sc, h, ramp="automne"):
     """Le fanion des angles, au-dessus du pieu du centre."""
     px, py = sc.p(0, 0, h + R_STAKE)
     x, y = round(px), round(py)
@@ -103,11 +107,11 @@ def pennant(sc, h):
         wave = round(1.2 * math.sin(j / 2.5))
         hh = max(1, round(9 * (1 - j / 15)))
         for i in range(hh):
-            c = COL["automne"][2] if i < 2 else (COL["automne"][0] if i >= hh - 2 else COL["automne"][1])
+            c = COL[ramp][2] if i < 2 else (COL[ramp][0] if i >= hh - 2 else COL[ramp][1])
             sc.cv.put(x + 1 + j, top + 1 + i + wave - (hh // 2) + 4, c)
 
 
-def cell(mask, state, rng):
+def cell(mask, state, rng, ramp="automne"):
     sc = tr.Scene(CELL, CELL, ANCHOR)
     pts = stakes(mask)
     shadow = []
@@ -142,10 +146,14 @@ def cell(mask, state, rng):
             fallen(sc, dx * 0.5 + 0.3, dy * 0.5 + 0.3, math.atan2(dy, dx) + 0.9, 1.3)
     corner = bool(mask & 3) and bool(mask & 12)
     if corner and state == "intact":
-        pennant(sc, height(0, 0))
+        pennant(sc, height(0, 0), ramp)
     sc.inner_outline()
     tb.outline(sc.cv)
-    # ombre au sol, vers la droite, seulement sur le vide
+    return ground_shadow(sc, shadow)
+
+
+def ground_shadow(sc, shadow):
+    """L'ombre au sol, vers la droite, seulement sur le vide."""
     a = sc.cv.a
     for x, y, h in shadow:
         for i in range(10):
@@ -157,6 +165,81 @@ def cell(mask, state, rng):
                     if 0 <= X < CELL and 0 <= Y < CELL and a[Y, X, 3] == 0 and dx * dx / 16 + dy * dy / 4 <= 1:
                         a[Y, X] = SHADOW
     return sc.image()
+
+
+def gate(axis, state, opened):
+    """La porte : deux grands pieux sous une traverse, deux battants de
+    planches entre eux ; ouverts, ils se rabattent vers l'avant."""
+    sc = tr.Scene(CELL, CELL, ANCHOR)
+    shadow = []
+    damaged = state == "damaged"
+
+    def at(a, b):
+        """a : le long du mur ; b : en travers."""
+        return (a, b) if axis == 0 else (b, a)
+
+    def boards(a0, a1, b0, b1, z0, z1):
+        x0, y0 = at(a0, b0)
+        x1, y1 = at(a1, b1)
+        sc.wood_box(x0, x1, y0, y1, z0, z1)
+
+    for a in (-1.5, -1.24, 1.24, 1.5):
+        k = N_SEG if abs(a) == 1.5 else 4
+        x, y = at(a, 0.0)
+        h = height(k, 1) * (0.55 if damaged and a == -1.24 else 1.0)
+        stake(sc, x, y, h, broken=damaged and a == -1.24)
+        shadow.append((x, y, h))
+    for a in (-0.98, 0.98):
+        x, y = at(a, 0.0)
+        sc.cylinder((x, y, 0), (x, y, 2.75), 0.19, tr.wood_side(1, rings=[0.3, 0.7]), tr.log_end(), caps=(False, True))
+        shadow.append((x, y, 2.75))
+    left, right = 1.75, 1.75 * (0.6 if damaged else 1.0)
+    if opened:
+        for a0, a1, h in ((-0.84, -0.72, left), (0.72, 0.84, right)):
+            boards(a0, a1, 0.12, 0.92, 0.0, h)
+    else:
+        for a0, a1, h in ((-0.8, -0.42, left), (-0.4, -0.02, left), (0.02, 0.4, right), (0.42, 0.8, right)):
+            boards(a0, a1, -0.08, 0.08, 0.0, h)
+        boards(-0.8, 0.8, 0.08, 0.17, 0.35, 0.52)
+        if not damaged:
+            boards(-0.8, 0.8, 0.08, 0.17, 1.2, 1.37)
+    x0, y0 = at(-1.2, 0.0)
+    x1, y1 = at(1.2, 0.0)
+    drop = 0.35 if damaged else 0.0
+    sc.cylinder((x0, y0, 2.45), (x1, y1, 2.45 - drop), 0.14, tr.wood_side(1), tr.log_end(), caps=(True, True))
+    sc.inner_outline()
+    tb.outline(sc.cv)
+    return ground_shadow(sc, shadow)
+
+
+def gate_sheet():
+    sheet = Image.new("RGBA", (CELL * 2, CELL * 4), (0, 0, 0, 0))
+    for row, (state, opened) in enumerate((("intact", False), ("intact", True), ("damaged", False), ("damaged", True))):
+        for axis in (0, 1):
+            sheet.alpha_composite(gate(axis, state, opened), (axis * CELL, row * CELL))
+    return sheet
+
+
+def own_sheet():
+    """La palissade du village : le même bois, le fanion bleu."""
+    sheet = Image.new("RGBA", (CELL * 4, CELL * 4), (0, 0, 0, 0))
+    for mask in range(16):
+        im = cell(mask, "intact", random.Random(800 + mask * 7 + len("intact")), "eau")
+        sheet.alpha_composite(im, ((mask % 4) * CELL, (mask // 4) * CELL))
+    return sheet
+
+
+def article(own, gates):
+    """L'illustration de l'encyclopédie : un angle, et la porte ouverte."""
+    def case(m):
+        return own.crop(((m % 4) * CELL, (m // 4) * CELL, (m % 4 + 1) * CELL, (m // 4 + 1) * CELL))
+
+    items = [(0, 0, case(5)), (1, 0, case(3)), (2, 0, gates.crop((0, CELL, CELL, 2 * CELL))), (3, 0, case(2)),
+             (0, 1, case(12)), (0, 2, case(8))]
+    img = Image.new("RGBA", (560, 400), (0, 0, 0, 0))
+    for i, j, im in sorted(items, key=lambda q: (q[0] + q[1], q[0])):
+        img.alpha_composite(im, (220 + (i - j) * 64 - ANCHOR[0], 130 + (i + j) * 32 - ANCHOR[1]))
+    return img.crop(img.getbbox())
 
 
 def sheets():
@@ -200,6 +283,10 @@ def main():
     names = {"intact": "palisade.png", "damaged": "palisade_damaged.png", "ruin": "palisade_ruin.png"}
     for k, n in names.items():
         drawn[k][0].save(OUT / n)
+    own, gates = own_sheet(), gate_sheet()
+    own.save(OUT / "palisade_own.png")
+    gates.save(OUT / "palisade_gate.png")
+    article(own, gates).save(OUT / "palisade_article.png")
     # zone de clic : les pixels opaques de toutes les cases, et toute la tuile
     tile = [(-64.0, 0.0), (0.0, -32.0), (64.0, 0.0), (0.0, 32.0)]
     hit = tb.simplify_hull(tb.hull(tb.opaque_hull(drawn["intact"][1] + drawn["damaged"][1], 1.0, ANCHOR, (CELL, CELL)) + tile), 8)

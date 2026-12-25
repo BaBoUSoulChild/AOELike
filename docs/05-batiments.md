@@ -91,6 +91,8 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Écurie | 250 bois et 125 or | 500 | environ 105 bois, 210 pierre et 125 or | 750 |
 | Observatoire | — (pierre seulement) | — | 100 bois, 250 pierre et 100 or | 600 |
 | Digue, par tuile | — (pierre seulement) | — | 30 pierre | 200 |
+| Palissade, par tuile | 10 bois | 120 🟡 | — (bois seulement) | — |
+| Porte de palissade | 25 bois 🟡 | 150 🟡 | — (bois seulement) | — |
 
 Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5 près.
 
@@ -259,6 +261,22 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Disponible | Dès le début, sans recherche 🟢 |
 | En ruine | N'accueille plus personne 🟢 |
 
+### Palissade
+🟢 En jeu depuis le sprint 24 (#193). Le mur de bois du village : `Palisade` et `PalisadeGate`, sur la base commune `Wall` (`scenes/entities/wall.gd`), partagée avec la digue.
+
+| Caractéristique | Valeur |
+|---|---|
+| Rôle | Fermer le passage aux animaux et aux ennemis ; elle n'arrête ni les flèches ni l'eau 🟢 |
+| Pose en ligne | À la souris, cliquer-glisser du premier au dernier tronçon ; aperçu de chaque case (rouge : prise, elle reste vide), nombre de tronçons et prix total dans l'aide. Au doigt, un tap loin du dernier tronçon posé tire la ligne jusque-là. Un seul coude, le plus long côté d'abord. Si les réserves manquent, la ligne s'arrête avant. La digue se pose pareil 🟢 |
+| Bâtisseurs | Répartis le long de la ligne, ils passent d'un tronçon à l'autre ; un seul message quand toute la ligne est finie 🟢 |
+| Porte | « Porte de palissade » : le village passe, pas les animaux ni les ennemis ; sur une case libre ou à la place d'un tronçon 🟢 |
+| Coût, PV, travail | Tronçon : 10 bois, 120 PV, 20 de travail. Porte : 25 bois, 150 PV, 30 de travail 🟡 |
+| Ennemis | Ils cherchent un passage, puis passent par la brèche ; si tout est fermé, ils attaquent le mur qui les arrête. Un mur n'est jamais leur but 🟢 |
+| Brèche | Un tronçon en ruine laisse passer tout le monde ; un tronçon neuf se pose à sa place (digue comprise) 🟢 |
+| Usure | Aucune (`usure = false`) : seuls les coups, le feu et les catastrophes l'abîment 🟡 |
+| Apparence | Comme celle du camp ennemi, au fanion bleu dans les angles ; dessin par combinaison de voisins, `tools/pixel-art/make_palisade_v2.py` 🟢 |
+| Pas encore | Une version en pierre ⚪ |
+
 ### Digue
 🟢 En jeu depuis le 21/12 (#76), avec le tsunami (voir docs/08 § 8.8).
 
@@ -382,7 +400,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Caserne ennemie | La caserne du catalogue (450 PV, 5 × 5 tuiles), en bois ; elle forme les pillards du camp 🟢 |
 | Écurie ennemie | L'écurie du catalogue (500 PV, 5 × 5 tuiles), en bois ; elle forme ses chevaliers 🟢 |
 | Port des pillards (#230) | Un chantier naval ennemi sur la côte, à 110 m 🟡 au moins de la Maison commune, si la carte a une mer ; ses barques amènent une partie des attaques. Pas de gardes, et il ne compte pas pour la victoire. Détruit, tout vient à pied 🟢 |
-| Palissade | Un pieu par tuile tout autour du camp (`Palisade`, `[palissade]` : 120 PV 🟡, hors du menu « Construire » : `constructible = false`) ; deux portes de trois tuiles, au milieu des deux côtés qui regardent le village. Un pieu abattu ouvre une brèche : on y passe 🟢 |
+| Palissade | Un pieu par tuile tout autour du camp (`Palisade`, `[palissade]` : 120 PV 🟡 ; le joueur a la même depuis #193) ; deux portes de trois tuiles, au milieu des deux côtés qui regardent le village. Un pieu abattu ouvre une brèche : on y passe 🟢 |
 | Nom | « Caserne ennemie », « Écurie ennemie », « Palissade ennemie » : l'adjectif du camp (`adjectif` dans `factions.cfg`) 🟢 |
 | Sans économie | Ni usure, ni entretien, ni réparation ; terminés dès le départ, avec tous leurs PV 🟢 |
 | Fiche | Son camp (« Les pillards »), ses PV et son état, ce qu'il forme et le temps avant la prochaine attaque ; ni fondations, ni entretien, ni bouton de production 🟢 |

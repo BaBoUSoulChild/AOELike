@@ -406,6 +406,10 @@ static func values() -> Dictionary:
 		"tsunami.coquillages_quantite": int(Apocalypses.num("tsunami", "coquillages_quantite", 20.0)),
 		"digue.cout": Costs.text(BuildingCatalog.cost("digue")),
 		"digue.porte_cout": Costs.text(BuildingCatalog.cost("porte_digue")),
+		"palissade.cout": Costs.text(BuildingCatalog.cost("palissade")),
+		"palissade.pv": BuildingCatalog.max_hp("palissade"),
+		"palissade.porte_cout": Costs.text(BuildingCatalog.cost("porte_palissade")),
+		"palissade.porte_pv": BuildingCatalog.max_hp("porte_palissade"),
 		"digue.pv": BuildingCatalog.max_hp("digue"),
 		"digue.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("digue")),
 		# le séisme (#74) : resources/apocalypses.cfg [seisme] et [renfort]

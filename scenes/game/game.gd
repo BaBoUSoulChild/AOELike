@@ -1288,7 +1288,7 @@ func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 	for t: Vector2i in tiles:
 		_occupied_tiles[t] = true
 	# on contourne le bâtiment, sauf un champ que l'on traverse (#131)
-	if not b.is_walkable() and not b is Dike:
+	if not b.is_walkable() and not _is_line_wall(b):
 		_block(b, tiles)
 	if b is Port:
 		marine.register_port(b as Port)
@@ -1299,24 +1299,24 @@ func _register_building(b: Building, tiles: Array[Vector2i]) -> void:
 	b.damage_state_changed.connect(_on_building_damage_state.bind(b))
 	# l'usure : les bâtiments du joueur seulement (le camp ennemi n'a pas
 	# d'économie, #80)
-	b.wears = wear and b.is_own()
+	b.wears = wear and b.is_own() and bool(BuildingCatalog.sheet(b.type_id).get("usure", true))
 	b.upkeep_threat.connect(_on_upkeep_threat)
 	b.collapse_warning.connect(_on_collapse_warning)
 	b.collapsed.connect(_on_collapsed)
 	b.rework_finished.connect(_on_rework_finished)
 	b.attacked.connect(_on_building_attacked)
-	if b is Dike:
-		_dikes[tiles[0]] = b
-		_sync_dike(b)
-		b.completed.connect(_sync_dike)
-		_relink_dikes(tiles[0])
+	if _is_line_wall(b):
+		_walls[tiles[0]] = b
+		_sync_wall(b)
+		b.completed.connect(_sync_wall)
+		_relink_walls(tiles[0])
 
 ## Il quitte le village (chantier annulé ou détruit) : ses tuiles se libèrent.
 func _unregister_building(b: Building) -> void:
-	if b is Dike and not b.tiles.is_empty() and _dikes.get(b.tiles[0]) == b:
-		_dikes.erase(b.tiles[0])
-		_open_dike(b)
-		_relink_dikes(b.tiles[0])
+	if b is Wall and not b.tiles.is_empty() and _walls.get(b.tiles[0]) == b:
+		_walls.erase(b.tiles[0])
+		_open_wall(b)
+		_relink_walls(b.tiles[0])
 	for t: Vector2i in b.tiles:
 		# sous un port (#223), l'eau reste de l'eau
 		if not is_water_tile(t):
@@ -1328,77 +1328,110 @@ func _unregister_building(b: Building) -> void:
 	if _selected_building == b:
 		_select_building(null)
 
-# --- Les digues (#76) -------------------------------------------------------------------------
-## Les digues de la carte : tuile -> digue (debout, en chantier ou en ruine).
-var _dikes: Dictionary = {}
+# --- Les murs : digues (#76) et palissades (#193) -----------------------------------------
+## Les murs de la carte : tuile -> tronçon (debout, en chantier ou en ruine).
+var _walls: Dictionary = {}
 
-## Cette tuile et ses quatre voisines : chaque digue se dessine vers les
-## siennes.
-func _relink_dikes(tile: Vector2i) -> void:
+## Un mur suivi tronçon par tronçon : une digue, ou une palissade du village.
+## Celle du camp ennemi (#80), posée d'un bloc, n'est qu'un obstacle.
+static func _is_line_wall(b: Building) -> bool:
+	return b is Dike or (b is Palisade and b.is_own())
+
+## Cette tuile et ses quatre voisines : chaque mur se dessine vers les siens.
+func _relink_walls(tile: Vector2i) -> void:
 	for t: Vector2i in [tile, tile + Vector2i(1, 0), tile + Vector2i(-1, 0), tile + Vector2i(0, 1), tile + Vector2i(0, -1)]:
-		var d: Dike = _dikes.get(t, null)
-		if d != null and is_instance_valid(d):
-			d.set_links(Dike.links_of(t, _dikes))
+		var w: Wall = wall_at(t)
+		if w == null:
+			continue
+		var family: Dictionary = {}
+		for d: Vector2i in Wall.LINK_BITS:
+			if w.joins(wall_at(t + d)):
+				family[t + d] = true
+		w.set_links(Wall.links_of(t, family))
 
-## Le passage suit l'état de la digue : un mur ; une porte terminée laisse
-## passer le village ; en ruine, tout le monde passe.
-func _sync_dike(b: Building) -> void:
-	_open_dike(b)
+## Le passage suit l'état du mur : fermé ; une porte terminée laisse passer le
+## village ; en ruine, tout le monde passe.
+func _sync_wall(b: Building) -> void:
+	_open_wall(b)
 	if path_grid == null or b.is_ruined():
 		return
-	if b is DikeGate and b.built:
+	if (b as Wall).gate and b.built:
 		path_grid.add_gate(b.tiles[0], b)
 	else:
 		_block(b, b.tiles)
 		path_grid.add_wall(b.tiles[0], b)
 
-## La digue ne bouche plus le passage (en ruine, ou retirée).
-func _open_dike(d: Dike) -> void:
-	_unblock(d)
+## Le mur ne bouche plus le passage (en ruine, ou retiré).
+func _open_wall(w: Wall) -> void:
+	_unblock(w)
 	if path_grid != null:
-		path_grid.remove_wall(d.tiles[0])
-		path_grid.remove_gate(d.tiles[0])
+		path_grid.remove_wall(w.tiles[0])
+		path_grid.remove_gate(w.tiles[0])
 
-## Le tronçon de digue (pas une porte) qu'une porte remplacerait, ou null.
-func _dike_to_replace(type_id: String, tile: Vector2i) -> Dike:
-	var d: Dike = dike_at(tile) if type_id == "porte_digue" else null
-	return d if d != null and not d is DikeGate else null
+## Le tronçon que ce bâtiment remplacerait ici, ou null : une porte prend la
+## place d'un tronçon (clé « remplace » de sa fiche), un mur neuf celle d'une
+## ruine (on referme la brèche).
+func _wall_to_replace(type_id: String, tile: Vector2i) -> Wall:
+	var w: Wall = wall_at(tile)
+	if w == null:
+		return null
+	var replaced: String = str(BuildingCatalog.sheet(type_id).get("remplace", ""))
+	if w.is_ruined():
+		return w if replaced != "" or BuildingCatalog.is_in_line(type_id) else null
+	return w if w.type_id == replaced else null
 
 ## Le tronçon laisse sa place à une porte ; un chantier rend ce qui n'est
 ## pas encore bâti.
-func _remove_dike(d: Dike) -> void:
-	_stop_builds(d)
-	_stop_repairs(d)
-	if not d.built:
-		refund(d.cancel_refund())
-	_unregister_building(d)
-	d.queue_free()
+func _remove_wall(w: Wall) -> void:
+	_stop_builds(w)
+	_stop_repairs(w)
+	if not w.built:
+		refund(w.cancel_refund())
+	_unregister_building(w)
+	w.queue_free()
 
-## Le chantier de digue le plus proche, à portée de voisinage (12 m), ou null :
-## les bâtisseurs passent d'un tronçon au suivant.
-func _next_dike_site(from: Building) -> Dike:
-	var best: Dike = null
+## Le prochain chantier du mur, ou null : les bâtisseurs suivent la ligne d'un
+## tronçon à l'autre, aussi loin qu'elle va ; sinon le plus proche à portée de
+## voisinage (12 m).
+func _next_wall_site(from: Building) -> Wall:
+	var seen: Dictionary = {from.tiles[0]: true}
+	var queue: Array[Vector2i] = [from.tiles[0]]
+	while not queue.is_empty():
+		var tile: Vector2i = queue.pop_front()
+		for d: Vector2i in Wall.LINK_BITS:
+			var side: Wall = wall_at(tile + d)
+			if side == null or seen.has(tile + d):
+				continue
+			if not side.built and not side.is_ruined():
+				return side
+			seen[tile + d] = true
+			queue.append(tile + d)
+	var best: Wall = null
 	var best_d: float = Human.NEXT_RESOURCE_TILES
-	for t: Vector2i in _dikes:
-		var d: Dike = dike_at(t)
-		if d == null or d == from or d.built or d.is_ruined():
+	for t: Vector2i in _walls:
+		var w: Wall = wall_at(t)
+		if w == null or w == from or w.built or w.is_ruined():
 			continue
 		var dist: float = Vector2(t - from.tiles[0]).length()
 		if dist <= best_d:
 			best_d = dist
-			best = d
+			best = w
 	return best
 
 ## Vrai s'il bâtit déjà un tronçon voisin de cette tuile : il le finit, puis
 ## viendra de lui-même à celui-ci.
-func _busy_on_dike_near(h: Human, tile: Vector2i) -> bool:
-	var d := h.get_build_target() as Dike if is_instance_valid(h.get_build_target()) else null
-	return d != null and not d.built and Vector2(d.tiles[0] - tile).length() <= Human.NEXT_RESOURCE_TILES
+func _busy_on_wall_near(h: Human, tile: Vector2i) -> bool:
+	var w := h.get_build_target() as Wall if is_instance_valid(h.get_build_target()) else null
+	return w != null and not w.built and Vector2(w.tiles[0] - tile).length() <= Human.NEXT_RESOURCE_TILES
 
-## La digue de cette tuile, ou null.
+## Le mur de cette tuile, ou null.
+func wall_at(tile: Vector2i) -> Wall:
+	var w: Variant = _walls.get(tile, null)
+	return w as Wall if w != null and is_instance_valid(w) else null
+
+## La digue de cette tuile, ou null (une palissade n'arrête pas l'eau).
 func dike_at(tile: Vector2i) -> Dike:
-	var d: Dike = _dikes.get(tile, null)
-	return d if d != null and is_instance_valid(d) else null
+	return wall_at(tile) as Dike
 
 func _set_tc_selected(value: bool) -> void:
 	_select_building(_town_center if value else null)
@@ -1537,8 +1570,8 @@ func _on_building_damage_state(state: DamageStates.State, b: Building) -> void:
 			if b.health.ratio() < 1.0 and not _is_repairing(b):
 				narrate(prefix + "_endommage", vars)
 		DamageStates.State.BURNING:
-			if b is Dike:
-				return  # une digue de pierre ne brûle pas (#76)
+			if b is Wall:
+				return  # une digue ne brûle pas (#76) ; un pieu en feu n'est pas une alerte
 			notify(ToastStack.Category.ALERT, "%s est en feu" % b.the_name(true), b.position)
 			narrate(prefix + "_en_feu", vars)
 
@@ -1852,7 +1885,7 @@ func can_place(type_id: String, tile: Vector2i) -> bool:
 	for t: Vector2i in footprint_tiles(tile, BuildingCatalog.footprint_tiles(type_id)):
 		if not IsoUtils.in_bounds(t, Vector2i(MAP_W, MAP_H)) or _fault_tiles.has(t):
 			return false
-		if _occupied_tiles.has(t) and _dike_to_replace(type_id, t) == null:
+		if _occupied_tiles.has(t) and _wall_to_replace(type_id, t) == null:
 			return false
 	return true
 
@@ -1895,13 +1928,85 @@ func move_ghost(world_pos: Vector2) -> void:
 	_ghost.position = footprint_center(tile, n)
 	_ghost.set_valid(can_place(_placing, tile))
 	_ghost.visible = true
+	_update_line()
 	_update_place_buttons()
+
+# --- La pose en ligne (#193) ---------------------------------------------------------------
+## Le premier tronçon de la ligne que l'on tire, ou NO_LINE : là où le bouton
+## de la souris s'est enfoncé ; au doigt, le dernier tronçon posé.
+var _line_from: Vector2i = NO_LINE
+
+## Les tuiles d'une ligne de a à b, bouts compris : tout droit, avec un seul
+## coude (le plus long côté d'abord), pour que les tronçons se touchent.
+static func line_tiles(a: Vector2i, b: Vector2i) -> Array[Vector2i]:
+	var d: Vector2i = b - a
+	var along := Vector2i(signi(d.x), 0)
+	var across := Vector2i(0, signi(d.y))
+	var first: int = absi(d.x)
+	var second: int = absi(d.y)
+	if second > first:
+		var step: Vector2i = along
+		along = across
+		across = step
+		first = absi(d.y)
+		second = absi(d.x)
+	var out: Array[Vector2i] = [a]
+	for i in first:
+		out.append(out[-1] + along)
+	for i in second:
+		out.append(out[-1] + across)
+	return out
+
+## Les tronçons à bâtir sur cette ligne : ni les cases prises, ni celles où
+## la ligne passe par un mur déjà là.
+func line_sites(type_id: String, tiles: Array[Vector2i]) -> Array[Vector2i]:
+	return tiles.filter(func(t: Vector2i) -> bool: return can_place(type_id, t))
+
+## La ligne tirée en ce moment, ou vide s'il n'y a qu'un tronçon à poser.
+func _dragged_line() -> Array[Vector2i]:
+	if _placing == "" or _line_from == NO_LINE or not _ghost_has_spot or _line_from == _ghost_tile \
+			or not BuildingCatalog.is_in_line(_placing):
+		return []
+	return line_tiles(_line_from, _ghost_tile)
+
+## L'aperçu : chaque tronçon en vert, les cases refusées en rouge.
+func _update_line() -> void:
+	var tiles: Array[Vector2i] = _dragged_line()
+	var marks: Dictionary = {}
+	for t: Vector2i in tiles:
+		if can_place(_placing, t):
+			marks[IsoUtils.tile_to_screen(t.x, t.y)] = true
+		elif wall_at(t) == null:
+			marks[IsoUtils.tile_to_screen(t.x, t.y)] = false
+	_ghost.set_line(marks)
+
+## Pose toute la ligne : autant de tronçons que les réserves le permettent,
+## les bâtisseurs répartis le long. Le nombre de chantiers posés.
+func place_line(type_id: String, tiles: Array[Vector2i], builders: Array[Human], material: String) -> int:
+	var sites: Array[Vector2i] = line_sites(type_id, tiles)
+	var cost: Dictionary = BuildingCatalog.cost(type_id, material)
+	var count: int = 0
+	while count < sites.size() and can_afford(Costs.times(cost, count + 1)):
+		count += 1
+	var crews: Dictionary = {}
+	var free: Array[Human] = builders.filter(func(h: Human) -> bool:
+		return is_instance_valid(h) and count > 0 and not _busy_on_wall_near(h, sites[0]))
+	for i in free.size():
+		@warning_ignore("integer_division")
+		var k: int = i * count / free.size()
+		var crew: Array[Human] = crews.get(k, [] as Array[Human])
+		crew.append(free[i])
+		crews[k] = crew
+	for i in count:
+		place_building(type_id, sites[i], crews.get(i, [] as Array[Human]), material)
+	return count
 
 ## Clic (ou bouton de validation) : le chantier est posé là où est le fantôme.
 func confirm_placement() -> void:
 	if _placing == "" or not _ghost_has_spot:
 		return
-	if not can_place(_placing, _ghost_tile):
+	var line: Array[Vector2i] = _dragged_line()
+	if line_sites(_placing, line).is_empty() if not line.is_empty() else not can_place(_placing, _ghost_tile):
 		notify(ToastStack.Category.REFUSAL, Marine.MSG_NOT_SHORE if Marine.is_shore_building(_placing) else MSG_NO_ROOM)
 		return
 	var cost: Dictionary = BuildingCatalog.cost(_placing, _placing_material)
@@ -1913,19 +2018,28 @@ func confirm_placement() -> void:
 	var mat: String = _placing_material
 	var tile: Vector2i = _ghost_tile
 	var builders: Array[Human] = _placing_builders
-	var in_line: bool = bool(BuildingCatalog.sheet(id).get("en_ligne", false))
-	var free: Array[Human] = builders
-	if in_line:
-		free = builders.filter(func(h: Human) -> bool: return is_instance_valid(h) and not _busy_on_dike_near(h, tile))
+	var in_line: bool = BuildingCatalog.is_in_line(id)
 	var last: Vector2i = _line_last
 	cancel_placement()
-	place_building(id, tile, free, mat)
-	# une digue (#76) se pose en ligne : le fantôme reste pour la suivante,
+	var complete: bool = true
+	if in_line:
+		# un seul tronçon est une ligne d'une tuile
+		var tiles: Array[Vector2i] = line
+		if tiles.is_empty():
+			tiles = [tile]
+		else:
+			last = tiles[-2]
+		var wanted: int = line_sites(id, tiles).size()
+		complete = place_line(id, tiles, builders, mat) == wanted
+	else:
+		place_building(id, tile, builders, mat)
+	# un mur (#76, #193) se pose en ligne : le fantôme reste pour la suite,
 	# à la souris comme au doigt (22/12)
-	if in_line and can_afford(cost):
+	if in_line and complete and can_afford(cost):
 		start_placement(id, mat)
 		_line_last = tile
 		if _touch_mode:
+			_line_from = tile
 			_ghost_to_next(tile, last)
 		return
 	if in_line:
@@ -1952,6 +2066,8 @@ func _ghost_to_next(tile: Vector2i, before: Vector2i) -> void:
 ## Clic droit, Échap ou bouton d'annulation : plus de fantôme.
 func cancel_placement() -> void:
 	_line_last = NO_LINE
+	_line_from = NO_LINE
+	_ghost.set_line({})
 	_placing = ""
 	_placing_builders = []
 	_ghost.visible = false
@@ -1974,9 +2090,9 @@ func place_building(type_id: String, tile: Vector2i, builders: Array[Human] = []
 		material: String = "bois") -> Building:
 	var cost: Dictionary = BuildingCatalog.cost(type_id, material)
 	pay(cost)
-	var old: Dike = _dike_to_replace(type_id, tile)
+	var old: Wall = _wall_to_replace(type_id, tile)
 	if old != null:
-		_remove_dike(old)
+		_remove_wall(old)
 	var n: int = BuildingCatalog.footprint_tiles(type_id)
 	var b: Building = BuildingCatalog.instantiate(type_id, material)
 	b.setup(type_id, true, material)
@@ -2020,14 +2136,18 @@ func _on_building_completed(b: Building, last: Human) -> void:
 	# ceux qui ont bâti une ferme s'y mettent aussitôt (question de la session
 	# de test V1 : « à quoi sert la ferme ? »)
 	var farmers: Array[Human] = builders_of(b) if b is Farm else ([] as Array[Human])
-	var crew: Array[Human] = builders_of(b) if b is Dike else ([] as Array[Human])
+	var crew: Array[Human] = builders_of(b) if b is Wall else ([] as Array[Human])
 	_stop_builds(b)
-	# une ligne de digues : ils passent au tronçon suivant
-	var next: Dike = _next_dike_site(b) if not crew.is_empty() else null
+	# un mur : ils passent au tronçon suivant
+	var next: Wall = _next_wall_site(b) if not crew.is_empty() else null
 	if next != null:
 		for v: Human in crew:
 			v.go_build(next)
 	tally["batiments"] += 1
+	# un mur (#193) s'annonce une fois, quand toute la ligne est bâtie
+	if b is Wall and _next_wall_site(b) != null:
+		_update_resource_label()
+		return
 	var places: int = b.get_places()
 	var vars: Dictionary = {"batiment": b.the_name(), "Batiment": b.the_name(true), "be": b.e(),
 		"qualite": roundi(b.foundation_quality * 100.0), "places": places, "max": pop_capacity(),
@@ -2145,7 +2265,7 @@ func _update_place_buttons() -> void:
 		var free: bool = can_place(_placing, _ghost_tile)
 		if free != _ghost.valid:
 			_ghost.set_valid(free)
-	_place_confirm.disabled = not _ghost_has_spot or not _ghost.valid
+	_place_confirm.disabled = not _ghost_has_spot or not (_ghost.valid or _ghost.line_count() > 0)
 	_layout_place_buttons()
 
 ## En bas au centre, près du pouce : au-dessus de la barre d'aide (même sur
@@ -2290,6 +2410,7 @@ func _layout_left_panels() -> void:
 		var key := Vector2(y, bottom)
 		if key != _menu_fit_key:
 			_menu_fit_key = key
+			_build_menu.set_max_height(INF)
 			_build_menu.set_columns(1)
 			_build_menu.set_compact(false)
 			_menu_beside = false
@@ -2305,6 +2426,9 @@ func _layout_left_panels() -> void:
 				_build_menu.set_columns(1)
 				_build_menu.set_compact(_left_column.y + _build_menu.size.y > bottom)
 				_menu_beside = true
+			# même là, trop de lignes (la palissade et l'observatoire, sprint 24) :
+			# la liste défile
+			_build_menu.set_max_height(bottom - (_left_column.y if _menu_beside else y))
 		if _menu_beside:
 			_build_menu.position = Vector2(_selection_panel.position.x + _selection_panel.size.x + 6.0, _left_column.y)
 	# des villageois sélectionnés passent avant : leur fiche et leur menu
@@ -2354,8 +2478,8 @@ func _on_building_destroyed(b: Building) -> void:
 	play_sfx("ecroulement", b.global_position)
 	_stop_repairs(b)
 	_stop_builds(b)
-	if b is Dike and not b.tiles.is_empty():
-		_open_dike(b)  # la brèche : on passe par là
+	if _is_line_wall(b) and not b.tiles.is_empty():
+		_open_wall(b)  # la brèche : on passe par là
 	if not b.is_own():
 		_on_foe_building_destroyed(b)
 		return
@@ -3932,9 +4056,11 @@ func _on_building_attacked(b: Building, attacker: Node) -> void:
 	_music_fight()
 	play_sfx("coup", b.global_position)
 	call_defenders(b, attacker as Unit)
-	if _clock - float(_building_alerts.get(b, -INF)) < BUILDING_ALERT_COOLDOWN:
+	# un mur (#193) : une seule alerte pour toute la ligne
+	var key: Variant = "mur" if b is Wall else b
+	if _clock - float(_building_alerts.get(key, -INF)) < BUILDING_ALERT_COOLDOWN:
 		return
-	_building_alerts[b] = _clock
+	_building_alerts[key] = _clock
 	notify(ToastStack.Category.ALERT, "%s est attaqué%s" % [b.the_name(true), b.e()], b.position)
 	narrate("batiment_attaque", {"batiment": b.the_name(), "Batiment": b.the_name(true), "be": b.e()})
 
@@ -4503,13 +4629,21 @@ func help_text() -> String:
 	if _placing != "":
 		var what: String = "%s (%s)" % [BuildingCatalog.display_name_with(_placing, _placing_material),
 			Costs.text(BuildingCatalog.cost(_placing, _placing_material))]
+		if _ghost.line_count() > 0:
+			var n_line: int = _ghost.line_count()
+			var total: Dictionary = Costs.times(BuildingCatalog.cost(_placing, _placing_material), n_line)
+			var line_text: String = "%s : %d tronçon%s, %s%s" % [BuildingCatalog.display_name(_placing), n_line,
+				"s" if n_line > 1 else "", Costs.text(total), "" if can_afford(total) else " (réserves insuffisantes : la ligne s'arrêtera avant)"]
+			return line_text + (" · ✓ Poser · ✕ Annuler" if _touch_mode else " · Relâchez : poser · Clic droit : abandonner la ligne")
 		if _touch_mode and _ghost_has_spot and not _ghost.valid:
 			return "%s · %s : tapez ailleurs · ✕ Annuler" % [what,
 				Marine.MSG_NOT_SHORE if Marine.is_shore_building(_placing) else MSG_NO_ROOM]
+		if _touch_mode and _line_from != NO_LINE:
+			return "%s · Tap plus loin : tirer la ligne jusque-là · ✓ Poser · ✕ Terminer" % what
 		if _touch_mode:
 			return "%s · Tap : choisir l'emplacement · ✓ Poser · ✕ Annuler" % what
-		if bool(BuildingCatalog.sheet(_placing).get("en_ligne", false)):
-			return "%s · Clic : poser un tronçon, puis le suivant · Clic droit ou Échap : terminer" % what
+		if BuildingCatalog.is_in_line(_placing):
+			return "%s · Clic : poser un tronçon · Cliquer-glisser : tirer une ligne · Clic droit ou Échap : terminer" % what
 		return "%s · Clic : poser le chantier · Clic droit ou Échap : annuler" % what
 	var n: int = _selected_units.size()
 	if _multi_select:
@@ -5510,18 +5644,31 @@ func _unhandled_input(event: InputEvent) -> void:
 			_touch_moved = true
 
 ## Pendant la pose d'un chantier (#53) : le fantôme suit la souris, un clic
-## pose, un clic droit annule ; au doigt, un tap déplace le fantôme.
+## pose, un clic droit annule ; un mur se tire du premier au dernier tronçon,
+## bouton enfoncé (#193) ; au doigt, un tap déplace le fantôme.
 func _placement_input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion and (event as InputEventMouseMotion).device != -1:
 		move_ghost(_screen_to_world((event as InputEventMouseMotion).position))
-	elif event is InputEventMouseButton and (event as InputEventMouseButton).device != -1 \
-			and (event as InputEventMouseButton).pressed:
+	elif event is InputEventMouseButton and (event as InputEventMouseButton).device != -1:
 		var mbe := event as InputEventMouseButton
 		if mbe.button_index == MOUSE_BUTTON_LEFT:
 			move_ghost(_screen_to_world(mbe.position))
-			confirm_placement()
-		elif mbe.button_index == MOUSE_BUTTON_RIGHT:
-			cancel_placement()
+			if not BuildingCatalog.is_in_line(_placing):
+				if mbe.pressed:
+					confirm_placement()
+			elif mbe.pressed:
+				_line_from = _ghost_tile  # la ligne part d'ici (#193)
+			elif _line_from != NO_LINE:
+				confirm_placement()
+				_line_from = NO_LINE
+				_update_line()
+		elif mbe.button_index == MOUSE_BUTTON_RIGHT and mbe.pressed:
+			# pendant que l'on tire une ligne, le clic droit l'abandonne
+			if _line_from != NO_LINE:
+				_line_from = NO_LINE
+				_update_line()
+			else:
+				cancel_placement()
 	elif event is InputEventScreenTouch:
 		var ste := event as InputEventScreenTouch
 		if ste.pressed:

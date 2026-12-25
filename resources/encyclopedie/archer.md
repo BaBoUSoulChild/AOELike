@@ -18,7 +18,7 @@ Un tireur en tunique et capuchon vert, l'arc à la main et le carquois au dos. I
 Il se paie en nourriture et en bois : une troupe se forme sans or. Et une digue ne protège plus seulement : elle devient un poste de tir.
 
 ## Comment en tirer parti
-- Postez-le derrière une digue, ou derrière des soldats qui retiennent l'ennemi.
+- Postez-le derrière une digue ou une [palissade](palissade), ou derrière des soldats qui retiennent l'ennemi.
 - Groupez vos archers et visez la même cible : elle tombe avant d'arriver.
 - Faites-le monter sur un [navire de guerre](navire-de-guerre) : à bord, il vaut {guerre.tir_archer} soldat.
 - La [forge](forge) l'équipe aussi : un arc plus fort, une armure.

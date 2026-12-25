@@ -62,6 +62,7 @@ Chaque mois, une [lettre](newsletter/README.md) résume les nouveautés, les cho
 | Camp ennemi (caserne, écurie, palissade) | Bâtiment | 🟢 en jeu (#80) | Sprint 20 | [Bâtiments](05-batiments.md#bâtiments-ennemis) |
 | Bibliothèque | Bâtiment | 🟢 en jeu (#85) | 21/12 | [Bâtiments](05-batiments.md#bibliothèque) |
 | Forge | Bâtiment | 🟢 en jeu (#86 : armes et armures en métal céleste) | 21/12 | [Bâtiments](05-batiments.md#forge) |
+| Palissade et sa porte | Bâtiment | 🟢 en jeu (#193) | sprint 24 | [Bâtiments](05-batiments.md#palissade) |
 | Digue | Bâtiment | 🟢 en jeu (#76) | 21/12 | [Bâtiments](05-batiments.md#digue) |
 | Port de pêche, chantier naval | Bâtiment | 🟢 en jeu (#225, #226) | Sprint 23 | [Bâtiments](05-batiments.md#port-de-pêche-225) |
 | Marché | Bâtiment | 🟢 en jeu, version simple (décision 101) ; pièces et marchands au backlog (#87) | 22/12 | [Bâtiments](05-batiments.md#marché) |

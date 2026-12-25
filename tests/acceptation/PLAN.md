@@ -481,6 +481,14 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 (#285, #286) : le tsunami, étapes B5 bis et B5 ter de [sa section](#le-tsunami-et-la-digue-76-décision-89).
 - B3 (en ligne) : le PO, sur son téléphone : la taille des deux boutons, les coquillages et les poissons qu'on distingue du premier coup d'œil.
 
+## Sprint 24 : défendre et prévoir (#193 #78 #48, 25/12)
+
+- A : `test_palisade`, `test_observatory`, `test_loaded_walk`, puis `test_dike`, `test_enemy_camp`, `test_construction`, `test_research`, `test_apocalypses`, `test_witch`, `test_villager_art`, `test_save`, `test_encyclopedia`, `test_narrator`.
+- B1 (#193) : « Construire », Palissade, glisser la souris : la ligne de fantômes suit, l'aide dit le nombre et le prix ; au relâchement, les chantiers se posent et les bâtisseurs se répartissent. Une porte posée sur un tronçon le remplace, s'ouvre devant un villageois et se referme derrière lui. Le menu « Construire » défile à la molette.
+- B2 (#78) : l'Astronomie découverte, bâtir l'observatoire, y envoyer un villageois (refus expliqué) puis un artisan (il entre). À l'annonce : le toast avec la force et le délai, le cercle en tirets sur la carte et la mini-carte, la fiche qui dit la même chose.
+- B3 (#48) : envoyer un villageois au bois, puis à l'or : au retour, ses jambes bougent et sa charge se voit, quelle que soit la direction.
+- B4 (en ligne) : le PO, sur ordinateur et sur son téléphone : tracer une palissade au doigt (un tap au départ, un tap plus loin), faire défiler le menu « Construire », lire la zone annoncée.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

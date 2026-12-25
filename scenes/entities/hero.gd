@@ -136,6 +136,7 @@ func _make_animations() -> UnitAnimations:
 		_hero_anims = UnitAnimations.new()
 		_hero_anims.add_clip(UnitAnimations.IDLE, [HERO_TEXTURE])
 		_hero_anims.add_clip(UnitAnimations.WALK, HERO_WALK_TEXTURES, Villager.WALK_FRAMES, Villager.WALK_FPS)
+		Villager.add_carry_walks(_hero_anims, "ewen")
 		_hero_anims.add_swing(UnitAnimations.ATTACK, HERO_ATTACK_TEXTURES, Villager.ATTACK_TIMES, Villager.ATTACK_LEAD, Villager.ATTACK_IMPACT)
 		_hero_anims.add_swing(UnitAnimations.MINE, HERO_MINE_TEXTURES, Villager.ATTACK_TIMES, Villager.ATTACK_LEAD, Villager.ATTACK_IMPACT)
 		Villager.add_food_swings(_hero_anims, "ewen")

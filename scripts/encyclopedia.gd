@@ -327,6 +327,14 @@ static func values() -> Dictionary:
 		"forge.travail_armure": roundi(Forge.item_work("armure")),
 		"forge.bonus_arme": roundi((Forge.bonus("arme") - 1.0) * 100.0),
 		"forge.bonus_armure": roundi((Forge.bonus("armure") - 1.0) * 100.0),
+		# l'observatoire (#78) : batiments.cfg [observatoire]
+		"observatoire.cout": Costs.text(BuildingCatalog.cost("observatoire", "pierre")),
+		"observatoire.pv": BuildingCatalog.max_hp("observatoire", "pierre"),
+		"observatoire.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("observatoire")),
+		"observatoire.intelligence": roundi(Observatory.min_intelligence()),
+		"observatoire.avance": roundi(Observatory.num("avance", 1800.0) / 60.0),
+		"observatoire.jours": roundi(Observatory.num("avance", 1800.0) / GameClock.DAY_SECONDS),
+		"observatoire.fausses": roundi(Observatory.num("fausses", 0.1) * 10.0),
 		# les apocalypses et l'abri (#60) : resources/apocalypses.cfg
 		"apocalypses.premiere": Apocalypses.num("frequence", "premiere", 20.0),
 		"apocalypses.rare": "%d à %d" % [int(Apocalypses.gap_minutes("rare")[0]), int(Apocalypses.gap_minutes("rare")[1])],
@@ -406,6 +414,10 @@ static func values() -> Dictionary:
 		"tsunami.coquillages_quantite": int(Apocalypses.num("tsunami", "coquillages_quantite", 20.0)),
 		"digue.cout": Costs.text(BuildingCatalog.cost("digue")),
 		"digue.porte_cout": Costs.text(BuildingCatalog.cost("porte_digue")),
+		"palissade.cout": Costs.text(BuildingCatalog.cost("palissade")),
+		"palissade.pv": BuildingCatalog.max_hp("palissade"),
+		"palissade.porte_cout": Costs.text(BuildingCatalog.cost("porte_palissade")),
+		"palissade.porte_pv": BuildingCatalog.max_hp("porte_palissade"),
 		"digue.pv": BuildingCatalog.max_hp("digue"),
 		"digue.emprise": Echelle.metres(BuildingCatalog.footprint_tiles("digue")),
 		# le séisme (#74) : resources/apocalypses.cfg [seisme] et [renfort]

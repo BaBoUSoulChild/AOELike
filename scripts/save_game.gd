@@ -314,6 +314,9 @@ static func _human(game: Node, h: Human) -> Dictionary:
 	# forgeron (#86), et l'équipement en métal céleste
 	if h.is_in_forge() and not h.get_forge().tiles.is_empty():
 		e["forge"] = vi(h.get_forge().tiles[0])
+	# astronome à l'observatoire (#78)
+	if h.get_workshop() is Observatory and not h.get_workshop().tiles.is_empty():
+		e["observatoire"] = vi(h.get_workshop().tiles[0])
 	# à bord d'un bateau (#223)
 	if h.is_aboard():
 		e["bateau"] = game.marine.index_of(h.get_boat())
@@ -609,6 +612,10 @@ static func _apply_humans(game: Node, saved: Array) -> void:
 			var forge := _building_at(game, to_vi(e.get("forge"))) as Forge
 			if forge != null and forge.is_open():
 				h.enter_workshop(forge)
+		if e.has("observatoire"):
+			var observatory := _building_at(game, to_vi(e.get("observatoire"))) as Observatory
+			if observatory != null and observatory.is_open():
+				h.enter_workshop(observatory)
 		var berth: int = int(e.get("bateau", -1))
 		if berth >= 0 and berth < game.marine.boats.size():
 			h.enter_boat(game.marine.boats[berth])

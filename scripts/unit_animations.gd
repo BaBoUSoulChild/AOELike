@@ -70,6 +70,10 @@ class Clip:
 	func strike_time() -> float:
 		return start_of(frames - 1) - lead_time()
 
+## La marche en portant cette charge (#48) : le nom de son activité.
+static func walk_with(look: Variant) -> StringName:
+	return StringName("walk_with_%s" % look)
+
 var _clips: Dictionary = {}
 
 func add_clip(clip_name: StringName, textures: Array[Texture2D], frames: int = 1,

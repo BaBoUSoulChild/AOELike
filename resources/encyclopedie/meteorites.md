@@ -17,6 +17,7 @@ Des pierres en feu tombent du ciel sur une zone proche du village. C'est la troi
 C'est la seule apocalypse qu'on voit venir point par point : chaque ombre au sol laisse le temps de s'écarter. Et c'est la seule qui apporte une ressource nouvelle. Le métal céleste sert à forger des armes et des armures, une fois la [forge](forge) ouverte par la [recherche](recherche).
 
 ## Comment en tirer parti
+- L'[observatoire](observatoire) montre la zone longtemps avant : videz-la à temps.
 - Aux premières traînées de feu, sonnez l'[alarme](apocalypses) : à l'abri, personne ne risque rien.
 - Sinon, sélectionnez ceux qui sont dans la zone et écartez-les des ombres.
 - Bâtissez en pierre ce qui compte le plus ; réparez vite après la pluie.

@@ -118,6 +118,7 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims = UnitAnimations.new()
 		_shared_anims.add_clip(UnitAnimations.IDLE, [TEXTURE])
 		_shared_anims.add_clip(UnitAnimations.WALK, WALK_TEXTURES, Villager.WALK_FRAMES, Villager.WALK_FPS)
+		Villager.add_carry_walks(_shared_anims, "archer")
 		_shared_anims.add_swing(UnitAnimations.ATTACK, ATTACK_TEXTURES, SHOOT_TIMES, SHOOT_LEAD, -1)
 		_shared_anims.add_swing(UnitAnimations.KNIFE, KNIFE_TEXTURES, Villager.ATTACK_TIMES, Villager.ATTACK_LEAD, Villager.ATTACK_IMPACT)
 		_shared_anims.add_swing(UnitAnimations.MINE, MINE_TEXTURES, Villager.ATTACK_TIMES, Villager.ATTACK_LEAD, Villager.ATTACK_IMPACT)

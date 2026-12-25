@@ -45,6 +45,12 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 ## Journal des décisions
 
+### 25 décembre 2026, le sprint 24
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 118 | Que contient le sprint 24 ? | Les trois tickets proposés : la palissade du village (#193), l'observatoire (#78) et la marche animée avec une charge (#48). Le rangement des assets (#91) attend le sprint 25. | [HANDOFF](HANDOFF.md#sprint-24--défendre-et-prévoir-292-2512), #292 |
+| 119 | Lancer le sprint 24 ? | Oui, le 25/12 : les trois tickets développés d'une traite, une seule PR finale que le PO essaie et fusionne. | [HANDOFF](HANDOFF.md#sprint-24--défendre-et-prévoir-292-2512), #292 |
+
 ### 24 décembre 2026, le sprint pilote
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|

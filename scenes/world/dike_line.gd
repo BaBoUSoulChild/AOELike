@@ -119,7 +119,7 @@ func finish() -> void:
 			continue
 		var d: Dike = game.dike_at(t)
 		if d != null:
-			game._remove_dike(d)
+			game._remove_wall(d)
 		game.clear_area(t, Vector2i.ONE)
 		game.restore_building(type_of(t), t, "pierre", true)
 	queue_redraw()

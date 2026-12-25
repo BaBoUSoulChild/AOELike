@@ -104,8 +104,8 @@ func _check_layout() -> void:
 		posted = posted and g.faction == Unit.Faction.ENEMY and g.class_id == "pillard" and g.vigilant \
 			and Echelle.ground_distance(g.position, camp.guards[g]) < 3.0
 	check(posted, "des pillards vigilants, chacun à son poste")
-	check(not BuildingCatalog.buildable().has("palissade") and BuildingCatalog.buildable().has("caserne"),
-		"la palissade n'est pas dans le menu « Construire »")
+	check(camp.palisade.all(func(p: Building) -> bool: return game.wall_at(p.tiles[0]) == null),
+		"la palissade du camp n'est pas un mur du village (#193)")
 	var red: bool = false
 	for e: Array in game._mini_map_buildings():
 		if e[0] == barracks.tiles[0] or (barracks.tiles.has(e[0]) and e[2] == Factions.color_of(Unit.Faction.ENEMY)):

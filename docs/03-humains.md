@@ -86,7 +86,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 4. **Vers le dépôt** : il rapporte au bord de la Maison commune, dépose, puis repart vers la même ressource.
 5. Quand la ressource est épuisée, comme dans Age of Empires II 🟢 (#102) : il passe à **la plus proche du même type, à 4 tuiles au plus** de l'ancienne 🔵 (décision 23), et jamais dans la zone d'alerte d'une meute. Sinon, il dépose ce qu'il porte puis redevient libre. Il ne traverse jamais seul la carte.
 - **Ce que devient sa charge** 🟢 (#34) :
-  - un ordre de déplacement annule la récolte, mais il garde ce qu'il porte, et on le voit avec sa charge ;
+  - un ordre de déplacement annule la récolte, mais il garde ce qu'il porte, et on le voit marcher avec sa charge (#48 🟢, dans les 8 directions ; arrêté, il se tient de face) ;
   - un nouvel ordre sur le même type de ressource : il complète sa charge ; si elle est pleine, il passe d'abord la déposer ;
   - un ordre sur un autre type (du bois porté, ordre sur de l'or), comme dans Age of Empires II 🔵 : il va directement à la nouvelle ressource, sa charge sur le dos, et la **jette** quand il commence à récolter. D'ici là, un clic droit sur la Maison commune permet encore de la sauver ;
   - un clic droit (ou un tap) sur la Maison commune : il va y déposer sa charge, puis attend un ordre. Ceux qui ne portent rien s'y déplacent, comme avant.
@@ -123,7 +123,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 ### Prévu
 | Quoi | Ticket | Sprint |
 |---|---|---|
-| Marche animée avec une charge | #48 | Backlog |
+| Marche animée avec une charge | #48 | 🟢 sprint 24 |
 
 ## 3.3 Artisan — 🟢 en jeu (#54)
 **Rôle** : le bâtisseur de métier. Il construit vite et solide, répare et entretient 10 fois plus vite qu'un villageois, et reprend les fondations (#55).
@@ -150,6 +150,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Coup de marteau, 8 directions | `artisan_attack_<direction>.png` (et la pioche, `artisan_mine_<direction>.png`) | bandes de 6 images de 96 × 92, comme le villageois ; joué au combat, au chantier et à la réparation |
 | Mort | `artisan_death.png` | bande de 4 images |
 | Charges | `artisan_carry_<ressource>.png` (bois, or, pierre, viande, baies) | 64 × 92 |
+| Marche avec une charge (#48) | `artisan_carry_walk_<ressource>.png` : 5 vues (e, se, s, ne, n) de haut en bas, 4 images ; le jeu retourne les 3 autres | 256 × 460 |
 | Portrait | `assets/shared/ui/portrait_artisan.png` | 64 × 64 |
 
 - Chemise bleu-gris, tablier de cuir sur le devant, marteau à la place de la hache. Même cadrage et même zone de clic que le villageois.
@@ -253,7 +254,7 @@ Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec p
 |---|---|---|---|
 | Chercheur | Bibliothèque | 🟢 En jeu (#85) : l'intelligence fait avancer la recherche, qui fait progresser l'intelligence. | #85 |
 | Forgeron | Forge | 🟢 En jeu (#86) : la force de construction règle la vitesse de forge ; une place par forge. | #86 |
-| Astronome | Observatoire | Un personnage intelligent tient l'observatoire. | #78 |
+| Astronome | Observatoire | 🟢 En jeu (#78) : il faut au moins 5 d'intelligence 🟡 ; tant qu'il observe, les apocalypses sont annoncées 30 min avant. | #78 |
 | Fermier | Ferme | Il cultive le champ. | #71 |
 | Pêcheur 🟢 | Plage, ou barque | Force de récolte et intelligence. À la ligne depuis la plage, ou au filet dans une barque ; il gagne l'expérience de la récolte. | #224, #225 |
 | Équipage 🟢 | Bateau | Un bateau n'avance qu'avec quelqu'un à bord ; un navire de guerre ne prend que des soldats et des archers. À bord, on compte toujours dans la population. | #223, #227 |

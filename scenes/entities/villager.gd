@@ -133,6 +133,28 @@ static func add_food_swings(to: UnitAnimations, who: String) -> void:
 			textures.append(load("res://assets/shared/units/%s_%s_%s.png" % [who, clip, d]) as Texture2D)
 		to.add_swing(clip, textures, ATTACK_TIMES, ATTACK_LEAD, ATTACK_IMPACT)
 
+## La marche avec une charge (#48) : une planche par charge,
+## <qui>_carry_walk_<charge>.png, 5 vues de haut en bas (e, se, s, ne, n) de
+## 4 images. Le nom de la charge dans les fichiers, par type porté.
+const CARRY_NAMES: Dictionary = {
+	ResourceNode.Type.WOOD: "wood", ResourceNode.Type.GOLD: "gold", ResourceNode.Type.METAL: "metal",
+	ResourceNode.Type.STONE: "stone", ResourceNode.Type.FOOD: "meat",
+	ResourceNode.CARRY_BERRIES: "berries", Shoal.CARRY_FISH: "fish",
+}
+const CARRY_VIEWS: int = 5
+
+static func add_carry_walks(to: UnitAnimations, who: String) -> void:
+	for look: Variant in CARRY_NAMES:
+		var sheet := load("res://assets/shared/units/%s_carry_walk_%s.png" % [who, CARRY_NAMES[look]]) as Texture2D
+		var row: Vector2 = Vector2(sheet.get_width(), sheet.get_height() / float(CARRY_VIEWS))
+		var views: Array[Texture2D] = []
+		for i: int in CARRY_VIEWS:
+			var view := AtlasTexture.new()
+			view.atlas = sheet
+			view.region = Rect2(Vector2(0.0, row.y * i), row)
+			views.append(view)
+		to.add_clip(UnitAnimations.walk_with(look), views, WALK_FRAMES, WALK_FPS)
+
 func _make_animations() -> UnitAnimations:
 	if _shared_anims == null:
 		_shared_anims = UnitAnimations.new()
@@ -141,6 +163,7 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims.add_swing(UnitAnimations.ATTACK, ATTACK_TEXTURES, ATTACK_TIMES, ATTACK_LEAD, ATTACK_IMPACT)
 		_shared_anims.add_swing(UnitAnimations.MINE, MINE_TEXTURES, ATTACK_TIMES, ATTACK_LEAD, ATTACK_IMPACT)
 		add_food_swings(_shared_anims, "villager")
+		add_carry_walks(_shared_anims, "villager")
 		_shared_anims.add_swing(UnitAnimations.BUILD, BUILD_TEXTURES, ATTACK_TIMES, ATTACK_LEAD, ATTACK_IMPACT)
 		_shared_anims.add_clip(UnitAnimations.DEATH, [DEATH_TEXTURE], DEATH_FRAMES, DEATH_FPS, false)
 		_shared_anims.add_clip(UnitAnimations.WAVE, [WAVE_TEXTURE], WAVE_FRAMES, WAVE_FPS)

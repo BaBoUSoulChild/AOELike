@@ -26,6 +26,8 @@ signal release_researchers_requested
 ## Forge (#86) : forger une pièce (« arme », « armure ») ; faire sortir le forgeron.
 signal forge_requested(kind: String)
 signal release_smith_requested
+## Observatoire (#78) : faire sortir l'astronome.
+signal release_astronomer_requested
 ## Marché : échanger du « bois » ou de la « nourriture » contre un lot d'or.
 signal trade_requested(res: String)
 
@@ -34,13 +36,14 @@ const TITLE_SIZE: int = 15
 const LABEL_COLOR: Color = Color("d2c4dc")  # brume moyenne (charte)
 const VALUE_COLOR: Color = Charte.OR_CLAIR
 ## Lignes de la fiche, dans l'ordre.
-const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "chercheurs", "recherche", "forgeron", "en_forge", "reserve", "bateaux", "apporte", "limon", "cours", "file", "forme", "sortie"]
+const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "chercheurs", "recherche", "forgeron", "en_forge", "reserve", "astronome", "ciel", "bateaux", "apporte", "limon", "cours", "file", "forme", "sortie"]
 const LABELS: Dictionary = {
 	"pv": "PV", "etat": "État", "avancement": "Avancement", "batisseurs": "Bâtisseurs",
 	"fondations": "Fondations", "file": "En production", "materiau": "Matériau",
 	"entretien": "Entretien", "coefficient": "Dégâts subis", "patients": "Patients",
 	"chercheurs": "Chercheurs", "recherche": "Recherche",
 	"forgeron": "Forgeron", "en_forge": "En forge", "reserve": "Prêt à porter",
+	"astronome": "Astronome", "ciel": "Le ciel annonce",
 	"bateaux": "Bateaux", "apporte": "Poisson apporté",
 	"limon": "Limon fertile",
 	"cours": "Prix de l'or",
@@ -50,6 +53,8 @@ const LABELS: Dictionary = {
 var building: Building = null
 ## affordable(prix) : le village peut-il payer ? (la partie le donne)
 var affordable: Callable = func(_c: Dictionary) -> bool: return true
+## sky_text() : ce que l'observatoire annonce (#78 ; la partie le donne)
+var sky_text: Callable = Callable()
 ## Un bâtiment d'un autre camp (#80) : ce qu'il forme (« les pillards ») et
 ## quand sort la prochaine attaque (« 2:10 ») ; le jeu les règle avant
 ## show_building. Vides : lignes cachées.
@@ -70,6 +75,7 @@ var _discharge: Button
 var _research: Button
 var _forge_buttons: Dictionary = {}
 var _release_smith: Button
+var _release_astronomer: Button
 var _trade_buttons: Dictionary = {}
 var _release: Button
 var _auto: CheckBox
@@ -172,6 +178,15 @@ func _ready() -> void:
 	_release_smith.pressed.connect(func() -> void: release_smith_requested.emit())
 	_release_smith.visible = false
 	box.add_child(_release_smith)
+	# l'observatoire (#78) : faire sortir l'astronome
+	_release_astronomer = Button.new()
+	_release_astronomer.text = "Faire sortir l'astronome"
+	_release_astronomer.focus_mode = Control.FOCUS_NONE
+	_release_astronomer.add_theme_font_size_override("font_size", 13)
+	_release_astronomer.tooltip_text = "L'astronome sort tout de suite ; plus personne n'observe le ciel"
+	_release_astronomer.pressed.connect(func() -> void: release_astronomer_requested.emit())
+	_release_astronomer.visible = false
+	box.add_child(_release_astronomer)
 	# le marché : un bouton par ressource à donner
 	for res: String in Trade.GIVEN:
 		var tb := Button.new()
@@ -383,6 +398,19 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 	if _release_smith.visible != smith_on:
 		_release_smith.visible = smith_on
 		reset_size()
+	# l'observatoire (#78) : l'astronome, la prochaine apocalypse annoncée
+	var observatory := b as Observatory
+	var sky_open: bool = observatory != null and observatory.is_open() and own
+	_show_row("astronome", sky_open)
+	_show_row("ciel", sky_open)
+	if sky_open:
+		var who: Human = observatory.astronomer()
+		_set_value("astronome", who.get_display_name() if who != null else "aucun")
+		_set_value("ciel", sky_text.call() if sky_text.is_valid() else "")
+	var watcher_on: bool = sky_open and observatory.is_watching()
+	if _release_astronomer.visible != watcher_on:
+		_release_astronomer.visible = watcher_on
+		reset_size()
 	# un bâtiment de la rive (#223) : ses bateaux, la nourriture apportée
 	var port := b as Port
 	var port_open: bool = port != null and port.is_open() and own
@@ -488,3 +516,6 @@ func get_trade_button(res: String) -> Button:
 
 func get_release_smith_button() -> Button:
 	return _release_smith
+
+func get_release_astronomer_button() -> Button:
+	return _release_astronomer

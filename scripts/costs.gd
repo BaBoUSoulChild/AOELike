@@ -40,6 +40,13 @@ static func partitive(res: String) -> String:
 		return "de l'" + word
 	return ("de la " if res in ["pierre", "nourriture"] else "du ") + word
 
+## Le prix de n exemplaires (une ligne de murs, #193).
+static func times(cost: Dictionary, n: int) -> Dictionary:
+	var out: Dictionary = {}
+	for res: String in cost:
+		out[res] = int(cost[res]) * n
+	return out
+
 ## Le prix multiplié par f, arrondi à l'unité inférieure (ce qu'on rend à
 ## l'annulation d'un chantier).
 static func scaled_down(cost: Dictionary, f: float) -> Dictionary:

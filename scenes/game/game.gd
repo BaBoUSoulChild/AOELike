@@ -1998,7 +1998,7 @@ func place_line(type_id: String, tiles: Array[Vector2i], builders: Array[Human],
 		crew.append(free[i])
 		crews[k] = crew
 	for i in count:
-		place_building(type_id, sites[i], crews.get(i, [] as Array[Human]), material)
+		place_building(type_id, sites[i], crews.get(i, [] as Array[Human]), material, Costs.times(cost, count))
 	return count
 
 ## Clic (ou bouton de validation) : le chantier est posé là où est le fantôme.
@@ -2086,8 +2086,9 @@ func is_placing() -> bool:
 	return _placing != ""
 
 ## Pose un chantier : son prix est retiré, les bâtisseurs s'y mettent.
+## told_cost : le prix que dit le narrateur, pour toute une ligne posée d'un coup.
 func place_building(type_id: String, tile: Vector2i, builders: Array[Human] = [],
-		material: String = "bois") -> Building:
+		material: String = "bois", told_cost: Dictionary = {}) -> Building:
 	var cost: Dictionary = BuildingCatalog.cost(type_id, material)
 	pay(cost)
 	var old: Wall = _wall_to_replace(type_id, tile)
@@ -2106,8 +2107,8 @@ func place_building(type_id: String, tile: Vector2i, builders: Array[Human] = []
 			workers.append(v)
 	if not workers.is_empty():
 		_order_reply("ordre_construction", workers)
-	narrate("chantier_pose", {"batiment": b.the_name(), "du_batiment": b.of_the_name(), "be": b.e(), "cout": Costs.text(cost),
-		"travail": roundi(b.work_needed)})
+	narrate("chantier_pose", {"batiment": b.the_name(), "du_batiment": b.of_the_name(), "be": b.e(),
+		"cout": Costs.text(cost if told_cost.is_empty() else told_cost), "travail": roundi(b.work_needed)})
 	return b
 
 ## Les humains arrêtés sur l'emplacement s'en écartent (les bâtisseurs en

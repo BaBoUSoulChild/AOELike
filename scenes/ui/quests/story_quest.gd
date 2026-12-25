@@ -48,7 +48,7 @@ func hero() -> Hero:
 
 ## Ewen est arrivé là, et ne marche plus.
 func is_at(place: Vector2, tiles: float = 0.7) -> bool:
-	return not hero()._moving and Boar.tile_distance(hero().position, place) < tiles
+	return not hero()._moving and Boar.tile_distance(hero().position, place) < guide.reach_of(place, tiles)
 
 # --- Une coupe au noir -----------------------------------------------------------------
 var _change: Callable = Callable()

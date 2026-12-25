@@ -23,6 +23,11 @@ func _wake(quest: String) -> void:
 	smith.queue_free()
 	guide.mark(QuestLooted.LOOTED)
 	guide.mark(QuestIslet.TAKEN)
+	# l'équipage tiré au sort peut compter une Nolwenn : c'est elle, alors
+	for b: Boat in game.marine.boats:
+		if b is WarShip and not b.passengers.is_empty():
+			b.passengers[0].first_name = "Nolwenn"
+			b.passengers[0].female = true
 	_start(quest)
 
 func _check_words() -> void:

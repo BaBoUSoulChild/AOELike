@@ -34,6 +34,7 @@ func enter() -> void:
 	guide.house_corentin()
 	guide.forget(SkyIslet.STOLEN)  # reprise avant la fin du duel : le guide est encore là
 	islet().find_tanguy()
+	guide._cast("nolwenn")
 	ship = _ready_ship()
 	life = float(value("duel_pv", 110))
 	var here: Vector2 = hero().get_boat().position if hero().is_aboard() else hero().position
@@ -65,7 +66,8 @@ func _ready_ship() -> WarShip:
 		out.position = game.marine.berth_for(docks, out)
 	out.health.heal(INF)
 	for h: Human in out.passengers.duplicate():
-		if h.class_id != "soldat" or out.passengers.size() > CREW:
+		# (Nolwenn reste à quai pour la scène du port : sa place va à un autre)
+		if h.class_id != "soldat" or h.first_name == "Nolwenn" or out.passengers.size() > CREW:
 			h.leave_boat(out.landing_place(out.passengers.size()))
 	while out.passengers.size() < CREW:
 		var h: Human = islet()._spare_soldier(out.passengers)

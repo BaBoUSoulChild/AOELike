@@ -2,7 +2,7 @@
 
 Document de reprise pour la suite du développement (nouveau système de projet Claude Code). Il résume l'état des sprints, les décisions du PO, le travail en cours et les conventions. La référence détaillée du jeu reste le dossier `docs/` (voir [README](README.md)) ; la feuille de route est le ticket #50.
 
-État au 23 décembre 2026 : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191), puis l'environnement : sol, arbres, ressources, nuages, météo, ciel et minicarte (PR #194, à fusionner après la #192). Le même jour, la **musique et les bruitages en 8 bits**, fabriqués par du code (#59, décision 86, PR à fusionner). Le 20/12, le PO a demandé de finir d'abord le mode Cataclysme (décision 89) : la tornade (#75, livrée), puis la pluie de météorites et le métal céleste (#77, livrés), puis l'eau sur la carte (#73, livrée le 21/12, décision 90 : la mer sur un bord et des lacs), puis le tsunami et la digue (#76, livrés le 21/12) : le mode Cataclysme est complet. Le 21/12 aussi, toute l'interface de la partie suit la charte graphique de l'accueil (décision 92). Le 21/12 encore, la recherche et développement : la bibliothèque et l'arbre des techniques (#85), puis la forge du métal céleste (#86) ; une PR par nouveauté (décision 91). Le soir du 21/12, à la demande du PO, les six PR ouvertes (#219 recherche, #220 forge, #221 jumelles, #222 gorge, #231 charte, #232 zoom et coucou) sont regroupées dans une seule PR de fusion (PR #233, fusionnée). Le 22/12, quatre retouches suivent : le babil et le dézoom du coucou (#234), un dosage franc des couleurs vives (#235), la digue devenue un mur (#236) et les coups d'outils expressifs (#237, décision 94), regroupées à leur tour dans une seule PR (PR #238, fusionnée). Le 22/12 enfin, le PO a lancé le **sprint 23, « Pêche et marine »** (décisions 97 et 98) : livré, avec les deux îlots (#228) auxquels il a dit oui le même jour (décision 99). Le soir du 22/12, le sprint 23 (#245), l'anneau de sélection (#250), le zoom plus rapide (#246) et l'or, la pierre et le marché (#249) sont regroupés dans une seule PR, essayée dans Chromium (voir « Le regroupement du soir du 22/12 » ; PR #251, fusionnée). Le même soir, les **archers** et leurs flèches en cloche (#247, #248, décision 102 ; PR #253, fusionnée), puis le **raid ennemi par la mer** (#230, décision 103).
+État au 25 décembre 2026 (dernier travail : le [sprint 25](#sprint-25--ranger-et-commercer-297-2512), #91, #87 et #59, après le [sprint 24](#sprint-24--défendre-et-prévoir-292-2512), #193, #78 et #48, et le [sprint pilote](#sprint-pilote-287-2412), #207, #285 et #286) : la **V1** « Edge of Empire » est en ligne (sprint 18, PR #165), avec les corrections de l'audit de la V1 (PR #180, #166 à #179). La mesure F9 sur l'ordinateur du PO donne environ 50 images/s : on garde la carte de 192 × 192 ; pas de mesure sur téléphone pour l'instant ; l'horloge suit le temps réel (point 17 de l'audit). Après la V1, le PO a choisi un petit sprint **« Confort »** (#117, #119 ; fusionné, PR #181), puis le sprint 19, **« Apocalypses »** (#60, #74, #78 ; fusionné, PR #182), puis le sprint 20, **« Le camp ennemi »** (#80 : le mode Conquête ; fusionné, PR #185). Le PO a ensuite choisi la **sorcière de la forêt** (#183) comme sprint 21 (fusionné, PR #186), avant la recherche. Le même jour, il a choisi un **nouveau style graphique** (décors façon Pop'n TwinBee, personnages façon Chrono Trigger, [direction artistique](12-direction-artistique.md)) : le villageois est redessiné (PR #190, fusionnée), puis tous les humains et les animaux (PR #191, à fusionner par le PO), puis tous les bâtiments (PR #192, à fusionner après la #191), puis l'environnement : sol, arbres, ressources, nuages, météo, ciel et minicarte (PR #194, à fusionner après la #192). Le même jour, la **musique et les bruitages en 8 bits**, fabriqués par du code (#59, décision 86, PR à fusionner). Le 20/12, le PO a demandé de finir d'abord le mode Cataclysme (décision 89) : la tornade (#75, livrée), puis la pluie de météorites et le métal céleste (#77, livrés), puis l'eau sur la carte (#73, livrée le 21/12, décision 90 : la mer sur un bord et des lacs), puis le tsunami et la digue (#76, livrés le 21/12) : le mode Cataclysme est complet. Le 21/12 aussi, toute l'interface de la partie suit la charte graphique de l'accueil (décision 92). Le 21/12 encore, la recherche et développement : la bibliothèque et l'arbre des techniques (#85), puis la forge du métal céleste (#86) ; une PR par nouveauté (décision 91). Le soir du 21/12, à la demande du PO, les six PR ouvertes (#219 recherche, #220 forge, #221 jumelles, #222 gorge, #231 charte, #232 zoom et coucou) sont regroupées dans une seule PR de fusion (PR #233, fusionnée). Le 22/12, quatre retouches suivent : le babil et le dézoom du coucou (#234), un dosage franc des couleurs vives (#235), la digue devenue un mur (#236) et les coups d'outils expressifs (#237, décision 94), regroupées à leur tour dans une seule PR (PR #238, fusionnée). Le 22/12 enfin, le PO a lancé le **sprint 23, « Pêche et marine »** (décisions 97 et 98) : livré, avec les deux îlots (#228) auxquels il a dit oui le même jour (décision 99). Le soir du 22/12, le sprint 23 (#245), l'anneau de sélection (#250), le zoom plus rapide (#246) et l'or, la pierre et le marché (#249) sont regroupés dans une seule PR, essayée dans Chromium (voir « Le regroupement du soir du 22/12 » ; PR #251, fusionnée). Le même soir, les **archers** et leurs flèches en cloche (#247, #248, décision 102 ; PR #253, fusionnée), puis le **raid ennemi par la mer** (#230, décision 103).
 
 ## 1. Le projet en bref
 - RTS isométrique dans l'esprit d'Age of Empires II, en **Godot 4.3** (GDScript, rendu GL Compatibility), jouable dans le navigateur.
@@ -68,8 +68,16 @@ Document de reprise pour la suite du développement (nouveau système de projet 
 | **Mode Histoire : Bao, le chiot d'Ewen** | #266 il suit Ewen partout, dans les récits aussi (décision 109) | ✅ fusionné (PR #265) |
 | **Mode Histoire : bannières et victoire** | #267 la bannière n'est prise qu'à son pied, une musique à chaque quête réussie, Bao saute sur les gens (décision 110) | ✅ fusionné (PR #268) |
 | **Mode Histoire : chapitre 2, quêtes 1 et 2** | #269 le retour de l'armée, l'arrivée de Kevin, le refus d'Ewen (décisions 111 et 112) | ✅ fusionné (PR #272) |
-| **Mode Histoire : le monde ouvert** | #270 un lieu, une carte et une sauvegarde ; la carte du monde ; Port-Héron (décision 113) ; suite : les quêtes 3 à 11 (#269) | à relire |
-| Backlog | #48, #49, #59 (suite : ambiance, voix, apocalypses), #73, #75, #76, #81, #87, #91, #93, #94 | — |
+| **Mode Histoire : le monde ouvert** | #270 un lieu, une carte et une sauvegarde ; la carte du monde ; Port-Héron (décision 113) ; suite : les quêtes 3 à 11 (#269) | ✅ fusionné (PR #274) |
+| **Mode Histoire : chapitre 2, quêtes 3 et 4** | #269 la digue sur la plage, le débarquement | ✅ fusionné (PR #275) |
+| **Mode Histoire : chapitre 2, quêtes 5 à 8** | #269 Corentin à l'hôpital, l'îlot aux pierres (troisième lieu du monde), la ville pillée, la sorcière ; trois bulles de l'audit dans la quête 1 | ✅ fusionné (PR #280) |
+| **Mode Histoire : Ewen devient plus fort** | huit niveaux gagnés avec les quêtes, trois au chapitre 1 (décisions 114 et 116) ; suite : les niveaux des chapitres suivants | ✅ fusionné (PR #279) |
+| **Mode Histoire : chapitre 2, quêtes 9 à 11** | #269 le duel sur le second îlot, la digue en rond et le tsunami, « S'il te plaît » et le départ pour Port-Héron ; le chapitre 2 est complet ; suite : le chapitre 3 (#278) | ✅ fusionné (PR #281) |
+| **Le vent et les chevaux** | les draps de l'hôpital et l'étendard de la caserne (village et pillards) flottent au vent, les deux chevaux de l'écurie hochent la tête, clignent des yeux et couchent l'oreille (demande du PO du 24/12, sans ticket) ; `BuildingMotion`, `make_motion.py`, `test_building_motion` | ✅ fusionné (PR #282) |
+| **Sprint pilote** | #207 « Poser » et « Annuler » bien visibles au doigt, #285 limon fertile et #286 coquillages après un tsunami ; enchaînés par une tâche planifiée (#287, décision 117) | 🟡 livré (PR #288, #289, #290 dans la branche du sprint), ✅ fusionné (PR #291) |
+| **24 — Défendre et prévoir** | #193 la palissade du village et sa porte, #78 l'observatoire et son astronome, #48 la marche animée avec une charge (#292, décisions 118 et 119) | ✅ fusionné (PR #294) |
+| **25 — Ranger et commercer** | #91 (première tâche) les dessins rangés par civilisation, #87 (première partie) la monnaie et le marchand de passage, #59 (en partie) les sons de la nature (#297, décision 120) | 🟡 livré, PR à essayer et à fusionner par le PO |
+| Backlog | #49, #59 (suite : voix, apocalypses), #81, #87 (suite : impôts, autres villages), #91 (suite : Vikings et Japon), #93, #94 | — |
 
 La PR #98 (doublon d'un correctif déjà dans `main`) a été fermée à la demande du PO.
 
@@ -452,7 +460,7 @@ Choix du PO du 19/12 (carte de décision après la fusion du sprint 20 : « Nouv
 ## Nouveau style (1) : les personnages et les animaux
 Choix du PO du 19/12, après une recherche sur le style Konami des jeux Super Nintendo : un style plus doux et plus arrondi, décors façon Pop'n TwinBee, personnages façon Chrono Trigger, résolution actuelle gardée (décisions 83 et 84). Les règles, la palette et la méthode sont dans [la direction artistique](12-direction-artistique.md). Une première maquette (formes géométriques réduites) a été jugée ratée ; la deuxième, écrite pixel par pixel, est validée (« Très beau ! »), ainsi que l'arbre en « sucette ». Puis le PO a demandé d'enchaîner les personnages, avec des impressions à regarder. Pas de ticket GitHub : un commit par personnage, puis la documentation.
 ### Ce qui est livré
-- `tools/pixel-art/make_humans_v2.py` : tous les dessins des humains à pied, au nouveau style. Un même corps (5 vues dessinées, 3 en miroir), une tenue par métier (`LOOKS`) et un objet en main. Pour chacun : repos, marche (4 images, rebond du buste), geste (hache, marteau, épée, bâton), charges (bois, or, pierre, viande, baies), chute et portrait. `python3 -B tools/pixel-art/make_humans_v2.py villager artisan soldier witch [--sheet planche.png]`.
+- `tools/pixel-art/make_humans_v2.py` : tous les dessins des humains à pied, au nouveau style. (Les démarches et l'entraînement sont dans `make_gaits.py`.) Un même corps (5 vues dessinées, 3 en miroir), une tenue par métier (`LOOKS`) et un objet en main. Pour chacun : repos, marche (8 images depuis #300), geste (hache, marteau, épée, bâton), charges (bois, or, pierre, viande, baies), chute et portrait. `python3 -B tools/pixel-art/make_humans_v2.py villager artisan soldier witch [--sheet planche.png]`.
 - Villageois, artisan, soldat (le pillard reprend ses dessins, en rouge) et sorcière : échelle 1, `Villager.SPRITE_SCALE` = 1 et `SPRITE_OFFSET` = (0, −41), pieds au même endroit qu'avant. Les anciennes constantes `OLD_STYLE_*` et l'ancrage `HUMAN_OLD` de l'atelier sont retirés.
 - `tools/pixel-art/make_knight_v2.py` : le chevalier, le soldat redessiné sur un cheval bai sous un caparaçon clair (couleur du camp). Images de 96 × 100, 5 directions ; repos (une image), marche, coup d'épée, chute (le cheval s'affaisse) et portrait. Le cheval est dessiné × 1,2 pour garder 2,4 m du sabot au casque (`test_scale`). `Knight.SPRITE_SCALE` = 1, `SPRITE_OFFSET` = (0, −45), zone de clic recalculée.
 - `tools/pixel-art/make_animals_v2.py` : sanglier et marcassin (5 directions), lapin et lapereau, cerf et faon (de profil), tirés de modèles en volumes (celui du sanglier vient de `make_boar.py`). Rendu au nouveau style : teintes douces sans noir, aplats, contour coloré, ombre prune. Échelle 1 ; tailles gardées (lapin 30 cm, cerf 1,8 m). Cadrages et zones de clic recalculés dans `boar.gd`, `rabbit.gd`, `deer.gd`.
@@ -684,7 +692,7 @@ Troisième apocalypse, dans l'ordre choisi par le PO (décision 89). Elle apport
 ### Valeurs 🟡 (choix de Claude, à valider en jouant)
 - Zone 7 m par point de force ; 3 + 3 impacts par point ; 6 s + 2 s par point ; ombre 2,5 s avant ; souffle 3 m + 0,4 m par point ; bâtiments 10 % des PV max par point, pierre × 0,7 ; 6 PV par point ; feu à 6 m, 60 %, 12 s ; cratère 5 min ; métal 15 % par impact (au moins un par pluie), 60 à 120 unités.
 ### Points à surveiller
-- Le métal céleste sert à la forge (#86) ; la monnaie (#87) suivra.
+- Le métal céleste sert à la forge (#86) ; la monnaie (#87) aussi, depuis le sprint 25.
 - Le métal porté a son dessin depuis le 22/12 : un panier de blocs bleutés (`<qui>_carry_metal.png`, `make_humans_v2.py --metal`), pour le villageois, l'artisan, le soldat et la sorcière. Sa pastille aussi (`action_metal.png`), et la fiche dit « extrait du métal céleste ».
 - Suite : l'eau sur la carte (#73, livrée), puis le tsunami (#76).
 
@@ -724,7 +732,7 @@ Le dernier cataclysme du mode Cataclysme ; la digue a été validée le 13/12 (3
 ### Points à surveiller
 - Les villageois paraissent bleutés sur certaines captures : c'est la silhouette derrière les arbres, pas l'eau.
 - L'eau avance par les côtés des tuiles : une ligne de digues en escalier (tuiles qui se touchent par un coin) tient aussi, mais le moindre trou laisse passer l'eau.
-- Pas encore : coquillages et limon fertile (décision 51), la technique « Digues » (#85), un tsunami sur une carte sans mer (impossible aujourd'hui : il y a toujours une mer).
+- Coquillages (#286) et limon (#285) sont arrivés avec le sprint pilote. Pas encore : la technique « Digues » (#85), un tsunami sur une carte sans mer (impossible aujourd'hui : il y a toujours une mer).
 - Suite : la recherche et développement (#85, #86).
 
 ## La bibliothèque et la recherche (#85, 21/12, décision 91)
@@ -744,7 +752,6 @@ Le PO a demandé une PR distincte par nouveauté : celle-ci livre la bibliothèq
 - Coûts et savoir de chaque technique (tableau de docs/10 § 10.2) ; effets : récolte ×1,2, champ ×1,5, guérison ×1,5, renfort ×0,5 (prix et travail), digue ×0,6 des dégâts, abri ×1,67 (25 places).
 - 4 chercheurs par bibliothèque ; une recherche à la fois ; « Abandonner » rend tout le prix et perd le savoir.
 ### Points à surveiller
-- Astronomie et Monnaie sont montrées « bientôt » : l'observatoire arrive avec #78, la monnaie avec #87 (la forge est livrée par #86).
 - L'ennemi ne vise pas encore la bibliothèque en priorité (#56, #81).
 - La bibliothèque n'est pas dans l'atelier de dessin (comme l'hôpital, la hutte et l'abri).
 
@@ -853,6 +860,20 @@ Toutes celles des tickets, dans les fichiers cités. Choix de Claude à confirme
 - Tailles : `Unit.RING_RADIUS`, `Knight.RING_SCALE`, `Building.RING_RADIUS` (par tuile), `Boat.RING_BEAM` et `RING_MARGIN` (la coque vient de `coque`, `classes.cfg`). Les deux images et leur script ont disparu, de l'atelier aussi.
 - Le rouge d'une cible, l'effacement après un ordre au doigt et la couleur gardée la nuit n'ont pas changé.
 - Tests : `test_selection_ring`. Images et film : `/mnt/project-files/anneau-selection/`.
+
+## Les poissons en pixel art (25/12)
+- Retour du PO, capture de « Partir en mer » à l'appui : les poissons, un losange et un triangle tracés par le jeu, ne respectaient pas le style. Même règle que pour l'anneau : des dessins à l'échelle 1, jamais tournés.
+- `make_shoal.py` écrit `fish_swim.png`, `fish_swim_small.png`, `fish_jump.png` et `fish_caught.png` (`assets/shared/fx/`), ajoutés à l'atelier. `Shoal.direction_row` choisit la ligne de la planche ; `Shoal.FLAT` doit rester égal à `FLAT` du script. Le banc tourne un peu plus large qu'avant, pour que les poissons se chevauchent moins ; la zone de clic n'a pas changé.
+- Lot à part (un seul commit, qu'on peut annuler sans toucher aux poissons) : `Foam` (`scripts/foam.gd`) dessine les ronds des bancs, du bouchon, des bateaux arrêtés ou qui coulent, et le sillage ; le bouchon est posé sur des pixels entiers.
+- Tests : `test_fishing`. Images et film : `/mnt/project-files/poissons-pixel-art/`.
+
+## La chasse aux courbes lisses (25/12)
+- Demande du PO : le fil de pêche se voyait lisse. **Règle** : plus de `draw_circle`, `draw_arc`, `draw_line`, `draw_polyline`, `draw_polygon` ni `Line2D` ; on passe par `Pixels` (`scripts/pixels.gd`) : `line`, `path`, `disc`, `ring`, `fill`, sur la grille du monde, en cases de 1 pixel (personnages) ou 2 (sol, eau, catastrophes). `test_pixels` échoue si un nouveau tracé lisse apparaît ; ses exceptions sont dans `ALLOWED`.
+- Repris : fil et bouchon, flèches enflammées, failles et fissures, tornade, météorites et cratères, colonnes de fumée, poussières, lucioles, pluie, lueur du métal céleste, tracé de la digue, emprise d'un chantier, contour de la grotte, bannière et cercle « Objectif », médaillons de loin et pastilles d'action ; dans l'interface, visage d'humeur, cadran, mini-carte, marées, route de la carte du monde.
+- **Faille** : ouverte, elle est peinte une fois dans une image (`Cracks._bake`, environ 35 ms sur la machine de test) au lieu de seize couches découpées à chaque image. Les 0,8 s de l'ouverture gardent l'ancien dessin. L'eau y avance dix fois par seconde.
+- `Disc` a disparu, remplacé par `Pixels` (images de disques gardées, une par taille).
+- Restent lisses, exprès : les polices et les coins ronds des panneaux et des bulles (la charte, § 12.7), les zones du débogage. Un dessin que le jeu penche (bateau sur la vague, arbre qui tombe) a encore ses pixels de travers.
+- Images et film : `/mnt/project-files/courbes-lisses/`.
 
 ## L'or, la pierre et le marché (22/12, décisions 100 et 101)
 - Constat (120 cartes, avant) : 3 200 or et 4 500 pierre par carte ; une ville, les recherches, 20 combattants et 3 navires demandent 2 165 or, 3 585 avec la forge et la moitié de l'armée à remplacer. Rien ne renouvelait l'or.
@@ -965,13 +986,31 @@ La vue du mode Histoire (`StoryGuide`, « La vue d'ensemble ») : `_plan_wide` c
 
 **Bao joue (décision 110).** `Puppy._play` : Ewen arrêté, il bondit sur `_nearest()` (groupe des unités, humains seulement), mord (`_bite`, 1 %, plancher d'un point de vie) et revient à sa place. Le coup vient du chiot, qui n'est pas une `Unit` : ni fuite, ni riposte, ni musique de combat. Un personnage mordu ne guérit pas tant que cela dure (`guerison_calme`).
 
-**Le chapitre 2 (#269, décisions 111 à 113).** Le texte des onze quêtes, avec leurs dialogues, est le document « Trois coups de corne », lié au ticket #269. En jeu : `retour` et `kevin`.
+**Le chapitre 2 (#269, décisions 111 à 113).** Le texte des onze quêtes, avec leurs dialogues, est le document « Trois coups de corne », lié au ticket #269. En jeu : `retour`, `kevin`, `digue`, `debarquement`, `porte_banniere`, `embarquement`, `camp_vide`, `pillage`, `sorciere`, `duel`, `digue_ronde` et `sil_te_plait` : le chapitre est complet.
 - `StoryScene` (`scenes/ui/story_scene.gd`) joue une liste de répliques de `resources/histoire.cfg` : `["kevin", "Non."]`, ou un geste `["*", "corne"]`. Les gestes sont dans `StoryGuide._gesture`, qui rend de quoi savoir s'ils sont finis ; `_hurry` les finit d'un coup (tap, « Passer la scène »). Un nouveau geste doit donc avoir ses deux côtés.
 - `Extra` : un figurant, qui marche où on l'envoie ; `HeronLanding` : les navires et la colonne, sur une route droite entre l'hôpital et la bibliothèque (`[kevin]`). Changer la ville oblige à revoir ces places.
 - `StoryGuide._cast` choisit et renomme Nolwenn, Tanguy et Soizic : le nom, la classe et le sexe les désignent (un autre habitant peut porter le même prénom).
 - `StoryGuide.stays_out` : qui l'alarme laisse dehors. `Puppy._feel` : ce que Bao sent ; `Puppy.act` impose une humeur le temps d'un geste.
 - `Game.end_game(…, keep)` : l'écran « À suivre… » garde la sauvegarde, avec `histoire` = le nombre de quêtes. Quand la quête suivante sera ajoutée à `etapes`, ces parties y reprendront.
-- Suite : les quêtes 3 à 11, sur le monde ouvert ci-dessous.
+- `DikeLine` : le tracé de la digue ; il lit l'état sur la carte, donc une partie reprise en plein chantier continue. `StoryGuide.takes_order` exécute le tap sur le tracé avant l'ordre habituel.
+- `HeronAssault` : le débarquement. Ses barques (`HeronBoat`) sont de vraies cibles, dans `Marine.raid_boats`, mais ne s'enregistrent pas ; ses lances sont des figurants, mais elles percent la digue (`breaches`) et volent de la pierre (`stolen`). `hold_fire` arrête le combat, `retreat` fait tout repartir ; `settle` et `finish_retreat` sont les raccourcis de la scène passée. `HeronCamp` : le camp de l'îlot.
+- `Puppy.pacing` : Bao suit Kevin de l'autre côté du mur ; `Puppy.fetch` : il va chercher quelque chose et le rapporte.
+- Une partie enregistrée après la quête 2 reprend d'elle-même à la quête 3.
+- **Depuis la quête 5, une quête est une classe** : `StoryQuest` (`scenes/ui/quests/`), créée par `StoryQuest.of` à l'entrée de l'étape. `StoryGuide` garde le cadre, la flèche, la vue et les scènes, et lui demande le reste (`enter`, `leave`, `run`, `phase`, `goal`, `gesture`, `is_done`…). Les quêtes d'avant sont encore dans les `match current()` de `StoryGuide`. Une nouvelle quête : sa classe, son nom dans `StoryQuest.of` et dans `etapes`, sa section de `histoire.cfg`, son récit.
+- `lieu = "ilot"` dans la section d'une quête la fait jouer ailleurs : `next` s'efface et ouvre la carte du monde ; `resume` la reprend à l'arrivée.
+- `StoryGuide.mark` / `has_mark` : ce qui n'arrive qu'une fois (`ilot_pris`, `ville_pillee`), gardé par la sauvegarde avec ce que le narrateur a déjà dit. Tant que `ville_pillee` est posé, `_cast("tanguy")` ne rend personne, jusqu'à `tanguy_retrouve`, posé par la quête 9 (`SkyIslet.find_tanguy`). `lames_volees` : le guide est parti avec les six lames ; `forget` l'efface quand le duel recommence.
+- `HeronIslet` (le camp vu de près), `WitchCabin`, `StoryGuide.corentin` : reposés à chaque ouverture du lieu, jamais enregistrés. `StoryScene.cut` : un fondu au noir pendant une scène.
+- L'îlot n'a pas de Maison commune (`maison = false`) : elle existe, cachée et hors de `_buildings`, car le reste du jeu compte sur elle.
+- L'épée d'Ewen ne brille que portée (`GearGlow`, sur `Human.wear`) : ni la forge, ni les scènes ne la montrent posée ou dans la main d'un autre. Le chapitre 3 s'appuie dessus. Un soldat équipé à la forge par le joueur a sa propre lueur.
+- `SkyIslet` (`StoryGuide.sky_islet`) : le second îlot et ses figurants, gardés de la quête 9 à la quête 10 ; `clear` lance la vague si elle attendait encore. Tanguy et les soldats y sont de vrais habitants : `soldiers` en amène trois si l'on y arrive sans eux.
+- La quête 9 se joue sur la carte de la ville, sans voyage. Les deux gardes sont des `HeronBoat` au mouillage (`moored`) ; à la moitié de leur vie elles amènent leur voile, sans jamais couler (`floor_hp`). Le duel est une mise en scène (`QuestDuel._run_fight`) : Kevin est un figurant avec un compteur de vie, l'attaque d'Ewen compte pour de vrai.
+- `Tsunami.gentle` : la vague de l'histoire. Elle abîme (40 % de la vie restante au plus) mais ne blesse personne, ne coule aucun bateau et ne fait céder aucune digue ; la mer se retire de tous les côtés des îlots. Elle s'enregistre (`douce`).
+- `DikeLine.setup(jeu, section)` : le tracé vient de la section donnée ; sans la clé `porte`, il n'a pas de porte (la digue en rond, `[digue_ronde]`).
+- `StoryQuest.cut` : un geste fait dans le noir, une seule fois, même coupé court ou passé. `seconds_left` : le compte à rebours `{temps}` d'une consigne. `shows_flag`, `stays_out` : la bannière et l'alarme, quête par quête.
+- `StoryGuide.goes_to_flag` : un ordre sur la bannière y mène Ewen quoi qu'il y ait à son pied. Avant, un buisson de baies (leur place dépend de la taille de l'écran) prenait l'ordre et bloquait la quête 12 sur le téléphone du PO. `reach_of` : si l'on a bâti dessus, s'arrêter devant suffit.
+- À la fin de la quête 11, Ewen est rendu à la ville (l'écran « À suivre… ») : le chapitre 3 (#278) doit s'ouvrir à Port-Héron, avec Kevin, Tanguy et Bao.
+
+**Les niveaux d'Ewen (décisions 114 et 116).** Dans `[heros]` de `resources/histoire.cfg`, `niveaux` donne ses points de vie et son attaque à chaque niveau, et `progres` le niveau atteint au début d'une quête. `Hero.grow` le pose (fiche, points de vie, `Life.base`), `StoryGuide._grow_hero` l'appelle au début de chaque quête et à la reprise : la quête en cours décide, pas la sauvegarde. `Hero.level` se déduit des points de vie. Un nouveau chapitre ajoute sa quête à `progres` ; le niveau 4 vient avec la dernière quête du chapitre 2 (`sil_te_plait`), le 5 à la fin du chapitre 3.
 
 **Le monde ouvert (#270, décision 113).** `StoryWorld` (`scripts/story_world.gd`) lit `resources/monde.cfg` et dit où est Ewen (`here`). Un lieu est une partie entière : voyager, c'est enregistrer, puis recharger la scène de jeu ailleurs.
 - `SaveGame.place_path(id)` : un fichier par lieu quitté, à côté de `partie.json`, qui reste la partie en cours. `depart` range le lieu, ouvre l'autre (ou le crée), y pose les voyageurs et les données de `SHARED`. `apply` lit d'abord le commun, puis le lieu. `delete` efface tout.
@@ -979,6 +1018,79 @@ La vue du mode Histoire (`StoryGuide`, « La vue d'ensemble ») : `_plan_wide` c
 - `StoryVillage` bâtit n'importe quel lieu depuis son fichier (`resources/histoire.cfg`, `resources/port_heron.cfg`). Pour ajouter un lieu : une section dans `monde.cfg`, son fichier, son point sur la carte, son récit `[narrateur.lieu_…]`.
 - Une quête qui se passe ailleurs porte la clé `lieu` : la carte du monde montre où elle attend.
 - `_story_index` répare les parties enregistrées par la PR #272 après « À suivre… », qui avaient oublié la quête attendue.
+
+## Le cadre de la quête, plus petit (25/12)
+Demande du PO, sur téléphone : le bandeau prenait trop de place ; la taille du blason lui convient.
+- `StoryGuide._shrink_frame` range le cadre du tutoriel autrement : blason à gauche, titre et consigne à côté, boutons dessous. 340 pixels de large au plus (652 avant, au débarquement), textes en 13 et 15, boutons de 26 pixels de haut (23 avant).
+- « Passer cette quête » et « Quitter l'histoire » passent derrière « ⋯ » (`more_button`), rangés de nouveau à chaque quête.
+- Même cadre à la souris et au doigt : l'interface garde les mêmes proportions sur tous les écrans, et la capture du PO montrait le jeu en mode souris sur son téléphone (cause non trouvée).
+- Le tutoriel garde son cadre. Test : `test_story_bandeau`.
+
+## Sprint pilote (#287, 24/12)
+Trois tickets enchaînés par une tâche planifiée, réunis dans la branche `claude/sprint-pilote` ; une seule PR finale vers `main`, que le PO essaie et fusionne (décision 117). Chaque ticket a eu sa PR vers cette branche (#288, #289, #290), relue par un autre passage que celui qui l'a écrite. Recette : [RESULTATS-2026-12-24-sprint-pilote](../tests/acceptation/RESULTATS-2026-12-24-sprint-pilote.md).
+
+### Ce qui est livré
+- **#207, « Poser » et « Annuler » au doigt** : `Charte.style_action_button` (couleur pleine, contour crème, gris si désactivé), `Game._layout_place_buttons` (en bas au centre, au-dessus de la barre d'aide, à gauche de la mini-carte). Pendant la pose, `_update_place_buttons` passe à chaque image : au doigt, il revoit si l'emplacement est libre et grise « Poser ». Les deux boutons sont des obstacles pour le narrateur (qui passe en haut) et pour la flèche du tutoriel. Test : `test_place_buttons`. Capture : [au téléphone](captures/poser-annuler.png).
+- **#285, limon fertile après un tsunami** : `Game._leave_silt` (appelé par `tsunami_ebb`) enrichit les fermes du village dont une tuile est dans `Tsunami.flooded` et qui tiennent debout (`Farm.enrich`, `silt_left` en secondes) ; `ResourceNode.collect` ajoute `Farm.silt_extra` à la moisson sans le retirer du champ, dans la limite de ce que le villageois peut porter. Bilan `limon`, récit `tsunami_limon`, ligne « Limon fertile » de `BuildingPanel`, clé `limon` de la ferme dans la sauvegarde (absente : pas de limon). Valeurs 🟡 : `limon_bonus = 0.5`, `limon_mois = 2.0` (`resources/apocalypses.cfg`). Tests : `test_silt`.
+- **#286, coquillages après un tsunami** : `tsunami_ebb` pose aussi des tas de coquillages, `ResourceNode.shells` (un tas de débris de nourriture avec son dessin, `debris_shells.png`, `make_shells.py`). Bilan `coquillages`, clé `coquillages` de la ressource dans la sauvegarde (absente : pas un coquillage). Valeurs 🟡 : `coquillages = 1.0`, `coquillages_par_magnitude = 0.5`, `coquillages_quantite = 20`. Quatre défauts des tas de poissons, corrigés pour les deux : ils disparaissaient au rechargement d'une partie et leur tuile restait prise une fois ramassés (`ResourceNode.holds_tile`) ; on les découpait au couteau et on rapportait un jambon (`is_beached` : à la main, dans le panier du pêcheur) ; de loin, ils n'avaient pas d'icône. L'ordre et la question « pas son métier » parlent de la plage, plus de viande (`bulles.ordre_plage`, `task_words`). Tests : `test_shells`.
+
+### Points à surveiller
+- Les 60 pixels sont ceux du jeu (écran de 960 × 540) : sur un petit téléphone en paysage, les boutons font environ 43 points. À juger par le PO sur son téléphone. Téléphone tenu debout, ils sont petits, comme toute l'interface.
+- Le limon s'use aussi en hiver, quand rien ne pousse : un tsunami au début de l'hiver ne profite pas aux fermes.
+- Les poissons et les coquillages ramassés portent l'icône et le panier du pêcheur : pas de dessin de panier propre aux coquillages.
+
+### Suite
+Le PO dit s'il garde cette façon de travailler (#287). Prochain chantier de l'Histoire : le chapitre 3 (#278).
+
+## Sprint 24 : Défendre et prévoir (#292, 25/12)
+Trois tickets choisis et lancés par le PO (décisions 118 et 119), un commit par ticket, une seule PR vers `main`, que le PO essaie et fusionne. Recette : [RESULTATS-2026-12-25-sprint24](../tests/acceptation/RESULTATS-2026-12-25-sprint24.md).
+
+### Ce qui est livré
+- **#193, la palissade du village** : `Wall` (`scenes/entities/wall.gd`), base commune des murs en ligne : la digue, la palissade et leurs portes en héritent (liens entre voisins, porte qui s'ouvre aux siens). Dans `game.gd`, `_walls`, `_relink_walls`, `_wall_to_replace` (une porte ou un tronçon neuf remplace un tronçon, clé `remplace`), `wall_at`. Pose en ligne pour tout bâtiment `en_ligne` : glisser la souris, ou toucher loin du dernier tronçon au doigt (`_line_from`, `line_tiles`, `line_sites`, `place_line`), avec le nombre et le prix dans l'aide. `Unit.nearest_enemy_building` ignore les murs : les pillards ne s'y attaquent que s'ils n'ont pas d'autre chemin. Le menu « Construire » défile quand il ne tient plus à l'écran. Dessins : `make_palisade_v2.py`. Test : `test_palisade`.
+- **#78, l'observatoire** : `Observatory extends Workshop` (`scenes/entities/observatory.gd`), `[observatoire]` de `batiments.cfg`, débloqué par la technique `astronomie`. `Game.order_observatory` y envoie le plus intelligent de la sélection, s'il a `intelligence_min`. `Game.seer_info` rend l'observatoire dès qu'un astronome y est, sinon la sorcière. `Apocalypses.Event.precise` (sauvegardé) : annonce avec force et zone, dessinée par `ForecastZone` (`scenes/world/forecast_zone.gd`) et sur la mini-carte (`MiniMap.zones_source`). Dessins : `make_observatory_v2.py`. Test : `test_observatory`. Animation (demande du PO du 25/12) : la lunette monte et descend tant qu'un astronome observe (`BuildingMotion.machine`, `driven`) et revient au repos sans lui ; les cercles de la sphère armillaire tournent et l'étoile scintille toujours ; en feu, tout est figé. Test : `test_building_motion`. Compte à rebours (demande du PO du 25/12) : `DoomCountdown` (`scenes/ui/doom_countdown.gd`), entre l'horloge et les toasts (`Game.layout_toasts`), une barre par apocalypse annoncée par l'observatoire (les deux plus proches) : elle se vide du jaune au rouge, clignote la dernière minute, compte les habitants dans la zone ; un clic y mène la caméra. La sorcière, moins précise, n'a pas de barre.
+- **#48, la marche avec une charge** : une planche par charge et par métier (`<qui>_carry_walk_<charge>.png`, 5 vues, 4 images), tirée par `make_humans_v2.py --charges` ; `Villager.add_carry_walks` la découpe, `Human._loaded_walk` la choisit. Arrêté, le personnage garde son image de face. Test : `test_loaded_walk`.
+
+### Valeurs 🟡 (choix de Claude, à valider en jouant)
+- Porte de la palissade : 25 bois, 150 PV, travail 30. La palissade ne s'use pas.
+- Observatoire : 9 m de côté, travail 600, une place, 5 d'intelligence au moins, annonce 30 minutes de jeu avant (six journées ; la sorcière : 10 minutes). Une fausse alerte de l'astronome ne fâche personne.
+
+### Points à surveiller
+- En réglage « Fréquentes », les apocalypses se suivent toutes les 12 à 20 minutes : l'observatoire annonce donc la suivante dès que la précédente est passée, et non 30 minutes avant.
+- Une apocalypse déjà criée par la sorcière n'est pas annoncée une seconde fois : sa zone exacte ne se dessine pas.
+- L'observatoire, comme la bibliothèque, la forge et le marché, n'a pas encore de neige sur le toit en hiver.
+
+### Suite
+Le rangement des assets (#91) est prévu au début du sprint 25, si possible une fois la PR #277 tranchée.
+
+## Sprint 25 : Ranger et commercer (#297, 25/12)
+Trois tickets choisis et lancés par le PO (décision 120), un commit par ticket, une seule PR vers `main`, que le PO essaie et fusionne. Recette : [RESULTATS-2026-12-25-sprint25](../tests/acceptation/RESULTATS-2026-12-25-sprint25.md).
+
+### Ce qui est livré
+- **#91, première tâche, les dessins rangés** : 881 dessins déplacés sans changer un pixel. `assets/civilizations/bretons/` (`units/<qui>/`, `buildings/<quoi>/`, `boats/<quoi>/`), `assets/story/<qui>/` pour les personnages du mode Histoire, `assets/shared/` pour le commun (animaux, ressources, décor, interface, effets, sons). Le jeu ne construit plus un chemin à la main : `Art.path(genre, nom)` et `Art.texture` (`scripts/art.gd`) lisent `resources/dessins.cfg`, une ligne par préfixe de nom, le plus long l'emporte. Les outils Python font de même avec `tools/pixel-art/art_paths.py`. Un nouveau personnage : une ligne dans `dessins.cfg`, un dossier. Test : `test_art_paths`.
+- **#87, première partie, la monnaie** : `Caravan` (`scripts/caravan.gd`) mène le marchand et son âne (`Extra`) : absent, en chemin, au marché, sur le départ. `Game.mint_coins`, `deal`, `_use_ware` ; le trésor `_coins` dans le bandeau ; boutons dans la fiche du marché (`BuildingPanel`). Tout se règle dans `resources/marchand.cfg`. Dessins : `make_merchant.py`. Article `monnaie.md`, récits `frappe`, `marchand_en_route`, `marchand_arrive`, `marchand_part`, `affaire`. Test : `test_currency`.
+- **#59, en partie, les sons de la nature** : `AmbientSound` (`scripts/ambient_sound.gd`), réglé par `resources/ambiance_sonore.cfg` ; sons de `tools/music/ambiances.py` ; bus et volume « Nature » ([détails](13-musique-et-bruitages.md#135-bis-la-nature-sprint-25)). Test : `test_ambient_sound`.
+
+### Valeurs 🟡 (choix de Claude, à valider en jouant)
+- 5 métal céleste pour 10 pièces ; les prix, les délais et les marchandises du marchand ([tableau](10-ennemi-savoir-commerce.md#le-marchand-de-passage-sprint-25)).
+- Les volumes de la nature et le rythme des chants, à juger à l'oreille.
+
+### Points à surveiller
+- Le marchand ne peut être ni attaqué ni escorté, et ses prix ne bougent pas avec l'offre et la demande : c'est prévu dans #87.
+- La monnaie arrive tard dans une partie : il faut la forge, donc du métal céleste (une pluie de météorites, ou un îlot au large).
+- Une branche ouverte avant ce sprint qui ajoute ou déplace des dessins (les ruines, PR #277) doit suivre le nouveau rangement avant sa fusion.
+- Un nouveau bus de son se déclare dans `default_bus_layout.tres`, sinon il reste muet dans la version web.
+
+### Suite
+#87 : les impôts et les autres villages. #91 : les Vikings, dans leur propre dossier. #59 : les voix. Le chapitre 3 (#278) attend la relecture du scénario par le PO.
+
+## Sprint graphisme : démarches et entraînement (#301, 25/12)
+Demandé par le PO, d'après une affiche d'exercices de cardio (mouvements seulement, dessins originaux) et une planche de sprites. Le défilement du menu de recherche (#298) est livré à part.
+
+- **#300, les démarches** : `tools/pixel-art/make_gaits.py` dessine chaque allure à partir d'angles de genou et de coude (`GAITS`), projetés dans les 5 vues. La marche passe de 4 à 8 images (`Villager.WALK_FRAMES`), à vide et chargé. Planches `<qui>_run.png` et `<qui>_charge.png` (5 vues de haut en bas, 8 images), lues par `UnitAnimations.add_gaits`. `Unit._gait` choisit l'allure. Le galop : `make_knight_v2.py --galop`. Test : `test_gaits`.
+- **#299, l'entraînement** : `<qui>_train.png` (4 exercices, `EXERCISES`), `UnitAnimations.add_training` ; la séance est `Human.CIRCUIT`, `training_clip()` donne l'exercice du moment. Tests : `test_gaits`, `test_training`.
+- **Valeurs 🟡** : course au-delà de 15 m d'un ordre et marche dans les 4 derniers mètres (`Unit.RUN_FROM_METRES`, `RUN_UNTIL_METRES`) ; durées des exercices ; cadences (13, 15 et 18 images par seconde).
+- **À surveiller** : courir ne va pas plus vite que marcher (l'équilibrage n'a pas bougé). Les figurants de l'Histoire (Kevin, le lancier, Corentin, le guide) gardent leur marche de 4 images (`Extra`).
+
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

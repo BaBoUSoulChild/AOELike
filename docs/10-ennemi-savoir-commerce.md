@@ -148,21 +148,34 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Abris | +10 places par abri (15 → 25, #60) 🔵 | — | 150 bois, 100 pierre | 2 000 |
 | Forge du métal céleste | la forge : armes et armures en métal céleste (#86) | Outils | 150 or, 20 métal céleste | 3 000 |
 | Construction navale | le [chantier naval](05-batiments.md#chantier-naval-226) et ses navires (#226) | — | 150 bois | 300 |
-| Astronomie | l'observatoire (#78) | — | 100 bois, 150 or | 3 000 — à venir |
-| Monnaie | pièces en métal céleste, puis commerce (#87) | Forge | 100 or, 30 métal céleste | 3 000 — à venir |
+| Astronomie | l'[observatoire](05-batiments.md#observatoire) (#78) | — | 100 bois, 150 or | 3 000 |
+| Monnaie | pièces en métal céleste, puis commerce (#87) | Forge | 100 or, 30 métal céleste | 3 000 🟢 (sprint 25) |
 
 🔵 Fondations renforcées, digues et abris existent dès le début dans une version simple. Ces trois techniques les **améliorent** au lieu de les débloquer.
 
 ## 10.3 Monnaie et commerce
-**Backlog** (#87), sauf un premier [marché](05-batiments.md#marché) 🟢 (décision 101, 22/12) : de l'or contre du bois ou de la nourriture, à un prix qui monte à chaque achat et redescend avec le temps. Il ne demande ni monnaie ni technique.
+🟢 **En jeu, première partie** (#87, sprint 25) : les pièces, le trésor et le marchand de passage. Le [marché](05-batiments.md#marché) (décision 101, 22/12) garde son échange simple, de l'or contre du bois ou de la nourriture, sans monnaie ni technique. Restent au backlog : les impôts et les autres villages. Réglages : `resources/marchand.cfg`. Code : `Caravan` (`scripts/caravan.gd`).
 
 | Élément | Règle | Statut |
 |---|---|---|
-| Pièces | Frappées en métal céleste, grâce à la technique « Monnaie ». | 🔵 |
-| Trésor du village | Un compteur de pièces dans le bandeau. | 🔵 |
+| Pièces | Frappées en métal céleste, au marché, grâce à la technique « Monnaie » : 5 métal céleste donnent 10 pièces 🟡, tout de suite. | 🟢 |
+| Trésor du village | Un compteur de pièces dans le bandeau, dès la première pièce. | 🟢 |
 | Salaires | Aucun : les personnages n'ont pas d'argent et ne sont pas payés. | 🔵 |
-| Marché local | Échanger des ressources contre des pièces, et inversement. Prix selon l'offre et la demande. | 🔵 principe · 🔵 prix |
-| Marchands de passage | Une caravane arrive par le bord de la carte avec des marchandises rares, puis repart. Elle peut être attaquée ; il faut parfois l'escorter. | 🔵 principe · 🟡 détail |
+| Marché local | Échanger des ressources contre des pièces, et inversement. Prix selon l'offre et la demande. | 🟢 avec le marchand, à prix fixes · 🔵 offre et demande |
+| Marchands de passage | Une caravane arrive par le bord de la carte avec des marchandises rares, puis repart. Elle peut être attaquée ; il faut parfois l'escorter. | 🟢 un marchand et son âne (détail ci-dessous) · 🔵 attaque et escorte, plus tard |
 | Autres villages | Échanges par caravanes, après le marché et les marchands. | 🔵 principe · 🟡 ordre |
 | Impôts | Chaque échange rapporte une part au trésor. Niveau réglable de 0 à 30 %, 10 % par défaut. Des impôts lourds rendent le village mécontent. | 🔵 réglable et effet sur l'humeur · 🔵 valeurs |
-| Usage du trésor | Acheter aux marchands et aux autres villages ; financer de grands projets (recherches coûteuses, recrues). | 🔵 |
+| Usage du trésor | Acheter aux marchands et aux autres villages ; financer de grands projets (recherches coûteuses, recrues). | 🟢 acheter au marchand · 🔵 le reste |
+
+### Le marchand de passage (sprint 25)
+Il vient par un bord de la carte, à pied, avec son âne, une fois la Monnaie découverte et un marché debout. Il s'installe devant le marché ; on commerce depuis la fiche du bâtiment, une fois par marchandise et par passage. Toutes les valeurs sont 🟡.
+
+| Règle | Valeur |
+|---|---|
+| Premier passage | une minute après la découverte (ou l'ouverture du marché) ; puis toutes les 8 à 14 minutes |
+| Séjour | 4 minutes, 3 marchandises en vente et une ressource achetée, tirées au hasard |
+| Il vend | 60 or (10 pièces) ; 120 pierre (8) ; un tonneau d'hydromel, la fête au village (8) ; des remèdes d'Orient, la moitié des PV et 25 de santé à chacun (12) ; un livre savant, 1 000 de savoir pour la recherche en cours (12) ; une épée céleste, posée à la forge (15) |
+| Il achète | 150 bois, 120 nourriture ou 100 pierre, contre 6 pièces |
+| Selon le village | le livre demande une recherche en cours, l'épée une forge |
+| Si le marché tombe | il repart |
+| Sauvegarde | les pièces, le marchand et ses offres sont gardés |

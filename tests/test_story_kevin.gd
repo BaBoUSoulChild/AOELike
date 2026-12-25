@@ -48,7 +48,7 @@ func _check_lines() -> void:
 	var long: Array = []
 	var nobody: Array = []
 	var words: int = 0
-	for quest: String in ["retour", "kevin"]:
+	for quest: String in ["retour", "kevin", "digue", "debarquement"]:
 		for key: String in guide.texts().get_section_keys(quest):
 			if not key.begins_with("scene_"):
 				continue
@@ -58,7 +58,7 @@ func _check_lines() -> void:
 				words += 1
 				if str(line[1]).length() > 60:
 					long.append(line[1])
-				if not guide.texts().has_section_key("voix", line[0]) or not ResourceLoader.exists(StoryScene.PORTRAIT % line[0]):
+				if not guide.texts().has_section_key("voix", line[0]) or not ResourceLoader.exists(Art.path("ui", StoryScene.PORTRAIT % line[0])):
 					nobody.append(line[0])
 	check(words >= 40 and long.is_empty(), "%d répliques, aucune de plus de 60 lettres %s" % [words, long])
 	check(nobody.is_empty(), "chacun a son nom et son portrait %s" % [nobody])
@@ -150,7 +150,8 @@ func _check_square() -> void:
 	Engine.time_scale = 3.0
 	check(await wait_until(func() -> bool: return scene.playing, 40.0), "arrivé, la ville l'accueille")
 	Engine.time_scale = 1.0
-	check(scene.current_name() == "Tanguy" and guide._cast("tanguy").class_id == "artisan", "Tanguy, l'artisan, parle le premier")
+	check(scene.current_name() == "Nolwenn" and await _play_to("Alors, mon épée"), "Nolwenn : « Tu es d'ici, maintenant »")
+	check(scene.current_name() == "Tanguy" and guide._cast("tanguy").class_id == "artisan", "Tanguy, l'artisan, prend la suite")
 	check(await _play_to("La lune"), "la ville plaisante avec Ewen")
 	check(await wait_until(func() -> bool: return _crowd() == 0, 12.0), "l'armée regagne son camp : on voit Ewen (%d autour)" % _crowd())
 	await shot("place", hero.position, 1.15)
@@ -227,12 +228,11 @@ func _check_offer() -> void:
 
 func _check_end() -> void:
 	guide.scene.skip()
-	check(await wait_until(func() -> bool: return game.game_over, 5.0), "la scène passée, le chapitre s'arrête là")
+	check(await wait_until(func() -> bool: return guide.current() == "digue", 5.0), "la scène passée, la quête suivante commence")
 	check(not game.alarm_on, "l'alerte est levée")
-	check(game.victory and game.get_end_screen().visible and game.get_end_screen().title_label.text == "À suivre…", "l'écran « À suivre… »")
-	await frames(2)
-	get_tree().paused = false
-	# reprise d'une partie arrivée là : la ville reste, sans quête, et la suite
-	# reprendra à ce numéro
+	check(await wait_until(func() -> bool: return guide.in_scene(), 3.0) and guide._herons.leaving, "les Hérons rembarquent pendant qu'on parle de la digue")
+	# reprise d'une partie arrivée au bout des quêtes écrites : la ville reste,
+	# sans quête, et la suite reprendra à ce numéro
+	guide.scene.skip()
 	guide.resume(guide.steps.size())
 	check(not guide.active and not guide.visible, "la partie reprise continue librement")

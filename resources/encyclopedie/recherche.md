@@ -19,7 +19,8 @@ Le village découvre de nouvelles techniques en étudiant à la [bibliothèque](
 - **Abris** ({tech_abris.cout}, {tech_abris.savoir}) : chaque [abri](abri) accueille 10 personnes de plus.
 - **Construction navale** ({tech_construction_navale.cout}, {tech_construction_navale.savoir}) : le [chantier naval](chantier-naval), pour les grands [bateaux](bateaux).
 - **Forge du métal céleste** ({tech_forge_metal.cout}, {tech_forge_metal.savoir}), après les Outils : la [forge](forge), où l'on fait des armes et des armures en [métal céleste](meteorites).
-- Bientôt : **Astronomie** (l'observatoire), **Monnaie** (le commerce).
+- **Astronomie** ({tech_astronomie.cout}, {tech_astronomie.savoir}) : l'[observatoire](observatoire), qui annonce les apocalypses longtemps à l'avance.
+- **Monnaie** : des pièces en métal céleste, et des marchands de passage ; voir [la monnaie](monnaie).
 
 ## Ce que ça change
 Le village gagne en force sans grandir : la même équipe récolte plus, guérit plus vite et résiste mieux. En échange, vos chercheurs ne travaillent pas ailleurs, et chaque recherche se paie.
@@ -27,4 +28,4 @@ Le village gagne en force sans grandir : la même équipe récolte plus, guérit
 ## Comment en tirer parti
 - Les Outils d'abord : toute la récolte en profite, et ils ouvrent l'Agriculture.
 - Avant les grandes [vagues](vagues), la Médecine remet vos soldats sur pied plus vite.
-- Avec les [apocalypses](apocalypses), les Fondations renforcées, les Digues et les Abris sauvent des vies.
+- Avec les [apocalypses](apocalypses), les Fondations renforcées, les Digues et les Abris sauvent des vies, et l'Astronomie vous laisse le temps de vous préparer.

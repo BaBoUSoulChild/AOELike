@@ -17,12 +17,13 @@ agrandi à l'emprise (× 1,8 pour une maison, × 4,8 pour une ferme), avec des
 pixels de tailles inégales. Pour une taille d'emprise sans dessin, le jeu
 agrandit celui d'une tuile d'un facteur entier (Building.site_scale).
 
-Écrit dans assets/shared/buildings/ : site_foundation.png et
+Écrit dans assets/ (rangement : resources/dessins.cfg) : site_foundation.png et
 site_scaffold.png (une tuile, les noms d'avant), puis site_foundation_N.png
 et site_scaffold_N.png pour N = 2, 3, 4, 5, 8. Affiche les constantes à
 recopier dans scenes/entities/building.gd (décalages et zones de clic).
 """
 
+import art_paths
 import pathlib
 import random
 import sys
@@ -35,7 +36,7 @@ from twinbee import COL  # noqa: E402
 from make_house_v2 import rubble, sheet_rows  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 
 SIZES = (1, 2, 3, 4, 5, 8)
 POST = 0.13        # demi-côté d'un poteau (m)

@@ -13,23 +13,41 @@ class_name Stable
 ## Dessins au nouveau style (tools/pixel-art/make_stable_v2.py), à la
 ## bonne taille : emprise de 5 tuiles, échelle 1. Toile 680 × 560, centre
 ## de l'emprise en (340, 390).
-const TEXTURE: Texture2D = preload("res://assets/shared/buildings/stable.png")
-const TEX_DAMAGED: Texture2D = preload("res://assets/shared/buildings/stable_damaged.png")
-const TEX_BURNING: Texture2D = preload("res://assets/shared/buildings/stable_burning.png")
-const TEX_RUIN: Texture2D = preload("res://assets/shared/buildings/stable_ruin.png")
-const TEX_STONE: Texture2D = preload("res://assets/shared/buildings/stable_stone.png")
-const TEX_STONE_DAMAGED: Texture2D = preload("res://assets/shared/buildings/stable_stone_damaged.png")
-const TEX_STONE_BURNING: Texture2D = preload("res://assets/shared/buildings/stable_stone_burning.png")
-const TEX_STONE_RUIN: Texture2D = preload("res://assets/shared/buildings/stable_stone_ruin.png")
+const TEXTURE: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/stable.png")
+const TEX_DAMAGED: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/stable_damaged.png")
+const TEX_BURNING: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/stable_burning.png")
+const TEX_RUIN: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/stable_ruin.png")
+const TEX_STONE: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/stable_stone.png")
+const TEX_STONE_DAMAGED: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/stable_stone_damaged.png")
+const TEX_STONE_BURNING: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/stable_stone_burning.png")
+const TEX_STONE_RUIN: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/stable_stone_ruin.png")
 ## Celle du camp ennemi (#80) : mêmes formes, aux couleurs des pillards
 ## (toit prune, bois sombre, étendard rouille, pieux), en bois seulement ;
 ## tirée par le même script, elle a la même zone de clic et les mêmes foyers.
 const TEX_ENEMY: Array[Texture2D] = [
-	preload("res://assets/shared/buildings/enemy_stable.png"),
-	preload("res://assets/shared/buildings/enemy_stable_damaged.png"),
-	preload("res://assets/shared/buildings/enemy_stable_burning.png"),
-	preload("res://assets/shared/buildings/enemy_stable_ruin.png"),
+	preload("res://assets/civilizations/bretons/buildings/stable/enemy_stable.png"),
+	preload("res://assets/civilizations/bretons/buildings/stable/enemy_stable_damaged.png"),
+	preload("res://assets/civilizations/bretons/buildings/stable/enemy_stable_burning.png"),
+	preload("res://assets/civilizations/bretons/buildings/stable/enemy_stable_ruin.png"),
 ]
+## Les deux chevaux qui passent la tête par leur box, et leur place dans le
+## dessin (tirés par make_motion.py). Images : repos, tête qui descend, tête
+## basse, tête levée, oreille couchée, yeux clos, yeux clos tête basse.
+const TEX_HORSE_BAY: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/motion_horse_bay.png")
+const TEX_HORSE_WHITE: Texture2D = preload("res://assets/civilizations/bretons/buildings/stable/motion_horse_white.png")
+const HORSE_BAY_AT: Vector2 = Vector2(227.0, 367.0)
+const HORSE_WHITE_AT: Vector2 = Vector2(357.0, 302.0)
+const HORSE_FRAMES: int = 7
+## Ce qu'ils font, en boucle (x : l'image, y : les secondes). Les deux boucles
+## n'ont pas la même durée : ils ne bougent jamais longtemps ensemble.
+const BAY_POSES: Array[Vector2] = [Vector2(0, 1.6), Vector2(5, 0.14), Vector2(0, 0.9),
+	Vector2(1, 0.14), Vector2(2, 0.5), Vector2(1, 0.14), Vector2(0, 0.14), Vector2(1, 0.14), Vector2(2, 0.7), Vector2(1, 0.16),
+	Vector2(0, 1.2), Vector2(4, 0.12), Vector2(0, 0.12), Vector2(4, 0.12), Vector2(0, 0.8), Vector2(5, 0.14)]
+const WHITE_POSES: Array[Vector2] = [Vector2(0, 1.1), Vector2(4, 0.14), Vector2(0, 0.7), Vector2(3, 0.6),
+	Vector2(0, 0.9), Vector2(5, 0.14), Vector2(0, 0.6), Vector2(1, 0.18), Vector2(2, 0.9), Vector2(6, 0.14), Vector2(2, 0.6),
+	Vector2(1, 0.18)]
+## La bannière de l'écurie ennemie, la même que celle de sa caserne.
+const FLAG_AT: Vector2 = Vector2(598.0, 185.0)
 const SPRITE_SCALE: float = 1.0
 const SPRITE_OFFSET: Vector2 = Vector2(0.0, -110.0)
 ## En feu : les flammes sortent de ces trous du toit (pixels du dessin).
@@ -113,6 +131,15 @@ func _sprite_scale() -> float:
 
 func _sprite_offset() -> Vector2:
 	return SPRITE_OFFSET
+
+func _make_motions() -> Array[BuildingMotion]:
+	var out: Array[BuildingMotion] = [
+		BuildingMotion.animal(TEX_HORSE_BAY, HORSE_BAY_AT, HORSE_FRAMES, BAY_POSES),
+		BuildingMotion.animal(TEX_HORSE_WHITE, HORSE_WHITE_AT, HORSE_FRAMES, WHITE_POSES),
+	]
+	if faction != Unit.Faction.PLAYER:
+		out.append(BuildingMotion.wind(Barracks.TEX_FLAG_ENEMY, Barracks.TEX_FLAG_ENEMY_BURNING, FLAG_AT))
+	return out
 
 func _fire_spots() -> Array[Vector2]:
 	return FIRE_SPOTS

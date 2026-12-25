@@ -16,7 +16,7 @@ Dessinée à sa taille d'affichage (docs/12-direction-artistique.md) : emprise
 de 3 × 3 tuiles (9 m), 30 pixels par mètre en hauteur, montrée à l'échelle 1.
 Toile CANVAS, centre de l'emprise en ANCHOR.
 
-Écrit dans assets/shared/buildings/ : house.png et house_stone.png, et pour
+Écrit dans assets/ (rangement : resources/dessins.cfg) : house.png et house_stone.png, et pour
 chacune _neglected (mousse, fleurs fanées, taches), _damaged (tuiles
 arrachées, fissures, vitres cassées), _burning (trous plus grands et suie ;
 le jeu ajoute les flammes) et _ruin (pans de murs bas, cheminée debout, tas
@@ -27,6 +27,7 @@ Le toit à deux pans (gable_roof) et le décor des toits (trous, mousse,
 suie : roof_decor) servent aussi aux autres scripts du lot.
 """
 
+import art_paths
 import math
 import pathlib
 import random
@@ -39,7 +40,7 @@ import twinbee as tb  # noqa: E402
 from twinbee import COL  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 
 CANVAS = (400, 372)
 ANCHOR = (200, 266)

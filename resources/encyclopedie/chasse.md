@@ -1,6 +1,6 @@
 # Lapins et cerfs : la chasse
 
-![Le cerf broute à l'orée des arbres](res://assets/shared/units/deer_idle.png)
+![Le cerf broute à l'orée des arbres](res://assets/shared/animals/deer/deer_idle.png)
 
 ## Ce que c'est
 Le petit gibier : des lapins dans les prés et des cerfs à l'orée des arbres. Ils ne se défendent jamais, mais ils sont craintifs et rapides. Tués, ils laissent une carcasse de nourriture, comme le [sanglier](sanglier).

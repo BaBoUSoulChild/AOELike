@@ -21,21 +21,21 @@ class_name Puppy
 ## côté d'Ewen à la reprise). Dessins : tools/pixel-art/make_bao.py.
 
 const GROUP: StringName = &"puppies"
-const FAR_HEAD: Texture2D = preload("res://assets/shared/ui/far_bao.png")
+const FAR_HEAD: Texture2D = preload("res://assets/story/bao/far_bao.png")
 const FRAME: Vector2 = Vector2(48.0, 48.0)
 ## Le point au sol, dans une image.
 const FOOT: Vector2 = Vector2(24.0, 38.0)
 ## Ses dessins : 5 directions, les 3 autres en miroir.
 const ART: Dictionary = {
-	&"stand": [preload("res://assets/shared/units/bao_stand_e.png"), preload("res://assets/shared/units/bao_stand_se.png"), preload("res://assets/shared/units/bao_stand_s.png"), preload("res://assets/shared/units/bao_stand_ne.png"), preload("res://assets/shared/units/bao_stand_n.png")],
-	&"walk": [preload("res://assets/shared/units/bao_walk_e.png"), preload("res://assets/shared/units/bao_walk_se.png"), preload("res://assets/shared/units/bao_walk_s.png"), preload("res://assets/shared/units/bao_walk_ne.png"), preload("res://assets/shared/units/bao_walk_n.png")],
-	&"sit": [preload("res://assets/shared/units/bao_sit_e.png"), preload("res://assets/shared/units/bao_sit_se.png"), preload("res://assets/shared/units/bao_sit_s.png"), preload("res://assets/shared/units/bao_sit_ne.png"), preload("res://assets/shared/units/bao_sit_n.png")],
-	&"sleep": [preload("res://assets/shared/units/bao_sleep_e.png"), preload("res://assets/shared/units/bao_sleep_se.png"), preload("res://assets/shared/units/bao_sleep_s.png"), preload("res://assets/shared/units/bao_sleep_ne.png"), preload("res://assets/shared/units/bao_sleep_n.png")],
-	&"bark": [preload("res://assets/shared/units/bao_bark_e.png"), preload("res://assets/shared/units/bao_bark_se.png"), preload("res://assets/shared/units/bao_bark_s.png"), preload("res://assets/shared/units/bao_bark_ne.png"), preload("res://assets/shared/units/bao_bark_n.png")],
-	&"growl": [preload("res://assets/shared/units/bao_growl_e.png"), preload("res://assets/shared/units/bao_growl_se.png"), preload("res://assets/shared/units/bao_growl_s.png"), preload("res://assets/shared/units/bao_growl_ne.png"), preload("res://assets/shared/units/bao_growl_n.png")],
-	&"cower": [preload("res://assets/shared/units/bao_cower_e.png"), preload("res://assets/shared/units/bao_cower_se.png"), preload("res://assets/shared/units/bao_cower_s.png"), preload("res://assets/shared/units/bao_cower_ne.png"), preload("res://assets/shared/units/bao_cower_n.png")],
+	&"stand": [preload("res://assets/story/bao/bao_stand_e.png"), preload("res://assets/story/bao/bao_stand_se.png"), preload("res://assets/story/bao/bao_stand_s.png"), preload("res://assets/story/bao/bao_stand_ne.png"), preload("res://assets/story/bao/bao_stand_n.png")],
+	&"walk": [preload("res://assets/story/bao/bao_walk_e.png"), preload("res://assets/story/bao/bao_walk_se.png"), preload("res://assets/story/bao/bao_walk_s.png"), preload("res://assets/story/bao/bao_walk_ne.png"), preload("res://assets/story/bao/bao_walk_n.png")],
+	&"sit": [preload("res://assets/story/bao/bao_sit_e.png"), preload("res://assets/story/bao/bao_sit_se.png"), preload("res://assets/story/bao/bao_sit_s.png"), preload("res://assets/story/bao/bao_sit_ne.png"), preload("res://assets/story/bao/bao_sit_n.png")],
+	&"sleep": [preload("res://assets/story/bao/bao_sleep_e.png"), preload("res://assets/story/bao/bao_sleep_se.png"), preload("res://assets/story/bao/bao_sleep_s.png"), preload("res://assets/story/bao/bao_sleep_ne.png"), preload("res://assets/story/bao/bao_sleep_n.png")],
+	&"bark": [preload("res://assets/story/bao/bao_bark_e.png"), preload("res://assets/story/bao/bao_bark_se.png"), preload("res://assets/story/bao/bao_bark_s.png"), preload("res://assets/story/bao/bao_bark_ne.png"), preload("res://assets/story/bao/bao_bark_n.png")],
+	&"growl": [preload("res://assets/story/bao/bao_growl_e.png"), preload("res://assets/story/bao/bao_growl_se.png"), preload("res://assets/story/bao/bao_growl_s.png"), preload("res://assets/story/bao/bao_growl_ne.png"), preload("res://assets/story/bao/bao_growl_n.png")],
+	&"cower": [preload("res://assets/story/bao/bao_cower_e.png"), preload("res://assets/story/bao/bao_cower_se.png"), preload("res://assets/story/bao/bao_cower_s.png"), preload("res://assets/story/bao/bao_cower_ne.png"), preload("res://assets/story/bao/bao_cower_n.png")],
 }
-const STICK: Texture2D = preload("res://assets/shared/units/bao_baton.png")
+const STICK: Texture2D = preload("res://assets/story/bao/bao_baton.png")
 ## Le bâton dans sa gueule, par direction dessinée, depuis son pied.
 const MOUTH: Array[Vector2] = [Vector2(15.0, -12.0), Vector2(10.0, -9.0), Vector2(0.0, -8.0), Vector2(9.0, -19.0), Vector2(0.0, -20.0)]
 const FPS: Dictionary = {&"growl": 9.0, &"cower": 10.0, &"stand": 6.0, &"walk": 9.0, &"sit": 5.0, &"sleep": 1.0, &"bark": 5.0}
@@ -126,6 +126,11 @@ var _mood_left: float = 0.0
 var _growl_in: float = 0.0
 ## Il suit Kevin pas à pas, le temps d'une scène.
 var stalking: bool = false
+## Il grogne face à Kevin, de l'autre côté du mur : rend où se tenir.
+var pacing: Callable = Callable()
+## Ce qu'il court chercher, le chemin qui y mène, et ce qu'il rapporte.
+var _errand: PackedVector2Array = PackedVector2Array()
+var _prize: Texture2D = null
 var _stick: Sprite2D = null
 
 func _ready() -> void:
@@ -154,21 +159,46 @@ func is_walking() -> bool:
 func mood() -> StringName:
 	return _mood
 
-## La mise en scène : il grogne ou aboie vers ce point, tant de secondes.
+## La mise en scène : il grogne ou aboie vers ce point (ou dort), tant de
+## secondes.
 func act(mood_name: StringName, at: Vector2, seconds: float) -> void:
 	_mood = mood_name
 	_mood_at = at
 	_mood_left = seconds
 	_growl_in = 0.0
 
-func hold_stick(on: bool) -> void:
+func hold_stick(on: bool, art: Texture2D = STICK) -> void:
 	if on and _stick == null:
 		_stick = Sprite2D.new()
-		_stick.texture = STICK
+		_stick.texture = art
 		add_child(_stick)
 	elif not on and _stick != null:
 		_stick.queue_free()
 		_stick = null
+
+## Il file chercher cela, là-bas, et le rapporte à Ewen.
+func fetch(at: Vector2, art: Texture2D) -> void:
+	hold_stick(false)
+	_mood = &""
+	_prize = art
+	_errand = PathGrid.current.find_path(position, at) if PathGrid.current != null else PackedVector2Array()
+	_errand.append(at)
+
+func _run_errand(delta: float) -> void:
+	var step: float = HIDE_SPEED * 1.5 * delta
+	var before: Vector2 = position
+	position = position.move_toward(_errand[0], step)
+	if position.is_equal_approx(_errand[0]):
+		_errand.remove_at(0)
+	_moving = true
+	_face(position - before)
+	if _errand.is_empty():
+		hold_stick(true, _prize)
+		if game != null:
+			game.play_sfx("jappe", position)
+		_last = master.outside_position()
+		_trail = PathGrid.current.find_path(position, _last) if PathGrid.current != null else PackedVector2Array()
+		_trail.append(_last)
 
 func has_stick() -> bool:
 	return _stick != null
@@ -191,8 +221,11 @@ func _process(delta: float) -> void:
 			_run_hop(position, delta)
 		else:
 			_note_steps()
-			_feel(delta)
-			if _mood == &"":
+			if not _errand.is_empty():
+				_run_errand(delta)
+			else:
+				_feel(delta)
+			if _mood == &"" and _errand.is_empty():
 				_play(delta)
 				if _prey == null:
 					_follow(delta)
@@ -294,6 +327,8 @@ func _feel(delta: float) -> void:
 		# du côté d'Ewen que le guide ne voit pas, un peu en retrait
 		var side: float = -1.0 if _mood_at.x > master.outside_position().x else 1.0
 		position = position.move_toward(master.outside_position() + BEHIND * Vector2(side, 1.0), HIDE_SPEED * delta)
+	elif pacing.is_valid():
+		position = position.move_toward(pacing.call(), HIDE_SPEED * delta)
 	elif stalking and position.distance_to(_mood_at) > STALK:
 		position = position.move_toward(_mood_at, HIDE_SPEED * delta)
 	elif not stalking and position.distance_to(_last) > START * 2.0:
@@ -304,7 +339,7 @@ func _feel(delta: float) -> void:
 		_trail.clear()
 	_face(position - before if _moving else _mood_at - position)
 	_growl_in -= delta / maxf(0.01, Engine.time_scale)
-	if _growl_in <= 0.0 and _mood != &"cower" and game != null:
+	if _growl_in <= 0.0 and _mood in [&"growl", &"bark"] and game != null:
 		_growl_in = GROWL_EVERY if _mood == &"growl" else 0.7
 		game.play_sfx("grognement" if _mood == &"growl" else "jappe", position)
 

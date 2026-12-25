@@ -44,14 +44,14 @@ const TEXTURES: Dictionary = {
 
 ## Le bord de la pastille, en pixels de la fenêtre de jeu.
 const BORDER: float = 1.5
-## La pastille toute faite (Disc) : redessinée à chaque image.
+## La pastille toute faite (Pixels) : redessinée à chaque image.
 static var _badge: ImageTexture = null
 
 var game: Node = null
 
 func _ready() -> void:
 	if _badge == null:
-		_badge = Disc.ringed(BADGE_RADIUS / (BADGE_RADIUS + BORDER), BADGE_COLOR, BADGE_BORDER)
+		_badge = Pixels.medal_texture(roundi((BADGE_RADIUS + BORDER) * 2.0), 1, BADGE_COLOR, BADGE_BORDER)
 	z_index = 60  # au-dessus de la vue de loin (50)
 	texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 

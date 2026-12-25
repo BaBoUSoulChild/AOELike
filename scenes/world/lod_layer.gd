@@ -21,6 +21,7 @@ const ICON_SIZE: float = 16.0
 const COLOR_OWN: Color = Color(0.3, 0.6, 1.0)
 const COLOR_SELECTED: Color = Color(0.85, 0.95, 1.0)
 const COLOR_HERON: Color = Color(0.36, 0.42, 0.55)
+const COLOR_MERCHANT: Color = Color("dd9a3e")
 const COLOR_GAME: Color = Color(0.72, 0.55, 0.3)
 const COLOR_HOSTILE: Color = Color(0.95, 0.25, 0.2)
 ## Le bord des pastilles des animaux : prune, jamais noir (nouveau style).
@@ -31,29 +32,29 @@ const MEDAL_RADIUS: float = 11.0
 const MEDAL_PIXEL: Vector2 = Vector2(14.0, 26.0)
 ## Le fond du médaillon, crème, et l'épaisseur de son bord.
 const MEDAL_FILL: Color = Color(0.98, 0.95, 0.89)
-const MEDAL_RIM: float = 1.5
+const MEDAL_RIM: float = 2.0
 const PUPPY_SIZE: float = 0.75
 ## La tête de chaque classe (class_id) ; le pillard a celle du soldat.
 const HEADS: Dictionary = {
-	"villageois": preload("res://assets/shared/ui/far_villager.png"),
-	"artisan": preload("res://assets/shared/ui/far_artisan.png"),
-	"soldat": preload("res://assets/shared/ui/far_soldier.png"),
-	"archer": preload("res://assets/shared/ui/far_archer.png"),
-	"pillard": preload("res://assets/shared/ui/far_soldier.png"),
-	"chevalier": preload("res://assets/shared/ui/far_knight.png"),
-	"sorciere": preload("res://assets/shared/ui/far_witch.png"),
+	"villageois": preload("res://assets/civilizations/bretons/units/villager/far_villager.png"),
+	"artisan": preload("res://assets/civilizations/bretons/units/artisan/far_artisan.png"),
+	"soldat": preload("res://assets/civilizations/bretons/units/soldier/far_soldier.png"),
+	"archer": preload("res://assets/civilizations/bretons/units/archer/far_archer.png"),
+	"pillard": preload("res://assets/civilizations/bretons/units/soldier/far_soldier.png"),
+	"chevalier": preload("res://assets/civilizations/bretons/units/knight/far_knight.png"),
+	"sorciere": preload("res://assets/civilizations/bretons/units/witch/far_witch.png"),
 	# les animaux (demande du PO du 19/12/2026) : la tête de profil
-	"sanglier": preload("res://assets/shared/ui/far_boar.png"),
-	"cerf": preload("res://assets/shared/ui/far_deer.png"),
-	"lapin": preload("res://assets/shared/ui/far_rabbit.png"),
+	"sanglier": preload("res://assets/shared/animals/boar/far_boar.png"),
+	"cerf": preload("res://assets/shared/animals/deer/far_deer.png"),
+	"lapin": preload("res://assets/shared/animals/rabbit/far_rabbit.png"),
 }
 ## Ewen, le héros du mode Histoire.
-const HERO_HEAD: Texture2D = preload("res://assets/shared/ui/far_ewen.png")
+const HERO_HEAD: Texture2D = preload("res://assets/story/ewen/far_ewen.png")
 ## Les petits : marcassin, faon, lapereau.
 const YOUNG_HEADS: Dictionary = {
-	"sanglier": preload("res://assets/shared/ui/far_boarlet.png"),
-	"cerf": preload("res://assets/shared/ui/far_fawn.png"),
-	"lapin": preload("res://assets/shared/ui/far_kit.png"),
+	"sanglier": preload("res://assets/shared/animals/boar/far_boarlet.png"),
+	"cerf": preload("res://assets/shared/animals/deer/far_fawn.png"),
+	"lapin": preload("res://assets/shared/animals/rabbit/far_kit.png"),
 }
 
 var game: Node = null
@@ -108,7 +109,7 @@ static func icon_for(n: ResourceNode) -> Texture2D:
 		ResourceNode.Type.STONE:
 			return preload("res://assets/shared/ui/icon_stone.png")
 		ResourceNode.Type.FOOD:
-			return preload("res://assets/shared/ui/icon_food.png") if n.berries or n.fish else null
+			return preload("res://assets/shared/ui/icon_food.png") if n.berries or n.fish or n.debris else null
 	return null
 
 func _draw() -> void:
@@ -139,27 +140,27 @@ func _draw() -> void:
 	# Bao, le chiot d'Ewen : le même médaillon, un peu plus petit, derrière son maître
 	for node: Node in get_tree().get_nodes_in_group(Puppy.GROUP):
 		var at: Vector2 = (node as Node2D).position - Vector2(0.0, MEDAL_RADIUS * PUPPY_SIZE * k)
-		draw_circle(at, (MEDAL_RADIUS * PUPPY_SIZE + MEDAL_RIM) * k, COLOR_OWN)
-		draw_circle(at, MEDAL_RADIUS * PUPPY_SIZE * k, MEDAL_FILL)
+		Pixels.disc_far(self, at, MEDAL_RADIUS * PUPPY_SIZE + MEDAL_RIM, COLOR_OWN, k)
+		Pixels.disc_far(self, at, MEDAL_RADIUS * PUPPY_SIZE, MEDAL_FILL, k)
 		draw_texture_rect(Puppy.FAR_HEAD, Rect2(at - MEDAL_PIXEL * PUPPY_SIZE * k, Puppy.FAR_HEAD.get_size() * PUPPY_SIZE * k), false)
-	# Kevin et les siens (mode Histoire) : un bord ardoise
+	# Kevin et les siens (mode Histoire) : un bord ardoise ; le marchand (#87) : safran
 	for node: Node in get_tree().get_nodes_in_group(Extra.GROUP):
 		var e := node as Extra
 		if not e.visible or not view.has_point(e.position):
 			continue
 		var c: Vector2 = e.position - Vector2(0.0, (MEDAL_RADIUS + MEDAL_RIM) * k)
-		draw_circle(c, (MEDAL_RADIUS + MEDAL_RIM) * k, COLOR_HERON)
-		draw_circle(c, MEDAL_RADIUS * k, MEDAL_FILL)
+		Pixels.disc_far(self, c, MEDAL_RADIUS + MEDAL_RIM, COLOR_MERCHANT if e.who in [Caravan.MERCHANT, Caravan.DONKEY] else COLOR_HERON, k)
+		Pixels.disc_far(self, c, MEDAL_RADIUS, MEDAL_FILL, k)
 		var face: Texture2D = Extra.far_head(e.who)
 		draw_texture_rect(face, Rect2(c - MEDAL_PIXEL * k, face.get_size() * k), false)
 	for u: Unit in units:
 		var head: Texture2D = head_for(u)
 		if head != null:
 			var c: Vector2 = medal_center(u, cam.zoom.x)
-			draw_circle(c, (MEDAL_RADIUS + MEDAL_RIM) * k, dot_color(u))
-			draw_circle(c, MEDAL_RADIUS * k, MEDAL_FILL)
+			Pixels.disc_far(self, c, MEDAL_RADIUS + MEDAL_RIM, dot_color(u), k)
+			Pixels.disc_far(self, c, MEDAL_RADIUS, MEDAL_FILL, k)
 			draw_texture_rect(head, Rect2(c - MEDAL_PIXEL * k, head.get_size() * k), false)
 			continue
 		var at: Vector2 = u.position + Vector2(0.0, -DOT_RADIUS * k)
-		draw_circle(at, (DOT_RADIUS + 1.5) * k, COLOR_OUTLINE)
-		draw_circle(at, DOT_RADIUS * k, dot_color(u))
+		Pixels.disc_far(self, at, DOT_RADIUS + 1.5, COLOR_OUTLINE, k)
+		Pixels.disc_far(self, at, DOT_RADIUS, dot_color(u), k)

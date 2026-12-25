@@ -12,11 +12,11 @@ signal closed
 ## Le navire est arrivé : à la partie d'ouvrir l'autre lieu.
 signal travel_requested(to: String, companions: Array[Human])
 
-const PAINTING: Texture2D = preload("res://assets/shared/ui/carte_monde.png")
+const PAINTING: Texture2D = preload("res://assets/story/monde/carte_monde.png")
 const SHEET: Vector2 = Vector2(960.0, 540.0)
-const SHIP: String = "res://assets/shared/boats/transport_monte_%s.png"
-const EWEN: Texture2D = preload("res://assets/shared/ui/far_ewen.png")
-const CREST: Texture2D = preload("res://assets/shared/ui/blason_ewen.png")
+const SHIP: String = "transport_monte_%s"
+const EWEN: Texture2D = preload("res://assets/story/ewen/far_ewen.png")
+const CREST: Texture2D = preload("res://assets/story/ewen/blason_ewen.png")
 ## La traversée sur la carte, en secondes réelles.
 const SAIL_TIME: float = 3.0
 ## Les tirets de la route, en pixels.
@@ -151,9 +151,14 @@ func open() -> void:
 	var quest: String = game.tutorial.quest_elsewhere()
 	var first: String = StoryWorld.place_of_quest(quest) if quest != "" else ""
 	for id: String in StoryWorld.ids():
-		if first == "" and id != StoryWorld.here:
+		if first == "" and id != StoryWorld.here and _is_known(id):
 			first = id
+	for id: String in place_buttons:
+		(place_buttons[id] as Button).visible = _is_known(id)
 	choose(first)
+
+func _is_known(id: String) -> bool:
+	return id == StoryWorld.here or StoryWorld.is_known(id, game.tutorial.saved_index())
 
 func close() -> void:
 	if not visible or _sail >= 0.0:
@@ -176,10 +181,17 @@ func _refresh() -> void:
 	var ready: bool = game.can_travel()
 	_note.visible = not away or not ready
 	_note.text = Encyclopedia.french_spacing("Ewen est ici." if not away else str(StoryWorld.value("monde", "attente", "")))
-	_rows.visible = away and ready
+	var many: bool = _is_everyone()
+	if many:
+		for class_id: String in CLASSES:
+			party[class_id] = _candidates(class_id).size() if class_id in Forge.WEARERS or bool(StoryWorld.value(StoryWorld.here, "armee", false)) else 0
+	elif party_size() > StoryWorld.party_max():
+		party.clear()  # il vient de regarder l'îlot
+	_rows.visible = away and ready and not many
 	_count.visible = away and ready
 	travel_button.visible = away and ready
-	_count.text = "Avec Ewen et Bao : %d sur %d" % [party_size(), StoryWorld.party_max()]
+	_count.text = "Avec Ewen et Bao : toute l'armée (%d)" % party_size() if many \
+		else "Avec Ewen et Bao : %d sur %d" % [party_size(), StoryWorld.party_max()]
 	for c: Node in _rows.get_children():
 		_rows.remove_child(c)
 		c.queue_free()
@@ -226,6 +238,10 @@ func take(class_id: String, step: int) -> void:
 		return
 	party[class_id] = n
 	_refresh()
+
+## Toute l'armée part : rien à choisir.
+func _is_everyone() -> bool:
+	return StoryWorld.all_aboard(chosen, game.tutorial.quest_elsewhere())
 
 func party_size() -> int:
 	var out: int = 0
@@ -291,8 +307,8 @@ func _draw_over() -> void:
 	# où est Ewen : son médaillon, qui se balance
 	if _sail < 0.0:
 		var at: Vector2 = spot(StoryWorld.here) + Vector2(0.0, -46.0 + 3.0 * sin(_time * 3.0))
-		_over.draw_circle(at, 25.0, Charte.OR)
-		_over.draw_circle(at, 22.0, Charte.CREME)
+		Pixels.disc(_over, at, 26.0, 26.0, Charte.OR, 2)
+		Pixels.disc(_over, at, 22.0, 22.0, Charte.CREME, 2)
 		var size: Vector2 = EWEN.get_size() * 1.5
 		_over.draw_texture_rect(EWEN, Rect2((at - size * 0.5).round(), size), false)
 	# où l'attend la quête : son blason
@@ -306,12 +322,12 @@ func _draw_route() -> void:
 	var n: int = maxi(2, roundi(length / DASH))
 	for i in range(0, n, 2):
 		var from: float = float(i) / n
-		_over.draw_line(route(StoryWorld.here, chosen, from), route(StoryWorld.here, chosen, float(i + 1) / n),
-			Charte.OR_CLAIR if _sail >= 0.0 and from <= _sail else Charte.CREME, 3.0)
+		Pixels.line(_over, route(StoryWorld.here, chosen, from), route(StoryWorld.here, chosen, float(i + 1) / n),
+			Charte.OR_CLAIR if _sail >= 0.0 and from <= _sail else Charte.CREME, 4.0, 2)
 	var t: float = smoothstep(0.0, 1.0, maxf(0.0, _sail))
 	var pos: Vector2 = route(StoryWorld.here, chosen, t)
 	var west: bool = spot(chosen, "quai").x < spot(StoryWorld.here, "quai").x
-	var ship: Texture2D = load(SHIP % ("ne" if not west else "se"))
+	var ship: Texture2D = Art.texture("boats", SHIP % ("ne" if not west else "se"))
 	var size: Vector2 = ship.get_size() * 0.5
 	var place := Rect2((pos - Vector2(size.x * 0.5, size.y * 0.75)).round(), size)
 	place.position.y += 2.0 * sin(_time * 5.0)

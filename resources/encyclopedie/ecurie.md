@@ -1,9 +1,9 @@
 # L'écurie
 
-![L'écurie, en bois](res://assets/shared/buildings/stable.png)
+![L'écurie, en bois](res://assets/civilizations/bretons/buildings/stable/stable_article.png)
 
 ## Ce que c'est
-Une longue écurie bretonne, basse, aux portes ouvertes sur les stalles, avec ses bottes de foin. C'est le bâtiment le plus cher du village. Elle produit le [chevalier](chevalier).
+Une longue écurie bretonne, basse, aux portes ouvertes sur les stalles, avec ses bottes de foin et deux chevaux qui passent la tête. C'est le bâtiment le plus cher du village. Elle produit le [chevalier](chevalier).
 
 ## Comment ça marche
 - Elle se [construit](construction) comme tout bâtiment, sur {ecurie.emprise} m de côté. En bois : {ecurie.cout}, {ecurie.pv} points de vie. En [pierre](pierre) : {ecurie.cout_pierre}, {ecurie.pv_pierre} points de vie.
@@ -12,7 +12,7 @@ Une longue écurie bretonne, basse, aux portes ouvertes sur les stalles, avec se
 - Elle ne donne pas de places de [population](population).
 - Abîmée, elle se répare et s'entretient comme les autres bâtiments ([réparation](reparation), [entretien](entretien)).
 
-![L'écurie en pierre](res://assets/shared/buildings/stable_stone.png)
+![L'écurie en pierre](res://assets/civilizations/bretons/buildings/stable/stable_stone_article.png)
 
 ## Ce que ça change
 Il faut beaucoup d'or : récoltez les rochers d'or avant de la poser.

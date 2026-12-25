@@ -9,10 +9,10 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|---|---|
 | **Bois** | 🟢 | arbres ; bois dispersé par la tornade 🟢, bois flotté du tsunami 🟢 | bâtiments, entretien, ressemer les fermes (les villageois se paient en nourriture depuis #148) | #53, #55, #148 |
 | **Or** | 🟢 | rochers d'or ; filons ouverts par un séisme 🟢 ; [marché](05-batiments.md#marché), contre du bois ou de la nourriture 🟢 | artisan, soldat, chevalier, caserne, écurie, armes célestes | #46, #47, #54 |
-| **Nourriture** | 🟢 (#52, #103, #71) | buissons de baies, carcasses de sanglier, fermes (#71), poissons échoués par le tsunami 🟢, pêche à la ligne et au filet 🟢 (#224, #225) ; puis lapins, cerfs | villageois (50, #148), soldat, chevalier, alimentation de chacun | #52, #68, #148 |
+| **Nourriture** | 🟢 (#52, #103, #71) | buissons de baies, carcasses de sanglier, fermes (#71), poissons et coquillages échoués par le tsunami 🟢, pêche à la ligne et au filet 🟢 (#224, #225) ; puis lapins, cerfs | villageois (50, #148), soldat, chevalier, alimentation de chacun | #52, #68, #148 |
 | **Pierre** | 🟢 (#70) | carrières ; filons ouverts par un séisme 🟢 | bâtiments en pierre (et leur réparation) ; fondations renforcées contre les séismes 🟢 ; plus tard entretien | #70 |
 | **Métal céleste** | 🟢 (#77) | cratères de météorites | armes et armures (#86), monnaie (#87) | #77 |
-| **Pièces (trésor)** | Backlog | impôts sur les échanges | acheter aux marchands et aux autres villages, financer de grands projets | #87 |
+| **Pièces (trésor)** | 🟢 (#87, sprint 25) | frappées au marché avec du métal céleste ; ventes au marchand de passage ; plus tard les impôts | acheter au [marchand de passage](10-ennemi-savoir-commerce.md#le-marchand-de-passage-sprint-25) ; plus tard les autres villages et de grands projets | #87 |
 
 | Règle | Valeur | Statut |
 |---|---|---|
@@ -129,7 +129,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🟢 **En jeu** (#77). Les météorites laissent du métal céleste dans les cratères 🔵 : un gisement au fond de 15 % 🟡 des cratères, au moins un par pluie, de 60 à 120 🟡 unités. Il se récolte comme l'or, à la pioche, mais il est rare 🔵. Apparence : roche aux éclats bleu glacier, icône assortie, et un panier de blocs bleutés pour celui qui le rapporte (22/12) ; il apparaît dans la barre des réserves au premier gisement. Depuis le 21/12, il sert à la forge : armes et armures (#86) ; la monnaie (#87) suivra.
 
 ### Opportunités du tsunami
-🟢 **En jeu** (#76). Quand l'eau se retire, la mer laisse sur les tuiles libres du rivage du **bois flotté** (1 + 1 🟡 tas par point de force, 30 bois 🟡 chacun) et des **poissons** échoués (1 + 0,5 🟡 tas par point de force, 40 nourriture 🟡 chacun) 🔵. Ce sont des tas de débris : un villageois les ramasse comme du bois ou de la nourriture (`debris_fish.png`, `make_fish.py`). Pas encore : coquillages, limon fertile qui rend les fermes plus productives un temps 🔵.
+🟢 **En jeu** (#76). Quand l'eau se retire, la mer laisse sur les tuiles libres du rivage du **bois flotté** (1 + 1 🟡 tas par point de force, 30 bois 🟡 chacun), des **poissons** échoués (1 + 0,5 🟡 tas par point de force, 40 nourriture 🟡 chacun) 🔵, et des **coquillages** (#286 : 1 + 0,5 🟡 tas par point de force, 20 nourriture 🟡 chacun) 🔵. Ce sont des tas de débris : un villageois les ramasse comme du bois ou de la nourriture, poissons et coquillages à la main, dans le panier du pêcheur (`debris_fish.png`, `make_fish.py` ; `debris_shells.png`, `make_shells.py`). Ils restent dans la sauvegarde. Elle laisse aussi un **limon fertile** sur les fermes atteintes et encore debout : 50 % 🟡 de nourriture en plus pendant 2 mois 🟡 (#285, voir la [ferme](05-batiments.md#ferme)) 🔵.
 
 ### Pêche
 🟢 **En jeu** depuis le sprint 23 (#224, #225). Réglages dans `resources/carte.cfg`, `[bancs]` ; classe `Shoal` (`scripts/shoal.gd`).
@@ -143,4 +143,4 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Renouvellement | Le banc rend 1 nourriture toutes les 10 s ; vidé, il se laisse de nouveau pêcher à 20 % | 🟢 🟡 |
 | Saison et météo | En hiver, les prises sont deux fois plus rares ; pendant l'orage, on ne pêche plus | 🟢 🟡 |
 | Dépôt | La Maison commune ou un port de pêche, au plus proche | 🟢 |
-| Apparence | Des ombres de poissons, des ronds dans l'eau et un saut argenté ; le pêcheur tient sa canne, le bouchon plonge quand ça mord et le poisson sort de l'eau au bout du fil | 🟢 |
+| Apparence | Des poissons grands et petits qui nagent en rond (un dessin par direction, `make_shoal.py`), des ronds dans l'eau et un saut argenté ; le pêcheur tient sa canne, le bouchon plonge quand ça mord et le poisson sort de l'eau au bout du fil | 🟢 |

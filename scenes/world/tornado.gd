@@ -186,7 +186,8 @@ const FUNNEL_LIGHT: Color = Color("d6d3e0")
 const CLOUD: Color = Color("4b4762")
 const DUST: Color = Color("c4ac80")
 const DEBRIS: Array[Color] = [Color("6b4a2f"), Color("8c6a42"), Color("4f7a3a"), Color("77a356"), Color("9a8f80")]
-const LEVELS: int = 26
+## Les cases du dessin, comme le sol (Pixels).
+const GRAIN: int = 2
 const SWIRLS: int = 12
 const BITS: int = 26
 
@@ -219,32 +220,17 @@ func _draw() -> void:
 	# la silhouette : un bord gauche et un bord droit qui ondulent ; plus
 	# claire à gauche (la lumière), plus sombre à droite ; elle se perd dans
 	# le nuage en haut
-	var left := PackedVector2Array()
-	var right := PackedVector2Array()
-	var fades := PackedColorArray()
-	for i in LEVELS + 1:
-		var f: float = float(i) / float(LEVELS)
+	var rows: int = ceili(h / GRAIN)
+	for row in rows:
+		var f: float = (row + 0.5) / rows
 		var w: float = _half_width(rx, f)
 		var x: float = _sway(f)
-		left.append(Vector2(x - w, -f * h).round())
-		right.append(Vector2(x + w, -f * h).round())
-	var body := PackedVector2Array(left)
-	var shade := PackedVector2Array()
-	var light := PackedVector2Array()
-	for i in range(LEVELS, -1, -1):
-		body.append(right[i])
-	for i in LEVELS + 1:
-		var f: float = float(i) / float(LEVELS)
-		var w: float = _half_width(rx, f)
-		shade.append(Vector2(_sway(f) + w * 0.3, -f * h).round())
-		light.append(left[i])
-	for i in range(LEVELS, -1, -1):
-		var f: float = float(i) / float(LEVELS)
-		shade.append(right[i])
-		light.append(Vector2(_sway(f) - _half_width(rx, f) * 0.55, -f * h).round())
-	_fill(body, FUNNEL_MID, alpha * 0.82, h)
-	_fill(shade, FUNNEL_DARK, alpha * 0.7, h)
-	_fill(light, FUNNEL_LIGHT, alpha * 0.45, h)
+		var y: float = -float(row + 1) * GRAIN
+		# il se perd dans le nuage
+		var a: float = alpha * (1.0 if f < 0.8 else lerpf(1.0, 0.35, (f - 0.8) / 0.2))
+		_row(x - w, x + w, y, Color(FUNNEL_MID, a * 0.82))
+		_row(x + w * 0.3, x + w, y, Color(FUNNEL_DARK, a * 0.7))
+		_row(x - w, x - w * 0.55, y, Color(FUNNEL_LIGHT, a * 0.45))
 	# les spires qui montent en tournant : des arcs sur la face avant
 	for j in SWIRLS:
 		var f: float = fmod(float(j) / float(SWIRLS) + age * 0.32, 1.0)
@@ -258,7 +244,7 @@ func _draw() -> void:
 			var a: float = lerpf(a0, PI - 0.1 * PI, float(s) / 8.0)
 			arc.append((c + Vector2(cos(a) * w, sin(a) * w * 0.26)).round())
 		var col: Color = FUNNEL_DARK if j % 2 == 0 else FUNNEL_LIGHT
-		draw_polyline(arc, Color(col, alpha * 0.9 * (1.0 - f)), 3.0)
+		Pixels.path(self, arc, Color(col, alpha * 0.9 * (1.0 - f)), 4.0, GRAIN)
 	# le nuage d'orage d'où il descend
 	var top: float = -h
 	var tw: float = _half_width(rx, 1.0)
@@ -275,13 +261,11 @@ func _draw() -> void:
 		_ellipse(p.round(), rx * 0.2, rx * 0.12, Color(DUST, 0.55 * alpha))
 	_debris(rx, h, alpha, true)
 
-## Un polygone dont l'opacité baisse vers le haut (il se perd dans le nuage).
-func _fill(pts: PackedVector2Array, color: Color, alpha: float, h: float) -> void:
-	var cols := PackedColorArray()
-	for p: Vector2 in pts:
-		var f: float = clampf(-p.y / maxf(1.0, h), 0.0, 1.0)
-		cols.append(Color(color, alpha * (1.0 if f < 0.8 else lerpf(1.0, 0.35, (f - 0.8) / 0.2))))
-	draw_polygon(pts, cols)
+## Une rangée de cases de l'entonnoir, de x0 à x1.
+func _row(x0: float, x1: float, y: float, color: Color) -> void:
+	var a: Vector2 = Pixels.snap(self, Vector2(x0, y), GRAIN)
+	var b: Vector2 = Pixels.snap(self, Vector2(x1, y), GRAIN)
+	draw_rect(Rect2(a, Vector2(maxf(GRAIN, b.x - a.x), GRAIN)), color)
 
 ## Les débris qui tournent autour : derrière l'entonnoir, puis devant.
 func _debris(rx: float, h: float, alpha: float, front: bool) -> void:
@@ -299,12 +283,7 @@ func _debris(rx: float, h: float, alpha: float, front: bool) -> void:
 		draw_rect(Rect2(p - Vector2(s, s) * 0.5, Vector2(s, maxf(2.0, s * 0.6))), Color(c, alpha))
 
 func _ellipse(c: Vector2, rx: float, ry: float, color: Color) -> void:
-	var pts := PackedVector2Array()
-	var n: int = 18
-	for i in n:
-		var a: float = TAU * float(i) / float(n)
-		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	draw_colored_polygon(pts, color)
+	Pixels.disc(self, c, rx, ry, color, GRAIN)
 
 # --- Sauvegarde ---------------------------------------------------------------------------
 func to_dict() -> Dictionary:

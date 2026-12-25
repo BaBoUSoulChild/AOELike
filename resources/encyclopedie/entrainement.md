@@ -1,7 +1,7 @@
 # L'entraînement
 
 ## Ce que c'est
-Vos humains peuvent faire de la gym : pompes, abdos et sauts, sur place. Comme dans la vraie vie, cela rend plus fort et entretient la [santé](sante), mais ce n'est pas conseillé quand on souffre.
+Vos humains peuvent faire de la gym : pas de côté bras levés, sauts en étoile, marche sur place et montées de genoux. Un tour complet dure 30 secondes. Comme dans la vraie vie, cela rend plus fort et entretient la [santé](sante), mais ce n'est pas conseillé quand on souffre.
 
 ## Comment ça marche
 - Sélectionnez un ou plusieurs personnages, puis touchez « S'entraîner » dans leur fiche. C'est le métier des soldats, des archers et des chevaliers : chez eux, le bouton est en avant. Pour un villageois ou un artisan, il est rangé sous « Autres tâches ▸ ».

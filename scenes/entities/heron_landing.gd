@@ -187,6 +187,13 @@ func gone() -> bool:
 
 func _process(delta: float) -> void:
 	_row = fmod(_row + delta, ROW_TIME)
+	if gone():
+		# tous à bord : les navires reprennent la mer
+		sailed -= delta * SAIL / OFFING
+		_place_ships()
+		if sailed <= 0.0:
+			clear()
+		return
 	if sailed < 1.0:
 		if not sailing:
 			_place_ships()
@@ -287,15 +294,18 @@ func _place_ships() -> void:
 	for s: Ship in ships:
 		var p: Vector2 = s.start.lerp(s.berth, t)
 		s.position = IsoUtils.tile_to_screen(p.x, p.y)
-		s.sprite.texture = _ship_art("monte%d" % (floori(_row / ROW_TIME * 4.0) % 4) if sailed < 1.0 else "vide0")
+		var away: bool = gone()
+		s.sprite.texture = _ship_art("monte%d" % (floori(_row / ROW_TIME * 4.0) % 4) if sailed < 1.0 else "vide0", "se" if away else "ne")
+		s.sprite.flip_h = away
 
 static var _hulls: Dictionary = {}
 
-## La route monte vers la droite de l'écran : une seule vue suffit.
-static func _ship_art(state: String) -> Texture2D:
-	if not _hulls.has(state):
-		_hulls[state] = load("res://assets/shared/boats/navire_heron_%s_ne.png" % state)
-	return _hulls[state]
+## La route monte vers la droite de l'écran ; au départ, l'autre vue en miroir.
+static func _ship_art(state: String, view: String = "ne") -> Texture2D:
+	var key: String = "%s_%s" % [state, view]
+	if not _hulls.has(key):
+		_hulls[key] = Art.texture("boats", "navire_heron_%s" % key)
+	return _hulls[key]
 
 func clear() -> void:
 	for n: Node in (ships as Array) + (column as Array):

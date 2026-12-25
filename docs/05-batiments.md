@@ -91,6 +91,8 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Écurie | 250 bois et 125 or | 500 | environ 105 bois, 210 pierre et 125 or | 750 |
 | Observatoire | — (pierre seulement) | — | 100 bois, 250 pierre et 100 or | 600 |
 | Digue, par tuile | — (pierre seulement) | — | 30 pierre | 200 |
+| Palissade, par tuile | 10 bois | 120 🟡 | — (bois seulement) | — |
+| Porte de palissade | 25 bois 🟡 | 150 🟡 | — (bois seulement) | — |
 
 Les montants « environ » sont calculés avec la règle de #70 et arrondis à 5 près.
 
@@ -146,7 +148,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Défaite | — | perdre la Maison commune fait perdre la partie 🔵 | #56 |
 | Ambiance | — | fumée de cheminée, fenêtres éclairées la nuit 🔵 | #51, #57 |
 
-**Apparence** 🟢 (nouveau style) : un manoir au toit rose en écailles, murs crème à colombages, fenêtres en arc et jardinières, grande porte en arc, lanterne lilas et fanion. `assets/shared/buildings/town_center.png`, 800 × 780, dessiné à la taille de son emprise (6 tuiles) et montré à l'échelle 1, tiré par `tools/pixel-art/make_town_center_v2.py`. La caméra démarre centrée sur lui. États (#45, #55), à la même taille : `town_center_neglected.png`, `town_center_damaged.png`, `town_center_burning.png`, `town_center_ruin.png`, et les vitres allumées du soir `town_center_lights.png` ; flammes : `fire.png`, une bande de 6 images de 64 × 104 au nouveau style (`make_fire_v2.py`).
+**Apparence** 🟢 (nouveau style) : un manoir au toit rose en écailles, murs crème à colombages, fenêtres en arc et jardinières, grande porte en arc, lanterne lilas et fanion. `assets/civilizations/bretons/buildings/town_center/town_center.png`, 800 × 780, dessiné à la taille de son emprise (6 tuiles) et montré à l'échelle 1, tiré par `tools/pixel-art/make_town_center_v2.py`. La caméra démarre centrée sur lui. États (#45, #55), à la même taille : `town_center_neglected.png`, `town_center_damaged.png`, `town_center_burning.png`, `town_center_ruin.png`, et les vitres allumées du soir `town_center_lights.png` ; flammes : `fire.png`, une bande de 6 images de 64 × 104 au nouveau style (`make_fire_v2.py`).
 
 **Anneau de sélection** 🟢 : un trait d'or en pixel art, tracé au sol juste au large des coins du bâtiment (`SelectionRing`, comme celui des personnages). Il remplace la teinte jaune (#33).
 
@@ -164,7 +166,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Chantier | 400 de travail 🟢 : un artisan seul en 40 s, un villageois seul en 6 min 40 ; en pierre ×1,5 |
 | Produit | Soldat : 40 nourriture et 20 or, 10 s, 1 place 🟢. Archer : 50 nourriture et 40 bois, 12 s, 1 place 🟢 🟡. Bouton « Produire soldat » sous sa fiche ; clé `produit` de sa fiche |
 | Places de population | aucune 🟢 |
-| Apparence | Nouveau style 🟢 : longue salle au toit à deux pans, étendard bleu aux épées croisées, cour d'entraînement (mannequins de paille, râtelier de lances et de boucliers, cibles, tonneaux, clôture basse) ; en bois (colombages, toit rose) et en pierre (pierres rondes, toit lilas), avec les états de dégâts. Emprise de 5 tuiles, échelle 1, `tools/pixel-art/make_barracks_v2.py` |
+| Apparence | Nouveau style 🟢 : longue salle au toit à deux pans, étendard bleu aux épées croisées qui flotte au vent, cour d'entraînement (mannequins de paille, râtelier de lances et de boucliers, cibles, tonneaux, clôture basse) ; en bois (colombages, toit rose) et en pierre (pierres rondes, toit lilas), avec les états de dégâts. Emprise de 5 tuiles, échelle 1, `tools/pixel-art/make_barracks_v2.py` |
 | Récit | Toast « La caserne est terminée », le narrateur explique qu'elle produit des soldats 🟢 |
 
 ### Écurie
@@ -179,7 +181,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Chantier | 450 de travail 🟡 : un artisan seul en 45 s, un villageois seul en 7 min 30 ; en pierre ×1,5 |
 | Produit | Chevalier : 60 nourriture et 75 or, 14 s, 2 places 🟢 |
 | Places de population | aucune 🟢 |
-| Apparence | Nouveau style 🟢 : grange basse et longue, grandes portes, porte du fenil et sa poulie, quatre box (deux têtes de chevaux), lanterneau et girouette ; devant, un paddock avec abreuvoir, bottes de foin, selle et clôture ; en bois et en pierre, avec les états de dégâts. Emprise de 5 tuiles, échelle 1, `tools/pixel-art/make_stable_v2.py` |
+| Apparence | Nouveau style 🟢 : grange basse et longue, grandes portes, porte du fenil et sa poulie, quatre box (deux chevaux qui hochent la tête et clignent des yeux ; ils ont fui quand elle brûle), lanterneau et girouette ; devant, un paddock avec abreuvoir, bottes de foin, selle et clôture ; en bois et en pierre, avec les états de dégâts. Emprise de 5 tuiles, échelle 1, `tools/pixel-art/make_stable_v2.py` |
 | Récit | Toast « L'écurie est terminée », le narrateur explique qu'elle produit des chevaliers 🟢 |
 
 ### Bibliothèque
@@ -211,7 +213,7 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Si elle est détruite | Le forgeron sort ; la commande en cours attend une forge debout 🟢 |
 
 ### Marché
-🟢 **En jeu** en version simple (décision 101, 22/12) : de l'or contre du bois ou de la nourriture, sans fin, dès le départ. Les pièces, les marchands et les autres villages restent au backlog (#87), avec la technique « Monnaie » (#85) 🔵. Code : `Market` (`scenes/entities/market.gd`), `Trade` (`scripts/trade.gd`, le cours), `[marche]` de `batiments.cfg`.
+🟢 **En jeu** en version simple (décision 101, 22/12) : de l'or contre du bois ou de la nourriture, sans fin, dès le départ. Depuis le sprint 25, avec la technique « Monnaie », on y frappe des pièces et un [marchand de passage](10-ennemi-savoir-commerce.md#le-marchand-de-passage-sprint-25) s'y installe 🟢 (#87) ; les autres villages restent au backlog. Code : `Market` (`scenes/entities/market.gd`), `Trade` (`scripts/trade.gd`, le cours), `[marche]` de `batiments.cfg`.
 
 | Caractéristique | Valeur |
 |---|---|
@@ -222,7 +224,7 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Prix | Chaque achat ajoute 15 % du prix de base, quelle que soit la ressource donnée ; il redescend d'un achat toutes les 2 minutes 🟡. En régime régulier : environ 10 or par minute au prix de base |
 | Plusieurs marchés | Le prix est commun à tout le village 🟡 |
 | Apparence | Petite halle de bois au toit rose, étal à l'auvent rayé, balance et pièces, bûches, sacs et cageots (`make_market.py`) ; pas de couche de neige 🟢 |
-| S'il est détruit | Plus d'échange ; le cours continue de redescendre 🟢 |
+| S'il est détruit | Plus d'échange ni de frappe, et le marchand repart ; le cours continue de redescendre 🟢 |
 
 ### Hutte de sorcière
 🟢 **En jeu** (sprint 19, #78 ; depuis #183, c'est celle de la sorcière de la forêt). `WitchHut` (`scenes/entities/witch_hut.gd`), `[hutte_sorciere]` de `batiments.cfg`.
@@ -236,12 +238,18 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Apparence | Nouveau style 🟢 : hutte ronde et tordue sous un chaume pointu lilas, chaudron, champignons ; avec les états de dégâts (`tools/pixel-art/make_witch_hut_v2.py`) |
 
 ### Observatoire
-Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » de la bibliothèque (#85, Sprint 21) 🔵.
+🟢 En jeu depuis le sprint 24 (#78). Débloqué par la technique « Astronomie » de la bibliothèque (#85). Réglages : `[observatoire]` de `resources/batiments.cfg`.
 
-| Caractéristique | Prévu |
+| Caractéristique | En jeu |
 |---|---|
-| Matériau | Pierre seulement 🔵 |
-| Coût, PV | 100 bois, 250 pierre et 100 or, 600 PV 🔵 |
+| Matériau | Pierre seulement 🟢 |
+| Coût, PV | 100 bois, 250 pierre et 100 or, 600 PV 🟢 |
+| Emprise, travail | 3 × 3 tuiles (9 m), 600 de travail 🟡 |
+| Astronome | une place 🟡 ; clic droit avec des personnages sélectionnés : le plus intelligent y entre, s'il a au moins 5 d'intelligence 🟡 (villageois 4, artisan 6 ; elle monte en étudiant). Sinon, un refus expliqué. Observer compte comme étudier (expérience, fatigue) 🟢 |
+| Annonce | tant que l'astronome y est, même quand il se repose : chaque vraie apocalypse 30 min de jeu avant (six journées) 🟡, avec sa force et sa zone exacte ; 1 alerte sur 10 est fausse 🟢. Voir [8.3](08-apocalypses.md#83-prévoir-les-apocalypses-78) |
+| Fiche | l'astronome, ce que le ciel annonce, « Faire sortir l'astronome » 🟢 |
+| Détruit | l'astronome sort, plus rien n'est annoncé 🟢 |
+| Apparence | Nouveau style 🟢 : tour ronde de pierre, coupole bleue fendue, lunette de laiton, sphère armillaire ; avec les états de dégâts (`tools/pixel-art/make_observatory_v2.py`) |
 | Tenu par | Un personnage intelligent 🔵 |
 | Prédictions | Zone précise, plusieurs journées à l'avance ; 1 alerte sur 10 est fausse 🔵 ; ne rate jamais une vraie apocalypse 🔵 |
 | Apparence | Tour avec coupole et lunette 🔵 |
@@ -258,6 +266,22 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Capacité | 15 personnes 🟡 (`[abri] places` d'`apocalypses.cfg`) |
 | Disponible | Dès le début, sans recherche 🟢 |
 | En ruine | N'accueille plus personne 🟢 |
+
+### Palissade
+🟢 En jeu depuis le sprint 24 (#193). Le mur de bois du village : `Palisade` et `PalisadeGate`, sur la base commune `Wall` (`scenes/entities/wall.gd`), partagée avec la digue.
+
+| Caractéristique | Valeur |
+|---|---|
+| Rôle | Fermer le passage aux animaux et aux ennemis ; elle n'arrête ni les flèches ni l'eau 🟢 |
+| Pose en ligne | À la souris, cliquer-glisser du premier au dernier tronçon ; aperçu de chaque case (rouge : prise, elle reste vide), nombre de tronçons et prix total dans l'aide. Au doigt, un tap loin du dernier tronçon posé tire la ligne jusque-là. Un seul coude, le plus long côté d'abord. Si les réserves manquent, la ligne s'arrête avant. La digue se pose pareil 🟢 |
+| Bâtisseurs | Répartis le long de la ligne, ils passent d'un tronçon à l'autre ; un seul message quand toute la ligne est finie 🟢 |
+| Porte | « Porte de palissade » : le village passe, pas les animaux ni les ennemis ; sur une case libre ou à la place d'un tronçon 🟢 |
+| Coût, PV, travail | Tronçon : 10 bois, 120 PV, 20 de travail. Porte : 25 bois, 150 PV, 30 de travail 🟡 |
+| Ennemis | Ils cherchent un passage, puis passent par la brèche ; si tout est fermé, ils attaquent le mur qui les arrête. Un mur n'est jamais leur but 🟢 |
+| Brèche | Un tronçon en ruine laisse passer tout le monde ; un tronçon neuf se pose à sa place (digue comprise) 🟢 |
+| Usure | Aucune (`usure = false`) : seuls les coups, le feu et les catastrophes l'abîment 🟡 |
+| Apparence | Comme celle du camp ennemi, au fanion bleu dans les angles ; dessin par combinaison de voisins, `tools/pixel-art/make_palisade_v2.py` 🟢 |
+| Pas encore | Une version en pierre ⚪ |
 
 ### Digue
 🟢 En jeu depuis le 21/12 (#76), avec le tsunami (voir docs/08 § 8.8).
@@ -287,7 +311,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | États de dégâts | intacte, endommagée (chaume arraché, torchis fissuré), en feu (flammes sur le chaume), ruine ; réparation comme la Maison commune (#45) | — |
 | Repos (#65) | Le meilleur lieu pour se reposer : repos parfait (×2), autant de places de repos que de places de population (5). Un personnage épuisé à moins de 5 tuiles d'une maison libre la rejoint et s'y repose, invisible et hors d'atteinte, puis ressort 🟡 valeurs | — |
 
-**Apparence** 🟢 (nouveau style) : une petite maison au toit à deux pans et à la cheminée de pierre, soubassement de pierres rondes, murs crème à colombages, toit rose, fenêtres à jardinières. `assets/shared/buildings/house.png`, dessinée à la taille de son emprise (3 tuiles) et montrée à l'échelle 1, et ses états `house_neglected.png`, `house_damaged.png`, `house_burning.png`, `house_ruin.png`, tirés par `tools/pixel-art/make_house_v2.py`. En pierre (#70) : murs de pierres rondes et toit lilas, `house_stone.png` et ses états, tirés par le même script.
+**Apparence** 🟢 (nouveau style) : une petite maison au toit à deux pans et à la cheminée de pierre, soubassement de pierres rondes, murs crème à colombages, toit rose, fenêtres à jardinières. `assets/civilizations/bretons/buildings/house/house.png`, dessinée à la taille de son emprise (3 tuiles) et montrée à l'échelle 1, et ses états `house_neglected.png`, `house_damaged.png`, `house_burning.png`, `house_ruin.png`, tirés par `tools/pixel-art/make_house_v2.py`. En pierre (#70) : murs de pierres rondes et toit lilas, `house_stone.png` et ses états, tirés par le même script.
 
 ### Ferme
 🟢 **En jeu** (#71). Source de nourriture durable. Réglages dans `resources/batiments.cfg` (section `[ferme]`).
@@ -300,7 +324,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Passage | On marche à travers champs : la ferme ne bloque pas les personnages 🟢 |
 | Saisons | Rien ne pousse en hiver en climat tempéré (`cultures = false` dans `resources/climats.cfg`) ; le narrateur le dit au premier hiver avec une ferme 🟢 |
 | Stockage | La récolte va à la Maison commune. Si son stock atteint une limite, des zones de stockage par ressource prendront le relais 🟡 (#94) |
-| Bonus | Technique « Agriculture » (#85) ; limon fertile après un tsunami (#76) 🔵 |
+| Bonus | Technique « Agriculture » (#85) ; **limon fertile** après un tsunami 🔵 (décision 51, #285) 🟢 : une ferme atteinte par l'eau et encore debout donne 50 % 🟡 de nourriture en plus pendant 2 mois 🟡 (10 min), sans vider son champ plus vite ; un second tsunami remet le temps à neuf, sans cumul ; en ruine, elle le perd. La fiche montre « Limon fertile : +50 %, encore 8:20 ». Réglages : `limon_bonus` et `limon_mois` dans `resources/apocalypses.cfg` |
 | Coût, PV | 60 bois, 100 PV, bois seulement 🟢 |
 | Rendement | Un quart de la cueillette des baies (`rendement = 0.25`) : à la recette du 16/12, un champ de 300 se vidait en 40 secondes avec deux villageois 🟡 |
 | Apparence | Champ de blé bordé d'une haie, avec un épouvantail : semé, en pousse, mûr, en chaume. `farm_*.png`, au nouveau style, à la taille de l'emprise (8 tuiles) et à l'échelle 1, tirés par `tools/pixel-art/make_farm_v2.py` 🟢 |
@@ -359,7 +383,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Fiche | Ligne « Patients 2 / 4 » et bouton « Faire sortir les patients » 🟢 |
 | Sauvegarde | Les patients reprennent leur place à l'hôpital 🟢 |
 | Médecine | La technique « Médecine » (#85) : guérison ×1,5 en plus, partout, hôpital compris 🟢 (valeur 🟡) |
-| Apparence | Nouveau style : longue salle à colombages, toit lilas à deux pans, porte en arc, enseigne à croix verte douce, jardin de simples, banc et linge ; endommagé, en feu, en ruine. `hospital*.png` (560 × 460), tirés par `tools/pixel-art/make_hospital_v2.py` 🟢 |
+| Apparence | Nouveau style : longue salle à colombages, toit lilas à deux pans, porte en arc, enseigne à croix verte douce, jardin de simples, banc et draps qui flottent au vent ; endommagé, en feu, en ruine. `hospital*.png` (560 × 460), tirés par `tools/pixel-art/make_hospital_v2.py` 🟢 |
 | Récits | Narrateur à la fin du chantier (`hopital_finie`), à l'entrée d'un patient (`hopital_entree`), à sa sortie guéri (`gueri_hopital`) ; article « L'hôpital » 🟢 |
 
 ### Autres idées, moins prioritaires
@@ -382,7 +406,7 @@ Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » 
 | Caserne ennemie | La caserne du catalogue (450 PV, 5 × 5 tuiles), en bois ; elle forme les pillards du camp 🟢 |
 | Écurie ennemie | L'écurie du catalogue (500 PV, 5 × 5 tuiles), en bois ; elle forme ses chevaliers 🟢 |
 | Port des pillards (#230) | Un chantier naval ennemi sur la côte, à 110 m 🟡 au moins de la Maison commune, si la carte a une mer ; ses barques amènent une partie des attaques. Pas de gardes, et il ne compte pas pour la victoire. Détruit, tout vient à pied 🟢 |
-| Palissade | Un pieu par tuile tout autour du camp (`Palisade`, `[palissade]` : 120 PV 🟡, hors du menu « Construire » : `constructible = false`) ; deux portes de trois tuiles, au milieu des deux côtés qui regardent le village. Un pieu abattu ouvre une brèche : on y passe 🟢 |
+| Palissade | Un pieu par tuile tout autour du camp (`Palisade`, `[palissade]` : 120 PV 🟡 ; le joueur a la même depuis #193) ; deux portes de trois tuiles, au milieu des deux côtés qui regardent le village. Un pieu abattu ouvre une brèche : on y passe 🟢 |
 | Nom | « Caserne ennemie », « Écurie ennemie », « Palissade ennemie » : l'adjectif du camp (`adjectif` dans `factions.cfg`) 🟢 |
 | Sans économie | Ni usure, ni entretien, ni réparation ; terminés dès le départ, avec tous leurs PV 🟢 |
 | Fiche | Son camp (« Les pillards »), ses PV et son état, ce qu'il forme et le temps avant la prochaine attaque ; ni fondations, ni entretien, ni bouton de production 🟢 |

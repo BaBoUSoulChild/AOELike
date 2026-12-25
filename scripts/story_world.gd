@@ -48,6 +48,16 @@ static func is_home() -> bool:
 static func party_max() -> int:
 	return int(value("monde", "compagnons", 7))
 
+## Le voyage de toute l'armée (clé armee) : à l'aller, quand la quête y attend ;
+## au retour, personne ne reste sur place. On ne choisit pas qui part.
+static func all_aboard(to: String, quest: String) -> bool:
+	return bool(value(here, "armee", false)) or (bool(value(to, "armee", false)) and quest != "" and place_of_quest(quest) == to)
+
+## Un lieu n'est sur la carte qu'à partir de la quête qui en parle (clé des).
+static func is_known(id: String, reached: int) -> bool:
+	var from: String = str(value(id, "des", ""))
+	return from == "" or reached >= (StoryVillage.cfg().get_value("general", "etapes", []) as Array).find(from)
+
 ## La carte, la ville et les réserves du lieu en cours.
 static func place_cfg() -> ConfigFile:
 	var file: String = str(value(here, "fichier", ""))

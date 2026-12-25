@@ -286,6 +286,8 @@ static func style_on_map(l: Label, font_size: int = SIZE_TEXT, italic_color: Col
 ## ou de rouge purs.
 const VERT: Color = Color("7fb08a")       # récolte, réussite (feuillage moyen)
 const VERT_SOMBRE: Color = Color("5f907a")
+## Le fond d'un bouton qui valide : assez sombre pour y lire du crème.
+const VERT_BOUTON: Color = Color("437356")
 const ROUGE: Color = Color("c4734f")      # alerte, défaite (automne sombre)
 const ROUGE_SOMBRE: Color = Color("9a5a5a")
 ## L'alerte des notifications : une brique rosée, plus rouge que l'automne
@@ -407,6 +409,39 @@ static func style_hud_button(b: Button, font_size: int = -1) -> void:
 	if font_size > 0:
 		b.add_theme_font_size_override("font_size", font_size)
 	b.set_meta("charte", Kind.QUIET)
+
+## Un gros bouton d'action au doigt (« Poser », « Annuler », #207) : une
+## couleur pleine et un contour crème, pour se détacher de la carte ; gris et
+## sans éclat quand l'action est impossible.
+static func style_action_button(b: Button, color: Color, font_size: int = 22) -> void:
+	for state: String in ["normal", "hover", "pressed", "focus", "disabled", "hover_pressed"]:
+		var box := StyleBoxFlat.new()
+		box.bg_color = color
+		box.border_color = CREME
+		box.set_border_width_all(3)
+		box.set_corner_radius_all(12)
+		box.set_content_margin_all(8.0)
+		box.anti_aliasing = true
+		box.shadow_color = Color(VOILE, 0.5)
+		box.shadow_size = 5
+		box.shadow_offset = Vector2(0, 3)
+		match state:
+			"hover":
+				box.bg_color = color.lightened(0.1)
+			"pressed", "hover_pressed":
+				box.bg_color = color.darkened(0.2)
+				box.border_color = OR_CLAIR
+			"disabled":
+				box.bg_color = Color("6f6873")
+				box.border_color = Color(CREME, 0.35)
+				box.shadow_size = 0
+		b.add_theme_stylebox_override(state, box)
+	for c: String in ["font_color", "font_hover_color", "font_pressed_color", "font_focus_color", "font_hover_pressed_color"]:
+		b.add_theme_color_override(c, CREME)
+	b.add_theme_color_override("font_disabled_color", Color(CREME, 0.55))
+	b.add_theme_font_override("font", bold_font())
+	b.add_theme_font_size_override("font_size", font_size)
+	b.set_meta("charte", Kind.MAIN)
 
 ## Le thème de l'interface de la partie, posé sur chaque élément de premier
 ## niveau de la couche d'interface : Philosopher partout, textes crème à

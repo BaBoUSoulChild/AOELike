@@ -15,13 +15,14 @@ Dessiné à sa taille d'affichage (docs/12-direction-artistique.md) : emprise
 de 4 × 4 tuiles (12 m), 30 pixels par mètre en hauteur, montré à l'échelle 1.
 Toile CANVAS, centre de l'emprise en ANCHOR.
 
-Écrit dans assets/shared/buildings/ : library.png, _damaged (ardoises
+Écrit dans assets/ (rangement : resources/dessins.cfg) : library.png, _damaged (ardoises
 arrachées, fissures, vitres cassées), _burning (trous plus grands et suie ;
 le jeu ajoute les flammes) et _ruin (pans de murs bas déchiquetés, poutres
 tombées, tas d'ardoises et de livres). Affiche les constantes à recopier
 dans scenes/entities/library.gd (zones de clic, points du feu).
 """
 
+import art_paths
 import math
 import pathlib
 import random
@@ -35,7 +36,7 @@ import twinbee_rustique as tr  # noqa: E402
 from twinbee import COL  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 
 CANVAS = (560, 480)
 ANCHOR = (280, 330)

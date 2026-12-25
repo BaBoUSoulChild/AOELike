@@ -10,11 +10,12 @@ bleues (rampe « Eau ») avec leur reflet.
 Lancer : python3 -B tools/pixel-art/make_binoculars.py
 Sortie : assets/shared/ui/icon_binoculars.png
 """
+import art_paths
 from pathlib import Path
 
 from PIL import Image
 
-OUT = Path(__file__).resolve().parents[2] / "assets" / "shared" / "ui" / "icon_binoculars.png"
+OUT = art_paths.UI / "icon_binoculars.png"
 SIZE = 32
 
 # rampe « Automne » : ombre, sombre, moyen, clair, lumière

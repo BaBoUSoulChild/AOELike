@@ -16,14 +16,17 @@ import json
 import pathlib
 import re
 import struct
+import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 BASES = HERE / "bases"
+sys.path.insert(0, str(ROOT / "tools/pixel-art"))
+import art_paths  # noqa: E402  (où sont rangés les dessins)
 
-UNITS = "assets/shared/units/"
-RES = "assets/shared/resources/"
-UI = "assets/shared/ui/"
+UNITS = art_paths.UNITS
+RES = art_paths.RESOURCES
+UI = art_paths.UI
 
 # Échelle et ancrage : (script, constante d'échelle, constante d'offset).
 VILLAGER = ("scenes/entities/villager.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
@@ -42,8 +45,8 @@ RABBIT = ("scenes/entities/rabbit.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 DEER = ("scenes/entities/deer.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 FARM = ("scenes/entities/farm.gd", "SPRITE_SCALE", "SPRITE_OFFSET")
 AMB = "assets/shared/ambience/"
-BOATS = "assets/shared/boats/"
-BUILDINGS = "assets/shared/buildings/"
+BOATS = art_paths.BOATS
+BUILDINGS = art_paths.BUILDINGS
 GAME_ANIMS = [("idle", "repos", "IDLE_FRAMES"), ("walk", "marche", "WALK_FRAMES"),
               ("death", "mort", "DEATH_FRAMES"), ("carcass", "carcasse", None),
               ("carcass_eaten", "carcasse entamée", None)]
@@ -180,23 +183,23 @@ SPRITES = (
     + [{"key": f"archer_{r}", "label": f"Archer + {lbl}", "png": UNITS + f"archer_carry_{r}.png", "anchor": VILLAGER}
        for r, lbl in [("wood", "bois"), ("gold", "or"), ("metal", "métal céleste"), ("stone", "pierre"), ("meat", "viande"), ("berries", "baies")]]
     # caserne (#46)
-    + [{"key": f"barracks{m}{st}", "label": f"Caserne{ml}{sl}", "png": f"assets/shared/buildings/barracks{m}{st}.png",
+    + [{"key": f"barracks{m}{st}", "label": f"Caserne{ml}{sl}", "png": f"assets/civilizations/bretons/buildings/barracks/barracks{m}{st}.png",
         "anchor": BARRACKS}
        for m, ml in [("", " (bois)"), ("_stone", " en pierre")]
        for st, sl in [("", ""), ("_damaged", " endommagée"), ("_burning", " en feu (sans flammes)"), ("_ruin", " en ruine")]]
     # écurie (#47)
-    + [{"key": f"stable{m}{st}", "label": f"Écurie{ml}{sl}", "png": f"assets/shared/buildings/stable{m}{st}.png",
+    + [{"key": f"stable{m}{st}", "label": f"Écurie{ml}{sl}", "png": f"assets/civilizations/bretons/buildings/stable/stable{m}{st}.png",
         "anchor": STABLE}
        for m, ml in [("", " (bois)"), ("_stone", " en pierre")]
        for st, sl in [("", ""), ("_damaged", " endommagée"), ("_burning", " en feu (sans flammes)"), ("_ruin", " en ruine")]]
     # le camp ennemi (#80) : caserne et écurie aux couleurs des pillards,
     # mêmes cadrages que celles du village ; la palissade, une planche de
     # 16 pieux (un par combinaison de voisins) par état
-    + [{"key": f"enemy_{k}{st}", "label": f"{kl} ennemie{sl}", "png": f"assets/shared/buildings/enemy_{k}{st}.png",
+    + [{"key": f"enemy_{k}{st}", "label": f"{kl} ennemie{sl}", "png": BUILDINGS + f"enemy_{k}{st}.png",
         "anchor": anchor}
        for k, kl, anchor in [("barracks", "Caserne", BARRACKS), ("stable", "Écurie", STABLE)]
        for st, sl in [("", ""), ("_damaged", " endommagée"), ("_burning", " en feu (sans flammes)"), ("_ruin", " en ruine")]]
-    + [{"key": f"palisade{st}", "label": f"Palissade{sl} (16 pieux)", "png": f"assets/shared/buildings/palisade{st}.png",
+    + [{"key": f"palisade{st}", "label": f"Palissade{sl} (16 pieux)", "png": f"assets/civilizations/bretons/buildings/palisade/palisade{st}.png",
         "anchor": GROUND}
        for st, sl in [("", ""), ("_damaged", " endommagée"), ("_ruin", " en ruine")]]
     # chevalier (#47) : 5 directions, le jeu retourne les 3 autres
@@ -208,6 +211,10 @@ SPRITES = (
        for a, al, fr in [("walk", "marche", "FRAMES"), ("attack", "épée", "ATTACK_FRAMES")] for d, dl in BOAR_DIRS]
     + [{"key": "knight_wave", "label": "Chevalier coucou", "png": UNITS + "knight_wave.png",
         "anchor": KNIGHT, "frames": ("scenes/entities/knight.gd", "FRAMES")}]
+    # les poissons vivants (make_shoal.py)
+    + [{"key": k, "label": kl, "png": f"assets/shared/fx/{k}.png", "anchor": GROUND}
+       for k, kl in (("fish_swim", "Poissons du banc (16 directions × 4)"), ("fish_swim_small", "Petits poissons du banc (16 directions × 4)"),
+                     ("fish_jump", "Poisson qui saute (7 images)"), ("fish_caught", "Poisson au bout de la ligne (4 images)"))]
     # l'éclat des coups d'outil (21/12)
     + [{"key": f"hit_{k}", "label": f"Éclat {kl}", "png": f"assets/shared/fx/hit_{k}.png",
         "anchor": GROUND, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}
@@ -234,7 +241,7 @@ SPRITES = (
        for k, kl, anchor in [("kit", "Lapereau", RABBIT), ("fawn", "Faon", DEER)]
        for a, lbl, frames in GAME_ANIMS[:3]]
     # ferme (#71) : le champ à ses quatre stades
-    + [{"key": f"farm_{st}", "label": f"Ferme : {sl}", "png": f"assets/shared/buildings/farm_{st}.png", "anchor": FARM}
+    + [{"key": f"farm_{st}", "label": f"Ferme : {sl}", "png": f"assets/civilizations/bretons/buildings/farm/farm_{st}.png", "anchor": FARM}
        for st, sl in [("sown", "semée"), ("growing", "en pousse"), ("ripe", "mûre"), ("fallow", "en chaume")]]
     # marché (#249), bateaux et ports (sprint 23) ; les ports enneigés sont
     # tirés des autres par make_snow_v2.py, ils n'ont pas à être retouchés
@@ -288,24 +295,24 @@ SPRITES = (
         {"key": "stone_empty", "label": "Carrière épuisée", "png": RES + "stone_rock_empty.png", "anchor": STONE},
         {"key": "berry_bush", "label": "Buisson de baies", "png": RES + "berry_bush.png", "anchor": BERRY},
         {"key": "berry_bush_empty", "label": "Buisson cueilli", "png": RES + "berry_bush_empty.png", "anchor": BERRY},
-        {"key": "town_center", "label": "Town Center", "png": "assets/shared/buildings/town_center.png", "anchor": TOWN_CENTER},
-        {"key": "town_center_damaged", "label": "Town Center endommagé", "png": "assets/shared/buildings/town_center_damaged.png", "anchor": TOWN_CENTER},
-        {"key": "town_center_burning", "label": "Town Center en feu (sans flammes)", "png": "assets/shared/buildings/town_center_burning.png", "anchor": TOWN_CENTER},
-        {"key": "town_center_ruin", "label": "Ruine du Town Center", "png": "assets/shared/buildings/town_center_ruin.png", "anchor": TOWN_CENTER},
-        {"key": "town_center_neglected", "label": "Town Center négligé", "png": "assets/shared/buildings/town_center_neglected.png", "anchor": TOWN_CENTER},
+        {"key": "town_center", "label": "Town Center", "png": "assets/civilizations/bretons/buildings/town_center/town_center.png", "anchor": TOWN_CENTER},
+        {"key": "town_center_damaged", "label": "Town Center endommagé", "png": "assets/civilizations/bretons/buildings/town_center/town_center_damaged.png", "anchor": TOWN_CENTER},
+        {"key": "town_center_burning", "label": "Town Center en feu (sans flammes)", "png": "assets/civilizations/bretons/buildings/town_center/town_center_burning.png", "anchor": TOWN_CENTER},
+        {"key": "town_center_ruin", "label": "Ruine du Town Center", "png": "assets/civilizations/bretons/buildings/town_center/town_center_ruin.png", "anchor": TOWN_CENTER},
+        {"key": "town_center_neglected", "label": "Town Center négligé", "png": "assets/civilizations/bretons/buildings/town_center/town_center_neglected.png", "anchor": TOWN_CENTER},
         {"key": "site_foundation", "label": "Chantier : fondations", "png": "assets/shared/buildings/site_foundation.png", "anchor": SITE},
         {"key": "site_scaffold", "label": "Chantier : échafaudage", "png": "assets/shared/buildings/site_scaffold.png", "anchor": SITE},
-        {"key": "house", "label": "Maison (bois)", "png": "assets/shared/buildings/house.png", "anchor": HOUSE},
-        {"key": "house_damaged", "label": "Maison endommagée", "png": "assets/shared/buildings/house_damaged.png", "anchor": HOUSE},
-        {"key": "house_burning", "label": "Maison en feu (sans flammes)", "png": "assets/shared/buildings/house_burning.png", "anchor": HOUSE},
-        {"key": "house_ruin", "label": "Ruine de la maison", "png": "assets/shared/buildings/house_ruin.png", "anchor": HOUSE},
-        {"key": "house_stone", "label": "Maison en pierre", "png": "assets/shared/buildings/house_stone.png", "anchor": HOUSE},
-        {"key": "house_stone_damaged", "label": "Maison en pierre endommagée", "png": "assets/shared/buildings/house_stone_damaged.png", "anchor": HOUSE},
-        {"key": "house_stone_burning", "label": "Maison en pierre en feu (sans flammes)", "png": "assets/shared/buildings/house_stone_burning.png", "anchor": HOUSE},
-        {"key": "house_stone_ruin", "label": "Ruine de la maison en pierre", "png": "assets/shared/buildings/house_stone_ruin.png", "anchor": HOUSE},
-        {"key": "house_neglected", "label": "Maison négligée", "png": "assets/shared/buildings/house_neglected.png", "anchor": HOUSE},
-        {"key": "house_stone_neglected", "label": "Maison en pierre négligée", "png": "assets/shared/buildings/house_stone_neglected.png", "anchor": HOUSE},
-        {"key": "town_center_lights", "label": "Town Center : fenêtres éclairées (nuit)", "png": "assets/shared/buildings/town_center_lights.png", "anchor": TOWN_CENTER},
+        {"key": "house", "label": "Maison (bois)", "png": "assets/civilizations/bretons/buildings/house/house.png", "anchor": HOUSE},
+        {"key": "house_damaged", "label": "Maison endommagée", "png": "assets/civilizations/bretons/buildings/house/house_damaged.png", "anchor": HOUSE},
+        {"key": "house_burning", "label": "Maison en feu (sans flammes)", "png": "assets/civilizations/bretons/buildings/house/house_burning.png", "anchor": HOUSE},
+        {"key": "house_ruin", "label": "Ruine de la maison", "png": "assets/civilizations/bretons/buildings/house/house_ruin.png", "anchor": HOUSE},
+        {"key": "house_stone", "label": "Maison en pierre", "png": "assets/civilizations/bretons/buildings/house/house_stone.png", "anchor": HOUSE},
+        {"key": "house_stone_damaged", "label": "Maison en pierre endommagée", "png": "assets/civilizations/bretons/buildings/house/house_stone_damaged.png", "anchor": HOUSE},
+        {"key": "house_stone_burning", "label": "Maison en pierre en feu (sans flammes)", "png": "assets/civilizations/bretons/buildings/house/house_stone_burning.png", "anchor": HOUSE},
+        {"key": "house_stone_ruin", "label": "Ruine de la maison en pierre", "png": "assets/civilizations/bretons/buildings/house/house_stone_ruin.png", "anchor": HOUSE},
+        {"key": "house_neglected", "label": "Maison négligée", "png": "assets/civilizations/bretons/buildings/house/house_neglected.png", "anchor": HOUSE},
+        {"key": "house_stone_neglected", "label": "Maison en pierre négligée", "png": "assets/civilizations/bretons/buildings/house/house_stone_neglected.png", "anchor": HOUSE},
+        {"key": "town_center_lights", "label": "Town Center : fenêtres éclairées (nuit)", "png": "assets/civilizations/bretons/buildings/town_center/town_center_lights.png", "anchor": TOWN_CENTER},
         {"key": "fire", "label": "Flammes (bâtiment en feu)", "png": "assets/shared/buildings/fire.png", "anchor": FIRE,
          "frames": ("scenes/entities/flames.gd", "FRAMES")},
         {"key": "icon_wood", "label": "Icône bois", "png": UI + "icon_wood.png", "ui": ("scenes/game/game.gd", "HUD_ICON_SIZE")},

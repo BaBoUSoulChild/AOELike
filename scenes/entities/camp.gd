@@ -12,16 +12,16 @@ class_name Camp
 ## centre de l'emprise en (210, 230).
 const TEXTURES: Dictionary = {
 	"camp_bucheron": [
-		preload("res://assets/shared/buildings/lumber_camp.png"),
-		preload("res://assets/shared/buildings/lumber_camp_damaged.png"),
-		preload("res://assets/shared/buildings/lumber_camp_burning.png"),
-		preload("res://assets/shared/buildings/lumber_camp_ruin.png"),
+		preload("res://assets/civilizations/bretons/buildings/lumber_camp/lumber_camp.png"),
+		preload("res://assets/civilizations/bretons/buildings/lumber_camp/lumber_camp_damaged.png"),
+		preload("res://assets/civilizations/bretons/buildings/lumber_camp/lumber_camp_burning.png"),
+		preload("res://assets/civilizations/bretons/buildings/lumber_camp/lumber_camp_ruin.png"),
 	],
 	"camp_mineur": [
-		preload("res://assets/shared/buildings/mining_camp.png"),
-		preload("res://assets/shared/buildings/mining_camp_damaged.png"),
-		preload("res://assets/shared/buildings/mining_camp_burning.png"),
-		preload("res://assets/shared/buildings/mining_camp_ruin.png"),
+		preload("res://assets/civilizations/bretons/buildings/mining_camp/mining_camp.png"),
+		preload("res://assets/civilizations/bretons/buildings/mining_camp/mining_camp_damaged.png"),
+		preload("res://assets/civilizations/bretons/buildings/mining_camp/mining_camp_burning.png"),
+		preload("res://assets/civilizations/bretons/buildings/mining_camp/mining_camp_ruin.png"),
 	],
 }
 ## Au-delà de ce trajet (en mètres) entre la ressource et le dépôt, sans

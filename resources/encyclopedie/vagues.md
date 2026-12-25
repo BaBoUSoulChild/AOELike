@@ -1,6 +1,6 @@
 # Les vagues d'attaque
 
-![Un pillard](res://assets/shared/units/soldier.png)
+![Un pillard](res://assets/civilizations/bretons/units/soldier/soldier.png)
 
 ## Ce que c'est
 Le mode **Survie** : il n'y a pas de village ennemi, mais des vagues de pillards viennent l'une après l'autre du bord de la carte et marchent sur votre village. Repoussez-les toutes pour gagner. Si la Maison commune tombe, la partie est perdue.

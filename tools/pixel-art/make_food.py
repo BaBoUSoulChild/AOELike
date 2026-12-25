@@ -24,6 +24,7 @@ sont réduits à leur taille d'affichage : relancer ce script tel quel donnerait
 des personnages trop petits. Ne pas le relancer avant de le passer au nouveau
 style.
 """
+import art_paths
 import argparse
 from pathlib import Path
 
@@ -33,7 +34,7 @@ from PIL import Image
 from make_boar import Part, render, rot_y, rot_z
 
 ROOT = Path(__file__).resolve().parents[2]
-UNITS = ROOT / "assets/shared/units"
+UNITS = art_paths.UNITS
 
 PALETTE = {
     "meat": [(98, 36, 30), (146, 58, 44), (184, 86, 62), (212, 120, 88)],

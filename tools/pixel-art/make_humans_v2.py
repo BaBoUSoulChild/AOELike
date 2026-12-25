@@ -7,12 +7,13 @@ Trigger pour les personnages) : villageois, artisan, soldat, archer et sorcière
     python3 -B tools/pixel-art/make_humans_v2.py --coups    # seulement les coups d'outil (_attack_, _mine_, _build_, _reap_, _gather_)
     python3 -B tools/pixel-art/make_humans_v2.py --wave     # seulement le coucou (<qui>_wave.png)
     python3 -B tools/pixel-art/make_humans_v2.py --metal    # seulement le métal céleste porté (<qui>_carry_metal.png)
+    python3 -B tools/pixel-art/make_humans_v2.py --charges  # seulement les démarches, à vide et chargé, et l'entraînement (make_gaits.py)
 
 Le dessin est écrit pixel par pixel, sous forme de grilles de lettres (une
 lettre par couleur, voir PAL) : cinq vues dessinées (s, se, e, ne, n), les
-trois autres (sw, w, nw) en miroir, comme le jeu. Chaque direction a 4 images
-de marche (pied gauche devant, passage, pied droit devant, passage), le buste
-remonte d'un pixel aux passages.
+trois autres (sw, w, nw) en miroir, comme le jeu. La marche, la course, la
+charge et l'entraînement sont dans make_gaits.py ; celle de `frame` (4 images)
+ne sert plus qu'au repos et aux figurants de l'histoire (make_herons.py).
 
 Le personnage est dessiné en grand (environ 66 pixels de haut), puis ramené
 à sa taille d'affichage (× 0,7) avant de tracer le contour : le jeu l'affiche
@@ -21,9 +22,8 @@ dessin tombe sur un nombre entier de pixels de l'écran. Contour coloré :
 la teinte sombre de la partie voisine, plus claire côté lumière (haut et
 gauche) ; pas de noir.
 
-Écrit dans assets/shared/units/, pour chaque personnage <qui> :
-<qui>.png (repos, de face), <qui>_walk_<direction>.png
-(bandes de 4 images 64 × 92),
+Écrit dans assets/ (rangement : resources/dessins.cfg), pour chaque personnage <qui> :
+<qui>.png (repos, de face),
 <qui>_attack_<direction>.png, <qui>_mine_<direction>.png, la pioche, et
 <qui>_build_<direction>.png, le marteau (l'artisan l'a déjà en main) ; <qui>_reap_<direction>.png, la
 faucille, et <qui>_gather_<direction>.png, la cueillette des baies
@@ -32,17 +32,18 @@ traînée, impact, rebond, garde ; la sorcière garde 4 images de 64 × 92),
 <qui>_carry_<charge>.png (de face, la charge devant lui ou sur l'épaule)
 <qui>_wave.png (le coucou de la main, de face, 4 images)
 et <qui>_death.png (de profil, il tombe en arrière ; la dernière image,
-couché, reste au sol). Et dans assets/shared/ui/ : portrait_<qui>.png. Relancer ce
+couché, reste au sol). Et dans assets/ (idem)  : portrait_<qui>.png. Relancer ce
 script écrase les retouches faites dans l'atelier.
 """
 
+import art_paths
 import pathlib
 import sys
 
 from PIL import Image, ImageDraw
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets" / "shared" / "units"
+OUT = art_paths.UNITS
 ## Facteur entre le dessin en grand et la taille d'affichage.
 K = 0.7
 FRAME_W, FRAME_H = 64, 92
@@ -831,6 +832,124 @@ def carry_frame(kind):
         _pile(up, top, "Ruc", 7)
     return low, up, 0
 
+# ---------- la marche avec une charge (#48) ----------
+def _wood_log(g, x, y, n):
+    """Une bûche couchée, longue de n cases, la coupe à gauche."""
+    g.R(y, (x + 1, "W" * n)); g.R(y + 1, (x, "WiOO" + "o" * (n - 3) + "W"))
+    g.R(y + 2, (x, "WOiO" + "o" * (n - 3) + "W")); g.R(y + 3, (x, "WiOO" + "o" * (n - 3) + "W"))
+    g.R(y + 4, (x + 1, "W" * n))
+
+def _ham(g, x, y):
+    """Le jambon, coin haut gauche en (x, y)."""
+    for k, (dx, st) in enumerate(((3, "RRRRRR"), (1, "RuUUuuuuR"), (0, "RuUUUuuuuuRnn"), (0, "RuUuuuuuuuRnnn"),
+                                  (0, "RuuuuuuuuuRnn"), (1, "RuuuuuuuRR"), (2, "RRRRRRR"))):
+        g.R(y + k, (x + dx, st))
+
+def _fish(g, x, y, flip=False):
+    """Le poisson d'argent dans les bras, tête à gauche (ou à droite)."""
+    rows = ((7, "MMMMMM"), (4, "MMMnnnnnMMM.....MM"), (2, "MMnnnnnnnnnnMM..MmM"), (1, "MneennnnnnnnnnMMmmM"),
+            (0, "MnneennnnnnnnnnmmmM"), (0, "Mnnnnmmmmmmmmmmmmm"), (1, "MmmmmmmmmmmmmMMmmmM"),
+            (2, "MMmmmmmmmmMM..MmmM"), (4, "MMMMMMMM......MMM"))
+    for k, (dx, st) in enumerate(rows):
+        for i, c in enumerate(st):
+            if c != '.':
+                g.put(x + 20 - dx - i if flip else x + dx + i, y + k, c)
+
+def _heap(g, kind, x, top):
+    """Le panier et son tas, le bord en (x, top), 12 cases de large : vu de
+    côté ou à demi caché par le corps."""
+    for k, y in enumerate(range(top + 1, top + 8)):
+        g.R(y, (x + 1, "".join('b' if (i + k) % 3 else 'B' for i in range(10))))
+    g.R(top + 8, (x + 2, "B" * 8))
+    lit, base, hi = {'gold': "yOY", 'stone': "mMn", 'metal': "314", 'berries': "Ruc"}[kind]
+    for row, (dx, w) in enumerate(((1, 10), (2, 8), (3, 6), (5, 3))):
+        for i in range(w):
+            c = (lit, base, hi, lit, base)[(i * 2 + row * 3) % 5]
+            g.put(x + dx + i, top - 1 - row, c)
+    g.R(top, (x, "B" + "O" * 10 + "B"))
+
+def carry_walk_frame(kind):
+    """L'image f de la marche avec cette charge : les jambes de la marche, le
+    buste qui tient la charge. De face et de trois quarts, la charge est
+    devant lui ; de profil aussi ; de dos, elle dépasse de chaque côté."""
+    def at(view, f):
+        global HOLDING
+        low, _up, bob = frame(view, f)
+        if view == 's':
+            return low, carry_frame(kind)[1], bob
+        HOLDING = False
+        _low, up = _body(view)
+        HOLDING = True
+        if view == 'se':
+            up = _carry_three_quarter(up, kind)
+        elif view == 'e':
+            _carry_profile(up, kind, f)
+        else:
+            up = _carry_back(up, kind, view)
+        return low, up, bob
+    return at
+
+def _carry_three_quarter(up, kind):
+    """De trois quarts : les bras et la charge de la vue de face, un peu
+    décalés vers l'avant, sous le visage tourné."""
+    face = _body('s')[1]
+    loaded = carry_frame(kind)[1]
+    # la charge et les bras : ce qui change entre le buste nu et le buste chargé
+    for y in range(14, 47):
+        for x in range(-4, 46):
+            c = loaded.get(x, y)
+            if c != face.get(x, y) and not (y < 24 and 8 <= x <= 31):
+                up.put(x + (2 if 11 <= x <= 28 else 1 if x > 28 else 0), y, c if c != '.' else up.get(x, y))
+    _clear(up, 7, 10, 40, 42)
+    return up
+
+def _carry_profile(up, kind, f):
+    """De profil : la charge portée devant la poitrine, le bras proche tendu ;
+    le bois sur l'épaule."""
+    if kind == 'wood':
+        _wood_log(up, 5, 24, 25); _wood_log(up, 3, 28, 27)
+        arm(up, (18, 35), (18, 40)); arm(up, (19, 40), (26, 33))
+        return
+    if kind == 'meat':
+        _ham(up, 23, 33)
+        arm(up, (18, 31), (19, 38)); arm(up, (19, 38), (27, 39))
+        return
+    if kind == 'fish':
+        _fish(up, 18, 31, True)
+        arm(up, (18, 31), (19, 38)); arm(up, (19, 38), (27, 39))
+        return
+    _heap(up, kind, 24, 35)
+    arm(up, (18, 31), (19, 38)); arm(up, (19, 38), (27, 40))
+
+def _carry_back(up, kind, view):
+    """De dos : la charge derrière le corps, qui la cache en partie ; les
+    coudes pliés vers l'avant."""
+    side = 1 if view == 'ne' else 0
+    _clear(up, 7, 11, 38, 42)
+    if kind == 'wood':
+        _wood_log(up, 22, 22, 13); _wood_log(up, 21, 26, 15)
+        for y in range(31, 38):                      # le bras replié sur l'épaule
+            up.R(y, (28, "ggG"))
+        up.R(30, (28, "tts"))
+        return up
+    for y in range(28, 38):
+        up.R(y, (28, "gggG" if y < 36 else "GGG"))
+    behind = G()
+    if kind == 'meat':
+        _ham(behind, 25 + side, 31 - side)
+    elif kind == 'fish':
+        _fish(behind, 18 + side, 30 - side)
+    else:
+        _heap(behind, kind, 25 + side * 2, 34 - side)
+        if not side:
+            _heap(behind, kind, 3, 34)
+    behind.over(up)
+    return behind
+
+## Les vues dessinées, de haut en bas dans la planche (le jeu retourne les
+## trois autres) : l'ordre de UnitAnimations.MIRROR_5.
+CARRY_VIEWS = ('e', 'se', 's', 'ne', 'n')
+
 # ---------- la chute (de profil, tombe en arrière) ----------
 def death_frame(f):
     low, up = G(), G()
@@ -1373,6 +1492,11 @@ def mirror(st, frames=4):
         out.paste(st.crop(box).transpose(Image.FLIP_LEFT_RIGHT), box[:2])
     return out
 
+def make_gaits(who):
+    """Les démarches (à vide ou chargé) et l'entraînement : make_gaits.py."""
+    import make_gaits as gaits
+    gaits.make(who)
+
 def make(who, sheet=None):
     """Tous les dessins d'un personnage, au nom du jeu (villager_walk_e.png…)."""
     use(who)
@@ -1384,7 +1508,6 @@ def make(who, sheet=None):
         st['w'] = mirror(st['e'])
         st['nw'] = mirror(st['ne'])
     for d in strips:
-        strips[d].save(OUT / f"{who}_walk_{d}.png")
         if not swings:
             attacks[d].save(OUT / f"{who}_attack_{d}.png")
     if swings:
@@ -1392,11 +1515,12 @@ def make(who, sheet=None):
     render(frame('s', 0)).save(OUT / f"{who}.png")
     for kind in CARRIES:
         carry_image(kind).save(OUT / f"{who}_carry_{kind}.png")
+    make_gaits(who)
     death = Image.new('RGBA', (FRAME_W * 4, FRAME_H))
     for f in range(4):
         death.alpha_composite(render(death_frame(f)), (FRAME_W * f, 0))
     death.save(OUT / f"{who}_death.png")
-    portrait().save(ROOT / "assets" / "shared" / "ui" / f"portrait_{who}.png")
+    portrait().save(art_paths.UI / f"portrait_{who}.png")
     if sheet:
         order = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw']
         out = Image.new('RGBA', (FRAME_W * 7, FRAME_H * 18), (246, 220, 170, 255))
@@ -1426,6 +1550,9 @@ def main():
             continue
         if "--wave" in sys.argv:
             make_wave(w)
+            continue
+        if "--charges" in sys.argv:
+            make_gaits(w)
             continue
         if "--metal" in sys.argv:
             use(w)

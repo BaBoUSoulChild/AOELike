@@ -1,6 +1,6 @@
 # Réparer un bâtiment
 
-![La Maison commune endommagée](res://assets/shared/buildings/town_center_damaged.png)
+![La Maison commune endommagée](res://assets/civilizations/bretons/buildings/town_center/town_center_damaged.png)
 
 ## Ce que c'est
 Un bâtiment qui reçoit des coups s'abîme, et cela se voit. Les villageois peuvent le réparer, très lentement, en payant du bois ; les artisans, dix fois plus vite.
@@ -10,11 +10,11 @@ Un bâtiment qui reçoit des coups s'abîme, et cela se voit. Les villageois peu
 - Jusqu'à {degats.endommage} %, il est **endommagé** : des tuiles arrachées, des murs fissurés.
 - Sous {degats.feu} %, il est **en feu**.
 
-![La Maison commune en feu](res://assets/shared/buildings/town_center_burning.png)
+![La Maison commune en feu](res://assets/civilizations/bretons/buildings/town_center/town_center_burning.png)
 
 - À 0, il tombe en **ruine**. Une ruine ne se répare pas.
 
-![La ruine de la Maison commune](res://assets/shared/buildings/town_center_ruin.png)
+![La ruine de la Maison commune](res://assets/civilizations/bretons/buildings/town_center/town_center_ruin.png)
 
 - Pour réparer : sélectionnez des villageois, puis clic droit sur le bâtiment abîmé. Ceux qui portent une charge la déposent en arrivant. Sans les matériaux en réserve, l'ordre est refusé tout de suite (« Il faut du bois pour réparer la maison »).
 - Un villageois répare {reparation.vitesse} point de vie par seconde : il lui faut {reparation.duree} minutes pour remettre à neuf une [Maison commune](town-center) de {town_center.pv} points de vie. Plusieurs villageois réparent plus vite.

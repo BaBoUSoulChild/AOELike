@@ -9,7 +9,7 @@ class_name Tsunami
 ## qu'aux deux bouts de la côte frappée. Une digue debout l'arrête (#76) ;
 ## si elle cède, l'eau passe par la brèche, affaiblie. L'eau reste un
 ## moment, puis se retire et laisse un sol détrempé qui ralentit la marche,
-## du bois flotté et des poissons échoués.
+## du bois flotté, des poissons échoués et des coquillages.
 ##
 ## Le nœud est posé au sol (sous les personnages) : il dessine le sable
 ## découvert, l'eau, l'écume du front et la boue. La partie (Game) applique
@@ -22,10 +22,14 @@ class_name Tsunami
 signal finished(t: Tsunami)
 
 const SECTION: String = "tsunami"
+const GENTLE_SHARE: float = 0.4
 enum Phase { SIGNS, WAVE, STAY, EBB, MUD, DONE }
 
 var game: Node2D = null
 var magnitude: int = 3
+## La vague de l'histoire (chapitre 2, quête 10) : elle casse, mais personne
+## n'est blessé, aucun bateau ne coule et aucune digue ne cède.
+var gentle: bool = false
 var phase: int = Phase.SIGNS
 ## Secondes écoulées dans la phase.
 var t: float = 0.0
@@ -49,7 +53,7 @@ var bared: Array[Vector2i] = []
 var held: Dictionary = {}
 ## Le bilan.
 var tally: Dictionary = {"tuiles": 0, "batiments": 0, "detruits": 0, "emportes": 0, "victimes": 0,
-	"digues_tenues": 0, "digues_cedees": 0, "bois": 0, "poissons": 0,
+	"digues_tenues": 0, "digues_cedees": 0, "bois": 0, "poissons": 0, "coquillages": 0, "limon": 0,
 	"bateaux": 0, "bateaux_perdus": 0, "bateaux_echoues": 0, "ports": 0}
 ## Déjà touchés (bâtiments, personnages) : une fois par vague.
 var touched: Dictionary = {}
@@ -70,6 +74,10 @@ func setup(g: Node2D, coast_tile: Vector2i, sea_side: int, force: int) -> void:
 	span = Echelle.tiles(num("largeur", 30.0) + num("rayon_par_magnitude", 12.0) * magnitude)
 	reach = Echelle.tiles(num("portee", 6.0) + num("portee_par_magnitude", 7.5) * magnitude)
 	_bare_sea()
+
+## Ce que ce coup enlève à ce qui a tant de points de vie.
+func blow(damage: float, hp: float) -> float:
+	return minf(damage, hp * GENTLE_SHARE) if gentle else damage
 
 func _ready() -> void:
 	name = "Tsunami"
@@ -101,6 +109,21 @@ func _bare_sea() -> void:
 				continue
 			seen[p] = true
 			bared.append(p)
+	if gentle:
+		_bare_around_islands(depth, seen)
+
+## Celle de l'histoire laisse les îlots au sec de tous les côtés : on n'en
+## repart pas.
+func _bare_around_islands(depth: int, seen: Dictionary) -> void:
+	for tile: Vector2i in game.plan.island_tiles:
+		if limit_at(tile) < 0.0:
+			continue
+		for dx in range(-depth, depth + 1):
+			for dy in range(-depth, depth + 1):
+				var p: Vector2i = tile + Vector2i(dx, dy)
+				if not seen.has(p) and Vector2(dx, dy).length() <= depth and game.is_water_tile(p):
+					seen[p] = true
+					bared.append(p)
 
 ## Les tuiles de terre au bord de la mer sur la côte frappée : l'anneau 0.
 func _shore_tiles() -> Array[Vector2i]:
@@ -325,7 +348,7 @@ func to_dict() -> Dictionary:
 			flat.append([k.x, k.y])
 		r.append(flat)
 	return {"force": magnitude, "cote": [coast.x, coast.y], "bord": side, "phase": phase, "t": t,
-		"anneaux": r, "bilan": tally.duplicate()}
+		"anneaux": r, "bilan": tally.duplicate(), "douce": gentle}
 
 ## Reprend un tsunami sauvegardé (après setup) : ce qui était inondé l'est
 ## encore, sans refrapper.

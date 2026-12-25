@@ -1,6 +1,6 @@
 # Le villageois
 
-![](res://assets/shared/units/villager.png)
+![](res://assets/civilizations/bretons/units/villager/villager.png)
 
 ## Ce que c'est
 L'habitant du village, produit à la [Maison commune](town-center) pour {jeu.cout_villageois}. Il récolte le bois, l'or et la [nourriture](nourriture), et peut se battre. Chacun porte un prénom breton, de garçon ou de fille.

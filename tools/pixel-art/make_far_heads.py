@@ -16,8 +16,9 @@ soldat, capuchon vert à plume de l'archer, chapeau de la sorcière ; le chevali
 sous lui et porte un plumet rouge sur son casque (demande du PO du 19/12 :
 sans lui, il ressemblait trop au soldat). Le dessin garde son contour coloré, jamais noir.
 
-Sortie : assets/shared/ui/far_<qui>.png (humains et animaux)
+Sortie : assets/ (idem) far_<qui>.png (humains et animaux)
 """
+import art_paths
 import pathlib
 import sys
 
@@ -26,7 +27,7 @@ from PIL import Image
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import make_humans_v2 as hm  # noqa: E402
 
-OUT = hm.ROOT / "assets" / "shared" / "ui"
+OUT = art_paths.UI
 ## Lignes gardées du dessin à pied (64 × 92) : du haut du chapeau au haut
 ## des épaules.
 TOP, NECK = 30, 71

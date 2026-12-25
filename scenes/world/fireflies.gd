@@ -48,5 +48,5 @@ func _draw() -> void:
 		var blink: float = clampf(0.5 + 0.6 * sin(_time * 2.6 + ph * 3.0), 0.0, 1.0)
 		var a: float = Conditions.darkness * blink
 		var glow := Color(COLOR.r * c.r, COLOR.g * c.g, COLOR.b * c.b, a * 0.25)
-		draw_circle(pos, 3.5, glow)
-		draw_circle(pos, 1.5, Color(glow.r, glow.g, glow.b, a))
+		Pixels.disc(self, pos, 3.5, 3.5, glow)
+		Pixels.disc(self, pos, 1.5, 1.5, Color(glow.r, glow.g, glow.b, a))

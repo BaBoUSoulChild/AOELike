@@ -71,4 +71,4 @@ func _draw() -> void:
 			draw_texture_rect_region(p.texture, Rect2(p.pos - s * 0.5, s), p.region, c)
 		else:
 			var r: float = absf(p.size)
-			draw_texture_rect(Disc.white(), Rect2(p.pos - Vector2(r, r), Vector2(r, r) * 2.0), false, c)
+			Pixels.disc(self, p.pos, r, r, c, 1 if r < 4.0 else 2)

@@ -9,19 +9,21 @@ cheminée de pierre. Au-dessus de la porte et sur le pignon, l'enseigne : une
 croix verte douce (rampe feuillage) sur fond crème. Devant : un jardin de
 simples en carrés bordés de bois, un banc contre le mur, un chemin de dalles
 jusqu'au coin de l'emprise (où sortent les patients) et un fil à linge où
-sèchent les draps. Pas de noir : les ombres vont vers le prune.
+sèchent les draps (ils flottent au vent : make_motion.py les tire à part).
+Pas de noir : les ombres vont vers le prune.
 
 Dessiné à sa taille d'affichage (docs/12-direction-artistique.md) : emprise
 de 4 × 4 tuiles (12 m), 30 pixels par mètre en hauteur, montré à l'échelle 1.
 Toile CANVAS, centre de l'emprise en ANCHOR.
 
-Écrit dans assets/shared/buildings/ : hospital.png, _damaged (tuiles
+Écrit dans assets/ (rangement : resources/dessins.cfg) : hospital.png, _damaged (tuiles
 arrachées, fissures, vitres cassées, jardin piétiné), _burning (trous plus
 grands et suie ; le jeu ajoute les flammes) et _ruin (pans de murs bas
 déchiquetés, poutres tombées, tas de tuiles). Affiche les constantes à
 recopier dans scenes/entities/hospital.gd (zones de clic, points du feu).
 """
 
+import art_paths
 import math
 import pathlib
 import random
@@ -35,7 +37,7 @@ import twinbee_rustique as tr  # noqa: E402
 from twinbee import COL  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 
 CANVAS = (560, 460)
 ANCHOR = (280, 320)
@@ -224,11 +226,17 @@ def bench(sc, state):
     sc.wood_box(x0, x1, -0.85, -0.3, 0.45, 0.56)
 
 
+# Le fil à linge : ses deux poteaux (x) et leur ordonnée ; ses draps (x de
+# début, x de fin, couleur).
+LINE = (3.4, 5.7, 2.6)
+SHEETS = ((3.6, 4.45, COL["mur"][4]), (4.65, 5.5, COL["eau"][4]))
+
+
 def laundry(sc, state):
-    """Le fil à linge et ses draps."""
+    """Le fil à linge, sans ses draps."""
     if state == "ruin":
         return
-    xa, xb, y = 3.4, 5.7, 2.6
+    xa, xb, y = LINE
     for x in (xa, xb):
         sc.cylinder((x, y, 0), (x, y, 1.9), 0.06, tr.wood_side(0, grain=False))
     # le fil
@@ -238,20 +246,22 @@ def laundry(sc, state):
         px, py = sc.p(x, y, 1.82 - sag)
         sc.cv.put(round(px), round(py), COL["brume"][1])
         sc.cv.put(round(px), round(py) + 1, COL["brume"][0])
-    sheets = [(3.6, 4.45, COL["mur"][4]), (4.65, 5.5, COL["eau"][4])]
-    if state == "burning":
-        sheets = sheets[:1]
-    for x0, x1, c in sheets:
-        def motif(a, b, x0=x0, x1=x1, c=c):
-            out = np.empty((len(a), 4), np.uint8)
-            out[:] = c
-            fold = ((a / 0.25) % 1.0) < 0.22
-            out[fold] = tb.shade(c, 1)
-            out[b > 1.65] = tb.shade(c, -1) if c != COL["mur"][4] else c
-            return out
-        sag0 = 0.12 * math.sin(math.pi * (x0 - xa) / (xb - xa))
-        sc.face((x0, y, 0), (1, 0, 0), (0, 0, 1),
-                [(0, 0.85), (x1 - x0, 0.95), (x1 - x0, 1.8 - sag0), (0, 1.8 - sag0)], motif)
+
+
+def sheet_cloth(cv, x0, x1, c):
+    """Un drap au repos, pendu au fil, sans contour."""
+    xa, xb, y = LINE
+
+    def motif(a, b):
+        out = np.empty((len(a), 4), np.uint8)
+        out[:] = c
+        fold = ((a / 0.25) % 1.0) < 0.22
+        out[fold] = tb.shade(c, 1)
+        out[b > 1.65] = tb.shade(c, -1) if c != COL["mur"][4] else c
+        return out
+    sag0 = 0.12 * math.sin(math.pi * (x0 - xa) / (xb - xa))
+    cv.face((x0, y, 0), (1, 0, 0), (0, 0, 1),
+            [(0, 0.85), (x1 - x0, 0.95), (x1 - x0, 1.8 - sag0), (0, 1.8 - sag0)], motif)
 
 
 def hospital(state="intact", seed=5):

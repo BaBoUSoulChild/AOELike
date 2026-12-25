@@ -210,6 +210,10 @@ func _refresh_text() -> void:
 	if _shown_note != "":
 		text += "\n" + _shown_note
 	_text.text = Encyclopedia.french_spacing(text)
+	_place_panel()
+
+## Le cadre à sa taille, en haut à droite, et les toasts dessous.
+func _place_panel() -> void:
 	_panel.reset_size()
 	var view: Vector2 = get_viewport_rect().size
 	var top: float = TOP
@@ -642,7 +646,8 @@ func _free_on_screen(p: Vector2, covers: Array[Rect2] = _covers()) -> bool:
 ## Ce que l'interface cache de l'écran en ce moment.
 func _covers() -> Array[Rect2]:
 	var out: Array[Rect2] = [_panel.get_global_rect().grow(16.0)]
-	for key: String in ["_mini_map", "_selection_panel", "_building_panel", "_build_menu", "_narrator_box"]:
+	for key: String in ["_mini_map", "_selection_panel", "_building_panel", "_build_menu", "_narrator_box",
+			"_place_confirm", "_place_cancel"]:
 		var c: Variant = game.get(key)
 		# la mini-carte rangée (touche M) garde son cadre, mais ne cache rien
 		if c != null and (c as Object).has_method("is_shown") and not c.is_shown():

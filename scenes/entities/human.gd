@@ -92,7 +92,7 @@ var _resting_inside: bool = false
 ## Groupe des humains qui se reposent dans une maison (places comptées).
 const HOUSE_REST_GROUP: StringName = &"repos_maison"
 ## Entraînement (#66) : secondes depuis la dernière période complète, et
-## l'animation (pompes, abdos, sauts).
+## la séance en cours (training_clip).
 var _train_timer: float = 0.0
 var _train_time: float = 0.0
 ## Une période se termine : gain (en forme) ou blessure (en souffrance).
@@ -327,8 +327,8 @@ func _leave_shelter() -> void:
 # -------------------------------------------------------------------------------
 # Entraînement (#66)
 # -------------------------------------------------------------------------------
-## Ordre « S'entraîner » : il fait de la gym sur place (pompes, abdos,
-## sauts). Il ne récolte ni ne bâtit pendant ce temps. Tout autre ordre, ou
+## Ordre « S'entraîner » : il fait de la gym sur place (pas de
+## côté, sauts en étoile, marche, genoux hauts). Il ne récolte ni ne bâtit pendant ce temps. Tout autre ordre, ou
 ## une attaque, l'arrête. Renvoie faux s'il ne peut pas (mort).
 func start_training() -> bool:
 	if is_dead():
@@ -369,9 +369,31 @@ func _update_training(delta: float) -> void:
 		life.train()
 		trained.emit(self, false)
 
-## La gym en attendant ses dessins dans l'atelier : il saute sur place,
+## Sa séance (#299) : les secondes de chaque exercice (UnitAnimations.TRAINING).
+## Un tour dure une période, 30 secondes : un tour fini, un progrès.
+const CIRCUIT: Array = [[0, 4.0], [1, 7.0], [0, 4.0], [2, 4.0], [3, 7.0], [2, 4.0]]
+
+## L'exercice du moment. En souffrance, il s'en tient aux deux plus doux.
+func training_clip() -> StringName:
+	var total: float = 0.0
+	for step: Array in CIRCUIT:
+		total += step[1]
+	var t: float = fmod(_train_time, total)
+	var now: int = 0
+	for step: Array in CIRCUIT:
+		now = step[0]
+		t -= step[1]
+		if t < 0.0:
+			break
+	if life != null and life.is_suffering():
+		now = 0 if now < 2 else 2
+	return UnitAnimations.TRAINING[now]
+
+## Sans dessins d'entraînement (le chevalier, en selle) : il saute sur place,
 ## plus lentement s'il souffre.
 func training_bounce() -> float:
+	if anims != null and anims.has_clip(training_clip()):
+		return 0.0
 	var pace: float = 4.0 if life != null and life.is_suffering() else 7.0
 	return absf(sin(_train_time * pace)) * 7.0
 
@@ -744,7 +766,7 @@ func _food_activity() -> String:
 	if is_instance_valid(_target_resource) and _target_resource.resource_type == ResourceNode.Type.FOOD:
 		if _target_resource.farm != null:
 			return "ble"
-		if _target_resource.fish:
+		if _target_resource.fish or _target_resource.is_beached():
 			return "poisson"
 		return "baies" if _target_resource.berries else "viande"
 	if _carry_look is StringName and _carry_look == Shoal.CARRY_FISH:
@@ -816,8 +838,30 @@ static func next_resource(tree: SceneTree, type: int, from: Vector2, fishing: bo
 	return best
 
 ## Tant qu'il porte quelque chose (hors récolte et combat), on voit sa charge.
+func _shows_load() -> bool:
+	return _carry_amount > 0 and _state != State.COLLECTING and _state != State.ATTACKING
+
+## En marche, chargé (#48) : la marche avec cette charge, si elle est dessinée.
+func _loaded_walk() -> StringName:
+	if anims == null or not _shows_load() or velocity.length_squared() <= 1.0:
+		return &""
+	for look: Variant in [_carry_look, _carry_type]:
+		if anims.has_clip(UnitAnimations.walk_with(look)):
+			return UnitAnimations.walk_with(look)
+	return &""
+
+func _current_clip() -> StringName:
+	var clip: StringName = super._current_clip()
+	if _state == State.TRAINING and clip == UnitAnimations.IDLE and anims.has_clip(training_clip()):
+		return training_clip()
+	if clip == UnitAnimations.WALK or clip == UnitAnimations.RUN:
+		var loaded: StringName = _loaded_walk()
+		return loaded if loaded != &"" else clip
+	return clip
+
+## Arrêté, il se tient de face avec sa charge.
 func _static_override() -> Texture2D:
-	if _carry_amount > 0 and _state != State.COLLECTING and _state != State.ATTACKING:
+	if _shows_load() and _loaded_walk() == &"":
 		return carry_textures.get(_carry_look, carry_textures.get(_carry_type, null))
 	return null
 
@@ -1321,19 +1365,16 @@ class GearGlow extends Node2D:
 		if armor:
 			for i in 3:
 				var k: float = 1.0 - i * 0.28
-				draw_set_transform(Vector2(0.0, -height * 0.45), 0.0, Vector2(0.62, 1.0))
-				draw_circle(Vector2.ZERO, height * 0.5 * k, Color(COLOR, 0.12 + 0.06 * pulse))
+				Pixels.disc(self, Vector2(0.0, -height * 0.45), height * 0.31 * k, height * 0.5 * k, Color(COLOR, 0.12 + 0.06 * pulse))
 			# un anneau bleuté au sol, bien visible même sur l'herbe claire
-			draw_set_transform(Vector2(0.0, -2.0), 0.0, Vector2(1.0, 0.42))
-			draw_arc(Vector2.ZERO, height * 0.42, 0.0, TAU, 40, Color(COLOR, 0.45 + 0.25 * pulse), 2.5)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			Pixels.ring(self, Vector2(0.0, -2.0), height * 0.42, height * 0.18, 2.0, Color(COLOR, 0.45 + 0.25 * pulse))
 		if weapon:
 			var at := Vector2(height * 0.32, -height * 0.5)
 			var r: float = 3.0 + 2.0 * pulse
-			draw_circle(at, r * 2.2, Color(COLOR, 0.18))
-			draw_line(at - Vector2(r * 2.0, 0.0), at + Vector2(r * 2.0, 0.0), Color(COLOR, 0.8), 1.5)
-			draw_line(at - Vector2(0.0, r * 2.0), at + Vector2(0.0, r * 2.0), Color(COLOR, 0.8), 1.5)
-			draw_circle(at, r * 0.6, Color(1.0, 1.0, 1.0, 0.9))
+			Pixels.disc(self, at, r * 2.2, r * 2.2, Color(COLOR, 0.18))
+			Pixels.line(self, at - Vector2(r * 2.0, 0.0), at + Vector2(r * 2.0, 0.0), Color(COLOR, 0.8))
+			Pixels.line(self, at - Vector2(0.0, r * 2.0), at + Vector2(0.0, r * 2.0), Color(COLOR, 0.8))
+			Pixels.disc(self, at + Vector2(0.5, 0.5), 1.5, 1.5, Color(1.0, 1.0, 1.0, 0.9))
 
 func _check_cave_arrival() -> void:
 	if _cave_target == null or _state != State.FREE or _moving:
@@ -1374,8 +1415,8 @@ func _face_work(work: Node2D) -> void:
 		_strike_dir = to.normalized()
 
 ## Il récolte avec un geste : le bois à la hache, la pierre, l'or et le métal
-## céleste à la pioche, le blé à la faucille, les baies à la main, la viande au
-## couteau (22/12). Sans dessin (le chevalier), il récolte sans geste.
+## céleste à la pioche, le blé à la faucille, les baies et ce que la mer a laissé
+## sur la plage à la main, la viande au couteau (22/12). Sans dessin (le chevalier), il récolte sans geste.
 func _gathers_with_gesture() -> bool:
 	return _gather_type == ResourceNode.Type.WOOD or _is_mining() or _food_clip() != &""
 
@@ -1388,7 +1429,7 @@ func _food_clip() -> StringName:
 		clip = UnitAnimations.REAP
 	elif _target_resource.fish:
 		clip = UnitAnimations.FISH
-	elif _target_resource.berries:
+	elif _target_resource.berries or _target_resource.is_beached():
 		clip = UnitAnimations.GATHER
 	else:
 		clip = UnitAnimations.BUTCHER

@@ -7,13 +7,14 @@ places de resources/monde.cfg.
 
     python3 -B tools/pixel-art/make_world_map.py [--sheet /tmp/carte.png]
 """
+import art_paths
 import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
-OUT = Path(__file__).resolve().parents[2] / "assets" / "shared" / "ui"
+OUT = art_paths.UI
 W, H = 480, 270
 SEED = 270
 

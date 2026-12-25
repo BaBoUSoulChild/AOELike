@@ -35,7 +35,6 @@ const SINK_DEPTH: float = 46.0
 ## Le sillage : un point toutes les tant de secondes, qui s'efface.
 const WAKE_EVERY: float = 0.12
 const WAKE_LIFE: float = 1.6
-const FOAM: Color = Color(0.95, 0.99, 1.0)
 ## L'anneau de sélection épouse la coque et tourne avec elle : sa largeur pour
 ## une longueur de 1, et l'eau laissée tout autour, en pixels.
 const RING_BEAM: float = 0.44
@@ -47,18 +46,18 @@ const PLACE_METRES: float = 12.0
 ## La barque d'Ewen, le héros du mode Histoire : lui à la barre.
 const HERO_LOOKS: Dictionary = {
 	"peche": [
-		preload("res://assets/shared/boats/barque_peche_ewen_e.png"),
-		preload("res://assets/shared/boats/barque_peche_ewen_se.png"),
-		preload("res://assets/shared/boats/barque_peche_ewen_s.png"),
-		preload("res://assets/shared/boats/barque_peche_ewen_ne.png"),
-		preload("res://assets/shared/boats/barque_peche_ewen_n.png"),
+		preload("res://assets/story/ewen/barque_peche_ewen_e.png"),
+		preload("res://assets/story/ewen/barque_peche_ewen_se.png"),
+		preload("res://assets/story/ewen/barque_peche_ewen_s.png"),
+		preload("res://assets/story/ewen/barque_peche_ewen_ne.png"),
+		preload("res://assets/story/ewen/barque_peche_ewen_n.png"),
 	],
 	"filet": [
-		preload("res://assets/shared/boats/barque_filet_ewen_e.png"),
-		preload("res://assets/shared/boats/barque_filet_ewen_se.png"),
-		preload("res://assets/shared/boats/barque_filet_ewen_s.png"),
-		preload("res://assets/shared/boats/barque_filet_ewen_ne.png"),
-		preload("res://assets/shared/boats/barque_filet_ewen_n.png"),
+		preload("res://assets/story/ewen/barque_filet_ewen_e.png"),
+		preload("res://assets/story/ewen/barque_filet_ewen_se.png"),
+		preload("res://assets/story/ewen/barque_filet_ewen_s.png"),
+		preload("res://assets/story/ewen/barque_filet_ewen_ne.png"),
+		preload("res://assets/story/ewen/barque_filet_ewen_n.png"),
 	],
 }
 
@@ -68,81 +67,81 @@ const LOOKS: Dictionary = {
 	"barque": {
 		"offset": Vector2(0.0, -45.0), "zone": Rect2(-66.0, -95.0, 132.0, 122.0),
 		"vide": [
-			preload("res://assets/shared/boats/barque_vide_e.png"),
-			preload("res://assets/shared/boats/barque_vide_se.png"),
-			preload("res://assets/shared/boats/barque_vide_s.png"),
-			preload("res://assets/shared/boats/barque_vide_ne.png"),
-			preload("res://assets/shared/boats/barque_vide_n.png"),
+			preload("res://assets/civilizations/bretons/boats/barque/barque_vide_e.png"),
+			preload("res://assets/civilizations/bretons/boats/barque/barque_vide_se.png"),
+			preload("res://assets/civilizations/bretons/boats/barque/barque_vide_s.png"),
+			preload("res://assets/civilizations/bretons/boats/barque/barque_vide_ne.png"),
+			preload("res://assets/civilizations/bretons/boats/barque/barque_vide_n.png"),
 		],
 		"peche": [
-			preload("res://assets/shared/boats/barque_peche_e.png"),
-			preload("res://assets/shared/boats/barque_peche_se.png"),
-			preload("res://assets/shared/boats/barque_peche_s.png"),
-			preload("res://assets/shared/boats/barque_peche_ne.png"),
-			preload("res://assets/shared/boats/barque_peche_n.png"),
+			preload("res://assets/civilizations/bretons/boats/barque/barque_peche_e.png"),
+			preload("res://assets/civilizations/bretons/boats/barque/barque_peche_se.png"),
+			preload("res://assets/civilizations/bretons/boats/barque/barque_peche_s.png"),
+			preload("res://assets/civilizations/bretons/boats/barque/barque_peche_ne.png"),
+			preload("res://assets/civilizations/bretons/boats/barque/barque_peche_n.png"),
 		],
 		"filet": [
-			preload("res://assets/shared/boats/barque_filet_e.png"),
-			preload("res://assets/shared/boats/barque_filet_se.png"),
-			preload("res://assets/shared/boats/barque_filet_s.png"),
-			preload("res://assets/shared/boats/barque_filet_ne.png"),
-			preload("res://assets/shared/boats/barque_filet_n.png"),
+			preload("res://assets/civilizations/bretons/boats/barque/barque_filet_e.png"),
+			preload("res://assets/civilizations/bretons/boats/barque/barque_filet_se.png"),
+			preload("res://assets/civilizations/bretons/boats/barque/barque_filet_s.png"),
+			preload("res://assets/civilizations/bretons/boats/barque/barque_filet_ne.png"),
+			preload("res://assets/civilizations/bretons/boats/barque/barque_filet_n.png"),
 		],
 	},
 	"transport": {
 		"offset": Vector2(0.0, -80.0), "zone": Rect2(-105.0, -190.0, 210.0, 240.0),
 		"vide": [
-			preload("res://assets/shared/boats/transport_vide_e.png"),
-			preload("res://assets/shared/boats/transport_vide_se.png"),
-			preload("res://assets/shared/boats/transport_vide_s.png"),
-			preload("res://assets/shared/boats/transport_vide_ne.png"),
-			preload("res://assets/shared/boats/transport_vide_n.png"),
+			preload("res://assets/civilizations/bretons/boats/transport/transport_vide_e.png"),
+			preload("res://assets/civilizations/bretons/boats/transport/transport_vide_se.png"),
+			preload("res://assets/civilizations/bretons/boats/transport/transport_vide_s.png"),
+			preload("res://assets/civilizations/bretons/boats/transport/transport_vide_ne.png"),
+			preload("res://assets/civilizations/bretons/boats/transport/transport_vide_n.png"),
 		],
 		"monte": [
-			preload("res://assets/shared/boats/transport_monte_e.png"),
-			preload("res://assets/shared/boats/transport_monte_se.png"),
-			preload("res://assets/shared/boats/transport_monte_s.png"),
-			preload("res://assets/shared/boats/transport_monte_ne.png"),
-			preload("res://assets/shared/boats/transport_monte_n.png"),
+			preload("res://assets/civilizations/bretons/boats/transport/transport_monte_e.png"),
+			preload("res://assets/civilizations/bretons/boats/transport/transport_monte_se.png"),
+			preload("res://assets/civilizations/bretons/boats/transport/transport_monte_s.png"),
+			preload("res://assets/civilizations/bretons/boats/transport/transport_monte_ne.png"),
+			preload("res://assets/civilizations/bretons/boats/transport/transport_monte_n.png"),
 		],
 	},
 	"guerre": {
 		"offset": Vector2(0.0, -90.0), "zone": Rect2(-115.0, -205.0, 230.0, 255.0),
 		"vide": [
-			preload("res://assets/shared/boats/guerre_vide_e.png"),
-			preload("res://assets/shared/boats/guerre_vide_se.png"),
-			preload("res://assets/shared/boats/guerre_vide_s.png"),
-			preload("res://assets/shared/boats/guerre_vide_ne.png"),
-			preload("res://assets/shared/boats/guerre_vide_n.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_vide_e.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_vide_se.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_vide_s.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_vide_ne.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_vide_n.png"),
 		],
 		"monte": [
-			preload("res://assets/shared/boats/guerre_monte_e.png"),
-			preload("res://assets/shared/boats/guerre_monte_se.png"),
-			preload("res://assets/shared/boats/guerre_monte_s.png"),
-			preload("res://assets/shared/boats/guerre_monte_ne.png"),
-			preload("res://assets/shared/boats/guerre_monte_n.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_monte_e.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_monte_se.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_monte_s.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_monte_ne.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_monte_n.png"),
 		],
 		"archers": [
-			preload("res://assets/shared/boats/guerre_archers_e.png"),
-			preload("res://assets/shared/boats/guerre_archers_se.png"),
-			preload("res://assets/shared/boats/guerre_archers_s.png"),
-			preload("res://assets/shared/boats/guerre_archers_ne.png"),
-			preload("res://assets/shared/boats/guerre_archers_n.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_archers_e.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_archers_se.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_archers_s.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_archers_ne.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_archers_n.png"),
 		],
 		"melange": [
-			preload("res://assets/shared/boats/guerre_melange_e.png"),
-			preload("res://assets/shared/boats/guerre_melange_se.png"),
-			preload("res://assets/shared/boats/guerre_melange_s.png"),
-			preload("res://assets/shared/boats/guerre_melange_ne.png"),
-			preload("res://assets/shared/boats/guerre_melange_n.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_melange_e.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_melange_se.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_melange_s.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_melange_ne.png"),
+			preload("res://assets/civilizations/bretons/boats/guerre/guerre_melange_n.png"),
 		],
 	},
 }
 
 const PORTRAITS: Dictionary = {
-	"barque": preload("res://assets/shared/ui/portrait_barque.png"),
-	"transport": preload("res://assets/shared/ui/portrait_transport.png"),
-	"guerre": preload("res://assets/shared/ui/portrait_guerre.png"),
+	"barque": preload("res://assets/civilizations/bretons/boats/barque/portrait_barque.png"),
+	"transport": preload("res://assets/civilizations/bretons/boats/transport/portrait_transport.png"),
+	"guerre": preload("res://assets/civilizations/bretons/boats/guerre/portrait_guerre.png"),
 }
 
 ## La couleur du losange d'un bateau sans dessin.
@@ -635,17 +634,12 @@ func _draw() -> void:
 		var age: float = 1.0 - float(w[1]) / WAKE_LIFE
 		var at: Vector2 = (w[0] as Vector2) - position
 		var side: Vector2 = (w[2] as Vector2) * Vector2(1.0, 0.6) * (half.x * 0.28 + 26.0 * age)
-		var c := Color(FOAM, 0.55 * (1.0 - age))
-		draw_circle(at + side, 3.0 + 2.0 * age, c)
-		draw_circle(at - side, 3.0 + 2.0 * age, c)
-	if not aground:
-		var t: float = _bob / BOB_TIME
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
-		if velocity.length_squared() <= 1.0:
-			for k in 2:
-				var f: float = fmod(t + 0.5 * k, 1.0)
-				draw_arc(Vector2.ZERO, half.x * (0.62 + 0.4 * f), 0.0, TAU, 40, Color(FOAM, 0.35 * (1.0 - f)), 2.0)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		Foam.puff(self, at + side, age)
+		Foam.puff(self, at - side, age)
+	if not aground and velocity.length_squared() <= 1.0:
+		for k in 2:
+			var f: float = fmod(_bob / BOB_TIME + 0.5 * k, 1.0)
+			Foam.ring(self, Vector2.ZERO, half.x * (0.62 + 0.4 * f), f, true)
 	if _views().is_empty() and _hull.size() == 4:
 		var pts := PackedVector2Array()
 		for p: Vector2 in _hull:
@@ -655,11 +649,9 @@ func _draw() -> void:
 
 func _draw_sinking(half: Vector2) -> void:
 	var k: float = clampf(_death_time / SINK_TIME, 0.0, 1.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
 	for i in 3:
 		var f: float = fmod(k * 2.0 + i / 3.0, 1.0)
-		draw_arc(Vector2.ZERO, half.x * (0.3 + 0.9 * f), 0.0, TAU, 40, Color(FOAM, 0.6 * (1.0 - f) * (1.0 - k * 0.5)), 3.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		Foam.ring(self, Vector2.ZERO, half.x * (0.3 + 0.9 * f), f)
 
 ## Il s'enfonce : le dessin descend et l'eau le recouvre peu à peu.
 func _update_death(delta: float) -> void:

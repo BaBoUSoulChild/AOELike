@@ -1,9 +1,9 @@
 # La caserne
 
-![La caserne, en bois](res://assets/shared/buildings/barracks.png)
+![La caserne, en bois](res://assets/civilizations/bretons/buildings/barracks/barracks_article.png)
 
 ## Ce que c'est
-Une longue salle bretonne où s'entraînent les hommes d'armes, avec son étendard au mât, une cour d'entraînement, des mannequins de paille et un râtelier de lances. Elle produit le [soldat](soldat) et l'[archer](archer).
+Une longue salle bretonne où s'entraînent les hommes d'armes, avec son étendard qui flotte au mât, une cour d'entraînement, des mannequins de paille et un râtelier de lances. Elle produit le [soldat](soldat) et l'[archer](archer).
 
 ## Comment ça marche
 - Elle se [construit](construction) comme tout bâtiment, sur {caserne.emprise} m de côté. En bois : {caserne.cout}, {caserne.pv} points de vie. En [pierre](pierre) : {caserne.cout_pierre}, {caserne.pv_pierre} points de vie.
@@ -12,7 +12,7 @@ Une longue salle bretonne où s'entraînent les hommes d'armes, avec son étenda
 - Elle ne donne pas de places de [population](population) : il faut des [maisons](maison) pour loger les soldats.
 - Abîmée, elle se répare et s'entretient comme les autres bâtiments ([réparation](reparation), [entretien](entretien)).
 
-![La caserne en pierre](res://assets/shared/buildings/barracks_stone.png)
+![La caserne en pierre](res://assets/civilizations/bretons/buildings/barracks/barracks_stone_article.png)
 
 ## Ce que ça change
 Elle coûte plus cher que la Maison commune : bâtissez-la quand votre économie tourne.

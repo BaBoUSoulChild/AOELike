@@ -22,6 +22,8 @@ var secondary: bool = false
 ## quand la place manque sous la fiche (recette du sprint 13).
 var _grid: GridContainer
 var compact: bool = false
+## Trop de lignes pour l'écran (sprint 24) : la liste défile (molette ou doigt).
+var _scroll: ScrollContainer
 
 func _ready() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP  # un clic sur le menu ne donne pas d'ordre derrière
@@ -47,13 +49,19 @@ func _ready() -> void:
 	_grid.columns = 1
 	_grid.add_theme_constant_override("h_separation", 4)
 	_grid.add_theme_constant_override("v_separation", 3)
-	box.add_child(_grid)
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.scroll_deadzone = 10
+	_scroll.add_child(_grid)
+	box.add_child(_scroll)
 	for id: String in BuildingCatalog.buildable():
 		for mat: String in BuildingCatalog.materials(id):
 			var b := Button.new()
 			b.text = "%s · %s" % [BuildingCatalog.display_name_with(id, mat), Costs.text(BuildingCatalog.cost(id, mat))]
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.focus_mode = Control.FOCUS_NONE
+			b.mouse_filter = Control.MOUSE_FILTER_PASS  # un doigt qui glisse fait défiler la liste
 			b.add_theme_font_size_override("font_size", FONT_SIZE)
 			b.pressed.connect(func() -> void: build_requested.emit(id, mat))
 			_grid.add_child(b)
@@ -99,6 +107,18 @@ func set_compact(on: bool) -> void:
 				box.content_margin_bottom = 0.5
 				b.add_theme_stylebox_override(state, box)
 	reset_size()
+
+## Hauteur maximale du menu : au-delà, la liste défile. INF : pas de limite.
+func set_max_height(h: float) -> void:
+	var list: float = _grid.get_combined_minimum_size().y
+	var rest: float = get_combined_minimum_size().y - _scroll.get_combined_minimum_size().y
+	var scrolls: bool = rest + list > h
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if scrolls else ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.custom_minimum_size.y = maxf(0.0, h - rest) if scrolls else 0.0
+	reset_size()
+
+func is_scrolling() -> bool:
+	return _scroll.vertical_scroll_mode != ScrollContainer.SCROLL_MODE_DISABLED
 
 static func _key(id: String, mat: String) -> String:
 	return "%s:%s" % [id, mat]

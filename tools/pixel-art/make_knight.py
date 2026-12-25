@@ -33,6 +33,7 @@ sont réduits à leur taille d'affichage : relancer ce script tel quel donnerait
 des personnages trop petits. Ne pas le relancer avant de le passer au nouveau
 style.
 """
+import art_paths
 import argparse
 import math
 from pathlib import Path
@@ -41,8 +42,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[2]
-UNITS = ROOT / "assets/shared/units"
-UI = ROOT / "assets/shared/ui"
+UNITS = art_paths.UNITS
+UI = art_paths.UI
 
 FW, FH = 96, 100
 GROUND = (48, 93)  # pieds du cheval dans l'image

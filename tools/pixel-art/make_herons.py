@@ -9,14 +9,16 @@ n'ajoute que des habits, des coiffures et des outils :
 - kevin : blond presque blanc, coupe au bol, cape ardoise au héron, un harpon ;
 - lancier : un Héron, casque de fer, une longue lance ;
 - corentin : le vieux maître d'armes, cheveux et barbe gris, la bannière ;
+- corentin_libre, corentin_seau : lui encore, sans sa bannière ;
 - guide : on ne voit pas son visage, sous un capuchon prune.
 Ce sont des figurants (scenes/entities/extra.gd) : ils marchent, rien de plus.
 
-Écrit <qui>_walk_<direction>.png dans assets/shared/units/ (bandes de 4 images,
-cinq directions, les autres en miroir), et dans assets/shared/ui/ :
+Écrit <qui>_walk_<direction>.png dans assets/ (rangement : resources/dessins.cfg) (bandes de 4 images,
+cinq directions, les autres en miroir), et dans assets/ (idem)  :
 portrait_<qui>.png (aussi pour Nolwenn, Tanguy, Soizic et le pêcheur),
 far_<qui>.png (la tête vue de loin) et heron.png (le héron seul, blanc).
 """
+import art_paths
 import pathlib
 import sys
 
@@ -26,7 +28,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import make_far_heads as fh  # noqa: E402
 import make_humans_v2 as hm  # noqa: E402
 
-UI = hm.ROOT / "assets" / "shared" / "ui"
+UI = art_paths.UI
 VIEWS = ('s', 'se', 'e', 'ne', 'n')
 
 ## Le héron de Port-Héron, debout sur une patte, tourné vers la droite.
@@ -89,6 +91,17 @@ def pole(g, x):
 
 def nothing(_g, _x):
     pass
+
+
+def pail(g, x):
+    """Un seau plein, au bout du bras (quête 7)."""
+    for y in range(36, 41):
+        g.R(y, (x - 4 + (40 - y) // 2, "L"), (x + 5 - (40 - y) // 2, "L"))
+    g.R(41, (x - 5, "LIIIIIIIIIIL"))
+    for y in range(42, 53):
+        k = (y - 42) // 5
+        g.R(y, (x - 5 + k, "L" + ("M" if y in (44, 50) else "l") * (10 - 2 * k) + "L"))
+    g.R(53, (x - 3, "LLLLLLLL"))
 
 
 # ---------- les têtes et les habits ----------
@@ -239,6 +252,9 @@ LOOKS = {
                       'k': '#a880ac', '5': '#3c2742', '6': '#6a4470', '7': '#8a6290', 'Z': '#38264a'},
               'tool': nothing, 'extra': cowl},
 }
+## Corentin sans sa bannière (quêtes 5 et suivantes), les mains vides ou un seau
+## au bout du bras : la marche seule.
+SPARE = {'corentin_libre': nothing, 'corentin_seau': pail}
 ## Ceux de la ville : dans le jeu, ils gardent l'habit de leur métier.
 FACES = {
     'nolwenn': {'pal': _SOLDIER, 'tool': 'sword', 'helmet': True, 'extra': braid},
@@ -247,10 +263,50 @@ FACES = {
     'soizic': {'pal': dict(GREY, G='#5a3a5a', g='#96688e', f='#c096b4'), 'tool': 'axe', 'extra': bun},
     'pecheur': {'pal': {'G': '#33506a', 'g': '#5b86a4', 'f': '#92b8cc', 'H': '#4a3a3e', 'h': '#7a6660', 'j': '#9a867a', 'k': '#b8a498'},
                 'tool': 'axe', 'extra': cap},
+    'mineur': {'pal': {'H': '#5a2f26', 'h': '#8a4a34', 'j': '#ab6646', 'k': '#c98a5e'}, 'tool': 'axe', 'extra': moustache},
 }
 
 
 # ---------- les images ----------
+def seated():
+    """Corentin sur le sable (quête 4) : assis, une jambe raide devant lui, sans
+    sa bannière. Le buste est celui de la marche, posé au sol ; une image."""
+    look = LOOKS['corentin']
+    hm.LOOKS['corentin'] = dict(look, tool=nothing)
+    hm.use('corentin')
+    body = hm.strip('s').crop((hm.FRAME_W, 0, hm.FRAME_W * 2, hm.FRAME_H))
+    hm.LOOKS['corentin'] = look
+    top = body.crop((0, 0, hm.FRAME_W, 74))
+    im = Image.new('RGBA', (hm.FRAME_W, hm.FRAME_H))
+    im.alpha_composite(top, (0, 9))
+    ink = {'o': '#2c2a3c', 'b': '#5b5468', 'l': '#7d7688', 'w': '#e9e2d6', 'W': '#c5bcb2', 'k': '#3a3142'}
+    legs = ["..oooooooooooo..............",
+            ".obllllbbllbboooooo........",
+            "obllbbbbbblwwwlbbbooooo....",
+            "obbbbbbbbbbWwwWbbbbbkkko...",
+            ".oobbbbbooobWwWbbbbbkkkko..",
+            "...ooooo..ooooobbbbbkkkko..",
+            "...............ooooookkko..",
+            ".....................ooo..."]
+    for y, row in enumerate(legs):
+        for x, c in enumerate(row):
+            if c != '.':
+                im.putpixel((21 + x, 82 + y), hm.hx(ink[c]))
+    return im
+
+
+def dropped():
+    """La bannière au héron dans la gueule de Bao : la hampe, et le tissu mouillé
+    qui pend."""
+    flag = cloth().rotate(-90, expand=True)
+    im = Image.new('RGBA', (52, 28))
+    for x in range(52):
+        for y, c in enumerate(('#c8955f', '#9a6a45', '#5a3a30')):
+            im.putpixel((x, y + 1), hm.hx(c))
+    im.alpha_composite(flag, (24, 4))
+    return im
+
+
 def cloth():
     """Le tissu de la bannière portée, à la taille du jeu."""
     w, h = 22, 27
@@ -299,17 +355,25 @@ def main():
             made[who, v] = walk(who, v)
             made[who, v].save(hm.OUT / f"{who}_walk_{v}.png")
         fh.medal(fh.walker(who)).save(UI / f"far_{who}.png")
+    for who, tool in SPARE.items():
+        hm.LOOKS[who] = dict(LOOKS['corentin'], tool=tool)
+        hm.use(who)
+        for v in VIEWS:
+            made[who, v] = hm.strip(v)
+            made[who, v].save(hm.OUT / f"{who}_walk_{v}.png")
     heron().save(UI / "heron.png")
+    seated().save(hm.OUT / "corentin_assis.png")
+    dropped().save(hm.OUT / "bao_banniere.png")
     if "--sheet" in sys.argv:
-        out = Image.new('RGBA', (64 * 4 * 5, 92 * len(LOOKS) + 70), (150, 190, 120, 255))
-        for i, who in enumerate(LOOKS):
+        out = Image.new('RGBA', (64 * 4 * 5, 92 * (len(LOOKS) + len(SPARE)) + 70), (150, 190, 120, 255))
+        for i, who in enumerate([*LOOKS, *SPARE]):
             for j, v in enumerate(VIEWS):
                 out.alpha_composite(made[who, v], (256 * j, 92 * i))
         for i, who in enumerate([*LOOKS, *FACES]):
-            out.alpha_composite(Image.open(UI / f"portrait_{who}.png"), (68 * i, 92 * len(LOOKS) + 3))
+            out.alpha_composite(Image.open(UI / f"portrait_{who}.png"), (68 * i, 92 * len(made) // 5 + 3))
         for i, who in enumerate(LOOKS):
-            out.alpha_composite(Image.open(UI / f"far_{who}.png"), (560 + 34 * i, 92 * len(LOOKS) + 16))
-        out.alpha_composite(heron(), (720, 92 * len(LOOKS) + 20))
+            out.alpha_composite(Image.open(UI / f"far_{who}.png"), (560 + 34 * i, 92 * len(made) // 5 + 16))
+        out.alpha_composite(heron(), (720, 92 * len(made) // 5 + 20))
         out.save(sys.argv[sys.argv.index("--sheet") + 1])
 
 

@@ -1,6 +1,6 @@
 # Le raid par la mer
 
-![Une barque de pillards](res://assets/shared/ui/portrait_barque_pillards.png)
+![Une barque de pillards](res://assets/civilizations/bretons/boats/barque_pillards/portrait_barque_pillards.png)
 
 ## Ce que c'est
 Des pillards qui arrivent en barque, sous une voile rouge à tête de mort, et débarquent sur une plage. On en voit en **Survie**, où certaines [vagues](vagues) viennent par la mer, et en **Conquête**, où le [camp ennemi](camp-ennemi) a son port.

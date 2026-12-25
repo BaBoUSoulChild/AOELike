@@ -1,6 +1,6 @@
 # La forge
 
-![](res://assets/shared/buildings/forge.png)
+![](res://assets/civilizations/bretons/buildings/forge/forge.png)
 
 ## Ce que c'est
 Un atelier trapu sous un toit de tuiles rousses, avec sa grosse cheminée, son foyer qui rougeoie, son enclume et son tas de lingots bleu glacier. On y forge des armes et des armures en [métal céleste](meteorites), le métal tombé du ciel, pour les [soldats](soldat), les [archers](archer) et les [chevaliers](chevalier).

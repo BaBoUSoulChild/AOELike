@@ -17,6 +17,7 @@ var _narration_choice: OptionButton
 var _bubbles_choice: OptionButton
 var _music_choice: OptionButton
 var _sfx_choice: OptionButton
+var _nature_choice: OptionButton
 ## La musique de l'écran titre : le thème du village, sans la basse.
 var music: Music = null
 var _icons_choice: OptionButton
@@ -44,7 +45,7 @@ const CLIMATE_HELP: String = "Un seul climat par carte : il décide des saisons,
 const SEED_HELP: String = "Une même graine donne toujours la même carte. Vide : une carte au hasard.\nLa graine de la partie s'affiche dans son menu, avec « Rejouer cette carte »."
 const DIFFICULTY_HELP: String = "Survie et Conquête : le nombre et la force des pillards.\nSurvie, Facile : 5 vagues, la première après 10 minutes ; Normale : 10 vagues ; Difficile : 10 vagues plus tôt et plus fortes.\nConquête : plus de gardes au camp ennemi, des attaques plus tôt et plus fortes."
 const APOCALYPSE_HELP: String = "Séismes et autres catastrophes, en Survie, en Conquête et en Village paisible (en mode Cataclysme, on les déclenche soi-même).\nRares : une toutes les 40 à 60 minutes ; normales : 25 à 40 ; fréquentes : 12 à 20. Jamais avant 20 minutes de jeu."
-const SOUND_HELP: String = "Musique et bruitages en 8 bits, fabriqués par le jeu. La musique suit la partie : le jour, la nuit, l'alerte, le combat, la victoire. Les bruitages s'entendent près de ce que l'on regarde."
+const SOUND_HELP: String = "Musique et bruitages en 8 bits, fabriqués par le jeu. La musique suit la partie : le jour, la nuit, l'alerte, le combat, la victoire. Les bruitages s'entendent près de ce que l'on regarde. La nature : oiseaux, grillons, pluie et vent."
 const BUBBLES_HELP: String = "Toutes : les personnages disent ce qu'ils ressentent et répondent aux ordres.\nImportantes : douleur, peur, deuil, et leur réponse quand on clique sur eux.\nAucune : ils se taisent."
 
 var backdrop: TitleBackdrop = null
@@ -394,9 +395,13 @@ func _build_settings_panel() -> void:
 	_music_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_music_level(i)
 		Music.apply_volumes())
-	_sfx_choice = _add_choice(box, "Bruitages", Settings.SFX_LABELS, Settings.sfx_level, SOUND_HELP)
+	_sfx_choice = _add_choice(box, "Bruitages", Settings.SFX_LABELS, Settings.sfx_level, "")
 	_sfx_choice.item_selected.connect(func(i: int) -> void:
 		Settings.set_sfx_level(i)
+		Music.apply_volumes())
+	_nature_choice = _add_choice(box, "Nature", Settings.SOUND_LABELS, Settings.nature_level, SOUND_HELP)
+	_nature_choice.item_selected.connect(func(i: int) -> void:
+		Settings.set_nature_level(i)
 		Music.apply_volumes())
 	# icônes d'action au-dessus des villageois (#151)
 	_icons_choice = _add_choice(box, "Icônes", ["Affichées", "Cachées"] as Array[String], 0 if Settings.action_icons else 1, ICONS_HELP)

@@ -300,7 +300,9 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : 10 s plus tard, le fracas de la vague ; l'eau envahit la terre avec une crête d'écume, plus loin face au centre qu'aux bouts ; le panneau attend que l'eau soit retirée.
 - B3 : une maison en bois près du rivage est abîmée, une en pierre moins ; un villageois pris par l'eau est emporté vers l'intérieur et blessé ; à l'abri (« Alarme »), rien.
 - B4 : construire une ligne de digues (la pose recommence pour la tuile suivante ; les tuiles se relient) : une vague de force 2 s'arrête devant ; une vague de force 4 les fait céder, l'eau passe moins loin ; le toast dit combien ont tenu ou cédé.
-- B5 : l'eau se retire, la boue reste et sèche peu à peu ; on y marche plus lentement ; toasts du bilan et du bois flotté et des poissons, qu'un villageois ramasse.
+- B5 : l'eau se retire, la boue reste et sèche peu à peu ; on y marche plus lentement ; toasts du bilan et du bois flotté, des poissons et des coquillages, qu'un villageois ramasse.
+- B5 bis (#285) : une ferme près du rivage, inondée mais debout : toast « Limon fertile sur 1 ferme… », le narrateur l'explique, la fiche de la ferme dit « Limon fertile : +50 %, encore 10:00 » et le temps descend ; une ferme hors de l'eau n'a rien.
+- B5 ter (#286) : les tas de coquillages (rose, lilas, crème, un escargot de mer corail, sur un peu de sable) se distinguent des poissons au téléphone ; sauvegarder, recharger : les tas sont encore là, avec le même dessin.
 - B6 : sauvegarder pendant la vague, recharger : elle reprend là où elle en était.
 - Captures en jeu du 21/12 : `/mnt/project-files/recette-tsunami/`.
 
@@ -449,6 +451,52 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : film du voyage ; images de la carte et de Port-Héron.
 - B3 (en ligne) : le PO, au téléphone : ouvrir la carte, partir à Port-Héron avec quelques habitants, fermer le jeu, « Continuer », revenir.
 
+## Mode Histoire : chapitre 2, quêtes 3 et 4 (#269, 23/12)
+
+- A : `test_story_digue` (la digue d'un tap, le chantier jusqu'au bout, l'îlot, les archers, les barques, Kevin au mur, Corentin oublié, la bannière, reprise et quête passée), `test_story_kevin`, `test_story`, `test_world` (une partie d'avant reprend à la quête 3).
+- B2 : film des deux quêtes, au temps de lecture réel.
+- B3 (en ligne) : le PO, au téléphone : poser la digue du doigt, poster les archers, mener le navire de guerre.
+
+## Mode Histoire : chapitre 2, quêtes 5 à 8 (#269, 23/12)
+
+- A : `test_story_fumee` (les quatre quêtes de bout en bout, avec les voyages vers l'îlot et retour, puis une visite de l'îlot vide), `test_story_passer` (chaque quête passée sans y toucher ; reprises sur l'îlot et la nuit du pillage), `test_story_digue`, `test_story_kevin`, `test_story`, `test_world`.
+- B2 : film des quatre quêtes, au temps de lecture réel.
+- B3 (en ligne) : le PO, au téléphone : soutenir Corentin jusqu'à l'hôpital, embarquer l'armée, abattre les tentes, éteindre les trois feux, trouver la cabane.
+
+## Mode Histoire : les niveaux d'Ewen (décisions 114 et 116, 23/12)
+
+- A : `test_story` (niveau 1 au début, 2 après l'entraînement, 3 avant l'assaut, la fiche, la notification, une partie d'avant ramenée au niveau de sa quête), `test_story_kevin`, `test_story_digue`, `test_story_fumee`, `test_story_passer`, `test_world`, `test_save`.
+- B3 (en ligne) : le PO, au téléphone : l'assaut paraît-il plus tendu, sans être plus long ?
+
+## Mode Histoire : chapitre 2, quêtes 9 à 11 (#269, 23/12)
+
+- A : `test_story_duel`, `test_story_vague`, `test_story_depart` (une quête chacun, de bout en bout, à 12, 20 et 60 images par seconde), `test_story_sauter` (quêtes passées ; reprises à bord, au chantier et sur le quai), `test_story_quitter` (l'histoire quittée, la mer au loin), puis `test_story_fumee`, `test_story_passer`, `test_story_digue`, `test_story_kevin`, `test_story`, et les tests des tsunamis, digues et bateaux.
+- B2 : film des trois quêtes, au temps de lecture réel.
+- B3 (en ligne) : le PO, au téléphone : mener le navire de guerre, le duel, la digue en rond avant la vague, l'échange au marché, le départ.
+
+## Sprint pilote (#207 #285 #286, 24/12)
+
+- A : `test_place_buttons`, `test_silt`, `test_shells`, puis `test_construction`, `test_fold_panels`, `test_tsunami`, `test_farm`, `test_save`, `test_encyclopedia`, `test_narrator`.
+- B1 (#207) : au doigt, « Construire », une maison, un tap sur l'herbe : « ✓ Poser » en vert et « ✕ Annuler » en rouge, en bas au centre ; ni la barre d'aide, ni la mini-carte, ni le narrateur ne les couvrent ; un tap sur un arbre ou un bâtiment : « Poser » devient gris et ne pose rien.
+- B2 (#285, #286) : le tsunami, étapes B5 bis et B5 ter de [sa section](#le-tsunami-et-la-digue-76-décision-89).
+- B3 (en ligne) : le PO, sur son téléphone : la taille des deux boutons, les coquillages et les poissons qu'on distingue du premier coup d'œil.
+
+## Sprint 24 : défendre et prévoir (#193 #78 #48, 25/12)
+
+- A : `test_palisade`, `test_observatory`, `test_loaded_walk`, puis `test_dike`, `test_enemy_camp`, `test_construction`, `test_research`, `test_apocalypses`, `test_witch`, `test_villager_art`, `test_save`, `test_encyclopedia`, `test_narrator`.
+- B1 (#193) : « Construire », Palissade, glisser la souris : la ligne de fantômes suit, l'aide dit le nombre et le prix ; au relâchement, les chantiers se posent et les bâtisseurs se répartissent. Une porte posée sur un tronçon le remplace, s'ouvre devant un villageois et se referme derrière lui. Le menu « Construire » défile à la molette.
+- B2 (#78) : l'Astronomie découverte, bâtir l'observatoire, y envoyer un villageois (refus expliqué) puis un artisan (il entre). À l'annonce : le toast avec la force et le délai, le cercle en tirets sur la carte et la mini-carte, la fiche qui dit la même chose.
+- B3 (#48) : envoyer un villageois au bois, puis à l'or : au retour, ses jambes bougent et sa charge se voit, quelle que soit la direction.
+- B4 (en ligne) : le PO, sur ordinateur et sur son téléphone : tracer une palissade au doigt (un tap au départ, un tap plus loin), faire défiler le menu « Construire », lire la zone annoncée.
+
+## Sprint 25 : ranger et commercer (#91 #87 #59, 25/12)
+
+- A : batterie complète (881 dessins déplacés : tout le jeu est concerné), dont `test_art_paths`, `test_currency`, `test_ambient_sound`.
+- B1 (#91) : dans le navigateur, lancer une partie de Survie et le mode Histoire : aucun dessin ne manque (ni bloc de couleur, ni erreur de chargement dans la console).
+- B2 (#87) : la Monnaie découverte, fiche du marché : frapper des pièces, le trésor paraît dans le bandeau. Une minute après, le marchand et son âne viennent du bord de la carte ; acheter, vendre, le voir repartir.
+- B3 (#59) : le son sort dans le navigateur ; menu de la partie, « Nature » coupée puis forte.
+- B4 (en ligne) : le PO, à l'oreille : les oiseaux au matin, les grillons à la nuit, la pluie et le vent ; dire s'ils sont trop forts ou trop présents.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')
@@ -470,3 +518,32 @@ Sprint 13 : grève, départ et contagion (couverts par les tests automatiques : 
 Sprint 15 : la fluidité réelle (le rendu logiciel de la recette ne la mesure pas : à vérifier sur un vrai navigateur).
 Sprint 16 : une partie de Survie jouée en entier jusqu'à la victoire (30 minutes ; couverte par `test_waves`).
 Sprint 17 : le tutoriel au doigt (consignes et flèches vérifiées par `test_tutorial`, V1 sur ordinateur, téléphone en bêta).
+
+## Les poissons en pixel art (25/12)
+- A : `test_fishing` (dessins, directions).
+- B1 : quête « Partir en mer », zoom au plus près : les poissons du banc ont une tête, des nageoires et une queue qui bat, et regardent où ils nagent ; celui qui saute et celui de la ligne sont argentés.
+- B2 : les ronds dans l'eau et le sillage d'une barque sont en gros pixels, comme les reflets de l'eau, et se défont sans devenir transparents ; l'écume ne tremble pas quand la barque avance.
+
+## La chasse aux courbes lisses (25/12)
+- A : `test_pixels`.
+- B1 : zoom au plus près sur un pêcheur : le fil est en escalier, d'un pixel de large.
+- B2 : mode Cataclysme, chaque catastrophe à la force 5 : failles, eau qui y entre, tornade, météorites et cratères sont en gros pixels ; pas de saccade quand la faille s'ouvre.
+- B3 : vue de loin : médaillons ronds, bord de la couleur du camp bien visible. Les trois visages d'humeur se distinguent.
+
+## Mode Histoire : la bannière sous un buisson (24/12)
+
+- A : `test_story_banniere` (un buisson plein, un buisson cueilli, une maison sur la bannière : Ewen y va et la quête avance), puis tous les `test_story_*`.
+- B3 (en ligne) : le PO, au téléphone : reprendre sa partie à « Six voiles grises » et toucher la bannière.
+
+## Mode Histoire : le cadre de la quête, plus petit (25/12)
+
+- A : `test_story_bandeau` (taille du cadre sur trois quêtes et avec la plus longue consigne, blason inchangé, boutons, « ⋯ », notifications dessous).
+- B3 (en ligne) : le PO, au téléphone : lire la consigne, toucher chaque bouton, ouvrir « ⋯ ».
+
+## Les démarches et l'entraînement (25/12)
+
+- A : `test_gaits` (dessins, choix de la démarche, séance), `test_loaded_walk`, `test_training`.
+- B1 : envoyer un groupe au loin : il court, puis marche en arrivant ; l'envoyer tout près : il marche. Le chevalier galope.
+- B2 : attaquer un pillard ou un sanglier : l'arme brandie, la poussière et les traits de vitesse jusqu'au contact, puis les coups habituels.
+- B3 : « S'entraîner » sur plusieurs métiers à la fois : ils font les mêmes exercices ensemble, l'outil posé.
+- B4 : un villageois chargé garde sa charge en main quand on l'envoie au loin.

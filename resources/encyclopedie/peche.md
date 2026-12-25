@@ -1,7 +1,7 @@
 # La pêche
 
 ## Ce que c'est
-De la [nourriture](nourriture) prise dans l'eau. Des ronds, des ombres qui tournent et des éclats d'argent signalent les bancs de poissons : le long de la côte, dans les lacs, et de plus gros au large.
+De la [nourriture](nourriture) prise dans l'eau. Des ronds, des poissons bleus qui tournent et des éclats d'argent signalent les bancs de poissons : le long de la côte, dans les lacs, et de plus gros au large.
 
 ## Comment ça marche
 - **À la ligne** : sélectionnez un habitant, puis clic droit sur un banc proche de la rive. Il s'installe sur la plage, à {peche.ligne} m du banc au plus, et prend {peche.prise} nourriture toutes les {peche.attente_min} à {peche.attente_max} secondes. Chargé, il dépose son poisson à la [Maison commune](town-center) ou au [port de pêche](port-de-peche), le plus proche des deux, puis il revient.

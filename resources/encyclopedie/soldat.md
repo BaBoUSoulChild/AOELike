@@ -1,6 +1,6 @@
 # Le soldat
 
-![](res://assets/shared/units/soldier.png)
+![](res://assets/civilizations/bretons/units/soldier/soldier.png)
 
 ## Ce que c'est
 Le premier homme d'armes du village. Cotte d'armes blanche semée d'hermine, casque d'acier, épée au poing : il est fait pour se battre.

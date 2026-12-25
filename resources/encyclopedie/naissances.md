@@ -1,6 +1,6 @@
 # Naissances et arrivées
 
-![Un marcassin, roux clair rayé de beige](res://assets/shared/units/boarlet_idle_e.png)
+![Un marcassin, roux clair rayé de beige](res://assets/shared/animals/boar/boarlet_idle_e.png)
 
 ## Ce que c'est
 Les animaux vieillissent et meurent comme les humains. Pour que la carte ne se vide pas, des petits naissent, et de nouveaux animaux arrivent par le bord de la carte.
@@ -13,7 +13,7 @@ Les animaux vieillissent et meurent comme les humains. Pour que la carte ne se v
 - À la tombée de la nuit, un petit groupe entre parfois par le bord de la carte : {faune.arrivee_chance} % de chance, {faune.arrivee_chance_rare} % quand la faune a fondu de moitié. Une meute nouvelle s'installe autour d'un arbre libre, loin du village.
 - Jamais plus de {faune.plafond} animaux sur la carte.
 
-![Un faon, tacheté de blanc](res://assets/shared/units/fawn_idle.png)
+![Un faon, tacheté de blanc](res://assets/shared/animals/deer/fawn_idle.png)
 
 ## Ce que ça change
 La [chasse](chasse) ne vide plus la carte pour toujours : le gibier revient. Mais une meute qui grandit, ou qui arrive, peut s'installer sur le chemin de vos récolteurs.

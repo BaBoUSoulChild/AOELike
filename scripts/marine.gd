@@ -611,6 +611,7 @@ func tsunami_struck(ts: Tsunami) -> void:
 		if p.is_own():
 			ts.tally["ports"] = int(ts.tally["ports"]) + 1
 		var dmg: float = game.tsunami_damage(p, ts.magnitude, 1.0) * Tsunami.num("rive", 1.5)
+		dmg = ts.blow(dmg, p.health.hp)
 		if dmg * p.destruction_coefficient() >= p.health.hp:
 			p.collapse()
 			if not p.is_own():
@@ -628,13 +629,13 @@ func tsunami_struck(ts: Tsunami) -> void:
 		if own:
 			ts.tally["bateaux"] = int(ts.tally["bateaux"]) + 1
 		b.beached = from_shore < Tsunami.num("bateau_large_metres", 30.0)
-		b.take_damage(b.health.max_hp * share, null)
+		b.take_damage(ts.blow(b.health.max_hp * share, b.health.hp), null)
 		if b.is_dead():
 			if own:
 				ts.tally["bateaux_perdus"] = int(ts.tally["bateaux_perdus"]) + 1
 		else:
 			b.beached = false
-			if from_shore <= Tsunami.num("bateau_cote_metres", 15.0) and _throw_ashore(b, ts.magnitude) and own:
+			if not ts.gentle and from_shore <= Tsunami.num("bateau_cote_metres", 15.0) and _throw_ashore(b, ts.magnitude) and own:
 				ts.tally["bateaux_echoues"] = int(ts.tally.get("bateaux_echoues", 0)) + 1
 	for s: Shoal in shoals:
 		if not s.offshore and _in_path(ts, s.position):
@@ -743,6 +744,15 @@ func select(list: Array[Boat]) -> void:
 		if is_instance_valid(b) and not b.is_dead():
 			b.set_selected(true)
 			selected.append(b)
+			if not b.tree_exiting.is_connected(_on_selected_gone):
+				b.tree_exiting.connect(_on_selected_gone.bind(b))
+
+## Un bateau retiré de la carte (celui de Kevin, à la fin d'une quête) quitte
+## la sélection : la fiche et la consigne lisaient un bateau libéré.
+func _on_selected_gone(boat: Boat) -> void:
+	selected.erase(boat)
+	if panel != null:
+		panel.show_boats(selected.duplicate())
 
 func deselect() -> void:
 	for b: Variant in selected:
@@ -1005,7 +1015,7 @@ func to_dict() -> Dictionary:
 
 ## Les barques de pillards encore à flot, dans l'ordre de la sauvegarde.
 func sailing_raid_boats() -> Array[RaidBoat]:
-	return raid_boats.filter(func(b: Variant) -> bool: return is_instance_valid(b) and not (b as RaidBoat).is_dead())
+	return raid_boats.filter(func(b: Variant) -> bool: return is_instance_valid(b) and not b is HeronBoat and not (b as RaidBoat).is_dead())
 
 ## Le rang de ce bateau dans la sauvegarde, pour y remettre ses occupants.
 func index_of(boat: Boat) -> int:

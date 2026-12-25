@@ -41,8 +41,7 @@ static func sheet(id: String) -> Dictionary:
 	return sheets().get(id, {})
 
 ## Les bâtiments du menu de construction, dans l'ordre du fichier (sans
-## ceux marqués « constructible = false », comme la palissade du camp
-## ennemi, #80).
+## ceux marqués « constructible = false », comme la hutte de la sorcière).
 static func buildable() -> Array[String]:
 	var out: Array[String] = []
 	for id: String in sheets().keys():
@@ -58,6 +57,10 @@ static func required_technique(id: String) -> String:
 static func is_unlocked(id: String) -> bool:
 	var t: String = required_technique(id)
 	return t == "" or Techniques.is_known(t)
+
+## Vrai pour un mur, qui se pose en ligne, un tronçon par tuile (#76, #193).
+static func is_in_line(id: String) -> bool:
+	return bool(sheet(id).get("en_ligne", false))
 
 static func display_name(id: String) -> String:
 	return str(sheet(id).get("nom", id))
@@ -184,6 +187,8 @@ static func instantiate(id: String, _material: String = "bois") -> Building:
 			return Library.new()
 		"forge":
 			return Forge.new()
+		"observatoire":
+			return Observatory.new()
 		"marche":
 			return Market.new()
 		"abri":
@@ -192,8 +197,12 @@ static func instantiate(id: String, _material: String = "bois") -> Building:
 			return Port.new(id)
 		"hutte_sorciere":
 			return WitchHut.new()
+		"tente_heron":
+			return HeronTent.new()
 		"palissade":
 			return Palisade.new()
+		"porte_palissade":
+			return PalisadeGate.new()
 		"digue":
 			return Dike.new()
 		"porte_digue":

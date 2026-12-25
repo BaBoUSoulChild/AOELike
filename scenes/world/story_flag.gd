@@ -8,7 +8,7 @@ class_name StoryFlag
 ## Dessin du tissu : tools/pixel-art/make_crest.py.
 
 const MARGIN: float = 10.0
-const CLOTH: Texture2D = preload("res://assets/shared/ui/banniere_ewen.png")
+const CLOTH: Texture2D = preload("res://assets/story/ewen/banniere_ewen.png")
 const POLE: float = 90.0
 ## L'ondulation gagne vers le bas : en pixels, et en tours par seconde.
 const SWAY: float = 2.0
@@ -39,12 +39,10 @@ func _process(delta: float) -> void:
 	queue_redraw()
 
 func _draw() -> void:
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
-	draw_circle(Vector2.ZERO, 9.0, Color(0.25, 0.12, 0.25, 0.3))
-	draw_set_transform(Vector2.ZERO)
+	Pixels.disc(self, Vector2.ZERO, 9.0, 4.5, Color(0.25, 0.12, 0.25, 0.3))
 	draw_rect(Rect2(-2.0, -POLE, 4.0, POLE), WOOD)
 	draw_rect(Rect2(-2.0, -POLE, 1.0, POLE), WOOD_LIGHT)
-	draw_circle(Vector2(0.0, -POLE - 2.0), 3.5, GOLD)
+	Pixels.disc(self, Vector2(0.0, -POLE - 2.0), 4.0, 4.0, GOLD)
 	var size: Vector2 = CLOTH.get_size()
 	var top: float = -POLE + 6.0
 	draw_rect(Rect2(-size.x * 0.5 - 3.0, top - 3.0, size.x + 6.0, 3.0), WOOD_LIGHT)

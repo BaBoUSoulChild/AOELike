@@ -134,24 +134,27 @@ static func capture(game: Node, gone: Array[Human] = []) -> Dictionary:
 	d["deja_dit"] = game._narrator._seen.keys()
 	d["meteo"] = [int(game.weather.current), game.weather.time_left] if game.weather != null else []
 	d["reserves"] = {"bois": game._wood, "pierre": game._stone, "or": game._gold, "nourriture": game._food,
-		"metal": game._metal, "metal_vu": game._metal_seen}
+		"metal": game._metal, "metal_vu": game._metal_seen,
+		"pieces": game._coins, "pieces_vues": game._coins_seen}
 	d["bilan"] = game.tally.duplicate()
 	# la recherche (#85) : les techniques connues, celle en cours
 	d["recherche"] = Techniques.to_dict()
 	# le marché : le cours de l'or
 	d["marche"] = Trade.to_dict()
+	# le marchand de passage (#87)
+	d["marchand"] = game.caravan.to_dict()
 	d["renouvellement"] = game.auto_renew
 	d["camera"] = [v2(game._camera.position), game._camera.zoom.x]
-	# ressources : arbres, rochers, baies (pas les champs, gardés avec leur
-	# ferme, ni les carcasses)
+	# ressources : arbres, rochers, baies, tas de débris (pas les champs,
+	# gardés avec leur ferme, ni les carcasses)
 	var res: Array = []
 	for child: Node in game._units_container.get_children():
 		var n := child as ResourceNode
-		if n == null or n.is_queued_for_deletion() or n.farm != null or (n.resource_type == ResourceNode.Type.FOOD and not n.berries):
+		if n == null or n.is_queued_for_deletion() or not n.holds_tile():
 			continue
 		res.append({"t": vi(tile_of(n)), "type": int(n.resource_type), "q": n.quantity, "vide": n.is_depleted(),
 			"taille": n.tree_size, "espece": n.tree_species, "baies": n.berries, "penche": n.knocked,
-			"debris": n.debris})
+			"debris": n.debris, "coquillages": n.shells})
 	d["ressources"] = res
 	# les failles des séismes (#74) : elles restent toute la partie
 	var faults: Array = []
@@ -200,6 +203,8 @@ static func capture(game: Node, gone: Array[Human] = []) -> Dictionary:
 			e["port"] = (b as Port).to_dict()
 		if b is Farm and (b as Farm).field != null and is_instance_valid((b as Farm).field):
 			e["champ"] = (b as Farm).field.quantity if not (b as Farm).field.is_depleted() else 0
+		if b is Farm and (b as Farm).is_silted():
+			e["limon"] = (b as Farm).silt_left
 		bs.append(e)
 	d["batiments"] = bs
 	# humains du joueur
@@ -312,6 +317,9 @@ static func _human(game: Node, h: Human) -> Dictionary:
 	# forgeron (#86), et l'équipement en métal céleste
 	if h.is_in_forge() and not h.get_forge().tiles.is_empty():
 		e["forge"] = vi(h.get_forge().tiles[0])
+	# astronome à l'observatoire (#78)
+	if h.get_workshop() is Observatory and not h.get_workshop().tiles.is_empty():
+		e["observatoire"] = vi(h.get_workshop().tiles[0])
 	# à bord d'un bateau (#223)
 	if h.is_aboard():
 		e["bateau"] = game.marine.index_of(h.get_boat())
@@ -439,11 +447,14 @@ static func _apply_place(game: Node, d: Dictionary) -> void:
 	game._gold = int(st.get("or", game._gold))
 	game._metal = int(st.get("metal", 0))
 	game._metal_seen = bool(st.get("metal_vu", game._metal > 0))
+	game._coins = int(st.get("pieces", 0))
+	game._coins_seen = bool(st.get("pieces_vues", game._coins > 0))
 	game._food = int(st.get("nourriture", game._food))
 	Trade.load_dict(d.get("marche", {}))
 	game.auto_renew = bool(d.get("renouvellement", false))
 	_apply_resources(game, d.get("ressources", []))
 	_apply_buildings(game, d.get("batiments", []))
+	game.caravan.load_dict(d.get("marchand", {}))
 	for f: Variant in d.get("failles", []):
 		if f is Dictionary:
 			game.restore_fault(f)
@@ -486,20 +497,22 @@ static func _apply_resources(game: Node, saved: Array) -> void:
 	var by_tile: Dictionary = {}
 	for child: Node in game._units_container.get_children():
 		var n := child as ResourceNode
-		if n != null and n.farm == null and not n.fish and not (n.resource_type == ResourceNode.Type.FOOD and not n.berries):
+		if n != null and n.holds_tile():
 			by_tile[tile_of(n)] = n
 	var kept: Dictionary = {}
 	for e: Dictionary in saved:
 		var t: Vector2i = to_vi(e.get("t"))
 		var n: ResourceNode = by_tile.get(t, null)
 		var debris: bool = bool(e.get("debris", false))
+		# les coquillages (#286) : absents des anciennes sauvegardes
+		var shells: bool = bool(e.get("coquillages", false))
 		if n == null or int(n.resource_type) != int(e.get("type", -1)) or n.berries != bool(e.get("baies", false)) \
-				or n.debris != debris:
+				or n.debris != debris or n.shells != shells:
 			if n != null:
 				_remove_resource(game, n)
 			n = game._add_resource(int(e.get("type", 0)) as ResourceNode.Type, t, bool(e.get("baies", false)),
 				str(e.get("taille", TreeSizes.DEFAULT)), str(e.get("espece", TreeSizes.DEFAULT_SPECIES)),
-				maxi(1, int(e.get("q", 1))) if debris else 0)
+				maxi(1, int(e.get("q", 1))) if debris else 0, 0, shells)
 		kept[n] = true
 		var q: int = int(e.get("q", n.quantity))
 		if bool(e.get("vide", false)) or q <= 0:
@@ -575,6 +588,9 @@ static func _apply_buildings(game: Node, saved: Array) -> void:
 				field.collect(1)
 			else:
 				field.quantity = q
+		# le limon d'un tsunami (#285) : absent des anciennes sauvegardes
+		if b is Farm:
+			(b as Farm).silt_left = maxf(0.0, float(e.get("limon", 0.0)))
 
 static func _building_at(game: Node, t: Vector2i) -> Building:
 	for b: Building in game._buildings:
@@ -602,6 +618,10 @@ static func _apply_humans(game: Node, saved: Array) -> void:
 			var forge := _building_at(game, to_vi(e.get("forge"))) as Forge
 			if forge != null and forge.is_open():
 				h.enter_workshop(forge)
+		if e.has("observatoire"):
+			var observatory := _building_at(game, to_vi(e.get("observatoire"))) as Observatory
+			if observatory != null and observatory.is_open():
+				h.enter_workshop(observatory)
 		var berth: int = int(e.get("bateau", -1))
 		if berth >= 0 and berth < game.marine.boats.size():
 			h.enter_boat(game.marine.boats[berth])

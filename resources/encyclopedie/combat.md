@@ -1,6 +1,6 @@
 # Le combat
 
-![Le coup de hache, en six temps : il prend son élan, la hache brille, elle part, elle touche, elle rebondit, il se remet en garde](res://assets/shared/units/villager_attack_e.png)
+![Le coup de hache, en six temps : il prend son élan, la hache brille, elle part, elle touche, elle rebondit, il se remet en garde](res://assets/civilizations/bretons/units/villager/villager_attack_e.png)
 
 ## Ce que c'est
 Les personnages peuvent s'attaquer : vos villageois contre les animaux, vos soldats contre [les ennemis](ennemis).

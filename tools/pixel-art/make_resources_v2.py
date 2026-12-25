@@ -17,6 +17,7 @@ Chaque dessin est fait à sa taille d'affichage, montré à l'échelle 1
     python3 -B tools/pixel-art/make_resources_v2.py [--planche APERCU.png]
 """
 
+import art_paths
 import argparse
 import importlib.util
 import math
@@ -26,7 +27,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-RES = ROOT / "assets/shared/resources"
+RES = art_paths.RESOURCES
 
 _spec = importlib.util.spec_from_file_location("trees", Path(__file__).with_name("make_trees_v2.py"))
 trees = importlib.util.module_from_spec(_spec)

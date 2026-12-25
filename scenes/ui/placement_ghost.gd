@@ -38,11 +38,33 @@ func set_valid(value: bool) -> void:
 	_sprite.modulate = Color(c.lerp(Color.WHITE, 0.5), SPRITE_ALPHA)
 	queue_redraw()
 
+## Une ligne de tronçons (#193) : le centre de chaque case (à l'écran) -> vrai si
+## l'on y bâtit, faux si elle est prise. Vide : le fantôme seul.
+var _line: Dictionary = {}
+
+func set_line(marks: Dictionary) -> void:
+	if marks.is_empty() and _line.is_empty():
+		return
+	_line = marks
+	if _sprite != null:
+		_sprite.visible = _line.is_empty()
+	queue_redraw()
+
+## Combien de tronçons la ligne poserait.
+func line_count() -> int:
+	return _line.values().count(true)
+
 func _draw() -> void:
-	var c: Color = OK_COLOR if valid else BAD_COLOR
-	var pts := PackedVector2Array([Vector2(-half.x, 0.0), Vector2(0.0, -half.y),
-		Vector2(half.x, 0.0), Vector2(0.0, half.y)])
-	draw_colored_polygon(pts, Color(c, FILL_ALPHA))
+	if _line.is_empty():
+		_draw_tile(Vector2.ZERO, valid)
+	for at: Vector2 in _line:
+		_draw_tile(at - position, _line[at])
+
+func _draw_tile(at: Vector2, ok: bool) -> void:
+	var c: Color = OK_COLOR if ok else BAD_COLOR
+	var pts := PackedVector2Array([at + Vector2(-half.x, 0.0), at + Vector2(0.0, -half.y),
+		at + Vector2(half.x, 0.0), at + Vector2(0.0, half.y)])
+	Pixels.fill(self, pts, Color(c, FILL_ALPHA), 2)
 	var closed: PackedVector2Array = pts.duplicate()
 	closed.append(pts[0])
-	draw_polyline(closed, c, 2.0)
+	Pixels.path(self, closed, c, 2.0, 2)

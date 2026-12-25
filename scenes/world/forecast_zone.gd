@@ -26,10 +26,14 @@ func setup(g: Node2D) -> void:
 
 ## Les apocalypses dont la zone est connue.
 func events() -> Array[Apocalypses.Event]:
+	return known(game.apocalypses if game != null else null)
+
+## Les mêmes, dans l'ordre du choc.
+static func known(plan: Apocalypses) -> Array[Apocalypses.Event]:
 	var out: Array[Apocalypses.Event] = []
-	if game == null or game.apocalypses == null:
+	if plan == null:
 		return out
-	for e: Apocalypses.Event in game.apocalypses.announced():
+	for e: Apocalypses.Event in plan.announced():
 		if e.precise:
 			out.append(e)
 	return out
@@ -59,10 +63,15 @@ static func ring(e: Apocalypses.Event) -> PackedVector2Array:
 		pts.append(IsoUtils.tile_to_screen(c.x + r * cos(a), c.y + r * sin(a)))
 	return pts
 
-func label_of(e: Apocalypses.Event) -> String:
+## « Pluie de météorites ».
+static func title_of(e: Apocalypses.Event) -> String:
 	var kind: String = Apocalypses.kind_name(e.kind)
-	return "%s de force %d, d'ici %s" % [kind.left(1).to_upper() + kind.substr(1), e.magnitude,
-		EndScreen.duration_text(maxf(0.0, e.at - game.apocalypses.elapsed))]
+	return kind.left(1).to_upper() + kind.substr(1)
+
+func label_of(e: Apocalypses.Event) -> String:
+	var left: float = maxf(0.0, e.at - game.apocalypses.elapsed)
+	return "%s de force %d, d'ici %s" % [title_of(e), e.magnitude,
+		EndScreen.duration_text(left) if left >= 60.0 else "moins d'une minute"]
 
 func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font

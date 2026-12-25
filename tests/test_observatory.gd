@@ -143,6 +143,7 @@ func _check_forecast(obs: Observatory, star: Human) -> void:
 	check(game._forecast_zone.label_of(e) == "Pluie de météorites de force 4, d'ici 25 min", "elle porte son nom et le temps qu'il reste")
 	check(game.sky_text().begins_with("une pluie de météorites") and game.sky_text().ends_with("d'ici 25 min"),
 		"la fiche de l'observatoire dit la même chose")
+	await _check_countdown(e)
 	game._deselect_all()
 	game._select_building(obs)
 	game._layout_left_panels()
@@ -158,6 +159,67 @@ func _check_forecast(obs: Observatory, star: Human) -> void:
 	ap.events.erase(e)
 	game._forecast_zone.refresh()
 	check(game._forecast_rings().is_empty(), "l'apocalypse passée, la zone s'efface")
+	game.doom_countdown.refresh()
+	check(not game.doom_countdown.visible and game._toasts.offset_top < 90.0, "la barre aussi, et les toasts remontent")
+
+## Le compte à rebours dans le HUD : une barre qui se vide du jaune au rouge.
+func _check_countdown(e: Apocalypses.Event) -> void:
+	var hud: DoomCountdown = game.doom_countdown
+	hud.refresh()
+	await frames(2)
+	check(hud.visible and hud.rows().size() == 1 and hud.rows()[0].title.text == "Pluie de météorites", "le HUD montre une barre à son nom")
+	var row: DoomCountdown.Row = hud.rows()[0]
+	check(row.time.text.begins_with("24 min") or row.time.text == "25 min 00 s", "avec le temps qu'il reste : %s" % row.time.text)
+	var toast: ToastStack.Toast = game._toasts.get_toasts()[0]
+	check(row.get_global_rect().end.y <= toast.get_global_rect().position.y
+		and row.get_global_rect().position.y >= game._clock_display.get_global_rect().end.y
+		and get_viewport().get_visible_rect().encloses(row.get_global_rect()), "entre l'horloge et les toasts, sans rien couvrir")
+	var width: float = row.title.get_theme_font("font").get_string_size(row.title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x
+	check(width <= row.title.size.x + 1.0, "le nom le plus long tient à côté du temps")
+	check(row.bar.left > 0.99 and DoomCountdown.color_at(1.0) == Charte.OR and DoomCountdown.color_at(0.0) == Charte.ALERTE,
+		"pleine et jaune à l'annonce, rouge au choc")
+	# qui est dans la zone
+	var v: Human = game._villagers[0]
+	var home: Vector2 = v.position
+	var before: int = hud.people_in(e)
+	v.position = e.center
+	var inside: int = hud.people_in(e)
+	v.position = e.center + IsoUtils.tile_to_screen(Echelle.tiles(e.radius) * 1.5, 0.0)
+	var outside: int = hud.people_in(e)
+	v.position = home
+	check(inside == outside + 1 and before in [inside, outside], "elle compte les habitants encore dans la zone")
+	check(DoomCountdown.people_text(0) == "Personne dans la zone" and DoomCountdown.people_text(1) == "1 habitant dans la zone"
+		and DoomCountdown.time_text(59.2) == "1 min 00 s" and DoomCountdown.time_text(40.0) == "40 s", "les textes")
+	# elle se vide ; un clic mène à la zone
+	var at: float = e.at
+	e.at = ap.elapsed + 300.0
+	var told: float = e.told_at
+	e.told_at = ap.elapsed - 1200.0
+	hud.refresh()
+	check(absf(row.bar.left - 0.2) < 0.01 and row.time.text.left(5) in ["5 min", "4 min"],
+		"au cinquième du temps, un cinquième de barre")
+	e.at = at
+	e.told_at = told
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.pressed = true
+	row._gui_input(click)
+	check(game.camera_goal().distance_to(e.center) < 60.0, "un clic y mène la caméra")
+	# trois annonces : les deux plus proches
+	var more: Array[Apocalypses.Event] = []
+	for i in 2:
+		var o: Apocalypses.Event = ap.make_event("seisme", ap.elapsed + 600.0 + 60.0 * i, 3)
+		o.forecast_told = true
+		o.precise = true
+		o.told_at = ap.elapsed
+		ap._insert(o)
+		more.append(o)
+	hud.refresh()
+	check(hud.rows().map(func(r: DoomCountdown.Row) -> Apocalypses.Event: return r.event) == more, "trois annonces : les deux plus proches")
+	for o: Apocalypses.Event in more:
+		ap.events.erase(o)
+	hud.refresh()
+	check(hud.rows().size() == 1 and hud.rows()[0].event == e, "les autres passées, la première revient")
 
 func _check_save(star: Human) -> void:
 	var e: Apocalypses.Event = ap.make_event("seisme", ap.elapsed + 900.0, 3)

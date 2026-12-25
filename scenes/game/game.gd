@@ -7177,9 +7177,21 @@ func select_army(classes: Array = Forge.WEARERS) -> int:
 ## Les toasts commencent sous ce point (le cadre du tutoriel, #149) ; -1 : à
 ## leur place habituelle, sous l'horloge.
 func push_toasts_below(y: float) -> void:
-	var usual: float = _fullscreen_button.offset_bottom + 4.0 + CLOCK_HEIGHT + 4.0
-	_toasts.offset_top = maxf(usual, y)
-	_toasts.offset_bottom = _toasts.offset_top
+	_toasts_below = y
+	layout_toasts()
+
+var _toasts_below: float = -1.0
+
+## Sous l'horloge (ou le cadre du tutoriel) : le compte à rebours des
+## apocalypses annoncées, puis les toasts.
+func layout_toasts() -> void:
+	var top: float = maxf(_fullscreen_button.offset_bottom + 4.0 + CLOCK_HEIGHT + 4.0, _toasts_below)
+	if doom_countdown != null:
+		doom_countdown.offset_top = top
+		doom_countdown.offset_bottom = top
+		top += doom_countdown.taken_height()
+	_toasts.offset_top = top
+	_toasts.offset_bottom = top
 
 # -------------------------------------------------------------------------------
 # Les apocalypses (#60)
@@ -7187,6 +7199,8 @@ func push_toasts_below(y: float) -> void:
 ## Le réglage des apocalypses de cette partie ; vide : celui de l'écran titre.
 var apocalypse_frequency: String = ""
 var apocalypses: Apocalypses = null
+## Les barres du temps qu'il reste avant chaque apocalypse annoncée.
+var doom_countdown: DoomCountdown = null
 ## « Sonner l'alarme » : tous à l'abri ; un second clic les renvoie au travail.
 var alarm_on: bool = false
 var _alarm_button: Button = null
@@ -7206,6 +7220,13 @@ func build_apocalypses(frequency: String) -> Apocalypses:
 	_forecast_zone = ForecastZone.new()
 	_forecast_zone.setup(self)
 	_map_container.add_child(_forecast_zone)
+	doom_countdown = DoomCountdown.new()
+	doom_countdown.setup(self)
+	doom_countdown.focus_requested.connect(glide_camera)
+	$UILayer.add_child(doom_countdown)
+	# comme les toasts : sous les panneaux et les menus
+	$UILayer.move_child(doom_countdown, _toasts.get_index() + 1)
+	layout_toasts()
 	apocalypses.forecast.connect(_on_apocalypse_forecast)
 	apocalypses.signs.connect(_on_apocalypse_signs)
 	apocalypses.struck.connect(_on_apocalypse_struck)

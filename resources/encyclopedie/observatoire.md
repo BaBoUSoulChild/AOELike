@@ -11,6 +11,7 @@ Une tour ronde de pierre, coiffée d'une coupole bleue d'où sort une longue lun
 - Il lui faut un astronome : sélectionnez un personnage, puis clic droit sur l'observatoire. Il doit avoir au moins {observatoire.intelligence} d'intelligence. Un artisan en a {artisan.intelligence} ; un villageois, {villageois.intelligence} : il peut en gagner en étudiant à la bibliothèque. Un seul astronome à la fois.
 - Tant que l'astronome est là, même quand il se repose, chaque apocalypse vous est annoncée {observatoire.avance} minutes avant ({observatoire.jours} journées de jeu), ou dès qu'elle se prépare si elle est plus proche.
 - L'annonce dit tout : quoi, où, quand et de quelle force. Un cercle en tirets montre la zone exacte sur la carte et sur la mini-carte, jusqu'au choc.
+- Sous l'horloge, une barre décompte le temps qu'il reste. Elle se vide en passant du jaune au rouge et clignote à la dernière minute. Elle dit aussi combien d'habitants sont encore dans la zone. Un clic sur la barre vous y mène : sélectionnez-les et faites-les sortir.
 - Il ne rate jamais une vraie apocalypse, mais il se trompe parfois : environ {observatoire.fausses} alerte sur 10 est fausse. Le village ne lui en veut pas.
 - Sa fiche montre la prochaine apocalypse annoncée, et « Faire sortir l'astronome ».
 - Tant qu'il observe, la [sorcière](sorciere) n'a plus rien à annoncer. Si l'astronome sort ou si la tour s'écroule, c'est de nouveau elle qui crie.

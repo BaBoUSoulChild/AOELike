@@ -17,6 +17,7 @@ func run() -> void:
 	await _check_unable(s)
 	await _check_flight(s)
 	_check_save(s)
+	await _check_solitude(s)
 	await _check_library(s)
 
 # --- La chance -----------------------------------------------------------------
@@ -42,8 +43,9 @@ func _check_birth() -> void:
 	game._on_villager_produced()
 	var s: Human = game._villagers.back()
 	check(s is Scholar and s.class_id == "intellectuel", "avec de la chance : un intellectuel")
-	game._on_villager_produced(null, "artisan")
-	check(game._villagers.back().class_id == "artisan", "un artisan commandé reste un artisan")
+	for other: String in ["artisan", "soldat", "chevalier"]:
+		game._on_villager_produced(null, other)
+		check(game._villagers.back() is Scholar, "un %s commandé peut aussi se révéler intellectuel" % other)
 	sheet["chance_intellectuel"] = usual
 	await frames(1)
 	var toast: String = ("Nouvelle intellectuelle : " if s.is_female() else "Nouvel intellectuel : ") + s.first_name
@@ -103,6 +105,24 @@ func _check_save(s: Human) -> void:
 	var back: Human = game.restore_human({"classe": "intellectuel", "prenom": s.first_name})
 	check(back is Scholar, "une partie reprise le retrouve")
 
+# --- L'isolement ---------------------------------------------------------------
+func _check_solitude(s: Human) -> void:
+	var sheet: Dictionary = UnitStats.class_sheet("intellectuel")
+	var usual: float = sheet["isolement"]
+	sheet["isolement"] = 0.5
+	s.stop()
+	var from: Vector2 = s.position
+	var gone: bool = await wait_until(func() -> bool: return (s as Scholar).isolated, 3.0)
+	check(gone and s._moving, "sans rien à faire : il part s'isoler")
+	await frames(2)
+	check(s.mood.has_feeling("isolement"), "son moral baisse")
+	check(await wait_until(func() -> bool: return not s._moving, 20.0) and Echelle.ground_distance(from, s.position) > 10.0,
+		"il se tient à l'écart, à %.0f m" % Echelle.ground_distance(from, s.position))
+	sheet["isolement"] = usual
+	s.move_to(from)
+	await frames(2)
+	check(not (s as Scholar).isolated and not s.mood.has_feeling("isolement"), "un ordre le fait revenir")
+
 # --- Sa place ------------------------------------------------------------------
 func _check_library(s: Human) -> void:
 	var library := game.restore_building("bibliotheque", _free_tile("bibliotheque"), "bois", true) as Library
@@ -113,7 +133,10 @@ func _check_library(s: Human) -> void:
 	v.stop()
 	var alone: float = library.knowledge_rate()
 	v.enter_library(library)
-	check(alone > 2.0 * (library.knowledge_rate() - alone), "il y apporte bien plus qu'un villageois (%.1f)" % alone)
+	var usual: float = library.knowledge_rate() - alone
+	check(alone > 75.0 * usual and alone < 130.0 * usual, "il cherche environ 100 fois plus vite qu'un villageois (%.0f contre %.1f)" % [alone, usual])
+	await frames(2)
+	check(not s.isolated and not s.mood.conditions["isolement"], "au travail, il ne s'isole plus")
 
 func _free_tile(type_id: String) -> Vector2i:
 	for r: int in range(4, 14):

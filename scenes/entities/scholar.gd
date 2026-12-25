@@ -3,8 +3,8 @@ extends Human
 class_name Scholar
 
 ## L'intellectuel (demande du PO du 25/12) : châtain clair, lunettes rondes et
-## fines, longue robe et livre sous le bras. Il naît parfois à la place d'un
-## villageois (Game.scholar_chance). Il ne sait ni bâtir, ni forger, ni se
+## fines, longue robe et livre sous le bras. N'importe quel personnage produit
+## peut se révéler en être un (Game.scholar_chance). Il ne sait ni bâtir, ni forger, ni se
 ## battre (classes.cfg, clé `interdits`) : attaqué, il fuit. Sa place est à la
 ## bibliothèque et à l'observatoire ; c'est lui qui apprendra la langue du
 ## peuple ancien (#276). Il peut récolter, très mal.
@@ -55,6 +55,14 @@ const WAVE_TEXTURE: Texture2D = preload("res://assets/civilizations/bretons/unit
 ## Portrait : toast d'arrivée et liste des jumelles.
 const PORTRAIT: Texture2D = preload("res://assets/civilizations/bretons/units/scholar/portrait_scholar.png")
 
+## Personne ne s'occupe de lui : il va s'isoler (Game choisit l'endroit).
+signal withdrawing(scholar: Scholar)
+
+## Vrai tant qu'il se tient à l'écart. Un ordre ou un lieu de savoir l'en sort.
+var isolated: bool = false
+## Secondes passées sans rien à faire.
+var _neglected: float = 0.0
+
 static var _shared_anims: UnitAnimations = null
 
 func _init() -> void:
@@ -87,3 +95,31 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims.add_clip(UnitAnimations.DEATH, [DEATH_TEXTURE], Villager.DEATH_FRAMES, Villager.DEATH_FPS, false)
 		_shared_anims.add_clip(UnitAnimations.WAVE, [WAVE_TEXTURE], Villager.WAVE_FRAMES, Villager.WAVE_FPS)
 	return _shared_anims
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	_update_solitude(delta)
+
+## Il attend sans rien à faire : au bout d'un moment (classes.cfg, clé
+## isolement), il s'isole et son moral baisse. Au travail, il n'y pense plus.
+func _update_solitude(delta: float) -> void:
+	if is_in_workshop() or not (is_idle() or _state in [State.FREE, State.RESTING, State.FLEEING]):
+		_neglected = 0.0
+		isolated = false
+	elif is_idle() and not is_sheltered() and not isolated:
+		_neglected += delta
+		if _neglected >= float(UnitStats.class_sheet(class_id).get("isolement", INF)):
+			_neglected = 0.0
+			withdrawing.emit(self)
+	mood.conditions["isolement"] = isolated
+
+## Il part au calme, à cet endroit.
+func withdraw(spot: Vector2) -> void:
+	move_to(spot)
+	isolated = true
+
+## On s'occupe de lui : il revient parmi les autres.
+func move_to(world_pos: Vector2) -> void:
+	isolated = false
+	_neglected = 0.0
+	super.move_to(world_pos)

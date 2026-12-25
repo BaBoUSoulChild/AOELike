@@ -90,7 +90,17 @@ static func primary_tasks(id: String) -> Array[String]:
 static func can_do(id: String, task: String) -> bool:
 	return not (class_sheet(id).get("interdits", []) as Array).has(task)
 
-## La chance qu'un villageois produit soit un intellectuel, dans un village
+## Le savoir par seconde de cette classe à la bibliothèque, pour cette
+## intelligence. L'intellectuel cherche comme 100 villageois (classes.cfg, clé
+## recherche_fois) ; les autres apportent leur intelligence.
+static func knowledge(id: String, intelligence: float) -> float:
+	var times: float = float(class_sheet(id).get("recherche_fois", 0.0))
+	var usual: float = float(class_sheet(id).get("intelligence", 0.0))
+	if times <= 0.0 or usual <= 0.0:
+		return maxf(0.0, intelligence)
+	return times * float(class_sheet("villageois").get("intelligence", 4.0)) * maxf(0.0, intelligence) / usual
+
+## La chance qu'un personnage produit soit un intellectuel, dans un village
 ## de ce nombre d'habitants : elle grandit avec lui (demande du PO, 25/12).
 static func scholar_chance(inhabitants: int) -> float:
 	var sheet: Dictionary = class_sheet("villageois")

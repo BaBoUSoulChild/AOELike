@@ -1557,7 +1557,8 @@ static func death_text(v: Human) -> String:
 	var text: String = "%s est mort%s" % [v.get_display_name(), "e" if v.is_female() else ""]
 	return text + " de vieillesse" if v.died_of_age else text
 
-## Un villageois produit est parfois un intellectuel (demande du PO, 25/12) :
+## Un personnage produit, quel que soit son métier, se révèle parfois être un
+## intellectuel (demande du PO, 25/12) :
 ## une chance sur cent, davantage quand le village grandit
 ## (UnitStats.scholar_chance). Jamais dans le tutoriel ni dans l'Histoire, qui
 ## le fera venir au bon moment.
@@ -1568,8 +1569,41 @@ func scholar_chance() -> float:
 		return 0.0
 	return UnitStats.scholar_chance(scout_total())
 
+## Un intellectuel dont personne ne s'occupe part s'isoler, à une vingtaine de
+## mètres de là où il est. Pas dans le tutoriel ni dans l'Histoire.
+const SOLITUDE_TILES: float = 7.0
+
+func _on_scholar_withdrawing(s: Scholar) -> void:
+	if mode in [MODE_TUTORIAL, MODE_STORY]:
+		return
+	s.withdraw(_lonely_spot(s))
+	speak(s, "isolement")
+	narrate("intellectuel_isole", {}, s)
+	notify(ToastStack.Category.PRODUCTION, "%s s'isole : %s a besoin de livres" % [s.get_display_name(), "elle" if s.is_female() else "il"], s.position)
+
+## L'endroit libre le plus loin de tout le monde, parmi douze autour de lui.
+func _lonely_spot(s: Scholar) -> Vector2:
+	var here: Vector2 = IsoUtils.screen_to_tile(s.position)
+	var best: Vector2 = s.position
+	var best_room: float = -1.0
+	for i: int in 12:
+		var t: Vector2i = IsoUtils.round_tile(here + Vector2.from_angle(TAU * i / 12.0) * SOLITUDE_TILES)
+		if not IsoUtils.in_bounds(t, Vector2i(MAP_W, MAP_H)) or _occupied_tiles.has(t):
+			continue
+		var at: Vector2 = _tile_to_screen(t.x, t.y)
+		if s.is_cut_off(at):
+			continue
+		var room: float = INF
+		for node: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
+			if node != s and node is Unit and not (node as Unit).is_dead():
+				room = minf(room, Echelle.ground_distance((node as Unit).position, at))
+		if room > best_room:
+			best = at
+			best_room = room
+	return best
+
 func _on_villager_produced(from: Building = null, class_id: String = "villageois") -> void:
-	if class_id == "villageois" and (from == null or from.is_own()) and randf() < scholar_chance():
+	if class_id != "intellectuel" and (from == null or from.is_own()) and randf() < scholar_chance():
 		class_id = "intellectuel"
 	tally["recrues"] += 1
 	var b: Building = from if from != null and not from.tiles.is_empty() else _town_center
@@ -4188,6 +4222,8 @@ func _adopt_human(v: Human, pos: Vector2) -> Human:
 	v.suffering_started.connect(_on_suffering)
 	v.healed.connect(_on_healed)
 	v.trained.connect(_on_trained)
+	if v is Scholar:
+		(v as Scholar).withdrawing.connect(_on_scholar_withdrawing)
 	v.workshop_full.connect(func(u: Human, w: Workshop) -> void:
 		var msg: String = MSG_LIBRARY_FULL if w is Library else (MSG_OBSERVATORY_FULL if w is Observatory else MSG_FORGE_FULL)
 		notify(ToastStack.Category.REFUSAL, msg % w.capacity(), w.position)

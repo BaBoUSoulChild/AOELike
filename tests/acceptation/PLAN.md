@@ -553,3 +553,4 @@ Sprint 17 : le tutoriel au doigt (consignes et flèches vérifiées par `test_tu
 - A : `test_scholar`, puis `test_gaits`, `test_loaded_walk`, `test_far_view`, `test_binoculars`.
 - B1 : mettre `chance_intellectuel = 1.0` dans `resources/classes.cfg`, produire un villageois : le toast, le narrateur et son portrait l'annoncent.
 - B2 : l'envoyer sur un chantier, un ennemi, une forge : il refuse d'un mot et ne bouge pas. À la bibliothèque et à l'observatoire : il y entre.
+- B3 : même réglage, produire un soldat : c'est aussi un intellectuel. Le laisser une minute sans rien faire : il s'éloigne, le dit, et sa fiche montre un moral plus bas. L'envoyer à la bibliothèque : une recherche finit en quelques secondes.

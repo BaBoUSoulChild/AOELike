@@ -12,7 +12,7 @@ L'habitant du village, produit à la [Maison commune](town-center) pour {jeu.cou
 - Envoyé vers une autre ressource, il jette ce qu'il porte au moment de s'y mettre. Envoyé ailleurs, il garde sa charge et la déposera à son prochain passage à la Maison commune.
 - Un villageois qui n'a plus rien à faire (ni récolte, ni chantier, ni déplacement, et qui ne se repose pas) est **inactif**. Les **jumelles**, au bout du bandeau des ressources, comptent tous vos personnages ; leur ligne « Inactifs » compte les villageois et les [artisans](artisan) inactifs, et se grise quand tout le monde travaille.
 - Il a environ {villageois.pv} points de vie. À zéro, il meurt : sa charge est perdue, et son corps reste {combat.cadavre} secondes au sol.
-- Rarement, le villageois que vous produisez se révèle être un [intellectuel](intellectuel).
+- Rarement, le personnage que vous produisez se révèle être un [intellectuel](intellectuel).
 
 ## Ce que ça change
 Chaque villageois a ses propres [caractéristiques](caracteristiques), son [courage](courage) et son [humeur](humeur) : deux villageois ne sont jamais tout à fait pareils.

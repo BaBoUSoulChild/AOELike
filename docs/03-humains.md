@@ -159,13 +159,14 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 - **Coup reçu** : comme le villageois, il clignote en rouge et recule.
 
 ### L'intellectuel 🟢 (25/12, décision 121)
-**Rôle** : le savant du village. Rare, il ne se commande pas : il naît parfois à la place d'un villageois.
+**Rôle** : le savant du village. Rare, il ne se commande pas : n'importe quel personnage produit peut se révéler en être un.
 
 | Caractéristique | En jeu |
 |---|---|
-| Naissance | Chaque villageois produit a une chance sur cent d'en être un 🔵, et cette chance grandit avec la population 🔵 : 1 % jusqu'à 10 habitants, 2 % à 20, 5 % à 50 🟡 (`chance_intellectuel` et `habitants_par_chance`, `resources/classes.cfg`). Même prix qu'un villageois. Jamais au hasard dans le tutoriel ni dans l'Histoire |
+| Naissance | Chaque personnage produit, quel que soit son métier 🔵 (décision 122), a une chance sur cent d'en être un 🔵, et cette chance grandit avec la population 🔵 : 1 % jusqu'à 10 habitants, 2 % à 20, 5 % à 50 🟡 (`chance_intellectuel` et `habitants_par_chance`, `resources/classes.cfg`). On a payé le prix du métier demandé. Jamais au hasard dans le tutoriel ni dans l'Histoire |
 | Ce qu'il ne sait pas faire | Bâtir, réparer, entretenir, forger, s'entraîner, se battre 🔵 (`interdits`). Envoyé le faire, il refuse d'un mot et reste où il est. Attaqué, il fuit, même courageux |
-| Sa place | La bibliothèque (intelligence 12 🟡 : la recherche de trois villageois) et l'observatoire (il lit le ciel sans étudier d'abord) |
+| Sa place | La bibliothèque (il cherche 100 fois plus vite qu'un villageois 🔵, `recherche_fois`) et l'observatoire (il lit le ciel sans étudier d'abord) |
+| Isolement 🔵 | Sans rien à faire pendant 60 s 🟡 (`isolement`), il part à l'écart (21 m 🟡), le dit, et son humeur perd 30 points 🟡. Un ordre le fait revenir, un travail lui rend le moral. Pas dans le tutoriel ni l'Histoire |
 | Récolte | 3 par coup 🟡, hors de son métier : le jeu demande confirmation |
 | Dessins | `assets/civilizations/bretons/units/scholar/`, tirés de `make_humans_v2.py scholar` : châtain clair, lunettes rondes et fines, robe bordeaux, livre bleu |
 | À venir | Dans l'Histoire, il apparaîtra au bon moment et apprendra la langue du peuple ancien (#276) |

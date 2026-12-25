@@ -1140,7 +1140,7 @@ func get_forge() -> Forge:
 func research_rate() -> float:
 	if not _in_workshop is Library or _workshop_resting or is_dead():
 		return 0.0
-	return maxf(0.0, stats.get_stat("intelligence")) * work_efficiency()
+	return UnitStats.knowledge(class_id, stats.get_stat("intelligence")) * work_efficiency()
 
 ## Le travail de forge qu'il fournit par seconde (#86) : sa force de
 ## construction (#62), freinée comme son rendement.

@@ -49,6 +49,7 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
 | 121 | Qui apprendra la langue du peuple ancien ? | Un intellectuel : « 1 chance sur 100 quand on crée un villageois », « aucune capacité artisan et combat : châtain clair et des lunettes rondes et fines », « sa place est dans les lieux adaptés ». Dans l'Histoire, il apparaîtra au bon moment. « Plus la population du village augmente, plus les chances d'avoir un intellectuel augmentent. » La progression (1 % jusqu'à 10 habitants, 5 % à 50) est une proposition de Claude 🟡. | [Humains](03-humains.md#lintellectuel--2512-décision-121) |
+| 122 | Qui peut être intellectuel, et que vaut-il ? | « Lorsque tu crées un personnage quelconque et il finit par être un intellectuel ». « Il s'isole s'il n'est pas pris en charge ». Sa recherche est « 100 fois plus rapide qu'un villageois ». Compris par Claude : cela se révèle dès sa création 🟡. | [Humains](03-humains.md#lintellectuel--2512-décision-121) |
 
 ### 25 décembre 2026, le sprint 25
 | # | Question | Décision | Où c'est reporté |

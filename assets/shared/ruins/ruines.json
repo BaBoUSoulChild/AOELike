@@ -1,0 +1,255 @@
+{
+ "stele_chute": {
+  "ancre": [
+   70,
+   169
+  ],
+  "mots": [
+   "pierre*",
+   "tomber",
+   "maison+"
+  ],
+  "places": [
+   [
+    127,
+    164
+   ],
+   [
+    110,
+    141
+   ],
+   [
+    93,
+    124
+   ]
+  ]
+ },
+ "stele_savoir": {
+  "ancre": [
+   70,
+   186
+  ],
+  "mots": [
+   "personne+",
+   "main",
+   "pierre*",
+   "roue"
+  ],
+  "places": [
+   [
+    150,
+    181
+   ],
+   [
+    133,
+    164
+   ],
+   [
+    110,
+    147
+   ],
+   [
+    93,
+    124
+   ]
+  ]
+ },
+ "stele_prophetie": {
+  "ancre": [
+   70,
+   174
+  ],
+  "mots": [
+   "n1000",
+   "annee",
+   "demon",
+   "revenir"
+  ],
+  "places": [
+   [
+    148,
+    166
+   ],
+   [
+    131,
+    155
+   ],
+   [
+    114,
+    138
+   ],
+   [
+    97,
+    121
+   ]
+  ]
+ },
+ "stele_heros": {
+  "ancre": [
+   70,
+   202
+  ],
+  "mots": [
+   "heros^",
+   "bouclier",
+   "personne+"
+  ],
+  "places": [
+   [
+    127,
+    198
+   ],
+   [
+    110,
+    142
+   ],
+   [
+    93,
+    125
+   ]
+  ]
+ },
+ "stele_ascension": {
+  "ancre": [
+   70,
+   180
+  ],
+  "mots": [
+   "personne+",
+   "monter",
+   "lumiere",
+   "paix"
+  ],
+  "places": [
+   [
+    144,
+    175
+   ],
+   [
+    127,
+    158
+   ],
+   [
+    110,
+    141
+   ],
+   [
+    93,
+    124
+   ]
+  ]
+ },
+ "porte_du_ciel": {
+  "ancre": [
+   150,
+   250
+  ],
+  "mots": [
+   "ciel",
+   "etoile",
+   "personne",
+   "main",
+   "porte",
+   "lumiere",
+   "soleil"
+  ]
+ },
+ "maison_des_etoiles": {
+  "ancre": [
+   190,
+   245
+  ],
+  "mots": [
+   "ciel",
+   "etoile",
+   "main",
+   "roue"
+  ]
+ },
+ "grande_roue": {
+  "ancre": [
+   150,
+   185
+  ],
+  "mots": [
+   "roue",
+   "pierre",
+   "main",
+   "feu",
+   "soleil"
+  ]
+ },
+ "la_veilleuse": {
+  "ancre": [
+   160,
+   245
+  ],
+  "mots": [
+   "paix",
+   "oeil",
+   "etoile"
+  ]
+ },
+ "cadran_des_mille_ans": {
+  "ancre": [
+   165,
+   100
+  ],
+  "mots": [
+   "annee",
+   "etoile",
+   "tomber",
+   "demon",
+   "bouclier",
+   "personne",
+   "soleil",
+   "revenir",
+   "heros^"
+  ]
+ },
+ "pierre_celeste": {
+  "ancre": [
+   24,
+   38
+  ],
+  "mots": []
+ },
+ "signes": {
+  "personne": "personne",
+  "enfant": "enfant",
+  "maison": "maison",
+  "boue": "boue, terre",
+  "eau": "eau",
+  "feu": "feu",
+  "ciel": "ciel",
+  "soleil": "soleil",
+  "etoile": "étoile",
+  "pierre": "pierre",
+  "tomber": "tomber",
+  "monter": "monter",
+  "main": "donner, faire",
+  "oeil": "voir, savoir",
+  "bouche": "parler",
+  "roue": "machine",
+  "lame": "lame, guerre",
+  "bouclier": "protéger",
+  "demon": "démon",
+  "annee": "année",
+  "revenir": "revenir",
+  "paix": "paix",
+  "lumiere": "lumière, énergie",
+  "porte": "porte",
+  "heros": "le héros « E »"
+ },
+ "la_veilleuse_foret": {
+  "ancre": [
+   160,
+   245
+  ],
+  "mots": [
+   "paix",
+   "oeil",
+   "etoile"
+  ]
+ }
+}

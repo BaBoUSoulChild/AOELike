@@ -25,6 +25,7 @@ Usage (depuis la racine du repo) :
 Dépendances : Pillow.
 """
 
+import art_paths
 import argparse
 import configparser
 import math
@@ -34,7 +35,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/resources"
+OUT = art_paths.RESOURCES
 
 FOOT_BOTTOM = 10   # doit rester synchro avec TreeSizes.FOOT_BOTTOM
 TOP_MARGIN = 2     # doit rester synchro avec TreeSizes.TOP_MARGIN

@@ -12,11 +12,11 @@ signal closed
 ## Le navire est arrivé : à la partie d'ouvrir l'autre lieu.
 signal travel_requested(to: String, companions: Array[Human])
 
-const PAINTING: Texture2D = preload("res://assets/shared/ui/carte_monde.png")
+const PAINTING: Texture2D = preload("res://assets/story/monde/carte_monde.png")
 const SHEET: Vector2 = Vector2(960.0, 540.0)
-const SHIP: String = "res://assets/shared/boats/transport_monte_%s.png"
-const EWEN: Texture2D = preload("res://assets/shared/ui/far_ewen.png")
-const CREST: Texture2D = preload("res://assets/shared/ui/blason_ewen.png")
+const SHIP: String = "transport_monte_%s"
+const EWEN: Texture2D = preload("res://assets/story/ewen/far_ewen.png")
+const CREST: Texture2D = preload("res://assets/story/ewen/blason_ewen.png")
 ## La traversée sur la carte, en secondes réelles.
 const SAIL_TIME: float = 3.0
 ## Les tirets de la route, en pixels.
@@ -327,7 +327,7 @@ func _draw_route() -> void:
 	var t: float = smoothstep(0.0, 1.0, maxf(0.0, _sail))
 	var pos: Vector2 = route(StoryWorld.here, chosen, t)
 	var west: bool = spot(chosen, "quai").x < spot(StoryWorld.here, "quai").x
-	var ship: Texture2D = load(SHIP % ("ne" if not west else "se"))
+	var ship: Texture2D = Art.texture("boats", SHIP % ("ne" if not west else "se"))
 	var size: Vector2 = ship.get_size() * 0.5
 	var place := Rect2((pos - Vector2(size.x * 0.5, size.y * 0.75)).round(), size)
 	place.position.y += 2.0 * sin(_time * 5.0)

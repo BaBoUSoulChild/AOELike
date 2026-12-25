@@ -8,15 +8,16 @@ Même rendu que les autres animaux (make_animals_v2.py) : un modèle en volumes
 vu de trois quarts, à l'échelle 1. Cinq directions dessinées (e, se, s, ne,
 n), le jeu retourne les trois autres.
 
-Écrit dans assets/shared/units/ bao_<activité>_<d>.png, images de 48 × 48,
+Écrit dans assets/ (rangement : resources/dessins.cfg) bao_<activité>_<d>.png, images de 48 × 48,
 point au sol en (24, 38) : stand (2, la queue bat), walk (4), sit (4, la queue
 bat), sleep (2, il respire), bark (2, il jappe), growl (2, il grogne, le poil
 hérissé), cower (2, tapi, il tremble).
 Écrit aussi bao_baton.png, le bâton trop long qu'il porte au retour de
-l'assaut, et assets/shared/ui/far_bao.png, sa tête pour la vue de loin.
+l'assaut, et assets/story/bao/far_bao.png, sa tête pour la vue de loin.
 Relancer ce script écrase les retouches faites dans l'atelier.
 """
 
+import art_paths
 import math
 import pathlib
 import sys
@@ -217,7 +218,7 @@ def main():
             im.save(ma.UNITS / f"bao_{name}_{d}.png")
             rows.append(im)
     far = far_head()
-    far.save(ma.ROOT / "assets/shared/ui/far_bao.png")
+    far.save(art_paths.UI / "far_bao.png")
     if "--sheet" in sys.argv:
         out = Image.new("RGBA", (SIZE[0] * 18, SIZE[1] * 5 + 40), (122, 176, 92, 255))
         for i, im in enumerate(rows):

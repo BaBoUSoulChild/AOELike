@@ -1,6 +1,6 @@
 # Apprendre à jouer
 
-![](res://assets/shared/buildings/town_center.png)
+![](res://assets/civilizations/bretons/buildings/town_center/town_center.png)
 
 ## Ce que c'est
 Un tutoriel guidé, en six étapes, pour une première partie. Il se lance depuis l'écran titre, avec le bouton « Apprendre à jouer », sous « Jouer ». Au tout premier lancement du jeu, c'est lui le bouton doré, et une phrase le propose.

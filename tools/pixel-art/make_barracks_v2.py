@@ -21,7 +21,7 @@ Dessinée à sa taille d'affichage (docs/12-direction-artistique.md) : emprise
 de 5 × 5 tuiles (15 m), 30 pixels par mètre en hauteur, montrée à l'échelle
 1. Toile CANVAS, centre de l'emprise en ANCHOR.
 
-Écrit dans assets/shared/buildings/ : barracks.png, barracks_stone.png et
+Écrit dans assets/ (rangement : resources/dessins.cfg) : barracks.png, barracks_stone.png et
 enemy_barracks.png, chacun avec _damaged (tuiles arrachées, fissures, vitres
 cassées), _burning (trous plus grands et suie ; le jeu ajoute les flammes)
 et _ruin (pans de murs bas déchiquetés, poutres et tuiles tombées).
@@ -33,6 +33,7 @@ deux pans, pignon, petites boîtes (bottes de foin, abreuvoir, clôtures),
 calques à contour, étendard, ruine.
 """
 
+import art_paths
 import math
 import pathlib
 import random
@@ -45,7 +46,7 @@ import twinbee as tb  # noqa: E402
 from twinbee import COL  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 
 # Une rampe de plus pour le camp ennemi : le prune des toits, du plus sombre
 # (la couleur d'un trou, jamais plus sombre) au plus clair. On l'inscrit dans

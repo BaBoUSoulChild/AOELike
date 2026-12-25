@@ -26,14 +26,15 @@ par make_resources_v2.py (plus grands, montrés à l'échelle 1) ; ce script les
 écraserait par les anciens.
 """
 
+import art_paths
 import pathlib
 import random
 
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-RES = ROOT / "assets/shared/resources"
-UNITS = ROOT / "assets/shared/units"
+RES = art_paths.RESOURCES
+UNITS = art_paths.UNITS
 WICKER = (150, 104, 52, 255)
 WICKER_DARK = (96, 62, 30, 255)
 WICKER_LIGHT = (196, 150, 86, 255)

@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
 """Fabrique la musique et les bruitages du jeu à partir de partitions.py.
 
-  python3 -B tools/music/build.py
+  python3 -B tools/music/build.py             tout
+  python3 -B tools/music/build.py --ambiance  les sons de la nature seulement
 
 Écrit :
   - assets/shared/audio/musique/<section>.ogg
   - assets/shared/audio/bruitages/<nom>.ogg
+  - assets/shared/audio/ambiance/<nom>.ogg (ambiances.py ; leurs réglages
+    s'écrivent à la main dans resources/ambiance_sonore.cfg)
   - resources/musique.cfg (tempo, durée d'une mesure, boucle, suite), que lit
     le chef d'orchestre du jeu (scripts/music.gd).
 Demande numpy et ffmpeg (encodeur libvorbis).
@@ -21,12 +24,14 @@ import wave
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from ambiances import BOUCLES, CRIS  # noqa: E402
 from chiptune import SR, master  # noqa: E402
 from partitions import BRUITAGES, SECTIONS  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 MUSIC_DIR = "assets/shared/audio/musique"
 SFX_DIR = "assets/shared/audio/bruitages"
+AMBIENCE_DIR = "assets/shared/audio/ambiance"
 
 
 def write_ogg(sig: np.ndarray, rel_path: str) -> None:
@@ -44,7 +49,16 @@ def write_ogg(sig: np.ndarray, rel_path: str) -> None:
                         "-c:a", "libvorbis", "-q:a", "4", path], check=True)
 
 
+def build_ambience() -> None:
+    for nom, make in {**BOUCLES, **CRIS}.items():
+        write_ogg(master(make() / 0.6), f"{AMBIENCE_DIR}/{nom}.ogg")
+    print(f"{len(BOUCLES)} boucles et {len(CRIS)} cris de la nature")
+
+
 def main() -> None:
+    if "--ambiance" in sys.argv[1:]:
+        build_ambience()
+        return
     lines = [
         "; Musique du jeu, fabriquée par tools/music/build.py à partir de",
         "; tools/music/partitions.py : ne pas modifier à la main.",
@@ -69,6 +83,7 @@ def main() -> None:
     with open(os.path.join(ROOT, "resources", "musique.cfg"), "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
     print(f"{len(BRUITAGES)} bruitages")
+    build_ambience()
 
 
 if __name__ == "__main__":

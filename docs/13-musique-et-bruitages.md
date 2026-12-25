@@ -29,6 +29,7 @@ Le volume de chaque note se règle sur 16 niveaux, comme un registre de 4 bits. 
 | Nuit | la nuit, au calme | ré dorien, berceuse sans batterie : Dm Am F G Dm C C Dm | 76 | boucle de 8 mesures (25 s) |
 | Alerte | une vague est annoncée | sirène : la et sol dièse qui se battent, sur la | 150 | une mesure (1,6 s), puis la tension |
 | Tension | l'attente de la vague | ré phrygien (mi bémol), tambour grave : Dm Dm Dm Eb | 120 | boucle de 4 mesures (8 s) |
+| Mystère | la première ruine du peuple ancien (mode Histoire, 23/12) ; prête, pas encore jouée par le jeu, à valider par le PO | fa lydien : F G Em G F Em F G ; des phrases qui montent et restent en suspens, basse tenue, sans batterie | 80 | boucle de 8 mesures (24 s) |
 | Séisme | le choc d'un séisme ou d'une réplique (demande du PO du 20/12) | ré phrygien et le triton (sol dièse) : Dm Eb Dm A ; tambour grave qui roule, arpèges serrés | 132 | boucle de 4 mesures (7,3 s) |
 | Combat | une vague, ou un coup échangé avec un autre camp | ré mineur harmonique : Dm Bb C A | 150 | boucle de 4 mesures (6,4 s) |
 | Victoire | une vague repoussée, la partie gagnée | ré majeur, fanfare | 150 | deux mesures, puis le calme |
@@ -81,6 +82,23 @@ La musique compte le temps réel : elle continue pendant la pause et les menus, 
 - Huit bruitages au plus en même temps, et un même bruitage ne repart pas avant un court délai (0,1 à 1 s selon le son) 🟡 : dix villageois qui coupent du bois ne font pas un mur de bruit.
 - Les bruitages s'arrêtent avec la pause ; la carte de fond de l'écran titre reste muette.
 
+## 13.5 bis La nature (sprint 25)
+🟢 En jeu. Trois boucles et cinq cris, fabriqués comme le reste, dans `tools/music/ambiances.py`.
+
+| Son | Quand | Fabrication |
+|---|---|---|
+| Vent | un souffle à peine audible par beau temps, fort par vent fort et sous l'orage | bruit grave qui enfle et retombe, sifflement au plus fort des rafales ; boucle de 12 s |
+| Pluie | pluie, et plus forte sous l'orage | rideau de bruit fin et gouttes au triangle ; boucle de 8 s |
+| Grillons | la nuit, surtout l'été ; aucun l'hiver | trois grillons au carré, « cri-cri-cri » ; boucle de 9 s |
+| Mésange, merle, moineau | le jour, un chant toutes les 4 à 11 s 🟡, moins souvent par mauvais temps et l'hiver | notes glissées au triangle |
+| Coucou | le jour, au printemps et en été | une tierce qui descend, deux fois |
+| Hibou | la nuit, quatre fois plus rare que les oiseaux 🟡 | « hou… hou-hou », grave |
+
+- Un son monte ou descend en 3 s 🟡 : l'averse arrive, elle ne s'allume pas.
+- Pendant l'alerte, l'attente, un séisme ou un combat, **les bêtes se taisent**, et la pluie et le vent baissent à 40 % 🟡.
+- La nature se tait avec la pause, comme les bruitages ; la vitesse de jeu ne presse pas les oiseaux.
+- Tous les réglages (volumes, rythmes, saisons, temps qu'il fait) sont dans `resources/ambiance_sonore.cfg`. Le code : `scripts/ambient_sound.gd`.
+
 ## 13.6 Donner une mélodie
 Une mélodie à une voix s'écrit en **notation ABC** simplifiée, le standard des airs folk :
 
@@ -102,15 +120,15 @@ Des noms de notes avec leur durée (« ré noire, la noire, sol croche… ») ou
 ## 13.7 Modifier le son
 - Les morceaux et les bruitages : `tools/music/partitions.py`. Le moteur : `tools/music/chiptune.py`.
 - Puis `python3 -B tools/music/build.py` (il faut numpy et ffmpeg) : il réécrit les OGG de `assets/shared/audio/` et `resources/musique.cfg` (tempo, durée d'une mesure, boucle, suite), que lit le jeu.
-- Une boucle est rendue deux fois et l'on garde le second passage : les notes qui débordent retombent au début, la boucle se raccorde sans couture.
-- Dans le jeu : `scripts/music.gd` (le chef d'orchestre), branché dans `scenes/game/game.gd` ; les bus « Musique » et « Bruitages » sont déclarés dans `default_bus_layout.tres` (créés pendant la partie, ils restaient muets dans la version web).
-- Tests : `tests/test_music.gd`.
+- Les sons de la nature : `tools/music/ambiances.py`, puis `python3 -B tools/music/build.py --ambiance`, qui ne refait qu'eux.
+- Une boucle de musique est rendue deux fois et l'on garde le second passage : les notes qui débordent retombent au début, la boucle se raccorde sans couture.
+- Dans le jeu : `scripts/music.gd` (le chef d'orchestre), branché dans `scenes/game/game.gd` ; les bus « Musique », « Bruitages » et « Nature » sont déclarés dans `default_bus_layout.tres` (créés pendant la partie, ils restaient muets dans la version web).
+- Tests : `tests/test_music.gd`, `tests/test_ambient_sound.gd`.
 
 ## 13.8 Réglages
-Deux volumes, « Musique » (coupée, douce, normale, forte) et « Bruitages » (coupés, doux, normaux, forts), sur l'écran titre (Réglages) et dans le menu de la partie ; normaux par défaut, gardés d'une partie à l'autre. Dans le navigateur, le son démarre au tout premier geste : un clic, une touche ou un doigt, n'importe où, même pendant le chargement. C'est une règle des navigateurs, qui coupent le son d'une page tant qu'on ne l'a pas touchée ; le jeu ne peut pas la contourner. La page réveille alors le son (`web/shell.html`) et le thème de l'écran titre repart de son début.
+Trois volumes, « Musique » (coupée, douce, normale, forte), « Bruitages » (coupés, doux, normaux, forts) et « Nature » (sprint 25), sur l'écran titre (Réglages) et dans le menu de la partie ; normaux par défaut, gardés d'une partie à l'autre. Dans le navigateur, le son démarre au tout premier geste : un clic, une touche ou un doigt, n'importe où, même pendant le chargement. C'est une règle des navigateurs, qui coupent le son d'une page tant qu'on ne l'a pas touchée ; le jeu ne peut pas la contourner. La page réveille alors le son (`web/shell.html`) et le thème de l'écran titre repart de son début.
 
 ## 13.9 À venir
 - Les mélodies du PO, au fur et à mesure.
-- L'ambiance : oiseaux le jour, grillons la nuit, vent, pluie ([Le monde](07-carte-temps-monde.md#77-le-son-59)).
 - Des sons pour la sorcière, le cri du sanglier, le dépôt d'une récolte, l'ordre donné.
 - Les voix des personnages et la lecture du narrateur.

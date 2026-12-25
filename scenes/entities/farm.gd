@@ -12,10 +12,14 @@ class_name Farm
 
 ## Dessins au nouveau style, tirés par tools/pixel-art/make_farm_v2.py : le
 ## champ à ses stades, à la bonne taille (emprise de 8 tuiles, échelle 1).
-const TEX_SOWN: Texture2D = preload("res://assets/shared/buildings/farm_sown.png")
-const TEX_GROWING: Texture2D = preload("res://assets/shared/buildings/farm_growing.png")
-const TEX_RIPE: Texture2D = preload("res://assets/shared/buildings/farm_ripe.png")
-const TEX_FALLOW: Texture2D = preload("res://assets/shared/buildings/farm_fallow.png")
+const TEX_SOWN: Texture2D = preload("res://assets/civilizations/bretons/buildings/farm/farm_sown.png")
+const TEX_GROWING: Texture2D = preload("res://assets/civilizations/bretons/buildings/farm/farm_growing.png")
+const TEX_RIPE: Texture2D = preload("res://assets/civilizations/bretons/buildings/farm/farm_ripe.png")
+const TEX_FALLOW: Texture2D = preload("res://assets/civilizations/bretons/buildings/farm/farm_fallow.png")
+## La clôture seule (les deux côtés du fond), aux mêmes pixels que le champ.
+const TEX_FENCE: Texture2D = preload("res://assets/civilizations/bretons/buildings/farm/farm_fence.png")
+## Largeur d'un tronçon de clôture, trié à la hauteur de son pied.
+const FENCE_STEP: float = 40.0
 const SPRITE_SCALE: float = 1.0
 ## Le centre de l'emprise est au point ANCHOR du dessin de CANVAS.
 const CANVAS: Vector2 = Vector2(1040, 584)
@@ -25,6 +29,11 @@ const SPRITE_OFFSET: Vector2 = Vector2(0.0, -20.0)  # CANVAS / 2 - ANCHOR
 ## Le champ (#71), une fois la ferme terminée.
 var field: ResourceNode = null
 var _shown: Texture2D = null
+## Le champ est plat (25/12) : son dessin et son anneau se trient au coin du
+## fond, sous tous ceux qui marchent dessus. Trié à son centre, comme un
+## bâtiment, il cachait ceux de sa moitié haute.
+var _soil: Node2D = null
+var _fence: Array[Sprite2D] = []
 ## Le limon fertile laissé par un tsunami (#285) : les secondes qu'il lui
 ## reste (0 : pas de limon), et la part de bonus pas encore ramassée (la
 ## moisson se compte en unités entières).
@@ -80,6 +89,47 @@ func _wash_silt(delta: float) -> void:
 	silt_left = 0.0 if _ruined else maxf(0.0, silt_left - delta)
 	if silt_left <= 0.0:
 		_silt_rest = 0.0
+
+func _build_visual() -> void:
+	super._build_visual()
+	y_sort_enabled = true
+	_soil = Node2D.new()
+	add_child(_soil)
+	move_child(_soil, 0)
+	_ring.reparent(_soil, false)
+	_sprite.reparent(_soil, false)
+	# la clôture, par tronçons : devant ceux qui sont derrière elle, derrière
+	# ceux qui sont dans le champ
+	var x: float = -CANVAS.x * 0.5
+	while x < CANVAS.x * 0.5:
+		var w: float = minf(FENCE_STEP, CANVAS.x * 0.5 - x)
+		var foot: float = absf(x + w * 0.5) * 0.5 - get_footprint_half().y
+		var part := Sprite2D.new()
+		part.texture = TEX_FENCE
+		part.centered = false
+		part.region_enabled = true
+		part.region_rect = Rect2(x + ANCHOR.x, 0.0, w, CANVAS.y)
+		part.position = Vector2(x, foot)
+		part.offset = Vector2(0.0, -ANCHOR.y - foot)
+		add_child(part)
+		_fence.append(part)
+		x += w
+	_lay_flat()
+
+func _refresh_look() -> void:
+	super._refresh_look()
+	_lay_flat()
+
+## Terminé, le champ est à plat ; en chantier, il se trie comme les autres.
+func _lay_flat() -> void:
+	if _soil == null:
+		return
+	var up := Vector2(0.0, -get_footprint_half().y) if built else Vector2.ZERO
+	_soil.position = up
+	_ring.position = -up
+	_sprite.position = -up
+	for part: Sprite2D in _fence:
+		part.visible = built
 
 func is_walkable() -> bool:
 	return true

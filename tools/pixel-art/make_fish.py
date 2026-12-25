@@ -10,6 +10,7 @@ l'échelle 1.
     python3 -B tools/pixel-art/make_fish.py [--planche APERCU.png]
 """
 
+import art_paths
 import argparse
 import importlib.util
 import math
@@ -19,7 +20,7 @@ from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[2]
-RES = ROOT / "assets/shared/resources"
+RES = art_paths.RESOURCES
 
 _here = Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("debris_v2", _here / "make_debris_v2.py")

@@ -21,8 +21,8 @@ func enter() -> void:
 	him = guide.corentin()
 	him.arrive()
 	him.position = HeronAssault.spot("corentin")
-	him.sit_down(load("res://assets/shared/units/corentin_assis.png"))
-	guide._puppy.hold_stick(true, load("res://assets/shared/units/bao_banniere.png"))
+	him.sit_down(load("res://assets/story/corentin/corentin_assis.png"))
+	guide._puppy.hold_stick(true, load("res://assets/story/bao/bao_banniere.png"))
 	for t: Array in value("baies", []):
 		var tile := Vector2i(int(t[0]), int(t[1]))
 		if not game._occupied_tiles.has(tile):
@@ -122,7 +122,7 @@ func _lean() -> void:
 func _lie_down() -> void:
 	him.arrive()
 	him.position = spot("lit")
-	him.sit_down(load("res://assets/shared/units/corentin_assis.png"))
+	him.sit_down(load("res://assets/story/corentin/corentin_assis.png"))
 
 func gesture(what: String) -> Callable:
 	if what == "debout":

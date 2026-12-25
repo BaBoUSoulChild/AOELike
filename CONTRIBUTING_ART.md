@@ -105,15 +105,23 @@ Le standard actuel du jeu :
 ### Structure de contribution
 Aujourd'hui, les sprites du jeu sont rangés par type :
 ```
-/assets/shared
-    /units        → personnages (villager.png, villager_walk_e.png…)
-    /buildings    → bâtiments (town_center.png…)
-    /resources    → arbres, rochers (tree_chene_adulte.png, gold_rock.png…)
-    /terrain      → sols (grass_atlas.png)
-    /ui           → icônes, portraits, anneau de sélection
+/assets
+    /civilizations/bretons
+        /units/<qui>          → personnages (villager/, artisan/…), avec leur portrait et leur tête de loin
+        /buildings/<bâtiment> → bâtiments, leurs dégâts, leur neige et leurs animations
+        /boats/<bateau>       → barques et navires
+    /story/<qui>              → personnages, lieux et objets du mode Histoire (ewen/, bao/, herons/…)
+    /shared                   → commun à toutes les parties
+        /animals/<espèce>     → sanglier, cerf, lapin, et leurs petits
+        /buildings            → chantiers et flammes
+        /resources            → arbres, rochers (tree_chene_adulte.png, gold_rock.png…)
+        /terrain  /world      → sols, grotte
+        /fx  /ambience        → flèche, éclats, nuages, oiseaux
+        /ui                   → icônes
+        /audio                → musique et bruitages
 ```
 
-> Quand viendront les Vikings et le Japon féodal, chaque civilisation aura son propre dossier ([#91](https://github.com/BaBoUSoulChild/AOELike/issues/91)).
+> Le rangement est écrit dans un seul fichier, `resources/dessins.cfg` (le début du nom → le dossier), lu par le jeu (`scripts/art.gd`) et par les scripts de dessin (`tools/pixel-art/art_paths.py`). Un nouveau dessin s'y annonce ; `test_art_paths` signale les égarés. Les Vikings et le Japon féodal auront leur dossier à côté des Bretons ([#91](https://github.com/BaBoUSoulChild/AOELike/issues/91)).
 
 ### Contraintes techniques Godot 4
 - Fond transparent (PNG avec canal alpha)

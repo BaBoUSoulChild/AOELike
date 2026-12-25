@@ -23,10 +23,10 @@ const NAMES: Dictionary = {"arme": "arme", "armure": "armure"}
 ## bonne taille (emprise de 3 tuiles, échelle 1) : toile 440 × 400, centre de
 ## l'emprise en (220, 270).
 const TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/buildings/forge.png"),
-	preload("res://assets/shared/buildings/forge_damaged.png"),
-	preload("res://assets/shared/buildings/forge_burning.png"),
-	preload("res://assets/shared/buildings/forge_ruin.png"),
+	preload("res://assets/civilizations/bretons/buildings/forge/forge.png"),
+	preload("res://assets/civilizations/bretons/buildings/forge/forge_damaged.png"),
+	preload("res://assets/civilizations/bretons/buildings/forge/forge_burning.png"),
+	preload("res://assets/civilizations/bretons/buildings/forge/forge_ruin.png"),
 ]
 const CANVAS: Vector2 = Vector2(440, 400)
 const ANCHOR: Vector2 = Vector2(220, 270)
@@ -66,6 +66,38 @@ func _drawing_hit_polygon() -> Array[Vector2]:
 
 func _drawing_bar_height() -> float:
 	return 262.0
+
+## Devant le côté droit de la cour (25/12) : à sa pointe, on se tenait devant
+## le métal posé là, souvent contre la clôture du champ voisin. Si quelque
+## chose bouche ce côté, la pointe.
+const DOOR: Vector2 = Vector2(110.0, 68.0)
+## L'écart entre deux personnes devant la forge, le long de la cour.
+const DOOR_STEP: Vector2 = Vector2(48.0, -24.0)
+
+func door() -> Vector2:
+	var side: Vector2 = position + DOOR
+	return super.door() if _is_blocked(side) else side
+
+## Où ce porteur vient prendre sa pièce : devant la forge, à côté de ceux qui
+## y sont déjà arrêtés.
+func pickup_spot(h: Human) -> Vector2:
+	var at: Vector2 = door()
+	for k: int in [0, 1, -1]:
+		var spot: Vector2 = at + DOOR_STEP * k
+		if not _is_blocked(spot) and not _is_taken(spot, h):
+			return spot
+	return at
+
+func _is_blocked(spot: Vector2) -> bool:
+	return PathGrid.current != null and PathGrid.current.is_blocked_at(spot)
+
+func _is_taken(spot: Vector2, h: Human) -> bool:
+	for node: Node in get_tree().get_nodes_in_group(Unit.UNIT_GROUP):
+		var u := node as Unit
+		if u != null and u != h and u.visible and u.is_settled() \
+				and Unit._diamond_norm(u.position - spot, Unit.PERSONAL_SPACE) < 1.0:
+			return true
+	return false
 
 func places_key() -> String:
 	return "forgerons"

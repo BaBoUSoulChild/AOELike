@@ -39,7 +39,7 @@ func _check_words() -> void:
 				for line: Array in guide.texts().get_value(quest, key):
 					if line[0] != StoryScene.STAGE and line[0] != "narrateur":
 						words += 1
-						if str(line[1]).length() > 60 or not ResourceLoader.exists(StoryScene.PORTRAIT % line[0]):
+						if str(line[1]).length() > 60 or not ResourceLoader.exists(Art.path("ui", StoryScene.PORTRAIT % line[0])):
 							long.append(line[1])
 	check(words >= 90 and long.is_empty(), "%d répliques, courtes, chacune avec son portrait %s" % [words, long])
 

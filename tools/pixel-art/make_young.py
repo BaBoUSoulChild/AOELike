@@ -12,19 +12,20 @@ taille adulte (Animal.growth).
 
     python3 -B tools/pixel-art/make_young.py
 
-Sorties dans assets/shared/units : boarlet_<activité>_<direction>.png,
+Sorties dans assets/ (rangement : resources/dessins.cfg) : boarlet_<activité>_<direction>.png,
 fawn_<activité>.png, kit_<activité>.png. Ébauches à retoucher dans l'atelier.
 
 REMPLACÉ par make_animals_v2.py (nouveau style), qui dessine aussi les
 petits ; gardé pour mémoire. Ne pas le relancer.
 """
 
+import art_paths
 import pathlib
 
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-UNITS = ROOT / "assets/shared/units"
+UNITS = art_paths.UNITS
 
 BOAR_ACTIVITIES = ["idle", "walk", "attack", "hurt", "death"]
 BOAR_DIRS = ["e", "se", "s", "ne", "n"]

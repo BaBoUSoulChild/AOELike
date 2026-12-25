@@ -1,6 +1,6 @@
 # La ferme
 
-![Un champ mûr](res://assets/shared/buildings/farm_ripe.png)
+![Un champ mûr](res://assets/civilizations/bretons/buildings/farm/farm_ripe.png)
 
 ## Ce que c'est
 Un champ de blé bordé d'une haie basse, avec un épouvantail. C'est la nourriture sûre du village : elle ne s'enfuit pas comme le gibier et ne se défend pas comme le [sanglier](sanglier).
@@ -15,7 +15,7 @@ Un champ de blé bordé d'une haie basse, avec un épouvantail. C'est la nourrit
 - Après un [tsunami](tsunami), la mer laisse un **limon fertile** sur les fermes qu'elle a atteintes et qui tiennent encore debout : la moisson y donne {tsunami.limon_bonus} % de plus pendant {tsunami.limon_minutes} minutes. La fiche de la ferme montre le bonus et le temps qu'il reste.
 - On marche à travers champs : la ferme ne bloque pas le passage.
 
-![Le champ en chaume](res://assets/shared/buildings/farm_fallow.png)
+![Le champ en chaume](res://assets/civilizations/bretons/buildings/farm/farm_fallow.png)
 
 ## Ce que ça change
 Les baies et le gibier s'épuisent ; la ferme, elle, se ressème tant que le village a du bois. Elle demande des bras : un villageois aux champs ne coupe pas de bois.

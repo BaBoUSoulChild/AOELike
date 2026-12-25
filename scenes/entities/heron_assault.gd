@@ -336,7 +336,7 @@ func retreat() -> void:
 	# celles qui n'étaient pas encore parties ne viendront pas
 	repulsed += (value("plages", []) as Array).size() - _sent
 	corentin.arrive()
-	corentin.sit_down(load("res://assets/shared/units/corentin_assis.png"))
+	corentin.sit_down(load("res://assets/story/corentin/corentin_assis.png"))
 	_walk(kevin, [IsoUtils.screen_to_tile(game.land_point(kevin_boat.position, kevin.position))], KEVIN_STEP)
 	_kevin_aboard = false
 

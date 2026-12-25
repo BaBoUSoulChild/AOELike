@@ -46,15 +46,15 @@ func setup(g: StoryGuide) -> void:
 	guide = g
 	game = g.game
 	_clear_the_ground()
-	_put(preload("res://assets/shared/resources/field_forge.png"), Vector2(70, 100), spot("enclume"))
+	_put(preload("res://assets/story/herons/field_forge.png"), Vector2(70, 100), spot("enclume"))
 	var piles: Array = value("blocs")
 	for i in piles.size():
-		blocks.append(_put(load("res://assets/shared/resources/carved_blocks_%d.png" % (i + 1)), Vector2(105, 110), HeronCamp.place(piles[i])))
+		blocks.append(_put(Art.texture("resources", "carved_blocks_%d" % (i + 1)), Vector2(105, 110), HeronCamp.place(piles[i])))
 	kevin = _recruit("kevin", spot("kevin"))
 	for t: Array in value("herons"):
 		herons.append(_recruit("lancier", HeronCamp.place(t)))
 	if not guide.has_mark(STOLEN):
-		chest = _put(preload("res://assets/shared/resources/blade_chest.png"), Vector2(45, 52), spot("caisse"))
+		chest = _put(preload("res://assets/story/herons/blade_chest.png"), Vector2(45, 52), spot("caisse"))
 		hood = _recruit("guide", spot("guide"))
 		for t: Array in value("prunes"):
 			thieves.append(_recruit("prune", HeronCamp.place(t), "guide"))

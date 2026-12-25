@@ -11,59 +11,59 @@ class_name Soldier
 ## tools/pixel-art/make_soldier.py : cotte d'armes blanche semée d'hermine,
 ## casque d'acier, épée.
 
-const TEXTURE: Texture2D = preload("res://assets/shared/units/soldier.png")
-const TEX_CARRY_WOOD: Texture2D = preload("res://assets/shared/units/soldier_carry_wood.png")
-const TEX_CARRY_GOLD: Texture2D = preload("res://assets/shared/units/soldier_carry_gold.png")
-const TEX_CARRY_METAL: Texture2D = preload("res://assets/shared/units/soldier_carry_metal.png")
-const TEX_CARRY_STONE: Texture2D = preload("res://assets/shared/units/soldier_carry_stone.png")
-const TEX_CARRY_MEAT: Texture2D = preload("res://assets/shared/units/soldier_carry_meat.png")
-const TEX_CARRY_BERRIES: Texture2D = preload("res://assets/shared/units/soldier_carry_berries.png")
-const TEX_CARRY_FISH: Texture2D = preload("res://assets/shared/units/soldier_carry_fish.png")
+const TEXTURE: Texture2D = preload("res://assets/civilizations/bretons/units/soldier/soldier.png")
+const TEX_CARRY_WOOD: Texture2D = preload("res://assets/civilizations/bretons/units/soldier/soldier_carry_wood.png")
+const TEX_CARRY_GOLD: Texture2D = preload("res://assets/civilizations/bretons/units/soldier/soldier_carry_gold.png")
+const TEX_CARRY_METAL: Texture2D = preload("res://assets/civilizations/bretons/units/soldier/soldier_carry_metal.png")
+const TEX_CARRY_STONE: Texture2D = preload("res://assets/civilizations/bretons/units/soldier/soldier_carry_stone.png")
+const TEX_CARRY_MEAT: Texture2D = preload("res://assets/civilizations/bretons/units/soldier/soldier_carry_meat.png")
+const TEX_CARRY_BERRIES: Texture2D = preload("res://assets/civilizations/bretons/units/soldier/soldier_carry_berries.png")
+const TEX_CARRY_FISH: Texture2D = preload("res://assets/civilizations/bretons/units/soldier/soldier_carry_fish.png")
 ## Mêmes bandes et même ordre des directions que le villageois.
 const WALK_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/soldier_walk_e.png"),
-	preload("res://assets/shared/units/soldier_walk_se.png"),
-	preload("res://assets/shared/units/soldier_walk_s.png"),
-	preload("res://assets/shared/units/soldier_walk_sw.png"),
-	preload("res://assets/shared/units/soldier_walk_w.png"),
-	preload("res://assets/shared/units/soldier_walk_nw.png"),
-	preload("res://assets/shared/units/soldier_walk_n.png"),
-	preload("res://assets/shared/units/soldier_walk_ne.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_walk_e.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_walk_se.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_walk_s.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_walk_sw.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_walk_w.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_walk_nw.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_walk_n.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_walk_ne.png"),
 ]
 ## Coup d'épée.
 const ATTACK_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/soldier_attack_e.png"),
-	preload("res://assets/shared/units/soldier_attack_se.png"),
-	preload("res://assets/shared/units/soldier_attack_s.png"),
-	preload("res://assets/shared/units/soldier_attack_sw.png"),
-	preload("res://assets/shared/units/soldier_attack_w.png"),
-	preload("res://assets/shared/units/soldier_attack_nw.png"),
-	preload("res://assets/shared/units/soldier_attack_n.png"),
-	preload("res://assets/shared/units/soldier_attack_ne.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_attack_e.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_attack_se.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_attack_s.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_attack_sw.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_attack_w.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_attack_nw.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_attack_n.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_attack_ne.png"),
 ]
 ## Coup de pioche (21/12), sur la pierre, l'or et le métal céleste : 5
 ## directions dessinées, le jeu retourne les 3 autres.
 const MINE_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/soldier_mine_e.png"),
-	preload("res://assets/shared/units/soldier_mine_se.png"),
-	preload("res://assets/shared/units/soldier_mine_s.png"),
-	preload("res://assets/shared/units/soldier_mine_ne.png"),
-	preload("res://assets/shared/units/soldier_mine_n.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_mine_e.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_mine_se.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_mine_s.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_mine_ne.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_mine_n.png"),
 ]
 ## Coup de marteau (22/12), pour bâtir et réparer : 5
 ## directions dessinées, le jeu retourne les 3 autres.
 const BUILD_TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/units/soldier_build_e.png"),
-	preload("res://assets/shared/units/soldier_build_se.png"),
-	preload("res://assets/shared/units/soldier_build_s.png"),
-	preload("res://assets/shared/units/soldier_build_ne.png"),
-	preload("res://assets/shared/units/soldier_build_n.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_build_e.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_build_se.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_build_s.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_build_ne.png"),
+	preload("res://assets/civilizations/bretons/units/soldier/soldier_build_n.png"),
 ]
-const DEATH_TEXTURE: Texture2D = preload("res://assets/shared/units/soldier_death.png")
+const DEATH_TEXTURE: Texture2D = preload("res://assets/civilizations/bretons/units/soldier/soldier_death.png")
 ## Coucou de la main, de face (21/12).
-const WAVE_TEXTURE: Texture2D = preload("res://assets/shared/units/soldier_wave.png")
+const WAVE_TEXTURE: Texture2D = preload("res://assets/civilizations/bretons/units/soldier/soldier_wave.png")
 ## Portrait : bouton de production et toast d'arrivée.
-const PORTRAIT: Texture2D = preload("res://assets/shared/ui/portrait_soldier.png")
+const PORTRAIT: Texture2D = preload("res://assets/civilizations/bretons/units/soldier/portrait_soldier.png")
 
 static var _shared_anims: UnitAnimations = null
 
@@ -90,6 +90,7 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims.add_clip(UnitAnimations.IDLE, [TEXTURE])
 		_shared_anims.add_clip(UnitAnimations.WALK, WALK_TEXTURES, Villager.WALK_FRAMES, Villager.WALK_FPS)
 		Villager.add_carry_walks(_shared_anims, "soldier")
+		_shared_anims.add_gaits("soldier").add_training("soldier")
 		_shared_anims.add_swing(UnitAnimations.ATTACK, ATTACK_TEXTURES, Villager.ATTACK_TIMES, Villager.ATTACK_LEAD, Villager.ATTACK_IMPACT)
 		_shared_anims.add_swing(UnitAnimations.MINE, MINE_TEXTURES, Villager.ATTACK_TIMES, Villager.ATTACK_LEAD, Villager.ATTACK_IMPACT)
 		Villager.add_food_swings(_shared_anims, "soldier")

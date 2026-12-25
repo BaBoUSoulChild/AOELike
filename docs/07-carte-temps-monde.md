@@ -126,11 +126,11 @@ Règles 🔵 : le décor ne bloque rien, ne passe pas au-dessus de l'interface, 
 
 | Quoi | Contenu |
 |---|---|
-| Ambiance | Oiseaux le jour, grillons la nuit, vent, pluie 🟡 à venir. Le tonnerre 🟢 (bruitage « foudre »). |
+| Ambiance | Oiseaux le jour, grillons et hibou la nuit, vent, pluie 🟢 (sprint 25). Le tonnerre 🟢 (bruitage « foudre »). |
 | Actions | Hache, pioche, chantier et réparation, unité produite, combat, coup d'une bête, effondrement 🟢. Dépôt, ordre donné, cri du sanglier 🟡 à venir. |
 | Voix | Les personnages disent leurs ressentis à voix haute ; le narrateur peut être lu 🟡 à venir. |
 | Musique | Paix le jour, berceuse la nuit, alerte et tension avant une vague, combat, victoire, défaite 🟢. Sombre pendant une apocalypse 🟡 à venir. |
-| Règles | Pas dix fois le même son en même temps (8 voix, un délai par son) ; volumes séparés de la musique et des bruitages, avec « coupé », mémorisés ; démarrage au premier clic 🟢. Les sons sont fabriqués par le jeu (`tools/music/`) : aucun droit à citer. |
+| Règles | Pas dix fois le même son en même temps (8 voix, un délai par son) ; volumes séparés de la musique, des bruitages et de la nature, avec « coupé », mémorisés ; démarrage au premier clic 🟢. Les sons sont fabriqués par le jeu (`tools/music/`) : aucun droit à citer. |
 
 ## 7.8 Les bateaux (sprint 23, #223 à #229)
 🟢 **En jeu.** Code : `scripts/marine.gd` (`Marine` : plans d'eau, ports, ordres), `scenes/entities/boat.gd` et ses deux filles `fishing_boat.gd` et `war_ship.gd`. Fiches dans `resources/classes.cfg`, famille « bateau ».

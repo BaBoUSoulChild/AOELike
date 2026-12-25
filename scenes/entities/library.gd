@@ -13,10 +13,10 @@ class_name Library
 ## à la bonne taille (emprise de 4 tuiles, échelle 1) : toile 560 × 480,
 ## centre de l'emprise en (280, 330).
 const TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/buildings/library.png"),
-	preload("res://assets/shared/buildings/library_damaged.png"),
-	preload("res://assets/shared/buildings/library_burning.png"),
-	preload("res://assets/shared/buildings/library_ruin.png"),
+	preload("res://assets/civilizations/bretons/buildings/library/library.png"),
+	preload("res://assets/civilizations/bretons/buildings/library/library_damaged.png"),
+	preload("res://assets/civilizations/bretons/buildings/library/library_burning.png"),
+	preload("res://assets/civilizations/bretons/buildings/library/library_ruin.png"),
 ]
 const CANVAS: Vector2 = Vector2(560, 480)
 const ANCHOR: Vector2 = Vector2(280, 330)

@@ -15,10 +15,10 @@ class_name Observatory
 ## à la bonne taille (emprise de 3 tuiles, échelle 1) : toile 440 × 480,
 ## centre de l'emprise en (220, 350).
 const TEXTURES: Array[Texture2D] = [
-	preload("res://assets/shared/buildings/observatory.png"),
-	preload("res://assets/shared/buildings/observatory_damaged.png"),
-	preload("res://assets/shared/buildings/observatory_burning.png"),
-	preload("res://assets/shared/buildings/observatory_ruin.png"),
+	preload("res://assets/civilizations/bretons/buildings/observatory/observatory.png"),
+	preload("res://assets/civilizations/bretons/buildings/observatory/observatory_damaged.png"),
+	preload("res://assets/civilizations/bretons/buildings/observatory/observatory_burning.png"),
+	preload("res://assets/civilizations/bretons/buildings/observatory/observatory_ruin.png"),
 ]
 const CANVAS: Vector2 = Vector2(440, 480)
 const ANCHOR: Vector2 = Vector2(220, 350)
@@ -30,9 +30,9 @@ const HIT_RUIN: Array[Vector2] = [Vector2(-73.0, -90.0), Vector2(-51.3, -103.7),
 
 ## Ce qui bouge (même script) : la lunette, quand un astronome observe ; les
 ## cercles de la sphère armillaire et l'éclat de l'étoile, toujours.
-const TEX_LUNETTE: Texture2D = preload("res://assets/shared/buildings/motion_lunette.png")
-const TEX_ARMILLARY: Texture2D = preload("res://assets/shared/buildings/motion_armillary.png")
-const TEX_GLINT: Texture2D = preload("res://assets/shared/buildings/motion_star_glint.png")
+const TEX_LUNETTE: Texture2D = preload("res://assets/civilizations/bretons/buildings/observatory/motion_lunette.png")
+const TEX_ARMILLARY: Texture2D = preload("res://assets/civilizations/bretons/buildings/observatory/motion_armillary.png")
+const TEX_GLINT: Texture2D = preload("res://assets/civilizations/bretons/buildings/observatory/motion_star_glint.png")
 const LUNETTE_AT: Vector2 = Vector2(122.0, 82.0)
 const ARMILLARY_AT: Vector2 = Vector2(237.0, 336.0)
 const GLINT_AT: Vector2 = Vector2(208.0, 59.0)

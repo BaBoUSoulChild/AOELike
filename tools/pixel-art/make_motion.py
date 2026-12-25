@@ -14,7 +14,7 @@ bâtiments qui portent le même morceau.
   les creux s'assombrissent, les bosses s'éclairent. Une rafale par boucle ;
 - le cheval : une pose par image (HORSE_POSES) ; le rythme est dans stable.gd.
 
-Écrit dans assets/shared/buildings/ : motion_sheets, motion_sheets_burning,
+Écrit dans assets/ (rangement : resources/dessins.cfg) : motion_sheets, motion_sheets_burning,
 motion_flag, motion_flag_burning, motion_flag_enemy,
 motion_flag_enemy_burning, motion_horse_bay, motion_horse_white ; et les
 images complètes de l'encyclopédie (<dessin>_article). À lancer après les
@@ -23,6 +23,7 @@ place (coin haut gauche, en pixels du dessin) à recopier dans hospital.gd,
 barracks.gd et stable.gd.
 """
 
+import art_paths
 import math
 import pathlib
 import sys
@@ -36,7 +37,7 @@ import make_barracks_v2 as mb  # noqa: E402
 import make_hospital_v2 as mh  # noqa: E402
 import make_stable_v2 as ms  # noqa: E402
 
-OUT = pathlib.Path(__file__).resolve().parents[2] / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 FRAMES = 16                # images d'une boucle de vent
 WAVES = 2                  # vagues par boucle
 RELIEF = 0.5               # force des ombres et des reflets (1 : un cran de rampe)

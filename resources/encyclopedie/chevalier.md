@@ -1,6 +1,6 @@
 # Le chevalier
 
-![](res://assets/shared/units/knight.png)
+![](res://assets/civilizations/bretons/units/knight/knight.png)
 
 ## Ce que c'est
 Le combattant à cheval. Caparaçon et cotte d'armes semés d'hermine, heaume d'acier, écu aux bandes noires et blanches : c'est l'unité la plus chère et la plus forte du village.

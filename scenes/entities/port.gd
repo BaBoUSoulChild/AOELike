@@ -16,28 +16,28 @@ const LOOKS: Dictionary = {
 	"port_peche": {
 		"tuiles": 3, "offset": Vector2(0.0, -80.0), "barre": -200.0,
 		"front": [
-			preload("res://assets/shared/buildings/fishing_port_front.png"),
-			preload("res://assets/shared/buildings/fishing_port_front_damaged.png"),
-			preload("res://assets/shared/buildings/fishing_port_front_burning.png"),
-			preload("res://assets/shared/buildings/fishing_port_front_ruin.png"),
+			preload("res://assets/civilizations/bretons/buildings/fishing_port/fishing_port_front.png"),
+			preload("res://assets/civilizations/bretons/buildings/fishing_port/fishing_port_front_damaged.png"),
+			preload("res://assets/civilizations/bretons/buildings/fishing_port/fishing_port_front_burning.png"),
+			preload("res://assets/civilizations/bretons/buildings/fishing_port/fishing_port_front_ruin.png"),
 		],
 		"front_pierre": [
-			preload("res://assets/shared/buildings/fishing_port_stone_front.png"),
-			preload("res://assets/shared/buildings/fishing_port_stone_front_damaged.png"),
-			preload("res://assets/shared/buildings/fishing_port_stone_front_burning.png"),
-			preload("res://assets/shared/buildings/fishing_port_stone_front_ruin.png"),
+			preload("res://assets/civilizations/bretons/buildings/fishing_port/fishing_port_stone_front.png"),
+			preload("res://assets/civilizations/bretons/buildings/fishing_port/fishing_port_stone_front_damaged.png"),
+			preload("res://assets/civilizations/bretons/buildings/fishing_port/fishing_port_stone_front_burning.png"),
+			preload("res://assets/civilizations/bretons/buildings/fishing_port/fishing_port_stone_front_ruin.png"),
 		],
 		"back": [
-			preload("res://assets/shared/buildings/fishing_port_back.png"),
-			preload("res://assets/shared/buildings/fishing_port_back_damaged.png"),
-			preload("res://assets/shared/buildings/fishing_port_back_burning.png"),
-			preload("res://assets/shared/buildings/fishing_port_back_ruin.png"),
+			preload("res://assets/civilizations/bretons/buildings/fishing_port/fishing_port_back.png"),
+			preload("res://assets/civilizations/bretons/buildings/fishing_port/fishing_port_back_damaged.png"),
+			preload("res://assets/civilizations/bretons/buildings/fishing_port/fishing_port_back_burning.png"),
+			preload("res://assets/civilizations/bretons/buildings/fishing_port/fishing_port_back_ruin.png"),
 		],
 		"back_pierre": [
-			preload("res://assets/shared/buildings/fishing_port_stone_back.png"),
-			preload("res://assets/shared/buildings/fishing_port_stone_back_damaged.png"),
-			preload("res://assets/shared/buildings/fishing_port_stone_back_burning.png"),
-			preload("res://assets/shared/buildings/fishing_port_stone_back_ruin.png"),
+			preload("res://assets/civilizations/bretons/buildings/fishing_port/fishing_port_stone_back.png"),
+			preload("res://assets/civilizations/bretons/buildings/fishing_port/fishing_port_stone_back_damaged.png"),
+			preload("res://assets/civilizations/bretons/buildings/fishing_port/fishing_port_stone_back_burning.png"),
+			preload("res://assets/civilizations/bretons/buildings/fishing_port/fishing_port_stone_back_ruin.png"),
 		],
 		"clic_front": [
 			Vector2(-148.0, -69.0), Vector2(-53.0, -181.5), Vector2(38.0, -136.0), Vector2(85.0, -98.0), Vector2(112.0, -64.0),
@@ -65,28 +65,28 @@ const LOOKS: Dictionary = {
 	"chantier_naval": {
 		"tuiles": 4, "offset": Vector2(0.0, -100.0), "barre": -260.0,
 		"front": [
-			preload("res://assets/shared/buildings/shipyard_front.png"),
-			preload("res://assets/shared/buildings/shipyard_front_damaged.png"),
-			preload("res://assets/shared/buildings/shipyard_front_burning.png"),
-			preload("res://assets/shared/buildings/shipyard_front_ruin.png"),
+			preload("res://assets/civilizations/bretons/buildings/shipyard/shipyard_front.png"),
+			preload("res://assets/civilizations/bretons/buildings/shipyard/shipyard_front_damaged.png"),
+			preload("res://assets/civilizations/bretons/buildings/shipyard/shipyard_front_burning.png"),
+			preload("res://assets/civilizations/bretons/buildings/shipyard/shipyard_front_ruin.png"),
 		],
 		"front_pierre": [
-			preload("res://assets/shared/buildings/shipyard_stone_front.png"),
-			preload("res://assets/shared/buildings/shipyard_stone_front_damaged.png"),
-			preload("res://assets/shared/buildings/shipyard_stone_front_burning.png"),
-			preload("res://assets/shared/buildings/shipyard_stone_front_ruin.png"),
+			preload("res://assets/civilizations/bretons/buildings/shipyard/shipyard_stone_front.png"),
+			preload("res://assets/civilizations/bretons/buildings/shipyard/shipyard_stone_front_damaged.png"),
+			preload("res://assets/civilizations/bretons/buildings/shipyard/shipyard_stone_front_burning.png"),
+			preload("res://assets/civilizations/bretons/buildings/shipyard/shipyard_stone_front_ruin.png"),
 		],
 		"back": [
-			preload("res://assets/shared/buildings/shipyard_back.png"),
-			preload("res://assets/shared/buildings/shipyard_back_damaged.png"),
-			preload("res://assets/shared/buildings/shipyard_back_burning.png"),
-			preload("res://assets/shared/buildings/shipyard_back_ruin.png"),
+			preload("res://assets/civilizations/bretons/buildings/shipyard/shipyard_back.png"),
+			preload("res://assets/civilizations/bretons/buildings/shipyard/shipyard_back_damaged.png"),
+			preload("res://assets/civilizations/bretons/buildings/shipyard/shipyard_back_burning.png"),
+			preload("res://assets/civilizations/bretons/buildings/shipyard/shipyard_back_ruin.png"),
 		],
 		"back_pierre": [
-			preload("res://assets/shared/buildings/shipyard_stone_back.png"),
-			preload("res://assets/shared/buildings/shipyard_stone_back_damaged.png"),
-			preload("res://assets/shared/buildings/shipyard_stone_back_burning.png"),
-			preload("res://assets/shared/buildings/shipyard_stone_back_ruin.png"),
+			preload("res://assets/civilizations/bretons/buildings/shipyard/shipyard_stone_back.png"),
+			preload("res://assets/civilizations/bretons/buildings/shipyard/shipyard_stone_back_damaged.png"),
+			preload("res://assets/civilizations/bretons/buildings/shipyard/shipyard_stone_back_burning.png"),
+			preload("res://assets/civilizations/bretons/buildings/shipyard/shipyard_stone_back_ruin.png"),
 		],
 		"clic_front": [
 			Vector2(-52.2, -220.1), Vector2(46.0, -171.0), Vector2(196.0, -80.0), Vector2(226.0, 3.8), Vector2(219.0, 26.0),
@@ -117,16 +117,16 @@ const LOOKS: Dictionary = {
 ## (toit prune, bannière à tête de mort), en bois seulement ; même script, même
 ## zone de clic et mêmes foyers.
 const TEX_ENEMY_FRONT: Array[Texture2D] = [
-	preload("res://assets/shared/buildings/enemy_shipyard_front.png"),
-	preload("res://assets/shared/buildings/enemy_shipyard_front_damaged.png"),
-	preload("res://assets/shared/buildings/enemy_shipyard_front_burning.png"),
-	preload("res://assets/shared/buildings/enemy_shipyard_front_ruin.png"),
+	preload("res://assets/civilizations/bretons/buildings/shipyard/enemy_shipyard_front.png"),
+	preload("res://assets/civilizations/bretons/buildings/shipyard/enemy_shipyard_front_damaged.png"),
+	preload("res://assets/civilizations/bretons/buildings/shipyard/enemy_shipyard_front_burning.png"),
+	preload("res://assets/civilizations/bretons/buildings/shipyard/enemy_shipyard_front_ruin.png"),
 ]
 const TEX_ENEMY_BACK: Array[Texture2D] = [
-	preload("res://assets/shared/buildings/enemy_shipyard_back.png"),
-	preload("res://assets/shared/buildings/enemy_shipyard_back_damaged.png"),
-	preload("res://assets/shared/buildings/enemy_shipyard_back_burning.png"),
-	preload("res://assets/shared/buildings/enemy_shipyard_back_ruin.png"),
+	preload("res://assets/civilizations/bretons/buildings/shipyard/enemy_shipyard_back.png"),
+	preload("res://assets/civilizations/bretons/buildings/shipyard/enemy_shipyard_back_damaged.png"),
+	preload("res://assets/civilizations/bretons/buildings/shipyard/enemy_shipyard_back_burning.png"),
+	preload("res://assets/civilizations/bretons/buildings/shipyard/enemy_shipyard_back_ruin.png"),
 ]
 
 ## Le côté de l'emprise qui est dans l'eau : (1, 0), (0, 1), (-1, 0) ou

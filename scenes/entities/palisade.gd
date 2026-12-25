@@ -11,14 +11,14 @@ class_name Palisade
 ## Planches tirées par tools/pixel-art/make_palisade_v2.py (voir Wall) : le
 ## fanion des angles est rouille chez les pillards, bleu au village.
 const SHEETS: Array[Texture2D] = [
-	preload("res://assets/shared/buildings/palisade.png"),
-	preload("res://assets/shared/buildings/palisade_damaged.png"),
-	preload("res://assets/shared/buildings/palisade_ruin.png"),
+	preload("res://assets/civilizations/bretons/buildings/palisade/palisade.png"),
+	preload("res://assets/civilizations/bretons/buildings/palisade/palisade_damaged.png"),
+	preload("res://assets/civilizations/bretons/buildings/palisade/palisade_ruin.png"),
 ]
 const OWN_SHEETS: Array[Texture2D] = [
-	preload("res://assets/shared/buildings/palisade_own.png"),
-	preload("res://assets/shared/buildings/palisade_damaged.png"),
-	preload("res://assets/shared/buildings/palisade_ruin.png"),
+	preload("res://assets/civilizations/bretons/buildings/palisade/palisade_own.png"),
+	preload("res://assets/civilizations/bretons/buildings/palisade/palisade_damaged.png"),
+	preload("res://assets/civilizations/bretons/buildings/palisade/palisade_ruin.png"),
 ]
 ## Zone de clic : la tuile et les pieux de toutes les cases (enveloppe tirée
 ## par make_palisade_v2.py).

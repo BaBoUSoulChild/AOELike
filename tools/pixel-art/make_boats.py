@@ -21,10 +21,11 @@ Dessinés à leur taille d'affichage, montrés à l'échelle 1 ; le centre de la
 ligne de flottaison est en ANCHOR. Sous la ligne d'eau, rien n'est dessiné :
 le jeu ajoute le sillage. Pas de noir.
 
-Écrit dans assets/shared/boats/ : <bateau>_<variante>_<cap>.png, et dans
-assets/shared/ui/ : portrait_<bateau>.png.
+Écrit dans assets/ (rangement : resources/dessins.cfg) : <bateau>_<variante>_<cap>.png, et dans
+assets/ (idem)  : portrait_<bateau>.png.
 """
 
+import art_paths
 import math
 import pathlib
 import sys
@@ -38,9 +39,9 @@ import twinbee_rustique as tr  # noqa: E402
 from twinbee import COL  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/boats"
-UI = ROOT / "assets/shared/ui"
-UNITS = ROOT / "assets/shared/units"
+OUT = art_paths.BOATS
+UI = art_paths.UI
+UNITS = art_paths.UNITS
 
 DIRS = ["e", "se", "s", "ne", "n"]
 ## Le cap au sol, en degrés : l'axe x descend à droite, l'axe y à gauche.

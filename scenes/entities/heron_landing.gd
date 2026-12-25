@@ -286,7 +286,18 @@ func _drop_the_embarked() -> void:
 		if not _free(e) and _head - (_slots[e] as Vector2).x < 0.0:
 			column.erase(e)
 			_slots.erase(e)
+			_forget(e)
 			e.queue_free()
+
+## Celui qui est monté à bord n'existe plus. Garder son nom ferait lire de la
+## mémoire libérée à l'image suivante : le jeu en ligne se figeait net (25/12).
+func _forget(e: Extra) -> void:
+	if e == kevin:
+		kevin = null
+	elif e == corentin:
+		corentin = null
+	elif e == guide:
+		guide = null
 
 # --- Les navires --------------------------------------------------------------------------
 func _place_ships() -> void:
@@ -304,7 +315,7 @@ static var _hulls: Dictionary = {}
 static func _ship_art(state: String, view: String = "ne") -> Texture2D:
 	var key: String = "%s_%s" % [state, view]
 	if not _hulls.has(key):
-		_hulls[key] = load("res://assets/shared/boats/navire_heron_%s.png" % key)
+		_hulls[key] = Art.texture("boats", "navire_heron_%s" % key)
 	return _hulls[key]
 
 func clear() -> void:

@@ -45,6 +45,17 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 ## Journal des décisions
 
+### 25 décembre 2026, l'intellectuel
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 121 | Qui apprendra la langue du peuple ancien ? | Un intellectuel : « 1 chance sur 100 quand on crée un villageois », « aucune capacité artisan et combat : châtain clair et des lunettes rondes et fines », « sa place est dans les lieux adaptés ». Dans l'Histoire, il apparaîtra au bon moment. « Plus la population du village augmente, plus les chances d'avoir un intellectuel augmentent. » La progression (1 % jusqu'à 10 habitants, 5 % à 50) est une proposition de Claude 🟡. | [Humains](03-humains.md#lintellectuel--2512-décision-121) |
+| 122 | Qui peut être intellectuel, et que vaut-il ? | « Lorsque tu crées un personnage quelconque et il finit par être un intellectuel ». « Il s'isole s'il n'est pas pris en charge ». Sa recherche est « 100 fois plus rapide qu'un villageois ». Compris par Claude : cela se révèle dès sa création 🟡. | [Humains](03-humains.md#lintellectuel--2512-décision-121) |
+
+### 25 décembre 2026, le sprint 25
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 120 | Que contient le sprint 25, et quand le lancer ? | Les trois tickets proposés, lancés le jour même : ranger les dessins par civilisation (#91, première tâche), la monnaie et les marchands de passage (#87, première partie), les sons de la nature (#59, en partie). Une seule PR finale, que le PO essaie et fusionne. Reportés : les impôts, les autres villages, les voix. | [HANDOFF](HANDOFF.md#sprint-25--ranger-et-commercer-297-2512), #297 |
+
 ### 25 décembre 2026, le sprint 24
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|

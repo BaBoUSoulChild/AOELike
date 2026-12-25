@@ -148,7 +148,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Défaite | — | perdre la Maison commune fait perdre la partie 🔵 | #56 |
 | Ambiance | — | fumée de cheminée, fenêtres éclairées la nuit 🔵 | #51, #57 |
 
-**Apparence** 🟢 (nouveau style) : un manoir au toit rose en écailles, murs crème à colombages, fenêtres en arc et jardinières, grande porte en arc, lanterne lilas et fanion. `assets/shared/buildings/town_center.png`, 800 × 780, dessiné à la taille de son emprise (6 tuiles) et montré à l'échelle 1, tiré par `tools/pixel-art/make_town_center_v2.py`. La caméra démarre centrée sur lui. États (#45, #55), à la même taille : `town_center_neglected.png`, `town_center_damaged.png`, `town_center_burning.png`, `town_center_ruin.png`, et les vitres allumées du soir `town_center_lights.png` ; flammes : `fire.png`, une bande de 6 images de 64 × 104 au nouveau style (`make_fire_v2.py`).
+**Apparence** 🟢 (nouveau style) : un manoir au toit rose en écailles, murs crème à colombages, fenêtres en arc et jardinières, grande porte en arc, lanterne lilas et fanion. `assets/civilizations/bretons/buildings/town_center/town_center.png`, 800 × 780, dessiné à la taille de son emprise (6 tuiles) et montré à l'échelle 1, tiré par `tools/pixel-art/make_town_center_v2.py`. La caméra démarre centrée sur lui. États (#45, #55), à la même taille : `town_center_neglected.png`, `town_center_damaged.png`, `town_center_burning.png`, `town_center_ruin.png`, et les vitres allumées du soir `town_center_lights.png` ; flammes : `fire.png`, une bande de 6 images de 64 × 104 au nouveau style (`make_fire_v2.py`).
 
 **Anneau de sélection** 🟢 : un trait d'or en pixel art, tracé au sol juste au large des coins du bâtiment (`SelectionRing`, comme celui des personnages). Il remplace la teinte jaune (#33).
 
@@ -208,12 +208,12 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Accès | Grisée au menu « Construire » tant que la technique « Forge du métal céleste » (#85) n'est pas découverte ; le chantier est refusé 🟢. Le métal vient des cratères de météorite (#77) 🟢 |
 | Forgeron | Clic droit avec un personnage sélectionné : il entre (1 place 🟡), invisible et hors d'atteinte. Il forge selon sa force de construction (#62) : villageois 1, artisan 10 par seconde, freinée comme son rendement 🟢. Forger compte comme construire (expérience, fatigue) 🟢 |
 | Produit | Depuis la fiche : « Forger une arme » (15 métal céleste, 20 or 🟡, travail 120 🟡) et « Forger une armure » (20 métal, 30 or 🟡, travail 160 🟡), payées tout de suite et forgées dans l'ordre 🟢 |
-| S'équiper | Les pièces finies attendent à la forge (« Prêt à porter ») ; un soldat, un archer ou un chevalier, clic droit sur la forge, va prendre ce qui lui manque : arme +30 % d'attaque, armure +30 % de défense 🔵. Les autres classes n'en portent pas 🟡 |
+| S'équiper | Les pièces finies attendent à la forge (« Prêt à porter ») ; un soldat, un archer ou un chevalier, clic droit sur la forge, va prendre ce qui lui manque, devant le côté droit de la cour et à côté de ceux qui y sont déjà : arme +30 % d'attaque, armure +30 % de défense 🔵. Les autres classes n'en portent pas 🟡 |
 | Apparence | Atelier de pierre et de bois, toit de tuiles, cheminée, foyer rougeoyant, enclume, lingots bleus ; lueur bleutée et étoile sur les soldats équipés 🟢 |
 | Si elle est détruite | Le forgeron sort ; la commande en cours attend une forge debout 🟢 |
 
 ### Marché
-🟢 **En jeu** en version simple (décision 101, 22/12) : de l'or contre du bois ou de la nourriture, sans fin, dès le départ. Les pièces, les marchands et les autres villages restent au backlog (#87), avec la technique « Monnaie » (#85) 🔵. Code : `Market` (`scenes/entities/market.gd`), `Trade` (`scripts/trade.gd`, le cours), `[marche]` de `batiments.cfg`.
+🟢 **En jeu** en version simple (décision 101, 22/12) : de l'or contre du bois ou de la nourriture, sans fin, dès le départ. Depuis le sprint 25, avec la technique « Monnaie », on y frappe des pièces et un [marchand de passage](10-ennemi-savoir-commerce.md#le-marchand-de-passage-sprint-25) s'y installe 🟢 (#87) ; les autres villages restent au backlog. Code : `Market` (`scenes/entities/market.gd`), `Trade` (`scripts/trade.gd`, le cours), `[marche]` de `batiments.cfg`.
 
 | Caractéristique | Valeur |
 |---|---|
@@ -224,7 +224,7 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Prix | Chaque achat ajoute 15 % du prix de base, quelle que soit la ressource donnée ; il redescend d'un achat toutes les 2 minutes 🟡. En régime régulier : environ 10 or par minute au prix de base |
 | Plusieurs marchés | Le prix est commun à tout le village 🟡 |
 | Apparence | Petite halle de bois au toit rose, étal à l'auvent rayé, balance et pièces, bûches, sacs et cageots (`make_market.py`) ; pas de couche de neige 🟢 |
-| S'il est détruit | Plus d'échange ; le cours continue de redescendre 🟢 |
+| S'il est détruit | Plus d'échange ni de frappe, et le marchand repart ; le cours continue de redescendre 🟢 |
 
 ### Hutte de sorcière
 🟢 **En jeu** (sprint 19, #78 ; depuis #183, c'est celle de la sorcière de la forêt). `WitchHut` (`scenes/entities/witch_hut.gd`), `[hutte_sorciere]` de `batiments.cfg`.
@@ -311,7 +311,7 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | États de dégâts | intacte, endommagée (chaume arraché, torchis fissuré), en feu (flammes sur le chaume), ruine ; réparation comme la Maison commune (#45) | — |
 | Repos (#65) | Le meilleur lieu pour se reposer : repos parfait (×2), autant de places de repos que de places de population (5). Un personnage épuisé à moins de 5 tuiles d'une maison libre la rejoint et s'y repose, invisible et hors d'atteinte, puis ressort 🟡 valeurs | — |
 
-**Apparence** 🟢 (nouveau style) : une petite maison au toit à deux pans et à la cheminée de pierre, soubassement de pierres rondes, murs crème à colombages, toit rose, fenêtres à jardinières. `assets/shared/buildings/house.png`, dessinée à la taille de son emprise (3 tuiles) et montrée à l'échelle 1, et ses états `house_neglected.png`, `house_damaged.png`, `house_burning.png`, `house_ruin.png`, tirés par `tools/pixel-art/make_house_v2.py`. En pierre (#70) : murs de pierres rondes et toit lilas, `house_stone.png` et ses états, tirés par le même script.
+**Apparence** 🟢 (nouveau style) : une petite maison au toit à deux pans et à la cheminée de pierre, soubassement de pierres rondes, murs crème à colombages, toit rose, fenêtres à jardinières. `assets/civilizations/bretons/buildings/house/house.png`, dessinée à la taille de son emprise (3 tuiles) et montrée à l'échelle 1, et ses états `house_neglected.png`, `house_damaged.png`, `house_burning.png`, `house_ruin.png`, tirés par `tools/pixel-art/make_house_v2.py`. En pierre (#70) : murs de pierres rondes et toit lilas, `house_stone.png` et ses états, tirés par le même script.
 
 ### Ferme
 🟢 **En jeu** (#71). Source de nourriture durable. Réglages dans `resources/batiments.cfg` (section `[ferme]`).
@@ -327,7 +327,7 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Bonus | Technique « Agriculture » (#85) ; **limon fertile** après un tsunami 🔵 (décision 51, #285) 🟢 : une ferme atteinte par l'eau et encore debout donne 50 % 🟡 de nourriture en plus pendant 2 mois 🟡 (10 min), sans vider son champ plus vite ; un second tsunami remet le temps à neuf, sans cumul ; en ruine, elle le perd. La fiche montre « Limon fertile : +50 %, encore 8:20 ». Réglages : `limon_bonus` et `limon_mois` dans `resources/apocalypses.cfg` |
 | Coût, PV | 60 bois, 100 PV, bois seulement 🟢 |
 | Rendement | Un quart de la cueillette des baies (`rendement = 0.25`) : à la recette du 16/12, un champ de 300 se vidait en 40 secondes avec deux villageois 🟡 |
-| Apparence | Champ de blé bordé d'une haie, avec un épouvantail : semé, en pousse, mûr, en chaume. `farm_*.png`, au nouveau style, à la taille de l'emprise (8 tuiles) et à l'échelle 1, tirés par `tools/pixel-art/make_farm_v2.py` 🟢 |
+| Apparence | Champ de blé bordé d'une haie, avec un épouvantail : semé, en pousse, mûr, en chaume. `farm_*.png`, au nouveau style, à la taille de l'emprise (8 tuiles) et à l'échelle 1, tirés par `tools/pixel-art/make_farm_v2.py`. Le champ est à plat sous ceux qui y marchent ; sa clôture (`farm_fence.png`) passe devant ceux qui sont derrière elle 🟢 |
 | Récits | Narrateur à la fin du chantier, au champ moissonné, au champ ressemé, au premier hiver ; article « La ferme » 🟢 |
 
 ### Camps de récolte (#135)

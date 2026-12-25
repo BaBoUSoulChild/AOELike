@@ -72,12 +72,11 @@ func _metres(path: String, k: float) -> float:
 	return float(bottom - top + 1) * k / Echelle.pixels_per_metre()
 
 func _check_sizes() -> void:
-	var u: String = "res://assets/shared/units/"
 	var r: String = "res://assets/shared/resources/"
 	var sizes: Array = [
-		["le lapin", _metres(u + "rabbit_idle.png", Rabbit.SPRITE_SCALE), 0.3],
-		["le cerf, bois compris", _metres(u + "deer_idle.png", Deer.SPRITE_SCALE), 1.75],
-		["le chevalier à cheval", _metres(u + "knight.png", Knight.SPRITE_SCALE), 2.4],
+		["le lapin", _metres(Art.path("units", "rabbit_idle"), Rabbit.SPRITE_SCALE), 0.3],
+		["le cerf, bois compris", _metres(Art.path("units", "deer_idle"), Deer.SPRITE_SCALE), 1.75],
+		["le chevalier à cheval", _metres(Art.path("units", "knight"), Knight.SPRITE_SCALE), 2.4],
 		["le rocher d'or", _metres(r + "gold_rock.png", ResourceNode.SPRITE_SCALE * ResourceNode.ROCK_SCALE), 2.55],
 		["la carrière de pierre", _metres(r + "stone_rock.png", ResourceNode.SPRITE_SCALE * ResourceNode.ROCK_SCALE), 2.55],
 		["le buisson de baies", _metres(r + "berry_bush.png", ResourceNode.SPRITE_SCALE * ResourceNode.BUSH_SCALE), 1.2],

@@ -2,7 +2,7 @@
 
     python3 -B tools/pixel-art/make_small_game.py
 
-Écrit dans assets/shared/units/, pour le lapin (images de 24 × 20) et le
+Écrit dans assets/ (rangement : resources/dessins.cfg), pour le lapin (images de 24 × 20) et le
 cerf (images de 56 × 52), tournés vers la droite (le jeu les retourne) :
 - <animal>_idle.png  : 2 images, il broute (tête levée, tête baissée) ;
 - <animal>_walk.png  : 4 images, il bondit (lapin) ou trotte (cerf) ;
@@ -19,13 +19,14 @@ REMPLACÉ par make_animals_v2.py (nouveau style), gardé pour mémoire. Ne pas
 le relancer : il écraserait les dessins au nouveau style.
 """
 
+import art_paths
 import math
 import pathlib
 
 from PIL import Image
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
-UNITS = ROOT / "assets/shared/units"
+UNITS = art_paths.UNITS
 
 OUTLINE = (40, 30, 24, 255)
 MEAT = (176, 48, 44, 255)
@@ -214,4 +215,4 @@ def make():
 if __name__ == "__main__":
     for name, im in make().items():
         im.save(UNITS / f"{name}.png")
-        print("écrit", f"assets/shared/units/{name}.png")
+        print("écrit", UNITS / f"{name}.png")

@@ -1,6 +1,6 @@
 # Usure et entretien
 
-![Une maison négligée](res://assets/shared/buildings/house_neglected.png)
+![Une maison négligée](res://assets/civilizations/bretons/buildings/house/house_neglected.png)
 
 ## Ce que c'est
 Tout bâtiment s'use avec le temps, même sans attaque. Deux jauges sont à suivre : les points de vie, qui baissent sous les coups et se [réparent](reparation), et l'**entretien**, de 100 % à 0 %, qui baisse avec le temps et remonte quand on entretient le bâtiment.

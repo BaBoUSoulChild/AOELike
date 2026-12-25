@@ -20,12 +20,13 @@ pastille crème.
 
 Sortie : assets/shared/ui/action_<nom>.png
 """
+import art_paths
 import sys
 from pathlib import Path
 
 from PIL import Image
 
-OUT = Path(__file__).resolve().parents[2] / "assets" / "shared" / "ui"
+OUT = art_paths.UI
 SIZE = 18
 
 

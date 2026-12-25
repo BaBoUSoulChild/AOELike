@@ -16,7 +16,7 @@ class_name StoryScene
 signal ended
 
 const STAGE: String = "*"
-const PORTRAIT: String = "res://assets/shared/ui/portrait_%s.png"
+const PORTRAIT: String = "portrait_%s"
 ## La hauteur des bandes, et leur glissement au début.
 const BAR: float = 44.0
 const BAR_TIME: float = 0.4
@@ -164,7 +164,7 @@ func advance() -> void:
 		if not _busy.is_valid():
 			advance()
 		return
-	var path: String = PORTRAIT % who
+	var path: String = Art.path("ui", PORTRAIT % who)
 	_face.texture = load(path) as Texture2D if ResourceLoader.exists(path) else null
 	_face.visible = _face.texture != null
 	_name.text = str(name_of.call(who)) if name_of.is_valid() else who

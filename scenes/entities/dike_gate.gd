@@ -7,7 +7,7 @@ class_name DikeGate
 ## sur un emplacement libre ou à la place d'un tronçon.
 ## Fiche : [porte_digue] dans resources/batiments.cfg.
 
-const GATE_SHEET: Texture2D = preload("res://assets/shared/buildings/dike_gate.png")
+const GATE_SHEET: Texture2D = preload("res://assets/civilizations/bretons/buildings/dike/dike_gate.png")
 
 func _init() -> void:
 	type_id = "porte_digue"

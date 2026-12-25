@@ -13,6 +13,7 @@ flamme est à la ligne FOOT de chaque image : il se pose sur le foyer (les
 FIRE_SPOTS des bâtiments, dans les trous des toits).
 """
 
+import art_paths
 import math
 import pathlib
 import sys
@@ -25,7 +26,7 @@ import twinbee as tb  # noqa: E402
 from twinbee import COL  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 
 FRAMES = 6
 K = 1.35            # taille des flammes (1 : 48 × 80)

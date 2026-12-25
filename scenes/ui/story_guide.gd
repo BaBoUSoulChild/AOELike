@@ -14,7 +14,7 @@ class_name StoryGuide
 ## quoi faire la suivante (le métal, la forge, l'épée).
 
 const TECHNIQUE: String = "forge_metal"
-const CREST: Texture2D = preload("res://assets/shared/ui/blason_ewen.png")
+const CREST: Texture2D = preload("res://assets/story/ewen/blason_ewen.png")
 ## Secondes entre le début de la quête et les signes dans le ciel, le temps
 ## que la vue arrive ; puis, après la pluie, pour voir les cratères.
 const SKY_DELAY: float = 3.0
@@ -822,7 +822,7 @@ func _gesture(what: String) -> Callable:
 			return _after(2.2)
 		"secours":
 			hero().order_move(HeronAssault.spot("secours"))
-			bao.fetch(HeronAssault.spot("banniere_eau"), load("res://assets/shared/units/bao_banniere.png"))
+			bao.fetch(HeronAssault.spot("banniere_eau"), load("res://assets/story/bao/bao_banniere.png"))
 			scene.zoom = 1.1
 			scene.look = func() -> Vector2: return (hero().position + _assault.corentin.position) * 0.5
 			return func() -> bool:

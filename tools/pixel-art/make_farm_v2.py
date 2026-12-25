@@ -12,7 +12,9 @@ villageois qui moissonnent) :
 - farm_sown.png    : la terre fraîchement labourée, sillons bien marqués et
   minuscules pousses ;
 - farm_growing.png : les rangs de pousses vert tendre ;
-- farm_ripe.png    : le blé mûr, épis dorés serrés.
+- farm_ripe.png    : le blé mûr, épis dorés serrés ;
+- farm_fence.png   : la clôture seule, redessinée par-dessus ceux qui
+  passent derrière elle.
 
 Les sillons suivent l'axe x de l'emprise (rampes sable et automne), les
 plantes sont posées rang par rang dans l'ordre du peintre. Pas de noir.
@@ -23,6 +25,7 @@ Toile CANVAS, centre de l'emprise en ANCHOR ; Farm.SPRITE_OFFSET vaut
 CANVAS / 2 - ANCHOR. Le champ est plat : sa zone de clic est son emprise.
 """
 
+import art_paths
 import pathlib
 import random
 import sys
@@ -35,7 +38,7 @@ from twinbee import COL  # noqa: E402
 from make_house_v2 import sheet_rows  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-OUT = ROOT / "assets/shared/buildings"
+OUT = art_paths.BUILDINGS
 
 TILES = 8
 HALF = TILES * 1.5          # demi-emprise (m)
@@ -225,11 +228,25 @@ def farm(stage, seed=3):
     return cv
 
 
+def fence_only(imgs):
+    """La clôture seule, aux couleurs exactes du champ : le jeu la redessine
+    par-dessus ceux qui passent derrière. Sans les pixels qu'une plante couvre."""
+    cv = tb.Canvas(*CANVAS, ANCHOR)
+    fence(cv)
+    keep = cv.a[..., 3] > 0
+    first = imgs[0].a
+    for other in imgs[1:]:
+        keep &= (other.a == first).all(axis=-1)
+    cv.a[:] = np.where(keep[..., None], first, 0)
+    return cv
+
+
 def main():
     stages = ["fallow", "sown", "growing", "ripe"]
     imgs = {s: farm(s) for s in stages}
     for s in stages:
         imgs[s].image().save(OUT / ("farm_%s.png" % s))
+    fence_only(list(imgs.values())).image().save(OUT / "farm_fence.png")
     print("CANVAS = Vector2%s, ANCHOR = Vector2%s" % (CANVAS, ANCHOR))
     print("SPRITE_OFFSET = Vector2(%.1f, %.1f)" % (CANVAS[0] / 2 - ANCHOR[0], CANVAS[1] / 2 - ANCHOR[1]))
     if "--sheet" in sys.argv:

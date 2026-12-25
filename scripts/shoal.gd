@@ -25,7 +25,6 @@ static var open: bool = true
 
 const CARRY_FISH: StringName = &"poisson"
 const SLOTS: int = 6
-const RIPPLE: Color = Color(0.93, 0.99, 1.0)
 ## Les poissons (make_shoal.py) : une ligne par direction, une colonne par
 ## temps de nage. Des grands et des petits.
 const TEX_SWIM: Array[Texture2D] = [
@@ -213,9 +212,7 @@ func _draw() -> void:
 	for k in 2:
 		var f: float = fmod(_time * 0.4 + k * 0.5, 1.0)
 		var c := Vector2(cos(k * 2.6 + floorf(_time * 0.4 + k * 0.5) * 1.7) * 26.0, sin(k * 1.9 + floorf(_time * 0.4 + k * 0.5)) * 11.0)
-		draw_set_transform(c, 0.0, Vector2(1.0, 0.5))
-		draw_arc(Vector2.ZERO, 5.0 + 20.0 * f, 0.0, TAU, 24, Color(RIPPLE, 0.6 * (1.0 - f)), 2.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		Foam.ring(self, c, 5.0 + 20.0 * f, f)
 	# le saut : un poisson d'argent, une seconde toutes les quatre
 	var jump: float = fmod(_time, 4.0)
 	if jump < 0.8:

@@ -863,6 +863,7 @@ Toutes celles des tickets, dans les fichiers cités. Choix de Claude à confirme
 ## Les poissons en pixel art (25/12)
 - Retour du PO, capture de « Partir en mer » à l'appui : les poissons, un losange et un triangle tracés par le jeu, ne respectaient pas le style. Même règle que pour l'anneau : des dessins à l'échelle 1, jamais tournés.
 - `make_shoal.py` écrit `fish_swim.png`, `fish_swim_small.png`, `fish_jump.png` et `fish_caught.png` (`assets/shared/fx/`), ajoutés à l'atelier. `Shoal.direction_row` choisit la ligne de la planche ; `Shoal.FLAT` doit rester égal à `FLAT` du script. Le banc tourne un peu plus large qu'avant, pour que les poissons se chevauchent moins ; la zone de clic n'a pas changé.
+- Lot à part (un seul commit, qu'on peut annuler sans toucher aux poissons) : `Foam` (`scripts/foam.gd`) dessine les ronds des bancs, du bouchon, des bateaux arrêtés ou qui coulent, et le sillage ; le bouchon est posé sur des pixels entiers.
 - Le fil de la canne reste un trait fin tracé par le jeu.
 - Tests : `test_fishing`. Images et film : `/mnt/project-files/poissons-pixel-art/`.
 

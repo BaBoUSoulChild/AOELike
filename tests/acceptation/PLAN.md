@@ -506,6 +506,7 @@ Sprint 17 : le tutoriel au doigt (consignes et flèches vérifiées par `test_tu
 ## Les poissons en pixel art (25/12)
 - A : `test_fishing` (dessins, directions).
 - B1 : quête « Partir en mer », zoom au plus près : les poissons du banc ont une tête, des nageoires et une queue qui bat, et regardent où ils nagent ; celui qui saute et celui de la ligne sont argentés.
+- B2 : les ronds dans l'eau et le sillage d'une barque sont en gros pixels, comme les reflets de l'eau, et se défont sans devenir transparents ; l'écume ne tremble pas quand la barque avance.
 
 ## Mode Histoire : la bannière sous un buisson (24/12)
 

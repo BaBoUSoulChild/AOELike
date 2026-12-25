@@ -35,7 +35,6 @@ const SINK_DEPTH: float = 46.0
 ## Le sillage : un point toutes les tant de secondes, qui s'efface.
 const WAKE_EVERY: float = 0.12
 const WAKE_LIFE: float = 1.6
-const FOAM: Color = Color(0.95, 0.99, 1.0)
 ## L'anneau de sélection épouse la coque et tourne avec elle : sa largeur pour
 ## une longueur de 1, et l'eau laissée tout autour, en pixels.
 const RING_BEAM: float = 0.44
@@ -635,17 +634,12 @@ func _draw() -> void:
 		var age: float = 1.0 - float(w[1]) / WAKE_LIFE
 		var at: Vector2 = (w[0] as Vector2) - position
 		var side: Vector2 = (w[2] as Vector2) * Vector2(1.0, 0.6) * (half.x * 0.28 + 26.0 * age)
-		var c := Color(FOAM, 0.55 * (1.0 - age))
-		draw_circle(at + side, 3.0 + 2.0 * age, c)
-		draw_circle(at - side, 3.0 + 2.0 * age, c)
-	if not aground:
-		var t: float = _bob / BOB_TIME
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
-		if velocity.length_squared() <= 1.0:
-			for k in 2:
-				var f: float = fmod(t + 0.5 * k, 1.0)
-				draw_arc(Vector2.ZERO, half.x * (0.62 + 0.4 * f), 0.0, TAU, 40, Color(FOAM, 0.35 * (1.0 - f)), 2.0)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		Foam.puff(self, at + side, age)
+		Foam.puff(self, at - side, age)
+	if not aground and velocity.length_squared() <= 1.0:
+		for k in 2:
+			var f: float = fmod(_bob / BOB_TIME + 0.5 * k, 1.0)
+			Foam.ring(self, Vector2.ZERO, half.x * (0.62 + 0.4 * f), f, true)
 	if _views().is_empty() and _hull.size() == 4:
 		var pts := PackedVector2Array()
 		for p: Vector2 in _hull:
@@ -655,11 +649,9 @@ func _draw() -> void:
 
 func _draw_sinking(half: Vector2) -> void:
 	var k: float = clampf(_death_time / SINK_TIME, 0.0, 1.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
 	for i in 3:
 		var f: float = fmod(k * 2.0 + i / 3.0, 1.0)
-		draw_arc(Vector2.ZERO, half.x * (0.3 + 0.9 * f), 0.0, TAU, 40, Color(FOAM, 0.6 * (1.0 - f) * (1.0 - k * 0.5)), 3.0)
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+		Foam.ring(self, Vector2.ZERO, half.x * (0.3 + 0.9 * f), f)
 
 ## Il s'enfonce : le dessin descend et l'eau le recouvre peu à peu.
 func _update_death(delta: float) -> void:

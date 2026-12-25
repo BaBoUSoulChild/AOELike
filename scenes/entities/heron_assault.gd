@@ -39,9 +39,8 @@ class Swimmer extends Node2D:
 	func _draw() -> void:
 		var tex: Texture2D = Extra.strips("lancier")[2]
 		var bob: float = roundf(sin(_time * 5.0) * 2.0)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
-		draw_arc(Vector2(0.0, 6.0), 17.0 + 3.0 * sin(_time * 5.0), 0.0, TAU, 24, Color(1.0, 1.0, 1.0, 0.7), 3.0)
-		draw_set_transform(Vector2.ZERO)
+		var r: float = 17.0 + 3.0 * sin(_time * 5.0)
+		Pixels.ring(self, Vector2(0.0, 3.0), r, r * 0.5, 2.0, Color(1.0, 1.0, 1.0, 0.7), 2)
 		draw_texture_rect_region(tex, Rect2(-32.0, bob - 30.0, 64.0, 30.0), Rect2(0.0, 27.0, 64.0, 30.0))
 
 var game: Node2D = null

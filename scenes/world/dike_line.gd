@@ -140,6 +140,6 @@ func _draw() -> void:
 		var c: Vector2 = IsoUtils.tile_to_screen(t.x, t.y) - position
 		var ring := PackedVector2Array([c + Vector2(0.0, -28.0), c + Vector2(56.0, 0.0), c + Vector2(0.0, 28.0), c + Vector2(-56.0, 0.0)])
 		var ink: Color = GATE if t == gate else CHALK
-		draw_colored_polygon(ring, Color(ink, 0.35 * glow))
+		Pixels.fill(self, ring, Color(ink, 0.35 * glow), 2)
 		ring.append(ring[0])
-		draw_polyline(ring, Color(ink, glow), 4.0)
+		Pixels.path(self, ring, Color(ink, glow), 4.0, 2)

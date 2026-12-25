@@ -25,5 +25,4 @@ func _draw() -> void:
 	var t: float = clampf(_time / TIME, 0.0, 1.0)
 	var r: float = lerpf(FROM, TO, smoothstep(0.0, 0.7, t))
 	var color := Color(COLOR, 1.0 - smoothstep(0.75, 1.0, t))
-	draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.5))
-	draw_arc(Vector2.ZERO, r, 0.0, TAU, 48, color, 5.0)
+	Pixels.ring(self, Vector2.ZERO, r, r * 0.5, 4.0, color, 2)

@@ -508,6 +508,12 @@ Sprint 17 : le tutoriel au doigt (consignes et flèches vérifiées par `test_tu
 - B1 : quête « Partir en mer », zoom au plus près : les poissons du banc ont une tête, des nageoires et une queue qui bat, et regardent où ils nagent ; celui qui saute et celui de la ligne sont argentés.
 - B2 : les ronds dans l'eau et le sillage d'une barque sont en gros pixels, comme les reflets de l'eau, et se défont sans devenir transparents ; l'écume ne tremble pas quand la barque avance.
 
+## La chasse aux courbes lisses (25/12)
+- A : `test_pixels`.
+- B1 : zoom au plus près sur un pêcheur : le fil est en escalier, d'un pixel de large.
+- B2 : mode Cataclysme, chaque catastrophe à la force 5 : failles, eau qui y entre, tornade, météorites et cratères sont en gros pixels ; pas de saccade quand la faille s'ouvre.
+- B3 : vue de loin : médaillons ronds, bord de la couleur du camp bien visible. Les trois visages d'humeur se distinguent.
+
 ## Mode Histoire : la bannière sous un buisson (24/12)
 
 - A : `test_story_banniere` (un buisson plein, un buisson cueilli, une maison sur la bannière : Ewen y va et la quête avance), puis tous les `test_story_*`.

@@ -307,8 +307,8 @@ func _draw_over() -> void:
 	# où est Ewen : son médaillon, qui se balance
 	if _sail < 0.0:
 		var at: Vector2 = spot(StoryWorld.here) + Vector2(0.0, -46.0 + 3.0 * sin(_time * 3.0))
-		_over.draw_circle(at, 25.0, Charte.OR)
-		_over.draw_circle(at, 22.0, Charte.CREME)
+		Pixels.disc(_over, at, 26.0, 26.0, Charte.OR, 2)
+		Pixels.disc(_over, at, 22.0, 22.0, Charte.CREME, 2)
 		var size: Vector2 = EWEN.get_size() * 1.5
 		_over.draw_texture_rect(EWEN, Rect2((at - size * 0.5).round(), size), false)
 	# où l'attend la quête : son blason
@@ -322,8 +322,8 @@ func _draw_route() -> void:
 	var n: int = maxi(2, roundi(length / DASH))
 	for i in range(0, n, 2):
 		var from: float = float(i) / n
-		_over.draw_line(route(StoryWorld.here, chosen, from), route(StoryWorld.here, chosen, float(i + 1) / n),
-			Charte.OR_CLAIR if _sail >= 0.0 and from <= _sail else Charte.CREME, 3.0)
+		Pixels.line(_over, route(StoryWorld.here, chosen, from), route(StoryWorld.here, chosen, float(i + 1) / n),
+			Charte.OR_CLAIR if _sail >= 0.0 and from <= _sail else Charte.CREME, 4.0, 2)
 	var t: float = smoothstep(0.0, 1.0, maxf(0.0, _sail))
 	var pos: Vector2 = route(StoryWorld.here, chosen, t)
 	var west: bool = spot(chosen, "quai").x < spot(StoryWorld.here, "quai").x

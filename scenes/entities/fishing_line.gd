@@ -57,14 +57,14 @@ func _draw() -> void:
 	if _caught > 0.0:
 		var f: float = 1.0 - _caught / CATCH_TIME
 		var fish: Vector2 = water.lerp(tip + Vector2(0.0, 22.0), f) - Vector2(0.0, 40.0 * 4.0 * f * (1.0 - f) * 0.5)
-		draw_line(tip, fish, THREAD, 1.0)
+		Pixels.line(self, tip, fish, THREAD)
 		Foam.ring(self, water, 3.0 + 12.0 * f, f)
 		_draw_fish(fish)
 		return
 	if _cast > 0.0:
 		var k: float = 1.0 - _cast / CAST_TIME
 		var at: Vector2 = tip.lerp(water, k) - Vector2(0.0, 60.0 * k * (1.0 - k))
-		draw_line(tip, at, THREAD, 1.0)
+		Pixels.line(self, tip, at, THREAD)
 		_draw_cork(at)
 		return
 	var nibble: bool = bite_in < NIBBLE_TIME
@@ -76,7 +76,7 @@ func _draw() -> void:
 	for i in 13:
 		var f: float = i / 12.0
 		pts.append(tip.lerp(cork + Vector2(0.0, -4.0), f) + Vector2(0.0, sag * 4.0 * f * (1.0 - f)))
-	draw_polyline(pts, THREAD, 1.0)
+	Pixels.path(self, pts, THREAD)
 	var ripple: float = fmod(_time * (1.6 if nibble else 0.45), 1.0)
 	Foam.ring(self, water, 3.0 + 12.0 * ripple, ripple)
 	_draw_cork(cork)

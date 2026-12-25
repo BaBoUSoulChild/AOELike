@@ -52,7 +52,6 @@ func _check_walk() -> void:
 	await frames(2)
 	check(h._sprite.texture == h.carry_textures[ResourceNode.Type.WOOD] and h._sprite.hframes == 1, "arrêté, il se tient de face avec son bois")
 	var wood: UnitAnimations.Clip = h.anims.get_clip(UnitAnimations.walk_with(ResourceNode.Type.WOOD))
-	var start: Vector2 = h.position
 	h.move_to(h.position + IsoUtils.tile_to_screen(6.0, -6.0))  # vers la droite de l'écran
 	var seen: Dictionary = {}
 	var going: bool = await wait_until(func() -> bool:
@@ -65,7 +64,6 @@ func _check_walk() -> void:
 	h.move_to(h.position + IsoUtils.tile_to_screen(-6.0, 6.0))
 	var left: bool = await wait_until(func() -> bool: return h._sprite.texture == wood.textures[0] and h._sprite.flip_h, 4.0)
 	check(left, "vers la gauche : la même, retournée")
-	h.position = start  # d'où la voie est libre vers le haut
 	h.move_to(h.position + IsoUtils.tile_to_screen(-5.0, -5.0))
 	var back: bool = await wait_until(func() -> bool: return h._sprite.texture == wood.textures[4], 4.0)
 	check(back, "vers le haut : de dos")

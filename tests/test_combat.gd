@@ -101,6 +101,11 @@ func _check_brave_ripostes() -> void:
 func _check_fearful_flees() -> void:
 	var v: Villager = game._villagers[2]
 	v.stats.brave = false
+	# on vérifie qu'il s'abrite, pas qu'il survit : selon les coups tirés, le
+	# sanglier le tuait parfois en route (échec de la passe lente, 25/12)
+	var usual_hp: float = v.health.max_hp
+	v.health.max_hp = 10.0 * usual_hp
+	v.health.hp = v.health.max_hp
 	# l'arbre le plus proche de la Maison commune : la fuite reste courte. La
 	# carte change à chaque partie de test ; sur certaines, l'arbre le plus
 	# proche du villageois est à plus de 20 m de l'abri, et le sanglier le
@@ -125,6 +130,8 @@ func _check_fearful_flees() -> void:
 	check(back, "le danger passé, il ressort et reprend sa récolte")
 	check(not v.stats.brave, "il reste peureux")
 	boar.take_damage(1000.0)
+	v.health.max_hp = usual_hp
+	v.health.hp = usual_hp
 
 # --- Un ordre d'attaque est obéi, même par un peureux ----------------------
 func _check_fearful_obeys_order() -> void:

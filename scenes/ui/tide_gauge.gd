@@ -36,5 +36,5 @@ func _draw() -> void:
 			var body: PackedVector2Array = top.duplicate()
 			body.append(Vector2(x + WAVE.x, WAVE.y + 2.0))
 			body.append(Vector2(x, WAVE.y + 2.0))
-			draw_colored_polygon(body, WATER)
-		draw_polyline(PackedVector2Array([Vector2(x, 2.0), Vector2(x, WAVE.y + 2.0), Vector2(x + WAVE.x, WAVE.y + 2.0), Vector2(x + WAVE.x, 2.0)]), Color(LINE, 0.7), 1.0)
+			Pixels.fill(self, body, WATER)
+		Pixels.path(self, PackedVector2Array([Vector2(x, 2.0), Vector2(x, WAVE.y + 2.0), Vector2(x + WAVE.x, WAVE.y + 2.0), Vector2(x + WAVE.x, 2.0)]), Color(LINE, 0.7))

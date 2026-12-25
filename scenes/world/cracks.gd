@@ -21,6 +21,8 @@ class_name Cracks
 ## l'eau entre par là et avance dans le trou ; une gorge pleine d'eau, que
 ## personne ne traverse non plus.
 
+## Les cases du dessin, comme le sol (Pixels).
+const GRAIN: int = 2
 const DARK: Color = Color(0.42, 0.27, 0.38, 0.9)  # prune, jamais noir (nouveau style)
 const RIM: Color = Color(0.85, 0.66, 0.51, 0.6)
 ## La lèvre de la faille : la terre claire éboulée sur l'herbe.
@@ -319,8 +321,8 @@ func _draw() -> void:
 			var rim := Color(RIM, RIM.a * alpha)
 			var dark := Color(DARK, DARK.a * alpha)
 			# la lèvre éclairée au-dessus, l'ombre de la faille dessous
-			draw_line(shown[i] + Vector2(0, -2.0), shown[i + 1] + Vector2(0, -2.0), rim, maxf(1.5, w * k + 3.0))
-			draw_line(shown[i], shown[i + 1], dark, maxf(1.0, w * k))
+			Pixels.line(self, shown[i] + Vector2(0, -2.0), shown[i + 1] + Vector2(0, -2.0), rim, maxf(2.0, w * k + 3.0), GRAIN)
+			Pixels.line(self, shown[i], shown[i + 1], dark, maxf(2.0, w * k), GRAIN)
 
 ## La faille en profondeur (demande du PO du 20/12 : « un peu plus de
 ## réalisme, un effet de profondeur ») : vue en biais, comme le reste du
@@ -329,7 +331,14 @@ func _draw() -> void:
 ## cachée par la lèvre. Le trou se dessine une fois (le masque) ; ses copies
 ## décalées vers le bas, chacune d'une strate plus profonde, n'apparaissent
 ## que dans le trou (clip_children).
+##
+## Ce dessin-là, aux bords lisses, ne sert que pendant l'ouverture (moins
+## d'une seconde, le sol tremble). Ouverte, la faille est peinte une fois pour
+## toutes en pixel art dans une image (_bake).
 func _draw_fault(open: float) -> void:
+	if open >= 1.0:
+		_draw_baked()
+		return
 	_ensure_depth_nodes()
 	# l'ombre de la lèvre sur l'herbe, la lèvre de terre éboulée, ses cailloux
 	for poly: PackedVector2Array in _hole(open, 0.22, true):
@@ -351,6 +360,60 @@ const LIP_SHADOW: Color = Color(0.36, 0.24, 0.34, 0.28)
 const PEBBLE: Color = Color("#e6cfae")
 const PEBBLE_DARK: Color = Color("#a8806e")
 
+## La faille ouverte, peinte en cases, et la place de son coin.
+var _baked: ImageTexture = null
+var _baked_at: Vector2 = Vector2.ZERO
+## Les cases visibles du trou (Pixels.spans).
+var _seen: Dictionary = {}
+## Les cases d'eau, l'écume puis la surface, et l'âge où on les a comptées.
+var _water_rows: Array[Dictionary] = []
+var _water_step: int = -1
+
+func _draw_baked() -> void:
+	if _mask != null:
+		_mask.queue_free()
+		_mask = null
+		_deep = null
+	if _baked == null:
+		_bake()
+	if _baked == null:
+		return
+	draw_texture_rect(_baked, Rect2(_baked_at, _baked.get_size() * GRAIN), false)
+	if wet and (fill_age > 0.0 or is_full()):
+		_draw_water()
+
+func _bake() -> void:
+	var from: Vector2 = global_position
+	_seen = Pixels.spans(_hole(1.0, 0.0, true), from, GRAIN)
+	var whole: Dictionary = Pixels.spans(_hole(1.0, 0.0), from, GRAIN)
+	var shadow: Dictionary = Pixels.spans(_hole(1.0, 0.22, true), from, GRAIN)
+	if shadow.is_empty():
+		return
+	var area := Rect2i()
+	for y: int in shadow:
+		for s: Vector2i in shadow[y]:
+			var r := Rect2i(s.x, y, s.y - s.x, 1)
+			area = r if area.size == Vector2i.ZERO else area.merge(r)
+	area = area.grow(3)  # les cailloux dépassent un peu
+	var im: Image = Image.create(area.size.x, area.size.y, false, Image.FORMAT_RGBA8)
+	_stain(im, area, shadow, LIP_SHADOW)
+	_stain(im, area, Pixels.spans(_hole(1.0, 0.1, true), from, GRAIN), LIP)
+	for p: Array in _pebbles(1.0):
+		var c: Vector2i = Pixels.cell((p[0] as Vector2) + from, GRAIN) - area.position
+		var big: int = 2 if float(p[1]) > 2.3 else 1
+		im.fill_rect(Rect2i(c, Vector2i(big + 1, big)), PEBBLE_DARK)
+		im.fill_rect(Rect2i(c, Vector2i(big, 1)), PEBBLE)
+	_stain(im, area, _seen, STRATA[0])
+	for i in range(1, STRATA.size() + 1):
+		_stain(im, area, Pixels.clipped(whole, _seen, roundi(DEPTH_STEP * i / GRAIN)), STRATA[mini(i, STRATA.size() - 1)])
+	_baked = ImageTexture.create_from_image(im)
+	_baked_at = Vector2(area.position * GRAIN) - from
+
+func _stain(im: Image, area: Rect2i, rows: Dictionary, color: Color) -> void:
+	for y: int in rows:
+		for s: Vector2i in rows[y]:
+			im.fill_rect(Rect2i(s.x - area.position.x, y - area.position.y, s.y - s.x, 1), color)
+
 var _mask: Node2D = null
 var _deep: Node2D = null
 
@@ -371,19 +434,15 @@ func _open_fraction() -> float:
 	return clampf(age / OPEN_TIME, 0.0, 1.0)
 
 func _draw_mask() -> void:
+	if _mask == null:
+		return  # ouverte entre-temps : elle est peinte
 	for poly: PackedVector2Array in _hole(_open_fraction(), 0.0, true):
 		_mask.draw_colored_polygon(poly, STRATA[0])
 
 func _draw_walls() -> void:
-	var polys: Array[PackedVector2Array] = _hole(_open_fraction(), 0.0)
-	if is_full():
-		# pleine : sous l'eau, on ne voit plus les strates du fond
-		for i in range(1, WATER_STRATA + 1):
-			_deep.draw_set_transform(Vector2(0.0, DEPTH_STEP * i))
-			for poly: PackedVector2Array in polys:
-				_deep.draw_colored_polygon(poly, STRATA[i])
-		_draw_water(polys)
+	if _deep == null:
 		return
+	var polys: Array[PackedVector2Array] = _hole(_open_fraction(), 0.0)
 	for i in range(1, STRATA.size()):
 		_deep.draw_set_transform(Vector2(0.0, DEPTH_STEP * i))
 		for poly: PackedVector2Array in polys:
@@ -392,22 +451,24 @@ func _draw_walls() -> void:
 	_deep.draw_set_transform(Vector2(0.0, DEPTH_STEP * STRATA.size()))
 	for poly: PackedVector2Array in polys:
 		_deep.draw_colored_polygon(poly, STRATA[-1])
-	if wet and fill_age > 0.0:
-		_draw_water(_water_polys(fill_age * fill_speed()))
 	_deep.draw_set_transform(Vector2.ZERO)
 
 ## L'eau dans la gorge : une surface à WATER_STRATA strates sous la lèvre
 ## (on voit encore le haut de la paroi du fond), un liseré d'écume contre la
 ## paroi, des reflets ; la couleur de l'eau du sol (ground.gdshader).
-func _draw_water(polys: Array[PackedVector2Array]) -> void:
+func _draw_water() -> void:
+	var from: Vector2 = global_position
+	# l'eau avance par à-coups, WATER_FPS fois par seconde, comme ses reflets
+	var step: int = floori(minf(fill_age, fill_duration()) * WATER_FPS)
+	if step != _water_step:
+		_water_step = step
+		var polys: Array[PackedVector2Array] = _hole(1.0, 0.0) if is_full() else _water_polys(fill_age * fill_speed())
+		var rows: Dictionary = Pixels.spans(polys, from, GRAIN)
+		var down: int = roundi(DEPTH_STEP * WATER_STRATA / GRAIN)
+		_water_rows = [Pixels.clipped(rows, _seen, down - 1), Pixels.clipped(rows, _seen, down)]
+	Pixels.paint(self, _water_rows[0], from, WATER_FOAM, GRAIN)
+	Pixels.paint(self, _water_rows[1], from, WATER_COLOR, GRAIN)
 	var y: float = DEPTH_STEP * WATER_STRATA
-	_deep.draw_set_transform(Vector2(0.0, y - 2.0))
-	for poly: PackedVector2Array in polys:
-		_deep.draw_colored_polygon(poly, WATER_FOAM)
-	_deep.draw_set_transform(Vector2(0.0, y))
-	for poly: PackedVector2Array in polys:
-		_deep.draw_colored_polygon(poly, WATER_COLOR)
-	_deep.draw_set_transform(Vector2(0.0, y))
 	var front: float = fill_age * fill_speed()
 	for li in tile_lines.size():
 		var pts: PackedVector2Array = tile_lines[li]
@@ -423,9 +484,14 @@ func _draw_water(polys: Array[PackedVector2Array]) -> void:
 				var len: float = rng.randf_range(2.0, 5.0)
 				if _flow_at(li, i, f) > front:
 					continue
-				var p: Vector2 = _screen(c)
-				_deep.draw_line(p - Vector2(len, 0.0), p + Vector2(len, 0.0), WATER_GLINT, 2.0)
-	_deep.draw_set_transform(Vector2.ZERO)
+				var p: Vector2 = _screen(c) + Vector2(0.0, y)
+				if _is_seen(p - Vector2(len, 0.0)) and _is_seen(p + Vector2(len, 0.0)):
+					Pixels.line(self, p - Vector2(len, 0.0), p + Vector2(len, 0.0), WATER_GLINT, 2.0, GRAIN)
+
+## Ce point est dans la partie visible du trou.
+func _is_seen(p: Vector2) -> bool:
+	var c: Vector2i = Pixels.cell(p + global_position, GRAIN)
+	return _seen.has(c.y) and _seen[c.y].any(func(s: Vector2i) -> bool: return c.x >= s.x and c.x < s.y)
 
 ## Le trou, en polygones à l'écran (coordonnées locales) : un quadrilatère
 ## par tronçon et un rond à chaque jointure, élargis de « grow » tuiles.
@@ -499,6 +565,7 @@ func _screen(t: Vector2) -> Vector2:
 ## L'eau à cette profondeur, en strates sous la lèvre : une gorge presque
 ## pleine, comme le lit d'une rivière.
 const WATER_STRATA: int = 3
+const WATER_FPS: float = 10.0
 const WATER_COLOR: Color = Color(0.43, 0.59, 0.78)
 const WATER_FOAM: Color = Color(0.86, 0.92, 0.97)
 const WATER_GLINT: Color = Color(0.86, 0.92, 0.97, 0.85)

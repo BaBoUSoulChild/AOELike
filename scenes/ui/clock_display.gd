@@ -50,9 +50,9 @@ class Dial extends Control:
 		var fill: PackedVector2Array = arc.duplicate()
 		fill.append(base + Vector2(radius.x, 0.0))
 		fill.append(base - Vector2(radius.x, 0.0))
-		draw_colored_polygon(fill, sky)
-		draw_polyline(arc, Charte.OR, 1.5)
-		draw_line(base - Vector2(radius.x + 3.0, 0.0), base + Vector2(radius.x + 3.0, 0.0), Charte.VERT_SOMBRE, 2.0)
+		Pixels.fill(self, fill, sky)
+		Pixels.path(self, arc, Charte.OR)
+		Pixels.line(self, base - Vector2(radius.x + 3.0, 0.0), base + Vector2(radius.x + 3.0, 0.0), Charte.VERT_SOMBRE, 2.0)
 		var a2: float = PI + PI * clampf(p, 0.0, 1.0)
 		var at: Vector2 = base + Vector2(cos(a2) * radius.x, sin(a2) * radius.y)
 		var tex: Texture2D = TEX_MOON if night else TEX_SUN

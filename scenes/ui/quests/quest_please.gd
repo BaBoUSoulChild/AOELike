@@ -36,10 +36,9 @@ class Embers extends Node2D:
 
 	func _draw() -> void:
 		var pulse: float = 0.8 + 0.2 * sin(_time * 3.1)
-		draw_set_transform(Vector2.ZERO, 0.0, Vector2(1.0, 0.55))
 		for i in 6:
-			draw_circle(Vector2.ZERO, 34.0 + 30.0 * i, Color(GLOW, 0.13 * pulse))
-		draw_set_transform(Vector2.ZERO)
+			var r: float = 34.0 + 30.0 * i
+			Pixels.disc(self, Vector2.ZERO, r, r * 0.55, Color(GLOW, 0.13 * pulse), 2)
 
 ## Un navire de Kevin, au mouillage puis en route vers le large.
 class Galley extends Node2D:

@@ -77,9 +77,9 @@ func _draw() -> void:
 	var font: Font = ThemeDB.fallback_font
 	for e: Apocalypses.Event in events():
 		var pts: PackedVector2Array = ring(e)
-		draw_colored_polygon(pts, FILL)
+		Pixels.fill(self, pts, FILL, 2)
 		for i in DASHES:
-			draw_line(pts[i * 2], pts[i * 2 + 1], LINE, 5.0, true)
+			Pixels.line(self, pts[i * 2], pts[i * 2 + 1], LINE, 5.0, 2)
 		var text: String = label_of(e)
 		var at: Vector2 = e.center - Vector2(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE).x / 2.0, 0.0)
 		draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, FONT_SIZE, 8, TEXT_OUTLINE)

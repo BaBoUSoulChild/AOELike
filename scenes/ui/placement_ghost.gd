@@ -64,7 +64,7 @@ func _draw_tile(at: Vector2, ok: bool) -> void:
 	var c: Color = OK_COLOR if ok else BAD_COLOR
 	var pts := PackedVector2Array([at + Vector2(-half.x, 0.0), at + Vector2(0.0, -half.y),
 		at + Vector2(half.x, 0.0), at + Vector2(0.0, half.y)])
-	draw_colored_polygon(pts, Color(c, FILL_ALPHA))
+	Pixels.fill(self, pts, Color(c, FILL_ALPHA), 2)
 	var closed: PackedVector2Array = pts.duplicate()
 	closed.append(pts[0])
-	draw_polyline(closed, c, 2.0)
+	Pixels.path(self, closed, c, 2.0, 2)

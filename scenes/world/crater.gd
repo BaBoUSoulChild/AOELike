@@ -13,6 +13,8 @@ var life: float = 300.0
 var age: float = 0.0
 var _rng_seed: int = 0
 
+## Les cases du dessin, comme le sol (Pixels).
+const GRAIN: int = 2
 const EARTH: Color = Color("6b5440")
 const BURNT: Color = Color("3a2e2a")
 const RIM: Color = Color("9b7f5c")
@@ -77,22 +79,14 @@ func _draw_splash() -> void:
 	var a: float = 1.0 - k
 	for ring in 3:
 		var r: float = rx * (0.3 + 1.2 * k + 0.35 * ring)
-		var pts := PackedVector2Array()
-		for i in 25:
-			var t: float = TAU * float(i) / 24.0
-			pts.append(Vector2(cos(t) * r, sin(t) * r * 0.5).round())
-		draw_polyline(pts, Color(FOAM if ring == 0 else SPRAY, a * (1.0 - 0.3 * ring)), 3.0)
+		Pixels.ring(self, Vector2.ZERO, r, r * 0.5, 3.0, Color(FOAM if ring == 0 else SPRAY, a * (1.0 - 0.3 * ring)), GRAIN)
 	# la colonne d'eau qui retombe
 	var h: float = rx * 1.2 * sin(minf(1.0, k * 2.0) * PI)
 	if h > 1.0:
 		_ellipse(Vector2(0.0, -h * 0.5), rx * 0.22, h * 0.5, Color(FOAM, a))
 
 func _ellipse(c: Vector2, rx: float, ry: float, color: Color) -> void:
-	var pts := PackedVector2Array()
-	for i in 18:
-		var t: float = TAU * float(i) / 18.0
-		pts.append(c + Vector2(cos(t) * rx, sin(t) * ry))
-	draw_colored_polygon(pts, color)
+	Pixels.disc(self, c, rx, ry, color, GRAIN)
 
 func to_dict() -> Dictionary:
 	return {"x": position.x, "y": position.y, "rayon": radius_m, "vie": life, "age": age, "graine": _rng_seed}

@@ -1341,19 +1341,16 @@ class GearGlow extends Node2D:
 		if armor:
 			for i in 3:
 				var k: float = 1.0 - i * 0.28
-				draw_set_transform(Vector2(0.0, -height * 0.45), 0.0, Vector2(0.62, 1.0))
-				draw_circle(Vector2.ZERO, height * 0.5 * k, Color(COLOR, 0.12 + 0.06 * pulse))
+				Pixels.disc(self, Vector2(0.0, -height * 0.45), height * 0.31 * k, height * 0.5 * k, Color(COLOR, 0.12 + 0.06 * pulse))
 			# un anneau bleuté au sol, bien visible même sur l'herbe claire
-			draw_set_transform(Vector2(0.0, -2.0), 0.0, Vector2(1.0, 0.42))
-			draw_arc(Vector2.ZERO, height * 0.42, 0.0, TAU, 40, Color(COLOR, 0.45 + 0.25 * pulse), 2.5)
-			draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+			Pixels.ring(self, Vector2(0.0, -2.0), height * 0.42, height * 0.18, 2.0, Color(COLOR, 0.45 + 0.25 * pulse))
 		if weapon:
 			var at := Vector2(height * 0.32, -height * 0.5)
 			var r: float = 3.0 + 2.0 * pulse
-			draw_circle(at, r * 2.2, Color(COLOR, 0.18))
-			draw_line(at - Vector2(r * 2.0, 0.0), at + Vector2(r * 2.0, 0.0), Color(COLOR, 0.8), 1.5)
-			draw_line(at - Vector2(0.0, r * 2.0), at + Vector2(0.0, r * 2.0), Color(COLOR, 0.8), 1.5)
-			draw_circle(at, r * 0.6, Color(1.0, 1.0, 1.0, 0.9))
+			Pixels.disc(self, at, r * 2.2, r * 2.2, Color(COLOR, 0.18))
+			Pixels.line(self, at - Vector2(r * 2.0, 0.0), at + Vector2(r * 2.0, 0.0), Color(COLOR, 0.8))
+			Pixels.line(self, at - Vector2(0.0, r * 2.0), at + Vector2(0.0, r * 2.0), Color(COLOR, 0.8))
+			Pixels.disc(self, at + Vector2(0.5, 0.5), 1.5, 1.5, Color(1.0, 1.0, 1.0, 0.9))
 
 func _check_cave_arrival() -> void:
 	if _cave_target == null or _state != State.FREE or _moving:

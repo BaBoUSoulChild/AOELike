@@ -31,7 +31,7 @@ const MEDAL_RADIUS: float = 11.0
 const MEDAL_PIXEL: Vector2 = Vector2(14.0, 26.0)
 ## Le fond du médaillon, crème, et l'épaisseur de son bord.
 const MEDAL_FILL: Color = Color(0.98, 0.95, 0.89)
-const MEDAL_RIM: float = 1.5
+const MEDAL_RIM: float = 2.0
 const PUPPY_SIZE: float = 0.75
 ## La tête de chaque classe (class_id) ; le pillard a celle du soldat.
 const HEADS: Dictionary = {
@@ -139,8 +139,8 @@ func _draw() -> void:
 	# Bao, le chiot d'Ewen : le même médaillon, un peu plus petit, derrière son maître
 	for node: Node in get_tree().get_nodes_in_group(Puppy.GROUP):
 		var at: Vector2 = (node as Node2D).position - Vector2(0.0, MEDAL_RADIUS * PUPPY_SIZE * k)
-		draw_circle(at, (MEDAL_RADIUS * PUPPY_SIZE + MEDAL_RIM) * k, COLOR_OWN)
-		draw_circle(at, MEDAL_RADIUS * PUPPY_SIZE * k, MEDAL_FILL)
+		Pixels.disc_far(self, at, MEDAL_RADIUS * PUPPY_SIZE + MEDAL_RIM, COLOR_OWN, k)
+		Pixels.disc_far(self, at, MEDAL_RADIUS * PUPPY_SIZE, MEDAL_FILL, k)
 		draw_texture_rect(Puppy.FAR_HEAD, Rect2(at - MEDAL_PIXEL * PUPPY_SIZE * k, Puppy.FAR_HEAD.get_size() * PUPPY_SIZE * k), false)
 	# Kevin et les siens (mode Histoire) : un bord ardoise
 	for node: Node in get_tree().get_nodes_in_group(Extra.GROUP):
@@ -148,18 +148,18 @@ func _draw() -> void:
 		if not e.visible or not view.has_point(e.position):
 			continue
 		var c: Vector2 = e.position - Vector2(0.0, (MEDAL_RADIUS + MEDAL_RIM) * k)
-		draw_circle(c, (MEDAL_RADIUS + MEDAL_RIM) * k, COLOR_HERON)
-		draw_circle(c, MEDAL_RADIUS * k, MEDAL_FILL)
+		Pixels.disc_far(self, c, MEDAL_RADIUS + MEDAL_RIM, COLOR_HERON, k)
+		Pixels.disc_far(self, c, MEDAL_RADIUS, MEDAL_FILL, k)
 		var face: Texture2D = Extra.far_head(e.who)
 		draw_texture_rect(face, Rect2(c - MEDAL_PIXEL * k, face.get_size() * k), false)
 	for u: Unit in units:
 		var head: Texture2D = head_for(u)
 		if head != null:
 			var c: Vector2 = medal_center(u, cam.zoom.x)
-			draw_circle(c, (MEDAL_RADIUS + MEDAL_RIM) * k, dot_color(u))
-			draw_circle(c, MEDAL_RADIUS * k, MEDAL_FILL)
+			Pixels.disc_far(self, c, MEDAL_RADIUS + MEDAL_RIM, dot_color(u), k)
+			Pixels.disc_far(self, c, MEDAL_RADIUS, MEDAL_FILL, k)
 			draw_texture_rect(head, Rect2(c - MEDAL_PIXEL * k, head.get_size() * k), false)
 			continue
 		var at: Vector2 = u.position + Vector2(0.0, -DOT_RADIUS * k)
-		draw_circle(at, (DOT_RADIUS + 1.5) * k, COLOR_OUTLINE)
-		draw_circle(at, DOT_RADIUS * k, dot_color(u))
+		Pixels.disc_far(self, at, DOT_RADIUS + 1.5, COLOR_OUTLINE, k)
+		Pixels.disc_far(self, at, DOT_RADIUS, dot_color(u), k)

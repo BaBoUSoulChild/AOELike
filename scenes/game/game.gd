@@ -5819,6 +5819,8 @@ func _handle_right_action(world_pos: Vector2) -> void:
 		world_pos = (tutorial as StoryGuide).order_spot(world_pos)
 		if (tutorial as StoryGuide).takes_order(world_pos):
 			return
+		if (tutorial as StoryGuide).goes_to_flag(world_pos):
+			return
 	# une tâche hors du métier (un chevalier sur un arbre) : ceux dont c'est
 	# le métier obéissent, les autres attendent une confirmation (session de
 	# test de la V1)

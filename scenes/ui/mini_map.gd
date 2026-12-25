@@ -249,7 +249,7 @@ func _draw() -> void:
 	var c: Vector2 = (corners[0] + corners[2]) / 2.0
 	for p: Vector2 in corners:
 		halo.append(c + (p - c) * 1.0 + (p - c).normalized() * 4.0)
-	draw_colored_polygon(halo, COLOR_FRAME)
+	Pixels.fill(self, halo, COLOR_FRAME)
 	draw_set_transform_matrix(Transform2D(Vector2(_k, _k / 2.0), Vector2(-_k, _k / 2.0), _origin()))
 	draw_texture(_texture, Vector2.ZERO)
 	draw_set_transform_matrix(Transform2D.IDENTITY)
@@ -271,17 +271,17 @@ func _draw_moving() -> void:
 		# le cadre reste dans le losange
 		for i in pts.size():
 			pts[i] = _clamp_to_map(pts[i])
-		_moving_layer.draw_polyline(pts, COLOR_VIEW, 1.5)
+		Pixels.path(_moving_layer, pts, COLOR_VIEW)
 	if zones_source.is_valid():
 		for ring: PackedVector2Array in zones_source.call():
 			for i in range(0, ring.size() - 1, 2):
-				_moving_layer.draw_line(_clamp_to_map(world_to_local(ring[i])), _clamp_to_map(world_to_local(ring[i + 1])),
-					PING_COLOR, 1.5)
+				Pixels.line(_moving_layer, _clamp_to_map(world_to_local(ring[i])), _clamp_to_map(world_to_local(ring[i + 1])),
+					PING_COLOR, 2.0)
 	if ping_left > 0.0 and fmod(ping_left, PING_BLINK) > PING_BLINK * 0.35:
 		var at: Vector2 = _clamp_to_map(world_to_local(ping_world))
 		var grow: float = 1.0 - fmod(ping_left, PING_BLINK) / PING_BLINK
-		_moving_layer.draw_circle(at, 3.0, PING_COLOR)
-		_moving_layer.draw_arc(at, 6.0 + 6.0 * grow, 0.0, TAU, 24, PING_COLOR, 2.0)
+		Pixels.disc(_moving_layer, at, 3.0, 3.0, PING_COLOR)
+		Pixels.ring(_moving_layer, at, 6.0 + 6.0 * grow, 6.0 + 6.0 * grow, 2.0, PING_COLOR)
 
 ## Une emprise de bâtiment : coin du haut, côté en tuiles, couleur.
 func _draw_footprint(top: Vector2i, side: int, color: Color) -> void:
@@ -289,9 +289,9 @@ func _draw_footprint(top: Vector2i, side: int, color: Color) -> void:
 	var s: float = float(side)
 	var pts := PackedVector2Array([tile_to_local(t), tile_to_local(t + Vector2(s, 0)),
 		tile_to_local(t + Vector2(s, s)), tile_to_local(t + Vector2(0, s))])
-	draw_colored_polygon(pts, color)
+	Pixels.fill(self, pts, color)
 	pts.append(pts[0])
-	draw_polyline(pts, Color(0.37, 0.24, 0.3, 0.6), 1.0)
+	Pixels.path(self, pts, Color(0.37, 0.24, 0.3, 0.6))
 
 func _clamp_to_map(p: Vector2) -> Vector2:
 	var t: Vector2 = local_to_tile(p)

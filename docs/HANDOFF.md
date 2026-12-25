@@ -1029,6 +1029,12 @@ Demande du PO, sur téléphone : le bandeau prenait trop de place ; la taille du
 - Même cadre à la souris et au doigt : l'interface garde les mêmes proportions sur tous les écrans, et la capture du PO montrait le jeu en mode souris sur son téléphone (cause non trouvée).
 - Le tutoriel garde son cadre. Test : `test_story_bandeau`.
 
+## Ewen superposé devant la forge (25/12)
+Retour du PO, capture à l'appui : après l'épée du ciel, Ewen se confondait avec un artisan, la clôture du champ voisin et le métal de la cour.
+- **La forge** : on y arrivait par la pointe de la cour, qui tombe dans le champ d'à côté dans la ville d'Ewen. `Forge.door()` est maintenant devant le côté droit (`DOOR`) ; la pointe ne sert que si ce côté est bouché. `Forge.pickup_spot` place celui qui vient s'équiper à côté de ceux déjà arrêtés là.
+- **Les champs, dans tous les modes** : une ferme se triait à son centre, comme un bâtiment ; sa terre cachait donc ceux qui marchaient dans sa moitié haute. `Farm._soil` (dessin et anneau) se trie au coin du fond, et la clôture est redessinée par tronçons à la hauteur de son pied (`farm_fence.png`, tiré par `make_farm_v2.py`). Un champ n'empêche plus de sélectionner ceux qui y sont.
+- En chantier, la ferme se trie toujours à son centre. Test : `test_story_forge`.
+
 ## Sprint pilote (#287, 24/12)
 Trois tickets enchaînés par une tâche planifiée, réunis dans la branche `claude/sprint-pilote` ; une seule PR finale vers `main`, que le PO essaie et fusionne (décision 117). Chaque ticket a eu sa PR vers cette branche (#288, #289, #290), relue par un autre passage que celui qui l'a écrite. Recette : [RESULTATS-2026-12-24-sprint-pilote](../tests/acceptation/RESULTATS-2026-12-24-sprint-pilote.md).
 

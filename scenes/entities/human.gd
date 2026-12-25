@@ -1303,7 +1303,7 @@ func lacks_gear() -> bool:
 func go_equip(forge: Forge) -> bool:
 	if is_dead() or forge == null or not forge.is_open() or not lacks_gear():
 		return false
-	move_to(forge.door())
+	move_to(forge.pickup_spot(self))
 	_equip_target = forge
 	return true
 

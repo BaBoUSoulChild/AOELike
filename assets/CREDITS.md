@@ -24,7 +24,8 @@ Tous faits pour le jeu, par les scripts de `tools/pixel-art/` (l'herbe et le sol
 
 ## Musique et bruitages — `assets/shared/audio/`
 
-`musique/` et `bruitages/` : composés pour le jeu dans `tools/music/partitions.py`, joués par le moteur
+`musique/` et `bruitages/` (`tools/music/partitions.py`), `ambiance/` (oiseaux, grillons, pluie, vent :
+`tools/music/ambiances.py`) : composés pour le jeu, joués par le moteur
 8 bits `tools/music/chiptune.py` et exportés par `tools/music/build.py`.
 
 ## Polices — `assets/fonts/`

@@ -489,6 +489,14 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B3 (#48) : envoyer un villageois au bois, puis à l'or : au retour, ses jambes bougent et sa charge se voit, quelle que soit la direction.
 - B4 (en ligne) : le PO, sur ordinateur et sur son téléphone : tracer une palissade au doigt (un tap au départ, un tap plus loin), faire défiler le menu « Construire », lire la zone annoncée.
 
+## Sprint 25 : ranger et commercer (#91 #87 #59, 25/12)
+
+- A : batterie complète (881 dessins déplacés : tout le jeu est concerné), dont `test_art_paths`, `test_currency`, `test_ambient_sound`.
+- B1 (#91) : dans le navigateur, lancer une partie de Survie et le mode Histoire : aucun dessin ne manque (ni bloc de couleur, ni erreur de chargement dans la console).
+- B2 (#87) : la Monnaie découverte, fiche du marché : frapper des pièces, le trésor paraît dans le bandeau. Une minute après, le marchand et son âne viennent du bord de la carte ; acheter, vendre, le voir repartir.
+- B3 (#59) : le son sort dans le navigateur ; menu de la partie, « Nature » coupée puis forte.
+- B4 (en ligne) : le PO, à l'oreille : les oiseaux au matin, les grillons à la nuit, la pluie et le vent ; dire s'ils sont trop forts ou trop présents.
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

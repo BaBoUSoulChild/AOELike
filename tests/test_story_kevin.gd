@@ -231,6 +231,14 @@ func _check_end() -> void:
 	check(await wait_until(func() -> bool: return guide.current() == "digue", 5.0), "la scène passée, la quête suivante commence")
 	check(not game.alarm_on, "l'alerte est levée")
 	check(await wait_until(func() -> bool: return guide.in_scene(), 3.0) and guide._herons.leaving, "les Hérons rembarquent pendant qu'on parle de la digue")
+	# le premier des deux monte à bord avant l'autre : celui qui n'existe plus
+	# n'est plus nommé (le jeu en ligne le lisait encore et se figeait, 25/12)
+	var herons: HeronLanding = guide._herons
+	Engine.time_scale = 3.0
+	check(await wait_until(func() -> bool: return is_instance_valid(herons.guide) != is_instance_valid(herons.kevin), 60.0), "l'un est à bord, l'autre marche encore")
+	check(not "Freed" in str([herons.guide, herons.kevin, herons.corentin]), "celui qui est à bord est oublié %s" % str([herons.guide, herons.kevin]))
+	check(await wait_until(func() -> bool: return not is_instance_valid(herons) or herons.gone(), 60.0), "tous rembarquent")
+	Engine.time_scale = 1.0
 	# reprise d'une partie arrivée au bout des quêtes écrites : la ville reste,
 	# sans quête, et la suite reprendra à ce numéro
 	guide.scene.skip()

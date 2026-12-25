@@ -1154,5 +1154,6 @@ Règle du PO (instructions du projet, 17/12) : à la fin de chaque sprint, **ava
 - Lancer : `godot --headless res://tests/run_tests.tscn [-- --only=NOM]` ; passe lente avec `--max-fps 20` ; captures avec `xvfb-run … -- --shots=DOSSIER`.
 - En parallèle (comme la CI) : `tests/run_parallel.sh [--max-fps 20]` (variables `GODOT`, `JOBS`) : un Godot par fichier, six à la fois, moins de 3 minutes par passe au lieu de 9.
 - Les deux passes (normale et lente) doivent être à 100 % avant un commit de ticket.
+- **Objet effacé** (25/12) : après `queue_free()`, oublier aussi la variable qui le nomme (`= null`), ou passer par `is_instance_valid`. Sinon, une boucle typée (`for e: Extra in [kevin, guide]`) ne donne qu'un message dans les tests, mais lit de la mémoire libérée dans la version en ligne : le jeu se fige net. C'est arrivé au début de la quête « Trois marées », quand le guide de Kevin montait à bord (`HeronLanding._forget`). `run_parallel.sh` échoue désormais si un journal contient « previously freed ». Pour vérifier comme en ligne : lancer le même test avec le modèle d'export `linux_release.x86_64 --headless --path .`.
 - Dans un message de test formaté avec `%`, écrire `%%` pour un pourcentage.
 - Vérifier aussi : liens de la doc, présence des nouveaux fichiers dans l'export Web.

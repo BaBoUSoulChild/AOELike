@@ -286,7 +286,18 @@ func _drop_the_embarked() -> void:
 		if not _free(e) and _head - (_slots[e] as Vector2).x < 0.0:
 			column.erase(e)
 			_slots.erase(e)
+			_forget(e)
 			e.queue_free()
+
+## Celui qui est monté à bord n'existe plus. Garder son nom ferait lire de la
+## mémoire libérée à l'image suivante : le jeu en ligne se figeait net (25/12).
+func _forget(e: Extra) -> void:
+	if e == kevin:
+		kevin = null
+	elif e == corentin:
+		corentin = null
+	elif e == guide:
+		guide = null
 
 # --- Les navires --------------------------------------------------------------------------
 func _place_ships() -> void:

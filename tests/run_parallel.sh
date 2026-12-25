@@ -20,7 +20,12 @@ for f in tests/test_*.gd; do
 	name=$(basename "$f")
 	code=$(cat "$OUT/$name.code" 2>/dev/null || echo 1)
 	bilan=$(grep -h "BILAN" "$OUT/$name.log" 2>/dev/null)
-	if [ "$code" != "0" ] || [ -z "$bilan" ]; then
+	# lire un objet effacé : un simple message ici, mais le jeu en ligne se fige
+	freed=$(grep -c "previously freed" "$OUT/$name.log" 2>/dev/null)
+	if [ "${freed:-0}" != "0" ]; then
+		echo "FAIL $name lit un objet effacé ($freed fois)"
+	fi
+	if [ "$code" != "0" ] || [ -z "$bilan" ] || [ "${freed:-0}" != "0" ]; then
 		status=1
 		echo "::group::ÉCHEC $name (code $code)"
 		cat "$OUT/$name.log"

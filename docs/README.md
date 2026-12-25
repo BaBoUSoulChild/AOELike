@@ -58,7 +58,7 @@ Chaque mois, une [lettre](newsletter/README.md) résume les nouveautés, les cho
 | Hôpital | Bâtiment | 🟢 en jeu (#119) | Confort (après la V1) | [Bâtiments](05-batiments.md#hôpital-119) |
 | Hutte de sorcière | Bâtiment (de la sorcière) | 🟢 en jeu (#78, #183) | Sprints 19 et 21 | [Bâtiments](05-batiments.md#hutte-de-sorcière) |
 | Abri | Bâtiment | 🟢 en jeu (#60) | Sprint 19 | [Bâtiments](05-batiments.md#abri) |
-| Observatoire | Bâtiment | à venir | Sprint 21 (#85 ; décrit dans #78) | [Bâtiments](05-batiments.md#observatoire) |
+| Observatoire | Bâtiment | 🟢 en jeu (#78) | sprint 24 | [Bâtiments](05-batiments.md#observatoire) |
 | Camp ennemi (caserne, écurie, palissade) | Bâtiment | 🟢 en jeu (#80) | Sprint 20 | [Bâtiments](05-batiments.md#bâtiments-ennemis) |
 | Bibliothèque | Bâtiment | 🟢 en jeu (#85) | 21/12 | [Bâtiments](05-batiments.md#bibliothèque) |
 | Forge | Bâtiment | 🟢 en jeu (#86 : armes et armures en métal céleste) | 21/12 | [Bâtiments](05-batiments.md#forge) |
@@ -108,7 +108,7 @@ Chaque mois, une [lettre](newsletter/README.md) résume les nouveautés, les cho
 | Narrateur, chronique | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#le-narrateur-82) |
 | Bulles, prénoms, humeur | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#les-bulles-des-personnages-83) |
 | Encyclopédie | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#lencyclopédie-84) |
-| Techniques de la bibliothèque | Savoir | 🟢 en jeu (#85 : huit techniques, dont la forge #86 et la construction navale #226 ; astronomie et monnaie à venir) | 21/12 | [Savoir](10-ennemi-savoir-commerce.md#102-recherche-et-développement) |
+| Techniques de la bibliothèque | Savoir | 🟢 en jeu (#85 : neuf techniques, dont la forge #86, la construction navale #226 et l'astronomie #78 ; monnaie à venir) | 21/12 | [Savoir](10-ennemi-savoir-commerce.md#102-recherche-et-développement) |
 
 ## Règles de mise à jour
 1. **Une PR qui change un objet met à jour sa fiche dans la même PR.** La valeur passe au statut 🟢, avec le chiffre réel du jeu. C'est ajouté à la règle de fin de ticket (#50).

@@ -11,7 +11,7 @@ Les apocalypses arrivent après la V1 (décision du PO, 16/12) : le socle commun
 |---|---|---|
 | Déclenchement | Aléatoire : chaque apocalypse a un moment, une zone (épicentre à 120 m au plus de la Maison commune 🟡 ; rarement sur elle, décision du PO du 20/12 : à 40 m au moins 🟡, sauf une fois sur dix 🟡 — un séisme peut donc encore faire perdre la partie, mais rarement), une intensité (magnitude) et une durée. Seulement en Survie, en Conquête et en Village paisible. En mode Cataclysme (demande du PO du 20/12), aucune n'est tirée au sort : le joueur choisit le type, la force et les signes, et la déclenche au centre de l'écran, une à la fois. | 🟢 |
 | Fréquence | Réglage « Apocalypses » de l'écran titre : jamais, rares (une toutes les 40 à 60 min), normales (25 à 40), fréquentes (12 à 20) ; jamais avant 20 minutes de jeu 🟡. | 🟢 |
-| Prévision | Tant que la sorcière de la forêt est là, elle vient crier chaque vraie apocalypse au village (l'observatoire viendra avec la recherche). Sans elle, seulement les signes naturels, 10 s 🟡 avant : le sol gronde, les bêtes à 60 m 🟡 fuient, les oiseaux s'envolent, l'écran tremble un peu. | 🟢 |
+| Prévision | Tant que la sorcière de la forêt est là, elle vient crier chaque vraie apocalypse au village ; avec un astronome à l'observatoire, c'est lui qui l'annonce, 30 min 🟡 avant, avec sa zone et sa force (#78). Sans l'un ni l'autre, seulement les signes naturels, 10 s 🟡 avant : le sol gronde, les bêtes à 60 m 🟡 fuient, les oiseaux s'envolent, l'écran tremble un peu. | 🟢 |
 | Alerte | Un toast ; un clic amène la caméra sur la zone, qui clignote sur la mini-carte. | 🟢 |
 | Sonner l'alarme | Bouton « Alarme », après « Pause » : tout le monde court à l'abri le plus proche qui a de la place (à 150 m 🟡 au plus), sinon à la Maison commune ; « Fin d'alerte » renvoie chacun à sa tâche, sauf s'il a reçu un autre ordre. | 🟢 |
 | Se protéger | Chaque apocalypse a sa parade. Une version simple existe dès le début : l'**abri** (100 bois, 300 PV, 15 places 🟡) et les **fondations renforcées** par un artisan sont en jeu ; la **digue** est en jeu depuis le tsunami (21/12). La bibliothèque les améliore (#85, en jeu : techniques « Fondations renforcées », « Digues », « Abris »). | 🟢 |
@@ -38,20 +38,21 @@ Réglages : `resources/apocalypses.cfg`. Article de l'encyclopédie : « Les apo
 | **Se protéger** | bon entretien ; le **bois** résiste mieux que la pierre ; fondations renforcées par un artisan ; éloigner les gens des bâtiments fragiles | **abri** ; bâtiments en **pierre** ; haies brise-vent | **digues** 🔵 ; construire loin du rivage ; pierre plutôt que bois ; évacuer | **abri** ; évacuer la zone annoncée par l'observatoire |
 | **Opportunité** | **filons** d'or et de pierre le long des brèches 🔵 | **bois déjà coupé** dispersé, à ramasser 🔵 | bois flotté, poissons et coquillages, limon fertile 🔵 | **métal céleste** dans les cratères 🔵 |
 
-Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en jeu 🟢 depuis le sprint 19 (voir 8.4), la tornade depuis le 20/12 (voir 8.6), sans les haies brise-vent, la pluie de météorites depuis le 20/12 aussi (voir 8.7), sans l'observatoire, le tsunami depuis le 21/12 (voir 8.8).
+Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en jeu 🟢 depuis le sprint 19 (voir 8.4), la tornade depuis le 20/12 (voir 8.6), sans les haies brise-vent, la pluie de météorites depuis le 20/12 aussi (voir 8.7), le tsunami depuis le 21/12 (voir 8.8).
 
 ## 8.3 Prévoir les apocalypses (#78)
 🔵 Ni la sorcière ni l'observatoire ne ratent une vraie apocalypse (100 % de rappel). Les deux peuvent donner de fausses alertes.
 
 | | Sorcière | Observatoire |
 |---|---|---|
-| Disponible | elle s'installe seule dans la forêt, 5 min après le début 🟢 (#183) | après la technique « Astronomie » (#85) 🔵 |
-| Ce qu'elle annonce | le type et une zone approximative 🔵 | une zone précise 🔵 |
-| Délai | environ une journée de jeu avant 🔵 | plusieurs journées avant 🔵 |
-| Fausses alertes | 4 sur 10 : elle ment pour semer la peur 🟢 (#183) | 1 sur 10 🔵 |
+| Disponible | elle s'installe seule dans la forêt, 5 min après le début 🟢 (#183) | après la technique « Astronomie » (#85), avec un astronome à l'intérieur 🟢 |
+| Ce qu'elle annonce | le type et une zone approximative 🔵 | la force et la zone exacte, dessinée en tirets sur la carte et la mini-carte jusqu'au choc 🟢 |
+| Délai | 10 min de jeu avant (deux journées) 🟢 | 30 min avant (six journées) 🟢 🟡 |
+| Fausses alertes | 4 sur 10 : elle ment pour semer la peur 🟢 (#183) | 1 sur 10 🟢 |
 
 - Toast 🟢 : « La sorcière crie à l'apocalypse : un séisme au nord, d'ici 8 min ».
-- Une fausse alerte se termine sans rien, suivie d'un toast « Fausse alerte » 🟢, et le village est de mauvaise humeur (−15 pendant 3 min 🟡, #183).
+- Toast de l'observatoire 🟢 : « L'observatoire annonce un séisme de force 3 au nord, d'ici 28 min ». Tant qu'il observe, la sorcière n'annonce plus rien.
+- Une fausse alerte se termine sans rien, suivie d'un toast « Fausse alerte » 🟢, et le village est de mauvaise humeur (−15 pendant 3 min 🟡, #183) ; celles de l'observatoire ne fâchent personne 🟢 🟡.
 - Le joueur peut alors évacuer, sonner l'alarme, se mettre à l'abri ou entretenir ses bâtiments.
 
 ## 8.4 Le séisme dans le jeu (sprint 19)
@@ -78,11 +79,11 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en
 | Règle | Valeur | Statut |
 |---|---|---|
 | Qui elle est | Une entité indépendante qui vit dans la forêt ; on ne la produit plus (voir [Humains, 3.6](03-humains.md#36-sorcière-de-la-forêt---en-jeu-78-au-sprint-19-refondue-par-183)) | 🟢 |
-| Délai | Quand une vraie apocalypse est à moins de 600 s (une journée de jeu), elle part la crier au village ; l'annonce tombe à son arrivée | 🟢 🟡 |
+| Délai | Quand une vraie apocalypse est à moins de 600 s (deux journées de jeu), elle part la crier au village ; l'annonce tombe à son arrivée | 🟢 🟡 |
 | Ce qu'elle dit | le type et la direction depuis le village (« au nord », « tout près du village ») | 🟢 |
 | Fausses alertes | 4 sur 10 ; une fausse alerte passée fâche le village | 🟢 🟡 |
 | Sans elle | (chassée, ou pas encore là) seulement les signes naturels, 10 s avant | 🟢 |
-| Observatoire | attend la technique « Astronomie » (#85) | 🔵 |
+| Observatoire | avec un astronome à l'observatoire, elle n'a plus rien à annoncer (voir 8.3) ; elle continue d'amadouer les habitants | 🟢 |
 
 ## 8.6 La tornade dans le jeu (#75)
 | Règle | Valeur | Statut |
@@ -118,7 +119,7 @@ Sauf mention 🔵, le contenu de ce tableau est 🔵 proposé. Le séisme est en
 | Son | chaque météorite siffle en tombant puis explose ; la musique : alerte aux signes, musique du séisme quand la pluie commence | 🟢 |
 | Mode Cataclysme | bouton « Météorites » ; le bouton attend la fin de la pluie, le panneau dit « Les météorites tombent (encore … s) » | 🟢 |
 | Sauvegarde | une pluie en cours reprend là où elle en était, les cratères restent (clés `meteores`, `crateres`) | 🟢 |
-| Pas encore | l'observatoire qui annonce la zone (#78 plus tard), la monnaie en métal (#87) ; la forge l'utilise depuis #86 | ⚪ |
+| Pas encore | la monnaie en métal (#87) ; la forge l'utilise depuis #86 | ⚪ |
 
 ## 8.8 Le tsunami dans le jeu (#76)
 | Règle | Valeur | Statut |

@@ -253,7 +253,7 @@ Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec p
 |---|---|---|---|
 | Chercheur | Bibliothèque | 🟢 En jeu (#85) : l'intelligence fait avancer la recherche, qui fait progresser l'intelligence. | #85 |
 | Forgeron | Forge | 🟢 En jeu (#86) : la force de construction règle la vitesse de forge ; une place par forge. | #86 |
-| Astronome | Observatoire | Un personnage intelligent tient l'observatoire. | #78 |
+| Astronome | Observatoire | 🟢 En jeu (#78) : il faut au moins 5 d'intelligence 🟡 ; tant qu'il observe, les apocalypses sont annoncées 30 min avant. | #78 |
 | Fermier | Ferme | Il cultive le champ. | #71 |
 | Pêcheur 🟢 | Plage, ou barque | Force de récolte et intelligence. À la ligne depuis la plage, ou au filet dans une barque ; il gagne l'expérience de la récolte. | #224, #225 |
 | Équipage 🟢 | Bateau | Un bateau n'avance qu'avec quelqu'un à bord ; un navire de guerre ne prend que des soldats et des archers. À bord, on compte toujours dans la population. | #223, #227 |

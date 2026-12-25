@@ -148,7 +148,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Abris | +10 places par abri (15 → 25, #60) 🔵 | — | 150 bois, 100 pierre | 2 000 |
 | Forge du métal céleste | la forge : armes et armures en métal céleste (#86) | Outils | 150 or, 20 métal céleste | 3 000 |
 | Construction navale | le [chantier naval](05-batiments.md#chantier-naval-226) et ses navires (#226) | — | 150 bois | 300 |
-| Astronomie | l'observatoire (#78) | — | 100 bois, 150 or | 3 000 — à venir |
+| Astronomie | l'[observatoire](05-batiments.md#observatoire) (#78) | — | 100 bois, 150 or | 3 000 |
 | Monnaie | pièces en métal céleste, puis commerce (#87) | Forge | 100 or, 30 métal céleste | 3 000 — à venir |
 
 🔵 Fondations renforcées, digues et abris existent dès le début dans une version simple. Ces trois techniques les **améliorent** au lieu de les débloquer.

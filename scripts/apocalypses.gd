@@ -6,14 +6,15 @@ class_name Apocalypses
 ## et la force de chaque apocalypse, selon le réglage « Apocalypses » de
 ## l'écran titre (jamais, rare, normale, fréquente : resources/apocalypses.cfg).
 ## Il les annonce : d'abord la prévision, si le village a de quoi les voir
-## venir (la sorcière de la forêt, au village, #183), puis les signes naturels juste avant le choc,
+## venir (la sorcière de la forêt, au village, #183 ; l'observatoire et son
+## astronome, #78), puis les signes naturels juste avant le choc,
 ## enfin le choc lui-même. Ce que fait chaque apocalypse (le séisme, #74)
 ## est l'affaire de la partie, qui écoute ses signaux.
 ##
 ## La prévision ne rate jamais une vraie apocalypse (décision du PO) ; elle
 ## peut donner de fausses alertes : chaque vraie annonce en entraîne une
 ## fausse avec la probabilité qui donne le bon taux (4 sur 10 pour la
-## sorcière, #183).
+## sorcière, #183 ; 1 sur 10 pour l'observatoire, #78).
 
 ## Une apocalypse annoncée par la prévision (vraie ou fausse).
 signal forecast(event: Event)
@@ -50,11 +51,13 @@ class Event:
 	## Qui l'a annoncée (« La sorcière »), et quand.
 	var seer: String = ""
 	var told_at: float = -1.0
+	## Annoncée avec sa zone exacte et sa force (l'observatoire, #78).
+	var precise: bool = false
 
 	func to_dict() -> Dictionary:
 		return {"type": kind, "t": at, "x": center.x, "y": center.y, "rayon": radius, "magnitude": magnitude,
 			"vraie": real, "replique": aftershock, "annoncee": forecast_told, "signes": signs_told,
-			"voyant": seer, "dite": told_at}
+			"voyant": seer, "dite": told_at, "precise": precise}
 
 	static func from_dict(d: Dictionary) -> Event:
 		var e := Event.new()
@@ -69,6 +72,7 @@ class Event:
 		e.signs_told = bool(d.get("signes", false))
 		e.seer = str(d.get("voyant", ""))
 		e.told_at = float(d.get("dite", -1.0))
+		e.precise = bool(d.get("precise", false))
 		return e
 
 static var _cfg: ConfigFile = null
@@ -117,7 +121,8 @@ var events: Array[Event] = []
 ## Le moment de la prochaine vraie apocalypse tirée au sort (-1 : à tirer).
 var next_at: float = -1.0
 ## Qui voit venir les apocalypses (#78) : une fonction qui rend
-## {"nom": "La sorcière", "avance": secondes, "fausses": taux 0 à 1}, ou {}.
+## {"nom": "La sorcière", "avance": secondes, "fausses": taux 0 à 1,
+## "precis": vrai si elle connaît la zone et la force}, ou {}.
 var seer: Callable = Callable()
 ## Les apocalypses déjà arrivées, et les fausses alertes.
 var count: int = 0
@@ -231,6 +236,7 @@ func _tell(e: Event, info: Dictionary) -> void:
 	e.forecast_told = true
 	e.seer = str(info.get("nom", ""))
 	e.told_at = elapsed
+	e.precise = bool(info.get("precis", false))
 	forecast.emit(e)
 	var rate: float = clampf(float(info.get("fausses", 0.0)), 0.0, 0.9)
 	# p / (1 − p) fausses par vraie : sur dix alertes, p × 10 sont fausses
@@ -248,6 +254,7 @@ func _false_alert(info: Dictionary) -> void:
 	e.forecast_told = true
 	e.seer = str(info.get("nom", ""))
 	e.told_at = elapsed
+	e.precise = bool(info.get("precis", false))
 	_insert(e)
 	forecast.emit(e)
 

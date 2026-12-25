@@ -211,6 +211,10 @@ func ping(world_pos: Vector2, seconds: float = 5.0) -> void:
 	ping_left = seconds
 	_moving_layer.queue_redraw()
 
+## Les zones annoncées par l'observatoire (#78) : rend une liste de
+## contours fermés, en coordonnées du monde. Un tireté les dessine.
+var zones_source: Callable = Callable()
+
 func is_pinging() -> bool:
 	return ping_left > 0.0
 
@@ -268,6 +272,11 @@ func _draw_moving() -> void:
 		for i in pts.size():
 			pts[i] = _clamp_to_map(pts[i])
 		_moving_layer.draw_polyline(pts, COLOR_VIEW, 1.5)
+	if zones_source.is_valid():
+		for ring: PackedVector2Array in zones_source.call():
+			for i in range(0, ring.size() - 1, 2):
+				_moving_layer.draw_line(_clamp_to_map(world_to_local(ring[i])), _clamp_to_map(world_to_local(ring[i + 1])),
+					PING_COLOR, 1.5)
 	if ping_left > 0.0 and fmod(ping_left, PING_BLINK) > PING_BLINK * 0.35:
 		var at: Vector2 = _clamp_to_map(world_to_local(ping_world))
 		var grow: float = 1.0 - fmod(ping_left, PING_BLINK) / PING_BLINK

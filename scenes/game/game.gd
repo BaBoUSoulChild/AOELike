@@ -2301,6 +2301,8 @@ func _build_construction_ui() -> void:
 	_building_panel.release_researchers_requested.connect(func() -> void: release_researchers(_selected_building as Library))
 	_building_panel.forge_requested.connect(func(kind: String) -> void: forge_item(_selected_building as Forge, kind))
 	_building_panel.release_smith_requested.connect(func() -> void: release_smith(_selected_building as Forge))
+	_building_panel.release_astronomer_requested.connect(func() -> void: release_astronomer(_selected_building as Observatory))
+	_building_panel.sky_text = sky_text
 	_building_panel.trade_requested.connect(func(res: String) -> void: trade_gold(_selected_building as Market, res))
 	_building_panel.auto_renew_toggled.connect(func(on: bool) -> void:
 		auto_renew = on
@@ -2706,6 +2708,7 @@ func _build_mini_map() -> void:
 	_mini_map.buildings_source = _mini_map_buildings
 	_mini_map.units_source = _mini_map_units
 	_mini_map.view_source = func() -> Rect2: return view_rect(0.0)
+	_mini_map.zones_source = _forecast_rings
 	_mini_map.jump_requested.connect(_focus_camera)
 	_mini_map.order_requested.connect(_mini_map_order)
 	_mini_map.toggled.connect(func(on: bool) -> void:
@@ -3152,6 +3155,85 @@ func _walking_to_workshop(w: Workshop) -> int:
 			n += 1
 	return n
 
+# -------------------------------------------------------------------------------
+# L'observatoire : un astronome voit venir les apocalypses (#78)
+# -------------------------------------------------------------------------------
+const MSG_OBSERVATORY_FULL: String = "L'observatoire a déjà son astronome (%d place)"
+const MSG_CANNOT_READ_SKY: String = "Pour lire le ciel, il faut %d d'intelligence : envoyez un artisan, ou faites étudier quelqu'un à la bibliothèque"
+
+func observatories() -> Array[Observatory]:
+	var out: Array[Observatory] = []
+	for b: Building in _buildings:
+		if b is Observatory and b.is_own() and (b as Observatory).is_open():
+			out.append(b as Observatory)
+	return out
+
+## Clic droit sur l'observatoire : le plus intelligent de la sélection y
+## entre, s'il sait lire le ciel et s'il reste de la place.
+func order_observatory(observatory: Observatory, chosen: Array[Human] = []) -> Array[Human]:
+	var units: Array[Human] = chosen if not chosen.is_empty() else _selected_units
+	var going: Array[Human] = []
+	if observatory == null or not observatory.is_open():
+		return going
+	var able: Array[Human] = []
+	for v: Human in units:
+		if not v.is_dead() and not v.is_in_workshop() and v.get_workshop_target() != observatory:
+			able.append(v)
+	if able.is_empty():
+		return going
+	var room: int = observatory.capacity() - observatory.workers.size() - _walking_to_workshop(observatory)
+	if room <= 0:
+		notify(ToastStack.Category.REFUSAL, MSG_OBSERVATORY_FULL % observatory.capacity(), observatory.position)
+		speak(able[0], "refus_observatoire")
+		return going
+	able.sort_custom(func(a: Human, b: Human) -> bool:
+		return a.stats.get_stat("intelligence") > b.stats.get_stat("intelligence"))
+	if not Observatory.can_read_sky(able[0]):
+		notify(ToastStack.Category.REFUSAL, MSG_CANNOT_READ_SKY % ceili(Observatory.min_intelligence()), observatory.position)
+		speak(able[0], "refus_astronome")
+		return going
+	for v: Human in able:
+		if going.size() >= room or not Observatory.can_read_sky(v):
+			break
+		if v.go_workshop(observatory):
+			going.append(v)
+	if not going.is_empty():
+		_order_reply("ordre_observatoire", going)
+	return going
+
+## « Faire sortir l'astronome » : il sort devant la porte.
+func release_astronomer(observatory: Observatory) -> int:
+	if observatory == null or not is_instance_valid(observatory):
+		return 0
+	var n: int = observatory.release_all()
+	_layout_left_panels()
+	return n
+
+## Ce que dit le ciel, pour la fiche de l'observatoire : la prochaine
+## apocalypse annoncée, vraie ou fausse.
+func sky_text() -> String:
+	if apocalypses == null or not apocalypses.is_on():
+		return "rien à prévoir dans cette partie"
+	for e: Apocalypses.Event in apocalypses.announced():
+		if e.aftershock:
+			continue
+		return "%s %s, d'ici %s" % [Apocalypses.kind_with_article(e.kind), where_text(e.center),
+			EndScreen.duration_text(maxf(0.0, e.at - apocalypses.elapsed))]
+	for o: Observatory in observatories():
+		if o.is_watching():
+			return "rien pour l'instant"
+	return "personne n'observe"
+
+var _forecast_zone: ForecastZone = null
+
+## Les contours des zones annoncées, pour la mini-carte.
+func _forecast_rings() -> Array[PackedVector2Array]:
+	var out: Array[PackedVector2Array] = []
+	if _forecast_zone != null:
+		for e: Apocalypses.Event in _forecast_zone.events():
+			out.append(ForecastZone.ring(e))
+	return out
+
 ## Commande une pièce à la forge : payée tout de suite (métal céleste et or).
 func forge_item(forge: Forge, kind: String) -> bool:
 	if forge == null or not forge.is_open() or not kind in Forge.KINDS:
@@ -3249,6 +3331,10 @@ func _on_sheltered(u: Unit) -> void:
 	elif h != null and h.is_in_forge():
 		_selected_units.erase(h)
 		narrate("forge_entree", {"construction": roundi(h.stats.get_stat("construction"))}, h)
+		_layout_left_panels()
+	elif h != null and h.get_workshop() is Observatory:
+		_selected_units.erase(h)
+		narrate("observatoire_entree", {"avance": roundi(Observatory.num("avance", 1800.0) / 60.0)}, h)
 		_layout_left_panels()
 	elif h != null and h.is_in_library():
 		_selected_units.erase(h)
@@ -3984,9 +4070,9 @@ func _adopt_human(v: Human, pos: Vector2) -> Human:
 	v.healed.connect(_on_healed)
 	v.trained.connect(_on_trained)
 	v.workshop_full.connect(func(u: Human, w: Workshop) -> void:
-		var msg: String = MSG_LIBRARY_FULL if w is Library else MSG_FORGE_FULL
+		var msg: String = MSG_LIBRARY_FULL if w is Library else (MSG_OBSERVATORY_FULL if w is Observatory else MSG_FORGE_FULL)
 		notify(ToastStack.Category.REFUSAL, msg % w.capacity(), w.position)
-		speak(u, "refus_bibliotheque" if w is Library else "refus_forge"))
+		speak(u, "refus_bibliotheque" if w is Library else ("refus_observatoire" if w is Observatory else "refus_forge")))
 	# la forge (#86) : il a pris une arme ou une armure en métal céleste
 	v.equipped.connect(_on_equipped)
 	v.boat_full.connect(func(_u: Human, b: Boat) -> void:
@@ -5926,6 +6012,10 @@ func _do_right_action(world_pos: Vector2) -> void:
 	if b is Forge and (b as Forge).is_open() and b.is_own() and b.health.hp >= b.health.max_hp - 0.01:
 		order_forge(b as Forge)
 		return
+	# l'observatoire (#78) : un astronome y entre
+	if b is Observatory and (b as Observatory).is_open() and b.is_own() and b.health.hp >= b.health.max_hp - 0.01:
+		order_observatory(b as Observatory)
+		return
 	# un bâtiment abîmé : on le répare (#45) ; ceux qui portent quelque
 	# chose le déposent en arrivant à la Maison commune. Un bâtiment intact mais
 	# usé ne s'entretient plus au clic droit : bouton « Entretenir » de sa
@@ -7112,6 +7202,9 @@ func build_apocalypses(frequency: String) -> Apocalypses:
 	apocalypses.setup(self, frequency, map_rng("apocalypses"))
 	add_child(apocalypses)
 	apocalypses.seer = seer_info
+	_forecast_zone = ForecastZone.new()
+	_forecast_zone.setup(self)
+	_map_container.add_child(_forecast_zone)
 	apocalypses.forecast.connect(_on_apocalypse_forecast)
 	apocalypses.signs.connect(_on_apocalypse_signs)
 	apocalypses.struck.connect(_on_apocalypse_struck)
@@ -7234,9 +7327,13 @@ func trigger_cataclysm(kind: String, magnitude: int, with_signs: bool) -> Apocal
 		cataclysm_panel.refresh()
 	return e
 
-## Qui voit venir les apocalypses : la sorcière de la forêt, quand elle
-## est au village pour les crier (#183) ; personne sinon.
+## Qui voit venir les apocalypses : l'observatoire, dès qu'un astronome y
+## est (#78) ; sinon la sorcière de la forêt, quand elle est au village
+## pour les crier (#183) ; personne sinon.
 func seer_info() -> Dictionary:
+	for b: Building in _buildings:
+		if b is Observatory and b.is_own() and (b as Observatory).is_watching():
+			return Observatory.seer_info()
 	return forest_witch.seer_info() if forest_witch != null else {}
 
 func toggle_alarm() -> void:
@@ -7315,7 +7412,21 @@ func _apocalypse_vars(e: Apocalypses.Event) -> Dictionary:
 
 ## La prévision (#78) : un toast, le narrateur, la zone sur la mini-carte.
 func _on_apocalypse_forecast(e: Apocalypses.Event) -> void:
+	if e.precise:
+		# un tsunami frappe la côte, pas les terres : la zone y va tout de suite
+		if e.kind == "tsunami" and has_sea():
+			var coast: Vector2i = coast_tile_for(e.center)
+			e.center = _tile_to_screen(coast.x, coast.y)
+		if _forecast_zone != null:
+			_forecast_zone.refresh()
 	var vars: Dictionary = _apocalypse_vars(e)
+	if e.precise:
+		notify(ToastStack.Category.ALERT, "%s annonce %s de force %d %s, d'ici %s" % [e.seer, vars["une_apocalypse"], e.magnitude,
+			vars["ou"], vars["delai"]], e.center)
+		if _mini_map != null:
+			_mini_map.ping(e.center, 10.0)
+		narrate("prevision_observatoire", vars)
+		return
 	notify(ToastStack.Category.ALERT, "%s crie à l'apocalypse : %s %s, d'ici %s" % [e.seer, vars["une_apocalypse"], vars["ou"],
 		vars["delai"]], e.center)
 	if _mini_map != null:
@@ -7373,6 +7484,10 @@ func _on_apocalypse_struck(e: Apocalypses.Event) -> void:
 func _on_false_alarm(e: Apocalypses.Event) -> void:
 	var vars: Dictionary = _apocalypse_vars(e)
 	notify(ToastStack.Category.PRODUCTION, "Fausse alerte : pas de %s %s" % [vars["apocalypse"], vars["ou"]], e.center)
+	# l'observatoire s'est trompé (#78) : personne n'en veut à la sorcière
+	if e.precise:
+		narrate("fausse_alerte_observatoire", vars)
+		return
 	narrate("fausse_alerte", vars)
 	# on a eu peur pour rien : le village en veut à la sorcière (#183)
 	for v: Human in _villagers:

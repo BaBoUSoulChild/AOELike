@@ -238,12 +238,18 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Apparence | Nouveau style 🟢 : hutte ronde et tordue sous un chaume pointu lilas, chaudron, champignons ; avec les états de dégâts (`tools/pixel-art/make_witch_hut_v2.py`) |
 
 ### Observatoire
-Décrit dans #78 (Sprint 19), mais débloqué par la technique « Astronomie » de la bibliothèque (#85, Sprint 21) 🔵.
+🟢 En jeu depuis le sprint 24 (#78). Débloqué par la technique « Astronomie » de la bibliothèque (#85). Réglages : `[observatoire]` de `resources/batiments.cfg`.
 
-| Caractéristique | Prévu |
+| Caractéristique | En jeu |
 |---|---|
-| Matériau | Pierre seulement 🔵 |
-| Coût, PV | 100 bois, 250 pierre et 100 or, 600 PV 🔵 |
+| Matériau | Pierre seulement 🟢 |
+| Coût, PV | 100 bois, 250 pierre et 100 or, 600 PV 🟢 |
+| Emprise, travail | 3 × 3 tuiles (9 m), 600 de travail 🟡 |
+| Astronome | une place 🟡 ; clic droit avec des personnages sélectionnés : le plus intelligent y entre, s'il a au moins 5 d'intelligence 🟡 (villageois 4, artisan 6 ; elle monte en étudiant). Sinon, un refus expliqué. Observer compte comme étudier (expérience, fatigue) 🟢 |
+| Annonce | tant que l'astronome y est, même quand il se repose : chaque vraie apocalypse 30 min de jeu avant (six journées) 🟡, avec sa force et sa zone exacte ; 1 alerte sur 10 est fausse 🟢. Voir [8.3](08-apocalypses.md#83-prévoir-les-apocalypses-78) |
+| Fiche | l'astronome, ce que le ciel annonce, « Faire sortir l'astronome » 🟢 |
+| Détruit | l'astronome sort, plus rien n'est annoncé 🟢 |
+| Apparence | Nouveau style 🟢 : tour ronde de pierre, coupole bleue fendue, lunette de laiton, sphère armillaire ; avec les états de dégâts (`tools/pixel-art/make_observatory_v2.py`) |
 | Tenu par | Un personnage intelligent 🔵 |
 | Prédictions | Zone précise, plusieurs journées à l'avance ; 1 alerte sur 10 est fausse 🔵 ; ne rate jamais une vraie apocalypse 🔵 |
 | Apparence | Tour avec coupole et lunette 🔵 |

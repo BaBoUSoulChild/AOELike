@@ -331,6 +331,8 @@ var weather: Weather = null
 ## La musique et les bruitages (8 bits) : le chef d'orchestre. Absent de la
 ## carte de l'écran titre (showcase), qui reste muette.
 var music: Music = null
+## Les sons de la nature (#59) : vent, pluie, oiseaux, grillons.
+var nature_sound: AmbientSound = null
 ## Le climat de la carte (#72), choisi à l'écran titre : il décide des
 ## saisons, de leur météo, de leur froid et du décor.
 var climate: Climate = null
@@ -1022,6 +1024,12 @@ func _build_music() -> void:
 	music.name = "Musique"
 	add_child(music)
 	music.start(clock.is_night())
+	nature_sound = AmbientSound.new()
+	nature_sound.name = "Nature"
+	nature_sound.clock = clock
+	nature_sound.weather = weather
+	nature_sound.music = music
+	add_child(nature_sound)
 
 ## Un bruitage à cet endroit du monde (Vector2.INF : partout).
 func play_sfx(sound: String, at: Vector2 = Vector2.INF, volume_db: float = 0.0) -> void:

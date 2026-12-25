@@ -1673,7 +1673,30 @@ func _current_clip() -> StringName:
 		return _swing_clip()
 	if _flash > 0.0 and anims.has_clip(UnitAnimations.HURT):
 		return UnitAnimations.HURT
-	return UnitAnimations.WALK if velocity.length_squared() > 1.0 else UnitAnimations.IDLE
+	return _gait() if velocity.length_squared() > 1.0 else UnitAnimations.IDLE
+
+## Sa démarche (#300) : il charge vers l'ennemi ou le bâtiment qu'il attaque,
+## court quand il fuit ou qu'un ordre l'envoie loin, et marche sinon. Seul le
+## dessin change : sa vitesse reste la même. Gravement blessé, il ne court pas.
+const RUN_FROM_METRES: float = 15.0
+const RUN_UNTIL_METRES: float = 4.0
+var _running: bool = false
+
+func _gait() -> StringName:
+	var wanted: StringName = UnitAnimations.WALK
+	if _state == State.ATTACKING or _state == State.SIEGING:
+		wanted = UnitAnimations.CHARGE
+	elif _state == State.FLEEING or _runs_to_order():
+		wanted = UnitAnimations.RUN
+	return wanted if anims.has_clip(wanted) else UnitAnimations.WALK
+
+## Un ordre du joueur, loin : il part en courant et finit en marchant.
+func _runs_to_order() -> bool:
+	if not is_move_ordered() or wound_slowdown() < 1.0:
+		_running = false
+	else:
+		_running = Echelle.ground_distance(position, _target) > (RUN_UNTIL_METRES if _running else RUN_FROM_METRES)
+	return _running
 
 ## Il fait coucou de la main, face à la caméra, pendant `seconds` secondes.
 func wave(seconds: float = WAVE_TIME) -> void:

@@ -46,6 +46,8 @@ const ATTACK_FRAMES: int = 6
 ## où se tient l'adversaire.
 const IMPACT_POINTS: Array[Vector2] = [Vector2(42, -26), Vector2(34, -14), Vector2(18, -10), Vector2(38, -50), Vector2(18, -66)]
 const WALK_FPS: float = 10.0
+## Le galop (#300), pour la course et la charge : images de 128 × 100.
+const GALLOP_FPS: float = 15.0
 ## Portrait : bouton de production et toast d'arrivée.
 const PORTRAIT: Texture2D = preload("res://assets/civilizations/bretons/units/knight/portrait_knight.png")
 ## Cadrage : affiché à l'échelle 1, comme les humains à pied ; l'ombre des
@@ -77,6 +79,7 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims = UnitAnimations.new()
 		_shared_anims.add_clip(UnitAnimations.IDLE, IDLE_TEXTURES)
 		_shared_anims.add_clip(UnitAnimations.WALK, WALK_TEXTURES, FRAMES, WALK_FPS)
+		_shared_anims.add_gaits("knight", GALLOP_FPS, GALLOP_FPS)
 		_shared_anims.add_swing(UnitAnimations.ATTACK, ATTACK_TEXTURES, Villager.ATTACK_TIMES, Villager.ATTACK_LEAD, Villager.ATTACK_IMPACT)
 		_shared_anims.add_clip(UnitAnimations.DEATH, [DEATH_TEXTURE], FRAMES, Villager.DEATH_FPS, false)
 		_shared_anims.add_clip(UnitAnimations.WAVE, [WAVE_TEXTURE], FRAMES, Villager.WAVE_FPS)

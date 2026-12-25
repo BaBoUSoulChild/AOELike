@@ -459,7 +459,7 @@ Choix du PO du 19/12 (carte de décision après la fusion du sprint 20 : « Nouv
 ## Nouveau style (1) : les personnages et les animaux
 Choix du PO du 19/12, après une recherche sur le style Konami des jeux Super Nintendo : un style plus doux et plus arrondi, décors façon Pop'n TwinBee, personnages façon Chrono Trigger, résolution actuelle gardée (décisions 83 et 84). Les règles, la palette et la méthode sont dans [la direction artistique](12-direction-artistique.md). Une première maquette (formes géométriques réduites) a été jugée ratée ; la deuxième, écrite pixel par pixel, est validée (« Très beau ! »), ainsi que l'arbre en « sucette ». Puis le PO a demandé d'enchaîner les personnages, avec des impressions à regarder. Pas de ticket GitHub : un commit par personnage, puis la documentation.
 ### Ce qui est livré
-- `tools/pixel-art/make_humans_v2.py` : tous les dessins des humains à pied, au nouveau style. Un même corps (5 vues dessinées, 3 en miroir), une tenue par métier (`LOOKS`) et un objet en main. Pour chacun : repos, marche (4 images, rebond du buste), geste (hache, marteau, épée, bâton), charges (bois, or, pierre, viande, baies), chute et portrait. `python3 -B tools/pixel-art/make_humans_v2.py villager artisan soldier witch [--sheet planche.png]`.
+- `tools/pixel-art/make_humans_v2.py` : tous les dessins des humains à pied, au nouveau style. (Les démarches et l'entraînement sont dans `make_gaits.py`.) Un même corps (5 vues dessinées, 3 en miroir), une tenue par métier (`LOOKS`) et un objet en main. Pour chacun : repos, marche (8 images depuis #300), geste (hache, marteau, épée, bâton), charges (bois, or, pierre, viande, baies), chute et portrait. `python3 -B tools/pixel-art/make_humans_v2.py villager artisan soldier witch [--sheet planche.png]`.
 - Villageois, artisan, soldat (le pillard reprend ses dessins, en rouge) et sorcière : échelle 1, `Villager.SPRITE_SCALE` = 1 et `SPRITE_OFFSET` = (0, −41), pieds au même endroit qu'avant. Les anciennes constantes `OLD_STYLE_*` et l'ancrage `HUMAN_OLD` de l'atelier sont retirés.
 - `tools/pixel-art/make_knight_v2.py` : le chevalier, le soldat redessiné sur un cheval bai sous un caparaçon clair (couleur du camp). Images de 96 × 100, 5 directions ; repos (une image), marche, coup d'épée, chute (le cheval s'affaisse) et portrait. Le cheval est dessiné × 1,2 pour garder 2,4 m du sabot au casque (`test_scale`). `Knight.SPRITE_SCALE` = 1, `SPRITE_OFFSET` = (0, −45), zone de clic recalculée.
 - `tools/pixel-art/make_animals_v2.py` : sanglier et marcassin (5 directions), lapin et lapereau, cerf et faon (de profil), tirés de modèles en volumes (celui du sanglier vient de `make_boar.py`). Rendu au nouveau style : teintes douces sans noir, aplats, contour coloré, ombre prune. Échelle 1 ; tailles gardées (lapin 30 cm, cerf 1,8 m). Cadrages et zones de clic recalculés dans `boar.gd`, `rabbit.gd`, `deer.gd`.
@@ -1057,6 +1057,14 @@ Trois tickets choisis et lancés par le PO (décisions 118 et 119), un commit pa
 
 ### Suite
 Le rangement des assets (#91) est prévu au début du sprint 25, si possible une fois la PR #277 tranchée.
+
+## Sprint graphisme : démarches et entraînement (#301, 25/12)
+Demandé par le PO, d'après une affiche d'exercices de cardio (mouvements seulement, dessins originaux) et une planche de sprites. Le défilement du menu de recherche (#298) est livré à part.
+
+- **#300, les démarches** : `tools/pixel-art/make_gaits.py` dessine chaque allure à partir d'angles de genou et de coude (`GAITS`), projetés dans les 5 vues. La marche passe de 4 à 8 images (`Villager.WALK_FRAMES`), à vide et chargé. Planches `<qui>_run.png` et `<qui>_charge.png` (5 vues de haut en bas, 8 images), lues par `UnitAnimations.add_gaits`. `Unit._gait` choisit l'allure. Le galop : `make_knight_v2.py --galop`. Test : `test_gaits`.
+- **#299, l'entraînement** : `<qui>_train.png` (4 exercices, `EXERCISES`), `UnitAnimations.add_training` ; la séance est `Human.CIRCUIT`, `training_clip()` donne l'exercice du moment. Tests : `test_gaits`, `test_training`.
+- **Valeurs 🟡** : course au-delà de 15 m d'un ordre et marche dans les 4 derniers mètres (`Unit.RUN_FROM_METRES`, `RUN_UNTIL_METRES`) ; durées des exercices ; cadences (13, 15 et 18 images par seconde).
+- **À surveiller** : courir ne va pas plus vite que marcher (l'équilibrage n'a pas bougé). Les figurants de l'Histoire (Kevin, le lancier, Corentin, le guide) gardent leur marche de 4 images (`Extra`).
 
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :

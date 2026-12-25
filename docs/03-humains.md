@@ -9,6 +9,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 ## 3.1 Ce que tous les humains ont en commun
 - **Socle** 🟢 (#37) : tous les personnages héritent d'un socle commun `Unit` (déplacement, orientation sur 8 directions, contournement des bâtiments, écartement doux, sélection, camp). Les humains en ont une famille, `Human`, qui porte la récolte et le dépôt. Le villageois (`villager.gd`) ne garde que ses dessins et leur cadrage. Un nouvel humain se crée sans recopier de code : sans dessin, il s'affiche en rectangle de couleur et sait déjà récolter.
 - **Animations** 🟢 (#37) : chaque classe décrit ses activités (repos, marche, attaque, coup reçu, mort) avec 8 directions, ou 5 et l'effet miroir, ou une seule image retournée vers la gauche. Une activité pas encore dessinée prend l'image de repos.
+- **Démarches** 🟢 (#300) : trois allures de 8 images. **Calme** : la marche de tous les jours, à vide ou chargé. **Course** : quand il fuit, ou quand un ordre du joueur l'envoie à plus de 15 m ; il finit en marchant, à 4 m du but 🟡. **Charge** : quand il court vers l'ennemi ou le bâtiment qu'il attaque, l'arme brandie, avec de la poussière et des traits de vitesse. Le chevalier galope pour la course et la charge. Seul le dessin change : la vitesse reste celle de la fiche. Blessé, il ne court pas pour un ordre ; chargé, il garde sa marche avec sa charge.
 - **Tous les humains peuvent tout faire** 🔵 : se déplacer, récolter et déposer, construire, réparer, entretenir, attaquer, s'entraîner, se reposer.
 - **États communs** 🟢 (#37, #38, #39) : repos, déplacement, attaque, fuite, touché et mort. En plus pour les humains : récolte et dépôt 🟢 ; réparation 🟢 (#45) ; construction 🟢 (#53) ; entraînement 🔵.
 - **Faction** 🟢 (#37) : joueur, sauvage ou ennemi. Deux camps différents sont ennemis ; aucune règle n'est écrite pour un camp en particulier (#93).
@@ -118,7 +119,7 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 - Une sélection affiche l'anneau au sol.
 - **Coup d'outil** 🟢 (21/12) : l'élan se joue juste avant le coup, qui compte au moment où l'outil part ; l'impact, 0,06 s plus tard, fait éclater une étoile de bande dessinée puis des étincelles (`HitSpark`). Les dégâts, la récolte et les cadences ne changent pas. Entre deux coups, il reste tourné vers l'ouvrage, en garde. Devant un tronc, il fait un pas vers lui à chaque coup.
 - **Coup reçu** : pas de dessin ; le code le fait clignoter en rouge et reculer (#40).
-- Tous ses dessins (repos, marche, coup de hache, charges, chute, portrait) sont tirés de `tools/pixel-art/make_humans_v2.py`, au nouveau style 🟢. Ils se retouchent dans l'atelier de dessin ; relancer le script écrase les retouches.
+- Tous ses dessins (repos, coup de hache, charges, chute, portrait) sont tirés de `tools/pixel-art/make_humans_v2.py`, et ses démarches et son entraînement de `tools/pixel-art/make_gaits.py`, au nouveau style 🟢. Ils se retouchent dans l'atelier de dessin ; relancer le script écrase les retouches.
 
 ### Prévu
 | Quoi | Ticket | Sprint |

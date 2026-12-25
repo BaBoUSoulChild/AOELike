@@ -7,13 +7,13 @@ Trigger pour les personnages) : villageois, artisan, soldat, archer et sorcière
     python3 -B tools/pixel-art/make_humans_v2.py --coups    # seulement les coups d'outil (_attack_, _mine_, _build_, _reap_, _gather_)
     python3 -B tools/pixel-art/make_humans_v2.py --wave     # seulement le coucou (<qui>_wave.png)
     python3 -B tools/pixel-art/make_humans_v2.py --metal    # seulement le métal céleste porté (<qui>_carry_metal.png)
-    python3 -B tools/pixel-art/make_humans_v2.py --charges  # seulement la marche avec une charge (<qui>_carry_walk_<charge>.png)
+    python3 -B tools/pixel-art/make_humans_v2.py --charges  # seulement les démarches, à vide et chargé, et l'entraînement (make_gaits.py)
 
 Le dessin est écrit pixel par pixel, sous forme de grilles de lettres (une
 lettre par couleur, voir PAL) : cinq vues dessinées (s, se, e, ne, n), les
-trois autres (sw, w, nw) en miroir, comme le jeu. Chaque direction a 4 images
-de marche (pied gauche devant, passage, pied droit devant, passage), le buste
-remonte d'un pixel aux passages.
+trois autres (sw, w, nw) en miroir, comme le jeu. La marche, la course, la
+charge et l'entraînement sont dans make_gaits.py ; celle de `frame` (4 images)
+ne sert plus qu'au repos et aux figurants de l'histoire (make_herons.py).
 
 Le personnage est dessiné en grand (environ 66 pixels de haut), puis ramené
 à sa taille d'affichage (× 0,7) avant de tracer le contour : le jeu l'affiche
@@ -23,16 +23,13 @@ la teinte sombre de la partie voisine, plus claire côté lumière (haut et
 gauche) ; pas de noir.
 
 Écrit dans assets/ (rangement : resources/dessins.cfg), pour chaque personnage <qui> :
-<qui>.png (repos, de face), <qui>_walk_<direction>.png
-(bandes de 4 images 64 × 92),
+<qui>.png (repos, de face),
 <qui>_attack_<direction>.png, <qui>_mine_<direction>.png, la pioche, et
 <qui>_build_<direction>.png, le marteau (l'artisan l'a déjà en main) ; <qui>_reap_<direction>.png, la
 faucille, et <qui>_gather_<direction>.png, la cueillette des baies
 (bandes de 6 images 96 × 92 : élan, outil levé qui brille, coup lancé avec sa
 traînée, impact, rebond, garde ; la sorcière garde 4 images de 64 × 92),
 <qui>_carry_<charge>.png (de face, la charge devant lui ou sur l'épaule)
-<qui>_carry_walk_<charge>.png (la marche avec cette charge, #48 : une planche de
-5 vues, e, se, s, ne, n, de 4 images 64 × 92)
 <qui>_wave.png (le coucou de la main, de face, 4 images)
 et <qui>_death.png (de profil, il tombe en arrière ; la dernière image,
 couché, reste au sol). Et dans assets/ (idem)  : portrait_<qui>.png. Relancer ce
@@ -953,15 +950,6 @@ def _carry_back(up, kind, view):
 ## trois autres) : l'ordre de UnitAnimations.MIRROR_5.
 CARRY_VIEWS = ('e', 'se', 's', 'ne', 'n')
 
-def make_carry_walks(who):
-    """<qui>_carry_walk_<charge>.png : 5 vues de haut en bas, 4 images de marche."""
-    use(who)
-    for kind in CARRIES:
-        sheet = Image.new('RGBA', (FRAME_W * 4, FRAME_H * len(CARRY_VIEWS)))
-        for i, v in enumerate(CARRY_VIEWS):
-            sheet.alpha_composite(strip(v, carry_walk_frame(kind)), (0, FRAME_H * i))
-        sheet.save(OUT / f"{who}_carry_walk_{kind}.png")
-
 # ---------- la chute (de profil, tombe en arrière) ----------
 def death_frame(f):
     low, up = G(), G()
@@ -1504,6 +1492,11 @@ def mirror(st, frames=4):
         out.paste(st.crop(box).transpose(Image.FLIP_LEFT_RIGHT), box[:2])
     return out
 
+def make_gaits(who):
+    """Les démarches (à vide ou chargé) et l'entraînement : make_gaits.py."""
+    import make_gaits as gaits
+    gaits.make(who)
+
 def make(who, sheet=None):
     """Tous les dessins d'un personnage, au nom du jeu (villager_walk_e.png…)."""
     use(who)
@@ -1515,7 +1508,6 @@ def make(who, sheet=None):
         st['w'] = mirror(st['e'])
         st['nw'] = mirror(st['ne'])
     for d in strips:
-        strips[d].save(OUT / f"{who}_walk_{d}.png")
         if not swings:
             attacks[d].save(OUT / f"{who}_attack_{d}.png")
     if swings:
@@ -1523,7 +1515,7 @@ def make(who, sheet=None):
     render(frame('s', 0)).save(OUT / f"{who}.png")
     for kind in CARRIES:
         carry_image(kind).save(OUT / f"{who}_carry_{kind}.png")
-    make_carry_walks(who)
+    make_gaits(who)
     death = Image.new('RGBA', (FRAME_W * 4, FRAME_H))
     for f in range(4):
         death.alpha_composite(render(death_frame(f)), (FRAME_W * f, 0))
@@ -1560,7 +1552,7 @@ def main():
             make_wave(w)
             continue
         if "--charges" in sys.argv:
-            make_carry_walks(w)
+            make_gaits(w)
             continue
         if "--metal" in sys.argv:
             use(w)

@@ -177,7 +177,7 @@ func _ready() -> void:
 	# l'ordre « S'entraîner » (#66), pour lui seul ou tout le groupe
 	_train = Button.new()
 	_train.text = "S'entraîner"
-	_train.tooltip_text = "Pompes, abdos et sauts sur place : +1 % d'attaque et de défense toutes les 30 secondes, en forme"
+	_train.tooltip_text = "Pas de côté, sauts en étoile et genoux hauts, sur place : +1 % d'attaque et de défense toutes les 30 secondes, en forme"
 	_train.focus_mode = Control.FOCUS_NONE
 	_train.add_theme_font_size_override("font_size", 13)
 	_train.pressed.connect(func() -> void: train_requested.emit())

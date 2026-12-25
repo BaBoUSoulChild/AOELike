@@ -65,7 +65,7 @@ func _check_gain() -> void:
 		"après 30 secondes en forme : +1 %% d'attaque (%.3f → %.3f) et de défense" % [a0, v.stats.get_stat("attaque")])
 	check(v.life.fitness > f0, "sa santé monte un peu (%.2f → %.2f)" % [f0, v.life.fitness])
 	check(v.life.fatigue > 4.0, "et l'effort fatigue beaucoup (%.1f %% en 30 s)" % v.life.fatigue)
-	check(v._sprite.position.y < 0.0 or v.training_bounce() >= 0.0, "il saute sur place en attendant ses dessins")
+	check(v.training_bounce() == 0.0, "ses dessins sautent eux-mêmes : le code ne le soulève plus")
 
 # --- Le plafond --------------------------------------------------------------------------
 func _check_cap() -> void:

@@ -83,6 +83,7 @@ func _make_animations() -> UnitAnimations:
 		_shared_anims.add_clip(UnitAnimations.IDLE, [TEXTURE])
 		_shared_anims.add_clip(UnitAnimations.WALK, WALK_TEXTURES, Villager.WALK_FRAMES, Villager.WALK_FPS)
 		Villager.add_carry_walks(_shared_anims, "witch")
+		_shared_anims.add_gaits("witch").add_training("witch")
 		_shared_anims.add_clip(UnitAnimations.ATTACK, ATTACK_TEXTURES, ATTACK_FRAMES, ATTACK_FPS, false)
 		_shared_anims.add_clip(UnitAnimations.DEATH, [DEATH_TEXTURE], Villager.DEATH_FRAMES, Villager.DEATH_FPS, false)
 		_shared_anims.add_clip(UnitAnimations.WAVE, [WAVE_TEXTURE], Villager.WAVE_FRAMES, Villager.WAVE_FPS)

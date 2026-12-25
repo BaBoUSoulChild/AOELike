@@ -76,8 +76,15 @@ func _init() -> void:
 	_text.add_theme_color_override("default_color", TEXT_COLOR)
 	_text.add_theme_constant_override("line_separation", 3)
 	_text.meta_clicked.connect(func(meta: Variant) -> void: show_article(str(meta)))
+	_text.gui_input.connect(_drag_text)
 	page.add_child(_text)
 	_build_index()
+
+## Au doigt, Godot ne fait pas défiler un long texte tout seul (#298).
+func _drag_text(event: InputEvent) -> void:
+	var drag := event as InputEventScreenDrag
+	if drag != null:
+		_text.get_v_scroll_bar().value -= drag.relative.y
 
 func _build_index() -> void:
 	var root: TreeItem = _tree.create_item()

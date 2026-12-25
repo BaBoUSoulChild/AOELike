@@ -531,3 +531,9 @@ Sprint 17 : le tutoriel au doigt (consignes et flèches vérifiées par `test_tu
 
 - A : `test_story_bandeau` (taille du cadre sur trois quêtes et avec la plus longue consigne, blason inchangé, boutons, « ⋯ », notifications dessous).
 - B3 (en ligne) : le PO, au téléphone : lire la consigne, toucher chaque bouton, ouvrir « ⋯ ».
+
+## Les listes au doigt (#298, 25/12)
+
+- A : `test_touch_lists` (un doigt ou la molette sur une liste ne bouge pas la carte, la liste des recherches reste où on la met pendant la quête 7), `test_mini_map`, `test_research`.
+- B2 : export Web, Chromium, téléphone simulé : faire défiler au doigt les recherches (aussi depuis un bouton), l'encyclopédie, la chronique et les réglages.
+- B3 (en ligne) : le PO, au téléphone : les mêmes, et le menu « Construire ».

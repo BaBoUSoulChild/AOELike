@@ -102,6 +102,9 @@ func _handle_keyboard(delta: float) -> void:
 
 # Molette souris
 func _handle_mouse_button(event: InputEventMouseButton) -> void:
+	# la molette sur une liste la fait défiler, sans zoomer la carte dessous
+	if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and _over_list(ui_layer, event.position):
+		return
 	if event.button_index == MOUSE_BUTTON_WHEEL_UP and event.pressed:
 		_apply_zoom(zoom.x * zoom_step, event.position)
 	elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN and event.pressed:
@@ -120,9 +123,9 @@ func _handle_mouse_motion(event: InputEventMouseMotion) -> void:
 		_clamp_position()
 
 # Tactile — un doigt (drag) ou deux doigts (pinch)
-## Des éléments d'interface où un doigt posé ne fait pas glisser la caméra
-## (la mini-carte, #134) : chacun a covers_screen_point(position).
-var ui_blockers: Array[Control] = []
+## L'interface posée sur la carte : un doigt posé sur un panneau ou un bouton
+## ne fait pas glisser la caméra (#298).
+var ui_layer: Node = null
 
 ## Vrai tant que le joueur tient la caméra (souris ou doigts posés).
 func is_held() -> bool:
@@ -134,8 +137,40 @@ func let_go() -> void:
 	_touch_points.clear()
 
 func _blocked(screen_pos: Vector2) -> bool:
-	for c: Control in ui_blockers:
-		if is_instance_valid(c) and c.call("covers_screen_point", screen_pos):
+	return _covered(ui_layer, screen_pos)
+
+## Un élément visible qui arrête les clics, à cet endroit de l'écran. Celui
+## dont la forme n'est pas un rectangle (la mini-carte, #134) répond lui-même,
+## par covers_screen_point(position).
+func _covered(node: Node, at: Vector2) -> bool:
+	if node == null:
+		return false
+	for child: Node in node.get_children():
+		var c := child as Control
+		if c == null:
+			continue
+		var inside: bool = c.get_global_rect().has_point(at)
+		# ce qui dépasse d'une liste qui défile ne se voit pas
+		if not c.visible or (c.clip_contents and not inside):
+			continue
+		if c.has_method("covers_screen_point"):
+			inside = c.call("covers_screen_point", at)
+		if (inside and c.mouse_filter == Control.MOUSE_FILTER_STOP) or _covered(c, at):
+			return true
+	return false
+
+## Une liste à défiler, à cet endroit de l'écran.
+func _over_list(node: Node, at: Vector2) -> bool:
+	if node == null:
+		return false
+	for child: Node in node.get_children():
+		var c := child as Control
+		if c == null or not c.visible:
+			continue
+		var list := c as ScrollContainer
+		if list != null and list.get_v_scroll_bar().visible and list.get_global_rect().has_point(at):
+			return true
+		if _over_list(c, at):
 			return true
 	return false
 
@@ -160,7 +195,7 @@ func _handle_touch(event: InputEventScreenTouch) -> void:
 
 func _handle_screen_drag(event: InputEventScreenDrag) -> void:
 	if not _touch_points.has(event.index):
-		return  # posé sur la mini-carte
+		return  # posé sur l'interface
 	_touch_points[event.index] = event.position
 
 	if _touch_points.size() == 2:

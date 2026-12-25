@@ -39,7 +39,7 @@ var occupants: Array[Human] = []
 var is_selected: bool = false
 var _sprite: Sprite2D = null
 static var _image: Image = null
-var _outline: Line2D = null
+var _outline: Node2D = null
 
 func _ready() -> void:
 	add_to_group(GROUP)
@@ -55,11 +55,11 @@ func _ready() -> void:
 	snow.offset = -ANCHOR
 	snow.material = ResourceNode.snow_material()
 	_sprite.add_child(snow)
-	_outline = Line2D.new()
-	_outline.width = 3.0
-	_outline.default_color = Color(1.0, 0.95, 0.55, 0.9)
-	_outline.closed = true
-	_outline.points = _footprint_diamond()
+	_outline = Node2D.new()
+	_outline.draw.connect(func() -> void:
+		var edge: PackedVector2Array = _footprint_diamond()
+		edge.append(edge[0])
+		Pixels.path(_outline, edge, Color(1.0, 0.95, 0.55, 0.9), 3.0))
 	_outline.visible = false
 	add_child(_outline)
 

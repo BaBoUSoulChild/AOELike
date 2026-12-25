@@ -143,4 +143,4 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Renouvellement | Le banc rend 1 nourriture toutes les 10 s ; vidé, il se laisse de nouveau pêcher à 20 % | 🟢 🟡 |
 | Saison et météo | En hiver, les prises sont deux fois plus rares ; pendant l'orage, on ne pêche plus | 🟢 🟡 |
 | Dépôt | La Maison commune ou un port de pêche, au plus proche | 🟢 |
-| Apparence | Des ombres de poissons, des ronds dans l'eau et un saut argenté ; le pêcheur tient sa canne, le bouchon plonge quand ça mord et le poisson sort de l'eau au bout du fil | 🟢 |
+| Apparence | Des poissons grands et petits qui nagent en rond (un dessin par direction, `make_shoal.py`), des ronds dans l'eau et un saut argenté ; le pêcheur tient sa canne, le bouchon plonge quand ça mord et le poisson sort de l'eau au bout du fil | 🟢 |

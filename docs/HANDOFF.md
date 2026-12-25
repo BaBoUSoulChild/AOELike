@@ -860,6 +860,20 @@ Toutes celles des tickets, dans les fichiers cités. Choix de Claude à confirme
 - Le rouge d'une cible, l'effacement après un ordre au doigt et la couleur gardée la nuit n'ont pas changé.
 - Tests : `test_selection_ring`. Images et film : `/mnt/project-files/anneau-selection/`.
 
+## Les poissons en pixel art (25/12)
+- Retour du PO, capture de « Partir en mer » à l'appui : les poissons, un losange et un triangle tracés par le jeu, ne respectaient pas le style. Même règle que pour l'anneau : des dessins à l'échelle 1, jamais tournés.
+- `make_shoal.py` écrit `fish_swim.png`, `fish_swim_small.png`, `fish_jump.png` et `fish_caught.png` (`assets/shared/fx/`), ajoutés à l'atelier. `Shoal.direction_row` choisit la ligne de la planche ; `Shoal.FLAT` doit rester égal à `FLAT` du script. Le banc tourne un peu plus large qu'avant, pour que les poissons se chevauchent moins ; la zone de clic n'a pas changé.
+- Lot à part (un seul commit, qu'on peut annuler sans toucher aux poissons) : `Foam` (`scripts/foam.gd`) dessine les ronds des bancs, du bouchon, des bateaux arrêtés ou qui coulent, et le sillage ; le bouchon est posé sur des pixels entiers.
+- Tests : `test_fishing`. Images et film : `/mnt/project-files/poissons-pixel-art/`.
+
+## La chasse aux courbes lisses (25/12)
+- Demande du PO : le fil de pêche se voyait lisse. **Règle** : plus de `draw_circle`, `draw_arc`, `draw_line`, `draw_polyline`, `draw_polygon` ni `Line2D` ; on passe par `Pixels` (`scripts/pixels.gd`) : `line`, `path`, `disc`, `ring`, `fill`, sur la grille du monde, en cases de 1 pixel (personnages) ou 2 (sol, eau, catastrophes). `test_pixels` échoue si un nouveau tracé lisse apparaît ; ses exceptions sont dans `ALLOWED`.
+- Repris : fil et bouchon, flèches enflammées, failles et fissures, tornade, météorites et cratères, colonnes de fumée, poussières, lucioles, pluie, lueur du métal céleste, tracé de la digue, emprise d'un chantier, contour de la grotte, bannière et cercle « Objectif », médaillons de loin et pastilles d'action ; dans l'interface, visage d'humeur, cadran, mini-carte, marées, route de la carte du monde.
+- **Faille** : ouverte, elle est peinte une fois dans une image (`Cracks._bake`, environ 35 ms sur la machine de test) au lieu de seize couches découpées à chaque image. Les 0,8 s de l'ouverture gardent l'ancien dessin. L'eau y avance dix fois par seconde.
+- `Disc` a disparu, remplacé par `Pixels` (images de disques gardées, une par taille).
+- Restent lisses, exprès : les polices et les coins ronds des panneaux et des bulles (la charte, § 12.7), les zones du débogage. Un dessin que le jeu penche (bateau sur la vague, arbre qui tombe) a encore ses pixels de travers.
+- Images et film : `/mnt/project-files/courbes-lisses/`.
+
 ## L'or, la pierre et le marché (22/12, décisions 100 et 101)
 - Constat (120 cartes, avant) : 3 200 or et 4 500 pierre par carte ; une ville, les recherches, 20 combattants et 3 navires demandent 2 165 or, 3 585 avec la forge et la moitié de l'armée à remplacer. Rien ne renouvelait l'or.
 - Rochers à 100 (`carte.cfg [gisements] quantite`), filons du séisme compris. `MapGen._deposit_spot` : 120 m au moins (`distance_min`), loin du camp ennemi (`distance_camp`) ; `_fair_start` : 3 rochers de chaque vers 50 m. Ils ne sont plus retirés sous l'interface du départ, car ils sont comptés. Sur une petite carte, la distance est réduite (30 % du côté).

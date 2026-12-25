@@ -42,7 +42,7 @@ func _draw() -> void:
 	var c: Color = OK_COLOR if valid else BAD_COLOR
 	var pts := PackedVector2Array([Vector2(-half.x, 0.0), Vector2(0.0, -half.y),
 		Vector2(half.x, 0.0), Vector2(0.0, half.y)])
-	draw_colored_polygon(pts, Color(c, FILL_ALPHA))
+	Pixels.fill(self, pts, Color(c, FILL_ALPHA), 2)
 	var closed: PackedVector2Array = pts.duplicate()
 	closed.append(pts[0])
-	draw_polyline(closed, c, 2.0)
+	Pixels.path(self, closed, c, 2.0, 2)

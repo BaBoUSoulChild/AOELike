@@ -34,6 +34,6 @@ func _draw() -> void:
 		var size: float = width * (0.35 + 1.1 * up)
 		var c: Color = tint.lerp(Color(0.86, 0.82, 0.9), up * 0.55)
 		c.a = 0.85 * minf(1.0, up * 8.0) * (1.0 - up * up)
-		draw_circle(at, size, c)
+		Pixels.disc(self, at, size, size, c, 2)
 		c = c.lightened(0.18)
-		draw_circle(at + Vector2(-0.28, -0.3) * size, size * 0.6, c)
+		Pixels.disc(self, at + Vector2(-0.28, -0.3) * size, size * 0.6, size * 0.6, c, 2)

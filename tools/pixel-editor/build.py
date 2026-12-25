@@ -208,6 +208,10 @@ SPRITES = (
        for a, al, fr in [("walk", "marche", "FRAMES"), ("attack", "épée", "ATTACK_FRAMES")] for d, dl in BOAR_DIRS]
     + [{"key": "knight_wave", "label": "Chevalier coucou", "png": UNITS + "knight_wave.png",
         "anchor": KNIGHT, "frames": ("scenes/entities/knight.gd", "FRAMES")}]
+    # les poissons vivants (make_shoal.py)
+    + [{"key": k, "label": kl, "png": f"assets/shared/fx/{k}.png", "anchor": GROUND}
+       for k, kl in (("fish_swim", "Poissons du banc (16 directions × 4)"), ("fish_swim_small", "Petits poissons du banc (16 directions × 4)"),
+                     ("fish_jump", "Poisson qui saute (7 images)"), ("fish_caught", "Poisson au bout de la ligne (4 images)"))]
     # l'éclat des coups d'outil (21/12)
     + [{"key": f"hit_{k}", "label": f"Éclat {kl}", "png": f"assets/shared/fx/hit_{k}.png",
         "anchor": GROUND, "frames": ("scenes/entities/villager.gd", "ATTACK_FRAMES")}

@@ -154,6 +154,8 @@ func blast_m() -> float:
 	return num("souffle", 3.0) + num("souffle_par_magnitude", 0.4) * magnitude
 
 # --- Le dessin ----------------------------------------------------------------------------
+## Les cases du dessin, comme le sol (Pixels).
+const GRAIN: int = 2
 const SHADOW: Color = Color(0.08, 0.05, 0.1)
 const FIRE_CORE: Color = Color("fff3b0")
 const FIRE_MID: Color = Color("ffb347")
@@ -183,8 +185,8 @@ func _draw_sky() -> void:
 		var p: Vector2 = start_p + Vector2(-560.0, 260.0) * f
 		var tail: Vector2 = Vector2(70.0, -32.0)
 		var a: float = sin(PI * f)
-		_sky.draw_line(p, p + tail, Color(FIRE_OUT, 0.5 * a), 3.0)
-		_sky.draw_line(p, p + tail * 0.5, Color(FIRE_MID, 0.8 * a), 2.0)
+		Pixels.line(_sky, p, p + tail, Color(FIRE_OUT, 0.5 * a), 4.0, GRAIN)
+		Pixels.line(_sky, p, p + tail * 0.5, Color(FIRE_MID, 0.8 * a), 2.0, GRAIN)
 		_sky.draw_rect(Rect2(p - Vector2(2, 2), Vector2(4, 4)), Color(FIRE_CORE, a))
 	for hit: Dictionary in impacts:
 		var at: Vector2 = (hit["at"] as Vector2) - position
@@ -197,8 +199,9 @@ func _draw_sky() -> void:
 			for k in range(7, -1, -1):
 				var q: Vector2 = p + dir * (16.0 * k)
 				var c: Color = [FIRE_CORE, FIRE_CORE, FIRE_MID, FIRE_MID, FIRE_OUT, FIRE_OUT, FIRE_OUT, FIRE_OUT][k]
-				_sky.draw_circle(q, 15.0 - k * 1.5, Color(c, 1.0 - k * 0.11))
-			_sky.draw_circle(p + dir * 2.0, 7.0, ROCK)
+				var r: float = 15.0 - k * 1.5
+				Pixels.disc(_sky, q, r, r, Color(c, 1.0 - k * 0.11), GRAIN)
+			Pixels.disc(_sky, p + dir * 2.0, 7.0, 7.0, ROCK, GRAIN)
 		elif left <= 0.0 and -left < BLAST:
 			# l'impact : un éclair, puis une onde de poussière et de feu
 			var k: float = -left / BLAST
@@ -215,18 +218,10 @@ func _draw_sky() -> void:
 				_sky.draw_rect(Rect2((at + d).round(), Vector2(4, 3)), Color(ROCK, 1.0 - k))
 
 func _ellipse(on: CanvasItem, c: Vector2, rx: float, ry: float, color: Color) -> void:
-	var pts := PackedVector2Array()
-	for i in 20:
-		var a: float = TAU * float(i) / 20.0
-		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	on.draw_colored_polygon(pts, color)
+	Pixels.disc(on, c, rx, ry, color, GRAIN)
 
 func _ring(on: CanvasItem, c: Vector2, rx: float, ry: float, color: Color, width: float) -> void:
-	var pts := PackedVector2Array()
-	for i in 21:
-		var a: float = TAU * float(i) / 20.0
-		pts.append(c + Vector2(cos(a) * rx, sin(a) * ry))
-	on.draw_polyline(pts, color, width)
+	Pixels.ring(on, c, rx, ry, width, color, GRAIN)
 
 # --- Sauvegarde ---------------------------------------------------------------------------
 func to_dict() -> Dictionary:

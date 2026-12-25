@@ -179,11 +179,12 @@ class Shaft extends Node2D:
 	func _draw() -> void:
 		var at := Vector2(0.0, -lift)
 		if fire:
-			draw_line(at - dir * 13.0, at, SHAFT, 2.0)
-			draw_circle(at, 4.0, Color(FLAME, 0.75))
-			draw_circle(at, 2.0, GLOW)
+			Pixels.line(self, at - dir * 13.0, at, SHAFT, 2.0)
+			Pixels.disc(self, at, 4.0, 4.0, Color(FLAME, 0.75))
+			Pixels.disc(self, at, 2.0, 2.0, GLOW)
 			for k in trail.size():
-				draw_circle(trail[k], 3.0 - 0.7 * (k + 1), Color(FLAME, 0.4 - 0.1 * (k + 1)))
+				var r: float = 3.0 - 0.7 * (k + 1)
+				Pixels.disc(self, trail[k], r, r, Color(FLAME, 0.4 - 0.1 * (k + 1)))
 			return
 		# tout tombe sur la grille des pixels, comme les personnages
 		var grid: Vector2 = position.round() - position

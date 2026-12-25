@@ -25,6 +25,9 @@ class Precip extends Node2D:
 	var snow: int = 0
 	var slant: float = 0.15
 	var tint: Color = Color.WHITE
+	## La hauteur d'une goutte, en pixels, et ses images par pente.
+	const STREAK: int = 10
+	static var _streaks: Dictionary = {}
 	var t: float = 0.0
 	var _rng := RandomNumberGenerator.new()
 
@@ -54,13 +57,21 @@ class Precip extends Node2D:
 		if visible:
 			queue_redraw()
 
+	## Une goutte penchée de `lean` pixels, en escalier ; une image par pente.
+	static func _streak_texture(lean: int) -> Texture2D:
+		if not _streaks.has(lean):
+			var im: Image = Image.create(absi(lean) + 1, STREAK, false, Image.FORMAT_RGBA8)
+			for r: Rect2i in Pixels.steps(Vector2i(maxi(0, -lean), 0), Vector2i(maxi(0, lean), STREAK - 1), 1):
+				im.fill_rect(r, Color.WHITE)
+			_streaks[lean] = ImageTexture.create_from_image(im)
+		return _streaks[lean]
+
 	func _draw() -> void:
 		if rain > 0:
-			var lines := PackedVector2Array()
+			var streak: Texture2D = _streak_texture(roundi(slant * STREAK))
+			var half: float = streak.get_width() * 0.5
 			for i in mini(rain, drops.size()):
-				lines.append(drops[i])
-				lines.append(drops[i] - Vector2(slant, 1.0) * 10.0 * speeds[i])
-			draw_multiline(lines, Color(0.75, 0.82, 0.95, 0.55) * tint, 1.0)
+				draw_texture(streak, (drops[i] - Vector2(half, STREAK)).round(), Color(0.75, 0.82, 0.95, 0.55) * tint)
 		for i in range(rain, drops.size()):
 			draw_rect(Rect2(drops[i], Vector2(2.0, 2.0)), Color(1.0, 1.0, 1.0, 0.9) * tint)
 

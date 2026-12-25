@@ -25,9 +25,9 @@ Une démonstration du jeu : la ville est déjà là, avec ses maisons en pierre,
 - La vue prend du recul pour montrer Ewen et son but ensemble, et le suit quand il marche. Zoomez : votre zoom est gardé jusqu'à la quête suivante.
 - « Où est Ewen ? » le sélectionne et le montre de près, puis la vue recule.
 - En haut de l'écran, un cadre donne la quête en cours et dit quoi faire, à la souris ou au doigt. Une flèche rouge montre ce qu'il faut toucher, et la vue s'y rend toute seule.
-- « Objectif » amène la vue sur le but de la quête. « Passer cette quête » va à la suivante.
+- « Objectif » amène la vue sur le but de la quête. Le bouton « ⋯ » montre les deux autres : « Passer cette quête » va à la suivante.
 - Contre la ville ennemie, « Prendre l'armée » sélectionne Ewen et tous vos combattants à terre ; la vue les accompagne jusqu'à la ville ennemie. Bougez la carte pour la reprendre en main.
-- « Quitter l'histoire » arrête les quêtes : la ville est à vous, la partie continue.
+- « Quitter l'histoire », derrière « ⋯ » aussi, arrête les quêtes : la ville est à vous, la partie continue.
 - La carte est toujours la même. Ni repas, ni usure, ni meutes, ni tempête, et la ville ennemie n'attaque jamais : on prend son temps.
 - La partie s'enregistre comme les autres : « Continuer » reprend à la même quête.
 - Après « À suivre… », « Continuer librement » vous laisse la ville, et la [carte du monde](monde) mène à Port-Héron.

@@ -1016,6 +1016,13 @@ Trois tickets enchaînés par une tâche planifiée, réunis dans la branche `cl
 ### Suite
 Le PO dit s'il garde cette façon de travailler (#287). Prochain chantier de l'Histoire : le chapitre 3 (#278).
 
+## Le cadre de la quête, plus petit (25/12)
+Demande du PO, sur téléphone : le bandeau prenait trop de place ; la taille du blason lui convient.
+- `StoryGuide._shrink_frame` range le cadre du tutoriel autrement : blason à gauche, titre et consigne à côté, boutons dessous. 340 pixels de large au plus (652 avant, au débarquement), textes en 13 et 15, boutons de 26 pixels de haut (23 avant).
+- « Passer cette quête » et « Quitter l'histoire » passent derrière « ⋯ » (`more_button`), rangés de nouveau à chaque quête.
+- Même cadre à la souris et au doigt : l'interface garde les mêmes proportions sur tous les écrans, et la capture du PO montrait le jeu en mode souris sur son téléphone (cause non trouvée).
+- Le tutoriel garde son cadre. Test : `test_story_bandeau`.
+
 ## 4. Décisions du PO à retenir
 Toutes les décisions sont dans `docs/` (statut 🔵) et dans le ticket #50. Les plus structurantes :
 - Tous les humains savent tout faire ; les classes ne diffèrent que par leurs valeurs (`resources/classes.cfg`, ±10 % par individu).

@@ -26,8 +26,22 @@ static var open: bool = true
 const CARRY_FISH: StringName = &"poisson"
 const SLOTS: int = 6
 const RIPPLE: Color = Color(0.93, 0.99, 1.0)
-const SILVER: Color = Color(0.9, 0.96, 1.0)
-const SHADOW_FISH: Color = Color(0.1, 0.27, 0.42)
+## Les poissons (make_shoal.py) : une ligne par direction, une colonne par
+## temps de nage. Des grands et des petits.
+const TEX_SWIM: Array[Texture2D] = [
+	preload("res://assets/shared/fx/fish_swim.png"),
+	preload("res://assets/shared/fx/fish_swim_small.png"),
+]
+const DIRECTIONS: int = 16
+const SWIM_FRAMES: int = 4
+## La hauteur d'un poisson couché dans l'eau, vue par la caméra (FLAT dans make_shoal.py).
+const FLAT: float = 0.75
+const SWIM_FPS: float = 7.0
+## Sous l'eau : un peu de sa couleur les couvre.
+const UNDER_WATER: Color = Color(1.0, 1.0, 1.0, 0.92)
+## Celui qui saute : de la montée à la plongée.
+const TEX_JUMP: Texture2D = preload("res://assets/shared/fx/fish_jump.png")
+const JUMP_FRAMES: int = 7
 
 ## Au large : aucune rive à portée de ligne.
 var offshore: bool = false
@@ -182,7 +196,7 @@ func get_hit_shape() -> PackedVector2Array:
 	return PackedVector2Array([Vector2(-72, 0), Vector2(-46, -24), Vector2(0, -36), Vector2(46, -24), Vector2(72, 0),
 		Vector2(46, 24), Vector2(0, 34), Vector2(-46, 24)])
 
-## Des ombres de poissons qui tournent, des ronds dans l'eau, et de temps en
+## Des poissons qui tournent, des ronds dans l'eau, et de temps en
 ## temps un éclat d'argent. Plus il reste de poisson, plus il y en a.
 func _draw() -> void:
 	if _is_depleted:
@@ -191,10 +205,11 @@ func _draw() -> void:
 	var n: int = clampi(ceili(share * (9.0 if offshore else 6.0)), 2, 13)
 	for i in n:
 		var turn: float = _time * (0.35 + 0.05 * (i % 3)) + TAU * i / n
-		var ring: float = 0.55 + 0.45 * sin(i * 2.4)
-		var at := Vector2(cos(turn) * 46.0 * ring, sin(turn) * 21.0 * ring)
-		var dir := Vector2(-sin(turn) * 46.0, cos(turn) * 21.0).normalized()
-		_draw_fish(at, dir, Color(SHADOW_FISH, 0.5))
+		var ring: float = 0.7 + 0.3 * sin(i * 2.4)
+		var at := Vector2(cos(turn) * 54.0 * ring, sin(turn) * 24.0 * ring)
+		var dir := Vector2(-sin(turn) * 54.0, cos(turn) * 24.0).normalized()
+		var tail: int = floori(_time * SWIM_FPS + i * 1.7) % SWIM_FRAMES
+		_draw_frame(TEX_SWIM[1 if i % 3 == 2 else 0], Vector2i(SWIM_FRAMES, DIRECTIONS), Vector2i(tail, direction_row(dir)), at, UNDER_WATER)
 	for k in 2:
 		var f: float = fmod(_time * 0.4 + k * 0.5, 1.0)
 		var c := Vector2(cos(k * 2.6 + floorf(_time * 0.4 + k * 0.5) * 1.7) * 26.0, sin(k * 1.9 + floorf(_time * 0.4 + k * 0.5)) * 11.0)
@@ -207,12 +222,17 @@ func _draw() -> void:
 		var j: float = jump / 0.8
 		var from := Vector2(sin(floorf(_time / 4.0) * 2.3) * 24.0, cos(floorf(_time / 4.0) * 1.3) * 9.0)
 		var at: Vector2 = from + Vector2(-14.0 + 28.0 * j, -26.0 * sin(j * PI))
-		_draw_fish(at, Vector2(1.0, -cos(j * PI) * 1.2).normalized(), SILVER, 1.25)
+		_draw_frame(TEX_JUMP, Vector2i(JUMP_FRAMES, 1), Vector2i(mini(JUMP_FRAMES - 1, floori(j * JUMP_FRAMES)), 0), at)
 
-func _draw_fish(at: Vector2, dir: Vector2, color: Color, k: float = 1.0) -> void:
-	var side: Vector2 = dir.orthogonal()
-	draw_colored_polygon(PackedVector2Array([at + dir * 8.0 * k, at + side * 2.6 * k, at - dir * 6.0 * k, at - side * 2.6 * k]), color)
-	draw_colored_polygon(PackedVector2Array([at - dir * 5.0 * k, at - dir * 9.5 * k + side * 3.0 * k, at - dir * 9.5 * k - side * 3.0 * k]), color)
+## La ligne du dessin qui va dans cette direction à l'écran.
+static func direction_row(dir: Vector2) -> int:
+	return posmod(roundi(Vector2(dir.x, dir.y / FLAT).angle() / TAU * DIRECTIONS), DIRECTIONS)
+
+## Une image de la planche, centrée ici, sur des pixels entiers : jamais tournée
+## ni agrandie.
+func _draw_frame(tex: Texture2D, grid: Vector2i, cell: Vector2i, at: Vector2, tint: Color = Color.WHITE) -> void:
+	var size: Vector2 = tex.get_size() / Vector2(grid)
+	draw_texture_rect_region(tex, Rect2((at - size / 2.0).round(), size), Rect2(Vector2(cell) * size, size), tint)
 
 func to_dict() -> Dictionary:
 	return {"t": SaveGame.vi(SaveGame.tile_of(self)), "q": quantity, "vide": _is_depleted, "disperse": scattered,

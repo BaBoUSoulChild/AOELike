@@ -11,6 +11,7 @@ func run() -> void:
 	game._narrator_box.close()
 	marine = game.marine
 	_check_shoals()
+	_check_art()
 	await _check_line()
 	_check_refill()
 	await _check_seasons()
@@ -49,6 +50,24 @@ func _check_shoals() -> void:
 	check(_coastal().in_reach_of_shore() and not _offshore_shoal().in_reach_of_shore(),
 		"la côte se pêche à la ligne, pas le large")
 	check(_offshore_shoal().full > _coastal().full, "le large est plus riche (%d contre %d)" % [_offshore_shoal().full, _coastal().full])
+
+## Les poissons sont des dessins, un par direction, jamais des formes tournées.
+func _check_art() -> void:
+	for tex: Texture2D in Shoal.TEX_SWIM:
+		var im: Image = tex.get_image()
+		var cell := Vector2i(im.get_width() / Shoal.SWIM_FRAMES, im.get_height() / Shoal.DIRECTIONS)
+		var drawn: bool = cell * Vector2i(Shoal.SWIM_FRAMES, Shoal.DIRECTIONS) == im.get_size()
+		var crisp: bool = true
+		for row in Shoal.DIRECTIONS:
+			for col in Shoal.SWIM_FRAMES:
+				drawn = drawn and not im.get_region(Rect2i(Vector2i(col, row) * cell, cell)).is_invisible()
+		for y in im.get_height():
+			for x in im.get_width():
+				var a: float = im.get_pixel(x, y).a
+				crisp = crisp and (a == 0.0 or a == 1.0)
+		check(drawn and crisp, "%s : un poisson par direction et par temps de nage, aux pixels francs" % tex.resource_path.get_file())
+	check(Shoal.direction_row(Vector2.RIGHT) == 0 and Shoal.direction_row(Vector2.DOWN) == 4
+		and Shoal.direction_row(Vector2.LEFT) == 8 and Shoal.direction_row(Vector2.UP) == 12, "il regarde où il nage")
 
 func _check_line() -> void:
 	var shoal: Shoal = _coastal()

@@ -10,7 +10,10 @@ class_name FishingLine
 const THREAD: Color = Color(0.96, 0.97, 1.0, 0.85)
 const CORK: Color = Color(0.91, 0.42, 0.29)
 const CORK_TOP: Color = Color(1.0, 0.96, 0.9)
-const SILVER: Color = Color(0.88, 0.95, 1.0)
+## La prise, pendue par la bouche, qui se débat (make_shoal.py).
+const TEX_CAUGHT: Texture2D = preload("res://assets/shared/fx/fish_caught.png")
+const CAUGHT_FRAMES: int = 4
+const CAUGHT_FPS: float = 14.0
 const RIPPLE: Color = Color(0.93, 0.99, 1.0)
 ## Le bouchon plonge pendant les dernières secondes avant la prise.
 const NIBBLE_TIME: float = 1.6
@@ -57,7 +60,7 @@ func _draw() -> void:
 		var fish: Vector2 = water.lerp(tip + Vector2(0.0, 22.0), f) - Vector2(0.0, 40.0 * 4.0 * f * (1.0 - f) * 0.5)
 		draw_line(tip, fish, THREAD, 1.0)
 		_draw_ripples(water, f)
-		_draw_fish(fish, sin(_time * 38.0) * 0.5)
+		_draw_fish(fish)
 		return
 	if _cast > 0.0:
 		var k: float = 1.0 - _cast / CAST_TIME
@@ -87,8 +90,7 @@ func _draw_cork(at: Vector2) -> void:
 	draw_circle(at, 2.6, CORK)
 	draw_rect(Rect2(at + Vector2(-1.5, -4.0), Vector2(3.0, 3.0)), CORK_TOP)
 
-func _draw_fish(at: Vector2, turn: float) -> void:
-	var dir: Vector2 = Vector2.UP.rotated(turn)
-	var side: Vector2 = dir.orthogonal()
-	draw_colored_polygon(PackedVector2Array([at, at - dir * 6.0 + side * 3.5, at - dir * 13.0, at - dir * 6.0 - side * 3.5]), SILVER)
-	draw_colored_polygon(PackedVector2Array([at - dir * 12.0, at - dir * 17.0 + side * 3.5, at - dir * 17.0 - side * 3.5]), SILVER)
+func _draw_fish(at: Vector2) -> void:
+	var size: Vector2 = TEX_CAUGHT.get_size() / Vector2(CAUGHT_FRAMES, 1.0)
+	var frame: int = floori(_time * CAUGHT_FPS) % CAUGHT_FRAMES
+	draw_texture_rect_region(TEX_CAUGHT, Rect2((at - Vector2(size.x / 2.0, 1.0)).round(), size), Rect2(Vector2(size.x * frame, 0.0), size))

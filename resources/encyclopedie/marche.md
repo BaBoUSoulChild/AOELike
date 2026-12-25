@@ -18,4 +18,5 @@ Quand les rochers proches sont vides, le village peut encore payer ses soldats. 
 ## Comment en tirer parti
 - Achetez peu, mais souvent : un gros achat d'un coup coûte bien plus cher.
 - Gardez de la nourriture pour vos habitants avant d'en vendre.
+- Avec la technique « Monnaie », on y frappe des pièces et des marchands y passent : voir [la monnaie](monnaie).
 - Voir aussi : [l'or](or), [les camps de récolte](camps), [la grande carte](carte).

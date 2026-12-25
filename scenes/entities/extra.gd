@@ -23,6 +23,10 @@ const JAB_RATE: float = 5.2
 static var _art: Dictionary = {}
 
 var who: String = ""
+## La taille d'une image de sa bande, et son point au sol (l'âne du marchand
+## est plus large qu'un homme, #87).
+var frame: Vector2 = FRAME
+var foot: Vector2 = FOOT
 ## Le dessin de sa marche, s'il change de tenue en gardant son rôle.
 var look: String = ""
 var walking: bool = false
@@ -61,7 +65,7 @@ func _ready() -> void:
 	_time = randf()
 	_sprite = Sprite2D.new()
 	_sprite.centered = false
-	_sprite.offset = -FOOT
+	_sprite.offset = -foot
 	_sprite.region_enabled = true
 	add_child(_sprite)
 	_show()
@@ -145,8 +149,8 @@ func _show() -> void:
 	var pick: Array = UnitAnimations.MIRROR_5[_sector]
 	_sprite.texture = strips(who if look == "" else look)[pick[0]]
 	var f: int = int(_time * FPS) % 4 if walking else REST
-	_sprite.region_rect = Rect2(Vector2(FRAME.x * f, 0.0), FRAME)
+	_sprite.region_rect = Rect2(Vector2(frame.x * f, 0.0), frame)
 	_sprite.flip_h = pick[1]
 	# retourné, le dessin garde son pied au même point
-	_sprite.offset.x = -FOOT.x if not pick[1] else FOOT.x - FRAME.x
+	_sprite.offset = Vector2(-foot.x if not pick[1] else foot.x - frame.x, -foot.y)
 	_sprite.position = Vector2.RIGHT.rotated(_sector * PI / 4.0) * JAB * maxf(0.0, sin(_time * JAB_RATE)) if jabbing else Vector2.ZERO

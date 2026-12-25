@@ -6,10 +6,10 @@ class_name Costs
 ## {"bois": 225, "or": 50}. Mis en mots pour le joueur, dans l'ordre
 ## bois, pierre, nourriture, or (« 40 nourriture et 20 or », #46).
 
-const ORDER: Array[String] = ["bois", "pierre", "nourriture", "or", "metal"]
+const ORDER: Array[String] = ["bois", "pierre", "nourriture", "or", "metal", "pieces"]
 ## Le nom d'une ressource pour le joueur, quand il n'est pas sa clé : le
-## métal céleste des météorites (#77).
-const NAMES: Dictionary = {"metal": "métal céleste"}
+## métal céleste des météorites (#77), les pièces du trésor (#87).
+const NAMES: Dictionary = {"metal": "métal céleste", "pieces": "pièces"}
 
 static func name_of(res: String) -> String:
 	return str(NAMES.get(res, res))
@@ -36,6 +36,8 @@ static func of_word(res: String) -> String:
 ## « de l'or » (#155).
 static func partitive(res: String) -> String:
 	var word: String = name_of(res)
+	if res == "pieces":
+		return "des " + word
 	if word.left(1) in ["a", "e", "i", "o", "u"]:
 		return "de l'" + word
 	return ("de la " if res in ["pierre", "nourriture"] else "du ") + word

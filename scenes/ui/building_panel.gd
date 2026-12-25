@@ -30,13 +30,16 @@ signal release_smith_requested
 signal release_astronomer_requested
 ## Marché : échanger du « bois » ou de la « nourriture » contre un lot d'or.
 signal trade_requested(res: String)
+## Frapper des pièces, et une affaire avec le marchand de passage (#87).
+signal mint_requested
+signal offer_requested(id: String)
 
 const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
 const LABEL_COLOR: Color = Color("d2c4dc")  # brume moyenne (charte)
 const VALUE_COLOR: Color = Charte.OR_CLAIR
 ## Lignes de la fiche, dans l'ordre.
-const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "chercheurs", "recherche", "forgeron", "en_forge", "reserve", "astronome", "ciel", "bateaux", "apporte", "limon", "cours", "file", "forme", "sortie"]
+const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "chercheurs", "recherche", "forgeron", "en_forge", "reserve", "astronome", "ciel", "bateaux", "apporte", "limon", "cours", "marchand", "file", "forme", "sortie"]
 const LABELS: Dictionary = {
 	"pv": "PV", "etat": "État", "avancement": "Avancement", "batisseurs": "Bâtisseurs",
 	"fondations": "Fondations", "file": "En production", "materiau": "Matériau",
@@ -47,6 +50,7 @@ const LABELS: Dictionary = {
 	"bateaux": "Bateaux", "apporte": "Poisson apporté",
 	"limon": "Limon fertile",
 	"cours": "Prix de l'or",
+	"marchand": "Marchand",
 	"camp": "Camp", "forme": "Forme", "sortie": "Prochaine attaque",
 }
 
@@ -77,6 +81,11 @@ var _forge_buttons: Dictionary = {}
 var _release_smith: Button
 var _release_astronomer: Button
 var _trade_buttons: Dictionary = {}
+var _mint: Button = null
+## Les affaires du marchand : autant de boutons qu'il a de marchandises.
+var _offer_buttons: Array[Button] = []
+## Le marchand de passage (donné par la partie).
+var caravan: Caravan = null
 var _release: Button
 var _auto: CheckBox
 
@@ -196,6 +205,11 @@ func _ready() -> void:
 		tb.visible = false
 		box.add_child(tb)
 		_trade_buttons[res] = tb
+	_mint = _make_deal_button(box, func() -> void: mint_requested.emit())
+	for i in int(Caravan.num("ventes", 3.0) + Caravan.num("achats", 1.0)):
+		var ob: Button = _make_deal_button(box, Callable())
+		ob.pressed.connect(func() -> void: offer_requested.emit(str(ob.get_meta("offre", ""))))
+		_offer_buttons.append(ob)
 	_renew = Button.new()
 	_renew.focus_mode = Control.FOCUS_NONE
 	_renew.add_theme_font_size_override("font_size", 13)
@@ -440,11 +454,63 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 		if tb.visible != market_open:
 			tb.visible = market_open
 			reset_size()
+	_show_commerce(market_open)
 	_show_row("file", b.get_queue_size() > 0)
 	_set_value("file", str(b.get_queue_size()))
 	if _cancel.visible != site:
 		_cancel.visible = site
 		reset_size()
+
+func _make_deal_button(box: Container, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.focus_mode = Control.FOCUS_NONE
+	b.add_theme_font_size_override("font_size", 13)
+	if on_press.is_valid():
+		b.pressed.connect(on_press)
+	b.visible = false
+	box.add_child(b)
+	return b
+
+## La monnaie et le marchand de passage (#87), dans la fiche du marché.
+func _show_commerce(market_open: bool) -> void:
+	var known: bool = market_open and caravan != null and Techniques.is_known(Caravan.TECHNIQUE)
+	_show_row("marchand", known)
+	if known:
+		_set_value("marchand", caravan.status())
+	_set_deal(_mint, known, "Frapper %d pièces (%s)" % [Caravan.mint_coins(), Costs.text(Caravan.mint_cost())],
+		Caravan.mint_cost(), "Les pièces vont au trésor du village : elles paient le marchand de passage")
+	var open: Array[String] = []
+	if known:
+		open.assign(caravan.offers.filter(caravan.has_offer))
+	for i in _offer_buttons.size():
+		var id: String = open[i] if i < open.size() else ""
+		_offer_buttons[i].set_meta("offre", id)
+		if id == "":
+			_set_deal(_offer_buttons[i], false)
+		else:
+			_set_deal(_offer_buttons[i], true, Caravan.text(id), Caravan.price(id),
+				str(Caravan.value(id, "aide", "Une seule fois par passage")))
+
+func _set_deal(b: Button, on: bool, text: String = "", cost: Dictionary = {}, hint: String = "") -> void:
+	if on:
+		if b.text != text:
+			b.text = text
+			reset_size()
+		var ok: bool = affordable.call(cost)
+		b.disabled = not ok
+		b.tooltip_text = hint if ok else "Pas assez de ressources : %s" % Costs.text(cost)
+	if b.visible != on:
+		b.visible = on
+		reset_size()
+
+func get_mint_button() -> Button:
+	return _mint
+
+func get_offer_button(id: String) -> Button:
+	for b: Button in _offer_buttons:
+		if b.visible and b.get_meta("offre", "") == id:
+			return b
+	return null
 
 func _set_title(text: String) -> void:
 	if _title.text != text:

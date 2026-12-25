@@ -6,7 +6,8 @@ class_name Market
 ## pour les longues parties. On y échange du bois ou de la nourriture contre
 ## de l'or, par lots, depuis sa fiche ; chaque achat fait monter le prix, qui
 ## redescend avec le temps (Trade). Disponible dès le départ, sans or ni
-## technique : la monnaie et les marchands viendront avec #87.
+## technique. Avec la technique « Monnaie » (#87), on y frappe aussi des
+## pièces, et le marchand de passage y tient son étal (Caravan).
 ## Prix, PV, chantier et cours : [marche] de resources/batiments.cfg.
 
 ## Dessins tirés par tools/pixel-art/make_market.py, à la bonne taille

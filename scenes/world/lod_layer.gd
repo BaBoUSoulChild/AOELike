@@ -21,6 +21,7 @@ const ICON_SIZE: float = 16.0
 const COLOR_OWN: Color = Color(0.3, 0.6, 1.0)
 const COLOR_SELECTED: Color = Color(0.85, 0.95, 1.0)
 const COLOR_HERON: Color = Color(0.36, 0.42, 0.55)
+const COLOR_MERCHANT: Color = Color("dd9a3e")
 const COLOR_GAME: Color = Color(0.72, 0.55, 0.3)
 const COLOR_HOSTILE: Color = Color(0.95, 0.25, 0.2)
 ## Le bord des pastilles des animaux : prune, jamais noir (nouveau style).
@@ -142,13 +143,13 @@ func _draw() -> void:
 		Pixels.disc_far(self, at, MEDAL_RADIUS * PUPPY_SIZE + MEDAL_RIM, COLOR_OWN, k)
 		Pixels.disc_far(self, at, MEDAL_RADIUS * PUPPY_SIZE, MEDAL_FILL, k)
 		draw_texture_rect(Puppy.FAR_HEAD, Rect2(at - MEDAL_PIXEL * PUPPY_SIZE * k, Puppy.FAR_HEAD.get_size() * PUPPY_SIZE * k), false)
-	# Kevin et les siens (mode Histoire) : un bord ardoise
+	# Kevin et les siens (mode Histoire) : un bord ardoise ; le marchand (#87) : safran
 	for node: Node in get_tree().get_nodes_in_group(Extra.GROUP):
 		var e := node as Extra
 		if not e.visible or not view.has_point(e.position):
 			continue
 		var c: Vector2 = e.position - Vector2(0.0, (MEDAL_RADIUS + MEDAL_RIM) * k)
-		Pixels.disc_far(self, c, MEDAL_RADIUS + MEDAL_RIM, COLOR_HERON, k)
+		Pixels.disc_far(self, c, MEDAL_RADIUS + MEDAL_RIM, COLOR_MERCHANT if e.who in [Caravan.MERCHANT, Caravan.DONKEY] else COLOR_HERON, k)
 		Pixels.disc_far(self, c, MEDAL_RADIUS, MEDAL_FILL, k)
 		var face: Texture2D = Extra.far_head(e.who)
 		draw_texture_rect(face, Rect2(c - MEDAL_PIXEL * k, face.get_size() * k), false)

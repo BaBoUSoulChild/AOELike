@@ -15,6 +15,7 @@ const ICON_WOOD: Texture2D = preload("res://assets/shared/ui/icon_wood.png")
 const ICON_GOLD: Texture2D = preload("res://assets/shared/ui/icon_gold.png")
 ## Le métal céleste des météorites (#77).
 const ICON_METAL: Texture2D = preload("res://assets/shared/ui/icon_metal.png")
+const ICON_COIN: Texture2D = preload("res://assets/shared/ui/icon_coin.png")
 const ICON_STONE: Texture2D = preload("res://assets/shared/ui/icon_stone.png")
 const ICON_FOOD: Texture2D = preload("res://assets/shared/ui/icon_food.png")
 const ICON_POP: Texture2D = preload("res://assets/shared/ui/icon_population.png")
@@ -158,6 +159,9 @@ var _stone: int = Carte.starting_stock("pierre")
 ## forger armes et armures (#86). Montré dans la barre dès qu'on en a eu.
 var _metal: int = 0
 var _metal_seen: bool = false
+## Le trésor du village (#87) : ses pièces ; montré dès qu'il en a eu.
+var _coins: int = 0
+var _coins_seen: bool = false
 ## Nourriture (#52) : baies, carcasses, gibier, fermes. Elle paie le
 ## villageois (#148), le soldat et le chevalier, et le village la mange (#68).
 var _food: int = STARTING_FOOD
@@ -209,6 +213,8 @@ var _wood_value: Label = null
 var _gold_value: Label = null
 var _metal_value: Label = null
 var _metal_icon: TextureRect = null
+var _coin_value: Label = null
+var _coin_icon: TextureRect = null
 var _stone_value: Label = null
 var _food_value: Label = null
 var _pop_value: Label = null
@@ -415,6 +421,7 @@ func _ready() -> void:
 	_build_climate()
 	_plan_map()
 	_generate_tilemap()
+	_build_caravan()
 	_build_ground()
 	_build_marine()
 	_register_water()
@@ -2305,6 +2312,9 @@ func _build_construction_ui() -> void:
 	_building_panel.release_astronomer_requested.connect(func() -> void: release_astronomer(_selected_building as Observatory))
 	_building_panel.sky_text = sky_text
 	_building_panel.trade_requested.connect(func(res: String) -> void: trade_gold(_selected_building as Market, res))
+	_building_panel.mint_requested.connect(func() -> void: mint_coins(_selected_building as Market))
+	_building_panel.offer_requested.connect(func(id: String) -> void: deal(_selected_building as Market, id))
+	_building_panel.caravan = caravan
 	_building_panel.auto_renew_toggled.connect(func(on: bool) -> void:
 		auto_renew = on
 		if on:
@@ -2569,6 +2579,8 @@ func stock(res: String) -> int:
 			return _food
 		"metal":
 			return _metal
+		"pieces":
+			return _coins
 	return 0
 
 func _add_stock(res: String, n: int) -> void:
@@ -2583,6 +2595,8 @@ func _add_stock(res: String, n: int) -> void:
 			_food += n
 		"metal":
 			_metal += n
+		"pieces":
+			_coins += n
 
 func can_afford(cost: Dictionary) -> bool:
 	for res: String in cost:
@@ -2608,7 +2622,7 @@ func _missing_text(cost: Dictionary) -> String:
 	return ""
 
 func _resource_icon(res: String) -> Texture2D:
-	return {"bois": ICON_WOOD, "pierre": ICON_STONE, "or": ICON_GOLD, "nourriture": ICON_FOOD, "metal": ICON_METAL}.get(res, null)
+	return {"bois": ICON_WOOD, "pierre": ICON_STONE, "or": ICON_GOLD, "nourriture": ICON_FOOD, "metal": ICON_METAL, "pieces": ICON_COIN}.get(res, null)
 
 ## Le prix d'un villageois (#148 : 50 nourriture), lu dans classes.cfg.
 func villager_cost() -> Dictionary:
@@ -3280,6 +3294,85 @@ func trade_gold(market: Market, res: String) -> bool:
 		"baisse": roundi(Trade.cooldown() / 60.0)})
 	_update_resource_label()
 	return true
+
+# -------------------------------------------------------------------------------
+# La monnaie et le marchand de passage (#87)
+# -------------------------------------------------------------------------------
+var caravan: Caravan = null
+
+func _build_caravan() -> void:
+	caravan = Caravan.new()
+	caravan.name = "Marchand"
+	caravan.setup(self)
+	add_child(caravan)
+	caravan.came.connect(func() -> void:
+		notify(ToastStack.Category.WORLD, "Un marchand arrive au loin, avec son âne", caravan.merchant.position, ICON_COIN)
+		narrate("marchand_en_route"))
+	caravan.settled.connect(func() -> void:
+		notify(ToastStack.Category.PRODUCTION, "Le marchand est au marché, pour %d minutes" % roundi(caravan.left / 60.0),
+			caravan.merchant.position, ICON_COIN)
+		narrate("marchand_arrive", {"duree": roundi(caravan.left / 60.0)})
+		play_sfx("piece", caravan.merchant.position))
+	caravan.went.connect(func() -> void: narrate("marchand_part"))
+
+func _can_deal(market: Market) -> bool:
+	return market != null and is_instance_valid(market) and market.is_own() and market.is_open()
+
+## Frapper des pièces au marché, une fois la monnaie découverte.
+func mint_coins(market: Market) -> bool:
+	if not _can_deal(market) or not Techniques.is_known(Caravan.TECHNIQUE):
+		return false
+	var cost: Dictionary = Caravan.mint_cost()
+	if not can_afford(cost):
+		notify(ToastStack.Category.REFUSAL, _missing_text(cost), market.position)
+		return false
+	pay(cost)
+	refund({"pieces": Caravan.mint_coins()})
+	notify(ToastStack.Category.HARVEST, "+%d pièces frappées" % Caravan.mint_coins(), market.position, ICON_COIN)
+	narrate("frappe", {"pieces": Caravan.mint_coins(), "cout": Costs.text(cost)})
+	play_sfx("piece", market.position)
+	return true
+
+## Une affaire avec le marchand : on lui achète (vente.…) ou on lui vend
+## (achat.…). Chaque marchandise une seule fois par passage.
+func deal(market: Market, id: String) -> bool:
+	if not _can_deal(market) or not caravan.has_offer(id):
+		return false
+	var cost: Dictionary = Caravan.price(id)
+	if not can_afford(cost):
+		notify(ToastStack.Category.REFUSAL, _missing_text(cost), market.position)
+		return false
+	pay(cost)
+	caravan.conclude(id)
+	if Caravan.is_sale(id):
+		refund(Caravan.value(id, "stock", {}))
+		_use_ware(id)
+	else:
+		refund({"pieces": int(Caravan.value(id, "pieces", 0))})
+	notify(ToastStack.Category.HARVEST, "Affaire conclue : %s" % Caravan.text(id), market.position, ICON_COIN)
+	narrate("affaire", {"affaire": Caravan.text(id)})
+	play_sfx("piece", market.position)
+	return true
+
+## Ce que change une marchandise rare.
+func _use_ware(id: String) -> void:
+	var force: float = float(Caravan.value(id, "force", 0.0))
+	match str(Caravan.value(id, "effet", "")):
+		"fete":
+			for v: Human in _villagers:
+				v.mood.feel("fete")
+		"soin":
+			for v: Human in _villagers:
+				if is_instance_valid(v) and not v.is_dead():
+					v.health.heal(v.health.max_hp * force / 100.0)
+					v.life.fitness = minf(100.0, v.life.fitness + float(Caravan.value(id, "sante", 0.0)))
+		"savoir":
+			var found: String = Techniques.advance(force)
+			if found != "":
+				_on_discovery(found)
+		"arme":
+			var smithy: Forge = forges()[0]
+			smithy.stock["arme"] = int(smithy.stock.get("arme", 0)) + 1
 
 ## Un soldat, un archer ou un chevalier s'est équipé : le narrateur et sa bulle.
 func _on_equipped(h: Human, weapon: bool, armor: bool) -> void:
@@ -4850,19 +4943,24 @@ func _update_resource_label() -> void:
 		_stone_value.text = str(_stone)
 		_gold_value.text = str(_gold)
 		_food_value.text = str(_food)
-		# le métal céleste (#77) : seulement une fois qu'on en a vu
+		# le métal céleste (#77) et les pièces (#87) : seulement une fois qu'on en a eu
 		_metal_seen = _metal_seen or _metal > 0
-		if _metal_value != null:
+		_coins_seen = _coins_seen or _coins > 0
+		if _metal_value != null and _coin_value != null:
 			_metal_value.text = str(_metal)
-			if _metal_icon.visible != _metal_seen:
+			_coin_value.text = str(_coins)
+			if _metal_icon.visible != _metal_seen or _coin_icon.visible != _coins_seen:
 				_metal_value.visible = _metal_seen
 				_metal_icon.visible = _metal_seen
-				# une colonne de plus : les autres se serrent un peu, pour ne pas
+				_coin_value.visible = _coins_seen
+				_coin_icon.visible = _coins_seen
+				# des colonnes de plus : les autres se serrent un peu, pour ne pas
 				# passer sous le bouton « Encyclopédie »
+				var more: int = int(_metal_seen) + int(_coins_seen)
 				var bar := _metal_value.get_parent() as HBoxContainer
-				bar.add_theme_constant_override("separation", 4 if _metal_seen else 6)
-				for l: Label in [_wood_value, _stone_value, _gold_value, _metal_value, _food_value]:
-					l.custom_minimum_size.x = 40.0 if _metal_seen else 52.0
+				bar.add_theme_constant_override("separation", [6, 4, 3][more])
+				for l: Label in [_wood_value, _stone_value, _gold_value, _metal_value, _coin_value, _food_value]:
+					l.custom_minimum_size.x = [52.0, 40.0, 32.0][more]
 		if _food_use != null:
 			_food_use.visible = eating and food_use() > 0
 			_food_use.text = "−%d/mois" % food_use()
@@ -4899,6 +4997,10 @@ func _build_resource_bar() -> void:
 	_metal_icon = bar.get_child(_metal_value.get_index() - 1) as TextureRect
 	_metal_value.visible = false
 	_metal_icon.visible = false
+	_coin_value = _add_resource_entry(bar, ICON_COIN, "Trésor : pièces en métal céleste")
+	_coin_icon = bar.get_child(_coin_value.get_index() - 1) as TextureRect
+	_coin_value.visible = false
+	_coin_icon.visible = false
 	_food_value = _add_resource_entry(bar, ICON_FOOD, "Nourriture")
 	# ce que le village mange par mois (#68), en petit à côté
 	_food_use = Label.new()

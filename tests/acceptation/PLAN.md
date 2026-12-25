@@ -526,3 +526,8 @@ Sprint 17 : le tutoriel au doigt (consignes et flèches vérifiées par `test_tu
 
 - A : `test_story_banniere` (un buisson plein, un buisson cueilli, une maison sur la bannière : Ewen y va et la quête avance), puis tous les `test_story_*`.
 - B3 (en ligne) : le PO, au téléphone : reprendre sa partie à « Six voiles grises » et toucher la bannière.
+
+## Mode Histoire : le cadre de la quête, plus petit (25/12)
+
+- A : `test_story_bandeau` (taille du cadre sur trois quêtes et avec la plus longue consigne, blason inchangé, boutons, « ⋯ », notifications dessous).
+- B3 (en ligne) : le PO, au téléphone : lire la consigne, toucher chaque bouton, ouvrir « ⋯ ».

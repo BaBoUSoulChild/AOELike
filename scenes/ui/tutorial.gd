@@ -210,6 +210,10 @@ func _refresh_text() -> void:
 	if _shown_note != "":
 		text += "\n" + _shown_note
 	_text.text = Encyclopedia.french_spacing(text)
+	_place_panel()
+
+## Le cadre à sa taille, en haut à droite, et les toasts dessous.
+func _place_panel() -> void:
 	_panel.reset_size()
 	var view: Vector2 = get_viewport_rect().size
 	var top: float = TOP

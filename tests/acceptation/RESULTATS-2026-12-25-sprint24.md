@@ -17,6 +17,7 @@ Après la batterie complète, une seule retouche du code : le narrateur dit le p
 
 ## À l'œil, sur les images des tests
 - L'observatoire et ses quatre états, la zone en tirets et son texte, les sept charges portées dans les huit directions.
+- L'animation de l'observatoire (ajoutée le 25/12) : la lunette au repos sans astronome, en mouvement avec lui ; la sphère armillaire tourne et l'étoile scintille.
 
 ## Pas vérifié
 - L'observatoire n'a pas été joué dans le navigateur : il faut d'abord une longue recherche. Il est couvert par les tests et par le film du sprint, tournés dans le jeu.

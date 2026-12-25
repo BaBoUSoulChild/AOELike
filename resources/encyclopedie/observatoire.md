@@ -1,6 +1,6 @@
 # L'observatoire
 
-![](res://assets/shared/buildings/observatory.png)
+![](res://assets/shared/buildings/observatory_article.png)
 
 ## Ce que c'est
 Une tour ronde de pierre, coiffée d'une coupole bleue d'où sort une longue lunette. Un astronome y lit le ciel, et voit venir les [apocalypses](apocalypses) bien avant tout le monde.

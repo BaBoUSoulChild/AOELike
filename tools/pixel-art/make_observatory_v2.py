@@ -19,6 +19,14 @@ arrachées, fissures, vitres cassées), _burning (trous plus grands et suie ;
 le jeu ajoute les flammes) et _ruin (tour décapitée, coupole éventrée au
 sol, lunette tombée). Affiche les constantes à recopier dans
 scenes/entities/observatory.gd (zones de clic, points du feu).
+
+Ce qui bouge (demande du PO du 25/12) : la lunette qui monte et descend dans
+la fente, les cercles de la sphère armillaire qui tournent, l'étoile du
+sommet qui scintille. Intact et endommagé, le dessin les laisse de côté ; ils
+sont tirés en bandes motion_lunette, motion_armillary et motion_star_glint,
+que le jeu pose par-dessus (scenes/entities/building_motion.gd). En feu et en
+ruine, tout est figé dans le dessin. observatory_article.png est l'image
+complète de l'encyclopédie.
 """
 
 import math
@@ -27,10 +35,12 @@ import random
 import sys
 
 import numpy as np
+from PIL import Image
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import twinbee as tb  # noqa: E402
 import twinbee_rustique as tr  # noqa: E402
+from make_motion import write_strip  # noqa: E402
 from twinbee import COL  # noqa: E402
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -50,6 +60,11 @@ SLIT_ANG = math.radians(88)    # la fente de la coupole et la lunette
 WINDOWS = ((math.radians(102), 1.95), (math.radians(20), 1.95), (math.radians(-14), 1.95),
            (math.radians(42), 3.6), (math.radians(82), 3.6), (math.radians(3), 3.6))
 TAU = 2 * math.pi
+# la lunette : hauteur visée, en degrés, une image par cran
+TILTS = tuple(range(24, 56, 2))
+TILT_REST = 38
+SPINS = 24                     # images d'un tour de la sphère armillaire
+GLINTS = (3, 6, 9, 6, 3)       # l'éclat de l'étoile : longueur des rayons (px)
 
 
 def angdiff(a, b):
@@ -239,14 +254,16 @@ def tube(sc, base, d, length, r=0.24):
         sc.cylinder(p + d * length * a, p + d * length * b, r * q, side, dark_end)
 
 
-def lunette(sc):
+def lunette(sc, tilt=TILT_REST):
+    """La lunette pivote dans le plan de la fente ; tilt : hauteur visée (°)."""
     ux, uy = math.cos(SLIT_ANG), math.sin(SLIT_ANG)
-    tube(sc, (CX + ux * 1.35, CY + uy * 1.35, WALL + 1.25), (ux * 0.8, uy * 0.8, 0.62), 3.3, 0.33)
+    flat, up = math.cos(math.radians(tilt)), math.sin(math.radians(tilt))
+    tube(sc, (CX + ux * 1.35, CY + uy * 1.35, WALL + 1.25), (ux * flat, uy * flat, up), 3.3, 0.33)
 
 
-def armillary(sc, state, x=3.2, y=1.6):
+def armillary(sc, state, x=3.2, y=1.6, spin=0.0):
     """La sphère armillaire sur son socle de pierre : des cercles de laiton
-    autour d'un globe bleu."""
+    autour d'un globe bleu. spin : le tour des cercles (radians), None sans eux."""
     stone = lambda t, ang, n, P: tr.ramp_colors("pierre", np.clip(tr.band(n, 0), 0, 4))
     top = lambda rho, ang, n, P: np.tile(np.array(COL["pierre"][4], np.uint8), (len(rho), 1))
     sc.cylinder((x, y, 0), (x, y, 0.18), 0.5, stone, top)
@@ -259,7 +276,11 @@ def armillary(sc, state, x=3.2, y=1.6):
         cx, cy, cz = x, y, 1.55
     r = 0.55 if state != "ruin" else 0.42
     sc.ellipsoid((cx, cy, cz), 0.2, 0.2, 0.2, tr.ramp_shade("eau", 1))
-    for ax in ((0.25, 0.1, 1.0), (1.0, -0.35, 0.25), (0.45, 1.0, -0.35)):
+    if spin is None:
+        return
+    c, s = math.cos(spin), math.sin(spin)
+    for ax, ay, az in ((0.25, 0.1, 1.0), (1.0, -0.35, 0.25), (0.45, 1.0, -0.35)):
+        ax = (ax * c - ay * s, ax * s + ay * c, az)
         u = np.array(ax) / np.linalg.norm(ax)
         e1 = np.cross(u, (0.0, 0.0, 1.0) if abs(u[2]) < 0.9 else (1.0, 0.0, 0.0))
         e1 /= np.linalg.norm(e1)
@@ -301,7 +322,8 @@ def path(sc):
                     lambda rho, ang, n, P: tr.ramp_colors("pierre", np.where(rho > 0.82, 3, 4)), oid=oid)
 
 
-def observatory(state="intact", seed=5):
+def observatory(state="intact", seed=5, tilt=TILT_REST, spin=0.0):
+    """tilt et spin : la pose de la lunette et de la sphère, None sans elles."""
     rng = random.Random(seed)
     sc = tr.Scene(*CANVAS, ANCHOR)
     pad = sc.pad(HALF, lit=3, seed=8)
@@ -312,8 +334,9 @@ def observatory(state="intact", seed=5):
     wid = tower(sc, state)
     cornice(sc)
     fire = dome(sc, state)
-    lunette(sc)
-    armillary(sc, state)
+    if tilt is not None:
+        lunette(sc, tilt)
+    armillary(sc, state, spin=spin)
     table(sc, state)
     wm = sc.id == wid
     if state == "damaged":
@@ -368,6 +391,40 @@ def ruin(seed=12):
     return sc
 
 
+def moving(bare, **pose):
+    """Ce que la pose change au dessin nu `bare` : le morceau et son contour."""
+    full = observatory(**{"tilt": None, "spin": None, **pose})[0].cv.a
+    out = full.copy()
+    out[(full == bare).all(axis=2)] = 0
+    return out
+
+
+def glint(length):
+    """Un éclat à quatre branches sur l'étoile du sommet."""
+    cv = tb.Canvas(*CANVAS, ANCHOR)
+    px, py = cv.p(CX, CY, WALL + 0.14 + DOME_H + 0.72)
+    px, py = round(px) - 3, round(py) - 3
+    for d in range(-length, length + 1):
+        wide = 1 if abs(d) <= length // 4 else 0
+        for q in range(-wide, wide + 1):
+            for dx, dy in ((d, q), (q, d)):
+                cv.put(px + dx, py + dy, COL["mur"][4])
+    return cv.a
+
+
+def strips():
+    """Les bandes de ce qui bouge ; rend l'image complète de l'article."""
+    bare = observatory(tilt=None, spin=None)[0].cv.a
+    article = Image.fromarray(bare, "RGBA")
+    for name, frames, rest in (
+            ("motion_lunette", [moving(bare, tilt=t) for t in TILTS], TILTS.index(TILT_REST)),
+            ("motion_armillary", [moving(bare, spin=TAU * k / SPINS) for k in range(SPINS)], 0),
+            ("motion_star_glint", [np.zeros_like(bare)] + [glint(n) for n in GLINTS], 0)):
+        print("%s : Vector2(%d.0, %d.0), %d images" % (name, *write_strip(name, frames, (0, 0)), len(frames)))
+        article.alpha_composite(Image.fromarray(frames[rest], "RGBA"))
+    article.save(OUT / "observatory_article.png")
+
+
 def main():
     imgs, fires = {}, {}
     for state in ("intact", "damaged", "burning"):
@@ -376,7 +433,9 @@ def main():
     names = {"intact": "observatory.png", "damaged": "observatory_damaged.png",
              "burning": "observatory_burning.png", "ruin": "observatory_ruin.png"}
     for k, n in names.items():
-        imgs[k].image().save(OUT / n)
+        drawn = imgs[k] if k in ("burning", "ruin") else observatory(k, tilt=None, spin=None)[0]
+        drawn.image().save(OUT / n)
+    strips()
     hit = tb.simplify_hull(tb.opaque_hull([imgs[k].image() for k in ("intact", "damaged", "burning")], 1.0, ANCHOR, CANVAS), 10)
     hit_ruin = tb.simplify_hull(tb.opaque_hull([imgs["ruin"].image()], 1.0, ANCHOR, CANVAS), 10)
     fmt = lambda pts: ", ".join("Vector2(%.1f, %.1f)" % q for q in pts)

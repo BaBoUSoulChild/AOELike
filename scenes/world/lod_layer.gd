@@ -38,6 +38,7 @@ const PUPPY_SIZE: float = 0.75
 const HEADS: Dictionary = {
 	"villageois": preload("res://assets/civilizations/bretons/units/villager/far_villager.png"),
 	"artisan": preload("res://assets/civilizations/bretons/units/artisan/far_artisan.png"),
+	"intellectuel": preload("res://assets/civilizations/bretons/units/scholar/far_scholar.png"),
 	"soldat": preload("res://assets/civilizations/bretons/units/soldier/far_soldier.png"),
 	"archer": preload("res://assets/civilizations/bretons/units/archer/far_archer.png"),
 	"pillard": preload("res://assets/civilizations/bretons/units/soldier/far_soldier.png"),

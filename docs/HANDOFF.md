@@ -950,6 +950,9 @@ Barque : 300 PV, 2,8 m/s. Elle paraît à 75 m de sa plage, jamais à moins de 4
 
 Demande du PO du 23/12 : des ruines, une écriture en images que les savants devront apprendre, un peuple en avance grâce aux pierres célestes. Seuls les dessins et une musique (« mystere ») sont faits : [direction artistique](12-direction-artistique.md#les-ruines-du-peuple-ancien-2312-à-valider-par-le-po). Rien n'est branché dans le jeu. Reste à faire : poser la première ruine au chapitre 3 (à moitié cachée par la forêt, étonnement et questions, sans explication), puis le déchiffrage par les savants dans son propre chapitre, quand le scénario sera validé.
 
+### L'intellectuel (25/12, dessins et valeurs à valider)
+Demande du PO du 25/12, en réponse aux dessins des ruines : c'est lui qui apprendra la langue ancienne. Classe `intellectuel` (`Scholar`), [fiche complète](03-humains.md#lintellectuel--2512-décision-121). `Game.scholar_chance()` décide à la sortie de la Maison commune ; la clé `interdits` de `classes.cfg` et `Human.can_do()` disent ce qu'un humain ne sait pas faire du tout. Test : `test_scholar` ; les autres tests n'en voient jamais naître (`wants_scholars`). Reste à faire : son apparition et le déchiffrage dans l'Histoire.
+
 ## La fluidité d'une grande ville (#259, 22/12)
 
 Le PO a vu des saccades sur son téléphone en mode Histoire. Dans son Chrome (Radeon 780M, 1902 × 1061), 7 images par seconde quand le processeur tourne au ralenti. Ce n'est pas la carte graphique : c'est le calcul, et il pèse d'autant plus que le processeur est lent.

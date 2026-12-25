@@ -4,7 +4,7 @@ extends "res://tests/base_test.gd"
 ## la charge vers l'ennemi ; le galop du chevalier. L'entraînement (#299) :
 ## quatre exercices qui s'enchaînent en 30 secondes, plus doux en souffrance.
 
-const WHO: Array[String] = ["villageois", "artisan", "soldat", "archer", "sorciere", "chevalier"]
+const WHO: Array[String] = ["villageois", "artisan", "intellectuel", "soldat", "archer", "sorciere", "chevalier"]
 
 ## La souffrance vient avec les jauges.
 func wants_gauges() -> bool:

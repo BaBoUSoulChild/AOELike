@@ -151,6 +151,10 @@ func get_class_label() -> String:
 		return stats.display_name_f
 	return super.get_class_label()
 
+## Sait-il faire cette tâche (classes.cfg, clé `interdits`) ?
+func can_do(task: String) -> bool:
+	return UnitStats.can_do(class_id, task)
+
 func is_female() -> bool:
 	return female
 
@@ -331,7 +335,7 @@ func _leave_shelter() -> void:
 ## côté, sauts en étoile, marche, genoux hauts). Il ne récolte ni ne bâtit pendant ce temps. Tout autre ordre, ou
 ## une attaque, l'arrête. Renvoie faux s'il ne peut pas (mort).
 func start_training() -> bool:
-	if is_dead():
+	if is_dead() or not can_do("entrainement"):
 		return false
 	_leave_shelter()
 	_attack_target = null
@@ -634,6 +638,8 @@ func get_build_target() -> Node2D:
 	return _build_target
 
 func _can_build(site: Node2D) -> bool:
+	if not can_do("construire"):
+		return false
 	if not (is_instance_valid(site) and site.has_method("needs_work") and site.needs_work()):
 		return false
 	# reprendre des fondations (#55) : c'est le métier de l'artisan
@@ -687,7 +693,7 @@ func get_repair_target() -> Node2D:
 	return _repair_target
 
 func _can_repair(building: Node2D) -> bool:
-	return is_instance_valid(building) and building.has_method("can_be_repaired") \
+	return can_do("construire") and is_instance_valid(building) and building.has_method("can_be_repaired") \
 		and building.can_be_repaired()
 
 ## Un coup de marteau : le même geste que le coup de hache, tourné vers le
@@ -1088,6 +1094,8 @@ var _workshop_resting: bool = false
 func go_workshop(w: Workshop) -> bool:
 	if is_dead() or w == null or not w.is_open() or _in_workshop == w:
 		return false
+	if w is Forge and not can_do("forger"):
+		return false
 	move_to(w.door())
 	_workshop_target = w
 	return true
@@ -1222,7 +1230,7 @@ func is_aboard() -> bool:
 ## À bord, il se bat avec son navire (WarShip) : même vigilant, il ne saute
 ## pas à terre devant un ennemi.
 func can_attack() -> bool:
-	return _in_boat == null and super.can_attack()
+	return _in_boat == null and can_do("combattre") and super.can_attack()
 
 ## Monte à bord tout de suite (arrivé sur la rive, reprise d'une partie).
 func enter_boat(boat: Boat) -> bool:

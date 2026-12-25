@@ -11,7 +11,7 @@ Le buste est celui du dessin en jeu, vu de face, au repos, mais sans l'outil
 (hache, marteau, épée, bâton) : les mêmes lignes que make_humans_v2.py et
 make_knight_v2.py, rejouées sans outil, puis la tête et le haut des épaules
 découpés. On reconnaît ainsi chacun à sa coiffe et à ses habits : cheveux
-roux et tunique verte du villageois, tunique bleue de l'artisan, casque du
+roux et tunique verte du villageois, tunique bleue de l'artisan, lunettes rondes de l'intellectuel, casque du
 soldat, capuchon vert à plume de l'archer, chapeau de la sorcière ; le chevalier garde la tête de son cheval
 sous lui et porte un plumet rouge sur son casque (demande du PO du 19/12 :
 sans lui, il ressemblait trop au soldat). Le dessin garde son contour coloré, jamais noir.
@@ -176,7 +176,7 @@ def animal(name):
 
 
 def heads():
-    out = {who: walker(who) for who in ('villager', 'artisan', 'soldier', 'archer', 'witch', 'ewen')}
+    out = {who: walker(who) for who in ('villager', 'artisan', 'scholar', 'soldier', 'archer', 'witch', 'ewen')}
     out['knight'] = knight()
     made = {who: medal(b) for who, b in out.items()}
     made['knight'] = plume(made['knight'])

@@ -158,6 +158,18 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 - Au nouveau style, tirés de `tools/pixel-art/make_humans_v2.py` (le villageois habillé en artisan) 🟢. Ils se retouchent dans l'atelier de dessin.
 - **Coup reçu** : comme le villageois, il clignote en rouge et recule.
 
+### L'intellectuel 🟢 (25/12, décision 121)
+**Rôle** : le savant du village. Rare, il ne se commande pas : il naît parfois à la place d'un villageois.
+
+| Caractéristique | En jeu |
+|---|---|
+| Naissance | Chaque villageois produit a une chance sur cent d'en être un 🔵, et cette chance grandit avec la population 🔵 : 1 % jusqu'à 10 habitants, 2 % à 20, 5 % à 50 🟡 (`chance_intellectuel` et `habitants_par_chance`, `resources/classes.cfg`). Même prix qu'un villageois. Jamais au hasard dans le tutoriel ni dans l'Histoire |
+| Ce qu'il ne sait pas faire | Bâtir, réparer, entretenir, forger, s'entraîner, se battre 🔵 (`interdits`). Envoyé le faire, il refuse d'un mot et reste où il est. Attaqué, il fuit, même courageux |
+| Sa place | La bibliothèque (intelligence 12 🟡 : la recherche de trois villageois) et l'observatoire (il lit le ciel sans étudier d'abord) |
+| Récolte | 3 par coup 🟡, hors de son métier : le jeu demande confirmation |
+| Dessins | `assets/civilizations/bretons/units/scholar/`, tirés de `make_humans_v2.py scholar` : châtain clair, lunettes rondes et fines, robe bordeaux, livre bleu |
+| À venir | Dans l'Histoire, il apparaîtra au bon moment et apprendra la langue du peuple ancien (#276) |
+
 ## 3.4 Soldat — Sprint 11 (#46)
 **Rôle** : la première unité militaire.
 

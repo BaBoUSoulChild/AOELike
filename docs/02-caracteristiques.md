@@ -33,6 +33,7 @@ Tous les personnages ont les mêmes caractéristiques : villageois, artisan, sol
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Villageois | 25 | 3 | 0 | 1 | 4 | 10 🟢 | 5 | 4 🟢 | corps à corps | 1 coup / 1,5 s | 12 🔵 |
 | Artisan | 30 | 2 | 1 | 10 | 6 | 4 🔵 | 5 | 4 🔵 | corps à corps | 1 coup / 1,5 s 🔵 | 12 🔵 |
+| Intellectuel (25/12) | 20 🟡 | 0 🔵 | 0 | 0 🔵 | 12 🟡 | 3 🟡 | 4 🟡 | 4 | — (il fuit) | — | 12 |
 | Soldat | 45 | 6 | 2 | 1 | 3 | 2 🔵 | 8 | 3,7 | corps à corps (épée) | 1 coup / 1,2 s 🔵 | 15 🔵 |
 | Archer (#248) | 30 🟡 | 5 🟡 (au couteau : 40 %) | 0 | 1 | 3 | 3 🟡 | 7 🟡 | 3,8 🟡 | 18 m 🟡 | 1 flèche / 1,8 s 🟡 | 21 🟡 |
 | Chevalier | 100 | 9 | 4 | 1 | 5 | 2 🔵 | 9 | 5,7 | corps à corps | 1 coup / 1,4 s 🔵 | 18 🔵 |

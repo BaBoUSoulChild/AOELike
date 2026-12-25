@@ -1521,6 +1521,8 @@ func _portrait(class_id: String) -> Texture2D:
 	match class_id:
 		"artisan":
 			return Artisan.PORTRAIT
+		"intellectuel":
+			return Scholar.PORTRAIT
 		"soldat":
 			return Soldier.PORTRAIT
 		"archer":
@@ -1555,7 +1557,20 @@ static func death_text(v: Human) -> String:
 	var text: String = "%s est mort%s" % [v.get_display_name(), "e" if v.is_female() else ""]
 	return text + " de vieillesse" if v.died_of_age else text
 
+## Un villageois produit est parfois un intellectuel (demande du PO, 25/12) :
+## une chance sur cent, davantage quand le village grandit
+## (UnitStats.scholar_chance). Jamais dans le tutoriel ni dans l'Histoire, qui
+## le fera venir au bon moment.
+var scholars_enabled: bool = true
+
+func scholar_chance() -> float:
+	if not scholars_enabled or mode in [MODE_TUTORIAL, MODE_STORY]:
+		return 0.0
+	return UnitStats.scholar_chance(scout_total())
+
 func _on_villager_produced(from: Building = null, class_id: String = "villageois") -> void:
+	if class_id == "villageois" and (from == null or from.is_own()) and randf() < scholar_chance():
+		class_id = "intellectuel"
 	tally["recrues"] += 1
 	var b: Building = from if from != null and not from.tiles.is_empty() else _town_center
 	var tile: Vector2i = spawn_tile(b) if b != null else _find_free_tile_near(TC_TILE)
@@ -2408,7 +2423,9 @@ func _layout_left_panels() -> void:
 	var tasks: Array[String] = selection_tasks()
 	# « Autres tâches » : construire ou s'entraîner, si l'un des deux manque
 	# (la récolte se donne au clic droit, pas dans la fiche)
-	var others: bool = not (tasks.has("construire") and tasks.has("entrainement"))
+	# mais pas pour l'intellectuel, qui ne sait faire ni l'un ni l'autre
+	var builders: bool = _selected_units.any(func(v: Human) -> bool: return is_instance_valid(v) and v.can_do("construire"))
+	var others: bool = not (tasks.has("construire") and tasks.has("entrainement")) and builders
 	_selection_panel.set_tasks(tasks.has("entrainement"), others, others_open)
 	# une autre sélection : sa fiche s'affiche en entier (#159)
 	if _selection_panel.collapsed and _selected_units != _collapsed_for:
@@ -2418,7 +2435,7 @@ func _layout_left_panels() -> void:
 		y = _selection_panel.position.y + _selection_panel.size.y + 6.0
 	# « Construire » : une tâche principale, ou ouvert sous « Autres tâches » (#162)
 	_build_menu.visible = not _selected_units.is_empty() and _placing == "" and not _selection_panel.collapsed \
-		and (tasks.has("construire") or others_open)
+		and (tasks.has("construire") or others_open) and builders
 	if _build_menu.visible:
 		_build_menu.set_secondary(not tasks.has("construire"))
 		_build_menu.refresh(can_afford)
@@ -3143,7 +3160,7 @@ func order_forge(forge: Forge, chosen: Array[Human] = []) -> Array[Human]:
 		if v.can_wear_gear():
 			if v.lacks_gear():
 				wearers.append(v)
-		else:
+		elif v.can_do("forger"):
 			smiths.append(v)
 	if not wearers.is_empty():
 		if not forge.has_stock():
@@ -4258,6 +4275,8 @@ func _make_human(class_id: String) -> Human:
 	match class_id:
 		"artisan":
 			return Artisan.new()
+		"intellectuel":
+			return Scholar.new()
 		"heros":
 			return Hero.new()
 		"soldat":
@@ -5039,7 +5058,7 @@ func _build_resource_bar() -> void:
 ## suivant ne clignote pas dans le compte. La ligne « Inactifs » de la liste
 ## des jumelles, au bout du bandeau des ressources, donne leur nombre ; elle
 ## (ou la touche ,) sélectionne le suivant et centre la vue sur lui.
-const IDLE_CLASSES: Array[String] = ["villageois", "artisan"]
+const IDLE_CLASSES: Array[String] = ["villageois", "artisan", "intellectuel"]
 const IDLE_DELAY: float = 2.0
 const IDLE_REFRESH: float = 0.25
 ## Le narrateur l'explique la première fois qu'un villageois se retrouve sans
@@ -5078,7 +5097,7 @@ func _build_idle_button(bar: HBoxContainer) -> void:
 ## centre la vue sur lui ; les clics suivants passent au suivant, puis
 ## reviennent au premier. La liste reste ouverte pour défiler ; un nouveau
 ## clic sur les jumelles (ou Échap) la referme.
-const SCOUT_CLASSES: Array[String] = ["villageois", "artisan", "soldat", "archer", "chevalier"]
+const SCOUT_CLASSES: Array[String] = ["villageois", "artisan", "intellectuel", "soldat", "archer", "chevalier"]
 ## La ligne des inactifs dans la liste des jumelles.
 const SCOUT_IDLE: String = "inactifs"
 var _scout_button: Button = null
@@ -5935,6 +5954,8 @@ func _handle_right_action(world_pos: Vector2) -> void:
 	# le métier obéissent, les autres attendent une confirmation (session de
 	# test de la V1)
 	var task: String = order_task_at(world_pos)
+	if _none_able(world_pos, task):
+		return
 	var off: Array[Human] = off_class(_selected_units, task)
 	if off.is_empty():
 		_do_right_action(world_pos)
@@ -5946,6 +5967,24 @@ func _handle_right_action(world_pos: Vector2) -> void:
 		_do_right_action(world_pos)
 		_selected_units = keep
 	_ask_off_class(off, world_pos, task)
+
+## L'intellectuel qu'on envoie bâtir, se battre ou forger le dit et ne bouge
+## pas ; les autres de la sélection obéissent. Vrai si personne ne sait le
+## faire : l'ordre s'arrête là, sauf s'il y a autre chose à faire sur place
+## (se soigner à l'hôpital, déposer sa charge).
+func _none_able(world_pos: Vector2, task: String) -> bool:
+	var wanted: String = task
+	var b: Building = _building_at(world_pos)
+	if _hostile_unit_at(world_pos) != null or (b != null and not b.is_own() and not b.is_ruined()):
+		wanted = "combattre"
+	elif task == "" and b is Forge:
+		wanted = "forger"
+	var unable: Array[Human] = _selected_units.filter(func(v: Human) -> bool:
+		return is_instance_valid(v) and wanted != "" and not v.can_do(wanted))
+	if unable.is_empty():
+		return false
+	speak(unable[0], "refus_intellectuel")
+	return unable.size() == _selected_units.size() and not (b is Hospital or b is Camp or b == _town_center)
 
 ## La tâche que donnerait un clic droit ici : « recolter », « construire »
 ## (bâtir ou réparer), ou "" (se déplacer, attaquer, déposer…).
@@ -5970,7 +6009,8 @@ func off_class(units: Array[Human], task: String) -> Array[Human]:
 		return out
 	for v: Human in units:
 		# Ewen aide tout le monde (mode Histoire) : on ne lui demande pas
-		if is_instance_valid(v) and v.class_id != "" and not v is Hero and not UnitStats.primary_tasks(v.class_id).has(task):
+		if is_instance_valid(v) and v.class_id != "" and not v is Hero and v.can_do(task) \
+				and not UnitStats.primary_tasks(v.class_id).has(task):
 			out.append(v)
 	return out
 

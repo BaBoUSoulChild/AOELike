@@ -5,7 +5,7 @@ extends "res://tests/base_test.gd"
 ## 8 directions, au lieu de glisser sur une image fixe. Arrêté, il se tient de
 ## face avec sa charge ; les mains vides, il reprend sa marche ordinaire.
 
-const WHO: Array[String] = ["villageois", "artisan", "soldat", "archer"]
+const WHO: Array[String] = ["villageois", "artisan", "intellectuel", "soldat", "archer"]
 
 func run() -> void:
 	game._narrator_box.close()

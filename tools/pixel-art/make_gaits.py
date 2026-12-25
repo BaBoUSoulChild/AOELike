@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Les démarches et l'entraînement des humains à pied (#299, #300).
 
-    python3 -B tools/pixel-art/make_gaits.py [villager artisan soldier archer witch ewen] [--sheet APERCU.png]
+    python3 -B tools/pixel-art/make_gaits.py [villager artisan scholar soldier archer witch ewen] [--sheet APERCU.png]
 
 Le corps, les habits et les outils sont ceux de make_humans_v2.py. Ici, les
 jambes et les bras ont un genou et un coude : chaque pose est une suite
@@ -230,7 +230,7 @@ def legs_layer(view, gait, f):
 ## et l'angle, de côté puis de face et de dos.
 RAISED = {'axe': ((-5, -13), -122, (5, -14), -82), 'hammer': ((-5, -13), -122, (5, -14), -82),
           'sword': ((13, 3), -20, (6, -12), -74), 'staff': ((9, -1), -24, (6, -8), -78),
-          'bow': ((16, 7), 32, (7, 5), 14)}
+          'bow': ((16, 7), 32, (7, 5), 14), 'book': ((9, 4), 0, (4, 5), 0)}
 
 
 def gait_image(view, gait, f):
@@ -280,6 +280,8 @@ def gait_image(view, gait, f):
             big = tool in hm.SWING_LENGTH and tool != 'bow'
         if tool == 'bow':
             hm.bow(layer, hand, ang if gait == 'charge' else ang + (122 if view in ('e', 'se', 'ne') else 90), 0)
+        elif tool == 'book':                     # il court, le livre serré contre lui
+            hm.book(layer, round(hand[0]) - 4, round(hand[1]) - 6)
         else:
             hm.tool_swing(layer, hand, ang, False, big=big)
         for dy in range(-1, 2):                  # la main par-dessus le manche

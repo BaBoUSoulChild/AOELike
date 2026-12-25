@@ -3,7 +3,7 @@ Trigger pour les personnages) : villageois, artisan, soldat, archer et sorcière
 (LOOKS : couleurs, outil, accessoires ; le villageois est la base) : repos, marche et coup de hache dans les
 8 directions, les six charges (bois, or, pierre, métal céleste, viande, baies) et la chute.
 
-    python3 -B tools/pixel-art/make_humans_v2.py [villager artisan soldier archer witch ewen] [--sheet APERCU.png]
+    python3 -B tools/pixel-art/make_humans_v2.py [villager artisan scholar soldier archer witch ewen] [--sheet APERCU.png]
     python3 -B tools/pixel-art/make_humans_v2.py --coups    # seulement les coups d'outil (_attack_, _mine_, _build_, _reap_, _gather_)
     python3 -B tools/pixel-art/make_humans_v2.py --wave     # seulement le coucou (<qui>_wave.png)
     python3 -B tools/pixel-art/make_humans_v2.py --metal    # seulement le métal céleste porté (<qui>_carry_metal.png)
@@ -666,7 +666,7 @@ def make_swings(who):
     use(who)
     flipped = {'se': 'sw', 'e': 'w', 'ne': 'nw'}
     for v in SWINGS:
-        st = swing_strip(v, LOOK['tool'])
+        st = swing_strip(v, LOOK.get('swing', LOOK['tool']))
         st.save(OUT / f"{who}_attack_{v}.png")
         if v in flipped:
             mirror(st, SWING_FRAMES).save(OUT / f"{who}_attack_{flipped[v]}.png")
@@ -677,7 +677,7 @@ def make_swings(who):
         swing_strip(v, 'rod').save(OUT / f"{who}_fish_{v}.png")
         if LOOK['tool'] == 'bow':                # au contact : le couteau
             swing_strip(v, 'dagger').save(OUT / f"{who}_knife_{v}.png")
-        if LOOK['tool'] != 'hammer':
+        if LOOK['tool'] not in ('hammer', 'book'):   # l'intellectuel ne bâtit pas
             swing_strip(v, 'hammer').save(OUT / f"{who}_build_{v}.png")
 
 def rod_tips():
@@ -981,6 +981,12 @@ LOOKS = {
     'villager': {'pal': {}, 'tool': 'axe'},
     # chemise bleue, tablier de cuir, marteau (#54)
     'artisan': {'pal': {'G': '#2f4a6a', 'g': '#4a72a8', 'f': '#7aa0d0'}, 'tool': 'hammer', 'apron': True},
+    # l'intellectuel (25/12) : cheveux châtain clair, lunettes rondes et fines,
+    # longue robe bordeaux, col et ourlet crème, un livre sous la main. `swing` :
+    # l'outil de son geste de récolte, puisqu'on ne coupe pas de bois avec un livre
+    'scholar': {'pal': {'G': '#5f2f48', 'g': '#93506a', 'f': '#c07f90',
+                        'H': '#7a5038', 'h': '#b07c4c', 'j': '#d0a066', 'k': '#eac68c'},
+                'tool': 'book', 'swing': 'axe', 'robe': True, 'scholar': True},
     # cotte claire et peu colorée (elle prend la couleur du camp), camail de
     # mailles à la place des cheveux, épée (#46)
     'soldier': {'pal': {'G': '#6a6a78', 'g': '#c4c4cc', 'f': '#ececf0',
@@ -1017,7 +1023,16 @@ PAL.update({'K': '#2a1f40', 'Z': '#4a3570', 'X': '#6a50a0', 'C': '#a8f0b0', 'c':
 PAL.update({'0': '#34588e', '1': '#4a78b4', '2': '#74aee0', '3': '#a4d8f4', '4': '#d4f2ff'})
 # la cape du héros, de l'ombre à la lumière
 PAL.update({'5': '#8a2f42', '6': '#cf4552', '7': '#ee8076'})
+# les lunettes de l'intellectuel, son livre et l'ourlet crème de sa robe
+PAL.update({'&': '#fff8ec', '8': '#6e3a34', '9': '#f4e2bc', 'V': '#2f5f7a', 'N': '#4f8fa8'})
 BASE_PAL.update(PAL)
+
+def book(g, x, y):
+    """Le livre relié de bleu, la tranche crème, coin haut gauche en (x, y)."""
+    g.R(y, (x, "VVVVVVVVV"))
+    for k in range(1, 10):
+        g.R(y + k, (x, "VNNNNNNV9" if k not in (3, 6) else "VNyyyyNV9"))
+    g.R(y + 10, (x, "V99999999")); g.R(y + 11, (x, "VVVVVVVVV"))
 
 def tool_front(g):
     """L'outil tenu droit, main droite (vue de face ou de dos)."""
@@ -1026,6 +1041,10 @@ def tool_front(g):
         t(g, 32); return
     if t == 'axe':
         axe_front(g); return
+    if t == 'book':
+        book(g, 29, 37)
+        g.R(43, (28, "tts")); g.R(44, (28, "tsS"))
+        return
     if t == 'hammer':
         for y in range(24, 58): g.R(y, (32, "lL"))
         for y, (x, st) in {18: (27, "MMMMMMMMMMM"), 19: (27, "MnnnnmmmmmM"), 20: (27, "MnnmmmmmmmM"),
@@ -1058,6 +1077,9 @@ def tool_profile(g, hx_):
         for y, (x, st) in {53: (5, "MM"), 54: (5, "mmM"), 55: (5, "nmmM"), 56: (4, "lnnmM"), 57: (5, "nnmM"),
                            58: (5, "mmM"), 59: (5, "MM")}.items():
             g.R(y, (hx_ + x - 2, st))
+    elif t == 'book':
+        book(g, hx_ + 1, 36)
+        g.R(41, (hx_, "tts")); g.R(42, (hx_, "tsS"))
     elif t == 'hammer':
         for y in range(36, 54): g.R(y, (hx_ + 3, "lL"))
         for y in range(53, 58): g.R(y, (hx_ + 1, "nmmmmM"))
@@ -1280,6 +1302,46 @@ def _cape(g, side, view):
         g.R(51, (8, "5" * 24))
 
 
+def _scholar(g, side, view):
+    """Le col crème de l'intellectuel, la sacoche en travers et l'ourlet."""
+    sh = 2 if view == 'se' else 0
+    if side == 'profile':
+        g.R(26, (16, "999999")); g.R(27, (18, "9999"))
+        g.R(59, (9, "9" * 19))
+        return
+    g.R(59, (9, "9" * 21))
+    if side == 'back':
+        g.R(26, (13, "99999999999999"))
+        for k in range(13):                      # la sangle, d'une épaule à l'autre hanche
+            g.R(27 + k, (25 - k, "Wo"))
+        return
+    g.R(26, (13 + sh, "99999S99999")); g.R(27, (14 + sh, "9999.9999".replace('.', 'S')))
+    g.R(28, (15 + sh, "99")); g.R(28, (21 + sh, "99"))
+    for k in range(12):
+        g.R(28 + k, (12 + k + sh // 2, "Wo"))
+
+def _glasses(small, eyes):
+    """Les lunettes rondes et fines : un cercle d'un pixel autour d'un verre
+    clair de 3 × 3, où l'œil se lit ; posé après la réduction pour rester net.
+    `eyes` : le coin haut gauche des yeux."""
+    ring = [(x, y) for x in (0, 1, 2) for y in (-1, 3)] + [(x, y) for x in (-1, 3) for y in (0, 1, 2)]
+    for ex, ey in eyes:
+        for dx in range(3):
+            for dy in range(3):
+                small[(ex + dx, ey + dy)] = 'e' if dy and dx < 2 else '&'
+        for dx, dy in ring:
+            if (ex + dx, ey + dy) in small:
+                small[(ex + dx, ey + dy)] = '8'
+    if len(eyes) == 2:                           # le pont, sur le nez, et les deux branches
+        (ax, ay), (bx, by) = sorted(eyes)
+        for x in [*range(ax + 4, bx - 1), ax - 2, bx + 4]:
+            if (x, ay) in small:
+                small[(x, ay)] = '8'
+    if len(eyes) == 1:                           # de profil : la branche, vers l'oreille
+        ex, ey = eyes[0]
+        for x in range(ex - 5, ex - 1):
+            small[(x, ey)] = '8'
+
 def extras(g, side, view):
     """Accessoires du personnage par-dessus le corps : tablier, robe, chapeau."""
     if LOOK.get('hood'):
@@ -1313,6 +1375,8 @@ def extras(g, side, view):
             body = ''.join('f' if i < 3 else ('G' if i >= w - 2 else 'g') for i in range(w))
             g.R(y, (x0, body))
         g.R(60, (rows[0] - 2, 'G' * (rows[1] + 4)))
+    if LOOK.get('scholar'):
+        _scholar(g, side, view)
     if LOOK.get('hat'):
         dx = {'front': 0, 'back': 0, 'profile': -1}[side] + (2 if view == 'se' else 0)
         # cheveux longs, sur les épaules
@@ -1396,6 +1460,8 @@ def _shrink(big):
         ex, ey = to_small(min(x for x, _ in gr), min(y for _, y in gr))
         for dx, dy, c in ((0, 0, 'w'), (1, 0, 'e'), (0, 1, 'e'), (1, 1, 'e'), (0, 2, 'e'), (1, 2, 'e')):
             small[(ex + dx, ey + dy)] = c
+    if LOOK.get('scholar'):
+        _glasses(small, [to_small(min(x for x, _ in gr), min(y for _, y in gr)) for gr in groups])
     return small
 
 def render(layers, shadow=True):
@@ -1450,6 +1516,11 @@ def portrait():
     HOLDING = None                       # le carquois, coupé par le cadre, ne se lirait pas
     extras(up, 'front', 's')
     HOLDING = True
+    if LOOK.get('scholar'):                      # les lunettes, en grand
+        for cx in (14.5, 23.5):
+            for a in range(0, 360, 6):
+                up.put(round(cx + 3.6 * _m.cos(_m.radians(a))), round(16.5 + 3.6 * _m.sin(_m.radians(a))), '8')
+        up.R(16, (18, "88"))
     im = Image.new('RGBA', (64, 64))
     px = im.load()
     for y in range(64):          # fond : sable clair en dégradé doux
@@ -1501,7 +1572,7 @@ def make(who, sheet=None):
     """Tous les dessins d'un personnage, au nom du jeu (villager_walk_e.png…)."""
     use(who)
     strips = {v: strip(v) for v in ('s', 'se', 'e', 'ne', 'n')}
-    swings = LOOK['tool'] in SWING_LENGTH        # le bâton garde l'ancien geste
+    swings = LOOK.get('swing', LOOK['tool']) in SWING_LENGTH        # le bâton garde l'ancien geste
     attacks = {} if swings else {v: strip(v, attack_frame) for v in ('s', 'se', 'e', 'ne', 'n')}
     for st in ((strips,) if swings else (strips, attacks)):
         st['sw'] = mirror(st['se'])
@@ -1540,11 +1611,11 @@ def main():
     for w in who:
         if "--coups" in sys.argv:
             use(w)
-            if LOOK['tool'] in SWING_LENGTH:
+            if LOOK.get('swing', LOOK['tool']) in SWING_LENGTH:
                 make_swings(w)
                 if LOOK['tool'] == 'bow':
                     print(w, 'départ de la flèche', shot_points())
-                for t in ('dagger' if LOOK['tool'] == 'bow' else LOOK['tool'], 'sickle', 'berry', 'knife', 'rod'):
+                for t in ('dagger' if LOOK['tool'] == 'bow' else LOOK.get('swing', LOOK['tool']), 'sickle', 'berry', 'knife', 'rod'):
                     print(w, t, impact_points(t))
                 print(w, 'bout de la canne', rod_tips())
             continue

@@ -547,3 +547,9 @@ Sprint 17 : le tutoriel au doigt (consignes et flèches vérifiées par `test_tu
 - B2 : attaquer un pillard ou un sanglier : l'arme brandie, la poussière et les traits de vitesse jusqu'au contact, puis les coups habituels.
 - B3 : « S'entraîner » sur plusieurs métiers à la fois : ils font les mêmes exercices ensemble, l'outil posé.
 - B4 : un villageois chargé garde sa charge en main quand on l'envoie au loin.
+
+## L'intellectuel (25/12)
+
+- A : `test_scholar`, puis `test_gaits`, `test_loaded_walk`, `test_far_view`, `test_binoculars`.
+- B1 : mettre `chance_intellectuel = 1.0` dans `resources/classes.cfg`, produire un villageois : le toast, le narrateur et son portrait l'annoncent.
+- B2 : l'envoyer sur un chantier, un ennemi, une forge : il refuse d'un mot et ne bouge pas. À la bibliothèque et à l'observatoire : il y entre.

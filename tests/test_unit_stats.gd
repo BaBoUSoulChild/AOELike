@@ -5,7 +5,7 @@ extends "res://tests/base_test.gd"
 ## potentiel sont tirés une seule fois ; le villageois lit sa vitesse et sa
 ## récolte dans sa fiche ; le panneau de sélection l'affiche.
 
-const CLASSES: Array[String] = ["villageois", "artisan", "soldat", "chevalier", "sanglier", "lapin", "cerf"]
+const CLASSES: Array[String] = ["villageois", "artisan", "intellectuel", "soldat", "chevalier", "sanglier", "lapin", "cerf"]
 
 func run() -> void:
 	_check_sheets_complete()
@@ -26,7 +26,7 @@ func _check_sheets_complete() -> void:
 		for key: String in UnitStats.KEYS + ["nom", "famille"]:
 			if not sheet.has(key):
 				missing.append("%s.%s" % [id, key])
-	check(missing.is_empty(), "les 7 classes ont une fiche complète dans resources/classes.cfg %s" % [missing])
+	check(missing.is_empty(), "les 8 classes ont une fiche complète dans resources/classes.cfg %s" % [missing])
 	var v: Dictionary = UnitStats.class_sheet("villageois")
 	check(v.get("pv") == 25 and v.get("recolte") == 10 and is_equal_approx(float(v.get("vitesse")), 4.0),
 		"fiche du villageois : 25 PV, récolte 10, vitesse 4 m/s")

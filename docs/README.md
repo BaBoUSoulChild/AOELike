@@ -39,6 +39,7 @@ Chaque mois, une [lettre](newsletter/README.md) résume les nouveautés, les cho
 | Civilisations : Bretons, puis Vikings et Japon féodal | Cadre | Bretons en jeu ; les autres à venir | Backlog | [Cadre](01-cadre-et-principes.md#le-cadre-décisions-du-po) |
 | Villageois | Humain | 🟢 en jeu | — (évolue dès le Sprint 5) | [Humains](03-humains.md#32-villageois--en-jeu) |
 | Artisan | Humain | 🟢 en jeu (#54) | Sprint 10 | [Humains](03-humains.md#33-artisan---en-jeu-54) |
+| Intellectuel | Humain | 🟢 en jeu (valeurs 🟡) | Après le sprint 25 | [Humains](03-humains.md#lintellectuel--2512-décision-121) |
 | Soldat | Humain | 🟢 en jeu (#46) | Sprint 11 | [Humains](03-humains.md#34-soldat--sprint-11-46) |
 | Archer | Humain | 🟢 en jeu (#247, #248 ; valeurs 🟡) | Après le sprint 23 | [Humains](03-humains.md#larcher-248-décision-102) |
 | Chevalier | Humain | 🟢 en jeu (#47) | Sprint 11 | [Humains](03-humains.md#35-chevalier--sprint-11-47) |

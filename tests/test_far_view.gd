@@ -62,7 +62,7 @@ func _check_far_view() -> void:
 	# chaque humain montre sa tête dans un médaillon (choix du PO du 19/12/2026)
 	check(LodLayer.head_for(v) == LodLayer.HEADS["villageois"], "un villageois vu de loin : sa tête")
 	var heads_ok: bool = true
-	for id: String in ["villageois", "artisan", "soldat", "pillard", "chevalier", "sorciere", "sanglier", "cerf", "lapin"]:
+	for id: String in ["villageois", "artisan", "intellectuel", "soldat", "pillard", "chevalier", "sorciere", "sanglier", "cerf", "lapin"]:
 		var tex: Texture2D = LodLayer.HEADS.get(id, null)
 		heads_ok = heads_ok and tex != null and tex.get_size() == Vector2(28, 38)
 	for id: String in ["sanglier", "cerf", "lapin"]:

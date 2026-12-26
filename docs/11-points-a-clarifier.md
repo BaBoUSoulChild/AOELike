@@ -11,7 +11,7 @@ Ce qui attend une réponse du PO. Rien ici ne bloque le jeu en ligne.
 
 | Sujet | Recommandation | Où |
 |---|---|---|
-| La licence du projet | Le README et le guide des graphistes disent « open source », mais le dépôt n'a pas de fichier de licence : sans elle, personne n'a le droit de réutiliser le code. MIT, courte et connue, conviendrait au code ; les dessins et les sons peuvent en avoir une autre. | [README](../README.md), [guide des graphistes](../CONTRIBUTING_ART.md) |
+| La licence du projet | Le README et le guide des graphistes disent « open source », mais le dépôt n'a pas de fichier de licence : sans elle, personne n'a le droit de réutiliser le code. MIT, courte et connue, conviendrait au code ; les dessins et les sons peuvent en avoir une autre. | [README](../README.md), [guide des graphistes](../CONTRIBUTING_ART.md), #317 |
 | Le chapitre 3 de l'Histoire | Relire le scénario avant tout développement | #278 |
 | Les ruines du peuple ancien | La première vient avec le chapitre 3 ; la musique « Mystère » est prête, à écouter | #276, [Musique](13-musique-et-bruitages.md#133-les-sections) |
 | Les quêtes suivantes | Choisir parmi celles du ticket | #255 |

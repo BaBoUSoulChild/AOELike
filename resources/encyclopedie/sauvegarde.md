@@ -8,8 +8,8 @@ Votre partie s'enregistre toute seule dans le navigateur : fermez l'onglet, reve
 - À l'écran titre, « Continuer » reprend la partie enregistrée ; dessous, une ligne la résume (mode, date, habitants).
 - Il n'y a qu'une seule partie enregistrée. « Jouer » ou « Apprendre à jouer » demandent avant de la remplacer.
 - Une partie gagnée ou perdue n'est plus à reprendre : sa sauvegarde s'efface. Le tutoriel ne s'enregistre pas.
-- Sont gardés : la carte, le mode et la difficulté, le calendrier et le temps qu'il fait, vos réserves, ce qu'il reste dans chaque arbre et chaque rocher, vos bâtiments et leurs chantiers, vos humains (prénom, fiche, âge, expérience, fatigue, santé, ce qu'ils portent et leur travail), les vagues de pillards, les meutes et le gibier.
-- Repartent de zéro : l'humeur des villageois, la chronique, les bulles et les messages, la viande des bêtes abattues.
+- Sont gardés : la carte, le mode et la difficulté, le calendrier et le temps qu'il fait, vos réserves, ce qu'il reste dans chaque arbre et chaque rocher, vos bâtiments et leurs chantiers, vos humains (prénom, fiche, âge, expérience, fatigue, santé, ce qu'ils portent et leur travail), les techniques découvertes et la recherche en cours, le [marché](marche), les [impôts](monnaie) et le marchand, les [bateaux](bateaux) et leurs passagers, les vagues de pillards et le [camp ennemi](camp-ennemi), les [apocalypses](apocalypses) en cours et les traces qu'elles laissent, la [sorcière](sorciere), les meutes et le gibier, et l'endroit que vous regardiez.
+- Repartent de zéro : l'humeur des villageois, la chronique, les bulles et les messages, la viande des bêtes abattues, les ruines, les flèches en vol.
 - Dans l'[Histoire](histoire), chaque lieu de la [carte du monde](monde) est gardé à part : on retrouve la ville d'Ewen comme on l'a laissée.
 
 ## Ce que ça change

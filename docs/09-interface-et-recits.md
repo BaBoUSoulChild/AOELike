@@ -161,7 +161,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Mode Multi-sélection (#121) | — | Appui long (une demi-seconde) sur un personnage : le mode s'ouvre avec lui (ou toute la pile sous le doigt), une courte vibration si le navigateur le permet. Un bandeau en haut : « Multi-sélection · 3 personnages », **Tous à l'écran**, **OK**, **✕**. Chaque tap sur un personnage l'ajoute ou le retire ; un tap ailleurs ne fait rien ; glisser déplace la caméra, pincer zoome. OK ferme le mode et garde la sélection, fiche et menu « Construire » ouverts : un tap sur la carte ferme la fiche, le suivant donne l'ordre à tout le groupe (20/12). ✕ ferme le mode et désélectionne. Le rectangle au doigt n'est pas prévu (décision du PO, 15/12) |
 | Désélectionner | Clic gauche dans le vide, ou bouton ✕ de la fiche (#120) | Tap sur un personnage déjà sélectionné, s'il n'est pas caché par l'objet touché, ou bouton ✕ de la fiche (#120). Si d'autres des siens sont sous le doigt, le tap passe au suivant de la pile (#156) |
 | Récolter | Clic droit sur un arbre ou un rocher d'or | Tap sur la ressource, avec des villageois sélectionnés |
-| Mini-carte (#134) | En bas à droite, au-dessus de la barre d'aide : tout le pays en losange de 240 × 120 pixels, tourné comme la vue. Fond, aux couleurs pastel du décor (nouveau style) : prés, forêts plus sombres, collines plus claires, arbres, rochers d'or (abricot) et de pierre (lilas), baies (framboise), grottes (taupe rosé), dans un cadre prune. Par-dessus, redessinés 5 fois par seconde : bâtiments en bleu (gris en ruine), personnages du joueur en blanc, sangliers en rouge, autres animaux en brun, cadre prune de la vue. Clic (et glissé) : la vue s'y rend ; clic droit avec des villageois sélectionnés : ils y vont. Bouton « Carte » ou touche M : la cacher ou la remontrer (le narrateur rappelle comment). L'encadré du narrateur se pose à côté pour ne pas la couvrir (#150) 🟢 · tailles 🔵 | 300 pixels de large au doigt (jamais plus de 42 % de l'écran) ; toucher et glisser déplace la vue, le doigt posé dessus ne fait pas glisser la carte 🟢 |
+| Mini-carte (#134) | En bas à droite, au-dessus de la barre d'aide : tout le pays en losange de 240 × 120 pixels, tourné comme la vue. Fond, aux couleurs pastel du décor (nouveau style) : prés, forêts plus sombres, collines plus claires, arbres, rochers d'or (abricot) et de pierre (lilas), baies (framboise), grottes (taupe rosé), dans un cadre prune. Par-dessus, redessinés 5 fois par seconde : bâtiments en bleu (gris en ruine), personnages du joueur en blanc, sangliers en rouge, autres animaux en brun, cadre prune de la vue. Clic (et glissé) : la vue s'y rend ; clic droit avec des villageois sélectionnés : ils y vont. Bouton « Carte » ou touche M : la cacher ou la remontrer (le narrateur rappelle comment). L'encadré du narrateur se pose à côté pour ne pas la couvrir (#150) 🟢 · tailles | 300 pixels de large au doigt (jamais plus de 42 % de l'écran) ; toucher et glisser déplace la vue, le doigt posé dessus ne fait pas glisser la carte 🟢 |
 | S'abriter dans une grotte (#133) | Clic droit sur une grotte libre, avec des villageois sélectionnés ; clic gauche sur la grotte : sa fiche (habitants, « 2 / 20 personnes » à l'abri, « Faire sortir ») | Tap sur la grotte, avec des villageois sélectionnés ; sans sélection, le tap ouvre sa fiche |
 | Pêcher (#224) | Clic droit sur un banc de poissons | Tap sur le banc |
 | Bateaux (#223) | Clic gauche sur le bateau : sa fiche. Clic droit : sur l'eau, il y va ; sur un banc, la barque pêche ; sur la terre, il débarque ses passagers ; sur un port, il rentre à quai ; sur un ennemi, le navire de guerre tire | Tap sur le bateau, puis tap sur la cible |
@@ -179,7 +179,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | La météo (débogage, #58) | F7 : le temps suivant, tout de suite | — |
 | Un séisme (débogage, #60, #74) | F2 : un séisme dans 10 secondes, avec ses signes, près du village 🟢 | — |
 | Fluidité (débogage, #51, #130) | F9 : affiche ou cache les images par seconde et l'objectif (60 sur ordinateur, 30 sur mobile), en vert si le budget est tenu, orange au-dessus de 30, rouge en dessous ; au centre, sous l'objectif de la partie (sprint 18) 🟢 | — |
-| Zoomer | Molette : de 0,2 à 2,5 (#128) ; chaque cran multiplie ou divise le zoom par 1,15. La partie démarre au zoom 0,45, centrée sur la Maison commune, pour voir le village et ses abords (0,5 à la recette du sprint 14, 0,7 au sprint 18, 0,45 depuis l'audit de la V1, #166 🔵 validé par le PO) | Pincer |
+| Zoomer | Molette : de 0,2 à 2,5 (#128) ; chaque cran multiplie ou divise le zoom par 1,15. La partie démarre au zoom 0,45, centrée sur la Maison commune, pour voir le village et ses abords (0,5 à la recette du sprint 14, 0,7 au sprint 18, 0,45 depuis l'audit de la V1, #166 validé par le PO) | Pincer |
 
 - La caméra démarre sur la Maison commune. Elle ne sort pas de la carte de plus de 200 pixels.
 - **Vue de loin** 🟢 (#128) : au plus loin (0,2), on voit environ 210 × 120 m sur un écran de 1280 × 720. Sous le zoom 0,3 (recette du sprint 14 ; le jeu démarre à 0,45), chaque humain montre sa tête (choix du PO du 19/12/2026) : son buste vu de face, sans outil, tiré de son dessin en jeu (`tools/pixel-art/make_far_heads.py`, images `far_<qui>.png` de 28 × 38 à l'échelle 1), dans un médaillon crème bordé de la couleur de son camp : bleu pour les siens (plus clair s'il est sélectionné), rouge pour l'ennemi ; le pillard a la tête du soldat ; le chevalier porte un plumet rouge sur son casque, qui dépasse du médaillon, pour ne pas être pris pour un soldat (demande du PO du 19/12). Les médaillons sont dessinés du haut de l'écran vers le bas, le plus proche devant. Les animaux aussi (demande du PO) : leur tête de profil (sanglier, cerf, lapin, et leurs petits, `LodLayer.YOUNG_HEADS` ; le lapin, trop petit, montré × 2), dans un médaillon brun pour le gibier, rouge pour les sangliers. Une pastille de couleur bordée de prune reste pour qui n'a pas de tête dessinée. Les rochers d'or, les carrières et les buissons de baies ont leur icône ; les arbres et les bâtiments, assez grands, restent dessinés 🟢. Bâtiments simplifiés au loin : pas nécessaires à 0,2, à revoir avec la grande carte 🟡.
@@ -218,7 +218,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
   - Village paisible : « Objectif : 12/20 habitants · 1/3 maisons · 0/1 ferme » ;
   - Conquête (#80) : « Conquête : 2 bâtiments à abattre », puis à la ligne « attaque dans 4:12 · 3 assaillants ».
   - L'objectif tient dans 260 pixels de large et passe à la ligne avant l'horloge (recette du sprint 20).
-- **Village paisible** : objectif 20 habitants, 3 maisons et 1 ferme 🔵 (décision 61). Une maison ou une ferme compte terminée et debout ; les habitants sont la population. Chaque partie atteinte est saluée une fois (toast, récit `objectif_partie`) ; tout atteint, c'est la victoire. Pas de vagues ; défaite si la Maison commune tombe (meutes, usure). Dans tous ces modes, défaite aussi quand il ne reste plus un habitant et plus de quoi en faire venir (aucun bâtiment debout qui produise et dont on puisse payer le prix, personne dans une file ; demande du PO du 20/12).
+- **Village paisible** : objectif 20 habitants, 3 maisons et 1 ferme (décision 61). Une maison ou une ferme compte terminée et debout ; les habitants sont la population. Chaque partie atteinte est saluée une fois (toast, récit `objectif_partie`) ; tout atteint, c'est la victoire. Pas de vagues ; défaite si la Maison commune tombe (meutes, usure). Dans tous ces modes, défaite aussi quand il ne reste plus un habitant et plus de quoi en faire venir (aucun bâtiment debout qui produise et dont on puisse payer le prix, personne dans une file ; demande du PO du 20/12).
 - **Écran de fin**, commun à tous les modes (`EndScreen`) : « Victoire ! » ou « Défaite » (« Le village a disparu » en mode Cataclysme), la raison, puis le bilan : durée, mode (et difficulté), vagues repoussées et ennemis abattus en Survie, bâtiments du camp détruits, attaques sorties et repoussées en Conquête, barques ennemies coulées s'il y en a (#230), habitants, recrues et morts, bâtiments construits, et le dernier grand moment de la chronique. Boutons « Rejouer cette carte » (même graine) et « Écran titre ». Le jeu est en pause derrière.
 - **Cataclysme** 🟢 (demande du PO du 20/12, pour tester) : ni vagues, ni camp, ni objectif, ni apocalypse tirée au sort. Après « Alarme », un bouton « Cataclysme » ouvre et ferme le panneau « Déclencher un cataclysme » (`CataclysmPanel`, en bas à gauche, ouvert au départ ; le narrateur l'évite) : le type (un bouton par apocalypse : séisme, tornade, météorites, tsunami), la force de 1 à 5 (3 par défaut), « Avec ses signes » (10 s avant, coché) et « Déclencher au centre de l'écran ». Un seul à la fois : le bouton est grisé et le panneau compte les secondes jusqu'au choc. Sans objectif, la chute de la Maison commune n'arrête pas la partie ; quand il ne reste plus personne ni moyen d'en faire venir, l'écran de fin « Le village a disparu » propose « Rejouer cette carte » (décision du PO du 20/12).
 - Récits `victoire`, `defaite`, `objectif_paisible` ; article d'encyclopédie « Les modes de jeu ».
@@ -232,7 +232,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Réglage | Choix | Source |
 |---|---|---|
 | Ambiance | interrupteur, et intensité : oiseaux, nuages, vent — 🟢 en jeu, dans le menu de la partie : « Ambiance » et « Intensité » (discrète, moyenne, forte) ; gardés d'une partie à l'autre | #51 |
-| Vitesse de jeu | rapide, normale, lente ; modifiable en cours de partie 🔵 — 🟢 en jeu, dans le menu de la partie (bouton « Menu ») ; gardée d'une partie à l'autre | #57 |
+| Vitesse de jeu | rapide, normale, lente ; modifiable en cours de partie — 🟢 en jeu, dans le menu de la partie (bouton « Menu ») ; gardée d'une partie à l'autre | #57 |
 | Narration | complète, réduite, coupée — 🟢 en jeu, sur l'écran titre (voir [Le narrateur](#le-narrateur-82)) | #82 |
 | Bulles | toutes, seulement les importantes, aucune — 🟢 en jeu, sur l'écran titre (voir [Les bulles](#les-bulles-des-personnages-83)) | #83 |
 | Icônes d'action | affichées (par défaut), cachées — 🟢 en jeu, sur l'écran titre (« Icônes ») et dans le menu de la partie (« Icônes d'action ») ; gardé d'une partie à l'autre (voir [Les icônes d'action](#les-icônes-daction-151)) | #151 |
@@ -246,19 +246,19 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 ## 9.5 Les récits (Sprint 7)
 
 ### Le narrateur (#82)
-🟢 En jeu. Valeurs validées par le PO 🔵 (décision 41).
+🟢 En jeu. Valeurs validées par le PO (décision 41).
 
 | Règle | Valeur | Statut |
 |---|---|---|
-| Ton | Sobre : des phrases simples et claires, toujours explicites sur les conséquences. | 🔵 |
-| Contenu | Ce qui arrive, puis ce que cela change. | 🔵 |
+| Ton | Sobre : des phrases simples et claires, toujours explicites sur les conséquences. | 🟢 |
+| Contenu | Ce qui arrive, puis ce que cela change. | 🟢 |
 | Forme | Un encadré compact (#150), 440 pixels de large au plus, texte crème sur voile prune, bordure dorée (charte, [§ 12.7](12-direction-artistique.md#127-la-charte-graphique-de-linterface)), une croix ✕ pour le fermer. Il ne montre que le début du texte : les premières phrases tant qu'elles tiennent en 150 caractères, 3 lignes au plus. « En savoir plus → » déplie la suite (et laisse le temps de la lire), puis devient « Ouvrir l'article → » quand une règle de l'encyclopédie l'explique. Il ne met pas le jeu en pause. | 🟢 · 🟡 tailles proposées |
 | Place | En bas au centre, au-dessus de la barre d'aide, entre les fiches et menus de gauche (fiche de sélection, menu « Construire », fiche du bâtiment, boutons de production, fiche de la grotte) et la mini-carte (#150). Moins de 300 pixels libres : il se pose en haut, sous l'objectif ; aucune place : il attend, caché, et son temps de lecture ne passe pas. Il ne recouvre jamais une fiche ni un menu. Vérifié en 1280 × 720, 1920 × 1080 et en téléphone paysage (`test_narrator_place`). | 🟢 |
-| Fermeture | Seul, après le temps de lire : 2 secondes plus une seconde par 15 caractères, entre 5 et 18 secondes de jeu. Ou d'un clic, d'un tap. | 🔵 |
-| File d'attente | Un texte qui arrive pendant un autre attend son tour. Au-delà de 3 en attente, le plus ancien n'est pas affiché (il reste dans la chronique). | 🔵 |
+| Fermeture | Seul, après le temps de lire : 2 secondes plus une seconde par 15 caractères, entre 5 et 18 secondes de jeu. Ou d'un clic, d'un tap. | 🟢 |
+| File d'attente | Un texte qui arrive pendant un autre attend son tour. Au-delà de 3 en attente, le plus ancien n'est pas affiché (il reste dans la chronique). | 🟢 |
 | Textes périmés | Un texte qui en rend d'autres faux les retire de la file, et remplace aussitôt celui affiché s'il en fait partie : « détruit » efface « endommagé » et « en feu » ; « en feu » efface « endommagé » (clé `remplace` de `recits.cfg`). Ils restent dans la chronique. | 🟢 (#106) |
 | La première fois | Quand un événement arrive pour la première fois de la partie, le texte est plus long et explique ce qu'il change. Ensuite, le narrateur se fait bref, ou se tait si l'événement n'a pas de version brève. Sous le texte de la première fois, un lien « En savoir plus → » ouvre l'article de l'encyclopédie qui explique la règle (#84). | 🟢 |
-| Pas de répétition | Un événement peut avoir une pause : il n'est pas redit avant (30 secondes pour un villageois qui s'abrite). | 🔵 (décision 41) |
+| Pas de répétition | Un événement peut avoir une pause : il n'est pas redit avant (30 secondes pour un villageois qui s'abrite). | 🟢 (décision 41) |
 | La chronique | Tous les textes sont gardés, même ceux qui ne sont pas affichés. Le bouton « Chronique » les liste, du plus ancien au plus récent, datés par le calendrier (« Mois 1, jour 2, 14 h 05 », #57). Le jeu est en pause pendant la lecture. | 🟢 |
 | Réglage | **Complète** : tout s'affiche. **Réduite** : seulement les premières fois et les grands événements. **Coupée** : rien ne s'affiche. Dans tous les cas, la chronique garde tout. Sur l'écran titre seulement, pour l'instant. Une nouvelle installation commence en **Réduite** (#150). | 🟢 |
 | Rangement | `resources/recits.cfg` : un fichier texte séparé du code, que le PO peut relire et corriger. Chaque événement y a son texte de première fois, ses phrases brèves, et s'il est important ou s'il a une pause. | 🟢 |
@@ -308,15 +308,15 @@ Ce que le narrateur raconte aujourd'hui :
 Exemple : « La caserne n'est plus entretenue depuis longtemps. Ses murs fragilisés subiront deux fois plus de dégâts. »
 
 ### Les bulles des personnages (#83)
-🟢 En jeu. Les valeurs marquées 🔵 sont à régler par le PO.
+🟢 En jeu. Les durées et les pauses restent à régler en jouant.
 
 | Règle | Valeur | Statut |
 |---|---|---|
 | Forme | Une bulle claire au-dessus de la tête, avec une pointe vers lui : son prénom en petit, puis sa phrase. Elle le suit, apparaît en fondu, et ne prend jamais un clic. Elle passe sous les boutons et les panneaux. | 🟢 |
-| Durée | Le temps de la lire : 1,2 seconde plus une seconde par 16 caractères, entre 2,5 et 6 secondes de jeu. | 🔵 |
+| Durée | Le temps de la lire : 1,2 seconde plus une seconde par 16 caractères, entre 2,5 et 6 secondes de jeu. | 🟢 |
 | Plusieurs phrases | Tirées au hasard, dans `resources/recits.cfg` (sections `[bulles.…]`). | 🟢 |
 | Caractère | Un courageux et un peureux n'ont pas les mêmes phrases quand ils sont attaqués, blessés ou envoyés au combat. | 🟢 |
-| Pas de bavardage | Au plus 4 bulles à l'écran, et une à la fois par personnage. Le même personnage ne redit pas une réplique avant sa pause (6 secondes par défaut). Un ordre à un groupe : un seul répond, et le village ne répond pas à plus d'un ordre toutes les 3 secondes. Hors de l'écran, ou à l'abri, on ne parle pas. | 🔵 |
+| Pas de bavardage | Au plus 4 bulles à l'écran, et une à la fois par personnage. Le même personnage ne redit pas une réplique avant sa pause (6 secondes par défaut). Un ordre à un groupe : un seul répond, et le village ne répond pas à plus d'un ordre toutes les 3 secondes. Hors de l'écran, ou à l'abri, on ne parle pas. | 🟢 |
 | Priorité | Une bulle importante prend la place d'une bulle ordinaire ; à importance égale, celle d'un personnage sélectionné passe devant. | 🟢 |
 | Réglage | **Toutes**, **Importantes** (douleur, peur, deuil, réponse au clic, « !! »), **Aucune**. Sur l'écran titre, gardé d'une partie à l'autre. | 🟢 |
 
@@ -348,7 +348,7 @@ L'humeur, ses ressentis et ses valeurs : voir [Humeur aujourd'hui](02-caracteris
 | Règle | Valeur | Statut |
 |---|---|---|
 | Accès | Le bouton « Encyclopédie » de l'écran titre ; le bouton « Encyclopédie » en jeu, en haut à droite ; le lien « En savoir plus → » sous les textes de première fois du narrateur, et à chaque ligne de la chronique. | 🟢 |
-| Lisible | En entier dès le début. | 🔵 🟢 |
+| Lisible | En entier dès le début. | 🟢 |
 | Fenêtre | Au centre de l'écran : le sommaire par thème à gauche, l'article à droite. Un clic sur un titre ou sur un lien ouvre l'article. Un titre trop long passe à la ligne dans le sommaire (#115). En jeu, la partie est en pause pendant la lecture ; fermée, on retrouve ce qu'on lisait avant (la chronique, par exemple). | 🟢 |
 | Thèmes | Dix thèmes, 83 articles : le village, les humains, les animaux, les ressources, les bâtiments, la pêche et la mer, le savoir, l'ennemi, les apocalypses, le monde. L'ordre est dans `resources/encyclopedie/sommaire.cfg`. | 🟢 |
 | Article | Ce que c'est, comment ça marche, ce que ça change, comment en tirer parti. Illustré avec les dessins de l'atelier. Les articles se renvoient l'un à l'autre par des liens. | 🟢 |

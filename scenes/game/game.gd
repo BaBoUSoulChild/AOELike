@@ -1205,14 +1205,17 @@ func _on_suffering(u: Unit) -> void:
 	narrate("souffrance", {"causes": causes}, v)
 	speak(v, "souffrance")
 
+func _is_fullscreen() -> bool:
+	return DisplayServer.window_get_mode() in [DisplayServer.WINDOW_MODE_FULLSCREEN, DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN]
+
 func _on_fullscreen_pressed() -> void:
-	var mode := DisplayServer.window_get_mode()
-	if mode == DisplayServer.WINDOW_MODE_FULLSCREEN or mode == DisplayServer.WINDOW_MODE_EXCLUSIVE_FULLSCREEN:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED)
-		_fullscreen_button.text = "⊡ Plein écran"
-	else:
-		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
-		_fullscreen_button.text = "✕ Fenêtré"
+	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_WINDOWED if _is_fullscreen() else DisplayServer.WINDOW_MODE_FULLSCREEN)
+	_update_fullscreen_button()
+
+## Sur téléphone, l'écran titre passe déjà en plein écran, et le bouton
+## retour en sort : le bouton dit toujours ce qu'il va faire.
+func _update_fullscreen_button() -> void:
+	_fullscreen_button.text = "✕ Fenêtré" if _is_fullscreen() else "⊡ Plein écran"
 
 # -------------------------------------------------------------------------------
 # Maison commune
@@ -2791,8 +2794,10 @@ func _build_mini_map() -> void:
 			narrate("minicarte_cachee"))
 	# sous l'encadré du narrateur, qui passe devant
 	$UILayer.move_child(_mini_map, _narrator_box.get_index())
-	_camera.ui_blockers.append(_mini_map)
+	_camera.ui_layer = $UILayer
 	get_viewport().size_changed.connect(_layout_mini_map)
+	get_viewport().size_changed.connect(_update_fullscreen_button)
+	_update_fullscreen_button()
 	_help.resized.connect(_layout_mini_map)
 	_layout_mini_map()
 
@@ -3091,6 +3096,7 @@ func open_research_panel() -> void:
 		return
 	research_panel.rate = knowledge_rate()
 	research_panel.researchers = researchers().size()
+	research_panel.right_limit = tutorial.frame_left() if tutorial != null else INF
 	research_panel.open_panel()
 
 ## Lance une recherche : son prix est payé tout de suite. Faux si elle n'est

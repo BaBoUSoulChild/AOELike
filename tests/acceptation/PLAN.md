@@ -420,6 +420,12 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B2 : à l'œil, les pastilles d'action et la mini-carte ont le même aspect ; les quêtes 1 à 4 cadrent Ewen et son but.
 - B3 (en ligne) : le téléphone du PO, en vitesse rapide.
 
+## Les listes au doigt (#298, 25/12)
+
+- A : `test_touch_lists` (un doigt ou la molette sur une liste ne bouge pas la carte, la liste des recherches reste où on la met pendant la quête 7), `test_mini_map`, `test_research`.
+- B2 : export Web, Chromium, téléphone simulé : faire défiler au doigt les recherches (aussi depuis un bouton), l'encyclopédie, la chronique et les réglages.
+- B3 (en ligne) : le PO, au téléphone : les mêmes, et le menu « Construire ».
+
 ## Mode Histoire : le coucou à chaque quête (#264, 23/12)
 
 - A : `test_story` (à chaque nouvelle quête, Ewen fait coucou, de près, hors des panneaux ; « Où est Ewen ? » aussi).

@@ -1029,6 +1029,14 @@ Demande du PO, sur téléphone : le bandeau prenait trop de place ; la taille du
 - Même cadre à la souris et au doigt : l'interface garde les mêmes proportions sur tous les écrans, et la capture du PO montrait le jeu en mode souris sur son téléphone (cause non trouvée).
 - Le tutoriel garde son cadre. Test : `test_story_bandeau`.
 
+## Les listes au doigt (#298, sprint graphisme #301, 25/12)
+Retour du PO sur téléphone : dans le menu des recherches, le doigt déplaçait la carte au lieu de faire défiler la liste. Trois défauts se cumulaient.
+- `IsoCamera` écoute le doigt avant l'interface. Elle demande maintenant si un élément de `ui_layer` couvre ce point (`_covered`, remplace `ui_blockers`) : un doigt posé sur un panneau ou un bouton ne prend plus la carte. La molette sur une liste ne zoome plus la carte (`_over_list`).
+- Le guide de l'histoire ramenait la liste sur « Forge du métal céleste » quatre fois par seconde : une seule fois à l'ouverture (`_listed`). Le bouton hors de la liste, plus de cadre doré.
+- Un bouton dans une liste doit être en `MOUSE_FILTER_PASS`, sinon le doigt posé dessus ne fait rien défiler ; la chronique aussi. `RichTextLabel` ne défile pas au doigt dans Godot 4.3 : l'encyclopédie le fait elle-même (`_drag_text`).
+- Le menu des recherches prend le voile prune de la charte et s'arrête avant le cadre de la quête. Le bouton « Plein écran » dit le vrai état.
+- Test : `test_touch_lists` ; essai au doigt dans Chromium, téléphone simulé.
+
 ## Ewen superposé devant la forge (25/12)
 Retour du PO, capture à l'appui : après l'épée du ciel, Ewen se confondait avec un artisan, la clôture du champ voisin et le métal de la cour.
 - **La forge** : on y arrivait par la pointe de la cour, qui tombe dans le champ d'à côté dans la ville d'Ewen. `Forge.door()` est maintenant devant le côté droit (`DOOR`) ; la pointe ne sert que si ce côté est bouché. `Forge.pickup_spot` place celui qui vient s'équiper à côté de ceux déjà arrêtés là.

@@ -130,6 +130,8 @@ var _to_fell: int = 0
 var _joined: bool = false
 ## Ewen est arrivé à l'entraînement.
 var _arrived: bool = false
+## La liste des recherches a déjà montré la technique de la quête.
+var _listed: bool = false
 ## Celui qu'Ewen aide a déjà parlé.
 var _greeted: bool = false
 ## Une partie reprise : muet jusqu'à la quête enregistrée (resume).
@@ -1985,13 +1987,13 @@ func _research_target() -> Variant:
 		return null
 	var panel: ResearchPanel = game.research_panel
 	if panel.visible:
-		var b: Button = panel.get_button(TECHNIQUE)
-		var p: Node = b.get_parent()
-		while p != null and not p is ScrollContainer:
-			p = p.get_parent()
-		if p != null:
-			(p as ScrollContainer).ensure_control_visible(b)
-		return b
+		# la liste y va une fois, à l'ouverture, puis reste où on la met (#298)
+		if panel.shows_button(TECHNIQUE):
+			_listed = true
+		elif not _listed:
+			panel.scroll_to(TECHNIQUE)
+		return panel.get_button(TECHNIQUE) if panel.shows_button(TECHNIQUE) or not _listed else null
+	_listed = false
 	var libs: Array[Library] = game.libraries()
 	if libs.is_empty():
 		return null

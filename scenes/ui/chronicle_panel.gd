@@ -103,6 +103,7 @@ func _make_line(e: Narrator.Entry) -> RichTextLabel:
 	line.bbcode_enabled = true
 	line.fit_content = true
 	line.scroll_active = false
+	line.mouse_filter = Control.MOUSE_FILTER_PASS  # le doigt fait défiler la liste (#298)
 	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	line.add_theme_font_size_override("normal_font_size", FONT_SIZE)
 	line.add_theme_color_override("default_color", TEXT_COLOR)

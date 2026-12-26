@@ -688,6 +688,10 @@ func _a_villager() -> Human:
 			return h
 	return candidates[0] if not candidates.is_empty() else null
 
+## Le bord gauche du cadre, ou INF s'il n'est pas affiché.
+func frame_left() -> float:
+	return _panel.global_position.x if is_visible_in_tree() else INF
+
 func get_title() -> String:
 	return _title.text
 

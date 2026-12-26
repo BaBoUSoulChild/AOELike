@@ -13,6 +13,7 @@ signal start_requested(id: String)
 signal abandon_requested
 
 const WIDTH: float = 560.0
+const GAP: float = 8.0
 const LIST_HEIGHT: float = 300.0
 const TITLE_SIZE: int = 16
 const NAME_SIZE: int = 14
@@ -37,14 +38,14 @@ var _current: Label
 var _bar: ProgressBar
 var _abandon: Button
 var _rows: Dictionary = {}
+var _scroll: ScrollContainer
 
 func _ready() -> void:
 	# passager, comme l'encyclopédie : il se referme
 	add_to_group(NarratorBox.TRANSIENT_GROUP)
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.08, 0.07, 0.06, 0.92)
-	style.set_corner_radius_all(6)
+	# la charte (§ 12.7) : le voile prune, presque plein, on y lit des textes
+	var style: StyleBoxFlat = Charte.veil_box(Color(Charte.CREME, 0.35), 0.95)
 	style.content_margin_left = 14.0
 	style.content_margin_right = 14.0
 	style.content_margin_top = 8.0
@@ -90,6 +91,8 @@ func _ready() -> void:
 	var scroll := ScrollContainer.new()
 	scroll.custom_minimum_size = Vector2(0.0, LIST_HEIGHT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.scroll_deadzone = 10
+	_scroll = scroll
 	box.add_child(scroll)
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -118,6 +121,7 @@ func _make_row(id: String) -> Control:
 	head.add_child(state)
 	var button := Button.new()
 	button.focus_mode = Control.FOCUS_NONE
+	button.mouse_filter = Control.MOUSE_FILTER_PASS  # un doigt qui glisse fait défiler la liste
 	button.add_theme_font_size_override("font_size", TEXT_SIZE)
 	button.pressed.connect(func() -> void: start_requested.emit(id))
 	head.add_child(button)
@@ -132,10 +136,14 @@ func _make_row(id: String) -> Control:
 	_rows[id] = {"name": name_label, "state": state, "button": button, "info": info}
 	return row
 
-## Au milieu de l'écran.
+## Le bord du cadre de la quête, à droite : le panneau s'arrête avant (#298).
+var right_limit: float = INF
+
+## Au milieu de l'écran, ou plus à gauche pour laisser lire la quête.
 func place(view: Vector2) -> void:
 	reset_size()
 	position = ((view - size) / 2.0).floor()
+	position.x = maxf(0.0, minf(position.x, right_limit - GAP - size.x))
 
 func open_panel() -> void:
 	visible = true
@@ -220,6 +228,14 @@ func _set_text(l: Label, text: String) -> void:
 func _set_button(b: Button, text: String) -> void:
 	if b.text != text:
 		b.text = text
+
+## Le bouton d'une technique, entier dans la partie visible de la liste ?
+func shows_button(id: String) -> bool:
+	return _scroll.get_global_rect().grow(1.0).encloses(get_button(id).get_global_rect())
+
+## Fait défiler la liste jusqu'à une technique.
+func scroll_to(id: String) -> void:
+	_scroll.ensure_control_visible(get_button(id))
 
 ## Pour les tests.
 func get_button(id: String) -> Button:

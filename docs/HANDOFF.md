@@ -1113,19 +1113,23 @@ Demandé par le PO, d'après une affiche d'exercices de cardio (mouvements seule
 Lancé par le PO (décision 123). Une seule PR vers `main`, que le PO essaie et fusionne. Recette : [RESULTATS-2026-12-26-sprint26](../tests/acceptation/RESULTATS-2026-12-26-sprint26.md).
 
 ### Ce qui est livré
-- **Le cours** : `Trade` (`scripts/trade.gd`) calcule `index(res) = rarity(res) × (1 + gap(res))`. La rareté lit les réserves par `Trade.stock_of` et `Trade.heads`, que `Game._ready` donne ; un test qui veut des prix fixes met `Trade.stock_of = Callable()`. `bought` et `sold` poussent l'écart ; `advance` le referme par demi-vie (le résultat ne dépend pas de la taille des pas) et relève la courbe. `Caravan.price` et `payment` suivent le même cours (`Caravan.rate`). Règles et formules : [commerce](10-ennemi-savoir-commerce.md#le-cours-des-ressources-sprint-26).
+- **Le cours** : `Trade` (`scripts/trade.gd`) calcule `index(res) = rarity(res) × (1 + gap(res)) × (1 + peur_res × panic)`. La rareté lit les réserves par `Trade.stock_of` et `Trade.heads`, que `Game._ready` donne ; un test qui veut des prix fixes met `Trade.stock_of = Callable()`. `bought` et `sold` poussent l'écart ; `advance` le referme par demi-vie (le résultat ne dépend pas de la taille des pas) et relève la courbe. `Caravan.price` et `payment` suivent le même cours (`Caravan.rate`). Règles et formules : [commerce](10-ennemi-savoir-commerce.md#le-cours-des-ressources-sprint-26).
+- **Le krach** (décision 124) : `Trade.panic` (0 à 1) et `Trade.crash`. Le jeu appelle `Game.market_shock(clé de [krach])` à chaque malheur et `Game.market_relief()` quand une attaque est repoussée ; `Game.is_at_war` ralentit le retour au calme ; `_tell_crash` l'annonce si un marché est ouvert. Pour qu'un nouveau malheur compte : une clé dans `[krach]` et un appel à `market_shock`. Règles : [le krach](10-ennemi-savoir-commerce.md#le-krach-sprint-26).
+- **Les simulations** : `python3 -B tools/balance/market.py` (20 secondes) refait `Trade` en Python et compare les règles ; à relancer dès qu'une valeur de `[cours]`, `[krach]`, `[impots]` ou `[marche]` change. Une règle changée dans `trade.gd` se change aussi dans `Market`. Résultats : [marche.md](../tools/balance/resultats/marche.md).
+- **Les pièces** sont dorées (décision 125) : `coin()` de `tools/pixel-art/make_merchant.py`.
 - **Les impôts** : `Taxes` (`scripts/taxes.gd`), levés par `Game._levy` à chaque échange, réglés par `Game.set_tax`. `Taxes.felt` est le taux ressenti par le village.
 - **L'humeur** : un état de `Mood.conditions` peut valoir une force de 0 à 1 et non plus seulement vrai ou faux (`condition_now`).
 - **La fiche** : `PriceBoard` (`scenes/ui/price_board.gd`) et la ligne des impôts dans `BuildingPanel`.
 - **La sauvegarde** : clés `marche` et `impots`, sans changer `SaveGame.VERSION` ; l'ancien `cran` est converti.
 - **Le bandeau** : il passait sous « Encyclopédie » avec le métal et les pièces (défaut du sprint 25) ; il se serre, et « −30/mois » devient « −30 » quand les six compteurs sont là.
-- Tests : `test_market`, `test_currency`, `test_taxes`, `test_treasury_bar`.
+- Tests : `test_market`, `test_crash`, `test_currency`, `test_taxes`, `test_treasury_bar`.
 
 ### Valeurs 🟡 (choix de Claude, à valider en jouant)
-Toutes celles de `[cours]` et `[impots]` (`marchand.cfg`), et `impots_lourds`, `impots_legers` (`vie.cfg`).
+Toutes celles de `[cours]`, `[krach]` et `[impots]` (`marchand.cfg`), les prix de base du marché, 75 bois et 60 nourriture (`batiments.cfg`), et `impots_lourds`, `impots_legers` (`vie.cfg`).
 
 ### Points à surveiller
-- Sans or en réserve, l'or vaut 132 % : le premier lot coûte plus cher qu'avant à un village à sec (environ 135 bois au lieu de 100 avec 200 bois et 4 habitants).
+- Sans or en réserve, l'or vaut 132 % : le premier lot d'un village à sec coûte environ 105 bois, comme au sprint 25 (100), grâce aux prix de base baissés.
+- Le krach n'a été réglé que par simulation : en Difficile, trois débutants sur quatre en voient un. À confirmer en jouant.
 - La fiche du marché est haute quand le marchand est là : avec toutes les actions d'entretien, elle s'arrête juste au-dessus du bouton « Pause ». Une ligne de plus demanderait une liste qui défile.
 - Les impôts rapportent peu (une pièce pour trois lots d'or à 10 %) : à revoir quand le trésor paiera de grands projets.
 

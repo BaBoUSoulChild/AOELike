@@ -154,7 +154,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🔵 Fondations renforcées, digues et abris existent dès le début dans une version simple. Ces trois techniques les **améliorent** au lieu de les débloquer.
 
 ## 10.3 Monnaie et commerce
-🟢 **En jeu** (#87) : les pièces, le trésor et le marchand de passage (sprint 25) ; le cours de l'offre et de la demande et les impôts (sprint 26). Le [marché](05-batiments.md#marché) échange de l'or contre du bois ou de la nourriture, sans monnaie ni technique. Restent au backlog : l'attaque et l'escorte du marchand, les autres villages, les grands projets payés par le trésor. Réglages : `resources/marchand.cfg`. Code : `Caravan` (`scripts/caravan.gd`), `Trade` (`scripts/trade.gd`), `Taxes` (`scripts/taxes.gd`), `PriceBoard` (`scenes/ui/price_board.gd`).
+🟢 **En jeu** (#87) : les pièces, le trésor et le marchand de passage (sprint 25) ; le cours de l'offre et de la demande, le krach et les impôts (sprint 26). Le [marché](05-batiments.md#marché) échange de l'or contre du bois ou de la nourriture, sans monnaie ni technique. Restent au backlog : l'attaque et l'escorte du marchand, les autres villages, les grands projets payés par le trésor. Réglages : `resources/marchand.cfg`. Code : `Caravan` (`scripts/caravan.gd`), `Trade` (`scripts/trade.gd`), `Taxes` (`scripts/taxes.gd`), `PriceBoard` (`scenes/ui/price_board.gd`).
 
 | Élément | Règle | Statut |
 |---|---|---|
@@ -184,19 +184,35 @@ Il vient par un bord de la carte, à pied, avec son âne, une fois la Monnaie d�
 ### Le cours des ressources (sprint 26)
 Demande du PO du 25/12 🔵 : la valeur de chaque ressource dépend des réserves du village et bouge à chaque échange, au marché comme chez le marchand. Valeurs 🟡, dans `[cours]` de `marchand.cfg`.
 
-`cours = rareté(réserve, habitants) × (1 + écart)`, 100 % étant le prix de base.
+`cours = rareté(réserve, habitants) × (1 + écart) × (1 + effet × peur)`, 100 % étant le prix de base.
 
 | Élément | Règle |
 |---|---|
 | Rareté | `(2 × normale / (normale + réserve)) ^ 0,4`, au moins 0,75 : 132 % sans aucune réserve, 100 % à la réserve normale, 75 % quand elle déborde |
 | Réserve normale | bois et nourriture : 100 + 20 par habitant ; pierre et or : 60 + 10 par habitant |
-| Écart | +15 % pour ce qu'on achète, −5 % pour ce qu'on vend ; entre −50 % et +200 % ; il s'efface de moitié toutes les 2 minutes de jeu |
+| Écart | +15 % pour ce qu'on achète, −5 % pour ce qu'on vend ; entre −50 % et +600 % ; il s'efface de moitié toutes les 2 minutes de jeu |
 | Les deux ensemble | vendre une ressource la fait baisser de 5 %, mais la rend aussi plus rare : avec de petites réserves, elle peut finir plus chère, et le lot suivant un peu moins cher. La rareté est bornée, cela ne va pas loin |
-| Prix d'un lot d'or | prix de base × cours de l'or ÷ cours de ce qu'on donne, arrondi à 5 au-dessus |
+| Peur | celle de la guerre, voir [le krach](#le-krach-sprint-26) |
+| Prix d'un lot d'or | prix de base (75 bois ou 60 nourriture) × cours de l'or ÷ cours de ce qu'on donne, arrondi à 5 au-dessus |
 | Fiche du marché | par ressource : le cours en %, une flèche (comparée à deux relevés plus tôt, à partir de 3 points) et la courbe des 24 derniers relevés, un toutes les 75 secondes, soit six mois |
 | Ressources | bois, pierre, nourriture, or ; le métal céleste n'a pas de cours |
 
-**Ce qui est gardé.** La rareté se recalcule depuis les réserves : elle n'est écrite nulle part. Seuls les écarts et les relevés sont dans la sauvegarde (clé `marche` : `ecarts`, `releves`, `temps_releve`). Une partie du sprint 25 (clé `cran`) se reprend : chaque cran devient l'écart d'un achat d'or. Dans l'Histoire, chaque lieu a son cours, avec sa sauvegarde.
+**Ce qui est gardé.** La rareté se recalcule depuis les réserves : elle n'est écrite nulle part. Seuls les écarts, la peur et les relevés sont dans la sauvegarde (clé `marche` : `ecarts`, `peur`, `krach`, `releves`, `temps_releve`). Une partie du sprint 25 (clé `cran`) se reprend : chaque cran devient l'écart d'un achat d'or. Dans l'Histoire, chaque lieu a son cours, avec sa sauvegarde.
+
+### Le krach (sprint 26)
+Idée du PO du 26/12 🔵 (décision 124) : « un crash du marché basé sur le contexte du jeu : guerre, attaque, peur ». Valeurs 🟡, dans `[krach]` de `marchand.cfg`, réglées par simulation.
+
+La peur va de 0 à 1. Chaque mauvaise nouvelle prend une part du calme qui reste, l'ordre ne compte pas.
+
+| Élément | Règle |
+|---|---|
+| Ce qui fait peur | attaque annoncée 5 %, lancée 10 % ; habitant frappé 2 % (au plus toutes les 10 secondes) ; habitant tué 200 % divisés par le nombre d'habitants, au plus 20 % ; bâtiment détruit 20 % (ni palissade, ni digue, ni usure) ; apocalypse 6 % par point de force. Mourir de vieillesse ne fait pas peur |
+| Effet à la peur la plus haute | bois et pierre −50 %, nourriture +40 %, or +60 %. Un lot d'or coûte alors 3,2 fois plus de bois, mais 1,1 fois plus de nourriture : un village attaqué peut toujours payer ses soldats |
+| Le calme revient | attaque repoussée : la peur est divisée par deux ; puis de moitié toutes les 90 secondes, quatre fois plus lentement tant que des ennemis marchent sur le village |
+| Le krach | il commence à 50 % de peur et finit sous 25 %. Avec un marché ouvert : un toast, le narrateur, et « Marché : krach ! » en titre de la fiche |
+| Aux impôts, au marchand | rien de particulier : ils suivent le cours |
+
+**Les simulations.** `python3 -B tools/balance/market.py` joue 300 parties de Survie par case (trois joueurs types, trois difficultés) avec les règles du sprint 25, celles de la première version du sprint 26 et les règles retenues : [résultats](../tools/balance/resultats/marche.md). Le village y est simplifié : l'outil compare des règles, il ne prédit pas une partie. Il a fait baisser les prix de base (100 bois et 80 nourriture au départ) et monter le plafond de l'écart (+200 % : un village riche achetait de l'or sans fin au même prix).
 
 ### Les impôts (sprint 26)
 | Règle | Valeur |

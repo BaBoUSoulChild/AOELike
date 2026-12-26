@@ -12,7 +12,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | **Nourriture** | 🟢 (#52, #103, #71) | buissons de baies, carcasses de sanglier, fermes (#71), poissons et coquillages échoués par le tsunami 🟢, pêche à la ligne et au filet 🟢 (#224, #225) ; puis lapins, cerfs | villageois (50, #148), soldat, chevalier, alimentation de chacun | #52, #68, #148 |
 | **Pierre** | 🟢 (#70) | carrières ; filons ouverts par un séisme 🟢 | bâtiments en pierre (et leur réparation) ; fondations renforcées contre les séismes 🟢 ; plus tard entretien | #70 |
 | **Métal céleste** | 🟢 (#77) | cratères de météorites | armes et armures (#86), monnaie (#87) | #77 |
-| **Pièces (trésor)** | 🟢 (#87, sprint 25) | frappées au marché avec du métal céleste ; ventes au marchand de passage ; [impôts](10-ennemi-savoir-commerce.md#les-impôts-sprint-26) sur chaque échange (sprint 26) | acheter au [marchand de passage](10-ennemi-savoir-commerce.md#le-marchand-de-passage-sprint-25) ; plus tard les autres villages et de grands projets | #87 |
+| **Pièces (trésor)** | 🟢 (#87, sprint 25) | dorées 🔵 (décision 125), frappées au marché avec du métal céleste ; ventes au marchand de passage ; [impôts](10-ennemi-savoir-commerce.md#les-impôts-sprint-26) sur chaque échange (sprint 26) | acheter au [marchand de passage](10-ennemi-savoir-commerce.md#le-marchand-de-passage-sprint-25) ; plus tard les autres villages et de grands projets | #87 |
 
 | Règle | Valeur | Statut |
 |---|---|---|

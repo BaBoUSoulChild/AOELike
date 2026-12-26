@@ -220,8 +220,8 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Matériau | Bois ou pierre 🔵 (même dessin) 🟢 |
 | Coût, PV | 175 bois, 350 PV (version bois) 🔵 🟢 ; travail 200, 3 × 3 tuiles 🟡 |
 | Condition | Aucune : ni or, ni technique, pour dépanner un village à sec 🟡 |
-| Échange | Depuis sa fiche : 20 or contre 100 bois ou contre 80 nourriture au cours de base, tout de suite 🟡 |
-| Prix | Il suit [le cours des ressources](10-ennemi-savoir-commerce.md#le-cours-des-ressources-sprint-26) : les réserves du village, et +15 % sur l'or, −5 % sur ce qu'on donne à chaque achat, effacés de moitié toutes les 2 minutes 🟡 |
+| Échange | Depuis sa fiche : 20 or contre 75 bois ou contre 60 nourriture au cours de base (100 et 80 avant le sprint 26), tout de suite 🟡 |
+| Prix | Il suit [le cours des ressources](10-ennemi-savoir-commerce.md#le-cours-des-ressources-sprint-26) : les réserves du village, et +15 % sur l'or, −5 % sur ce qu'on donne à chaque achat, effacés de moitié toutes les 2 minutes ; la guerre et les malheurs peuvent provoquer un [krach](10-ennemi-savoir-commerce.md#le-krach-sprint-26) 🟡 |
 | Plusieurs marchés | Le prix est commun à tout le village 🟡 |
 | Apparence | Petite halle de bois au toit rose, étal à l'auvent rayé, balance et pièces, bûches, sacs et cageots (`make_market.py`) ; pas de couche de neige 🟢 |
 | S'il est détruit | Plus d'échange ni de frappe, et le marchand repart ; le cours continue de revenir à la normale 🟢 |

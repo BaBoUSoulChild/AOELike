@@ -10,7 +10,20 @@
 
 Après ces deux passes, trois retouches (le bandeau, un texte du narrateur, une infobulle) : seuls les huit fichiers concernés ont été relancés, dont le nouveau `test_treasury_bar`, tous verts. La batterie complète repasse sur la PR.
 
-## Dans Chromium (export Web)
+## Deuxième passe : prix corrigés, krach, pièces dorées
+| Contrôle | Résultat |
+|---|---|
+| Batterie complète, vitesse normale | 143 fichiers, 4 035 vérifications, aucun échec |
+| `test_crash` : bornes de la peur, ordre indifférent, retour au calme, prix au pire, sauvegarde, mort, bâtiment détruit, toast, narrateur, fiche | 25 sur 25 |
+| `test_waves` et `test_enemy_camp`, relancés avec des contrôles en plus : une vraie vague et une vraie attaque du camp font monter la peur, repoussées elles la calment | verts |
+| Le marché simulé (`market.py`) contre celui du jeu (`trade.gd`), 40 pas des mêmes événements | mêmes prix, mêmes krachs |
+| Simulation, 300 parties par case | [marche.md](../../tools/balance/resultats/marche.md) |
+
+Cette deuxième passe n'a pas été rejouée dans le navigateur. À 20 images par seconde, elle passe sur la PR.
+
+## Dans Chromium (export Web), première passe
+Les prix de cette partie sont ceux d'avant la baisse (100 bois, 80 nourriture).
+
 Une partie enregistrée par le code du sprint 25, avec deux achats d'or au marché, a été placée dans le navigateur.
 
 | Étape | Résultat |

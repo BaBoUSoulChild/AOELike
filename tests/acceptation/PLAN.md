@@ -505,11 +505,13 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 
 ## Sprint 26 : prix et impôts (#87, 26/12)
 
-- A : batterie complète, dont `test_market`, `test_taxes`, `test_treasury_bar`, `test_currency`, `test_save`, `test_mood_effects`, `test_encyclopedia`.
+- A : batterie complète, dont `test_market`, `test_crash`, `test_taxes`, `test_treasury_bar`, `test_currency`, `test_save`, `test_mood_effects`, `test_encyclopedia`.
 - B1 : bâtir un marché, ouvrir sa fiche : le cours des quatre ressources. Acheter de l'or : l'or monte, ce qu'on donne baisse, les prix des deux boutons changent.
 - B2 : quitter puis « Continuer » : le cours reprend où il en était. Reprendre une partie du sprint 25 : elle se charge.
 - B3 : la Monnaie découverte, monter les impôts à 30 % : les habitants s'en plaignent, le visage du bandeau change ; les baisser : l'humeur remonte peu à peu.
 - B4 (en ligne) : le PO, au téléphone : lire la courbe et la flèche, toucher « − » et « + ».
+- B5 : en Difficile, un marché ouvert, laisser une vague faire des dégâts : la fiche passe à « Marché : krach ! », l'or et la nourriture montent, le bois et la pierre baissent ; la vague repoussée, les prix reviennent en quelques minutes.
+- C (simulation) : `python3 -B tools/balance/market.py`, puis lire `tools/balance/resultats/marche.md`.
 
 ## Relancer
 ```

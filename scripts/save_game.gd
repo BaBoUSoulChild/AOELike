@@ -139,8 +139,9 @@ static func capture(game: Node, gone: Array[Human] = []) -> Dictionary:
 	d["bilan"] = game.tally.duplicate()
 	# la recherche (#85) : les techniques connues, celle en cours
 	d["recherche"] = Techniques.to_dict()
-	# le marché : le cours de l'or
+	# le marché (#87) : le cours des ressources, et les impôts
 	d["marche"] = Trade.to_dict()
+	d["impots"] = Taxes.to_dict()
 	# le marchand de passage (#87)
 	d["marchand"] = game.caravan.to_dict()
 	d["renouvellement"] = game.auto_renew
@@ -451,6 +452,7 @@ static func _apply_place(game: Node, d: Dictionary) -> void:
 	game._coins_seen = bool(st.get("pieces_vues", game._coins > 0))
 	game._food = int(st.get("nourriture", game._food))
 	Trade.load_dict(d.get("marche", {}))
+	Taxes.load_dict(d.get("impots", {}))
 	game.auto_renew = bool(d.get("renouvellement", false))
 	_apply_resources(game, d.get("ressources", []))
 	_apply_buildings(game, d.get("batiments", []))

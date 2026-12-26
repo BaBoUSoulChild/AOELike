@@ -205,7 +205,7 @@ Un même ressenti qui revient relance sa durée et s'additionne, jusqu'à deux f
 | une victoire (+20 près de l'animal abattu), un bâtiment terminé (+10 pour tous, 60 s) ; une découverte | la mort d'un camarade, −25 ; la peur, −30 ; une défaite, une apocalypse | 🟢 · 🔵 découverte, défaite, apocalypse (#85, #60) |
 | des pauses | le surmenage : 15 minutes de travail sans pause de 30 s, −10 | 🟢 |
 | une place pour l'intellectuel, à la bibliothèque | l'isolement d'un intellectuel sans rien à faire, −30 | 🟢 · 🟡 valeur |
-| des impôts légers | des impôts lourds | 🔵 (#87) |
+| des impôts légers, jusqu'à +4 sans impôts | des impôts lourds, jusqu'à −20 à 30 % | 🟢 (#87, sprint 26) · 🟡 valeurs |
 
 Les 8 scénarios, validés par le PO :
 

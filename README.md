@@ -41,7 +41,9 @@ Depuis le sprint 24 (25/12), la technique Astronomie débloque l'**observatoire*
 
 Depuis le sprint 25 (25/12), la technique **Monnaie** permet de frapper des pièces de métal céleste au marché. Un **marchand de passage** arrive alors de temps en temps avec son âne : il vend de l'or, de la pierre, de l'hydromel, des remèdes, un livre ou une épée céleste, et achète les surplus du village. Et la **nature** s'entend : les oiseaux le jour, les grillons et le hibou la nuit, la pluie et le vent selon le temps ; ils se taisent quand un danger est annoncé.
 
-Depuis le 22/12, l'or et la pierre se méritent : un petit groupe de rochers attend à une cinquantaine de mètres du village, tout le reste est à plus de 120 m, dans des zones inhabitées. Le **marché** échange du bois ou de la nourriture contre de l'or, à un prix qui monte à chaque achat et redescend avec le temps.
+Depuis le sprint 26 (26/12), les prix suivent **l'offre et la demande** : une ressource abondante dans les réserves vaut moins, une ressource rare vaut plus, et chaque échange fait bouger le cours. La fiche du marché en montre la courbe. La guerre s'en mêle : attaques, morts et ruines font peur, et trop de peur provoque un **krach**, où l'or et la nourriture montent et le bois et la pierre s'effondrent. Avec la Monnaie, on y règle aussi les **impôts**, de 0 à 30 % : ils remplissent le trésor, mais trop lourds, ils fâchent le village.
+
+Depuis le 22/12, l'or et la pierre se méritent : un petit groupe de rochers attend à une cinquantaine de mètres du village, tout le reste est à plus de 120 m, dans des zones inhabitées. Le **marché** échange du bois ou de la nourriture contre de l'or, à un prix qui suit l'offre et la demande (voir le sprint 26).
 
 La **forge** donne enfin un usage au métal céleste des météorites : une fois la technique « Forge du métal céleste » découverte, on la bâtit, on y envoie un forgeron et on lui commande des armes et des armures, payées en métal céleste et en or. Un soldat ou un chevalier qui vient les prendre gagne +30 % d'attaque ou de défense et s'entoure d'une lueur bleutée.
 

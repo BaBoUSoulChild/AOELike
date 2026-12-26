@@ -369,6 +369,9 @@ func _ready() -> void:
 	# remplit ensuite)
 	Techniques.reset()
 	Trade.reset()
+	Trade.stock_of = stock
+	Trade.heads = population_used
+	Taxes.reset()
 	_apply_charte_theme()
 	# « Continuer » (#152) : la carte, le mode et la difficulté de la partie
 	# enregistrée, avant de poser la carte
@@ -2374,6 +2377,7 @@ func _build_construction_ui() -> void:
 	_building_panel.trade_requested.connect(func(res: String) -> void: trade_gold(_selected_building as Market, res))
 	_building_panel.mint_requested.connect(func() -> void: mint_coins(_selected_building as Market))
 	_building_panel.offer_requested.connect(func(id: String) -> void: deal(_selected_building as Market, id))
+	_building_panel.tax_requested.connect(set_tax)
 	_building_panel.caravan = caravan
 	_building_panel.auto_renew_toggled.connect(func(on: bool) -> void:
 		auto_renew = on
@@ -2577,6 +2581,8 @@ func _on_building_destroyed(b: Building) -> void:
 		notify(ToastStack.Category.ALERT, "%s est détruit%s" % [b.the_name(true), b.e()], b.position)
 	if not b.has_collapsed:
 		narrate("batiment_detruit", vars)
+		if not _is_line_wall(b):
+			market_shock("batiment")
 	if b is Library:
 		_on_library_lost()
 	if lost > 0 and population_used() > pop_capacity():
@@ -3342,7 +3348,7 @@ func _forge_tick(delta: float) -> void:
 		play_sfx("enclume", forge.global_position)
 
 ## Le marché : un lot d'or contre du bois ou de la nourriture, tout de suite.
-## Le prix monte à chaque achat (Trade).
+## L'or monte, la ressource donnée baisse (Trade).
 func trade_gold(market: Market, res: String) -> bool:
 	if market == null or not is_instance_valid(market) or not market.is_own() or not market.is_open() \
 			or not res in Trade.GIVEN:
@@ -3353,10 +3359,12 @@ func trade_gold(market: Market, res: String) -> bool:
 		return false
 	pay(price)
 	_gold += Trade.lot()
-	Trade.bought()
-	notify(ToastStack.Category.HARVEST, "+%d or contre %s" % [Trade.lot(), Costs.text(price)], market.position)
+	Trade.sold(res)
+	Trade.bought("or")
+	notify(ToastStack.Category.HARVEST, "+%d or contre %s%s" % [Trade.lot(), Costs.text(price),
+		_levy(Taxes.gold_value(Trade.lot()))], market.position)
 	narrate("echange", {"or": Trade.lot(), "prix": Costs.text(price), "suivant": Costs.text(Trade.price(res)),
-		"baisse": roundi(Trade.cooldown() / 60.0)})
+		"baisse": roundi(Trade.half_life() / 60.0)})
 	_update_resource_label()
 	return true
 
@@ -3407,17 +3415,80 @@ func deal(market: Market, id: String) -> bool:
 	if not can_afford(cost):
 		notify(ToastStack.Category.REFUSAL, _missing_text(cost), market.position)
 		return false
+	# le prix de l'affaire, avant qu'elle ne fasse bouger le cours
+	var bargain: String = Caravan.text(id)
+	var coins: int = int(cost["pieces"]) if Caravan.is_sale(id) else Caravan.payment(id)
 	pay(cost)
 	caravan.conclude(id)
 	if Caravan.is_sale(id):
-		refund(Caravan.value(id, "stock", {}))
+		var goods: Dictionary = Caravan.value(id, "stock", {})
+		refund(goods)
+		for res: String in goods:
+			Trade.bought(res)
 		_use_ware(id)
 	else:
-		refund({"pieces": int(Caravan.value(id, "pieces", 0))})
-	notify(ToastStack.Category.HARVEST, "Affaire conclue : %s" % Caravan.text(id), market.position, ICON_COIN)
-	narrate("affaire", {"affaire": Caravan.text(id)})
+		refund({"pieces": coins})
+		for res: String in cost:
+			Trade.sold(res)
+	notify(ToastStack.Category.HARVEST, "Affaire conclue : %s%s" % [bargain, _levy(float(coins))], market.position, ICON_COIN)
+	narrate("affaire", {"affaire": bargain})
 	play_sfx("piece", market.position)
 	return true
+
+## Une mauvaise nouvelle pour le marché (#87) : la peur monte (Trade.shock).
+func market_shock(key: String, times: float = 1.0) -> void:
+	if _loading:
+		return
+	var crashed: bool = Trade.crash
+	Trade.shock(key, times)
+	_tell_crash(crashed)
+
+func market_relief() -> void:
+	var crashed: bool = Trade.crash
+	Trade.relief()
+	_tell_crash(crashed)
+
+## Des ennemis marchent-ils sur le village ?
+func is_at_war() -> bool:
+	return (raids != null and raids.foes_left() > 0) or (enemy_camp != null and enemy_camp.attackers_left() > 0)
+
+## Le krach commence ou finit : on ne le dit qu'à un village qui a un marché.
+func _tell_crash(before: bool) -> void:
+	if Trade.crash == before or game_over or caravan == null:
+		return
+	var market: Market = caravan.open_market()
+	if market == null:
+		return
+	if Trade.crash:
+		notify(ToastStack.Category.ALERT, "Krach au marché : les prix du bois et de la pierre s'effondrent", market.position)
+		narrate("krach", {"bois": Trade.percent("bois"), "or": Trade.percent("or")})
+	else:
+		notify(ToastStack.Category.PRODUCTION, "Le marché reprend confiance", market.position)
+		narrate("krach_fin")
+
+## Les impôts (#87) : levés une fois la monnaie connue, tant qu'un marché est
+## ouvert.
+func taxes_levied() -> bool:
+	return Techniques.is_known(Caravan.TECHNIQUE) and caravan != null and caravan.open_market() != null
+
+## La part du trésor sur un échange de cette valeur, en pièces ; rend la fin
+## du toast (« · impôts : +1 pièce »), ou rien.
+func _levy(value: float) -> String:
+	if not Techniques.is_known(Caravan.TECHNIQUE):
+		return ""
+	var coins: int = Taxes.collect(value)
+	if coins <= 0:
+		return ""
+	refund({"pieces": coins})
+	return " · impôts : +%s" % Costs.text({"pieces": coins})
+
+## Le joueur règle le taux, depuis la fiche du marché.
+func set_tax(percent: int) -> void:
+	var before: int = Taxes.rate
+	Taxes.set_rate(percent)
+	if Taxes.rate == before:
+		return
+	narrate("impots_montent" if Taxes.rate > before else "impots_baissent", {"taux": Taxes.rate, "normal": Taxes.normal()})
 
 ## Ce que change une marchandise rare.
 func _use_ware(id: String) -> void:
@@ -4368,6 +4439,7 @@ func _on_villager_attacked(unit: Unit, attacker: Unit) -> void:
 	if _clock - _last_attack_alert < ATTACK_ALERT_COOLDOWN:
 		return
 	_last_attack_alert = _clock
+	market_shock("coup")
 	notify(ToastStack.Category.ALERT, attacked_text(unit as Human), unit.position)
 
 ## Entraide (décision du PO du 17/12) : un pillard frappe un des vôtres ;
@@ -4476,6 +4548,7 @@ func _on_villager_died(unit: Unit) -> void:
 	else:
 		notify(ToastStack.Category.ALERT, death_text(v), v.position)
 		narrate("villageois_mort", {}, v)
+		market_shock("mort", 1.0 / maxf(1.0, _villagers.size() + 1.0))
 	_mourn(v)
 
 ## Un personnage entre dans ses derniers mois (#64) : le panneau dit
@@ -5027,12 +5100,14 @@ func _update_resource_label() -> void:
 				# passer sous le bouton « Encyclopédie »
 				var more: int = int(_metal_seen) + int(_coins_seen)
 				var bar := _metal_value.get_parent() as HBoxContainer
-				bar.add_theme_constant_override("separation", [6, 4, 3][more])
+				bar.add_theme_constant_override("separation", [5, 4, 1][more])
 				for l: Label in [_wood_value, _stone_value, _gold_value, _metal_value, _coin_value, _food_value]:
 					l.custom_minimum_size.x = [52.0, 40.0, 32.0][more]
 		if _food_use != null:
 			_food_use.visible = eating and food_use() > 0
-			_food_use.text = "−%d/mois" % food_use()
+			# les six compteurs affichés (métal et pièces) : le bandeau se serre
+			# pour ne pas passer sous « Encyclopédie » ; l'infobulle dit le reste
+			_food_use.text = ("−%d" if _metal_seen and _coins_seen else "−%d/mois") % food_use()
 			# en rouge seulement si les réserves ne couvrent plus un mois (#148)
 			_food_use.add_theme_color_override("font_color",
 				FOOD_USE_SHORT if food_short() else FOOD_USE_CALM)
@@ -5056,7 +5131,7 @@ func _build_resource_bar() -> void:
 	_resource_back.add_theme_stylebox_override("panel", back)
 	$UILayer.add_child(_resource_back)
 	var bar := HBoxContainer.new()
-	bar.add_theme_constant_override("separation", 6)
+	bar.add_theme_constant_override("separation", 5)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_resource_back.add_child(bar)
 	_wood_value = _add_resource_entry(bar, ICON_WOOD, "Bois")
@@ -5499,7 +5574,10 @@ func _process(delta: float) -> void:
 	_update_village_mood(delta)
 	_research_tick(delta)
 	_forge_tick(delta)
-	Trade.advance(delta)
+	var crashed: bool = Trade.crash
+	Trade.advance(delta, is_at_war())
+	_tell_crash(crashed)
+	Taxes.advance(delta, taxes_levied())
 	_layout_left_panels()
 	if _placing != "":
 		_update_place_buttons()
@@ -6911,6 +6989,7 @@ const GRIEVANCE_TEXT: Dictionary = {
 	"faim": "la faim", "epuisement": "l'épuisement", "froid": "le froid", "maladie": "la maladie",
 	"surmenage": "le surmenage", "douleur": "les blessures", "peur": "la peur", "deuil": "le deuil",
 	"amadoue": "les paroles de la sorcière", "fausse_alerte": "les fausses alertes",
+	"impots_lourds": "les impôts",
 }
 ## Le remède, pour le narrateur de la grève.
 const GRIEVANCE_CURE: Dictionary = {
@@ -6918,6 +6997,7 @@ const GRIEVANCE_CURE: Dictionary = {
 	"maladie": "laissez-les se soigner au repos", "surmenage": "accordez des pauses", "douleur": "laissez-les guérir",
 	"peur": "éloignez le danger", "deuil": "laissez passer le chagrin",
 	"amadoue": "chassez la sorcière ou cassez sa hutte", "fausse_alerte": "laissez passer la colère",
+	"impots_lourds": "baissez les impôts, dans la fiche du marché",
 }
 var _mood_timer: float = 0.0
 var _strikers: Array[Human] = []
@@ -7685,6 +7765,8 @@ func _on_apocalypse_signs(e: Apocalypses.Event) -> void:
 ## Le choc.
 func _on_apocalypse_struck(e: Apocalypses.Event) -> void:
 	tally["apocalypses"] = int(tally.get("apocalypses", 0)) + (0 if e.aftershock else 1)
+	if not e.aftershock:
+		market_shock("apocalypse", e.magnitude)
 	match e.kind:
 		"seisme":
 			_earthquake(e)
@@ -9025,6 +9107,7 @@ func _on_camp_warned(i: int, comp: Dictionary) -> void:
 	var vars: Dictionary = _camp_vars(i)
 	notify(ToastStack.Category.ALERT, "Le camp ennemi prépare une attaque : %s dans %s" % [vars["composition"], vars["delai"]],
 		enemy_camp.centre())
+	market_shock("annonce")
 	narrate("camp_prepare", vars)
 
 func _on_camp_launched(i: int, group: Array) -> void:
@@ -9033,11 +9116,13 @@ func _on_camp_launched(i: int, group: Array) -> void:
 	var vars: Dictionary = _camp_vars(i)
 	var at: Vector2 = (group[0] as Node2D).position if not group.is_empty() else enemy_camp.centre()
 	notify(ToastStack.Category.ALERT, "Une attaque sort du camp ennemi : %s" % vars["composition"], at)
+	market_shock("arrivee")
 	narrate("camp_attaque", vars)
 
 func _on_camp_repelled(i: int) -> void:
 	if game_over:
 		return
+	market_relief()
 	notify(ToastStack.Category.PRODUCTION, "Attaque %d repoussée" % (i + 1))
 	narrate("camp_attaque_repoussee", _camp_vars(i))
 	celebrate_village("l'attaque est repoussée")
@@ -9087,6 +9172,7 @@ func _on_wave_warned(i: int, side: String) -> void:
 	notify(ToastStack.Category.ALERT, "Une vague ennemie approche par %s : dans %s" % [vars["cote"], vars["delai"]], beach)
 	if beach != Vector2.INF and _mini_map != null:
 		_mini_map.ping(beach, BERRY_PING_SECONDS)
+	market_shock("annonce")
 	narrate("raid_mer_annonce" if beach != Vector2.INF else "vague_annoncee", vars)
 
 func _on_wave_started(i: int, side: String) -> void:
@@ -9101,6 +9187,7 @@ func _on_wave_started(i: int, side: String) -> void:
 	notify(ToastStack.Category.ALERT, "La vague %d sur %d arrive par %s" % [i + 1, raids.waves.count(), vars["cote"]], at)
 	if by_sea:
 		_raid_in_sight(raids.landing_of(i))
+	market_shock("arrivee")
 	narrate("raid_mer_arrivee" if by_sea else "vague_arrivee", vars)
 
 # --- Le raid par la mer (#230) ------------------------------------------------------
@@ -9144,6 +9231,7 @@ func _on_camp_sailed(i: int, _group: Array, landing: Vector2) -> void:
 	vars["cote"] = "la mer, %s" % direction_text(landing - _town_center.position)
 	notify(ToastStack.Category.ALERT, "Un raid quitte le port ennemi : %s" % vars["composition"], enemy_camp.port.position)
 	_raid_in_sight(landing)
+	market_shock("arrivee")
 	narrate("camp_attaque_mer", vars)
 
 func _on_camp_port_lost() -> void:
@@ -9154,6 +9242,7 @@ func _on_wave_repelled(i: int) -> void:
 	if game_over:
 		return
 	var vars: Dictionary = _wave_vars(i, raids.sides[i])
+	market_relief()
 	notify(ToastStack.Category.PRODUCTION, "Vague %d sur %d repoussée" % [i + 1, raids.waves.count()])
 	if music != null:
 		music.wave_repelled()

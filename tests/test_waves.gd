@@ -83,6 +83,7 @@ func _check_warning() -> void:
 	var told: Narrator.Entry = _told("vague_annoncee")
 	check(told != null and told.text.contains("1 pillard") and told.text.contains(side), "le narrateur annonce la vague, son côté et sa composition")
 	check(game.foes().is_empty(), "la vague n'est pas encore là")
+	check(Trade.panic > 0.03 and not game.is_at_war(), "l'annonce inquiète le marché (%.2f)" % Trade.panic)
 
 # --- La première vague ----------------------------------------------------------------
 func _check_first_wave() -> void:
@@ -104,7 +105,10 @@ func _check_first_wave() -> void:
 		"l'objectif compte l'ennemi sur la carte (%s)" % _plain(game._goal_label.text))
 	var walked: bool = await wait_until(func() -> bool: return foes[0].position.distance_to(tc.position) < 500.0, 30.0)
 	check(walked, "il s'approche de la Maison commune")
+	var fear: float = Trade.panic
+	check(fear > 0.08 and game.is_at_war(), "la vague en marche fait peur au marché (%.2f)" % fear)
 	await _kill_all()
+	check(Trade.panic < fear * 0.6 and not game.is_at_war(), "repoussée, le marché respire (%.2f)" % Trade.panic)
 	check(raids.repelled_count == 1 and game._toasts.find_toast("Vague 1 sur 5 repoussée") != null,
 		"son dernier pillard tombé, la vague est repoussée")
 	check(_told("vague_repoussee") != null, "le narrateur le dit")

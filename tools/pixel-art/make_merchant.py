@@ -158,10 +158,12 @@ def donkey():
 
 # ---------- la pièce ----------
 def coin():
-    """Une pièce de métal céleste, 64 × 64 comme les autres icônes : un disque
-    bleu ciel au liseré clair, frappé d'une étoile, une seconde pièce derrière."""
+    """Une pièce du trésor, 64 × 64 comme les autres icônes : un disque d'or
+    cuivré au liseré clair, frappé d'une étoile, une seconde pièce derrière. Plus
+    orangée que les pépites (icon_gold.png), pour ne pas s'y tromper (retour du PO
+    du 26/12 : bleue, elle ressemblait au métal céleste)."""
     small = Image.new('RGBA', (32, 32))
-    tones = [hm.hx(c) for c in ('#2c4f6e', '#4a9ccb', '#6fcdf6', '#a9e4fb', '#f4fdff')]
+    tones = [hm.hx(c) for c in ('#7a3b1c', '#c8742c', '#ee9f3a', '#ffd27a', '#fff3cf')]
 
     def disc(cx, cy, r, star):
         for y in range(32):

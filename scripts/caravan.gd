@@ -72,17 +72,28 @@ static func is_sale(id: String) -> bool:
 static func value(id: String, key: String, fallback: Variant) -> Variant:
 	return cfg().get_value(id, key, fallback)
 
+## Le cours de ce qui s'échange (Trade) : la ressource vendue ou achetée ; 1
+## pour une marchandise rare, au prix fixe.
+static func rate(id: String) -> float:
+	for res: String in value(id, "stock" if is_sale(id) else "cout", {}):
+		return Trade.index(res)
+	return 1.0
+
+## Les pièces qu'il donne pour ce qu'il achète.
+static func payment(id: String) -> int:
+	return maxi(1, roundi(float(value(id, "pieces", 1)) * rate(id)))
+
 ## Ce qu'on donne pour cette marchandise.
 static func price(id: String) -> Dictionary:
 	if is_sale(id):
-		return {"pieces": int(value(id, "prix", 1))}
+		return {"pieces": maxi(1, roundi(float(value(id, "prix", 1)) * rate(id)))}
 	return (value(id, "cout", {}) as Dictionary).duplicate()
 
 ## « Un livre savant contre 12 pièces », « 150 bois contre 6 pièces ».
 static func text(id: String) -> String:
 	if is_sale(id):
 		return "%s contre %s" % [value(id, "nom", id), Costs.text(price(id))]
-	return "%s contre %s" % [Costs.text(price(id)), Costs.text({"pieces": int(value(id, "pieces", 0))})]
+	return "%s contre %s" % [Costs.text(price(id)), Costs.text({"pieces": payment(id)})]
 
 static func ids(kind: String) -> Array[String]:
 	var out: Array[String] = []

@@ -5,7 +5,7 @@ Ce que ressent un personnage, de 0 (mécontent) à 100 (content). Elle s'affiche
 
 ## Comment ça marche
 - Sans souci, l'humeur est à {humeur.base}. Content à partir de {humeur.content}, mécontent sous {humeur.mecontent}.
-- **Ce qui dure** tant que la cause dure : la faim ({humeur.faim}), l'épuisement ({humeur.epuisement}), le froid loin des bâtiments ({humeur.froid}), la maladie ({humeur.maladie}), le surmenage après {humeur.surmenage_minutes} minutes de travail sans pause ({humeur.surmenage}), l'emprise de la [sorcière](sorciere) ({humeur.amadoue}) ; le repos au chaud dans une maison ({humeur.chaleur}).
+- **Ce qui dure** tant que la cause dure : la faim ({humeur.faim}), l'épuisement ({humeur.epuisement}), le froid loin des bâtiments ({humeur.froid}), la maladie ({humeur.maladie}), le surmenage après {humeur.surmenage_minutes} minutes de travail sans pause ({humeur.surmenage}), l'emprise de la [sorcière](sorciere) ({humeur.amadoue}), des [impôts](monnaie) lourds (jusqu'à {humeur.impots_lourds}) ; le repos au chaud dans une maison ({humeur.chaleur}), pas d'impôts du tout (+{humeur.impots_legers}).
 - **Douleur** : un blessé perd jusqu'à {humeur.douleur} points, selon ses blessures.
 - **Peur** : un villageois attaqué perd {humeur.peur} points pendant {humeur.peur_duree} secondes ; un courageux deux fois moins.
 - **Deuil** : quand un villageois meurt, tout le village perd {humeur.deuil} points pendant {humeur.deuil_duree} secondes. Une [retraite](retraite) n'est pas un deuil.

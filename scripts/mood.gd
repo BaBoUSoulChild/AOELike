@@ -44,7 +44,8 @@ const TUNED_FEELINGS: Array[String] = ["fierte", "fete", "fausse_alerte"]
 ## États qui durent tant que la cause dure (#88), effet dans vie.cfg.
 ## « amadoue » : sous l'emprise de la sorcière de la forêt (#183).
 ## « isolement » : un intellectuel dont personne ne s'occupe (25/12).
-const CONDITIONS: Array[String] = ["faim", "epuisement", "froid", "maladie", "surmenage", "chaleur", "amadoue", "isolement"]
+const CONDITIONS: Array[String] = ["faim", "epuisement", "froid", "maladie", "surmenage", "chaleur", "amadoue", "isolement",
+	"impots_lourds", "impots_legers"]
 const MAX_STACK: float = 2.0
 
 ## Part des PV perdus (0 = indemne, 1 = mort).
@@ -72,6 +73,11 @@ static func duration(feeling: String) -> float:
 
 static func condition_effect(name: String) -> float:
 	return LifeRules.num("humeur", name, 0.0)
+
+## L'effet d'un état en ce moment : il vaut vrai ou faux, ou sa force de 0 à
+## 1 (les impôts, #87).
+func condition_now(name: String) -> float:
+	return condition_effect(name) * float(conditions.get(name, 0.0))
 
 ## Un ressenti passager. scale : sa force (1 = normale).
 func feel(feeling: String, scale: float = 1.0, about: String = "") -> void:
@@ -104,7 +110,7 @@ func own_value() -> float:
 		v += effect(feeling) * float(_scale[feeling])
 	for c: String in conditions:
 		if conditions[c]:
-			v += condition_effect(c)
+			v += condition_now(c)
 	return clampf(v, 0.0, 100.0)
 
 ## Le rendement selon l'humeur (#88) : +10 % très content (scénario 1),
@@ -122,7 +128,7 @@ func work_factor() -> float:
 ## fort, ou "" (#88, le refus et la grève le disent).
 func main_grievance() -> String:
 	for f: String in feelings():
-		var e: float = -PAIN_WEIGHT * wounded if f == "douleur" else (condition_effect(f) if CONDITIONS.has(f) else effect(f))
+		var e: float = -PAIN_WEIGHT * wounded if f == "douleur" else (condition_now(f) if CONDITIONS.has(f) else effect(f))
 		if e < 0.0:
 			return f
 	return ""
@@ -142,7 +148,7 @@ func feelings() -> Array[String]:
 		strength[feeling] = absf(effect(feeling) * float(_scale[feeling]))
 	for c: String in conditions:
 		if conditions[c]:
-			strength[c] = absf(condition_effect(c))
+			strength[c] = absf(condition_now(c))
 	var out: Array[String] = []
 	out.assign(strength.keys())
 	out.sort_custom(func(a: String, b: String) -> bool: return strength[a] > strength[b])

@@ -33,13 +33,15 @@ signal trade_requested(res: String)
 ## Frapper des pièces, et une affaire avec le marchand de passage (#87).
 signal mint_requested
 signal offer_requested(id: String)
+## Le nouveau taux des impôts, en % (#87).
+signal tax_requested(percent: int)
 
 const FONT_SIZE: int = 12
 const TITLE_SIZE: int = 15
 const LABEL_COLOR: Color = Color("d2c4dc")  # brume moyenne (charte)
 const VALUE_COLOR: Color = Charte.OR_CLAIR
 ## Lignes de la fiche, dans l'ordre.
-const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "chercheurs", "recherche", "forgeron", "en_forge", "reserve", "astronome", "ciel", "bateaux", "apporte", "limon", "cours", "marchand", "file", "forme", "sortie"]
+const ROWS: Array[String] = ["camp", "pv", "materiau", "etat", "avancement", "batisseurs", "fondations", "entretien", "coefficient", "patients", "chercheurs", "recherche", "forgeron", "en_forge", "reserve", "astronome", "ciel", "bateaux", "apporte", "limon", "marchand", "file", "forme", "sortie"]
 const LABELS: Dictionary = {
 	"pv": "PV", "etat": "État", "avancement": "Avancement", "batisseurs": "Bâtisseurs",
 	"fondations": "Fondations", "file": "En production", "materiau": "Matériau",
@@ -49,7 +51,6 @@ const LABELS: Dictionary = {
 	"astronome": "Astronome", "ciel": "Le ciel annonce",
 	"bateaux": "Bateaux", "apporte": "Poisson apporté",
 	"limon": "Limon fertile",
-	"cours": "Prix de l'or",
 	"marchand": "Marchand",
 	"camp": "Camp", "forme": "Forme", "sortie": "Prochaine attaque",
 }
@@ -82,6 +83,12 @@ var _release_smith: Button
 var _release_astronomer: Button
 var _trade_buttons: Dictionary = {}
 var _mint: Button = null
+## Le cours des ressources, et le réglage des impôts (#87).
+var _board: PriceBoard = null
+var _tax_row: HBoxContainer = null
+var _tax_label: Label = null
+var _tax_less: Button = null
+var _tax_more: Button = null
 ## Les affaires du marchand : autant de boutons qu'il a de marchandises.
 var _offer_buttons: Array[Button] = []
 ## Le marchand de passage (donné par la partie).
@@ -196,7 +203,10 @@ func _ready() -> void:
 	_release_astronomer.pressed.connect(func() -> void: release_astronomer_requested.emit())
 	_release_astronomer.visible = false
 	box.add_child(_release_astronomer)
-	# le marché : un bouton par ressource à donner
+	# le marché : le cours des ressources, puis un bouton par ressource à donner
+	_board = PriceBoard.new()
+	_board.visible = false
+	box.add_child(_board)
 	for res: String in Trade.GIVEN:
 		var tb := Button.new()
 		tb.focus_mode = Control.FOCUS_NONE
@@ -210,6 +220,7 @@ func _ready() -> void:
 		var ob: Button = _make_deal_button(box, Callable())
 		ob.pressed.connect(func() -> void: offer_requested.emit(str(ob.get_meta("offre", ""))))
 		_offer_buttons.append(ob)
+	_build_tax_row(box)
 	_renew = Button.new()
 	_renew.focus_mode = Control.FOCUS_NONE
 	_renew.add_theme_font_size_override("font_size", 13)
@@ -271,11 +282,15 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 	_set_value("sortie", foe_next)
 	_set_value("pv", "%d / %d" % [ceili(b.health.hp), roundi(b.health.max_hp)])
 	# le matériau (#70) : pas pour la Maison commune, qui n'est pas construit
-	_show_row("materiau", b.type_id != "town_center" and own)
+	# le marchand est là (#87) : ses affaires prennent la place de l'état du
+	# bâtiment, pour que la fiche tienne dans l'écran
+	var busy_market: bool = b is Market and own and caravan != null and caravan.is_trading()
+	_show_row("materiau", b.type_id != "town_center" and own and not busy_market)
 	_set_value("materiau", b.build_material)
 	var state: String = DamageStates.label(b.damage_state)
 	if site:
 		state = Building.STAGE_LABELS[b.stage()]
+	_show_row("etat", not busy_market)
 	_set_value("etat", state)
 	_show_row("avancement", site)
 	_show_row("batisseurs", site)
@@ -283,7 +298,7 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 		_set_value("avancement", "%d %%" % floori(b.progress() * 100.0))
 		_set_value("batisseurs", str(builders) if builders > 0 else "aucun")
 	var standing: bool = b.built and not b.is_ruined() and own
-	_show_row("fondations", standing)
+	_show_row("fondations", standing and not busy_market)
 	var found: String = foundation_word(b.foundation_quality)
 	if b.reinforced:
 		found += ", renforcées"
@@ -295,7 +310,7 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 	# usure (#55) : l'entretien, et ce qu'il fait aux dégâts reçus
 	_show_row("entretien", standing)
 	_set_value("entretien", "%d %%" % ceili(b.upkeep * 100.0 - 0.0001))
-	_show_row("coefficient", standing)
+	_show_row("coefficient", standing and not busy_market)
 	_set_value("coefficient", "×%s" % SelectionPanel._decimal(b.destruction_coefficient(), 1))
 	# l'entretien (#155) : proposé dès qu'il manque 1 %, avec son prix
 	var maintain_on: bool = standing and b.needs_upkeep()
@@ -433,12 +448,14 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 	if port_open:
 		_set_value("bateaux", str(port.boats().size()))
 		_set_value("apporte", str(port.brought))
-	# le marché : le cours de l'or, et ce qu'on donne pour un lot
+	# le marché : le cours des ressources, et ce qu'on donne pour un lot
 	var market := b as Market
 	var market_open: bool = market != null and market.is_open() and own
-	_show_row("cours", market_open)
+	if _board.visible != market_open:
+		_board.visible = market_open
+		reset_size()
 	if market_open:
-		_set_value("cours", Trade.rate_text())
+		_board.refresh()
 	for res: String in Trade.GIVEN:
 		var tb: Button = _trade_buttons[res]
 		if market_open:
@@ -449,7 +466,7 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 				reset_size()
 			var ok: bool = affordable.call(cost)
 			tb.disabled = not ok
-			tb.tooltip_text = ("Chaque achat fait monter le prix de %d %% ; il redescend avec le temps" % roundi(Trade.rise() * 100.0)) if ok \
+			tb.tooltip_text = ("Chaque achat fait monter l'or de %d %% ; ce que vous donnez baisse, sauf s'il vous en reste peu. Tout revient avec le temps" % roundi(Trade.rise() * 100.0)) if ok \
 				else "Pas assez de ressources : %s" % Costs.text(cost)
 		if tb.visible != market_open:
 			tb.visible = market_open
@@ -479,6 +496,7 @@ func _show_commerce(market_open: bool) -> void:
 		_set_value("marchand", caravan.status())
 	_set_deal(_mint, known, "Frapper %d pièces (%s)" % [Caravan.mint_coins(), Costs.text(Caravan.mint_cost())],
 		Caravan.mint_cost(), "Les pièces vont au trésor du village : elles paient le marchand de passage")
+	_show_taxes(known)
 	var open: Array[String] = []
 	if known:
 		open.assign(caravan.offers.filter(caravan.has_offer))
@@ -502,6 +520,48 @@ func _set_deal(b: Button, on: bool, text: String = "", cost: Dictionary = {}, hi
 	if b.visible != on:
 		b.visible = on
 		reset_size()
+
+## « −  Impôts : 10 %  + » : deux boutons assez larges pour le doigt.
+func _build_tax_row(box: Container) -> void:
+	_tax_row = HBoxContainer.new()
+	_tax_row.add_theme_constant_override("separation", 8)
+	_tax_row.visible = false
+	box.add_child(_tax_row)
+	_tax_less = _make_deal_button(_tax_row, func() -> void: tax_requested.emit(Taxes.rate - Taxes.step()))
+	_tax_label = _make_label("", VALUE_COLOR)
+	_tax_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_tax_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tax_label.mouse_filter = Control.MOUSE_FILTER_PASS
+	_tax_row.add_child(_tax_label)
+	_tax_more = _make_deal_button(_tax_row, func() -> void: tax_requested.emit(Taxes.rate + Taxes.step()))
+	for b: Button in [_tax_less, _tax_more]:
+		b.text = "−" if b == _tax_less else "+"
+		b.tooltip_text = "Baisser les impôts" if b == _tax_less else "Monter les impôts"
+		b.custom_minimum_size.x = 48.0
+		b.visible = true
+
+func _show_taxes(on: bool) -> void:
+	if _tax_row.visible != on:
+		_tax_row.visible = on
+		reset_size()
+	if not on:
+		return
+	var text: String = "Impôts : %d %%" % Taxes.rate
+	if _tax_label.text != text:
+		_tax_label.text = text
+	_tax_label.tooltip_text = "Une part de chaque échange va au trésor : %s depuis le début. Au-dessus de %d %%, le village est mécontent ; en dessous, il est plus content." % [
+		Costs.text({"pieces": Taxes.total}) if Taxes.total > 0 else "rien", Taxes.normal()]
+	_tax_less.disabled = Taxes.rate <= 0
+	_tax_more.disabled = Taxes.rate >= Taxes.most()
+
+func get_price_board() -> PriceBoard:
+	return _board
+
+func get_tax_text() -> String:
+	return _tax_label.text if _tax_row.visible else ""
+
+func get_tax_button(more: bool) -> Button:
+	return _tax_more if more else _tax_less
 
 func get_mint_button() -> Button:
 	return _mint

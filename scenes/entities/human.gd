@@ -1691,6 +1691,9 @@ func _update_mood_conditions(delta: float) -> void:
 	c["froid"] = feels_cold()
 	c["chaleur"] = is_resting() and is_resting_inside()
 	c["amadoue"] = is_charmed()
+	# les impôts (#87) : ceux du village seulement
+	c["impots_lourds"] = Taxes.heavy() if faction == Unit.Faction.PLAYER else 0.0
+	c["impots_legers"] = Taxes.light() if faction == Unit.Faction.PLAYER else 0.0
 	if Life.gauges and life != null:
 		c["faim"] = life.hunger > 0
 		c["epuisement"] = life.fatigue >= 80.0

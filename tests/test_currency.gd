@@ -7,6 +7,9 @@ extends "res://tests/base_test.gd"
 
 func run() -> void:
 	game._narrator_box.close()
+	# les prix de base, sans impôts : leurs règles sont dans test_market et test_taxes
+	Trade.stock_of = Callable()
+	Taxes.set_rate(0)
 	cam.position = game._town_center.position
 	game._wood = 5000
 	game._food = 5000

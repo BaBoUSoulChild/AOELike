@@ -329,7 +329,12 @@ static func values() -> Dictionary:
 		"marche.prix_bois": Trade.base_price("bois"),
 		"marche.prix_nourriture": Trade.base_price("nourriture"),
 		"marche.hausse": roundi(Trade.rise() * 100.0),
-		"marche.baisse": roundi(Trade.cooldown() / 60.0),
+		"marche.baisse": roundi(Trade.half_life() / 60.0),
+		"marche.vente": roundi(Trade.fall() * 100.0),
+		"impots.normal": Taxes.normal(),
+		"impots.max": Taxes.most(),
+		"humeur.impots_lourds": roundi(LifeRules.num("humeur", "impots_lourds")),
+		"humeur.impots_legers": roundi(LifeRules.num("humeur", "impots_legers")),
 		# la forge (#86) : batiments.cfg [forge]
 		"forge.cout": Costs.text(BuildingCatalog.cost("forge")),
 		"forge.pv": BuildingCatalog.max_hp("forge"),

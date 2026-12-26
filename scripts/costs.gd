@@ -20,7 +20,7 @@ static func text(cost: Dictionary) -> String:
 	for res: String in ORDER:
 		var n: int = int(cost.get(res, 0))
 		if n > 0:
-			parts.append("%d %s" % [n, name_of(res)])
+			parts.append("1 pièce" if n == 1 and res == "pieces" else "%d %s" % [n, name_of(res)])
 	if parts.is_empty():
 		return "gratuit"
 	if parts.size() == 1:

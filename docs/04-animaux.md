@@ -4,7 +4,7 @@
 
 Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler · ⚪ à définir.
 
-Trois meutes de sangliers vivent sur la carte (#42), avec leurs dessins (#41). Les autres animaux viendront plus tard ; en attendant leurs dessins, ils s'afficheront en rectangles bruns.
+Sangliers, lapins et cerfs vivent sur la carte, avec leurs petits. Au départ de la grande carte : 6 meutes de sangliers, 8 lapins et 6 cerfs (`resources/carte.cfg`). Les loups et les ours sont une idée pour plus tard (#79).
 
 ## 4.1 Ce que tous les animaux ont en commun
 - **Socle** 🟢 (#37) : famille `Animal`, au-dessus du socle commun `Unit`. Un animal erre au pas (40 % de sa vitesse) autour de son coin, dans un rayon de 96 pixels, avec une pause de 2 à 5 secondes entre deux balades. Attaqué, un animal craintif (lapin, cerf) s'enfuit à toute allure à l'opposé, sur 192 pixels ; un animal agressif (sanglier) charge son attaquant, puis retourne errer quand il est mort ou parti 🟢 (#39). Son tempérament est lu dans sa fiche. Sans dessin, un animal mort s'affaisse au sol (son rectangle s'aplatit).
@@ -17,14 +17,14 @@ Trois meutes de sangliers vivent sur la carte (#42), avec leurs dessins (#41). L
 - **Âge** : ils vieillissent et meurent de vieillesse, avec une espérance de vie de 8 à 12 mois, comme les humains 🟢 (#64). Un sanglier mort de vieillesse laisse sa carcasse. Des petits naissent et des animaux arrivent pour les remplacer 🟢 (#69).
 - **Nuit** : plus nombreux et plus actifs ; les sangliers s'éloignent davantage de leur arbre 🔵 (#57).
 - **Expression** 🟢 (#83) : des symboles plutôt que des mots, dans une bulle au-dessus de lui : « !! » en rouge quand il charge, « ! » quand il fuit. Pas plus d'une fois toutes les 6 secondes.
-- **Mort** 🟢 (#52) : le sanglier laisse une carcasse qui se récolte comme nourriture ([Ressources](06-ressources.md#carcasse)). Les autres animaux en laisseront aussi (#51).
+- **Mort** 🟢 (#52) : le sanglier laisse une carcasse qui se récolte comme nourriture ([Ressources](06-ressources.md#carcasse)). Le lapin et le cerf aussi (#51).
 
 ### Renouvellement de la faune (#69)
 🟢 **En jeu**. Réglages dans `resources/vie.cfg`, section `[faune]` ; code dans `scripts/wildlife.gd`.
 
 | Règle | En jeu | Statut |
 |---|---|---|
-| Naissances | À chaque nouveau mois : un marcassin par meute qui compte au moins deux adultes et moins de 6 sangliers ; un lapereau ou un faon par couple d'adultes, jusqu'à 10 lapins et 8 cerfs sur la carte. Lapins et cerfs vivent seuls sur la carte : le « groupe » est l'espèce entière, d'où un petit par couple. | 🟢 · 🟡 valeurs |
+| Naissances | À chaque période de vie (30 minutes de jeu, 6 mois du calendrier) : un marcassin par meute qui compte au moins deux adultes et moins de 6 sangliers ; un lapereau ou un faon par couple d'adultes, jusqu'à 10 lapins et 8 cerfs sur la carte. Lapins et cerfs vivent seuls sur la carte : le « groupe » est l'espèce entière, d'où un petit par couple. | 🟢 · 🟡 valeurs |
 | Le petit | Il naît à 60 % de la taille, 40 % des PV et 30 % de la nourriture d'un adulte ; tout monte avec lui, et il est adulte en 2 mois. Il suit sa mère, n'attaque pas et fuit. Son nom : marcassin, lapereau, faon. | 🟢 |
 | Couleurs | Marcassin roux clair rayé de beige, faon tacheté de blanc et sans bois, lapereau au pelage plus clair (question 18). Au nouveau style, dessinés avec les adultes par `tools/pixel-art/make_animals_v2.py` (mêmes modèles, autres robes). | 🟢 |
 | Tirages du petit | Potentiel et espérance de vie, comme tout personnage. | 🟢 |
@@ -84,7 +84,7 @@ Validé par le PO ; les valeurs se régleront en test.
 Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en version réduite de l'adulte, avec une couleur adaptée : pelage roux clair rayé de beige, comme les vrais marcassins ; faon tacheté de blanc 🟢 (question 18, `boarlet_*.png`, `fawn_*.png`, `kit_*.png`).
 
 ## 4.3 Lapin — Sprint 12 (#51, lot 3)
-🟢 En jeu depuis le sprint 12 : `Rabbit` (`scenes/entities/rabbit.gd`), sur le socle commun du petit gibier `SmallGame`. Dessins de profil (repos en broutant, bonds, chute, carcasse entière puis entamée) au nouveau style, tirés d'un modèle en volume par `tools/pixel-art/make_animals_v2.py` (images de 16 × 14, échelle 1). À l'échelle (#127) : 30 cm, oreilles comprises 🟢. Au doigt, un animal se touche dans un carré d'au moins 44 pixels d'écran, quel que soit le zoom ; à la souris, seulement sur son dessin 🟢. 4 lapins au départ, à 5 tuiles au moins de la Maison commune 🟡.
+🟢 En jeu depuis le sprint 12 : `Rabbit` (`scenes/entities/rabbit.gd`), sur le socle commun du petit gibier `SmallGame`. Dessins de profil (repos en broutant, bonds, chute, carcasse entière puis entamée) au nouveau style, tirés d'un modèle en volume par `tools/pixel-art/make_animals_v2.py` (images de 16 × 14, échelle 1). À l'échelle (#127) : 30 cm, oreilles comprises 🟢. Au doigt, un animal se touche dans un carré d'au moins 44 pixels d'écran, quel que soit le zoom ; à la souris, seulement sur son dessin 🟢. 8 lapins au départ, à 7 tuiles au moins de la Maison commune 🟡.
 
 | Caractéristique | Prévu | Source |
 |---|---|---|
@@ -96,7 +96,7 @@ Le petit du sanglier. Voir le renouvellement de la faune plus haut. Sprites en v
 | Petit | Lapereau (#69) | #69 |
 
 ## 4.4 Cerf — Sprint 12 (#51, lot 3)
-🟢 En jeu depuis le sprint 12 : `Deer` (`scenes/entities/deer.gd`), mêmes règles que le lapin. À l'échelle (#127) : 1,75 m, bois compris 🟢. Au nouveau style, tiré de `tools/pixel-art/make_animals_v2.py` (images de 80 × 60, échelle 1). 3 cerfs au départ, à côté d'un arbre, à 5 tuiles au moins de la Maison commune 🟡.
+🟢 En jeu depuis le sprint 12 : `Deer` (`scenes/entities/deer.gd`), mêmes règles que le lapin. À l'échelle (#127) : 1,75 m, bois compris 🟢. Au nouveau style, tiré de `tools/pixel-art/make_animals_v2.py` (images de 80 × 60, échelle 1). 6 cerfs au départ, à côté d'un arbre, à 7 tuiles au moins de la Maison commune 🟡.
 
 | Caractéristique | Prévu | Source |
 |---|---|---|

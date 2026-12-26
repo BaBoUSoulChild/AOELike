@@ -41,7 +41,7 @@ Depuis le sprint 7, un ticket de jeu n'est fini que s'il apporte :
 | Mesure | Unité | Repère |
 |---|---|---|
 | Échelle | le **mètre** (#124, `resources/echelle.cfg`) | Vraies proportions, « réalisme lisible » (décision du PO, 16/12). Au zoom 1, un mètre fait 30 pixels de haut : un humain de 1,65 m fait 50 pixels. 🟢 |
-| Distance | le **mètre** ; la grille compte en **tuiles** de 3 m de côté, des losanges de 128 × 64 pixels | Une distance se mesure au sol, dans la grille, jamais en pixels d'écran. La carte fait 32 × 32 tuiles (96 m) pour l'instant 🟢 ; 192 × 192 tuiles (576 m) au sprint 15 🔵. |
+| Distance | le **mètre** ; la grille compte en **tuiles** de 3 m de côté, des losanges de 128 × 64 pixels | Une distance se mesure au sol, dans la grille, jamais en pixels d'écran. La carte fait 192 × 192 tuiles (576 m) depuis le sprint 15 🟢 ; les tests automatiques jouent sur 32 × 32. |
 | Vitesse | mètres par seconde (m/s) au sol, la même dans toutes les directions (#124) | 4 m/s, la vitesse du villageois : une tuile en trois quarts de seconde. Avant #124, la vitesse se comptait en pixels d'écran, et l'on allait deux fois plus vite vers le bas de l'écran que vers la droite. 🟢 |
 | Temps court | secondes et minutes de jeu, données en vitesse normale | Récolte, production, fatigue, entraînement. La vitesse de jeu les accélère autant que le calendrier, comme dans Age of Empires II (#57). |
 | Temps long | le **mois de jeu** | 30 minutes en vitesse normale, 15 en rapide, 60 en lente (#57). Âge, santé, alimentation. |

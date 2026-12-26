@@ -155,11 +155,11 @@ Réglages dans `resources/vie.cfg` (`[sante]`) et `resources/distances.cfg` (`[v
 - ×2 au repos, inactif, ou à 18 m ou moins du centre de la Maison commune ; ×5 à l'hôpital (#119, `docs/05`), même en mauvaise santé.
 - Pas de guérison au combat : tant qu'il frappe, et 10 s après chaque coup reçu.
 - La fiche dit « PV 18 / 40 · guérit » (ou « · blessé » quand rien ne guérit) ; un grand blessé remis sur pied : narrateur `gueri` et bulle `gueri`.
-- La Médecine (#85) accélérera la guérison : pas encore faite ⚪. Les animaux gardent la guérison de #68 (hors périmètre).
+- La technique Médecine (#85) accélère la guérison 🟢 (`Techniques.factor("guerison")` dans `scripts/life.gd`). Les animaux gardent la guérison de #68 (hors périmètre).
 
 Affichage 🟢 : la ligne « Santé ♥ 78 % ↑ » de la fiche (la flèche suit sa pente du moment, en orange sous 30 %).
 
-Alimentation 🟢 (décision du PO : la nourriture entretient la santé) : au début de chaque mois du calendrier, chaque humain prend 10 de nourriture dans le stock 🟡. Sans stock, il a faim : toast « Le village a faim : 3 sans nourriture » et le narrateur (`faim`). Sous 2 mois de réserve, toast « Nourriture : 1 mois de réserve ». Le bandeau montre la consommation à côté du compteur : « −50/mois ».
+Alimentation 🟢 (décision du PO : la nourriture entretient la santé) : au début de chaque période de vie (30 minutes de jeu, soit 6 mois du calendrier), chaque humain prend 10 de nourriture dans le stock 🟡. Sans stock, il a faim : toast « Le village a faim : 3 sans nourriture » et le narrateur (`faim`). Sous 2 mois de réserve, toast « Nourriture : 1 mois de réserve ». Le bandeau montre la consommation à côté du compteur : « −50/mois ».
 
 ### En souffrance (#68)
 🟢 En jeu depuis le sprint 13. Conséquences validées par le PO le 16 décembre (question 13).
@@ -179,7 +179,7 @@ Ce que cela change concrètement 🟢 :
 | Il en sort | Dès que la cause disparaît : repos (le mieux, dans une maison), nourriture, PV qui remontent. |
 
 ### Humeur aujourd'hui (#83)
-🟢 En jeu, sans effet sur le jeu pour l'instant : ses conséquences viendront avec #88. Les valeurs sont validées 🔵 (décision 35).
+🟢 En jeu. Ses effets sur le travail, le refus, la grève et les départs sont décrits à la [section suivante](#humeur-88). Les valeurs sont validées par le PO (décision 35).
 
 - De 0 à 100. Sans aucun ressenti : 70. **Content** dès 60, **neutre** de 35 à 60, **mécontent** sous 35.
 - Elle s'affiche dans le panneau de sélection : un petit visage (vert et souriant, jaune, rouge et triste) à côté du prénom, et le mot sur la ligne « Humeur ».
@@ -192,7 +192,7 @@ Ce que cela change concrètement 🟢 :
 | Deuil | un villageois meurt : tout le village | −25 | 60 s de jeu |
 | Joie | un animal abattu à moins de 400 pixels de lui | +20 | 30 s de jeu |
 
-Un même ressenti qui revient relance sa durée et s'additionne, jusqu'à deux fois son effet. Les suivants viendront avec leurs tickets : fatigue (#65), faim (#68), froid (#57), vieillesse (#64).
+Un même ressenti qui revient relance sa durée et s'additionne, jusqu'à deux fois son effet. La fatigue, la faim, le froid et la maladie comptent aussi, tant que leur cause dure : voir la section suivante.
 
 ### Humeur (#88)
 🟢 **En jeu** (sprint 13). Réglages dans `resources/vie.cfg`, section `[humeur]` ; règles dans `scripts/mood.gd` et `scenes/game/game.gd` (partie « L'humeur change le jeu »).

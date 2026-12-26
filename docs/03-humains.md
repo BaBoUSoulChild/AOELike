@@ -26,7 +26,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
   - Filles : Nolwenn, Maïwenn, Soazig, Katell, Annaig, Klervi, Bleuenn, Gwenola, Enora, Tifenn, Sterenn, Aziliz, Morgane, Gwenaëlle, Gwendoline, Gaïd, Awen.
   - 🟢 Chaque humain est un garçon ou une fille, une chance sur deux, quelle que soit sa classe, et reçoit un prénom de la liste correspondante. Sa classe s'accorde dans le panneau (« Villageoise », `nom_feminin` dans `resources/classes.cfg`). L'apparence reste la même au début ; des variantes viendront plus tard dans l'atelier.
   - Les Vikings et le Japon féodal auront leurs propres prénoms (#91).
-- **Alimentation** 🔵 (#68) : 10 de nourriture par humain et par mois, prise dans le stock. Activée quand les baies et les fermes existeront (#71).
+- **Alimentation** 🟢 (#68) : 10 de nourriture par humain et par période de vie (30 minutes de jeu, 6 mois du calendrier), prise dans le stock.
 - **Âge, fatigue, santé, humeur, entraînement** : voir [Caractéristiques](02-caracteristiques.md#24-les-jauges-qui-changent-en-cours-de-partie).
 - **Parole** 🟢 (#83) : bulles de ressenti, réponses aux ordres, phrase « comment je vais » au clic. Voir [Les bulles des personnages](09-interface-et-recits.md#les-bulles-des-personnages-83).
 - **Humeur** 🟢 (#83) : affichée dans le panneau. Voir [Humeur aujourd'hui](02-caracteristiques.md#humeur-aujourdhui-83).
@@ -61,10 +61,10 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Intelligence | 4 | — | #62 |
 | Récolte | **10 par coup** (9 à 11 selon le villageois), un coup toutes les **1,5 s** | — | #62 |
 | Capacité de transport | **30** : le dernier coup s'arrête à 30, jamais plus | — | |
-| Endurance | 5 | ralentit la fatigue 🔵 | #62, #65 |
+| Endurance | 5 ; ralentit la fatigue 🟢 | — | #62, #65 |
 | Vitesse | **4 m/s** au sol (3,6 à 4,4 selon le villageois), dans toutes les directions (#124) | — | #62 |
 | Courage | tiré à la naissance, une chance sur deux, définitif : **courageux** (riposte) ou **peureux** (s'abrite). Affiché dans son panneau, en vert ou en orange | — | #39, #62 |
-| Potentiel | tiré à la naissance (0 à 0,10), sans effet encore | fait progresser l'intelligence 🔵 | #64 |
+| Potentiel | tiré à la naissance (0 à 0,10) ; il fait progresser l'intelligence avec l'âge et les forces avec la pratique 🟢 | — | #64 |
 | Réparation | **0,5 PV/s** (0,45 à 0,55 selon le villageois), un coup de marteau par seconde : une Maison commune de 600 PV en 20 minutes. Payée en bois au fur et à mesure. Lenteur confirmée par le PO après la recette du 15/12 : l'artisan (#54) répare 10 fois plus vite. Le narrateur annonce la vitesse de la classe (0,5) | — | #45, #108 |
 | Fondations qu'il bâtit | autour de 25 % 🟢 | — | #53, #55 |
 | Entretien | **6 % par minute** (0,1 % par seconde), payé avec les matériaux du bâtiment, après la réparation, avec le même clic droit 🟢 | — | #55 |
@@ -285,15 +285,15 @@ Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec p
 | Prix de la recrue | Le prix normal de sa classe et son temps de production ; sans les ressources, le toast habituel le dit et la recrue n'est pas lancée. | 🟢 |
 | Renouveler les anciens | Bouton de la Maison commune « Renouveler les anciens (N) » : tous les trop vieux partent, leurs remplaçants entrent en production tant que les ressources suffisent. Toast de bilan « Renouvellement : 3 retraites, 2 remplaçants en production ». | 🟢 |
 | Renouvellement automatique | Case de la Maison commune : chaque personnage qui devient trop vieux part aussitôt et se fait remplacer. | 🟢 |
-| Deuil | Une retraite n'entraîne pas de deuil ; le petit moment de fête viendra avec l'humeur (#88). | 🟢 pas de deuil · 🔵 fête |
+| Deuil | Une retraite n'entraîne pas de deuil. Un petit moment de fête au départ d'un ancien est décidé, mais pas encore fait : la fête du village (#88) ne se déclenche pas pour une retraite. | 🟢 pas de deuil · 🔵 fête |
 | Narration | « Après une vie de labeur, Erwan prend sa retraite. » ; bulle d'au revoir ; article « Retraite et renouvellement ». | 🟢 |
-| Ennemi | La faction ennemie renouvellera aussi ses anciens, quand elle existera (#81). | 🔵 plus tard |
+| Ennemi | Le camp ennemi ne vieillit pas. Il renouvellera ses anciens avec la vraie IA (#81). | 🔵 plus tard |
 
 ## 3.9 Unités ennemies — Sprint 16 (#56, #79)
 - **Pour le MVP** 🟢 : des ennemis préconfigurés, soldats et chevaliers aux mêmes caractéristiques que ceux du joueur (`classes.cfg`), dans le camp « ennemi » (#56).
 - **À terme** 🔵 : la symétrie d'Age of Empires II. Chaque camp, joueur, ennemi ou allié, a les mêmes unités, les mêmes bâtiments et les mêmes règles. Un adversaire ou un allié est tenu par une IA qui fait la même chose que le joueur, et plus tard peut-être par un autre joueur (#81, #93).
 - 🟢 Recolorés automatiquement à la couleur de leur camp (rouge), pour ne pas tout redessiner ; les soldats et chevaliers du joueur portent son bleu (décision 55).
-- 🟢 Ils attaquent les personnages et les bâtiments du joueur, chantiers compris ; un coup sur un mur ne retire que 25 % des dégâts 🔵. Viser la bibliothèque en priorité 🔵 viendra avec elle (#85).
-- 🟢 Pour le MVP, ils n'ont pas de vie au village : ni âge, ni faim, ni fatigue. Les mêmes règles que le joueur (âge, fatigue, santé, renouvellement) viendront avec la vraie IA 🔵 (#81, #89).
+- 🟢 Ils attaquent les personnages et les bâtiments du joueur, chantiers compris ; un coup sur un mur ne retire que 25 % des dégâts 🔵. Viser la bibliothèque en priorité 🔵 reste à faire (#81).
+- 🟢 Ils n'ont pas de vie au village : ni âge, ni faim, ni fatigue. Les mêmes règles que le joueur (âge, fatigue, santé, renouvellement) viendront avec la vraie IA 🔵 (#81, #89).
 - 🟢 Vigilance (#56) : les soldats, archers et chevaliers, du joueur comme de l'ennemi, attaquent d'eux-mêmes l'ennemi qu'ils voient quand ils sont arrêtés, jamais la faune.
 - Voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md).

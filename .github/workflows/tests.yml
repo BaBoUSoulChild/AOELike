@@ -21,6 +21,11 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      # Liens, fichiers cités, prix et PV des pages : quelques secondes, donc
+      # avant de télécharger Godot (#307).
+      - name: Contrôler la documentation
+        run: python3 -B tools/docs/check_docs.py
+
       - name: Download Godot 4.3 headless
         run: |
           wget -q https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip

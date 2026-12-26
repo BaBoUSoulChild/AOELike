@@ -90,7 +90,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - Code : `game.set_scout_open`, `is_scout_open`, `units_of_class`, `scout_total`, `select_next_of_class`, `SCOUT_CLASSES` ; tests : `test_binoculars`, `test_idle`.
 
 ### Les icônes d'action (#151)
-🟢 En jeu depuis le sprint 18 (`scenes/world/action_icons.gd`, dessins `tools/pixel-art/make_action_icons.py` 🟡 brouillons).
+🟢 En jeu depuis le sprint 18 (`scenes/world/action_icons.gd`, dessins `tools/pixel-art/make_action_icons_v2.py`).
 - Au-dessus de chacun de vos humains, une pastille crème bordée de bois rosé porte l'icône de ce qu'il fait (`Human.activity()`). Depuis le 19/12/2026 (choix du PO), elle montre ce qu'il vise et non son outil : planches (`bois`), briques de pierre (`pierre`), pépites (`or`), blocs bleutés (`metal`, le métal céleste, 22/12), panier (`baies`), poisson (`poisson`, #224), gerbe (`ble`, un champ), cuisse de gibier (`viande` : chasse, ou viande d'une bête abattue), charpente (`chantier`), maison rapiécée (`reparation` : réparer, entretenir), écu fendu (`ennemi`), mur en feu (`siege` : attaque d'un bâtiment), mannequin de paille (`entrainement`), zzz sous la lune (`repos`). Rien pour un humain sans ordre ou qui marche. La tâche de la fiche courte suit la même clé (`SelectionPanel.TASK_WORDS` : « taille la pierre », « moissonne », « chasse », « répare »…).
 - Même taille à l'écran à tous les zooms (pastille de 12 pixels de rayon, icône de 18 × 18 montrée à l'échelle 1, `tools/pixel-art/make_action_icons_v2.py`) ; en vue de loin, en haut à droite du médaillon du personnage.
 - Réglage « Icônes » (écran titre) ou « Icônes d'action » (menu de la partie) pour les cacher.
@@ -193,30 +193,22 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 
 - **Menu « Construire »** : avec les deux bâtiments de la rive (sprint 23), 21 lignes ; quand elles ne tiennent plus à l'écran, les lignes se resserrent (`BuildMenu.set_compact`) avant de passer sur deux colonnes ou à côté de la fiche 🟢.
 
-## 9.4 Ce qui est prévu
+## 9.4 Fiches, objectifs, Histoire et réglages
 
 ### Panneau de sélection
-Ce qu'il affichera, ticket par ticket 🟡 :
+🟢 En jeu. Le contenu de la fiche est décrit au [§ 9.2](#92-écran-de-jeu-aujourdhui), lignes « Fiche du personnage » et « Panneau du bâtiment ».
 
 | Pour un personnage | Pour un bâtiment |
 |---|---|
-| Prénom 🟢 (#83) | Points de vie 🟢 (#38, #53) |
-| Caractéristiques (#62), avec des flèches de hausse ou de baisse (#64) | Matériau, bois ou pierre 🟢 (#70) |
-| Barre de vie, barre de fatigue (#38, #65) | Fondations 🟢 (#53) ; entretien et dégâts subis 🟢 (#55) |
-| Âge, potentiel en étoiles, mention « âgé » ou « trop vieux pour travailler » (#64, #89) | File de production 🟢 (#53, #61) |
-| Santé, par un cœur (#68) | |
-| Humeur, par un petit visage 🟢 (#83) | |
-| Tempérament : « courageux » en vert, « peureux » en orange 🟢 (#39) | |
-| Boutons : s'entraîner (#66), mettre à la retraite (#89) | |
+| Prénom, classe, tâche en cours, visage de l'humeur (#83) | Points de vie et état (#38, #53) |
+| Caractéristiques, avec leurs flèches de hausse ou de baisse (#62, #64) | Matériau, bois ou pierre (#70) |
+| Points de vie et fatigue (#38, #65) | Fondations (#53) ; entretien et dégâts subis (#55) |
+| Âge, potentiel, mention « trop vieux » (#64, #89) | File de production (#53, #61) |
+| Santé, par un cœur (#68) ; tempérament (#39) | Ses occupants : chercheurs, forgeron, astronome, patients |
+| Boutons : s'entraîner (#66), mettre à la retraite (#89) | Boutons : entretenir, reprendre les fondations, renforcer (#155, #55) |
 
-### Bandeau, plus tard
-🔵 Proposé, à régler.
-
-- Compteurs de métal céleste (#77), de pièces (#87). Ceux de la nourriture (#52) et de la pierre (#70) sont en jeu.
-- Consommation de nourriture à côté de son compteur (#68).
-- L'horloge, la date (#57) et l'icône de la météo (#58) sont en jeu.
-- Humeur moyenne du village (#88).
-- Boutons « Sonner l'alarme » (#60) et « Renouveler les anciens » (#89).
+### Bandeau
+🟢 En jeu : bois, pierre, or, nourriture et sa consommation (#68), métal céleste (#77), pièces (#87), population, visage de l'humeur du village (#88). Le bouton « Alarme » (#60) est en bas, « Renouveler les anciens » (#89) dans la fiche de la Maison commune.
 
 ### Objectif et écran de fin
 🟢 En jeu (#79, #145).
@@ -228,7 +220,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
   - L'objectif tient dans 260 pixels de large et passe à la ligne avant l'horloge (recette du sprint 20).
 - **Village paisible** : objectif 20 habitants, 3 maisons et 1 ferme 🔵 (décision 61). Une maison ou une ferme compte terminée et debout ; les habitants sont la population. Chaque partie atteinte est saluée une fois (toast, récit `objectif_partie`) ; tout atteint, c'est la victoire. Pas de vagues ; défaite si la Maison commune tombe (meutes, usure). Dans tous ces modes, défaite aussi quand il ne reste plus un habitant et plus de quoi en faire venir (aucun bâtiment debout qui produise et dont on puisse payer le prix, personne dans une file ; demande du PO du 20/12).
 - **Écran de fin**, commun à tous les modes (`EndScreen`) : « Victoire ! » ou « Défaite » (« Le village a disparu » en mode Cataclysme), la raison, puis le bilan : durée, mode (et difficulté), vagues repoussées et ennemis abattus en Survie, bâtiments du camp détruits, attaques sorties et repoussées en Conquête, barques ennemies coulées s'il y en a (#230), habitants, recrues et morts, bâtiments construits, et le dernier grand moment de la chronique. Boutons « Rejouer cette carte » (même graine) et « Écran titre ». Le jeu est en pause derrière.
-- **Cataclysme** 🟢 (demande du PO du 20/12, pour tester) : ni vagues, ni camp, ni objectif, ni apocalypse tirée au sort. Après « Alarme », un bouton « Cataclysme » ouvre et ferme le panneau « Déclencher un cataclysme » (`CataclysmPanel`, en bas à gauche, ouvert au départ ; le narrateur l'évite) : le type (un bouton par apocalypse en jeu, le séisme pour l'instant), la force de 1 à 5 (3 par défaut), « Avec ses signes » (10 s avant, coché) et « Déclencher au centre de l'écran ». Un seul à la fois : le bouton est grisé et le panneau compte les secondes jusqu'au choc. Sans objectif, la chute de la Maison commune n'arrête pas la partie ; quand il ne reste plus personne ni moyen d'en faire venir, l'écran de fin « Le village a disparu » propose « Rejouer cette carte » (décision du PO du 20/12).
+- **Cataclysme** 🟢 (demande du PO du 20/12, pour tester) : ni vagues, ni camp, ni objectif, ni apocalypse tirée au sort. Après « Alarme », un bouton « Cataclysme » ouvre et ferme le panneau « Déclencher un cataclysme » (`CataclysmPanel`, en bas à gauche, ouvert au départ ; le narrateur l'évite) : le type (un bouton par apocalypse : séisme, tornade, météorites, tsunami), la force de 1 à 5 (3 par défaut), « Avec ses signes » (10 s avant, coché) et « Déclencher au centre de l'écran ». Un seul à la fois : le bouton est grisé et le panneau compte les secondes jusqu'au choc. Sans objectif, la chute de la Maison commune n'arrête pas la partie ; quand il ne reste plus personne ni moyen d'en faire venir, l'écran de fin « Le village a disparu » propose « Rejouer cette carte » (décision du PO du 20/12).
 - Récits `victoire`, `defaite`, `objectif_paisible` ; article d'encyclopédie « Les modes de jeu ».
 
 ### Le mode Histoire
@@ -245,8 +237,8 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 | 1 | Le début | 60 | 5 | 🟢 |
 | 2 | Après l'entraînement avec les soldats | 70 | 6 | 🟢 |
 | 3 | Avant l'assaut, l'épée en main | 90 | 8 | 🟢 |
-| 4 | La fin du chapitre 2 | 130 | 10 | 🔵 avec ses dernières quêtes |
-| 5 | La fin du chapitre 3 | 160 | 11 (3 tant qu'il n'a plus d'épée) | 🔵 |
+| 4 | La fin du chapitre 2 (quête `sil_te_plait`) | 130 | 10 | 🟢 |
+| 5 | La fin du chapitre 3 | 160 | 11 | 🔵 |
 | 6 | La fin du chapitre 4 | 190 | 12 | 🔵 |
 | 7 | La fin du chapitre 5 | 205 | 13 | 🔵 |
 | 8 | La fin de l'histoire | 220 | 14 | 🔵 |
@@ -324,7 +316,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 - **L'îlot aux pierres** (`resources/ilot.cfg`) : graine 61, 80 × 80 tuiles, une île d'une trentaine de tuiles au milieu de la mer, le camp de Kevin, pas de village. Il n'est sur la carte qu'à partir de la quête 6. À l'aller, toute l'armée embarque, sans choix à faire ; au retour, personne ne reste sur place. Le camp pris reste en ruine.
 
 ### Réglages du menu
-🔵 Proposé, à régler.
+🟢 En jeu.
 
 | Réglage | Choix | Source |
 |---|---|---|
@@ -335,7 +327,7 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 | Icônes d'action | affichées (par défaut), cachées — 🟢 en jeu, sur l'écran titre (« Icônes ») et dans le menu de la partie (« Icônes d'action ») ; gardé d'une partie à l'autre (voir [Les icônes d'action](#les-icônes-daction-151)) | #151 |
 | Apocalypses | jamais, rares, normales, fréquentes — 🟢 en jeu, sur l'écran titre (« Rares » par défaut), avec la fréquence de chacun ; gardé d'une partie à l'autre ; la partie sauvée garde le sien | #60 |
 | Son | musique : coupée, douce, normale (par défaut), forte ; bruitages : coupés, doux, normaux, forts ; nature (oiseaux, grillons, pluie, vent) : comme la musique — 🟢 en jeu, sur l'écran titre et dans le menu de la partie ; gardés d'une partie à l'autre (voir [La musique et les bruitages](13-musique-et-bruitages.md)) | #59 |
-| Difficulté | facile, normale, difficile | #79 |
+| Difficulté | facile, normale, difficile (Survie et Conquête) — 🟢 en jeu, sur l'écran titre | #79 |
 | Climat | au lancement de la partie 🔵 — 🟢 en jeu, sur l'écran titre : tempéré ; méditerranéen, tropical, désertique et nordique grisés, « bientôt » ; gardé d'une partie à l'autre | #72 |
 | Graine de la carte | écran titre, réglages : un nombre (vide : au hasard) ; affichée dans le menu de la partie avec « Rejouer cette carte » ; pas gardée d'une session à l'autre 🟢 | #132 |
 | Impôts | de 0 à 30 %, 10 % par défaut — 🟢 en jeu, dans la fiche du marché et non dans le menu, une fois la Monnaie découverte ; gardés avec la partie | #87 |
@@ -402,7 +394,7 @@ Ce que le narrateur raconte aujourd'hui :
 | Maison commune détruite | Ce que cela change ; une ruine ne se répare pas | — | oui |
 | Autre bâtiment détruit (#53) | Il n'en reste qu'une ruine ; un chantier détruit disparaît | — | oui |
 
-Exemple, plus tard : « La caserne n'est plus entretenue depuis longtemps. Ses murs fragilisés subiront deux fois plus de dégâts. »
+Exemple : « La caserne n'est plus entretenue depuis longtemps. Ses murs fragilisés subiront deux fois plus de dégâts. »
 
 ### Les bulles des personnages (#83)
 🟢 En jeu. Les valeurs marquées 🔵 sont à régler par le PO.
@@ -435,21 +427,11 @@ Ce qu'ils disent aujourd'hui :
 | Animaux | le sanglier charge ; un animal craintif fuit | « !! » en rouge ; « ! » | « !! » | 6 s |
 | Froid (#57) | la nuit tombe : le premier humain loin des bâtiments | « Brrr, il gèle… », « J'ai les doigts gelés ! » | | 60 s |
 
-Ce qui viendra avec les tickets suivants 🔵 :
-
-| Ressenti | Déclencheur | Exemple |
-|---|---|---|
-| Fatigue | fatigue au-dessus de 80 % (#65) | « Je n'en peux plus… » |
-| Faim | stock de nourriture vide (#68) | « Le ventre vide, on ne coupe pas de bois ! » |
-| Mécontentement | trop de travail, faim (#88) | « On nous traite comme des bêtes de somme ! » |
-| Vieillesse | personnage âgé (#64) | « Mes vieux os ne me portent plus. » |
-| Fierté | bâtiment terminé (#53), découverte (#85) | « Regardez ce que nous avons bâti ! » |
+La fatigue, la faim, le mécontentement, la vieillesse et la fierté ont aussi leurs bulles 🟢 (sections `[bulles.…]` de `resources/recits.cfg`).
 
 L'humeur, ses ressentis et ses valeurs : voir [Humeur aujourd'hui](02-caracteristiques.md#humeur-aujourdhui-83).
 
 ### L'encyclopédie (#84)
-| Règle | Valeur | Statut |
-|---|---|---|
 🟢 En jeu.
 
 | Règle | Valeur | Statut |
@@ -457,10 +439,9 @@ L'humeur, ses ressentis et ses valeurs : voir [Humeur aujourd'hui](02-caracteris
 | Accès | Le bouton « Encyclopédie » de l'écran titre ; le bouton « Encyclopédie » en jeu, en haut à droite ; le lien « En savoir plus → » sous les textes de première fois du narrateur, et à chaque ligne de la chronique. | 🟢 |
 | Lisible | En entier dès le début. | 🔵 🟢 |
 | Fenêtre | Au centre de l'écran : le sommaire par thème à gauche, l'article à droite. Un clic sur un titre ou sur un lien ouvre l'article. Un titre trop long passe à la ligne dans le sommaire (#115). En jeu, la partie est en pause pendant la lecture ; fermée, on retrouve ce qu'on lisait avant (la chronique, par exemple). | 🟢 |
-| Thèmes aujourd'hui | **Le village** : bien commencer, la population. **Les humains** : le villageois, les caractéristiques, le combat, courageux ou peureux, l'humeur. **Les animaux** : le sanglier, lapins et cerfs (la chasse, #51). **Les ressources** : le bois, l'or, la nourriture. **Les bâtiments** : la Maison commune, la maison, la construction, la réparation. **Le monde** (#57, #51) : le calendrier et la vitesse de jeu, le jour et la nuit, le climat et les saisons (#72), la météo (#58), le monde vivant, les sentiers (#97). | 🟢 |
-| Thèmes à venir | Les apocalypses (#60), le savoir (#85), l'ennemi (#79), avec leurs tickets. | 🟡 |
+| Thèmes | Dix thèmes, 83 articles : le village, les humains, les animaux, les ressources, les bâtiments, la pêche et la mer, le savoir, l'ennemi, les apocalypses, le monde. L'ordre est dans `resources/encyclopedie/sommaire.cfg`. | 🟢 |
 | Article | Ce que c'est, comment ça marche, ce que ça change, comment en tirer parti. Illustré avec les dessins de l'atelier. Les articles se renvoient l'un à l'autre par des liens. | 🟢 |
-| Chiffres | Lus dans les fichiers de réglages (`resources/classes.cfg`) et les réglages du jeu, au moment de la lecture : ils restent toujours exacts. | 🟢 |
+| Chiffres | Lus dans les fichiers de réglages (`resources/*.cfg`) et les réglages du jeu, au moment de la lecture : ils restent toujours exacts. | 🟢 |
 | Rangement | Un fichier texte par article dans `resources/encyclopedie/`, et leur ordre dans `sommaire.cfg`. Le PO les relit et les corrige directement sur GitHub, qui les affiche mis en forme. Le mode d'emploi est en tête de `scripts/encyclopedia.gd`. | 🟢 |
 | Page web | Option, plus tard : la même encyclopédie publiée avec le jeu, lisible sans jouer. | 🟡 |
 

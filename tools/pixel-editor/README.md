@@ -68,7 +68,7 @@ directement, sinon le repo et l'artefact divergent.
 ## Ébauches de Claude
 
 Quand Claude prépare une ébauche de sprite, il la dépose dans `bases/` sous le
-nom du sprite du jeu (par exemple `bases/villager.png`), aux mêmes dimensions.
+nom du sprite du jeu (par exemple `villager.png`), aux mêmes dimensions.
 Le bouton « Charger la base de Claude » apparaît alors sur ce sprite et copie
 l'ébauche dans la grille pour la retoucher. Une fois le sprite intégré au jeu,
 l'ébauche est retirée de `bases/`.

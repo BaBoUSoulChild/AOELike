@@ -73,7 +73,7 @@ Chaque mois, une [lettre](newsletter/README.md) résume les nouveautés, les cho
 | Métal céleste | Stock | 🟢 en jeu (#77, #86) | 20/12 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
 | Pièces, trésor, marchand de passage | Stock | 🟢 en jeu (#87) | sprint 25 | [Commerce](10-ennemi-savoir-commerce.md#103-monnaie-et-commerce) |
 | Cours des ressources, krach, impôts | Commerce | 🟢 en jeu (#87, valeurs 🟡) | sprint 26 | [Commerce](10-ennemi-savoir-commerce.md#le-cours-des-ressources-sprint-26) |
-| Arbre (cinq espèces, trois tailles), souche | Point de ressource | 🟢 en jeu (#126, #136) | — | [Ressources](06-ressources.md#arbre) |
+| Arbre (six espèces, trois tailles), souche | Point de ressource | 🟢 en jeu (#126, #136) | — | [Ressources](06-ressources.md#arbre) |
 | Rocher d'or | Point de ressource | 🟢 en jeu | — | [Ressources](06-ressources.md#rocher-dor) |
 | Carcasse | Point de ressource | 🟢 en jeu (#52) | Sprint 8 | [Ressources](06-ressources.md#carcasse) |
 | Carrière de pierre | Point de ressource | 🟢 en jeu (#70) | Sprint 10 | [Ressources](06-ressources.md#carrière-de-pierre) |
@@ -88,13 +88,13 @@ Chaque mois, une [lettre](newsletter/README.md) résume les nouveautés, les cho
 | Saisons, climats, météo | Monde | 🟢 en jeu : météo (#58), climat tempéré et saisons (#72) | Sprint 12 | [Monde](07-carte-temps-monde.md#74-les-saisons-et-les-climats-72) |
 | Eau : la mer sur un bord et des lacs | Monde | 🟢 en jeu (#73, décision 90) | 21/12 | [Monde](07-carte-temps-monde.md#71-la-carte) |
 | Barque de pêche, navire de transport, navire de guerre | Bateau | 🟢 en jeu (#223, #225 à #227) | Sprint 23 | [Monde](07-carte-temps-monde.md#78-les-bateaux-sprint-23-223-à-229) |
-| Îlots au large | Monde | fait (#228, sprint 23) | — | [Monde](07-carte-temps-monde.md#les-îlots-228-décision-99) |
+| Îlots au large | Monde | 🟢 en jeu (#228) | Sprint 23 | [Monde](07-carte-temps-monde.md#les-îlots-228-décision-99) |
 | Séisme | Apocalypse | 🟢 en jeu (#74) | Sprint 19 | [Apocalypses](08-apocalypses.md#84-le-séisme-dans-le-jeu-sprint-19) |
 | Pluie de météorites | Apocalypse | 🟢 en jeu (#77, décision 89) | 20/12 | [Apocalypses](08-apocalypses.md#87-la-pluie-de-météorites-dans-le-jeu-77) |
 | Tornade | Apocalypse | 🟢 en jeu (#75, décision 89) | 20/12 | [Apocalypses](08-apocalypses.md#86-la-tornade-dans-le-jeu-75) |
 | Tsunami | Apocalypse | 🟢 en jeu (#76, décision 89) ; limon et coquillages (#285, #286) | 21/12, sprint pilote | [Apocalypses](08-apocalypses.md#88-le-tsunami-dans-le-jeu-76) |
 | Modes Survie et Village paisible, écran de fin | Partie | 🟢 en jeu (#79, #145) | Sprint 16 | [Interface](09-interface-et-recits.md#objectif-et-écran-de-fin) |
-| Mode Histoire (la démonstration : ville bâtie et quêtes d'Ewen) | Partie | 🟢 en jeu, dix quêtes (demandes du PO du 22/12), puis les quatre premières du chapitre 2 (#269), les niveaux d'Ewen (décisions 114 et 116) et la carte du monde (#270) | — | [Interface](09-interface-et-recits.md#le-mode-histoire) |
+| Mode Histoire (la démonstration : ville bâtie et quêtes d'Ewen) | Partie | 🟢 en jeu, dix quêtes (demandes du PO du 22/12), puis les onze du chapitre 2 (#269), les niveaux d'Ewen (décisions 114 et 116) et la carte du monde (#270) | — | [Interface](09-interface-et-recits.md#le-mode-histoire) |
 | Mode Cataclysme (les apocalypses à la demande) | Partie | 🟢 en jeu (demande du PO du 20/12) | — | [Interface](09-interface-et-recits.md#objectif-et-écran-de-fin) |
 | Vagues d'attaque | Ennemi | 🟢 en jeu (#79) | Sprint 16 | [Ennemi](10-ennemi-savoir-commerce.md#les-vagues-79) |
 | Raid par la mer, port du camp ennemi | Ennemi | 🟢 en jeu (#230, décision 105) | 22/12 | [Ennemi](10-ennemi-savoir-commerce.md#le-raid-par-la-mer-230) |

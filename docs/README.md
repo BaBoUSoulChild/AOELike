@@ -2,7 +2,7 @@
 
 Ce dossier décrit **chaque objet du jeu et toutes ses caractéristiques**, pour la civilisation bretonne, la première (#91) : ce qui est déjà en jeu, ce que le PO a décidé, et ce qui reste proposé ou à définir. C'est la référence commune du PO et du développement : en cas de doute sur une règle ou un chiffre, c'est ici qu'on vérifie.
 
-État : à jour au 26 décembre 2026, avec le [sprint 26](HANDOFF.md#sprint-26--prix-et-impôts-314-2612) : le [cours des ressources](10-ennemi-savoir-commerce.md#le-cours-des-ressources-sprint-26), le [krach](10-ennemi-savoir-commerce.md#le-krach-sprint-26) et les [impôts](10-ennemi-savoir-commerce.md#les-impôts-sprint-26) (#87), avec le [sprint 25](HANDOFF.md#sprint-25--ranger-et-commercer-297-2512) : la [monnaie et le marchand de passage](10-ennemi-savoir-commerce.md#103-monnaie-et-commerce) (#87), les [sons de la nature](13-musique-et-bruitages.md#135-bis-la-nature-sprint-25) (#59) et les dessins rangés par civilisation (#91), avec le [sprint 24](HANDOFF.md#sprint-24--défendre-et-prévoir-292-2512) : la [palissade du village](05-batiments.md#palissade) (#193), l'[observatoire](05-batiments.md#observatoire) (#78) et la marche animée avec une charge (#48), avec les gros boutons « Poser » et « Annuler » au doigt (#207), le [limon fertile](05-batiments.md#ferme) (#285) et les [coquillages](06-ressources.md#opportunités-du-tsunami) (#286) après un tsunami, avec la [fluidité d'une grande ville](HANDOFF.md#la-fluidité-dune-grande-ville-259-2212) et de la vitesse rapide (#261), avec le [mode Histoire](09-interface-et-recits.md#le-mode-histoire) et le coucou d'Ewen à chaque quête (#264) et son chiot Bao (#266), les bannières précises et la musique des quêtes (#267), et le [début du chapitre 2](09-interface-et-recits.md#le-chapitre-2-de-lhistoire) (#269), avec [la carte du monde](09-interface-et-recits.md#la-carte-du-monde) et Port-Héron (#270), avec la pêche et la marine du sprint 23 ([pêche](06-ressources.md#pêche), [ports](05-batiments.md#port-de-pêche-225), [bateaux](07-carte-temps-monde.md#78-les-bateaux-sprint-23-223-à-229)), les coups d'outils expressifs ([3. Humains](03-humains.md)), toute l'interface à la charte de l'accueil ([12.7](12-direction-artistique.md#127-la-charte-graphique-de-linterface)), la forge du métal céleste ([forge](05-batiments.md#forge)), la bibliothèque et la recherche ([10.2](10-ennemi-savoir-commerce.md#102-recherche-et-développement), [bibliothèque](05-batiments.md#bibliothèque)), le tsunami et la digue ([8.8](08-apocalypses.md#88-le-tsunami-dans-le-jeu-76), [digue](05-batiments.md#digue)), l'eau sur la carte (la mer et des lacs, [7.1](07-carte-temps-monde.md#71-la-carte)), la pluie de météorites et le métal céleste ([8.7](08-apocalypses.md#87-la-pluie-de-météorites-dans-le-jeu-77)), la tornade ([8.6](08-apocalypses.md#86-la-tornade-dans-le-jeu-75)), la musique et les bruitages 8 bits ([13](13-musique-et-bruitages.md)), le nouveau style (tous les humains, tous les bâtiments et tout l'environnement redessinés, [direction artistique](12-direction-artistique.md)), le sprint 21 (« La sorcière de la forêt »), le sprint 20 (« Le camp ennemi » : le mode Conquête), le sprint 19 (« Apocalypses » : séisme, abri, sorcière), le sprint « Confort » (prénoms dans les toasts, guérison des blessés, hôpital), l'audit de la V1 en ligne (lisibilité : zoom de départ, silhouettes, tutoriel plus court, toasts, fiche courte, date, Maison commune, écran de chargement), après le sprint 18 (« Finitions V1 », PR #165) et le sprint 17 (« Première partie »). La passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
+État : à jour au 26 décembre 2026, après les sprints 26 (prix et impôts) et 27 (documentation). Ce que chaque sprint a apporté est dans le [journal](journal/README.md) ; la passation pour le développement est dans [HANDOFF.md](HANDOFF.md).
 
 ## Comment lire ces pages
 Chaque valeur porte un statut :
@@ -30,6 +30,10 @@ Les numéros comme #62 renvoient aux tickets GitHub. La feuille de route est le 
 11. [Registre des décisions](11-points-a-clarifier.md) : les questions ouvertes, le journal des décisions, et les écarts connus entre le jeu et les décisions.
 12. [Direction artistique](12-direction-artistique.md) : le nouveau style (décors façon Pop'n TwinBee, personnages façon Chrono Trigger), la palette, la taille d'affichage et la façon de dessiner.
 13. [La musique et les bruitages](13-musique-et-bruitages.md) : le son 8 bits fabriqué par du code, les sections, ce qui change la musique, les bruitages, le format des mélodies.
+14. [L'architecture du code](14-architecture.md) : les grandes pièces et leurs schémas, où est chaque script, les réglages, la sauvegarde, trois recettes, les points fragiles.
+15. [Le mode Histoire](15-mode-histoire.md) : l'histoire des chapitres 1 et 2, les personnages, les lieux, les quêtes, et comment en ajouter.
+
+Le [journal](journal/README.md) raconte chaque sprint : ce qu'il a livré, pourquoi, et ce qu'il a appris.
 
 Chaque mois, une [lettre](newsletter/README.md) résume les nouveautés, les choix pris et ce qui attend le PO.
 
@@ -40,9 +44,9 @@ Chaque mois, une [lettre](newsletter/README.md) résume les nouveautés, les cho
 | Villageois | Humain | 🟢 en jeu | — (évolue dès le Sprint 5) | [Humains](03-humains.md#32-villageois--en-jeu) |
 | Artisan | Humain | 🟢 en jeu (#54) | Sprint 10 | [Humains](03-humains.md#33-artisan---en-jeu-54) |
 | Intellectuel | Humain | 🟢 en jeu (valeurs 🟡) | Après le sprint 25 | [Humains](03-humains.md#lintellectuel--2512-décision-121) |
-| Soldat | Humain | 🟢 en jeu (#46) | Sprint 11 | [Humains](03-humains.md#34-soldat--sprint-11-46) |
+| Soldat | Humain | 🟢 en jeu (#46) | Sprint 11 | [Humains](03-humains.md#34-soldat---en-jeu-46) |
 | Archer | Humain | 🟢 en jeu (#247, #248 ; valeurs 🟡) | Après le sprint 23 | [Humains](03-humains.md#larcher-248-décision-102) |
-| Chevalier | Humain | 🟢 en jeu (#47) | Sprint 11 | [Humains](03-humains.md#35-chevalier--sprint-11-47) |
+| Chevalier | Humain | 🟢 en jeu (#47) | Sprint 11 | [Humains](03-humains.md#35-chevalier---en-jeu-47) |
 | Sorcière de la forêt | Humain (camp sauvage) | 🟢 en jeu (#78, #183) | Sprints 19 et 21 | [Humains](03-humains.md#36-sorcière-de-la-forêt---en-jeu-78-au-sprint-19-refondue-par-183) |
 | Recrue, retraité | Humain | 🟢 en jeu (#89) | Sprint 13 | [Humains](03-humains.md#38-recrues-et-retraités---en-jeu-89) |
 | Soldat et chevalier ennemis (pillards) | Humain | 🟢 en jeu (#56, #79) | Sprint 16 | [Humains](03-humains.md#39-unités-ennemies--sprint-16-56-79) |
@@ -73,7 +77,7 @@ Chaque mois, une [lettre](newsletter/README.md) résume les nouveautés, les cho
 | Métal céleste | Stock | 🟢 en jeu (#77, #86) | 20/12 | [Ressources](06-ressources.md#61-les-stocks-du-village) |
 | Pièces, trésor, marchand de passage | Stock | 🟢 en jeu (#87) | sprint 25 | [Commerce](10-ennemi-savoir-commerce.md#103-monnaie-et-commerce) |
 | Cours des ressources, krach, impôts | Commerce | 🟢 en jeu (#87, valeurs 🟡) | sprint 26 | [Commerce](10-ennemi-savoir-commerce.md#le-cours-des-ressources-sprint-26) |
-| Arbre (cinq espèces, trois tailles), souche | Point de ressource | 🟢 en jeu (#126, #136) | — | [Ressources](06-ressources.md#arbre) |
+| Arbre (six espèces, trois tailles), souche | Point de ressource | 🟢 en jeu (#126, #136) | — | [Ressources](06-ressources.md#arbre) |
 | Rocher d'or | Point de ressource | 🟢 en jeu | — | [Ressources](06-ressources.md#rocher-dor) |
 | Carcasse | Point de ressource | 🟢 en jeu (#52) | Sprint 8 | [Ressources](06-ressources.md#carcasse) |
 | Carrière de pierre | Point de ressource | 🟢 en jeu (#70) | Sprint 10 | [Ressources](06-ressources.md#carrière-de-pierre) |
@@ -88,13 +92,13 @@ Chaque mois, une [lettre](newsletter/README.md) résume les nouveautés, les cho
 | Saisons, climats, météo | Monde | 🟢 en jeu : météo (#58), climat tempéré et saisons (#72) | Sprint 12 | [Monde](07-carte-temps-monde.md#74-les-saisons-et-les-climats-72) |
 | Eau : la mer sur un bord et des lacs | Monde | 🟢 en jeu (#73, décision 90) | 21/12 | [Monde](07-carte-temps-monde.md#71-la-carte) |
 | Barque de pêche, navire de transport, navire de guerre | Bateau | 🟢 en jeu (#223, #225 à #227) | Sprint 23 | [Monde](07-carte-temps-monde.md#78-les-bateaux-sprint-23-223-à-229) |
-| Îlots au large | Monde | fait (#228, sprint 23) | — | [Monde](07-carte-temps-monde.md#les-îlots-228-décision-99) |
+| Îlots au large | Monde | 🟢 en jeu (#228) | Sprint 23 | [Monde](07-carte-temps-monde.md#les-îlots-228-décision-99) |
 | Séisme | Apocalypse | 🟢 en jeu (#74) | Sprint 19 | [Apocalypses](08-apocalypses.md#84-le-séisme-dans-le-jeu-sprint-19) |
 | Pluie de météorites | Apocalypse | 🟢 en jeu (#77, décision 89) | 20/12 | [Apocalypses](08-apocalypses.md#87-la-pluie-de-météorites-dans-le-jeu-77) |
 | Tornade | Apocalypse | 🟢 en jeu (#75, décision 89) | 20/12 | [Apocalypses](08-apocalypses.md#86-la-tornade-dans-le-jeu-75) |
 | Tsunami | Apocalypse | 🟢 en jeu (#76, décision 89) ; limon et coquillages (#285, #286) | 21/12, sprint pilote | [Apocalypses](08-apocalypses.md#88-le-tsunami-dans-le-jeu-76) |
 | Modes Survie et Village paisible, écran de fin | Partie | 🟢 en jeu (#79, #145) | Sprint 16 | [Interface](09-interface-et-recits.md#objectif-et-écran-de-fin) |
-| Mode Histoire (la démonstration : ville bâtie et quêtes d'Ewen) | Partie | 🟢 en jeu, dix quêtes (demandes du PO du 22/12), puis les quatre premières du chapitre 2 (#269), les niveaux d'Ewen (décisions 114 et 116) et la carte du monde (#270) | — | [Interface](09-interface-et-recits.md#le-mode-histoire) |
+| Mode Histoire (la démonstration : ville bâtie et quêtes d'Ewen) | Partie | 🟢 en jeu, dix quêtes (demandes du PO du 22/12), puis les onze du chapitre 2 (#269), les niveaux d'Ewen (décisions 114 et 116) et la carte du monde (#270) | — | [Interface](15-mode-histoire.md) |
 | Mode Cataclysme (les apocalypses à la demande) | Partie | 🟢 en jeu (demande du PO du 20/12) | — | [Interface](09-interface-et-recits.md#objectif-et-écran-de-fin) |
 | Vagues d'attaque | Ennemi | 🟢 en jeu (#79) | Sprint 16 | [Ennemi](10-ennemi-savoir-commerce.md#les-vagues-79) |
 | Raid par la mer, port du camp ennemi | Ennemi | 🟢 en jeu (#230, décision 105) | 22/12 | [Ennemi](10-ennemi-savoir-commerce.md#le-raid-par-la-mer-230) |
@@ -110,7 +114,7 @@ Chaque mois, une [lettre](newsletter/README.md) résume les nouveautés, les cho
 | Narrateur, chronique | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#le-narrateur-82) |
 | Bulles, prénoms, humeur | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#les-bulles-des-personnages-83) |
 | Encyclopédie | Récits | 🟢 en jeu | Sprint 7 | [Récits](09-interface-et-recits.md#lencyclopédie-84) |
-| Techniques de la bibliothèque | Savoir | 🟢 en jeu (#85 : neuf techniques, dont la forge #86, la construction navale #226 et l'astronomie #78 et la monnaie #87) | 21/12 | [Savoir](10-ennemi-savoir-commerce.md#102-recherche-et-développement) |
+| Techniques de la bibliothèque | Savoir | 🟢 en jeu (#85 : dix techniques, dont la forge #86, la construction navale #226, l'astronomie #78 et la monnaie #87) | 21/12 | [Savoir](10-ennemi-savoir-commerce.md#102-recherche-et-développement) |
 
 ## Règles de mise à jour
 1. **Une PR qui change un objet met à jour sa fiche dans la même PR.** La valeur passe au statut 🟢, avec le chiffre réel du jeu. C'est ajouté à la règle de fin de ticket (#50).
@@ -118,6 +122,7 @@ Chaque mois, une [lettre](newsletter/README.md) résume les nouveautés, les cho
 3. **Une décision du PO** est reportée ici en 🔵, avec le numéro du ticket où elle a été prise.
 4. **Une question tranchée** quitte les [points à clarifier](11-points-a-clarifier.md) et rejoint la page concernée.
 5. Les réglages vivent dans `resources/*.cfg` : ces pages gardent les règles et renvoient à ces fichiers pour les chiffres.
-6. **À la fin de chaque sprint**, avant la PR du sprint, un commit dédié fait le point sur la documentation (cette page et son index, la passation, l'encyclopédie du jeu, le plan et les résultats de recette, le README) : voir la [passation](HANDOFF.md#fin-de-sprint--la-documentation).
+6. **À la fin de chaque sprint**, avant la PR du sprint, un commit dédié fait le point sur la documentation (cette page et son index, la page du sprint dans le [journal](journal/README.md), la passation, l'encyclopédie du jeu, le plan et les résultats de recette, le README) : voir la [passation](HANDOFF.md#fin-de-sprint--la-documentation).
+7. **Le contrôle automatique** (`python3 -B tools/docs/check_docs.py`) passe sur chaque PR : liens, fichiers cités, articles, prix et points de vie.
 
 Cette documentation s'adresse au PO et au développement. L'encyclopédie du jeu (#84) s'adresse au joueur, et s'appuie sur ces pages.

@@ -7,21 +7,23 @@ Ce registre rassemble toutes les décisions du PO : celles qui restent ouvertes,
 Les sprints continuent de mettre à jour leurs propres pages. Ce registre ne sert qu'à arbitrer.
 
 ## Questions ouvertes
-Toutes les questions posées jusqu'au 15 décembre sont tranchées. Restent à soumettre au prochain formulaire :
+Ce qui attend une réponse du PO. Rien ici ne bloque le jeu en ligne.
 
-| Sujet | Proposition actuelle | Où |
+| Sujet | Recommandation | Où |
 |---|---|---|
-| Emprise de la caserne et de l'écurie | 2 × 2 tuiles | [Bâtiments](05-batiments.md#caserne), #46, #47 |
-| Travail du chantier de l'écurie | 450 (un artisan seul en 45 s) | [Bâtiments](05-batiments.md#écurie), #47 |
-| Taille du sanglier | Affiché à 80 %, à mi-hauteur d'un villageois | [Animaux](04-animaux.md), #41 |
-| Zones de stockage | Une zone par ressource quand la Maison commune atteint une limite | [Ressources](06-ressources.md#61-les-stocks-du-village), #94 |
-| Panneau de sélection à venir | Âge, potentiel, santé, boutons s'entraîner et retraite | [Interface](09-interface-et-recits.md#panneau-de-sélection), #64, #68, #89 |
-| Son | Ambiance, voix, musique des apocalypses (la musique et les bruitages sont en jeu, décision 86) | [Carte et temps](07-carte-temps-monde.md#77-le-son-59), [Musique](13-musique-et-bruitages.md), #59 |
-| Premières techniques, marchands de passage, ordre des échanges | Voir le chapitre | [Savoir et commerce](10-ennemi-savoir-commerce.md), #85, #87 |
-| Encyclopédie | Thèmes à venir ; page web lisible sans jouer | [Interface](09-interface-et-recits.md#lencyclopédie-84), #84 |
-| Tutoriel : la caserne coûte plus que le bois restant | Réglé par l'audit de la V1 (#169) : 100 bois offerts au départ du tutoriel, en plus des 70 or ; la phrase « Il manque encore … bois » reste pour qui dépense ailleurs (`resources/tutoriel.cfg`, clés `bois` et `manque`) | [Interface](09-interface-et-recits.md#le-tutoriel-149), #169 |
-| Vitesse du calendrier | Pendant l'audit, l'horloge a semblé avancer moins vite que le temps réel (point 17). Le PO chronomètre le tutoriel avant tout ticket. | [Monde](07-carte-temps-monde.md), audit de la V1 |
-| Valeurs du sprint 19 (apocalypses) | Abri 15 places ; séisme : 10 % des PV par point de magnitude, bois ×0,6, renfort ×0,5 (20 % du prix), répliques, filons ; sorcière : intelligence 12, fausses alertes −3 points par point d'intelligence, −1 par mois, plancher 15 % ; hutte et abri en bois seulement. À régler en jouant. | [Apocalypses](08-apocalypses.md#84-le-séisme-dans-le-jeu-sprint-19), [HANDOFF](HANDOFF.md) |
+| La licence du projet | Aucune recommandation pour l'instant : le PO réfléchit à l'avenir du dépôt. Le README et le guide des graphistes disent « open source », mais le dépôt n'a pas de fichier de licence. Rien ne change avant sa réponse. | [README](../README.md), [guide des graphistes](../CONTRIBUTING_ART.md), #317 |
+| Le chapitre 3 de l'Histoire | Relire le scénario avant tout développement | #278 |
+| Les ruines du peuple ancien | La première vient avec le chapitre 3 ; la musique « Mystère » est prête, à écouter | #276, [Musique](13-musique-et-bruitages.md#133-les-sections) |
+| Les quêtes suivantes | Choisir parmi celles du ticket | #255 |
+| Zones de stockage | Attendre qu'une limite de stock soit utile au jeu : aujourd'hui, il n'y en a pas | [Ressources](06-ressources.md#61-les-stocks-du-village), #94 |
+| L'encyclopédie sur le web | Une page lisible sans jouer, plus tard | [Interface](09-interface-et-recits.md#lencyclopédie-84) |
+
+## Valeurs à confirmer en jouant
+Des choix de Claude, déjà en jeu. Ils restent ainsi tant que le PO ne demande pas de les changer.
+
+| Sujet | En jeu | Où |
+|---|---|---|
+| Valeurs du sprint 19 (apocalypses) | Abri 15 places ; séisme : 10 % des PV par point de magnitude, bois ×0,6, renfort ×0,5 (20 % du prix), répliques, filons ; abri en bois seulement (la sorcière a sa propre ligne, plus bas). À régler en jouant. | [Apocalypses](08-apocalypses.md#84-le-séisme-dans-le-jeu-sprint-19), [HANDOFF](HANDOFF.md) |
 | Le camp ennemi (sprint 20) | Un troisième mode, « Conquête », plutôt qu'un camp ajouté à la Survie : le camp remplace les vagues. Camp à 210 m, attaque annoncée 1 min avant, gardes relevés en 90 s ; Normale : première attaque à 9 min puis toutes les 4 min 30, jusqu'à 6 pillards et 3 chevaliers. Pour valider : jouer une Conquête. | [Ennemi](10-ennemi-savoir-commerce.md#le-camp-ennemi-80), `resources/camp_ennemi.cfg`, #80 |
 | Défense du village (décision 85) | 100 m proposés : un soldat les parcourt en 27 s, avant qu'un pillard ait entamé la Maison commune ; 200 m couvriraient un tiers de la carte et videraient les camps de bûcheron éloignés. À régler dans `resources/distances.cfg`, `[village] defense`. | [Humains](03-humains.md) |
 | La sorcière de la forêt (sprint 21) | Installation à 5 min et 60 m ; visites toutes les 4 à 8 min, 60 s ; emprise à 6 m (un villageois amadoué en 15 s), humeur −25, refus jusqu'à 50 % ; 4 alertes sur 10 fausses, −15 d'humeur après une fausse ; chassée, 4 min d'absence et 40 m plus loin. Pour valider : jouer une partie avec des apocalypses. | [Humains](03-humains.md#36-sorcière-de-la-forêt---en-jeu-78-au-sprint-19-refondue-par-183), `resources/sorciere.cfg`, #183 |
@@ -33,17 +35,22 @@ Toutes les questions posées jusqu'au 15 décembre sont tranchées. Restent à s
 | Valeurs de l'or, de la pierre et du marché (décisions 100 et 101) | 3 rochers de chaque vers 50 m, le reste à 120 m au moins ; marché : 20 or contre 75 bois ou 60 nourriture (100 et 80 avant le sprint 26), +15 % par achat, baisse en 2 minutes. À régler en jouant. | [Ressources](06-ressources.md), [Bâtiments](05-batiments.md#marché) |
 | Valeurs de l'archer (décision 102) | 50 nourriture et 40 bois, 12 s ; 30 PV, attaque 5, 18 m, une flèche toutes les 1,8 s ; couteau à 40 % ; 1,5 soldat à bord du navire de guerre ; archers ennemis : aucun en Facile, 1 à 3 par vague en Normale (dès la 6ᵉ) et en Difficile (dès la 5ᵉ). À régler en jouant. | [Humains](03-humains.md#larcher-248-décision-102) |
 | Valeurs du raid par la mer (décision 105) | Barque de 300 PV à 2,8 m/s, 6 ennemis à bord ; vagues 3 et 5 par la mer en Facile (mêmes compositions qu'avant), 3, 5, 7, 9 en Normale, 3, 5, 6, 8, 10 en Difficile ; en Conquête, un port ennemi sans gardes, qui ne compte pas pour la victoire. À régler en jouant. | [Ennemi](10-ennemi-savoir-commerce.md#le-raid-par-la-mer-230) |
-
-| Le chapitre 2 de l'Histoire (décisions 111 à 113) | Choix de Claude à confirmer en jouant : 6 navires, 40 lances ; Bao grogne à 15 m de Kevin et se cache à 12 m du guide ; le guide masqué lui fait peur sans qu'on dise pourquoi ; temps de lecture d'une réplique (1,5 s, plus 0,055 s par lettre) ; le reste de l'histoire est écrit, pas encore en jeu. | [Interface](09-interface-et-recits.md#le-chapitre-2-de-lhistoire), `resources/histoire.cfg` |
-| La digue et le débarquement (#269, quêtes 3 et 4) | Choix de Claude à confirmer en jouant : la digue se pose d'un seul tap ; les trois marées sont un décor, on ne peut pas perdre la quête, mais les lances percent la digue et volent 80 pierres par barque (« un peu plus dur », PO du 23/12) ; barques de 420 PV, une toutes les 6 secondes, 16 secondes au pied du mur. Mesuré : trois brèches et 240 à 320 pierres avec les seuls archers, 160 pierres avec le navire de guerre ; Kevin vient après trois barques repoussées. | [Interface](09-interface-et-recits.md#le-chapitre-2-de-lhistoire), `resources/histoire.cfg` |
-| Corentin, l'îlot, la ville pillée et la sorcière (#269, quêtes 5 à 8) | Choix de Claude à confirmer en jouant : dix baies et 9 secondes de soin ; toute l'armée part pour l'îlot, sans choix ; quatre tentes de 420 PV (environ 12 secondes chacune avec l'armée) ; toute la pierre et le métal sont pris, pas l'or ; les trois réparations sont gratuites et prennent 15 à 30 secondes chacune ; la quête 8 se passe la nuit suivante. | [Interface](09-interface-et-recits.md#le-chapitre-2-de-lhistoire), `resources/histoire.cfg`, `resources/ilot.cfg` |
-| Le duel, la digue en rond et le départ (#269, quêtes 9 à 11) | Choix de Claude à confirmer en jouant : Ewen part avec trois soldats seulement ; deux navires gris de 420 PV, écartés à la moitié (10 à 15 secondes chacun) ; le duel dure un peu moins de vingt secondes et ne se perd pas ; 180 secondes pour 24 tronçons (il en faut environ 70) ; la vague ne blesse personne ; 600 or contre 600 pierres, sans passer par les prix du marché. | [Interface](09-interface-et-recits.md#le-chapitre-2-de-lhistoire), `resources/histoire.cfg` |
-| Le monde ouvert (décision 113, #270) | Choix de Claude à confirmer en jouant : sept compagnons au plus ; un lieu quitté est figé ; les techniques suivent Ewen, les réserves restent sur place ; Port-Héron se visite avant que l'histoire n'y mène. Le troisième lieu, choisi par le PO le 23/12, est en jeu : l'îlot aux pierres, avec la quête 6. | [Interface](09-interface-et-recits.md#la-carte-du-monde), `resources/monde.cfg` |
+| Le mode Histoire (décisions 103 et 104) | Choix de Claude à confirmer en jouant : graine 344, place de la ville, ni repas ni usure, recherche 6 fois plus vite, jour 5 fois plus lent, 8 gardes, plafond de 120 habitants ; Ewen : cape rouge, 220 PV, attaque 14, ne meurt pas ; blason d'or sur rouge | [Interface](15-mode-histoire.md) |
+| Le chapitre 2 de l'Histoire (décisions 111 à 113) | Choix de Claude à confirmer en jouant : 6 navires, 40 lances ; Bao grogne à 15 m de Kevin et se cache à 12 m du guide ; le guide masqué lui fait peur sans qu'on dise pourquoi ; temps de lecture d'une réplique (1,5 s, plus 0,055 s par lettre). | [Interface](15-mode-histoire.md#155-le-chapitre-2), `resources/histoire.cfg` |
+| La digue et le débarquement (#269, quêtes 3 et 4) | Choix de Claude à confirmer en jouant : la digue se pose d'un seul tap ; les trois marées sont un décor, on ne peut pas perdre la quête, mais les lances percent la digue et volent 80 pierres par barque (« un peu plus dur », PO du 23/12) ; barques de 420 PV, une toutes les 6 secondes, 16 secondes au pied du mur. Mesuré : trois brèches et 240 à 320 pierres avec les seuls archers, 160 pierres avec le navire de guerre ; Kevin vient après trois barques repoussées. | [Interface](15-mode-histoire.md#155-le-chapitre-2), `resources/histoire.cfg` |
+| Corentin, l'îlot, la ville pillée et la sorcière (#269, quêtes 5 à 8) | Choix de Claude à confirmer en jouant : dix baies et 9 secondes de soin ; toute l'armée part pour l'îlot, sans choix ; quatre tentes de 420 PV (environ 12 secondes chacune avec l'armée) ; toute la pierre et le métal sont pris, pas l'or ; les trois réparations sont gratuites et prennent 15 à 30 secondes chacune ; la quête 8 se passe la nuit suivante. | [Interface](15-mode-histoire.md#155-le-chapitre-2), `resources/histoire.cfg`, `resources/ilot.cfg` |
+| Le duel, la digue en rond et le départ (#269, quêtes 9 à 11) | Choix de Claude à confirmer en jouant : Ewen part avec trois soldats seulement ; deux navires gris de 420 PV, écartés à la moitié (10 à 15 secondes chacun) ; le duel dure un peu moins de vingt secondes et ne se perd pas ; 180 secondes pour 24 tronçons (il en faut environ 70) ; la vague ne blesse personne ; 600 or contre 600 pierres, sans passer par les prix du marché. | [Interface](15-mode-histoire.md#155-le-chapitre-2), `resources/histoire.cfg` |
+| Le monde ouvert (décision 113, #270) | Choix de Claude à confirmer en jouant : sept compagnons au plus ; un lieu quitté est figé ; les techniques suivent Ewen, les réserves restent sur place ; Port-Héron se visite avant que l'histoire n'y mène. Le troisième lieu, choisi par le PO le 23/12, est en jeu : l'îlot aux pierres, avec la quête 6. | [Interface](15-mode-histoire.md#la-carte-du-monde), `resources/monde.cfg` |
 
 Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouches du PO dans l'atelier (décision 32) : ce ne sont pas des questions.
-| Le mode Histoire (décisions 103 et 104) | Choix de Claude à confirmer en jouant : graine 344, place de la ville, ni repas ni usure, recherche 6 fois plus vite, jour 5 fois plus lent, 8 gardes, plafond de 120 habitants ; Ewen : cape rouge, 220 PV, attaque 14, ne meurt pas ; blason d'or sur rouge | [Interface](09-interface-et-recits.md#le-mode-histoire) |
 
 ## Journal des décisions
+Une ligne par décision, la plus récente en haut. Un numéro ne sert qu'une fois.
+
+### 26 décembre 2026, le sprint 27
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 126 | Que faire après le sprint 26 ? | « Prépare un sprint de documentation après le sprint 26. Audit général, histoire, fonctionnalité, architecture etc » : aucune nouveauté dans le jeu. Le découpage en six tickets et le contrôle automatique sont des choix de Claude 🟡. | [Journal](journal/sprint-27.md), #313 |
 
 ### 26 décembre 2026, le sprint 26
 | # | Question | Décision | Où c'est reporté |
@@ -61,36 +68,36 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 ### 25 décembre 2026, le sprint 25
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
-| 120 | Que contient le sprint 25, et quand le lancer ? | Les trois tickets proposés, lancés le jour même : ranger les dessins par civilisation (#91, première tâche), la monnaie et les marchands de passage (#87, première partie), les sons de la nature (#59, en partie). Une seule PR finale, que le PO essaie et fusionne. Reportés : les impôts, les autres villages, les voix. | [HANDOFF](HANDOFF.md#sprint-25--ranger-et-commercer-297-2512), #297 |
+| 120 | Que contient le sprint 25, et quand le lancer ? | Les trois tickets proposés, lancés le jour même : ranger les dessins par civilisation (#91, première tâche), la monnaie et les marchands de passage (#87, première partie), les sons de la nature (#59, en partie). Une seule PR finale, que le PO essaie et fusionne. Reportés : les impôts, les autres villages, les voix. | [HANDOFF](journal/sprints-24-a-26.md#sprint-25--ranger-et-commercer-297-2512), #297 |
 
 ### 25 décembre 2026, le sprint 24
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
-| 118 | Que contient le sprint 24 ? | Les trois tickets proposés : la palissade du village (#193), l'observatoire (#78) et la marche animée avec une charge (#48). Le rangement des assets (#91) attend le sprint 25. | [HANDOFF](HANDOFF.md#sprint-24--défendre-et-prévoir-292-2512), #292 |
-| 119 | Lancer le sprint 24 ? | Oui, le 25/12 : les trois tickets développés d'une traite, une seule PR finale que le PO essaie et fusionne. | [HANDOFF](HANDOFF.md#sprint-24--défendre-et-prévoir-292-2512), #292 |
+| 118 | Que contient le sprint 24 ? | Les trois tickets proposés : la palissade du village (#193), l'observatoire (#78) et la marche animée avec une charge (#48). Le rangement des assets (#91) attend le sprint 25. | [HANDOFF](journal/sprints-24-a-26.md#sprint-24--défendre-et-prévoir-292-2512), #292 |
+| 119 | Lancer le sprint 24 ? | Oui, le 25/12 : les trois tickets développés d'une traite, une seule PR finale que le PO essaie et fusionne. | [HANDOFF](journal/sprints-24-a-26.md#sprint-24--défendre-et-prévoir-292-2512), #292 |
 
 ### 24 décembre 2026, le sprint pilote
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
-| 117 | Un sprint peut-il avancer tout seul ? | Essai choisi par le PO : une tâche planifiée passe toutes les 2 heures, traite un ticket, le fait relire par une nouvelle session, puis passe au suivant. Rien ne va dans `main` avant la PR finale, que le PO essaie et fusionne. Tickets : #207, #285, #286. | [HANDOFF](HANDOFF.md#sprint-pilote-287-2412), #287 |
+| 117 | Un sprint peut-il avancer tout seul ? | Essai choisi par le PO : une tâche planifiée passe toutes les 2 heures, traite un ticket, le fait relire par une nouvelle session, puis passe au suivant. Rien ne va dans `main` avant la PR finale, que le PO essaie et fusionne. Tickets : #207, #285, #286. | [HANDOFF](journal/marine-et-histoire.md#sprint-pilote-287-2412), #287 |
 
 ### 23 décembre 2026, le chapitre 2 de l'Histoire
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
-| 116 | Comment marquer les seuils de sa force ? | « Pourquoi pas mettre des levels sur les héros pour déterminer les seuils » : huit niveaux, gagnés avec les quêtes 🟡 (choix de Claude : pas aux combats, pour garder le chapitre 1 court et l'équilibre des chapitres), visibles sur la fiche d'Ewen. | [Interface](09-interface-et-recits.md#le-mode-histoire) |
-| 115 | Faut-il allonger le chapitre 1 ? | « Si on est d'accord que le chapitre 1 c'est le tuto il faut le garder court. » : six à huit minutes, ni scène ni quête en plus. | [Interface](09-interface-et-recits.md#le-mode-histoire) |
-| 114 | Ewen devient-il plus fort au fil de l'histoire ? | Demande du PO : un « personnage qui devient plus fort et plus expérimenté au fur et à mesure des chapitres ». « Oui les 4 corrections » de l'audit, dont celle-ci : de 60 points de vie et 5 d'attaque au début à 220 et 14 à la fin. Chapitre 1 en jeu le 23/12 ; chaque chapitre ajoute ses paliers. | [Interface](09-interface-et-recits.md#le-mode-histoire) |
-| 113 | L'histoire se passe-t-elle sur une seule carte ? | « Je me demande si on est arrivé sur un open world que je trouve très intéressant. […] il va falloir persister le village d'Ewen, le village de Kevin, et différents et principaux lieux qui vont être utiles durant l'histoire. Je valide. » : chaque lieu est gardé et se retrouve comme on l'a laissé. En jeu le 23/12, avec la ville d'Ewen et Port-Héron. | [Interface](09-interface-et-recits.md#la-carte-du-monde), #270 |
-| 112 | Que pense Bao de Kevin ? | « Bao ressent les choses et n'aime pas Kevin et va grogner à chaque fois que Kevin s'approche. » À sa première apparition, Bao est énervé et Ewen lui demande de se calmer. | [Interface](09-interface-et-recits.md#le-chapitre-2-de-lhistoire), #269 |
-| 111 | Que se passe-t-il après la ville ennemie, et sur quel ton ? | Kevin, jeune chef blond venu de loin avec ses troupes, veut l'épée, le métal et de la pierre ; Ewen refuse. « Un jeu comique dans les dialogues » : Ewen abuse du second degré et change de sujet « d'un coup de vent » ; Kevin prend tout au premier degré, ne comprend jamais et s'offusque vite. Onze quêtes écrites, validées par le PO. | [Interface](09-interface-et-recits.md#le-chapitre-2-de-lhistoire), #269 |
+| 116 | Comment marquer les seuils de sa force ? | « Pourquoi pas mettre des levels sur les héros pour déterminer les seuils » : huit niveaux, gagnés avec les quêtes 🟡 (choix de Claude : pas aux combats, pour garder le chapitre 1 court et l'équilibre des chapitres), visibles sur la fiche d'Ewen. | [Interface](15-mode-histoire.md) |
+| 115 | Faut-il allonger le chapitre 1 ? | « Si on est d'accord que le chapitre 1 c'est le tuto il faut le garder court. » : six à huit minutes, ni scène ni quête en plus. | [Interface](15-mode-histoire.md) |
+| 114 | Ewen devient-il plus fort au fil de l'histoire ? | Demande du PO : un « personnage qui devient plus fort et plus expérimenté au fur et à mesure des chapitres ». « Oui les 4 corrections » de l'audit, dont celle-ci : de 60 points de vie et 5 d'attaque au début à 220 et 14 à la fin. Chapitre 1 en jeu le 23/12 ; chaque chapitre ajoute ses paliers. | [Interface](15-mode-histoire.md) |
+| 113 | L'histoire se passe-t-elle sur une seule carte ? | « Je me demande si on est arrivé sur un open world que je trouve très intéressant. […] il va falloir persister le village d'Ewen, le village de Kevin, et différents et principaux lieux qui vont être utiles durant l'histoire. Je valide. » : chaque lieu est gardé et se retrouve comme on l'a laissé. En jeu le 23/12, avec la ville d'Ewen et Port-Héron. | [Interface](15-mode-histoire.md#la-carte-du-monde), #270 |
+| 112 | Que pense Bao de Kevin ? | « Bao ressent les choses et n'aime pas Kevin et va grogner à chaque fois que Kevin s'approche. » À sa première apparition, Bao est énervé et Ewen lui demande de se calmer. | [Interface](15-mode-histoire.md#155-le-chapitre-2), #269 |
+| 111 | Que se passe-t-il après la ville ennemie, et sur quel ton ? | Kevin, jeune chef blond venu de loin avec ses troupes, veut l'épée, le métal et de la pierre ; Ewen refuse. « Un jeu comique dans les dialogues » : Ewen abuse du second degré et change de sujet « d'un coup de vent » ; Kevin prend tout au premier degré, ne comprend jamais et s'offusque vite. Onze quêtes écrites, validées par le PO. | [Interface](15-mode-histoire.md#155-le-chapitre-2), #269 |
 
 ### 22 décembre 2026, la vue du mode Histoire
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
-| 110 | Que fait Bao quand Ewen ne bouge plus ? | « Quand Ewen ne bouge plus et que Bao est à 2 mètres d'un autre personnage, il lui saute dessus, ce qui génère des dégâts de 1 %. Il suffit que je prenne Ewen et l'éloigne pour que cela s'arrête. » Il ne tue personne : « on bloque au dernier point de vie ». Amis comme ennemis. | [Interface](09-interface-et-recits.md#le-mode-histoire), #267 |
-| 109 | Qui accompagne Ewen ? | « Bao, le chiot de Ewen, croisé labrador. Il le suit partout avec son collier bleu. À intégrer dans l'histoire, la narration. Pour l'instant il ne fait que suivre partout. » | [Interface](09-interface-et-recits.md#le-mode-histoire), #266 |
-| 108 | Comment retrouver Ewen quand on change de quête ? | « Refaire un zoom sur lui, un coucou et un dézoom qui va permettre de le recentrer à chaque fois. » : à chaque nouvelle quête, de près, coucou, recul, puis le but. | [Interface](09-interface-et-recits.md#le-mode-histoire), #264 |
-| 107 | À quelle distance suivre Ewen ? | « Il faudrait prévoir des dézooms en arrière, histoire de voir Ewen se déplacer et ses objectifs. Juste le zoom est fait quand on se focus sur Ewen (temporairement). » : la vue recule pour montrer Ewen et son but, et ne se rapproche que quelques secondes. | [Interface](09-interface-et-recits.md#le-mode-histoire), #261 |
+| 110 | Que fait Bao quand Ewen ne bouge plus ? | « Quand Ewen ne bouge plus et que Bao est à 2 mètres d'un autre personnage, il lui saute dessus, ce qui génère des dégâts de 1 %. Il suffit que je prenne Ewen et l'éloigne pour que cela s'arrête. » Il ne tue personne : « on bloque au dernier point de vie ». Amis comme ennemis. | [Interface](15-mode-histoire.md), #267 |
+| 109 | Qui accompagne Ewen ? | « Bao, le chiot de Ewen, croisé labrador. Il le suit partout avec son collier bleu. À intégrer dans l'histoire, la narration. Pour l'instant il ne fait que suivre partout. » | [Interface](15-mode-histoire.md), #266 |
+| 108 | Comment retrouver Ewen quand on change de quête ? | « Refaire un zoom sur lui, un coucou et un dézoom qui va permettre de le recentrer à chaque fois. » : à chaque nouvelle quête, de près, coucou, recul, puis le but. | [Interface](15-mode-histoire.md), #264 |
+| 107 | À quelle distance suivre Ewen ? | « Il faudrait prévoir des dézooms en arrière, histoire de voir Ewen se déplacer et ses objectifs. Juste le zoom est fait quand on se focus sur Ewen (temporairement). » : la vue recule pour montrer Ewen et son but, et ne se rapproche que quelques secondes. | [Interface](15-mode-histoire.md), #261 |
 
 ### 22 décembre 2026, le raid par la mer
 | # | Question | Décision | Où c'est reporté |
@@ -101,8 +108,8 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 ### 22 décembre 2026, le mode Histoire
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
-| 104 | Quel est le fil de l'histoire ? | « On suit l'aventure de Ewen le jeune guerrier qui découvre la ville à travers des quêtes. » Il aide exceptionnellement villageois, artisans et soldats à toutes les étapes, et l'histoire se centre sur lui. Il est brun ; son blason est un lionceau. | [Interface](09-interface-et-recits.md#le-mode-histoire) |
-| 103 | Comment montrer tout le jeu à quelqu'un qui ne le connaît pas ? | Un mode Histoire : une partie où tout est déjà prêt (maisons en pierre, au moins 10 soldats de chaque type, port, bateaux, village au travail), puis de petites missions. La graine peut être bloquée, la ville et la nature imposées en dur. Une première version d'abord, pour la tester « au plus tôt » ; les autres missions suivent. | [Interface](09-interface-et-recits.md#le-mode-histoire) |
+| 104 | Quel est le fil de l'histoire ? | « On suit l'aventure de Ewen le jeune guerrier qui découvre la ville à travers des quêtes. » Il aide exceptionnellement villageois, artisans et soldats à toutes les étapes, et l'histoire se centre sur lui. Il est brun ; son blason est un lionceau. | [Interface](15-mode-histoire.md) |
+| 103 | Comment montrer tout le jeu à quelqu'un qui ne le connaît pas ? | Un mode Histoire : une partie où tout est déjà prêt (maisons en pierre, au moins 10 soldats de chaque type, port, bateaux, village au travail), puis de petites missions. La graine peut être bloquée, la ville et la nature imposées en dur. Une première version d'abord, pour la tester « au plus tôt » ; les autres missions suivent. | [Interface](15-mode-histoire.md) |
 
 ### 22 décembre 2026, les archers
 | # | Question | Décision | Où c'est reporté |
@@ -252,15 +259,7 @@ Le PO valide telles quelles les valeurs proposées pour les vagues et le mode Vi
 | 61 | L'objectif du Village paisible | 20 habitants, 3 maisons et une ferme. | [Interface](09-interface-et-recits.md#objectif-et-écran-de-fin), #145 |
 
 ### 16 décembre 2026, au lancement du sprint 13
-Le PO valide les cinq propositions qui touchent le sprint, telles quelles. Elles avaient été tranchées la veille dans le formulaire du registre (PR #116) : le PO les confirme.
-
-| # | Question | Décision | Où c'est reporté |
-|---|---|---|---|
-| 13 | Les conséquences d'être en souffrance | Les malus de la cause ; −2 % de santé par journée de jeu ; une récupération deux fois plus lente ; aucun gain à l'entraînement ; une humeur en baisse ; un symbole, la cause dans la fiche, un toast et une bulle. | [Caractéristiques](02-caracteristiques.md#en-souffrance-68), #68 |
-| 14 | Le repos selon le lieu | Dans une maison ×2, autant de places que sa population (5) ; près du Town Center ×1 ; ailleurs ×0,5 ; la nuit ×1,5. Un personnage épuisé rejoint une maison libre à moins de 5 tuiles. | [Caractéristiques](02-caracteristiques.md#fatigue-65), #65, #90 |
-| 16 | Le rendement du « trop vieux » | Un quart de son rendement normal. | [Caractéristiques](02-caracteristiques.md#âge-et-expérience-64), #89 |
-| 17 | L'animal endormi | Il dort jusqu'à ce que sa fatigue retombe à 50 %. Un coup le réveille, mais il reste épuisé (−30 %). | [Animaux](04-animaux.md#41-ce-que-tous-les-animaux-ont-en-commun), #65 |
-| 18 | La couleur des petits | Marcassin roux clair rayé de beige ; faon tacheté de blanc. | [Animaux](04-animaux.md#marcassin-69), #69 |
+Le PO confirme telles quelles les cinq décisions qui touchent le sprint : 13, 14, 16, 17 et 18 (tableau du 15 décembre, juste dessous).
 
 ### 15 décembre 2026, registre des décisions et formulaire (PR #116)
 Les questions 13 à 58 ont été tranchées une à une, puis par un [formulaire](https://claude.ai/artifact/9i2c1KD18eVtsqrHA7npy4). Toutes les recommandations ont été suivies, sauf pour les sentiers (45).
@@ -268,9 +267,23 @@ Les questions 13 à 58 ont été tranchées une à une, puis par un [formulaire]
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
 | 13 | Être en souffrance | Validé : malus de la cause, −2 % de santé par journée, récupération 2 fois plus lente, pas de gain à l'entraînement, humeur en baisse, symbole, toast et bulle. | [Caractéristiques](02-caracteristiques.md#en-souffrance-68), #68 |
+| 14 | Le repos selon le lieu | Validé : dans une maison ×2, 5 places par maison ; près du Town Center ×1 ; ailleurs ×0,5 ; la nuit ×1,5 en plus. Un personnage épuisé rejoint une maison libre à moins de 5 tuiles. | [Caractéristiques](02-caracteristiques.md#fatigue-65), #65, #90 |
+| 15 | Le coût de la réparation | Gardé : la moitié des matériaux du bâtiment (bois, pierre ; pas l'or) pour remettre 100 % des PV, payée au fur et à mesure ; sans stock, la réparation s'arrête. Town Center : 1 bois pour 6 PV. | [Bâtiments](05-batiments.md#réparation-45), #45 |
 | 16 | Le « trop vieux » | Validé : un quart de son rendement normal. | [Caractéristiques](02-caracteristiques.md), #64, #89 |
 | 17 | L'animal endormi | Validé : il dort jusqu'à 50 % de fatigue ; réveillé par un coup, il reste épuisé (−30 %). | [Animaux](04-animaux.md), #43, #65 |
 | 18 | La couleur des petits | Validé : marcassin roux clair rayé de beige, faon tacheté de blanc. | [Animaux](04-animaux.md#marcassin-69), #69 |
+| 20 | Un courageux attaqué reçoit un ordre de déplacement : obéit-il, ou riposte-t-il d'abord ? | Comme dans Age of Empires II : **l'ordre de déplacement passe avant la riposte**. Il part sans se retourner ; une fois arrivé, s'il est encore attaqué, il riposte. En jeu depuis le sprint 11. | [Humains](03-humains.md#comportement-en-jeu), #46 |
+| 21 | Les formes féminines des classes militaires | « Soldate » et « Chevalière », comme « Villageoise » et « Artisane » : fiche, toasts et aide. | [Humains](03-humains.md), #46, #47 |
+| 22 | Le prénom dans les toasts | Oui pour les morts et les naissances (« Nolwenn est morte ») ; pas pour les toasts de récolte, regroupés. | [Interface](09-interface-et-recits.md), #117 |
+| 23 | Ressource épuisée : jusqu'où chercher la suivante ? | Gardé tel quel : 4 tuiles au plus autour de l'ancienne, jamais dans la zone d'alerte d'une meute. | [Humains](03-humains.md#comportement-en-jeu), #102 |
+| 24 | Le bosquet de baies | Gardé tel quel : 6 buissons de 125, à 3 à 5 tuiles du Town Center, à plus de 7 tuiles d'une meute. | [Ressources](06-ressources.md#buisson-de-baies), #103 |
+| 25 | Le chantier | Validé : maison 60 de travail (un villageois seul en 1 minute, l'artisan en 6 s) ; ×1,5 en pierre ; échafaudage à 50 % du travail ; un chantier démarre à 1 PV. | [Bâtiments](05-batiments.md), #53, #70 |
+| 26 | La maîtrise d'un bâtisseur | Validé : (force de construction + intelligence) × 5 %, soit villageois 25 %, artisan 80 %, soldat 20 %, chevalier 30 %. | [Caractéristiques](02-caracteristiques.md), #53, #54 |
+| 27 | Le prix de la pierre et les carrières | Validé : 1,25 fois le bois, dont un tiers en bois, pour 1,5 fois plus de PV et de travail ; 8 carrières de 50 pierre. | [Bâtiments](05-batiments.md), [Ressources](06-ressources.md), #70 |
+| 28 | Le rythme de l'usure | Gardé : un mois = 30 minutes de jeu tant que le calendrier n'existe pas (une maison de villageois sans entretien tient 40 minutes, le Town Center 1 h 40). C'est aussi la durée du mois à vitesse normale prévue pour le calendrier (#57). | [Bâtiments](05-batiments.md), #55, #57 |
+| 29 | L'entretien | Validé : sous 25 %, −5 % de PV par minute ; alerte 5 s avant l'effondrement ; 0,1 % par seconde et par point de construction ; coût 20 % des matériaux. | [Bâtiments](05-batiments.md), #55 |
+| 30 | La reprise des fondations | Gardée : un quart du prix, la moitié du travail du chantier ; bouton grisé quand les artisans ne feraient pas mieux (#114). | [Bâtiments](05-batiments.md), #55, #114 |
+| 31 | Le Town Center en ruine | Validé : il ne donne plus de places. | [Bâtiments](05-batiments.md), #90 |
 | 32 | Les dessins brouillons | Ils restent en jeu ; le PO retouche dans l'atelier ceux qui le gênent. | [Atelier pixel art](https://claude.ai/artifact/DvB9kKxoECaPWKbKv9Jgwa) |
 | 33 | L'eau sur la carte | Validé pour #73 : recherche de chemin pour contourner l'eau, puis gués et ponts. | [Carte](07-carte-temps-monde.md#71-la-carte), #73 |
 | 34 | Blessé (sous 50 % de PV) | Validé : −20 % de vitesse. | [Caractéristiques](02-caracteristiques.md), #68 |
@@ -298,20 +311,6 @@ Les questions 13 à 58 ont été tranchées une à une, puis par un [formulaire]
 | 56 | La vraie IA | Validé : décisions en couches, mêmes règles, pas de triche au niveau normal. | [Ennemi](10-ennemi-savoir-commerce.md), #81 |
 | 57 | La recherche | Validé, telle que proposée. | [Savoir](10-ennemi-savoir-commerce.md#102-recherche-et-développement), #85 |
 | 58 | Le commerce | Validé : trésor en pièces, prix selon l'offre et la demande, impôts de 0 à 30 % (10 % par défaut). | [Commerce](10-ennemi-savoir-commerce.md), #87 |
-| 20 | Un courageux attaqué reçoit un ordre de déplacement : obéit-il, ou riposte-t-il d'abord ? | Comme dans Age of Empires II : **l'ordre de déplacement passe avant la riposte**. Il part sans se retourner ; une fois arrivé, s'il est encore attaqué, il riposte. En jeu depuis le sprint 11. | [Humains](03-humains.md#comportement-en-jeu), #46 |
-| 21 | Les formes féminines des classes militaires | « Soldate » et « Chevalière », comme « Villageoise » et « Artisane » : fiche, toasts et aide. | [Humains](03-humains.md), #46, #47 |
-| 22 | Le prénom dans les toasts | Oui pour les morts et les naissances (« Nolwenn est morte ») ; pas pour les toasts de récolte, regroupés. | [Interface](09-interface-et-recits.md), #117 |
-| 23 | Ressource épuisée : jusqu'où chercher la suivante ? | Gardé tel quel : 4 tuiles au plus autour de l'ancienne, jamais dans la zone d'alerte d'une meute. | [Humains](03-humains.md#comportement-en-jeu), #102 |
-| 24 | Le bosquet de baies | Gardé tel quel : 6 buissons de 125, à 3 à 5 tuiles du Town Center, à plus de 7 tuiles d'une meute. | [Ressources](06-ressources.md#buisson-de-baies), #103 |
-| 25 | Le chantier | Validé : maison 60 de travail (un villageois seul en 1 minute, l'artisan en 6 s) ; ×1,5 en pierre ; échafaudage à 50 % du travail ; un chantier démarre à 1 PV. | [Bâtiments](05-batiments.md), #53, #70 |
-| 26 | La maîtrise d'un bâtisseur | Validé : (force de construction + intelligence) × 5 %, soit villageois 25 %, artisan 80 %, soldat 20 %, chevalier 30 %. | [Caractéristiques](02-caracteristiques.md), #53, #54 |
-| 27 | Le prix de la pierre et les carrières | Validé : 1,25 fois le bois, dont un tiers en bois, pour 1,5 fois plus de PV et de travail ; 8 carrières de 50 pierre. | [Bâtiments](05-batiments.md), [Ressources](06-ressources.md), #70 |
-| 28 | Le rythme de l'usure | Gardé : un mois = 30 minutes de jeu tant que le calendrier n'existe pas (une maison de villageois sans entretien tient 40 minutes, le Town Center 1 h 40). C'est aussi la durée du mois à vitesse normale prévue pour le calendrier (#57). | [Bâtiments](05-batiments.md), #55, #57 |
-| 29 | L'entretien | Validé : sous 25 %, −5 % de PV par minute ; alerte 5 s avant l'effondrement ; 0,1 % par seconde et par point de construction ; coût 20 % des matériaux. | [Bâtiments](05-batiments.md), #55 |
-| 30 | La reprise des fondations | Gardée : un quart du prix, la moitié du travail du chantier ; bouton grisé quand les artisans ne feraient pas mieux (#114). | [Bâtiments](05-batiments.md), #55, #114 |
-| 15 | Le coût de la réparation | Gardé : la moitié des matériaux du bâtiment (bois, pierre ; pas l'or) pour remettre 100 % des PV, payée au fur et à mesure ; sans stock, la réparation s'arrête. Town Center : 1 bois pour 6 PV. | [Bâtiments](05-batiments.md#réparation-45), #45 |
-| 14 | Le repos selon le lieu | Validé : dans une maison ×2, 5 places par maison ; près du Town Center ×1 ; ailleurs ×0,5 ; la nuit ×1,5 en plus. Un personnage épuisé rejoint une maison libre à moins de 5 tuiles. | [Caractéristiques](02-caracteristiques.md#fatigue-65), #65, #90 |
-| 31 | Le Town Center en ruine | Validé : il ne donne plus de places. | [Bâtiments](05-batiments.md), #90 |
 
 ### 15 décembre 2026, recette du sprint 9 (#108)
 | # | Question | Décision | Où c'est reporté |
@@ -367,7 +366,15 @@ Le PO a validé toutes les recommandations. Pour la première, il a précisé : 
 Les deux écarts du jeu sans ticket ont aussi été rattachés : le villageois garde sa charge quand on le déplace (#34), et les villageois de départ apparaissent autour du Town Center (#36).
 
 ## Écarts connus entre le jeu et les décisions
-Ce que fait le jeu en ligne aujourd'hui et qui ne correspond pas encore aux décisions. Tous sont couverts par un ticket.
+Ce qui est décidé et pas encore dans le jeu. Les pages de la documentation le marquent 🔵.
 
 | Le jeu aujourd'hui | Ce qui est décidé | Ticket |
 |---|---|---|
+| L'ennemi ne vise pas la bibliothèque en particulier, ne vieillit pas et ne bâtit rien | Une vraie IA, avec les mêmes règles que le joueur (décision 56) | #81, #93 |
+| Le marchand vient seul et personne ne l'attaque ; il n'y a pas d'autre village | Escorte, caravanes, grands projets payés par le trésor | #87 |
+| Le climat tempéré seulement | Quatre autres climats, avec leurs arbres et leurs sols (décision 46) | #72, fermé : à rouvrir le moment venu |
+| La mer et des lacs, sans rivière | Rivières, gués et ponts (décision 33) | #73, fermé ; suites dans #273 |
+| L'abri n'existe qu'en bois | Un abri en pierre | #60 |
+| Une retraite ne donne pas de fête | Un petit moment de fête au départ d'un ancien | aucun |
+| Autant de naissances d'animaux toute l'année | Davantage au printemps | aucun |
+| Une défaite ou une apocalypse ne change pas l'humeur d'elle-même | Elles la font baisser | aucun |

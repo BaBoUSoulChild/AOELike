@@ -17,9 +17,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Allié | à terme, un village qui joue avec le joueur (#93) | une couleur d'équipe ⚪ |
 
 - 🟢 La couleur de camp recolore les tissus clairs et peu colorés du dessin (tunique, cotte) par un shader (`scenes/entities/team_color.gdshader`). Seuls les combattants la portent (`couleur_de_camp` dans `classes.cfg`) : villageois et artisans gardent leurs habits.
-- 🟢 🔵 **Le pillard** (sprint 17, décision 69) : l'homme d'armes des vagues, classe `pillard` de `classes.cfg` (`Raider`, dessins du soldat aux couleurs du camp) : 40 PV, attaque 4, défense 1, un coup toutes les 1,5 s, comme la milice d'Age of Empires II. Plus faible que le soldat du village (45 / 6 / 2) : trois villageois envoyés dessus le battent toujours, deux une fois sur 2,5, un soldat seul le bat (`tools/balance/simulate.py`, section « Le pillard » ; `tests/test_raider.gd`). Mesuré en jeu à la recette : trois villageois envoyés au premier coup gagnent 8 fois sur 8 ; sans ordre, ils ne s'entraident pas et le pillard les tue un par un (question ouverte au registre). Avant, les vagues envoyaient des soldats, et un soldat seul battait trois villageois (recette du sprint 16).
+- 🟢 **Le pillard** (sprint 17, décision 69) : l'homme d'armes des vagues, classe `pillard` de `classes.cfg` (`Raider`, dessins du soldat aux couleurs du camp) : 40 PV, attaque 4, défense 1, un coup toutes les 1,5 s, comme la milice d'Age of Empires II. Plus faible que le soldat du village (45 / 6 / 2) : trois villageois envoyés dessus le battent toujours, deux une fois sur 2,5, un soldat seul le bat (`tools/balance/simulate.py`, section « Le pillard » ; `tests/test_raider.gd`). Mesuré en jeu : trois villageois envoyés au premier coup gagnent 8 fois sur 8 ; sans ordre, les courageux tout proches viennent aider (décision 70).
 - 🟢 On n'attaque pas sa propre faction (#39) ; on ne s'abrite que dans ses propres bâtiments.
-- 🟢 Chaque bâtiment a un camp (`Building.faction`) ; tous sont au joueur pour l'instant.
+- 🟢 Chaque bâtiment a un camp (`Building.faction`) : le joueur, ou l'ennemi en Conquête et dans l'Histoire.
 - 🟢 Un personnage d'un autre camp n'a pas de vie au village (`Unit.has_life` faux) : ni âge, ni faim, ni fatigue. Il ne compte pas dans la population et ne se sélectionne pas.
 
 ### Le combat contre les bâtiments
@@ -27,9 +27,9 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 | Règle | Valeur | Statut |
 |---|---|---|
-| Qui attaque les bâtiments | tout personnage d'un autre camp ; jamais la faune (décision du PO, #45) | 🟢 🔵 |
-| Dégâts d'un coup sur un mur | attaque × 0,25 (la défense ne compte pas) : pillard 1, soldat 1,5, chevalier 2,25 | 🟢 🔵 (décision 60) |
-| Exemple | deux soldats abattent la Maison commune (600 PV) en 4 minutes environ | 🟢 🔵 |
+| Qui attaque les bâtiments | tout personnage d'un autre camp ; jamais la faune (décision du PO, #45) | 🟢 |
+| Dégâts d'un coup sur un mur | attaque × 0,25 (la défense ne compte pas) : pillard 1, soldat 1,5, chevalier 2,25 | 🟢 (décision 60) |
+| Exemple | deux soldats abattent la Maison commune (600 PV) en 4 minutes environ | 🟢 |
 | Chantiers | ils s'attaquent aussi | 🟢 |
 | Alerte | toast « La maison est attaquée », une fois par bâtiment toutes les 20 s ; récit `batiment_attaque` | 🟢 |
 
@@ -41,11 +41,11 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - La mini-carte montre chaque personnage à la couleur de son camp.
 
 ### Trois étapes
-🔵 Décidé par le PO.
+Les étapes 1 et 2 sont en jeu 🟢 ; la troisième est décidée, pas commencée 🔵.
 
 | Étape | Ce que c'est | Victoire | Défaite | Ticket |
 |---|---|---|---|---|
-| 1. Vagues d'attaque 🟢 | Pas de village ennemi : des groupes apparaissent au bord de la carte et marchent sur le village. Mode « Survie ». | Survivre à un nombre de vagues (5 en Facile, 10 en Normale 🔵) | Perdre la Maison commune | #79 |
+| 1. Vagues d'attaque 🟢 | Pas de village ennemi : des groupes apparaissent au bord de la carte et marchent sur le village. Mode « Survie ». | Survivre à un nombre de vagues (5 en Facile, 10 en Normale) | Perdre la Maison commune | #79 |
 | 2. Camp ennemi 🟢 | Un camp à l'opposé de la carte produit les vagues, sans économie, gardé par quelques gardes. Mode « Conquête ». | Détruire tous ses bâtiments de production (caserne et écurie) | Perdre la Maison commune | #80 |
 | 3. Vraie IA | Un village ennemi qui joue avec les mêmes règles que le joueur. | Détruire la Maison commune adverse | Perdre la Maison commune | #81 (Backlog) |
 
@@ -68,8 +68,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Relève | Tant que la caserne tient, elle remplace un garde tombé au bout de 90 s (`releve`) | 🟢 🟡 |
 | Présentation | 20 s après le départ : toast « Le camp ennemi est au nord-est » (un clic y mène), signal de 5 s sur la mini-carte, récit `objectif_conquete` avec la direction et la distance | 🟢 |
 | Objectif à l'écran | « Conquête : 2 bâtiments à abattre », puis à la ligne « attaque dans 4:12 · 3 assaillants » | 🟢 |
-| Victoire | La caserne et l'écurie détruites : « La caserne et l'écurie ennemies sont détruites : le camp ne lancera plus d'attaque. » | 🟢 🔵 |
-| Défaite | La Maison commune tombe | 🟢 🔵 |
+| Victoire | La caserne et l'écurie détruites : « La caserne et l'écurie ennemies sont détruites : le camp ne lancera plus d'attaque. » | 🟢 |
+| Défaite | La Maison commune tombe | 🟢 |
 | Écran de fin | Le bilan ajoute les bâtiments du camp détruits, les attaques sorties et repoussées, les ennemis abattus | 🟢 |
 | Difficulté et apocalypses | Le même réglage « Difficulté » que la Survie ; les apocalypses peuvent arriver (elles frappent aussi le camp) | 🟢 |
 | Sauvegarde | Le calendrier des attaques, les PV de chaque bâtiment du camp, ses gardes et les attaquants en marche | 🟢 |
@@ -80,7 +80,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 
 | Règle | Valeur | Statut |
 |---|---|---|
-| Facile | 5 vagues ; la première après 10 minutes, puis une toutes les 5 minutes : 1 pillard, 2, 3, puis 3 pillards et 1 chevalier, puis 4 pillards et 2 chevaliers (une partie de 30 minutes). Des soldats avant le sprint 17. | 🟢 🔵 (décisions 59 et 69) |
+| Facile | 5 vagues ; la première après 10 minutes, puis une toutes les 5 minutes : 1 pillard, 2, 3, puis 3 pillards et 1 chevalier, puis 4 pillards et 2 chevaliers (une partie de 30 minutes). Des soldats avant le sprint 17. | 🟢 (décisions 59 et 69) |
 | Normale | 10 vagues ; 10 minutes, puis toutes les 5 minutes ; de 2 pillards à 6 pillards, 2 archers et 5 chevaliers ; un archer remplace un pillard à partir de la 6ᵉ vague (#248) | 🟢 🟡 |
 | Difficile | 10 vagues ; 8 minutes, puis toutes les 4 minutes ; de 3 pillards à 7 pillards, 3 archers et 7 chevaliers ; les archers viennent à partir de la 5ᵉ vague (#248) | 🟢 🟡 |
 | Choix | dans les réglages de l'écran titre (« Difficulté »), gardé d'une partie à l'autre | 🟢 |
@@ -89,8 +89,8 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Apparition | à 3 tuiles de la pointe, en rangs serrés ; toast « La vague 2 sur 5 arrive par l'est » (un clic y mène) | 🟢 |
 | Comportement | assaut sur la Maison commune (voir plus haut) : ils attaquent les personnages et les bâtiments qu'ils voient en chemin | 🟢 |
 | Vague repoussée | quand son dernier pillard tombe : toast, récit, et le village fait la fête (#88) | 🟢 |
-| Victoire | toutes les vagues repoussées | 🟢 🔵 |
-| Défaite | la Maison commune tombe (dans les deux modes) | 🟢 🔵 |
+| Victoire | toutes les vagues repoussées | 🟢 |
+| Défaite | la Maison commune tombe (dans les deux modes) | 🟢 |
 | Objectif à l'écran | en haut au centre : « Survie : vague 2 sur 5 dans 4:12 · 3 ennemis sur la carte » | 🟢 |
 | Écran de fin | « Victoire ! » ou « Défaite », la raison, la durée, le bilan (vagues, ennemis abattus, habitants, recrues et morts, bâtiments) et le dernier grand moment de la chronique ; « Rejouer cette carte » et « Écran titre » ; le jeu est en pause derrière | 🟢 |
 | Cible stratégique | la bibliothèque, dont la destruction arrête la recherche | 🔵 (avec #85) |
@@ -106,7 +106,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Sans mer, ou sans port ennemi | Tout vient à pied | 🟢 |
 | La plage | Libre, d'où l'on marche jusqu'à la Maison commune, à 40 m au moins d'elle ; de 18 à 45 m d'un port du joueur sur la mer s'il en a un, sinon la côte la plus proche du village | 🟢 🟡 |
 | La barque | 6 ennemis, 300 PV, 2,8 m/s, pas d'arme ; en Survie, elle paraît à 75 m de sa plage | 🟢 🟡 |
-| Manœuvre | Les barques contournent les navires en travers de leur route, et ne se traversent pas entre elles (§ 7.8 du Monde) | 🔵 🟢 |
+| Manœuvre | Les barques contournent les navires en travers de leur route, et ne se traversent pas entre elles (§ 7.8 du Monde) | 🟢 |
 | Interception | Navires de guerre et archers tirent sur elle ; coulée à plus de 15 m de la rive, tous se noient, plus près ils nagent | 🟢 |
 | Débarquement | Tout le monde descend et marche sur la Maison commune ; la barque repart vide et n'est plus une cible | 🟢 |
 | Annonce | 60 s avant, avec le côté de la plage, qui clignote sur la mini-carte | 🟢 |
@@ -122,14 +122,14 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - Pas de triche au niveau normal.
 
 ## 10.2 Recherche et développement
-🟢 **En jeu depuis le 21/12** (#85). Le lieu du savoir est la [bibliothèque](05-batiments.md#bibliothèque) 🔵. Code : `scripts/techniques.gd` (`Techniques` : catalogue et état de la recherche), `resources/techniques.cfg` (modifiable par le PO), panneau `scenes/ui/research_panel.gd`.
+🟢 **En jeu depuis le 21/12** (#85). Le lieu du savoir est la [bibliothèque](05-batiments.md#bibliothèque). Code : `scripts/techniques.gd` (`Techniques` : catalogue et état de la recherche), `resources/techniques.cfg` (modifiable par le PO), panneau `scenes/ui/research_panel.gd`.
 
 | Règle | Valeur | Statut |
 |---|---|---|
-| Époque | Toutes les techniques restent médiévales. | 🔵 |
-| Chercheurs | Des personnages y travaillent ; la recherche avance selon leur intelligence et leur donne de l'expérience. | 🔵 |
-| Coût | Chaque recherche coûte des ressources et du temps. | 🔵 |
-| Bibliothèque détruite | La recherche s'arrête ; rien n'est perdu ; elle reprend à la reconstruction. | 🔵 |
+| Époque | Toutes les techniques restent médiévales. | 🟢 |
+| Chercheurs | Des personnages y travaillent ; la recherche avance selon leur intelligence et leur donne de l'expérience. | 🟢 |
+| Coût | Chaque recherche coûte des ressources et du temps. | 🟢 |
+| Bibliothèque détruite | La recherche s'arrête ; rien n'est perdu ; elle reprend à la reconstruction. | 🟢 |
 | Annonce | Le narrateur annonce chaque découverte et ce qu'elle change. | 🟢 |
 | Affichage | Un panneau montre l'arbre des techniques, la recherche en cours et sa progression. | 🟢 |
 | Une à la fois | Une seule recherche pour tout le village ; son prix est payé au lancement ; « Abandonner » le rend, le savoir réuni est perdu. | 🟡 |
@@ -143,15 +143,15 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 | Outils | +20 % à chaque coup de récolte | — | 100 bois, 50 or | 1 500 |
 | Agriculture | champ de ferme +50 % (450 au lieu de 300) | Outils | 150 bois, 100 nourriture | 2 000 |
 | Médecine | guérison +50 %, partout, hôpital compris (#119) | — | 100 nourriture, 100 or | 2 500 |
-| Fondations renforcées | renfort contre les séismes deux fois moins cher et deux fois plus rapide (#74) 🔵 | — | 100 pierre, 50 or | 2 000 |
-| Digues | −40 % de dégâts d'un tsunami sur les digues (#76) 🔵 | Fondations renforcées | 150 pierre, 50 or | 2 500 |
-| Abris | +10 places par abri (15 → 25, #60) 🔵 | — | 150 bois, 100 pierre | 2 000 |
+| Fondations renforcées | renfort contre les séismes deux fois moins cher et deux fois plus rapide (#74) | — | 100 pierre, 50 or | 2 000 |
+| Digues | −40 % de dégâts d'un tsunami sur les digues (#76) | Fondations renforcées | 150 pierre, 50 or | 2 500 |
+| Abris | +10 places par abri (15 → 25, #60) | — | 150 bois, 100 pierre | 2 000 |
 | Forge du métal céleste | la forge : armes et armures en métal céleste (#86) | Outils | 150 or, 20 métal céleste | 3 000 |
 | Construction navale | le [chantier naval](05-batiments.md#chantier-naval-226) et ses navires (#226) | — | 150 bois | 300 |
 | Astronomie | l'[observatoire](05-batiments.md#observatoire) (#78) | — | 100 bois, 150 or | 3 000 |
 | Monnaie | pièces en métal céleste, puis commerce (#87) | Forge | 100 or, 30 métal céleste | 3 000 🟢 (sprint 25) |
 
-🔵 Fondations renforcées, digues et abris existent dès le début dans une version simple. Ces trois techniques les **améliorent** au lieu de les débloquer.
+🟢 Fondations renforcées, digues et abris existent dès le début dans une version simple. Ces trois techniques les **améliorent** au lieu de les débloquer.
 
 ## 10.3 Monnaie et commerce
 🟢 **En jeu** (#87) : les pièces, le trésor et le marchand de passage (sprint 25) ; le cours de l'offre et de la demande, le krach et les impôts (sprint 26). Le [marché](05-batiments.md#marché) échange de l'or contre du bois ou de la nourriture, sans monnaie ni technique. Restent au backlog : l'attaque et l'escorte du marchand, les autres villages, les grands projets payés par le trésor. Réglages : `resources/marchand.cfg`. Code : `Caravan` (`scripts/caravan.gd`), `Trade` (`scripts/trade.gd`), `Taxes` (`scripts/taxes.gd`), `PriceBoard` (`scenes/ui/price_board.gd`).
@@ -160,7 +160,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 |---|---|---|
 | Pièces | Frappées en métal céleste, au marché, grâce à la technique « Monnaie » : 5 métal céleste donnent 10 pièces 🟡, tout de suite. | 🟢 |
 | Trésor du village | Un compteur de pièces dans le bandeau, dès la première pièce. | 🟢 |
-| Salaires | Aucun : les personnages n'ont pas d'argent et ne sont pas payés. | 🔵 |
+| Salaires | Aucun : les personnages n'ont pas d'argent et ne sont pas payés. | 🟢 |
 | Marché local | Échanger des ressources contre des pièces, et inversement. Prix selon l'offre et la demande. | 🟢 cours de l'offre et de la demande (sprint 26) ; contre des pièces, avec le marchand |
 | Marchands de passage | Une caravane arrive par le bord de la carte avec des marchandises rares, puis repart. Elle peut être attaquée ; il faut parfois l'escorter. | 🟢 un marchand et son âne (détail ci-dessous) · 🔵 attaque et escorte, plus tard |
 | Autres villages | Échanges par caravanes, après le marché et les marchands. | 🔵 principe · 🟡 ordre |
@@ -182,7 +182,7 @@ Il vient par un bord de la carte, à pied, avec son âne, une fois la Monnaie d�
 | Sauvegarde | les pièces, le marchand et ses offres sont gardés |
 
 ### Le cours des ressources (sprint 26)
-Demande du PO du 25/12 🔵 : la valeur de chaque ressource dépend des réserves du village et bouge à chaque échange, au marché comme chez le marchand. Valeurs 🟡, dans `[cours]` de `marchand.cfg`.
+Demande du PO du 25/12 : la valeur de chaque ressource dépend des réserves du village et bouge à chaque échange, au marché comme chez le marchand. Valeurs 🟡, dans `[cours]` de `marchand.cfg`.
 
 `cours = rareté(réserve, habitants) × (1 + écart) × (1 + effet × peur)`, 100 % étant le prix de base.
 
@@ -200,7 +200,7 @@ Demande du PO du 25/12 🔵 : la valeur de chaque ressource dépend des réserve
 **Ce qui est gardé.** La rareté se recalcule depuis les réserves : elle n'est écrite nulle part. Seuls les écarts, la peur et les relevés sont dans la sauvegarde (clé `marche` : `ecarts`, `peur`, `krach`, `releves`, `temps_releve`). Une partie du sprint 25 (clé `cran`) se reprend : chaque cran devient l'écart d'un achat d'or. Dans l'Histoire, chaque lieu a son cours, avec sa sauvegarde.
 
 ### Le krach (sprint 26)
-Idée du PO du 26/12 🔵 (décision 124) : « un crash du marché basé sur le contexte du jeu : guerre, attaque, peur ». Valeurs 🟡, dans `[krach]` de `marchand.cfg`, réglées par simulation.
+Idée du PO du 26/12 (décision 124) : « un crash du marché basé sur le contexte du jeu : guerre, attaque, peur ». Valeurs 🟡, dans `[krach]` de `marchand.cfg`, réglées par simulation.
 
 La peur va de 0 à 1. Chaque mauvaise nouvelle prend une part du calme qui reste, l'ordre ne compte pas.
 
@@ -218,7 +218,7 @@ La peur va de 0 à 1. Chaque mauvaise nouvelle prend une part du calme qui reste
 | Règle | Valeur |
 |---|---|
 | Quand | la Monnaie découverte et un marché ouvert |
-| Taux | de 0 à 30 %, 10 % au départ 🔵, par pas de 5 🟡, dans la fiche du marché |
+| Taux | de 0 à 30 %, 10 % au départ, par pas de 5 🟡, dans la fiche du marché |
 | Ce qu'ils rapportent | cette part de la valeur de chaque échange, en plus : le village ne paie pas plus cher. Un lot d'or compte pour sa valeur en pièces (6 or la pièce 🟡). La fraction de pièce attend l'échange suivant. Frapper des pièces n'est pas un échange |
 | Humeur | au-dessus de 10 %, jusqu'à −20 à 30 % ; en dessous, jusqu'à +4 à 0 % 🟡 (`vie.cfg`, `impots_lourds` et `impots_legers`) |
 | Le village s'en souvient | l'humeur baisse dès que le taux monte, mais remonte de 4 points de taux par minute 🟡 : monter les impôts le temps d'un échange ne trompe personne |

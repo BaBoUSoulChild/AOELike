@@ -10,11 +10,11 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
 - **Socle** 🟢 (#37) : tous les personnages héritent d'un socle commun `Unit` (déplacement, orientation sur 8 directions, contournement des bâtiments, écartement doux, sélection, camp). Les humains en ont une famille, `Human`, qui porte la récolte et le dépôt. Le villageois (`villager.gd`) ne garde que ses dessins et leur cadrage. Un nouvel humain se crée sans recopier de code : sans dessin, il s'affiche en rectangle de couleur et sait déjà récolter.
 - **Animations** 🟢 (#37) : chaque classe décrit ses activités (repos, marche, attaque, coup reçu, mort) avec 8 directions, ou 5 et l'effet miroir, ou une seule image retournée vers la gauche. Une activité pas encore dessinée prend l'image de repos.
 - **Démarches** 🟢 (#300) : trois allures de 8 images. **Calme** : la marche de tous les jours, à vide ou chargé. **Course** : quand il fuit, ou quand un ordre du joueur l'envoie à plus de 15 m ; il finit en marchant, à 4 m du but 🟡. **Charge** : quand il court vers l'ennemi ou le bâtiment qu'il attaque, l'arme brandie, avec de la poussière et des traits de vitesse. Le chevalier galope pour la course et la charge. Seul le dessin change : la vitesse reste celle de la fiche. Blessé, il ne court pas pour un ordre ; chargé, il garde sa marche avec sa charge.
-- **Tous les humains peuvent tout faire** 🔵 : se déplacer, récolter et déposer, construire, réparer, entretenir, attaquer, s'entraîner, se reposer.
-- **États communs** 🟢 (#37, #38, #39) : repos, déplacement, attaque, fuite, touché et mort. En plus pour les humains : récolte et dépôt 🟢 ; réparation 🟢 (#45) ; construction 🟢 (#53) ; entraînement 🔵.
+- **Tous les humains peuvent tout faire** : se déplacer, récolter et déposer, construire, réparer, entretenir, attaquer, s'entraîner, se reposer.
+- **États communs** 🟢 (#37, #38, #39) : repos, déplacement, attaque, fuite, touché et mort. En plus pour les humains : récolte et dépôt 🟢 ; réparation 🟢 (#45) ; construction 🟢 (#53) ; entraînement 🟢 (#66).
 - **Faction** 🟢 (#37) : joueur, sauvage ou ennemi. Deux camps différents sont ennemis ; aucune règle n'est écrite pour un camp en particulier (#93).
 - **Physique** 🟢 : les personnages ne se bloquent pas entre eux, mais sont arrêtés par les obstacles.
-- **Recherche de chemin** 🟢 (#131) : une grille de cases de 1,5 m (deux par tuile, `scripts/path_grid.gd`, A* de Godot). Arbres, rochers d'or et de pierre et bâtiments (sauf la ferme) bouchent leurs cases ; une souche ou une mine vide se traverse. En ligne droite quand rien ne gêne ; sinon un chemin lissé (seulement les virages), sans couper un coin entre deux obstacles. Chemins gardés en cache tant qu'aucune case ne se remplit. Un ordre de groupe donne un seul chemin, puis chacun rejoint sa place. Un endroit fermé de tous côtés est refusé (« Impossible d'y aller : le passage est bouché », narrateur la première fois) ; un détour de plus de 1,5 fois la ligne droite (au-delà de 12 m) fait dire « Il va falloir faire le tour » 🔵. Les animaux suivent la même grille ; un sanglier dont l'arbre est au milieu d'un bosquet serré se faufile entre les troncs.
+- **Recherche de chemin** 🟢 (#131) : une grille de cases de 1,5 m (deux par tuile, `scripts/path_grid.gd`, A* de Godot). Arbres, rochers d'or et de pierre et bâtiments (sauf la ferme) bouchent leurs cases ; une souche ou une mine vide se traverse. En ligne droite quand rien ne gêne ; sinon un chemin lissé (seulement les virages), sans couper un coin entre deux obstacles. Chemins gardés en cache tant qu'aucune case ne se remplit. Un ordre de groupe donne un seul chemin, puis chacun rejoint sa place. Un endroit fermé de tous côtés est refusé (« Impossible d'y aller : le passage est bouché », narrateur la première fois) ; un détour de plus de 1,5 fois la ligne droite (au-delà de 12 m) fait dire « Il va falloir faire le tour ». Les animaux suivent la même grille ; un sanglier dont l'arbre est au milieu d'un bosquet serré se faufile entre les troncs.
 - **Bâtiments** 🟢 (#35) : ils ne marchent jamais sur un bâtiment. Depuis #131, ils le contournent par la recherche de chemin. Un ordre de déplacement sur le bâtiment les arrête à son bord, de leur côté. Derrière le bâtiment, ils sont cachés par lui ; devant, ils sont dessinés par-dessus.
 - **Répartition** 🟢 (#63) :
   - **écartement doux** : arrêtés ou au travail, deux personnages à moins d'un corps l'un de l'autre (losange de 44 × 22 pixels) s'écartent à 40 pixels par seconde, sans jamais monter sur un bâtiment. En marche, ils se croisent librement : personne n'est jamais bloqué ;
@@ -26,7 +26,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
   - Filles : Nolwenn, Maïwenn, Soazig, Katell, Annaig, Klervi, Bleuenn, Gwenola, Enora, Tifenn, Sterenn, Aziliz, Morgane, Gwenaëlle, Gwendoline, Gaïd, Awen.
   - 🟢 Chaque humain est un garçon ou une fille, une chance sur deux, quelle que soit sa classe, et reçoit un prénom de la liste correspondante. Sa classe s'accorde dans le panneau (« Villageoise », `nom_feminin` dans `resources/classes.cfg`). L'apparence reste la même au début ; des variantes viendront plus tard dans l'atelier.
   - Les Vikings et le Japon féodal auront leurs propres prénoms (#91).
-- **Alimentation** 🔵 (#68) : 10 de nourriture par humain et par mois, prise dans le stock. Activée quand les baies et les fermes existeront (#71).
+- **Alimentation** 🟢 (#68) : 10 de nourriture par humain et par période de vie (30 minutes de jeu, 6 mois du calendrier), prise dans le stock.
 - **Âge, fatigue, santé, humeur, entraînement** : voir [Caractéristiques](02-caracteristiques.md#24-les-jauges-qui-changent-en-cours-de-partie).
 - **Parole** 🟢 (#83) : bulles de ressenti, réponses aux ordres, phrase « comment je vais » au clic. Voir [Les bulles des personnages](09-interface-et-recits.md#les-bulles-des-personnages-83).
 - **Humeur** 🟢 (#83) : affichée dans le panneau. Voir [Humeur aujourd'hui](02-caracteristiques.md#humeur-aujourdhui-83).
@@ -44,7 +44,7 @@ Les caractéristiques, les jauges et les formules communes sont dans [Caractéri
   - **peureux attaqué** : il court s'abriter dans la Maison commune (il disparaît et ne peut plus être visé). Il en ressort et reprend sa tâche quand personne ne l'attaque plus depuis 2 secondes. Sans Maison commune debout, il fuit à l'opposé de l'attaquant ;
   - **un ordre d'attaque du joueur est obéi, même par un peureux** : frappé en retour, il continue de se battre ;
   - **alerte** : un toast « Un villageois est attaqué », qui mène à lui ; pas plus d'un toutes les 10 secondes.
-- **Affichage prévu** : barre de fatigue sous la barre de vie (#65), « zzz » au repos (#65), symbole quand il souffre (#68).
+- **Affichage** 🟢 : barre de fatigue sous la barre de vie (#65), « z z z » au repos (#65), « ! » orange quand il souffre (#68).
 
 ## 3.2 Villageois — en jeu
 **Rôle** : la main-d'œuvre du village. Il récolte, rapporte à la Maison commune, construit, répare et se défend.
@@ -61,10 +61,10 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Intelligence | 4 | — | #62 |
 | Récolte | **10 par coup** (9 à 11 selon le villageois), un coup toutes les **1,5 s** | — | #62 |
 | Capacité de transport | **30** : le dernier coup s'arrête à 30, jamais plus | — | |
-| Endurance | 5 | ralentit la fatigue 🔵 | #62, #65 |
+| Endurance | 5 ; ralentit la fatigue 🟢 | — | #62, #65 |
 | Vitesse | **4 m/s** au sol (3,6 à 4,4 selon le villageois), dans toutes les directions (#124) | — | #62 |
 | Courage | tiré à la naissance, une chance sur deux, définitif : **courageux** (riposte) ou **peureux** (s'abrite). Affiché dans son panneau, en vert ou en orange | — | #39, #62 |
-| Potentiel | tiré à la naissance (0 à 0,10), sans effet encore | fait progresser l'intelligence 🔵 | #64 |
+| Potentiel | tiré à la naissance (0 à 0,10) ; il fait progresser l'intelligence avec l'âge et les forces avec la pratique 🟢 | — | #64 |
 | Réparation | **0,5 PV/s** (0,45 à 0,55 selon le villageois), un coup de marteau par seconde : une Maison commune de 600 PV en 20 minutes. Payée en bois au fur et à mesure. Lenteur confirmée par le PO après la recette du 15/12 : l'artisan (#54) répare 10 fois plus vite. Le narrateur annonce la vitesse de la classe (0,5) | — | #45, #108 |
 | Fondations qu'il bâtit | autour de 25 % 🟢 | — | #53, #55 |
 | Entretien | **6 % par minute** (0,1 % par seconde), payé avec les matériaux du bâtiment, après la réparation, avec le même clic droit 🟢 | — | #55 |
@@ -73,9 +73,9 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | | En jeu aujourd'hui 🟢 |
 |---|---|
 | Où | Maison commune |
-| Coût | **50 nourriture** 🔵 (décision 67, #148, sprint 17 ; 50 bois avant), comme dans Age of Empires II |
+| Coût | **50 nourriture** (décision 67, #148, sprint 17 ; 50 bois avant), comme dans Age of Empires II |
 | Durée | 5 secondes |
-| Population | 1 place, sur 10 au maximum. Prévu : +5 places par maison, jusqu'à 50 🔵 (#90). |
+| Population | 1 place, sur 10 au départ ; +5 par maison, jusqu'à 50 (#90). |
 | File | Le coût est retiré à la commande. Les villageois en file comptent déjà dans la population. |
 | Sortie | Sur la première tuile libre autour de la Maison commune. |
 | Au départ | 3 villageois autour de la Maison commune, devant elle : tuiles (6, 11), (6, 10) et (5, 11) (#36). |
@@ -85,11 +85,11 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 2. **Vers la ressource** : sur un clic droit (ou un tap) sur un arbre ou un rocher d'or, il y va. Il va à sa place de récolte, autour de la ressource (#63). Un ordre de récolte valide est toujours suivi, d'où qu'il parte 🟢 (#34).
 3. **Récolte** : 10 unités toutes les 1,5 s, jusqu'à porter 30.
 4. **Vers le dépôt** : il rapporte au bord de la Maison commune, dépose, puis repart vers la même ressource.
-5. Quand la ressource est épuisée, comme dans Age of Empires II 🟢 (#102) : il passe à **la plus proche du même type, à 4 tuiles au plus** de l'ancienne 🔵 (décision 23), et jamais dans la zone d'alerte d'une meute. Sinon, il dépose ce qu'il porte puis redevient libre. Il ne traverse jamais seul la carte.
+5. Quand la ressource est épuisée, comme dans Age of Empires II 🟢 (#102) : il passe à **la plus proche du même type, à 4 tuiles au plus** de l'ancienne (décision 23), et jamais dans la zone d'alerte d'une meute. Sinon, il dépose ce qu'il porte puis redevient libre. Il ne traverse jamais seul la carte.
 - **Ce que devient sa charge** 🟢 (#34) :
   - un ordre de déplacement annule la récolte, mais il garde ce qu'il porte, et on le voit marcher avec sa charge (#48 🟢, dans les 8 directions ; arrêté, il se tient de face) ;
   - un nouvel ordre sur le même type de ressource : il complète sa charge ; si elle est pleine, il passe d'abord la déposer ;
-  - un ordre sur un autre type (du bois porté, ordre sur de l'or), comme dans Age of Empires II 🔵 : il va directement à la nouvelle ressource, sa charge sur le dos, et la **jette** quand il commence à récolter. D'ici là, un clic droit sur la Maison commune permet encore de la sauver ;
+  - un ordre sur un autre type (du bois porté, ordre sur de l'or), comme dans Age of Empires II : il va directement à la nouvelle ressource, sa charge sur le dos, et la **jette** quand il commence à récolter. D'ici là, un clic droit sur la Maison commune permet encore de la sauver ;
   - un clic droit (ou un tap) sur la Maison commune : il va y déposer sa charge, puis attend un ordre. Ceux qui ne portent rien s'y déplacent, comme avant.
 - Un clic droit sur une souche ou une mine vide ne donne aucun ordre : message « Ressource épuisée » 🟢 (#34).
 - Un ordre de groupe répartit jusqu'à 10 places autour du point visé ; au-delà, les places se répètent.
@@ -102,7 +102,9 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 |---|---|---|
 | Debout | `assets/civilizations/bretons/units/villager/villager.png` | 64 × 92 |
 | Porte du bois / de l'or | `villager_carry_wood.png`, `villager_carry_gold.png` | 64 × 92 |
-| Marche | `villager_walk_<direction>.png`, 8 directions (e, se, s, sw, w, nw, n, ne) | bandes de 4 images, 256 × 92, 8 images par seconde |
+| Marche | `villager_walk_<direction>.png`, 8 directions (e, se, s, sw, w, nw, n, ne) | bandes de 8 images, 512 × 92 (#300) |
+| Course et charge (#300) | `villager_run.png`, `villager_charge.png` : 5 vues de haut en bas, le jeu retourne les 3 autres | 8 images de 96 × 92 par vue |
+| Entraînement (#300) | `villager_train.png` : quatre exercices de haut en bas | 8 images de 64 × 92 par exercice |
 | Coup de hache (#40, refait le 21/12) | `villager_attack_<direction>.png`, 8 directions : élan, hache levée qui brille, coup lancé avec sa traînée, impact, rebond, garde | bandes de 6 images de 96 × 92 (576 × 92), une durée par image (`Villager.ATTACK_TIMES`) ; la garde reste affichée entre deux coups |
 | Coup de pioche (21/12) | `villager_mine_<direction>.png`, 5 directions, le jeu retourne les 3 autres | bandes de 6 images de 96 × 92, sur la pierre, l'or et le métal céleste |
 | Coup de marteau (22/12) | `villager_build_<direction>.png`, 5 directions, le jeu retourne les 3 autres | bandes de 6 images de 96 × 92, pour bâtir et réparer |
@@ -120,11 +122,6 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 - **Coup d'outil** 🟢 (21/12) : l'élan se joue juste avant le coup, qui compte au moment où l'outil part ; l'impact, 0,06 s plus tard, fait éclater une étoile de bande dessinée puis des étincelles (`HitSpark`). Les dégâts, la récolte et les cadences ne changent pas. Entre deux coups, il reste tourné vers l'ouvrage, en garde. Devant un tronc, il fait un pas vers lui à chaque coup.
 - **Coup reçu** : pas de dessin ; le code le fait clignoter en rouge et reculer (#40).
 - Tous ses dessins (repos, coup de hache, charges, chute, portrait) sont tirés de `tools/pixel-art/make_humans_v2.py`, et ses démarches et son entraînement de `tools/pixel-art/make_gaits.py`, au nouveau style 🟢. Ils se retouchent dans l'atelier de dessin ; relancer le script écrase les retouches.
-
-### Prévu
-| Quoi | Ticket | Sprint |
-|---|---|---|
-| Marche animée avec une charge | #48 | 🟢 sprint 24 |
 
 ## 3.3 Artisan — 🟢 en jeu (#54)
 **Rôle** : le bâtisseur de métier. Il construit vite et solide, répare et entretient 10 fois plus vite qu'un villageois, et reprend les fondations (#55).
@@ -147,11 +144,11 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 | Image | Fichier | Format |
 |---|---|---|
 | Repos | `assets/civilizations/bretons/units/artisan/artisan.png` | 64 × 92 |
-| Marche, 8 directions | `artisan_walk_<direction>.png` | bandes de 4 images, comme le villageois |
+| Marche, 8 directions | `artisan_walk_<direction>.png` | bandes de 8 images, comme le villageois |
 | Coup de marteau, 8 directions | `artisan_attack_<direction>.png` (et la pioche, `artisan_mine_<direction>.png`) | bandes de 6 images de 96 × 92, comme le villageois ; joué au combat, au chantier et à la réparation |
 | Mort | `artisan_death.png` | bande de 4 images |
 | Charges | `artisan_carry_<ressource>.png` (bois, or, pierre, viande, baies) | 64 × 92 |
-| Marche avec une charge (#48) | `artisan_carry_walk_<ressource>.png` : 5 vues (e, se, s, ne, n) de haut en bas, 4 images ; le jeu retourne les 3 autres | 256 × 460 |
+| Marche avec une charge (#48) | `artisan_carry_walk_<ressource>.png` : 5 vues (e, se, s, ne, n) de haut en bas, 8 images ; le jeu retourne les 3 autres | 512 × 460 |
 | Portrait | `assets/civilizations/bretons/units/artisan/portrait_artisan.png` | 64 × 64 |
 
 - Chemise bleu-gris, tablier de cuir sur le devant, marteau à la place de la hache. Même cadrage et même zone de clic que le villageois.
@@ -163,34 +160,34 @@ Toutes ses valeurs sont dans sa fiche (`resources/classes.cfg`, #62), avec ±10 
 
 | Caractéristique | En jeu |
 |---|---|
-| Naissance | Chaque personnage produit, quel que soit son métier 🔵 (décision 122), a une chance sur cent d'en être un 🔵, et cette chance grandit avec la population 🔵 : 1 % jusqu'à 10 habitants, 2 % à 20, 5 % à 50 🟡 (`chance_intellectuel` et `habitants_par_chance`, `resources/classes.cfg`). On a payé le prix du métier demandé. Jamais au hasard dans le tutoriel ni dans l'Histoire |
-| Ce qu'il ne sait pas faire | Bâtir, réparer, entretenir, forger, s'entraîner, se battre 🔵 (`interdits`). Envoyé le faire, il refuse d'un mot et reste où il est. Attaqué, il fuit, même courageux |
-| Sa place | La bibliothèque (il cherche 100 fois plus vite qu'un villageois 🔵, `recherche_fois`) et l'observatoire (il lit le ciel sans étudier d'abord) |
-| Isolement 🔵 | Sans rien à faire pendant 60 s 🟡 (`isolement`), il part à l'écart (21 m 🟡), le dit, et son humeur perd 30 points 🟡. Un ordre le fait revenir, un travail lui rend le moral. Pas dans le tutoriel ni l'Histoire |
+| Naissance | Chaque personnage produit, quel que soit son métier (décision 122), a une chance sur cent d'en être un, et cette chance grandit avec la population : 1 % jusqu'à 10 habitants, 2 % à 20, 5 % à 50 🟡 (`chance_intellectuel` et `habitants_par_chance`, `resources/classes.cfg`). On a payé le prix du métier demandé. Jamais au hasard dans le tutoriel ni dans l'Histoire |
+| Ce qu'il ne sait pas faire | Bâtir, réparer, entretenir, forger, s'entraîner, se battre (`interdits`). Envoyé le faire, il refuse d'un mot et reste où il est. Attaqué, il fuit, même courageux |
+| Sa place | La bibliothèque (il cherche 100 fois plus vite qu'un villageois, `recherche_fois`) et l'observatoire (il lit le ciel sans étudier d'abord) |
+| Isolement | Sans rien à faire pendant 60 s 🟡 (`isolement`), il part à l'écart (21 m 🟡), le dit, et son humeur perd 30 points 🟡. Un ordre le fait revenir, un travail lui rend le moral. Pas dans le tutoriel ni l'Histoire |
 | Récolte | 3 par coup 🟡, hors de son métier : le jeu demande confirmation |
 | Dessins | `assets/civilizations/bretons/units/scholar/`, tirés de `make_humans_v2.py scholar` : châtain clair, lunettes rondes et fines, robe bordeaux, livre bleu |
 | À venir | Dans l'Histoire, il apparaîtra au bon moment et apprendra la langue du peuple ancien (#276) |
 
-## 3.4 Soldat — Sprint 11 (#46)
+## 3.4 Soldat — 🟢 en jeu (#46)
 **Rôle** : la première unité militaire.
 
-| Caractéristique | Prévu | Source |
+| Caractéristique | En jeu | Source |
 |---|---|---|
 | Valeurs de départ | 45 PV · attaque 6 · défense 2 · construction 1 · intelligence 3 · récolte 2 · endurance 8, lues dans `resources/classes.cfg` 🟢 | #46, #62 |
 | Vitesse | 3,7 m/s 🟢 | #46 |
-| Combat | Corps à corps, à l'épée, un coup toutes les 1,2 s 🔵. Riposte toujours 🟢 (`toujours_courageux`). Contre un sanglier : il frappe à 5 et en reçoit 2 🟢 | #39, #46 |
+| Combat | Corps à corps, à l'épée, un coup toutes les 1,2 s. Riposte toujours 🟢 (`toujours_courageux`). Contre un sanglier : il frappe à 5 et en reçoit 2 🟢 | #39, #46 |
 | Production | Caserne · 40 nourriture et 20 or · 10 s · 1 place 🟢. Bouton « Produire soldat (40 nourriture et 20 or) » sous la fiche de la caserne | #46 |
 | Hiérarchie | Plus cher qu'un villageois, moins qu'un chevalier 🟢 | #46 |
 | Autres ordres | Comme tout humain : récolter, déposer, bâtir, réparer 🟢. Il récolte 2 par coup et bâtit comme un villageois (maîtrise 20 %) | #46 |
 | Nom | Prénom breton ; « Soldat » ou « Soldate » dans sa fiche, ses toasts et l'aide (« 3 soldats ») 🟢. Toast « Nouveau soldat » ou « Nouvelle soldate », bulle d'arrivée « À vos ordres ! » | #83, #46 |
 
-Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique : un soldat qui construit beaucoup devient bon bâtisseur 🔵 (#64).
+Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique : un soldat qui construit beaucoup devient bon bâtisseur (#64).
 
 ### Apparence 🟢 (brouillon 🟡)
 | Image | Fichier | Format |
 |---|---|---|
 | Repos | `assets/civilizations/bretons/units/soldier/soldier.png` | 64 × 92 |
-| Marche, 8 directions | `soldier_walk_<direction>.png` | bandes de 4 images, comme le villageois |
+| Marche, 8 directions | `soldier_walk_<direction>.png` | bandes de 8 images, comme le villageois |
 | Coup d'épée, 8 directions | `soldier_attack_<direction>.png` (et la pioche, `soldier_mine_<direction>.png` ; le marteau des chantiers, `soldier_build_<direction>.png`) | bandes de 6 images de 96 × 92, comme le villageois |
 | Mort | `soldier_death.png` | bande de 4 images |
 | Charges | `soldier_carry_<ressource>.png` (bois, or, pierre, viande, baies) | 64 × 92 |
@@ -217,25 +214,26 @@ Il part fort au combat et faible ailleurs, et progresse dans ce qu'il pratique :
 
 Dessins : `archer*.png`, tirés de `make_humans_v2.py` : tunique claire qui prend la couleur du camp, capuchon vert, carquois. Le tir : `archer_attack_<direction>.png`, 8 directions, 6 images ; le couteau : `archer_knife_<direction>.png`, 5 directions. La flèche : `fx/arrow.png` (`make_arrow.py`), l'éclat `fx/hit_arrow.png`. Bruitages `arc` et `fleche`.
 
-## 3.5 Chevalier — Sprint 11 (#47)
+## 3.5 Chevalier — 🟢 en jeu (#47)
 **Rôle** : l'unité à cheval, plus rapide et plus solide que le soldat.
 
-| Caractéristique | Prévu | Source |
+| Caractéristique | En jeu | Source |
 |---|---|---|
 | Valeurs de départ | 100 PV · attaque 9 · défense 4 · construction 1 · intelligence 5 · récolte 2 · endurance 9, lues dans `resources/classes.cfg` 🟢 | #47, #62 |
 | Vitesse | 5,7 m/s 🟢 | #47 |
-| Combat | Corps à corps, à l'épée depuis la selle, un coup toutes les 1,4 s 🔵. Riposte toujours 🟢. Contre un sanglier : il frappe à 8 et en reçoit 1 🟢 | #39 |
+| Combat | Corps à corps, à l'épée depuis la selle, un coup toutes les 1,4 s. Riposte toujours 🟢. Contre un sanglier : il frappe à 8 et en reçoit 1 🟢 | #39 |
 | Production | Écurie · 60 nourriture et 75 or · 14 s · 2 places 🟢 (la population compte les places de chaque classe). Bouton « Produire chevalier (60 nourriture et 75 or) » sous la fiche de l'écurie | #47 |
 | Hiérarchie | La plus chère des unités 🟢 | #47 |
 | Autres ordres | Comme tout humain : récolter, déposer, bâtir, réparer 🟢. Sans dessin de charge : il garde son dessin à cheval | #47 |
 | Nom | « Chevalier » ou « Chevalière » ; toast « Nouveau chevalier », bulle d'arrivée « En selle ! » 🟢 | #83, #47 |
-| Particularité | Plus lourd : résiste mieux à la tornade 🔵 | #75 |
+| Particularité | Plus lourd : résiste mieux à la tornade | #75 |
 
 ### Apparence 🟢 (brouillon 🟡)
 | Image | Fichier | Format |
 |---|---|---|
 | Repos | `assets/civilizations/bretons/units/knight/knight_idle_<direction>.png` (et `knight.png`, vu de profil) | 96 × 100, échelle 1 : 2,4 m du sabot au casque (#127) ; anneau de sélection 1,8 fois plus large ; le repos est une seule image |
 | Marche | `knight_walk_<direction>.png` | bandes de 4 images |
+| Galop, en course et en charge (#300) | `knight_run.png`, `knight_charge.png` : 5 vues de haut en bas | 8 images de 128 × 100 par vue |
 | Coup d'épée | `knight_attack_<direction>.png` | bandes de 6 images de 128 × 100, le même geste que le soldat |
 | Mort | `knight_death.png` : le cheval s'affaisse, jambes pliées, le cavalier avec lui | bande de 4 images |
 | Portrait | `assets/civilizations/bretons/units/knight/portrait_knight.png` | 64 × 64 |
@@ -247,7 +245,7 @@ Dessins : `archer*.png`, tirés de `make_humans_v2.py` : tunique claire qui pren
 ## 3.6 Sorcière de la forêt — 🟢 en jeu (#78 au sprint 19, refondue par #183)
 **Rôle** : une entité indépendante du village, voulue par le PO (18 et 19/12, #183) : on ne la produit pas ; elle vit dans une hutte au milieu d'une forêt, comme la faune, amadoue les habitants et « crie à l'apocalypse ». Son but : renverser le village en manipulant les esprits. Classe `Witch` (`scenes/entities/witch.gd`), comportement `ForestWitch` (`scripts/forest_witch.gd`), réglages dans `resources/sorciere.cfg`, fiche `[sorciere]` de `resources/classes.cfg`.
 
-| Caractéristique | Prévu | Source |
+| Caractéristique | En jeu | Source |
 |---|---|---|
 | Camp | Sauvage (comme la faune) : ni les soldats ni les pillards ne l'attaquent d'eux-mêmes 🟢. Toujours une femme : « la sorcière » 🟢 | #183 |
 | Valeurs | PV 25, **intelligence 12** (la force de son emprise), vitesse 4 🟡 | #78, #183 |
@@ -256,7 +254,7 @@ Dessins : `archer*.png`, tirés de `make_humans_v2.py` : tunique claire qui pren
 | Visites | Toutes les 4 à 8 min 🟡, elle vient au village et y reste 60 s 🟡, de personne en personne 🟢 | #183 |
 | Emprise | À 6 m 🟡 d'elle, un habitant gagne 0,05 d'emprise par seconde 🟡 × (1 − son intelligence / 12) : un villageois (4) est amadoué en 15 s environ, un artisan (6) en 20 s 🟢. Loin d'elle, −0,004 par seconde 🟡 | #183 |
 | Amadoué (emprise ≥ 0,5 🟡) | Humeur −25 🟡 ; plus courageux (il fuit au lieu de riposter) ; refuse un ordre pénible avec une chance de 50 % × emprise 🟡 ; la grève et les départs suivent les règles de l'humeur (#88) 🟢 | #183 |
-| Prédictions | Une vraie apocalypse à moins de 600 s 🟡 (une journée de jeu) : elle vient la crier au village 🟢 (« La sorcière crie à l'apocalypse : un séisme au nord, d'ici 8 min ») ; elle n'en rate aucune tant qu'elle est là, et ment 4 fois sur 10 🟡 | #183 |
+| Prédictions | Une vraie apocalypse à moins de 600 s 🟡 (deux journées de jeu) : elle vient la crier au village 🟢 (« La sorcière crie à l'apocalypse : un séisme au nord, d'ici 8 min ») ; elle n'en rate aucune tant qu'elle est là, et ment 4 fois sur 10 🟡 | #183 |
 | Fausse alerte | Passée sans rien, elle fâche le village : humeur −15 pendant 3 min 🟡 | #183 |
 | La chasser | Un coup suffit : elle ne meurt pas, elle s'enfuit 🟢. Sa hutte cassée (150 PV), elle s'en va aussi 🟢. Elle revient 4 min 🟡 plus tard dans une autre forêt, 40 m 🟡 plus loin au moins 🟢 | #183 |
 | Apparence | Robe violette, chapeau pointu, bâton à pierre verte 🟢 (nouveau style, `tools/pixel-art/make_humans_v2.py`) ; animation de transe ⚪ (pas encore) | #78 |
@@ -285,15 +283,15 @@ Ce ne sont pas des classes : n'importe quel humain peut tenir ces rôles, avec p
 | Prix de la recrue | Le prix normal de sa classe et son temps de production ; sans les ressources, le toast habituel le dit et la recrue n'est pas lancée. | 🟢 |
 | Renouveler les anciens | Bouton de la Maison commune « Renouveler les anciens (N) » : tous les trop vieux partent, leurs remplaçants entrent en production tant que les ressources suffisent. Toast de bilan « Renouvellement : 3 retraites, 2 remplaçants en production ». | 🟢 |
 | Renouvellement automatique | Case de la Maison commune : chaque personnage qui devient trop vieux part aussitôt et se fait remplacer. | 🟢 |
-| Deuil | Une retraite n'entraîne pas de deuil ; le petit moment de fête viendra avec l'humeur (#88). | 🟢 pas de deuil · 🔵 fête |
+| Deuil | Une retraite n'entraîne pas de deuil. Un petit moment de fête au départ d'un ancien est décidé, mais pas encore fait : la fête du village (#88) ne se déclenche pas pour une retraite. | 🟢 pas de deuil · 🔵 fête |
 | Narration | « Après une vie de labeur, Erwan prend sa retraite. » ; bulle d'au revoir ; article « Retraite et renouvellement ». | 🟢 |
-| Ennemi | La faction ennemie renouvellera aussi ses anciens, quand elle existera (#81). | 🔵 plus tard |
+| Ennemi | Le camp ennemi ne vieillit pas. Il renouvellera ses anciens avec la vraie IA (#81). | 🔵 plus tard |
 
 ## 3.9 Unités ennemies — Sprint 16 (#56, #79)
-- **Pour le MVP** 🟢 : des ennemis préconfigurés, soldats et chevaliers aux mêmes caractéristiques que ceux du joueur (`classes.cfg`), dans le camp « ennemi » (#56).
+- **Aujourd'hui** 🟢 : des ennemis préconfigurés, des pillards (leur propre fiche), des archers et des chevaliers aux mêmes caractéristiques que ceux du joueur (`classes.cfg`), dans le camp « ennemi » (#56).
 - **À terme** 🔵 : la symétrie d'Age of Empires II. Chaque camp, joueur, ennemi ou allié, a les mêmes unités, les mêmes bâtiments et les mêmes règles. Un adversaire ou un allié est tenu par une IA qui fait la même chose que le joueur, et plus tard peut-être par un autre joueur (#81, #93).
 - 🟢 Recolorés automatiquement à la couleur de leur camp (rouge), pour ne pas tout redessiner ; les soldats et chevaliers du joueur portent son bleu (décision 55).
-- 🟢 Ils attaquent les personnages et les bâtiments du joueur, chantiers compris ; un coup sur un mur ne retire que 25 % des dégâts 🔵. Viser la bibliothèque en priorité 🔵 viendra avec elle (#85).
-- 🟢 Pour le MVP, ils n'ont pas de vie au village : ni âge, ni faim, ni fatigue. Les mêmes règles que le joueur (âge, fatigue, santé, renouvellement) viendront avec la vraie IA 🔵 (#81, #89).
+- 🟢 Ils attaquent les personnages et les bâtiments du joueur, chantiers compris ; un coup sur un mur ne retire que 25 % des dégâts 🔵. Viser la bibliothèque en priorité 🔵 reste à faire (#81).
+- 🟢 Ils n'ont pas de vie au village : ni âge, ni faim, ni fatigue. Les mêmes règles que le joueur (âge, fatigue, santé, renouvellement) viendront avec la vraie IA 🔵 (#81, #89).
 - 🟢 Vigilance (#56) : les soldats, archers et chevaliers, du joueur comme de l'ennemi, attaquent d'eux-mêmes l'ennemi qu'ils voient quand ils sont arrêtés, jamais la faune.
 - Voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md).

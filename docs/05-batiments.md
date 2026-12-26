@@ -18,7 +18,7 @@ Une base commune `Building` 🟢 (#53), dont la Maison commune hérite, regroupe
 | Coefficient de destruction | ×1 → ×3 | Le multiplicateur des dégâts subis, qui monte quand l'entretien baisse. | #55 |
 
 ### États de dégâts (#45)
-🟢 En jeu sur la Maison commune. Seuils validés par le PO, à régler en test. La règle est commune (`scripts/damage_states.gd`) : la caserne et l'écurie la reprendront (#53).
+🟢 En jeu. Seuils validés par le PO, à régler en test. La règle est commune à tous les bâtiments (`scripts/damage_states.gd`).
 
 | État | Points de vie | Apparence |
 |---|---|---|
@@ -36,15 +36,15 @@ Une base commune `Building` 🟢 (#53), dont la Maison commune hérite, regroupe
 Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 
 ### Bois ou pierre
-🟢 En jeu (#70) : le menu Construire propose chaque bâtiment en bois et en pierre (« Maison en bois · 30 bois », « Maison en pierre · 15 bois et 25 pierre »). Chaque version a son apparence ; la fiche du bâtiment affiche son matériau. Les résistances (usure, attaques, cataclysmes) viendront avec leurs tickets.
+🟢 En jeu (#70) : le menu Construire propose chaque bâtiment en bois et en pierre (« Maison en bois · 30 bois », « Maison en pierre · 15 bois et 25 pierre »). Chaque version a son apparence ; la fiche du bâtiment affiche son matériau. L'usure et chaque apocalypse tiennent compte du matériau : le détail est dans le tableau.
 
 | | Bois | Pierre |
 |---|---|---|
 | Coût 🟢 | bois seulement | règle : un total 25 % plus élevé ; le bois en fait le tiers, arrondi à 5 (la moitié vers le haut), la pierre le reste, arrondi à 5 ; l'or ne change pas. Maison : 15 bois et 25 pierre. Un prix à part peut s'écrire dans `batiments.cfg` (`cout_pierre`) |
-| Durée du chantier 🟢 | normale | ×1,5 🔵 (maison : 90 de travail au lieu de 60) |
+| Durée du chantier 🟢 | normale | ×1,5 (maison : 90 de travail au lieu de 60) |
 | Points de vie 🟢 | normaux | ×1,5 |
 | Réparation 🟢 | du bois | la moitié de ses matériaux : de la pierre et un peu de bois |
-| Usure 🔵 | −30 % d'entretien par mois | −12 % par mois |
+| Usure | −30 % d'entretien par mois | −12 % par mois |
 | Attaques | normal | résiste mieux |
 | Feu et foudre | brûle | résiste |
 | Séisme | souple : résiste mieux | rigide : se fissure davantage |
@@ -52,7 +52,7 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Tsunami | emporté | résiste mieux |
 
 ### Construction (#53)
-🟢 En jeu. Les valeurs du sprint 10 sont validées par le PO 🔵 (décisions 25 à 31) ; celles encore marquées 🟡 sont à régler.
+🟢 En jeu. Les valeurs du sprint 10 sont validées par le PO (décisions 25 à 31) ; celles encore marquées 🟡 sont à régler.
 
 | Règle | Valeur | Statut |
 |---|---|---|
@@ -60,8 +60,8 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | Menu | Bouton **Construire** à gauche, quand des villageois sont sélectionnés : la liste des bâtiments avec leur coût (« Maison · 30 bois »), grisés si les ressources manquent. | 🟢 |
 | Placement | Un fantôme suit la souris : losange vert si l'emplacement est libre, rouge sinon (ressource, bâtiment, chantier, bord de carte). Clic pour poser, clic droit ou Échap pour annuler. Au doigt : tap pour placer le fantôme, puis boutons ✓ et ✕. Un clic sur une place rouge : toast « Emplacement occupé ». | 🟢 |
 | Coût | Retiré à la pose. Les villageois sélectionnés partent aussitôt bâtir (« Au chantier ! »). | 🟢 |
-| Étapes du chantier | Fondations (des pieux et des cordeaux), puis échafaudage à partir de 50 % du travail 🔵, puis terminé. Au nouveau style, un dessin par taille d'emprise (`site_foundation_N.png`, `site_scaffold_N.png`, `make_construction_site_v2.py`), à l'échelle 1. Le chantier démarre à 1 PV ; les PV montent avec le travail. | 🟢 |
-| Vitesse | Chaque bâtiment demande une quantité de travail ; chaque bâtisseur fournit 1 de travail par seconde et par point de force de construction, un coup de marteau par seconde. Maison : 60 de travail 🔵, soit une minute pour un villageois seul. Plusieurs bâtisseurs s'additionnent. Un artisan seul bâtit une maison en 6 s 🟢, et bâtira une caserne en 40 s 🔵. | 🟢 |
+| Étapes du chantier | Fondations (des pieux et des cordeaux), puis échafaudage à partir de 50 % du travail, puis terminé. Au nouveau style, un dessin par taille d'emprise (`site_foundation_N.png`, `site_scaffold_N.png`, `make_construction_site_v2.py`), à l'échelle 1. Le chantier démarre à 1 PV ; les PV montent avec le travail. | 🟢 |
+| Vitesse | Chaque bâtiment demande une quantité de travail ; chaque bâtisseur fournit 1 de travail par seconde et par point de force de construction, un coup de marteau par seconde. Maison : 60 de travail, soit une minute pour un villageois seul. Plusieurs bâtisseurs s'additionnent. Un artisan seul bâtit une maison en 6 s 🟢, et bâtira une caserne en 40 s. | 🟢 |
 | Reprendre un chantier | Clic droit de villageois sur le chantier. | 🟢 |
 | Fin du chantier | Toast « La maison est terminée », le narrateur donne la qualité des fondations, un bâtisseur s'en réjouit. Les bâtisseurs s'arrêtent sur place. | 🟢 |
 | Annulation | Bouton « Annuler le chantier » dans son panneau. On récupère le pourcentage restant : un chantier fait à 40 % rend 60 % des matériaux, arrondis vers le bas. Les bâtisseurs gardent l'expérience du travail fourni. | 🟢 |
@@ -71,19 +71,19 @@ Les bâtiments sont attaqués par l'ennemi, pas par les sangliers 🟢.
 | File de production | Chaque bâtiment déclare ce qu'il produit : coût, durée, places de population (`resources/classes.cfg`).  Le personnage produit sort devant le bâtiment, sur une tuile libre, à l'écart des autres (#156). | 🟢 |
 
 ### Coûts et points de vie
-🔵 Validés par le PO (#53). Version bois ; la version pierre suit la règle de #70, en jeu 🟢 (`BuildingCatalog.stone_cost`) : environ 1/3 de bois et 2/3 de pierre, pour 25 % de plus, et des PV ×1,5. L'or ne change pas.
+🟢 Validés par le PO (#53). Version bois ; la version pierre suit la règle de #70, en jeu 🟢 (`BuildingCatalog.stone_cost`) : environ 1/3 de bois et 2/3 de pierre, pour 25 % de plus, et des PV ×1,5. L'or ne change pas.
 
 | Bâtiment | Coût (bois) | PV (bois) | Coût (pierre) | PV (pierre) |
 |---|---|---|---|---|
 | Maison commune | 200 bois (référence, non constructible) | 600 | — | — |
 | Maison | 30 bois | 100 | environ 15 bois et 25 pierre | 150 |
-| Ferme | 60 bois | 100 | environ 25 bois et 50 pierre | 150 |
-| Camp de bûcheron, camp de mineur (#135) | 100 bois 🔵 | 200 🔵 | — (bois seulement) | — |
+| Ferme | 60 bois | 100 | — (bois seulement) | — |
+| Camp de bûcheron, camp de mineur (#135) | 100 bois | 200 | — (bois seulement) | — |
 | Hôpital (#119) | 300 bois et 200 or 🟡 | 500 🟡 | — (bois seulement) | — |
 | Port de pêche (#225) | 100 bois 🟡 | 250 🟡 | environ 40 bois et 85 pierre | 375 |
 | Chantier naval (#226) | 250 bois et 100 or 🟡 | 500 🟡 | environ 105 bois, 210 pierre et 100 or | 750 |
 | Hutte de sorcière (celle de la sorcière, #183) | — | 150 | — | — |
-| Abri | 100 bois | 300 | environ 40 bois et 85 pierre | 450 |
+| Abri | 100 bois | 300 | — (bois seulement) | — |
 | Marché | 175 bois | 350 | environ 75 bois et 145 pierre | 525 |
 | Forge | 150 bois et 50 or | 350 | environ 65 bois, 125 pierre et 50 or | 525 |
 | Bibliothèque | 200 bois et 100 or | 400 | environ 85 bois, 165 pierre et 100 or | 600 |
@@ -101,24 +101,24 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 
 | Règle | Valeur | Statut |
 |---|---|---|
-| Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail de chacun, fixée à la fin du chantier et affichée dans le panneau. Maîtrise = (force de construction + intelligence) × 5 % 🔵, au plus 100 %. | 🟢 |
+| Qualité des fondations | Moyenne des maîtrises des bâtisseurs, pondérée par le travail de chacun, fixée à la fin du chantier et affichée dans le panneau. Maîtrise = (force de construction + intelligence) × 5 %, au plus 100 %. | 🟢 |
 | Repères | Bâti par des artisans : environ 80 %. Par des villageois : environ 25 %. La Maison commune de départ : 100 %. | 🟢 |
-| Vitesse d'usure | Elle suit le calendrier : bois −30 % par mois, pierre −12 % par mois, en moyenne selon la composition (l'or ne s'use pas). Tant que le calendrier (#57) n'existe pas, un mois dure 30 minutes de jeu 🔵 (décision 28, comme la vitesse normale du calendrier) : −1 % et −0,4 % par minute. Sans entretien, une maison de villageois s'effondre en 40 minutes, la Maison commune en 1 h 40. Multipliée par 1 pour des fondations parfaites, jusqu'à 3 pour les pires. | 🟢 |
+| Vitesse d'usure | Elle suit le calendrier : bois −30 % par mois, pierre −12 % par mois, en moyenne selon la composition (l'or ne s'use pas). Ce « mois » est une période de vie : 30 minutes de jeu (décision 28), soit 6 mois du calendrier rapide : −1 % et −0,4 % par minute. Sans entretien, une maison de villageois s'effondre en 40 minutes, la Maison commune en 1 h 40. Multipliée par 1 pour des fondations parfaites, jusqu'à 3 pour les pires. | 🟢 |
 | Coefficient de destruction | ×1 à 100 % d'entretien, montée régulière jusqu'à ×3 à 0 %. À 50 %, un coup de 10 en fait 20. Il s'applique à tous les coups reçus. | 🟢 |
 | Sous 50 % d'entretien | Le bâtiment a l'air négligé : couleurs passées, mousse, planches disjointes (dessins `*_neglected.png` de la Maison commune et des maisons, tirés par leurs scripts `_v2` : mousse, fleurs fanées, taches). Endommagé ou en feu, ce sont les dessins de dégâts qui l'emportent. | 🟢 |
-| Sous 25 % | Il perd 5 % de ses PV par minute 🔵. Toast d'alerte « La maison menace de s'effondrer » et narrateur, une fois par passage sous le seuil. | 🟢 |
-| À 0 % | Toast d'alerte « La maison va s'effondrer : écartez-vous ! », puis 5 secondes 🔵 plus tard il s'effondre et devient une ruine. La file de production est remboursée. | 🟢 |
+| Sous 25 % | Il perd 5 % de ses PV par minute. Toast d'alerte « La maison menace de s'effondrer » et narrateur, une fois par passage sous le seuil. | 🟢 |
+| À 0 % | Toast d'alerte « La maison va s'effondrer : écartez-vous ! », puis 5 secondes plus tard il s'effondre et devient une ruine. La file de production est remboursée. | 🟢 |
 | Effondrement | Blesse les unités à moins de 3 m (une tuile) de l'emprise : 20 dégâts pour une maison (3 tuiles de côté), +5 par tuile de côté en plus (caserne 30, Maison commune 35), 40 au plus (#125). | 🟢 |
-| Entretenir | Bouton « Entretenir (3 bois) » de la fiche du bâtiment, dès qu'il manque 1 % (décision du PO, 16/12, #155) : le plus proche des humains libres y va, un artisan d'abord ; grisé « Entretien en cours » pendant ce temps. Le clic droit n'entretient plus un bâtiment intact ; sur un bâtiment blessé, il répare les PV, puis remonte l'entretien. Sans les matériaux en réserve, l'ordre est refusé tout de suite : « Il faut du bois pour entretenir la maison » (ou « pour réparer »). Vitesse : 0,1 % par seconde et par point de force de construction 🔵 (villageois 6 % par minute, artisan 60 %). Bulles « Un coup d'entretien, et ça repart. », « Bien entretenu, il tiendra. ». | 🟢 |
+| Entretenir | Bouton « Entretenir (3 bois) » de la fiche du bâtiment, dès qu'il manque 1 % (décision du PO, 16/12, #155) : le plus proche des humains libres y va, un artisan d'abord ; grisé « Entretien en cours » pendant ce temps. Le clic droit n'entretient plus un bâtiment intact ; sur un bâtiment blessé, il répare les PV, puis remonte l'entretien. Sans les matériaux en réserve, l'ordre est refusé tout de suite : « Il faut du bois pour entretenir la maison » (ou « pour réparer »). Vitesse : 0,1 % par seconde et par point de force de construction (villageois 6 % par minute, artisan 60 %). Bulles « Un coup d'entretien, et ça repart. », « Bien entretenu, il tiendra. ». | 🟢 |
 | Coût de l'entretien | Les matériaux du bâtiment, hors or : remettre de 0 à 100 % coûte 20 % de ses matériaux, payés au fur et à mesure, une unité à la fois. Exemple : caserne en bois, 4,5 bois par tranche de 10 %. Sans stock, l'entretien s'arrête : toast « Plus de bois : l'entretien s'arrête » et narrateur. | 🟢 |
-| Reprise des fondations | Bouton « Reprendre les fondations (8 bois) » dans la fiche du bâtiment. Il coûte un quart du prix (arrondi au-dessus) et demande la moitié du travail du chantier 🔵 (décision 30). L'artisan le plus proche s'y met, et d'autres artisans peuvent l'aider d'un clic droit ; un villageois ne le peut pas. À la fin, les fondations prennent la qualité des artisans, si elle est meilleure. Sans artisan, le bouton est grisé : « Reprendre les fondations : il faut un artisan ». Quand aucun artisan ne ferait mieux (d'au moins 1 point), il est grisé aussi : « Fondations au niveau de vos artisans », et rien n'est payé (#114, recette du sprint 10). | 🟢 |
-| Intempéries | L'orage et la neige accéléreront l'usure (#58) : un facteur prévu dans les réglages, à 1 tant qu'il n'y a pas de météo. | 🔵 |
+| Reprise des fondations | Bouton « Reprendre les fondations (8 bois) » dans la fiche du bâtiment. Il coûte un quart du prix (arrondi au-dessus) et demande la moitié du travail du chantier (décision 30). L'artisan le plus proche s'y met, et d'autres artisans peuvent l'aider d'un clic droit ; un villageois ne le peut pas. À la fin, les fondations prennent la qualité des artisans, si elle est meilleure. Sans artisan, le bouton est grisé : « Reprendre les fondations : il faut un artisan ». Quand aucun artisan ne ferait mieux (d'au moins 1 point), il est grisé aussi : « Fondations au niveau de vos artisans », et rien n'est payé (#114, recette du sprint 10). | 🟢 |
+| Intempéries | L'orage use 1,5 fois plus vite, la neige 1,25 fois (#58, `resources/meteo.cfg`). | 🟢 |
 | Panneau | Affiche les fondations, l'entretien, les dégâts subis (« ×1,4 ») et le matériau. | 🟢 |
 
 ### Réparation (#45)
 - Clic droit de villageois sélectionnés sur un bâtiment abîmé 🟢 : ils y vont (« Je prends mon marteau. »), déposent leur charge s'ils en portent, puis réparent à coups de marteau, un par seconde.
 - La vitesse dépend de la force de construction 🟢 : 0,5 PV par seconde et par point. Villageois : 0,5 PV/s (de 0,45 à 0,55 selon le villageois), très, très, très lent : 20 minutes pour une Maison commune de 600 PV. Plusieurs villageois s'additionnent 🟢. Artisan : 5 PV/s 🟢 (#54).
-- Payante, comme dans Age of Empires II 🟢 🔵 (décision 15) : remettre un bâtiment de 0 à 100 % de ses PV coûte la moitié de ses matériaux (bois, pierre ; pas l'or), payés au fur et à mesure. La Maison commune vaut 200 bois : 100 bois pour 600 PV, soit 1 bois pour 6 PV, payé d'avance une unité à la fois. Exemple, plus tard : une caserne en bois à moitié détruite coûtera environ 56 bois à réparer.
+- Payante, comme dans Age of Empires II 🟢 (décision 15) : remettre un bâtiment de 0 à 100 % de ses PV coûte la moitié de ses matériaux (bois, pierre ; pas l'or), payés au fur et à mesure. La Maison commune vaut 200 bois : 100 bois pour 600 PV, soit 1 bois pour 6 PV, payé d'avance une unité à la fois. Exemple : une caserne en bois à moitié détruite coûte environ 56 bois à réparer.
 - Sans bois, la réparation s'arrête : toast « Plus de bois : la réparation s'arrête » et narrateur 🟢. Il faut relancer d'un clic droit.
 - Réparé : toast « La Maison commune est réparée », et le villageois s'en réjouit (« Comme neuf ! ») 🟢.
 - Attaqué pendant la réparation : il riposte ou s'abrite, puis reprend son marteau 🟢.
@@ -132,21 +132,21 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu | Source |
 |---|---|---|---|
-| Position | Tuile (5, 10) | — | |
-| Emprise | 6 × 6 tuiles, 18 m de côté, un manoir (#125) ; avant, 1 tuile. Le dessin d'origine est agrandi six fois en attendant d'être redessiné à la bonne taille 🟡. Le dessin est trié en profondeur par le centre de l'emprise. Les villageois contournent l'emprise. | — | #35, #125 |
+| Position | Tirée vers le milieu de la carte, selon la graine (tuile (5, 10) sur la petite carte des tests) | — | #132 |
+| Emprise | 6 × 6 tuiles, 18 m de côté, un manoir (#125), dessiné à sa taille au nouveau style. Le dessin est trié en profondeur par le centre de l'emprise. Les villageois contournent l'emprise. | — | #35, #125 |
 | Points de vie | **600**, barre de vie au-dessus du toit quand elle est sélectionnée ou abîmée ; remontent par la réparation | — | #38, #45 |
 | États de dégâts | intact, endommagé, en feu (flammes animées), ruine, selon ses PV | — | #45 |
 | Ruine | à 0 PV : la ruine dessinée, plus basse (sa zone de clic aussi) ; plus de production (file vidée) ni de dépôt (les villageois gardent leur charge) ; elle reste un obstacle et ne se répare pas. Toast d'alerte « La Maison commune est détruite ». Ceux qui s'y étaient réfugiés errent sur son sol, visibles (voir « À l'abri dans une ruine ») | — | #38, #45 |
-| Coût de référence | non constructible | 200 bois 🔵, toujours non constructible | #53 |
+| Coût de référence | 200 bois, pour la réparation et l'entretien ; non constructible | — | #53 |
 | Fondations | parfaites | — | #53, #55 |
-| Produit | Villageois : 50 bois, 5 s, 1 place ; artisan : 50 bois et 25 or, 8 s, 1 place 🟢 (lus dans `resources/classes.cfg`) | — | #53, #54 |
-| File | Sans limite propre ; bornée par les places de population. Un villageois prêt sans place attend dans la file (#90) | barre de progression sur le bouton 🟢 | #61, #90 |
-| Population | Donne les 10 places de départ ; +5 par maison terminée, jusqu'à 50 (#90). En ruine, il ne donne plus de places 🔵 | — | #90 |
+| Produit | Villageois : 50 nourriture (#148), 5 s, 1 place ; artisan : 50 bois et 25 or, 8 s, 1 place 🟢 (lus dans `resources/classes.cfg`) | — | #53, #54 |
+| File | Sans limite propre ; bornée par les places de population. Un villageois prêt sans place attend dans la file (#90). Barre de progression sur le bouton | — | #61, #90 |
+| Population | Donne les 10 places de départ ; +5 par maison terminée, jusqu'à 50 (#90). En ruine, il ne donne plus de places | — | #90 |
 | Dépôt | Toutes les ressources récoltées, au bord de l'emprise. Depuis #135, les camps de bûcheron et de mineur prennent le bois, l'or et la pierre quand ils sont plus près 🟢 | — | #53, #135 |
 | Sélection | Clic sur tout le bâtiment, toit compris ; anneau doré au sol, à la taille de l'emprise | — | #33 |
-| Refuge | — | les peureux s'y abritent 🔵 ; pas de froid à proximité 🔵 ; on s'y repose bien, moins bien au loin 🔵 (le repos parfait est dans les maisons) | #39, #57, #65 |
-| Défaite | — | perdre la Maison commune fait perdre la partie 🔵 | #56 |
-| Ambiance | — | fumée de cheminée, fenêtres éclairées la nuit 🔵 | #51, #57 |
+| Refuge | Les peureux s'y abritent, et l'alarme y envoie ceux qui n'ont pas trouvé d'abri ; pas de froid à proximité ; on s'y repose bien, moins bien au loin (le repos parfait est dans les maisons) | — | #39, #57, #65 |
+| Défaite | Perdre la Maison commune fait perdre la partie (Survie, Conquête, Village paisible) | — | #56 |
+| Ambiance | Fumée de cheminée, fenêtres éclairées la nuit | — | #51, #57 |
 
 **Apparence** 🟢 (nouveau style) : un manoir au toit rose en écailles, murs crème à colombages, fenêtres en arc et jardinières, grande porte en arc, lanterne lilas et fanion. `assets/civilizations/bretons/buildings/town_center/town_center.png`, 800 × 780, dessiné à la taille de son emprise (6 tuiles) et montré à l'échelle 1, tiré par `tools/pixel-art/make_town_center_v2.py`. La caméra démarre centrée sur lui. États (#45, #55), à la même taille : `town_center_neglected.png`, `town_center_damaged.png`, `town_center_burning.png`, `town_center_ruin.png`, et les vitres allumées du soir `town_center_lights.png` ; flammes : `fire.png`, une bande de 6 images de 64 × 104 au nouveau style (`make_fire_v2.py`).
 
@@ -162,7 +162,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Coût en bois | 225 bois et 50 or 🟢 |
 | Coût en pierre | 95 bois, 185 pierre et 50 or 🟢 |
 | Points de vie | 450 en bois, 675 en pierre 🟢 |
-| Emprise | 5 × 5 tuiles, 15 m (#125) ; dessin d'origine agrandi 2,5 fois, à redessiner 🟡 |
+| Emprise | 5 × 5 tuiles, 15 m (#125), dessinée à sa taille au nouveau style 🟢 |
 | Chantier | 400 de travail 🟢 : un artisan seul en 40 s, un villageois seul en 6 min 40 ; en pierre ×1,5 |
 | Produit | Soldat : 40 nourriture et 20 or, 10 s, 1 place 🟢. Archer : 50 nourriture et 40 bois, 12 s, 1 place 🟢 🟡. Bouton « Produire soldat » sous sa fiche ; clé `produit` de sa fiche |
 | Places de population | aucune 🟢 |
@@ -177,7 +177,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Coût en bois | 250 bois et 125 or 🟢 |
 | Coût en pierre | 105 bois, 210 pierre et 125 or 🟢 |
 | Points de vie | 500 en bois, 750 en pierre 🟢 |
-| Emprise | 5 × 5 tuiles, 15 m (#125) ; dessin d'origine agrandi 2,5 fois, à redessiner 🟡 |
+| Emprise | 5 × 5 tuiles, 15 m (#125), dessinée à sa taille au nouveau style 🟢 |
 | Chantier | 450 de travail 🟡 : un artisan seul en 45 s, un villageois seul en 7 min 30 ; en pierre ×1,5 |
 | Produit | Chevalier : 60 nourriture et 75 or, 14 s, 2 places 🟢 |
 | Places de population | aucune 🟢 |
@@ -185,7 +185,7 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 | Récit | Toast « L'écurie est terminée », le narrateur explique qu'elle produit des chevaliers 🟢 |
 
 ### Bibliothèque
-🟢 **En jeu depuis le 21/12** (#85). Le lieu de la recherche et du développement 🔵. Code : `scenes/entities/library.gd` (`Library`), `[bibliotheque]` de `resources/batiments.cfg` ; dessin `tools/pixel-art/make_library_v2.py` (salle d'étude en pierre, toit d'ardoises bleues, enseigne au livre ouvert, pupitre, cadran solaire).
+🟢 **En jeu depuis le 21/12** (#85). Le lieu de la recherche et du développement. Code : `scenes/entities/library.gd` (`Library`), `[bibliotheque]` de `resources/batiments.cfg` ; dessin `tools/pixel-art/make_library_v2.py` (salle d'étude en pierre, toit d'ardoises bleues, enseigne au livre ouvert, pupitre, cadran solaire).
 
 | Caractéristique | En jeu |
 |---|---|
@@ -199,16 +199,16 @@ Les réglages sont regroupés dans `scripts/upkeep.gd`.
 Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-recherche-et-développement).
 
 ### Forge
-🟢 **En jeu** (#86, 21/12). Débloquée par la technique « Forge du métal céleste » 🔵.
+🟢 **En jeu** (#86, 21/12). Débloquée par la technique « Forge du métal céleste ».
 
 | Caractéristique | En jeu |
 |---|---|
-| Matériau | Bois ou pierre 🔵 |
-| Coût, PV | 150 bois et 50 or, 350 PV (version bois) 🔵 ; emprise 3 × 3, travail 350 🟡 |
+| Matériau | Bois ou pierre |
+| Coût, PV | 150 bois et 50 or, 350 PV (version bois) ; emprise 3 × 3, travail 350 🟡 |
 | Accès | Grisée au menu « Construire » tant que la technique « Forge du métal céleste » (#85) n'est pas découverte ; le chantier est refusé 🟢. Le métal vient des cratères de météorite (#77) 🟢 |
 | Forgeron | Clic droit avec un personnage sélectionné : il entre (1 place 🟡), invisible et hors d'atteinte. Il forge selon sa force de construction (#62) : villageois 1, artisan 10 par seconde, freinée comme son rendement 🟢. Forger compte comme construire (expérience, fatigue) 🟢 |
 | Produit | Depuis la fiche : « Forger une arme » (15 métal céleste, 20 or 🟡, travail 120 🟡) et « Forger une armure » (20 métal, 30 or 🟡, travail 160 🟡), payées tout de suite et forgées dans l'ordre 🟢 |
-| S'équiper | Les pièces finies attendent à la forge (« Prêt à porter ») ; un soldat, un archer ou un chevalier, clic droit sur la forge, va prendre ce qui lui manque, devant le côté droit de la cour et à côté de ceux qui y sont déjà : arme +30 % d'attaque, armure +30 % de défense 🔵. Les autres classes n'en portent pas 🟡 |
+| S'équiper | Les pièces finies attendent à la forge (« Prêt à porter ») ; un soldat, un archer ou un chevalier, clic droit sur la forge, va prendre ce qui lui manque, devant le côté droit de la cour et à côté de ceux qui y sont déjà : arme +30 % d'attaque, armure +30 % de défense. Les autres classes n'en portent pas 🟡 |
 | Apparence | Atelier de pierre et de bois, toit de tuiles, cheminée, foyer rougeoyant, enclume, lingots bleus ; lueur bleutée et étoile sur les soldats équipés 🟢 |
 | Si elle est détruite | Le forgeron sort ; la commande en cours attend une forge debout 🟢 |
 
@@ -217,8 +217,8 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 
 | Caractéristique | Valeur |
 |---|---|
-| Matériau | Bois ou pierre 🔵 (même dessin) 🟢 |
-| Coût, PV | 175 bois, 350 PV (version bois) 🔵 🟢 ; travail 200, 3 × 3 tuiles 🟡 |
+| Matériau | Bois ou pierre (même dessin) 🟢 |
+| Coût, PV | 175 bois, 350 PV (version bois) 🟢 ; travail 200, 3 × 3 tuiles 🟡 |
 | Condition | Aucune : ni or, ni technique, pour dépanner un village à sec 🟡 |
 | Échange | Depuis sa fiche : 20 or contre 75 bois ou contre 60 nourriture au cours de base (100 et 80 avant le sprint 26), tout de suite 🟡 |
 | Prix | Il suit [le cours des ressources](10-ennemi-savoir-commerce.md#le-cours-des-ressources-sprint-26) : les réserves du village, et +15 % sur l'or, −5 % sur ce qu'on donne à chaque achat, effacés de moitié toutes les 2 minutes ; la guerre et les malheurs peuvent provoquer un [krach](10-ennemi-savoir-commerce.md#le-krach-sprint-26) 🟡 |
@@ -250,17 +250,14 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Fiche | l'astronome, ce que le ciel annonce, « Faire sortir l'astronome » 🟢 |
 | Détruit | l'astronome sort, plus rien n'est annoncé 🟢 |
 | Apparence | Nouveau style 🟢 : tour ronde de pierre, coupole bleue fendue, lunette de laiton, sphère armillaire ; avec les états de dégâts (`tools/pixel-art/make_observatory_v2.py`) |
-| Tenu par | Un personnage intelligent 🔵 |
-| Prédictions | Zone précise, plusieurs journées à l'avance ; 1 alerte sur 10 est fausse 🔵 ; ne rate jamais une vraie apocalypse 🔵 |
-| Apparence | Tour avec coupole et lunette 🔵 |
 
 ### Abri
 🟢 **En jeu** (sprint 19, #60). Refuge pendant les catastrophes : une cave à demi enterrée sous un tertre. `Shelter` (`scenes/entities/shelter.gd`), `[abri]` de `batiments.cfg`.
 
 | Caractéristique | Valeur |
 |---|---|
-| Forme | Dès le début, un abri en bois 🟢. La technique « Abris » (#85) donne un abri en pierre plus grand 🔵. |
-| Protège contre | Toutes les apocalypses : à l'abri, personne n'est touché (au séisme : ni l'équilibre perdu, ni les effondrements) 🟢 ; la tornade et les météorites viendront 🔵 |
+| Forme | Dès le début, un abri en bois 🟢. La technique « Abris » (#85) y ajoute 10 places 🟢. Un abri en pierre 🔵 reste à faire. |
+| Protège contre | Toutes les apocalypses : à l'abri, personne n'est touché (au séisme : ni l'équilibre perdu, ni les effondrements), tornade et météorites comprises 🟢 |
 | Utilisation | Le bouton « Alarme » y envoie tous les personnages (l'abri le plus proche qui a de la place, à 150 m au plus 🟡, sinon la Maison commune) ; « Fin d'alerte » les renvoie au travail 🟢 |
 | Coût, PV | 100 bois, 300 PV 🟢 ; travail 100, 3 × 3 tuiles 🟡 |
 | Capacité | 15 personnes 🟡 (`[abri] places` d'`apocalypses.cfg`) |
@@ -293,21 +290,21 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Porte | « Porte de digue » (`DikeGate`, demande du PO, 22/12) : le village passe, pas les animaux ni les ennemis ; elle arrête l'eau comme un tronçon et peut en remplacer un. 20 bois et 30 pierre, 200 PV, 30 s de travail 🟡 |
 | Passage | Personne ne la traverse, dès le chantier (décision du PO, 22/12) : on la contourne ; un passage entièrement fermé fait refuser l'ordre, et un ennemi bloqué attaque la digue ; en ruine, elle laisse passer. Elle ne brûle pas 🟢 |
 | Entretien | Une digue mal entretenue cède plus vite (le choc de la vague × entretien) 🟢 |
-| Coût, PV | 30 pierre et 200 PV par tuile de digue, 20 s de travail ; pierre seulement, sans le × 1,5 de la pierre (`BuildingCatalog.stone_only`) 🔵 🟢 |
-| Disponible | Dès le début, en digue simple 🔵. La technique « Digues » (#85) la rend plus solide 🔵. |
+| Coût, PV | 30 pierre et 200 PV par tuile de digue, 20 s de travail ; pierre seulement, sans le × 1,5 de la pierre (`BuildingCatalog.stone_only`) 🟢 |
+| Disponible | Dès le début, en digue simple. La technique « Digues » (#85) la rend plus solide. |
 
 ### Maison
 🟢 **En jeu** (#90). Augmente la population.
 
 | Caractéristique | En jeu aujourd'hui 🟢 | Prévu |
 |---|---|---|
-| Construction | Par le menu Construire (#53). En bois : 30 bois, 100 PV, 60 de travail 🔵 (une minute pour un villageois seul). En pierre (#70) : 15 bois et 25 pierre, 150 PV, 90 de travail | — |
-| Emprise | 3 × 3 tuiles, 9 m de côté (#125) ; avant, 1 tuile. Dessin d'origine agrandi trois fois, à redessiner 🟡 | longère rectangulaire 4 × 2 🟡 |
+| Construction | Par le menu Construire (#53). En bois : 30 bois, 100 PV, 60 de travail (une minute pour un villageois seul). En pierre (#70) : 15 bois et 25 pierre, 150 PV, 90 de travail | — |
+| Emprise | 3 × 3 tuiles, 9 m de côté (#125), dessinée à sa taille | longère rectangulaire 4 × 2 🟡 |
 | Places | **+5 places** de population, une fois terminée (un chantier n'en donne pas). La Maison commune donne les 10 de départ ; jamais plus de **50** au total, quel que soit le nombre de maisons. Valeurs dans `resources/batiments.cfg` (`places`) | — |
 | Bandeau | La population et les places, par exemple « 12/15 » | — |
 | Refus | Toast « Population maximum : construisez une maison » ; à 50 : « Population maximum atteinte (50) ». Le narrateur conseille de bâtir une maison | — |
 | Fin du chantier | Toast « La maison est terminée : +5 places », le narrateur, et un bâtisseur : « Enfin un toit ! » | — |
-| Détruite | Une ruine, qui ne se répare pas. Ses places disparaissent : toast « La maison est détruite : −5 places ». Personne ne meurt ni ne part, mais la production attend tant que la population dépasse les places : un villageois déjà prêt reste dans la file, et sort dès qu'une place se libère. Le narrateur l'explique | effondrement par l'usure (#55) 🔵 |
+| Détruite | Une ruine, qui ne se répare pas. Ses places disparaissent : toast « La maison est détruite : −5 places ». Personne ne meurt ni ne part, mais la production attend tant que la population dépasse les places : un villageois déjà prêt reste dans la file, et sort dès qu'une place se libère. Le narrateur l'explique | — |
 | États de dégâts | intacte, endommagée (chaume arraché, torchis fissuré), en feu (flammes sur le chaume), ruine ; réparation comme la Maison commune (#45) | — |
 | Repos (#65) | Le meilleur lieu pour se reposer : repos parfait (×2), autant de places de repos que de places de population (5). Un personnage épuisé à moins de 5 tuiles d'une maison libre la rejoint et s'y repose, invisible et hors d'atteinte, puis ressort 🟡 valeurs | — |
 
@@ -319,12 +316,12 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Caractéristique | En jeu |
 |---|---|
 | Fonction | Terminée, elle porte un champ de 300 nourriture que les villageois moissonnent comme un buisson de baies (« Aux champs ! »). Moissonné, il reste en chaume ; un ordre sur le champ en chaume le ressème pour 30 bois, et les villageois s'y remettent 🟢 (quantités 🟡) |
-| Emprise | 8 × 8 tuiles, 24 m de côté (#125) ; avant, 2 × 2. Dessin d'origine agrandi quatre fois, à redessiner 🟡 |
+| Emprise | 8 × 8 tuiles, 24 m de côté (#125), dessinée à sa taille 🟢 |
 | Mise en route | Ceux qui ont bâti la ferme se mettent à moissonner dès qu'elle est terminée (sprint 18, décision 75) 🟢 |
 | Passage | On marche à travers champs : la ferme ne bloque pas les personnages 🟢 |
 | Saisons | Rien ne pousse en hiver en climat tempéré (`cultures = false` dans `resources/climats.cfg`) ; le narrateur le dit au premier hiver avec une ferme 🟢 |
-| Stockage | La récolte va à la Maison commune. Si son stock atteint une limite, des zones de stockage par ressource prendront le relais 🟡 (#94) |
-| Bonus | Technique « Agriculture » (#85) ; **limon fertile** après un tsunami 🔵 (décision 51, #285) 🟢 : une ferme atteinte par l'eau et encore debout donne 50 % 🟡 de nourriture en plus pendant 2 mois 🟡 (10 min), sans vider son champ plus vite ; un second tsunami remet le temps à neuf, sans cumul ; en ruine, elle le perd. La fiche montre « Limon fertile : +50 %, encore 8:20 ». Réglages : `limon_bonus` et `limon_mois` dans `resources/apocalypses.cfg` |
+| Stockage | La récolte va au dépôt de nourriture le plus proche : la Maison commune ou un port de pêche. Si le stock atteint une limite, des zones de stockage par ressource prendront le relais 🟡 (#94) |
+| Bonus | Technique « Agriculture » (#85) ; **limon fertile** après un tsunami (décision 51, #285) 🟢 : une ferme atteinte par l'eau et encore debout donne 50 % 🟡 de nourriture en plus pendant 2 mois 🟡 (10 min), sans vider son champ plus vite ; un second tsunami remet le temps à neuf, sans cumul ; en ruine, elle le perd. La fiche montre « Limon fertile : +50 %, encore 8:20 ». Réglages : `limon_bonus` et `limon_mois` dans `resources/apocalypses.cfg` |
 | Coût, PV | 60 bois, 100 PV, bois seulement 🟢 |
 | Rendement | Un quart de la cueillette des baies (`rendement = 0.25`) : à la recette du 16/12, un champ de 300 se vidait en 40 secondes avec deux villageois 🟡 |
 | Apparence | Champ de blé bordé d'une haie, avec un épouvantail : semé, en pousse, mûr, en chaume. `farm_*.png`, au nouveau style, à la taille de l'emprise (8 tuiles) et à l'échelle 1, tirés par `tools/pixel-art/make_farm_v2.py`. Le champ est à plat sous ceux qui y marchent ; sa clôture (`farm_fence.png`) passe devant ceux qui sont derrière elle 🟢 |
@@ -338,9 +335,9 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Fonction | **Camp de bûcheron** : dépôt de bois. **Camp de mineur** : dépôt d'or et de pierre. La nourriture va à la Maison commune, ou au [port de pêche](#port-de-pêche-225) 🟢 |
 | Dépôt le plus proche | Un récolteur chargé va au dépôt le plus proche, en ligne droite, qui accepte sa charge : la Maison commune (tout) ou un camp terminé et debout. Un camp en ruine ne prend plus rien : il repart vers le suivant 🟢 |
 | Ordre | Clic droit (ou tap) sur un camp avec des villageois chargés : ceux qui portent ce qu'il accepte y déposent (« ordre_depot ») 🟢 |
-| Emprise | 3 × 3 tuiles, 9 m de côté 🔵 |
-| Coût, PV, chantier | 100 bois chacun, 200 PV, 50 de travail (un villageois seul en 50 s), bois seulement 🔵 |
-| Conseil | Un récolteur porte sa charge sur plus de 45 m sans camp pour cette ressource : le narrateur conseille d'en bâtir un (au plus toutes les 4 minutes) 🔵 |
+| Emprise | 3 × 3 tuiles, 9 m de côté |
+| Coût, PV, chantier | 100 bois chacun, 200 PV, 50 de travail (un villageois seul en 50 s), bois seulement |
+| Conseil | Un récolteur porte sa charge sur plus de 45 m sans camp pour cette ressource : le narrateur conseille d'en bâtir un (au plus toutes les 4 minutes) |
 | Apparence | Appentis de planches ; rondins, chevalet et billot pour le bûcheron ; caisses, brouette d'or, blocs de pierre et pics pour le mineur ; endommagé, en feu, en ruine. Au nouveau style, à la bonne taille (`lumber_camp*.png`, `mining_camp*.png`, 420 × 340), tirés par `tools/pixel-art/make_camps_v2.py` 🟢 |
 | Récits | Narrateur à la fin du chantier et au long trajet ; bulle au dépôt dans un camp (« Moins de marche, plus de récolte. ») ; article « Les camps de récolte » 🟢 |
 

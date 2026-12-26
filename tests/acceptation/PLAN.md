@@ -11,7 +11,7 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 
 ## Préparation (une fois)
 1. Export Web de `main` (Godot 4.3, preset « Web »), comme le déploiement GitHub Pages.
-2. Serveur local avec en-têtes COOP/COEP (SharedArrayBuffer), page ouverte dans Chromium desktop.
+2. Serveur local (`tests/acceptation/serveur.py`), page ouverte dans Chromium desktop. L'export se fait sans threads : aucun en-tête particulier n'est nécessaire, comme sur GitHub Pages.
 3. Critère d'entrée : le jeu charge en moins de 30 s, sans erreur dans la console, carte et Town Center visibles.
 
 ## Sprint 5 — Corrections du jeu en ligne (#33 #34 #35 #36 #63)
@@ -513,28 +513,6 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B5 : en Difficile, un marché ouvert, laisser une vague faire des dégâts : la fiche passe à « Marché : krach ! », l'or et la nourriture montent, le bois et la pierre baissent ; la vague repoussée, les prix reviennent en quelques minutes.
 - C (simulation) : `python3 -B tools/balance/market.py`, puis lire `tools/balance/resultats/marche.md`.
 
-## Relancer
-```
-godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')
-python3 tests/acceptation/serveur.py build/web &                 # http://127.0.0.1:8060
-node tests/acceptation/pilote_chrome.js &                        # Chromium 1280×720, pilotable sur :9300
-curl -s localhost:9300 -d '[["click",640,422],["wait",3000],["shot","/tmp/a.png"]]'
-# ["reload"] recharge la page en gardant la sauvegarde du navigateur (#152)
-# ["viewport",2560,1440] change la taille de la fenêtre (écran 2K)
-```
-Niveau A : `godot --headless res://tests/run_tests.tscn -- --only=NOM`.
-
-## Hors périmètre
-Mobile/tactile, performances fines, usure sur 30 minutes de jeu (vérifiée par la fiche et F4),
-casernes et écuries en pierre (même code que le bois, vérifiées par le menu et l'encyclopédie),
-progression des soldats par la pratique (#64, pas encore en jeu).
-Sprint 12 : les climats autres que le tempéré (« bientôt »), le son (#59, en jeu depuis le 19/12 : voir sa section).
-Musique et bruitages : la qualité du son, à juger à l'oreille par le PO (la recette ne fait que mesurer qu'il sort).
-Sprint 13 : grève, départ et contagion (couverts par les tests automatiques : il faut des dizaines de minutes de mécontentement pour les voir en jeu), arrivées d'animaux (aléatoires, la nuit).
-Sprint 15 : la fluidité réelle (le rendu logiciel de la recette ne la mesure pas : à vérifier sur un vrai navigateur).
-Sprint 16 : une partie de Survie jouée en entier jusqu'à la victoire (30 minutes ; couverte par `test_waves`).
-Sprint 17 : le tutoriel au doigt (consignes et flèches vérifiées par `test_tutorial`, V1 sur ordinateur, téléphone en bêta).
-
 ## Les poissons en pixel art (25/12)
 - A : `test_fishing` (dessins, directions).
 - B1 : quête « Partir en mer », zoom au plus près : les poissons du banc ont une tête, des nageoires et une queue qui bat, et regardent où ils nagent ; celui qui saute et celui de la ligne sont argentés.
@@ -570,3 +548,30 @@ Sprint 17 : le tutoriel au doigt (consignes et flèches vérifiées par `test_tu
 - B1 : mettre `chance_intellectuel = 1.0` dans `resources/classes.cfg`, produire un villageois : le toast, le narrateur et son portrait l'annoncent.
 - B2 : l'envoyer sur un chantier, un ennemi, une forge : il refuse d'un mot et ne bouge pas. À la bibliothèque et à l'observatoire : il y entre.
 - B3 : même réglage, produire un soldat : c'est aussi un intellectuel. Le laisser une minute sans rien faire : il s'éloigne, le dit, et sa fiche montre un moral plus bas. L'envoyer à la bibliothèque : une recherche finit en quelques secondes.
+
+## Sprint 27 : documentation (#307 à #313, 26/12)
+- A : `python3 -B tools/docs/check_docs.py` sans erreur ; `test_encyclopedia`, `test_narrator`.
+- B1 : dans le jeu, ouvrir l'encyclopédie et lire « La sauvegarde », « La recherche », « Les grottes » et « Le climat et les saisons » : aucun nombre manquant, chaque lien mène à son article.
+- B2 : sur GitHub, ouvrir `docs/14-architecture.md` : les quatre schémas s'affichent.
+
+## Relancer
+```
+godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')
+python3 tests/acceptation/serveur.py build/web &                 # http://127.0.0.1:8060
+node tests/acceptation/pilote_chrome.js &                        # Chromium 1280×720, pilotable sur :9300
+curl -s localhost:9300 -d '[["click",640,422],["wait",3000],["shot","/tmp/a.png"]]'
+# ["reload"] recharge la page en gardant la sauvegarde du navigateur (#152)
+# ["viewport",2560,1440] change la taille de la fenêtre (écran 2K)
+```
+Niveau A : `godot --headless res://tests/run_tests.tscn -- --only=NOM`.
+
+## Hors périmètre
+Mobile/tactile, performances fines, usure sur 30 minutes de jeu (vérifiée par la fiche et F4),
+casernes et écuries en pierre (même code que le bois, vérifiées par le menu et l'encyclopédie),
+progression des soldats par la pratique (#64, couverte par `test_age`).
+Sprint 12 : les climats autres que le tempéré (« bientôt »), le son (#59, en jeu depuis le 19/12 : voir sa section).
+Musique et bruitages : la qualité du son, à juger à l'oreille par le PO (la recette ne fait que mesurer qu'il sort).
+Sprint 13 : grève, départ et contagion (couverts par les tests automatiques : il faut des dizaines de minutes de mécontentement pour les voir en jeu), arrivées d'animaux (aléatoires, la nuit).
+Sprint 15 : la fluidité réelle (le rendu logiciel de la recette ne la mesure pas : à vérifier sur un vrai navigateur).
+Sprint 16 : une partie de Survie jouée en entier jusqu'à la victoire (30 minutes ; couverte par `test_waves`).
+Sprint 17 : le tutoriel au doigt (consignes et flèches vérifiées par `test_tutorial`, V1 sur ordinateur, téléphone en bêta).

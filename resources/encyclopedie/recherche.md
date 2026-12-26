@@ -20,7 +20,7 @@ Le village découvre de nouvelles techniques en étudiant à la [bibliothèque](
 - **Construction navale** ({tech_construction_navale.cout}, {tech_construction_navale.savoir}) : le [chantier naval](chantier-naval), pour les grands [bateaux](bateaux).
 - **Forge du métal céleste** ({tech_forge_metal.cout}, {tech_forge_metal.savoir}), après les Outils : la [forge](forge), où l'on fait des armes et des armures en [métal céleste](meteorites).
 - **Astronomie** ({tech_astronomie.cout}, {tech_astronomie.savoir}) : l'[observatoire](observatoire), qui annonce les apocalypses longtemps à l'avance.
-- **Monnaie** : des pièces en métal céleste, et des marchands de passage ; voir [la monnaie](monnaie).
+- **Monnaie** ({tech_monnaie.cout}, {tech_monnaie.savoir}), après la Forge du métal céleste : des pièces en métal céleste, des impôts et des marchands de passage ; voir [la monnaie](monnaie).
 
 ## Ce que ça change
 Le village gagne en force sans grandir : la même équipe récolte plus, guérit plus vite et résiste mieux. En échange, vos chercheurs ne travaillent pas ailleurs, et chaque recherche se paie.

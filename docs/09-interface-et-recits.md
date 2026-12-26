@@ -90,7 +90,7 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 - Code : `game.set_scout_open`, `is_scout_open`, `units_of_class`, `scout_total`, `select_next_of_class`, `SCOUT_CLASSES` ; tests : `test_binoculars`, `test_idle`.
 
 ### Les icônes d'action (#151)
-🟢 En jeu depuis le sprint 18 (`scenes/world/action_icons.gd`, dessins `tools/pixel-art/make_action_icons.py` 🟡 brouillons).
+🟢 En jeu depuis le sprint 18 (`scenes/world/action_icons.gd`, dessins `tools/pixel-art/make_action_icons_v2.py`).
 - Au-dessus de chacun de vos humains, une pastille crème bordée de bois rosé porte l'icône de ce qu'il fait (`Human.activity()`). Depuis le 19/12/2026 (choix du PO), elle montre ce qu'il vise et non son outil : planches (`bois`), briques de pierre (`pierre`), pépites (`or`), blocs bleutés (`metal`, le métal céleste, 22/12), panier (`baies`), poisson (`poisson`, #224), gerbe (`ble`, un champ), cuisse de gibier (`viande` : chasse, ou viande d'une bête abattue), charpente (`chantier`), maison rapiécée (`reparation` : réparer, entretenir), écu fendu (`ennemi`), mur en feu (`siege` : attaque d'un bâtiment), mannequin de paille (`entrainement`), zzz sous la lune (`repos`). Rien pour un humain sans ordre ou qui marche. La tâche de la fiche courte suit la même clé (`SelectionPanel.TASK_WORDS` : « taille la pierre », « moissonne », « chasse », « répare »…).
 - Même taille à l'écran à tous les zooms (pastille de 12 pixels de rayon, icône de 18 × 18 montrée à l'échelle 1, `tools/pixel-art/make_action_icons_v2.py`) ; en vue de loin, en haut à droite du médaillon du personnage.
 - Réglage « Icônes » (écran titre) ou « Icônes d'action » (menu de la partie) pour les cacher.
@@ -161,7 +161,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | Mode Multi-sélection (#121) | — | Appui long (une demi-seconde) sur un personnage : le mode s'ouvre avec lui (ou toute la pile sous le doigt), une courte vibration si le navigateur le permet. Un bandeau en haut : « Multi-sélection · 3 personnages », **Tous à l'écran**, **OK**, **✕**. Chaque tap sur un personnage l'ajoute ou le retire ; un tap ailleurs ne fait rien ; glisser déplace la caméra, pincer zoome. OK ferme le mode et garde la sélection, fiche et menu « Construire » ouverts : un tap sur la carte ferme la fiche, le suivant donne l'ordre à tout le groupe (20/12). ✕ ferme le mode et désélectionne. Le rectangle au doigt n'est pas prévu (décision du PO, 15/12) |
 | Désélectionner | Clic gauche dans le vide, ou bouton ✕ de la fiche (#120) | Tap sur un personnage déjà sélectionné, s'il n'est pas caché par l'objet touché, ou bouton ✕ de la fiche (#120). Si d'autres des siens sont sous le doigt, le tap passe au suivant de la pile (#156) |
 | Récolter | Clic droit sur un arbre ou un rocher d'or | Tap sur la ressource, avec des villageois sélectionnés |
-| Mini-carte (#134) | En bas à droite, au-dessus de la barre d'aide : tout le pays en losange de 240 × 120 pixels, tourné comme la vue. Fond, aux couleurs pastel du décor (nouveau style) : prés, forêts plus sombres, collines plus claires, arbres, rochers d'or (abricot) et de pierre (lilas), baies (framboise), grottes (taupe rosé), dans un cadre prune. Par-dessus, redessinés 5 fois par seconde : bâtiments en bleu (gris en ruine), personnages du joueur en blanc, sangliers en rouge, autres animaux en brun, cadre prune de la vue. Clic (et glissé) : la vue s'y rend ; clic droit avec des villageois sélectionnés : ils y vont. Bouton « Carte » ou touche M : la cacher ou la remontrer (le narrateur rappelle comment). L'encadré du narrateur se pose à côté pour ne pas la couvrir (#150) 🟢 · tailles 🔵 | 300 pixels de large au doigt (jamais plus de 42 % de l'écran) ; toucher et glisser déplace la vue, le doigt posé dessus ne fait pas glisser la carte 🟢 |
+| Mini-carte (#134) | En bas à droite, au-dessus de la barre d'aide : tout le pays en losange de 240 × 120 pixels, tourné comme la vue. Fond, aux couleurs pastel du décor (nouveau style) : prés, forêts plus sombres, collines plus claires, arbres, rochers d'or (abricot) et de pierre (lilas), baies (framboise), grottes (taupe rosé), dans un cadre prune. Par-dessus, redessinés 5 fois par seconde : bâtiments en bleu (gris en ruine), personnages du joueur en blanc, sangliers en rouge, autres animaux en brun, cadre prune de la vue. Clic (et glissé) : la vue s'y rend ; clic droit avec des villageois sélectionnés : ils y vont. Bouton « Carte » ou touche M : la cacher ou la remontrer (le narrateur rappelle comment). L'encadré du narrateur se pose à côté pour ne pas la couvrir (#150) 🟢 · tailles | 300 pixels de large au doigt (jamais plus de 42 % de l'écran) ; toucher et glisser déplace la vue, le doigt posé dessus ne fait pas glisser la carte 🟢 |
 | S'abriter dans une grotte (#133) | Clic droit sur une grotte libre, avec des villageois sélectionnés ; clic gauche sur la grotte : sa fiche (habitants, « 2 / 20 personnes » à l'abri, « Faire sortir ») | Tap sur la grotte, avec des villageois sélectionnés ; sans sélection, le tap ouvre sa fiche |
 | Pêcher (#224) | Clic droit sur un banc de poissons | Tap sur le banc |
 | Bateaux (#223) | Clic gauche sur le bateau : sa fiche. Clic droit : sur l'eau, il y va ; sur un banc, la barque pêche ; sur la terre, il débarque ses passagers ; sur un port, il rentre à quai ; sur un ennemi, le navire de guerre tire | Tap sur le bateau, puis tap sur la cible |
@@ -179,7 +179,7 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 | La météo (débogage, #58) | F7 : le temps suivant, tout de suite | — |
 | Un séisme (débogage, #60, #74) | F2 : un séisme dans 10 secondes, avec ses signes, près du village 🟢 | — |
 | Fluidité (débogage, #51, #130) | F9 : affiche ou cache les images par seconde et l'objectif (60 sur ordinateur, 30 sur mobile), en vert si le budget est tenu, orange au-dessus de 30, rouge en dessous ; au centre, sous l'objectif de la partie (sprint 18) 🟢 | — |
-| Zoomer | Molette : de 0,2 à 2,5 (#128) ; chaque cran multiplie ou divise le zoom par 1,15. La partie démarre au zoom 0,45, centrée sur la Maison commune, pour voir le village et ses abords (0,5 à la recette du sprint 14, 0,7 au sprint 18, 0,45 depuis l'audit de la V1, #166 🔵 validé par le PO) | Pincer |
+| Zoomer | Molette : de 0,2 à 2,5 (#128) ; chaque cran multiplie ou divise le zoom par 1,15. La partie démarre au zoom 0,45, centrée sur la Maison commune, pour voir le village et ses abords (0,5 à la recette du sprint 14, 0,7 au sprint 18, 0,45 depuis l'audit de la V1, #166 validé par le PO) | Pincer |
 
 - La caméra démarre sur la Maison commune. Elle ne sort pas de la carte de plus de 200 pixels.
 - **Vue de loin** 🟢 (#128) : au plus loin (0,2), on voit environ 210 × 120 m sur un écran de 1280 × 720. Sous le zoom 0,3 (recette du sprint 14 ; le jeu démarre à 0,45), chaque humain montre sa tête (choix du PO du 19/12/2026) : son buste vu de face, sans outil, tiré de son dessin en jeu (`tools/pixel-art/make_far_heads.py`, images `far_<qui>.png` de 28 × 38 à l'échelle 1), dans un médaillon crème bordé de la couleur de son camp : bleu pour les siens (plus clair s'il est sélectionné), rouge pour l'ennemi ; le pillard a la tête du soldat ; le chevalier porte un plumet rouge sur son casque, qui dépasse du médaillon, pour ne pas être pris pour un soldat (demande du PO du 19/12). Les médaillons sont dessinés du haut de l'écran vers le bas, le plus proche devant. Les animaux aussi (demande du PO) : leur tête de profil (sanglier, cerf, lapin, et leurs petits, `LodLayer.YOUNG_HEADS` ; le lapin, trop petit, montré × 2), dans un médaillon brun pour le gibier, rouge pour les sangliers. Une pastille de couleur bordée de prune reste pour qui n'a pas de tête dessinée. Les rochers d'or, les carrières et les buissons de baies ont leur icône ; les arbres et les bâtiments, assez grands, restent dessinés 🟢. Bâtiments simplifiés au loin : pas nécessaires à 0,2, à revoir avec la grande carte 🟡.
@@ -193,30 +193,22 @@ Les messages qui ne faisaient que répéter un ordre ont disparu : « Déplaceme
 
 - **Menu « Construire »** : avec les deux bâtiments de la rive (sprint 23), 21 lignes ; quand elles ne tiennent plus à l'écran, les lignes se resserrent (`BuildMenu.set_compact`) avant de passer sur deux colonnes ou à côté de la fiche 🟢.
 
-## 9.4 Ce qui est prévu
+## 9.4 Fiches, objectifs, Histoire et réglages
 
 ### Panneau de sélection
-Ce qu'il affichera, ticket par ticket 🟡 :
+🟢 En jeu. Le contenu de la fiche est décrit au [§ 9.2](#92-écran-de-jeu-aujourdhui), lignes « Fiche du personnage » et « Panneau du bâtiment ».
 
 | Pour un personnage | Pour un bâtiment |
 |---|---|
-| Prénom 🟢 (#83) | Points de vie 🟢 (#38, #53) |
-| Caractéristiques (#62), avec des flèches de hausse ou de baisse (#64) | Matériau, bois ou pierre 🟢 (#70) |
-| Barre de vie, barre de fatigue (#38, #65) | Fondations 🟢 (#53) ; entretien et dégâts subis 🟢 (#55) |
-| Âge, potentiel en étoiles, mention « âgé » ou « trop vieux pour travailler » (#64, #89) | File de production 🟢 (#53, #61) |
-| Santé, par un cœur (#68) | |
-| Humeur, par un petit visage 🟢 (#83) | |
-| Tempérament : « courageux » en vert, « peureux » en orange 🟢 (#39) | |
-| Boutons : s'entraîner (#66), mettre à la retraite (#89) | |
+| Prénom, classe, tâche en cours, visage de l'humeur (#83) | Points de vie et état (#38, #53) |
+| Caractéristiques, avec leurs flèches de hausse ou de baisse (#62, #64) | Matériau, bois ou pierre (#70) |
+| Points de vie et fatigue (#38, #65) | Fondations (#53) ; entretien et dégâts subis (#55) |
+| Âge, potentiel, mention « trop vieux » (#64, #89) | File de production (#53, #61) |
+| Santé, par un cœur (#68) ; tempérament (#39) | Ses occupants : chercheurs, forgeron, astronome, patients |
+| Boutons : s'entraîner (#66), mettre à la retraite (#89) | Boutons : entretenir, reprendre les fondations, renforcer (#155, #55) |
 
-### Bandeau, plus tard
-🔵 Proposé, à régler.
-
-- Compteurs de métal céleste (#77), de pièces (#87). Ceux de la nourriture (#52) et de la pierre (#70) sont en jeu.
-- Consommation de nourriture à côté de son compteur (#68).
-- L'horloge, la date (#57) et l'icône de la météo (#58) sont en jeu.
-- Humeur moyenne du village (#88).
-- Boutons « Sonner l'alarme » (#60) et « Renouveler les anciens » (#89).
+### Bandeau
+🟢 En jeu : bois, pierre, or, nourriture et sa consommation (#68), métal céleste (#77), pièces (#87), population, visage de l'humeur du village (#88). Le bouton « Alarme » (#60) est en bas, « Renouveler les anciens » (#89) dans la fiche de la Maison commune.
 
 ### Objectif et écran de fin
 🟢 En jeu (#79, #145).
@@ -226,116 +218,27 @@ Ce qu'il affichera, ticket par ticket 🟡 :
   - Village paisible : « Objectif : 12/20 habitants · 1/3 maisons · 0/1 ferme » ;
   - Conquête (#80) : « Conquête : 2 bâtiments à abattre », puis à la ligne « attaque dans 4:12 · 3 assaillants ».
   - L'objectif tient dans 260 pixels de large et passe à la ligne avant l'horloge (recette du sprint 20).
-- **Village paisible** : objectif 20 habitants, 3 maisons et 1 ferme 🔵 (décision 61). Une maison ou une ferme compte terminée et debout ; les habitants sont la population. Chaque partie atteinte est saluée une fois (toast, récit `objectif_partie`) ; tout atteint, c'est la victoire. Pas de vagues ; défaite si la Maison commune tombe (meutes, usure). Dans tous ces modes, défaite aussi quand il ne reste plus un habitant et plus de quoi en faire venir (aucun bâtiment debout qui produise et dont on puisse payer le prix, personne dans une file ; demande du PO du 20/12).
+- **Village paisible** : objectif 20 habitants, 3 maisons et 1 ferme (décision 61). Une maison ou une ferme compte terminée et debout ; les habitants sont la population. Chaque partie atteinte est saluée une fois (toast, récit `objectif_partie`) ; tout atteint, c'est la victoire. Pas de vagues ; défaite si la Maison commune tombe (meutes, usure). Dans tous ces modes, défaite aussi quand il ne reste plus un habitant et plus de quoi en faire venir (aucun bâtiment debout qui produise et dont on puisse payer le prix, personne dans une file ; demande du PO du 20/12).
 - **Écran de fin**, commun à tous les modes (`EndScreen`) : « Victoire ! » ou « Défaite » (« Le village a disparu » en mode Cataclysme), la raison, puis le bilan : durée, mode (et difficulté), vagues repoussées et ennemis abattus en Survie, bâtiments du camp détruits, attaques sorties et repoussées en Conquête, barques ennemies coulées s'il y en a (#230), habitants, recrues et morts, bâtiments construits, et le dernier grand moment de la chronique. Boutons « Rejouer cette carte » (même graine) et « Écran titre ». Le jeu est en pause derrière.
-- **Cataclysme** 🟢 (demande du PO du 20/12, pour tester) : ni vagues, ni camp, ni objectif, ni apocalypse tirée au sort. Après « Alarme », un bouton « Cataclysme » ouvre et ferme le panneau « Déclencher un cataclysme » (`CataclysmPanel`, en bas à gauche, ouvert au départ ; le narrateur l'évite) : le type (un bouton par apocalypse en jeu, le séisme pour l'instant), la force de 1 à 5 (3 par défaut), « Avec ses signes » (10 s avant, coché) et « Déclencher au centre de l'écran ». Un seul à la fois : le bouton est grisé et le panneau compte les secondes jusqu'au choc. Sans objectif, la chute de la Maison commune n'arrête pas la partie ; quand il ne reste plus personne ni moyen d'en faire venir, l'écran de fin « Le village a disparu » propose « Rejouer cette carte » (décision du PO du 20/12).
+- **Cataclysme** 🟢 (demande du PO du 20/12, pour tester) : ni vagues, ni camp, ni objectif, ni apocalypse tirée au sort. Après « Alarme », un bouton « Cataclysme » ouvre et ferme le panneau « Déclencher un cataclysme » (`CataclysmPanel`, en bas à gauche, ouvert au départ ; le narrateur l'évite) : le type (un bouton par apocalypse : séisme, tornade, météorites, tsunami), la force de 1 à 5 (3 par défaut), « Avec ses signes » (10 s avant, coché) et « Déclencher au centre de l'écran ». Un seul à la fois : le bouton est grisé et le panneau compte les secondes jusqu'au choc. Sans objectif, la chute de la Maison commune n'arrête pas la partie ; quand il ne reste plus personne ni moyen d'en faire venir, l'écran de fin « Le village a disparu » propose « Rejouer cette carte » (décision du PO du 20/12).
 - Récits `victoire`, `defaite`, `objectif_paisible` ; article d'encyclopédie « Les modes de jeu ».
 
 ### Le mode Histoire
-🟢 En jeu (demande du PO du 22/12 : « une belle démonstration », « bloquer une graine ou imposer en dur une ville et une nature »). Tout se règle dans `resources/histoire.cfg`.
-
-- **La carte** : toujours la graine 344 ; la mer au sud, une grande forêt à l'est, l'or et la pierre dans le village. Un rectangle est déboisé pour la ville.
-- **La ville** : 15 maisons en pierre, caserne, écurie, hôpital, bibliothèque, marché, abri, 2 fermes, 2 camps de mineur, 1 camp de bûcheron, port de pêche et chantier naval ; 12 soldats, 12 archers et 10 chevaliers (dont 4 à bord du navire de guerre) ; 3 barques, 1 transport, 1 navire de guerre ; bûcherons, mineurs, fermiers, cueilleurs, pêcheurs et chercheurs au travail dès la première seconde. 75 habitants, plafond de 120 dans ce mode seulement 🟡.
-- **Pas de contretemps** : ni repas, ni usure, ni meutes, ni tempête, ni apocalypse au hasard ; la recherche va 6 fois plus vite 🟡 ; les rochers près des camps contiennent 2 000 unités 🟡.
-- **Le héros : Ewen, « le jeune guerrier »** (22/12, décision 104) : brun, tunique blanche, cape rouge, son nom au-dessus de lui. Il découvre la ville et aide tour à tour soldats, pêcheurs, mineurs, savants et artisans, qui l'accueillent et le remercient. Vitesse 8 🟡 ; il ne meurt pas, ne se fatigue pas, et aucune tâche ne lui demande « pas son métier ». Son blason, un lionceau d'or sur champ rouge, est en tête du cadre et sur la bannière plantée là où aller.
-- **Les niveaux d'Ewen** (décisions 114 et 116) : huit niveaux, gagnés avec les quêtes et non aux combats. Il débute à peine plus solide qu'un soldat ; sa fiche montre son niveau, et une notification annonce chaque passage. Une partie reprise retrouve la force de sa quête, même une partie d'avant cette règle. Il travaille aussi vite du début à la fin.
-
-| Niveau | Moment de l'histoire | Points de vie | Attaque (sans l'épée du ciel, × 1,3) | |
-|---|---|---|---|---|
-| 1 | Le début | 60 | 5 | 🟢 |
-| 2 | Après l'entraînement avec les soldats | 70 | 6 | 🟢 |
-| 3 | Avant l'assaut, l'épée en main | 90 | 8 | 🟢 |
-| 4 | La fin du chapitre 2 | 130 | 10 | 🔵 avec ses dernières quêtes |
-| 5 | La fin du chapitre 3 | 160 | 11 (3 tant qu'il n'a plus d'épée) | 🔵 |
-| 6 | La fin du chapitre 4 | 190 | 12 | 🔵 |
-| 7 | La fin du chapitre 5 | 205 | 13 | 🔵 |
-| 8 | La fin de l'histoire | 220 | 14 | 🔵 |
-
-- **Dix quêtes au chapitre 1**, puis [le chapitre 2](#le-chapitre-2-de-lhistoire), dans le cadre et avec la flèche du tutoriel (`StoryGuide`). Ce chapitre sert de tutoriel et reste court : six à huit minutes (décision 115). Ewen est sélectionné au début de chacune.
-- **La vue recule** (décision 107) : elle montre à la fois Ewen et son but, hors des panneaux, à un zoom de 0,32 à 0,75 🟡, et l'accompagne quand il marche. S'ils sont trop loin l'un de l'autre, elle montre d'abord le but, puis suit Ewen, tourné vers lui. Elle ne se rapproche d'Ewen que quelques secondes : à chaque nouvelle quête et avec « Où est Ewen ? ». Un zoom du joueur est gardé jusqu'à la quête suivante ; déplacer la vue l'arrête.
-- **Le coucou** (décision 108) : à chaque nouvelle quête, la vue revient de près sur Ewen, il fait coucou, elle recule autour de lui, puis part vers le but. Environ trois secondes 🟡, plus le temps de lire sa bulle, à toutes les vitesses de jeu. Ewen et sa bulle se placent à côté des panneaux, jamais dessous s'il y a la place.
-- **La bannière** (demande du PO du 23/12) : Ewen l'a rejointe quand il est à son pied, à 0,6 tuile 🟡 (2,6 avant) ; elle reste plantée jusque-là. La toucher n'importe où, même en haut du tissu, l'envoie à son pied. Une quête réussie a sa [musique de victoire](13-musique-et-bruitages.md#133-les-sections), 3,8 secondes, vive puis calme.
-- Les dix quêtes du chapitre 1 :
-
-| Quête | Ce que fait Ewen | Réussie quand |
-|---|---|---|
-| Le jeune guerrier | il entre en ville, jusqu'à la bannière | il y est |
-| S'entraîner avec les soldats | la bannière devant l'armée, puis « S'entraîner » ; les soldats voisins s'y mettent avec lui | 6 secondes d'entraînement |
-| Partir en mer | il monte dans la barque vide, puis pêche sur un banc | 12 poissons sont au port |
-| Aider les mineurs | il pioche avec eux | son or est au camp |
-| Le ciel tombe sur la forêt | on regarde : la vue recule, neuf météorites tombent (force 2), puis elle va sur le métal, dégagé des arbres | la pluie est finie |
-| Rapporter le métal céleste | il va le chercher | 20 unités au village |
-| Percer le secret du métal | il rejoint les savants : bibliothèque, « Recherches… », « Forge du métal céleste » | la technique est découverte |
-| Bâtir la forge | il bâtit avec les artisans | la forge est finie |
-| L'épée du ciel | la forge, « Forger une arme », puis il vient la prendre | il porte l'épée |
-| Mener l'armée | il rejoint la tête des troupes, « Prendre l'armée », puis le bâtiment montré ; celui-ci tombé, la vue et la flèche passent au suivant | la caserne et l'écurie ennemies sont détruites |
-
-- **Bao, le chiot d'Ewen** (décision 109) : un croisé labrador noir, poitrail et bouts de pattes blancs, collier bleu. Il suit Ewen partout : il marche dans ses pas (à 46 pixels 🟡), saute à la proue de sa barque, l'attend assis à la porte des bâtiments, s'assied quand Ewen s'arrête, s'endort après 14 secondes 🟡, et jappe quand Ewen fait coucou. Rien ne le vise, il ne se sélectionne pas et ne compte pas dans la population. Le narrateur parle de lui à chaque quête, Ewen dans la plupart.
-- **Bao joue** (décision 110) : quand Ewen ne bouge plus (même s'il travaille), Bao saute sur le personnage le plus proche à moins de 2 mètres (`resources/distances.cfg`, `[bao]`), ami ou ennemi. Chaque saut lui enlève 1 % de sa vie, un saut toutes les 3 secondes environ 🟡, jamais le dernier point. Personne ne s'enfuit ni ne riposte ; les vôtres râlent un peu (`[bulles.bao]`). Dès qu'Ewen repart, Bao le suit.
-- **Le jour** passe cinq fois plus lentement 🟡 : il fait jour tout au long des quêtes.
-- **Boutons** : « Où est Ewen ? » (le sélectionner et le voir de près, puis la vue recule), « Objectif » (la vue va sur le but, à tout moment, et un cercle doré s'y referme), « Prendre l'armée » (dernière quête), « Passer cette quête » (la suite trouve quand même le métal, la forge ou l'épée qu'il lui faut), « Quitter l'histoire » (la partie continue, libre). Ces deux derniers sont rangés derrière « ⋯ ».
-- **Le cadre** (demande du PO du 25/12) reste petit, sur ordinateur comme sur téléphone : 340 pixels de large, le titre et la consigne à droite du blason, qui garde sa taille.
-- **Au doigt**, toucher ce que montre la flèche est toujours un ordre pour Ewen, même si quelqu'un passe devant.
-- **La ville ennemie** : section `[histoire]` de `resources/camp_ennemi.cfg` ; le camp de la Conquête avec quatre maisons, 8 gardes, et aucune attaque.
-- **Fin** : après la dernière quête en jeu, l'écran « À suivre… ». « Continuer librement » laisse jouer tout de suite, et ouvre [la carte du monde](#la-carte-du-monde). La partie est gardée : la quête suivante y reprendra quand elle sera livrée. La partie s'enregistre et reprend au début de la quête en cours.
-
-### Le chapitre 2 de l'Histoire
-« Trois coups de corne », demande du PO du 23/12 (décisions 111 à 113, #269). 🟢 Ses onze quêtes sont en jeu ; [la carte du monde](#la-carte-du-monde) mène déjà à Port-Héron.
-
-| Quête | Ce que fait Ewen | Réussie quand |
-|---|---|---|
-| Le retour des vainqueurs | dans les ruines, Bao grogne contre un mur : quelqu'un regardait ; « Prendre l'armée », puis la bannière de la place. La ville fête Ewen ; un coup de corne : six voiles grises au large | les voiles sont vues |
-| Six voiles grises | « Alarme », puis la bannière au bout de la grand-rue. Quarante lances débarquent ; Kevin, chef de Port-Héron, veut l'épée, la forge, le métal et mille pierres par lune. Ewen refuse : trois marées, trois excuses | la scène est finie |
-| Trois marées | la digue est tracée à la craie, d'un quai à l'autre : un tap pose les 16 tronçons et la porte (510 pierres), Ewen, les artisans et cinq villageois 🟡 la bâtissent. Trois vagues se vident dans le cadre. Puis, sur l'îlot, Kevin regarde le mur | la ligne est fermée et la scène finie |
-| Deux coups de corne | « Prendre les archers », puis la bannière derrière la digue : cinq barques grises arrivent. Le navire de guerre les prend de côté. Kevin vient toucher le mur, compte une quatrième excuse et fait sonner le repli ; Corentin reste sur le sable, Bao rapporte la bannière | les six barques sont coulées ou reparties |
-| Le porte-bannière | toucher Corentin, sur le sable : il s'appuie sur Ewen jusqu'à l'hôpital. Le médecin veut dix baies 🟡, cueillies juste derrière. Le vieux marin parle du troisième coup de corne ; Bao s'endort à côté de lui | Corentin est guéri |
-| L'îlot aux pierres | « Prendre l'armée », puis la bannière du port, malgré Nolwenn. La carte du monde s'ouvre : toute l'armée part | on arrive sur l'îlot |
-| Le camp de Kevin | sur l'îlot : six gardes se sauvent, l'armée abat quatre tentes (420 PV 🟡). Dans le camp, des pierres taillées et numérotées, la maquette d'un mur devant des maisons ; puis de la fumée, du côté de la ville | les tentes sont tombées et la scène finie |
-| La ville sans soldats | la nuit : Kevin est entré par le nord. Plus de pierre, plus de métal céleste, plus de Tanguy ; l'or est là. Ewen et cinq habitants 🟡 réparent la forge, une maison et le camp des mineurs, avec Corentin et son seau. À l'aube, sur la digue, il dit pourquoi Kevin veut de la pierre | les trois bâtiments sont réparés |
-| La cabane dans la fumée | la nuit suivante, une fumée violette mène à la sorcière, dans la forêt de l'est. Elle dit où est Kevin, et trois choses dont une fausse. Au retour, la terre tremble un instant et Bao grogne vers la mer | Ewen est à la porte de la ville |
-| L'îlot du ciel | au quai, toucher le navire de guerre : Ewen part avec trois soldats. Deux navires gris amènent leur voile à la moitié de leur vie, puis la bannière, sur le second îlot. Tanguy est là, le guide aussi. Toucher Kevin : le duel. Pendant ce temps le guide emporte six lames du ciel ; et Bao cesse de grogner : la mer s'est retirée | Kevin est à la moitié de sa vie et la scène finie |
-| La digue en rond | toucher le tracé : tout l'îlot, Hérons compris, pose 24 tronçons avec la pierre de Kevin. Un compte à rebours de 180 secondes 🟡. En plein chantier, Kevin sonne les trois coups de corne qu'il n'avait pas sonnés ; en ville, Corentin les reconnaît et Nolwenn donne l'alarme. La vague passe autour, et la digue de la plage tient | la digue est fermée et la scène finie |
-| S'il te plaît | sur le quai, Kevin demande de la pierre, et le demande bien. Au marché, 600 or 🟡 deviennent 600 pierres 🟡 ; le soir, une forge s'allume au nord, dans les ruines. Puis la bannière, près du navire de Kevin : Ewen et Bao embarquent | les voiles sont parties |
-
-- **Les scènes de dialogue** (`StoryScene`) : deux bandes de cinéma, la vue sur celui qui parle, et en bas son portrait, son nom et sa réplique. Un tap (ou Espace) affiche toute la réplique, le suivant passe à la suite ; sans rien faire, elle vient seule, le temps de lire, à toutes les vitesses de jeu. « Passer la scène » va à la fin. Le reste de l'interface s'efface et la carte ne répond plus ; Échap met en pause.
-- **Le ton** : Ewen plaisante au second degré et change de sujet ; Kevin prend tout au mot et réclame des excuses, qu'il compte. Aucune réplique ne dépasse 60 lettres.
-- **Kevin et les Hérons** : Kevin (blond, coupe au bol, cape grise au héron blanc), Corentin et sa bannière, quarante lanciers, un guide masqué, six navires. Ce sont des figurants : rien ne les vise, ils ne comptent pas et ne s'enregistrent pas.
-- **Nolwenn** (soldate), **Tanguy** (artisan) et **Soizic** (villageoise) sont de vrais habitants de la ville, choisis et renommés quand la scène a besoin d'eux ; la partie les garde.
-- **Bao** (décision 112) grogne, poil hérissé, dès que Kevin est à 15 m 🟡, et le suit de près. Devant le guide, à 12 m 🟡, il se tait et se cache derrière Ewen (`resources/distances.cfg`, `[bao]`).
-- **L'alarme** de cette quête met les habitants à l'abri et laisse dehors Ewen et l'armée, qui a regagné son camp ; elle se lève à la fin de la scène.
-
-- **Le débarquement** ne peut pas être perdu : les barques attendent qu'Ewen soit à la bannière ; celle qui touche le sable débarque quatre lances, qui cognent 16 secondes 🟡 sur le même tronçon. Un peu plus dur (demande du PO, 23/12) : s'il cède, elles passent par la brèche et leur barque repart avec 80 pierres 🟡. Coulée avant, elle ne rapporte rien et son équipage rentre à la nage. La digue percée se rebâtit ; Kevin se vante du trou. Après trois barques repoussées 🟡, Kevin arrive et plus personne ne tire.
-- **Les habitants** quittent la plage avant l'assaut ; les pêcheurs y retournent ensuite.
-- **La ville pillée** l'est une seule fois, même si l'on reprend la partie. Les réparations de cette quête ne coûtent rien : la réserve de pierre est vide, et les mineurs lâchent la pioche jusqu'à l'aube. Le village ne fait pas la fête cette nuit-là.
-- **Le duel** 🟡 dure un peu moins de vingt secondes : Ewen frappe de lui-même, l'épée compte, et l'on se parle au milieu. On ne le perd pas et on ne le quitte pas.
-- **La digue en rond** ne peut pas être perdue : au bout du temps, la mer laisse encore une minute 🟡.
-- **La vague de l'histoire** est un vrai tsunami de force 3, en plus doux : elle abîme le port et les digues, ne blesse personne, ne coule aucun bateau. Le quai est réparé à la quête suivante.
-- **Corentin**, guéri, reste en ville, devant l'hôpital. **La cabane** de la sorcière reste dans la forêt après la quête 8 : un décor, elle ne jette pas de sort.
-
-### La carte du monde
-🟢 En jeu (décision 113, #270). L'histoire se passe dans plusieurs **lieux** ; chacun a sa carte, sa ville et sa sauvegarde. Trois aujourd'hui : la ville d'Ewen, Port-Héron et l'îlot aux pierres. Ils sont décrits dans `resources/monde.cfg`.
-
-- **Ouvrir** : le bouton « Carte du monde », en haut à droite, quand aucune quête n'est en cours. Le jeu est en pause. La carte montre les lieux, où est Ewen et où la quête l'attend.
-- **Voyager** : on touche un lieu, on choisit ceux qui partent (sept au plus 🟡, par métier), puis « Voyager ». Ewen et Bao sont toujours du voyage. Le navire traverse la carte en trois secondes 🟡.
-- **Un lieu quitté est figé** 🟡 : on le retrouve tel qu'on l'a laissé, bâtiments, habitants, réserves et forêt.
-- **Ce qui suit Ewen** : ses compagnons, son équipement, les techniques découvertes 🟡, la date et l'avancement de l'histoire. Les réserves restent sur place 🟡.
-- **Sauvegarde** : à l'arrivée. « Continuer » reprend là où est Ewen ; une partie d'avant devient la ville d'Ewen.
-- **Port-Héron** (`resources/port_heron.cfg`) : graine 54, 128 × 128 tuiles, onze maisons en bois aux toits d'ardoise, dont plusieurs abîmées, la Maison commune, une caserne, une ferme, un port de pêche, deux barques, du bois flotté, la vase sur la rive, pas une pierre. On peut le visiter avant que l'histoire n'y mène 🟡 : Kevin est encore en mer. Sa digue sera bâtie dans une quête.
-- **L'îlot aux pierres** (`resources/ilot.cfg`) : graine 61, 80 × 80 tuiles, une île d'une trentaine de tuiles au milieu de la mer, le camp de Kevin, pas de village. Il n'est sur la carte qu'à partir de la quête 6. À l'aller, toute l'armée embarque, sans choix à faire ; au retour, personne ne reste sur place. Le camp pris reste en ruine.
+🟢 En jeu : l'aventure d'Ewen en 21 quêtes, dans une ville déjà bâtie. L'histoire, les personnages, les quêtes, la carte du monde et la façon d'en ajouter ont leur page : [le mode Histoire](15-mode-histoire.md).
 
 ### Réglages du menu
-🔵 Proposé, à régler.
+🟢 En jeu.
 
 | Réglage | Choix | Source |
 |---|---|---|
 | Ambiance | interrupteur, et intensité : oiseaux, nuages, vent — 🟢 en jeu, dans le menu de la partie : « Ambiance » et « Intensité » (discrète, moyenne, forte) ; gardés d'une partie à l'autre | #51 |
-| Vitesse de jeu | rapide, normale, lente ; modifiable en cours de partie 🔵 — 🟢 en jeu, dans le menu de la partie (bouton « Menu ») ; gardée d'une partie à l'autre | #57 |
+| Vitesse de jeu | rapide, normale, lente ; modifiable en cours de partie — 🟢 en jeu, dans le menu de la partie (bouton « Menu ») ; gardée d'une partie à l'autre | #57 |
 | Narration | complète, réduite, coupée — 🟢 en jeu, sur l'écran titre (voir [Le narrateur](#le-narrateur-82)) | #82 |
 | Bulles | toutes, seulement les importantes, aucune — 🟢 en jeu, sur l'écran titre (voir [Les bulles](#les-bulles-des-personnages-83)) | #83 |
 | Icônes d'action | affichées (par défaut), cachées — 🟢 en jeu, sur l'écran titre (« Icônes ») et dans le menu de la partie (« Icônes d'action ») ; gardé d'une partie à l'autre (voir [Les icônes d'action](#les-icônes-daction-151)) | #151 |
 | Apocalypses | jamais, rares, normales, fréquentes — 🟢 en jeu, sur l'écran titre (« Rares » par défaut), avec la fréquence de chacun ; gardé d'une partie à l'autre ; la partie sauvée garde le sien | #60 |
 | Son | musique : coupée, douce, normale (par défaut), forte ; bruitages : coupés, doux, normaux, forts ; nature (oiseaux, grillons, pluie, vent) : comme la musique — 🟢 en jeu, sur l'écran titre et dans le menu de la partie ; gardés d'une partie à l'autre (voir [La musique et les bruitages](13-musique-et-bruitages.md)) | #59 |
-| Difficulté | facile, normale, difficile | #79 |
+| Difficulté | facile, normale, difficile (Survie et Conquête) — 🟢 en jeu, sur l'écran titre | #79 |
 | Climat | au lancement de la partie 🔵 — 🟢 en jeu, sur l'écran titre : tempéré ; méditerranéen, tropical, désertique et nordique grisés, « bientôt » ; gardé d'une partie à l'autre | #72 |
 | Graine de la carte | écran titre, réglages : un nombre (vide : au hasard) ; affichée dans le menu de la partie avec « Rejouer cette carte » ; pas gardée d'une session à l'autre 🟢 | #132 |
 | Impôts | de 0 à 30 %, 10 % par défaut — 🟢 en jeu, dans la fiche du marché et non dans le menu, une fois la Monnaie découverte ; gardés avec la partie | #87 |
@@ -343,19 +246,19 @@ Ce qu'il affichera, ticket par ticket 🟡 :
 ## 9.5 Les récits (Sprint 7)
 
 ### Le narrateur (#82)
-🟢 En jeu. Valeurs validées par le PO 🔵 (décision 41).
+🟢 En jeu. Valeurs validées par le PO (décision 41).
 
 | Règle | Valeur | Statut |
 |---|---|---|
-| Ton | Sobre : des phrases simples et claires, toujours explicites sur les conséquences. | 🔵 |
-| Contenu | Ce qui arrive, puis ce que cela change. | 🔵 |
+| Ton | Sobre : des phrases simples et claires, toujours explicites sur les conséquences. | 🟢 |
+| Contenu | Ce qui arrive, puis ce que cela change. | 🟢 |
 | Forme | Un encadré compact (#150), 440 pixels de large au plus, texte crème sur voile prune, bordure dorée (charte, [§ 12.7](12-direction-artistique.md#127-la-charte-graphique-de-linterface)), une croix ✕ pour le fermer. Il ne montre que le début du texte : les premières phrases tant qu'elles tiennent en 150 caractères, 3 lignes au plus. « En savoir plus → » déplie la suite (et laisse le temps de la lire), puis devient « Ouvrir l'article → » quand une règle de l'encyclopédie l'explique. Il ne met pas le jeu en pause. | 🟢 · 🟡 tailles proposées |
 | Place | En bas au centre, au-dessus de la barre d'aide, entre les fiches et menus de gauche (fiche de sélection, menu « Construire », fiche du bâtiment, boutons de production, fiche de la grotte) et la mini-carte (#150). Moins de 300 pixels libres : il se pose en haut, sous l'objectif ; aucune place : il attend, caché, et son temps de lecture ne passe pas. Il ne recouvre jamais une fiche ni un menu. Vérifié en 1280 × 720, 1920 × 1080 et en téléphone paysage (`test_narrator_place`). | 🟢 |
-| Fermeture | Seul, après le temps de lire : 2 secondes plus une seconde par 15 caractères, entre 5 et 18 secondes de jeu. Ou d'un clic, d'un tap. | 🔵 |
-| File d'attente | Un texte qui arrive pendant un autre attend son tour. Au-delà de 3 en attente, le plus ancien n'est pas affiché (il reste dans la chronique). | 🔵 |
+| Fermeture | Seul, après le temps de lire : 2 secondes plus une seconde par 15 caractères, entre 5 et 18 secondes de jeu. Ou d'un clic, d'un tap. | 🟢 |
+| File d'attente | Un texte qui arrive pendant un autre attend son tour. Au-delà de 3 en attente, le plus ancien n'est pas affiché (il reste dans la chronique). | 🟢 |
 | Textes périmés | Un texte qui en rend d'autres faux les retire de la file, et remplace aussitôt celui affiché s'il en fait partie : « détruit » efface « endommagé » et « en feu » ; « en feu » efface « endommagé » (clé `remplace` de `recits.cfg`). Ils restent dans la chronique. | 🟢 (#106) |
 | La première fois | Quand un événement arrive pour la première fois de la partie, le texte est plus long et explique ce qu'il change. Ensuite, le narrateur se fait bref, ou se tait si l'événement n'a pas de version brève. Sous le texte de la première fois, un lien « En savoir plus → » ouvre l'article de l'encyclopédie qui explique la règle (#84). | 🟢 |
-| Pas de répétition | Un événement peut avoir une pause : il n'est pas redit avant (30 secondes pour un villageois qui s'abrite). | 🔵 (décision 41) |
+| Pas de répétition | Un événement peut avoir une pause : il n'est pas redit avant (30 secondes pour un villageois qui s'abrite). | 🟢 (décision 41) |
 | La chronique | Tous les textes sont gardés, même ceux qui ne sont pas affichés. Le bouton « Chronique » les liste, du plus ancien au plus récent, datés par le calendrier (« Mois 1, jour 2, 14 h 05 », #57). Le jeu est en pause pendant la lecture. | 🟢 |
 | Réglage | **Complète** : tout s'affiche. **Réduite** : seulement les premières fois et les grands événements. **Coupée** : rien ne s'affiche. Dans tous les cas, la chronique garde tout. Sur l'écran titre seulement, pour l'instant. Une nouvelle installation commence en **Réduite** (#150). | 🟢 |
 | Rangement | `resources/recits.cfg` : un fichier texte séparé du code, que le PO peut relire et corriger. Chaque événement y a son texte de première fois, ses phrases brèves, et s'il est important ou s'il a une pause. | 🟢 |
@@ -402,18 +305,18 @@ Ce que le narrateur raconte aujourd'hui :
 | Maison commune détruite | Ce que cela change ; une ruine ne se répare pas | — | oui |
 | Autre bâtiment détruit (#53) | Il n'en reste qu'une ruine ; un chantier détruit disparaît | — | oui |
 
-Exemple, plus tard : « La caserne n'est plus entretenue depuis longtemps. Ses murs fragilisés subiront deux fois plus de dégâts. »
+Exemple : « La caserne n'est plus entretenue depuis longtemps. Ses murs fragilisés subiront deux fois plus de dégâts. »
 
 ### Les bulles des personnages (#83)
-🟢 En jeu. Les valeurs marquées 🔵 sont à régler par le PO.
+🟢 En jeu. Les durées et les pauses restent à régler en jouant.
 
 | Règle | Valeur | Statut |
 |---|---|---|
 | Forme | Une bulle claire au-dessus de la tête, avec une pointe vers lui : son prénom en petit, puis sa phrase. Elle le suit, apparaît en fondu, et ne prend jamais un clic. Elle passe sous les boutons et les panneaux. | 🟢 |
-| Durée | Le temps de la lire : 1,2 seconde plus une seconde par 16 caractères, entre 2,5 et 6 secondes de jeu. | 🔵 |
+| Durée | Le temps de la lire : 1,2 seconde plus une seconde par 16 caractères, entre 2,5 et 6 secondes de jeu. | 🟢 |
 | Plusieurs phrases | Tirées au hasard, dans `resources/recits.cfg` (sections `[bulles.…]`). | 🟢 |
 | Caractère | Un courageux et un peureux n'ont pas les mêmes phrases quand ils sont attaqués, blessés ou envoyés au combat. | 🟢 |
-| Pas de bavardage | Au plus 4 bulles à l'écran, et une à la fois par personnage. Le même personnage ne redit pas une réplique avant sa pause (6 secondes par défaut). Un ordre à un groupe : un seul répond, et le village ne répond pas à plus d'un ordre toutes les 3 secondes. Hors de l'écran, ou à l'abri, on ne parle pas. | 🔵 |
+| Pas de bavardage | Au plus 4 bulles à l'écran, et une à la fois par personnage. Le même personnage ne redit pas une réplique avant sa pause (6 secondes par défaut). Un ordre à un groupe : un seul répond, et le village ne répond pas à plus d'un ordre toutes les 3 secondes. Hors de l'écran, ou à l'abri, on ne parle pas. | 🟢 |
 | Priorité | Une bulle importante prend la place d'une bulle ordinaire ; à importance égale, celle d'un personnage sélectionné passe devant. | 🟢 |
 | Réglage | **Toutes**, **Importantes** (douleur, peur, deuil, réponse au clic, « !! »), **Aucune**. Sur l'écran titre, gardé d'une partie à l'autre. | 🟢 |
 
@@ -435,32 +338,21 @@ Ce qu'ils disent aujourd'hui :
 | Animaux | le sanglier charge ; un animal craintif fuit | « !! » en rouge ; « ! » | « !! » | 6 s |
 | Froid (#57) | la nuit tombe : le premier humain loin des bâtiments | « Brrr, il gèle… », « J'ai les doigts gelés ! » | | 60 s |
 
-Ce qui viendra avec les tickets suivants 🔵 :
-
-| Ressenti | Déclencheur | Exemple |
-|---|---|---|
-| Fatigue | fatigue au-dessus de 80 % (#65) | « Je n'en peux plus… » |
-| Faim | stock de nourriture vide (#68) | « Le ventre vide, on ne coupe pas de bois ! » |
-| Mécontentement | trop de travail, faim (#88) | « On nous traite comme des bêtes de somme ! » |
-| Vieillesse | personnage âgé (#64) | « Mes vieux os ne me portent plus. » |
-| Fierté | bâtiment terminé (#53), découverte (#85) | « Regardez ce que nous avons bâti ! » |
+La fatigue, la faim, le mécontentement, la vieillesse et la fierté ont aussi leurs bulles 🟢 (sections `[bulles.…]` de `resources/recits.cfg`).
 
 L'humeur, ses ressentis et ses valeurs : voir [Humeur aujourd'hui](02-caracteristiques.md#humeur-aujourdhui-83).
 
 ### L'encyclopédie (#84)
-| Règle | Valeur | Statut |
-|---|---|---|
 🟢 En jeu.
 
 | Règle | Valeur | Statut |
 |---|---|---|
 | Accès | Le bouton « Encyclopédie » de l'écran titre ; le bouton « Encyclopédie » en jeu, en haut à droite ; le lien « En savoir plus → » sous les textes de première fois du narrateur, et à chaque ligne de la chronique. | 🟢 |
-| Lisible | En entier dès le début. | 🔵 🟢 |
+| Lisible | En entier dès le début. | 🟢 |
 | Fenêtre | Au centre de l'écran : le sommaire par thème à gauche, l'article à droite. Un clic sur un titre ou sur un lien ouvre l'article. Un titre trop long passe à la ligne dans le sommaire (#115). En jeu, la partie est en pause pendant la lecture ; fermée, on retrouve ce qu'on lisait avant (la chronique, par exemple). | 🟢 |
-| Thèmes aujourd'hui | **Le village** : bien commencer, la population. **Les humains** : le villageois, les caractéristiques, le combat, courageux ou peureux, l'humeur. **Les animaux** : le sanglier, lapins et cerfs (la chasse, #51). **Les ressources** : le bois, l'or, la nourriture. **Les bâtiments** : la Maison commune, la maison, la construction, la réparation. **Le monde** (#57, #51) : le calendrier et la vitesse de jeu, le jour et la nuit, le climat et les saisons (#72), la météo (#58), le monde vivant, les sentiers (#97). | 🟢 |
-| Thèmes à venir | Les apocalypses (#60), le savoir (#85), l'ennemi (#79), avec leurs tickets. | 🟡 |
+| Thèmes | Dix thèmes, 83 articles : le village, les humains, les animaux, les ressources, les bâtiments, la pêche et la mer, le savoir, l'ennemi, les apocalypses, le monde. L'ordre est dans `resources/encyclopedie/sommaire.cfg`. | 🟢 |
 | Article | Ce que c'est, comment ça marche, ce que ça change, comment en tirer parti. Illustré avec les dessins de l'atelier. Les articles se renvoient l'un à l'autre par des liens. | 🟢 |
-| Chiffres | Lus dans les fichiers de réglages (`resources/classes.cfg`) et les réglages du jeu, au moment de la lecture : ils restent toujours exacts. | 🟢 |
+| Chiffres | Lus dans les fichiers de réglages (`resources/*.cfg`) et les réglages du jeu, au moment de la lecture : ils restent toujours exacts. | 🟢 |
 | Rangement | Un fichier texte par article dans `resources/encyclopedie/`, et leur ordre dans `sommaire.cfg`. Le PO les relit et les corrige directement sur GitHub, qui les affiche mis en forme. Le mode d'emploi est en tête de `scripts/encyclopedia.gd`. | 🟢 |
 | Page web | Option, plus tard : la même encyclopédie publiée avec le jeu, lisible sans jouer. | 🟡 |
 

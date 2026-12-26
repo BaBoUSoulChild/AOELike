@@ -1,0 +1,134 @@
+# Journal des sprints 10 à 15 : construire, faire vivre, agrandir
+
+Ce journal raconte ce qui a été livré à l'époque : un chiffre ou un nom de fichier peut avoir changé depuis. L'état du jour est dans la [passation](../HANDOFF.md) et dans les [pages du jeu](../README.md). Retour au [journal](README.md).
+
+## 3. Sprint 10 : construction et artisan (terminé)
+
+### Ordre retenu (pour que le jeu reste jouable après chaque ticket)
+1. **#53 Construction** — la maison sert de premier bâtiment constructible, affichée en bloc de couleur tant qu'elle n'est pas dessinée.
+2. **#90 Maison** — dessin bois + états de dégâts, +5 places de population, plafond 50.
+3. **#70 Pierre** — nouvelle ressource (carrières, récolte, compteur, icône), choix bois ou pierre à la pose, maison en pierre.
+4. **#54 Artisan** — classe `Artisan extends Human`, production au Town Center, répare 10× plus vite, sprites.
+5. **#55 Usure et entretien** — fondations, jauge d'entretien, coefficient de destruction, effondrement.
+6. PR du sprint 10.
+
+### #53 : terminé (commit `#53 Construction de bâtiments`)
+- `resources/batiments.cfg` (catalogue modifiable par le PO : coût, PV, travail, emprise, couleur) et `scripts/building_catalog.gd`.
+- `scripts/costs.gd` : prix en dictionnaire `{"bois": 30}`, mis en mots (« 225 bois et 50 or »).
+- `scenes/entities/building.gd` : base commune `Building` (emprise, PV, sélection, zone de clic, états de dégâts, réparation multi-ressources, file de production générique, chantier en 3 étapes, travail par bâtisseur, qualité des fondations, remboursement à l'annulation, bloc de couleur sans dessin). `TownCenter` en hérite.
+- `classes.cfg` : `cout_production`, `duree_production`, `places`, lus par `UnitStats.production_*` ; `game.villager_cost_wood()` remplace l'ancienne constante.
+- `Human` : états `GOING_TO_BUILD` / `BUILDING`, `go_build`, `stop_build`, signal `build_tick`, `build_work` (expérience future, #64).
+- `game.gd` : liste `_buildings`, réserves (`stock`, `can_afford`, `pay`, `refund`), menu Construire, fantôme de placement, `place_building`, fin de chantier, `cancel_site`, clic droit générique, F4 sur le bâtiment sélectionné.
+- UI : `build_menu.gd`, `building_panel.gd`, `placement_ghost.gd`. Le panneau du bâtiment ne s'affiche que si aucun villageois n'est sélectionné.
+- Textes (narrateur, bulles), article d'encyclopédie `construction.md`, dessins du chantier (`make_construction_site.py`), atelier republié, docs 02/03/05/09 en 🟢.
+- Tests : `tests/test_construction.gd` (30 vérifications) ; suite complète verte dans les deux passes.
+- La maison se construit mais ne donne pas encore de places : c'est #90.
+
+### #90 : terminé (commit `#90 Maison : population`)
+- `House extends Building` (`scenes/entities/house.gd`) : dessin breton en bois et ses états de dégâts, tirés par `tools/pixel-art/make_house.py` ; `BuildingCatalog.instantiate(id)` choisit la classe.
+- Places : clé `places` dans `batiments.cfg` (maison 5), `TownCenter.PLACES` 10, `Building.get_places()` (terminé et debout), `game.pop_capacity()` plafonnée à `POP_LIMIT` 50.
+- Production : refus « Population maximum : construisez une maison » (ou « … atteinte (50) ») ; une unité prête sans place attend dans la file (`Building.room_check`).
+- Textes : narrateur `maison_finie`, `places_perdues`, `population_max` réécrit, `batiment_detruit` remplace endommagé/en feu ; bulle `maison_finie` ; article `maison.md`, `population.md` réécrit.
+- Tests : `tests/test_house.gd` (20 vérifications), zones de clic de la maison.
+- 🟡 Un Town Center en ruine ne donne plus de places.
+
+### #70 : terminé (commit `#70 Pierre et choix bois ou pierre`)
+- `ResourceNode.Type.STONE` (ajouté à la fin de l'enum), 8 carrières (`game.STONE_COUNT`), `_stone`, compteur du bandeau entre bois et or, toast « +30 pierre déposée », bulle `ordre_pierre`, narrateur `pierre_epuisee`, article `pierre.md`.
+- Dessins tirés de ceux de l'or par `tools/pixel-art/make_stone.py` (recoloration) ; maison en pierre (granit, ardoise) dans `make_house.py`.
+- Matériau : `Building.build_material` (« material » est déjà une propriété de Godot), `BuildingCatalog.cost/max_hp/work(id, material)`, `stone_cost()` (la règle), `materials(id)`, clés optionnelles `materiaux` et `cout_pierre` dans `batiments.cfg`.
+- Menu : un bouton par bâtiment et par matériau ; `build_requested(type_id, material)` ; `start_placement` et `place_building` prennent le matériau ; ligne « Matériau » dans la fiche.
+- Tests : `tests/test_stone.gd` (21 vérifications).
+- Les résistances (usure #55, attaques #56, cataclysmes #74-#76) restent à faire dans leurs tickets.
+
+### #54 : terminé (commit `#54 Artisan`)
+- `Artisan extends Human` (`scenes/entities/artisan.gd`) : ses dessins, tirés de ceux du villageois par `tools/pixel-art/make_artisan.py` (chemise bleue, tablier de cuir, marteau). Toutes ses compétences viennent de sa fiche (`classes.cfg` : construction 10 → réparation 5 PV/s, travail 10/s, maîtrise 80 %).
+- `classes.cfg` : prix 50 bois et 25 or, 8 s, 1 place.
+- `game.gd` : `_villagers` et la sélection sont des `Array[Human]` ; `_make_human(class_id)` ; bouton « Produire artisan » (`_artisan_button`, sa barre et sa pastille), production générique ; toast « Nouvel artisan / Nouvelle artisane » ; narrateur `artisan_produit` ; l'aide nomme la sélection (`_selection_name()`).
+- Article `artisan.md` ; réparation et construction le citent.
+- Tests : `tests/test_artisan.gd` (25 vérifications).
+
+### #55 : terminé (commit `#55 Usure et entretien`)
+- Règles et réglages dans `scripts/upkeep.gd` (`Upkeep`) : usure selon la composition et les fondations, coefficient de destruction, seuils, effondrement, coût, vitesse, reprise.
+- `Building` : `upkeep`, `wears` (réglé par `game.wear` ; les tests l'éteignent par défaut via `wants_wear()`), `wear()`, `maintain()`, `collapse()`, `destruction_coefficient()` appliqué dans `take_damage`, dessin négligé (`_neglected_texture()`), reprise des fondations (`start_rework`, travail via `add_work`, signaux `upkeep_threat`, `collapse_warning`, `collapsed`, `rework_finished`).
+- `Human` : `maintain_rate()`, `can_rework()` (artisan) ; le même ordre que la réparation entretient une fois les PV remontés.
+- `game.gd` : `_maintain_tick`, alertes, effondrement (blessures, file remboursée), `rework_foundations()` et bouton de la fiche (`BuildingPanel` : lignes Entretien et Dégâts subis).
+- Dessins négligés (`make_neglected.py`), récits `entretien`, `entretien_sans_materiaux`, `menace_effondrement`, `effondrement`, `reprise_fondations`, bulles `ordre_entretien`, `entretien_fini`, article `entretien.md`.
+- Tests : `tests/test_upkeep.gd` (37 vérifications).
+- Météo (#58) : l'usure suit `Conditions.wear` (orage ×1,5, neige ×1,25), depuis le sprint 12.
+
+### Valeurs proposées dans le sprint 10 (toutes validées par le PO le 15/12 : docs/11, décisions 25 à 31)
+- Travail de la maison : 60 (un villageois seul en 1 min, l'artisan en 6 s) ; version pierre ×1,5.
+- Maîtrise d'un bâtisseur = (construction + intelligence) × 5 % → villageois 25 %, artisan 80 %, soldat 20 %, chevalier 30 % (colle aux repères du PO).
+- Version pierre (#70) : total = 1,25 × bois ; bois = arrondi à 5 de total/3 ; pierre = arrondi à 5 (au plus proche, demi vers le haut) du reste. Retrouve tous les chiffres de `docs/05`.
+- Échafaudage à partir de 50 % du travail ; un chantier démarre à 1 PV.
+- Usure (#55) : un mois = 30 minutes de jeu tant que le calendrier n'existe pas ; sous 25 %, −5 % de PV par minute ; alerte 5 s avant l'effondrement ; entretien 0,1 %/s par point de construction ; reprise des fondations = moitié du travail du chantier.
+
+## Sprint 12 : Monde vivant (un commit par ticket)
+- **#57 Le temps qui passe** : `GameClock` (journée 10 min, mois 3 journées = 30 min, saison 3 mois), `Conditions` (nuit, lumière, froid, vitesse, récolte, vue, usure, fatigue, activité animale, abris), lumière par `CanvasModulate`, horloge en haut à droite (`ClockDisplay`), menu de la partie (`GameMenu` : vitesse lente/normale/rapide = `Engine.time_scale` 0,5/1/2, ambiance), lucioles, fenêtres du Town Center éclairées. F6 moment suivant, F8 +1 mois.
+- **#51 Le monde vivant** : `Ambience` (ombres de nuages, nuages, vent dans les arbres et l'herbe, oiseaux en vol et posés, papillons, fumée, poussière, copeaux, scintillement, feuilles), petit gibier chassable (`SmallGame` : lapins, cerfs). F9 images par seconde.
+- **#58 La météo** : `Weather` + `resources/meteo.cfg` (8 temps, voisins, durées, effets, foudre), sol par shader (`GroundOverlay` : neige, flaques, herbe jaunie), `WeatherFX` (pluie, neige, brouillard, chaleur, éclairs). F7 temps suivant.
+- **#72 Climat et saisons** : `Climate` + `resources/climats.cfg` (tempéré jouable, 4 autres « bientôt »), choix à l'écran titre (`Settings.climate`), saison avec la date, météo/froid/décor par saison, arbres roux et nus (`make_seasonal_trees.py`), changement progressif pendant le premier mois.
+- **#97 Sentiers** : `Trails` (passages par tuile, image d'un pixel par tuile lue par le shader du sol), repousse mensuelle.
+- Tests : `test_clock`, `test_living_world`, `test_weather`, `test_climate`, `test_trails` ; drapeaux de `base_test` : `wants_ambience`, `wants_small_game`, `wants_weather` (faux par défaut), climat tempéré et vitesse normale forcés.
+
+### Valeurs proposées dans le sprint 12 (🟡, à valider par le PO)
+- Ombres des objets fixes (elles ne tournent pas avec le soleil) ; froid de la nuit −10 % de force à plus de 3 tuiles d'un bâtiment.
+- Gibier : 4 lapins (25 de nourriture), 3 cerfs (80) ; fuite à 2 tuiles, sur 3 tuiles.
+- Météo : durées, fréquences, effets et foudre de `meteo.cfg` (pluie −10 %, neige −20 % et froid, orage usure ×1,5, brouillard vue −40 %, canicule récolte −10 %).
+- Saisons du tempéré : fréquences, froid (été sans froid, hiver froid le jour), teintes de l'herbe dans `climats.cfg` ; décor qui change pendant le premier mois.
+- Sentiers : humains et animaux comptés. Seuils 10 / 33 / 83, repousse d'un état par mois et marche +10 % sur un sentier : décidés par le PO (question 45).
+
+## Sprint 13 : La vie des personnages (un commit par ticket)
+- **#120 / #121 Sélection au doigt** : taper un des siens le sélectionne, taper ailleurs donne l'ordre ; bouton ✕ ; appui long = mode « Multi-sélection » (`MultiSelectBar`), Ctrl+clic et Maj+rectangle à la souris.
+- **#64 Âge et expérience** : `Life` (une par personnage, humains et animaux) et `LifeRules` qui lit `resources/vie.cfg`. Espérance 8 à 12 mois, vieillissement, apprentissage par la pratique, étoiles du potentiel. F8 fait vieillir d'un mois.
+- **#65 Fatigue** : jauge 0 à 100 par activité, repos selon le lieu (maison ×2), malus au-delà de 50 et 80 %, état `RESTING`. Décision du 16/12 après l'outil d'équilibrage : récolte 3, marche 1 par minute.
+- **#68 Santé et alimentation** : forme physique, repas mensuel (`game.eating`), souffrance « ! », guérison au repos.
+- **#66 Entraînement** : bouton « S'entraîner », +1 % d'attaque et de défense par période, plafond +25 %.
+- **#67 Outil d'équilibrage** : `tools/balance/simulate.py` (lit `vie.cfg` et `classes.cfg`), résultats dans `tools/balance/resultats/`. Reste signalé : l'entraînement donne +25 % en 9 mois avec seulement 5 min par mois.
+- **#71 Fermes** : `Farm extends Building` (on marche à travers), champ de 300 nourriture (`ResourceNode.farm`), chaume à ressemer pour 30 bois, rien en hiver tempéré, baies ×1,25 l'été (`climats.cfg` : `cultures`, `baies`).
+- **#69 Naissances et arrivées** : `Wildlife` (`scripts/wildlife.gd`) ; petits (`Animal.growth`, dessins `boarlet_*`, `fawn_*`, `kit_*`, au nouveau style par `make_animals_v2.py`), arrivées par le bord la nuit, plafond 40. Drapeau de test `wants_renewal()`.
+- **#89 Retraite** : trop vieux = rendement ×0,25 (`Human.work_efficiency`), bouton « Mettre à la retraite », remplaçant au prix normal, « Renouveler les anciens » et case automatique au Town Center.
+- **#88 Humeur** : états (faim, épuisement, froid, maladie, surmenage, chaleur), fierté et fête, les 8 scénarios (rendement, refus, grève, départ, fête, deuil, contagion), visage du village dans le bandeau.
+- Encyclopédie : espaces insécables dans les guillemets (le « » » seul en début de ligne, recette du sprint 12).
+- Tests : `test_tap_select`, `test_multi_select`, `test_age`, `test_fatigue`, `test_fitness`, `test_training`, `test_farm`, `test_births`, `test_retirement`, `test_mood_effects` ; drapeaux `wants_gauges()` et `wants_renewal()` (faux par défaut).
+
+### Valeurs proposées dans le sprint 13 (🟡, à valider par le PO)
+- Ferme : 300 nourriture par champ, 30 bois pour ressemer, travail 40.
+- Faune : meute de 6 au plus, 10 lapins, 8 cerfs, plafond 40, 15 % de chance d'arrivée par nuit (50 % si la faune a fondu de moitié). Lapins et cerfs : un petit par couple et par mois.
+- Humeur : seuils (très content 75, refus sous 20, grève à 50 % du village, fin sous 30 %, départ après un mois), poids des états, contagion 20 % plafonnée à 15 points.
+
+## Sprint 14 : À l'échelle (un commit par ticket)
+Décision du PO du 16/12 : vraies proportions maintenant (sprints 14 et 15), « réalisme lisible » ; tuile de 3 m, 30 pixels par mètre au zoom 1 (un humain de 1,65 m garde ses 50 pixels). Proposition : Claude Doc « Proposition : vraies proportions et grande carte » ; images dans `/mnt/project-files/echelle-reelle/`.
+- **#124 Échelle** : `Echelle` (`scripts/echelle.gd`, `resources/echelle.cfg`) ; vitesses en m/s et vues en mètres dans `classes.cfg` ; marche isotrope (aussi vite vers le bas que vers la droite) ; carte des tests fixe (`test_map_size()`, 32 × 32).
+- **#125 Bâtiments** : emprises réelles (Town Center 6 × 6, maison 3, caserne et écurie 5, ferme 8) ; `Building.look_scale()` agrandit les dessins d'avant en attendant l'habillage.
+- **#126 Arbres** : `TreeSizes` (`resources/arbres.cfg`) : jeune 7 m, adulte 14 m, grand 20 m. Tap : une petite ressource passe avant un feuillage. Zone libre de 2 tuiles autour du Town Center. Contournement des bâtiments corrigé (un personnage qui longe un mur ne le traverse plus).
+- **#136 Espèces d'arbres** (demande du PO) : sapin, pin parasol, bouleau, saule pleureur en trois saisons (`tools/pixel-art/make_tree_species.py`), en bosquets ; le chêne garde ses étapes de coupe ; zone de clic calculée sur les dessins. Le chêne agrandi paraît grossier : à redessiner avec l'habillage.
+- **#127 Animaux et ressources** : lapin 30 cm, cerf 1,75 m, chevalier 2,4 m, rochers 2,5 m (`ROCK_SCALE`), buissons 1,2 m (`BUSH_SCALE`) ; au doigt, un animal se touche dans un carré de 44 pixels d'écran.
+- **#128 Caméra et lisibilité** : zoom 0,2 à 2,5 multiplicatif ; vue de loin (`LodLayer`) sous 0,3 (0,45 avant la recette) ; arbres et bâtiments transparents devant les siens (le clic reste au premier plan).
+- **#129 Distances** : toutes en mètres dans `resources/distances.cfg` (`Distances`) ; trajets de récolte dans `tools/balance/simulate.py`.
+- **Recette dans Chrome** (`tests/acceptation/RESULTATS-2026-12-16-sprint14.md`) : 5 défauts corrigés (zoom de départ 0,5, narrateur et chronique avec les espaces insécables, nombre et unité insécables, vue de loin sous 0,3, ligne d'aide qui passe à la ligne).
+- Tests : `test_scale`, `test_trees`, `test_far_view` ; aides `free_site()`, `park_others()`, `clear_resources_at()`, drapeau `wants_tree_sizes()` (faux : jeunes chênes). Plusieurs tests rendus robustes aux grands arbres et à la carte de 32 × 32.
+
+### Valeurs proposées dans le sprint 14 (🟡, à valider par le PO)
+- Arbres : parts des tailles (50 / 40 / 10 %) et des espèces (chêne 30, sapin 25, bouleau 20, pin 15, saule 10 %), bosquets (4 tuiles, 7 fois sur 10).
+- Distances de `distances.cfg` (reprises des valeurs en tuiles d'avant, converties).
+- Le jeu démarre au zoom 0,5 (recette : au zoom 1, le Town Center remplissait l'écran) ; les tests gardent le zoom 1 (`game.start_zoom`).
+
+## Sprint 15 : La grande carte (un commit par ticket)
+Ordre suivi : #130, #131, #132, #133, #135, #134, puis la recette.
+- **#130 Sol et performances** : herbe en un seul bloc (`GrassGround`, `scenes/world/grass.gdshader`) ; index spatial (`SpatialGrid`, cases de 8 tuiles) pour les ressources (`ResourceNode.index`) et les personnages (`Unit.crowd`) ; personnages hors de l'écran endormis (`sleep_offscreen`, animation seulement à l'écran) ; vent et touffes seulement à l'écran, pas de vent sous le zoom 0,35 ; F9 : images par seconde et objectif (60 sur ordinateur, 30 sur mobile) ; narrateur « fluidité » après 15 s sous 60 % de l'objectif.
+- **#131 Recherche de chemin** : `PathGrid` (AStarGrid2D, cases de 1,5 m, pas de diagonale entre deux obstacles), chemins lissés et gardés en cache ; arbres, rochers et bâtiments bouchent leurs cases (une ferme se traverse) ; un chemin partagé par un groupe ; refus « Impossible d'y aller » ; grand détour et ordre lointain dits par une bulle. Repli `direct_walk` pour les animaux coincés.
+- **#132 Génération** : `MapGen` (`scripts/map_gen.gd`, réglages `resources/carte.cfg` lus par `Carte`) : 192 × 192 tuiles, forêts en massifs, clairières, bosquets, collines, gisements groupés, départ équitable, tout relié au village ; graine affichée dans le menu (« Rejouer cette carte ») et réglable sur l'écran titre ; chaque étape a son tirage (`map_rng`). Les tests gardent l'ancienne carte semée au hasard (`wants_landscape()` faux) et une graine fixe.
+- **#133 Grottes** : `Cave` (`scenes/entities/cave.gd`, dessin `make_cave.py`), 10 × 8 tuiles, entrée de 2 tuiles ; une pour 100 × 100 tuiles, loin du village, anneau de pierre, entrée toujours reliée (`MapGen._place_caves`, `_link_caves`, tirage à part) ; les premières meutes y vivent (`BoarPack.setup_in_cave`) ; abri de 20 humains refusé tant qu'une meute y vit ; fiche (`CavePanel`) avec « Faire sortir ».
+- **#135 Camps de récolte** : `Camp` (`scenes/entities/camp.gd`, dessins `make_camps.py` à la bonne taille) ; clé `depot` dans `batiments.cfg` ; `Building.accepts()` et `Building.nearest_depot()` ; les récolteurs vont au dépôt le plus proche qui accepte leur charge ; conseil du narrateur après un trajet de plus de 45 m sans camp.
+- **#134 Mini-carte** : `MiniMap` (`scenes/ui/mini_map.gd`) en bas à droite ; fond tiré du plan, mis à jour quand une ressource disparaît ; bâtiments, personnages et cadre de la vue 5 fois par seconde ; clic ou toucher pour y aller, clic droit pour envoyer la sélection ; plus grande au doigt ; bouton « Carte » ou touche M. La caméra ignore un doigt posé dessus (`IsoCamera.ui_blockers`).
+- **Recette dans Chrome** (`tests/acceptation/RESULTATS-2026-12-16-sprint15.md`) : 4 défauts corrigés (meute de grotte présentée comme une meute d'arbre, « Le chantier de le camp », menu « Construire » qui débordait sous la barre d'aide, mini-carte sous la barre d'aide sur deux lignes).
+- Tests : `test_big_map`, `test_pathfinding`, `test_map_gen`, `test_caves`, `test_camps`, `test_mini_map` ; aide `move_resource()` (l'index spatial suit tout de suite).
+
+### Valeurs du sprint 15 (🔵, validées par le PO le 16/12)
+- Carte : 192 × 192 tuiles ; forêts 27 % (82 % d'arbres dans un massif), collines 12 %, 3 groupes d'or et 3 de pierre de 4 à 7 rochers pour 100 × 100 tuiles ; départ équitable (rien à moins de 21 m, un bois entre 27 et 45 m, or et pierre entre 36 et 60 m) ; faune 6 meutes, 8 lapins, 6 cerfs.
+- Grottes : une pour 100 × 100 tuiles, à 30 tuiles au moins du Town Center et 40 l'une de l'autre, 6 à 10 rochers autour, 20 places.
+- Camps : 100 bois, 200 PV, emprise de 3 tuiles, 50 de travail ; conseil après 45 m de trajet.
+- Déplacements : grand détour au-delà de 1,5 fois la ligne droite (et 12 m de plus), ordre lointain à 60 m.
+- Fluidité : objectif 60 images/s sur ordinateur, 30 sur mobile ; avertissement après 15 s sous 60 % de l'objectif.
+- Mini-carte : 240 pixels de large à la souris, 300 au doigt.

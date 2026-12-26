@@ -12,7 +12,7 @@ Une grotte est une colline de roche de {grotte.largeur} × {grotte.profondeur} m
 - On contourne une grotte : elle bouche toute son emprise.
 
 ## Ce que ça change
-- Une grotte libre est un refuge loin du village, utile quand le danger rôde (plus tard, pendant les apocalypses, sauf le séisme).
+- Une grotte libre est un refuge loin du village, utile quand le danger rôde : dedans, ni un ennemi ni une [apocalypse](apocalypses) ne peut toucher personne. L'alarme n'y envoie pas : c'est à vous d'y conduire vos humains.
 - Les rochers autour en font un bon endroit où miner la pierre, une fois la meute chassée.
 
 ## Comment en tirer parti

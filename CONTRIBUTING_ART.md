@@ -13,7 +13,7 @@ Le projet est communautaire par nature : chaque civilisation est un pack indépe
 
 **Référence :** la [documentation du jeu](docs/README.md) décrit chaque objet, ses caractéristiques et les sprites attendus.
 
-**Licence :** Open source — tes contributions seront publiées sous la même licence que le projet.
+**Licence :** le code et les dessins sont publics, mais la licence du projet n'est pas encore choisie. Elle le sera avant d'accepter une contribution extérieure : ouvre d'abord une Issue.
 
 **Plateforme :** Navigateur web (HTML5), potentiellement desktop ensuite.
 
@@ -35,13 +35,13 @@ Chaque civilisation possède son **propre langage visuel** (palette, matériaux,
 On commence avec les Bretons. Les Vikings, puis le Japon féodal, viendront ensuite : leur direction artistique est posée dès maintenant.
 
 #### Civilisation 1 — Bretons (en jeu)
-Direction proposée, à valider dans l'atelier.
+La palette du jeu, « Pop'n soir », est dans la [direction artistique](docs/12-direction-artistique.md#123-la-palette--popn-soir-). Le tableau donne l'esprit.
 
 | Élément | Direction |
 |---|---|
 | Palette | Vert bocage, gris granit, brun chaume et chêne, bleu ardoise, touches d'ocre |
 | Matériaux | Granit, bois de chêne, chaume, ardoise, laine et lin |
-| Terrain | Bocage, landes, forêts de chênes ; côtes rocheuses quand l'eau arrivera |
+| Terrain | Bocage, landes, forêts de chênes ; plages de sable et lacs |
 | Unités | Silhouettes trapues et terriennes, tuniques de laine ; chaque classe reconnaissable au premier coup d'œil (tablier et marteau de l'artisan, robe et chapeau de la sorcière) |
 | Bâtiments | Longères en pierre ou en bois au toit de chaume, chapelle, moulin, forge |
 | Mood | Rude, solidaire, terrien, nourri de légendes |
@@ -82,22 +82,22 @@ Tu peux dessiner avec Aseprite ou l'outil de ton choix, puis proposer ton PNG : 
 | Tile de terrain | 128 × 64 | Isométrique standard, losange |
 | Unité / personnage | 64 × 92 | Image de 64 × 92, pieds à la ligne 89 ; le personnage y fait environ 46 pixels de haut (villageois au nouveau style) |
 | Chevalier (à cheval) | 96 × 100 | Ombre des sabots à la ligne 97 ; environ 74 pixels du sabot au casque (2,4 m), à l'échelle 1 |
-| Ressource | 96 × 116 (arbre), 96 × 92 (rocher) | Comme les ressources actuelles |
-| Bâtiment | 220 × 250 | Comme la Maison commune actuel ; les petits bâtiments sont plus petits |
+| Arbre | 214 à 408 × 432 (arbre adulte) | À sa hauteur réelle, 30 pixels par mètre ; une image par espèce, taille et saison |
+| Rocher, buisson | 132 × 126, 64 × 52 | |
+| Bâtiment | 400 × 372 (maison, 3 × 3 tuiles), 800 × 780 (Maison commune, 6 × 6 tuiles) | À la taille de son emprise, échelle 1 |
 | Icône UI | 64 × 64 | Ressources, boutons, portraits |
-| Anneau de sélection | 56 × 28 | Ellipse au sol |
 
 ### Animations requises par unité
 Le standard actuel du jeu :
 - **8 directions** pour les humains (e, se, s, sw, w, nw, n, ne). Les animaux peuvent n'en dessiner que 5 (sud, sud-est, est, nord-est, nord) : les 3 autres s'obtiennent par effet miroir.
-- **Bandes horizontales** : une bande par direction, avec 4 images de même taille côte à côte (256 × 92 pour une unité de 64 × 92).
+- **Bandes horizontales** : une bande par direction, avec ses images de même taille côte à côte (512 × 92 pour une marche de 8 images de 64 × 92). Les démarches de course et de charge mettent leurs 5 vues les unes sous les autres, dans un seul fichier.
 
 | Animation | Images |
 |---|---|
-| Repos | 1 à 2 |
-| Marche | 4 |
-| Attaque | 4 |
-| Coup reçu | 1 à 2 |
+| Repos | 1 |
+| Marche, course, charge | 8 (marche du chevalier : 4) |
+| Attaque, outils | 6, dans des images de 96 × 92 |
+| Coup reçu | aucune : le jeu fait clignoter et reculer le personnage |
 | Mort | 4, puis le corps au sol |
 
 > Les humains ont aussi la récolte (hache, pioche), le transport (bois, or…) et l'entraînement. Le détail par unité est dans la [documentation](docs/README.md).
@@ -133,14 +133,17 @@ Aujourd'hui, les sprites du jeu sont rangés par type :
 
 ## 4. Périmètre — ce qu'on cherche à créer ensemble
 
+Tout ce que le jeu montre aujourd'hui a son dessin, en brouillon ou validé. On cherche surtout des regards pour le reprendre et l'améliorer, et de quoi ouvrir les civilisations suivantes.
+
 ### Terrain partagé
-- Sols : herbe (en jeu), puis herbe jaunie, terre, neige, sable, eau
-- Ressources : arbre et souche (en jeu), rocher d'or plein et vide (en jeu), carrière de pierre, buisson de baies, carcasse, cratère de métal céleste
+- En jeu : herbe selon les saisons, sentiers, sable, mer et lacs ; arbres, rochers, carrières, buissons, carcasses, cratères
+- À dessiner : les sols et les arbres des autres climats (méditerranéen, tropical, désertique, nordique)
 
 ### Civilisation bretonne (en cours)
-**Unités :** Villageois (en jeu), Artisan, Soldat, Chevalier, Sorcière
-**Animaux :** Sanglier, Lapin, Cerf, et leurs petits
-**Bâtiments :** Maison commune (en jeu), Maison, Ferme, Caserne, Écurie, Hutte de sorcière, Abri, Bibliothèque, Forge, Marché, Observatoire — chacun en version bois et en version pierre
+**Unités, en jeu :** Villageois, Artisan, Intellectuel, Soldat, Archer, Chevalier, Sorcière, Marchand
+**Animaux, en jeu :** Sanglier, Lapin, Cerf, et leurs petits
+**Bâtiments, en jeu :** tous ceux de la [page des bâtiments](docs/05-batiments.md)
+**À dessiner :** des villageoises différentes des villageois ; l'abri en pierre ; une animation de transe pour la sorcière. Ce qui reste est tenu à jour dans la [direction artistique](docs/12-direction-artistique.md#126-ce-quil-reste-à-redessiner)
 
 ### Civilisations suivantes (plus tard)
 Idées de départ, à revoir quand on attaquera chaque civilisation :
@@ -148,9 +151,8 @@ Idées de départ, à revoir quand on attaquera chaque civilisation :
 - **Japon féodal :** Villageois, Samouraï, Archer (Yumi), Ninja ; Maison commune, Dojo, Rizière, Tour de guet, Forge, Sanctuaire
 
 ### UI de base (partagée)
-- Icônes des ressources : Bois et Or (en jeu), Nourriture, Pierre, Métal céleste
-- Portraits des unités (64×64 px)
-- Icônes de bâtiments pour le menu de construction
+- En jeu : icônes des ressources, portraits des unités (64 × 64 pixels), icônes des bâtiments
+- Pour une nouvelle civilisation : ses portraits et ses icônes de bâtiments
 
 Tu peux contribuer sur l'ensemble ou sur une seule partie — chaque élément est utile.
 
@@ -190,5 +192,5 @@ Pas besoin de tout faire d'un coup. Une icône, un tile, une unité — chaque c
 
 ---
 
-*Document version 3.0 — Décembre 2026*
+*Document version 3.1 — 26 décembre 2026*
 *Projet AOELike — github.com/babousoulchild/aoelike*

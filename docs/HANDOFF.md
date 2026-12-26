@@ -43,7 +43,7 @@ Toutes les décisions, numérotées et datées, sont dans le [registre](11-point
 - Entretien lancé depuis la fiche du bâtiment (« Entretenir (3 bois) ») ; le clic droit n'entretient plus un bâtiment intact ; sans matériaux, l'ordre est refusé tout de suite (16/12, #155, décisions 62 et 63).
 
 ### Questions en attente du PO
-- La **licence** du dépôt : le code n'en a pas ; MIT est recommandée (#312).
+- La **licence** du dépôt : le code n'en a pas ; le PO réfléchit à l'avenir du dépôt (#317). Ne rien ajouter ni changer avant sa réponse.
 - Les valeurs 🟡 à confirmer en jouant : la liste est dans le [registre](11-points-a-clarifier.md#questions-ouvertes).
 
 ## Points à surveiller

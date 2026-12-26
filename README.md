@@ -71,7 +71,8 @@ Depuis le 19 décembre 2026, le jeu a de la **musique et des bruitages en 8 bits
 
 La documentation de référence décrit chaque objet du jeu et toutes ses caractéristiques : [docs/README.md](docs/README.md).
 
-- La passation pour le développement (état des sprints, décisions, conventions) : [docs/HANDOFF.md](docs/HANDOFF.md).
+- La passation pour le développement (où en est le projet, points à surveiller, conventions) : [docs/HANDOFF.md](docs/HANDOFF.md).
+- Le journal, sprint par sprint : [docs/journal](docs/journal/README.md).
 - Le plan des tests d'acceptation joués dans Chrome, et les résultats de chaque sprint : [tests/acceptation/](tests/acceptation/PLAN.md).
 - Cette documentation est mise à jour à la fin de chaque sprint, dans un commit dédié de la PR du sprint.
 

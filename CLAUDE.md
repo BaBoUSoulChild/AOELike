@@ -1,7 +1,7 @@
 # CLAUDE.md — AOELike
 
-À lire avant toute tâche : `docs/HANDOFF.md` (état des sprints, décisions du PO, conventions). Le
-« propriétaire » ci-dessous est le PO.
+À lire avant toute tâche : `docs/HANDOFF.md` (où en est le projet, points à surveiller, conventions).
+L'histoire des sprints est dans `docs/journal/`. Le « propriétaire » ci-dessous est le PO.
 
 ## Suivi commun des projets
 
@@ -35,7 +35,7 @@ jusqu'au dernier jour au lieu d'en créer une autre.
   qui a fait quoi (lui, Claude) ; en cours ; ce qui l'attend (à essayer, à décider, avec une
   recommandation) ; le mois prochain ; pour reprendre après une pause.
 - **Sources** : `git log` complet du mois (`git fetch --unshallow`, le clone est superficiel), PR et
-  issues GitHub, `docs/HANDOFF.md`, `docs/11-points-a-clarifier.md`, échanges du projet. Aucun chiffre
+  issues GitHub, `docs/HANDOFF.md`, `docs/journal/`, `docs/11-points-a-clarifier.md`, échanges du projet. Aucun chiffre
   inventé : dire quand une information manque.
 - **Ton** : français simple, tutoiement, écrit pour quelqu'un qui revient après des semaines.
 - **Dépôt public** : rien de personnel dans la lettre (proches, adresses, liens privés).

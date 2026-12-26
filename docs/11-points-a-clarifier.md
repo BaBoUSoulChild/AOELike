@@ -61,18 +61,18 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 ### 25 décembre 2026, le sprint 25
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
-| 120 | Que contient le sprint 25, et quand le lancer ? | Les trois tickets proposés, lancés le jour même : ranger les dessins par civilisation (#91, première tâche), la monnaie et les marchands de passage (#87, première partie), les sons de la nature (#59, en partie). Une seule PR finale, que le PO essaie et fusionne. Reportés : les impôts, les autres villages, les voix. | [HANDOFF](HANDOFF.md#sprint-25--ranger-et-commercer-297-2512), #297 |
+| 120 | Que contient le sprint 25, et quand le lancer ? | Les trois tickets proposés, lancés le jour même : ranger les dessins par civilisation (#91, première tâche), la monnaie et les marchands de passage (#87, première partie), les sons de la nature (#59, en partie). Une seule PR finale, que le PO essaie et fusionne. Reportés : les impôts, les autres villages, les voix. | [HANDOFF](journal/sprints-24-a-26.md#sprint-25--ranger-et-commercer-297-2512), #297 |
 
 ### 25 décembre 2026, le sprint 24
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
-| 118 | Que contient le sprint 24 ? | Les trois tickets proposés : la palissade du village (#193), l'observatoire (#78) et la marche animée avec une charge (#48). Le rangement des assets (#91) attend le sprint 25. | [HANDOFF](HANDOFF.md#sprint-24--défendre-et-prévoir-292-2512), #292 |
-| 119 | Lancer le sprint 24 ? | Oui, le 25/12 : les trois tickets développés d'une traite, une seule PR finale que le PO essaie et fusionne. | [HANDOFF](HANDOFF.md#sprint-24--défendre-et-prévoir-292-2512), #292 |
+| 118 | Que contient le sprint 24 ? | Les trois tickets proposés : la palissade du village (#193), l'observatoire (#78) et la marche animée avec une charge (#48). Le rangement des assets (#91) attend le sprint 25. | [HANDOFF](journal/sprints-24-a-26.md#sprint-24--défendre-et-prévoir-292-2512), #292 |
+| 119 | Lancer le sprint 24 ? | Oui, le 25/12 : les trois tickets développés d'une traite, une seule PR finale que le PO essaie et fusionne. | [HANDOFF](journal/sprints-24-a-26.md#sprint-24--défendre-et-prévoir-292-2512), #292 |
 
 ### 24 décembre 2026, le sprint pilote
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|
-| 117 | Un sprint peut-il avancer tout seul ? | Essai choisi par le PO : une tâche planifiée passe toutes les 2 heures, traite un ticket, le fait relire par une nouvelle session, puis passe au suivant. Rien ne va dans `main` avant la PR finale, que le PO essaie et fusionne. Tickets : #207, #285, #286. | [HANDOFF](HANDOFF.md#sprint-pilote-287-2412), #287 |
+| 117 | Un sprint peut-il avancer tout seul ? | Essai choisi par le PO : une tâche planifiée passe toutes les 2 heures, traite un ticket, le fait relire par une nouvelle session, puis passe au suivant. Rien ne va dans `main` avant la PR finale, que le PO essaie et fusionne. Tickets : #207, #285, #286. | [HANDOFF](journal/marine-et-histoire.md#sprint-pilote-287-2412), #287 |
 
 ### 23 décembre 2026, le chapitre 2 de l'Histoire
 | # | Question | Décision | Où c'est reporté |

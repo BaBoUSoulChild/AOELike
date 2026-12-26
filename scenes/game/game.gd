@@ -2581,6 +2581,8 @@ func _on_building_destroyed(b: Building) -> void:
 		notify(ToastStack.Category.ALERT, "%s est détruit%s" % [b.the_name(true), b.e()], b.position)
 	if not b.has_collapsed:
 		narrate("batiment_detruit", vars)
+		if not _is_line_wall(b):
+			market_shock("batiment")
 	if b is Library:
 		_on_library_lost()
 	if lost > 0 and population_used() > pop_capacity():
@@ -3432,6 +3434,37 @@ func deal(market: Market, id: String) -> bool:
 	narrate("affaire", {"affaire": bargain})
 	play_sfx("piece", market.position)
 	return true
+
+## Une mauvaise nouvelle pour le marché (#87) : la peur monte (Trade.shock).
+func market_shock(key: String, times: float = 1.0) -> void:
+	if _loading:
+		return
+	var crashed: bool = Trade.crash
+	Trade.shock(key, times)
+	_tell_crash(crashed)
+
+func market_relief() -> void:
+	var crashed: bool = Trade.crash
+	Trade.relief()
+	_tell_crash(crashed)
+
+## Des ennemis marchent-ils sur le village ?
+func is_at_war() -> bool:
+	return (raids != null and raids.foes_left() > 0) or (enemy_camp != null and enemy_camp.attackers_left() > 0)
+
+## Le krach commence ou finit : on ne le dit qu'à un village qui a un marché.
+func _tell_crash(before: bool) -> void:
+	if Trade.crash == before or game_over or caravan == null:
+		return
+	var market: Market = caravan.open_market()
+	if market == null:
+		return
+	if Trade.crash:
+		notify(ToastStack.Category.ALERT, "Krach au marché : les prix du bois et de la pierre s'effondrent", market.position)
+		narrate("krach", {"bois": Trade.percent("bois"), "or": Trade.percent("or")})
+	else:
+		notify(ToastStack.Category.PRODUCTION, "Le marché reprend confiance", market.position)
+		narrate("krach_fin")
 
 ## Les impôts (#87) : levés une fois la monnaie connue, tant qu'un marché est
 ## ouvert.
@@ -4406,6 +4439,7 @@ func _on_villager_attacked(unit: Unit, attacker: Unit) -> void:
 	if _clock - _last_attack_alert < ATTACK_ALERT_COOLDOWN:
 		return
 	_last_attack_alert = _clock
+	market_shock("coup")
 	notify(ToastStack.Category.ALERT, attacked_text(unit as Human), unit.position)
 
 ## Entraide (décision du PO du 17/12) : un pillard frappe un des vôtres ;
@@ -4514,6 +4548,7 @@ func _on_villager_died(unit: Unit) -> void:
 	else:
 		notify(ToastStack.Category.ALERT, death_text(v), v.position)
 		narrate("villageois_mort", {}, v)
+		market_shock("mort", 1.0 / maxf(1.0, _villagers.size() + 1.0))
 	_mourn(v)
 
 ## Un personnage entre dans ses derniers mois (#64) : le panneau dit
@@ -5539,7 +5574,9 @@ func _process(delta: float) -> void:
 	_update_village_mood(delta)
 	_research_tick(delta)
 	_forge_tick(delta)
-	Trade.advance(delta)
+	var crashed: bool = Trade.crash
+	Trade.advance(delta, is_at_war())
+	_tell_crash(crashed)
 	Taxes.advance(delta, taxes_levied())
 	_layout_left_panels()
 	if _placing != "":
@@ -7728,6 +7765,8 @@ func _on_apocalypse_signs(e: Apocalypses.Event) -> void:
 ## Le choc.
 func _on_apocalypse_struck(e: Apocalypses.Event) -> void:
 	tally["apocalypses"] = int(tally.get("apocalypses", 0)) + (0 if e.aftershock else 1)
+	if not e.aftershock:
+		market_shock("apocalypse", e.magnitude)
 	match e.kind:
 		"seisme":
 			_earthquake(e)
@@ -9068,6 +9107,7 @@ func _on_camp_warned(i: int, comp: Dictionary) -> void:
 	var vars: Dictionary = _camp_vars(i)
 	notify(ToastStack.Category.ALERT, "Le camp ennemi prépare une attaque : %s dans %s" % [vars["composition"], vars["delai"]],
 		enemy_camp.centre())
+	market_shock("annonce")
 	narrate("camp_prepare", vars)
 
 func _on_camp_launched(i: int, group: Array) -> void:
@@ -9076,11 +9116,13 @@ func _on_camp_launched(i: int, group: Array) -> void:
 	var vars: Dictionary = _camp_vars(i)
 	var at: Vector2 = (group[0] as Node2D).position if not group.is_empty() else enemy_camp.centre()
 	notify(ToastStack.Category.ALERT, "Une attaque sort du camp ennemi : %s" % vars["composition"], at)
+	market_shock("arrivee")
 	narrate("camp_attaque", vars)
 
 func _on_camp_repelled(i: int) -> void:
 	if game_over:
 		return
+	market_relief()
 	notify(ToastStack.Category.PRODUCTION, "Attaque %d repoussée" % (i + 1))
 	narrate("camp_attaque_repoussee", _camp_vars(i))
 	celebrate_village("l'attaque est repoussée")
@@ -9130,6 +9172,7 @@ func _on_wave_warned(i: int, side: String) -> void:
 	notify(ToastStack.Category.ALERT, "Une vague ennemie approche par %s : dans %s" % [vars["cote"], vars["delai"]], beach)
 	if beach != Vector2.INF and _mini_map != null:
 		_mini_map.ping(beach, BERRY_PING_SECONDS)
+	market_shock("annonce")
 	narrate("raid_mer_annonce" if beach != Vector2.INF else "vague_annoncee", vars)
 
 func _on_wave_started(i: int, side: String) -> void:
@@ -9144,6 +9187,7 @@ func _on_wave_started(i: int, side: String) -> void:
 	notify(ToastStack.Category.ALERT, "La vague %d sur %d arrive par %s" % [i + 1, raids.waves.count(), vars["cote"]], at)
 	if by_sea:
 		_raid_in_sight(raids.landing_of(i))
+	market_shock("arrivee")
 	narrate("raid_mer_arrivee" if by_sea else "vague_arrivee", vars)
 
 # --- Le raid par la mer (#230) ------------------------------------------------------
@@ -9187,6 +9231,7 @@ func _on_camp_sailed(i: int, _group: Array, landing: Vector2) -> void:
 	vars["cote"] = "la mer, %s" % direction_text(landing - _town_center.position)
 	notify(ToastStack.Category.ALERT, "Un raid quitte le port ennemi : %s" % vars["composition"], enemy_camp.port.position)
 	_raid_in_sight(landing)
+	market_shock("arrivee")
 	narrate("camp_attaque_mer", vars)
 
 func _on_camp_port_lost() -> void:
@@ -9197,6 +9242,7 @@ func _on_wave_repelled(i: int) -> void:
 	if game_over:
 		return
 	var vars: Dictionary = _wave_vars(i, raids.sides[i])
+	market_relief()
 	notify(ToastStack.Category.PRODUCTION, "Vague %d sur %d repoussée" % [i + 1, raids.waves.count()])
 	if music != null:
 		music.wave_repelled()

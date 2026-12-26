@@ -55,7 +55,7 @@ func _check_collect() -> void:
 	Trade.reset()
 	game._coins = 0
 	game.trade_gold(market, "bois")
-	check(game._coins == 1 and game._toasts.find_toast("+20 or contre 100 bois · impôts : +1 pièce") != null,
+	check(game._coins == 1 and game._toasts.find_toast("+20 or contre 75 bois · impôts : +1 pièce") != null,
 		"30 % d'un lot de 20 or : une pièce, et le toast le dit")
 	Taxes.reset()
 	var coins: int = 0

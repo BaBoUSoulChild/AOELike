@@ -159,9 +159,12 @@ func _check_attacks() -> void:
 	check(_told("camp_attaque") != null, "le narrateur raconte la sortie")
 	check("attaque dans" in _plain(game.goal_text()) and "\nattaque dans" in game.goal_text() and "1 assaillant" in _plain(game.goal_text()),
 		"l'objectif compte les ennemis : « %s »" % _plain(game.goal_text()))
+	var fear: float = Trade.panic
+	check(fear > 0.1 and game.is_at_war(), "elle fait peur au marché (%.2f)" % fear)
 	for u: Human in group.duplicate():
 		u.health.kill()
 	await frames(2)
+	check(Trade.panic < fear and not game.is_at_war(), "repoussée, il respire (%.2f)" % Trade.panic)
 	check(camp.repelled_count == 1 and not camp.is_attack_alive(0), "l'attaque repoussée est comptée")
 	check(_told("camp_attaque_repoussee") != null, "et racontée")
 	# une attaque avec des chevaliers, puis sans écurie

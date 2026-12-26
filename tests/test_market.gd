@@ -49,24 +49,24 @@ func _check_trade(market: Market) -> void:
 	var panel: BuildingPanel = game._building_panel
 	var wood_b: Button = panel.get_trade_button("bois")
 	var food_b: Button = panel.get_trade_button("nourriture")
-	check(wood_b.visible and wood_b.text == "100 bois contre 20 or" and food_b.visible
-		and food_b.text == "80 nourriture contre 20 or" and panel.get_price_board().visible,
+	check(wood_b.visible and wood_b.text == "75 bois contre 20 or" and food_b.visible
+		and food_b.text == "60 nourriture contre 20 or" and panel.get_price_board().visible,
 		"sa fiche propose « %s » et « %s »" % [wood_b.text, food_b.text])
 	await shot("marche", market.position + Vector2(0.0, -70.0), 0.8)
 	var wood0: int = game._wood
 	wood_b.pressed.emit()
 	await frames(2)
-	check(game._gold == 20 and game._wood == wood0 - 100, "un clic : −100 bois, +20 or")
-	check(game._toasts.find_toast("+20 or contre 100 bois") != null and _told("echange") != null,
+	check(game._gold == 20 and game._wood == wood0 - 75, "un clic : −75 bois, +20 or")
+	check(game._toasts.find_toast("+20 or contre 75 bois") != null and _told("echange") != null,
 		"un toast le dit, et le narrateur explique le prix")
-	check(wood_b.text == "125 bois contre 20 or" and food_b.text == "95 nourriture contre 20 or",
+	check(wood_b.text == "95 bois contre 20 or" and food_b.text == "70 nourriture contre 20 or",
 		"l'or monte pour les deux, et le bois donné baisse (« %s », « %s »)" % [wood_b.text, food_b.text])
 	check(panel.get_price_board().text_of("or") == "115 %" and panel.get_price_board().text_of("bois") == "95 %",
 		"la fiche le dit (or %s, bois %s)" % [panel.get_price_board().text_of("or"), panel.get_price_board().text_of("bois")])
 	check(game._coins == 0 and panel.get_tax_text() == "", "sans la monnaie, pas d'impôts")
 	var food0: int = game._food
 	food_b.pressed.emit()
-	check(game._gold == 40 and game._food == food0 - 95 and Trade.gap("or") > 0.29, "de la nourriture aussi")
+	check(game._gold == 40 and game._food == food0 - 70 and Trade.gap("or") > 0.29, "de la nourriture aussi")
 	game._food = 10
 	check(not game.trade_gold(market, "nourriture") and game._gold == 40 and game._food == 10,
 		"sans assez de nourriture : refus, rien ne bouge")
@@ -78,7 +78,7 @@ func _check_drop() -> void:
 	Trade.reset()
 	for i in 3:
 		Trade.bought("or")
-	check(Trade.price("bois") == {"bois": 145}, "trois achats : 145 bois le lot")
+	check(Trade.price("bois") == {"bois": 110}, "trois achats : 110 bois le lot")
 	Trade.advance(120.0)
 	check(is_equal_approx(Trade.gap("or"), 0.225), "en 2 minutes, la moitié de l'écart s'efface")
 	Trade.reset()
@@ -87,13 +87,13 @@ func _check_drop() -> void:
 		Trade.advance(0.1)
 	check(absf(Trade.gap("or") - 0.075) < 0.0001, "à petits pas aussi (%.4f)" % Trade.gap("or"))
 	Trade.advance(3000.0)
-	check(Trade.gaps.is_empty() and Trade.price("bois") == {"bois": 100}, "puis le prix de base")
+	check(Trade.gaps.is_empty() and Trade.price("bois") == {"bois": 75}, "puis le prix de base")
 	for i in 100:
 		Trade.sold("bois")
-	check(is_equal_approx(Trade.gap("bois"), -0.5) and int(Trade.price("bois")["bois"]) == 200, "à force de vendre, le cours a un plancher")
+	check(is_equal_approx(Trade.gap("bois"), -0.5) and int(Trade.price("bois")["bois"]) == 150, "à force de vendre, le cours a un plancher")
 	for i in 100:
 		Trade.bought("or")
-	check(is_equal_approx(Trade.gap("or"), 2.0), "et un plafond")
+	check(is_equal_approx(Trade.gap("or"), 6.0), "et un plafond")
 
 ## L'offre : ce que le village a en réserve.
 func _check_rarity() -> void:

@@ -270,7 +270,7 @@ func show_building(b: Building, builders: int = 0, rework_best: float = 2.0, car
 	if not visible:
 		return
 	var site: bool = not b.built and not b.is_ruined()
-	_set_title(("Chantier : " + b.the_name()) if site else b.display_name())
+	_set_title(("Chantier : " + b.the_name()) if site else b.display_name() + (" : krach !" if b is Market and b.is_own() and (b as Market).is_open() and Trade.crash else ""))
 	# un bâtiment d'un autre camp (#80) : son camp, ce qu'il forme ; ni
 	# entretien, ni fondations, ni boutons
 	var own: bool = b.is_own()

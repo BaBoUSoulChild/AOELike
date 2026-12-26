@@ -3,7 +3,7 @@
 ![](res://assets/civilizations/bretons/units/marchand/portrait_marchand.png)
 
 ## Ce que c'est
-Des pièces frappées dans le métal céleste des [météorites](meteorites), et le marchand de passage qui les accepte. Il arrive du bord de la carte avec son âne, et vend ce qu'on ne trouve pas au village.
+Des pièces frappées dans le métal céleste des [météorites](meteorites), qui se dore une fois fondu, et le marchand de passage qui les accepte. Il arrive du bord de la carte avec son âne, et vend ce qu'on ne trouve pas au village.
 
 ## Comment ça marche
 - Découvrez la technique **Monnaie** à la [bibliothèque](bibliotheque), après la forge du métal céleste. Il faut aussi un [marché](marche) ouvert.

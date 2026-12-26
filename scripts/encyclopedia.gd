@@ -331,6 +331,7 @@ static func values() -> Dictionary:
 		"marche.hausse": roundi(Trade.rise() * 100.0),
 		"marche.baisse": roundi(Trade.half_life() / 60.0),
 		"marche.vente": roundi(Trade.fall() * 100.0),
+		"krach.accalmie": roundi(float(Caravan.cfg().get_value("krach", "accalmie", 90))),
 		"impots.normal": Taxes.normal(),
 		"impots.max": Taxes.most(),
 		"humeur.impots_lourds": roundi(LifeRules.num("humeur", "impots_lourds")),

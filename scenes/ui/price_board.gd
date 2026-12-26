@@ -22,7 +22,7 @@ var _shown: Array = []
 func _init() -> void:
 	custom_minimum_size = Vector2(WIDTH, ROW * Trade.RESOURCES.size())
 	mouse_filter = Control.MOUSE_FILTER_PASS
-	tooltip_text = "Ce que vaut chaque ressource, en % du prix de base. Abondante dans vos réserves, elle vaut moins ; rare, elle vaut plus. L'acheter la fait monter, la vendre la fait baisser."
+	tooltip_text = "Ce que vaut chaque ressource, en % du prix de base. Abondante dans vos réserves, elle vaut moins ; rare, elle vaut plus. L'acheter la fait monter, la vendre la fait baisser. La guerre fait monter l'or et les vivres, et chuter le bois et la pierre."
 
 ## Ne redessine que si un cours a bougé.
 func refresh() -> void:

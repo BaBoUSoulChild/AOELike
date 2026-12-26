@@ -6,13 +6,18 @@ class_name Trade
 ## de passage : l'offre et la demande. Le cours d'une ressource vaut 1 quand
 ## tout est normal ; il se calcule, il ne se garde pas :
 ##
-##     cours = rareté(réserve, habitants) × (1 + écart)
+##     cours = rareté(réserve, habitants) × (1 + écart) × (1 + effet × peur)
 ##
 ## - la rareté se lit dans les réserves : abondante, une ressource vaut
 ##   moins ; rare, elle vaut plus ;
 ## - l'écart est la trace des échanges passés : il monte quand on achète la
 ##   ressource, baisse quand on la vend, et s'efface de moitié à chaque
-##   demi-vie. C'est le seul état du marché, avec l'historique de la courbe.
+##   demi-vie ;
+## - la peur, de 0 à 1, vient de la guerre (shock) : l'or et les vivres
+##   montent, le bois et la pierre s'effondrent. Au-dessus d'un seuil, c'est le
+##   krach. Elle retombe avec le calme.
+##
+## Les écarts, la peur et l'historique de la courbe sont le seul état du marché.
 ##
 ## Le cours est commun à tout le village (variables de classe, comme
 ## Techniques) : bâtir un second marché n'y change rien. La partie le remet à
@@ -28,6 +33,9 @@ const GIVEN: Array[String] = ["bois", "nourriture"]
 static var gaps: Dictionary = {}
 ## Les derniers relevés du cours, en %, du plus ancien au plus récent.
 static var history: Dictionary = {}
+## La peur du marché, de 0 à 1, et si le krach est là.
+static var panic: float = 0.0
+static var crash: bool = false
 ## Secondes depuis le dernier relevé.
 static var sampling: float = 0.0
 ## stock_of(ressource) et heads() : les réserves et les habitants (la partie
@@ -62,7 +70,7 @@ static func gap(res: String) -> float:
 
 ## Le cours : 1 est le prix de base. Une marchandise sans cours reste à 1.
 static func index(res: String) -> float:
-	return rarity(res) * (1.0 + gap(res)) if RESOURCES.has(res) else 1.0
+	return rarity(res) * (1.0 + gap(res)) * (1.0 + _fear("peur_" + res, 0.0) * panic) if RESOURCES.has(res) else 1.0
 
 static func percent(res: String) -> int:
 	return roundi(index(res) * 100.0)
@@ -104,14 +112,43 @@ static func sold(res: String) -> void:
 
 static func _push(res: String, by: float) -> void:
 	if RESOURCES.has(res):
-		gaps[res] = clampf(gap(res) + by, _rule("ecart_min", -0.5), _rule("ecart_max", 2.0))
+		gaps[res] = clampf(gap(res) + by, _rule("ecart_min", -0.5), _rule("ecart_max", 6.0))
+
+# -------------------------------------------------------------------------------
+# La peur et le krach
+# -------------------------------------------------------------------------------
+static func _fear(key: String, fallback: float) -> float:
+	return float(Caravan.cfg().get_value("krach", key, fallback))
+
+## Une mauvaise nouvelle (une clé de [krach]). Elle prend une part du calme
+## qu'il reste : la peur ne dépasse jamais 1, et l'ordre ne compte pas.
+static func shock(key: String, times: float = 1.0) -> void:
+	var force: float = _fear(key, 0.0) * times
+	if key == "mort":
+		force = minf(force, _fear("mort_max", 0.2))
+	panic += (1.0 - panic) * clampf(force, 0.0, 1.0)
+	_watch()
+
+## L'attaque est repoussée : on respire.
+static func relief() -> void:
+	panic *= _fear("soulagement", 0.5)
+	_watch()
+
+## Le krach commence au seuil et ne cesse que bien plus bas : il ne clignote pas.
+static func _watch() -> void:
+	crash = panic >= _fear("seuil", 0.5) if not crash else panic >= _fear("fin", 0.25)
 
 # -------------------------------------------------------------------------------
 # Le temps
 # -------------------------------------------------------------------------------
 ## Le temps passe : chaque écart se referme, et le cours est relevé de temps
-## en temps. Le résultat ne dépend pas de la taille des pas.
-static func advance(delta: float) -> void:
+## en temps. Le résultat ne dépend pas de la taille des pas. war : des ennemis
+## marchent sur le village, la peur retombe bien plus lentement.
+static func advance(delta: float, war: bool = false) -> void:
+	panic *= pow(0.5, delta / maxf(1.0, _fear("accalmie", 90.0) * (_fear("guerre", 4.0) if war else 1.0)))
+	if panic < 0.001:
+		panic = 0.0
+	_watch()
 	var keep: float = pow(0.5, delta / half_life())
 	for res: String in gaps.keys():
 		gaps[res] *= keep
@@ -154,9 +191,12 @@ static func reset() -> void:
 	gaps = {}
 	history = {}
 	sampling = 0.0
+	panic = 0.0
+	crash = false
 
 static func to_dict() -> Dictionary:
-	return {"ecarts": gaps.duplicate(), "releves": history.duplicate(true), "temps_releve": sampling}
+	return {"ecarts": gaps.duplicate(), "releves": history.duplicate(true), "temps_releve": sampling,
+		"peur": panic, "krach": crash}
 
 ## Une partie d'avant le sprint 26 gardait un nombre de crans de hausse :
 ## chacun devient l'écart d'un achat d'or.
@@ -175,3 +215,5 @@ static func load_dict(d: Dictionary) -> void:
 				points.append(int(p))
 			history[res] = points
 	sampling = maxf(0.0, float(d.get("temps_releve", 0.0)))
+	panic = clampf(float(d.get("peur", 0.0)), 0.0, 1.0)
+	crash = bool(d.get("krach", false))

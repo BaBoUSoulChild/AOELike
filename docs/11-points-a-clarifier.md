@@ -45,6 +45,11 @@ Les dessins marqués « brouillon » 🟡 restent en jeu en attendant les retouc
 
 ## Journal des décisions
 
+### 26 décembre 2026, le sprint 26
+| # | Question | Décision | Où c'est reporté |
+|---|---|---|---|
+| 123 | Que contient le sprint 26 ? | « Go sprint 26 » : le cours de l'offre et de la demande (demande du PO du 25/12) et les impôts, qui prolongent #87. Les valeurs et la façon de garder les données (l'écart et la courbe dans la sauvegarde, la rareté recalculée) sont des choix de Claude 🟡. | [Commerce](10-ennemi-savoir-commerce.md#le-cours-des-ressources-sprint-26), #314 |
+
 ### 25 décembre 2026, l'intellectuel
 | # | Question | Décision | Où c'est reporté |
 |---|---|---|---|

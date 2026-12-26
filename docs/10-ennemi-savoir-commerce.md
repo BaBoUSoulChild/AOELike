@@ -154,17 +154,17 @@ Statuts : 🟢 en jeu · 🔵 décidé par le PO · 🟡 proposé, à régler ·
 🔵 Fondations renforcées, digues et abris existent dès le début dans une version simple. Ces trois techniques les **améliorent** au lieu de les débloquer.
 
 ## 10.3 Monnaie et commerce
-🟢 **En jeu, première partie** (#87, sprint 25) : les pièces, le trésor et le marchand de passage. Le [marché](05-batiments.md#marché) (décision 101, 22/12) garde son échange simple, de l'or contre du bois ou de la nourriture, sans monnaie ni technique. Restent au backlog : les impôts et les autres villages. Réglages : `resources/marchand.cfg`. Code : `Caravan` (`scripts/caravan.gd`).
+🟢 **En jeu** (#87) : les pièces, le trésor et le marchand de passage (sprint 25) ; le cours de l'offre et de la demande et les impôts (sprint 26). Le [marché](05-batiments.md#marché) échange de l'or contre du bois ou de la nourriture, sans monnaie ni technique. Restent au backlog : l'attaque et l'escorte du marchand, les autres villages, les grands projets payés par le trésor. Réglages : `resources/marchand.cfg`. Code : `Caravan` (`scripts/caravan.gd`), `Trade` (`scripts/trade.gd`), `Taxes` (`scripts/taxes.gd`), `PriceBoard` (`scenes/ui/price_board.gd`).
 
 | Élément | Règle | Statut |
 |---|---|---|
 | Pièces | Frappées en métal céleste, au marché, grâce à la technique « Monnaie » : 5 métal céleste donnent 10 pièces 🟡, tout de suite. | 🟢 |
 | Trésor du village | Un compteur de pièces dans le bandeau, dès la première pièce. | 🟢 |
 | Salaires | Aucun : les personnages n'ont pas d'argent et ne sont pas payés. | 🔵 |
-| Marché local | Échanger des ressources contre des pièces, et inversement. Prix selon l'offre et la demande. | 🟢 avec le marchand, à prix fixes · 🔵 offre et demande |
+| Marché local | Échanger des ressources contre des pièces, et inversement. Prix selon l'offre et la demande. | 🟢 cours de l'offre et de la demande (sprint 26) ; contre des pièces, avec le marchand |
 | Marchands de passage | Une caravane arrive par le bord de la carte avec des marchandises rares, puis repart. Elle peut être attaquée ; il faut parfois l'escorter. | 🟢 un marchand et son âne (détail ci-dessous) · 🔵 attaque et escorte, plus tard |
 | Autres villages | Échanges par caravanes, après le marché et les marchands. | 🔵 principe · 🟡 ordre |
-| Impôts | Chaque échange rapporte une part au trésor. Niveau réglable de 0 à 30 %, 10 % par défaut. Des impôts lourds rendent le village mécontent. | 🔵 réglable et effet sur l'humeur · 🔵 valeurs |
+| Impôts | Chaque échange rapporte une part au trésor. Niveau réglable de 0 à 30 %, 10 % par défaut. Des impôts lourds rendent le village mécontent. | 🟢 (sprint 26, détail ci-dessous) |
 | Usage du trésor | Acheter aux marchands et aux autres villages ; financer de grands projets (recherches coûteuses, recrues). | 🟢 acheter au marchand · 🔵 le reste |
 
 ### Le marchand de passage (sprint 25)
@@ -178,4 +178,32 @@ Il vient par un bord de la carte, à pied, avec son âne, une fois la Monnaie d�
 | Il achète | 150 bois, 120 nourriture ou 100 pierre, contre 6 pièces |
 | Selon le village | le livre demande une recherche en cours, l'épée une forge |
 | Si le marché tombe | il repart |
+| Prix | celui d'une ressource suit son cours ; les marchandises rares (hydromel, remèdes, livre, épée) gardent leur prix |
 | Sauvegarde | les pièces, le marchand et ses offres sont gardés |
+
+### Le cours des ressources (sprint 26)
+Demande du PO du 25/12 🔵 : la valeur de chaque ressource dépend des réserves du village et bouge à chaque échange, au marché comme chez le marchand. Valeurs 🟡, dans `[cours]` de `marchand.cfg`.
+
+`cours = rareté(réserve, habitants) × (1 + écart)`, 100 % étant le prix de base.
+
+| Élément | Règle |
+|---|---|
+| Rareté | `(2 × normale / (normale + réserve)) ^ 0,4`, au moins 0,75 : 132 % sans aucune réserve, 100 % à la réserve normale, 75 % quand elle déborde |
+| Réserve normale | bois et nourriture : 100 + 20 par habitant ; pierre et or : 60 + 10 par habitant |
+| Écart | +15 % pour ce qu'on achète, −5 % pour ce qu'on vend ; entre −50 % et +200 % ; il s'efface de moitié toutes les 2 minutes de jeu |
+| Les deux ensemble | vendre une ressource la fait baisser de 5 %, mais la rend aussi plus rare : avec de petites réserves, elle peut finir plus chère, et le lot suivant un peu moins cher. La rareté est bornée, cela ne va pas loin |
+| Prix d'un lot d'or | prix de base × cours de l'or ÷ cours de ce qu'on donne, arrondi à 5 au-dessus |
+| Fiche du marché | par ressource : le cours en %, une flèche (comparée à deux relevés plus tôt, à partir de 3 points) et la courbe des 24 derniers relevés, un toutes les 75 secondes, soit six mois |
+| Ressources | bois, pierre, nourriture, or ; le métal céleste n'a pas de cours |
+
+**Ce qui est gardé.** La rareté se recalcule depuis les réserves : elle n'est écrite nulle part. Seuls les écarts et les relevés sont dans la sauvegarde (clé `marche` : `ecarts`, `releves`, `temps_releve`). Une partie du sprint 25 (clé `cran`) se reprend : chaque cran devient l'écart d'un achat d'or. Dans l'Histoire, chaque lieu a son cours, avec sa sauvegarde.
+
+### Les impôts (sprint 26)
+| Règle | Valeur |
+|---|---|
+| Quand | la Monnaie découverte et un marché ouvert |
+| Taux | de 0 à 30 %, 10 % au départ 🔵, par pas de 5 🟡, dans la fiche du marché |
+| Ce qu'ils rapportent | cette part de la valeur de chaque échange, en plus : le village ne paie pas plus cher. Un lot d'or compte pour sa valeur en pièces (6 or la pièce 🟡). La fraction de pièce attend l'échange suivant. Frapper des pièces n'est pas un échange |
+| Humeur | au-dessus de 10 %, jusqu'à −20 à 30 % ; en dessous, jusqu'à +4 à 0 % 🟡 (`vie.cfg`, `impots_lourds` et `impots_legers`) |
+| Le village s'en souvient | l'humeur baisse dès que le taux monte, mais remonte de 4 points de taux par minute 🟡 : monter les impôts le temps d'un échange ne trompe personne |
+| Sauvegarde | clé `impots` : `taux`, `ressenti`, `du`, `total` ; absente : 10 % |

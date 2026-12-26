@@ -503,6 +503,14 @@ Verdict par ligne : ✅ OK · ⚠️ OK avec remarque · ❌ KO.
 - B3 (#59) : le son sort dans le navigateur ; menu de la partie, « Nature » coupée puis forte.
 - B4 (en ligne) : le PO, à l'oreille : les oiseaux au matin, les grillons à la nuit, la pluie et le vent ; dire s'ils sont trop forts ou trop présents.
 
+## Sprint 26 : prix et impôts (#87, 26/12)
+
+- A : batterie complète, dont `test_market`, `test_taxes`, `test_treasury_bar`, `test_currency`, `test_save`, `test_mood_effects`, `test_encyclopedia`.
+- B1 : bâtir un marché, ouvrir sa fiche : le cours des quatre ressources. Acheter de l'or : l'or monte, ce qu'on donne baisse, les prix des deux boutons changent.
+- B2 : quitter puis « Continuer » : le cours reprend où il en était. Reprendre une partie du sprint 25 : elle se charge.
+- B3 : la Monnaie découverte, monter les impôts à 30 % : les habitants s'en plaignent, le visage du bandeau change ; les baisser : l'humeur remonte peu à peu.
+- B4 (en ligne) : le PO, au téléphone : lire la courbe et la flèche, toucher « − » et « + ».
+
 ## Relancer
 ```
 godot --headless --export-release "Web" build/web/index.html     # export (puis git clean -f -- '*.import')

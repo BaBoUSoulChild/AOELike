@@ -213,18 +213,18 @@ Techniques : voir [Ennemi, savoir et commerce](10-ennemi-savoir-commerce.md#102-
 | Si elle est détruite | Le forgeron sort ; la commande en cours attend une forge debout 🟢 |
 
 ### Marché
-🟢 **En jeu** en version simple (décision 101, 22/12) : de l'or contre du bois ou de la nourriture, sans fin, dès le départ. Depuis le sprint 25, avec la technique « Monnaie », on y frappe des pièces et un [marchand de passage](10-ennemi-savoir-commerce.md#le-marchand-de-passage-sprint-25) s'y installe 🟢 (#87) ; les autres villages restent au backlog. Code : `Market` (`scenes/entities/market.gd`), `Trade` (`scripts/trade.gd`, le cours), `[marche]` de `batiments.cfg`.
+🟢 **En jeu** (décision 101, 22/12) : de l'or contre du bois ou de la nourriture, sans fin, dès le départ. Depuis le sprint 25, avec la technique « Monnaie », on y frappe des pièces et un [marchand de passage](10-ennemi-savoir-commerce.md#le-marchand-de-passage-sprint-25) s'y installe 🟢 (#87) ; depuis le sprint 26, les prix suivent l'offre et la demande, et les [impôts](10-ennemi-savoir-commerce.md#les-impôts-sprint-26) s'y règlent 🟢 ; les autres villages restent au backlog. Code : `Market` (`scenes/entities/market.gd`), `Trade` (`scripts/trade.gd`, le cours), `[marche]` de `batiments.cfg`.
 
 | Caractéristique | Valeur |
 |---|---|
 | Matériau | Bois ou pierre 🔵 (même dessin) 🟢 |
 | Coût, PV | 175 bois, 350 PV (version bois) 🔵 🟢 ; travail 200, 3 × 3 tuiles 🟡 |
 | Condition | Aucune : ni or, ni technique, pour dépanner un village à sec 🟡 |
-| Échange | Depuis sa fiche : 20 or contre 100 bois ou contre 80 nourriture, tout de suite 🟡 |
-| Prix | Chaque achat ajoute 15 % du prix de base, quelle que soit la ressource donnée ; il redescend d'un achat toutes les 2 minutes 🟡. En régime régulier : environ 10 or par minute au prix de base |
+| Échange | Depuis sa fiche : 20 or contre 100 bois ou contre 80 nourriture au cours de base, tout de suite 🟡 |
+| Prix | Il suit [le cours des ressources](10-ennemi-savoir-commerce.md#le-cours-des-ressources-sprint-26) : les réserves du village, et +15 % sur l'or, −5 % sur ce qu'on donne à chaque achat, effacés de moitié toutes les 2 minutes 🟡 |
 | Plusieurs marchés | Le prix est commun à tout le village 🟡 |
 | Apparence | Petite halle de bois au toit rose, étal à l'auvent rayé, balance et pièces, bûches, sacs et cageots (`make_market.py`) ; pas de couche de neige 🟢 |
-| S'il est détruit | Plus d'échange ni de frappe, et le marchand repart ; le cours continue de redescendre 🟢 |
+| S'il est détruit | Plus d'échange ni de frappe, et le marchand repart ; le cours continue de revenir à la normale 🟢 |
 
 ### Hutte de sorcière
 🟢 **En jeu** (sprint 19, #78 ; depuis #183, c'est celle de la sorcière de la forêt). `WitchHut` (`scenes/entities/witch_hut.gd`), `[hutte_sorciere]` de `batiments.cfg`.
